@@ -29,3 +29,32 @@ test('TNGO runtime allowlist excludes platform values and object version changes
  const req=new Request('https://fixture.invalid/api/internal/owner-backup',{method:'POST',headers:{'x-owner-backup-token':token},body:JSON.stringify({action:'object',key:'fixture',etag:'old',version:'old'})});
  assert.equal((await ownerBackup(req,env)).status,412);
 });
+test('TNGO snapshot captures the Search index as schema only and restore rebuilds it',async()=>{
+ const {spawnSync}=await import('node:child_process');const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');const {readFileSync}=await import('node:fs');
+ const db=new DatabaseSync(':memory:');
+ db.exec("CREATE TABLE tngo_search_documents(id TEXT PRIMARY KEY,kind TEXT NOT NULL,target_id TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL)");
+ // The real Search index and its sync triggers, exactly as migration 0142 creates them.
+ const migration=readFileSync('drizzle/0142_search_fts.sql','utf8');db.exec(migration.slice(migration.indexOf('CREATE VIRTUAL TABLE'),migration.indexOf('CREATE VIEW')));
+ db.exec("INSERT INTO tngo_search_documents VALUES('brand:1','brands','1','POF USA','rifles'),('news:x','news','x','Range day','précision')");
+ const response=await ownerBackup(request('database'),{...settings(),DB:binding(db)});assert.equal(response.status,200);
+ const snapshot=await response.json();
+ assert.deepEqual(snapshot.derived_indexes,[{name:'tngo_search_fts',content:'tngo_search_documents'}]);
+ assert.ok(snapshot.schema.some(s=>s.name==='tngo_search_fts'),'index schema is kept for restore');
+ assert.deepEqual(snapshot.tables.map(t=>t.name).filter(n=>n.startsWith('tngo_search_fts')),[],'derived index rows are not exported');
+ const dir=mkdtempSync(join(tmpdir(),'tngo-restore-'));
+ try{
+  writeFileSync(join(dir,'snapshot.json'),JSON.stringify(snapshot));
+  const script=`import importlib.util,json,pathlib,sqlite3,sys
+spec=importlib.util.spec_from_file_location('recovery','scripts/capture-owner-recovery.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+target=pathlib.Path(sys.argv[1])/'restored.db';m.restore_database(json.load(open(pathlib.Path(sys.argv[1])/'snapshot.json')),target)
+c=sqlite3.connect(target);print(json.dumps([r[0] for r in c.execute("SELECT d.id FROM tngo_search_fts f JOIN tngo_search_documents d ON d.rowid=f.rowid WHERE tngo_search_fts MATCH 'precision OR rifles' ORDER BY d.id")]))`;
+  const run=spawnSync('python3',['-I','-c',script,dir],{encoding:'utf8',cwd:process.cwd()});
+  assert.equal(run.status,0,run.stderr);assert.deepEqual(JSON.parse(run.stdout),['brand:1','news:x']);
+ }finally{rmSync(dir,{recursive:true,force:true});db.close();}
+});
+test('TNGO snapshot still refuses virtual tables that hold their own data',async()=>{
+ for(const sql of ["CREATE VIRTUAL TABLE notes USING fts5(body)","CREATE TABLE src(x);CREATE VIRTUAL TABLE r USING rtree(id,a,b)"]){
+  const db=new DatabaseSync(':memory:');db.exec(sql);
+  assert.equal((await ownerBackup(request('database'),{...settings(),DB:binding(db)})).status,422);db.close();
+ }
+});

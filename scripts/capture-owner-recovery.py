@@ -15,8 +15,10 @@ def decode(pair):
 def restore_database(snapshot,target):
  if target.exists():raise RuntimeError('Restore destination exists')
  db=sqlite3.connect(target);db.execute('PRAGMA foreign_keys=OFF')
+ derived=snapshot.get('derived_indexes',[])
+ derived_shadows={index['name']+suffix for index in derived for suffix in ('_data','_idx','_docsize','_config')}
  for entry in snapshot['schema']:
-  if entry['type']=='table' and entry['name'] not in ('sqlite_sequence','sqlite_stat1') and entry['sql']:db.execute(entry['sql'])
+  if entry['type']=='table' and entry['name'] not in ('sqlite_sequence','sqlite_stat1') and entry['name'] not in derived_shadows and entry['sql']:db.execute(entry['sql'])
  if any(e['name']=='sqlite_stat1' for e in snapshot['schema']):db.execute('ANALYZE sqlite_schema')
  for table in snapshot['tables']:
   columns=([{'name':table['rowid'],'hidden':0}] if table['rowid'] else [])+table['columns']
@@ -26,6 +28,8 @@ def restore_database(snapshot,target):
   db.executemany(statement,([decode(row[i]) for i in writable] for row in table['rows']))
  for entry in snapshot['schema']:
   if entry['type']!='table' and entry['sql']:db.execute(entry['sql'])
+ # External-content FTS5 indexes are exported as schema only and rebuilt from their content table.
+ for index in derived:db.execute('INSERT INTO '+identifier(index['name'])+'('+identifier(index['name'])+") VALUES('rebuild')")
  db.commit()
  schema=[dict(zip(('type','name','tbl_name','sql'),row)) for row in db.execute('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name')]
  if schema!=snapshot['schema']:raise RuntimeError('Schema mismatch')
