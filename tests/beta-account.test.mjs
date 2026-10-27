@@ -102,3 +102,12 @@ test('comment privacy and Social notification choices are preserved and updated 
  const notifications={email:true,follow:false,reply:true,upload:true,course:true};await f.preferences.saveAccountPreferences(f.db,user.accountUserId,{privacy:'private',notifications});let stored=JSON.parse(f.raw.prepare("SELECT settings_json FROM social_profiles WHERE id='profile-one'").get().settings_json);assert.equal(stored.comments,'followers');assert.equal(stored.notifications.hit,false);assert.equal(stored.notifications.flip,false);
  f.raw.exec("UPDATE social_profiles SET status='banned' WHERE id='profile-one';");await f.preferences.saveAccountPreferences(f.db,user.accountUserId,{privacy:'private',comments:'everyone',notifications:{...notifications,comment:true,hit:true,flip:true}});stored=JSON.parse(f.raw.prepare("SELECT settings_json FROM social_profiles WHERE id='profile-one'").get().settings_json);assert.equal(stored.comments,'everyone');assert.equal(stored.notifications.comment,true);assert.equal(f.raw.prepare("SELECT status FROM social_profiles WHERE id='profile-one'").get().status,'banned');f.raw.close();
 });
+
+test('account download excludes internal delivery actors and secrets while keeping own preferences',async()=>{
+ const f=await fixture();
+ try{
+  f.raw.exec("ALTER TABLE beta_delivery_queue ADD COLUMN actor TEXT; ALTER TABLE beta_delivery_queue ADD COLUMN claim_id TEXT; INSERT INTO beta_delivery_queue VALUES('one@fixture.invalid','owner@internal.invalid','private-claim'); INSERT INTO beta_delivery_queue VALUES('two@fixture.invalid','other@internal.invalid','other-claim');");
+  const accountData=await load('lib/server/account-data.ts'),exports=await load('lib/server/account-export.ts',{...accountData,socialExport:async()=>({})});
+  const data=await exports.exportAccountData(f.db,user);assert.deepEqual(JSON.parse(JSON.stringify(data.beta_delivery_queue)),[{email:user.email}]);assert.ok(!JSON.stringify(data).includes('@internal.invalid'));assert.ok(!JSON.stringify(data).includes('private-claim'));
+ }finally{f.raw.close();}
+});
