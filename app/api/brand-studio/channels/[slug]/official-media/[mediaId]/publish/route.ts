@@ -1,3 +1,4 @@
+import {studioPublicationStatements} from "../../../../../../../../lib/server/studio-publication-projection";
 import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { isVettedBusiness } from "../../../../../../../../lib/domain/vetted-publish";
 import { getD1 } from "../../../../../../../../db";
@@ -80,7 +81,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     if (row.assetStatus !== "ready" || row.playbackStatus !== "stream_ready") {
       throw new BrandStudioInputError("PUBLIC_PLAYBACK_NOT_READY", "Playback is still being prepared. Publish again when it is ready.", 409);
     }
-    // Measured by Cloudflare Stream and stored against this provider asset. The width, height and runtime saved from the browser are not used.
+    // Measured by the video provider and stored against this provider asset. The width, height and runtime saved from the browser are not used.
     const formatProblem = videoUploadProblem(row.width, row.height, row.durationMs == null ? null : row.durationMs / 1000);
     if (formatProblem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", formatProblem);
     const db=getD1();
@@ -91,13 +92,20 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
       WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
         AND automatic_publish = 0 AND automatic_syndication = 0
         AND inclusion_status = 'included_private' AND release_status = 'draft_only'
+        AND EXISTS(SELECT 1 FROM media_uploads current_upload JOIN media_assets current_asset
+          ON current_asset.id=current_upload.asset_id AND current_asset.organization_id=current_upload.organization_id
+          JOIN media_asset_video_metadata current_metadata ON current_metadata.asset_id=current_asset.id AND current_metadata.organization_id=current_asset.organization_id AND current_metadata.provider_asset_id=current_asset.provider_asset_id
+          WHERE current_upload.target_media_id=official_channel_media.id AND current_upload.organization_id=official_channel_media.organization_id
+          AND current_upload.asset_id=official_channel_media.archive_asset_id AND current_upload.rights_confirmed=1 AND current_upload.public_release_confirmed=1
+          AND current_upload.music_rights_status IN ('none','owned','licensed') AND current_asset.status='ready'
+          AND current_metadata.width=? AND current_metadata.height=? AND current_metadata.duration_ms=?)
         AND (EXISTS(SELECT 1 FROM channels c WHERE c.id=official_channel_media.channel_id AND c.organization_id=official_channel_media.organization_id AND c.trusted_publisher=1)
           OR EXISTS(SELECT 1 FROM studio_media_reviews review JOIN media_uploads upload ON upload.target_media_id=review.media_id
             AND upload.organization_id=review.organization_id AND upload.asset_id=review.asset_id AND upload.version=review.upload_version
             WHERE review.media_id=official_channel_media.id AND review.organization_id=official_channel_media.organization_id
             AND review.channel_id=official_channel_media.channel_id AND review.asset_id=official_channel_media.archive_asset_id AND review.status='approved'))
-    `).bind(now, auth.principal.actor, now, mediaId, auth.channel.id);
-    const results=await db.batch([publish,studioMediaMailStatement(db,{id:`published:${mediaId}:${now}`,mediaId,event:"published",note:"",at:now})]);
+    `).bind(now, auth.principal.actor, now, mediaId, auth.channel.id,row.width,row.height,row.durationMs);
+    const results=await db.batch([publish,studioMediaMailStatement(db,{id:`published:${mediaId}:${now}`,mediaId,event:"published",note:"",at:now}),...await studioPublicationStatements(db,auth.channel,mediaId,auth.principal.actor,now)]);
     if (!results[0]?.meta.changes) throw new BrandStudioInputError("ALREADY_PUBLISHED", "This film is already live or it changed. Refresh and try again.", 409);
     return Response.json({ id: mediaId, status: "public_preview" }, { headers: { "cache-control": "private, no-store" } });
   } catch (reason) {
