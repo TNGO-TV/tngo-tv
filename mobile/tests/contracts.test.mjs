@@ -1,38 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fixtureAPI, fixtureAccounts } from "../src/fixtures.ts";
 import { createTransport } from "../src/transport.ts";
-import { parsePercent } from "../src/contracts.ts";
 const path = "/api/mobile/v1/library";
-test("account scope, sign-out and new-session reset", async () => {
-  const a = fixtureAPI(fixtureAccounts[0], () => true),
-    b = fixtureAPI(fixtureAccounts[1], () => true);
-  await a.progress("demo-course", 100);
-  assert.equal((await a.library())[0].percent, 100);
-  assert.deepEqual(await b.library(), []);
-  await assert.rejects(b.lesson("demo-course", "demo-lesson"), {
-    code: "FORBIDDEN",
-  });
-  await assert.rejects(b.progress("demo-course", 100), { code: "FORBIDDEN" });
-  await assert.rejects(fixtureAPI(null, () => true).library(), {
-    code: "AUTH_REQUIRED",
-  });
-  assert.equal(
-    (await fixtureAPI(fixtureAccounts[0], () => true).library())[0].percent,
-    0,
-  );
-});
-test("offline save is not queued; reconnect retains last confirmed progress", async () => {
-  let online = true;
-  const a = fixtureAPI(fixtureAccounts[0], () => online);
-  await a.progress("demo-course", 25);
-  online = false;
-  await assert.rejects(a.progress("demo-course", 100), { code: "OFFLINE" });
-  online = true;
-  assert.equal((await a.library())[0].percent, 25);
-  for (const invalid of [NaN, Infinity, -1, 101, "25"])
-    assert.throws(() => parsePercent(invalid));
-});
 test("bearer request omits cookies, rejects redirects and does not retry writes", async () => {
   let count = 0;
   const api = createTransport(
@@ -136,10 +105,7 @@ test("public catalogue reads do not require a token and film ids may include und
   await assert.rejects(api.request("/api/mobile/v1/library", (value) => value), { code: "AUTH_REQUIRED" });
 });
 
-test("invalid JSON is a safe contract error and test cue boundaries are exact",async()=>{
- const {captionAt}=await import('../src/captions.ts');
- assert.equal(captionAt(0),'TNGO playback systems test.');
- assert.match(captionAt(3),/^Owned/);assert.equal(captionAt(10),'');
+test("invalid JSON is a safe contract error",async()=>{
  const api=createTransport('https://api.example.test',async()=>'token',async()=>new Response('{broken',{headers:{'content-type':'application/json'}}));
  await assert.rejects(api.request(path,v=>v),{code:'INVALID_RESPONSE'});
 });

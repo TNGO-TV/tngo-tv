@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+import { homeSlots } from '../src/public-content.ts';
+import { academyChannels } from '../src/site-data.ts';
+
+async function load(file, deps) {
+  const source = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const body = ast.statements.filter(n => !ts.isImportDeclaration(n)).map(n => n.getFullText(ast)).join('\n') + (file==='App.tsx' ? '\nexport {FilmPlayer,Page,Brand,Watch,MediaRows};' : '');
+  const key = `empty_${crypto.randomUUID()}`;
+  globalThis[key] = deps;
+  const code = ts.transpileModule(`const {${Object.keys(deps).join(',')}} = globalThis[${JSON.stringify(key)}];\n${body}`, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, jsxFactory: 'h' },
+  }).outputText;
+  try { return await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`); }
+  finally { delete globalThis[key]; }
+}
+const h = (type, props, ...children) => ({ type, props: props ?? {}, children });
+const nodes = tree => !tree || typeof tree !== 'object' ? [] : Array.isArray(tree) ? tree.flatMap(nodes) : [tree, ...tree.children.flatMap(nodes)];
+const hooks = { useState: v => [typeof v === 'function' ? v() : v, () => {}], useEffect() {}, useCallback: fn => fn };
+const colors = { panel: '#151816' };
+
+test('empty rails retain their heading and exact media shape without invented records', async () => {
+  const { Rail, EmptyMedia, Picture } = await load('foundations.tsx', { ...hooks, h, require: p => p,
+    View: 'View', Image: 'Image', Text: 'Text', ScrollView: 'ScrollView', Pressable: 'Pressable', colors, StyleSheet: { create: v => v } });
+  for (const ratio of [16 / 9, 9 / 16, 4 / 5]) {
+    const tree = Rail({ title: 'Films', items: [], width: 350, ratio, render() { throw Error('No content to render'); } });
+    const empty = nodes(tree).find(n => n.type === EmptyMedia);
+    assert.equal(empty.props.ratio, ratio);
+    const slot = EmptyMedia(empty.props);
+    assert.equal(slot.props.style.width, 350);
+    assert.equal(slot.props.style.height, 350 / ratio);
+    assert.ok(!JSON.stringify(slot).match(/placeholder|\d+:\d+|size label/i));
+  }
+  assert.equal(Picture({ uri: null, ratio: 4 / 5, width: 350, alt: '' }).type, EmptyMedia);
+});
+
+test('empty Home keeps About, Channels, formats, Flares, opportunities and Academy in order', async () => {
+  const { HomeScreen } = await load('home-screen.tsx', { ...hooks, h, View: 'View', Image: 'Image', Pressable: 'Pressable', ScrollView: 'ScrollView',
+    Action: 'Action', Copy: 'Copy', EmptyMedia: 'EmptyMedia', colors, palette: { light: {} }, academyChannels, homeSlots,
+    usePublicResource: () => ({ data: { media: [], events: [] } }), CalendarPreview: 'CalendarPreview', PublicStatus: 'PublicStatus' });
+  const tree = HomeScreen({ api: {}, width: 350, open() {}, news: 'News', footer: 'Footer' });
+  const sections = nodes(tree).map(n => n.props.testID).filter(Boolean);
+  assert.deepEqual(sections, ['home-screen', 'home-intro', 'home-channels', 'home-formats', 'home-app', 'home-calendar', 'home-opportunities', 'home-academy']);
+  const slots = nodes(tree).filter(n => n.type === 'EmptyMedia');
+  assert.equal(slots.length, 18);
+  assert.ok(slots.some(n => n.props.ratio === 9 / 16));
+  assert.ok(slots.some(n => n.props.ratio === 4 / 5));
+});
+
+
+test('empty Sporting calendar preserves five row slots without inventing dates or events', async () => {
+  const { CalendarPreview } = await load('calendar-screens.tsx', { ...hooks, h, React: { Fragment: 'fragment' }, View: 'View', ScrollView: 'ScrollView', Pressable: 'Pressable', Copy: 'Copy', EmptyMedia: 'EmptyMedia', colors, palette: { light: {} } });
+  const tree = CalendarPreview({ events: [], width: 350, openCalendar() {}, openEvent() { throw Error('No event exists'); } });
+  const slots = nodes(tree).filter(n => n.type === 'EmptyMedia');
+  assert.equal(slots.length, 5);
+  assert.ok(slots.every(n => n.props.width / n.props.ratio === 76));
+  assert.ok(!JSON.stringify(tree).match(/DD|MON|placeholder|event_[0-9]/));
+});
+
+test('unavailable playback keeps the main media box and Films section without invented records', async () => {
+ let resource={};
+ const store={snapshot:()=>({pending:false}),subscribe(){return ()=>{};},load(){},suspend(){},dispose(){}};
+ const {FilmPlayer}=await load('App.tsx',{...hooks,h,React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
+   View:'View',Copy:'Copy',EmptyMedia:'EmptyMedia',Rail:'Rail',Tile:'Tile',Player:'Player',Action:'Action',
+   NativeAccess:{},useContext:()=>true,useMemo:fn=>fn(),useSyncExternalStore:(_,snapshot)=>snapshot(),createFilmActions:()=>store,usePublicResource:()=>resource,PanResponder:{create:()=>({panHandlers:{}})}});
+ for(const state of [{},{error:Error('unavailable')}]){
+  resource=state;const tree=FilmPlayer({api:{},id:'film_1',width:350,more(){},play(){},signedIn:false,signIn(){}});
+  const slot=nodes(tree).find(node=>node.type==='EmptyMedia');assert.equal(slot.props.width,350);assert.equal(slot.props.ratio,16/9);
+  const rail=nodes(tree).find(node=>node.type==='Rail');assert.equal(rail.props.title,'Films');assert.deepEqual(rail.props.items,[]);assert.equal(rail.props.ratio,16/9);
+  assert.ok(!nodes(tree).some(node=>node.type==='Player'));
+ }
+});
+
+test('Join TNGO opens canonical web signup while the installed app retains its own sign-in flow', async () => {
+ const opened=[],routes=[];
+ const deps={...hooks,h,academyChannels,BetaGate:'BetaGate',React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
+  View:'View',SafeAreaView:'SafeAreaView',Pressable:'Pressable',Copy:'Copy',ScrollView:'ScrollView',Mark:'Mark',FoundationIcon:'FoundationIcon',HomeScreen:'HomeScreen',FeedbackButton:'FeedbackButton',
+  palette:{light:{page:'#fff'},dark:{page:'#000'}},useWindowDimensions:()=>({width:390,height:844}),useSafeAreaInsets:()=>({top:0,bottom:0}),TEST_SITE:'https://tngotv.com',Linking:{openURL:async url=>{opened.push(url);}},publicHref:value=>value};
+ const {Page}=await load('App.tsx',deps);
+ const props={route:{name:'Home'},navigation:{canGoBack:()=>false,navigate:name=>routes.push(name)},api:{},width:390,clerkReady:false,signOut:async()=>{}};
+ let tree=Page({...props,signedIn:false});nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='Home').props.open('/sign-up');
+ assert.deepEqual(opened,['https://tngotv.com/sign-up']);assert.deepEqual(routes,[]);
+ tree=Page({...props,signedIn:true});nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='Home').props.open('/sign-up');assert.deepEqual(routes,['Account']);assert.equal(opened.length,1);
+});
+
+test('failed Watch and Brand reads retain every media row, the phone banner and About panel', async () => {
+ const {Brand,Watch,MediaRows}=await load('App.tsx',{...hooks,h,React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
+  View:'View',Copy:'Copy',EmptyMedia:'EmptyMedia',Picture:'Picture',Rail:'Rail',Tile:'Tile',Pressable:'Pressable',Action:'Action',
+  usePublicResource:()=>({error:Error('unavailable')}),useWindowDimensions:()=>({width:390,height:844})});
+ for(const tree of [Watch({api:{},width:350,query:'',play(){}}),Brand({api:{},slug:'tngo',width:390,play(){}})]){
+  const rows=nodes(tree).find(node=>node.type===MediaRows);assert.deepEqual(rows.props.page,{films:[],stories:[],flares:[]});
+  assert.deepEqual(nodes(MediaRows(rows.props)).filter(node=>node.type==='Rail').map(node=>node.props.ratio),[16/9,9/16,4/5]);
+ }
+ const brand=Brand({api:{},slug:'tngo',width:390,play(){}});
+ assert.ok(nodes(brand).some(node=>node.type==='Picture'&&node.props.ratio===9/16&&node.props.width===390&&node.props.uri===null));
+ assert.equal(nodes(brand).find(node=>node.props.testID==='brand-about').props.style.minHeight,144);
+});

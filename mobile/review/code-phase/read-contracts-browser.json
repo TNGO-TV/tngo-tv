@@ -1,0 +1,1807 @@
+{
+  "capturedAt": "2026-10-24T00:28:06.689Z",
+  "network": "All external traffic aborted locally after the real test-site 403; no fake catalogue or API fixtures.",
+  "screens": [
+    {
+      "screen": "home",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "79:2582",
+      "file": "home-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "cd3122f168a8f2017eaa1290b2a9709646cfe8078207c5ce1612a072aecd24a0",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "brands",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "57:2",
+      "file": "brands-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "1e1503d28f41ec1e9b1a25ee749b8fa03dd30ef18555ca9ed55578caf60c073b",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "watch",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:13256",
+      "file": "watch-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "eda3104acd3b93f6df5bd929999ac661d0de5d42d0bd631bcfe5112bb3fccfbb",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "academy",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:1842",
+      "file": "academy-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "9f49821d549fa9f555af08b39787e0cfc32575cd6d82716756de22479e13e94d",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "news",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:12425",
+      "file": "news-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "954dc00081a3a73fcbff41830fcbbb6ae7a58969d58aec2fea66ba7bce8d8f75",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "account",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:13930",
+      "file": "account-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "9b99ba1c302fc0b49c4d9ebb6513d55dd3fe6db55a855c927d4a78362fa31d91",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "sign-in",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:14111",
+      "file": "sign-in-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "aad6f3fd6d9c431cb52cf8ae7bf682f06733311e4f7fa6226564652277150f70",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "firearms-101",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:2391",
+      "file": "firearms-101-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "23072bdeb5b6dfc28233089f0adbf266506365cd2d2e45052e0cd7ea4280b44c",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "skills-and-training",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:2967",
+      "file": "skills-and-training-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "b4b56df6c8445ce3859373b869844756e8ac7766e4a9cffe54305865c69ea567",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "gunsmith",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:9353",
+      "file": "gunsmith-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "fe95f0848f30ee11e59d841f3adfffd4ec7611987dfac916e3aed45f6d78c712",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "sport-shooting",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:9929",
+      "file": "sport-shooting-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "9700bfc5a516de219315fcd2dea185dfd45c433c57ad4faee96bf92fce7993d2",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "advanced-skills",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "figma": "82:10505",
+      "file": "advanced-skills-390-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 20,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 20,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 73.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 128.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 187.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 263.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 313.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "453b77ef524abf27c67cfa67d5154c76429156d2640b1c7def5993a90eb09bab",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "home",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "79:2582",
+      "file": "home-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "4632981d9a3b73fc5a3224eedcc8bd21cdea945322c05fb069fb71ada1ad5a58",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "brands",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "57:2",
+      "file": "brands-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "85bfe5fc2e51e5572e747d55c4ca36a69d5c8c324aa4caee82e7d4d12d2afc27",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "watch",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:13256",
+      "file": "watch-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "6c3ea48044be02b7fb29734fec25b1a2c3f480ebbc33498ea1df7be069f95142",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "academy",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:1842",
+      "file": "academy-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "75ebb84a5bdf1f12b677cd60f787d02837af2b94cb90bd93e3f3b8a8857e0cc8",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "news",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:12425",
+      "file": "news-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "7bab85725b8a503980d8e0e609941660ca33897f72dbe79c61aa7ee5d018f02e",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "account",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:13930",
+      "file": "account-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "9c08731cb8e305ff2a03e0f46a08d0b83e0f6a326b1f7f23139ee5ff23faeb73",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "sign-in",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:14111",
+      "file": "sign-in-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "fbe1a492c07ccaed163a8006150a0abb13fe91dadb5768731893e20a3feeaab4",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "firearms-101",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:2391",
+      "file": "firearms-101-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "f2ea3ca7e28f862379d6cb359f77d9f90ef6c626329c18f2eb13f76a3e079319",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "skills-and-training",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:2967",
+      "file": "skills-and-training-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "4b752b090b4828287bb9cf748a24f1ff5418f24c16b42252297e4877920b51da",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "gunsmith",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:9353",
+      "file": "gunsmith-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "c0cda6f37c856fd27f8017dce3392c408220c3d1c66b2d7c6dd3eb2ce34863c0",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "sport-shooting",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:9929",
+      "file": "sport-shooting-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "a51a0f037ae102528184219d29102eb973262f7cf5649ea51e339b81da4327cd",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    },
+    {
+      "screen": "advanced-skills",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "figma": "82:10505",
+      "file": "advanced-skills-1440-final.png",
+      "kind": "offline browser preview; not native acceptance",
+      "mark": {
+        "x": 545,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      },
+      "tabs": [
+        {
+          "name": "Home",
+          "box": {
+            "x": 545,
+            "y": 784,
+            "width": 41,
+            "height": 44
+          }
+        },
+        {
+          "name": "Watch",
+          "box": {
+            "x": 598.1875,
+            "y": 784,
+            "width": 43,
+            "height": 44
+          }
+        },
+        {
+          "name": "Brands",
+          "box": {
+            "x": 653.375,
+            "y": 784,
+            "width": 47,
+            "height": 44
+          }
+        },
+        {
+          "name": "Academy",
+          "box": {
+            "x": 712.5625,
+            "y": 784,
+            "width": 64,
+            "height": 44
+          }
+        },
+        {
+          "name": "News",
+          "box": {
+            "x": 788.75,
+            "y": 784,
+            "width": 38,
+            "height": 44
+          }
+        },
+        {
+          "name": "Account",
+          "box": {
+            "x": 838.9375,
+            "y": 784,
+            "width": 56,
+            "height": 44
+          }
+        }
+      ],
+      "pageErrors": [],
+      "sha256": "b38514270d3a2caacb0ac51a0d5bf98a4df6e790ea98531be16014d98cbb0c35",
+      "inspection": "Visually inspected offline browser render; missing live content/icons/authentication. Not native/Figma acceptance."
+    }
+  ],
+  "inspectionMethod": "All 24 screen renders inspected, including centered phone strips of the 1440 captures; original full viewport captures retained. Automated bounds checks confirmed mark gutter and all six bottom tabs; zero page errors."
+}

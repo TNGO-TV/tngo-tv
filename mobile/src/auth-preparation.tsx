@@ -1,4 +1,4 @@
-/** Not mounted by the fixture app. Requires Native API/provider/redirect receipts. */
+/** Clerk sessions use the designated test instance and the phone secure store. */
 import { ClerkProvider, useSSO } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import type { ReactNode } from "react";
