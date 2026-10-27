@@ -24,15 +24,34 @@ export function testTimeoutMs(environment = process.env) {
   return Number.isInteger(value) && value >= 60_000 && value <= 2_400_000 ? value : 600_000;
 }
 
+// CI splits the suite into shards ("N/M", 1 <= N <= M <= 16); every shard together runs every test file.
+export function testShard(environment = process.env) {
+  const value = environment.TNGO_TEST_SHARD;
+  if (value === undefined || value === "") return null;
+  const match = /^([1-9][0-9]?)\/([1-9][0-9]?)$/.exec(String(value));
+  if (!match || Number(match[1]) > Number(match[2]) || Number(match[2]) > 16) throw new Error(`Invalid TNGO_TEST_SHARD: ${value}`);
+  return `${match[1]}/${match[2]}`;
+}
+
+// CI runs the checks once and the tests in shards: TNGO_VERIFY_PART is "checks", "tests" or unset (both).
+export function verifyPart(environment = process.env) {
+  const value = environment.TNGO_VERIFY_PART ?? "";
+  if (!["", "checks", "tests"].includes(value)) throw new Error(`Invalid TNGO_VERIFY_PART: ${value}`);
+  return value || "all";
+}
+
 export function validationSteps(testFiles, environment = {}) {
   if (testFiles.length === 0) throw new Error("No test files found; refusing an empty test run.");
-  return [
+  const shard = testShard(environment);
+  const part = verifyPart(environment);
+  const checks = [
     { name: "Type-check", args: ["node_modules/typescript/bin/tsc", "--noEmit", "--incremental", "false"], timeout: 120_000 },
     { name: "Lint", args: ["node_modules/eslint/bin/eslint.js", ".", "--ignore-pattern", "dist", "--ignore-pattern", ".next", "--ignore-pattern", ".sites-runtime", "--ignore-pattern", ".wrangler"], timeout: 120_000 },
     { name: "Production build", args: ["node_modules/vinext/dist/cli.js", "build"], timeout: 180_000 },
-    // Bound test-file workers on the shared VPS. The larger suite retains a hard ten-minute deadline.
-    { name: "Tests", args: ["--test", `--test-concurrency=${testConcurrency(environment)}`, ...testFiles], timeout: testTimeoutMs(environment) },
   ];
+  // Bound test-file workers on the shared VPS. The larger suite retains a hard ten-minute deadline.
+  const tests = { name: shard ? `Tests (shard ${shard})` : "Tests", args: ["--test", `--test-concurrency=${testConcurrency(environment)}`, ...(shard ? [`--test-shard=${shard}`] : []), ...testFiles], timeout: testTimeoutMs(environment) };
+  return part === "checks" ? checks : part === "tests" ? [tests] : [...checks, tests];
 }
 
 export function runSteps(steps, execute) {
