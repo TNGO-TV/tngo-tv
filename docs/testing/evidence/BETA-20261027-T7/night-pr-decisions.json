@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-27T07:50:42.879643+00:00",
+  "at": "2026-10-27T07:56:32.392463+00:00",
   "baseSha": "246eff624d8b4ea41a38e7f09cb019349e385bac",
   "baseRuns": [
     {
@@ -1494,6 +1494,40 @@
         "decision": "REJECTED_FOR_BETA",
         "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/91#issuecomment-6436565446",
         "reason": "Full Verify and legacy contract migration remain unaccepted; Course Studio fails complete master parity, and real-course/provider/learner/checkout acceptance is outstanding."
+      }
+    },
+    {
+      "number": 93,
+      "title": "T2-D: Creator home and onboarding",
+      "head": "cad26ff274391c3d531a0e1c72f6faf2d9644bc8",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40469531627,
+          "event": "pull_request",
+          "headSha": "cad26ff274391c3d531a0e1c72f6faf2d9644bc8",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40469531627"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40469516697,
+          "event": "push",
+          "headSha": "cad26ff274391c3d531a0e1c72f6faf2d9644bc8",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40469516697"
+        }
+      ],
+      "decision": {
+        "head": "cad26ff274391c3d531a0e1c72f6faf2d9644bc8",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/93#issuecomment-6436654209",
+        "reason": "Full Verify and 390/1440/1920 Figma acceptance remain unaccepted; real Creator-invite routing and encrypted payout-intake runtime acceptance are outstanding."
       }
     }
   ]
