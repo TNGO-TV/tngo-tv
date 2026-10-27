@@ -1,4 +1,4 @@
-import { enforceBetaGate, betaPublicAsset } from "../lib/server/beta-gate";
+import { enforceBetaGate, betaPublicAsset, betaPublicPath } from "../lib/server/beta-gate";
 import { betaGateEnabled } from "../lib/domain/beta";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
@@ -99,7 +99,7 @@ const worker = {
     const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, async () => {
       const gate = await enforceBetaGate(request, env.DB, env.BETA_GATE);
       return gate ?? handler.fetch(request, env, ctx);
-    }, gated));
+    }, gated && !betaPublicPath(url.pathname)));
     const response = gated ? await render() : await withBrandPageCache(request, env.DB, cache,
       typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development",
       () => cache ? cachedWatch(request, env.DB, cache, render) : render(),
