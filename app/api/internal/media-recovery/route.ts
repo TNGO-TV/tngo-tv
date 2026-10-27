@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     return apiError("MEDIA_RECOVERY_UNAUTHORIZED", "Recovery authorization is required.", 401);
   }
   try {
-    const result = await recoverMediaJobs(getD1(), "media-recovery@system.tngotv.com");
+    const result = await recoverMediaJobs(getD1(), "media-recovery@system.tngo.tv");
     return Response.json({ ...result, academy: result.busy ? null : await recoverAcademyMedia() }, { status: result.busy ? 409 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return apiError("MEDIA_RECOVERY_UNAVAILABLE", "The recovery pass did not complete.", 503);

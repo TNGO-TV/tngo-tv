@@ -1,6 +1,5 @@
 import { getD1 } from "../../db";
 import { resolveTngoEnquiryRoute, TNGO_ENQUIRY_LIMITS } from "../domain/tngo-enquiries";
-import type { TngoEnquiryRouting } from "./tngo-enquiry-routing";
 import { sha256Hex } from "./crypto";
 import { apiError } from "./request";
 
@@ -91,15 +90,13 @@ async function replay(db: Pick<ReturnType<typeof getD1>, "prepare" | "batch">, k
 }
 
 /** Called only by the same-origin, environment-gated route. Makes no outbound calls. */
-export async function submitTngoEnquiry(request: Request, routing: TngoEnquiryRouting | null) {
+export async function submitTngoEnquiry(request: Request) {
   try {
     const key = request.headers.get("idempotency-key")?.trim() ?? "";
     if (!/^[A-Za-z0-9_.:-]{16,128}$/.test(key)) throw new InputError("IDEMPOTENCY_KEY_REQUIRED", "A safe submission key is required.");
     const input = await readInput(request);
     const route = resolveTngoEnquiryRoute(input.intent);
     if (!route) throw new InputError("ENQUIRY_INTENT_INVALID", "Choose a supported enquiry purpose.");
-    const pipeline = routing?.routes.find(item => item.routeId === route.id);
-    if (!routing || !pipeline) throw new InputError("ENQUIRY_UNAVAILABLE", "This enquiry team is not available at the moment.", 503);
     if (plainText(input.website, 200)) return Response.json({ accepted: true, reference: "TNGO-RECEIVED" }, { status: 202, headers: { "cache-control": "no-store" } });
     if (input.consentConfirmed !== true) throw new InputError("ENQUIRY_CONSENT_REQUIRED", "Confirm that TNGo may store and route this enquiry to your selected team.");
     for (const field of ["name", "replyEmail", "country", "subject", "message", "website"]) {
@@ -121,7 +118,7 @@ export async function submitTngoEnquiry(request: Request, routing: TngoEnquiryRo
     const now = new Date().toISOString(), since = new Date(Date.parse(now) - 15 * 60 * 1000).toISOString();
     const ip = plainText(request.headers.get("cf-connecting-ip"), 64) || "unavailable";
     const fingerprint = await sha256Hex(`tngo-brand-enquiry|${ip}`);
-    const actor = `public-contact+${fingerprint.slice(0, 32)}@system.tngotv.com`;
+    const actor = `public-contact+${fingerprint.slice(0, 32)}@system.tngo.tv`;
     const id = `brand_enquiry_${crypto.randomUUID()}`, createdAuditId = `audit_${crypto.randomUUID()}`;
     const routingAuditId = `audit_${crypto.randomUUID()}`, outboxId = `outbox_tngo_enquiry_${crypto.randomUUID()}`;
     const reference = `TNGO-${now.slice(2, 10).replaceAll("-", "")}-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`;
@@ -129,9 +126,7 @@ export async function submitTngoEnquiry(request: Request, routing: TngoEnquiryRo
     const proof = JSON.stringify({ schemaVersion: 1, destination: "tngo", enquiryId: id, enquiryVersion: 1, routeId,
       consentConfirmed: true, recordedAt: now, channelId: CHANNEL_ID, publicReference: reference, sourceRequestSha256: requestHash });
     const sourceExists = `EXISTS(SELECT 1 FROM brand_enquiries WHERE id=? AND organization_id='org_tngo' AND version=1 AND create_request_sha256=?)`;
-    const creationPayload = JSON.stringify({ channelId: CHANNEL_ID, routeId, publicReference: reference,
-      routingConfiguration: { companyId: routing.companyId, teamId: pipeline.teamId, stageId: pipeline.stageId,
-        verifiedAt: routing.verifiedAt, evidenceSha256: routing.evidenceSha256 } });
+    const creationPayload = JSON.stringify({ channelId: CHANNEL_ID, routeId, publicReference: reference });
     const outboxPayload = JSON.stringify({ id, version: 1 });
     let results;
     try {

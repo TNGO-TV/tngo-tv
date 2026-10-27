@@ -13,7 +13,7 @@ async function load(file, deps = {}) {
   const code = ts.transpileModule(`const {${Object.keys(deps).join(',')}}=globalThis[${JSON.stringify(key)}];\n${body}`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
   try { return await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`); } finally { delete globalThis[key]; }
 }
-const request = (method, body, key = 'aa2-request-key-123456') => new Request('https://tngotv.com/api/aa2', { method, headers: { origin: 'https://tngotv.com', 'content-type': 'application/json', 'idempotency-key': key }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+const request = (method, body, key = 'aa2-request-key-123456') => new Request('https://tngo.tv/api/aa2', { method, headers: { origin: 'https://tngo.tv', 'content-type': 'application/json', 'idempotency-key': key }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 const context = params => ({ params: Promise.resolve(params) });
 async function fixture(t) {
   const raw = new DatabaseSync(':memory:'); t.after(() => raw.close()); raw.exec('PRAGMA foreign_keys=ON');

@@ -28,10 +28,10 @@ export async function GET(_request: Request, context: RouteContext) {
           ON approved.media_id = editorial.media_id AND approved.version = editorial.version
       )
       SELECT ocm.id, ocm.title AS sourceFilename, ocm.source_path AS sourcePath, ma.sha256 AS archiveSha256,
-             COALESCE(editorial.curated_title, ocm.title) AS publicTitle,
-             COALESCE(editorial.curated_synopsis, ocm.description) AS publicDescription,
+             COALESCE(ocm.studio_title, editorial.curated_title, ocm.title) AS publicTitle,
+             COALESCE(ocm.studio_label, editorial.curated_synopsis, ocm.description) AS publicDescription,
              editorial.version AS editorialVersion,
-             editorial.curated_title AS approvedTitle,
+             COALESCE(ocm.studio_title, editorial.curated_title) AS approvedTitle,
              (
                SELECT disclosure.disclosure_text FROM channel_relationship_disclosures disclosure
                WHERE disclosure.channel_id = c.id
@@ -49,7 +49,7 @@ export async function GET(_request: Request, context: RouteContext) {
              presentation.card_artwork_path AS presentationArtworkPath,
              COALESCE(editorial.channel_section, presentation.channel_section, ocm.collection) AS channelSection,
              COALESCE(editorial.artwork_disclosure, presentation.artwork_disclosure) AS artworkDisclosure,
-             COALESCE(editorial.display_order, ocm.sort_order) AS displayOrder,
+             CASE WHEN ocm.management_version>1 THEN ocm.sort_order ELSE COALESCE(editorial.display_order, ocm.sort_order) END AS displayOrder,
              playback.playback_status AS playbackStatus,
              playback.preview_path AS previewPlaybackPath,
              playback.source_kind AS playbackSourceKind,
@@ -97,7 +97,7 @@ export async function GET(_request: Request, context: RouteContext) {
         AND ocm.release_status = 'public_preview'
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
-      ORDER BY ocm.media_kind DESC, COALESCE(editorial.display_order, ocm.sort_order) ASC, ocm.title ASC
+      ORDER BY ocm.media_kind DESC, displayOrder ASC, publicTitle ASC
     `)
     .bind(slug)
     .all<Record<string, unknown>>();

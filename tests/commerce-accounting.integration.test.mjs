@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import test from "node:test";
-import { createNativeOrderFixture, load } from "./support/odoo-native-order-fixture.mjs";
+import { createNativeOrderFixture, load } from "./support/academy-order-fixture.mjs";
 
 const owner = "owner@commerce.test", ownerId = "clerk:user_commerceowner";
 async function fixture(t) {
@@ -28,7 +28,7 @@ async function fixture(t) {
   }};
   const dependencies = { AsyncLocalStorage, getD1: () => db, ...f.cryptoHelpers, ...f.sourceModule };
   for (const file of ["lib/domain/commerce-policy.ts", "lib/server/customer-context.ts", "lib/server/request.ts", "lib/server/studio.ts",
-    "lib/server/odoo-bridge-body.ts", "lib/server/commerce-accounting.ts", "lib/server/customer-billing.ts"]) Object.assign(dependencies, await load(file, dependencies));
+    "lib/server/json-body.ts", "lib/server/commerce-accounting.ts", "lib/server/customer-billing.ts"]) Object.assign(dependencies, await load(file, dependencies));
   const route = await load("app/api/studio/commerce/route.ts", dependencies);
   const billingRoute = await load("app/api/account/billing/route.ts", dependencies);
   const asOwner = callback => dependencies.withCustomerContext({ user: { email: owner, accountUserId: ownerId }, clerkSessionPresent: true, canUseOwnerMembership: true }, callback);
@@ -42,7 +42,7 @@ async function fixture(t) {
   const prepare = value => asOwner(() => dependencies.prepareCommerceAccounting(db, value, owner, ownerId));
   const counts = () => ({
     audit: f.raw.prepare("SELECT count(*) AS n FROM audit_events WHERE action='commerce.accounting.prepared'").get().n,
-    outbox: f.raw.prepare("SELECT count(*) AS n FROM outbox_events WHERE topic='tngo.odoo.accounting.prepare.inactive'").get().n,
+    outbox: f.raw.prepare("SELECT count(*) AS n FROM outbox_events WHERE topic='tngo.accounting.prepare.inactive'").get().n,
   });
   return { ...f, db, dependencies, control, route, billingRoute, asOwner, asUser, dashboard, input, prepare, counts };
 }

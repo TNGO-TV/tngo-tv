@@ -1,4 +1,0 @@
-2026-10-08 13:05:51,709 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
-2026-10-08 13:05:51,709 1 WARNING ? odoo.tools.config: option --without-demo: since 19.0, invalid boolean value: 'all', assume True
-2026-10-08 13:05:51,709 1 WARNING ? odoo.tools.config: option addons_path, invalid addons directory '/mnt/extra-addons', skipped
-2026-10-08 13:05:59,619 1 WARNING tngo_online20_delivery_acceptance odoo.addons.mail.controllers.attachment: markdown2 is not installed, markdown will not be rendered

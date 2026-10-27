@@ -1,163 +1,50 @@
 "use client";
-
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import {
-  CREATOR_ONBOARDING_LIMITS,
-  CREATOR_ONBOARDING_STEPS,
-  CREATOR_SIGN_UP_PATH,
-  normalizeCreatorHandle,
-  normalizeCreatorOnboarding,
-  validateCreatorOnboarding,
-  type CreatorOnboardingErrors,
-  type CreatorOnboardingInput,
-  type CreatorOnboardingStep,
-  type CreatorSignupMode,
-} from "../../../lib/domain/creator-signup";
-
-const STORAGE_KEY = "tngo.creatorOnboarding.v1";
-const EMPTY: CreatorOnboardingInput = { channelName: "", handle: "", about: "", website: "", country: "" };
-const TITLES: Record<CreatorOnboardingStep, string> = { channel: "Channel", about: "About", review: "Review" };
-
-type Done = { studioPath: string | null };
-
-export function CreatorOnboarding({ mode, initialStep }: { mode: CreatorSignupMode; initialStep: CreatorOnboardingStep }) {
-  const [step, setStep] = useState<CreatorOnboardingStep>(initialStep);
-  const [values, setValues] = useState<CreatorOnboardingInput>(EMPTY);
-  const [handleEdited, setHandleEdited] = useState(false);
-  const [errors, setErrors] = useState<CreatorOnboardingErrors>({});
-  const [consentConfirmed, setConsentConfirmed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState("");
-  const [signIn, setSignIn] = useState(false);
-  const [done, setDone] = useState<Done | null>(null);
-  const submissionKey = useRef("");
-  const heading = useRef<HTMLHeadingElement>(null);
-  const restored = useRef(false);
-
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null") as Record<string, unknown> | null;
-      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
-        // One-time restore of this tab's saved draft.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setValues({ ...normalizeCreatorOnboarding(saved), handle: normalizeCreatorHandle(saved.handle) });
-        if (saved.handle) setHandleEdited(true);
-      }
-    } catch { /* start empty */ }
-    restored.current = true;
-  }, []);
-
-  useEffect(() => {
-    if (!restored.current) return;
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(values)); } catch { /* storage unavailable */ }
-  }, [values]);
-
-  function update(field: keyof CreatorOnboardingInput, value: string) {
-    setValues(current => {
-      const next = { ...current, [field]: value };
-      if (field === "channelName" && !handleEdited) next.handle = normalizeCreatorHandle(value);
-      if (field === "handle") next.handle = normalizeCreatorHandle(value);
-      return next;
-    });
-    setErrors(current => ({ ...current, [field]: undefined }));
-    submissionKey.current = "";
+import {useRef,useState,type FormEvent} from "react";
+import {CREATOR_BETA_STEPS,EMPTY_CREATOR_APPLICATION,normalizeCreatorApplication,validateCreatorApplication,type CreatorApplication,type CreatorApplicationErrors,type CreatorStep} from "../../../lib/domain/creator-onboarding";
+const labels={profile:"Profile",channel:"Channel",payouts:"Payouts",review:"Review"};
+export function CreatorOnboarding({initialStep}:{initialStep:CreatorStep}) {
+  const [step,setStep]=useState(initialStep);
+  const [values,setValues]=useState<CreatorApplication>({...EMPTY_CREATOR_APPLICATION});
+  const [errors,setErrors]=useState<CreatorApplicationErrors>({});
+  const [consentConfirmed,setConsentConfirmed]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [failure,setFailure]=useState("");
+  const [done,setDone]=useState(false);
+  const [signIn,setSignIn]=useState(false);
+  const key=useRef("");const heading=useRef<HTMLHeadingElement>(null);
+  const index=CREATOR_BETA_STEPS.indexOf(step);
+  function go(next:CreatorStep){setStep(next);setFailure("");requestAnimationFrame(()=>heading.current?.focus());}
+  function change(name:keyof CreatorApplication,value:string){setValues(current=>({...current,[name]:value}));setErrors(current=>({...current,[name]:undefined}));key.current="";}
+  function field(name:keyof CreatorApplication,label:string,maxLength:number,multiline=false){
+    const props={name,maxLength,value:values[name],disabled:busy,"aria-invalid":Boolean(errors[name]),"aria-describedby":errors[name]?`creator-${name}-error`:undefined,onChange:(event:{target:{value:string}})=>change(name,event.target.value)};
+    return <label className="creatorField"><span>{label}</span>{multiline?<textarea {...props} rows={3}/>:<input {...props} autoComplete={name==="bankAccount"||name==="taxInformation"?"off":undefined}/>} {errors[name]&&<small id={`creator-${name}-error`}>{errors[name]}</small>}</label>;
   }
-
-  function go(next: CreatorOnboardingStep) {
-    setStep(next);
-    setFailure("");
-    const url = new URL(window.location.href);
-    url.searchParams.set("step", next);
-    window.history.replaceState(null, "", url);
-    requestAnimationFrame(() => heading.current?.focus());
+  async function next(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();const value=normalizeCreatorApplication({...values});const found=validateCreatorApplication(value,step==="review"?"all":step);setErrors(found);
+    if(Object.keys(found).length){if(step==="review")go(found.displayName||found.handle||found.country?"profile":found.channelName||found.about||found.website?"channel":"payouts");return;}
+    if(step!=="review"){go(CREATOR_BETA_STEPS[index+1]);return;}
+    if(!consentConfirmed){setFailure("Required");return;}
+    if(!key.current)key.current=`creator-${crypto.randomUUID()}`;
+    setBusy(true);setFailure("");setSignIn(false);
+    try{
+      const response=await fetch("/api/v1/creator-onboarding",{method:"POST",headers:{"content-type":"application/json","idempotency-key":key.current},body:JSON.stringify({...value,consentConfirmed:true})});
+      const body=await response.json() as {message?:string;fields?:CreatorApplicationErrors};
+      if(response.status===401){setSignIn(true);return;}
+      if(!response.ok){if(body.fields)setErrors(body.fields);throw new Error(body.message??"Try again");}
+      setValues({...EMPTY_CREATOR_APPLICATION});setDone(true);
+    }catch(error){setFailure(error instanceof Error?error.message:"Try again");}finally{setBusy(false);}
   }
-
-  async function submit() {
-    const value = normalizeCreatorOnboarding({ ...values });
-    const found = validateCreatorOnboarding(value);
-    if (Object.keys(found).length) { setErrors(found); go(found.channelName || found.handle ? "channel" : "about"); return; }
-    if (!consentConfirmed) { setFailure("Required"); return; }
-    if (!submissionKey.current) submissionKey.current = `creator-${crypto.randomUUID()}`;
-    setBusy(true); setFailure(""); setSignIn(false);
-    try {
-      const response = await fetch("/api/v1/creator-onboarding", {
-        method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": submissionKey.current },
-        body: JSON.stringify({ ...value, consentConfirmed: true }),
-      });
-      const body = await response.json().catch(() => ({})) as { studioPath?: string | null; fields?: CreatorOnboardingErrors };
-      if (response.status === 401) { setSignIn(true); return; }
-      if (!response.ok) {
-        if (body.fields) setErrors(body.fields);
-        setFailure("Try again");
-        return;
-      }
-      try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
-      setDone({ studioPath: body.studioPath ?? null });
-      requestAnimationFrame(() => heading.current?.focus());
-    } catch {
-      setFailure("Try again");
-    } finally { setBusy(false); }
-  }
-
-  function next(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (step === "review") { void submit(); return; }
-    const found = validateCreatorOnboarding(normalizeCreatorOnboarding({ ...values }), step);
-    setErrors(found);
-    if (Object.keys(found).length) return;
-    go(CREATOR_ONBOARDING_STEPS[CREATOR_ONBOARDING_STEPS.indexOf(step) + 1]);
-  }
-
-  if (done) {
-    return <section className="creatorOnboardingCard" aria-labelledby="creator-onboarding-title">
-      <h1 className="creatorSrOnly" id="creator-onboarding-title" ref={heading} tabIndex={-1}>{mode === "self-serve" && done.studioPath ? "Created" : "Sent"}</h1>
-      <div className="creatorActions">
-        {done.studioPath ? <a className="creatorPrimary" href={done.studioPath}>Open Studio</a> : <Link prefetch={false} className="creatorPrimary" href="/creators">Done</Link>}
-      </div>
-    </section>;
-  }
-
-  const index = CREATOR_ONBOARDING_STEPS.indexOf(step);
-  const described = (name: keyof CreatorOnboardingInput) => errors[name] ? { "aria-invalid": true, "aria-describedby": `creator-${name}-error` } : {};
-  const field = (name: keyof CreatorOnboardingInput, label: string, input: ReactNode) => (
-    <label className="creatorField" data-invalid={errors[name] ? "true" : undefined}>
-      <span>{label}</span>
-      {input}
-      {errors[name] ? <small id={`creator-${name}-error`}>{errors[name]}</small> : null}
-    </label>
-  );
-
-  return <form className="creatorOnboardingCard" onSubmit={next} noValidate aria-labelledby="creator-onboarding-title">
-    <ol className="creatorSteps" aria-label={`Step ${index + 1} of ${CREATOR_ONBOARDING_STEPS.length}`}>
-      {CREATOR_ONBOARDING_STEPS.map((item, position) => <li key={item} data-done={position <= index ? "true" : undefined} />)}
-    </ol>
-    <h1 className="creatorSrOnly" id="creator-onboarding-title" ref={heading} tabIndex={-1}>{TITLES[step]}</h1>
-    {step === "channel" && <>
-      {field("channelName", "Channel name", <input name="channelName" autoComplete="organization" maxLength={CREATOR_ONBOARDING_LIMITS.channelName} value={values.channelName} onChange={event => update("channelName", event.target.value)} {...described("channelName")} />)}
-      {field("handle", "Handle", <span className="creatorHandle"><b aria-hidden="true">@</b><input name="handle" autoCapitalize="none" spellCheck={false} maxLength={CREATOR_ONBOARDING_LIMITS.handle} value={values.handle} onChange={event => { setHandleEdited(true); update("handle", event.target.value); }} {...described("handle")} /></span>)}
-    </>}
-    {step === "about" && <>
-      {field("about", "About", <textarea name="about" maxLength={CREATOR_ONBOARDING_LIMITS.about} value={values.about} onChange={event => update("about", event.target.value)} {...described("about")} />)}
-      {field("website", "Website", <input name="website" type="url" inputMode="url" autoComplete="url" maxLength={CREATOR_ONBOARDING_LIMITS.website} value={values.website} onChange={event => update("website", event.target.value)} {...described("website")} />)}
-      {field("country", "Country", <input name="country" autoComplete="country-name" maxLength={CREATOR_ONBOARDING_LIMITS.country} value={values.country} onChange={event => update("country", event.target.value)} {...described("country")} />)}
-    </>}
-    {step === "review" && <>
-      <dl className="creatorReview">
-        <dt>Channel</dt><dd>{values.channelName}</dd>
-        <dt>Handle</dt><dd>{values.handle ? `@${values.handle}` : ""}</dd>
-        <dt>About</dt><dd>{values.about}</dd>
-        {values.website ? <><dt>Website</dt><dd>{values.website}</dd></> : null}
-        {values.country ? <><dt>Country</dt><dd>{values.country}</dd></> : null}
-      </dl>
-      <label className="creatorConsent"><input type="checkbox" checked={consentConfirmed} onChange={event => { setConsentConfirmed(event.target.checked); setFailure(""); }} /><span>I agree</span></label>
-    </>}
-    {failure ? <p className="creatorError" role="alert">{failure}</p> : null}
-    {signIn ? <p className="creatorError" role="alert"><a href={CREATOR_SIGN_UP_PATH}>Sign in</a></p> : null}
-    <div className="creatorActions">
-      <button className="creatorPrimary" type="submit" disabled={busy}>{step === "review" ? (mode === "self-serve" ? "Create channel" : "Apply") : "Next"}</button>
-      {index > 0 ? <button className="creatorSecondary" type="button" onClick={() => go(CREATOR_ONBOARDING_STEPS[index - 1])}>Back</button> : null}
-    </div>
-  </form>;
+  if(done)return <section className="creatorOnboardingCard"><h1>Sent</h1><Link className="creatorPrimary" href="/creators">Done</Link></section>;
+  return <section className="creatorOnboardingCard creatorOnboarding"><h1 id="creator-onboarding-title" ref={heading} tabIndex={-1}>{labels[step]}</h1>
+    <div className="creatorOnboardingLayout"><aside><ol className="creatorStepList"><li>✓ 1 Account</li>{CREATOR_BETA_STEPS.map((item,position)=><li key={item} aria-current={item===step?"step":undefined}><button type="button" disabled={busy||position>index} onClick={()=>go(item)}>{position<index?"✓ ":""}{position+2} {labels[item]}</button></li>)}</ol><div className="creatorPhoneProgress"><span>{index+2} / 5 · {labels[step]}</span><progress max={5} value={index+2}/></div></aside>
+    <form onSubmit={event=>void next(event)} noValidate aria-labelledby="creator-onboarding-title" className="creatorForm">
+      {step==="profile"&&<>{field("displayName","Display name",100)}{field("handle","Username",60)}{field("country","Country",100)}</>}
+      {step==="channel"&&<>{field("channelName","Channel name",100)}{field("about","About",600,true)}{field("website","Website",300)}</>}
+      {step==="payouts"&&<>{field("payoutCountry","Country",100)}{field("accountHolder","Account holder",160)}{field("bankAccount","Bank account",200)}{field("taxInformation","Tax information",500)}</>}
+      {step==="review"&&<><dl className="creatorReview"><dt>Profile</dt><dd>{values.displayName} · {values.handle}<button type="button" onClick={()=>go("profile")}>Edit</button></dd><dt>Channel</dt><dd>{values.channelName}<button type="button" onClick={()=>go("channel")}>Edit</button></dd><dt>Payouts</dt><dd>{values.accountHolder||"—"}<button type="button" onClick={()=>go("payouts")}>Edit</button></dd></dl><label className="creatorConsent"><input type="checkbox" checked={consentConfirmed} onChange={event=>setConsentConfirmed(event.target.checked)}/><span>I agree</span></label></>}
+      {failure&&<p role="alert" className="creatorError">{failure}</p>}{signIn&&<Link href="/creators/sign-up">Sign in</Link>}
+      <div className="creatorActions"><button className="creatorPrimary" type="submit" disabled={busy}>{step==="review"?"Submit":"Continue"}</button>{index>0?<button className="creatorSecondary" type="button" disabled={busy} onClick={()=>go(CREATOR_BETA_STEPS[index-1])}>Back</button>:<Link className="creatorSecondary" href="/creators/sign-up">Back</Link>}</div>
+    </form></div>
+  </section>;
 }

@@ -39,7 +39,7 @@ function articleLinks(article: NewsArticleRecord) {
             const url = new URL(span.href);
             if (
               url.protocol === "https:" &&
-              ["tngo.tv", "tngotv.com"].includes(url.hostname)
+              ["tngo.tv"].includes(url.hostname)
             )
               links.push(url);
           } catch {

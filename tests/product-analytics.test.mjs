@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { ANALYTICS_FUNNELS, flaresRollout, publicAnalyticsConfig, sanitizeAnalyticsProperties, dropClickText } from "../lib/domain/product-analytics.ts";
@@ -7,15 +6,13 @@ import { ANALYTICS_FUNNELS, flaresRollout, publicAnalyticsConfig, sanitizeAnalyt
 test("analytics stays off until a project key is configured, and the host is the US cloud", () => {
   assert.deepEqual(publicAnalyticsConfig({}), { enabled: false });
   assert.deepEqual(publicAnalyticsConfig({ POSTHOG_PROJECT_KEY: "phx_personalkey" }), { enabled: false });
-  const config = publicAnalyticsConfig({ POSTHOG_PROJECT_KEY: "phc_publicproject", TNGO_ENVIRONMENT: "test" });
+  const config = publicAnalyticsConfig({ POSTHOG_PROJECT_KEY: "phc_publicproject" });
   assert.equal(config.enabled, true);
   if (config.enabled) {
     assert.equal(config.host, "https://us.i.posthog.com");
-    assert.equal(config.environment, "test");
+    assert.equal(config.environment, "live");
     assert.equal(config.projectKey, "phc_publicproject");
   }
-  const live = publicAnalyticsConfig({ POSTHOG_PROJECT_KEY: "phc_publicproject" });
-  if (live.enabled) assert.equal(live.environment, "live");
 });
 
 test("analytics properties drop names, emails and secrets", () => {
@@ -28,24 +25,6 @@ test("analytics properties drop names, emails and secrets", () => {
     note: "person@example.com",
     comment: "x".repeat(200),
   }), { brand_slug: "hardy-rifles", film_id: "official_media_film" });
-});
-
-test("the test-site settings script accepts a project key and does not print it", () => {
-  const key = `phc_${"a".repeat(12)}`;
-  const ok = spawnSync(process.execPath, ["scripts/cloudflare-test-secrets.mjs"], {
-    env: { ...process.env, TEST_POSTHOG_PROJECT_KEY: key },
-    encoding: "utf8",
-  });
-  assert.equal(ok.status, 0);
-  assert.equal(ok.stderr.includes(key.slice(4)), false);
-  assert.equal(JSON.parse(ok.stdout).POSTHOG_PROJECT_KEY, key);
-  const rejected = spawnSync(process.execPath, ["scripts/cloudflare-test-secrets.mjs"], {
-    env: { ...process.env, TEST_POSTHOG_PROJECT_KEY: "phx_shouldnotprint" },
-    encoding: "utf8",
-  });
-  assert.notEqual(rejected.status, 0);
-  assert.equal(rejected.stderr.includes("shouldnotprint"), false);
-  assert.match(rejected.stderr, /PostHog project key/);
 });
 
 test("the website and the app ask PostHog to mask inputs and stay anonymous", async () => {

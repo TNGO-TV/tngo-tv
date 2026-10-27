@@ -84,7 +84,7 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(stream, /input:\s*sourceUrl/);
   assert.doesNotMatch(stream, /thumbnailTimestampPct/);
   assert.match(stream, /allowedOrigins:\s*STREAM_ALLOWED_ORIGINS/);
-  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \["tngo\.tv", "tngotv\.com", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/);
+  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \["tngo\.tv", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/);
   assert.match(stream, /requireSignedURLs:\s*true/);
   assert.match(stream, /secureStreamVideo/);
   assert.match(stream, /createStreamPlaybackToken/);

@@ -72,7 +72,7 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
     apiError:(error,message,status=400)=>Response.json({error,message},{status}),requestId:()=> 'fixture-request',
     requireStudioOwner:async(request,options)=>{
       assert.equal(options.sameOrigin,true);
-      if (request.headers.get('x-test-role')!=='owner'||request.headers.get('origin')!=='https://tngotv.com')return {response:new Response(null,{status:403})};
+      if (request.headers.get('x-test-role')!=='owner'||request.headers.get('origin')!=='https://tngo.tv')return {response:new Response(null,{status:403})};
       return {actor:'owner@example.test',organizationId:'org_tngo'};
     },
     googleDriveOauthConfigured:()=>configured,driveTransferSecretConfigured:()=>configured,
@@ -82,10 +82,10 @@ async function harness(t,{runStatus='running',connectionStatus='connected',itemS
   };
   const route=await load('app/api/studio/drive-migration/route.ts',deps);
   t.after(()=>assert.equal(providerCalls,0));
-  const headers={'x-test-role':'owner',origin:'https://tngotv.com','content-type':'application/json'};
+  const headers={'x-test-role':'owner',origin:'https://tngo.tv','content-type':'application/json'};
   return {db,preflights:()=>preflights,
-    get:(extra={})=>route.GET(new Request('https://tngotv.com/api/studio/drive-migration',{headers:{...headers,...extra}})),
-    post:(body,extra={})=>route.POST(new Request('https://tngotv.com/api/studio/drive-migration',{method:'POST',headers:{...headers,...extra},body:typeof body==='string'?body:JSON.stringify(body)})),
+    get:(extra={})=>route.GET(new Request('https://tngo.tv/api/studio/drive-migration',{headers:{...headers,...extra}})),
+    post:(body,extra={})=>route.POST(new Request('https://tngo.tv/api/studio/drive-migration',{method:'POST',headers:{...headers,...extra},body:typeof body==='string'?body:JSON.stringify(body)})),
     run:()=>raw.prepare('SELECT * FROM drive_transfer_runs').get(),
     audits:()=>raw.prepare("SELECT * FROM audit_events WHERE action IN ('drive_transfer.paused','drive_transfer.running','drive_transfer.retry_started')").all(),
   };

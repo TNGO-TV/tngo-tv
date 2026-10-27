@@ -46,7 +46,7 @@ export default async function NewsIndexPage() {
         </nav>
         <h1 className="edHidden">News</h1>
         <NewsIndexSection feed={feed} />
-        <CalendarSection events={events} placecards />
+        <CalendarSection events={events} />
       </main>
       <EditorialFooter />
     </>

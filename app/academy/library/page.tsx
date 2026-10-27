@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { learnerCertificates } from "../../../lib/server/odoo/certificates";
+import { d1Certificates } from "../../../lib/server/academy-d1";
 import type { Metadata } from "next";
 import { getLearnerAcademyLibrary } from "../../../lib/server/academy-source";
 import { requireCustomerUser } from "../../customer-auth";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My learning | TNGO Academy" };
 export default async function AcademyLibraryPage() {
   const user = await requireCustomerUser("/academy/library");
-  const [courses, certificates] = await Promise.all([getLearnerAcademyLibrary(user.accountUserId, user.email), learnerCertificates(user.email)]);
+  const [courses, certificates] = await Promise.all([getLearnerAcademyLibrary(user.accountUserId, user.email), d1Certificates(user.accountUserId)]);
   return <main className="taPage acLight" data-academy="library">
     <h1>My learning</h1>
     {courses.length > 0 && <section className="taSection" aria-labelledby="learning-courses"><h2 id="learning-courses">My courses</h2><div className="acCourseRow" tabIndex={0} style={{ "--ac-cards": courses.length } as React.CSSProperties}>{courses.map((course) => <CourseCard key={course.enrollmentId} course={course} progress={course.progressPercent} />)}</div></section>}

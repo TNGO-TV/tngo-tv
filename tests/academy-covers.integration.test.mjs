@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import ts from "typescript";
+import { d1Fixture } from "./support/academy-d1-fixture.mjs";
 async function load(file,deps={}) {
   const source=await readFile(new URL(`../${file}`,import.meta.url),"utf8");
   const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
@@ -62,7 +63,7 @@ test("cover validation rejects mismatched dimensions, MIME and missing rights be
 });
 test("cover multipart reader enforces the actual byte limit without Content-Length",async()=>{
  const f=await fixture();try {
-   const request=new Request("https://tngotv.com/upload",{method:"POST",body:new Uint8Array(11*1024*1024)});
+   const request=new Request("https://tngo.tv/upload",{method:"POST",body:new Uint8Array(11*1024*1024)});
    await assert.rejects(()=>f.service.readCoverForm(request),error=>error.status===413);
  }finally{f.raw.close();}
 });
@@ -70,10 +71,23 @@ test("cover routes check course scope before touching private storage and hide u
  let calls=0;
  const route=await load("app/api/academy-studio/courses/[courseId]/cover/route.ts",{requireAcademyCourse:async(_r,_id,role,options)=>{calls++;if(role==="brand_editor")assert.equal(options.sameOrigin,true);return {response:new Response(null,{status:403})};}});
  const context={params:Promise.resolve({courseId:"other-course"})};
- assert.equal((await route.GET(new Request("https://tngotv.com/cover?image=1"),context)).status,403);
- assert.equal((await route.POST(new Request("https://tngotv.com/cover",{method:"POST"}),context)).status,403);assert.equal(calls,2);
- const publicRoute=await load("app/api/academy/covers/[slug]/route.ts",{getPublishedAcademyCourse:async()=>null,apiError:(_e,_m,status)=>new Response(null,{status}),courseCoverResponse:()=>{throw new Error("must not read storage");}});
- assert.equal((await publicRoute.GET(new Request("https://tngotv.com/cover"),{params:Promise.resolve({slug:"draft"})})).status,404);
+ assert.equal((await route.GET(new Request("https://tngo.tv/cover?image=1"),context)).status,403);
+ assert.equal((await route.POST(new Request("https://tngo.tv/cover",{method:"POST"}),context)).status,403);assert.equal(calls,2);
+ // Public cover route reads the D1 `courses` table (T3); only published TNGO courses may reach storage.
+ const t={after:()=>{}};const d1=await d1Fixture(t);
+ try{
+  d1.raw.exec("UPDATE courses SET cover_key='covers/published.webp' WHERE id='course'");
+  d1.raw.exec("INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,slug,title,status,cover_key) VALUES('draft-course','org_tngo','firearms-101','instructor','draft','Draft','draft','covers/draft.webp'),('archived-course','org_tngo','firearms-101','instructor','archived','Archived','archived','covers/archived.webp')");
+  const reads=[];
+  const env={BUCKET:{get:async(key)=>{reads.push(key);return key==="covers/published.webp"?{body:"img",httpMetadata:{contentType:"image/webp"}}:null;}}};
+  const publicRoute=await load("app/api/academy/covers/[slug]/route.ts",{getD1:()=>d1.db,env});
+  const get=(slug)=>publicRoute.GET(new Request("https://tngo.tv/cover"),{params:Promise.resolve({slug})});
+  for(const slug of ["draft","archived","missing"])assert.equal((await get(slug)).status,404,slug);
+  assert.deepEqual(reads,[],"unpublished or unknown covers must not touch storage");
+  const published=await get("course");
+  assert.equal(published.status,200);assert.equal(published.headers.get("cache-control"),"no-store");assert.equal(published.headers.get("x-content-type-options"),"nosniff");
+  assert.deepEqual(reads,["covers/published.webp"]);
+ }finally{d1.raw.close();}
 });
 
 test("a concurrent draft edit during R2 upload leaves no attached cover or orphan object",async()=>{

@@ -171,7 +171,7 @@ export function normalizePartnerDestination(value: unknown) {
   } catch {
     return null;
   }
-  if (["https://tngo.tv", "https://tngotv.com"].includes(destination.origin) && !destination.username && !destination.password) {
+  if (["https://tngo.tv"].includes(destination.origin) && !destination.username && !destination.password) {
     return { destinationUrl: `${destination.pathname}${destination.search}${destination.hash}`, destinationHost: "tngo.tv" };
   }
   if (

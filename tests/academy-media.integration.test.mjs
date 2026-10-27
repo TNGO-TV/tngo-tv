@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import ts from "typescript";
+import { d1Fixture } from "./support/academy-d1-fixture.mjs";
 async function load(file,deps={}) {
   const source=await readFile(new URL(`../${file}`,import.meta.url),"utf8");
   const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
@@ -65,13 +66,31 @@ test("media reservation rolls back if course version or destination is invalid",
     assert.equal(f.calls(),0);
   }finally{f.raw.close();}
 });
-test("lesson playback uses the existing enrollment gate before media token generation",async()=>{
-  let tokens=0;
-  const make=async(response)=>load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts",{getLearnerCourse:async()=>response,academyPlaybackResponse:async()=>{tokens++;return new Response("signed");},apiError:(error,message,status)=>Response.json({error,message},{status})});
-  const context={params:Promise.resolve({courseId:"course",lessonId:"lesson"})};
-  let route=await make(new Response("denied",{status:403}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,403);
-  route=await make(Response.json({course:{modules:[{lessons:[{id:"other",lessonType:"video"}]}]}}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,404);assert.equal(tokens,0);
-  route=await make(Response.json({course:{modules:[{lessons:[{id:"lesson",lessonType:"video"}]}]}}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,200);assert.equal(tokens,1);
+test("lesson playback uses the existing enrollment gate before media token generation",async(t)=>{
+  // Learner playback now authorizes against D1 enrolments (authorizeD1Lesson) before d1LessonPlayback signs a token.
+  const d1=await d1Fixture(t);
+  d1.raw.exec("UPDATE lessons SET kind='video',mux_playback_id='playback'");
+  d1.raw.exec("INSERT INTO lessons(id,course_id,title,kind,sequence,status,mux_playback_id) VALUES('draft-lesson','course','Draft','video',2,'draft','playback')");
+  d1.raw.exec("INSERT INTO enrolments(id,course_id,account_user_id,status,source) VALUES('e1','course','learner','active','free'),('e2','course','revoked-learner','revoked','free')");
+  let tokens=0;let principal=null;
+  const route=await load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts",{
+    requireAcademyLearner:async()=>principal?{principal}:{response:new Response(null,{status:401})},
+    authorizeD1Lesson:d1.core.authorizeD1Lesson,
+    d1LessonPlayback:async(lesson)=>{tokens++;return Response.json({lessonId:lesson.id});},
+    academyLearnerError:(error)=>Response.json({error:error.code},{status:error.status??500}),
+  });
+  const call=(lessonId="lesson",courseId="course")=>route.GET(new Request("https://tngo.tv"),{params:Promise.resolve({courseId,lessonId})});
+  assert.equal((await call()).status,401,"signed-out learners are rejected");
+  principal={accountUserId:"stranger"};assert.equal((await call()).status,404,"no enrolment");
+  principal={accountUserId:"revoked-learner"};assert.equal((await call()).status,404,"revoked enrolment");
+  principal={accountUserId:"learner"};
+  assert.equal((await call("other")).status,404,"lesson outside the course");
+  assert.equal((await call("draft-lesson")).status,404,"unpublished lesson");
+  assert.equal((await call("lesson","other-course")).status,404,"course outside the enrolment");
+  assert.equal(tokens,0,"no token is minted before the enrolment gate passes");
+  d1.raw.exec("UPDATE courses SET status='archived'");assert.equal((await call()).status,404,"unpublished course");
+  d1.raw.exec("UPDATE courses SET status='published'");
+  const ok=await call();assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{lessonId:"lesson"});assert.equal(tokens,1);
 });
 test("approved lesson video binds only to its original lesson and advances the draft atomically",async()=>{
   const f=await fixture();try{
@@ -149,7 +168,7 @@ test("reservation inspection reads exact media only, redacts failures, never res
 test("reservation recovery requires current production playback while retaining identity and privacy checks", async()=>{
  const row={id:'upload',asset_id:'asset',version:2,status:'failed',provider_asset_id:null};
  const valid={uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:['tngo.tv'],readyToStream:true,status:{state:'ready'}};
- for(const [change,recoverable] of [[{},true],[{allowedOrigins:['tngotv.com']},false],[{allowedOrigins:['other.example']},false],[{requireSignedURLs:false},false],[{meta:{tngoAssetId:'other'}},false]]){
+ for(const [change,recoverable] of [[{},true],[{allowedOrigins:['tngo-tv.zenas-capetown.chatgpt.site']},false],[{allowedOrigins:['tngo.tv.evil.example']},false],[{allowedOrigins:['other.example']},false],[{requireSignedURLs:false},false],[{meta:{tngoAssetId:'other'}},false]]){
   const service=await load('lib/server/academy-media.ts',{AcademyStudioInputError:class extends Error{},getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})}),batch:()=>assert.fail('rejected recovery mutated database')}),findExistingStreamVideo:async()=>({...valid,...change})});
   assert.equal((await service.inspectAcademyReservation(row)).recoverable,recoverable);
   if(!recoverable)await assert.rejects(()=>service.reconcileAcademyReservation(row,2),/ACADEMY_RECOVERY_IDENTITY/);
@@ -162,7 +181,7 @@ test("reservation inspection denies non-owners before making a provider call",as
   readAcademyStudioJson:request=>request.json(),requireStudioOwner:async()=>({response:new Response(null,{status:403})}),
   inspectAcademyReservation:async()=>{assert.fail('non-owner reached provider inspection')},
  });
- const response=await route.POST(new Request('https://tngotv.com/media',{method:'POST',body:JSON.stringify({action:'inspect'})}),{params:Promise.resolve({courseId:'course',uploadId:'upload'})});assert.equal(response.status,403);
+ const response=await route.POST(new Request('https://tngo.tv/media',{method:'POST',body:JSON.stringify({action:'inspect'})}),{params:Promise.resolve({courseId:'course',uploadId:'upload'})});assert.equal(response.status,403);
 });
 
 test('original inventory uses HEAD only and separates absence, size mismatch and hash metadata',async()=>{
@@ -172,7 +191,7 @@ test('original inventory uses HEAD only and separates absence, size mismatch and
 });
 
 test('recovery refuses unfinished provider uploads without database mutation',async()=>{
- const service=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})}),batch:()=>assert.fail('unfinished upload mutated database')})});
+ const service=await load('lib/server/academy-media.ts',{requireOriginalReceipt:async()=>({original_id:'original_fixture'}),AcademyStudioInputError:class extends Error{},findExistingStreamVideo:async()=>({uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:'pendingupload'}}),getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})}),batch:()=>assert.fail('unfinished upload mutated database')})});
  await assert.rejects(()=>service.reconcileAcademyReservation({id:'upload',asset_id:'asset',status:'failed',version:2},2),/ACADEMY_RECOVERY_NOT_PROCESSED/);
 });
 
@@ -190,7 +209,7 @@ test('only a matching ready private video is recovered into quarantine with the 
 });
 
 test('original inventory owner denial happens before database or storage access',async()=>{
- const route=await load('app/api/studio/media-review/route.ts',{requireStudioOwner:async()=>({response:new Response(null,{status:401})}),inspectOriginals:()=>assert.fail('owner gate bypassed')});assert.equal((await route.GET(new Request('https://tngotv.com/api/studio/media-review?originals=1'))).status,401);
+ const route=await load('app/api/studio/media-review/route.ts',{requireStudioOwner:async()=>({response:new Response(null,{status:401})}),inspectOriginals:()=>assert.fail('owner gate bypassed')});assert.equal((await route.GET(new Request('https://tngo.tv/api/studio/media-review?originals=1'))).status,401);
 });
 
 
@@ -198,8 +217,8 @@ test("direct Stream accepts the Cloudflare upload host, verifies identity and en
  const assetId='asset_aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';const uid='b'.repeat(32);const calls=[];
  const service=await load('lib/server/cloudflare-stream.ts',{env:{CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_STREAM_API_TOKEN:'fixture-provider-token-not-real'},fetch:async(url,options)=>{
   calls.push({url,options});if(url.includes('?direct_user=true'))return new Response(null,{status:201,headers:{'stream-media-id':uid,location:'https://upload.cloudflarestream.com/tus/private-fixture?token=fixture'}});
-  if(options?.method==='POST'){const body=JSON.parse(options.body);assert.equal(body.requireSignedURLs,true);assert.deepEqual(body.allowedOrigins,["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"]);return Response.json({success:true,result:{uid,requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"]}});}
-  return Response.json({success:true,result:{uid,creator:'tngo-org_tngo',meta:{tngoAssetId:assetId},requireSignedURLs:true,allowedOrigins:['["tngotv.com"]']}});
+  if(options?.method==='POST'){const body=JSON.parse(options.body);assert.equal(body.requireSignedURLs,true);assert.deepEqual(body.allowedOrigins,["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"]);return Response.json({success:true,result:{uid,requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"]}});}
+  return Response.json({success:true,result:{uid,creator:'tngo-org_tngo',meta:{tngoAssetId:assetId},requireSignedURLs:true,allowedOrigins:['["tngo.tv"]']}});
  }});
  const result=await service.createDirectStreamUpload({assetId,filename:'test.webm',mimeType:'video/webm',byteSize:1024,expiresAt:new Date(Date.now()+60000).toISOString()});assert.equal(new URL(result.uploadUrl).hostname,'upload.cloudflarestream.com');assert.equal(result.uid,uid);assert.equal(calls.length,3);
 });
@@ -212,14 +231,14 @@ test("direct Stream refuses untrusted upload destinations before any follow-up f
 });
 
 test('Stream requires signed playback on all TNGO origins and repairs legacy policy on explicit secure',async()=>{
- const uid='c'.repeat(32),origins=['tngo.tv','tngotv.com','tngo-tv.zenas-capetown.chatgpt.site'];let edits=0;
+ const uid='c'.repeat(32),origins=['tngo.tv','tngo-tv.zenas-capetown.chatgpt.site'];let edits=0;
  const service=await load('lib/server/cloudflare-stream.ts',{env:{CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_STREAM_API_TOKEN:'fixture-provider-token-not-real'},fetch:async(url,options)=>{
   edits++;assert.equal(options.method,'POST');const body=JSON.parse(options.body);assert.deepEqual(body.allowedOrigins,origins);assert.equal(body.requireSignedURLs,true);
   return Response.json({success:true,result:{uid,requireSignedURLs:true,allowedOrigins:origins}});
  }});
- for(const allowedOrigins of [['tngotv.com'],['tngo.tv'],['*.chatgpt.site'],[]])assert.equal(service.streamVideoPlaybackPolicyValid({uid,requireSignedURLs:true,allowedOrigins}),false);
+ for(const allowedOrigins of [['tngo.tv'],['tngo.tv.evil.example','tngo-tv.zenas-capetown.chatgpt.site'],['*.chatgpt.site'],[]])assert.equal(service.streamVideoPlaybackPolicyValid({uid,requireSignedURLs:true,allowedOrigins}),false);
  assert.equal(service.streamVideoPlaybackPolicyValid({uid,requireSignedURLs:false,allowedOrigins:origins}),false);
- const current=await service.secureStreamVideo({uid,requireSignedURLs:true,allowedOrigins:['tngotv.com']});assert.equal(edits,1);assert.equal(service.streamVideoPlaybackPolicyValid(current),true);
+ const current=await service.secureStreamVideo({uid,requireSignedURLs:true,allowedOrigins:['tngo.tv']});assert.equal(edits,1);assert.equal(service.streamVideoPlaybackPolicyValid(current),true);
  await service.secureStreamVideo(current);assert.equal(edits,1);
 });
 

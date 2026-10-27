@@ -160,7 +160,7 @@ export async function POST(request: Request, context: RouteContext) {
   const recentSince = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const clientAddress = plainText(request.headers.get("cf-connecting-ip"), 64) || "unavailable";
   const clientFingerprint = await sha256Hex(`tngo-brand-enquiry|${clientAddress}`);
-  const publicActorEmail = `public-contact+${clientFingerprint.slice(0, 32)}@system.tngotv.com`;
+  const publicActorEmail = `public-contact+${clientFingerprint.slice(0, 32)}@system.tngo.tv`;
   const recent = await db
     .prepare(`
       SELECT COUNT(*) AS totalCount,

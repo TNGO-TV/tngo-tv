@@ -105,6 +105,7 @@ export async function listSocialFlares(viewer: string, options: {
     mode?: string;
     profile?: string;
     before?: string;
+    beforeId?: string;
     drafts?: boolean;
 } = {}) {
     const db = getD1(), rows = await db.prepare(`WITH viewer AS(SELECT ? id) SELECT f.*,p.name,p.type,p.verified,
@@ -117,10 +118,10 @@ export async function listSocialFlares(viewer: string, options: {
  EXISTS(SELECT 1 FROM social_flips WHERE flare_id=f.id AND profile_id=(SELECT id FROM viewer)) flipped
  FROM social_flares f JOIN social_profiles p ON p.id=f.profile_id
  WHERE (${visibleFlare} OR (?=1 AND f.profile_id=(SELECT id FROM viewer) AND f.status='draft' AND p.status='active'))
- AND (?='' OR f.profile_id=?) AND (?='' OR f.created_at<?)
+ AND (?='' OR f.profile_id=?) AND (?='' OR f.created_at<? OR (f.created_at=? AND f.id<?))
  AND (?<>'following' OR f.profile_id=(SELECT id FROM viewer) OR EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=f.profile_id) OR EXISTS(SELECT 1 FROM social_flips x JOIN social_follows y ON y.following_id=x.profile_id WHERE x.flare_id=f.id AND y.follower_id=(SELECT id FROM viewer) AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.blocker_id=x.profile_id AND b.blocked_id=(SELECT id FROM viewer)) OR (b.blocked_id=x.profile_id AND b.blocker_id=(SELECT id FROM viewer)))))
  AND (?<>'bunker' OR EXISTS(SELECT 1 FROM social_bunker WHERE profile_id=(SELECT id FROM viewer) AND flare_id=f.id))
- ORDER BY f.created_at DESC,f.id DESC LIMIT 24`).bind(viewer, options.drafts ? 1 : 0, options.profile ?? '', options.profile ?? '', options.before ?? '', options.before ?? '', options.mode ?? 'discover', options.mode ?? 'discover').all<Omit<SocialFlare, 'images'>>();
+ ORDER BY f.created_at DESC,f.id DESC LIMIT 24`).bind(viewer, options.drafts ? 1 : 0, options.profile ?? '', options.profile ?? '', options.before ?? '', options.before ?? '', options.before ?? '', options.beforeId ?? '', options.mode ?? 'discover', options.mode ?? 'discover').all<Omit<SocialFlare, 'images'>>();
     const items = rows.results ?? [];
     if (!items.length)
         return [];
@@ -185,22 +186,23 @@ export async function reactToFlare(viewer: string, target: string, action: strin
         throw new SocialError('NOT_FOUND', 404);
     await socialLimit(viewer, 'reaction', 120);
     const db = getD1();
+    let inserted = false;
     if (action === 'hit' || action === 'miss') {
         if (on)
-            await db.prepare('INSERT INTO social_reactions(flare_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT(flare_id,profile_id) DO UPDATE SET kind=excluded.kind,created_at=excluded.created_at').bind(target, viewer, action, now()).run();
+            inserted = (await db.prepare('INSERT INTO social_reactions(flare_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT(flare_id,profile_id) DO UPDATE SET kind=excluded.kind,created_at=excluded.created_at WHERE social_reactions.kind<>excluded.kind').bind(target, viewer, action, now()).run()).meta.changes === 1;
         else
             await db.prepare('DELETE FROM social_reactions WHERE flare_id=? AND profile_id=? AND kind=?').bind(target, viewer, action).run();
     }
     else if (action === 'flip' || action === 'bunker') {
         const table = action === 'flip' ? 'social_flips' : 'social_bunker';
         if (on)
-            await db.prepare(`INSERT INTO ${table}(flare_id,profile_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING`).bind(target, viewer, now()).run();
+            inserted = (await db.prepare(`INSERT INTO ${table}(flare_id,profile_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING`).bind(target, viewer, now()).run()).meta.changes === 1;
         else
             await db.prepare(`DELETE FROM ${table} WHERE flare_id=? AND profile_id=?`).bind(target, viewer).run();
     }
     else
         throw new SocialError('INVALID_REACTION');
-    if (on && action !== 'bunker')
+    if (inserted && action !== 'bunker')
         await notify(f.profile_id, viewer, action, target);
     return getSocialFlare(viewer, target);
 }
@@ -209,8 +211,11 @@ export async function reportSocial(viewer: string, input: Record<string, unknown
     if (!(REPORT_REASONS as readonly string[]).includes(reason))
         throw new SocialError('INVALID_REASON');
     let owner = '';
-    if (kind === 'flare')
-        owner = (await getSocialFlare(viewer, target)).profile_id;
+    if (kind === 'flare') {
+        const flare = await getSocialFlare(viewer,target);
+        if(flare.status!=='published')throw new SocialError('NOT_FOUND',404);
+        owner = flare.profile_id;
+    }
     else if (kind === 'profile')
         owner = (await socialProfile(viewer, target)).id;
     else

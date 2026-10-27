@@ -1,5 +1,5 @@
 // TNGO News (Monday MUSE): only Approved rows are imported, imports are idempotent,
-// the live site writes back to Notion and the test site never does, the body keeps
+// published rows are written back to Notion, the body keeps
 // headings, italics, links and lists, private editorial sections are dropped, and
 // only the news section of tngo.tv is indexable.
 import assert from "node:assert/strict";
@@ -143,16 +143,6 @@ test("live import: only Approved rows, published by slug, written back to Notion
   raw.close();
 });
 
-test("test site imports read-only and never changes Notion", async () => {
-  const { raw, db } = await database();
-  const { calls, fetchImpl } = notion([row("Published"), row("Draft", { id: "d1", slug: "monday-muse-2026-10-19" })]);
-  const result = await sync.syncNewsFromNotion({ db, token: "secret_test", mode: "test", minIntervalSeconds: 900, fetchImpl, storeImage });
-  assert.deepEqual(result.imported, ["monday-muse-2026-10-12"]);
-  assert.ok(!calls.some(c => c.method === "PATCH"), "no write-back from the test site");
-  assert.ok(!JSON.stringify(calls.map(c => c.body)).includes("Draft"), "Draft rows are never requested");
-  raw.close();
-});
-
 test("without a token nothing runs", async () => {
   const { raw, db } = await database();
   const result = await sync.syncNewsFromNotion({ db, token: "", mode: "live", minIntervalSeconds: 0, storeImage, fetchImpl: () => { throw Error("must not call Notion"); } });
@@ -193,11 +183,11 @@ test("public feed exposes only public fields and the canonical tngo.tv URL", () 
   assert.equal(item.url, "https://tngo.tv/news/monday-muse-2026-10-12"); assert.equal(item.image, null);
 });
 
-test("indexing: only /news on tngo.tv; the test site and the rest of the site stay noindex", () => {
+test("indexing: only /news on tngo.tv; lookalike hosts and the rest of the site stay noindex", () => {
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/news"), true);
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/news/monday-muse-2026-10-12"), true);
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/news/rss.xml"), true);
-  assert.equal(news.isIndexableNewsPath("tngotv.com", "/news/monday-muse-2026-10-12"), false);
+  for (const host of ["www.tngo.tv", "tngo.tv.evil.example", "evil.tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"]) assert.equal(news.isIndexableNewsPath(host, "/news/monday-muse-2026-10-12"), false, host);
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/watch"), false);
   assert.equal(news.isIndexableNewsPath("tngo.tv", "/newsletter"), false);
 });

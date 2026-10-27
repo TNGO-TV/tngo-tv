@@ -1,9 +1,8 @@
-// The production release config: only production bindings, never test-site values,
+// The production release config: only production bindings,
 // no routes (tngo.tv's routes and domains are left as they are), images kept.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { toProductionConfig, assertProduction } from "../scripts/cloudflare-production-config.mjs";
-import { toTestConfig } from "../scripts/cloudflare-test-config.mjs";
 
 const built = { name: "site", main: "index.js", compatibility_flags: ["nodejs_compat"], assets: { directory: "client" },
   d1_databases: [{ binding: "DB", database_name: "site-creator-d1", database_id: "00000000-0000-4000-8000-000000000000", migrations_dir: "drizzle" }],
@@ -19,10 +18,3 @@ test("production config points at tngo.tv's own database, bucket and images, wit
   assert.deepEqual(out.vars, {});
 });
 
-test("a test-site config can never be released to production", () => {
-  const testConfig = toTestConfig(built);
-  assert.throws(() => assertProduction({ ...testConfig, name: "tngo-tv", images: { binding: "IMAGES" } }), /test-site value|TNGO_ENVIRONMENT|routes/);
-  const promoted = toProductionConfig(testConfig);
-  assert.equal(promoted.vars.TNGO_ENVIRONMENT, undefined, "test mode is stripped");
-  assert.doesNotMatch(JSON.stringify(promoted), /tngo-tv-test|tngotv\.com|a0993dfe/);
-});

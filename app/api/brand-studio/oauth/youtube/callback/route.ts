@@ -98,7 +98,7 @@ export async function GET(request: Request) {
     if (typeof pkce.verifier !== "string" || pkce.verifier.length < 43) {
       throw new YoutubeIntegrationError("YOUTUBE_PKCE_INVALID", "YouTube connection verification failed.");
     }
-    const redirectUri = "https://tngotv.com/api/brand-studio/oauth/youtube/callback";
+    const redirectUri = "https://tngo.tv/api/brand-studio/oauth/youtube/callback";
     const tokenBundle = await exchangeYoutubeCode({ code, redirectUri, codeVerifier: pkce.verifier });
     const capabilities = youtubeGrantedCapabilities(tokenBundle.scope);
     const youtubeChannel = await readYoutubeChannel(tokenBundle.accessToken);
@@ -222,8 +222,8 @@ export async function GET(request: Request) {
 
 function redirectResult(returnTo: string, key: string, value: string) {
   const safe = (returnTo.startsWith("/channel-studio") || returnTo.startsWith("/brand-studio")) && !returnTo.startsWith("//")
-    ? new URL(returnTo, "https://tngotv.com")
-    : new URL("/channel-studio", "https://tngotv.com");
+    ? new URL(returnTo, "https://tngo.tv")
+    : new URL("/channel-studio", "https://tngo.tv");
   safe.searchParams.set(key, value);
   return new Response(null, {
     status: 303,

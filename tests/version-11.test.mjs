@@ -206,8 +206,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 4);
   assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 4);
   assert.doesNotMatch(manufacturerConfig, /(?:Rifles|Firearms|Stocks)\u2019s official channel/);
-  assert.match(apiContract, /https:\/\/tngotv\.com\/api/);
-  assert.doesNotMatch(apiContract, /tngo\.tv/);
+  assert.match(apiContract, /https:\/\/tngo\.tv\/api/);
 });
 
 test("all four brand suites inherit the same responsive primary navigation", async () => {
@@ -377,7 +376,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(library, /officialPlayCue/);
   assert.match(library, /officialPlayerControls/);
   assert.doesNotMatch(library, /officialMediaType|>Photo<|>PHOTO|\.toUpperCase\(\)\} VIDEO/);
-  assert.match(library, /Coming soon/);
+  assert.match(library, /Processing/);
   assert.match(library, /officialMediaVisualPending/);
   assert.match(library, /if \(!isPlaybackReady\(item\)\) return/);
   assert.match(library, /onError=/);

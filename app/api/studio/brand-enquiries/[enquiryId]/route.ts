@@ -3,12 +3,7 @@ import { apiError, requestId } from "../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
 
 type RouteContext = { params: Promise<{ enquiryId: string }> };
-type CurrentEnquiry = { status: string; version: number; consentConfirmed: number; hasTngoDelivery: number; hasPendingReconciliation: number };
-
-const pendingReconciliation = `EXISTS (SELECT 1 FROM outbox_events event
-  WHERE event.organization_id=brand_enquiries.organization_id AND event.aggregate_id=brand_enquiries.id
-    AND event.aggregate_type='brand_enquiry' AND event.topic='tngo.enquiry.reconcile' AND event.processed_at IS NULL)`;
-const reconciliationPending = () => apiError("ENQUIRY_RECONCILIATION_PENDING", "Finish the pending enquiry reconciliation before reviewing or forwarding it again. You can still close it or mark it as spam.", 409);
+type CurrentEnquiry = { status: string; version: number; consentConfirmed: number };
 
 export async function PATCH(request: Request, context: RouteContext) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
@@ -37,25 +32,13 @@ export async function PATCH(request: Request, context: RouteContext) {
   try {
     const db = getD1().withSession("first-primary");
     const current = await db.prepare(`
-      SELECT enquiry.status, enquiry.version, enquiry.consent_confirmed AS consentConfirmed,
-        (EXISTS (SELECT 1 FROM audit_events audit
-          WHERE audit.organization_id=enquiry.organization_id AND audit.entity_id=enquiry.id
-            AND audit.entity_type='brand_enquiry' AND audit.action='brand_enquiry.tngo_route_confirmed')
-        OR EXISTS (SELECT 1 FROM outbox_events event
-          WHERE event.organization_id=enquiry.organization_id AND event.aggregate_id=enquiry.id
-            AND event.aggregate_type='brand_enquiry' AND event.topic='tngo.enquiry.export')) AS hasTngoDelivery,
-        EXISTS (SELECT 1 FROM outbox_events event
-          WHERE event.organization_id=enquiry.organization_id AND event.aggregate_id=enquiry.id
-            AND event.aggregate_type='brand_enquiry' AND event.topic='tngo.enquiry.reconcile'
-            AND event.processed_at IS NULL) AS hasPendingReconciliation
+      SELECT enquiry.status, enquiry.version, enquiry.consent_confirmed AS consentConfirmed
       FROM brand_enquiries enquiry WHERE enquiry.id=? AND enquiry.organization_id=? LIMIT 1
     `).bind(enquiryId, auth.organizationId).first<CurrentEnquiry>();
     if (!current) return apiError("ENQUIRY_NOT_FOUND", "The enquiry was not found.", 404);
     if (current.version !== expectedVersion) {
       return apiError("ENQUIRY_VERSION_CONFLICT", "This enquiry changed. Refresh and try again.", 409);
     }
-    const advancesEligibleStatus = status === "reviewed" || status === "forwarded";
-    if (advancesEligibleStatus && current.hasPendingReconciliation) return reconciliationPending();
     const now = new Date().toISOString();
     const auditId = `audit_${crypto.randomUUID()}`;
     const nextVersion = expectedVersion + 1;
@@ -70,21 +53,19 @@ export async function PATCH(request: Request, context: RouteContext) {
         SELECT ?, ?, ?, 'brand_enquiry.status_changed', 'brand_enquiry', ?, ?, ?, ?
         FROM brand_enquiries
         WHERE id = ? AND organization_id = ? AND version = ? AND status = ? AND consent_confirmed = ?
-          AND (? IN ('closed','spam') OR NOT ${pendingReconciliation})
       `).bind(
         auditId, auth.organizationId, auth.actor,
         enquiryId, requestId(request), auditPayload, now,
-        enquiryId, auth.organizationId, expectedVersion, current.status, current.consentConfirmed, status,
+        enquiryId, auth.organizationId, expectedVersion, current.status, current.consentConfirmed,
       ),
       db.prepare(`
         UPDATE brand_enquiries
         SET status = ?, version = version + 1, handled_by = ?, handled_at = ?, updated_at = ?
         WHERE id = ? AND organization_id = ? AND version = ? AND status = ? AND consent_confirmed = ?
-          AND (? IN ('closed','spam') OR NOT ${pendingReconciliation})
           AND EXISTS (SELECT 1 FROM audit_events WHERE id=? AND organization_id=?
             AND action='brand_enquiry.status_changed' AND entity_type='brand_enquiry' AND entity_id=?
             AND actor_email=? AND payload_json=? AND created_at=?)
-      `).bind(status, auth.actor, now, now, enquiryId, auth.organizationId, expectedVersion, current.status, current.consentConfirmed, status,
+      `).bind(status, auth.actor, now, now, enquiryId, auth.organizationId, expectedVersion, current.status, current.consentConfirmed,
         auditId, auth.organizationId, enquiryId, auth.actor, auditPayload, now),
       db.prepare(`
         SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM audit_events WHERE id=? AND organization_id=?)
@@ -95,20 +76,10 @@ export async function PATCH(request: Request, context: RouteContext) {
     ]);
     if (results.some(result => !result.success)) throw new Error("Enquiry transaction failed");
     if (Number(results[1]?.meta?.changes ?? 0) !== 1) {
-      if (advancesEligibleStatus) {
-        const pending = await db.prepare(`SELECT id FROM brand_enquiries WHERE id=? AND organization_id=? AND ${pendingReconciliation}`)
-          .bind(enquiryId, auth.organizationId).first();
-        if (pending) return reconciliationPending();
-      }
       return apiError("ENQUIRY_VERSION_CONFLICT", "This enquiry changed. Refresh and try again.", 409);
     }
-    // This state is an owner-facing hold, never authorization to reroute, retry or
-    // acknowledge a delivery. Preserve the original proof/event and exporter journal.
-    const deliveryState = !current.hasTngoDelivery ? "not_applicable"
-      : current.consentConfirmed !== 1 || status === "closed" || status === "spam" ? "blocked"
-      : "held_reconciliation_required";
     return Response.json(
-      { enquiry: { id: enquiryId, status, version: nextVersion, deliveryState } },
+      { enquiry: { id: enquiryId, status, version: nextVersion } },
       { headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" } },
     );
   } catch {

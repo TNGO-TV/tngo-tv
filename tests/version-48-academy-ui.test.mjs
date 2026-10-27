@@ -26,7 +26,7 @@ const academyPages = [
   "../app/academy/page.tsx", "../app/academy/_ui/channel-page.tsx", "../app/academy/_ui/media.tsx", "../app/academy/_ui/academy-nav.tsx",
   "../app/academy/teach/page.tsx", "../app/academy/teach/teach-sign-up-form.tsx", "../app/academy/teach/onboarding/teach-onboarding.tsx",
   "../app/academy/teach/onboarding/[step]/page.tsx", "../app/academy/library/page.tsx", "../app/academy/courses/[slug]/page.tsx",
-  "../app/academy/upcoming/[slug]/page.tsx", "../app/academy/learn/[courseId]/page.tsx", "../app/academy/learn/[courseId]/learner-course-experience.tsx",
+  "../app/academy/upcoming/[slug]/page.tsx", "../app/academy/learn/[courseId]/page.tsx",
   "../app/academy/course-paywall.tsx", "../app/academy/checkout/[orderId]/status.tsx", "../app/academy/course-preview/structure-preview.tsx",
 ];
 
@@ -101,9 +101,8 @@ test("learner library requires identity and shows only account-backed enrollment
 });
 
 test("Academy keeps marketing disclosures and imagery provenance explicit", async () => {
-  const [publicData, courseStudio, partnerPlacement, css, ui] = await Promise.all([
+  const [publicData, partnerPlacement, css, ui] = await Promise.all([
     read("../lib/server/academy-public.ts"),
-    read("../app/course-studio/course-studio.tsx"),
     read("../app/homepage-partner-slot.tsx"),
     read("../app/academy/academy.css"),
     read("../app/academy/_ui/academy-ui.css"),
@@ -111,7 +110,6 @@ test("Academy keeps marketing disclosures and imagery provenance explicit", asyn
   const academySource = [(await Promise.all(academyPages.map(read))).join("\n"), css, ui].join("\n");
   assert.doesNotMatch(academySource, /href="\/channel-studio"/);
   assert.match(publicData, /opportunity\.status = 'open'/);
-  assert.match(courseStudio, /Sponsorship never purchases curriculum approval, a rating or editorial featuring\./);
   assert.match(partnerPlacement, /return "TNGO house message"/);
   assert.match(partnerPlacement, /return `Presented by \$\{message\.partnerName\}`/);
   assert.match(partnerPlacement, /return `Partner message · \$\{message\.partnerName\}`/);
@@ -120,21 +118,3 @@ test("Academy keeps marketing disclosures and imagery provenance explicit", asyn
   assert.deepEqual([...new Set(literalSources)], []);
 });
 
-test("Course Studio exposes controls only at the role enforced for that course", async () => {
-  const [session, studio] = await Promise.all([
-    read("../app/api/academy-studio/session/route.ts"),
-    read("../app/course-studio/course-studio.tsx"),
-  ]);
-
-  assert.match(session, /role: courseRole\(/);
-  assert.match(
-    session,
-    /channels\.find\(\(channel\) => channel\.id === instructorChannelId\)\?\.role/,
-  );
-  assert.match(studio, /role: ChannelRole/);
-  assert.match(studio, /const canEdit = selected \? roleCanEdit\(selected\.role\) : false/);
-  assert.match(studio, /const canSubmit = roleCanSubmit\(selected\.role\)/);
-  assert.match(studio, /selected\.status === "draft" && canEdit/);
-  assert.match(studio, /data\.isOwner && <form className="csPanel csForm" onSubmit=\{create\}>/);
-  assert.match(studio, /data\.isOwner && item\.status === "draft"/);
-});

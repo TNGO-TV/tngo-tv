@@ -374,7 +374,7 @@ export function OfficialMediaLibrary({
         </div>
         <div className="officialLibraryCount" aria-label="Official channel media totals">
           <strong>{library ? videos.filter(isPlaybackReady).length : "—"}</strong><span>Films available</span>
-          {videos.some(item => !isPlaybackReady(item)) && <><strong>{videos.filter(item => !isPlaybackReady(item)).length}</strong><span>Coming soon</span></>}
+          {videos.some(item => !isPlaybackReady(item)) && <><strong>{videos.filter(item => !isPlaybackReady(item)).length}</strong><span>Processing</span></>}
           {Boolean(library?.counts.images) && <><strong>{library?.counts.images}</strong><span>Photographs</span></>}
         </div>
       </div>}
@@ -413,7 +413,7 @@ export function OfficialMediaLibrary({
                   {artwork ? <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
                   {playbackReady
                     ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
-                    : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Coming soon</em></span>}
+                    : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Processing</em></span>}
                 </>
               );
               return (
@@ -443,7 +443,7 @@ export function OfficialMediaLibrary({
                         <button type="button" disabled={!isPlaybackReady(variant)} onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}{!isPlaybackReady(variant) ? " — unavailable" : ""}</button>
                       </li>)}</ul>
                     </details>}
-                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Coming soon"}</small>
+                    <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Processing"}</small>
                   </div>
                 </article>
               );
@@ -670,7 +670,7 @@ function FormatRow({
             </article>
           );
         })}
-        {Array.from({ length: placeholders }, (_, index) => <BrandRowPlaceholder key={`placeholder-${index}`} />)}
+        {Array.from({ length: placeholders }, (_, index) => <BrandRowPlaceholder key={`placeholder-${index}`} kind={kind === "films" ? "film" : "story"} />)}
       </div>
     </section>
   );
@@ -711,9 +711,9 @@ function RowArtwork({ item, ratio, alt }: { item: MediaItem; ratio: number; alt:
   return <img key={sources[attempt]} ref={check} src={sources[attempt]} alt={alt} loading="lazy" data-fits={fits ? "true" : "false"} onLoad={(event) => check(event.currentTarget)} onError={next} />;
 }
 
-/** A neutral tile at the row's aspect ratio. It stands in for media that has not arrived; it carries no title or image. */
-export function BrandRowPlaceholder() {
-  return <div className="brandRowTile brandRowTile--placeholder" aria-hidden="true"><div className="brandRowMedia" /></div>;
+/** A tile at the row's Figma shape with its Figma label. It stands in for media that has not arrived. */
+export function BrandRowPlaceholder({ kind = "film" }: { kind?: "film" | "story" | "flare" }) {
+  return <div className="brandRowTile brandRowTile--placeholder"><div className="brandRowMedia" data-placeholder-kind={kind}></div></div>;
 }
 
 function PlayerIcon({ name }: { name: "play" | "pause" | "sound" | "muted" | "full" | "exit" }) {

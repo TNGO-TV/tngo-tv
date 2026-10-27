@@ -67,7 +67,7 @@ function editorialInsert({
   status = "draft",
 } = {}) {
   const approval = status === "approved"
-    ? "'owner@tngotv.com', '2026-09-01T12:00:00.000Z'"
+    ? "'owner@tngo.tv', '2026-09-01T12:00:00.000Z'"
     : "NULL, NULL";
   return `
     INSERT INTO official_channel_media_editorial_versions
@@ -78,7 +78,7 @@ function editorialInsert({
       ('${id}', '${mediaId}', ${version}, '${title.replaceAll("'", "''")}',
        '${synopsis.replaceAll("'", "''")}', '${section.replaceAll("'", "''")}',
        ${order}, '${artwork}', 'Brand-supplied channel artwork', '${status}',
-       'owner@tngotv.com', ${approval});
+       'owner@tngo.tv', ${approval});
   `;
 }
 
@@ -103,7 +103,7 @@ test("Version 35 installs an idempotent append-only editorial journal with brand
       /editorial (?:media must be a founding verified brand film|artwork must belong to the film brand)/,
     );
     assert.throws(
-      () => db.exec(editorialInsert({ id: "editorial_bad_approval", version: 2, status: "approved" }).replace("'owner@tngotv.com', '2026-09-01T12:00:00.000Z'", "NULL, NULL")),
+      () => db.exec(editorialInsert({ id: "editorial_bad_approval", version: 2, status: "approved" }).replace("'owner@tngo.tv', '2026-09-01T12:00:00.000Z'", "NULL, NULL")),
       /official_media_editorial_approval_check/,
     );
     db.exec("DELETE FROM official_channel_media WHERE id = 'official_media_pof_review_0001'");

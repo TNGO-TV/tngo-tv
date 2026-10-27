@@ -1,5 +1,5 @@
 // /news index: Figma page 05 News structure with correctly sized empty media tiles
-// when stories are missing. Homepage HomeNewsSection stays hide-empty (TNGO 1).
+// when stories are missing. News is never hidden (owner, 27 Oct).
 import {
   HOME_NEWS_CATEGORIES,
   HOME_NEWS_ROW_SIZE,
@@ -12,14 +12,14 @@ import { RowHeading } from "../editorial/public-shell";
 import "./news-placecards.css";
 
 function MediaPlacecard() {
-  return <span className="edMedia edPlacecard" aria-hidden="true" />;
+  return <span className="edMedia edPlacecard" data-placeholder-kind="image" />;
 }
 
 function TitleBars({ short = false }: { short?: boolean }) {
   return (
     <span className="edPlacecardCopy" aria-hidden="true">
-      <span className="edPlacecardBar edPlacecardBarTitle" />
-      {!short && <span className="edPlacecardBar edPlacecardBarMeta" />}
+      <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
+      {!short && <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>}
     </span>
   );
 }

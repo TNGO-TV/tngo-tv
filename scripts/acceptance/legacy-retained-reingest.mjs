@@ -35,7 +35,7 @@ p=Path(sys.argv[1]);print(json.dumps(m.verify_original_custody(json.loads((p/'da
    const ranges=await f.load("lib/server/r2-range.ts",{apiError});const source=await f.load("app/api/internal/stream-source/[assetId]/route.ts",{...f.signer,...ranges,getD1:()=>f.db,getMediaBucket:()=>f.bucket,apiError});
    const response=await source.GET(new Request(url),{params:Promise.resolve({assetId:f.assetId})});assert.equal(response.status,200);
    const delivered=Buffer.from(await response.arrayBuffer());assert.deepEqual(delivered,restored);providerInputHash=await digest(delivered);await writeFile(path.join(output,"provider-input.mp4"),delivered,{mode:0o600});
-   video={uid:"b".repeat(32),creator:"tngo-org_tngo",meta:{name:"tngo:"+asset,tngoAssetId:asset,tngoAttempt:1},requireSignedURLs:true,allowedOrigins:["tngo.tv","tngotv.com","tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:"inprogress"}};
+   video={uid:"b".repeat(32),creator:"tngo-org_tngo",meta:{name:"tngo:"+asset,tngoAssetId:asset,tngoAttempt:1},requireSignedURLs:true,allowedOrigins:["tngo.tv","tngo.tv","tngo-tv.zenas-capetown.chatgpt.site"],readyToStream:false,status:{state:"inprogress"}};
    throw Error("synthetic lost reply after exact source fetch");
   }});
  const request=()=>new Request("https://tngo.tv/api/studio/media-processing/job_fixture/submit",{method:"POST",headers:{origin:"https://tngo.tv"}}),ctx={params:Promise.resolve({jobId:"job_fixture"})};

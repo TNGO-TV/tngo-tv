@@ -6,3 +6,21 @@
 .socialComposerFields{border:0;padding:0 0 96px;margin:0;min-width:0}.socialComposerFields [hidden]{display:none!important}
 
 .socialShell [aria-disabled=true]{opacity:.5;cursor:default}
+
+.socialEmptyTile{aspect-ratio:4/5;background:var(--panel);border-radius:10px;display:grid;place-items:center;width:100%}.socialEmptyTile.story{aspect-ratio:9/16}.socialEmptyTile img{width:32px;height:32px;object-fit:contain}.socialStories{gap:24px;margin-top:32px}.socialStoryTile{flex:0 0 calc((100% - 96px)/5);min-width:0;display:flex;flex-direction:column;gap:12px}.socialStoryTile>a{display:flex;flex-direction:column;gap:12px}.socialStoryTile>a>img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:fill;border-radius:10px}.socialFeed{gap:24px}@media(min-width:1920px){.socialFeed{grid-template-columns:repeat(3,minmax(0,1fr))}.socialStoryTile{flex-basis:calc((100% - 120px)/6)}}@media(max-width:767px){.socialShell h1{font-size:32px}.socialStoryTile{flex-basis:100%;scroll-snap-align:start}.socialFeed>.socialEmptyTile{flex:0 0 100%}}
+
+.socialEmptyTile.film{aspect-ratio:16/9}.socialEmptyFeed>.socialEmptyTile:nth-child(3),.socialEmptyStory:nth-child(6){display:none}@media(min-width:1920px){.socialEmptyFeed>.socialEmptyTile:nth-child(3){display:grid}.socialEmptyStory:nth-child(6){display:flex}}
+
+.socialFollowControls{padding:0;background:transparent}.socialBio{min-height:48px;padding:12px;background:var(--panel)}.socialBio p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.socialProfileMedia,.socialCourseEmptyRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:32px}.socialProfileMedia>a{display:flex;flex-direction:column;gap:12px;min-width:0}.socialProfileMedia img{width:100%;aspect-ratio:16/9;object-fit:fill;border-radius:10px}.socialProfileMedia.stories{grid-template-columns:repeat(5,minmax(0,1fr))}.socialProfileMedia.stories img{aspect-ratio:9/16}.socialProfileMedia strong{font:700 18px/1.25 var(--body);overflow-wrap:anywhere}@media(max-width:767px){.socialProfileMedia,.socialCourseEmptyRow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.socialProfileMedia>*,.socialCourseEmptyRow>*{flex:0 0 100%;scroll-snap-align:start}}
+
+.socialProfileMedia{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);overflow-x:auto;scroll-snap-type:x mandatory}.socialProfileMedia>*{scroll-snap-align:start}.socialProfileMedia.stories{grid-template-columns:none;grid-auto-columns:calc((100% - 96px)/5)}@media(min-width:1920px){.socialProfileMedia.stories{grid-auto-columns:calc((100% - 120px)/6)}}@media(max-width:767px){.socialProfileMedia{display:grid;grid-auto-columns:100%}.socialProfileMedia.stories{grid-auto-columns:100%}}
+
+.socialCourses .taTile:not(:has(.taMedia))::before{content:'';display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:var(--panel) url('/branding/tngo-icon.png') center/32px 32px no-repeat}
+
+.socialFlare>.socialCaption{min-height:48px;padding:4px 12px;background:var(--panel);line-height:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.socialFlare[data-detail=true]>.socialCaption{display:block;overflow:visible}
+
+.socialAccountIcon{display:block;flex:0 0 24px;width:24px;height:24px;background:currentColor;mask:url('/social/icons/account.svg') center/contain no-repeat}
+.socialWarning{border:1px solid var(--accent);border-radius:10px;padding:20px;background:var(--panel)}
+.socialShell .socialNavIcon{display:block;width:24px;height:24px;background:currentColor;mask-size:contain;mask-repeat:no-repeat;mask-position:center}.socialFlip[open]{gap:24px}.socialPublish{padding-bottom:max(24px,env(safe-area-inset-bottom))}@media(max-width:767px){.socialBottom{height:calc(76px + env(safe-area-inset-bottom));padding-bottom:calc(12px + env(safe-area-inset-bottom))}.socialPublish{bottom:calc(76px + env(safe-area-inset-bottom));padding:20px}.socialFlip{margin:auto 0 0;width:100%;max-width:none;max-height:calc(100dvh - 64px);border-radius:24px 24px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}}
+
+.socialThumb{position:relative}.socialThumb img{position:absolute;left:50%;top:50%;max-width:none;object-fit:fill}

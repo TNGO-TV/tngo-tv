@@ -267,7 +267,6 @@ export default function TelevisionPage() {
     ["/watch", "Watch"],
     ["/academy", "Academy"],
     ["/news", "News"],
-    ["/shop", "Shop"],
   ] as const;
 
   return (

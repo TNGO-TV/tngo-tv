@@ -1,7 +1,0 @@
-Executed from /srv/ammosync/workspaces/tngo-next15-commerce-odoo-20261008 on the VPS:
-TMPDIR=$PWD/.sites-runtime/tmp node --test tests/advertising-accounting.integration.test.mjs tests/advertising-native-transport.test.mjs
-TMPDIR=$PWD/.sites-runtime/tmp npx tsc --noEmit --incremental false
-TMPDIR=$PWD/.sites-runtime/tmp npx eslint app/advertising-accounting-panel.tsx app/account/advertising/page.tsx app/studio/partners/accounting/page.tsx app/api/account/advertising/route.ts app/api/studio/advertising-accounting/route.ts lib/domain/advertising-accounting.ts lib/server/advertising-accounting.ts lib/server/advertising-accounting-http.ts lib/server/advertising-accounting-backend.ts lib/server/odoo-advertising-reader.ts lib/server/odoo-advertising-transport.ts tests/advertising-accounting.integration.test.mjs tests/advertising-native-transport.test.mjs tests/support/advertising-accounting-fixture.mjs scripts/acceptance/advertising-accounting-browser.mjs
-TMPDIR=$PWD/.sites-runtime/tmp npx eslint lib/server/advertising-accounting.ts tests/advertising-accounting.integration.test.mjs scripts/acceptance/advertising-accounting-browser.mjs
-TMPDIR=$PWD/.sites-runtime/tmp npm run build
-TMPDIR=$PWD/.sites-runtime/tmp TNGO_PLAYWRIGHT_MODULE=/srv/ammosync/workspaces/tngo-next15-integration-20261008/.sites-runtime/browser-tools/node_modules/playwright/index.mjs TNGO_CHROMIUM_PATH=/home/ammosync/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell node scripts/acceptance/advertising-accounting-browser.mjs

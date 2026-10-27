@@ -117,7 +117,7 @@ async function fullDatabase() {
 function seedDestination(db) {
   db.prepare("INSERT OR IGNORE INTO organizations (id,slug,name,kind,status,version,created_at,updated_at) VALUES ('org_tngo','tngo','TNGO','platform','active',1,'now','now')").run();
   db.prepare("INSERT OR IGNORE INTO channels (id,organization_id,slug,name,description,channel_type,verification_status,publishing_status,version,created_at,updated_at) VALUES ('channel_tngo_originals','org_tngo','tngo-originals','TNGO Originals','','platform','verified','active',1,'now','now')").run();
-  db.prepare("INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_email,role,status,created_at) VALUES ('membership_broadcast_owner','org_tngo','broadcast-owner@tngotv.com','platform_owner','active','now')").run();
+  db.prepare("INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_email,role,status,created_at) VALUES ('membership_broadcast_owner','org_tngo','broadcast-owner@tngo.tv','platform_owner','active','now')").run();
   const owner = db.prepare("SELECT user_email AS email FROM organization_memberships WHERE organization_id='org_tngo' AND status='active' AND role IN ('owner','platform_owner') LIMIT 1").get();
   assert.ok(owner);
   const id = "broadcast_destination_00000000-0000-0000-0000-000000000001";

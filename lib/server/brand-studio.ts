@@ -12,6 +12,7 @@ export type BrandStudioChannel = {
   channelType: string;
   verificationStatus: string;
   publishingStatus: string;
+  trustedPublisher?: number;
   role: BrandStudioRole;
 };
 
@@ -107,7 +108,7 @@ export async function brandStudioAccessForEmail(
       .prepare(`
           SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
                  c.verification_status AS verificationStatus,
-                 c.publishing_status AS publishingStatus
+                 c.publishing_status AS publishingStatus, c.trusted_publisher AS trustedPublisher
           FROM channels c
           JOIN channel_studio_workspaces workspace
             ON workspace.channel_id = c.id
@@ -130,7 +131,7 @@ export async function brandStudioAccessForEmail(
       .prepare(`
           SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
                  c.verification_status AS verificationStatus,
-                 c.publishing_status AS publishingStatus, cm.role
+                 c.publishing_status AS publishingStatus, c.trusted_publisher AS trustedPublisher, cm.role
           FROM channel_memberships cm
           JOIN channels c
             ON c.id = cm.channel_id

@@ -29,12 +29,10 @@ export function Tile({ item, priority = false }: { item: WatchTile; priority?: b
 
 /** Grey Figma placecard — infrastructure placeholder, not brand media or invented copy. */
 export function PlaceTile({ kind }: { kind: TileKind }) {
-  return <div className={`wxTile wxTile-${kind} wxTile-placecard`} data-placecard="true" aria-hidden="true">
-    <span className={`wxMedia wxMedia-${kind}`}>
-      <span className={`wxBadge wxBadge-${kind === "flare" ? "image" : "video"}`}>{kind === "flare" ? "IMAGE" : "▶ VIDEO"}</span>
-      <span className="wxPlaceSize">{PLACECARD_SIZE[kind]}</span>
+  return <div className={`wxTile wxTile-${kind} wxTile-placecard`} data-placecard="true">
+    <span className={`wxMedia wxMedia-${kind}`} data-placeholder-kind={kind}>
+      
     </span>
-    <strong className="wxTitle">Title</strong><span className="wxMeta">Label</span>
   </div>;
 }
 
@@ -59,9 +57,9 @@ export function Rail({ id, films = [], items, kind, priority = false }: {
   </ul>;
 }
 
-export function Section({ heading, more, children }: { heading: "Films" | "Stories" | "Flares"; more?: string; children: ReactNode }) {
-  return <section className="wxSection" id={`watch-${heading.toLowerCase()}`} aria-label={heading}>
-    <div className="wxHead"><h2>{heading}</h2>{more ? <Link prefetch={false} className="wxMore" href={more} aria-label={`More ${heading.toLowerCase()}`} data-tv-focus="">More</Link> : null}</div>
+export function Section({ heading, more, children }: { heading: "Films" | "Stories" | "Flares" | "Continue watching"; more?: string; children: ReactNode }) {
+  return <section className="wxSection" id={`watch-${heading.toLowerCase().replaceAll(' ','-')}`} aria-label={heading}>
+    <div className="wxHead"><h2>{heading}</h2>{more ? <Link prefetch={false} className="wxMore" href={more} aria-label={`More ${heading.toLowerCase().replaceAll(' ','-')}`} data-tv-focus="">More</Link> : null}</div>
     {children}
   </section>;
 }

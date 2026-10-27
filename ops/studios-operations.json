@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "siteId": "appgprj_6a8c3d1418188191a3467d4d3b44d2b5",
-  "origin": "https://tngotv.com",
+  "origin": "https://tngo.tv",
   "recovery": {
     "timer": "tngo-media-recovery.timer",
     "healthTimer": "tngo-media-recovery-health.timer",

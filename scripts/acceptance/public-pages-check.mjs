@@ -4,10 +4,10 @@
 import { chromium } from "playwright";
 import { readFile } from "node:fs/promises";
 const SITE = new URL(process.argv[2] ?? "https://tngo.tv").origin;
-if (!["https://tngotv.com", "https://tngo.tv"].includes(SITE)) throw new Error("tngotv.com or tngo.tv only");
+if (!["https://tngo.tv"].includes(SITE)) throw new Error("tngo.tv only");
 const baseline = process.argv[3] ? JSON.parse(await readFile(process.argv[3], "utf8")).pages ?? {} : {};
 const PAGES = ["/", "/brands", "/brands/pof-usa", "/brands/hardy-rifles", "/brands/archon-firearms", "/brands/grayboe-rifle-stocks",
-  "/brand-channel-guide", "/creators", "/academy", "/shop", "/watch", "/advertise", "/enquire", "/sign-in", "/sign-up", "/legal/privacy", "/demo", "/demo/brand"];
+  "/brand-channel-guide", "/creators", "/academy", "/watch", "/advertise", "/enquire", "/sign-in", "/sign-up", "/legal/privacy",];
 const browser = await chromium.launch();
 const pages = {}, problems = [];
 try {

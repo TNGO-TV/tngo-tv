@@ -1,7 +1,0 @@
-{
-  "base": "2ae26f2",
-  "files": {
-    "lib/server/creator-native-posting-transport.ts": "46f320939e9fe66808c12773e36e5603e31bc03edd33e904622ed172c47fffc3",
-    "integrations/odoo/online/tngo_creator_billing_online/actions/post_invoice.xml": "5f763b76681612e6a0d82727db094caec57bd86648c35ed64dee46227a673185"
-  }
-}

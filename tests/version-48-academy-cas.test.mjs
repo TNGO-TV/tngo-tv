@@ -208,7 +208,7 @@ test("course resource edits persist through the actual route and enter the revie
   });
   const workflow = await load("lib/server/academy-workflow.ts", { getD1: () => db });
   const brief = { title: "Course resources", shortDescription: "A complete course description for this fixture.", description: "Fixture only", outcomes: [], audience: "Fixture audience", prerequisites: "Prior enrollment", level: "all_levels", accessModel: "free", priceMinor: 0, currency: "USD", estimatedDurationMinutes: 10 };
-  async function edit(input) { return route.PATCH(new Request("https://tngotv.com/api/academy-studio/courses/course_cas", { method: "PATCH", body: JSON.stringify({ ...brief, ...input }) }), { params: Promise.resolve({ courseId: "course_cas" }) }); }
+  async function edit(input) { return route.PATCH(new Request("https://tngo.tv/api/academy-studio/courses/course_cas", { method: "PATCH", body: JSON.stringify({ ...brief, ...input }) }), { params: Promise.resolve({ courseId: "course_cas" }) }); }
   try {
     const initial = await workflow.academyWorkflowSnapshot("course_cas", db);
     assert.equal("essentials" in initial.course, false, "empty fields preserve legacy snapshot shape");

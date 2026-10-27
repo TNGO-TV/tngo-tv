@@ -66,7 +66,7 @@ function runInsert() {
       (id, organization_id, manifest_sha256, status, total_items, total_bytes,
        automatic_publish, automatic_syndication, started_by)
     VALUES ('drive_transfer_test', 'org_tngo', '${"a".repeat(64)}', 'running',
-            1, 9000000, 0, 0, 'owner@tngotv.com');
+            1, 9000000, 0, 0, 'owner@tngo.tv');
   `;
 }
 
@@ -244,12 +244,12 @@ test("Drive OAuth tokens are append-only and OAuth state consumption is one-way"
          iv, aad_sha256, ciphertext, created_by)
       VALUES ('drive_secret_test', 'org_tngo', 'drive_connection_founding_library_v1',
               'oauth_token_bundle', 1, 'salt', 'iv', '${"d".repeat(64)}',
-              'sealed', 'owner@tngotv.com');
+              'sealed', 'owner@tngo.tv');
       INSERT INTO drive_transfer_oauth_states
         (id, organization_id, connection_id, state_sha256, initiated_by, status,
          expires_at)
       VALUES ('drive_oauth_test', 'org_tngo', 'drive_connection_founding_library_v1',
-              '${"e".repeat(64)}', 'owner@tngotv.com', 'pending', '2099-01-01T00:00:00.000Z');
+              '${"e".repeat(64)}', 'owner@tngo.tv', 'pending', '2099-01-01T00:00:00.000Z');
     `);
     assert.throws(
       () => db.exec("UPDATE drive_transfer_secret_versions SET ciphertext = 'changed' WHERE id = 'drive_secret_test'"),

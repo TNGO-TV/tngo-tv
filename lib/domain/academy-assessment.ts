@@ -1,4 +1,4 @@
-/** Versioned native Odoo contract. No grades/policies are stored in TNGO. */
+/** Versioned assessment contract. */
 export const quizKinds = ['single', 'multiple', 'true_false', 'tap_image', 'ordering', 'checkpoint'] as const;
 export type QuizKind = typeof quizKinds[number];
 export type QuizAnswer = { questionId: number; answerIds?: number[]; point?: { x: number; y: number } };

@@ -15,13 +15,33 @@ type SchemaEntry = {type:string;name:string;tbl_name:string;sql:string|null};
 type ColumnInfo = {name:string;type:string;pk:number;hidden:number};
 const CONFIGURATION_KEYS = new Set(['CLERK_PUBLISHABLE_KEY','CLERK_SECRET_KEY','CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_STREAM_API_TOKEN','CLOUDFLARE_STREAM_CUSTOMER_CODE','CLOUDFLARE_STREAM_WEBHOOK_SECRET','GOOGLE_DRIVE_OAUTH_CLIENT_ID','GOOGLE_DRIVE_OAUTH_CLIENT_SECRET','SOCIAL_DISPATCH_ENABLED','STRIPE_TEST_CHECKOUT_ENABLED','STRIPE_TEST_SECRET_KEY','STRIPE_TEST_WEBHOOK_SECRET','TNGO_BOOTSTRAP_OWNER_EMAIL','TNGO_CLERK_ENABLED','TNGO_CLERK_OWNER_USER_ID','TNGO_MEDIA_RECOVERY_TOKEN','TNGO_MEDIA_SOURCE_SIGNING_SECRET','TNGO_SOCIAL_TOKEN_KEK_V1']);
 
+const FTS5_SHADOWS=['_data','_idx','_docsize','_config'];
+/**
+ * External-content FTS5 indexes hold no original data: they are rebuilt from their content table on restore.
+ * Any other virtual table (or an FTS5 index that stores its own content) still requires a provider snapshot.
+ */
+export function derivedIndexes(schema:SchemaEntry[]):{indexes:{name:string;content:string}[];tables:Set<string>}|null {
+  const indexes:{name:string;content:string}[]=[],tables=new Set<string>();
+  for(const entry of schema){
+    if(entry.type!=='table'||!/CREATE\s+VIRTUAL\s+TABLE/i.test(entry.sql||''))continue;
+    const match=/USING\s+fts5\s*\(([\s\S]*)\)\s*$/i.exec(entry.sql||'');
+    const content=match&&/(?:^|,)\s*content\s*=\s*'([A-Za-z_][A-Za-z0-9_]*)'/i.exec(match[1]);
+    if(!content||!schema.some(s=>s.type==='table'&&s.name===content[1]&&!/VIRTUAL/i.test(s.sql||'')))return null;
+    indexes.push({name:entry.name,content:content[1]});tables.add(entry.name);
+    for(const suffix of FTS5_SHADOWS)tables.add(entry.name+suffix);
+  }
+  return {indexes,tables};
+}
+
 async function databaseSnapshot(database:D1Database) {
   const session=database.withSession('first-primary');
   const before=await session.prepare(SCHEMA_SQL).all<SchemaEntry>();
   if(!before.success) throw Error('Schema unavailable');
   const applicationSchema=before.results.filter(s=>!s.name.toLowerCase().startsWith('_cf_')&&!s.tbl_name.toLowerCase().startsWith('_cf_'));
-  const tableSchema=applicationSchema.filter(s=>s.type==='table'&&(s.name==='sqlite_sequence'||!s.name.startsWith('sqlite_')));
-  if(tableSchema.length>200||tableSchema.some(s=>/CREATE\s+VIRTUAL\s+TABLE/i.test(s.sql||'')))return reply({error:'Schema requires provider snapshot'},422);
+  const derived=derivedIndexes(applicationSchema);
+  if(derived===null)return reply({error:'Schema requires provider snapshot'},422);
+  const tableSchema=applicationSchema.filter(s=>s.type==='table'&&(s.name==='sqlite_sequence'||!s.name.startsWith('sqlite_'))&&!derived.tables.has(s.name));
+  if(tableSchema.length>200)return reply({error:'Schema requires provider snapshot'},422);
   const info=await session.prepare("SELECT m.name AS table_name,p.name,p.type,p.pk,p.hidden FROM sqlite_schema m JOIN pragma_table_xinfo(m.name) p WHERE m.type='table' AND substr(lower(m.name),1,4)!='_cf_' ORDER BY m.name,p.cid").all<ColumnInfo & {table_name:string}>();
   if(!info.success)throw Error('Columns unavailable');
   const tables=tableSchema.map(s=>{
@@ -56,7 +76,7 @@ async function databaseSnapshot(database:D1Database) {
     if(record.payload===null||total>20000||totalBytes>8388608)return reply({error:'Snapshot exceeds bounded export capacity',group_bytes:record.bytes,group_limit:budget,total_rows:total,total_bytes:totalBytes},422);
     for(const [index,parts] of JSON.parse(record.payload) as [number,unknown[][]][])tables[index].rows.push(parts.flat());
   }
-  return reply({format:'sqlite-typed-cells-v2',captured_at:new Date().toISOString(),schema:applicationSchema,tables,excluded_provider_internal:before.results.filter(s=>s.name.toLowerCase().startsWith('_cf_')).map(s=>s.name)});
+  return reply({format:'sqlite-typed-cells-v2',captured_at:new Date().toISOString(),schema:applicationSchema,tables,excluded_provider_internal:before.results.filter(s=>s.name.toLowerCase().startsWith('_cf_')).map(s=>s.name),derived_indexes:derived.indexes});
 }
 
 export async function ownerBackup(request:Request,env:OwnerBackupEnv):Promise<Response|null> {

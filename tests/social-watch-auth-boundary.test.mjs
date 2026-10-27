@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import { load } from './helpers/studios-fixture.mjs';
 
-const origin = 'https://tngotv.com';
+const origin = 'https://tngo.tv';
 const env = {
   CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from('fixture.clerk.accounts.dev$').toString('base64')}`,
   CLERK_SECRET_KEY: 'sk_test_localfixtureonly', TNGO_CLERK_ENABLED: 'true', TNGO_ENVIRONMENT: 'test',

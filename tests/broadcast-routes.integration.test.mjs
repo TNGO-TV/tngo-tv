@@ -12,7 +12,7 @@ import {createBroadcastCaptureClient} from "../scripts/lib/broadcast-capture-cli
 import {executeSupervisedBroadcastCapture} from "../scripts/lib/broadcast-capture-executor.mjs";
 import ts from "typescript";
 
-const OWNER = "broadcast-owner@tngotv.com";
+const OWNER = "broadcast-owner@tngo.tv";
 const INPUT_UID = "a".repeat(32);
 
 class D1Statement {
@@ -118,10 +118,10 @@ async function socialRouteDependencies(db) {
 }
 
 function jsonRequest(pathname, body, options = {}) {
-  return new Request(`https://tngotv.com${pathname}`, {
+  return new Request(`https://tngo.tv${pathname}`, {
     method: options.method ?? "POST",
     headers: {
-      origin: options.origin ?? "https://tngotv.com",
+      origin: options.origin ?? "https://tngo.tv",
       "content-type": options.contentType ?? "application/json",
       "x-test-owner": options.owner === false ? "" : OWNER,
       ...(options.headers ?? {}),
@@ -200,7 +200,7 @@ test("canonical audit exception stays owner-only and initializer batches roll ba
 test("audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact", async () => {
   const db = await migratedDatabase();
   const audit = await loadRealChannelAudit(db);
-  const request = new Request("https://tngotv.com/api/studio/broadcasts", { headers: { "x-request-id": "audit-scope" } });
+  const request = new Request("https://tngo.tv/api/studio/broadcasts", { headers: { "x-request-id": "audit-scope" } });
   await assert.rejects((await audit(db, { actor: OWNER, actorRole: "owner", channelId: "channel_tngo_originals", action: "academy.course.published", entityType: "channel", entityId: "channel_tngo_originals", request })).run(), /tenant or workspace mismatch/);
 
   db.raw.prepare("INSERT INTO channels (id,organization_id,slug,name,description,channel_type,verification_status,publishing_status,version,created_at,updated_at) VALUES ('channel_workspace_test','org_tngo','workspace-test','Workspace Test','','manufacturer','verified','active',1,'now','now')").run();
@@ -319,7 +319,7 @@ for (const captureEnabled of [false,true]) for (const destinationCount of [1, 2]
     const bridge=await load("lib/server/broadcast-capture-bridge.ts",{...coordinator,...storage,...cryptoHelpers});
     control=await load("lib/server/broadcast-capture-control.ts",{...bridge,...cryptoHelpers,startBroadcast:dependencies.startBroadcast,stopAndVerifyBroadcast:dependencies.stopAndVerifyBroadcast});
     Object.assign(dependencies,control);
-    captureRoute=await load("app/api/internal/broadcast-capture/route.ts",{...dependencies,...bridge,...control,...await load("lib/server/odoo-bridge-body.ts"),...await load("lib/server/media-recovery-auth.ts",{timingSafeEqual})});
+    captureRoute=await load("app/api/internal/broadcast-capture/route.ts",{...dependencies,...bridge,...control,...await load("lib/server/json-body.ts"),...await load("lib/server/media-recovery-auth.ts",{timingSafeEqual})});
     spoolRoot=await mkdtemp(path.join(tmpdir(),"tngo-route-capture-"));t.after(()=>rm(spoolRoot,{recursive:true,force:true}));
   }
   const collection = await loadRoute("app/api/studio/broadcasts/route.ts", dependencies);
@@ -330,7 +330,7 @@ for (const captureEnabled of [false,true]) for (const destinationCount of [1, 2]
 
   const unauthenticated = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { owner: false }));
   assert.equal(unauthenticated.status, 401);
-  const unauthenticatedList = await collection.GET(new Request("https://tngotv.com/api/studio/broadcasts"));
+  const unauthenticatedList = await collection.GET(new Request("https://tngo.tv/api/studio/broadcasts"));
   assert.equal(unauthenticatedList.status, 401);
   const crossOrigin = await collection.POST(jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { origin: "https://example.com" }));
   assert.equal(crossOrigin.status, 403);
@@ -364,7 +364,7 @@ for (const captureEnabled of [false,true]) for (const destinationCount of [1, 2]
   const destination = (await body(response)).destination;
   const publicDestination = await db.prepare("SELECT rtmps_url_redacted AS endpoint,status FROM broadcast_destinations WHERE id=?").bind(destination.id).first();
   assert.deepEqual({ ...publicDestination }, { endpoint: "rtmps://a.rtmps.youtube.com/…", status: "disabled" });
-  const ownerList = await collection.GET(new Request("https://tngotv.com/api/studio/broadcasts", { headers: { "x-test-owner": OWNER } }));
+  const ownerList = await collection.GET(new Request("https://tngo.tv/api/studio/broadcasts", { headers: { "x-test-owner": OWNER } }));
   assert.equal(ownerList.status, 200);
   assert.doesNotMatch(JSON.stringify(await body(ownerList)), /private-key|private-ingest|ciphertext/i);
 
@@ -427,7 +427,7 @@ for (const captureEnabled of [false,true]) for (const destinationCount of [1, 2]
   }
   assert.equal(event.status, "forwarding");
 
-  const reservedRevoke = await revoke.DELETE(new Request(`https://tngotv.com/api/studio/broadcasts/destinations/${destination.id}?version=${destination.version}`, { method: "DELETE", headers: { origin: "https://tngotv.com", "x-test-owner": OWNER, "idempotency-key": "revoke_reserved_0001" } }), { params: Promise.resolve({ destinationId: destination.id }) });
+  const reservedRevoke = await revoke.DELETE(new Request(`https://tngo.tv/api/studio/broadcasts/destinations/${destination.id}?version=${destination.version}`, { method: "DELETE", headers: { origin: "https://tngo.tv", "x-test-owner": OWNER, "idempotency-key": "revoke_reserved_0001" } }), { params: Promise.resolve({ destinationId: destination.id }) });
   assert.equal(reservedRevoke.status, 409);
 
   failStopVerification = true;
@@ -447,7 +447,7 @@ for (const captureEnabled of [false,true]) for (const destinationCount of [1, 2]
   assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM broadcast_destinations WHERE active_event_id=? OR active_operation_key IS NOT NULL").bind(eventId).first()).n, 0);
   for (const id of destinationIds.slice(1)) {
     const {version} = await db.prepare("SELECT version FROM broadcast_destinations WHERE id=?").bind(id).first();
-    const removed = await revoke.DELETE(new Request(`https://tngotv.com/api/studio/broadcasts/destinations/${id}?version=${version}`, {method:"DELETE",headers:{origin:"https://tngotv.com","x-test-owner":OWNER,"idempotency-key":"revoke_extra_destination"}}),{params:Promise.resolve({destinationId:id})});
+    const removed = await revoke.DELETE(new Request(`https://tngo.tv/api/studio/broadcasts/destinations/${id}?version=${version}`, {method:"DELETE",headers:{origin:"https://tngo.tv","x-test-owner":OWNER,"idempotency-key":"revoke_extra_destination"}}),{params:Promise.resolve({destinationId:id})});
     assert.equal(removed.status,200);
   }
   const providerCount = providerCalls.length;
@@ -459,7 +459,7 @@ for (const captureEnabled of [false,true]) for (const destinationCount of [1, 2]
   assert.equal(mismatch.status, 409);
 
   const destinationVersion = (await db.prepare("SELECT version FROM broadcast_destinations WHERE id=?").bind(destination.id).first()).version;
-  response = await revoke.DELETE(new Request(`https://tngotv.com/api/studio/broadcasts/destinations/${destination.id}?version=${destinationVersion}`, { method: "DELETE", headers: { origin: "https://tngotv.com", "x-test-owner": OWNER, "idempotency-key": "revoke_destination_01" } }), { params: Promise.resolve({ destinationId: destination.id }) });
+  response = await revoke.DELETE(new Request(`https://tngo.tv/api/studio/broadcasts/destinations/${destination.id}?version=${destinationVersion}`, { method: "DELETE", headers: { origin: "https://tngo.tv", "x-test-owner": OWNER, "idempotency-key": "revoke_destination_01" } }), { params: Promise.resolve({ destinationId: destination.id }) });
   assert.equal(response.status, 200);
   assert.equal((await db.prepare("SELECT status FROM broadcast_destinations WHERE id=?").bind(destination.id).first()).status, "revoked");
   assert.ok((await db.prepare("SELECT destroyed_at AS destroyedAt FROM channel_secret_versions WHERE id=(SELECT secret_id FROM broadcast_destinations WHERE id=?)").bind(destination.id).first()).destroyedAt);

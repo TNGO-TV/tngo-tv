@@ -1,4 +1,0 @@
-{
-  "sourceSha256": "0362521987c1c8127c40bbff76fccf5bc0aeee4cc3e75b48236dc46c4661bf56",
-  "reproduction": "Two distinct committed invoices from an older repeatable-read snapshot with a lock-only company anchor."
-}

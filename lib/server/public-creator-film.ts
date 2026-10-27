@@ -6,7 +6,7 @@ import { shortFormEligibleSql } from "./short-form-video";
 import { creatorRetainedOriginalSql, creatorPublicationFingerprintSql } from "./creator-media-custody";
 type Row={publishedAt:string;id:string;channelSlug:string;title:string;description:string;seriesTitle:string;videoFormat:string;providerAssetId:string;captionStatus:string;captionText:string;version:number;durationMs:number|null;videoProvider:string;assetId:string;videoWidth:number;videoHeight:number;muxPlaybackId:string|null};
 const media=creatorPublicationMedia;
-const select=`SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) AS publishedAt,media.id,c.slug AS channelSlug,revision.title,revision.synopsis AS description,
+const select=`SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) AS publishedAt,media.id,c.slug AS channelSlug,COALESCE(media.studio_title,revision.title) AS title,COALESCE(media.studio_label,revision.synopsis) AS description,
  asset.video_provider AS videoProvider,asset.id AS assetId,
  (SELECT width FROM media_asset_video_metadata d WHERE d.asset_id=asset.id AND d.organization_id=asset.organization_id AND d.provider_asset_id=asset.provider_asset_id) AS videoWidth,
  (SELECT height FROM media_asset_video_metadata d WHERE d.asset_id=asset.id AND d.organization_id=asset.organization_id AND d.provider_asset_id=asset.provider_asset_id) AS videoHeight,
@@ -27,7 +27,7 @@ const select=`SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) AS 
  AND ${creatorRetainedOriginalSql} AND ${creatorPublicationFingerprintSql}=publication.media_fingerprint
  AND (publication.video_format='film' OR ${shortFormEligibleSql("asset")})`;
 function project(row:Row,profile:NonNullable<Awaited<ReturnType<typeof getPublishedCreatorProfile>>>) {
- return {id:row.id,title:row.title,description:row.description,seriesTitle:row.seriesTitle,shortForm:row.videoFormat==="short_form",
+ return {id:row.id,title:row.title,description:row.description,seriesTitle:row.seriesTitle,shortForm:row.videoFormat==="short_form",width:Number(row.videoWidth),height:Number(row.videoHeight),
   channelSlug:profile.slug,channelName:profile.name,channelPath:profile.channelPath,disclosure:profile.disclosure,
   ...((row.videoProvider === "cloudflare_stream" || row.videoProvider === "mux" && row.muxPlaybackId) && Math.abs(Number(row.videoWidth) / Number(row.videoHeight) - (row.videoFormat === "short_form" ? 9 / 16 : 16 / 9)) < 0.005
    ? {thumbnailPath:`/api/v1/watch/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(row.muxPlaybackId ?? row.assetId)}`} : {}),

@@ -1,8 +1,0 @@
-{
-  "revision": "5fe39c7c8b86bc016c3b44942967c9d67a2d628b",
-  "files": {
-    "lib/server/odoo-order-projection.ts": "199ec36c700b83539c25ea55749aa81185cd238c832dcf67d377356d402793b7",
-    "tests/odoo-order-projection.test.mjs": "6bb968c2f22f4774cbecfae8fb904c09ac067510674b2e8848f9bd765b0ade22"
-  },
-  "scope": "Only the unchanged three actual webhook/source-to-projection scenarios were rerun with corrected outcome assertions."
-}

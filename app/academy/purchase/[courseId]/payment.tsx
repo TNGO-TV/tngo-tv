@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 
-type Order = { id: number; name: string; amount: number; subtotal: number; tax: number; currency: string };
+type Order = { id: string; name: string; amount: number; subtotal: number; tax: number; currency: string };
 type Checkout = {
   publishableKey: string;
   clientSecret: string;

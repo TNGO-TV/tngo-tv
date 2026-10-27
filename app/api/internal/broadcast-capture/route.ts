@@ -4,7 +4,7 @@ import { readChannelSecret } from "../../../../lib/server/channel-secret-store";
 import { getD1 } from "../../../../db";
 import { createBroadcastCaptureBridge } from "../../../../lib/server/broadcast-capture-bridge";
 import { validRecoveryAuthorization } from "../../../../lib/server/media-recovery-auth";
-import { readOdooBridgeJson } from "../../../../lib/server/odoo-bridge-body";
+import { readJsonBody } from "../../../../lib/server/json-body";
 
 const headers = { "cache-control": "private, no-store", pragma: "no-cache" };
 function bytes(value: unknown, maximum: number) {
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (env.TNGO_BROADCAST_CAPTURE_ENABLED !== "true" || !env.TNGO_BROADCAST_CAPTURE_OWNER_EMAIL || !env.BUCKET)
     return Response.json({ code: "CAPTURE_UNAVAILABLE" }, { status: 503, headers });
   try {
-    const value = await readOdooBridgeJson(request, 1_420_000);
+    const value = await readJsonBody(request, 1_420_000);
     if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("CAPTURE_BODY_INVALID");
     const input = value as Record<string, unknown>;
     const shapes: Record<string, string> = {

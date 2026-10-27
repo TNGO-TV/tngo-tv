@@ -4,7 +4,7 @@
 
 The live application, database, object storage, and video encoding already run
 in the cloud. This setup concerns the development agent and validation jobs.
-Adding a remote checkout does not create another Site or change `tngotv.com`.
+Adding a remote checkout does not create another Site or change `tngo.tv`.
 
 The existing Sites source repository remains the release repository. The private
 GitHub development mirror must preserve its history and hosting identity.

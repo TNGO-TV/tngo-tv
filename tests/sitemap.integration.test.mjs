@@ -5,13 +5,11 @@ import test from 'node:test';
 import ts from 'typescript';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {seedPublishedPaidCourseWithCommerce} from './support/academy-commerce-fixture.mjs';
-import { odooD1Stubs } from "./helpers/odoo-d1-stubs.mjs";
 
 async function load(file,deps={}) {
   const source=await readFile(new URL(`../${file}`,import.meta.url),'utf8');
   const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
-  const body=ast.statements.filter(n=>!ts.isImportDeclaration(n)).map(n=>n.getFullText(ast)).join('\n');
+  const body=ast.statements.filter(n=>!ts.isImportDeclaration(n)&&!(ts.isExportDeclaration(n)&&n.moduleSpecifier)).map(n=>n.getFullText(ast)).join('\n');
   const key='__sitemap_'+crypto.randomUUID().replaceAll('-','');globalThis[key]=deps;
   const js=ts.transpileModule(`const {${Object.keys(deps).join(',')}}=globalThis[${JSON.stringify(key)}];\n${body}`,{fileName:file,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React}}).outputText;
   try{return await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);}finally{delete globalThis[key];}
@@ -20,20 +18,26 @@ async function load(file,deps={}) {
 async function fixture(){
   const raw=new DatabaseSync(':memory:');raw.exec('PRAGMA foreign_keys=ON');
   for(const file of (await readdir(new URL('../drizzle/',import.meta.url))).filter(n=>/^\d.*\.sql$/.test(n)).sort())raw.exec(await readFile(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
-  seedPublishedPaidCourseWithCommerce(raw);
-  const db={prepare:sql=>({all:async()=>({results:raw.prepare(sql).all().map(row=>({...row}))})})};
-  const service=await load('lib/server/academy-public.ts',{getD1:()=>db,academyEnrollmentAccessPredicate:'1=1',...odooD1Stubs});
+  raw.exec("INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')");
+  raw.exec("INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,slug,title,status) VALUES('course_live','org_tngo','firearms-101','instructor','live-course','Range Fundamentals','published')");
+  // D1 adapter used by the real Academy service (prepare → bind → all/first).
+  const stmt=(sql,args=[])=>({bind:(...next)=>stmt(sql,next),
+    all:async()=>({results:raw.prepare(sql).all(...args).map(row=>({...row}))}),
+    first:async()=>{const row=raw.prepare(sql).get(...args);return row?{...row}:null;}});
+  const db={prepare:sql=>stmt(sql)};
+  const d1=await load('lib/server/academy-d1.ts',{getD1:()=>db,AcademyLearnerInputError:Error});
+  const service=await load('lib/server/academy-public.ts',{getD1:()=>db,listD1PublishedCourses:d1.listD1PublishedCourses});
   return {raw,service};
 }
 
 test('sitemap reuses real publication gates and excludes unpublished/private records',async()=>{
   const {raw,service}=await fixture();
   try{
-    assert.deepEqual(await service.listPublishedAcademyCourseSlugs(),[{slug:'stripe-paid-course'}]);
-    // A separate draft never becomes discoverable merely because a programme exists.
-    raw.exec("INSERT INTO programmes(id,organization_id,channel_id,slug,title,classification,created_by) VALUES('draft','org_tngo','stripe_academy_channel','private-draft','Private draft','education','owner@tngo.test')");
-    assert.deepEqual(await service.listPublishedAcademyCourseSlugs(),[{slug:'stripe-paid-course'}]);
-    raw.exec("UPDATE channels SET publishing_status='paused' WHERE id='stripe_instructor_channel'");
+    assert.deepEqual(await service.listPublishedAcademyCourseSlugs(),[{slug:'live-course'}]);
+    // A draft course never becomes discoverable.
+    raw.exec("INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,slug,title,status) VALUES('course_draft','org_tngo','firearms-101','instructor','private-draft','Private draft','draft')");
+    assert.deepEqual(await service.listPublishedAcademyCourseSlugs(),[{slug:'live-course'}]);
+    raw.exec("UPDATE courses SET status='archived' WHERE id='course_live'");
     assert.deepEqual(await service.listPublishedAcademyCourseSlugs(),[]);
   }finally{raw.close();}
 });
@@ -78,17 +82,19 @@ test('brand sitemap eligibility excludes inactive, unverified and incorrectly di
 });
 
 
-test('Creators home hides empty rows and keeps one sign-up action, including a catalogue outage',async()=>{
+test('Creators home keeps every Figma slot as a labelled placeholder and its two sign-up actions, including a catalogue outage',async()=>{
   for(const state of ['empty','failed']){
     const page=await load('app/creators/page.tsx',{
-      React, SiteHeader:()=>null, AgeGateBoundary:()=>null, FrameFooter:()=>null, CREATOR_SIGN_UP_PATH:'/creators/sign-up',
+      React, Link:({children,...props})=>React.createElement('a',props,children), CreatorBottomNav:()=>null, SiteHeader:()=>null, AgeGateBoundary:()=>null, FrameFooter:()=>null, CREATOR_SIGN_UP_PATH:'/creators/sign-up',
       getCreatorHomeRows:async()=>{if(state==='failed')throw Error('Unavailable');return {channels:[],films:[],stories:[],flares:[]};},
       ...await load('app/creators/creator-rows.tsx',{React}),
     });
     const html=renderToStaticMarkup(await page.default());
-    assert.equal((html.match(/href="\/creators\/sign-up"/g)??[]).length,1);
-    for(const id of ['creator-films','creator-stories','creator-flares'])assert.ok(!html.includes(`id="${id}"`));
-    assert.equal((html.match(/data-placeholder="true"/g)??[]).length,0);
+    // Figma 191:159: "Get started" under the title and again at the foot of the page.
+    assert.equal((html.match(/href="\/creators\/sign-up"/g)??[]).length,2);
+    // Owner order (27 Oct): nothing hidden when empty; each slot shows its labelled placeholder.
+    for(const kind of ['banner','film','story','flare'])assert.match(html,new RegExp(`data-placeholder-kind="${kind}"`));
+    assert.doesNotMatch(html,/tngo-icon/);
     assert.doesNotMatch(html,/16:9|9:16|4:5|Hardy|Carbon Hunter|enquire/);
   }
 });

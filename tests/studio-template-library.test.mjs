@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   StudioTemplateError, listStudioTemplates, createStudioTemplateDraft,
@@ -72,12 +71,9 @@ test("every template starts without fabricated public copy or commercial state",
   }
 });
 
-test("Academy modules match the reviewed Odoo headings without inheriting Odoo publication flags", async () => {
-  const native = JSON.parse(await readFile(new URL("./fixtures/odoo-academy-templates.json", import.meta.url), "utf8"));
-  for (const [index, id] of ["academy-programme", "academy-workshop", "academy-resource"].entries()) {
+test("Academy modules provide four distinct empty headings without publication flags", () => {
+  for (const id of ["academy-programme", "academy-workshop", "academy-resource"]) {
     const sections = createStudioTemplateDraft(id).sections;
-    assert.deepEqual(sections.map((section) => section.title),
-      native.templates[index].default_values.slide_ids.map((command) => command[2].name));
     assert.equal(sections.length, 4);
     assert.equal(new Set(sections.map((section) => section.title)).size, 4);
     for (const section of sections) {

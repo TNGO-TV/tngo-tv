@@ -36,7 +36,7 @@ export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTi
     stills.push({ ...row, time, version, shortForm: item.shortForm });
     tiles.push({ id: item.id, title: item.title, image: brandStillPath(slug, item.id, version),
       srcSet: brandStillSet(slug, item.id, version), width: row.width, height: row.height,
-      href: item.watchPagePath!, playbackEndpoint: item.playbackEndpoint });
+      href: item.watchPagePath!, playbackEndpoint: item.playbackEndpoint, captionsEndpoint: `/api/v1/watch/${encodeURIComponent(item.id)}/captions` });
   }
   return { tiles, stills };
 }
@@ -47,7 +47,9 @@ export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel
   const films = media.tiles.filter(item => !storyIds.has(item.id));
   const stories = media.tiles.filter(item => storyIds.has(item.id));
   const flares = board.filter(item => exactMediaShape(item.width, item.height, "flare") && realBrandText(item.body));
-  return { channel, films, stories, flares, banner: films[0], phoneBanner: stories[0],
+  const selection=await getD1().prepare("SELECT featured_media_id AS id FROM channels WHERE id=? AND organization_id='org_tngo'").bind(channel.id).first<{id:string|null}>();
+  const featured=selection?.id?films.find(item=>item.id===selection.id):undefined;
+  return { channel, films, stories, flares, banner: featured??films[0], phoneBanner: stories[0],
     // Only the reviewed published profile can supply About. Legacy editorial summaries are not brand copy.
     about: channel.hero.image.startsWith("/api/v1/brand-artwork/") ? realBrandText(channel.description) : "" };
 }

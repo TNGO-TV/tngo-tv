@@ -1,26 +1,5 @@
-/** Proposed mobile/v1 DTOs, not existing server endpoints. */
-export type Film = {
-  id: string;
-  title: string;
-  description: string;
-  kind: "fixture";
-  captions: "en" | null;
-};
-export type Course = {
-  id: string;
-  title: string;
-  lessonId: string;
-  percent: number;
-  completed: boolean;
-};
-export type Lesson = {
-  id: string;
-  courseId: string;
-  title: string;
-  body: string;
-};
-export type Account = { id: string; displayName: string };
 export type ErrorCode =
+  | "PROFILE_REQUIRED"
   | "AUTH_REQUIRED"
   | "FORBIDDEN"
   | "NOT_FOUND"
@@ -39,6 +18,7 @@ export class AppError extends Error {
 }
 export const errorMessage: Record<ErrorCode, string> = {
   AUTH_REQUIRED: "Sign in to continue.",
+  PROFILE_REQUIRED: "Create your profile.",
   FORBIDDEN: "This account does not have access.",
   NOT_FOUND: "This item is unavailable.",
   CONFLICT: "Your progress changed. Reload before saving again.",
@@ -48,27 +28,3 @@ export const errorMessage: Record<ErrorCode, string> = {
   INVALID_RESPONSE: "The service returned an unexpected response.",
   CANCELLED: "Request cancelled.",
 };
-export type MobileAPI = {
-  catalogue(signal?: AbortSignal): Promise<Film[]>;
-  library(signal?: AbortSignal): Promise<Course[]>;
-  lesson(
-    courseId: string,
-    lessonId: string,
-    signal?: AbortSignal,
-  ): Promise<Lesson>;
-  progress(
-    courseId: string,
-    percent: number,
-    signal?: AbortSignal,
-  ): Promise<Course>;
-};
-export function parsePercent(value: unknown): number {
-  if (
-    typeof value !== "number" ||
-    !Number.isFinite(value) ||
-    value < 0 ||
-    value > 100
-  )
-    throw new AppError("INVALID_RESPONSE");
-  return value;
-}

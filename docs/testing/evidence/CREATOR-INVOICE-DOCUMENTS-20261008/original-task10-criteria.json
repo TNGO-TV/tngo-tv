@@ -1,9 +1,0 @@
-{
-  "id": 10,
-  "title": "Implement Creator\u2019s$100 monthly subscription and invoices",
-  "closureCriteria": [
-    "Creator subscription isUSD100/month in approved terms and account-isolated native subscription/invoice records.",
-    "Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.",
-    "No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile."
-  ]
-}

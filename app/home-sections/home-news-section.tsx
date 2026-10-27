@@ -29,7 +29,7 @@ function StoryTile({
             />
           </span>
         ) : (
-          <Placecard aspect="16 / 9" label="16:9" />
+          <Placecard kind="image" />
         )}
         <span className="edNewsCopy">
           <h3>{story.headline}</h3>
@@ -54,7 +54,7 @@ function NewsPlacecardTile({ size = "row" }: { size?: "lead" | "side" | "row" })
       data-placecard="true"
       aria-hidden="true"
     >
-      <Placecard aspect="16 / 9" label="16:9" />
+      <Placecard kind="image" />
     </article>
   );
 }
@@ -78,18 +78,13 @@ export function HomeNewsSection({
   feed,
   title = "News",
   full = false,
-  placecards = false,
 }: {
   feed: HomeNewsFeed;
   title?: string;
   full?: boolean;
-  /** Homepage structure walk: keep Figma tile counts when D1 is empty. */
-  placecards?: boolean;
 }) {
-  const hasContent =
-    Boolean(feed.lead) ||
-    HOME_NEWS_CATEGORIES.some((c) => feed.categories[c.id]?.length);
-  if (!placecards && !hasContent) return null;
+  // News is never hidden (owner, 27 Oct): empty slots keep the Figma tile counts as placeholders.
+  const placecards = true;
 
   const categoryRows = HOME_NEWS_CATEGORIES.filter(
     (c) => c.id !== "monday-muse",

@@ -112,7 +112,7 @@ test("owner and course access denials precede moderation; stale screening decisi
   await assert.rejects(()=>decide(f,row,"approve","intruder@example.com"),/owner review/);
   await assert.rejects(()=>f.service.reviewAcademyMedia(row,"owner@example.com","approve","Complete review recorded",row.version,1),/Refresh screening/);
   const route=await load("app/api/academy-studio/courses/[courseId]/media/[uploadId]/route.ts",{requireAcademyCourse:async()=>({response:new Response(null,{status:403})})});
-  for(const action of ["screen","approve","reject","refresh","preview","attach"]){const response=await route.POST(new Request("https://tngotv.com/media",{method:"POST",body:JSON.stringify({action})}),{params:Promise.resolve({courseId:"other-course",uploadId:row.id})});assert.equal(response.status,403);}
+  for(const action of ["screen","approve","reject","refresh","preview","attach"]){const response=await route.POST(new Request("https://tngo.tv/media",{method:"POST",body:JSON.stringify({action})}),{params:Promise.resolve({courseId:"other-course",uploadId:row.id})});assert.equal(response.status,403);}
   assert.equal((await f.moderation.findScreening(row.id)).decision,null);
  }finally{f.raw.close();}
 });
@@ -139,7 +139,7 @@ test("processing endpoint enforces a shared per-upload request limit",async()=>{
    readAcademyStudioJson:request=>request.json(),...f.limits,refreshAcademyMedia:async()=>({id:row.id}),
    academyStudioError:error=>Response.json({message:error.message},{status:error.status||500})});
   for(let i=0;i<7;i++){
-   const response=await route.POST(new Request("https://tngotv.com/media",{method:"POST",body:JSON.stringify({action:"refresh"})}),{params:Promise.resolve({courseId:"course",uploadId:row.id})});
+   const response=await route.POST(new Request("https://tngo.tv/media",{method:"POST",body:JSON.stringify({action:"refresh"})}),{params:Promise.resolve({courseId:"course",uploadId:row.id})});
    assert.equal(response.status,i<6?200:429);
   }
  }finally{f.raw.close();}

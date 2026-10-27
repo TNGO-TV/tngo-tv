@@ -1,8 +1,6 @@
-/** Current Academy screens read Odoo directly. Legacy D1 adapters are not fallback content. */
-import { getOdooPublishedCourse, listOdooPublishedCourses } from "./odoo/catalogue";
-import { odooLearnerLibrary } from "./odoo/learning";
-export const listPublishedAcademyCourses = listOdooPublishedCourses;
-export const getPublishedAcademyCourse = getOdooPublishedCourse;
-export async function getLearnerAcademyLibrary(accountUserId: string, email: string) {
-  return accountUserId.trim() && email.trim() ? odooLearnerLibrary(email) : [];
-}
+import {createAcademyAdapter} from './d1-academy-adapter/index.js';
+import {listD1PublishedCourses,getD1PublishedCourse,d1LearnerLibrary} from './academy-d1';
+const adapter=()=>createAcademyAdapter({nativeCourses:{listPublishedAcademyCourses:listD1PublishedCourses,getPublishedAcademyCourse:getD1PublishedCourse}});
+export async function listPublishedAcademyCourses(channelSlug?:string){return (await adapter().listPublishedCourses(channelSlug?{channelSlug}:{})).map(row=>row.course);}
+export async function getPublishedAcademyCourse(value:string,lookup:'slug'|'id'='slug'){return (await adapter().getPublishedCourse({value,lookup}))?.course??null;}
+export async function getLearnerAcademyLibrary(accountUserId:string,email:string){return accountUserId.trim()&&email.trim()?d1LearnerLibrary(accountUserId):[];}

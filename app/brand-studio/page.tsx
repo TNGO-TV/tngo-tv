@@ -12,13 +12,18 @@ import { BrandVideoCategoryEditor } from "./brand-video-category";
 import BrandPublicProfile from "./brand-public-profile";
 import ChannelOperationsOverview, { PortalIcon, mediaNeedsAttention } from "./channel-operations-overview";
 import "./studio-portal.css";
+import {StudioCaptions} from "./studio-captions";
 import CreatorSubmissions from "./creator-submissions";
+import { PublisherTrust } from "./publisher-trust";
+import { UploadReviewStatus } from "./upload-review-status";
+import {MediaManagement} from "./media-management";
 import MediaProcessingReceipt from "./media-processing-receipt";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 export type StudioArea = "overview" | "content" | "appearance" | "distribution" | "team" | "analytics" | "submissions";
 
 type SessionChannel = {
+  trustedPublisher?: number;
   id: string;
   slug: string;
   name: string;
@@ -803,7 +808,7 @@ export default function BrandStudioPage() {
       <header className="bsPortalHeader">
         <Link className="bsPortalBrand" href="/" aria-label="TNGO TV home"><img src="/branding/tngo-white.png" alt="TNGO" /></Link>
         <span className="bsPortalName">{selectedChannelType === "creator" ? "CREATOR PORTAL" : "CHANNEL STUDIO"}</span>
-        <span className="bsPortalBeta">Private workspace</span>
+        <span className="bsPortalInvitation">Private workspace</span>
         <label className="bsPortalSearch"><PortalIcon name="imgSearch" /><input aria-label="Search workspace" placeholder="Search workspace" value={workspaceSearch} onChange={event => { setWorkspaceSearch(event.target.value); selectArea("overview"); }} /></label>
         <button type="button" aria-label={`Open media readiness: ${data.media.filter(mediaNeedsAttention).length} need attention`} onClick={() => selectArea("content")}><PortalIcon name="imgBell" /></button>
         <span className="bsPortalActor">{actorName(session.actor)}</span>
@@ -843,6 +848,9 @@ export default function BrandStudioPage() {
         {activeArea === "analytics" && <section className="bsPortalPanel" aria-labelledby="analytics-heading"><p className="bsPortalAccent">PERFORMANCE</p><h1 id="analytics-heading">Analytics are not connected yet</h1><p>Plays, watch time and audience reports need recorded playback events. There are no performance figures to report for this workspace.</p><button className="bsPortalSecondary" type="button" onClick={() => selectArea("overview")}>Back to overview</button></section>}
 
         {activeArea === "content" && <div className="bsArea" id="content">
+        <UploadReviewStatus key={selectedSlug} slug={selectedSlug} />
+        {session.isOwner && selectedAccess && ["manufacturer", "business"].includes(selectedChannelType) && <PublisherTrust key={selectedAccess.id} slug={selectedSlug} initialTrusted={Boolean(selectedAccess.trustedPublisher)} />}
+        <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
         <section className="bsPortalPanel"><header><h2>From private media to Studio review</h2><button className="bsPortalSecondary" type="button" onClick={() => selectArea("submissions")}>Open submission review</button></header><p>Create a working revision, attach captions and submit it when playback and rights are ready.</p></section>
         {selectedAccess && data.channel.id && (
           <ChannelMediaUploader
@@ -853,7 +861,8 @@ export default function BrandStudioPage() {
             onComplete={() => loadChannel(selectedSlug)}
           />
         )}
-        {selectedAccess && <BrandFlareComposer channelSlug={selectedSlug} canPost={canAdminister && (selectedChannelType === "manufacturer" || selectedChannelType === "business") && selectedIsVerified && selectedPublishingStatus === "active"} />}
+        {selectedAccess && <StudioCaptions key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} creator={selectedChannelType === "creator"} />}
+        {selectedAccess && <BrandFlareComposer channelSlug={selectedSlug} canPost={canAdminister && (selectedChannelType === "manufacturer" || selectedChannelType === "business" || selectedChannelType === "creator") && selectedIsVerified && selectedPublishingStatus === "active"} />}
 
         <section className="bsPanel bsLibrary" id="library">
           {selectedChannelType === "manufacturer" && <div className="bsVideoShelfGuide"><h2>Your channel’s video sections</h2><p>Choose up to three videos per section: Featured Videos, Instructional Videos and Short-form videos. A fourth selection moves the oldest in that section to your public library. Empty sections are hidden.</p></div>}
@@ -935,7 +944,7 @@ export default function BrandStudioPage() {
         </section>
         </div>}
 
-        {activeArea === "submissions" && selectedSlug && <CreatorSubmissions key={selectedSlug} creatorChannel={selectedChannelType === "creator"} channelSlug={selectedSlug} media={data.media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} openContent={() => selectArea("content")} />}
+        {activeArea === "submissions" && selectedSlug && <><StudioCaptions key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} creator={selectedChannelType === "creator"}/><CreatorSubmissions key={selectedSlug} creatorChannel={selectedChannelType === "creator"} channelSlug={selectedSlug} media={data.media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} openContent={() => selectArea("content")} /></>}
 
         {activeArea === "appearance" && <div className="bsArea" id="appearance">
         {(selectedChannelType === "manufacturer" || selectedChannelType === "creator" || selectedChannelType === "business") && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} profileKind={selectedChannelType === "business" ? "business" : selectedChannelType === "creator" ? "creator" : "brand"} identityVerified={selectedIsVerified} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}

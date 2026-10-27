@@ -4,10 +4,9 @@ import { createHash } from 'node:crypto';
 import { createTngoEnquiryFixture as fixture, TNGO_TEST_ENQUIRY as payload } from './helpers/tngo-enquiry-fixture.mjs';
 const hash = value => createHash('sha256').update(value).digest('hex');
 
-test('availability is false until explicitly enabled and canonical channel/migration are ready', async t => {
-  for (const options of [{ enabled: undefined }, { enabled: 'false' }, { enabled: 'TRUE' }, { channel: false }, { migration: false }]) {
-    // Explicit undefined uses the fixture default, so set it on the environment afterwards.
-    const f = await fixture(t, options); if (Object.hasOwn(options, 'enabled') && options.enabled === undefined) delete f.env.TNGO_ODOO_CRM_INTAKE_ENABLED;
+test('availability is false until the canonical channel and migration are ready', async t => {
+  for (const options of [{ channel: false }, { migration: false }]) {
+    const f = await fixture(t, options);
     const response = await f.route.GET(); const data = await response.json();
     assert.equal(response.status, 200); assert.equal(data.available, false);
     assert.equal(data.route.id, 'tngo.advertising'); assert.equal(data.limits.message, 2000);

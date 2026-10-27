@@ -26,7 +26,7 @@ export function serviceEntryRedirect(request: Request): Response | null {
 }
 
 /** Preserve application hosts; production Clerk is configured for tngo.tv. */
-const APPLICATION_HOSTS = new Set(["tngotv.com", "tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"]);
+const APPLICATION_HOSTS = new Set(["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"]);
 
 export function legacyWebsiteRedirect(request: Request): Response | null {
   const url = new URL(request.url);

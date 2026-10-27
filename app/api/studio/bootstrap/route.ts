@@ -255,7 +255,7 @@ export async function POST(request: Request) {
              create_idempotency_key, create_request_sha256, version,
              created_by, updated_by, created_at, updated_at, archived_at, deleted_at)
           VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  1, 'system@tngotv.com', 'system@tngotv.com', ?, ?, NULL, NULL)
+                  1, 'system@tngo.tv', 'system@tngo.tv', ?, ?, NULL, NULL)
         `)
         .bind(
           message.id,
@@ -345,7 +345,7 @@ export async function POST(request: Request) {
         publicLaunch ? "public_preview" : "draft_only",
         item.sortOrder,
         publicLaunch ? now : null,
-        publicLaunch ? "system@tngotv.com" : null,
+        publicLaunch ? "system@tngo.tv" : null,
         now,
         now,
       );

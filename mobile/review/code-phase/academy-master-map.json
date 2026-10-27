@@ -1,0 +1,20 @@
+{
+  "file": "OuJqkqHVlyF6IQvoGm5vuC",
+  "appPage": "1:12",
+  "date": "2026-10-23",
+  "method": "Copied approved master content into existing App phone root; prior content retained hidden; shared native bars/G mark preserved. No master changes.",
+  "appToMaster": {
+    "82:1842": "35:102",
+    "82:2391": "155:21427",
+    "82:2967": "155:21711",
+    "82:9353": "155:21995",
+    "82:9929": "155:22279",
+    "82:10505": "155:22563",
+    "82:11000": "184:13592",
+    "82:11333": "134:4337",
+    "82:11633": "182:13083",
+    "82:11913": "183:13073"
+  },
+  "evidence": "figma/academy-*.png; recorded get_design_context image results inspected after synchronization",
+  "implementationAcceptance": false
+}

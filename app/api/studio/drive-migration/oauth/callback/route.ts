@@ -14,7 +14,7 @@ import {
 import { requestId } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
-const redirectUri = "https://tngotv.com/api/studio/drive-migration/oauth/callback";
+const redirectUri = "https://tngo.tv/api/studio/drive-migration/oauth/callback";
 const clearCookie =
   "__Host-tngo_drive_oauth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 
@@ -173,7 +173,7 @@ function readCookie(request: Request, name: string) {
 }
 
 function redirect(status: string) {
-  const target = new URL("https://tngotv.com/studio/migration");
+  const target = new URL("https://tngo.tv/studio/migration");
   target.searchParams.set("drive", status);
   return new Response(null, {
     status: 303,

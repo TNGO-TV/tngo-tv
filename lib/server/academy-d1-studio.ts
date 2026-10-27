@@ -1,0 +1,79 @@
+import { getD1 } from '../../db';
+import { AcademyStudioInputError,type AcademyStudioPrincipal } from './academy-studio';
+import { d1Quiz } from './academy-d1-learning';
+import { isQuizDefinition,type QuizDefinition } from '../domain/academy-assessment';
+import type { D1Course,D1Lesson } from './academy-d1';
+const invalid=(message='Invalid course change.'):never=>{throw new AcademyStudioInputError('ACADEMY_STUDIO_INVALID',message,400);};
+const forbidden=():never=>{throw new AcademyStudioInputError('ACADEMY_STUDIO_ACCESS_REQUIRED','Course access required.',403);};
+const text=(v:unknown,max=200)=>typeof v==='string'&&v.trim()&&v.length<=max?v.trim():invalid();
+function instructor(p:AcademyStudioPrincipal){if(!p.isOwner&&!p.channels.some(c=>c.channelType==='instructor'&&['brand_admin','brand_editor'].includes(c.role)))forbidden();}
+export async function studioScope(p:AcademyStudioPrincipal,id:string){instructor(p);const c=await getD1().prepare('SELECT * FROM courses WHERE id=? AND organization_id=?').bind(id,p.organizationId).first<D1Course>();if(!c||(!p.isOwner&&c.instructor_user_id!==p.accountUserId))return forbidden();return c;}
+export async function studioCourses(p:AcademyStudioPrincipal){instructor(p);return (await getD1().prepare('SELECT id,title AS name,status FROM courses WHERE organization_id=? AND (?=1 OR instructor_user_id=?) ORDER BY updated_at DESC,id').bind(p.organizationId,p.isOwner?1:0,p.accountUserId).all<{id:string;name:string;status:string}>()).results;}
+export async function studioCourse(p:AcademyStudioPrincipal,id:string){
+ const c=await studioScope(p,id);const db=getD1();const rows=(await db.prepare('SELECT * FROM lessons WHERE course_id=? ORDER BY sequence,id').bind(id).all<D1Lesson>()).results;
+ const sections=(await db.prepare('SELECT id,title,sequence FROM course_sections WHERE course_id=? ORDER BY sequence,id').bind(id).all<{id:string;title:string;sequence:number}>()).results;
+ const quizzes=(await Promise.all(rows.filter(l=>l.kind==='quiz').map(async l=>{const quiz=await d1Quiz(l.id,true);return quiz?{lessonId:l.id,...quiz}:null;}))).filter((q):q is NonNullable<typeof q>=>q!==null);
+ return {channel:{id:c.id,name:c.title,is_published:c.status==='published'},sections,quizzes,assessmentAvailable:true,
+ lessons:rows.map(l=>({id:l.id,name:l.title,slide_category:l.kind,is_category:false,is_preview:Boolean(l.is_free),sequence:l.sequence,completion_time:l.duration_seconds/3600,sectionId:l.section_id,tags:[...(l.is_intro?['intro']:[]),...(c.free_requires_signin?['sign-in-required']:[])],fileReady:Boolean(l.file_key),videoReady:Boolean(l.mux_playback_id)})),
+ product:{id:c.id,name:c.title,list_price:c.price_minor/100,currency_id:[0,'USD'] as [number,string]}};
+}
+export async function createStudioCourse(p:AcademyStudioPrincipal,input:Record<string,unknown>){
+ instructor(p);const id=`course_${crypto.randomUUID()}`;const title=text(input.name),channel=text(input.channel,80),slug=`${title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'course'}-${crypto.randomUUID().slice(0,8)}`;
+ if(!await getD1().prepare('SELECT id FROM course_channels WHERE id=?').bind(channel).first())return invalid();
+ await getD1().prepare('INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,slug,title) VALUES(?,?,?,?,?,?)').bind(id,p.organizationId,channel,p.accountUserId,slug,title).run();return studioCourse(p,id);
+}
+export async function saveStudioQuiz(lessonId:string,value:unknown){
+ if(!isQuizDefinition(value))return invalid('Invalid quiz.');const d=value as QuizDefinition;
+ if(d.policy.maxAttempts<1||d.policy.maxAttempts>100||d.questions.length>100)return invalid('Choose one to 100 attempts.');
+ for(const q of d.questions){if(!['single','multiple','true_false','ordering'].includes(q.kind)||!q.title.trim()||q.title.length>2000||q.answers.length<2||q.answers.length>20||new Set(q.answers.map(a=>a.id)).size!==q.answers.length||q.answers.some(a=>!a.title.trim()||a.title.length>2000)||!q.correct?.length||new Set(q.correct).size!==q.correct.length||q.correct.some(id=>!q.answers.some(a=>a.id===id))||(['single','true_false'].includes(q.kind)&&q.correct.length!==1)||(q.kind==='true_false'&&q.answers.length!==2)||(q.kind==='ordering'&&q.correct.length!==q.answers.length))return invalid('Complete each question and answer.');}
+ const db=getD1(),quiz=await db.prepare('SELECT id FROM quizzes WHERE lesson_id=?').bind(lessonId).first<{id:string}>();if(!quiz)return invalid();
+ if(await db.prepare('SELECT 1 FROM quiz_attempts WHERE quiz_id=? LIMIT 1').bind(quiz.id).first())return invalid('This quiz has attempts. Create a new lesson.');
+ const statements=[db.prepare('DELETE FROM quiz_answers WHERE question_id IN (SELECT id FROM quiz_questions WHERE quiz_id=?)').bind(quiz.id),db.prepare('DELETE FROM quiz_questions WHERE quiz_id=?').bind(quiz.id),db.prepare('UPDATE quizzes SET pass_mark=?,max_attempts=?,version=version+1 WHERE id=?').bind(d.policy.passMark,d.policy.maxAttempts,quiz.id)];
+ d.questions.forEach((q,index)=>{const qid=`${quiz.id}:q:${index+1}`;statements.push(db.prepare('INSERT INTO quiz_questions(id,quiz_id,prompt,kind,sequence,points) VALUES(?,?,?,?,?,?)').bind(qid,quiz.id,q.title,q.kind==='true_false'?'boolean':q.kind==='ordering'?'order':q.kind,index,q.points));const answers=q.kind==='ordering'?q.correct!.map(id=>q.answers.find(a=>a.id===id)!):q.answers;answers.forEach((a,i)=>statements.push(db.prepare('INSERT INTO quiz_answers(id,question_id,label,is_correct,sequence) VALUES(?,?,?,?,?)').bind(`${qid}:a:${i+1}`,qid,a.title,q.correct!.includes(a.id)?1:0,i)));});
+ await db.batch(statements);
+}
+export async function mutateStudioCourse(p:AcademyStudioPrincipal,id:string,input:Record<string,unknown>){
+ await studioScope(p,id);const current=await studioCourse(p,id),db=getD1(),lesson=current.lessons.find(l=>l.id===input.lessonId);
+ if(input.action==='add'){
+  const kind=String(input.category);if(!['video','slides','document','download','quiz'].includes(kind))return invalid();const lessonId=`lesson_${crypto.randomUUID()}`;
+  const statements=[db.prepare('INSERT INTO lessons(id,course_id,title,kind,sequence) VALUES(?,?,?,?,?)').bind(lessonId,id,text(input.name),kind,Math.max(0,...current.lessons.map(l=>l.sequence))+1)];
+  if(kind==='quiz')statements.push(db.prepare('INSERT INTO quizzes(id,lesson_id) VALUES(?,?)').bind(`quiz_${crypto.randomUUID()}`,lessonId));await db.batch(statements);
+ }else if(input.action==='section'){
+  await db.prepare('INSERT INTO course_sections(id,course_id,title,sequence) VALUES(?,?,?,?)').bind(`section_${crypto.randomUUID()}`,id,text(input.name),current.sections.length).run();
+ }else if(input.action==='assign-section'){
+  if(!lesson||lesson.tags.includes('intro')||!current.sections.some(s=>s.id===input.sectionId))return invalid();await db.prepare('UPDATE lessons SET section_id=? WHERE id=? AND course_id=?').bind(input.sectionId,lesson.id,id).run();
+ }else if(input.action==='reorder'){
+  const ids=input.ids;if(!Array.isArray(ids)||ids.length!==current.lessons.length||new Set(ids).size!==ids.length||ids.some(id=>!current.lessons.some(l=>l.id===id)))return invalid();const intro=current.lessons.find(l=>l.tags.includes('intro'));if(intro&&ids[0]!==intro.id)return invalid('Intro stays first.');
+  await db.batch(ids.map((lessonId,i)=>db.prepare('UPDATE lessons SET sequence=?,version=version+1 WHERE id=? AND course_id=?').bind(i,lessonId,id)));
+ }else if(input.action==='preview'){
+  if(!lesson||typeof input.free!=='boolean'||(lesson.tags.includes('intro')&&!input.free))return invalid();await db.prepare('UPDATE lessons SET is_free=?,version=version+1 WHERE id=? AND course_id=?').bind(input.free?1:0,lesson.id,id).run();
+ }else if(input.action==='signin'){
+  if(typeof input.required!=='boolean')return invalid();await db.prepare('UPDATE courses SET free_requires_signin=?,version=version+1 WHERE id=?').bind(input.required?1:0,id).run();
+ }else if(input.action==='intro'){
+  if(!lesson||lesson.slide_category!=='video'||!lesson.videoReady||lesson.completion_time<=0||lesson.completion_time>120/3600)return invalid('Intro must be a video of two minutes or less.');
+  await db.batch([db.prepare('UPDATE lessons SET is_intro=0,sequence=sequence+1 WHERE course_id=? AND is_intro=1').bind(id),db.prepare('UPDATE lessons SET is_intro=1,is_free=1,sequence=0,section_id=NULL,version=version+1 WHERE id=? AND course_id=?').bind(lesson.id,id)]);
+ }else if(input.action==='pricing'){
+  if(typeof input.price!=='number'||!Number.isFinite(input.price)||input.price<0||input.price>1000000)return invalid();await db.prepare("UPDATE courses SET price_minor=?,currency='USD',version=version+1 WHERE id=?").bind(Math.round(input.price*100),id).run();
+ }else if(input.action==='question'){
+  if(!lesson||lesson.slide_category!=='quiz')return invalid();await saveStudioQuiz(lesson.id,input.definition);
+ }else if(input.action==='publish'){
+  if(!p.isOwner)return forbidden();
+  const intro=current.lessons.find(l=>l.tags.includes('intro'));if(!intro?.videoReady)return invalid('Upload the course intro first.');
+  if(current.lessons.some(l=>l.slide_category==='video'?!l.videoReady:['slides','document','download'].includes(l.slide_category)?!l.fileReady:false))return invalid('Finish lesson uploads first.');
+  if(current.quizzes.some(q=>q.questions.length===0))return invalid('Add quiz questions first.');
+  await db.batch([db.prepare("UPDATE lessons SET status='published' WHERE course_id=? AND status<>'archived'").bind(id),db.prepare("UPDATE courses SET status='published',version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(id)]);
+ }else if(input.action==='unpublish')await db.prepare("UPDATE courses SET status='draft',version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(id).run();
+ else return invalid();
+ return studioCourse(p,id);
+}
+
+export async function studioStudents(p:AcademyStudioPrincipal,id:string){await studioScope(p,id);return (await getD1().prepare("SELECT e.id,e.account_user_id,e.status AS member_status,e.enrolled_at AS create_date,COALESCE((SELECT AVG(COALESCE(p.percent,0)) FROM lessons l LEFT JOIN lesson_progress p ON p.lesson_id=l.id AND p.enrolment_id=e.id WHERE l.course_id=e.course_id AND l.status='published'),0) completion FROM enrolments e WHERE e.course_id=? ORDER BY e.enrolled_at DESC LIMIT 1000").bind(id).all<{id:string;account_user_id:string;completion:number;member_status:string;create_date:string}>()).results.map(e=>({...e,partner_id:[e.id,e.account_user_id] as [string,string]}));}
+export async function studioAnalytics(p:AcademyStudioPrincipal,id:string,from:string){
+ await studioScope(p,id);if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!Number.isFinite(Date.parse(from)))return invalid();const db=getD1();
+ const payments=await db.prepare("SELECT COALESCE(SUM(CASE WHEN status='paid' THEN amount_minor ELSE 0 END),0) revenue,COALESCE(SUM(CASE WHEN status='refunded' THEN amount_minor ELSE 0 END),0) refunds,COUNT(CASE WHEN status='paid' THEN 1 END) purchases FROM academy_d1_checkouts WHERE course_id=? AND created_at>=?").bind(id,from).first<{revenue:number;refunds:number;purchases:number}>();
+ const students=await db.prepare("SELECT COUNT(CASE WHEN enrolled_at>=? THEN 1 END) enrolments,COUNT(CASE WHEN status='active' THEN 1 END) activeStudents FROM enrolments WHERE course_id=?").bind(from,id).first<{enrolments:number;activeStudents:number}>();
+ const rating=await db.prepare("SELECT AVG(r.rating) rating FROM course_reviews r JOIN enrolments e ON e.id=r.enrolment_id WHERE e.course_id=? AND r.created_at>=? AND e.status='completed'").bind(id,from).first<{rating:number|null}>();
+ const views=(await db.prepare('SELECT kind,COUNT(*) n FROM academy_lesson_views WHERE course_id=? AND created_at>=? GROUP BY kind').bind(id,from).all<{kind:string;n:number}>()).results;
+ const lessons=(await db.prepare("SELECT l.id,l.title,l.kind type,(SELECT COUNT(*) FROM lesson_progress p WHERE p.lesson_id=l.id AND p.updated_at>=?) viewed,(SELECT COUNT(*) FROM lesson_progress p WHERE p.lesson_id=l.id AND p.percent=100 AND p.updated_at>=?) completed,(SELECT AVG(a.passed)*100 FROM quiz_attempts a JOIN quizzes q ON q.id=a.quiz_id WHERE q.lesson_id=l.id AND a.created_at>=?) passRate FROM lessons l WHERE l.course_id=? ORDER BY sequence,id").bind(from,from,from,id).all<{id:string;title:string;type:string;viewed:number;completed:number;passRate:number|null}>()).results;
+ return {from,currency:'USD',revenue:(payments?.revenue??0)/100,refunds:(payments?.refunds??0)/100,purchases:payments?.purchases??0,enrolments:students?.enrolments??0,activeStudents:students?.activeStudents??0,averageRating:rating?.rating??null,introViews:views.find(v=>v.kind==='intro')?.n??0,freeLessonViews:views.find(v=>v.kind==='free_lesson')?.n??0,lessons};
+}

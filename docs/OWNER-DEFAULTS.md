@@ -6,11 +6,11 @@ note it in the PR description. Do not stop to ask.
 ## Only stop for
 1. A finished Figma design needing the owner's OK before code.
 2. A finished PR needing the owner's OK.
-3. A change to live data: the Notion database, live Odoo, or tngo.tv.
+3. A change to live data: the Notion database or tngo.tv.
 4. Something impossible (no Figma access, a missing secret) — one line saying exactly what's missing.
 
-## No test, demo or fake content — anywhere (owner, 22 Oct)
-- Remove every "TNGO Test", "Test", "Demo", "Example", "Sample", fixture or made-up title, name,
+## No made-up content — anywhere (owner, 22 Oct)
+- Remove every fixture or made-up title, name,
   course, story or brand from designs, pages and seed data shown to people.
 - Never show a poster or other image cropped to fit a tile.
 
@@ -19,8 +19,7 @@ note it in the PR description. Do not stop to ask.
   frame at the exact shape (16:9, 9:16, 4:5, banner 2560×1440, phone banner 1080×1920) with only its
   size in small type, e.g. "16:9 · 1920×1080". No fake titles, no test names, no stock or brand art
   forced into the wrong shape. Real brand media only where it is already the right shape.
-- **Beta (owner, 26 Oct):** 1000 real invitees, so there must be no hint of a demo. Invitees see a clean branded empty tile (dark panel + small TNGO mark, exact shape, no size label) where content is missing. Figma size labels and upload controls appear only to the owner/staff in edit mode. No demo pages, no test/sample content, no "test mode" text.
-- **Site (owner, 25 Oct):** the site matches Figma, placeholders included. Any slot without real content
+- **Site (owner, 25 Oct; confirmed 27 Oct: placeholders are part of the design):** the site matches Figma, placeholders included. Any slot without real content
   shows the same Figma placeholder (exact shape + size label). That lets the owner walk the site and
   create the copy, images and design ideas in place. Never hide an empty section; never fill it with
   fake content.
@@ -35,7 +34,7 @@ note it in the PR description. Do not stop to ask.
 
 ## Data and access
 - Old "TNGO Test" Academy courses are test data: never show them in designs or on the site.
-- Can't reach tngotv.com, tngo.tv or Odoo from your environment (403 etc.)? Work from the repo code,
+- Can't reach tngo.tv from your environment (403 etc.)? Work from the repo code,
   its tests and fixtures. Do not try other routes.
 
 ## Tooling
@@ -53,7 +52,7 @@ frame before you post. If any item fails, fix it and keep going; don't stop to r
 - Tile Title slot says "Title", Meta says "Label". The size label appears only inside the media box.
 - Rows fill the full content width (no gap on the right). Phone: one full-width tile, swipe sideways.
 - Phone has 20px side gutters; nothing touches the screen edge.
-- No written copy, no test/demo names, no invented paragraphs.
+- No written copy, no made-up names, no invented paragraphs.
 - Matches the layout the owner described in BUILD-PLAN.md section by section.
 Your report is one line per frame: link + "checked". Nothing else.
 

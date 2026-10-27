@@ -13,6 +13,7 @@ export type FilmPlayerProps = {
   src?: string;
   poster?: string;
   captionsEndpoint?: string;
+  progressEndpoint?: string;
   className?: string;
   /** Shown over the poster until playback starts (e.g. title block on Watch). */
   overlay?: ReactNode;
@@ -75,7 +76,7 @@ function Icon({ name }: { name: "play" | "pause" | "sound" | "muted" | "captions
   return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
+export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, progressEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);
@@ -89,6 +90,26 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
   const [fullscreen, setFullscreen] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
+
+  useEffect(() => {
+    const media = video.current; if (!progressEndpoint || !media) return;
+    const abort = new AbortController(); let lastSaved = 0;
+    void fetch(progressEndpoint, { cache:'no-store', signal:abort.signal }).then(async response=>{
+      if (!response.ok) return; const saved = await response.json() as { positionMs:number };
+      if (!abort.signal.aborted && media.currentTime === 0 && Number.isFinite(saved.positionMs)) {
+        resumeAt.current = Math.max(0,saved.positionMs / 1000);
+        if (media.readyState >= 1 && Number.isFinite(media.duration)) { media.currentTime = Math.min(resumeAt.current,media.duration); resumeAt.current = 0; }
+      }
+    }).catch(()=>{});
+    const save = () => {
+      if (!Number.isFinite(media.duration) || media.duration <= 0 || !Number.isFinite(media.currentTime)) return;
+      lastSaved = Date.now();
+      void fetch(progressEndpoint, { method:'PUT',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({positionMs:Math.min(Math.round(media.currentTime*1000),Math.round(media.duration*1000)),durationMs:Math.round(media.duration*1000),occurredAt:new Date().toISOString()}) }).catch(()=>{});
+    };
+    const tick = () => { if (!media.paused && Date.now()-lastSaved>=15000) save(); };
+    media.addEventListener('timeupdate',tick);media.addEventListener('pause',save);media.addEventListener('ended',save);window.addEventListener('pagehide',save);
+    return()=>{save();abort.abort();media.removeEventListener('timeupdate',tick);media.removeEventListener('pause',save);media.removeEventListener('ended',save);window.removeEventListener('pagehide',save);};
+  }, [progressEndpoint]);
 
   const teardown = useCallback(() => {
     controller.current?.abort(); controller.current = null;
@@ -228,7 +249,7 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
   return <><div ref={root} className={`filmPlayer${className ? ` ${className}` : ""}`} data-phase={phase} data-playing={playing ? "true" : "false"} data-fullscreen={fullscreen ? "true" : "false"}
     role="region" aria-label={title} tabIndex={-1} onKeyDown={onKeyDown}>
     <span className="filmPlayerBadge" aria-hidden="true">▶ VIDEO</span>
-    <span className="filmPlayerPlaceSize" aria-hidden="true">16:9 · 1920×1080</span>
+    {!poster ? <img className="filmPlayerEmptyMark" src="/branding/tngo-icon.png" alt="" width="32" height="32"/> : null}
     <video ref={video} className="filmPlayerVideo" poster={poster} playsInline preload="none" crossOrigin={captionsEndpoint ? "anonymous" : undefined}
       onClick={phase === "ready" ? toggle : undefined}
       onLoadedMetadata={() => {
@@ -255,7 +276,7 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, cla
     {phase === "loading" ? <span className="filmPlayerSpinner" role="progressbar" aria-label={title} aria-busy="true" /> : null}
     {phase === "error" ? <button type="button" className="filmPlayerRetry" onClick={retry} data-tv-focus="">Retry</button> : null}
     {phase === "ready" || (phase === "loading" && time > 0) ? <div className="filmPlayerControls">
-      <input className="filmPlayerScrubber" type="range" min={0} max={duration || 0} step={0.1} value={Math.min(time, duration || 0)}
+      <input data-tv-focus="" className="filmPlayerScrubber" type="range" min={0} max={duration || 0} step={0.1} value={Math.min(time, duration || 0)}
         aria-label="Seek" aria-valuetext={`${formatTime(time)} / ${formatTime(duration)}`} style={{ ["--progress" as string]: `${progress}%` }}
         onChange={event => { const element = video.current; if (element) element.currentTime = Number(event.currentTarget.value); }} />
       <div className="filmPlayerBar">

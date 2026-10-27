@@ -1,1 +1,0 @@
-{"name":"TNGo Online Verified Test Payment Recording","version":"20.0.1.0.0","author":"TNGo","license":"LGPL-3","depends":["tngo_merchandise_processing_online"],"data":["models/order_fields.xml","actions/record_checkout.xml"],"application":False}

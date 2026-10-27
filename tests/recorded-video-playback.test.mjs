@@ -170,7 +170,7 @@ test("enrollment denial and a guessed lesson do not reach Academy SQL or provide
       const route = await load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts", {
         getLearnerCourse: async () => access, ...f.playback, apiError,
       });
-      assert.ok([403, 404].includes((await route.GET(new Request("https://tngotv.com/"), context)).status));
+      assert.ok([403, 404].includes((await route.GET(new Request("https://tngo.tv/"), context)).status));
     }
     assert.equal(f.queries(), 0);
     assert.equal(f.requests.length, 0);

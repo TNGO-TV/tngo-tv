@@ -1,6 +1,0 @@
-TMPDIR=/srv/ammosync/workspaces/tngo-next15-templates-20261008/work/tmp node --test tests/merchandise-*.test.mjs
-node node_modules/typescript/bin/tsc --noEmit --incremental false
-node node_modules/eslint/bin/eslint.js lib/server/merchandise-commerce.ts lib/server/odoo-merchandise-native.ts tests/support/merchandise-fixture.mjs tests/merchandise-resilience.test.mjs scripts/acceptance/creator-release-browser.mjs
-TMPDIR=/srv/ammosync/workspaces/tngo-next15-templates-20261008/work/tmp npm run build
-git diff --check
-TMPDIR=/srv/ammosync/workspaces/tngo-next15-templates-20261008/work/tmp TNGO_PLAYWRIGHT_MODULE=/srv/ammosync/workspaces/tngo-next15-integration-20261008/.sites-runtime/browser-tools/node_modules/playwright/index.mjs TNGO_CHROMIUM_PATH=/home/ammosync/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell TNGO_EVIDENCE_DIR=docs/testing/evidence/NEXT15-MERCHANDISE-20261008/review-fixes/browser node scripts/acceptance/merchandise-browser.mjs

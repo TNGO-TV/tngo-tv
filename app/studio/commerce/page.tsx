@@ -64,7 +64,7 @@ function CommerceWorkspace() {
       });
       if (!response.ok) throw new Error();
       if (writing.current !== controller) return;
-      setNotice("Reconciliation saved. Odoo posting and payouts remain pending.");
+      setNotice("Reconciliation saved. Payouts remain pending.");
       await load();
     } catch {
       if (writing.current === controller) {
@@ -78,7 +78,7 @@ function CommerceWorkspace() {
   }
   return <main className="operationsWorkspace commerceWorkspace">
     <header className="commerceHeading"><div><p className="studioKicker">COMMERCE</p><h1>Revenue & reconciliation</h1>
-      <p>Review course revenue and save the current allocation for Odoo bookkeeping.</p></div>
+      <p>Review course revenue and save the current allocation for bookkeeping.</p></div>
       <button type="button" onClick={() => { setError(""); setNotice(""); void load(); }} disabled={loading || Boolean(working)}>
         {loading ? "Loading…" : "Refresh"}
       </button></header>
@@ -92,8 +92,8 @@ function CommerceWorkspace() {
         <article className="studioPanel"><h2>Instructor plan</h2><strong>No monthly fee</strong><p>Data is charged per booking. Rates are awaiting configuration.</p></article>
       </section>
       <section className="studioPanel commerceOrders" aria-labelledby="commerce-orders">
-        <div className="studioPanelHead"><div><p className="studioKicker">TEST PAYMENTS</p><h2 id="commerce-orders">Course orders</h2></div><span>{data.orders.length} verified records</span></div>
-        <p>Allocations use confirmed payment evidence. Refunded orders reconcile to zero; disputed amounts remain held. These records do not release payouts or post Odoo invoices.</p>
+        <div className="studioPanelHead"><div><p className="studioKicker">PAYMENTS</p><h2 id="commerce-orders">Course orders</h2></div><span>{data.orders.length} verified records</span></div>
+        <p>Allocations use confirmed payment evidence. Refunded orders reconcile to zero; disputed amounts remain held. These records do not release payouts or post invoices.</p>
         {!data.orders.length ? <p className="studioEmpty">No confirmed test orders are available for reconciliation.</p>
           : <div className="commerceTableWrap"><table><caption className="commerceSrOnly">Course orders and gross revenue allocation in US dollars</caption>
             <thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Gross</th><th scope="col">Refunded</th><th scope="col">TNGo share</th><th scope="col">Participant share</th><th scope="col">Reconciliation</th></tr></thead>
@@ -109,11 +109,6 @@ function CommerceWorkspace() {
             </tr>)}</tbody>
           </table></div>}
         {data.hasMore && <p>Showing the 50 most recently updated orders.</p>}
-      </section>
-      <section className="studioPanel commerceAccounting"><h2>Odoo bookkeeping</h2>
-        <p>Odoo manages invoices, taxes, inventory and customer balances. TNGo retains the order evidence and revenue allocation for reconciliation.</p>
-        <p>Creator and instructor merchandise uses explicit Odoo product mappings. Merchandise checkout and instructor data charges remain inactive until their required product and pricing configuration is available.</p>
-        <a href="/studio/odoo">View Odoo connection status</a>
       </section>
     </>}
   </main>;

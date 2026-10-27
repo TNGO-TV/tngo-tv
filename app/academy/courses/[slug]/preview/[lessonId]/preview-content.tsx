@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { LessonDocument, LessonImage } from "../../../../learn/[courseId]/lesson-document";
-import { LessonQuiz, type LessonContent } from "../../../../learn/[courseId]/odoo-lesson-player";
+import { LessonQuiz, type LessonContent } from "../../../../learn/[courseId]/lesson-player";
 export function PreviewContent({ courseId, lessonId, lessonType, title }: { courseId: string; lessonId: string; lessonType: string; title: string }) {
   const [content, setContent] = useState<LessonContent | null>(null);
   const [error, setError] = useState("");

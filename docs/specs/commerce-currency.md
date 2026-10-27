@@ -22,12 +22,7 @@ Owner (24 Oct 2026): **Everything runs in whatever currency the geo location is*
 | --- | --- |
 | `lib/domain/commerce-currency.ts` | Launch currency, geo map stub, Adaptive Pricing helpers |
 | `lib/server/commerce-currency.ts` | Worker env → flags |
-| `lib/server/odoo/currency.ts` | Resolve USD `res.currency` / pricelist; stamp Academy orders |
-| Shop / Creator / Sponsor / Academy session creators | Call `applyStripeAdaptivePricing(body)` |
-
-## Odoo
-
-Do **not** change TNGo Media company fiscal country to force USD. Prefer a USD pricelist / USD `currency_id` on Academy (and shop) sale orders. Company books may stay ZAR while visitors see and pay USD at launch.
+| Creator / Academy session creators | Call `applyStripeAdaptivePricing(body)` |
 
 ## Owner / Dashboard
 

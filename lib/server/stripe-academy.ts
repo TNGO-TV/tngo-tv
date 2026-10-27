@@ -54,10 +54,9 @@ type StripeCheckoutSessionEnvelope = {
   payment_intent?: unknown;
 };
 
-/** Customer-facing site origin for provider return links. The isolated test
- * Worker returns customers to itself; every other environment uses tngo.tv. */
+/** Customer-facing site origin for provider return links: tngo.tv, the only TNGO site. */
 export function accountSiteOrigin() {
-  return env.TNGO_ENVIRONMENT === "test" ? "https://tngotv.com" : "https://tngo.tv";
+  return "https://tngo.tv";
 }
 
 function configuredStripeApiKey() {

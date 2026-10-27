@@ -19,7 +19,7 @@ export const ANALYTICS_FUNNELS = [
 ] as const;
 
 /** Session replay masks these account labels, including text already on the page. */
-export const ACCOUNT_TEXT_MASK = ".ph-mask, .accountCard, .accountIdentity, .accountVisibleName, .newsletterEmail, [data-clerk-component], .cl-rootBox, .cl-card, .cl-userButtonPopoverCard";
+export const ACCOUNT_TEXT_MASK = ".invitationPage, .feedbackDialog, .invitationIdentity, .ph-mask, .accountCard, .accountIdentity, .accountVisibleName, .newsletterEmail, [data-clerk-component], .cl-rootBox, .cl-card, .cl-userButtonPopoverCard";
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 
@@ -32,14 +32,14 @@ export type AnalyticsConfig =
   | { enabled: false }
   | { enabled: true; host: typeof POSTHOG_US_HOST; projectKey: string; environment: AnalyticsEnvironment };
 
-export function publicAnalyticsConfig(env: { POSTHOG_PROJECT_KEY?: string; TNGO_ENVIRONMENT?: string }): AnalyticsConfig {
+export function publicAnalyticsConfig(env: { POSTHOG_PROJECT_KEY?: string }): AnalyticsConfig {
   const key = env.POSTHOG_PROJECT_KEY?.trim() ?? "";
   if (!PROJECT_KEY.test(key)) return { enabled: false };
   return {
     enabled: true,
     host: POSTHOG_US_HOST,
     projectKey: key,
-    environment: env.TNGO_ENVIRONMENT === "test" ? "test" : "live",
+    environment: "live",
   };
 }
 
@@ -49,6 +49,10 @@ const PERSONAL_KEY = /^(?:\$)?(?:email|e-mail|name|full_name|first_name|last_nam
 export function redactCaptureProperties(properties: Record<string, unknown>) {
   for (const key of Object.keys(properties)) {
     const value = properties[key];
+    if (typeof value === "string" && !PERSONAL_KEY.test(key) && !value.includes("@") && /\/invite(?:[?#]|$)/.test(value)) {
+      properties[key] = value.split(/[?#]/, 1)[0];
+      continue;
+    }
     if (PERSONAL_KEY.test(key) || (typeof value === "string" && value.includes("@"))) delete properties[key];
   }
 }

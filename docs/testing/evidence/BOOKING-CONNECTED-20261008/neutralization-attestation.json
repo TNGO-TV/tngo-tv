@@ -1,8 +1,0 @@
-{
-  "source": "Parent coordinator verified replacement neutralization",
-  "uuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
-  "smtp": "invalid neutralization-disable-emails; custom servers off",
-  "jobs": "90 of 91 inactive; only internal autovacuum active",
-  "payments": "35 providers not live; manual unpublished/test",
-  "nativeExpiry": "not exposed; access deadline below is a shorter local run deadline"
-}

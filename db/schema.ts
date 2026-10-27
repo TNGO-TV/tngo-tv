@@ -1556,29 +1556,6 @@ export const academyLessonResume = sqliteTable(
   ],
 );
 
-export const academyOdooLinks = sqliteTable(
-  "academy_odoo_links",
-  {
-    courseId: text("course_id").primaryKey().references(() => academyCourses.programmeId, { onDelete: "restrict" }),
-    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
-    companyId: integer("company_id").notNull().default(1),
-    websiteId: integer("website_id").notNull().default(1),
-    odooCourseId: integer("odoo_course_id").notNull(),
-    snapshotSequence: integer("snapshot_sequence").notNull(),
-    snapshotUpdatedAt: text("snapshot_updated_at").notNull(),
-    createdBy: text("created_by").notNull(),
-    accountUserId: text("account_user_id").notNull(),
-    createdAt: createdAt(),
-  },
-  (table) => [
-    uniqueIndex("academy_odoo_links_source_unique").on(table.companyId, table.websiteId, table.odooCourseId),
-    check("academy_odoo_links_scope_check", sql`${table.organizationId} = 'org_tngo' AND ${table.companyId} = 1 AND ${table.websiteId} = 1`),
-    check("academy_odoo_links_source_check", sql`typeof(${table.odooCourseId}) = 'integer' AND ${table.odooCourseId} BETWEEN 1 AND 9007199254740991`),
-    check("academy_odoo_links_sequence_check", sql`typeof(${table.snapshotSequence}) = 'integer' AND ${table.snapshotSequence} BETWEEN 1 AND 9007199254740991`),
-    check("academy_odoo_links_actor_check", sql`length(trim(${table.createdBy})) > 0 AND length(trim(${table.accountUserId})) > 0`),
-  ],
-);
-
 export const academyMarketingOpportunities = sqliteTable(
   "academy_marketing_opportunities",
   {
@@ -4884,49 +4861,3 @@ export const watchPublicRevision = sqliteTable("watch_public_revision", {
   version: integer("version").notNull(),
 }, (table) => [check("watch_public_revision_singleton", sql`${table.id}=1`)]);
 
-// TNGO additions linked to native Odoo IDs; no local course or enrolment copy.
-export const academyOdooAnnotations = sqliteTable("academy_odoo_annotations", {
-  id: text("id").primaryKey().notNull(),
-  accountUserId: text("account_user_id").notNull(),
-  odooSlideId: integer("odoo_slide_id").notNull(),
-  kind: text("kind").notNull(),
-  timestampMs: integer("timestamp_ms").notNull(),
-  body: text("body").notNull().default(""),
-  version: integer("version").notNull().default(1),
-  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
-  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
-}, (table) => [
-  index("academy_odoo_annotations_owner").on(table.accountUserId, table.odooSlideId, table.timestampMs),
-  check("academy_odoo_annotation_slide", sql`odoo_slide_id > 0`),
-  check("academy_odoo_annotation_kind", sql`kind IN ('note', 'bookmark')`),
-  check("academy_odoo_annotation_time", sql`timestamp_ms >= 0`),
-  check("academy_odoo_annotation_body", sql`length(body) <= 10000`),
-]);
-export const academyOdooInteractions = sqliteTable("academy_odoo_interactions", {
-  id: text("id").primaryKey().notNull(),
-  odooSlideId: integer("odoo_slide_id").notNull(),
-  kind: text("kind").notNull(),
-  startMs: integer("start_ms").notNull(),
-  endMs: integer("end_ms").notNull(),
-  payloadJson: text("payload_json").notNull(),
-  version: integer("version").notNull().default(1),
-  createdBy: text("created_by").notNull(),
-  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
-}, (table) => [
-  index("academy_odoo_interactions_slide").on(table.odooSlideId, table.startMs),
-  check("academy_odoo_interaction_slide", sql`odoo_slide_id > 0`),
-  check("academy_odoo_interaction_kind", sql`kind IN ('hotspot', 'pip', 'checkpoint', 'chapter', 'pause')`),
-  check("academy_odoo_interaction_start", sql`start_ms >= 0`),
-  check("academy_odoo_interaction_end", sql`end_ms >= start_ms`),
-  check("academy_odoo_interaction_payload", sql`json_valid(payload_json)`),
-]);
-export const academyOdooViewEvents = sqliteTable("academy_odoo_view_events", {
-  id: text("id").primaryKey().notNull(),
-  odooChannelId: integer("odoo_channel_id").notNull(),
-  odooSlideId: integer("odoo_slide_id").notNull(),
-  kind: text("kind").notNull(),
-  viewedAt: text("viewed_at").notNull().default(sql`CURRENT_TIMESTAMP`),
-}, (table) => [
-  index("academy_odoo_views_period").on(table.odooChannelId, table.viewedAt, table.kind),
-  check("academy_odoo_view_kind", sql`kind IN ('intro', 'free_lesson')`),
-]);

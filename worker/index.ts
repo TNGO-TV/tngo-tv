@@ -1,6 +1,5 @@
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
-import { merchandiseReturnRedirect } from "./merchandise-return";
 import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
 import { withBrandPageCache } from "./brand-page-cache";
@@ -31,7 +30,6 @@ interface Env extends OwnerBackupEnv {
   STRIPE_TEST_WEBHOOK_SECRET?: string;
   STRIPE_TEST_CHECKOUT_ENABLED?: string;
   NOTION_TOKEN?: string;
-  TNGO_ENVIRONMENT?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -57,7 +55,7 @@ function syncNews(env: Env, minIntervalSeconds: number) {
   if (!env.NOTION_TOKEN) return Promise.resolve();
   return syncNewsFromNotion({
     db: env.DB, token: env.NOTION_TOKEN, minIntervalSeconds,
-    mode: env.TNGO_ENVIRONMENT === "test" ? "test" : "live",
+    mode: "live",
     storeImage: async (key, bytes, contentType) => { await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } }); },
   }).catch(() => undefined);
 }
@@ -73,8 +71,6 @@ const worker = {
     if (serviceEntry) return secure(serviceEntry);
     const legacy = legacyWebsiteRedirect(request);
     if (legacy) return secure(legacy);
-    const paymentReturn = merchandiseReturnRedirect(request);
-    if (paymentReturn) return secure(paymentReturn);
     const backup = await ownerBackup(request, env);
     if (backup) return secure(backup);
     const url = new URL(request.url);

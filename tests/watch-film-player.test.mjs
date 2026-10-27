@@ -40,10 +40,10 @@ test('HLS detection picks hls.js/native HLS for manifests and plain playback for
  assert.equal(player.isHlsSource('https://example.test/a.m3u8.mp4'),false);
 });
 
-test('idle player renders poster, VIDEO badge, Figma size placecard and Play: no source before Play',()=>{
+test('idle player renders poster and Play without public size labels or a source',()=>{
  const html=renderToStaticMarkup(React.createElement(player.FilmPlayer,{title:'Approved film',endpoint:'/api/v1/official-channel-media/f/playback',poster:'/poster.webp'}));
- assert.equal(visible(html),'▶ VIDEO 16:9 · 1920×1080 Play');assert.match(html,/data-phase="idle"/);assert.match(html,/poster="\/poster.webp"/);assert.match(html,/preload="none"/);
- assert.match(html,/filmPlayerBadge/);assert.match(html,/filmPlayerPlaceSize/);assert.match(html,/16:9 · 1920×1080/);
+ assert.equal(visible(html),'▶ VIDEO Play');assert.match(html,/data-phase="idle"/);assert.match(html,/poster="\/poster.webp"/);assert.match(html,/preload="none"/);
+ assert.match(html,/filmPlayerBadge/);assert.doesNotMatch(html,/filmPlayerPlaceSize|16:9 · 1920×1080/);
  assert.doesNotMatch(html,/ src=|m3u8|token|Loading|Retry/);
  const withCaptions=renderToStaticMarkup(React.createElement(player.FilmPlayer,{title:'Approved film',src:'/a.mp4',captionsEndpoint:'/a.vtt'}));
  assert.match(withCaptions,/<track kind="captions" src="\/a.vtt"/);

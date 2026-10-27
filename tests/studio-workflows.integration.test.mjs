@@ -42,7 +42,7 @@ async function fixture(t) {
   } };
   return { raw, db, auth, dependencies, route: (file, extra = {}) => load(file, { ...dependencies, ...extra }) };
 }
-const request = (method, body, headers = {}) => new Request('https://tngotv.com/api/test', { method, headers: { origin: 'https://tngotv.com', 'content-type': 'application/json', ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+const request = (method, body, headers = {}) => new Request('https://tngo.tv/api/test', { method, headers: { origin: 'https://tngo.tv', 'content-type': 'application/json', ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 const context = params => ({ params: Promise.resolve(params) });
 
 async function enquiryFixture(t) {

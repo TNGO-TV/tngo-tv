@@ -1,7 +1,7 @@
-import { env } from "cloudflare:workers";
-import { creatorOnboardingStep, creatorSignupMode } from "../../../lib/domain/creator-signup";
+import { creatorStep } from "../../../lib/domain/creator-onboarding";
 import { SiteHeader } from "../../site-header";
 import { CreatorOnboarding } from "./creator-onboarding";
+import {CreatorBottomNav} from "../creator-bottom-nav";
 import "../creators.css";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +11,7 @@ export default async function CreatorOnboardingPage({ searchParams }: { searchPa
   const { step } = await searchParams;
   return <><SiteHeader /><main className="creatorOnboarding">
     <CreatorOnboarding
-      mode={creatorSignupMode(env.CREATOR_SIGNUP_MODE)}
-      initialStep={creatorOnboardingStep(step)}
+      initialStep={creatorStep(step)}
     />
-  </main></>;
+  </main><CreatorBottomNav/></>;
 }

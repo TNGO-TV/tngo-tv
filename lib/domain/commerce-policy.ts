@@ -49,6 +49,6 @@ export function commercialPolicySummary() {
   return { policyId: COMMERCIAL_POLICY_ID, platformRateBasisPoints: PLATFORM_RATE_BASIS_POINTS,
     revenueBasis: "gross_before_costs" as const, rounding: "half_up_on_remaining_gross" as const,
     revenueKinds: [...REVENUE_KINDS], creator: commercialTerms("creator"), instructor: commercialTerms("instructor"),
-    accountingAuthority: "odoo" as const, paymentsMode: "test_only" as const,
-    taxCalculation: "odoo_configuration_required" as const };
+    accountingAuthority: "tngo" as const, paymentsMode: "test_only" as const,
+    taxCalculation: "configuration_required" as const };
 }

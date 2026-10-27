@@ -66,16 +66,16 @@ async function harness(t, options = {}) {
     requestId:()=> 'fixture-request',apiError:(error,message,status)=>Response.json({error,message},{status}),
     requireStudioOwner:async (request, options) => {
       assert.equal(options?.sameOrigin,request.method === 'POST' ? true : undefined);
-      if (request.headers.get('x-test-role') !== 'owner' || (options?.sameOrigin && request.headers.get('origin') !== 'https://tngotv.com')) return {response:new Response(null,{status:403})};
+      if (request.headers.get('x-test-role') !== 'owner' || (options?.sameOrigin && request.headers.get('origin') !== 'https://tngo.tv')) return {response:new Response(null,{status:403})};
       return {actor:request.headers.get('x-test-actor') || 'owner@example.test',organizationId:request.headers.get('x-test-org') || 'org_tngo'};
     },
   };
   const start = await load('app/api/studio/drive-migration/oauth/start/route.ts',deps);
   const callback = await load('app/api/studio/drive-migration/oauth/callback/route.ts',deps);
-  const headers = {'x-test-role':'owner',origin:'https://tngotv.com'};
+  const headers = {'x-test-role':'owner',origin:'https://tngo.tv'};
   return {db,env,calls,secrets,provider,clock,
-    start:(extra={})=>start.POST(new Request('https://tngotv.com/api/studio/drive-migration/oauth/start',{method:'POST',headers:{...headers,...extra}})),
-    callback:(session,params={},extra={})=>callback.GET(new Request('https://tngotv.com/api/studio/drive-migration/oauth/callback?'+new URLSearchParams({code:'fixture-code',state:session.state,...params}),{headers:{...headers,cookie:session.cookie,...extra}})),
+    start:(extra={})=>start.POST(new Request('https://tngo.tv/api/studio/drive-migration/oauth/start',{method:'POST',headers:{...headers,...extra}})),
+    callback:(session,params={},extra={})=>callback.GET(new Request('https://tngo.tv/api/studio/drive-migration/oauth/callback?'+new URLSearchParams({code:'fixture-code',state:session.state,...params}),{headers:{...headers,cookie:session.cookie,...extra}})),
     state:()=>raw.prepare('SELECT * FROM drive_transfer_oauth_states ORDER BY created_at DESC').get(),
     connection:()=>raw.prepare('SELECT * FROM drive_transfer_connections WHERE id=?').get(connectionId),
     count:table=>raw.prepare(`SELECT COUNT(*) n FROM ${table}`).get().n,
@@ -91,7 +91,7 @@ function result(response) {
   assert.equal(response.headers.get('cache-control'),'private, no-store');
   assert.match(response.headers.get('set-cookie'),/Max-Age=0/);
   const url = new URL(response.headers.get('location'));
-  assert.equal(url.origin+url.pathname,'https://tngotv.com/studio/migration');
+  assert.equal(url.origin+url.pathname,'https://tngo.tv/studio/migration');
   return url.searchParams.get('drive');
 }
 test('Drive OAuth initiation requires owner/same-origin and configured credentials',async t=>{
@@ -106,7 +106,7 @@ test('Drive OAuth start stores only hashed state and requests read-only PKCE wit
   assert.equal(s.url.origin+s.url.pathname,'https://accounts.google.com/o/oauth2/v2/auth');
   assert.equal(s.url.searchParams.get('scope'),scope);assert.equal(s.url.searchParams.get('include_granted_scopes'),'false');
   assert.equal(s.url.searchParams.get('code_challenge_method'),'S256');
-  assert.equal(s.url.searchParams.get('redirect_uri'),'https://tngotv.com/api/studio/drive-migration/oauth/callback');
+  assert.equal(s.url.searchParams.get('redirect_uri'),'https://tngo.tv/api/studio/drive-migration/oauth/callback');
   const cookie=await h.provider.verifyGoogleDriveOauthCookie(s.cookie.split('=')[1]);
   assert.equal(s.url.searchParams.get('code_challenge'),Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(cookie.verifier))).toString('base64url'));
   assert.equal(h.state().state_sha256,await cryptoHelpers.sha256Hex(s.state));

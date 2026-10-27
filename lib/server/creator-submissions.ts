@@ -28,7 +28,7 @@ const mediaJoins = `FROM official_channel_media media
    AND upload.target_media_id=media.id AND upload.asset_id=media.archive_asset_id
  LEFT JOIN media_assets asset ON asset.id=upload.asset_id AND asset.organization_id=upload.organization_id`;
 const rightsSql = `upload.rights_confirmed=1 AND length(trim(upload.rights_owner))>0 AND upload.music_rights_status IN ('none','owned','licensed')`;
-const playbackSql = `asset.status='ready' AND asset.video_provider='cloudflare_stream' AND asset.stream_access_policy='signed_required'
+const streamPlaybackSql = `asset.status='ready' AND asset.video_provider='cloudflare_stream' AND asset.stream_access_policy='signed_required'
  AND length(asset.provider_asset_id)=32 AND asset.provider_asset_id NOT GLOB '*[^0-9a-f]*'
  AND media.media_kind='video' AND media.automatic_publish=0 AND media.automatic_syndication=0
  AND ((media.inclusion_status='included_private' AND media.release_status='draft_only') OR (media.inclusion_status='included_public' AND media.release_status='public_preview'))
@@ -43,6 +43,16 @@ const playbackSql = `asset.status='ready' AND asset.video_provider='cloudflare_s
            AND direct.channel_id=upload.channel_id AND direct.asset_id=asset.id AND direct.media_id=media.id
            AND direct.provider_asset_id=asset.provider_asset_id AND direct.provider='cloudflare_stream' AND direct.status='ready'
            AND upload.provider_upload_id='stream-tus:' || direct.provider_asset_id)))`;
+const muxPlaybackSql = `asset.status='ready' AND asset.video_provider='mux' AND asset.stream_access_policy='signed_required'
+ AND media.media_kind='video' AND media.automatic_publish=0 AND media.automatic_syndication=0
+ AND ((media.inclusion_status='included_private' AND media.release_status='draft_only') OR (media.inclusion_status='included_public' AND media.release_status='public_preview'))
+ AND asset.kind='video_master' AND asset.archive_provider='r2_owned' AND upload.status='archive_validated'
+ AND upload.archive_verification_status='verified' AND upload.archive_verified_at IS NOT NULL
+ AND EXISTS(SELECT 1 FROM media_asset_mux_playback mux WHERE mux.asset_id=asset.id AND mux.organization_id=asset.organization_id
+   AND mux.mux_asset_id=asset.provider_asset_id AND mux.status='ready' AND mux.playback_policy='signed')
+ AND EXISTS(SELECT 1 FROM media_asset_video_metadata metadata WHERE metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id AND metadata.provider_asset_id=asset.provider_asset_id)
+ AND EXISTS(SELECT 1 FROM official_channel_media_playback playback WHERE playback.media_id=media.id AND playback.playback_status='stream_ready' AND playback.source_kind='mux')`;
+const playbackSql=`((${streamPlaybackSql}) OR (${muxPlaybackSql}))`;
 const fingerprintSql = `json_object('assetId',asset.id,'assetUpdatedAt',asset.updated_at,'kind',asset.kind,'archiveProvider',asset.archive_provider,'storageKey',asset.storage_key,'byteSize',asset.byte_size,'sha256',asset.sha256,'providerAssetId',asset.provider_asset_id,
  'uploadId',upload.id,'rightsOwner',upload.rights_owner,'rightsConfirmed',upload.rights_confirmed,'musicRights',upload.music_rights_status,
  'territory',upload.territory,'commercialDisclosure',upload.commercial_disclosure,'publicReleaseConfirmed',upload.public_release_confirmed,

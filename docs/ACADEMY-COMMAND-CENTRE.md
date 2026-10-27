@@ -27,9 +27,8 @@ Published test inventory observed, unchanged:
 | TNGO Test — Gunsmith | Gunsmith |
 | TNGO Test — Skills | Skills |
 
-This is the public inventory only. Private/archived Odoo records and D1 course
-associations still need an authenticated audit. Odoo tags and course assignments
-have not been changed. Old data retirement is not included in this migration.
+This is the public inventory only. Private/archived D1 course associations still
+need an authenticated audit. Old data retirement is not included in this migration.
 
 ## Approved template and dimensions
 
@@ -61,9 +60,8 @@ Review frames on Academy page (desktop / phone):
 ## Source and verification
 
 Base c4fec34 plus owner build-plan updates through 568f767, working branch `grok/academy-command-centre`, draft PR #28.
-Canonical names/routes/sitemap, studio selectors, Odoo configuration, bootstrap,
-and new-course scope guards now use the five approved channels. Unknown Odoo tags
-are left unassigned rather than mapped to Academy. Migration 0076 adds missing
+Canonical names/routes/sitemap, studio selectors, bootstrap and new-course scope
+guards now use the five approved channels. Migration 0076 adds missing
 approved channels without moving or renaming existing records. The upgrade
 rehearsal checks preservation of all existing rows and the exact five additions.
 The mobile source contains no removed channel names or Academy channel picker.

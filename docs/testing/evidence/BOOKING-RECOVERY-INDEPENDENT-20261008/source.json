@@ -1,9 +1,0 @@
-{
-  "target": "13cc8c4f2f42c8513d92cc955270908bcb9ae471",
-  "files": {
-    "lib/server/instructor-booking-operations.ts": "ff4b99ed908ed7c7cc987cdac31bf450fae8d4f7232b1cda6971fbf64086e204",
-    "lib/server/odoo-online-booking-executor.ts": "92ce9bdcabdca9023edc3444597abd7c1083900327f9be72a82b3b825177c136",
-    "tests/instructor-booking-operations.test.mjs": "5f8370fdd27e515a03ae773da17e0d8f0be486ea657c881bc9dbf60674ec65b3",
-    "tests/booking-online-executor.test.mjs": "4a4fac4c29467069e6f021d7078756f45e292131f39b9563f77d59b84e9da58d"
-  }
-}

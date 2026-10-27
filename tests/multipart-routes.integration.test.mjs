@@ -60,7 +60,7 @@ async function harness(t, { uploadPart, abort } = {}) {
   const deps={ ...domain,getD1:()=>db,sha256Hex:async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex'),requestId:()=> 'test-request',apiError:(error,message,status=400)=>Response.json({error,message},{status}),
     requireBrandMediaUpload:async(req,id,role,options)=> {
       if(req.method!=='GET'){assert.equal(role,'brand_editor');assert.equal(options.sameOrigin,true);}
-      if(req.headers.get('x-test-role')!=='editor'||(options?.sameOrigin&&req.headers.get('origin')!=='https://tngotv.com'))return {response:new Response(null,{status:403})};
+      if(req.headers.get('x-test-role')!=='editor'||(options?.sameOrigin&&req.headers.get('origin')!=='https://tngo.tv'))return {response:new Response(null,{status:403})};
       return {principal:{actor:'editor@test',organizationId:req.headers.get('x-test-org')||'org_tngo'}};
     },
     getMediaBucket:()=>({resumeMultipartUpload:(key,id)=>{assert.equal(key,'private/test');assert.equal(id,'multipart_test');return {
@@ -69,7 +69,7 @@ async function harness(t, { uploadPart, abort } = {}) {
   };
   const part=await load('app/api/studio/media-uploads/[uploadId]/parts/[partNumber]/route.ts',deps);
   const detail=await load('app/api/studio/media-uploads/[uploadId]/route.ts',deps);
-  function request(method,body,headers={}){return new Request('https://tngotv.com/api/studio/media-uploads/upload_test',{method,headers:{'x-test-role':'editor',origin:'https://tngotv.com',...(body?{'content-length':String(body.length)}:{}),...headers},...(body?{body}:{})});}
+  function request(method,body,headers={}){return new Request('https://tngo.tv/api/studio/media-uploads/upload_test',{method,headers:{'x-test-role':'editor',origin:'https://tngo.tv',...(body?{'content-length':String(body.length)}:{}),...headers},...(body?{body}:{})});}
   const context={params:Promise.resolve({uploadId:'upload_test'})};
   return {db,calls:()=>calls,put:(n='1',body='abcd',headers={})=>part.PUT(request('PUT',body,headers),{params:Promise.resolve({uploadId:'upload_test',partNumber:n})}),get:(headers={})=>detail.GET(request('GET',null,headers),context),cancel:(headers={})=>detail.DELETE(request('DELETE',null,headers),context)};
 }

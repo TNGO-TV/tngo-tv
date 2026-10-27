@@ -1,5 +1,5 @@
 import { CommerceError, assertMinorUnits } from "../domain/commerce-policy";
-import { createCommittedAcademyOrderSource } from "./odoo-academy-order-source";
+import { createCommittedAcademyOrderSource } from "./academy-order-source";
 
 type Database = D1Database | D1DatabaseSession;
 type BillingRow = { orderId: string; courseId: string; title: string; amountMinor: number; currency: string; mode: string;
@@ -32,7 +32,7 @@ export async function getCustomerBillingHistory(db: Database, accountUserId: str
     });
   }
   return { orders, hasMore: (result.results ?? []).length > 50, mode: "test" as const,
-    invoices: { status: "not_connected" as const, authority: "odoo" as const },
+    invoices: { status: "not_connected" as const },
     subscriptionStatusHref: "/api/account/subscription" as const };
 }
 export type CustomerBillingHistory = Awaited<ReturnType<typeof getCustomerBillingHistory>>;

@@ -229,6 +229,15 @@ test('actual creator member uploads private media, creates a draft and completes
   });
   assert.equal((await uploadRoute.POST(uploadRequest('brand_viewer'),{params:Promise.resolve({slug:f.channel.slug})})).status,403);
   assert.equal(provisioned,0,'viewer denial occurs before local provider stub');
+  const mismatched = uploadRequest('brand_admin');
+  const mismatchBody = await mismatched.json();
+  const mismatchResponse = await uploadRoute.POST(new Request(mismatched.url, {
+    method: 'POST', headers: mismatched.headers,
+    body: JSON.stringify({...mismatchBody, format: 'story'}),
+  }), {params: Promise.resolve({slug: f.channel.slug})});
+  assert.equal(mismatchResponse.status, 400);
+  assert.match(JSON.stringify(await mismatchResponse.json()), /Stories must be 9:16/);
+  assert.equal(provisioned, 0, 'a Film submitted into the Story slot cannot reserve provider capacity');
   // A creator-channel administrator may declare rights; a creator editor handles revisions.
   const response=await uploadRoute.POST(uploadRequest('brand_admin'),{params:Promise.resolve({slug:f.channel.slug})});
   const uploaded=await response.json();assert.equal(response.status,201,JSON.stringify(uploaded));assert.equal(provisioned,1);

@@ -14,7 +14,7 @@ const requiredHosts = [
   "https://*.clerk.accounts.dev",
   "https://*.protect.clerk.com",
   "https://clerk.tngo.tv",
-  "https://clerk.tngotv.com",
+  "https://clerk.tngo.tv",
   "https://challenges.cloudflare.com",
   "https://img.clerk.com",
   "https://us.i.posthog.com",
@@ -51,7 +51,7 @@ test("public pages get the security headers and keep stricter policies", () => {
 });
 
 test("HSTS is only added on the public HTTPS sites", () => {
-  for (const url of ["https://tngo.tv/", "https://www.tngo.tv/", "https://tngotv.com/news", "https://www.tngotv.com/"]) {
+  for (const url of ["https://tngo.tv/", "https://www.tngo.tv/", "https://tngo.tv/news", "https://www.tngo.tv/"]) {
     const headers = new Headers();
     applySecurityHeaders(headers, new Request(url));
     assert.equal(headers.get("strict-transport-security"), "max-age=31536000", url);

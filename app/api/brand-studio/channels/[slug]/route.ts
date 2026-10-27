@@ -160,6 +160,15 @@ export async function GET(request: Request, context: RouteContext) {
                    THEN 1 ELSE 0
                  END AS distributionReady,
                  CASE
+                   WHEN ocm.media_kind='video' AND ma.status='ready' AND ma.video_provider='mux' AND ma.stream_access_policy='signed_required'
+                     AND ma.kind='video_master' AND ma.archive_provider='r2_owned' AND mu.status='archive_validated'
+                     AND mu.archive_verification_status='verified' AND mu.archive_verified_at IS NOT NULL
+                     AND mu.rights_confirmed=1 AND mu.music_rights_status IN ('none','owned','licensed')
+                     AND ocmp.playback_status='stream_ready' AND ocmp.source_kind='mux'
+                     AND EXISTS(SELECT 1 FROM media_asset_mux_playback mux WHERE mux.asset_id=ma.id AND mux.organization_id=ma.organization_id
+                       AND mux.mux_asset_id=ma.provider_asset_id AND mux.status='ready' AND mux.playback_policy='signed')
+                     AND ocm.automatic_publish=0 AND ocm.automatic_syndication=0
+                   THEN 1
                    WHEN ocm.media_kind = 'video'
                     AND ma.status = 'ready'
                     AND ma.video_provider = 'cloudflare_stream'

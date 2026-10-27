@@ -1,0 +1,16 @@
+appId: com.tngotv.viewer.preview
+# Requires a signed-in invitee, native feedback UI and THREAD 1 feedback API.
+---
+- launchApp
+- tapOn:
+    id: feedback-button
+- tapOn:
+    id: feedback-message
+- inputText: "${TNGO_FEEDBACK_MESSAGE}"
+- tapOn:
+    id: feedback-send
+- extendedWaitUntil:
+    visible:
+      id: feedback-received
+    timeout: 20000
+- takeScreenshot: feedback-received

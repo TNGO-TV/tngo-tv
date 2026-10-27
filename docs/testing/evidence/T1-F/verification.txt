@@ -1,0 +1,19 @@
+Source: 36a0ffed3f969882d41862ddc29561c23e309fe9
+Runtime: Node 22.23.4
+Type-check, lint, production build: passed via unchanged cloud-verify steps, 600-second local budgets.
+Full tests: NODE_OPTIONS=--max-old-space-size=6144 node --test --test-concurrency=8 tests/*.test.mjs
+Exit status: 0
+
+1..3414
+# tests 4065
+# suites 0
+# pass 4040
+# fail 0
+# cancelled 0
+# skipped 25
+# todo 0
+# duration_ms 2051377.326059
+
+The stock 120-second type-check deadline timed out under shared VPS load.
+The combined extended run ended during tests; only the separate completed test run above is accepted.
+No CI, authenticated Clerk/SES acceptance, merge or deployment is claimed.

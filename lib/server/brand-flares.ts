@@ -82,7 +82,7 @@ export async function listPublicFlares(slug: string): Promise<PublicFlare[]> {
     WHERE channel.organization_id = 'org_tngo' AND channel.slug = ?
       AND channel.verification_status = 'verified' AND channel.publishing_status = 'active'
       AND flare.status = 'live'
-    ORDER BY flare.created_at DESC, flare.id DESC
+    ORDER BY flare.sort_order ASC, flare.created_at DESC, flare.id DESC
     LIMIT 24
   `).bind(slug).all<FlareRow>();
   return (rows.results ?? []).map((row) => ({

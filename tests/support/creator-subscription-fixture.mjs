@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHmac } from "node:crypto";
-import { createNativeOrderFixture, load } from "./odoo-native-order-fixture.mjs";
+import { createNativeOrderFixture, load } from "./academy-order-fixture.mjs";
 import { insert } from "../helpers/studios-fixture.mjs";
 export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {}) {
  const native=await createNativeOrderFixture(t),raw=native.raw;
@@ -34,10 +34,14 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
  const applyStripeAdaptivePricing=(body)=>{body.set("adaptive_pricing[enabled]","false");return body;};
  const deps={AsyncLocalStorage,getD1:()=>db,...native.cryptoHelpers,env,applyStripeAdaptivePricing};
  for(const file of ["lib/domain/commerce-policy.ts","lib/server/customer-context.ts","lib/server/request.ts","lib/server/stripe-academy.ts",
- "lib/server/stripe-creator-subscription.ts","lib/server/creator-subscription-evidence.ts","lib/server/odoo-bridge-body.ts","lib/server/creator-subscriptions.ts","lib/server/creator-subscription-http.ts"])
+ "lib/server/stripe-creator-subscription.ts","lib/server/creator-subscription-evidence.ts","lib/server/json-body.ts","lib/server/creator-subscriptions.ts","lib/server/creator-subscription-http.ts"])
   Object.assign(deps,await load(file,deps));
- const routes={account:await load("app/api/account/subscription/route.ts",deps),webhook:await load("app/api/webhooks/stripe-academy/route.ts",Object.fromEntries(
-  ["getD1","sha256Hex","apiError","requireStripeTestWebhookSecret","retrieveStripeTestObject","StripeAcademyError","verifyStripeTestWebhook","processCreatorSubscriptionWebhook"].map(k=>[k,deps[k]])))};
+ // The webhook first offers every event to the D1 Academy checkout handler (real module).
+ const academyD1=await load("lib/server/academy-d1.ts",{getD1:deps.getD1,AcademyLearnerInputError:class AcademyLearnerInputError extends Error{}});
+ const academyD1Checkout=await load("lib/server/academy-d1-checkout.ts",{...academyD1,env:{},getD1:deps.getD1,sha256Hex:deps.sha256Hex,
+  requireStripeTestApiKey:()=>"local-only",accountSiteOrigin:()=>"https://tngo.tv",retrieveStripeTestObject:(...args)=>deps.retrieveStripeTestObject(...args)});
+ const routes={account:await load("app/api/account/subscription/route.ts",deps),webhook:await load("app/api/webhooks/stripe-academy/route.ts",{...Object.fromEntries(
+  ["getD1","sha256Hex","apiError","requireStripeTestWebhookSecret","retrieveStripeTestObject","StripeAcademyError","verifyStripeTestWebhook","processCreatorSubscriptionWebhook"].map(k=>[k,deps[k]])),fulfilD1PaymentEvent:academyD1Checkout.fulfilD1PaymentEvent})};
  const provider=new Map(),calls=[],idempotency=new Map();
  let creates=0,cancels=0,eventSequence=0;
  t.mock.method(globalThis,"fetch",async(url,init={})=>{
@@ -118,7 +122,7 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
  const counts=()=>({subscriptions:raw.prepare("SELECT count(*) n FROM creator_subscriptions").get().n,
   invoices:raw.prepare("SELECT count(*) n FROM creator_subscription_invoices").get().n,
   events:raw.prepare("SELECT count(*) n FROM creator_subscription_events").get().n,
-  receipts:raw.prepare("SELECT count(*) n FROM outbox_events WHERE topic='tngo.odoo.creator.billing.inactive'").get().n});
+  receipts:raw.prepare("SELECT count(*) n FROM outbox_events WHERE topic='tngo.creator.billing.inactive'").get().n});
  return {...native,db,user,channelId,control,env,deps,routes,provider,calls,as,asUser,request,startInput,start,state,action,body,complete,notify,counts,
   providerCounts:()=>({creates,cancels})};
 }

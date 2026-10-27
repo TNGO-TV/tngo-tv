@@ -1,12 +1,14 @@
 # TNGO TV development
 
+**Read first: docs/handoff/HANDOVER.md, docs/handoff/owner-orders-2026-10-27.md and docs/handoff/decisions.md. Where they disagree with anything below, they win.**
+
 ## Current owner direction - 8 October 2026
 
 The owner's current instruction is to complete the existing approved build, checkpoint and continue. Complete the original feature acceptance criteria; do not treat an arbitrary lane boundary or a checkpoint as a reason to stop. Routine implementation, tests, fixes and integration are already authorized. Do not ask the owner to repeat permission. Tool-enforced authorization remains in force; do not bypass an actual rejection.
 
 TNGO Command (chat 01a0d5d8-1054-7e53-aa75-11d9b2421801) owns current integration and release. Current next15 development uses the assigned isolated VPS worktrees under /srv/ammosync/workspaces/tngo-next15-*-20261008. Shared-file and migration ownership coordinates concurrent edits; it does not reduce the agreed feature scope. Implementation owners report dependencies and continue independent work, with Command integrating shared changes.
 
-Production currently runs on the existing Cloudflare Worker at https://tngo.tv. The existing owner-private testing Site is appgprj_6ac6f3364178819182c81e6acd9dc067. The legacy Site identity in this repository is preserved for source compatibility; the older tngotv.com association is not evidence of the current production origin. Never deploy generated placeholder bindings or copy production secrets into testing.
+Production runs on the existing Cloudflare Worker at https://tngo.tv, the only TNGO site (owner, 27 Oct 2026). There is no test site. The legacy Site identity in this repository is preserved for source compatibility. Never deploy generated placeholder bindings or copy production secrets into testing.
 
 Use VPS-only source, builds, tests and backups. Preserve the approved design and existing application, actual tenant isolation, review/publication controls and test-only payments. Do not invent unselected tariffs or count scaffolding as completion. Record implemented, tested, integrated and deployed states separately. No unfinished next15 change is a production release.
 
@@ -15,7 +17,7 @@ This current direction supersedes the historical requirement below to stop after
 Continue this existing application; do not scaffold a replacement Site.
 
 - Site ID: `appgprj_6a8c3d1418188191a3467d4d3b44d2b5`.
-- Public domain: `https://tngotv.com`.
+- Public domain: `https://tngo.tv`.
 - Preserve `.openai/hosting.json`, D1 `DB`, and R2 `BUCKET`.
 - This repository is independent of AmmoSync and LOKD. Do not use their source,
   storage, credentials, jobs, or repositories for TNGO.

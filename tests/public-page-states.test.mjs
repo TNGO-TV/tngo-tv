@@ -40,31 +40,27 @@ const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-librar
 const domain=await load('lib/domain/homepage.ts');
 const homeMedia=await load('lib/domain/home-media.ts');
 const homeNews=await load('lib/domain/home-news.ts');
-const featuredEvents=await load('lib/domain/featured-events.ts');
 const NextLink=({children,...props})=>React.createElement('a',props,children);
-const cardWheel=await load('app/home-sections/card-wheel.tsx',{...hooks,...homeMedia});
 const {MediaRow}=await load('app/home-sections/media-rows.tsx',{...homeMedia});
-const {SponsorLockup}=await load('app/home-sections/sponsor-lockup.tsx');
-const {HomeFeatures}=await load('app/home-sections/home-features.tsx',{...hooks,HOME_BRANDS:homeMedia.HOME_BRANDS,PlayIcon:cardWheel.PlayIcon,usePrefersReducedMotion:cardWheel.usePrefersReducedMotion,SponsorLockup});
 const homeEditorial=await load('lib/domain/home-editorial.ts');
 const RowHeading=({title,href,children})=>React.createElement('header',null,React.createElement('h2',null,title),children,React.createElement('a',{href},'More'));
-const placecard=await load('app/home-sections/placecard.tsx',{FilmPlayer:()=>null});
-const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,...placecard,Link:NextLink,SponsorLockup,RowHeading});
+const placecard=await load('app/home-sections/placecard.tsx',{FilmPlayer:()=>null,...await load('lib/domain/media-placeholders.ts')});
+const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,...placecard,Link:NextLink,RowHeading});
 const calendarDomain=await load('lib/domain/calendar.ts');
 const {CalendarSection}=await load('app/calendar/calendar-ui.tsx',{...placecard,...calendarDomain,Link:NextLink,RowHeading,CalendarMonthFocus:()=>null});
 const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...hooks,...homeMedia});
-const {FeaturedEvents}=await load('app/home-sections/featured-events.tsx',{...featuredEvents,SHOTBONUS_SPONSOR:homeNews.SHOTBONUS_SPONSOR,SponsorLockup});
 const academyLayout=await load('lib/domain/academy-layout.ts');
-const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,FeaturedEvents,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
-const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents};
+const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,MediaRow,HomeNewsSection,useHomeCatalog,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
+const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 const watchRows=await load('app/watch/watch-ui.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
 const {DeferredFlares}=await load('app/watch/deferred-flares.tsx',{...hooks,...watchRows});
 const {FilmPlayer}=await load('app/watch/film-player.tsx',hooks);
+const {ContinueWatching}=await load('app/watch/continue-watching.tsx',{...hooks,...watchRows});
 const watchCalls=[];
 const listedFilm={id:'official_film_1',title:'Approved landscape film',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',thumbnailPath:'/api/v1/watch/official_film_1/thumbnail?v=1',shortForm:false,description:'',disclosure:'Official fixture channel'};
 async function watch(channels,query,failed=false,{films=[],stories=[],filmsFailed=false,flares=[],deferFlares=false}={}) {
- const {default:Page}=await load('app/watch/page.tsx',{Link:NextLink,WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,DeferredFlares,...watchRows,
+ const {default:Page}=await load('app/watch/page.tsx',{Link:NextLink,WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,ContinueWatching,DeferredFlares,...watchRows,
  watchCatalogue:async slug=>{watchCalls.push({channelSlug:slug});return {films:films.filter(f=>!slug||f.channelSlug===slug),stories:stories.filter(f=>!slug||f.channelSlug===slug),flares,deferFlares,channelSlug:slug,failed:failed||filmsFailed};}});
  return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));
 }
@@ -75,23 +71,23 @@ const stories=[{...listedFilm,id:'hardy_story',title:'Hardy story',shortForm:tru
 test('Watch empty catalogue keeps Figma Films|Stories|Flares placecards (not hide-empty stubs)',async()=>{
  const html=await watch([]);
  assert.match(html,/<h1>Watch<\/h1>/);assert.match(html,/aria-label="Watch formats"/);
- assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,4);
  assert.match(html,/aria-label="Films"/);assert.match(html,/aria-label="Stories"/);assert.match(html,/aria-label="Flares"/);
  assert.match(html,/data-placecards="true"/);assert.match(html,/data-placecard="true"/);
- assert.match(html,/16:9 · 1920×1080/);assert.match(html,/9:16 · 1080×1920/);assert.match(html,/4:5 · 1080×1350/);
- assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,3);
+ assert.doesNotMatch(html,/16:9 · 1920×1080|9:16 · 1080×1920|4:5 · 1080×1350/);
+ assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,6);
  assert.equal((html.match(/class="wxMedia wxMedia-story"/g)||[]).length,5);
  assert.equal((html.match(/class="wxMedia wxMedia-flare"/g)||[]).length,4);
- assert.match(html,/wxBadge-video/);assert.match(html,/▶ VIDEO/);
- assert.match(html,/wxBadge-image/);assert.match(html,/>IMAGE</);
- assert.match(html,/<strong class="wxTitle">Title<\/strong>/);assert.match(html,/<span class="wxMeta">Label<\/span>/);
+ assert.doesNotMatch(html,/wxBadge-video|wxBadge-image|>IMAGE<|>Title<|>Label</);
+ assert.equal((html.match(/data-placeholder-kind="(?:film|story|flare)"/g)||[]).length,15,'every empty slot carries its labelled placeholder kind');
+ assert.match(html,/aria-label="Continue watching"/);
  assert.doesNotMatch(html,/wxBars|Carbon Hunter|<video/);
 });
 test('Watch combines reviewed brands and creators into separate format rows',async()=>{
  const html=await watch([channel,pof],undefined,false,{films:[pofFilm,listedFilm],stories});
  assert.match(html,/POF approved film/);assert.match(html,/Approved landscape film/);
- assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
- assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,2);
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,4);
+ assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,5);
  assert.equal((html.match(/class="wxMedia wxMedia-story"/g)||[]).length,2);
  assert.equal((html.match(/class="wxMedia wxMedia-flare"/g)||[]).length,4);
  assert.match(html,/data-placecards="true"/);
@@ -101,13 +97,13 @@ test('Watch failed catalogue keeps Figma placecards with channel More links and 
  const html=await watch([],'hardy-rifles',true);
  assert.doesNotMatch(html,/>Retry</);
  assert.doesNotMatch(html,/Carbon Hunter/);
- assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,4);
  assert.match(html,/data-placecards="true"/);
  assert.match(html,/href="\/watch\?channel=hardy-rifles&amp;tab=films#watch-films"/);
 });
 test('Watch SSR constructs two rows and only an empty viewport anchor for the deferred third row',async()=>{
  const html=await watch([channel],undefined,false,{films:[listedFilm],stories,deferFlares:true});
- assert.equal((html.match(/class="wxSection"/g)||[]).length,2);
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
  assert.match(html,/<div id="watch-flares" class="wxDeferredRow"><\/div>/);
  assert.doesNotMatch(html,/wxMedia-flare|aria-label="Flares"|\/api\/v1\/watch\/flares|brand_flares/);
 });
@@ -139,7 +135,9 @@ test('Homepage empty database keeps every section with Figma placecard counts an
  assert.equal((html.match(/id="academy"[\s\S]*?edJoin/)[0].match(/class="edCard"/g)??[]).length,5);
  assert.equal((html.match(/id="news"[\s\S]*?id="sporting-calendar"/)[0].match(/edNewsPlacecard/g)??[]).length,1+4+3+3+3);
  assert.equal((html.match(/id="sporting-calendar"[\s\S]*?id="opportunities"/)[0].match(/edEventRowPlacecard/g)??[]).length>=5,true);
- assert.match(html,/Join TNGO/);assert.doesNotMatch(html,/isEmpty|homeWheel|Headline|Placeholder|TNGO Test/i);
+ assert.match(html,/Join TNGO/);assert.doesNotMatch(html,/isEmpty|homeWheel|TNGO Test/i);
+ assert.match(html,/<h2 class="edTextPlaceholder" data-placeholder="text">Headline<\/h2>/,'empty text blocks show their Figma placeholder words');
+ assert.match(html,/data-placeholder-kind="film" aria-label="Film 16:9 · 1920×1080"/,'media placeholders carry their Figma label');
 });
 test('Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections',()=>{
  const item={slot:'channel-brands',image:'/approved.webp',muxPlaybackId:null,width:1920,height:1080,title:'',alt:'Brand',href:'',published:1};
@@ -281,7 +279,7 @@ test('same-page header search closes the mobile menu and expanded Explore before
  findElement(fixture.render(),node=>node.props.className==='mobileNavToggle').props.onClick();
  assert.equal(fixture.open,true);fixture.discover.open=true;
  const search=findElement(fixture.render(),node=>node.props.className==='siteSearch');
- assert.equal(search.props.href,'/brands#brand-search');search.props.onClick();
+ assert.equal(search.props.href,'/search');search.props.onClick();
  assert.equal(fixture.open,false);assert.equal(fixture.discover.open,false);
  assert.equal(findElement(fixture.render(),node=>node.props.className==='mobileNavToggle').props['aria-expanded'],false);
 });
@@ -370,14 +368,14 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
-test('brands without approved playable media show real logos and Figma placecard rows',async()=>{
+test('brand pages show the Figma layout with banner, mark and row placeholders only while brand media is on hold',async()=>{
  for(const brand of launchManufacturerChannels){
   const html=renderToStaticMarkup(await BrandPage({channel:brand}));
-  assert.match(html,/<img/);assert.match(html,/hasLogoOnly/);
+  assert.doesNotMatch(html,/<img|<picture/,'brand media is on hold: placeholders only');assert.match(html,/hasLogoOnly/);
+  assert.match(html,/data-placeholder-kind="banner"/);assert.match(html,/data-placeholder-kind="mark"/);
   assert.doesNotMatch(html,/<video|<source|<iframe/);
   assert.match(html,/data-row-placeholders="true"/);
   assert.equal((html.match(/channelTile--placeholder/g)||[]).length,4+6+5);
-  assert.match(html,/channelBannerImage desktopLogo phoneLogo/);
   assert.ok(!html.includes(brand.hero.image));
  }
 });
@@ -394,7 +392,7 @@ test('Brand switcher marks only the current destination and retains directory re
 });
 
 async function creators(rows,failed=false) {
- const {default:Page}=await load('app/creators/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null,FrameFooter:()=>null,CREATOR_SIGN_UP_PATH:'/creators/sign-up',...await load('app/creators/creator-rows.tsx'),getCreatorHomeRows:async()=>{if(failed)throw Error('Isolated catalogue outage');return rows;}});
+ const {default:Page}=await load('app/creators/page.tsx',{Link,CreatorBottomNav:()=>null,SiteHeader:()=>null,AgeGateBoundary:()=>null,FrameFooter:()=>null,CREATOR_SIGN_UP_PATH:'/creators/sign-up',...await load('app/creators/creator-rows.tsx'),getCreatorHomeRows:async()=>{if(failed)throw Error('Isolated catalogue outage');return rows;}});
  return renderToStaticMarkup(await Page());
 }
 const emptyCreatorRows={channels:[],films:[],stories:[],flares:[]};
@@ -408,8 +406,8 @@ async function checkLocalDestinations(html) {
   catch(error){if(launchManufacturerChannels.some(c=>c.channelPath===pathname)){await access(new URL('../app/manufacturers/[slug]/page.tsx',import.meta.url));}else if(pathname==='/academy/upcoming/get-prs-ready'){await access(new URL('../app/academy/upcoming/[slug]/page.tsx',import.meta.url));}else throw error;}
  }
 }
-test('Creators home uses a placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
- const html=await creators(emptyCreatorRows);assert.doesNotMatch(html,/data-placeholder|creatorHeroMedia/);
+test('Creators home uses a labelled placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
+ const html=await creators(emptyCreatorRows);assert.match(html,/class="creatorHero"[^>]*data-placeholder-kind="banner"/);assert.doesNotMatch(html,/tngo-icon/);
  assert.doesNotMatch(html,/hardy|carbon-hunter|creatorFilmArtwork/i);
  const destination=await watch([]);assert.doesNotMatch(destination,/Carbon Hunter|<video/);
 });
@@ -492,23 +490,6 @@ test('brand switcher retains the selected brand on its nested public library rou
  const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{React,Link:({children,...props})=>React.createElement('a',props,children),usePathname:()=>'/manufacturers/example/library'});
  const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[{slug:'example',name:'Example',channelPath:'/manufacturers/example'}]}));
  assert.match(html,/<option value="\/manufacturers\/example" selected="">Example<\/option>/);
-});
-
-test('Featured Events list the three shotbonus.com events, link out with one label and drop past events by end date',()=>{
- const ev=featuredEvents;assert.equal(ev.FEATURED_EVENT_LINK_LABEL,'Details');
- assert.deepEqual(ev.FEATURED_EVENTS.map(e=>[ev.featuredEventDates(e),e.name,ev.featuredEventPlace(e),e.href]),[
-  ['Oct 21–25, 2026','Thunder in the Osage Nationals','ELR · Osage County, OK','https://shotbonus.com/events/thunder-in-the-osage-nationals'],
-  ['Nov 7–8, 2026','2026 PRS Pro Series Finale presented by Hornady','PRS · Little Rock, AR — Twisted Barrel Precision','https://shotbonus.com/events/2026-prs-pro-series-finale-presented-by-hornady'],
-  ['Nov 13–15, 2026','2026 TTG National Championship','The Tactical Games · Burnet, TX — Reveille Peak Ranch','https://shotbonus.com/events/2026-ttg-national-championship']]);
- assert.equal(ev.featuredEventDates({startDate:'2026-10-30',endDate:'2026-11-02'}),'Oct 30 – Nov 2, 2026');
- assert.equal(ev.upcomingFeaturedEvents(Date.parse('2026-10-19T12:00:00Z')).length,3);
- assert.deepEqual(ev.upcomingFeaturedEvents(Date.parse('2026-10-26T12:00:00Z')).map(e=>e.id),['2026-prs-pro-series-finale-presented-by-hornady','2026-ttg-national-championship']);
- assert.equal(ev.upcomingFeaturedEvents(Date.parse('2026-11-17T00:00:00Z')).length,0);
- const html=renderToStaticMarkup(React.createElement(FeaturedEvents,{events:ev.FEATURED_EVENTS}));
- assert.match(html,/<h2 id="home-featured-events-title">Featured Events<\/h2>/);assert.match(html,/Sponsored by/);
- assert.equal((html.match(/class="homeEventLink" href="https:\/\/shotbonus\.com\/events\/[a-z0-9-]+" target="_blank" rel="noopener"/g)??[]).length,3);
- assert.equal((html.match(/Details/g)??[]).length,6);
- assert.equal(renderToStaticMarkup(React.createElement(FeaturedEvents,{events:[]})),'');
 });
 
 test('Homepage uses the approved master section order without the superseded wheel',async()=>{

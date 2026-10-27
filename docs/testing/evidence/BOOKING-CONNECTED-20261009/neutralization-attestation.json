@@ -1,8 +1,0 @@
-{
-  "source": "Command authenticated new-copy preflight 2026-10-09T06:46Z",
-  "uuid": "7b5caf59-f1b2-4360-ad45-d40e02741794",
-  "smtp": "invalid:1025 sink; custom server inactive; outgoing0",
-  "jobs": "92 crons; only internal autovacuum and Publisher Update Notification active; unchanged",
-  "payments": "26 company1 providers not live/unpublished; payment_stripe uninstalled",
-  "nativeExpiryParameter": "2026-10-13 06:34:14, observed configuration not lifetime guarantee"
-}

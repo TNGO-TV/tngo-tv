@@ -47,7 +47,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
   return <WatchShell tv={tv}>
     <AgeGateBoundary />
     {film.shortForm ? <StoryViewer film={film} /> : <main className="wxMain wxFilm">
-      <FilmPlayer className="wxPlayer" title={film.title} captionsEndpoint={film.captionsEndpoint} endpoint={endpoint} poster={film.thumbnailPath}
+      <FilmPlayer className="wxPlayer" title={film.title} progressEndpoint={"/api/v1/watch/progress?film="+encodeURIComponent(film.id)} captionsEndpoint={film.captionsEndpoint} endpoint={endpoint} poster={film.thumbnailPath}
         controlsBelow details={<div className="wxFilmIdentity"><h1>{film.title}</h1><Link prefetch={false} href={channelHref} data-tv-focus="">{film.channelName}</Link></div>} />
       <FilmActions key={film.id} title={film.title} path={path} filmId={film.id} />
       <Section heading="Films" more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}>

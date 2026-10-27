@@ -31,7 +31,7 @@
     "duration_ms": 865790.202514,
     "failures": [
       "broadcast-capture-executor.integration.test.mjs: sink timeout aborts and leaves unacknowledged retained bytes",
-      "combined-beta-migrations.test.mjs: missing Social journal entries"
+      "combined-migrations.test.mjs: missing Social journal entries"
     ]
   },
   "followup": {

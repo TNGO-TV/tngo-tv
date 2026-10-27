@@ -82,13 +82,13 @@ export function CreatorSubscriptionWorkspace(){
   {notice&&<p role="status" className="billingNotice">{notice}</p>}
   {!data&&!error&&<p role="status">Loading your subscription…</p>}
   {data&&<>
-   <p><strong>{money(data.priceMinor)} USD / month</strong> · Test payments only.</p>
+   <p><strong>{money(data.priceMinor)} USD / month</strong></p>
    <p>Instructor accounts have no monthly fee. Instructor data charges are per booking; rates are not configured.</p>
    {!data.checkoutConfigured&&<p className="billingNotice">Test subscription checkout is not configured yet. Existing billing records remain available.</p>}
    {!data.subscriptions.length&&<p>No Creator subscription is recorded for this account.</p>}
    {data.canStart&&<form onSubmit={event=>{event.preventDefault();void act("start");}}>
     <label className="creatorBillingConsent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)} required/>
-     <span>I agree to the Creator plan at {money(data.priceMinor)} USD per month, renewing until canceled. This checkout uses test payments.</span></label>
+     <span>I agree to the Creator plan at {money(data.priceMinor)} USD per month, renewing until canceled.</span></label>
     <button type="submit" disabled={busy||!consent}>{busy?"Opening…":"Start test subscription"}</button>
    </form>}
    {data.subscriptions.map(sub=><article className="creatorBillingRecord" key={sub.id}>

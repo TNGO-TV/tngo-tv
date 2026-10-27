@@ -21,7 +21,8 @@ export async function getCreatorHomeRows(): Promise<CreatorHomeRows> {
   await Promise.all(profiles.map(async profile => {
     try {
       for (const film of await getPublicCreatorFilms(profile.slug)) {
-        const item = { id: film.id, title: film.title, href: film.watchPagePath, image: film.artworkPath || null, alt: "" };
+        // A landscape profile hero cannot fill a portrait Story slot.
+        const item = { id: film.id, title: film.title, href: film.watchPagePath, image: film.shortForm ? null : film.artworkPath || null, alt: "" };
         (film.shortForm ? rows.stories : rows.films).push(item);
       }
     } catch { /* this channel's films stay out; the row keeps its placeholders */ }

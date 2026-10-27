@@ -47,7 +47,7 @@ test("creator and instructor terms preserve approved pricing without inventing d
   assert.equal(instructor.merchandiseEnabled, true);
   for (const audience of ["brand", "business", "personal"]) assert.equal(policy.commercialTerms(audience).monthlyFee.amountMinor, null);
   assert.equal(creator.collection, "not_activated");
-  assert.equal(policy.commercialPolicySummary().accountingAuthority, "odoo");
+  assert.equal(policy.commercialPolicySummary().accountingAuthority, "tngo");
 });
 
 test("money, category and refund inputs reject ambiguity, floating amounts and overflow", () => {

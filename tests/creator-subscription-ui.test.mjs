@@ -6,12 +6,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 
 const base={planId:"creator-usd100-monthly-v1",priceMinor:10000,currency:"USD",interval:"month",mode:"test",
- eligible:true,checkoutConfigured:true,canStart:true,subscriptions:[],hasMore:false,odooInvoices:"not_connected",
+ eligible:true,checkoutConfigured:true,canStart:true,subscriptions:[],hasMore:false,
  instructorMonthlyFeeMinor:0,instructorDataRateMinor:null};
 const subscription={id:"creator_sub_fixture",status:"active",providerStatus:"active",version:3,priceMinor:10000,currency:"USD",interval:"month",
  periodStart:1791331200,periodEnd:1793923200,cancelAtPeriodEnd:false,cancellation:"not_requested",checkoutAvailable:false,
  invoices:[{id:"in_fixture",status:"partially_refunded",periodStart:1791331200,periodEnd:1793923200,totalMinor:10000,paidMinor:10000,refundedMinor:2500,
- currency:"USD",accountingAuthority:"odoo",odooPosting:"not_requested"}],createdAt:"2026-10-07",updatedAt:"2026-10-07"};
+ currency:"USD",accountingAuthority:"tngo"}],createdAt:"2026-10-07",updatedAt:"2026-10-07"};
 const tick=()=>new Promise(done=>setImmediate(done));
 async function harness(value){
  const states=[];let cursor=0,initial=true,effect,model=structuredClone(value),nextFailure=false,checkoutUrl="https://checkout.stripe.com/c/pay/test-fixture";
@@ -44,12 +44,12 @@ function find(tree,predicate){
  if(predicate(tree))return tree;
  return React.Children.toArray(tree.props.children).map(child=>find(child,predicate)).find(Boolean)||null;
 }
-test("billing renders actual refund and subscription values without claiming posted Odoo invoices",async()=>{
+test("billing renders actual refund and subscription values without claiming posted invoices",async()=>{
  const h=await harness({...base,canStart:false,subscriptions:[subscription]});
  const html=renderToStaticMarkup(h.render());
  assert.match(html,/\$100\.00 USD \/ month/);assert.match(html,/Partially refunded/);assert.match(html,/Refunded: \$25\.00/);
  assert.match(html,/Instructor accounts have no monthly fee/);assert.match(html,/rates are not configured/);
- assert.match(html,/Verified invoice observations appear below when linked/);assert.doesNotMatch(html,/Odoo|No recurring subscription is active/);
+ assert.match(html,/Verified invoice observations appear below when linked/);assert.doesNotMatch(html,/No recurring subscription is active/);
  h.cleanup();
 });
 test("recurring checkout requires explicit consent and sends no caller-controlled price or account",async()=>{

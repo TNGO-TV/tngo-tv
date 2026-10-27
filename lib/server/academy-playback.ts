@@ -1,7 +1,16 @@
 import { getD1 } from "../../db";
 import { issueRecordedVideoPlayback } from "./recorded-video-playback";
 import { apiError } from "./request";
-import { academyLessonMediaRevision } from "./academy-lesson-resume";
+import { sha256Hex } from "./crypto";
+
+type MediaIdentity = { publishedRevisionId: string; assetId: string; providerAssetId: string };
+// Playback identity that prevents applying a stored seek position to replaced media.
+export function academyLessonMediaRevision(media: MediaIdentity) {
+  return sha256Hex(JSON.stringify([
+    "academy_lesson_resume_v1", media.publishedRevisionId, media.assetId,
+    "cloudflare_stream", media.providerAssetId,
+  ]));
+}
 
 export async function academyPlaybackResponse(courseId: string, lessonId: string | null) {
   const media = await getD1().prepare(`

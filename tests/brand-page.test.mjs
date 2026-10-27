@@ -29,7 +29,7 @@ const {ChannelPage}=await load("app/channels/channel-page.tsx",{
 });
 const empty={slug:"hardy-rifles",name:"Hardy Rifles",films:[],stories:[],flares:[],links:[]};
 const render=props=>renderToStaticMarkup(React.createElement(ChannelPage,{...empty,...props}));
-test("empty brand channels show Figma placecards with no invented media copy",()=>{
+test("empty brand channels show Figma placeholders with labels and no invented media or copy",()=>{
  const html=render({});
  assert.match(html,/>Hardy Rifles<\/h1>/);
  assert.match(html,/>Films<\/h2>/);
@@ -37,7 +37,9 @@ test("empty brand channels show Figma placecards with no invented media copy",()
  assert.match(html,/>Flares<\/h2>/);
  assert.equal((html.match(/channelTile--placeholder/g)||[]).length,4+6+5);
  assert.match(html,/data-row-placeholders="true"/);
- assert.doesNotMatch(html,/<picture|<video|<p[ >]|About|Title|Label|Approved|Film title|Story title/);
+ assert.match(html,/data-placeholder-kind="banner"/);assert.match(html,/data-placeholder-kind="mark"/);
+ assert.match(html,/<h2 id="channel-about">About<\/h2><p class="edTextPlaceholder" data-placeholder="text">Text<\/p>/);
+ assert.doesNotMatch(html,/<picture|<video|Approved|Film title|Story title/);
  // Non-brand kinds still hide empty rows (no placecards).
  const academy=render({kind:"academy"});
  assert.doesNotMatch(academy,/>Films<\/h2>|>Stories<\/h2>|channelTile--placeholder/);

@@ -30,7 +30,7 @@ const publicFilmSelect = `
            (SELECT playback_id FROM media_asset_mux_playback mp WHERE mp.asset_id=ma.id AND mp.status='ready' AND mp.playback_policy='signed') AS muxPlaybackId,
            ma.filename AS archiveFilename, ma.sha256 AS archiveSha256,
            c.slug AS channelSlug, c.name AS channelName,
-           editorial.curated_title AS title, editorial.curated_synopsis AS description,
+           COALESCE(ocm.studio_title, editorial.curated_title) AS title, COALESCE(ocm.studio_label, editorial.curated_synopsis) AS description,
            editorial.card_artwork_path AS artworkPath,
            disclosure.disclosure_text AS disclosure
     FROM official_channel_media ocm
@@ -97,7 +97,7 @@ async function projectPublicWatchFilm(row: Record<string, unknown> | null, resol
     ? channel.hero.image : null;
   const durationMs = Number(Number(row.shortForm) === 1 ? row.trustedDurationMs : row.durationMs);
   return {
-    id: String(row.id), shortForm: Number(row.shortForm) === 1, title, description: publicText(row.description, 4_000),
+    captionsEndpoint: `/api/v1/watch/${encodeURIComponent(String(row.id))}/captions`, id: String(row.id), shortForm: Number(row.shortForm) === 1, title, description: publicText(row.description, 4_000),
     channelSlug, channelName: publicText(channel.name, 160), disclosure: channel.officialChannelDisclosure,
     artworkPath: typeof row.artworkPath === "string" &&
       (isAllowedFoundingBrandArtwork(channelSlug, row.artworkPath) || row.artworkPath === approvedProfileHero)

@@ -1,0 +1,9 @@
+{
+  "wrongShapeRejected": true,
+  "noAutomaticLandscapeCrop": true,
+  "portraitRecordedAndUploaded": true,
+  "webmDurationRecoveredForTrim": true,
+  "serverSanitizerAccepts": true,
+  "cameraAllowedByDocumentPolicy": false,
+  "boundary": "Actual local StoryComposer with Chromium-encoded files; upload API intercepted and actual WebM sanitizer applied separately. Camera capture remains blocked by shared document policy."
+}

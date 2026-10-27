@@ -78,15 +78,15 @@ export function LessonNotes({ courseId, lessonId, onDirtyChange }: { courseId: s
     finally { if (mounted.current) setBusy(false); }
   };
 
-  return <div className="betaNotes">
+  return <div className="invitationNotes">
     <label htmlFor={`lesson-notes-${lessonId}`}>My notes</label>
     {note ? <>
       <textarea id={`lesson-notes-${lessonId}`} value={text} maxLength={10000} rows={8} onChange={(event) => { setText(event.target.value); setSaved(false); }} aria-describedby="lesson-notes-count" />
-      <div className="betaNotesActions"><span id="lesson-notes-count">{text.length.toLocaleString()} / 10,000</span><button className="betaPrimaryAction" type="button" disabled={busy || !dirty || conflict} onClick={() => void save()}>{busy ? "Saving…" : "Save notes"}</button></div>
+      <div className="invitationNotesActions"><span id="lesson-notes-count">{text.length.toLocaleString()} / 10,000</span><button className="invitationPrimaryAction" type="button" disabled={busy || !dirty || conflict} onClick={() => void save()}>{busy ? "Saving…" : "Save notes"}</button></div>
       <span role="status">{saved && !dirty ? "Notes saved" : dirty ? "Unsaved notes" : ""}</span>
-      {conflict && <button type="button" className="betaSecondaryAction" disabled={busy} onClick={() => void load(undefined, true)}>Load latest saved note</button>}
-      {!conflict && dirty && note.version > 0 && <details className="betaSavedNote"><summary>Compare with saved note</summary><p>{note.text || "The saved note is empty."}</p></details>}
+      {conflict && <button type="button" className="invitationSecondaryAction" disabled={busy} onClick={() => void load(undefined, true)}>Load latest saved note</button>}
+      {!conflict && dirty && note.version > 0 && <details className="invitationSavedNote"><summary>Compare with saved note</summary><p>{note.text || "The saved note is empty."}</p></details>}
     </> : <p role="status">{busy ? "Loading your notes…" : "Your notes are not available yet."}</p>}
-    {error && <div className="betaLessonError" role="alert"><p>{error}</p>{!note && <button type="button" disabled={busy} onClick={() => void load()}>Retry notes</button>}</div>}
+    {error && <div className="invitationLessonError" role="alert"><p>{error}</p>{!note && <button type="button" disabled={busy} onClick={() => void load()}>Retry notes</button>}</div>}
   </div>;
 }

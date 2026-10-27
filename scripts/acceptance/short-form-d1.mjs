@@ -41,7 +41,7 @@ try {
  const stream=await load('lib/server/stream-state.ts',provider);
  const target={jobId:'job_test',assetId:'asset_test',mediaId:'media_test',organizationId:'org_tngo'};
  const uid='11111111111111111111111111111111';
- const video={uid,readyToStream:true,status:{state:'ready',pctComplete:100},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngotv.com", "tngo-tv.zenas-capetown.chatgpt.site"],input:{width:1080,height:1920},duration:30};
+ const video={uid,readyToStream:true,status:{state:'ready',pctComplete:100},requireSignedURLs:true,allowedOrigins:["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"],input:{width:1080,height:1920},duration:30};
  await stream.persistStreamVideoState(db,target,video,'fixture','fixture','media.stream.reconciled');
  const metadata=await db.prepare('SELECT * FROM media_asset_video_metadata').first();
  assert.equal(metadata.width,1080);assert.equal(metadata.duration_ms,30000);
