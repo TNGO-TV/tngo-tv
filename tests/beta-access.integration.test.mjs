@@ -112,3 +112,14 @@ test('waitlist rate limits IP and email and preserves requests when mail is unav
  for(let i=0;i<3;i++)await f.service.requestBetaAccess(f.db,{email:`person${i}@fixture.invalid`,role:'viewer'},'203.0.113.1',mail,'owner@fixture.invalid');
  await assert.rejects(f.service.requestBetaAccess(f.db,{email:'last@fixture.invalid',role:'viewer'},'203.0.113.1',mail,'owner@fixture.invalid'),{code:'RATE_LIMITED'});f.raw.close();
 });
+test('each accepted role lands on its real onboarding route using the stored grant',async()=>{
+ for(const [role,next] of [['viewer','/social/onboarding'],['brand','/brand-studio'],['creator','/creators/onboarding'],['instructor','/academy/teach/onboarding']]){
+  const f=await fixture(),invite=await f.issue({role,brand:role==='brand'?'brand-a':undefined});
+  assert.deepEqual(await f.service.acceptBetaInvite(f.db,await f.hash(invite.token),{...user,role:'owner'}),{role,next});f.raw.close();
+ }
+});
+test('accept route ignores role overrides in the URL and JSON body',async()=>{
+ const f=await fixture(),invite=await f.issue(),hash=await f.hash(invite.token);
+ const route=await load('app/api/beta/accept/route.ts',{...f.service,getD1:()=>f.db,getCustomerContext:()=>({user}),betaCookieHash:()=>hash,env:{},sendTngoEmail:async()=>({messageId:'ack'}),recordBetaFunnel:async()=>{},requireSameOrigin:()=>null,apiError:(error,message,status)=>Response.json({error,message},{status}),brandStudioError:()=>new Response(null,{status:500})});
+ const response=await route.POST(new Request('https://fixture.invalid/api/beta/accept?role=owner',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({role:'owner'})}));assert.equal(response.status,201);assert.deepEqual(await response.json(),{role:'viewer',next:'/social/onboarding'});f.raw.close();
+});
