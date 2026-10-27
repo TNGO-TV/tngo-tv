@@ -10,7 +10,7 @@ export function betaEmail(value: unknown) {
 }
 export const betaGateEnabled = (value?: string) => value !== 'off';
 export const betaOnboarding: Record<BetaRole, string> = {
-  viewer: '/social/onboarding', brand: '/brand-studio', creator: '/creators/onboarding', instructor: '/academy/teach',
+  viewer: '/social/onboarding', brand: '/brand-studio', creator: '/creators/onboarding', instructor: '/academy/teach/onboarding',
 };
 export const betaTokenPattern = /^[A-Za-z0-9_-]{43}$/;
 export function randomInvitationToken() {

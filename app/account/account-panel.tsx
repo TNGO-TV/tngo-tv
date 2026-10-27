@@ -65,7 +65,6 @@ function SignedInAccount({ returnTo }: { returnTo: string }) {
   };
   return <div className="accountDetails">
     <header className="accountIdentity ph-mask"><span className="accountAvatar ph-mask" aria-hidden="true">{(user.firstName || user.fullName || "T").slice(0, 1)}</span><div><p className="accountEyebrow">Your account</p><h2 className="ph-mask">{user.fullName || "TNGO member"}</h2><p className="ph-mask">{primary?.emailAddress}</p></div></header>
-    <a className="accountSecondary" href="/account/settings">Settings</a>
     <div className="accountDestinations">
       <a href="/academy/library"><span className="accountEyebrow">Academy</span><strong>My learning <span aria-hidden="true">↗</span></strong><span>Continue your courses, lessons and private notes.</span></a>
       <a href="/account/community"><span className="accountEyebrow">Community</span><strong>Your profile <span aria-hidden="true">↗</span></strong><span>Manage your display name and interests.</span></a>

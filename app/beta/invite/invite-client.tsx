@@ -9,7 +9,8 @@ export function InviteClient(){
   if(!token){const frame=requestAnimationFrame(()=>setError('This invitation is unavailable.'));return ()=>cancelAnimationFrame(frame);}
   void fetch('/api/beta/invitation',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token}),signal:controller.signal}).then(async response=>{
    const result=await response.json() as {message?:string;next:string;sent?:boolean;acceptanceLink?:string};if(!response.ok)throw Error(result.message??'This invitation is unavailable.');
-   window.location.replace('/sign-up?return_to=%2Fbeta%2Faccept');
+   if(!['/beta/accept','/sign-up?return_to=%2Fbeta%2Faccept'].includes(result.next))throw Error('This invitation is unavailable.');
+   window.location.replace(result.next);
   }).catch(reason=>{if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:'Please try again.');});
   return ()=>controller.abort();
  },[]);
