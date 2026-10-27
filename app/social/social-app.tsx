@@ -28,7 +28,8 @@ export function SocialModal({ title, children, close }: {
     children: React.ReactNode;
     close: () => void;
 }) { const ref = useRef<HTMLDialogElement>(null); useEffect(() => { ref.current?.showModal(); }, []); return <dialog ref={ref} className="socialModal" onCancel={close} aria-label={title}><h2>{title}</h2>{children}<button className="socialPill outline" onClick={close}>Cancel</button></dialog>; }
-export function ReportButton({ type, id }: {
+export function ReportButton({ type, id, block }: {
+    block?: () => Promise<void>;
     type: string;
     id: string;
 }) { const [open, setOpen] = useState(false), [reason, setReason] = useState<string>(REPORT_REASONS[0]), [details, setDetails] = useState(''), [reported, setReported] = useState(false), [error, setError] = useState(''), [busy, setBusy] = useState(false); return <><button className="socialPill outline" onClick={() => setOpen(true)}>{reported ? 'Reported' : 'Report'}</button>{open && <SocialModal title={'Report ' + type} close={() => setOpen(false)}>{reported ? <p role="status">Reported</p> : <form onSubmit={async (e) => { e.preventDefault(); setBusy(true); setError(''); try {
@@ -40,7 +41,7 @@ catch (e) {
 }
 finally {
     setBusy(false);
-} }}><fieldset><legend>Reason</legend>{REPORT_REASONS.map(r => <label key={r} className="socialReason"><input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)}/>{r}</label>)}</fieldset><label>Details<textarea maxLength={2000} value={details} onChange={e => setDetails(e.target.value)}/></label><button disabled={busy} className="socialPill primary">Submit</button>{error && <p role="alert">{error}</p>}</form>}</SocialModal>}</>; }
+} }}><fieldset><legend>Reason</legend>{REPORT_REASONS.map(r => <label key={r} className="socialReason"><input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)}/>{r}</label>)}</fieldset><label>Details<textarea maxLength={2000} value={details} onChange={e => setDetails(e.target.value)}/></label><button disabled={busy} className="socialPill primary">Submit</button></form>}{block&&<button className="socialPill outline" disabled={busy} onClick={async()=>{setBusy(true);setError('');try{await block();setOpen(false);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>Block</button>}{error && <p role="alert">{error}</p>}</SocialModal>}</>; }
 export function FlareCard({ flare, onChange, detail = false }: {
     flare: SocialFlare;
     onChange?: (f: SocialFlare) => void;
@@ -73,7 +74,8 @@ export function SocialEmptyTile({ shape = 'flare' }: { shape?: 'flare' | 'story'
 export function SocialList({ items }: {
     items: SocialFlare[];
 }) { return items.length ? <div className="socialFeed">{items.map(f => <FlareCard key={f.id + f.version} flare={f}/>)}</div> : <div className="socialFeed socialEmptyFeed">{[0,1,2].map(n => <SocialEmptyTile key={n}/>)}</div>; }
-export function FollowRow({ profile, reload, compact = false }: {
+export function FollowRow({ profile, reload, compact = false, block }: {
+    block?: () => Promise<void>;
     compact?: boolean;
     profile: SocialProfile & {
         following?: number;
@@ -88,7 +90,7 @@ catch (e) {
 }
 finally {
     setBusy(false);
-} }}>{following ? 'Following' : 'Follow'}</button><ReportButton type="profile" id={profile.id}/>{error && <p role="alert">{error}</p>}</article>; }
+} }}>{following ? 'Following' : 'Follow'}</button>{compact&&<button className="socialPill" disabled>Message</button>}<ReportButton type="profile" id={profile.id} block={block}/>{error && <p role="alert">{error}</p>}</article>; }
 function ProfileSetup({ reload, profile, channels = [] }: {
     reload: () => void;
     profile?: SocialProfile | null;
@@ -122,9 +124,9 @@ function ProfileFlares({id,initial}:{id:string;initial:SocialFlare[]}) {
     return <><h2>Flares</h2><SocialList items={items}/>{initial.length===24&&more&&last&&<button className="socialPill" disabled={busy} onClick={async()=>{setBusy(true);try{const response=await fetch('/api/social/profiles/'+id+'/flares?before='+encodeURIComponent(last.created_at)+'&beforeId='+encodeURIComponent(last.id),{cache:'no-store'}),result=await response.json() as {items:SocialFlare[];error?:string};if(!response.ok)throw new Error(result.error);setExtra(old=>[...old,...result.items.filter(item=>!items.some(existing=>existing.id===item.id))]);setMore(result.items.length===24);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>More</button>}{error&&<p role="alert">{error}</p>}</>;
 }
 function ProfileView({ id, me }: {id:string;me:SocialProfile;}) {
-    const {data,error,reload}=useSocialData('profiles/'+id),p=data?.profile as SocialProfile|undefined,[tab,setTab]=useState('flares'),[failure,setFailure]=useState('');
+    const {data,error,reload}=useSocialData('profiles/'+id),p=data?.profile as SocialProfile|undefined,[tab,setTab]=useState('flares');
     const courses=(data?.courses??[]) as FilmTileCourse[];
-    return <><h1>Profile</h1><DataState error={error} data={data} retry={reload}/>{p&&<><div className="socialTabs"><span className="active">{p.type[0].toUpperCase()+p.type.slice(1)}</span></div><div className="socialIdentity"><span className="socialAccountIcon" aria-hidden="true"/><strong>{p.name}</strong>{p.verified===1&&<span className="socialVerified" aria-label="Verified">✓</span>}</div>{p.id!==me.id&&<div className="socialActions"><FollowRow compact profile={p} reload={reload}/><button className="socialPill" disabled>Message</button><button className="socialPill outline" onClick={async()=>{try{await socialApi('profiles/'+p.id+'/block',{on:true});location.assign('/social');}catch(e){setFailure((e as Error).message);}}}>Block</button></div>}<div className="socialBio">{p.bio&&<p>{p.bio}</p>}</div>{p.channel_slug&&p.type!=='viewer'&&<SocialLink className="socialPill" href={(p.type==='brand'?'/brands/':p.type==='instructor'?'/instructors/':'/creators/')+p.channel_slug}>{p.type==='brand'?'Visit brand channel':p.type==='creator'?'Visit channel':'Courses'}</SocialLink>}{p.id===me.id&&<><div className="socialActions"><SocialLink className="socialPill" href="/social/settings">Settings</SocialLink>{!p.onboarded&&<SocialLink className="socialPill" href="/social/onboarding">Pick interests</SocialLink>}</div><details><summary>Edit profile</summary><ProfileSetup profile={p} reload={reload}/></details></>}<div className="socialTabs">{['flares','films','stories','followers','following'].map(value=><button key={value} className={tab===value?'active':''} onClick={()=>setTab(value)}>{value[0].toUpperCase()+value.slice(1)}</button>)}</div>{tab==='flares'?<><ProfileFlares key={p.id} id={p.id} initial={(data?.items??[]) as SocialFlare[]}/>{p.type==='instructor'&&<section className="socialCourses"><h2>Courses</h2>{courses.length?<CourseFilmRow courses={courses}/>:<div className="socialCourseEmptyRow">{[0,1,2,3].map(n=><SocialEmptyTile key={n} shape="film"/>)}</div>}</section>}</>:tab==='films'||tab==='stories'?<ProfileMedia key={p.id+tab} id={p.id} kind={tab}/>:<ProfileConnections key={p.id+tab} id={p.id} mode={tab}/>}</>}{failure&&<p role="alert">{failure}</p>}</>;
+    return <><h1>Profile</h1><DataState error={error} data={data} retry={reload}/>{p&&<><div className="socialTabs"><span className="active">{p.type[0].toUpperCase()+p.type.slice(1)}</span></div><div className="socialIdentity"><span className="socialAccountIcon" aria-hidden="true"/><strong>{p.name}</strong>{p.verified===1&&<span className="socialVerified" aria-label="Verified">✓</span>}</div>{p.id!==me.id&&<div className="socialActions"><FollowRow compact profile={p} reload={reload} block={async()=>{await socialApi('profiles/'+p.id+'/block',{on:true});location.assign('/social');}}/></div>}<div className="socialBio">{p.bio&&<p>{p.bio}</p>}</div>{p.channel_slug&&p.type!=='viewer'&&<SocialLink className="socialPill" href={(p.type==='brand'?'/brands/':p.type==='instructor'?'/instructors/':'/creators/')+p.channel_slug}>{p.type==='brand'?'Visit brand channel':p.type==='creator'?'Visit channel':'Courses'}</SocialLink>}{p.id===me.id&&<><div className="socialActions"><SocialLink className="socialPill" href="/social/settings">Settings</SocialLink>{!p.onboarded&&<SocialLink className="socialPill" href="/social/onboarding">Pick interests</SocialLink>}</div><details><summary>Edit profile</summary><ProfileSetup profile={p} reload={reload}/></details></>}<div className="socialTabs">{['flares','films','stories','followers','following'].map(value=><button key={value} className={tab===value?'active':''} onClick={()=>setTab(value)}>{value[0].toUpperCase()+value.slice(1)}</button>)}</div>{tab==='flares'?<><ProfileFlares key={p.id} id={p.id} initial={(data?.items??[]) as SocialFlare[]}/>{p.type==='instructor'&&<section className="socialCourses"><h2>Courses</h2>{courses.length?<CourseFilmRow courses={courses}/>:<div className="socialCourseEmptyRow">{[0,1,2,3].map(n=><SocialEmptyTile key={n} shape="film"/>)}</div>}</section>}</>:tab==='films'||tab==='stories'?<ProfileMedia key={p.id+tab} id={p.id} kind={tab}/>:<ProfileConnections key={p.id+tab} id={p.id} mode={tab}/>}</>}</>;
 }
 function Feed({ mode = 'discover', bunker = false }: { mode?: string; bunker?: boolean; }) {
     const [selected, setSelected] = useState(mode), [extra, setExtra] = useState<SocialFlare[]>([]), [more, setMore] = useState(true), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
