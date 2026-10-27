@@ -1,5 +1,5 @@
 import { getD1 } from '../../../../../db';
-import { requireStudioOwner } from '../../../../../lib/server/studio';
+import { requireBetaOwner as requireStudioOwner } from '../../../../../lib/server/beta-auth';
 import { betaRoles } from '../../../../../lib/domain/beta';
 import { brandStudioError,readBoundedJson,BrandStudioInputError } from '../../../../../lib/server/brand-studio';
 export async function GET(request:Request){const auth=await requireStudioOwner(request);if(auth.response)return auth.response;const params=new URL(request.url).searchParams,role=params.get('role')??'',status=params.get('status')??'';if((role&&!([...betaRoles,'owner','staff','platform_owner'] as string[]).includes(role))||(status&&!['new','seen','fixed'].includes(status)))return Response.json({error:'FILTER_INVALID'},{status:400});const rows=await getD1().prepare('SELECT id,account_user_id userId,role,url,width,message,status,screenshot_key IS NOT NULL hasScreenshot,created_at createdAt FROM beta_feedback WHERE (?=\'\' OR role=?) AND (?=\'\' OR status=?) ORDER BY created_at DESC LIMIT 500').bind(role,role,status,status).all();return Response.json({items:rows.results},{headers:{'cache-control':'private, no-store'}});}
