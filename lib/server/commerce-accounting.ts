@@ -1,10 +1,10 @@
 import { COMMERCIAL_POLICY_ID, CommerceError, allocateGrossRevenue, commercialPolicySummary } from "../domain/commerce-policy";
-import { createCommittedAcademyOrderSource, nativeAcademyOrderSourceSha256, NATIVE_ACADEMY_ORDER_SOURCE_QUERY, type NativeAcademyOrderSource } from "./odoo-academy-order-source";
+import { createCommittedAcademyOrderSource, nativeAcademyOrderSourceSha256, NATIVE_ACADEMY_ORDER_SOURCE_QUERY, type NativeAcademyOrderSource } from "./academy-order-source";
 import { ownerIdentityAllowed } from "./customer-context";
 import { sha256Hex } from "./crypto";
 
 type Database = D1Database | D1DatabaseSession;
-export const ACCOUNTING_PREPARATION_TOPIC = "tngo.odoo.accounting.prepare.inactive";
+export const ACCOUNTING_PREPARATION_TOPIC = "tngo.accounting.prepare.inactive";
 const ACTION = "commerce.accounting.prepared";
 const ENTITY = "commerce_accounting_preparation";
 const ownerSql = `EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo'
@@ -18,7 +18,7 @@ export type AccountingPreparation = {
   schemaVersion: 1; id: string; organizationId: "org_tngo"; companyId: 1; websiteId: 1;
   policyId: typeof COMMERCIAL_POLICY_ID; source: NativeAcademyOrderSource;
   allocation: ReturnType<typeof allocateGrossRevenue>; settlement: "unreleased" | "held" | "refunded";
-  accountingAuthority: "odoo"; remotePosting: "not_requested"; mode: "test"; preparedAt: string;
+  accountingAuthority: "tngo"; remotePosting: "not_requested"; mode: "test"; preparedAt: string;
 };
 type PrepareInput = { action: "prepare"; orderId: string; sourceVersion: number; sourceSha256: string; preparationScope: string };
 
@@ -58,7 +58,7 @@ async function readReceipt(db: Database, id: string): Promise<AccountingPreparat
     const record = JSON.parse(row.payload) as AccountingPreparation;
     if (Object.keys(record).sort().join(" ") !== "accountingAuthority allocation companyId id mode organizationId policyId preparedAt remotePosting schemaVersion settlement source websiteId"
       || record.schemaVersion !== 1 || record.id !== id || record.organizationId !== "org_tngo" || record.companyId !== 1 || record.websiteId !== 1
-      || record.policyId !== COMMERCIAL_POLICY_ID || record.accountingAuthority !== "odoo" || record.remotePosting !== "not_requested" || record.mode !== "test"
+      || record.policyId !== COMMERCIAL_POLICY_ID || record.accountingAuthority !== "tngo" || record.remotePosting !== "not_requested" || record.mode !== "test"
       || typeof record.preparedAt !== "string" || new Date(record.preparedAt).toISOString() !== record.preparedAt
       || record.source.organizationId !== "org_tngo" || record.source.companyId !== 1 || record.source.websiteId !== 1
       || record.source.currency !== "USD" || record.source.mode !== "test" || record.source.provider !== "stripe"
@@ -71,7 +71,7 @@ async function readReceipt(db: Database, id: string): Promise<AccountingPreparat
   } catch { throw new CommerceError("ACCOUNTING_RECEIPT_INVALID", 503); }
 }
 
-/** Local reconciliation evidence only: Odoo still owns invoices, journal posting and balances. */
+/** Local reconciliation evidence only: no invoice, journal posting or payout is made here. */
 export async function getCommerceAccountingDashboard(db: Database, actor: string, accountUserId: string) {
   await requireOwner(db, actor, accountUserId);
   const rows = await db.prepare(`SELECT id FROM academy_checkout_orders WHERE organization_id='org_tngo'
@@ -117,7 +117,7 @@ export async function prepareCommerceAccounting(db: Database, value: unknown, ac
   const receipt: AccountingPreparation = {
     schemaVersion: 1, id, organizationId: "org_tngo", companyId: 1, websiteId: 1,
     policyId: COMMERCIAL_POLICY_ID, source, ...financialState(source),
-    accountingAuthority: "odoo", remotePosting: "not_requested", mode: "test", preparedAt: new Date().toISOString(),
+    accountingAuthority: "tngo", remotePosting: "not_requested", mode: "test", preparedAt: new Date().toISOString(),
   };
   const payload = canonical(receipt);
   // Reuse the committed-order query inside each conditional write. This checks

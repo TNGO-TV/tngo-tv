@@ -15,7 +15,7 @@ Migration: 0141_watch_film_progress.sql, journal-registered. Migration-order sup
 
 Needs from thread 1: include/export and delete watch_film_progress and watch_progress_limits by SHA256("watch\n" + normalized viewer email), matching the existing Watch actions identity namespace. Only film IDs, positions/durations and timestamps are stored.
 
-Needs from thread 2: pass an official-film captionsEndpoint for supplied .vtt files. Existing creator .vtt and HLS text tracks are already supported. Needs from thread 6: preserve branded Watch empty tiles during demo purge. No production, workflow, Odoo or secret changes.
+Needs from thread 2: pass an official-film captionsEndpoint for supplied .vtt files. Existing creator .vtt and HLS text tracks are already supported. Needs from thread 6: preserve branded Watch empty tiles during demo purge. No production, workflow or secret changes.
 
 `watch-results.json` records all four Watch sections retained with no horizontal overflow at all three sizes. These are local empty-catalogue captures, with an empty progress API response.
 

@@ -18,7 +18,7 @@ test('native Social keeps server order, role and reaction state and rejects malf
 
 test('Social requests use only exact authorized route shapes and no identity/origin headers',async()=>{
   const calls=[];
-  const api=createTransport('https://tngotv.com',async()=>'local-session',async(url,options)=>{calls.push({url,options});return Response.json({flare});});
+  const api=createTransport('https://tngo.tv',async()=>'local-session',async(url,options)=>{calls.push({url,options});return Response.json({flare});});
   const saved=await api.request('/api/social/flares',parseSocialDetail,{body:{id:'flare_1',caption:'',images:[{id:'image_1',alt:''}],tags:[],visibility:'public',status:'published'},idempotencyKey:'request_1'});
   assert.equal(saved.id,'flare_1');assert.equal(calls[0].options.headers.Origin,undefined);assert.equal(calls[0].options.headers['Sec-Fetch-Site'],undefined);
   assert.equal(calls[0].options.headers.Authorization,'Bearer local-session');
@@ -30,12 +30,12 @@ test('Social requests use only exact authorized route shapes and no identity/ori
 
 test('raw media cannot be posted outside Social images or fetched without authenticated image scope',async()=>{
   let sent=0;
-  const api=createTransport('https://tngotv.com',async()=>'local-session',async()=>{sent++;return Response.json({});});
+  const api=createTransport('https://tngo.tv',async()=>'local-session',async()=>{sent++;return Response.json({});});
   await assert.rejects(api.request('/api/social/flares',v=>v,{body:new Uint8Array(24),idempotencyKey:'x'}),{code:'FORBIDDEN'});
   await assert.rejects(api.request('/api/social/images/image_1?width=350',v=>v,{response:'image',auth:'optional'}),{code:'FORBIDDEN'});
-  await assert.rejects(api.request('/api/academy/odoo/lessons/odoo_1/odoo_slide_1/file',v=>v,{response:'image'}),{code:'FORBIDDEN'});
+  await assert.rejects(api.request('/api/academy/learner/courses/course_00000000-0000-4000-8000-000000000001/lessons/lesson_00000000-0000-4000-8000-000000000101/file',v=>v,{response:'image'}),{code:'FORBIDDEN'});
   assert.equal(sent,0);
-  const signedOut=createTransport('https://tngotv.com',async()=>null,async()=>{sent++;return Response.json({});});
+  const signedOut=createTransport('https://tngo.tv',async()=>null,async()=>{sent++;return Response.json({});});
   await assert.rejects(signedOut.request('/api/social/images/image_1?width=350',v=>v,{response:'image'}),{code:'AUTH_REQUIRED'});
   assert.equal(sent,0);
 });
@@ -70,9 +70,9 @@ test('crop gestures keep successive drags and pinch zooms without resetting to t
 
 test('feedback multipart stays authenticated and scoped without forging browser origin or content type',async()=>{
   const calls=[];
-  const api=createTransport('https://tngotv.com',async()=>'local-session',async(url,options)=>{calls.push({url,options});return Response.json({id:'feedback_1'});});
-  const body=new FormData(); body.append('message','Feedback'); body.append('url','https://tngotv.com/social');body.append('width','390');
-  await api.request('/api/beta/feedback',v=>v,{body,idempotencyKey:'feedback_1'});
+  const api=createTransport('https://tngo.tv',async()=>'local-session',async(url,options)=>{calls.push({url,options});return Response.json({id:'feedback_1'});});
+  const body=new FormData(); body.append('message','Feedback'); body.append('url','https://tngo.tv/social');body.append('width','390');
+  await api.request('/api/feedback',v=>v,{body,idempotencyKey:'feedback_1'});
   assert.equal(calls.length,1); assert.equal(calls[0].options.body,body);
   assert.equal(calls[0].options.headers['Content-Type'],undefined);
   assert.equal(calls[0].options.headers.Origin,undefined);
@@ -106,7 +106,7 @@ test('profile connection cursors bind the last server record and courses retain 
  const connections=parseSocialConnections({profiles:[person],next:{id:person.id,name:person.name}});assert.equal(connections.next.id,person.id);
  assert.throws(()=>parseSocialConnections({profiles:[person],next:{id:'profile_3',name:person.name}}),{code:'INVALID_RESPONSE'});
  const course={id:'course_11111111-1111-4111-8111-111111111111',slug:'marksmanship',title:'Marksmanship',coverUrl:'/api/academy/covers/marksmanship'};
- const page=parseSocialProfilePage({profile:person,items:[],courses:[course]});assert.equal(page.courses[0].cover,'https://tngotv.com/api/academy/covers/marksmanship');
+ const page=parseSocialProfilePage({profile:person,items:[],courses:[course]});assert.equal(page.courses[0].cover,'https://tngo.tv/api/academy/covers/marksmanship');
  assert.equal(parseSocialProfilePage({profile:person,items:[],courses:[{...course,coverUrl:'/api/academy/covers/another-course'}]}).courses[0].cover,null);
 });
 

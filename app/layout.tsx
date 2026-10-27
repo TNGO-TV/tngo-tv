@@ -1,5 +1,3 @@
-import {odooEnabled} from '../lib/server/odoo-enabled';
-import {OdooAvailabilityProvider} from './odoo-availability';
 import { env } from "cloudflare:workers";
 import { clerkConfiguration, type ClerkEnvironment } from "../lib/server/clerk-configuration";
 import { CustomerSession } from "./account/account-panel";
@@ -38,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const config = clerkConfiguration(env as ClerkEnvironment);
-  const content = <OdooAvailabilityProvider enabled={odooEnabled()}>{children}<PolicyFooter /><AppLifecycle /><SiteAnalytics /></OdooAvailabilityProvider>;
+  const content = <>{children}<PolicyFooter /><AppLifecycle /><SiteAnalytics /></>;
   return (
     <html lang="en">
       <body>

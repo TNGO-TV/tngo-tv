@@ -10,9 +10,9 @@ The header search icon opens /search. All, Brands, Films, Stories, Flares, Cours
 
 Migration 0142_search_fts.sql is journal-registered. It uses per-source views/triggers to avoid D1's compound-query limit. The entire baseline plus 0142 applied successfully to an isolated Wrangler local D1/workerd database. `d1-runtime.json` proves draft=0 → published=1 → old caption=0/new caption=1 → removed=0. No remote D1 or production connection was used. Fourteen focused Search/migration tests pass; final full checks are recorded on the PR.
 
-Native Academy dependency (thread 3): append `...courseSearchStatements(courseId)` from lib/server/search-courses.ts to its existing publish/unpublish D1 batch, and backfill already-published native courses after 0142. The helper follows PR #62's courses schema; its publish/withdrawal behavior is tested transactionally. Legacy D1 courses remain indexed. Search course reads make zero Odoo calls. No thread 3 files were changed; native course indexing is not claimed complete until that hook is integrated.
+Native Academy dependency (thread 3): append `...courseSearchStatements(courseId)` from lib/server/search-courses.ts to its existing publish/unpublish D1 batch, and backfill already-published native courses after 0142. The helper follows PR #62's courses schema; its publish/withdrawal behavior is tested transactionally. Legacy D1 courses remain indexed. No thread 3 files were changed; native course indexing is not claimed complete until that hook is integrated.
 
-Thread 1 account deletion must remove tngo_search_limits by SHA256("search\n" + normalized viewer email). OWNER TO CONFIRM: neutral fallback labels Flare and Story. No workflows, production, secrets or Odoo customization changed.
+Thread 1 account deletion must remove tngo_search_limits by SHA256("search\n" + normalized viewer email). OWNER TO CONFIRM: neutral fallback labels Flare and Story. No workflows, production or secrets changed.
 
 Final header audit: Search uses SiteHeader's Foundations variant so the existing account navigation follows the configured customer session. Header geometry remains scoped to the Search root. The empty mark has an explicit 32px containing box so the global image reset cannot stretch it to its source aspect ratio. All three browser captures were refreshed and pass.
 

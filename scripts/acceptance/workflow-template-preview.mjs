@@ -32,7 +32,6 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import CourseStudio from './app/course-studio/course-studio.tsx';
 import AdvertisePage from './app/advertise/page.tsx';
-import OdooCatalogPage from './app/studio/odoo/page.tsx';
 import {listStudioTemplates} from './lib/domain/studio-templates/index.js';
 import './app/globals.css';
 import './app/studio/studio.css';
@@ -50,7 +49,7 @@ document.addEventListener('click',event=>{
   const link=event.target instanceof Element?event.target.closest('a'):null;
   if(link&&new URL(link.href,location.href).origin!==location.origin){
     event.preventDefault();
-    message.textContent='External Odoo links are disabled in this preview. Their displayed destinations are unchanged.';
+    message.textContent='External links are disabled in this preview. Their displayed destinations are unchanged.';
   }
 },true);
 document.getElementById('preview-fail').addEventListener('click',async()=>{
@@ -71,8 +70,6 @@ if(root){
 }
 const enquiryRoot=document.getElementById('enquiry-root');
 if(enquiryRoot)createRoot(enquiryRoot).render(<AdvertisePage/>);
-const catalogueRoot=document.getElementById('catalogue-root');
-if(catalogueRoot)createRoot(catalogueRoot).render(<div className="operationsStudio"><OdooCatalogPage/></div>);
 `;
 await build({
   stdin: { contents: browserSource, resolveDir: repo, loader: 'tsx' },
@@ -101,7 +98,7 @@ const assets = new Map([
 function freshState() {
   return {
     failNext: false, attempts: [], replays: new Map(),
-    enquiryFailNext: false, enquiryUnavailable: false, enquiryAttempts: [], enquiries: new Map(), catalogueScenario: 'fresh', queueScenario: 'held',
+    enquiryFailNext: false, enquiryUnavailable: false, enquiryAttempts: [], enquiries: new Map(),
     payload: {
       actor: 'synthetic-owner@preview.invalid', isOwner: true, role: 'owner',
       academyChannels: [{ id: 'preview-academy', slug: 'academy', name: 'Synthetic Academy' }],
@@ -113,29 +110,9 @@ function freshState() {
 let state = freshState();
 const syntheticStyle = `.previewBanner{position:relative;z-index:200;background:#fff2c2;color:#201706;padding:14px 20px;font:14px/1.5 Arial,sans-serif;border-bottom:3px solid #ca7717}.previewBanner strong{display:block;font-size:16px}.previewControls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}.previewControls a,.previewControls button{display:inline-block;padding:8px 12px;min-height:40px;border:1px solid #785512;background:#fff;color:#201706;font:inherit;cursor:pointer}.previewControls a:focus-visible,.previewControls button:focus-visible{outline:3px solid #6b2400;outline-offset:2px}.previewBanner p{margin:8px 0 0}.previewOutside{padding:32px}.previewSiteHeader{padding:20px 4vw;border-bottom:1px solid #43503e}.previewSiteHeader a{color:#fff;text-decoration:none;font-size:20px;font-weight:700}`;
 function page(content) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TNGo synthetic workflow preview</title><link rel="stylesheet" href="/__preview/app.css"><style>${syntheticStyle}</style></head><body><aside class="previewBanner" aria-label="Synthetic preview controls"><strong>Synthetic preview — no live saves</strong>Actual application screens with temporary in-memory records and a simulated owner. Public navigation and the age gate are preview substitutes. No real account, Odoo, email, payment or media service is connected. Use synthetic details only.<div class="previewControls"><a href="/studio/templates">Templates</a><a href="/course-studio?template=academy-programme">Course Studio</a><a href="/advertise">Enquiry form</a><a href="/studio/odoo">Odoo catalogue</a><button id="preview-fail" type="button">Fail next save once</button><button id="preview-reset" type="button">Reset preview data</button><a href="/__preview/state" target="_blank" rel="noopener">Inspect synthetic state ↗</a></div><p id="preview-message" role="status">${state.failNext || state.enquiryFailNext ? 'The next selected save attempt will fail once.' : 'Only course creation and enquiry receipts are simulated. Other save and publication actions are unavailable.'}</p></aside>${content}<script src="/__preview/app.js" defer></script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TNGo synthetic workflow preview</title><link rel="stylesheet" href="/__preview/app.css"><style>${syntheticStyle}</style></head><body><aside class="previewBanner" aria-label="Synthetic preview controls"><strong>Synthetic preview — no live saves</strong>Actual application screens with temporary in-memory records and a simulated owner. Public navigation and the age gate are preview substitutes. No real account, email, payment or media service is connected. Use synthetic details only.<div class="previewControls"><a href="/studio/templates">Templates</a><a href="/course-studio?template=academy-programme">Course Studio</a><a href="/advertise">Enquiry form</a><button id="preview-fail" type="button">Fail next save once</button><button id="preview-reset" type="button">Reset preview data</button><a href="/__preview/state" target="_blank" rel="noopener">Inspect synthetic state ↗</a></div><p id="preview-message" role="status">${state.failNext || state.enquiryFailNext ? 'The next selected save attempt will fail once.' : 'Only course creation and enquiry receipts are simulated. Other save and publication actions are unavailable.'}</p></aside>${content}<script src="/__preview/app.js" defer></script></body></html>`;
 }
 
-function catalogueFixture() {
-  const scenario = state.catalogueScenario;
-  const freshAt = new Date().toISOString();
-  const updatedAt = scenario === 'stale' ? new Date(Date.now() - 2 * 86400000).toISOString() : freshAt;
-  const missing = scenario === 'missing';
-  const restricted = scenario === 'restricted';
-  return {
-    transferConfigured: !missing, freshness: missing ? 'missing' : scenario === 'stale' ? 'stale' : 'fresh',
-    receivedAt: missing ? null : freshAt, sourceUpdatedAt: missing ? null : updatedAt,
-    sequence: missing ? null : 1, sourceCourseCount: missing ? null : 1,
-    mappingCount: missing ? null : 1, staleMappingCount: missing ? null : 0,
-    restrictedMappingCount: missing ? null : restricted ? 1 : 0,
-    lastSync: missing ? null : { at: updatedAt, ok: true, code: 'SYNCED' },
-    mappingIssues: restricted ? [{ programmeId: 'synthetic-published-course', odooCourseId: 11, status: 'restricted' }] : [],
-    nativeCoursesAvailable: true, nativeListLimit: 60,
-    courses: [{ course: { id: 'synthetic-published-course', slug: 'synthetic-published-course', title: 'Synthetic published course', shortDescription: 'A synthetic course used only to check the catalogue screen.' },
-      metadataStatus: missing ? 'catalog_unavailable' : restricted ? 'restricted_metadata' : scenario === 'stale' ? 'catalog_stale' : 'mapped',
-      odooMetadata: !missing && !restricted && scenario !== 'stale' ? { source: 'odoo_native', companyId: 1, websiteId: 1, odooCourseId: 11, title: 'Synthetic mapped Odoo course', courseType: 'training', visibility: 'public', enrollmentPolicy: 'invite', snapshotUpdatedAt: updatedAt } : null }],
-  };
-}
 function send(response, status, body, type = 'application/json; charset=utf-8') {
   response.writeHead(status, {
     'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
@@ -163,25 +140,17 @@ const server = createServer(async (request, response) => {
     if (request.method === 'GET' && assets.has(url.pathname)) {
       const [body, type] = assets.get(url.pathname); return send(response, 200, body, type);
     }
-    if (request.method === 'GET' && ['/', '/studio/templates', '/course-studio', '/advertise', '/studio/odoo'].includes(url.pathname)) {
+    if (request.method === 'GET' && ['/', '/studio/templates', '/course-studio', '/advertise'].includes(url.pathname)) {
       if (url.pathname === '/course-studio' && url.searchParams.get('failFirst') === '1') state.failNext = true;
       if (url.pathname === '/advertise') {
         state.enquiryUnavailable = url.searchParams.get('unavailable') === '1';
         if (url.searchParams.get('failFirst') === '1') state.enquiryFailNext = true;
       }
-      if (url.pathname === '/studio/odoo') {
-        state.catalogueScenario = ['missing', 'stale', 'restricted', 'error'].includes(url.searchParams.get('catalogue')) ? url.searchParams.get('catalogue') : 'fresh';
-        state.queueScenario = ['ready', 'empty', 'held', 'missing', 'error'].includes(url.searchParams.get('queue')) ? url.searchParams.get('queue') : 'held';
-      }
-      const content = url.pathname === '/course-studio' ? '<div id="course-root"></div>' : url.pathname === '/advertise' ? '<div id="enquiry-root"></div>' : url.pathname === '/studio/odoo' ? '<div id="catalogue-root"></div>' : hub;
+      const content = url.pathname === '/course-studio' ? '<div id="course-root"></div>' : url.pathname === '/advertise' ? '<div id="enquiry-root"></div>' : hub;
       return send(response, 200, page(content), 'text/html; charset=utf-8');
     }
     if (request.method === 'GET' && url.pathname === '/api/academy-studio/session') return send(response, 200, state.payload);
     if (request.method === 'GET' && url.pathname === '/api/v1/tngo-enquiries') return send(response, 200, { available: !state.enquiryUnavailable });
-    if (request.method === 'GET' && url.pathname === '/api/studio/odoo-catalog') return state.catalogueScenario === 'error' ? send(response, 503, { code: 'SYNTHETIC_UNAVAILABLE' }) : send(response, 200, catalogueFixture());
-    if (request.method === 'GET' && url.pathname === '/api/studio/odoo-enquiries') return ['missing', 'error'].includes(state.queueScenario)
-      ? send(response, 503, { ok: false, code: 'QUEUE_UNAVAILABLE' })
-      : send(response, 200, { pendingEligible: state.queueScenario === 'empty' ? 0 : 2 + state.enquiries.size, held: state.queueScenario === 'held' ? 3 : 0 });
     if (request.method === 'GET' && url.pathname === '/__preview/state') return send(response, 200, { synthetic: true, failNext: state.failNext, attempts: state.attempts, payload: state.payload, enquiryAttempts: state.enquiryAttempts, enquiries: [...state.enquiries.values()] });
     if (request.method === 'POST' && url.pathname === '/__preview/control') {
       const body = await jsonBody(request);
@@ -260,8 +229,6 @@ server.listen(port, '127.0.0.1', () => console.log(JSON.stringify({
   synthetic: true, url: `http://127.0.0.1:${port}/studio/templates`,
   retryScenario: `http://127.0.0.1:${port}/course-studio?template=academy-programme&failFirst=1`,
   enquiryScenario: `http://127.0.0.1:${port}/advertise?failFirst=1`,
-  catalogueScenario: `http://127.0.0.1:${port}/studio/odoo?catalogue=restricted&queue=held`,
-  queueErrorScenario: `http://127.0.0.1:${port}/studio/odoo?queue=error`,
   output, note: 'No live saves. Bind address is loopback only. Ctrl+C stops the preview.',
 })));
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close());

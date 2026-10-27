@@ -1,9 +1,0 @@
-import {getCustomerContext} from './customer-context';
-import {requireStudioOwner} from './studio';
-import {apiError} from './request';
-/** Beta administration never accepts the legacy identity-header fallback. */
-export async function requireBetaOwner(request:Request,options:{sameOrigin?:boolean}={}){
- const user=getCustomerContext()?.user;
- if(!user||user.provider!=='clerk'||!user.accountUserId.startsWith('clerk:'))return {actor:null,organizationId:null,response:apiError('SIGN_IN_REQUIRED','Sign in.',401)};
- return requireStudioOwner(request,options);
-}

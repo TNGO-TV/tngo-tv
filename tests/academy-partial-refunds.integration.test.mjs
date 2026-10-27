@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {AsyncLocalStorage} from "node:async_hooks";
 import test from "node:test";
-import {createNativeOrderFixture,load} from "./support/odoo-native-order-fixture.mjs";
+import {createNativeOrderFixture,load} from "./support/academy-order-fixture.mjs";
 const actor="owner@partial.test",account="clerk:user_partialowner";
 async function fixture(t){
  const f=await createNativeOrderFixture(t);

@@ -96,7 +96,7 @@ test("clear during token retrieval prevents request and error body is never expo
 });
 
 test("public catalogue reads do not require a token and film ids may include underscores", async () => {
-  const api = createTransport("https://tngotv.com", async () => null, async (url, options) => {
+  const api = createTransport("https://tngo.tv", async () => null, async (url, options) => {
     assert.equal(options.headers.Authorization, undefined);
     assert.equal(url.pathname, "/api/mobile/v1/films/official_media_film");
     return Response.json({ ok: true });

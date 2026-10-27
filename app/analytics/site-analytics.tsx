@@ -8,7 +8,7 @@ import { ACCOUNT_TEXT_MASK, POSTHOG_US_HOST, dropClickText, redactCapturePropert
 export function SiteAnalytics() {
   useEffect(() => {
     // Invitation fragments must never be captured by pageview or replay.
-    if (window.location.pathname.startsWith('/beta/') || window.location.pathname === '/sign-up') return;
+    if (window.location.pathname.startsWith('/invite') || window.location.pathname === '/sign-up') return;
     const controller = new AbortController();
     void fetch("/api/v1/analytics/config", { cache: "no-store", signal: controller.signal })
       .then(async (response) => (response.ok ? await response.json() as AnalyticsConfig : { enabled: false as const }))

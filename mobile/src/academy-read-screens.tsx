@@ -8,7 +8,7 @@ import { usePublicResource } from "./public-resource.ts";
 import { PublicStatus } from "./calendar-screens.tsx";
 import { useResource } from "./screen-data.ts";
 import { coursePrice, loadPreview, loadPreviewContent, loadPublicCourse, nextOwnedLesson, parseLibrary, type LibraryCourse, type PublicCourse, type PublicLesson } from "./academy-read.ts";
-import { object, parseCourses, type Course } from "./site-data.ts";
+import { object, type Course } from "./site-data.ts";
 import type { createTransport } from "./transport.ts";
 import { LessonFileView } from "./lesson-files.tsx";
 import { LessonQuiz } from "./lesson-quiz.tsx";
@@ -67,11 +67,7 @@ export function CatalogueCourseTile({ api, course, width, onPress, label }: { ap
   const resource = usePublicResource(useCallback((signal) => loadPublicCourse(api, course.id, signal), [api, course.id]));
   return <Tile title={course.title} label={label} uri={resource.data?.cover ?? null} mode="light" width={width} onPress={onPress} />;
 }
-function CourseRelated({ api, course, width, onCourse }: { api: Api; course: PublicCourse; width: number; onCourse: (id: string, slug: string) => void }) {
-  const resource = usePublicResource(useCallback((signal) => api.request("/api/academy/odoo/catalog", parseCourses, { signal, auth: "optional" }), [api]));
-  return <Rail title="More in this channel" mode="light" width={width} items={(resource.data ?? []).filter((item) => item.channel === course.channelSlug && item.id !== course.id).slice(0, 3)} render={(item) => { const related = item as Course; return <CatalogueCourseTile api={api} course={related} width={width} onPress={() => onCourse(related.id, related.slug)} />; }} />;
-}
-export function PublicCourseScreen({ api, id, width, signedIn, signIn, preview, learn, onCourse, website, footer }: { api: Api; id: string; width: number; signedIn: boolean; signIn: () => void; preview: (lessonId: string, slug: string) => void; learn: () => void; onCourse: (id: string, slug: string) => void; website: (slug: string) => void; footer: React.ReactNode }) {
+export function PublicCourseScreen({ api, id, width, signedIn, signIn, preview, learn, website, footer }: { api: Api; id: string; width: number; signedIn: boolean; signIn: () => void; preview: (lessonId: string, slug: string) => void; learn: () => void; onCourse: (id: string, slug: string) => void; website: (slug: string) => void; footer: React.ReactNode }) {
   const resource = usePublicResource(useCallback((signal) => loadPublicCourse(api, id, signal), [api, id]));
   const course = resource.data;
   const select = (lesson: PublicLesson) => { if (!lesson.intro && lesson.requiresSignIn && !signedIn) signIn(); else if (course) preview(lesson.id, course.slug); };
@@ -103,7 +99,7 @@ export function PublicCourseScreen({ api, id, width, signedIn, signIn, preview, 
         {!!course.instructor && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">Instructor</Copy><Copy kind="title" mode="light">{course.instructor}</Copy></View>}
         {course.reviews.length > 0 && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">Reviews</Copy>{course.reviews.map((review, index) => <View key={review.id || index} style={{ backgroundColor: palette.light.panel, padding: 18, borderRadius: 12, gap: 8 }}>{!!review.author && <Copy kind="title" mode="light">{review.author}</Copy>}<Copy kind="small" mode="light">{`${review.rating} / 5`}</Copy>{!!review.feedback && <Copy mode="light">{review.feedback}</Copy>}</View>)}</View>}
         {course.faq.length > 0 && <View style={{ gap: 20 }}><Copy kind="h2" mode="light">FAQ</Copy>{course.faq.map((item, index) => <View key={index} style={{ gap: 12 }}><Pressable accessibilityRole="button" accessibilityState={{ expanded: openFaq.has(index) }} onPress={() => setOpenFaq((previous) => { const next = new Set(previous); if (next.has(index)) next.delete(index); else next.add(index); return next; })}><Copy kind="title" mode="light">{item.question}</Copy></Pressable>{openFaq.has(index) && <Copy mode="light">{item.answer}</Copy>}</View>)}</View>}
-        <CourseRelated api={api} course={course} width={width} onCourse={onCourse} />{footer}
+        {footer}
       </View>
     </>}
   </View>;

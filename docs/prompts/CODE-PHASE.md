@@ -72,7 +72,7 @@ Figma:
 ---
 ## 3. Academy (branch codex/academy-build)
 ```
-Build the Academy exactly to docs/specs/academy.md. Odoo eLearning is the system of record. Use the test copy tngo-tv-test-12102026.odoo.com, which expires on 28 Oct; if it has expired, put that under "Blocked" and build against the existing lib/server/odoo mocks/tests.
+Build the Academy exactly to docs/specs/academy.md. TNGO D1 is the system of record.
 Figma 03 Academy:
 - Course page: 132:3930 (desktop), 184:13592 (phone, full length), 153:14378 (TV)
 - Lesson player: 134:4179 / 134:4337 / 156:10277, plus panels 136:4451
@@ -82,33 +82,32 @@ Figma 03 Academy:
 - Checkout: 183:12799 onwards
 - Course Studio: 138:4347, 157:11747 onwards (Outline, Pricing, Students, Analytics)
 
-1. /academy home and the 5 channel catalogues (Firearms 101, Skills and Training, Gunsmith, Sport Shooting, Advanced Skills) from slide.channel.tag. Course cards with Level / Length / Price filters.
-2. Course page from slide.channel / slide.slide:
+1. /academy home and the 5 channel catalogues (Firearms 101, Skills and Training, Gunsmith, Sport Shooting, Advanced Skills). Course cards with Level / Length / Price filters.
+2. Course page:
    - free intro video (max 2:00) in the Buy card
-   - "Watch lesson 1 free" when is_preview is on
-   - outline, requirements, instructor, reviews (rating.rating), FAQ
+   - "Watch lesson 1 free" when the first lesson is a free preview
+   - outline, requirements, instructor, reviews, FAQ
    - phone: fixed Buy bar at the bottom
 3. Lesson player:
    - Mux video with speed, 0.25× slow motion, frame step, A–B loop, captions, PiP, chapters
-   - Notes and bookmarks at a timestamp (new D1 tables keyed to the slide.slide id)
+   - Notes and bookmarks at a timestamp (D1 tables keyed to the lesson id)
    - Transcript from Mux captions
-   - Resources (slide.slide.resource)
-   - Q&A posts to website_forum
-   - Mark complete writes slide.slide.partner
+   - Resources
+   - Q&A
+   - Mark complete writes D1 progress
    - Progress bar
-   - Lesson types: video, slides, document, quiz (slide.question / slide.answer) with pass/fail, and the certificate
+   - Lesson types: video, slides, document, quiz with pass/fail, and the certificate
    - Interactive video: hotspots, PiP second video, checkpoint questions, all from new D1 tables
-4. Checkout: Odoo creates the sale.order. Payment uses Stripe's embedded Payment Element only, in TEST mode; card data never touches our servers. Confirmation screen; enrolment is written to Odoo.
+4. Checkout: Payment uses Stripe's embedded Payment Element only, in TEST mode; card data never touches our servers. Confirmation screen; enrolment is written to D1.
 5. My learning: courses in progress with a progress bar and Continue, plus certificates.
 6. Course Studio (instructors only):
    - outline editor with drag reorder
    - add-lesson menu
-   - Free access box (intro upload with a 2:00 limit, first-lesson-free switch, mark-any-free, sign-in required → CRM lead)
+   - Free access box (intro upload with a 2:00 limit, first-lesson-free switch, mark-any-free, sign-in required → lead)
    - interactive video editor (hotspots, PiP, checkpoints, chapters)
    - quiz builder, slide builder (import PDF)
-   - Pricing (Odoo product), Students, Analytics (revenue, enrolments, funnel, drop-off, quiz pass rate)
+   - Pricing, Students, Analytics (revenue, enrolments, funnel, drop-off, quiz pass rate)
    Ship the Outline, Free access, quiz builder and Pricing first. The interactive video editor and slide builder can follow in a second PR.
-7. Never copy course, lesson, price or enrolment data into TNGO.
 ```
 
 ---

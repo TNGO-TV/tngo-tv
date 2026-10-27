@@ -4,23 +4,6 @@ import { readFile } from "node:fs/promises";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
-import { publicElearningRecord } from "../lib/domain/academy-elearning-record.ts";
-
-const course = { id: "course_safe_handling", slug: "safe-handling", title: "Safe handling" };
-
-function envelope(overrides = {}) {
-  return {
-    metadataStatus: "mapped",
-    odooMetadata: {
-      source: "odoo_native",
-      visibility: "public",
-      title: "Safe handling",
-      enrollmentPolicy: "invite",
-      ...overrides.metadata,
-    },
-    ...overrides.envelope,
-  };
-}
 
 test("public classes drop the foundation name", async () => {
   const { listPublishedClasses } = await load("lib/server/academy-classes.ts", {
@@ -28,7 +11,7 @@ test("public classes drop the foundation name", async () => {
       id: "course_safe_handling",
       slug: "safe-handling",
       title: "Safe handling",
-      source: "odoo-elearning",
+      source: "tngo-d1",
     }],
   });
   assert.deepEqual(await listPublishedClasses(), [{
@@ -36,32 +19,6 @@ test("public classes drop the foundation name", async () => {
     slug: "safe-handling",
     title: "Safe handling",
   }]);
-});
-
-test("a confirmed foundation course with the same title is the published class", () => {
-  const record = publicElearningRecord(course, envelope());
-  assert.deepEqual(record, {
-    id: "course_safe_handling",
-    slug: "safe-handling",
-    title: "Safe handling",
-    source: "odoo-elearning",
-  });
-});
-
-test("invite enrollment does not hide or grant the class", () => {
-  const record = publicElearningRecord(course, envelope({ metadata: { enrollmentPolicy: "invite" } }));
-  assert.ok(record);
-  assert.equal(record.source, "odoo-elearning");
-  assert.equal(Object.hasOwn(record, "enrollmentPolicy"), false);
-});
-
-test("a different title, a private course, or a stale catalogue stays off the page", () => {
-  assert.equal(publicElearningRecord(course, envelope({ metadata: { title: "Other class" } })), null);
-  assert.equal(publicElearningRecord(course, envelope({ metadata: { visibility: "members", title: "Safe handling" } })), null);
-  assert.equal(publicElearningRecord(course, { metadataStatus: "restricted_metadata", odooMetadata: null }), null);
-  assert.equal(publicElearningRecord(course, { metadataStatus: "catalog_stale", odooMetadata: null }), null);
-  assert.equal(publicElearningRecord(course, { metadataStatus: "unmapped", odooMetadata: null }), null);
-  assert.equal(publicElearningRecord({ ...course, slug: "../odoo" }, envelope()), null);
 });
 
 async function load(file, deps = {}) {
@@ -95,7 +52,7 @@ test("Creator is a channel page and does not list Academy classes", async () => 
   const html = renderToStaticMarkup(await Page());
   assert.doesNotMatch(html, /id="classes"|PUBLISHED CLASSES|No published class is listed yet/);
   assert.doesNotMatch(html, /href="\/academy\/courses\//);
-  assert.doesNotMatch(html, /Odoo|eLearning|odoo\.com|academy\.tngo\.tv|creator\.tngo\.tv|enrollmentPolicy|sk_live/i);
+  assert.doesNotMatch(html, /eLearning|academy\.tngo\.tv|creator\.tngo\.tv|enrollmentPolicy|sk_live/i);
 });
 
 test("public Creator and Academy pages do not name the foundation", async () => {
@@ -111,11 +68,11 @@ test("public Creator and Academy pages do not name the foundation", async () => 
   ]);
   const publicPages = [page, catalogue, discovery, cards, creators, channel, films].join("\n");
   assert.match(page, /getPublishedAcademyCourse\(slug\)/);
-  assert.doesNotMatch(page, /readPublishedElearningCourse|odoo\.com|academy\.tngo\.tv|<video/i);
+  assert.doesNotMatch(page, /readPublishedElearningCourse|academy\.tngo\.tv|<video/i);
   assert.doesNotMatch(creators, /listPublishedClasses|academy-classes|academy-elearning|id="classes"/);
   assert.doesNotMatch(channel, /listPublishedClasses|academy-classes|academy-elearning/);
   assert.doesNotMatch(catalogue, /academy-elearning|elearningIds|listPublishedElearningCourses/);
-  assert.doesNotMatch(publicPages, /Odoo|eLearning|Course record/);
+  assert.doesNotMatch(publicPages, /eLearning|Course record/);
   assert.match(channel, /getCreatorChannelPresentation\(/);
   assert.match(channel, /<ChannelPage kind="creator"/);
   assert.match(channel, /films=\{films\} stories=\{stories\} flares=\{flares\}/);
@@ -129,5 +86,5 @@ test("public Creator and Academy pages do not name the foundation", async () => 
   assert.doesNotMatch(films, /creatorFilmCard--flare|>Flares</);
   assert.match(classes, /listPublishedElearningCourses/);
   assert.match(classes, /listPublishedClasses/);
-  assert.doesNotMatch(classes, /odooMetadata|readOdooCatalogSnapshot|createAcademyAdapter/);
+  assert.doesNotMatch(classes, /createAcademyAdapter/);
 });

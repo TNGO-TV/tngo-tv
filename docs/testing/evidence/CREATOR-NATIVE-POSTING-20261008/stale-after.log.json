@@ -1,7 +1,0 @@
-{
-  "passed": true,
-  "invoiceCount": 1,
-  "customerCount": 1,
-  "staleOutcome": "SerializationFailure",
-  "freshRetry": "exact original receipt"
-}

@@ -15,7 +15,7 @@ Historical full verification: `2a6d34ea2cbfae4fb9d970da2165e7867707a9cb` — 2,5
 | 5. Complete Instructor/Teacher pages, courses and bookings | open | Exact Enterprise Appointment availability/reservation/cancellation execution and full author/instructor/learner acceptance remain unproven. |
 | 6. Complete the shared Business page | accepted | None in original technical criteria. |
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
-| 8. Finish Odoo record ownership and reliable backend synchronisation | open | Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof. |
+| 8. Finish record ownership and reliable backend synchronisation | open | Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof. |
 | 9. Implement18% gross-revenue accounting across every revenue stream | accepted | None in original technical criteria. |
 | 10. Implement Creator’s$100 monthly subscription and invoices | open | Enterprise native recurring create/renew/cancel and actual configured observation roundtrip remain unestablished; provider/runtime activation and complete customer browser acceptance remain separate. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |
@@ -82,9 +82,9 @@ Social creation/review/public output, private draft/session recovery and artwork
 
 Private Personal editing, explicit verification/privacy controls, account-switch binding and unknown-slug404 integrated as6623724.
 
-### 8. Finish Odoo record ownership and reliable backend synchronisation
+### 8. Finish record ownership and reliable backend synchronisation
 
-1. Company1/website1/TNGo identity is pinned; Shot Bonus stays isolated in the shared Odoo database.
+1. Company1/website1/TNGo identity is pinned; Shot Bonus stays isolated in the shared backend database.
 2. Native installed apps are mapped to actual integration contracts; stable external IDs, idempotency, retries, reconciliation, conflict handling and visible failures across selected records.
 3. Demonstrate a complete safely scoped test sync/roundtrip without granting learning/media access from unverified business data; record transport activation separately.
 
@@ -96,15 +96,15 @@ Protected Creator posting and settlement routes, booking bridge and scoped recur
 2. Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.
 3. Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass.
 
-Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds and downstream Odoo holds remain verified.
+Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds remain verified.
 
 ### 10. Implement Creator’s$100 monthly subscription and invoices
 
 1. Creator subscription isUSD100/month in approved terms and account-isolated native subscription/invoice records.
 2. Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.
-3. No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile.
+3. No real charge, live activation or invented commercial terms; Stripe test receipts reconcile.
 
-USD100 test lifecycle, native invoice posting, settlement service/route and guarded recurring-order observer are integrated. Isolated native Odoo20 settlement evidence is retained; recurring native records use synthetic tests only.
+USD100 test lifecycle, native invoice posting, settlement service/route and guarded recurring-order observer are integrated. Isolated native settlement evidence is retained; recurring native records use synthetic tests only.
 
 ### 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed
 
@@ -116,7 +116,7 @@ Native paid booking/refund/dispute allocations and existing immutable measured u
 
 ### 12. Complete merchandise ecommerce and isolated customer billing
 
-1. Approved Creator/Instructor merchandise and books have native Odoo SKU/product/price/stock/order ownership and reviewed public/catalogue projection.
+1. Approved Creator/Instructor merchandise and books have native SKU/product/price/stock/order ownership and reviewed public/catalogue projection.
 2. Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.
 3. No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance.
 

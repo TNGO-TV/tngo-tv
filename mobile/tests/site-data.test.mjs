@@ -14,20 +14,19 @@ test("public reads use explicit website APIs without opening arbitrary or write 
   for (const path of [
     "/api/v1/news",
     "/api/v1/channels/founding-brands",
-    "/api/academy/odoo/catalog",
   ]) {
     assert.equal(allowedPath(path), true);
     assert.equal(allowedPath(path, true), false);
   }
   for (const path of [
     "/api/studio/news/import",
-    "/api/academy/odoo/invalidate-cache",
+    "/api/academy/learner/courses?email=x",
     "/api/v1/news?secret=x",
   ])
     assert.equal(allowedPath(path), false);
   let called = false;
   const api = createTransport(
-    "https://tngotv.com",
+    "https://tngo.tv",
     async () => null,
     async () => {
       called = true;
@@ -50,7 +49,7 @@ test("media URLs stay on test origin and require signed Mux thumbnails", () => {
     assert.equal(localPath(path), null);
   assert.equal(
     siteImage("https://tngo.tv/api/news/images/a"),
-    "https://tngotv.com/api/news/images/a",
+    "https://tngo.tv/api/news/images/a",
   );
   assert.equal(siteImage("https://image.mux.com/a/thumbnail.jpg"), null);
   assert.equal(

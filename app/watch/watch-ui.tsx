@@ -29,9 +29,9 @@ export function Tile({ item, priority = false }: { item: WatchTile; priority?: b
 
 /** Grey Figma placecard — infrastructure placeholder, not brand media or invented copy. */
 export function PlaceTile({ kind }: { kind: TileKind }) {
-  return <div className={`wxTile wxTile-${kind} wxTile-placecard`} data-placecard="true" aria-hidden="true">
-    <span className={`wxMedia wxMedia-${kind}`}>
-      <img className="wxEmptyMark" src="/branding/tngo-icon.png" alt="" width="32" height="32"/>
+  return <div className={`wxTile wxTile-${kind} wxTile-placecard`} data-placecard="true">
+    <span className={`wxMedia wxMedia-${kind}`} data-placeholder-kind={kind}>
+      
     </span>
   </div>;
 }

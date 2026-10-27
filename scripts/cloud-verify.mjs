@@ -31,7 +31,7 @@ export function validationSteps(testFiles, environment = {}) {
     { name: "Lint", args: ["node_modules/eslint/bin/eslint.js", ".", "--ignore-pattern", "dist", "--ignore-pattern", ".next", "--ignore-pattern", ".sites-runtime", "--ignore-pattern", ".wrangler"], timeout: 120_000 },
     { name: "Production build", args: ["node_modules/vinext/dist/cli.js", "build"], timeout: 180_000 },
     // Bound test-file workers on the shared VPS. The larger suite retains a hard ten-minute deadline.
-    { name: "Tests", args: ["--test", "--import=./tests/support/odoo-enabled-for-tests.mjs", `--test-concurrency=${testConcurrency(environment)}`, ...testFiles], timeout: testTimeoutMs(environment) },
+    { name: "Tests", args: ["--test", `--test-concurrency=${testConcurrency(environment)}`, ...testFiles], timeout: testTimeoutMs(environment) },
   ];
 }
 

@@ -12,7 +12,7 @@ type Observation = { eventId: string; eventType: string; payloadSha256: string; 
 type InvoiceRow = { id: string; subscription_id: string; status: string; paid_minor: number; refunded_minor: number; disputed: number;
  period_start: number; period_end: number; stripe_payment_intent_id: string | null; stripe_charge_id: string | null;
  source_sha256: string; version: number; created_at: string };
-export const CREATOR_BILLING_TOPIC = "tngo.odoo.creator.billing.inactive";
+export const CREATOR_BILLING_TOPIC = "tngo.creator.billing.inactive";
 const json = (value: unknown) => JSON.stringify(value);
 const localIdValid = (value: unknown): value is string => typeof value === "string" && /^creator_sub_[a-f0-9]{64}$/.test(value);
 const terminal = (status: string) => ["canceled","incomplete_expired","checkout_expired"].includes(status);
@@ -149,7 +149,7 @@ async function applyEvidence(db: Database, row: CreatorSubscriptionRow, sub: Cre
  const payload = json({schemaVersion:1,subscriptionId:row.id,organizationId:"org_tngo",companyId:1,websiteId:1,mode:"test",
   eventId:event.eventId,eventType:event.eventType,providerCreated:event.created,subscription:sub,invoice,
   allocation:invoice?.paidMinor ? allocateGrossRevenue("creator_subscription",invoice.paidMinor,invoice.refundedMinor):null,
-  settlement:invoice?.disputed ? "held":"unreleased",accountingAuthority:"odoo",remotePosting:"not_requested"});
+  settlement:invoice?.disputed ? "held":"unreleased",accountingAuthority:"tngo",remotePosting:"not_requested"});
  const observed = await sha256Hex(payload);
  const statements = [
   db.prepare(`INSERT INTO creator_subscription_events(event_id,subscription_id,event_type,payload_sha256,observed_sha256,outcome,provider_created,created_at)
@@ -276,13 +276,13 @@ export async function getCreatorSubscriptionBilling(db: Database,user: Account) 
    cancellation:command?.status??"not_requested",checkoutAvailable:row.status==="checkout_open",
    invoices:(invoices.results??[]).map(i=>({id:i.id,status:i.disputed?"disputed":i.refunded_minor===i.paid_minor&&i.paid_minor>0?"refunded":i.refunded_minor>0?"partially_refunded":i.status,
     periodStart:i.period_start,periodEnd:i.period_end,totalMinor:10000,paidMinor:i.paid_minor,refundedMinor:i.refunded_minor,
-    currency:"USD",accountingAuthority:"odoo",odooPosting:"not_requested"})),
+    currency:"USD",accountingAuthority:"tngo"})),
    createdAt:row.created_at,updatedAt:row.updated_at});
  }
  return {planId:CREATOR_SUBSCRIPTION_PLAN_ID,priceMinor:10000,currency:"USD",interval:"month",mode:"test",
   eligible:Boolean(channel),checkoutConfigured:stripeTestConfigurationStatus().checkoutConfigured,
   canStart:Boolean(channel)&&stripeTestConfigurationStatus().checkoutConfigured&&!subscriptions.some(s=>!terminal(s.providerStatus)),
-  subscriptions,hasMore:(rows.results??[]).length>10,odooInvoices:"not_connected",instructorMonthlyFeeMinor:0,instructorDataRateMinor:null};
+  subscriptions,hasMore:(rows.results??[]).length>10,instructorMonthlyFeeMinor:0,instructorDataRateMinor:null};
 }
 export type CreatorSubscriptionBilling=Awaited<ReturnType<typeof getCreatorSubscriptionBilling>>;
 

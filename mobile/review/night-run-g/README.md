@@ -1,6 +1,6 @@
 # T4-G: App beta readiness
 
-**PR #30 remains Draft / Blocked.** The owner's beta-build approval authorizes the internal build. It does not supply EAS configuration or establish unexecuted device journeys. The HEADER's readiness conditions remain unmet.
+**PR #30 remains Draft / Blocked.** The owner's invitation-build approval authorizes the internal build. It does not supply EAS configuration or establish unexecuted device journeys. The HEADER's readiness conditions remain unmet.
 
 | Package | PR | Final state and blocker |
 | --- | --- | --- |
@@ -29,4 +29,4 @@ That repository snapshot predates later mobile-only profile/player changes; thei
 
 T1-D now explicitly documents browser-cookie admission; supply and validate native-compatible Clerk authentication without spoofed Origin/actor headers. The App keeps canonical browser invitation/signup/acceptance and then native sign-in. T3-H retires the old public catalogue without a replacement collection; owned D1 reads are adapted, but public collection browsing still needs that contract. Native profile collections/pagination depend on the later T5-A routes. Brand Follow needs an unambiguous Social profile binding; no name-based identity inference is introduced.
 
-Configure the authorized existing EAS project, produce the internal APK and actual install link, run all four real Android journeys, compare populated captures to Figma, and complete exact-source verification before reassessing Ready. The reviewer/release owner owns integration and publication. No production, secret, Odoo customization, migration, server/service or deployment changes were performed by THREAD 4.
+Configure the authorized existing EAS project, produce the internal APK and actual install link, run all four real Android journeys, compare populated captures to Figma, and complete exact-source verification before reassessing Ready. The reviewer/release owner owns integration and publication. No production, secret, migration, server/service or deployment changes were performed by THREAD 4.

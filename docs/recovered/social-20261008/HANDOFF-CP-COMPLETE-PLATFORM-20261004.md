@@ -2,7 +2,7 @@
 
 Prepared 4 October 2026 for the owner and next implementation task. This consolidates the previously incomplete handover, including the start of the social platform, its original product direction, implemented work, exact source destinations, evidence, unfinished work and dependencies. No further owner pastes are needed to recover the repository records included below.
 
-This is a documentation checkpoint, not an implementation or launch acceptance checkpoint. Baseline is `cc86c1c` on `codex/tngo-integrated-recovery`, initially clean. Local source paths and saved evidence were inspected. Hosting, production accounts, Odoo configuration and provider state were not freshly queried. Historical results retain their original scope and date. No application tests were rerun, no production state changed and no feature was newly completed.
+This is a documentation checkpoint, not an implementation or launch acceptance checkpoint. Baseline is `cc86c1c` on `codex/tngo-integrated-recovery`, initially clean. Local source paths and saved evidence were inspected. Hosting, production accounts and provider state were not freshly queried. Historical results retain their original scope and date. No application tests were rerun, no production state changed and no feature was newly completed.
 
 ## Reading and destination rules
 
@@ -19,7 +19,7 @@ The current summary takes precedence over stale release statements in the histor
 - Public Experience workspace: `/srv/ammosync/workspaces/tngo-public-experience`, observed `e16e570`; owns public presentation.
 - Studios & Operations workspace: `/srv/ammosync/workspaces/tngo-studios-operations`, observed `fdc97f8`; owns non-Academy Studio and media/operational workflows.
 - Academy & Accounts was assigned this current workspace; later records use it as the integrated build. This ownership/history mismatch must be reconciled before cross-owner implementation; do not overwrite or reset another checkout.
-- Other registered worktrees: `/srv/ammosync/workspaces/tngo-central-so4` at `3e3b09c`; `/srv/ammosync/workspaces/tngo-studio-team-readiness` at `b0780ed`; `/srv/ammosync/workspaces/tngo-odoo-app` at `013c1ee`. These older tips are not substitutes for the integrated baseline.
+- Other registered worktrees: `/srv/ammosync/workspaces/tngo-central-so4` at `3e3b09c`; `/srv/ammosync/workspaces/tngo-studio-team-readiness` at `b0780ed`. These older tips are not substitutes for the integrated baseline.
 - Assignment source: `/srv/ammosync/workspaces/ammosync-housekeeping-v51/docs/coordination/tngo-owners/OWNERSHIP.md`. Only this coordination document is relevant; unrelated AmmoSync/LOKD source and infrastructure are excluded.
 
 ## Social platform origin and product requirements
@@ -47,7 +47,7 @@ The planned initial feed is chronological followed-account content. Success meas
 | 9 Notifications and connections | Planned | In-app inbox/preferences/deduplication; requests/messaging only with block/report controls |
 | 10 Premium pilot | Not run | Limited cohort, independent identity/membership checks, moderator workload, capacity and recovery; member uploads/groups afterward |
 
-Owner steering on 2 October added investigation of Odoo for membership/verification operations and moved standard brand portrait video ahead of further premium entitlement work. Public naming was postponed. Use neutral “short-form video”; do not invent a Snaps/Shorts brand.
+Owner steering on 2 October moved standard brand portrait video ahead of further premium entitlement work. Public naming was postponed. Use neutral “short-form video”; do not invent a Snaps/Shorts brand.
 
 ## Private profile and assisted verification details
 
@@ -111,20 +111,6 @@ Exact destinations:
 
 Recorded validation: 83 then 84 application test files; actual component/SQL/local D1 checks; 390/1440 browser and four-width guide evidence. Required next acceptance: one authorized real portrait upload, processing, review, explicit publication, discovery/permanent-page playback and withdrawal. An empty approved catalogue must remain honestly empty.
 
-## Odoo membership and verification starting point
-
-Owner direction and proposed architecture are in `docs/architecture/odoo-community-and-shorts.md`. TNGO retains public experience and runtime participation enforcement. Odoo is proposed for member operations, commercial records and assisted-review administration. Existing Contacts/Sign/payment records must not automatically grant verified-person status.
-
-Proposed custom modules `tngo_membership` and `tngo_identity_review` are not implemented by the recorded checkpoints. They need stable TNGO account/contact mapping, private request, method and evidence reference, reviewer/outcome, expiry/revocation, independent payment state and a versioned authenticated outbox with replay protection/reconciliation. Stale events and Odoo outages must not grant access. Keep identity documents out of public profiles and ordinary contact notes.
-
-The recorded design requires read-only confirmation of actual hosting, version, plan, installed apps and API capability before choosing the integration. Historical architecture discusses Odoo Online/Odoo.sh, Custom API access, Sign assurance and Community/Enterprise licensing; those are dated research, not newly verified vendor guidance. No provider or plan purchase is authorized. Automated identity assurance and vendor suitability for the actual business/countries remain unresolved.
-
-Existing catalogue/CRM/Academy transport is a different integration. It was released with learning v90 from `013c1eef27e48c3768c71afb4261955ad1e81419`; the earlier bridge handover's “not released” wording is superseded. Bridge tokens/intake were not activated by that release. Odoo forms may require a separate login; this is not SSO.
-
-Exact application destinations: `app/studio/odoo/page.tsx`, `app/api/internal/odoo/catalog/route.ts`, `app/api/internal/odoo/enquiries/route.ts`, `app/api/studio/odoo-catalog/route.ts`, `app/api/studio/odoo-enquiries/route.ts`, `lib/server/odoo-bridge-auth.ts`, `odoo-bridge-body.ts`, `odoo-catalog.ts`, `odoo-catalog-store.ts`, `odoo-catalog.md`, `odoo-enquiry-delivery.ts`, `lib/server/odoo-academy-adapter/` and `lib/server/odoo-enquiry-source/`.
-
-Separate existing TNGO package: `/srv/ammosync/workspaces/tngo-odoo-integration/integrations/odoo/bridge-service/README.md`; its directory exists. This path is outside the application repository. Do not assume it is deployed, scheduled or a membership bridge. Preserve its CRM journal and do not backfill brand enquiries without the required explicit routing and consent.
-
 ## Brand standard repairs and existing video blockers
 
 No logo development. All current/future brands use ONE shared structure: same banner, identity, spacing, typography and tile sizes; existing logo/name/small gold verification bullet, website beneath and socials below; Watch Videos/About/Contact/Shop Now; Shop Now goes to the brand website. Three feature videos, optional three instructional videos, retained older library, optional user experiences and up to three news/launch/special tiles. No fabricated content.
@@ -163,7 +149,7 @@ Fresh production data capture was blocked in the earlier task by automatic appro
 
 The existing brand continuation calls for one bounded coordinated presentation/artwork checkpoint covering failures 1–6 and 8–10; editorial/permanent pages, provider playback and contact delivery remain separate. Social requirements must be preserved while correcting the shared brand template. No instruction in this handover activates the remaining social roadmap automatically.
 
-For social continuation, the latest recorded short-form next step is a real approved portrait journey; the parallel product dependency is read-only Odoo hosting/app inventory followed by a dedicated membership/verification contract. Premium entitlements, public identities, graph, discussions and production transport remain separate bounded tasks. Central assigns cross-owner social boundaries before implementation; no social owner is invented by this document.
+For social continuation, the latest recorded short-form next step is a real approved portrait journey Premium entitlements, public identities, graph, discussions and production transport remain separate bounded tasks. Central assigns cross-owner social boundaries before implementation; no social owner is invented by this document.
 
 Proposed future outputs (not implemented/created by this checkpoint):
 
@@ -171,7 +157,6 @@ Proposed future outputs (not implemented/created by this checkpoint):
 | --- | --- | --- |
 | Brand standard | `docs/testing/HANDOFF-CP-BRAND-STANDARD-RECTIFICATION.md` | `docs/testing/evidence/BRAND-STANDARD-RECTIFICATION/` |
 | Real short-form journey | `docs/testing/HANDOFF-CP-SHORT-FORM-REAL-JOURNEY.md` | `docs/testing/evidence/SHORT-FORM-REAL-JOURNEY/` |
-| Odoo membership inventory/contract | `docs/testing/HANDOFF-CP-ODOO-MEMBERSHIP-CONTRACT.md` | `docs/testing/evidence/ODOO-MEMBERSHIP-CONTRACT/` |
 | Hosted social transport evaluation | `docs/testing/HANDOFF-CP-SOCIAL-HOSTED-TRANSPORT.md` | `docs/testing/evidence/SOCIAL-HOSTED-TRANSPORT/` |
 
 Use Node 22.13+ on Linux. Fresh checkout: `npm run install:ci` once. Application changes: `node scripts/cloud-verify.mjs`; preserve lockfile. The social prototype additionally runs `node scripts/acceptance/social-infrastructure.mjs`; the general suite does not run that experiment. Native checks run separately inside `mobile/` per its README.
@@ -211,7 +196,7 @@ A premium, video-led community connecting real people around firearms, shooting 
 | Media | R2 BUCKET and private import/publishing controls | Preserve originals and rights decisions. Keep member identity evidence out of public media. |
 | Money | stripe-academy.ts and worker STRIPE_TEST_* bindings | Existing Academy test checkout is not a live premium membership system. |
 | Policies | policy-acceptance.ts plus existing legal/community pages | Reuse revision receipts when final community participation terms are activated. Do not silently accept new terms. |
-| Operations | Odoo adapters and enquiry delivery | Keep commercial/customer support integration separate from the social message delivery path. |
+| Operations | Enquiry delivery | Keep commercial/customer support integration separate from the social message delivery path. |
 | Social | No member follow graph, live chat service, notification inbox or member-personhood workflow found in the reviewed schema and application paths | Build the core social records within TNGO. |
 
 This was a source audit plus Site version check, not an audit of production secrets, identity-provider configuration or vendor account approvals.
@@ -318,45 +303,6 @@ Final measured timings are in ../testing/evidence/SOCIAL-INFRASTRUCTURE/prototyp
 The first two were consulted during implementation. Prototype API types were checked against the installed Cloudflare workers types and Miniflare declarations.
 
 
-### Source 3 odoo community and shorts
-
-Original repository path: `docs/architecture/odoo-community-and-shorts.md`.
-
-# Odoo community operations and brand Shorts
-
-Owner direction, 2 October 2026: investigate Odoo as the foundation we can customise for premium verification and membership; add a YouTube Shorts / Instagram-style vertical video experience to brand pages. Odoo verification integration remains unimplemented. The standard short-form brand-video checkpoint is now implemented; see ../testing/HANDOFF-SHORT-FORM.md for scope and validation. The owner postponed public naming; use neutral short-form video wording.
-
-## Odoo recommendation
-
-Keep TNGO's Cloudflare application responsible for public video/social experience and participation enforcement. Use Odoo for member operations, recurring commercial records and assisted review workflows. Preserve the distinction between account authentication, identity assurance and paid entitlement.
-
-- Contacts: person/company records mapped to a stable TNGO account ID; record type is not proof of identity. https://www.odoo.com/documentation/19.0/applications/essentials/contacts.html
-- Membership / Partnership and Subscriptions: membership administration, renewals and invoicing. https://www.odoo.com/documentation/19.0/applications/sales/crm/optimize/member_partner_module.html and https://www.odoo.com/documentation/19.0/applications/sales/subscriptions.html
-- Studio: staff forms, custom fields, automation and approval rules; a candidate for a pilot, with security-sensitive transitions implemented in tested code. https://www.odoo.com/documentation/19.0/applications/studio.html
-- Sign: agreements and selected stronger signer authentication, not universal proof of personhood or uniqueness. Itsme coverage is regional; Aadhaar is India-specific. Official documentation warns that additional authentication is skipped when credits run out. Signed completion alone MUST NOT approve a TNGO verification. Require confirmed method evidence, account matching, validity and revocation handling. https://www.odoo.com/documentation/19.0/applications/productivity/sign/security_authentication.html
-
-Odoo Online does not support custom modules; Odoo.sh supports our modules and dependencies. External API access on hosted plans requires Custom. Confirm the actual TNGO hosting, version, plan and installed apps before selecting JSON-2 (Odoo 19) or another supported integration. No account configuration was inspected and no purchase is authorised by this recommendation. Sources: https://www.odoo.com/documentation/19.0/administration/odoo_online.html, https://www.odoo.com/documentation/19.0/administration/odoo_sh/first_module.html, https://www.odoo.com/documentation/19.0/developer/reference/external_api.html
-
-Proposed custom modules: tngo_membership and tngo_identity_review. Fields: stable account/contact mapping, private request, completed method, opaque evidence reference, reviewer, outcome, expiry/revocation and separate payment state. Deliver changes through a versioned authenticated outbox with replay protection and reconciliation. Keep raw identity documents out of general contact notes and public profiles. Do not allow an Odoo outage or stale event to grant access.
-
-Existing patterns to reuse: lib/server/odoo-catalog.md (monotonic metadata bridge), lib/server/odoo-bridge-auth.ts (server authentication), lib/server/odoo-enquiry-delivery.ts (acknowledged outbox) and the Academy adapter's separation of informational metadata from native access. These are not existing person-verification integrations. Add a dedicated contract without altering catalogue/enquiry behaviour.
-
-Community is LGPLv3; Enterprise requires appropriate licensing. Owning TNGO modules does not make Enterprise apps freely redistributable. https://www.odoo.com/documentation/19.0/th/legal/licenses.html
-
-## Next build checkpoint: standard brand Shorts
-
-Proposed standard: 9:16 vertical, recommended source 1080x1920, maximum three minutes for the first release. These are TNGO product choices. YouTube accepts square or vertical uploads up to three minutes; TNGO can be deliberately stricter to keep channel presentation consistent. https://support.google.com/youtube/answer/15424877?hl=en-EN
-
-- Add a separate optional Shorts rail to the shared brand template. Hide it completely when there are no approved Shorts. Preserve existing three-featured/three-instructional limits.
-- Open portrait cards into a vertical viewer: swipe on touch, accessible previous/next and keyboard controls on desktop, one active player, captions and sound control. Never play every card simultaneously.
-- Give each Short a permanent URL and title; link back to its brand. Older Shorts stay available in that brand's public library after approved publication.
-- Reuse the existing approved media records, upload/provider abstraction and native publishing controls. Validate actual width, height, duration and readiness from trusted media metadata; do not relabel landscape files as portrait or crop existing assets silently.
-- Studio adds a Shorts workflow with private upload, processing, preview, review and publication states. Update the setup guide with exact dimensions, thumbnail ratio and title/caption requirements.
-- Reserve cross-brand discovery, follows and member discussions for subsequent social checkpoints with their own access/moderation tests; the brand Shorts checkpoint must deliver a complete, usable brand viewing/upload flow without claiming those features exist.
-
-Acceptance: real metadata validation, no fabricated content, optional empty-state disappearance, no duplicate card/video records, portrait layout at mobile/desktop widths, keyboard navigation, single playback, private/public boundaries, removal propagation and existing long-form regressions.
-
-
 ### Source 4 HANDOFF COMMUNITY FOUNDATION
 
 Original repository path: `docs/testing/HANDOFF-COMMUNITY-FOUNDATION.md`.
@@ -390,7 +336,7 @@ Evidence: evidence/COMMUNITY-VERIFICATION. Database tests cover concurrent decis
 
 Publication receipt is deployment.json in the evidence directory. No identity provider, paid membership or public social participation is activated. A completed profile, email verification and payment remain distinct from identity assurance.
 
-Next bounded checkpoint, updated by owner: standard brand Shorts (vertical upload, optional brand rail, accessible viewer and library). See ../architecture/odoo-community-and-shorts.md. Investigate actual Odoo deployment read-only for membership/verification operations; independent premium entitlements remain subsequent work, keeping Stripe test-only. Automated verification provider/assurance selection and supported hosted real-time transport remain open; do not claim bot elimination or production transport capacity.
+Next bounded checkpoint, updated by owner: standard brand Shorts (vertical upload, optional brand rail, accessible viewer and library). Independent premium entitlements remain subsequent work, keeping Stripe test-only. Automated verification provider/assurance selection and supported hosted real-time transport remain open; do not claim bot elimination or production transport capacity.
 
 Pre-publication verification: Site identity, type-check, lint, production build and all 83 test files passed. Lint retains 65 existing warnings and no errors. Browser checks at both widths passed.
 
@@ -465,7 +411,7 @@ Evidence is in evidence/SHORT-FORM: actual component browser fixtures at390/1440
 
 Existing recordings need current provider metadata before short-form selection; direct-upload processing refresh retrieves it. Publication is still an explicit independent owner action. No identity provider, paid billing, mass public uploads or social interactions are activated.
 
-Next bounded task: accept an owner-approved real portrait upload through processing/review/publication and playback, then build cross-brand short-form discovery. Continue the Odoo hosting/app inventory and dedicated membership/verification bridge separately. No name decision is needed for those technical steps.
+Next bounded task: accept an owner-approved real portrait upload through processing/review/publication and playback, then build cross-brand short-form discovery. No name decision is needed for those technical steps.
 
 Playback compatibility correction: new uploads/copies/recordings and the existing secure-on-reconcile path now use the canonical tngo.tv, legacy tngotv.com and exact native Site hostname, always with signed URLs. Ready direct uploads without trusted metadata no longer skip reconciliation. No provider account configuration or existing remote asset was mutated by development tools; corrections occur through the application's authorised upload/reconcile flow.
 
@@ -498,189 +444,7 @@ Validation: full cloud verifier,84test files, type-check, lint and production bu
 
 Production read-only baseline: Watch200; Brand Studio redirects anonymous users to sign-in; four public brand channels. Recent error-log query returned no events in its180-minute window (not proof of complete production health). Per-channel live content counts are saved separately. Publication receipt records the actual new release.
 
-Next launch work: complete a real owner-approved portrait upload/review/playback receipt and resolve any content readiness gaps; continue Odoo membership/verification integration with the actual hosting/version inventory. No payment activation, blanket content release or social verification claim follows from this checkpoint.
-
-
-### Source 10 HANDOFF CP TNGO ODOO WORKFLOWS 20260925
-
-Original repository path: `docs/testing/HANDOFF-CP-TNGO-ODOO-WORKFLOWS-20260925.md`.
-
-# TNGo application workflow build — 25 September 2026
-
-This extends the existing TNGo application in a separate VPS Git worktree. The
-live Odoo configuration is already installed; the application changes described
-here are source candidates, not a production release.
-
-## Source and ownership
-
-- VPS worktree: `/srv/ammosync/workspaces/tngo-odoo-app`.
-- Branch: `codex/odoo-workflow-integration-20260925`.
-- Base: Central's `62671374f05bc57900dcdb216d401c9c3dcd46af`.
-- Local editing mirror: `tngo-odoo-app/` in this workspace.
-- Existing Academy and Central owner checkouts were not edited. Site identity,
-  DB/BUCKET bindings, package lock and existing publication history are retained.
-
-## Features connected in the application
-
-`/studio/templates` is an owner-protected Operations workspace using the existing
-Studio layout. Nine creator, brand and learning cards provide expandable writing
-guidance. Creator/brand actions open the installed Odoo forms. Learning cards can
-open Odoo or start the existing TNGo Course Studio. Six links lead to the scoped
-Odoo production workboards. Odoo may require its own login; this is not SSO or
-automatic cross-system synchronization.
-
-Course Studio supports programme, workshop and resource-guide structures.
-Choosing a structure previews four section headings without overwriting typed
-course details. A successful explicit create saves the private course and four
-empty draft modules in one database transaction. There are no supplied lessons,
-media, enrollments, rights grants or automatic publication. The existing channel,
-instructor, role, price and access checks still run. Invalid template identifiers
-are rejected. Retry hashes include the chosen structure; the same retry cannot
-create duplicate modules or silently switch templates.
-
-The subsequent [catalogue and CRM bridge build](HANDOFF-CP-TNGO-ODOO-BRIDGE-20260925.md) completes the application transport/intake wiring described as outstanding below. This document records the earlier workflow checkpoint.
-
-## Integration packages
-
-| Package | Delivered | Remaining production work |
-| --- | --- | --- |
-| `studio-templates` | Nine shared, browser-safe descriptors and blank drafts; copied into the candidate app and used by the actual hub and course-create route | Release the validated application candidate through Central |
-| `academy-adapter` | Native-course-preserving catalogue enrichment; explicit one-to-one mappings; freshness and visibility checks | Approved course mappings, private snapshot transport, app import and deployment |
-| `enquiry-source` | Trusted committed SQL source with exact routing, consent, version, content hashes and linked audit checks | Integrate proposed evidence schema, explicit TNGo intake transaction and delivery worker |
-| `crm-service` | Fixed-company Odoo export with durable creation checkpoint and reconciliation; optional blank country preserved | Connect eligible committed intake and review installed automations before activation |
-
-No real enquiry was exported and no source migration was applied. Existing
-manufacturer enquiries are not TNGo submissions and do not qualify automatically.
-No Odoo API credential is present in browser code, local source or this receipt.
-
-## Recorded-video interface
-
-`lib/server/recorded-video-playback.ts` provides a typed, Stream-only playback
-interface used by Academy. It inspects the exact provider asset and TNGo asset
-metadata, requires ready and signed-only media, then uses the existing token
-issuer and HLS URL builder. Unknown providers and unsigned references fail closed;
-provider errors expose fixed codes only. Academy authorization SQL, manual review
-identity, attached lesson checks, response shape and privacy headers are retained.
-
-This is the first playback-specific part of the video queue, not a complete
-multi-provider implementation. Intake, encoding, callbacks and recovery still
-use their existing Stream paths. No Mux or FFmpeg adapter is enabled.
-
-## Verification
-
-- New application coverage: 26 tests passed for the actual course-create handler,
-  migrated SQLite rollback/retry behavior, template registry and rendered hub.
-- The existing form-preservation source check was updated to accept a braced
-  success block; its four-test file passes. Browser verification separately checks
-  the form behavior rather than relying on that source matcher alone.
-- Full Odoo JavaScript suite on the VPS: 170 passed, zero failed, one Windows-only
-  test skipped. Includes SQLite adapter/exporter integration and Linux storage.
-- Final `node scripts/cloud-verify.mjs` on the VPS passed Site identity,
-  TypeScript, lint, production build and **507/507 application tests**. Existing
-  non-failing warnings concern the dependency's deprecated punycode module and
-  large bundled chunks. Full log:
-  `/srv/ammosync/workspaces/tngo-odoo-app/.sites-runtime/odoo-workflow-cloud-verify.log`.
-- Provider coverage executes the real wrapper and Stream client with synthetic
-  transport, plus actual Academy SQL against SQLite: wrong identity, stale
-  review, unattached media, unknown provider, unsigned policy, encoding failure
-  and denied learner access cannot issue playback. This does not prove hosted
-  provider operation.
-- Browser verification used actual hub and Course Studio components on a
-  loopback-only VPS harness, through an SSH tunnel, with synthetic owner/session
-  and in-memory create responses. The actual create handler was verified
-  separately by the migrated-SQL tests. Confirmed nine cards, expandable
-  programme guidance, template deep link, selected programme outline, switching
-  to workshop without losing title/summary, retained data after an injected 503,
-  successful retry, reset after success, one draft course and four empty modules
-  with zero lessons. At 390px both hub and course outline had no horizontal
-  overflow. No live application records were saved by these browser checks.
-- Reproduce the synthetic preview with
-  `node scripts/acceptance/workflow-template-preview.mjs` from the VPS checkout;
-  it binds only `127.0.0.1:5197`. It is a verification tool, not the hosted app.
-
-## Video continuation
-
-The [video build queue](../transition/VIDEO-INFRASTRUCTURE-BUILD-QUEUE-20260925.md) maps existing
-private uploads, verified originals, processing, manual review and protected
-playback. It distinguishes implemented source from unverified hosted operation.
-The first playback interface is now implemented as described above. The next
-source work is provider-independent derivative identity and protected originals
-for Academy, followed by one optional recorded-video pilot. Mux, FFmpeg and
-live-event capacity remain separate infrastructure work;
-no provider account or paid capacity is activated by this candidate.
-
-
-### Source 11 HANDOFF CP TNGO ODOO BRIDGE 20260925
-
-Original repository path: `docs/testing/HANDOFF-CP-TNGO-ODOO-BRIDGE-20260925.md`.
-
-# TNGo catalogue and CRM bridge — 25 September 2026
-
-This candidate extends the existing application with `/studio/odoo`, explicit
-TNGo advertising intake at `/advertise`, and private machine endpoints for the
-VPS catalogue/CRM bridge. It has not been released or activated.
-
-The owner dashboard shows catalogue freshness, explicit mapping issues, native
-published Academy courses, eligible pending enquiries and held jobs. Restricted
-or stale Odoo details are withheld. Existing Academy publication, entitlement,
-progress and playback remain authoritative; public Academy readers are unchanged.
-
-Advertising submissions require explicit TNGo routing and consent. The enquiry,
-linked evidence/audits and metadata-only outbox job commit atomically. Same-key
-retries return the existing receipt. Existing manufacturer enquiries are not
-backfilled or automatically exported. The page uses the existing age gate.
-
-The machine endpoints use separate tokens and fixed TNGo scope. Catalogue writes
-use strict metadata validation, a 4 MiB limit, R2 conditional writes and exact
-sequence replay. CRM delivery reads fresh source/audit/consent, then acknowledges
-the exact version/digest/lead receipt transactionally. Queue selection excludes
-known ineligible jobs and duplicates before the limit; held jobs are not marked
-delivered. The existing VPS exporter retains durable creation checkpoints and
-reconciliation for uncertain outcomes.
-
-## Shared surfaces for Central integration
-
-- Additive migration `drizzle/0036_tngo_enquiry_routing.sql`, `db/schema.ts` and
-  `drizzle/meta/_journal.json`. Reconcile the migration number if Central advances.
-- `cloudflare-env.d.ts`: optional `TNGO_ODOO_CATALOG_TOKEN`,
-  `TNGO_ODOO_CRM_TOKEN`, `TNGO_ODOO_CRM_INTAKE_ENABLED`.
-- Studio navigation and the advertising link on the manufacturers page.
-- New routes/helpers/tests and extended synthetic workflow preview.
-
-Site identity, existing DB/BUCKET bindings, package lock and owner checkouts were
-preserved. Branch: `codex/odoo-workflow-integration-20260925`, based on Central
-`62671374f05bc57900dcdb216d401c9c3dcd46af`.
-
-## Validation
-
-`node scripts/cloud-verify.mjs` passed identity, TypeScript, lint, production build
-and **542 tests** on the VPS. Existing non-failing warnings remain. The full Odoo
-JavaScript suite passed **204 tests**, with two expected platform skips, using
-`TNGO_TEST_APP_DIR=/srv/ammosync/workspaces/tngo-odoo-app`. Actual app handlers,
-SQLite, R2 contract and bridge/exporter clients ran against synthetic transports.
-
-Browser checks used actual components with disclosed synthetic owner/API fixtures:
-unavailable intake, failed-submit retention, retry receipt/reset, desktop and
-390px form/dashboard, fresh/restricted/stale/missing/error catalogue and held/error
-queue states. No live records were saved. Preview and SSH tunnel were stopped.
-
-## Release configuration
-
-The VPS package is at
-`/srv/ammosync/workspaces/tngo-odoo-integration/integrations/odoo/bridge-service`.
-Its README contains manual commands and recovery rules. No scheduler is installed.
-Review/apply migration 0036 in the existing release workflow, retain private R2
-storage, provision independent 64-character lowercase hex tokens using protected
-secret entry, and select a serving origin that does not redirect. Token files on
-the VPS are intended at `~/.tngo-odoo/bridge/catalog-token` and `enquiries-token`;
-they are separate from the existing protected Odoo key. No new tokens were created
-or read during this build. Intake defaults off and requires its flag to equal
-`true` plus valid schema/platform-channel configuration.
-
-Approve actual course mappings, review Odoo service permissions/automations and
-perform controlled acceptance before enabling production intake/delivery. Preserve
-the existing CRM journal across all workers. No provider changes or video capacity
-were activated. Continue from the existing video infrastructure build queue.
+Next launch work: complete a real owner-approved portrait upload/review/playback receipt and resolve any content readiness gaps. No payment activation, blanket content release or social verification claim follows from this checkpoint.
 
 
 ### Source 12 HANDOFF CP LEARNING RELEASE 20260925
@@ -710,9 +474,8 @@ Learning URLs:
 - https://tngo.tv/academy
 - https://tngo.tv/course-studio?template=academy-programme
 - https://tngo.tv/studio/templates
-- https://tngo.tv/studio/odoo
 
-Studio URLs retain existing authorized-account protections. Programme/workshop/resource-guide creation produces private draft structures; no lessons, courses, entitlements or media were fabricated/published. Current branding/logo, audience, Site identity, DB/BUCKET and existing test-only payment/provider boundaries remain. Bridge tokens were not provisioned; CRM intake/machine bridge remain disabled by default. No Odoo credential was read or copied.
+Studio URLs retain existing authorized-account protections. Programme/workshop/resource-guide creation produces private draft structures; no lessons, courses, entitlements or media were fabricated/published. Current branding/logo, audience, Site identity, DB/BUCKET and existing test-only payment/provider boundaries remain. Bridge tokens were not provisioned; CRM intake/machine bridge remain disabled by default.
 
 
 ### Source 13 HANDOFF BRAND STANDARD RECTIFICATION
@@ -978,8 +741,6 @@ These paths were observed on this host. Their different commits do not, by thems
 | `/srv/ammosync/workspaces/tngo-studios-operations` | Owner worktree, `fdc97f8`, operational work |
 | `/srv/ammosync/workspaces/tngo-central-so4` | Central integration worktree, `3e3b09c` |
 | `/srv/ammosync/workspaces/tngo-studio-team-readiness` | Studio agreement worktree, `b0780ed` |
-| `/srv/ammosync/workspaces/tngo-odoo-app` | Application integration worktree, `013c1ee`, learning/Odoo release source |
-| `/srv/ammosync/workspaces/tngo-odoo-integration` | Separate integration package directory; not a Git checkout in this inspection. Bridge package is under `integrations/odoo/bridge-service` according to its handover |
 | `/srv/ammosync/workspaces/ammosync-housekeeping-v51/tngo-app-readiness` | Historical TNGO native-readiness workspace; directory existence confirmed, not re-audited. Current integrated native files are under `mobile/` |
 | `/srv/ammosync/workspaces/tngo-tv` | Preserved older baseline, `0c93064`, branch `migration-preserved` |
 | `/srv/ammosync/workspaces/tngo-tv-linux` | Preserved older baseline, `0c93064`, branch `vps-preserved-baseline` |
@@ -1018,7 +779,6 @@ The operations configuration records a historical backup of 85 tables, 1,913 row
 | Studios and media operations | Private ingest, resumable transfer, rights/review gates, recovery, homepage/partner editing, enquiries and scoped access | Extensive source/local transaction and UI checks; historical Drive import completed. Real new-upload, message delivery, recovery and role acceptance remain incomplete |
 | Community foundation | Private member profiles and assisted central verification with expiry/revocation/audit | Deployed source with local evidence. No automated biometric/document assurance, public social participation or paid community activation |
 | Short-form video | Private upload guidance, verified portrait eligibility, optional brand rail, viewer and paginated discovery | Deployed in v101/v102. Recorded public inventory had zero eligible short-form films; no real approved portrait journey has been accepted |
-| Odoo integration | Operations/templates hub, learning structures, catalogue/CRM transport and consent-bound enquiry queue | Application release recorded in v90. Live bridge tokens, mappings/scheduler and actual delivery are not established; intake defaults off. This is not SSO or automatic social functionality |
 | Legal/policy work | Public policy presentation, age gate and shared versioned acceptance-persistence service | Source scan finds acceptance-service exports but no app callers for the three shared presentation/submission/status functions. End-to-end mounting/enforcement and approved activation remain incomplete |
 | Installable web/native | Web install/offline/update work; isolated Expo fixture and contracts | Local web checks and native exports documented. No accepted signed store-ready iOS/Android application; real native auth/API/content integration remains unfinished |
 | Social infrastructure | Local room transport and feed-query prototype | Explicitly isolated under `prototypes/social/`; not production community transport or proof of 100,000-user capacity |
@@ -1046,7 +806,6 @@ Repair must address actual manifest/segment delivery and adaptive playback, pres
 - Public community/social participation, production real-time transport and automated person-verification assurance remain incomplete.
 - Native mobile needs real auth/API adapters, protected content, signed builds, physical-device testing and store-policy decisions. Its fixture preview is not a functioning customer app.
 - Live broadcast/destination logic exists, but actual authorized ingest/distribution/failure acceptance remains open. Mux/FFmpeg/4K alternatives are not active replacement infrastructure.
-- Odoo bridge activation needs verified mappings, protected transport configuration and actual delivery acceptance; do not treat deployed dashboard code as an active bridge.
 - Regional performance, sustained concurrency, real-device/browser coverage and restoration objectives remain unproven. No 100,000-user readiness claim is supported.
 
 ## What the testing proves
@@ -1073,7 +832,6 @@ No fresh full suite was run for this documentation-only audit. No new security c
 - Academy/accounts: `docs/testing/FINISH-ACADEMY-HANDOFF.md`, `FINISH-ACADEMY-CONTRACTS.md`, `HANDOFF-INTEGRATED-RECOVERY.md`.
 - Operations: `docs/testing/FINISH-STUDIOS-HANDOFF.md`, `FINISH-STUDIOS-DECISIONS.md`, `FINISH-STUDIOS-OPERATIONS.md`, `ops/studios-operations.json`.
 - Community/short form: `docs/testing/HANDOFF-COMMUNITY-FOUNDATION.md`, `HANDOFF-COMMUNITY-VERIFICATION.md`, `HANDOFF-SOCIAL-INFRASTRUCTURE.md`, `HANDOFF-SHORT-FORM.md`, `HANDOFF-SHORT-FORM-DISCOVERY.md`.
-- Odoo/learning release: `docs/testing/HANDOFF-CP-TNGO-ODOO-BRIDGE-20260925.md`, `HANDOFF-CP-LEARNING-RELEASE-20260925.md`; the later release supersedes the earlier bridge handover's “not released” statement.
 - Mobile: `mobile/README.md`, `docs/app-readiness/APP-READINESS-HANDOFF.md`.
 - Policy: `docs/testing/HANDOFF-CP-CENTRAL-PERSISTENCE-20260921.md` and current `lib/server/policy-acceptance.ts` call-site inspection.
 - Source setup/media history: `docs/cloud-development.md`, `docs/media-inventory-20260911.md`, `docs/testing/CHECKPOINTS.md`.

@@ -11,7 +11,7 @@ const valid = {
   socialLinks: "https://example.com/a https://example.com/b", agreed: "on",
 };
 
-// Instructor applications moved from Odoo CRM leads to D1 (course_leads + academy_instructor_applications_d1,
+// Instructor applications live in D1 (course_leads + academy_instructor_applications_d1,
 // drizzle/0122_academy_d1_lead_intake.sql). The fixture runs the real service against the migrated schema.
 async function fixture(t) {
   const d1 = await d1Fixture(t);
@@ -116,8 +116,7 @@ test("Teach on TNGO routes require same-origin posts and a signed-in account for
   assert.match(signup, /requireSameOrigin\(request\)/);
   assert.match(onboarding, /requireAcademyLearner\(request, \{ sameOrigin: true \}\)/);
   assert.doesNotMatch(signup + onboarding, /sk_live|STRIPE_SECRET/);
-  // Applications live in D1 now; the old Odoo CRM path and the pre-D1 local table must not return.
-  assert.doesNotMatch(serviceSrc, /odoo|Odoo/);
+  // Applications live in D1; the pre-D1 local table must not return.
   assert.match(serviceSrc, /academy_instructor_applications_d1/);
   assert.doesNotMatch(journal, /0076_academy_instructor_applications/);
   await assert.rejects(

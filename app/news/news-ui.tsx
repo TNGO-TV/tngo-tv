@@ -70,25 +70,6 @@ export function NewsCard({
     </a>
   );
 }
-export function NewsCards({
-  articles,
-  count,
-  sizes,
-  className,
-}: {
-  articles: NewsArticleRecord[];
-  count: number;
-  sizes: string;
-  className?: string;
-}) {
-  return articles.length ? (
-    <div className={`edGrid ${className ?? ""}`}>
-      {articles.slice(0, count).map((a) => (
-        <NewsCard key={a.slug} article={a} sizes={sizes} />
-      ))}
-    </div>
-  ) : null;
-}
 export function SponsorLockup({
   sponsor,
 }: {
@@ -253,7 +234,7 @@ export function NewsArticleView({
         </time>
         {!review && (hasNewsPhoto(article)
           ? <NewsTile article={article} sizes="100vw" eager />
-          : <span className="edMedia edPlacecard" aria-hidden="true" />)}
+          : <span className="edMedia edPlacecard" data-placeholder-kind="image" />)}
         {!review && hasNewsPhoto(article) && article.imageCredit && <p className="edMeta">{article.imageCredit}</p>}
         <NewsStoryBody blocks={blocks} />
         {spotlight?.brandHref && (
@@ -323,9 +304,9 @@ export function NewsArticleView({
           ))}
           {Array.from({ length: Math.max(0, 3 - related.length) }, (_, i) => (
             <div key={`related-empty-${i}`} className="edCard edPlacecardCard" aria-hidden="true">
-              <span className="edMedia edPlacecard" />
-              <span className="edPlacecardBar edPlacecardBarTitle" />
-              <span className="edPlacecardBar edPlacecardBarMeta" />
+              <span className="edMedia edPlacecard" data-placeholder-kind="image" />
+              <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
+              <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>
             </div>
           ))}
         </div>

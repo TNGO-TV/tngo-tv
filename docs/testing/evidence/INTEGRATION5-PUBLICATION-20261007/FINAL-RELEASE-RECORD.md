@@ -10,11 +10,11 @@ Live application: https://tngo.tv on the existing owner Cloudflare Worker **tngo
 - Worker before the correction: **6fa31c4c-4b1b-4cb5-ab8a-f2d2660199e2**, verified at 100% traffic. This is the immediate pre-correction rollback version.
 - Earlier preserved rollback: **84bdeed7-b0bd-4c37-ae43-3c483fb3afd3**, after the approved Clerk domain/key adjustment and before the application release.
 - D1 **tngo-tv**, ID **1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5**; R2 **tngo-tv** / **BUCKET**; **ASSETS**, **IMAGES**, compatibility date, routes and all **19 secret binding names** were preserved.
-- Source reconciliation retained the existing creator/viewer routes, Academy contracts, Odoo addon source, Studio navigation and age gate, while removing demo analytics.
+- Source reconciliation retained the existing creator/viewer routes, Academy contracts, Studio navigation and age gate, while removing demo analytics.
 
 ## Database and recovery evidence
 
-Native Wrangler 4.92.0 applied exactly **0044–0049**: newsletter preferences, channel artwork revisions, creator submissions, Academy lesson notes, lesson resume and Odoo links. Each migration and its ledger insert used the native transactional operation. Ledger **44 → 50**; live quick check **ok**, **zero foreign-key violations**. The RSC correction requires no migration rerun.
+Native Wrangler 4.92.0 applied exactly **0044–0049**: newsletter preferences, channel artwork revisions, creator submissions, Academy lesson notes, lesson resume and Academy course links (0049). Each migration and its ledger insert used the native transactional operation. Ledger **44 → 50**; live quick check **ok**, **zero foreign-key violations**. The RSC correction requires no migration rerun.
 
 Private VPS recovery directory:
 **/home/ammosync/.tngo-odoo/backups/production-release-20261008T021137Z**
@@ -27,7 +27,7 @@ Private VPS recovery directory:
 - Earlier milestone backups were preserved separately; this release does not overwrite them.
 - Key evidence files in the private directory: **d1-migration-compatibility-receipt.json**, **verified-live-migration-receipt.json**, **preserved-source-receipt.json**, **postdeploy/receipt-verified.json**.
 
-Limits: Worker settings contain secret names, not decrypted values. The module endpoint does not return static asset bytes; rollback retains their provider reference. D1 is a pre-migration snapshot, not a later full-data snapshot. No new full Odoo, Clerk, Stripe or other provider database export is claimed. Do not overlay the SQL dump onto populated production.
+Limits: Worker settings contain secret names, not decrypted values. The module endpoint does not return static asset bytes; rollback retains their provider reference. D1 is a pre-migration snapshot, not a later full-data snapshot. No new full Clerk, Stripe or other provider database export is claimed. Do not overlay the SQL dump onto populated production.
 
 ## Public routes, favicon and authentication
 

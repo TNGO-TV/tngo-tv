@@ -12,7 +12,7 @@ import {
   useSocialMutation,
 } from "./social-screens.tsx";
 import { AppError } from "./contracts.ts";
-import { TEST_SITE } from "./runtime.ts";
+import { SITE } from "./runtime.ts";
 import { socialCreated, type SocialApi } from "./social-data.ts";
 type Screenshot = { uri: string; mime: string; bytes: Uint8Array };
 export function feedbackImage(bytes: Uint8Array, mime: string) {
@@ -121,7 +121,7 @@ export function FeedbackButton({
     void mutation.run(async (signal) => {
       const body = new FormData();
       body.append("message", message.trim());
-      body.append("url", TEST_SITE + path);
+      body.append("url", SITE + path);
       body.append("width", String(Math.round(width)));
       if (screenshot) {
         feedbackImage(screenshot.bytes, screenshot.mime);
@@ -146,7 +146,7 @@ export function FeedbackButton({
             type: screenshot.mime,
           } as unknown as Blob);
       }
-      await api.request("/api/beta/feedback", socialCreated, {
+      await api.request("/api/feedback", socialCreated, {
         body,
         idempotencyKey: randomUUID(),
         signal,

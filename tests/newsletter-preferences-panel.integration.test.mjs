@@ -4,7 +4,7 @@ import test from 'node:test';
 import ts from 'typescript';
 
 // The production TSX runs with controlled React hooks, HTTP responses and time.
-// Native browser rendering and live Odoo delivery remain separate acceptance.
+// Native browser rendering remains separate acceptance.
 async function load(relative, dependencies) {
   const source = await readFile(new URL(`../${relative}`, import.meta.url), 'utf8');
   const file = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);

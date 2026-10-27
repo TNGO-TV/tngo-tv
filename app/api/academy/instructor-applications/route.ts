@@ -23,10 +23,9 @@ export async function POST(request: Request) {
     return Response.json(result, { status: 201, headers: { "cache-control": "no-store" } });
   } catch (error) {
     if (error instanceof InstructorApplicationError) {
-      const status = error.field === "odoo" ? 503 : 400;
       return Response.json(
-        { error: error.field === "odoo" ? "APPLICATION_UNAVAILABLE" : "INVALID", field: error.field, message: error.message },
-        { status, headers: { "cache-control": "no-store" } },
+        { error: "INVALID", field: error.field, message: error.message },
+        { status: 400, headers: { "cache-control": "no-store" } },
       );
     }
 

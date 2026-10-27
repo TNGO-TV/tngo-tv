@@ -12,7 +12,7 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_TNGO_API_ORIGIN": "https://tngotv.com"
+        "EXPO_PUBLIC_TNGO_API_ORIGIN": "https://tngo.tv"
       },
       "android": {
         "buildType": "apk"

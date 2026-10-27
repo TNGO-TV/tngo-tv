@@ -15,7 +15,6 @@ TNGO, BETA phase. Invitations go out tomorrow, so everything below is about a wo
 - The site matches Figma, placeholders included: an empty slot shows its Figma placeholder (shape + size label). Never hide an empty section. No test or demo content, no invented copy.
 - Media shapes: Films 16:9, Stories 9:16, Flares 4:5. The picture fills its box: no cropping, no letterboxing.
 - Stripe TEST mode only, including on tngo.tv during the beta. Never print secrets. Never invent brand media or rights records.
-- Do NOT add custom fields, models, automations or modules to Odoo. The owner is being billed per line of custom Odoo code.
 - Own branch, ONE pull request into claude/integrate-lanes-20261009. Never edit, add or run deploy, release or cleanup workflows. Never delete Worker versions. Releases are done only by the owner or Dot.
 - The PR must pass lint, tests and verify. The PR description must include phone (390) and desktop (1440) screenshots beside the Figma frame links.
 - Don't ask questions, don't post check-ins. Put anything truly impossible under "Blocked" in the PR description and keep going.
@@ -78,17 +77,17 @@ Extend the existing app/brand-studio code. Don't replace it.
    - The brand page (/brands/[slug]) and the Brands carousel update straight away (purge the edge cache, already built in #35).
    - Each slot's placeholder is replaced by the real media.
 5. Creator Studio: the same upload flow for creators, onto their creator channel (shared channel template 55:160).
-6. Creator home, sign-up and onboarding from Figma 04 Creator. Payouts is a form that saves details only: no live payouts, no Odoo.
+6. Creator home, sign-up and onboarding from Figma 04 Creator. Payouts is a form that saves details only: no live payouts.
 7. Owner review: new uploads go to the existing /studio/media-review queue before going public, unless the owner has marked the brand "trusted". Add that switch on the brand record.
 8. Tests: wrong shape rejected; rights box required; unpublished media never public; one brand can't edit another brand.
 ```
 
 ---
-## 3. Academy off Odoo: native courses (branch codex/academy-native)
+## 3. Academy: native courses (branch codex/academy-native)
 ```
-The owner is stopping Odoo, which charges for API use and per line of custom code. Move Academy data into TNGO's own D1 database. Every Academy screen and Figma frame stays exactly as it is; only the data source changes. Update docs/specs/academy.md in the same PR: "TNGO D1 is the system of record; Odoo removed".
+Academy data lives in TNGO's own D1 database. Every Academy screen and Figma frame stays exactly as it is; only the data source changes. Update docs/specs/academy.md in the same PR: "TNGO D1 is the system of record".
 1. New D1 tables: courses, course_channels (the 5 channels), course_sections, lessons (video / slides / document / quiz / download, is_free, sequence, duration), lesson_resources, quizzes, quiz_questions, quiz_answers, enrolments, lesson_progress, quiz_attempts, certificates, course_reviews, course_leads. Keep the existing TNGO tables (notes, resume, annotations, interactions), re-keyed to the new lesson ids.
-2. Write an adapter with the SAME interface as lib/server/odoo-academy-adapter so the screens don't change. Switch every Academy read and write to it. Remove the Odoo calls from the Academy paths.
+2. Keep the existing course-reader interface so the screens don't change. Switch every Academy read and write to D1.
 3. Course Studio writes to D1:
    - outline, sections, lessons, upload (Mux for video, R2 for files)
    - Free access box (intro max 2:00, first lesson free, mark any free, sign-in for free)
@@ -96,14 +95,8 @@ The owner is stopping Odoo, which charges for API use and per line of custom cod
 4. Buying a course:
    - Stripe Checkout Session, ui_mode=elements, TEST mode, using the existing stripe-academy webhook path.
    - On payment, create the enrolment in D1. Free courses enrol on click.
-   - Remove the Odoo sale.order step.
-5. Leads (free-lesson sign-ins, Teach on TNGO applications, enquiries) go to D1 and are emailed to the owner via SES, instead of Odoo CRM.
-6. Shop, instructor bookings and creator settlements still call Odoo. Put those behind ODOO_ENABLED=false (the default) and hide their buttons when it's off. Don't delete that code yet.
-7. Produce docs/odoo-removal.md for the owner:
-   - every x_tngo_* / x_mux_* field, model and automation the code ever created in Odoo
-   - the exact steps to delete them in Odoo (Settings → Technical)
-   - how to downgrade the Odoo plan once they're gone
-8. Tests: enrol, progress, quiz pass/fail, certificate issue, free-lesson rules, Stripe test webhook → enrolment, and no Odoo network calls when ODOO_ENABLED=false.
+5. Leads (free-lesson sign-ins, Teach on TNGO applications, enquiries) go to D1 and are emailed to the owner via SES.
+6. Tests: enrol, progress, quiz pass/fail, certificate issue, free-lesson rules, Stripe test webhook → enrolment.
 ```
 
 ---
@@ -151,7 +144,6 @@ You are Command. You review and merge. You do not build features, and you never 
    - Checks green?
    - Screenshots match Figma?
    - Nothing outside that thread's prompt?
-   - No new Odoo customisation?
    - No workflow or secret changes?
    If it passes, squash-merge it. If not, comment the exact failing items and don't merge.
 3. One merge at a time. Wait for verify AND the test deploy to go green before the next one. Never push while a run is in progress. If a deploy fails, read its "Test deployment stopped" annotation; for TEST_RECEIPT_INVALID, re-run once.
@@ -160,7 +152,7 @@ You are Command. You review and merge. You do not build features, and you never 
    - what's in it
    - the release SHA
    - known issues
-   - env vars to set on production: BETA_GATE=on, ODOO_ENABLED=false
+   - env vars to set on production: BETA_GATE=on
    - the migrations in this release
    Then tell the owner and Dot it's ready for the runbook.
 6. NEVER add [release-tngo]. Never touch Boston, secrets, or production settings.

@@ -43,9 +43,9 @@ OWNER TO CONFIRM: neutral native controls and status wording including “Channe
 
 ## Needs from thread 3
 
-The later T3-H stack (`t3/h-player-tools`) returns `course_<UUID>`, `lesson_<UUID>`, `enrol_<UUID>`, `section_<UUID>` / `outline_<courseId>`, string resource IDs and D1 progress acknowledgements. The App now validates those exact shapes, preserves course/lesson binding and re-reads authoritative progress after completion. Legacy identifiers remain supported without calling Odoo from the App.
+The later T3-H stack (`t3/h-player-tools`) returns `course_<UUID>`, `lesson_<UUID>`, `enrol_<UUID>`, `section_<UUID>` / `outline_<courseId>`, string resource IDs and D1 progress acknowledgements. The App now validates those exact shapes, preserves course/lesson binding and re-reads authoritative progress after completion.
 
-However, that stack returns 410 from `/api/academy/odoo/catalog` and exposes no replacement public catalogue JSON collection. Supply a publication-filtered mobile-compatible collection or document its replacement path. The App will not scrape HTML, read D1 directly or invent an endpoint. Public catalogue browsing remains blocked on this shared read contract. Native customer authentication/same-origin write compatibility remains required for the existing protected routes.
+However, that stack retired the earlier public catalogue endpoint and exposes no replacement public catalogue JSON collection. Supply a publication-filtered mobile-compatible collection or document its replacement path. The App will not scrape HTML, read D1 directly or invent an endpoint. Public catalogue browsing remains blocked on this shared read contract. Native customer authentication/same-origin write compatibility remains required for the existing protected routes.
 
 These are client/contract tests against the supplied DTOs, not deployed D1/Stripe/device acceptance. The fixed full-repository run at `08cd8a9c` predates these later native-only D1/calendar edits; their verification is recorded separately.
 

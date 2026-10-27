@@ -24,7 +24,7 @@ export function toProductionConfig(config) {
   if (!out.d1_databases.some(db => db.binding === "DB")) out.d1_databases.push({ ...PRODUCTION.d1 });
   out.r2_buckets = (out.r2_buckets ?? []).map(b => b.binding === "BUCKET" ? { ...b, ...PRODUCTION.r2 } : b);
   if (!out.r2_buckets.some(b => b.binding === "BUCKET")) out.r2_buckets.push({ ...PRODUCTION.r2 });
-  const { TNGO_ENVIRONMENT: _e, TNGO_SHOP_ODOO_PRICELIST_ID: _p, TNGO_SHOP_ODOO_CARRIER_ID: _c, TNGO_SHOP_ODOO_JOURNAL_ID: _j, ...vars } = out.vars ?? {};
+  const { TNGO_ENVIRONMENT: _e, ...vars } = out.vars ?? {};
   out.vars = vars;
   // tngo.tv uses Cloudflare Images for thumbnail resizing (binding IMAGES); keep it.
   if (!out.images) out.images = { binding: "IMAGES" };

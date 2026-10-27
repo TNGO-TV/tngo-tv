@@ -1,6 +1,6 @@
 // Actual billing page + client component + API/webhook handlers against migrated SQLite.
 // Identity and Stripe transport are synthetic. Every browser request is intercepted;
-// no provider, production account, Odoo record, live payment or deployed Site is changed.
+// no provider, production account, live payment or deployed Site is changed.
 import assert from "node:assert/strict";
 import { mock } from "node:test";
 import { build } from "esbuild";
@@ -20,11 +20,8 @@ const cleanups = [];
 const fixture = await creatorSubscriptionFixture({ after: fn => cleanups.push(fn), mock });
 const billing = await load("lib/server/customer-billing.ts", {
   ...fixture.deps,
-  ...await load("lib/server/odoo-academy-order-source.ts", fixture.cryptoHelpers),
+  ...await load("lib/server/academy-order-source.ts", fixture.cryptoHelpers),
 });
-const nativeDependencies = {...fixture.deps};
-for (const file of ["lib/server/odoo-creator-invoice-source.ts","lib/server/odoo-native-invoices.ts"])
-  Object.assign(nativeDependencies, await load(file,nativeDependencies));
 let identity = fixture.user;
 let failBillingRead = false;
 let failPageRead = false;
@@ -39,7 +36,6 @@ const compiled = ts.transpileModule(pageBody, {
 const pageDependencies = {
   React,
   getD1: () => fixture.db,
-  getCustomerNativeInvoiceHistory: (...args) => fixture.as(identity, () => nativeDependencies.getCustomerNativeInvoiceHistory(...args)),
   getCustomerBillingHistory: (...args) => {
     if (failPageRead) throw Error("Synthetic local database outage");
     return billing.getCustomerBillingHistory(...args);
@@ -52,7 +48,6 @@ const pageDependencies = {
     style: { padding: "16px 20px", borderBottom: "1px solid #303630", color: "#A5ADA5", fontSize: 12 },
   }, "ISOLATED ACCEPTANCE · Synthetic verified account and Stripe transport · Local migrated SQLite · Header fixture"),
   CreatorSubscriptionPanel: () => React.createElement("div", { id: "subscription-root" }),
-  NativeInvoicePanel: () => React.createElement("div", { id: "native-invoice-root" }),
 };
 new Function("module", "exports", ...Object.keys(pageDependencies), compiled)(
   pageModule, pageModule.exports, ...Object.values(pageDependencies));
@@ -61,11 +56,9 @@ await build({
   stdin: {
     contents: `import React from 'react';import {createRoot} from 'react-dom/client';
       import {CreatorSubscriptionWorkspace} from './app/account/billing/subscription-panel';
-      import {NativeInvoiceWorkspace} from './app/account/billing/native-invoice-panel';
       import './app/globals.css';import './app/account/billing/billing.css';
       const element=document.getElementById('subscription-root');
-      if(element)createRoot(element).render(<CreatorSubscriptionWorkspace/>);
-      const nativeElement=document.getElementById('native-invoice-root');if(nativeElement)createRoot(nativeElement).render(<NativeInvoiceWorkspace/>);`,
+      if(element)createRoot(element).render(<CreatorSubscriptionWorkspace/>);`,
     resolveDir: repo, loader: "tsx",
   },
   bundle: true, conditions: ["style"], outfile: output + "/fixture.js", jsx: "automatic",
@@ -113,10 +106,6 @@ await context.route("**/*", async route => {
       return route.fulfill({ contentType: url.pathname.endsWith(".js") ? "text/javascript" : "text/css", body: readFileSync(output + url.pathname) });
     if (["/studio/portal/Inter.ttf", "/studio/portal/BarlowCondensed-SemiBold.ttf"].includes(url.pathname))
       return route.fulfill({ contentType: "font/ttf", body: readFileSync(repo + "public" + url.pathname) });
-    if (url.pathname === "/api/account/invoices") {
-      const result=await fixture.as(identity,()=>nativeDependencies.getCustomerNativeInvoiceHistory(fixture.db,identity.accountUserId));
-      return route.fulfill({contentType:"application/json",body:JSON.stringify(result)});
-    }
     if (url.pathname === "/api/account/subscription") {
       // Canonical production origin is normalized by this isolated transport only.
       // The actual handler still performs its normal origin and verified-context checks.
@@ -243,10 +232,10 @@ try {
   await refresh();
   await heading("Payment under review").waitFor();
   await page.getByText("Under review", { exact: true }).waitFor();
-  const ledger = fixture.raw.prepare("SELECT payload_json FROM outbox_events WHERE topic='tngo.odoo.creator.billing.inactive'").all().map(r => JSON.parse(r.payload_json));
+  const ledger = fixture.raw.prepare("SELECT payload_json FROM outbox_events WHERE topic='tngo.creator.billing.inactive'").all().map(r => JSON.parse(r.payload_json));
   assert.ok(ledger.some(r => r.settlement === "held"));
   await screenshot("disputed-desktop");
-  check("Charge dispute produces held billing state; no Odoo posting or automatic entitlement claim");
+  check("Charge dispute produces held billing state; no posting or automatic entitlement claim");
 
   fixture.control.loseCancelReply = true;
   await page.getByRole("button", { name: "Cancel at period end", exact: true }).click();
@@ -330,7 +319,7 @@ try {
     provenance: {
       actual: ["BillingPage server render", "CreatorSubscriptionWorkspace client React component", "billing.css and globals.css with bundled Inter/Barlow", "protected account API", "signed Stripe webhook dispatcher", "local SQLite using all checkout SQL migrations", "paired audit/outbox persistence"],
       synthetic: ["verified account context", "Stripe test transport and HMAC fixture secret", "shared site header", "30-day provider/server clock advance", "controlled database/provider acknowledgement faults", "loopback canonical-origin transport"],
-      excluded: ["real Clerk sign-in", "Stripe-hosted page/payment acceptance", "native Odoo invoice creation/posting", "deployed Worker acceptance", "production data writes"],
+      excluded: ["real Clerk sign-in", "Stripe-hosted page/payment acceptance", "deployed Worker acceptance", "production data writes"],
     },
     pageErrors, routeErrors, blockedExternalRequests, actualExternalNetworkRequests: 0,
   };

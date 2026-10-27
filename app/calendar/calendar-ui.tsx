@@ -9,9 +9,9 @@ const EMPTY_EVENT_ROWS = 8;
 function CalendarFeaturePlacecard() {
   return (
     <div className="edCard edCalendarFeature edPlacecardCard" aria-hidden="true">
-      <span className="edMedia edPlacecard" />
-      <span className="edPlacecardBar edPlacecardBarTitle" />
-      <span className="edPlacecardBar edPlacecardBarMeta" />
+      <span className="edMedia edPlacecard" data-placeholder-kind="image" />
+      <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
+      <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>
     </div>
   );
 }
@@ -21,12 +21,12 @@ function CalendarEventPlacecard({ index }: { index: number }) {
     <li key={`empty-event-${index}`} aria-hidden="true">
       <div className="edEventRow edEventRowPlacecard">
         <time className="edDate edDatePlacecard">
-          <b>&nbsp;</b>
-          <span>&nbsp;</span>
+          <b>DD</b>
+          <span>MON</span>
         </time>
         <span className="edEventText">
-          <span className="edPlacecardBar edPlacecardBarTitle" />
-          <span className="edPlacecardBar edPlacecardBarMeta" />
+          <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
+          <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>
         </span>
         <span className="edButton edOutline edEventDetails edEventDetailsPlacecard" />
       </div>
@@ -34,21 +34,17 @@ function CalendarEventPlacecard({ index }: { index: number }) {
   );
 }
 
-/** Sporting calendar. Homepage keeps hide-empty; /calendar and /news pass placecards. */
+/** Sporting calendar. Never hidden: empty months keep the Figma feature and event-row placeholders. */
 export function CalendarSection({
   events,
   full = false,
   month,
-  placecards = false,
 }: {
   events: readonly CalendarEvent[];
   full?: boolean;
   month?: string;
-  /** When true (or full page), empty months keep Figma feature + event-row slots. */
-  placecards?: boolean;
 }) {
-  const keepStructure = full || placecards;
-  if (!keepStructure && !events.length) return null;
+  const keepStructure = true;
   const feature = events.find(eventHasImage),
     year = (month ?? new Date().toISOString().slice(0, 7)).slice(0, 4);
   const showFeaturePlacecard = keepStructure && !feature;

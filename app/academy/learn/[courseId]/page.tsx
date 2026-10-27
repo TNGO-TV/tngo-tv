@@ -1,5 +1,5 @@
 import { d1LearnerCourse } from "../../../../lib/server/academy-d1";
-import { OdooLessonPlayer } from "./odoo-lesson-player";
+import { LessonPlayer } from "./lesson-player";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
@@ -43,5 +43,5 @@ export default async function LearnerCoursePage({
 
   const initial = await d1LearnerCourse(courseId, user.accountUserId);
   if (!initial) notFound();
-  return <main><OdooLessonPlayer initial={initial} initialLessonId={lesson} /></main>;
+  return <main><LessonPlayer initial={initial} initialLessonId={lesson} /></main>;
 }

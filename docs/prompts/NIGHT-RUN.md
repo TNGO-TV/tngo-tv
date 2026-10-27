@@ -19,7 +19,6 @@ RULES
   - Empty slots: invitees see a clean branded empty tile (dark panel + small TNGO mark, the exact shape, no size label, no "placeholder" text). The Figma size label and upload control show ONLY to the owner/staff in edit mode.
 - Media: Films 16:9, Stories 9:16, Flares 4:5. Fill the box, never crop automatically, never letterbox.
 - Stripe TEST mode only. Never print secrets. Never invent brand media or rights.
-- NEVER add custom fields, models, automations or modules to Odoo. The owner is billed per line of custom Odoo code.
 - Never edit, add or run deploy, release or cleanup workflows. Never delete Worker versions. Never touch production or secrets. Only the owner or Dot release.
 - Working on the Boston VPS (ammosync-us-boston) is ALLOWED inside your own workspace folder (e.g. /srv/ammosync/workspaces/tngo-night-t<N>): clone, build, test, commit, push. Never change the server itself: no system packages, services, cron, firewall, nginx, other folders, the production backup folder, or anything belonging to AmmoSync/LOKD.
 - New D1 migrations use ONLY your thread's number range (given in your prompt), so threads never collide.
@@ -105,7 +104,7 @@ C. Brand Studio management
    - unpublish, delete
    - choose which film the brand-page Play button opens
    - per-item view count (from the existing analytics)
-D. Creator: Creator home, sign-up and onboarding (Profile → Channel → Payouts details form only, no live payouts, no Odoo → Review), from Figma 04. Phone, desktop, TV.
+D. Creator: Creator home, sign-up and onboarding (Profile → Channel → Payouts details form only, no live payouts → Review), from Figma 04. Phone, desktop, TV.
 E. Creator Studio: the same upload / review / manage flow as Brand Studio, onto the creator channel (shared template 55:160).
 F. Business channel (55:233 template): the same flow, behind the existing business records.
 G. Captions: upload a .vtt per film, or request Mux auto-captions. Shown in the player.
@@ -119,13 +118,13 @@ H. Tests:
 ```
 
 ---
-## THREAD 3: Academy on TNGO's own database, off Odoo (migrations 0120–0139, branch prefix t3/)
+## THREAD 3: Academy on TNGO's own database (migrations 0120–0139, branch prefix t3/)
 ```
-The owner is leaving Odoo, which bills for API use and per line of custom code. Every Academy screen and Figma frame stays the same. Only the data source changes.
+Every Academy screen and Figma frame stays the same. Only the data source changes.
 A. D1 tables:
    courses, course_channels (5), course_sections, lessons (video / slides / document / quiz / download, is_free, sequence, duration), lesson_resources, quizzes, quiz_questions, quiz_answers, enrolments, lesson_progress, quiz_attempts, certificates, course_reviews, course_leads.
    Re-key the existing notes / resume / annotation / interaction tables to the new lesson ids.
-B. Write an adapter with the SAME interface as lib/server/odoo-academy-adapter, and switch every Academy read and write to it. Remove the Odoo calls from the Academy paths.
+B. Keep the existing course-reader interface and switch every Academy read and write to D1.
 C. Course Studio (Figma 03 Academy 138:4347, 157:*) writes to D1:
    - outline with drag reorder
    - add lesson: video (Mux), slides (PDF → slide images), document, download, quiz
@@ -135,12 +134,7 @@ C. Course Studio (Figma 03 Academy 138:4347, 157:*) writes to D1:
    - publish / unpublish
 D. Buying: Stripe Checkout Session ui_mode=elements, TEST mode, through the existing stripe-academy webhook → enrolment in D1. Free courses enrol on click. My learning, progress, Continue, certificate PDF on completion, reviews after completion.
 E. Leads (free-lesson sign-ins, Teach on TNGO applications, enquiries) go to D1 + an SES email to the owner + a /studio/leads list.
-F. Shop, instructor bookings and creator settlements still use Odoo: put them behind ODOO_ENABLED=false (the default) and hide their buttons when off. Keep the code.
-G. docs/odoo-removal.md:
-   - every x_tngo_* / x_mux_* field, model and automation the code ever created in Odoo
-   - the exact deletion steps in Odoo (Settings → Technical)
-   - how to downgrade the Odoo plan afterwards
-   Update docs/specs/academy.md: "TNGO D1 is the system of record; Odoo removed."
+   Update docs/specs/academy.md: "TNGO D1 is the system of record."
 H. Interactive player extras, if time allows: notes at timestamp, bookmarks, transcript from Mux captions, chapters, A–B loop, 0.25× slow motion. Store in D1 keyed to lesson id.
 I. Tests:
    - enrol (free and paid via a Stripe test webhook)
@@ -149,7 +143,6 @@ I. Tests:
    - certificate
    - free-lesson rules
    - intro over 2:00 rejected
-   - zero Odoo network calls when ODOO_ENABLED=false
 ```
 
 ---
@@ -283,7 +276,7 @@ Every 20 minutes, for the whole run and until every T1–T6 PR is either merged 
 1. List the open PRs titled "T1-…" to "T6-…" and #30 that are marked Ready.
 2. Review each Ready PR against this checklist:
    - CI green (lint, tests, verify, Lighthouse where it runs).
-   - It does what its package says, and nothing outside it. No workflow, secret, deploy or Odoo customisation changes. Migrations are inside its thread's number range.
+   - It does what its package says, and nothing outside it. No workflow, secret or deploy changes. Migrations are inside its thread's number range.
    - Open the Figma frames it lists and compare them with its screenshots at 390 and 1440. Same sections, order, shapes and components; placeholders where content is missing; no invented copy.
    - Read the diff for: secrets in client code, auth checks on every new API route (owner-only routes really owner-only), SQL injection (bound parameters only), upload type and size limits, rate limits on public forms, and personal data in logs.
    - Tests exist for the package's listed tests, and they fail without the change (spot-check at least one by reverting it locally).
@@ -308,10 +301,10 @@ Before you finish (about 4.5 hours, or once everything is merged or rejected):
    - Merged: one line per PR, with what it does
    - Not merged: one line per PR, with the exact reason
    - Journey results table (page × width × pass/fail) and Lighthouse scores
-   - Production settings Dot must set before release: BETA_GATE=on, ODOO_ENABLED=false, plus any new env vars the merged PRs need (names only, never values)
+   - Production settings Dot must set before release: BETA_GATE=on, plus any new env vars the merged PRs need (names only, never values)
    - Migrations included (numbers and file names)
    - Known issues that don't block the beta
-   - Owner to-do: OWNER TO CONFIRM wording list, Odoo clean-up per docs/odoo-removal.md, Feedback page location
+   - Owner to-do: OWNER TO CONFIRM wording list, Feedback page location
 8. Post the VERDICT line and the link to that file as your last message.
 NEVER add [release-tngo]. Never touch production, Boston, secrets or workflows. Releasing is Dot's job, following the runbook.
 ```

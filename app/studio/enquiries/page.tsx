@@ -28,7 +28,6 @@ export default function BrandEnquiriesPage() {
   const [loading, setLoading] = useState(true);
   const [workingId, setWorkingId] = useState("");
   const [error, setError] = useState("");
-  const [deliveryNotice, setDeliveryNotice] = useState("");
   const [filter, setFilter] = useState("");
   const loadSequence = useRef(0);
 
@@ -61,7 +60,6 @@ export default function BrandEnquiriesPage() {
   async function changeStatus(enquiry: Enquiry, status: string) {
     setWorkingId(enquiry.id);
     setError("");
-    setDeliveryNotice("");
     try {
       const response = await fetch(`/api/studio/brand-enquiries/${encodeURIComponent(enquiry.id)}`, {
         method: "PATCH",
@@ -76,34 +74,12 @@ export default function BrandEnquiriesPage() {
         }
         throw new Error(payload.message ?? "The enquiry could not be updated.");
       }
-      const result = (await response.json()) as { enquiry?: { deliveryState?: string } };
-      if (result.enquiry?.deliveryState === "held_reconciliation_required") {
-        setDeliveryNotice("Status saved. CRM delivery is held for reconciliation. Review does not retry delivery; confirm any existing CRM lead before resuming it.");
-      } else if (result.enquiry?.deliveryState === "blocked") {
-        setDeliveryNotice("Status saved. CRM delivery is blocked by the enquiry status or withdrawn consent.");
-      }
       await load();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The enquiry could not be updated.");
     } finally {
       setWorkingId("");
     }
-  }
-
-  async function requestReconciliation(enquiry: Enquiry) {
-    setWorkingId(enquiry.id); setError(""); setDeliveryNotice("");
-    try {
-      const status = await fetch(`/api/studio/odoo-enquiries/reconciliation?enquiryId=${encodeURIComponent(enquiry.id)}`, { cache: "no-store" });
-      const candidate = await status.json() as { available?: boolean; eventId?: string; expectedVersion?: number; reason?: string };
-      if (!status.ok || !candidate.available || !candidate.eventId || candidate.expectedVersion !== enquiry.version) {
-        throw new Error(candidate.reason === "routing_unavailable" ? "CRM routing is not configured for reconciliation." : "This enquiry cannot be reconciled in its current state. Refresh and review its consent and delivery history.");
-      }
-      const response = await fetch("/api/studio/odoo-enquiries/reconciliation", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ eventId: candidate.eventId, expectedVersion: enquiry.version }) });
-      if (!response.ok) throw new Error("The reconciliation request could not be saved. Refresh and review the enquiry before retrying.");
-      setDeliveryNotice("Reconciliation requested. Delivery remains held until the CRM worker verifies the existing lead or proves creation had not started. This request does not send a message or create a lead.");
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Reconciliation is unavailable."); }
-    finally { setWorkingId(""); }
   }
 
   return (
@@ -129,7 +105,6 @@ export default function BrandEnquiriesPage() {
         </header>
 
         {error && <div className="enquiryStudioAlert" role="alert">{error}</div>}
-        {deliveryNotice && <p role="status">{deliveryNotice}</p>}
         {loading ? (
           <div className="enquiryStudioEmpty">Loading secure enquiries…</div>
         ) : enquiries.length === 0 ? (
@@ -146,8 +121,6 @@ export default function BrandEnquiriesPage() {
                   <dl><div><dt>From</dt><dd>{enquiry.senderName} · <a href={`mailto:${enquiry.replyEmail}`}>{enquiry.replyEmail}</a></dd></div><div><dt>Route</dt><dd>{enquiry.recipientLabel}{enquiry.recipientEmail && ` · ${enquiry.recipientEmail}`}</dd></div><div><dt>Received</dt><dd>{new Date(enquiry.createdAt).toLocaleString()}</dd></div></dl>
                   <footer>
                     {enquiry.recipientEmail && <a href={mailto}>Prepare brand email ↗</a>}
-                    {enquiry.channelSlug === "tngo-originals" && enquiry.version > 1 && ["reviewed", "forwarded"].includes(enquiry.status)
-                      && <button type="button" disabled={Boolean(workingId)} onClick={() => void requestReconciliation(enquiry)}>Request CRM reconciliation</button>}
                     <button type="button" disabled={workingId === enquiry.id} onClick={() => void changeStatus(enquiry, "reviewed")}>Reviewed</button>
                     <button type="button" disabled={workingId === enquiry.id} onClick={() => void changeStatus(enquiry, "forwarded")}>Forwarded</button>
                     <button type="button" disabled={workingId === enquiry.id} onClick={() => void changeStatus(enquiry, "closed")}>Close</button>

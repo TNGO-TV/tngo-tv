@@ -6,8 +6,8 @@ try{
   await page.route(/https:\/\/(?:tngotv\.com|tngo\.tv)\//,r=>r.abort('blockedbyclient'));
   page.on('pageerror',e=>console.log('pageerror',e.message));
   await page.goto('http://127.0.0.1:8089');
-  await page.getByTestId('beta-access-screen').waitFor();
-  if(await page.getByTestId('home-screen').count() || await page.getByTestId('beta-protected-content').count())throw Error('Initial gate mounted protected content');
+  await page.getByTestId('invitations-screen').waitFor();
+  if(await page.getByTestId('home-screen').count() || await page.getByTestId('invitation-protected-content').count())throw Error('Initial gate mounted protected content');
   await page.screenshot({path:`mobile/review/night-run-b/gate-${width}.png`});
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.getByTestId('sign-in-screen').waitFor();

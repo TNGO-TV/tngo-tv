@@ -17,6 +17,7 @@ import {
   EditorialFooter,
   RowHeading,
 } from "./editorial/public-shell";
+import { TextPlaceholder } from "./home-sections/placecard";
 import { HomeNewsSection } from "./home-sections/home-news-section";
 import { CalendarSection } from "./calendar/calendar-ui";
 import { SlotMedia } from "./home-sections/placecard";
@@ -30,9 +31,9 @@ const channels = [
   ["news", "News", "/news"],
 ] as const;
 const formats = [
-  ["films", "Films", "/watch", "16 / 9", "16:9"],
-  ["stories", "Stories", "/watch/short-form", "9 / 16", "9:16"],
-  ["flares", "Flares", "/watch?format=flares", "4 / 5", "4:5"],
+  ["films", "Films", "/watch", "film"],
+  ["stories", "Stories", "/watch/short-form", "story"],
+  ["flares", "Flares", "/watch?format=flares", "flare"],
 ] as const;
 const opportunities = [
   ["brands", "For Brands", "Partner with TNGO", "/advertise"],
@@ -47,9 +48,9 @@ const academy = [
   ["advanced-skills", "Advanced Skills"],
 ] as const;
 const appBadges = [
-  ["app-icon", "1 / 1", "1:1"],
-  ["app-store", "3 / 1", "3:1"],
-  ["google-play", "3 / 1", "3:1"],
+  ["app-icon", "appIcon"],
+  ["app-store", "storeBadge"],
+  ["google-play", "storeBadge"],
 ] as const;
 
 /**
@@ -87,18 +88,16 @@ export function HomepageView({
         <section className="edHomeHero" aria-label="TNGO">
           <SlotMedia
             item={hero}
-            aspect="16 / 9"
+            kind="film"
             className="edDesktopHero"
-            label="16:9"
           />
           <SlotMedia
             item={phoneHero}
-            aspect="9 / 16"
+            kind="story"
             className="edPhoneHero"
-            label="9:16"
           />
           <div className="edHomeHeroCopy">
-            {hero?.title ? <h2>{hero.title}</h2> : null}
+            {hero?.title ? <h2>{hero.title}</h2> : <><TextPlaceholder as="h2" text="Headline" /><TextPlaceholder text="Label" /></>}
             <div className="edHomeActions">
               <Link prefetch={false} className="edButton" href="/sign-up">
                 Join TNGO
@@ -116,7 +115,7 @@ export function HomepageView({
         <section className="edSection edHomeIntro" id="about">
           <div>
             <span className="edLabel">About TNGO</span>
-            {intro?.title ? <h2>{intro.title}</h2> : null}
+            {intro?.title ? <h2>{intro.title}</h2> : <><TextPlaceholder as="h2" text="Headline" /><TextPlaceholder text="Label" /></>}
             <Link
               prefetch={false}
               className="edButton edOutline"
@@ -125,7 +124,7 @@ export function HomepageView({
               About TNGO
             </Link>
           </div>
-          <SlotMedia item={intro} aspect="16 / 9" label="16:9" />
+          <SlotMedia item={intro} kind="film" />
         </section>
         <section className="edSection" id="channels">
           <span className="edLabel">Channels</span>
@@ -134,8 +133,7 @@ export function HomepageView({
               <article className="edCard" key={id}>
                 <SlotMedia
                   item={get(`channel-${id}`)}
-                  aspect="16 / 9"
-                  label="16:9"
+                  kind="image"
                 />
                 <h2>{title}</h2>
                 <Link
@@ -152,7 +150,7 @@ export function HomepageView({
         <section className="edSection" id="how-it-works">
           <span className="edLabel">How it works</span>
           <div className="edGrid edHomeFormats">
-            {formats.map(([id, title, href, aspect, label]) => (
+            {formats.map(([id, title, href, kind]) => (
               <Link
                 prefetch={false}
                 className={`edCard edHomeFormat-${id}`}
@@ -161,8 +159,7 @@ export function HomepageView({
               >
                 <SlotMedia
                   item={get(id)}
-                  aspect={aspect}
-                  label={label}
+                  kind={kind}
                 />
                 <h2>{title}</h2>
               </Link>
@@ -172,13 +169,12 @@ export function HomepageView({
         <section className="edSection edHomeApp" id="flares-app">
           <SlotMedia
             item={screen}
-            aspect="390 / 844"
+            kind="phone"
             className="edAppScreen"
-            label="390×844"
           />
           <div>
             <span className="edLabel">Flares</span>
-            {screen?.title ? <h2>{screen.title}</h2> : null}
+            {screen?.title ? <h2>{screen.title}</h2> : <><TextPlaceholder as="h2" text="Headline" /><TextPlaceholder text="Label" /></>}
             <div className="edHomeActions edFlareActions">
               {["Hit", "Miss", "Flip", "Bunker"].map((label) => (
                 <Link
@@ -192,26 +188,26 @@ export function HomepageView({
               ))}
             </div>
             <div className="edAppBadges">
-              {appBadges.map(([slot, aspect, label]) => {
+              {appBadges.map(([slot, kind]) => {
                 const m = get(slot);
                 if (m?.href) {
                   return (
                     <a key={slot} href={m.href} data-slot={slot}>
-                      <SlotMedia item={m} aspect={aspect} label={label} />
+                      <SlotMedia item={m} kind={kind} />
                     </a>
                   );
                 }
                 return (
                   <span key={slot} data-slot={slot} data-placecard="true">
-                    <SlotMedia aspect={aspect} label={label} />
+                    <SlotMedia kind={kind} />
                   </span>
                 );
               })}
             </div>
           </div>
         </section>
-        <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} placecards />
-        <CalendarSection events={events.slice(0, 5)} placecards />
+        <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} />
+        <CalendarSection events={events.slice(0, 5)} />
         <section className="edSection" id="opportunities">
           <span className="edLabel">Work with TNGO</span>
           <div className="edGrid">
@@ -219,8 +215,7 @@ export function HomepageView({
               <article className="edCard edOpportunity" key={id}>
                 <SlotMedia
                   item={get(`opportunity-${id}`)}
-                  aspect="4 / 5"
-                  label="4:5"
+                  kind="portrait"
                 />
                 <h2>{title}</h2>
                 <Link prefetch={false} className="edButton" href={href}>
@@ -246,8 +241,7 @@ export function HomepageView({
               >
                 <SlotMedia
                   item={get(`academy-${id}`)}
-                  aspect="16 / 9"
-                  label="16:9"
+                  kind="image"
                 />
                 <h3>{title}</h3>
               </Link>

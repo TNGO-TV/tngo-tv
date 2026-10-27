@@ -3,7 +3,6 @@ import test from 'node:test';
 import { load } from './helpers/studios-fixture.mjs';
 
 test('Worker preserves both publication caches and the authentication/recovery renderer', async () => {
-  const betaDomain=await load('lib/domain/beta.ts'),betaGate=await load('lib/server/beta-gate.ts',betaDomain);
   const watch = await load('worker/watch-cache.ts');
   const brand = await load('worker/brand-page-cache.ts');
   const entries = new Map(), pending = [], rendered = [], authenticated = [], recovered = [];
@@ -14,7 +13,7 @@ test('Worker preserves both publication caches and the authentication/recovery r
   Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: cache } });
   try {
     const { default: worker } = await load('worker/index.ts', {
-      ...watch, ...brand, ...betaDomain, ...betaGate,
+      ...watch, ...brand, 
       applySecurityHeaders: headers => headers.set('x-fixture-security', 'applied'),
       serviceEntryRedirect: () => null, legacyWebsiteRedirect: () => null,
       merchandiseReturnRedirect: () => null, ownerBackup: async () => null,
@@ -24,7 +23,7 @@ test('Worker preserves both publication caches and the authentication/recovery r
       handler: { fetch: async request => { rendered.push(request.url); return new Response(`render ${rendered.length}`, { headers: { 'content-type': 'text/html' } }); } },
     });
     const run = async (path, headers = {}) => {
-      const response = await worker.fetch(new Request(`https://fixture.test${path}`, { headers: { accept: 'text/html', ...headers } }), { DB: db, BETA_GATE:'off' }, { waitUntil: p => pending.push(p) });
+      const response = await worker.fetch(new Request(`https://fixture.test${path}`, { headers: { accept: 'text/html', ...headers } }), { DB: db }, { waitUntil: p => pending.push(p) });
       await Promise.all(pending.splice(0));
       assert.equal(response.headers.get('x-fixture-security'), 'applied');
       return response.text();
@@ -87,17 +86,10 @@ test('shared Flare endpoint retains Brands w and Watch width derivatives and pub
   for (const query of ['?w=640', '?width=800']) assert.equal((await run(query)).status, 404);
   assert.equal(reads, beforeInvalid, 'withdrawn media never reaches storage for either caller');
 });
-test('beta gate denies private pages inside authentication before either public cache can be read',async()=>{
- const betaDomain=await load('lib/domain/beta.ts'),betaGate=await load('lib/server/beta-gate.ts',{...betaDomain,getCustomerContext:()=>({user:null})});let rendered=0,authenticated=0;
- const descriptor=Object.getOwnPropertyDescriptor(globalThis,'caches');Object.defineProperty(globalThis,'caches',{configurable:true,value:{default:{match:()=>{throw Error('Public cache must not be read while gated');}}}});
- try{const {default:worker}=await load('worker/index.ts',{...betaDomain,...betaGate,applySecurityHeaders:()=>{},serviceEntryRedirect:()=>null,legacyWebsiteRedirect:()=>null,merchandiseReturnRedirect:()=>null,ownerBackup:async()=>null,triggersNewsSync:()=>false,isIndexableNewsPath:()=>false,withPageRecovery:(_request,render)=>render(),handleCustomerAuthentication:(_request,_env,render,all)=>{assert.equal(all,true);authenticated++;return render();},handler:{fetch:async()=>{rendered++;return new Response('Private content');}}});
- const response=await worker.fetch(new Request('https://fixture.test/brands'),{DB:{}},{waitUntil:()=>{}});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/request-access');assert.equal(response.headers.get('cache-control'),'private, no-store');assert.equal(authenticated,1);assert.equal(rendered,0);
- }finally{if(descriptor)Object.defineProperty(globalThis,'caches',descriptor);else delete globalThis.caches;}
-});
 test('legal pages and authenticated provider callbacks remain independent of browser Clerk authentication',async()=>{
- const betaDomain=await load('lib/domain/beta.ts'),betaGate=await load('lib/server/beta-gate.ts',betaDomain),clerk=await load('lib/server/clerk-customer.ts',{clerkConfiguration:()=>{throw Error('Browser Clerk must not run for this public path');}});
- const {default:worker}=await load('worker/index.ts',{...betaDomain,...betaGate,...clerk,applySecurityHeaders:()=>{},serviceEntryRedirect:()=>null,legacyWebsiteRedirect:()=>null,merchandiseReturnRedirect:()=>null,ownerBackup:async()=>null,triggersNewsSync:()=>false,isIndexableNewsPath:()=>false,withPageRecovery:(_request,render)=>render(),handler:{fetch:async()=>new Response('Public entry')}});
- for(const path of ['/legal/privacy','/api/internal/beta/delivery-events','/api/mobile/v1/session']){
+ const clerk=await load('lib/server/clerk-customer.ts',{clerkConfiguration:()=>{throw Error('Browser Clerk must not run for this public path');}});
+ const {default:worker}=await load('worker/index.ts',{...clerk,withBrandPageCache:(_request,_db,_cache,_build,render)=>render(),cachedWatch:(_request,_db,_cache,render)=>render(),applySecurityHeaders:()=>{},serviceEntryRedirect:()=>null,legacyWebsiteRedirect:()=>null,merchandiseReturnRedirect:()=>null,ownerBackup:async()=>null,triggersNewsSync:()=>false,isIndexableNewsPath:()=>false,withPageRecovery:(_request,render)=>render(),handler:{fetch:async()=>new Response('Public entry')}});
+ for(const path of ['/legal/privacy','/api/internal/email/delivery-events','/api/mobile/v1/session']){
   const response=await worker.fetch(new Request('https://fixture.test'+path,{headers:{authorization:'Bearer provider-token'}}),{DB:{},TNGO_CLERK_ENABLED:'true'},{waitUntil:()=>{}});assert.equal(response.status,200,path);
  }
 });

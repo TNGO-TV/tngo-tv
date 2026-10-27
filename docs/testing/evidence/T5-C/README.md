@@ -11,7 +11,7 @@ Flip uses a phone sheet and a desktop/TV dialog, with modal focus, remote arrows
 
 Two source-crop invariant tests pass. Browser evidence covers View/Create, visibility, save-time edit freezing, image/alt association through reorder/removal, actual touch pinch, resizing, chooser keyboard activation and modal navigation. Data is intercepted locally; no post or image is created on a deployed site.
 
-Type-check, lint and production build pass. The earlier complete-suite attempt hit its deadline without a failing case; final verification is recorded on the PR. No migrations, production, workflows, Odoo or secrets changed.
+Type-check, lint and production build pass. The earlier complete-suite attempt hit its deadline without a failing case; final verification is recorded on the PR. No migrations, production, workflows or secrets changed.
 
 Remote Back now closes the active modal and restores its trigger, while Backspace inside editable fields remains native. `t5-flip-sheet.mjs` verifies arrows, Escape and Back at all three widths. The saved crop/reorder/freeze workflow is reproducible through `tests/browser/t5-crop-workflow.mjs`.
 

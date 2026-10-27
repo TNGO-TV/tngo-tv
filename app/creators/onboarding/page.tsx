@@ -1,4 +1,4 @@
-import { creatorBetaStep } from "../../../lib/domain/creator-beta-onboarding";
+import { creatorStep } from "../../../lib/domain/creator-onboarding";
 import { SiteHeader } from "../../site-header";
 import { CreatorOnboarding } from "./creator-onboarding";
 import {CreatorBottomNav} from "../creator-bottom-nav";
@@ -11,7 +11,7 @@ export default async function CreatorOnboardingPage({ searchParams }: { searchPa
   const { step } = await searchParams;
   return <><SiteHeader /><main className="creatorOnboarding">
     <CreatorOnboarding
-      initialStep={creatorBetaStep(step)}
+      initialStep={creatorStep(step)}
     />
   </main><CreatorBottomNav/></>;
 }

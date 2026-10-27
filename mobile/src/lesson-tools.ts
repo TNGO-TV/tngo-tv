@@ -2,7 +2,7 @@ import { isLessonPair, isResourceId, courseIdSource, lessonIdSource } from "./ac
 import { AppError } from "./contracts.ts";
 import { object, text } from "./site-data.ts";
 import { isLessonFilePath, isPreviewFilePath, type LessonFile, type createTransport } from "./transport.ts";
-import { TEST_SITE } from "./runtime.ts";
+import { SITE } from "./runtime.ts";
 
 export type Api = ReturnType<typeof createTransport>;
 export type Note = { id: string; kind: "note" | "bookmark"; timestampMs: number; body: string; version: number };
@@ -24,15 +24,15 @@ function list(value: unknown): unknown[] { if (!Array.isArray(value)) invalid();
 function string(value: unknown): string { if (typeof value !== "string") invalid(); return value; }
 export function lessonBase(courseId: string, lessonId: string) {
   if (!isLessonPair(courseId, lessonId)) invalid();
-  return `/api/academy/odoo/lessons/${courseId}/${lessonId}`;
+  return `/api/academy/learner/courses/${courseId}/lessons/${lessonId}`;
 }
 export function previewBase(courseId: string, lessonId: string) {
   lessonBase(courseId, lessonId);
   return `/api/academy/courses/${courseId}/preview/${lessonId}`;
 }
 export function resourceHref(value: unknown, base: string): { href: string; file: boolean } {
-  const raw = string(value), url = new URL(raw, TEST_SITE);
-  if (url.origin === TEST_SITE) {
+  const raw = string(value), url = new URL(raw, SITE);
+  if (url.origin === SITE) {
     const href = url.pathname + url.search;
     if ((!isLessonFilePath(href) && !isPreviewFilePath(href)) || !href.startsWith(`${base}/file?resource=`) || url.hash || url.username || url.password) invalid();
     return { href, file: true };
@@ -52,7 +52,7 @@ function assessment(value: unknown, courseId: string, preview: boolean): Assessm
     let imagePath: string | undefined, videoLessonId: string | undefined;
     if (q.imageUrl !== undefined) {
       imagePath = string(q.imageUrl);
-      const scoped = preview ? isPreviewFilePath(imagePath) && imagePath.startsWith(`/api/academy/courses/${courseId}/preview/`) : isLessonFilePath(imagePath) && imagePath.startsWith(`/api/academy/odoo/lessons/${courseId}/`);
+      const scoped = preview ? isPreviewFilePath(imagePath) && imagePath.startsWith(`/api/academy/courses/${courseId}/preview/`) : isLessonFilePath(imagePath) && imagePath.startsWith(`/api/academy/learner/courses/${courseId}/lessons/`);
       if (!scoped || imagePath.includes("?")) invalid();
     }
     if (q.videoEndpoint !== undefined) {

@@ -88,7 +88,8 @@ function LessonBody({ api, data, onLesson, back }: {
   api: Api; data: Awaited<ReturnType<typeof loadLesson>>; onLesson: (id: string) => void; back: () => void;
 }) {
   const courseId = data.course.id, lessonId = data.lesson.id;
-  const base = /^odoo_[1-9]\d*$/.test(courseId) && /^odoo_slide_[1-9]\d*$/.test(lessonId) ? lessonBase(courseId, lessonId) : null;
+  let base: string | null = null;
+  try { base = lessonBase(courseId, lessonId); } catch { base = null; }
   const content = useResource(useCallback((signal) => base ? fetchLessonContent(api, courseId, lessonId, signal) : Promise.resolve(null), [api, base, courseId, lessonId]));
   const validation = usePublicResource(useCallback(async (signal) => {
     const next = await loadLesson(api, courseId, lessonId, signal);

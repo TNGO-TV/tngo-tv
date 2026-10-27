@@ -51,7 +51,7 @@ import {
   type FilmCard,
   type FlareCard,
 } from "./catalogue.ts";
-import { TEST_SITE, testClerkKey } from "./runtime.ts";
+import { SITE, clerkPublishableKey } from "./runtime.ts";
 import {
   captureAppEvent,
   flaresFlagEnabled,
@@ -112,7 +112,7 @@ import { NativeAccess } from "./native-access.ts";
 import { isCourseId } from "./academy-identifiers.ts";
 import { NativeFlareComposer } from "./flare-composer.tsx";
 
-import { BetaGate, InviteLinks } from "./beta-gate.tsx";
+import { InviteLinks } from "./invite-links.tsx";
 
 type Routes = {
   Home: undefined;
@@ -157,7 +157,7 @@ const theme = {
   },
 };
 const openSite = (path: string) => {
-  if (/^\/(?!\/)/.test(path)) void Linking.openURL(TEST_SITE + path);
+  if (/^\/(?!\/)/.test(path)) void Linking.openURL(SITE + path);
 };
 export default function App() {
   useEffect(() => {
@@ -176,7 +176,7 @@ export default function App() {
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>
-      {testClerkKey() ? (
+      {clerkPublishableKey() ? (
         <PreparedClerkProvider>
           <SignedApp />
         </PreparedClerkProvider>
@@ -222,11 +222,11 @@ function PhoneApp({
   signOut: () => Promise<void>;
   profile?: { name: string; email: string };
 }) {
-  const api = useMemo(() => createTransport(TEST_SITE, token), [token]);
+  const api = useMemo(() => createTransport(SITE, token), [token]);
   const [analytics, setAnalytics] = useState<PostHog | null>(null);
   useEffect(() => {
     let alive = true;
-    void startAppAnalytics(TEST_SITE).then((client) => {
+    void startAppAnalytics(SITE).then((client) => {
       if (alive) setAnalytics(client);
     });
     return () => {
@@ -443,9 +443,9 @@ function Page({
   const openPublic = (value: string) => {
     const href = publicHref(value);
     if (!href) return;
-    const url = new URL(href, TEST_SITE),
+    const url = new URL(href, SITE),
       path = url.pathname;
-    if (url.origin !== TEST_SITE) {
+    if (url.origin !== SITE) {
       void Linking.openURL(url.href);
       return;
     }
@@ -485,16 +485,11 @@ function Page({
       });
     else if (path === "/sign-up") {
       if (signedIn) navigation.navigate("Account");
-      else void Linking.openURL(TEST_SITE + "/sign-up");
-    } else void Linking.openURL(TEST_SITE + path + url.search + url.hash);
+      else void Linking.openURL(SITE + "/sign-up");
+    } else void Linking.openURL(SITE + path + url.search + url.hash);
   };
   return (
-    <BetaGate
-      authScreen={route.name === "SignIn"}
-      api={api}
-      signedIn={signedIn}
-      signIn={() => navigation.navigate("SignIn")}
-    >
+    <>
       <SafeAreaView
         style={{ flex: 1, backgroundColor: colors.deep }}
         edges={["top", "bottom"]}
@@ -984,7 +979,7 @@ function Page({
           </View>
         )}
       </SafeAreaView>
-    </BetaGate>
+    </>
   );
 }
 function Brands({
@@ -1383,7 +1378,7 @@ function MediaRows({
               ratio={4 / 5}
               width={width}
               onPress={() =>
-                void Share.share({ message: TEST_SITE + f.imagePath })
+                void Share.share({ message: SITE + f.imagePath })
               }
             />
           );
@@ -1967,7 +1962,7 @@ function FilmPlayer({
             onFail={() => setFailed(true)}
             onFlip={() => {
               void Share.share({
-                message: TEST_SITE + data.page.film.watchPath,
+                message: SITE + data.page.film.watchPath,
               })
                 .then((result) => {
                   if (result.action === Share.sharedAction && signedIn)

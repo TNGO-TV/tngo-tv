@@ -40,7 +40,7 @@ export async function d1LessonContent(courseId:string,lessonId:string,userId:str
 export async function readD1LessonContent(lessonId:string,body:string,courseId:string,preview=false) {
  const db=getD1();const resources=(await db.prepare('SELECT id,title AS name FROM lesson_resources WHERE lesson_id=? ORDER BY sequence,id').bind(lessonId).all<{id:string;name:string}>()).results;
  const interactions=(await db.prepare('SELECT id,kind,start_ms AS startMs,end_ms AS endMs,payload_json FROM lesson_interactions WHERE lesson_id=? ORDER BY start_ms').bind(lessonId).all<{id:string;kind:string;startMs:number;endMs:number;payload_json:string}>()).results;
- return {assessment:await d1Quiz(lessonId),questions:[],article:body||null,resources:resources.map(r=>({...r,href:preview?`/api/academy/courses/${courseId}/preview/${lessonId}/file?resource=${encodeURIComponent(r.id)}`:`/api/academy/odoo/lessons/${courseId}/${lessonId}/file?resource=${encodeURIComponent(r.id)}`})),interactions:interactions.map(({payload_json,...i})=>({...i,payload:JSON.parse(payload_json) as Record<string,unknown>}))};
+ return {assessment:await d1Quiz(lessonId),questions:[],article:body||null,resources:resources.map(r=>({...r,href:preview?`/api/academy/courses/${courseId}/preview/${lessonId}/file?resource=${encodeURIComponent(r.id)}`:`/api/academy/learner/courses/${courseId}/lessons/${lessonId}/file?resource=${encodeURIComponent(r.id)}`})),interactions:interactions.map(({payload_json,...i})=>({...i,payload:JSON.parse(payload_json) as Record<string,unknown>}))};
 }
 export async function submitD1Quiz(courseId:string,lessonId:string,userId:string,input:unknown) {
  const {lesson,enrollmentId}=await authorizeD1Lesson(courseId,lessonId,userId);if(lesson.kind!=='quiz')return academyFailure();

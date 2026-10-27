@@ -9,13 +9,13 @@ export function Media({ kind = "film", src }: { kind?: MediaKind; src?: string |
   return <AcademyMediaImage src={src} ratio={kind === "film" ? 16 / 9 : kind === "story" ? 9 / 16 : 4 / 5} />;
 }
 
-/** Empty catalogue slots keep Figma tile geometry (16:9 films). No labels or invented copy. */
+/** Empty catalogue slots keep Figma tile geometry, with their Figma label. No invented copy. */
 export function EmptyTiles({ count, kind = "film" }: { kind?: MediaKind; count: number }) {
   if (count <= 0) return null;
   const ratio = kind === "story" ? " isStory" : kind === "flare" ? " isFlare" : "";
   return Array.from({ length: count }, (_, index) => (
-    <article key={`placecard-${index}`} className="acCourseCard acPlacecard" aria-hidden="true">
-      <span className={`taMedia${ratio}`} />
+    <article key={`placecard-${index}`} className="acCourseCard acPlacecard">
+      <span className={`taMedia${ratio}`} data-placeholder-kind={kind === "film" ? "image" : kind}></span>
     </article>
   ));
 }

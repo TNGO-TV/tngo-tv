@@ -77,19 +77,19 @@ test("the placeholder switch stays on so empty OfficialMediaLibrary rows show pl
   assert.match(source, /await import\("hls\.js"\)/);
 });
 
-test("Flares row shows 4:5 placeholders only on brand pages and only when there are no Flares", async () => {
+test("Flares row is never hidden: no Flares shows its 4:5 labeled placeholders", async () => {
   const states = (items) => { let index = 0; return (initial) => [index++ === 0 ? items : initial, () => {}]; };
   const render = async (items, props) => {
     const { BrandFlares } = await load("app/manufacturers/brand-flares.tsx", { captureProductEvent: () => {}, isFourByFive: () => true, flaresRollout: () => null, useEffect: () => {}, useState: states(items) });
     return renderToStaticMarkup(React.createElement(BrandFlares, { slug: "hardy-rifles", brandName: "Hardy Rifles", ...props }));
   };
-  const empty = await render([], { showPlaceholders: true, placeholderTiles: 5 });
-  assert.match(empty, /<h2 id="hardy-rifles-flares-heading">Flares<\/h2>/);
-  assert.equal((empty.match(/brandRowTile--placeholder/g) ?? []).length, 5);
-  assert.doesNotMatch(empty, /<img|<p|<button|Posts from/);
-  assert.equal(await render([], {}), "", "without the switch an empty Flares row stays hidden");
-  assert.equal(await render(null, { showPlaceholders: true, placeholderTiles: 5 }), "", "nothing is drawn before Flares load");
-  assert.equal(await render([], { showPlaceholders: true, placeholderTiles: 5, embedded: true }), "", "creator pages never show placeholders");
+  for (const [items, props] of [[[], { showPlaceholders: true, placeholderTiles: 5 }], [[], {}], [null, { placeholderTiles: 5 }], [[], { placeholderTiles: 5, embedded: true }]]) {
+    const empty = await render(items, props);
+    assert.match(empty, /<h2 id="hardy-rifles-flares-heading">Flares<\/h2>/);
+    assert.equal((empty.match(/brandRowTile--placeholder/g) ?? []).length, 5);
+    assert.equal((empty.match(/data-placeholder-kind="flare"/g) ?? []).length, 5);
+    assert.doesNotMatch(empty, /<img|<p|<button|Posts from/);
+  }
   const flare = { id: "f1", body: "Real post", alt: "Rifle", imagePath: "/fixture/f1.webp", width: 1080, height: 1350, counts: { hit: 0, miss: 0, bunker: 0, flip: 0 } };
   const real = await render([flare], { showPlaceholders: true, placeholderTiles: 5 });
   assert.match(real, /class="flareCard brandRowTile"/);

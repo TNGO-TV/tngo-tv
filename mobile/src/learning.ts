@@ -66,7 +66,7 @@ export async function loadLearnerCourse(api: Api, id: string, signal: AbortSigna
 }
 export function parseLessonManifest(value: unknown) {
   const payload = object(value);
-  // PR #36 Odoo playback returns manifestUrl; older shared playback also has kind.
+  // Playback returns manifestUrl; older shared playback also has kind.
   const manifest = parseManifest({ ...payload, kind: "stream_hls" });
   if (new URL(manifest).hostname !== "stream.mux.com") throw new AppError("INVALID_RESPONSE");
   return manifest;
@@ -81,14 +81,12 @@ export async function loadLesson(api: Api, courseId: string, lessonId: string, s
 export async function completeLesson(api: Api, course: LearnerCourse, lessonId: string, signal: AbortSignal) {
   const lesson = course.modules.flatMap((m) => m.lessons).find((l) => l.id === lessonId);
   if (!isLessonPair(course.id, lessonId) || !lesson || !lesson.available || lesson.type === "quiz" || lesson.completed) throw new AppError("FORBIDDEN");
-  await api.request("/api/academy/odoo/progress", (value) => {
+  await api.request(`${learnerPath(course.id)}/progress`, (value) => {
     const result = object(value);
-    if (course.id.startsWith("course_")) {
-      const progress = object(result.progress);
-      if (progress.status !== "completed" || progress.percent !== 100 || !Number.isSafeInteger(progress.version) || Number(progress.version) < 0 || !["active", "completed"].includes(String(result.enrollmentStatus))) throw new AppError("INVALID_RESPONSE");
-    } else if (result.ok !== true) throw new AppError("INVALID_RESPONSE");
+    const progress = object(result.progress);
+    if (progress.status !== "completed" || progress.percent !== 100 || !Number.isSafeInteger(progress.version) || Number(progress.version) < 0 || !["active", "completed"].includes(String(result.enrollmentStatus))) throw new AppError("INVALID_RESPONSE");
     return true;
-  }, { method: "POST", body: { courseId: course.id, lessonId }, idempotencyKey: `${course.id}-${lessonId}-complete`, signal });
+  }, { method: "POST", body: { lessonId }, idempotencyKey: `${course.id}-${lessonId}-complete`, signal });
   // The shared server remains the authority. Never mark local progress complete on a write alone.
   return loadLearnerCourse(api, course.id, signal);
 }

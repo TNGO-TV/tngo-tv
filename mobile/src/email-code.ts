@@ -19,7 +19,7 @@ export async function verifyEmailCode(client: EmailCodeClient, code: string): Pr
   if (!code.trim()) return "Enter your verification code.";
   const result = await client.emailCode.verifyCode({ code: code.trim() });
   if (result.error) return "That code was not accepted.";
-  if (client.status !== "complete") return "Finish signing in on tngotv.com.";
+  if (client.status !== "complete") return "Finish signing in on tngo.tv.";
   const finished = await client.finalize();
   return finished.error ? "Sign-in did not finish. Request a new code." : null;
 }

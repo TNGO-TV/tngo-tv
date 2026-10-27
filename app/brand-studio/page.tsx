@@ -808,7 +808,7 @@ export default function BrandStudioPage() {
       <header className="bsPortalHeader">
         <Link className="bsPortalBrand" href="/" aria-label="TNGO TV home"><img src="/branding/tngo-white.png" alt="TNGO" /></Link>
         <span className="bsPortalName">{selectedChannelType === "creator" ? "CREATOR PORTAL" : "CHANNEL STUDIO"}</span>
-        <span className="bsPortalBeta">Private workspace</span>
+        <span className="bsPortalInvitation">Private workspace</span>
         <label className="bsPortalSearch"><PortalIcon name="imgSearch" /><input aria-label="Search workspace" placeholder="Search workspace" value={workspaceSearch} onChange={event => { setWorkspaceSearch(event.target.value); selectArea("overview"); }} /></label>
         <button type="button" aria-label={`Open media readiness: ${data.media.filter(mediaNeedsAttention).length} need attention`} onClick={() => selectArea("content")}><PortalIcon name="imgBell" /></button>
         <span className="bsPortalActor">{actorName(session.actor)}</span>

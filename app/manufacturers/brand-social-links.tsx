@@ -38,7 +38,7 @@ export function BrandSocialLinks({ slug, brandName, initialLinks }: { slug: stri
   }, [slug, initialLinks]);
 
   const links = initialLinks ?? (result.slug === slug ? result.links : []);
-  if (links.length === 0) return null;
+  if (links.length === 0) return <nav className={styles.socials} aria-label={`${brandName} social profiles`}><span className="edTextPlaceholder" data-placeholder="text">Links</span></nav>;
   return (
     <nav className={styles.socials} aria-label={`${brandName} social profiles`}>
       {links.map(link => <a href={link.profileUrl} target="_blank" rel="noopener noreferrer" aria-label={`${brandName} on ${link.label}`} title={link.label} key={`${link.provider}-${link.profileUrl}`}>

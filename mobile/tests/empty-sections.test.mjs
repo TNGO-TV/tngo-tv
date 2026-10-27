@@ -76,13 +76,13 @@ test('unavailable playback keeps the main media box and Films section without in
 
 test('Join TNGO opens canonical web signup while the installed app retains its own sign-in flow', async () => {
  const opened=[],routes=[];
- const deps={...hooks,h,academyChannels,BetaGate:'BetaGate',React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
+ const deps={...hooks,h,academyChannels,InvitationGate:'InvitationGate',React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
   View:'View',SafeAreaView:'SafeAreaView',Pressable:'Pressable',Copy:'Copy',ScrollView:'ScrollView',Mark:'Mark',FoundationIcon:'FoundationIcon',HomeScreen:'HomeScreen',FeedbackButton:'FeedbackButton',
-  palette:{light:{page:'#fff'},dark:{page:'#000'}},useWindowDimensions:()=>({width:390,height:844}),useSafeAreaInsets:()=>({top:0,bottom:0}),TEST_SITE:'https://tngotv.com',Linking:{openURL:async url=>{opened.push(url);}},publicHref:value=>value};
+  palette:{light:{page:'#fff'},dark:{page:'#000'}},useWindowDimensions:()=>({width:390,height:844}),useSafeAreaInsets:()=>({top:0,bottom:0}),SITE:'https://tngo.tv',Linking:{openURL:async url=>{opened.push(url);}},publicHref:value=>value};
  const {Page}=await load('App.tsx',deps);
  const props={route:{name:'Home'},navigation:{canGoBack:()=>false,navigate:name=>routes.push(name)},api:{},width:390,clerkReady:false,signOut:async()=>{}};
  let tree=Page({...props,signedIn:false});nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='Home').props.open('/sign-up');
- assert.deepEqual(opened,['https://tngotv.com/sign-up']);assert.deepEqual(routes,[]);
+ assert.deepEqual(opened,['https://tngo.tv/sign-up']);assert.deepEqual(routes,[]);
  tree=Page({...props,signedIn:true});nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='Home').props.open('/sign-up');assert.deepEqual(routes,['Account']);assert.equal(opened.length,1);
 });
 

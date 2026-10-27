@@ -1,5 +1,3 @@
-import { enforceBetaGate, betaPublicAsset, betaPublicPath } from "../lib/server/beta-gate";
-import { betaGateEnabled } from "../lib/domain/beta";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { merchandiseReturnRedirect } from "./merchandise-return";
@@ -17,7 +15,6 @@ import { syncNewsFromNotion, triggersNewsSync } from "../lib/server/news-sync";
 import { isIndexableNewsPath } from "../lib/domain/news";
 
 interface Env extends OwnerBackupEnv {
-  BETA_GATE?: string;
   CLERK_PUBLISHABLE_KEY?: string;
   CLERK_SECRET_KEY?: string;
   TNGO_CLERK_ENABLED?: string;
@@ -95,17 +92,12 @@ const worker = {
     }
 
     const cache = typeof caches === "undefined" ? undefined : (caches as CacheStorage & { default?: Cache }).default;
-    const gated = betaGateEnabled(env.BETA_GATE) && !betaPublicAsset(url.pathname);
-    const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, async () => {
-      const gate = await enforceBetaGate(request, env.DB, env.BETA_GATE);
-      return gate ?? handler.fetch(request, env, ctx);
-    }, gated && !betaPublicPath(url.pathname)));
-    const response = gated ? await render() : await withBrandPageCache(request, env.DB, cache,
+    const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
+    const response = await withBrandPageCache(request, env.DB, cache,
       typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development",
       () => cache ? cachedWatch(request, env.DB, cache, render) : render(),
       promise => ctx.waitUntil(promise));
     const headers = new Headers(response.headers);
-    if (gated) headers.set("cache-control", "private, no-store");
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     applySecurityHeaders(headers, request);

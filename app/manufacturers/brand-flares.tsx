@@ -79,19 +79,19 @@ export function BrandFlares({
     captureProductEvent("flare_viewed", { brand_slug: slug });
   }, [visible.length, rollout, slug]);
 
-  const placeholderRow = !embedded && showPlaceholders && placeholderTiles > 0 && rollout !== false && items !== null && visible.length === 0;
+  // Nothing is hidden when empty (owner, 27 Oct): an empty Flares row shows its Figma placeholders.
+  const placeholderRow = visible.length === 0;
   if (placeholderRow) {
     return (
       <section className="flareBoard brandRow brandRow--flares" id={`${slug}-flares`} aria-labelledby={`${slug}-flares-heading`} data-row-placeholders="true">
         <header className="brandRowHead"><h2 id={`${slug}-flares-heading`}>Flares</h2></header>
         <div className="brandRowTrack">
-          {Array.from({ length: placeholderTiles }, (_, index) => <div className="brandRowTile brandRowTile--placeholder" aria-hidden="true" key={`placeholder-${index}`}><div className="brandRowMedia" /></div>)}
+          {Array.from({ length: placeholderTiles > 0 ? placeholderTiles : 5 }, (_, index) => <div className="brandRowTile brandRowTile--placeholder" key={`placeholder-${index}`}><div className="brandRowMedia" data-placeholder-kind="flare"></div></div>)}
         </div>
       </section>
     );
   }
 
-  if (rollout === false || visible.length === 0) return null;
 
   async function react(id: string, kind: "hit" | "miss" | "bunker" | "flip") {
     const response = await fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/reactions`, {

@@ -64,10 +64,10 @@ test("signed checkout completion verifies subscription, invoice, payment and cha
  assert.equal(second.replayed,true);
  assert.deepEqual(f.counts(),{subscriptions:1,invoices:1,events:1,receipts:2});
  const data=await f.state(),sub=data.subscriptions[0];
- assert.equal(sub.status,"active");assert.equal(sub.invoices[0].paidMinor,10000);assert.equal(sub.invoices[0].odooPosting,"not_requested");
+ assert.equal(sub.status,"active");assert.equal(sub.invoices[0].paidMinor,10000);
  const receipt=JSON.parse(f.raw.prepare("SELECT payload_json FROM outbox_events WHERE id LIKE 'creator_event_%'").get().payload_json);
  assert.equal(receipt.allocation.platformMinor,1800);assert.equal(receipt.allocation.participantMinor,8200);
- assert.equal(receipt.accountingAuthority,"odoo");assert.equal(receipt.remotePosting,"not_requested");
+ assert.equal(receipt.accountingAuthority,"tngo");assert.equal(receipt.remotePosting,"not_requested");
  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_payment_events").get().n,0);
  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_entitlements").get().n,0);
  const other=await f.as({...f.user,accountUserId:"clerk:user_other"},()=>f.deps.getCreatorSubscriptionBilling(f.db,{...f.user,accountUserId:"clerk:user_other"}));

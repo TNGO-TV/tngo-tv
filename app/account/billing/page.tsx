@@ -1,5 +1,4 @@
 import CreatorSubscriptionPanel from "./subscription-panel";
-import NativeInvoicePanel from "./native-invoice-panel";
 import { getD1 } from "../../../db";
 import { getCustomerBillingHistory } from "../../../lib/server/customer-billing";
 import { requireCustomerUser } from "../../customer-auth";
@@ -20,7 +19,6 @@ export default async function BillingPage() {
   return <><SiteHeader /><main className="customerBilling">
     <a href="/account">← Your account</a><p className="billingEyebrow">Your TNGO account</p><h1>Billing history</h1>
     <p>View your course orders and payment status.</p>
-    <p className="billingNotice">Beta checkout uses test payments. No live payment is collected.</p>
     <section aria-labelledby="billing-orders"><h2 id="billing-orders">Course orders</h2>
       {billing.orders.length ? <ul>{billing.orders.map(order => <li key={order.orderId}>
         <div><h3>{order.title}</h3><p>{labels[order.status] ?? "Status unavailable"}</p><small>{order.createdAt}</small></div>
@@ -29,6 +27,5 @@ export default async function BillingPage() {
       {billing.hasMore && <p>Showing your latest 50 orders.</p>}
     </section>
     <CreatorSubscriptionPanel />
-    <NativeInvoicePanel />
   </main></>;
 }

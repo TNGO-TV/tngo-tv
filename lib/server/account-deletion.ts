@@ -18,15 +18,15 @@ export async function requestAccountDeletion(db:D1Database,user:{accountUserId:s
 export async function purgeAccountPrivateData(db:D1Database,bucket:R2Bucket,userId:string,at=new Date().toISOString()){
  const row=await db.prepare('SELECT email FROM account_deletions WHERE account_user_id=? AND purge_after<=? AND clerk_deleted_at IS NOT NULL AND purged_at IS NULL').bind(userId,at).first<{email:string}>();if(!row)return {purged:false};
  const tables=await accountTables(db);
- const files=await db.prepare('SELECT screenshot_key key FROM beta_feedback WHERE account_user_id=? AND screenshot_key IS NOT NULL').bind(userId).all<{key:string}>();const keys=(files.results??[]).map(file=>file.key);for(let offset=0;offset<keys.length;offset+=1000)await bucket.delete(keys.slice(offset,offset+1000));
+ const files=await db.prepare('SELECT screenshot_key key FROM member_feedback WHERE account_user_id=? AND screenshot_key IS NOT NULL').bind(userId).all<{key:string}>();const keys=(files.results??[]).map(file=>file.key);for(let offset=0;offset<keys.length;offset+=1000)await bucket.delete(keys.slice(offset,offset+1000));
  await eraseSocialAccount(userId);
- const invitations=await db.prepare('SELECT id FROM beta_invites WHERE accepted_user_id=? OR email=?').bind(userId,row.email).all<{id:string}>();
- if(tables.has('beta_funnel_subjects'))for(const invite of invitations.results??[])await db.prepare('DELETE FROM beta_funnel_subjects WHERE subject_key=?').bind(await sha256Hex(invite.id)).run();
+ const invitations=await db.prepare('SELECT id FROM invitations WHERE accepted_user_id=? OR email=?').bind(userId,row.email).all<{id:string}>();
+ if(tables.has('funnel_subjects'))for(const invite of invitations.results??[])await db.prepare('DELETE FROM funnel_subjects WHERE subject_key=?').bind(await sha256Hex(invite.id)).run();
  const redacted=`deleted_${await sha256Hex(userId)}`;
  const scopes=ownedAccountScopes(tables,{accountUserId:userId,email:row.email});
  const statements=privatePurgeOrder.flatMap(table=>{const scope=scopes.find(scope=>scope.table===table);return scope?[db.prepare(`DELETE FROM "${table}" WHERE ${scope.where}`).bind(...scope.values)]:[];});
- statements.push(db.prepare('DELETE FROM beta_invites WHERE accepted_user_id=? OR email=?').bind(userId,row.email));
- for(const key of [`feedback:${userId}`,`feedback-body:${userId}`,`funnel:${userId}`,`export:${userId}`,`owner:invites:${row.email}`,`waitlist:email:${await sha256Hex(row.email)}`])if(tables.has('beta_rate_limits'))statements.push(db.prepare('DELETE FROM beta_rate_limits WHERE key=?').bind(key));
+ statements.push(db.prepare('DELETE FROM invitations WHERE accepted_user_id=? OR email=?').bind(userId,row.email));
+ for(const key of [`feedback:${userId}`,`feedback-body:${userId}`,`funnel:${userId}`,`export:${userId}`,`owner:invites:${row.email}`,`waitlist:email:${await sha256Hex(row.email)}`])if(tables.has('invitation_rate_limits'))statements.push(db.prepare('DELETE FROM invitation_rate_limits WHERE key=?').bind(key));
  await db.batch(statements);
  const pending=await remainingAccountData(db,tables,{accountUserId:userId,email:row.email});
  if(pending.length){await db.prepare("UPDATE account_deletions SET failure='Domain data purge pending' WHERE account_user_id=?").bind(userId).run();return {purged:false,privateDataPurged:true,pendingDomains:pending};}

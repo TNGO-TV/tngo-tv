@@ -13,7 +13,7 @@ Canonical isolated technical acceptance:8/15 (2,3,4,6,7,9,11,13). Original crite
 | 5. Complete Instructor/Teacher pages, courses and bookings | open | Exact Enterprise Appointment availability/reservation/cancellation execution and full author/instructor/learner acceptance remain unproven. |
 | 6. Complete the shared Business page | accepted | None in original technical criteria. |
 | 7. Complete the shared Personal page and privacy controls | accepted | No evidence-backed failed original technical criterion. |
-| 8. Finish Odoo record ownership and reliable backend synchronisation | open | Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof. |
+| 8. Finish record ownership and reliable backend synchronisation | open | Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof. |
 | 9. Implement18% gross-revenue accounting across every revenue stream | accepted | None in original technical criteria. |
 | 10. Implement Creator’s$100 monthly subscription and invoices | open | Enterprise native recurring create/renew/cancel and actual configured observation roundtrip remain unestablished; provider/runtime activation and complete customer browser acceptance remain separate. |
 | 11. Implement Instructor deductions and per-booking data accounting, with rates unset until agreed | accepted | None in original technical criteria. |

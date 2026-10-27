@@ -1,5 +1,5 @@
 import { AppError } from "./contracts.ts";
-import { TEST_SITE } from "./runtime.ts";
+import { SITE } from "./runtime.ts";
 
 export type Channel = {
   slug: string;
@@ -64,20 +64,20 @@ export function localPath(value: unknown): string | null {
     /[\\\s]/.test(value)
   )
     return null;
-  const url = new URL(value, TEST_SITE);
-  return url.origin === TEST_SITE && !value.includes("..")
+  const url = new URL(value, SITE);
+  return url.origin === SITE && !value.includes("..")
     ? url.pathname + url.search
     : null;
 }
 export function siteImage(value: unknown): string | null {
   const path = localPath(value);
-  if (path) return TEST_SITE + path;
+  if (path) return SITE + path;
   if (typeof value !== "string") return null;
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return null;
-    if (url.origin === TEST_SITE || url.origin === "https://tngo.tv")
-      return TEST_SITE + url.pathname + url.search;
+    if (url.origin === SITE || url.origin === "https://tngo.tv")
+      return SITE + url.pathname + url.search;
     // Only the server can issue signed Mux thumbnails. Never construct a token on the phone.
     if (
       url.hostname === "image.mux.com" &&

@@ -670,7 +670,7 @@ function FormatRow({
             </article>
           );
         })}
-        {Array.from({ length: placeholders }, (_, index) => <BrandRowPlaceholder key={`placeholder-${index}`} />)}
+        {Array.from({ length: placeholders }, (_, index) => <BrandRowPlaceholder key={`placeholder-${index}`} kind={kind === "films" ? "film" : "story"} />)}
       </div>
     </section>
   );
@@ -711,9 +711,9 @@ function RowArtwork({ item, ratio, alt }: { item: MediaItem; ratio: number; alt:
   return <img key={sources[attempt]} ref={check} src={sources[attempt]} alt={alt} loading="lazy" data-fits={fits ? "true" : "false"} onLoad={(event) => check(event.currentTarget)} onError={next} />;
 }
 
-/** A neutral tile at the row's aspect ratio. It stands in for media that has not arrived; it carries no title or image. */
-export function BrandRowPlaceholder() {
-  return <div className="brandRowTile brandRowTile--placeholder" aria-hidden="true"><div className="brandRowMedia" /></div>;
+/** A tile at the row's Figma shape with its Figma label. It stands in for media that has not arrived. */
+export function BrandRowPlaceholder({ kind = "film" }: { kind?: "film" | "story" | "flare" }) {
+  return <div className="brandRowTile brandRowTile--placeholder"><div className="brandRowMedia" data-placeholder-kind={kind}></div></div>;
 }
 
 function PlayerIcon({ name }: { name: "play" | "pause" | "sound" | "muted" | "full" | "exit" }) {

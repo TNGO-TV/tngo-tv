@@ -17,7 +17,7 @@ A premium, video-led community connecting real people around firearms, shooting 
 | Media | R2 BUCKET and private import/publishing controls | Preserve originals and rights decisions. Keep member identity evidence out of public media. |
 | Money | stripe-academy.ts and worker STRIPE_TEST_* bindings | Existing Academy test checkout is not a live premium membership system. |
 | Policies | policy-acceptance.ts plus existing legal/community pages | Reuse revision receipts when final community participation terms are activated. Do not silently accept new terms. |
-| Operations | Odoo adapters and enquiry delivery | Keep commercial/customer support integration separate from the social message delivery path. |
+| Operations | Enquiry delivery | Keep commercial/customer support integration separate from the social message delivery path. |
 | Social | No member follow graph, live chat service, notification inbox or member-personhood workflow found in the reviewed schema and application paths | Build the core social records within TNGO. |
 
 This was a source audit plus Site version check, not an audit of production secrets, identity-provider configuration or vendor account approvals.

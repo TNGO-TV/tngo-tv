@@ -1,14 +1,14 @@
-# Releases the verified build to PRODUCTION (tngo.tv), only when a commit message on the
-# integration branch contains "[release-tngo]" (owner instruction, 11 October 2026).
+# Releases every push to the integration branch to tngo.tv, the only TNGO site (owner, 27 Oct 2026).
 #
 #  1. Refuses unless the same commit passed the full verify suite.
-#  2. Checks tngo.tv as it is now (baseline).
-#  3. Backs up the production database to the Boston VPS (owner requirement: VPS backup),
+#  2. Waits for Dot's approval on the "production" environment.
+#  3. Checks tngo.tv as it is now (baseline).
+#  4. Backs up the production database to the Boston VPS (owner requirement: VPS backup),
 #     proves the backup restores, and records a Time Travel bookmark for instant restore.
-#  4. Applies the pending database migrations (additive only).
-#  5. Uploads the new code as a new Worker version and switches tngo.tv to it. Routes,
+#  5. Applies the pending database migrations.
+#  6. Uploads the new code as a new Worker version and switches tngo.tv to it. Routes,
 #     custom domains and secrets of tngo.tv are not touched.
-#  6. Checks tngo.tv again in a real browser. If anything that worked before now fails,
+#  7. Checks tngo.tv again in a real browser. If anything that worked before now fails,
 #     tngo.tv is switched straight back to the previous version.
 name: Release TNGO to tngo.tv
 
@@ -33,9 +33,9 @@ env:
 
 jobs:
   release:
-    if: contains(github.event.head_commit.message, '[release-tngo]')
-    # Owner approval gate (19 Oct 2026): add the owner as required reviewer on the "production"
-    # environment in GitHub Settings → Environments, and nothing goes live without his click.
+    # Every push to the integration branch is a release candidate (owner, 27 Oct 2026).
+    # Approval gate: Dot (and the owner) are required reviewers on the "production"
+    # environment in GitHub Settings → Environments, so nothing goes live without that click.
     environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -65,7 +65,7 @@ jobs:
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1 >/dev/null
           npx playwright install --with-deps chrome chromium >/dev/null
-          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,founding-brands-site-check,demo-tours-check,news-check}.mjs .
+          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,founding-brands-site-check,news-check}.mjs .
 
       - name: 2. Baseline check of tngo.tv as it is now
         run: |
@@ -149,15 +149,12 @@ jobs:
           fail=""
           node public-pages-check.mjs https://tngo.tv before-pages.json > after-pages.log 2>&1 || fail="$fail pages"
           node founding-brands-site-check.mjs https://tngo.tv > after-brands.log 2>&1 || { [ "$(cat before-brands.txt)" = pass ] && fail="$fail brands"; }
-          node demo-tours-check.mjs https://tngo.tv > after-demo.log 2>&1 || fail="$fail demos"
           node news-check.mjs https://tngo.tv > after-news.log 2>&1 || fail="$fail news"
           echo "::notice title=After release - news::$(grep '^NEWS_CHECK_EVIDENCE ' after-news.log | cut -c21- | cut -c1-1200 | sed 's/%/%25/g')"
           pages=$(grep '^PUBLIC_PAGES ' after-pages.log | cut -c14- | sed 's/%/%25/g')
           brands=$(grep '^SITE_CHECK_EVIDENCE ' after-brands.log | cut -c21- | cut -c1-1500 | sed 's/%/%25/g')
-          demo=$(grep '^DEMO_CHECK_EVIDENCE ' after-demo.log | cut -c21- | cut -c1-800 | sed 's/%/%25/g')
           echo "::notice title=After release - pages::$pages"
           echo "::notice title=After release - brands::$brands"
-          echo "::notice title=After release - demos::$demo"
           if ls player-*.png >/dev/null 2>&1; then
             mkdir -p "$RUNNER_TEMP/shots" && cp player-*.png "$RUNNER_TEMP/shots/" && cd "$RUNNER_TEMP/shots"
             git init -q && git checkout -q -b review-site && git config user.name "tngo-review-bot" && git config user.email "actions@users.noreply.github.com"

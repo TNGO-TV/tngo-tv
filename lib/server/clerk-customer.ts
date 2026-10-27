@@ -20,8 +20,8 @@ export function isCustomerPath(pathname: string) {
   return isViewerPath(pathname) || pathname === "/api/v1/device-authorizations/approve"
     || pathname === "/api/v1/newsletter-preferences"
     || /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(pathname)
-    || /^\/(?:sign-in|sign-up|beta|account|shop|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(pathname)
-    || /^\/api\/(?:beta|academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(pathname);
+    || /^\/(?:sign-in|sign-up|invite|account|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(pathname)
+    || /^\/api\/(?:invitations|feedback|funnel|academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(pathname);
 }
 
 export function customerFromClerkUser(user: Pick<User, "id" | "banned" | "locked" | "primaryEmailAddressId" | "emailAddresses" | "firstName" | "lastName">): CustomerUser | null {

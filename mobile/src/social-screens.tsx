@@ -30,7 +30,7 @@ import { AppError, errorMessage } from "./contracts.ts";
 import { NativeAccess } from "./native-access.ts";
 import { usePublicResource } from "./public-resource.ts";
 import { SocialImage } from "./social-media.tsx";
-import { TEST_SITE } from "./runtime.ts";
+import { SITE } from "./runtime.ts";
 import { Player } from "./player.tsx";
 import { parseManifest } from "./catalogue.ts";
 import { object, text } from "./site-data.ts";
@@ -593,7 +593,7 @@ export function FlareCard({
               secondary
               onPress={() =>
                 void Share.share({
-                  message: `${TEST_SITE}/social/flares/${flare.id}`,
+                  message: `${SITE}/social/flares/${flare.id}`,
                 })
               }
             />

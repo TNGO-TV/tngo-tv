@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import { createTransport, allowedPath, readLessonFile } from "../src/transport.ts";
 import { loadLesson, completeLesson } from "../src/learning.ts";
 import { lessonBase, parseLessonContent, resourceHref, fetchLessonContent, fetchLessonFile, parseNotes, saveAnnotation, parseCues, parseForum, postQuestion, answerComplete, quizSubmission, submitAssessment, parseQuizResult } from "../src/lesson-tools.ts";
-const origin = "https://tngotv.com", base = lessonBase("odoo_1", "odoo_slide_2");
+const origin = "https://tngo.tv", base = lessonBase("course_00000000-0000-4000-8000-000000000001", "lesson_00000000-0000-4000-8000-000000000102");
 const signal = () => new AbortController().signal;
 const key = "53c7dc24-9f1b-4ce5-8a4a-8b59ae36d163";
 const note = { id: key, kind: "note", timestampMs: 12500, body: "Private note", version: 0 };
 const apiWith = (send, token = async () => "unit-token") => createTransport(origin, token, send);
-const course = (type) => ({ course: { id: "odoo_1", title: "Course", modules: [{ id: "module_1", title: "Section", lessons: [{ id: "odoo_slide_2", title: "Lesson", lessonType: type, playback: null, progress: { status: "not_started" } }] }] }, enrollment: { id: "enrollment_1", status: "active", progressPercent: 0 } });
+const course = (type) => ({ course: { id: "course_00000000-0000-4000-8000-000000000001", title: "Course", modules: [{ id: "module_1", title: "Section", lessons: [{ id: "lesson_00000000-0000-4000-8000-000000000102", title: "Lesson", lessonType: type, playback: null, progress: { status: "not_started" } }] }] }, enrollment: { id: "enrollment_1", status: "active", progressPercent: 0 } });
 const definition = () => ({ version: 1, revision: "a".repeat(64), policy: { passMark: 75, maxAttempts: 3 }, questions: [{ id: 1, title: "Question", kind: "single", points: 1, answers: [{ id: 1, title: "First" }, { id: 2, title: "Second" }] }] });
 const content = (overrides = {}) => ({ article: null, resources: [], assessment: null, interactions: [], ...overrides });
 const outcome = { passed: false, completed: false, canRetry: true, score: 0, passMark: 75, attempts: 1, points: 0, totalPoints: 1, pointsAwarded: 0 };
@@ -17,16 +17,16 @@ const outcome = { passed: false, completed: false, canRetry: true, score: 0, pas
 test("every supported non-video type revalidates membership without requesting streaming", async () => {
   for (const type of ["article", "document", "slides", "infographic", "quiz", "file", "download"]) {
     const calls = [], api = apiWith(async (url) => { calls.push(url.pathname); return Response.json(course(type)); });
-    const data = await loadLesson(api, "odoo_1", "odoo_slide_2", signal());
+    const data = await loadLesson(api, "course_00000000-0000-4000-8000-000000000001", "lesson_00000000-0000-4000-8000-000000000102", signal());
     assert.equal(data.lesson.available, true); assert.equal(data.manifest, null);
-    assert.deepEqual(calls, ["/api/academy/learner/courses/odoo_1"]);
+    assert.deepEqual(calls, ["/api/academy/learner/courses/course_00000000-0000-4000-8000-000000000001"]);
   }
-  await assert.rejects(loadLesson(apiWith(async () => Response.json(course("unknown"))), "odoo_1", "odoo_slide_2", signal()), { code: "NOT_FOUND" });
+  await assert.rejects(loadLesson(apiWith(async () => Response.json(course("unknown"))), "course_00000000-0000-4000-8000-000000000001", "lesson_00000000-0000-4000-8000-000000000102", signal()), { code: "NOT_FOUND" });
 });
-test("article completion uses Odoo readback; quiz completion cannot use generic progress", async () => {
-  const calls = [], api = apiWith(async (url, options) => { calls.push(options.method); return Response.json(url.pathname.endsWith("/progress") ? { ok: true } : course("article")); });
-  const data = await loadLesson(api, "odoo_1", "odoo_slide_2", signal());
-  const confirmed = await completeLesson(api, data.course, "odoo_slide_2", signal());
+test("article completion uses server readback; quiz completion cannot use generic progress", async () => {
+  const calls = [], api = apiWith(async (url, options) => { calls.push(options.method); return Response.json(url.pathname.endsWith("/progress") ? { progress: { status: "completed", percent: 100, version: 1 }, enrollmentStatus: "active" } : course("article")); });
+  const data = await loadLesson(api, "course_00000000-0000-4000-8000-000000000001", "lesson_00000000-0000-4000-8000-000000000102", signal());
+  const confirmed = await completeLesson(api, data.course, "lesson_00000000-0000-4000-8000-000000000102", signal());
   assert.equal(confirmed.enrollment.percent, 0); assert.equal(confirmed.modules[0].lessons[0].completed, false);
   assert.deepEqual(calls, ["GET", "POST", "GET"]);
 });
@@ -38,11 +38,11 @@ test("tool route allowlist rejects cross-origin, other verbs and arbitrary file 
 });
 test("content preserves real article/chapters and scopes protected resources to this lesson", async () => {
   const response = content({ article: "Article body", resources: [{ id: 1, name: "Document", href: `${base}/file?resource=1` }, { id: 2, name: "Source", href: "https://publisher.invalid/resource" }], interactions: [{ id: "chapter-1", kind: "chapter", startMs: 12500, payload: { title: "Chapter" } }, { kind: "hotspot" }] });
-  const result = await fetchLessonContent(apiWith(async (_, options) => { assert.equal(options.headers.Authorization, "Bearer unit-token"); return Response.json(response); }), "odoo_1", "odoo_slide_2", signal());
+  const result = await fetchLessonContent(apiWith(async (_, options) => { assert.equal(options.headers.Authorization, "Bearer unit-token"); return Response.json(response); }), "course_00000000-0000-4000-8000-000000000001", "lesson_00000000-0000-4000-8000-000000000102", signal());
   assert.equal(result.article, response.article); assert.deepEqual(result.chapters, [{ id: "chapter-1", title: "Chapter", seconds: 12.5 }]);
   assert.equal(result.resources[0].file, true); assert.equal(result.resources[1].file, false);
-  for (const href of ["javascript:alert(1)", "http://publisher.invalid/file", "//publisher.invalid/file", "https://user:pass@publisher.invalid/file", `${origin}/other`, base.replace("slide_2", "slide_3") + "/file?resource=1"]) assert.throws(() => resourceHref(href, base));
-  assert.throws(() => lessonBase("odoo_1/..", "odoo_slide_2"));
+  for (const href of ["javascript:alert(1)", "http://publisher.invalid/file", "//publisher.invalid/file", "https://user:pass@publisher.invalid/file", `${origin}/other`, base.replace("000000000102", "000000000103") + "/file?resource=1"]) assert.throws(() => resourceHref(href, base));
+  assert.throws(() => lessonBase("course_00000000-0000-4000-8000-000000000001/..", "lesson_00000000-0000-4000-8000-000000000102"));
 });
 test("protected files use Bearer without browser identity and never forward it to resource hosts", async () => {
   let calls = 0;
@@ -93,10 +93,10 @@ test("captions preserve fractional timings and forum uses only server moderation
 });
 test("assessment parsing scopes image/video endpoints and strips answer keys", () => {
   const value = definition(); value.questions[0].correct = [1];
-  const parsed = parseLessonContent(content({ assessment: value }), "odoo_1", "odoo_slide_2").assessment;
+  const parsed = parseLessonContent(content({ assessment: value }), "course_00000000-0000-4000-8000-000000000001", "lesson_00000000-0000-4000-8000-000000000102").assessment;
   assert.equal(parsed.questions[0].correct, undefined);
-  for (const changes of [{ imageUrl: "/api/academy/odoo/lessons/odoo_2/odoo_slide_1/file" }, { videoEndpoint: "/api/academy/learner/courses/odoo_2/lessons/odoo_slide_1/playback" }]) {
-    const bad = definition(); Object.assign(bad.questions[0], changes); assert.throws(() => parseLessonContent(content({ assessment: bad }), "odoo_1", "odoo_slide_2"));
+  for (const changes of [{ imageUrl: "/api/academy/learner/courses/course_00000000-0000-4000-8000-000000000002/lessons/lesson_00000000-0000-4000-8000-000000000101/file" }, { videoEndpoint: "/api/academy/learner/courses/course_00000000-0000-4000-8000-000000000002/lessons/lesson_00000000-0000-4000-8000-000000000101/playback" }]) {
+    const bad = definition(); Object.assign(bad.questions[0], changes); assert.throws(() => parseLessonContent(content({ assessment: bad }), "course_00000000-0000-4000-8000-000000000001", "lesson_00000000-0000-4000-8000-000000000102"));
   }
 });
 test("all six assessment inputs validate completeness without grading", () => {
@@ -110,7 +110,7 @@ test("all six assessment inputs validate completeness without grading", () => {
   assert.equal(answerComplete({ ...q, kind: "tap_image" }, { questionId: 1, point: { x: NaN, y: 1.1 } }), false);
 });
 test("uncertain quiz submission retries the identical versioned body, never local grading", async () => {
-  const assessment = parseLessonContent(content({ assessment: definition() }), "odoo_1", "odoo_slide_2").assessment;
+  const assessment = parseLessonContent(content({ assessment: definition() }), "course_00000000-0000-4000-8000-000000000001", "lesson_00000000-0000-4000-8000-000000000102").assessment;
   const answers = { 1: { questionId: 1, answerIds: [1] } }, submission = quizSubmission(assessment, answers, key);
   answers[1].answerIds[0] = 2;
   const bodies = [], api = apiWith(async (_, options) => { bodies.push(JSON.parse(options.body)); if (bodies.length === 1) throw Error("unknown outcome"); return Response.json(outcome); });

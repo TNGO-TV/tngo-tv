@@ -27,10 +27,6 @@ export async function GET(request: Request) {
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
-    if (error instanceof InstructorApplicationError && error.field === "odoo") {
-      return apiError("APPLICATION_UNAVAILABLE", error.message, 503);
-    }
-
     return apiError("APPLICATION_UNAVAILABLE", "Try again.", 503);
   }
 }
@@ -45,10 +41,9 @@ export async function POST(request: Request) {
     return Response.json(result, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     if (error instanceof InstructorApplicationError) {
-      const status = error.field === "odoo" ? 503 : 400;
       return Response.json(
-        { error: error.field === "odoo" ? "APPLICATION_UNAVAILABLE" : "INVALID", field: error.field, message: error.message },
-        { status, headers: { "cache-control": "no-store" } },
+        { error: "INVALID", field: error.field, message: error.message },
+        { status: 400, headers: { "cache-control": "no-store" } },
       );
     }
 

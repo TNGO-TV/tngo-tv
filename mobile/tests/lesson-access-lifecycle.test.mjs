@@ -40,13 +40,13 @@ const all = (node) => !node || typeof node !== "object" ? [] : Array.isArray(nod
 const find = (tree, predicate) => all(tree).find(predicate);
 const settle = () => new Promise(setImmediate);
 const assessment = { revision: "a".repeat(64), policy: { passMark: 80, maxAttempts: 3 }, questions: [{ id: 1, title: "Safe direction", kind: "single", answers: [{ id: 1, title: "Downrange" }] }] };
-const lesson = { id: "odoo_slide_2", title: "Range lesson", description: "", type: "quiz", available: true, playable: false, completed: false };
-const initial = { course: { id: "odoo_1", title: "Range course", modules: [{ id: "module_1", title: "Safety", lessons: [lesson] }], enrollment: { id: "enrollment_1", status: "active", percent: 0 } }, lesson, manifest: null };
+const lesson = { id: "lesson_00000000-0000-4000-8000-000000000102", title: "Range lesson", description: "", type: "quiz", available: true, playable: false, completed: false };
+const initial = { course: { id: "course_00000000-0000-4000-8000-000000000001", title: "Range course", modules: [{ id: "module_1", title: "Safety", lessons: [lesson] }], enrollment: { id: "enrollment_1", status: "active", percent: 0 } }, lesson, manifest: null };
 const payload = () => ({ course: { ...initial.course, modules: [{ id: "module_1", title: "Safety", lessons: [{ id: lesson.id, title: lesson.title, lessonType: lesson.type, progress: { status: "not_started" } }] }] }, enrollment: { id: "enrollment_1", status: "active", progressPercent: 0 } });
 async function screen(type = "quiz", currentState = "active") {
   const scheduler = hooks(); let focus, listener, delayed = false, status = 200, changedType = false;
   const calls = [], releases = [], completions = [];
-  const api = createTransport("https://tngotv.com", async () => "local-session-fixture", async (url, options) => {
+  const api = createTransport("https://tngo.tv", async () => "local-session-fixture", async (url, options) => {
     calls.push({ path: url.pathname, method: options.method, signal: options.signal });
     const data = payload(); data.course.modules[0].lessons[0].lessonType = type; if (changedType) data.course.modules[0].lessons[0].lessonType = "article";
     const response = Response.json(status === 200 ? data : { error: "NOT_FOUND" }, { status });
@@ -180,7 +180,7 @@ test("checkpoint video reauthorizes its own lesson on return instead of reusing 
     loadLesson: async () => { calls++; if (denied) throw new AppError("NOT_FOUND"); return { manifest: `https://stream.mux.com/lesson${calls}.m3u8` }; },
     Player: "Player", ToolError: "ToolError", ActivityIndicator: "ActivityIndicator",
   }, ["Checkpoint"]);
-  const props = { api: {}, courseId: "odoo_1", question: { videoLessonId: "odoo_slide_3", timestampMs: 1000 }, reached: false, onReached() {}, preview: false };
+  const props = { api: {}, courseId: "course_00000000-0000-4000-8000-000000000001", question: { videoLessonId: "lesson_00000000-0000-4000-8000-000000000103", timestampMs: 1000 }, reached: false, onReached() {}, preview: false };
   const render = () => scheduler.render(Checkpoint, props);
   render(); assert.equal(typeof focus, "function"); const leave = focus(); await settle();
   const first = render().props.manifest;

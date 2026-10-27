@@ -593,35 +593,35 @@
     {
       "version": "6",
       "when": 1792792800008,
-      "tag": "0100_beta_access",
+      "tag": "0100_invitations",
       "breakpoints": true,
       "idx": 84
     },
     {
       "version": "6",
       "when": 1792792800009,
-      "tag": "0101_beta_delivery",
+      "tag": "0101_invitation_delivery",
       "breakpoints": true,
       "idx": 85
     },
     {
       "version": "6",
       "when": 1792792800010,
-      "tag": "0102_beta_feedback",
+      "tag": "0102_member_feedback",
       "breakpoints": true,
       "idx": 86
     },
     {
       "version": "6",
       "when": 1792792800011,
-      "tag": "0103_beta_accounts",
+      "tag": "0103_member_accounts",
       "breakpoints": true,
       "idx": 87
     },
     {
       "version": "6",
       "when": 1792792800012,
-      "tag": "0104_beta_funnel",
+      "tag": "0104_funnel",
       "breakpoints": true,
       "idx": 88
     },
@@ -663,7 +663,7 @@
     {
       "version": "6",
       "when": 1792792800018,
-      "tag": "0113_creator_beta_onboarding",
+      "tag": "0113_creator_onboarding",
       "breakpoints": true,
       "idx": 94
     },

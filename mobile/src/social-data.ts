@@ -209,8 +209,7 @@ export function parseSocialProfilePage(value: unknown) {
         slug,
         title: bounded(c.title, 200),
         cover:
-          cover === `/api/academy/covers/${slug}` ||
-          cover === `/api/academy/covers/odoo/${id}`
+          cover === `/api/academy/covers/${slug}`
             ? siteImage(cover)
             : null,
       };

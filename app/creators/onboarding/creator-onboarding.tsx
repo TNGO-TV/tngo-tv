@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import {useRef,useState,type FormEvent} from "react";
-import {CREATOR_BETA_STEPS,EMPTY_CREATOR_APPLICATION,normalizeCreatorApplication,validateCreatorApplication,type CreatorApplication,type CreatorApplicationErrors,type CreatorBetaStep} from "../../../lib/domain/creator-beta-onboarding";
+import {CREATOR_BETA_STEPS,EMPTY_CREATOR_APPLICATION,normalizeCreatorApplication,validateCreatorApplication,type CreatorApplication,type CreatorApplicationErrors,type CreatorStep} from "../../../lib/domain/creator-onboarding";
 const labels={profile:"Profile",channel:"Channel",payouts:"Payouts",review:"Review"};
-export function CreatorOnboarding({initialStep}:{initialStep:CreatorBetaStep}) {
+export function CreatorOnboarding({initialStep}:{initialStep:CreatorStep}) {
   const [step,setStep]=useState(initialStep);
   const [values,setValues]=useState<CreatorApplication>({...EMPTY_CREATOR_APPLICATION});
   const [errors,setErrors]=useState<CreatorApplicationErrors>({});
@@ -14,7 +14,7 @@ export function CreatorOnboarding({initialStep}:{initialStep:CreatorBetaStep}) {
   const [signIn,setSignIn]=useState(false);
   const key=useRef("");const heading=useRef<HTMLHeadingElement>(null);
   const index=CREATOR_BETA_STEPS.indexOf(step);
-  function go(next:CreatorBetaStep){setStep(next);setFailure("");requestAnimationFrame(()=>heading.current?.focus());}
+  function go(next:CreatorStep){setStep(next);setFailure("");requestAnimationFrame(()=>heading.current?.focus());}
   function change(name:keyof CreatorApplication,value:string){setValues(current=>({...current,[name]:value}));setErrors(current=>({...current,[name]:undefined}));key.current="";}
   function field(name:keyof CreatorApplication,label:string,maxLength:number,multiline=false){
     const props={name,maxLength,value:values[name],disabled:busy,"aria-invalid":Boolean(errors[name]),"aria-describedby":errors[name]?`creator-${name}-error`:undefined,onChange:(event:{target:{value:string}})=>change(name,event.target.value)};
@@ -36,9 +36,9 @@ export function CreatorOnboarding({initialStep}:{initialStep:CreatorBetaStep}) {
     }catch(error){setFailure(error instanceof Error?error.message:"Try again");}finally{setBusy(false);}
   }
   if(done)return <section className="creatorOnboardingCard"><h1>Sent</h1><Link className="creatorPrimary" href="/creators">Done</Link></section>;
-  return <section className="creatorOnboardingCard creatorBetaOnboarding"><h1 id="creator-onboarding-title" ref={heading} tabIndex={-1}>{labels[step]}</h1>
+  return <section className="creatorOnboardingCard creatorOnboarding"><h1 id="creator-onboarding-title" ref={heading} tabIndex={-1}>{labels[step]}</h1>
     <div className="creatorOnboardingLayout"><aside><ol className="creatorStepList"><li>✓ 1 Account</li>{CREATOR_BETA_STEPS.map((item,position)=><li key={item} aria-current={item===step?"step":undefined}><button type="button" disabled={busy||position>index} onClick={()=>go(item)}>{position<index?"✓ ":""}{position+2} {labels[item]}</button></li>)}</ol><div className="creatorPhoneProgress"><span>{index+2} / 5 · {labels[step]}</span><progress max={5} value={index+2}/></div></aside>
-    <form onSubmit={event=>void next(event)} noValidate aria-labelledby="creator-onboarding-title" className="creatorBetaForm">
+    <form onSubmit={event=>void next(event)} noValidate aria-labelledby="creator-onboarding-title" className="creatorForm">
       {step==="profile"&&<>{field("displayName","Display name",100)}{field("handle","Username",60)}{field("country","Country",100)}</>}
       {step==="channel"&&<>{field("channelName","Channel name",100)}{field("about","About",600,true)}{field("website","Website",300)}</>}
       {step==="payouts"&&<>{field("payoutCountry","Country",100)}{field("accountHolder","Account holder",160)}{field("bankAccount","Bank account",200)}{field("taxInformation","Tax information",500)}</>}

@@ -50,7 +50,7 @@ test('empty same-brand Films rail keeps Figma placecards (not hide-empty stub)',
  const {default:Page}=await page(film,{more:[]});const html=renderToStaticMarkup(await Page(props));
  assert.match(html,/aria-label="Films"/);assert.match(html,/data-placecards="true"/);
  assert.equal((html.match(/data-placecard="true"/g)||[]).length,3);
- assert.doesNotMatch(html,/16:9 · 1920×1080/);assert.match(html,/wxEmptyMark/);
+ assert.equal((html.match(/data-placeholder-kind="film"/g)||[]).length,3);assert.doesNotMatch(html,/wxEmptyMark/);
  assert.doesNotMatch(html,/<strong class="wxTitle">Title<\/strong>/);assert.match(html,/data-actions="Approved film &amp; story"/);
 });
 test('private, unknown and ineligible films have no metadata or player',async()=>{

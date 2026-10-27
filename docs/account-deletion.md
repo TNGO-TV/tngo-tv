@@ -12,11 +12,11 @@ Notification API booleans: `email`, `follow`, `reply`, `upload`, `course`, `comm
 
 ## Deletion flow
 
-The signed-in user types DELETE in `/account/settings`. The same-origin, account-bound request records a durable deletion request, disables the social profile, revokes organization/channel access and TV devices, and then calls Clerk `users.deleteUser` with the existing server binding. Provider failure leaves the account disabled and the request pending. The authentication boundary rejects raw or anonymised deletion tombstones even with BETA_GATE off. A deleted Clerk user is treated as signed out on public pages, rather than trapping the browser on a provider error.
+The signed-in user types DELETE in `/account/settings`. The same-origin, account-bound request records a durable deletion request, disables the social profile, revokes organization/channel access and TV devices, and then calls Clerk `users.deleteUser` with the existing server binding. Provider failure leaves the account disabled and the request pending. The authentication boundary rejects raw or anonymised deletion tombstones even with INVITATION_GATE_REMOVED off. A deleted Clerk user is treated as signed out on public pages, rather than trapping the browser on a provider error.
 
 The first request sets `purge_after` to request time + 30 days; retries do not extend it. `runAccountPurgeBatch(db,bucket,deleteClerk)` retries up to ten missing Clerk acknowledgements and processes up to ten due purges. A Clerk 404 acknowledges a previously deleted user, including a lost earlier acknowledgement. No service, cron, production setting, deploy or cleanup workflow is changed here.
 
-The owner can POST `/api/studio/beta/purge` with their verified browser session and matching Origin. Dot can wire `runAccountPurgeBatch` into the existing approved daily scheduler after review. Keep the existing Clerk server binding; no owner browser session or new scheduler credential is needed for a direct server call.
+The owner can POST `/api/studio/invitations/purge` with their verified browser session and matching Origin. Dot can wire `runAccountPurgeBatch` into the existing approved daily scheduler after review. Keep the existing Clerk server binding; no owner browser session or new scheduler credential is needed for a direct server call.
 
 ## Purge coverage and truthful completion
 
@@ -28,7 +28,7 @@ Before claiming completion, the job scans remaining identity columns and JSON/sn
 
 Needs from thread 2: erasure/redaction hooks for shared channel memberships, invitation/audit attribution and creator/brand publication records, preserving other people's rights and assets.
 
-Needs from thread 3: erasure/redaction hooks for instructor-owned courses/shared interactions and any legacy immutable commerce/Odoo snapshots. Never erase another learner's entitlements. Existing external newsletter/commerce references also remain pending until their owning service acknowledges erasure. No live Odoo change is made by this thread.
+Needs from thread 3: erasure/redaction hooks for instructor-owned courses/shared interactions and any legacy immutable commerce snapshots. Never erase another learner's entitlements. Existing external newsletter/commerce references also remain pending until their owning service acknowledges erasure.
 
 ## Export
 

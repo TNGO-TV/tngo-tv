@@ -46,7 +46,9 @@ const RowHeading = ({ title, href, children }) =>
   );
 const FilmPlayer = () =>
   React.createElement("div", { "data-review-player": true });
+const placecard = await load("app/home-sections/placecard.tsx", { FilmPlayer, ...(await loadTs("lib/domain/media-placeholders.ts")) });
 const ui = await load("app/news/news-ui.tsx", {
+  ...placecard,
   ...news,
   ...images,
   RowHeading,
@@ -55,7 +57,7 @@ const ui = await load("app/news/news-ui.tsx", {
 });
 const { HomeNewsSection } = await load(
   "app/home-sections/home-news-section.tsx",
-  { ...home, RowHeading },
+  { ...placecard, ...home, RowHeading },
 );
 const article = {
   slug: "monday-muse-2026-10-12",
@@ -79,23 +81,15 @@ const story = (id) => ({
   image: "/photo.jpg",
   alt: "Photo",
 });
-test("empty News renders no rows, tiles, skeletons or sponsor", () => {
-  assert.equal(
-    render(
-      React.createElement(HomeNewsSection, { feed: home.emptyHomeNewsFeed() }),
-    ),
-    "",
+test("empty News is never hidden: every Figma slot shows its labeled placeholder", () => {
+  const html = render(
+    React.createElement(HomeNewsSection, { feed: home.emptyHomeNewsFeed() }),
   );
-  assert.equal(
-    render(
-      React.createElement(ui.NewsCards, {
-        articles: [],
-        count: 3,
-        sizes: "100vw",
-      }),
-    ),
-    "",
-  );
+  for (const id of ['id="news"', 'id="feature"', 'id="sport"', 'id="brand-spotlight"', 'id="industry-watch"'])
+    assert.ok(html.includes(id), id);
+  assert.ok((html.match(/data-placeholder-kind="image"/g) || []).length >= 8);
+  assert.match(html, /data-placeholder-kind="image"/);
+  assert.doesNotMatch(html, /layout test|sample|demo/i);
   assert.equal(
     render(React.createElement(ui.NewsTile, { article: null, sizes: "100vw" })),
     "",
@@ -120,7 +114,7 @@ test("News feature has four distinct latest stories; rows follow Sport, Spotligh
   for (const id of ["feature", "sport", "brand-spotlight", "industry-watch"])
     assert.ok(html.includes('href="/news#' + id + '"'));
   assert.match(html, /ShotBonus/);
-  assert.doesNotMatch(html, /isEmpty|Placeholder|1920×1080/);
+  assert.doesNotMatch(html, /isEmpty|Placeholder/);
 });
 test("Article renders date, body formatting and only real related cards", () => {
   const html = render(
@@ -217,11 +211,13 @@ test("native phone gutters and full tile swipe use Foundations typography and tw
 });
 
 const { NewsIndexSection } = await load("app/news/news-index.tsx", {
+  ...placecard,
   ...home,
   RowHeading,
 });
 const calendarDomain = await loadTs("lib/domain/calendar.ts", await loadTs("lib/domain/home-editorial.ts"));
 const { CalendarSection } = await load("app/calendar/calendar-ui.tsx", {
+  ...placecard,
   ...calendarDomain,
   RowHeading,
   CalendarMonthFocus: () => null,
@@ -238,7 +234,8 @@ test("/news empty feed keeps Figma placecard structure and ShotBonus on Sport", 
   assert.match(html, /ShotBonus/);
   assert.match(html, /edPlacecard/);
   assert.equal((html.match(/edPlacecard/g) || []).length >= 8, true);
-  assert.doesNotMatch(html, /1920×1080|layout test/i);
+  assert.match(html, /data-placeholder-kind="image"/);
+  assert.doesNotMatch(html, /layout test|sample|demo/i);
 });
 test("/calendar empty with placecards keeps feature slot and eight event rows", () => {
   const html = render(
@@ -254,9 +251,9 @@ test("/calendar empty with placecards keeps feature slot and eight event rows", 
   assert.match(html, /edPlacecard/);
   assert.equal((html.match(/edEventRowPlacecard/g) || []).length, 8);
 });
-test("homepage CalendarSection still hides when empty without placecards", () => {
-  assert.equal(
-    render(React.createElement(CalendarSection, { events: [] })),
-    "",
-  );
+test("homepage CalendarSection is never hidden: empty keeps its labeled placeholders", () => {
+  const html = render(React.createElement(CalendarSection, { events: [] }));
+  assert.match(html, /id="sporting-calendar"/);
+  assert.match(html, /data-placeholder-kind="image"/);
+  assert.match(html, />Title</);
 });

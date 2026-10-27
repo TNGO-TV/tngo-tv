@@ -12,4 +12,4 @@ Existing bidirectional blocks, atomic posting/comment limits and the Social age 
 
 Migration: `0140_social_moderation_warnings.sql`, registered in the Drizzle journal. Migration rehearsal preserves historical completeness/order/uniqueness and accepts the owner's deliberately gapped 0100–0159 night-run ranges. Fresh and populated-upgrade integrity checks pass. Supporting migration-order tests must merge with the first night-run schema change and are duplicated identically in D/E until then.
 
-OWNER TO CONFIRM: Account warning, Acknowledge, Warning, Account unavailable. No production, workflow, secret or Odoo changes.
+OWNER TO CONFIRM: Account warning, Acknowledge, Warning, Account unavailable. No production, workflow or secret changes.

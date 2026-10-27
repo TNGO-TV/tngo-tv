@@ -7,8 +7,7 @@ import "./studio-navigation.css";
 const areas = [
   { label: "Overview", href: "/studio", paths: [] },
   { label: "Templates", href: "/studio/templates", paths: ["templates"] },
-  { label: "Odoo", href: "/studio/odoo", paths: ["odoo"] },
-  { label: "Commerce", href: "/studio/commerce", paths: ["commerce", "merchandise"] },
+  { label: "Commerce", href: "/studio/commerce", paths: ["commerce"] },
   { label: "Homepage", href: "/studio/homepage", paths: ["homepage"] },
   { label: "News", href: "/studio/news", paths: ["news", "calendar"] },
   { label: "Brands", href: "/studio/brands", paths: ["brands", "hardy", "enquiries"] },
@@ -23,7 +22,6 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
   News: [{label:"News",href:"/studio/news"},{label:"Sporting calendar",href:"/studio/calendar"}],
   Commerce: [
     { label: "Commerce workspace", href: "/studio/commerce" },
-    { label: "Refunds & credits", href: "/studio/merchandise" },
   ],
   Brands: [
     { label: "Brand workspaces", href: "/studio/brands" },
@@ -42,7 +40,7 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
     { label: "Direct stream", href: "/studio/schema/direct-stream" },
   ],
   Access: [
-    {label:"Beta access",href:"/studio/beta"},
+    {label:"Invitations",href:"/studio/invitations"},
     { label: "Channel permissions", href: "/studio/channel-access" },
     { label: "Brand access", href: "/studio/brand-access" },
     { label: "Accounts", href: "/studio/accounts" },

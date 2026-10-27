@@ -271,7 +271,6 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
             </button>
           ))}
         </nav>
-        <Link href="/course-studio/bookings">Booking history &amp; data usage ↗</Link>
         <Link href="/studio/academy-layout">Academy banners & media templates ↗</Link><div className="csRailFoot"><i /> Private workspace<br /><small>Nothing publishes automatically.</small></div>
       </aside>
 
@@ -421,7 +420,7 @@ function Review({ selected, modules, lessons, isOwner, commerce, perform, workin
     && selected.commerce.priceMinor === selected.priceMinor;
   const submit = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const form = new FormData(event.currentTarget); await perform("submit", `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/submit`, { expectedVersion: selected.version, rightsConfirmed: form.get("rightsConfirmed") === "on" }, "The exact course snapshot is now awaiting TNGO owner review."); };
   return <div className="csReviewGrid"><section className="csPanel"><header><div><p>RELEASE READINESS</p><h2>{selected.title}</h2></div><i className={`csPill ${selected.status}`}>{human(selected.status)}</i></header>{checks.map(([label, pass]) => <div className={`csCheckRow ${pass ? "pass" : ""}`} key={label}><span>{label}</span><b>{pass ? "READY" : "NEEDED"}</b></div>)}
-    <div className="csCommerce"><b>STRIPE TEST CHECKOUT</b><span>{selected.accessModel === "free" ? "Not required for this free course" : exactTestCheckout ? "Active for this exact course price" : commerce.paidPublicationEnabled ? "Ready for owner activation" : "Test credentials or webhook switch required"}</span><p>Test mode only. It uses Stripe-hosted checkout and cannot make a real charge. Course publication and checkout activation remain separate owner decisions.</p>
+    <div className="csCommerce"><b>STRIPE CHECKOUT</b><span>{selected.accessModel === "free" ? "Not required for this free course" : exactTestCheckout ? "Active for this exact course price" : commerce.paidPublicationEnabled ? "Ready for owner activation" : "Stripe credentials or webhook switch required"}</span><p>Stripe-hosted checkout. Course publication and checkout activation remain separate owner decisions.</p>
       {isOwner && selected.accessModel === "paid" && selected.commerce?.status === "active" && <button className="quiet" type="button" disabled={Boolean(working)} onClick={() => void perform(`commerce-${selected.id}`, `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/commerce`, { action: "suspend", expectedCourseVersion: selected.version, expectedCommerceVersion: selected.commerce?.version ?? null }, "Stripe test checkout is suspended for this course.")}>Suspend test checkout</button>}
       {isOwner && selected.accessModel === "paid" && selected.commerce?.status !== "active" && <button type="button" disabled={Boolean(working) || !commerce.paidPublicationEnabled} onClick={() => void perform(`commerce-${selected.id}`, `/api/academy-studio/courses/${encodeURIComponent(selected.id)}/commerce`, { action: "activate", expectedCourseVersion: selected.version, expectedCommerceVersion: selected.commerce?.version ?? null }, "Stripe test checkout is active for this exact USD course price.")}>Activate test checkout</button>}
     </div>

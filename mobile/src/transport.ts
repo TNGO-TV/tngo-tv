@@ -90,7 +90,7 @@ export async function readLessonFile(
 }
 export function isLessonFilePath(path: string) {
   const match =
-    /^\/api\/academy\/odoo\/lessons\/([^/?]+)\/([^/?]+)\/file(?:\?resource=([^&#]+))?$/.exec(
+    /^\/api\/academy\/learner\/courses\/([^/?]+)\/lessons\/([^/?]+)\/file(?:\?resource=([^&#]+))?$/.exec(
       path,
     );
   return (
@@ -163,7 +163,7 @@ export function createTransport(
             options.body !== undefined ||
             options.auth === "optional")) ||
         (options.body instanceof FormData &&
-          (path !== "/api/beta/feedback" || options.auth === "optional")) ||
+          (path !== "/api/feedback" || options.auth === "optional")) ||
         (options.body instanceof Uint8Array &&
           (path !== "/api/social/images" ||
             options.body.byteLength > 12 * 1024 * 1024 ||
@@ -274,16 +274,16 @@ export function createTransport(
 
 /** Exact shared website routes. Never add browser identity/origin headers to native requests. */
 export function allowedPath(path: string, write = false, method = "POST") {
-  if (path === "/api/beta/access") return !write;
-  if (path === "/api/beta/feedback") return write && method === "POST";
+  if (path === "/api/feedback") return write && method === "POST";
   if (path.startsWith("/api/social/"))
     return socialPathAllowed(path, write, method);
   if (/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path)) return true;
   if (/^\/api\/v1\/watch\/[A-Za-z0-9_-]{1,80}\/actions$/.test(path))
     return !write || method === "PUT";
-  if (path === "/api/academy/odoo/progress") return write && method === "POST";
+  const progress = /^\/api\/academy\/learner\/courses\/([^/]+)\/progress$/.exec(path);
+  if (progress) return write && method === "POST" && isCourseId(progress[1]);
   const tool =
-    /^\/api\/academy\/odoo\/lessons\/([^/]+)\/([^/]+)\/(content|notes|captions|forum)$/.exec(
+    /^\/api\/academy\/learner\/courses\/([^/]+)\/lessons\/([^/]+)\/(content|notes|captions|forum)$/.exec(
       path,
     );
   if (tool)
@@ -313,7 +313,6 @@ export function allowedPath(path: string, write = false, method = "POST") {
   return [
     /^\/api\/v1\/channels\/founding-brands$/,
     /^\/api\/v1\/news$/,
-    /^\/api\/academy\/odoo\/catalog$/,
     /^\/api\/academy\/learner\/courses\/[A-Za-z0-9_-]{1,200}(\/lessons\/[A-Za-z0-9_-]{1,200}\/playback)?$/,
   ].some((pattern) => pattern.test(path));
 }

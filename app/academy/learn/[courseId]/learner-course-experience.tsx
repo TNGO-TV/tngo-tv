@@ -255,33 +255,33 @@ export function LearnerCourseExperience({
   const lessonNumber = lessons.findIndex((lesson) => lesson.id === selectedLesson?.id) + 1;
 
   return (
-    <div className="academyLessonBeta">
-      <section className="betaCourseContext">
-        <nav className="betaBreadcrumbs" aria-label="Breadcrumb">
+    <div className="academyLessonInvitation">
+      <section className="invitationCourseContext">
+        <nav className="invitationBreadcrumbs" aria-label="Breadcrumb">
           <Link href="/academy">Academy</Link><span>/</span>
           <Link href="/academy/library">My learning</Link><span>/</span>
           <span>{payload.course.title}</span>
         </nav>
-        <div className="betaCourseHeading">
+        <div className="invitationCourseHeading">
           <div><p>{payload.course.academyChannelName}{payload.course.level && ` / ${humanize(payload.course.level)}`}</p><h1>{payload.course.title}</h1></div>
-          <div className="betaCourseLinks">
+          <div className="invitationCourseLinks">
             <Link href={`/academy/courses/${encodeURIComponent(payload.course.slug)}`}>Details</Link>
-            <Link className="betaSecondaryAction" href="/academy/library"><LessonIcon name="book-open" />My learning</Link>
+            <Link className="invitationSecondaryAction" href="/academy/library"><LessonIcon name="book-open" />My learning</Link>
           </div>
         </div>
       </section>
       {selectedLesson ? (
-        <section className="betaLessonGrid">
-          <article className="academyLessonPane betaLessonContent">
+        <section className="invitationLessonGrid">
+          <article className="academyLessonPane invitationLessonContent">
             {selectedLesson.lessonType === "article" ? (
               selectedLesson.articleBody ? (
                 <div className="academyArticleBody">{selectedLesson.articleBody}</div>
-              ) : <div className="betaLessonUnavailable"><h2>Article unavailable</h2></div>
+              ) : <div className="invitationLessonUnavailable"><h2>Article unavailable</h2></div>
             ) : selectedLesson.lessonType === "video" ? (
               <CourseVideo key={selectedLesson.id} onReady={() => setPlayableLessonId(selectedLesson.id)} title={selectedLesson.title} resumeEndpoint={`/api/academy/learner/courses/${encodeURIComponent(payload.course.id)}/lessons/${encodeURIComponent(selectedLesson.id)}/resume`} endpoint={`/api/academy/learner/courses/${encodeURIComponent(payload.course.id)}/lessons/${encodeURIComponent(selectedLesson.id)}/playback`} />
-            ) : <div className="betaLessonUnavailable"><h2>Lesson format unavailable</h2></div>}
+            ) : <div className="invitationLessonUnavailable"><h2>Lesson format unavailable</h2></div>}
 
-            <div className="betaLessonHeading">
+            <div className="invitationLessonHeading">
               <div><p>LESSON {String(lessonNumber).padStart(2, "0")} OF {String(lessons.length).padStart(2, "0")}</p><h2>{selectedLesson.title}</h2></div>
               {((selectedLesson.lessonType === "article" && selectedLesson.articleBody) || (selectedLesson.lessonType === "video" && playableLessonId === selectedLesson.id)) && (
                 <LessonProgressControls key={selectedLesson.id + ":" + selectedLesson.progress.version} courseId={payload.course.id} enrollmentStatus={payload.enrollment.status} lesson={selectedLesson} onSaved={progressSaved} onRefresh={async () => {
@@ -291,7 +291,7 @@ export function LearnerCourseExperience({
                 }} />
               )}
             </div>
-            <div className="betaLessonTabs" role="tablist" aria-label="Lesson details">
+            <div className="invitationLessonTabs" role="tablist" aria-label="Lesson details">
               {([["overview", "Overview"], ["notes", "My notes"], ["transcript", "Transcript"]] as const).map(([key, label], index, tabs) => (
                 <button type="button" key={key} id={`lesson-tab-${key}`} role="tab" aria-selected={tab === key} aria-controls={`lesson-panel-${key}`} tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)} onKeyDown={(event) => {
                   const nextIndex = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
@@ -299,48 +299,48 @@ export function LearnerCourseExperience({
                 }}>{label}</button>
               ))}
             </div>
-            <section className="betaLessonDetail" id="lesson-panel-overview" role="tabpanel" aria-labelledby="lesson-tab-overview" tabIndex={0} hidden={tab !== "overview"}>
+            <section className="invitationLessonDetail" id="lesson-panel-overview" role="tabpanel" aria-labelledby="lesson-tab-overview" tabIndex={0} hidden={tab !== "overview"}>
               {(selectedLesson.description || payload.course.shortDescription) && <p>{selectedLesson.description || payload.course.shortDescription}</p>}
-              {payload.course.instructorName && <div className="betaInstructor"><h3>{payload.course.instructorName}</h3></div>}
+              {payload.course.instructorName && <div className="invitationInstructor"><h3>{payload.course.instructorName}</h3></div>}
             </section>
-            <section className="betaLessonDetail" id="lesson-panel-notes" role="tabpanel" aria-labelledby="lesson-tab-notes" tabIndex={0} hidden={tab !== "notes"}>
+            <section className="invitationLessonDetail" id="lesson-panel-notes" role="tabpanel" aria-labelledby="lesson-tab-notes" tabIndex={0} hidden={tab !== "notes"}>
               <LessonNotes key={`${courseId}:${selectedLesson.id}`} courseId={courseId} lessonId={selectedLesson.id} onDirtyChange={setNotesDirty} />
             </section>
-            <section className="betaLessonDetail" id="lesson-panel-transcript" role="tabpanel" aria-labelledby="lesson-tab-transcript" tabIndex={0} hidden={tab !== "transcript"}>
+            <section className="invitationLessonDetail" id="lesson-panel-transcript" role="tabpanel" aria-labelledby="lesson-tab-transcript" tabIndex={0} hidden={tab !== "transcript"}>
             </section>
-            <div className="betaNextLesson">
+            <div className="invitationNextLesson">
               {nextLesson && <div><h3>{nextLesson.title}</h3></div>}
-              {nextLesson ? <button type="button" className="betaSecondaryAction" onClick={() => selectLesson(nextLesson.id)}>Next lesson</button> : <Link className="betaSecondaryAction" href="/academy/library">My learning</Link>}
+              {nextLesson ? <button type="button" className="invitationSecondaryAction" onClick={() => selectLesson(nextLesson.id)}>Next lesson</button> : <Link className="invitationSecondaryAction" href="/academy/library">My learning</Link>}
             </div>
           </article>
-          <aside className="academyLearnOutline betaCourseSidebar" aria-label="Your course">
-            <div className="betaCurriculum">
+          <aside className="academyLearnOutline invitationCourseSidebar" aria-label="Your course">
+            <div className="invitationCurriculum">
               <header><h2>Your course</h2><p>{lessons.length} lessons{payload.course.estimatedDurationMinutes ? ` · ${payload.course.estimatedDurationMinutes} min` : ""}{payload.course.level ? ` · ${humanize(payload.course.level)}` : ""}</p>
                 <progress value={completedCount} max={Math.max(1, lessons.length)} aria-label="Completed lessons" />
                 <small aria-live="polite">{completedCount} of {lessons.length} lessons complete</small>
               </header>
               <nav aria-label="Course lessons">
-                {payload.course.modules.map((moduleRecord) => <section key={moduleRecord.id} className="betaModule">
+                {payload.course.modules.map((moduleRecord) => <section key={moduleRecord.id} className="invitationModule">
                   {payload.course.modules.length > 1 && <h3>{moduleRecord.title}</h3>}
                   <ol>{moduleRecord.lessons.map((lesson) => {
                     const number = lessons.findIndex((item) => item.id === lesson.id) + 1;
                     const completed = lesson.progress.status === "completed";
                     return <li key={lesson.id}><button type="button" aria-current={lesson.id === selectedLesson.id ? "step" : undefined} onClick={() => selectLesson(lesson.id)}>
-                      <span className={`betaLessonNumber ${completed ? "isComplete" : ""}`} aria-hidden="true">{completed ? <LessonIcon name="check" /> : String(number).padStart(2, "0")}</span>
+                      <span className={`invitationLessonNumber ${completed ? "isComplete" : ""}`} aria-hidden="true">{completed ? <LessonIcon name="check" /> : String(number).padStart(2, "0")}</span>
                       <span><b>{lesson.title}</b><small>{formatLessonDuration(lesson.durationMs) || humanize(lesson.lessonType)}{lesson.id === selectedLesson.id ? " · Current lesson" : ""}{completed ? " · Complete" : lesson.progress.percent > 0 ? ` · ${lesson.progress.percent}%` : ""}</small></span>
                     </button></li>;
                   })}</ol>
                 </section>)}
               </nav>
             </div>
-            <section className="betaCoursePreparation"><h2>Before you begin</h2>
+            <section className="invitationCoursePreparation"><h2>Before you begin</h2>
               <details><summary>Essentials</summary>{payload.course.essentials?.trim() && <p>{payload.course.essentials.trim()}</p>}{payload.course.prerequisites?.trim() && <p>{payload.course.prerequisites.trim()}</p>}{payload.course.audience && <p>{payload.course.audience}</p>}</details>
               {payload.course.recommendedTools?.trim() && <details><summary>Recommended Tools</summary><p>{payload.course.recommendedTools.trim()}</p></details>}
             </section>
-            <p className="betaLearnerIdentity">{learnerName} · <Link href="/account">My account</Link></p>
+            <p className="invitationLearnerIdentity">{learnerName} · <Link href="/account">My account</Link></p>
           </aside>
         </section>
-      ) : <section className="betaLessonUnavailable"><h2>No published lessons are available.</h2><Link href="/academy/library">My learning</Link></section>}
+      ) : <section className="invitationLessonUnavailable"><h2>No published lessons are available.</h2><Link href="/academy/library">My learning</Link></section>}
     </div>
   );
 }
@@ -348,7 +348,7 @@ export function LearnerCourseExperience({
 function LessonIcon({ name }: { name: "book-open" | "check" | "shield-check" }) {
   // Icons are the original approved Figma assets; intrinsic SVG dimensions are retained.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="betaLessonIcon" src={`/academy/lesson-ui/${name}.svg`} alt="" />;
+  return <img className="invitationLessonIcon" src={`/academy/lesson-ui/${name}.svg`} alt="" />;
 }
 
 function LessonProgressControls({
@@ -431,17 +431,17 @@ function LessonProgressControls({
     }
   };
 
-  if (complete) return <p className="betaCompleted" role="status"><LessonIcon name="check" />Lesson complete</p>;
+  if (complete) return <p className="invitationCompleted" role="status"><LessonIcon name="check" />Lesson complete</p>;
 
   return (
-    <div className="betaProgressControls">
-      <button className="betaPrimaryAction" type="button" aria-label="Mark lesson complete" disabled={Boolean(working)} onClick={() => void record(100)}><LessonIcon name="check" />{working === "complete" ? "Completing…" : "Mark complete"}</button>
-      <details><summary>Update lesson progress</summary><div className="betaManualProgress">
+    <div className="invitationProgressControls">
+      <button className="invitationPrimaryAction" type="button" aria-label="Mark lesson complete" disabled={Boolean(working)} onClick={() => void record(100)}><LessonIcon name="check" />{working === "complete" ? "Completing…" : "Mark complete"}</button>
+      <details><summary>Update lesson progress</summary><div className="invitationManualProgress">
         <label htmlFor={"lesson-progress-" + lesson.id}>Lesson progress <output>{target}%</output></label>
         <input id={"lesson-progress-" + lesson.id} type="range" min={current} max="100" step="10" value={target} onChange={(event) => setTarget(Number(event.target.value))} />
-        <button type="button" className="betaSecondaryAction" disabled={Boolean(working) || target <= current} onClick={() => void record(target)}>{working === "save" ? "Saving…" : "Save progress"}</button>
+        <button type="button" className="invitationSecondaryAction" disabled={Boolean(working) || target <= current} onClick={() => void record(target)}>{working === "save" ? "Saving…" : "Save progress"}</button>
       </div></details>
-      {error && <div className="betaLessonError" role="alert"><p>{error}</p><button type="button" onClick={() => void onRefresh()}>Refresh course</button></div>}
+      {error && <div className="invitationLessonError" role="alert"><p>{error}</p><button type="button" onClick={() => void onRefresh()}>Refresh course</button></div>}
     </div>
   );
 }

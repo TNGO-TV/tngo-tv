@@ -622,15 +622,15 @@
     },
     {
       "id": 8,
-      "title": "Finish Odoo record ownership and reliable backend synchronisation",
+      "title": "Finish record ownership and reliable backend synchronisation",
       "owner": "Media + Command",
       "closureCriteria": [
-        "Company1/website1/TNGo identity is pinned; Shot Bonus stays isolated in the shared Odoo database.",
+        "Company1/website1/TNGo identity is pinned; Shot Bonus stays isolated in the shared backend database.",
         "Native installed apps are mapped to actual integration contracts; stable external IDs, idempotency, retries, reconciliation, conflict handling and visible failures across selected records.",
         "Demonstrate a complete safely scoped test sync/roundtrip without granting learning/media access from unverified business data; record transport activation separately."
       ],
       "currentIncrement": "Protected Creator posting and settlement routes, booking bridge and scoped recurring-order observer are integrated alongside existing CRM/catalogue contracts. Exact paired receipts and lost-reply recovery are tested.",
-      "evidence": "ODOO-LIVE-CAPABILITIES-20261008; cf23886 integrated5f8ad6d;3015d39 integrateda1e0098; evidence/ODOO-READ-TRANSPORT-20261008.",
+      "evidence": "cf23886 integrated5f8ad6d;3015d39 integrateda1e0098.",
       "checks": "CRM336pass/1platformskip and10 roundtrips; read transport10 bounded request/response tests with actual invoice/booking adapters. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Open; source integration advanced, original end-to-end criteria remain incomplete.",
       "open": "Selected record mappings/runtime composition and full safely scoped roundtrip coverage remain incomplete; installation metadata alone is not execution proof.",
@@ -652,7 +652,7 @@
         "Durable authoritative transaction evidence, idempotency, allocations, refunds/partial-refunds/disputes, reconciliation and audit must work across actual revenue adapters.",
         "Tax/currency/provider-fee handling is explicit and not guessed; balance/conservation, replay and cross-company/account tests pass."
       ],
-      "currentIncrement": "Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds and downstream Odoo holds remain verified.",
+      "currentIncrement": "Verified merchandise disputes now persist immutable held receipts and display payment-disputed state; clear/reopen, refunds, replay, rollback and concurrent refresh are tested. Academy cumulative partial refunds remain verified.",
       "evidence": "docs/testing/evidence/ACADEMY-PARTIAL-REFUNDS-20261008; docs/testing/evidence/ACADEMY-PARTIAL-REFUND-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-INDEPENDENT-20261008; docs/testing/evidence/MERCHANDISE-DISPUTE-FIX-20261008",
       "checks": "Independent25f2784 integrateda5e2e39:200 focused adapter tests and corrected original journey1/1 pass; source hashes match4d36386. Root233 merchandise/eight browser checks and canonical2142pass1platformskip0fail are separately retained.",
       "status": "Accepted against all three unchanged technical accounting criteria.",
@@ -691,10 +691,10 @@
       "closureCriteria": [
         "Creator subscription isUSD100/month in approved terms and account-isolated native subscription/invoice records.",
         "Test lifecycle covers initial setup, renewal, payment outcomes, cancellation, invoices, replay and access effects with explicit authority.",
-        "No real charge, live activation or invented commercial terms; Odoo/Stripe test receipts reconcile."
+        "No real charge, live activation or invented commercial terms; Stripe test receipts reconcile."
       ],
       "currentIncrement": "Reviewed immutable recurring mappings, owner management route and fixed current-Clerk JSON2 observation runtime are integrated; original USD100/month policy unchanged. Native responses in composition tests are synthetic.",
-      "evidence": "8405087 integratedabaa19d; evidence/ODOO-NATIVE-INVOICE-20261008; earlier subscription lifecycle evidence.",
+      "evidence": "8405087 integratedabaa19d; earlier subscription lifecycle evidence.",
       "checks": "82 native invoice tests,5 invoice browser journeys and11 existing billing journeys; bounded native read transport tests. Combined c471582:1539 passed,10 skipped,0 failed; type-check/lint/build pass. All58 migrations preserve96 existing fixture tables/37 rows, FK0/integrityok.",
       "status": "Open; source integration advanced, original end-to-end criteria remain incomplete.",
       "open": "Enterprise native recurring create/renew/cancel and actual configured observation roundtrip remain unestablished; provider/runtime activation and complete customer browser acceptance remain separate.",
@@ -783,7 +783,7 @@
       "title": "Complete merchandise ecommerce and isolated customer billing",
       "owner": "Templates + Commerce",
       "closureCriteria": [
-        "Approved Creator/Instructor merchandise and books have native Odoo SKU/product/price/stock/order ownership and reviewed public/catalogue projection.",
+        "Approved Creator/Instructor merchandise and books have native SKU/product/price/stock/order ownership and reviewed public/catalogue projection.",
         "Working cart/order/test checkout/invoice/refund/fulfilment journey with verified payment evidence and correct account/company isolation.",
         "No fake stock, invented price, live payment or entitlement shortcuts; complete recovery/security tests and browser acceptance."
       ],
@@ -903,6 +903,5 @@
   "technicalAcceptanceDefinition": "Isolated technical acceptance of every original task criterion; production deployment/provider activation excluded. Prior isolated acceptances are retained unless a specific failed original criterion is demonstrated.",
   "technicalTasksReopened": [],
   "technicalAcceptedCount": 8,
-  "odooOnlineDeploymentPath": "docs/testing/ODOO-ONLINE-20-DEPLOYMENT-PATH-20261008.md",
   "latestIncrementEvidence": "docs/testing/evidence/COMMAND-COMPLETED-REFUNDS-20261008/STATUS.md"
 }

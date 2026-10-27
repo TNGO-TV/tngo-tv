@@ -1,8 +1,0 @@
-{
-  "nativeDatabaseUuid": "aff2f581-1fb0-4b2d-b93a-286a0c4386bd",
-  "databasePath": "/srv/ammosync/workspaces/tngo-next15-templates-20261008/docs/testing/evidence/BOOKING-CONNECTED-20261008/connected-organizer.sqlite",
-  "device": 64770,
-  "inode": 3461672,
-  "createdAt": "2026-10-09T01:41:39.250Z",
-  "kind": "Synthetic durable SQLite bound to authenticated replacement UUID"
-}

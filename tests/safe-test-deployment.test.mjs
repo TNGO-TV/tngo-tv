@@ -25,7 +25,7 @@ test("test deployment depends on successful verification of the same immutable c
   assert.match(verify.steps.find(step => step.id === "candidate").run, /git rev-parse HEAD/);
   for (const job of [verify, deploy]) assert.equal(job.steps.find(step => step.uses?.startsWith("actions/setup-node@")).with["node-version"], "22.23.4");
   const normalPath = JSON.stringify([verify, deploy]);
-  assert.doesNotMatch(normalPath, /openssl|secret bulk|secret put|cloudflare-test-secrets|clerk-test-owner|odoo-test-(?:appointment|crm-routing|catalog-push)|TEST_CATALOG_TOKEN/);
+  assert.doesNotMatch(normalPath, /openssl|secret bulk|secret put|cloudflare-test-secrets|clerk-test-owner|TEST_CATALOG_TOKEN/);
   assert.deepEqual([...normalPath.matchAll(/secrets\.([A-Z_]+)/g)].map(match => match[1]), ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_TOKEN"]);
 });
 

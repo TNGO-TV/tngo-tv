@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createStudioTemplateDraft, listStudioTemplates } from '../lib/domain/studio-templates/index.js';
 
 // Render the actual page with its real template library. Only CSS imports are
-// omitted; there is no service mock, fabricated course or live Odoo call.
+// omitted; there is no service mock, fabricated course or external call.
 async function renderHub() {
   const file = 'app/studio/templates/page.tsx';
   const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -42,13 +42,13 @@ test('hub renders all approved templates with keyboard-native, initially closed 
       assert.ok(card.includes(section.title), `preview includes ${section.title}`);
     }
   }
-  for (const id of ['creator-templates', 'brand-templates', 'academy-templates', 'workboards']) {
+  for (const id of ['creator-templates', 'brand-templates', 'academy-templates']) {
     assert.ok(html.includes(`href="#${id}"`));
     assert.ok(html.includes(`id="${id}"`));
   }
 });
 
-test('Academy starts in Course Studio while all Odoo actions stay on the fixed tenant', async () => {
+test('Academy starts in Course Studio and the hub links to no external service', async () => {
   const html = await renderHub();
   const anchors = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
   const courseLinks = anchors.filter(match => match[1].includes('href="/course-studio?'));
@@ -58,19 +58,7 @@ test('Academy starts in Course Studio while all Odoo actions stay on the fixed t
     '/course-studio?template=academy-resource',
   ]);
   for (const link of courseLinks) assert.match(link[2], /Start in Course Studio/);
-
-  const externalLinks = anchors.filter(match => match[1].includes('https://'));
-  assert.equal(externalLinks.length, 15);
-  const actions = externalLinks.map(match => {
-    assert.match(match[1], /href="https:\/\/tngo-tv\.odoo\.com\/odoo\/action-\d+"/);
-    assert.match(match[1], /target="_blank"/);
-    assert.match(match[1], /rel="noopener noreferrer"/);
-    assert.match(match[2], /opens in a new tab/);
-    return Number(/action-(\d+)/.exec(match[1])[1]);
-  });
-  assert.deepEqual(actions, [1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, 1054, 1055, 1056, 1057, 1058, 1059]);
-  assert.equal(externalLinks.filter(match => match[2].includes('Open Odoo brief')).length, 6);
-  assert.equal(externalLinks.filter(match => match[2].includes('Open Odoo learning draft')).length, 3);
+  assert.equal(anchors.filter(match => match[1].includes('https://')).length, 0);
 });
 
 test('preview exposes guidance without creating forms, fake progress or publication actions', async () => {
@@ -78,7 +66,5 @@ test('preview exposes guidance without creating forms, fake progress or publicat
   assert.doesNotMatch(html, /<(?:form|input|textarea|button|iframe|script)\b/);
   assert.doesNotMatch(html, /\b(?:100%|learner count|total revenue|automatically saved|automatically published|single sign.on)\b/i);
   assert.match(html, /Course publication follows the existing review process/);
-  assert.match(html, /may ask you to sign in/);
-  assert.match(html, /Work created there stays in Odoo/);
   assert.equal((html.match(/The sections start empty/g) ?? []).length, 3);
 });

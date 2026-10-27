@@ -63,11 +63,8 @@ for all four brands, on desktop; then check phone width.
   - 12 Oct edition is still Draft and has no photo: owner must add photo, alt, credit, Approve.
 - Mux signing key is on the production Worker (`MUX_SIGNING_KEY_ID`, `MUX_SIGNING_PRIVATE_KEY`).
 
-## 3. Test site and Odoo
+## 3. Test site
 - Test site tngotv.com = Worker `tngo-tv-test`, D1 `a0993dfe…`. Deploys on every push.
-- Odoo test copy: `tngo-tv-test-12102026.odoo.com`, UUID `6321c716-9d7d-4ff7-beaa-c5753b20bdae`,
-  neutralised (mail disabled), expires **2026-10-28**. All test scripts are pinned to it.
-  It has no saleable shop products (live Odoo has none), so shop tests have nothing to sell.
 
 ## 4. How releases and checks work (GitHub Actions; the commit message tag triggers the job)
 - `[release-tngo]` → full production release: verify must pass for that commit, baseline check,
@@ -76,7 +73,7 @@ for all four brands, on desktop; then check phone width.
   rollback on regression, News settings (schedule + NOTION_TOKEN).
 - `[news-check]` news pages/feeds/CORS/indexing on both sites (+ test-site layout sample).
 - `[players-check]` brand players on tngo.tv. `[mux-switch]` the Mux switch (already done).
-- `[odoo]` read-only Odoo test-copy probe. `[news-connect]` re-save NOTION_TOKEN + test import.
+- `[news-connect]` re-save NOTION_TOKEN + test import.
 - Local: no `node_modules` here; tests run in CI (`node scripts/cloud-verify.mjs`).
 
 ## 5. Next work, in order (owner-approved direction)
@@ -92,8 +89,7 @@ for all four brands, on desktop; then check phone width.
 4. Flares (posts) feature: brand message board. Lingo: Posts=Flares, Share=Flip, Like=Hit,
    dislike=Miss, Save=Bunker (plain word shown under icon at launch).
 5. Apply typeface **Plus Jakarta Sans** site-wide (colour tokens in `app/globals.css`).
-6. Design (Figma) then build the **Creator page** and **Academy course page**, then check Odoo
-   eLearning against the Academy design. Owner also mentioned "creator." and "academy."
+6. Design (Figma) then build the **Creator page** and **Academy course page**. Owner also mentioned "creator." and "academy."
    web addresses — confirm with the owner whether he wants creator.tngo.tv / academy.tngo.tv.
 7. Security headers on tngo.tv (none today): CSP, HSTS, X-Content-Type-Options, Referrer-Policy,
    Permissions-Policy — must allow stream.mux.com / *.mux.com, Clerk, Stripe test, images.

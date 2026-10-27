@@ -1,24 +1,25 @@
 import type { HomeMediaRecord } from "../../lib/domain/home-editorial";
 import { FilmPlayer } from "../watch/film-player";
+import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
 
-/** Neutral empty media tile matching Figma structure counts and aspects. */
+/** Empty media slot at its Figma shape with its Figma label, shown to everyone (owner, 27 Oct). */
 export function Placecard({
-  aspect = "16 / 9",
+  kind = "image",
   className = "",
-  label,
 }: {
-  aspect?: string;
+  kind?: MediaPlaceholderKind;
   className?: string;
-  label?: string;
 }) {
+  const { aspect, label } = mediaPlaceholder(kind);
   return (
     <div
       className={`edMedia edPlacecard ${className}`.trim()}
       style={{ aspectRatio: aspect }}
       data-placecard="true"
-      aria-hidden="true"
+      data-placeholder-kind={kind}
+      aria-label={label}
+      role="img"
     >
-      {label ? <span className="edPlacecardLabel">{label}</span> : null}
     </div>
   );
 }
@@ -57,17 +58,20 @@ function PublishedMedia({
 /** Published media when present; otherwise a neutral placecard at the slot aspect. */
 export function SlotMedia({
   item,
-  aspect = "16 / 9",
+  kind = "image",
   className = "",
-  label,
 }: {
   item?: HomeMediaRecord;
-  aspect?: string;
+  kind?: MediaPlaceholderKind;
   className?: string;
-  label?: string;
 }) {
   if (item) return <PublishedMedia item={item} className={className} />;
-  return <Placecard aspect={aspect} className={className} label={label} />;
+  return <Placecard kind={kind} className={className} />;
+}
+
+/** Empty text block: shows its Figma placeholder word ("Headline", "Label", "Title"). */
+export function TextPlaceholder({ as: Tag = "p", text, className = "" }: { as?: "h1" | "h2" | "h3" | "p" | "span"; text: string; className?: string }) {
+  return <Tag className={`edTextPlaceholder ${className}`.trim()} data-placeholder="text">{text}</Tag>;
 }
 
 export const PLACECARD_COUNTS = {

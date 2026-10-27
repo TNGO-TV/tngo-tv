@@ -26,7 +26,6 @@ export type AcademyCourse = {
   summary: string;
   access: AcademyAccess;
   freeUntilEpisode: number | null;
-  odooCourseId: number | null;
   milestones: readonly AcademyMilestone[];
 };
 

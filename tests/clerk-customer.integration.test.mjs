@@ -107,7 +107,6 @@ test("newsletter preferences receive only verified customer context at the Worke
   });
   const handler = await mockHandler();
   assert.equal(handler.isCustomerPath("/api/v1/newsletter-preferences"), true);
-  assert.equal(handler.isCustomerPath("/api/internal/odoo/newsletter-preferences"), false);
   const req = request("/api/v1/newsletter-preferences", { cookie: "__session=test", "oai-authenticated-user-email": "other@example.com" });
   const response = await handler.handleCustomerAuthentication(req, env, () => route.GET());
   assert.equal(response.status, 200);
@@ -444,7 +443,7 @@ test("new primary domain accepts customer pages directly and rejects lookalike o
 
 test("RSC customer page requests receive the same verified identity and owner boundary", async () => {
   const handler = await mockHandler();
-  for (const root of ["sign-in", "sign-up", "account", "shop", "academy", "studio", "brand-studio", "channel-studio", "course-studio", "brand-access", "channel-access"]) {
+  for (const root of ["sign-in", "sign-up", "account", "academy", "studio", "brand-studio", "channel-studio", "course-studio", "brand-access", "channel-access"]) {
     for (const suffix of [".rsc", "/section.rsc"]) {
       const path = "/" + root + suffix;
       assert.equal(handler.isCustomerPath(path), true, path);
@@ -474,7 +473,7 @@ test("RSC page guards retain verified users and redirect anonymous or invalid se
   });
   const authenticated = await mockHandler();
   const signedOut = await mockHandler({ status: "signed-out", isAuthenticated: false, toAuth: () => ({ userId: null }) });
-  for (const path of ["/account", "/account/bookings", "/shop/cart", "/shop/orders", "/shop/orders/order_fixture", "/academy/library", "/studio", "/brand-studio", "/channel-studio", "/course-studio", "/brand-access", "/channel-access"]) {
+  for (const path of ["/account", "/academy/library", "/studio", "/brand-studio", "/channel-studio", "/course-studio", "/brand-access", "/channel-access"]) {
     async function guardedPage() {
       try { return Response.json(await page.requireCustomerUser(path)); }
       catch (error) {
@@ -526,10 +525,8 @@ test("isolated test Worker admits accounts only with test keys and the test envi
   for (const forbidden of ["https://tngo.tv", "https://www.tngotv.com", "https://tngotv.com.evil.test"]) assert.equal(handler.isTestSiteOrigin(forbidden), false, forbidden);
 });
 
-test("merchandise and booking return paths retain known destinations without opening redirects",()=>{
- for(const path of ["/account/bookings","/shop","/shop/books","/shop/cart","/shop/orders","/shop/orders/order_fixture","/shop/creator/reviewed-creator","/shop/instructor/reviewed-instructor"])
-  assert.equal(paths.safeAccountReturnTo(path),path);
- for(const path of ["/shop//evil.test","/shop/../../api/private","/shop/orders/../../api/private","/shop/other","/shop/creator/../unknown","/shop/orders/a/b"])
+test("removed shop and booking return paths fall back to the account page",()=>{
+ for(const path of ["/account/bookings","/shop","/shop/books","/shop/cart","/shop/orders","/shop/orders/order_fixture","/shop/creator/reviewed-creator","/shop//evil.test","/shop/../../api/private"])
   assert.equal(paths.safeAccountReturnTo(path),"/account");
 });
 

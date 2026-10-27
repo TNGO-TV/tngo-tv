@@ -13,7 +13,7 @@ Mandatory person verification from day one and exclusion of bot accounts are pro
 
 premium-community-phase.md was last changed at2668f5ac2205cfebaac0e82879cbd3c091d8aa3e (2October2026); its investigation states baseline7b6caae/livev97 on1October. HANDOFF-CP-COMPLETE-PLATFORM-20261004.md was saved at968a594e9efe6455b03d5264de29d6a5cf61059c (4October2026), consolidating baselinecc86c1c. Both inspected copies are ignored/untracked in the current primary checkout, so their historical commit/blob comparison is recorded separately; a current working-directory presence alone is not a source revision.
 
-These documents record a premium video-led community, central moderation/appeals, public aliases independent of legal identity, separate authentication/person-verification/membership/enforcement records, TNGO-owned durable social data and provider delivery adapters. They record2October owner steering toward Odoo membership/verification operations and prioritizing Brand portrait video. Those are historical handoff attributions, not a newly retrieved verbatim owner transcript. Chronological feeds, the ten-task sequence, Centrifugo/Durable Objects choices, prototype sizes and pilot ordering are architectural proposals or experiment results unless supported by separate direct owner evidence. Current owner requirements supersede weaker historical wording.
+These documents record a premium video-led community, central moderation/appeals, public aliases independent of legal identity, separate authentication/person-verification/membership/enforcement records, TNGO-owned durable social data and provider delivery adapters. They record2October owner steering toward prioritizing Brand portrait video. Those are historical handoff attributions, not a newly retrieved verbatim owner transcript. Chronological feeds, the ten-task sequence, Centrifugo/Durable Objects choices, prototype sizes and pilot ordering are architectural proposals or experiment results unless supported by separate direct owner evidence. Current owner requirements supersede weaker historical wording.
 
 ## Actual implementation versus remaining social work
 
@@ -22,7 +22,6 @@ These documents record a premium video-led community, central moderation/appeals
 - Recorded Brand short-form/discovery exists; new isolated Creator films/series/Flares add reviewed public projection. These do not constitute member discussions, chat or a full community feed.
 - Follows/blocks/feed and durable chat exist only as synthetic/local prototype experiments in prototypes/social. Recorded100/1000-client results are local evidence, not geographic capacity or a deployed community service.
 - Premium community entitlements, opt-in public Personal identity, production follows/blocks, comments/replies/report/appeal participation, live Q&A/moderated archives, inbox/notifications and controlled member messaging remain planned. CreatorUSD100subscription is a different commercial product and must not be called premium-community membership.
-- The existing Odoo CRM/Academy adapter is not a completed membership/identity-review bridge. Proposed tngo_membership/tngo_identity_review modules were not delivered by the recovered records.
 
 ## Gap against day-one mandatory verification / no bots
 

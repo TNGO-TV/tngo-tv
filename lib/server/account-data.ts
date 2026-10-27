@@ -7,11 +7,11 @@ const directAccountTables=[
  'brand_channel_follows','channel_memberships','creator_subscriptions','creator_subscription_commands',
  'merchandise_carts','merchandise_orders','merchandise_order_events','merchandise_payment_operations','merchandise_refund_operations','merchandise_refund_credit_operations','merchandise_shipping','merchandise_shipping_events',
  'instructor_booking_cancellations','instructor_booking_mappings','instructor_booking_operations',
- 'newsletter_preference_receipts','beta_feedback','enrolments','lesson_annotations','lesson_resume',
+ 'newsletter_preference_receipts','member_feedback','enrolments','lesson_annotations','lesson_resume',
 ] as const;
 export function ownedAccountScopes(tables:Set<string>,user:{accountUserId:string;email:string}):AccountScope[]{
  const scopes:AccountScope[]=directAccountTables.filter(table=>tables.has(table)).map(table=>({table,where:'account_user_id=?',values:[user.accountUserId]}));
- for(const table of ['newsletter_preferences','beta_waitlist','beta_delivery_queue'])if(tables.has(table))scopes.push({table,where:'email=?',values:[user.email]});
+ for(const table of ['newsletter_preferences','invitation_waitlist','invitation_delivery_queue'])if(tables.has(table))scopes.push({table,where:'email=?',values:[user.email]});
  for(const table of ['devices','playback_progress','playback_progress_events','playback_sessions','organization_memberships'])if(tables.has(table))scopes.push({table,where:'user_email=?',values:[user.email]});
  for(const table of ['sponsor_billing_orders','advertising_accounting_contracts'])if(tables.has(table))scopes.push({table,where:'sponsor_account_user_id=?',values:[user.accountUserId]});
  for(const table of ['instructor_booking_records','instructor_booking_payment_contracts'])if(tables.has(table))scopes.push({table,where:'customer_account_user_id=?',values:[user.accountUserId]});
@@ -26,8 +26,8 @@ export const privatePurgeOrder=[
  'lesson_progress','quiz_attempts','certificates','course_reviews','lesson_annotations','lesson_resume','course_leads','enrolments',
  'academy_odoo_annotations','brand_channel_follows','newsletter_preference_receipts',
  'playback_progress_events','playback_progress','playback_sessions',
- 'beta_feedback','account_preferences','community_verifications','community_verification_audit','community_member_profiles',
- 'beta_delivery_queue','beta_waitlist','devices','organization_memberships',
+ 'member_feedback','account_preferences','community_verifications','community_verification_audit','community_member_profiles',
+ 'invitation_delivery_queue','invitation_waitlist','devices','organization_memberships',
 ] as const;
 /** Detect remaining identity pointers instead of claiming success over unknown/immutable domains. */
 export async function remainingAccountData(db:D1Database,tables:Set<string>,user:{accountUserId:string;email:string}){

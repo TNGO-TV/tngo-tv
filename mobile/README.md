@@ -1,6 +1,6 @@
 # TNGO phone app
 
-Expo 56 / React Native 0.85, phone only, using https://tngotv.com. Draft PR #30 remains incomplete. This source does not change https://tngo.tv.
+Expo 56 / React Native 0.85, phone only, using https://tngo.tv. Draft PR #30 remains incomplete. This source does not change https://tngo.tv.
 
 The native navigation includes Home, Brands, brand channels, Watch/player, Academy and its five channels, News, Account and Sign in. Published rows come from the website's APIs. Empty sections retain branded media slots; film, Story and Flare shapes remain 16:9, 9:16 and 4:5. Artwork with a different shape is omitted. Brand logos on dark tiles remain the permitted fallback until signed film stills are available. There is no bundled catalogue or offline video.
 
@@ -31,7 +31,7 @@ The latest code-phase brief authorizes an internal Android preview build, but no
 
 1. In the owner's Expo organization, select/create `tngo-mobile`. Set its public identifiers in `expo.owner` and `expo.extra.eas.projectId` in `app.json`. Both are currently absent.
 2. Store an Expo access token with access to that project as the GitHub secret `EXPO_TOKEN` for a separately approved workflow, or supply it securely to the cloud build environment for a direct build. Never put it in source or chat.
-3. Set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` to the development publishable key for the same instance as tngotv.com in the EAS preview environment. The existing workflow maps GitHub secret `TEST_CLERK_PUBLISHABLE_KEY` to that variable. Enable Clerk native applications and email-code authentication. Never supply a Clerk secret key to the app.
+3. Set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` to the development publishable key for the same instance as tngo.tv in the EAS preview environment. The existing workflow maps GitHub secret `TEST_CLERK_PUBLISHABLE_KEY` to that variable. Enable Clerk native applications and email-code authentication. Never supply a Clerk secret key to the app.
 4. Configure the preview Android keystore in EAS. No Play Store or Apple password is needed for an internal APK.
 5. Run `eas build --platform android --profile preview --non-interactive` only once those prerequisites are available. The preview profile pins Node 22.23.4 and builds an internal APK. Wait for a successful build and attach the completed APK link to PR #30. A queued build or a skipped workflow is not an APK.
 

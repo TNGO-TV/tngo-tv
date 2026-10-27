@@ -40,23 +40,18 @@ const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-librar
 const domain=await load('lib/domain/homepage.ts');
 const homeMedia=await load('lib/domain/home-media.ts');
 const homeNews=await load('lib/domain/home-news.ts');
-const featuredEvents=await load('lib/domain/featured-events.ts');
 const NextLink=({children,...props})=>React.createElement('a',props,children);
-const cardWheel=await load('app/home-sections/card-wheel.tsx',{...hooks,...homeMedia});
 const {MediaRow}=await load('app/home-sections/media-rows.tsx',{...homeMedia});
-const {SponsorLockup}=await load('app/home-sections/sponsor-lockup.tsx');
-const {HomeFeatures}=await load('app/home-sections/home-features.tsx',{...hooks,HOME_BRANDS:homeMedia.HOME_BRANDS,PlayIcon:cardWheel.PlayIcon,usePrefersReducedMotion:cardWheel.usePrefersReducedMotion,SponsorLockup});
 const homeEditorial=await load('lib/domain/home-editorial.ts');
 const RowHeading=({title,href,children})=>React.createElement('header',null,React.createElement('h2',null,title),children,React.createElement('a',{href},'More'));
-const placecard=await load('app/home-sections/placecard.tsx',{FilmPlayer:()=>null});
-const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,...placecard,Link:NextLink,SponsorLockup,RowHeading});
+const placecard=await load('app/home-sections/placecard.tsx',{FilmPlayer:()=>null,...await load('lib/domain/media-placeholders.ts')});
+const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,...placecard,Link:NextLink,RowHeading});
 const calendarDomain=await load('lib/domain/calendar.ts');
 const {CalendarSection}=await load('app/calendar/calendar-ui.tsx',{...placecard,...calendarDomain,Link:NextLink,RowHeading,CalendarMonthFocus:()=>null});
 const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...hooks,...homeMedia});
-const {FeaturedEvents}=await load('app/home-sections/featured-events.tsx',{...featuredEvents,SHOTBONUS_SPONSOR:homeNews.SHOTBONUS_SPONSOR,SponsorLockup});
 const academyLayout=await load('lib/domain/academy-layout.ts');
-const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,FeaturedEvents,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
-const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents};
+const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,MediaRow,HomeNewsSection,useHomeCatalog,FeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
+const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 const watchRows=await load('app/watch/watch-ui.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
 const {DeferredFlares}=await load('app/watch/deferred-flares.tsx',{...hooks,...watchRows});
@@ -493,23 +488,6 @@ test('brand switcher retains the selected brand on its nested public library rou
  const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{React,Link:({children,...props})=>React.createElement('a',props,children),usePathname:()=>'/manufacturers/example/library'});
  const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[{slug:'example',name:'Example',channelPath:'/manufacturers/example'}]}));
  assert.match(html,/<option value="\/manufacturers\/example" selected="">Example<\/option>/);
-});
-
-test('Featured Events list the three shotbonus.com events, link out with one label and drop past events by end date',()=>{
- const ev=featuredEvents;assert.equal(ev.FEATURED_EVENT_LINK_LABEL,'Details');
- assert.deepEqual(ev.FEATURED_EVENTS.map(e=>[ev.featuredEventDates(e),e.name,ev.featuredEventPlace(e),e.href]),[
-  ['Oct 21–25, 2026','Thunder in the Osage Nationals','ELR · Osage County, OK','https://shotbonus.com/events/thunder-in-the-osage-nationals'],
-  ['Nov 7–8, 2026','2026 PRS Pro Series Finale presented by Hornady','PRS · Little Rock, AR — Twisted Barrel Precision','https://shotbonus.com/events/2026-prs-pro-series-finale-presented-by-hornady'],
-  ['Nov 13–15, 2026','2026 TTG National Championship','The Tactical Games · Burnet, TX — Reveille Peak Ranch','https://shotbonus.com/events/2026-ttg-national-championship']]);
- assert.equal(ev.featuredEventDates({startDate:'2026-10-30',endDate:'2026-11-02'}),'Oct 30 – Nov 2, 2026');
- assert.equal(ev.upcomingFeaturedEvents(Date.parse('2026-10-19T12:00:00Z')).length,3);
- assert.deepEqual(ev.upcomingFeaturedEvents(Date.parse('2026-10-26T12:00:00Z')).map(e=>e.id),['2026-prs-pro-series-finale-presented-by-hornady','2026-ttg-national-championship']);
- assert.equal(ev.upcomingFeaturedEvents(Date.parse('2026-11-17T00:00:00Z')).length,0);
- const html=renderToStaticMarkup(React.createElement(FeaturedEvents,{events:ev.FEATURED_EVENTS}));
- assert.match(html,/<h2 id="home-featured-events-title">Featured Events<\/h2>/);assert.match(html,/Sponsored by/);
- assert.equal((html.match(/class="homeEventLink" href="https:\/\/shotbonus\.com\/events\/[a-z0-9-]+" target="_blank" rel="noopener"/g)??[]).length,3);
- assert.equal((html.match(/Details/g)??[]).length,6);
- assert.equal(renderToStaticMarkup(React.createElement(FeaturedEvents,{events:[]})),'');
 });
 
 test('Homepage uses the approved master section order without the superseded wheel',async()=>{

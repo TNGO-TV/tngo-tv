@@ -4,14 +4,14 @@ import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {renderToStaticMarkup} from "react-dom/server";
-import {createNativeOrderFixture} from "../../tests/support/odoo-native-order-fixture.mjs";
+import {createNativeOrderFixture} from "../../tests/support/academy-order-fixture.mjs";
 const root=process.cwd(),output=resolve(root,process.env.TNGO_EVIDENCE_DIR||".sites-runtime/academy-refund-billing-browser");
 await mkdir(output,{recursive:true});
 await build({entryPoints:["app/account/billing/page.tsx"],bundle:true,platform:"node",format:"esm",jsx:"automatic",packages:"external",
  outfile:resolve(output,"billing-page.mjs"),loader:{".css":"empty"},plugins:[{name:"isolated-server-boundaries",setup(b){
   b.onResolve({filter:/(^|\/)db$/},()=>({path:"db",namespace:"fixture"}));
   b.onResolve({filter:/customer-auth$/},()=>({path:"auth",namespace:"fixture"}));
-  b.onResolve({filter:/(site-header|subscription-panel|native-invoice-panel)$/},args=>({path:args.path,namespace:"fixture"}));
+  b.onResolve({filter:/(site-header|subscription-panel)$/},args=>({path:args.path,namespace:"fixture"}));
   b.onLoad({filter:/.*/,namespace:"fixture"},args=>({loader:"js",contents:args.path==="db"?
    "export const getD1=()=>globalThis.__academyBilling.db;":args.path==="auth"?
    "export const requireCustomerUser=async()=>globalThis.__academyBilling.user;":

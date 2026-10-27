@@ -9,7 +9,7 @@
 | Create Flare → 4:5 crop → caption → publish | `create-flare.yaml` | Not run; native controls now implemented in #30 |
 | Feedback submit → confirmation | `feedback.yaml` | Not run; native controls implemented, native-compatible THREAD 1 auth pending |
 
-Run `mobile/scripts/run-beta-journeys.sh` after the APK, tools and authorized real account/media inputs are available. No conditional content skips occur in these four flows. The older `flare-words.yaml` is historical and is not part of this runner.
+Run `mobile/scripts/run-invitation-journeys.sh` after the APK, tools and authorized real account/media inputs are available. No conditional content skips occur in these four flows. The older `flare-words.yaml` is historical and is not part of this runner.
 
 The Flare/feedback identifiers now match the native source in #30 (`3a0e9a1a`). The Flare flow reaches Feed through the Home Hit control before opening New Flare; it does not assume a New Flare button on initial Home. Source alignment is not Android execution evidence. A visible crop state alone does not prove the uploaded image is 4:5; review the resulting media dimensions and real published server record during device acceptance. A visible playback control alone also requires actual media playback review.
 

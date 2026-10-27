@@ -4,7 +4,6 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import ts from "typescript";
 import { seedPublishedPaidCourseWithCommerce } from "./support/academy-commerce-fixture.mjs";
-import { odooD1Stubs } from "./helpers/odoo-d1-stubs.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -58,7 +57,7 @@ async function fixture(t) {
   const shared = { getD1: () => db, ...requestHelpers, ...learner, ...access };
   const service = await load("lib/server/academy-lesson-notes.ts", shared);
   const route = await load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/notes/route.ts", { ...shared, ...service });
-  const enroll = await load("app/api/academy/courses/[courseId]/enroll/route.ts", { ...shared, ...odooD1Stubs });
+  const enroll = await load("app/api/academy/courses/[courseId]/enroll/route.ts", { ...shared });
   const progress = await load("app/api/academy/learner/courses/[courseId]/progress/route.ts", { ...shared,
     sha256Hex: async value => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))).toString("hex") });
   const request = (method, input, headers = {}) => new Request("https://tngotv.com/api/academy/learner/courses/stripe_paid_course/lessons/stripe_lesson/notes", {

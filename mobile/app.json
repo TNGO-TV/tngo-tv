@@ -32,8 +32,8 @@
           "data": [
             {
               "scheme": "https",
-              "host": "tngotv.com",
-              "pathPrefix": "/beta/invite"
+              "host": "tngo.tv",
+              "pathPrefix": "/invite"
             }
           ],
           "category": [

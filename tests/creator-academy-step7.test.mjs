@@ -4,7 +4,6 @@ import { readFile } from "node:fs/promises";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
-import { academyOdooElearningCheck } from "../lib/domain/academy-odoo-elearning.ts";
 
 async function load(file, deps) {
   const source = await readFile(file, "utf8");
@@ -66,7 +65,7 @@ test("published creator films use a 16:9 feature and icon play, without Up next"
   assert.doesNotMatch(html, /<video|<audio|subscribers|followers|mailto:/i);
 });
 
-test("academy course page matches the published-course design and leaves Odoo read-only", async () => {
+test("academy course page matches the published-course design", async () => {
   const [page, paywall, enrollment] = await Promise.all([
     readFile("app/academy/courses/[slug]/page.tsx", "utf8"),
     readFile("app/academy/course-paywall.tsx", "utf8"),
@@ -88,16 +87,4 @@ test("academy course page matches the published-course design and leaves Odoo re
   assert.doesNotMatch(enrollment, /TEST MODE/);
   assert.doesNotMatch(enrollment, /no real charge/i);
 
-  const fields = new Map(academyOdooElearningCheck.map((row) => [row.field, row.decision]));
-  assert.equal(fields.get("title"), "match");
-  assert.equal(fields.get("sections"), "match");
-  assert.equal(fields.get("lessons"), "match");
-  assert.equal(fields.get("publication"), "match");
-  assert.equal(fields.get("enrollment"), "tngo-authoritative");
-  assert.equal(fields.get("progress"), "tngo-authoritative");
-  assert.equal(fields.get("document-slides"), "not-on-public-page");
-  assert.equal(fields.get("ratings"), "not-on-public-page");
-  assert.equal(fields.get("addresses"), "owner-confirmation");
-  assert.match(academyOdooElearningCheck.find((row) => row.field === "addresses").tngo, /creator\.tngo\.tv/);
-  assert.match(academyOdooElearningCheck.find((row) => row.field === "addresses").tngo, /academy\.tngo\.tv/);
 });

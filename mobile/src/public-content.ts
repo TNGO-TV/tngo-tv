@@ -1,5 +1,5 @@
 import { AppError } from "./contracts.ts";
-import { TEST_SITE } from "./runtime.ts";
+import { SITE } from "./runtime.ts";
 import { object, realTitle, text } from "./site-data.ts";
 
 export const homeSlots = {
@@ -24,15 +24,15 @@ export function publicHref(value: unknown): string | null {
   if (typeof value !== "string" || !value || /[\s\\]/.test(value) || value.startsWith("//") || value.includes("..")) return null;
   try {
     if (!value.startsWith("/") && !value.startsWith("https://")) return null;
-    const url = new URL(value, TEST_SITE);
+    const url = new URL(value, SITE);
     if (url.protocol !== "https:" || url.username || url.password) return null;
-    if ([TEST_SITE, "https://tngo.tv"].includes(url.origin)) return url.pathname + url.search + url.hash;
+    if ([SITE, "https://tngo.tv"].includes(url.origin)) return url.pathname + url.search + url.hash;
     return url.href;
   } catch { return null; }
 }
 export function publicImage(value: unknown) {
   const href = publicHref(value); if (!href) return null;
-  const url = new URL(href, TEST_SITE);
+  const url = new URL(href, SITE);
   if (url.hostname === "image.mux.com" && !url.searchParams.get("token")) return null;
   return url.href;
 }
@@ -85,8 +85,8 @@ export function publicReadPath(path: string) {
   if (path === "/api/v1/homepage") return true;
   if (/^\/api\/v1\/calendar\/[a-z0-9][a-z0-9-]{0,99}$/.test(path)) return true;
   if (!["/api/v1/calendar", "/api/v1/news"].includes(path.split("?")[0])) return false;
-  const url = new URL(path, TEST_SITE);
-  if (url.origin !== TEST_SITE || url.hash || !["/api/v1/calendar", "/api/v1/news"].includes(url.pathname)) return false;
+  const url = new URL(path, SITE);
+  if (url.origin !== SITE || url.hash || !["/api/v1/calendar", "/api/v1/news"].includes(url.pathname)) return false;
   const keys = [...url.searchParams.keys()];
   if (new Set(keys).size !== keys.length || keys.some((k) => !["limit", ...(url.pathname.endsWith("calendar") ? ["month", "upcoming"] : [])].includes(k))) return false;
   const limit = url.searchParams.get("limit"), month = url.searchParams.get("month"), upcoming = url.searchParams.get("upcoming");

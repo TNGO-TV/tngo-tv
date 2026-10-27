@@ -23,13 +23,12 @@ async function load(file, dependencies, names) {
   finally { delete globalThis[key]; }
 }
 const settle = () => new Promise(setImmediate);
-const course = { course: { id: "odoo_1", title: "Published course", modules: [] }, enrollment: { id: "odoo_enroll_1", status: "active", progressPercent: 20 } };
+const course = { course: { id: "course_00000000-0000-4000-8000-000000000001", title: "Published course", modules: [] }, enrollment: { id: "enrol_00000000-0000-4000-8000-000000000009", status: "active", progressPercent: 20 } };
 const fixtures = {
   "/api/v1/channels/founding-brands": { channels: [{ slug: "pof-usa", name: "POF USA" }] },
   "/api/mobile/v1/catalogue": { brands: [{ slug: "pof-usa", name: "POF USA" }] },
   "/api/mobile/v1/brands/pof-usa": { slug: "pof-usa", name: "POF USA", films: [], stories: [], flares: [] },
-  "/api/academy/odoo/catalog": { courses: [{ id: "odoo_1", slug: "fundamentals", title: "Fundamentals", channel: "firearms-101", accessModel: "free", priceMinor: 0 }] },
-  "/api/academy/learner/courses/odoo_1": course,
+  "/api/academy/learner/courses/course_00000000-0000-4000-8000-000000000001": course,
 };
 async function screen(name) {
   let focus, appState, store, withdrawn = false, delayed = false;
@@ -48,7 +47,7 @@ async function screen(name) {
     AppState: { addEventListener: (_event, callback) => { appState = callback; return { remove: () => { appState = undefined; } }; } },
   });
   const { useResource } = await load("screen-data.ts", hooks);
-  const api = createTransport("https://tngotv.com", async () => "local-session-fixture", async (url, options) => {
+  const api = createTransport("https://tngo.tv", async () => "local-session-fixture", async (url, options) => {
     calls.push({ path: url.pathname, method: options.method, signal: options.signal });
     const response = () => Response.json(withdrawn ? { error: "NOT_FOUND" } : fixtures[url.pathname], { status: withdrawn ? 404 : 200 });
     if (delayed) return new Promise((resolve) => releases.push(() => resolve(response())));
@@ -61,7 +60,7 @@ async function screen(name) {
     Animated: { Value: class { constructor(value) { this.value = value; } } }, colors: {}, palette: { light: {} },
     parseChannels, parseCourses, parseBrand, parseBrands, academyChannels, loadLearnerCourse, AppError, errorMessage,
   }, [name]);
-  components[name]({ api, width: 390, query: "", slug: "pof-usa", id: "odoo_1", onBrand() {}, onChannel() {}, onCourse() {}, myLearning() {}, onLesson() {}, publicCourse() {}, play() {} });
+  components[name]({ api, width: 390, query: "", slug: "pof-usa", id: "course_00000000-0000-4000-8000-000000000001", onBrand() {}, onChannel() {}, onCourse() {}, myLearning() {}, onLesson() {}, publicCourse() {}, play() {} });
   assert.equal(typeof focus, "function", `${name} must revalidate on navigation focus, not only initial mount`);
   return { calls, releases, api, get store() { return store; }, focus: () => focus(), state: (value) => appState?.(value), withdraw: () => { withdrawn = true; }, delay: () => { delayed = true; } };
 }

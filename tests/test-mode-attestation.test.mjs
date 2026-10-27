@@ -16,7 +16,7 @@ test("test-mode receipt exposes only schema and booleans, accepting disabled or 
   for (const settings of [safe, credentials]) {
     const receipt = testModeAttestation(settings);
     assert.equal(receipt.safe, true);
-    assert.deepEqual(Object.keys(receipt).sort(), ["academyTestOnly", "clerkTestOnly", "environmentTest", "safe", "schemaVersion", "stripeTestOnly"]);
+    assert.deepEqual(Object.keys(receipt).sort(), ["clerkTestOnly", "environmentTest", "safe", "schemaVersion", "stripeTestOnly"]);
     assert.doesNotMatch(JSON.stringify(receipt), /fixture|pk_|sk_|whsec_|email/);
   }
 });
@@ -28,7 +28,6 @@ test("live, missing, partial and ambiguous modes fail even with disabled flags",
     { TNGO_CLERK_ENABLED: "true" }, { STRIPE_TEST_CHECKOUT_ENABLED: "true" },
     { CLERK_SECRET_KEY: "sk_live_fixtureonly" }, { STRIPE_TEST_SECRET_KEY: "sk_live_fixtureonly" },
     { STRIPE_TEST_WEBHOOK_SECRET: "whsec_fixtureonly" },
-    { ACADEMY_ODOO_TARGET: "live" }, { ACADEMY_ODOO_ALLOW_LIVE: "true" }, { ACADEMY_ODOO_TARGET: "unknown" },
   ]) assert.equal(testModeAttestation({ ...safe, ...change }).safe, false, JSON.stringify(Object.keys(change)));
 });
 

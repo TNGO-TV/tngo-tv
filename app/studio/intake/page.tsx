@@ -138,16 +138,16 @@ async function fileResumeFingerprint(file: File) {
       new Uint8Array(await file.slice(offset, offset + sampleSize).arrayBuffer())),
   );
   const metadata = new TextEncoder().encode(`${file.size}:${offsets.join(",")}:`);
-  const sample = new Uint8Array(
+  const hashInput = new Uint8Array(
     metadata.byteLength + chunks.reduce((total, chunk) => total + chunk.byteLength, 0),
   );
-  sample.set(metadata, 0);
+  hashInput.set(metadata, 0);
   let cursor = metadata.byteLength;
   for (const chunk of chunks) {
-    sample.set(chunk, cursor);
+    hashInput.set(chunk, cursor);
     cursor += chunk.byteLength;
   }
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", sample));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", hashInput));
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 

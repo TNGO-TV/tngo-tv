@@ -8,4 +8,4 @@ Evidence: 11 Business DB/API/privacy tests, 27 shared Brand/Creator regressions,
 
 Central integration registers migrations0053 (Creator test subscription lifecycle) and0054 (Business trigger support), with exact Drizzle schema for0053. Fresh and populated-upgrade rehearsal passed, preserving96 existing tables and37 synthetic rows. Full combined verification is recorded separately after Creator release migration0055 joins this checkout.
 
-This is an integrated implementation checkpoint, not production deployment or a claim that all fifteen workstreams are complete. Business bookings/commerce, live provider acceptance, native Odoo invoicing, and the full acceptance matrix remain separate outstanding work.
+This is an integrated implementation checkpoint, not production deployment or a claim that all fifteen workstreams are complete. Business bookings/commerce, live provider acceptance and the full acceptance matrix remain separate outstanding work.

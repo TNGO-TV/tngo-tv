@@ -5,7 +5,6 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { load, insert } from "./helpers/studios-fixture.mjs";
 import { seedPublishedPaidCourseWithCommerce } from "./support/academy-commerce-fixture.mjs";
-import { odooD1Stubs } from "./helpers/odoo-d1-stubs.mjs";
 async function fixture() {
  const raw = new DatabaseSync(":memory:"); raw.exec("PRAGMA foreign_keys=ON");
  for (const name of (await readdir("drizzle")).filter(n => /^\d.*\.sql$/.test(n)).sort()) raw.exec(await readFile("drizzle/" + name, "utf8"));
@@ -21,7 +20,7 @@ async function fixture() {
   raw.exec("BEGIN"); try { const results=[];for(const s of statements)results.push(await s.run());raw.exec("COMMIT");return results; } catch(error){raw.exec("ROLLBACK");throw error;}
  }};
  const deps={getD1:()=>db,stripeTestConfigurationStatus:()=>({checkoutConfigured:true}),...await load("lib/server/academy-access.ts")};
- const academy=await load("lib/server/academy-public.ts",{...deps,...odooD1Stubs});
+ const academy=await load("lib/server/academy-public.ts",{...deps});
  const instructors=await load("lib/server/instructor-public-profiles.ts",{...deps,...academy});
  return {raw,db,deps,academy,instructors,close:()=>raw.close()};
 }

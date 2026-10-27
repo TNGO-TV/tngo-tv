@@ -16,7 +16,7 @@ export async function captureBridgeFixture(t,{control=false}={}){
  const storage=await load("lib/server/broadcast-capture-storage.ts",crypto);
  const bridge=await load("lib/server/broadcast-capture-bridge.ts",{...storage,...f.helper,...crypto});
  const auth=await load("lib/server/media-recovery-auth.ts",{timingSafeEqual});
- const body=await load("lib/server/odoo-bridge-body.ts");
+ const body=await load("lib/server/json-body.ts");
  const env={BUCKET:bucket,TNGO_BROADCAST_CAPTURE_ENABLED:"true",TNGO_BROADCAST_CAPTURE_TOKEN:"a".repeat(64),TNGO_BROADCAST_CAPTURE_OWNER_EMAIL:f.owner};
  const providerCalls=[],provider={beforeStart:null,failStart:false,secret:{url:"rtmps://live.cloudflare.com:443/live/",streamKey:"synthetic_private_key_only"},beforeSecret:null};
  const controlHelpers=await load("lib/server/broadcast-capture-control.ts",{...bridge,...crypto,startBroadcast:async()=>{providerCalls.push("start");if(provider.beforeStart)await provider.beforeStart();if(provider.failStart)throw Error("synthetic provider failure");},stopAndVerifyBroadcast:async()=>{providerCalls.push("stop");}});

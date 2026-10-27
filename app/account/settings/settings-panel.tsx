@@ -2,7 +2,7 @@
 import {accountSubjectScope} from '../../../lib/domain/account-scope';
 import {useClerk,useUser} from '@clerk/react';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import '../../beta/beta.css';
+import '../../invite/invite.css';
 import './settings.css';
 type Preferences={scope:string;privacy:string;comments:string;notifications:Record<string,boolean>;blocks:{id:string;name:string}[]};
 type Profile={name:string;bio:string};
@@ -55,7 +55,7 @@ export function SettingsPanel(){
  }catch{setNotice({userId:token.userId,text:'Update unavailable.'});}finally{finish(token);}}
  async function remove(event:FormEvent){event.preventDefault();if(!data||confirm!=='DELETE'||busy)return;const token=begin();try{
   const response=await fetch('/api/account/delete',{method:'POST',headers:headers(),body:JSON.stringify({confirm})});if(!response.ok)throw Error(response.status===409?'Reload your account.':'Account deletion unavailable.');const result=await response.json() as {deleted?:boolean};
-  if(result.deleted){try{await signOut({redirectUrl:'/request-access'});}catch{window.location.assign('/request-access');}}else setNotice({userId:token.userId,text:'Account disabled. Deletion pending.'});
+  if(result.deleted){try{await signOut({redirectUrl:'/'});}catch{window.location.assign('/');}}else setNotice({userId:token.userId,text:'Account disabled. Deletion pending.'});
  }catch(error){setNotice({userId:token.userId,text:error instanceof Error?error.message:'Account deletion unavailable.'});}finally{finish(token);}}
  if(!isLoaded)return <p role="status">Loading settings…</p>;
  if(!isSignedIn)return <a href="/sign-in?return_to=%2Faccount%2Fsettings">Sign in</a>;
@@ -63,7 +63,7 @@ export function SettingsPanel(){
   <form className="accountSettingsForm" onSubmit={save}>
    <fieldset className="settingsColumns" disabled={busy}>
     <section className="settingsSection ph-mask" aria-labelledby="settings-account"><h2 id="settings-account">Account</h2>
-     <div className="settingsIdentity"><span className="betaIcon" style={{maskImage:'url(/branding/foundations/account.png)'}} aria-hidden="true"/><div><strong>{user.fullName??user.username??'TNGO member'}</strong><span>{user.primaryEmailAddress?.emailAddress}</span></div></div>
+     <div className="settingsIdentity"><span className="invitationIcon" style={{maskImage:'url(/branding/foundations/account.png)'}} aria-hidden="true"/><div><strong>{user.fullName??user.username??'TNGO member'}</strong><span>{user.primaryEmailAddress?.emailAddress}</span></div></div>
      <button data-tv-focus="" type="button" className="settingsSecondary" onClick={manageProfile}>Upload photo</button>
      {(['Name','Username','Email'] as const).map(label=><label className="settingsField" key={label}>{label}<button data-tv-focus="" className="settingsProviderField" type="button" onClick={manageProfile}>{label==='Name'?user.fullName??label:label==='Username'?user.username??label:user.primaryEmailAddress?.emailAddress??label}</button></label>)}
      <label className="settingsField">Bio<textarea data-tv-focus="" rows={2} maxLength={500} value={current?.bio??''} disabled={!current?.socialAvailable} onChange={event=>setSnapshot(value=>value?.userId===userId?{...value,bio:event.target.value}:value)}/></label>

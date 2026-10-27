@@ -1,3 +1,3 @@
-import {submitCreatorBetaApplication} from "../../../../lib/server/creator-beta-onboarding";
+import {submitCreatorApplication} from "../../../../lib/server/creator-onboarding-applications";
 export async function GET(){return Response.json({mode:"apply"},{headers:{"cache-control":"no-store"}});}
-export const POST=submitCreatorBetaApplication;
+export const POST=submitCreatorApplication;

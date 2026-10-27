@@ -70,7 +70,7 @@ export function launchCurrency(): typeof LAUNCH_CURRENCY {
   return LAUNCH_CURRENCY;
 }
 
-/** Settlement / integration currency for Stripe prices and Odoo sale orders. */
+/** Settlement currency for Stripe prices and orders. */
 export function settlementCurrency(): typeof LAUNCH_CURRENCY {
   return LAUNCH_CURRENCY;
 }

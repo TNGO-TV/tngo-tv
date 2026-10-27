@@ -14,7 +14,7 @@ test("cloud validation accepts only the existing TNGO Site and bindings", () => 
 test("cloud checks run build before tests, without deploying or migrating", () => {
   const steps = validationSteps(["tests/example.test.mjs"]);
   assert.deepEqual(steps.map((step) => step.name), ["Type-check", "Lint", "Production build", "Tests"]);
-  assert.deepEqual(steps.at(-1).args, ["--test", "--import=./tests/support/odoo-enabled-for-tests.mjs", "--test-concurrency=2", "tests/example.test.mjs"]);
+  assert.deepEqual(steps.at(-1).args, ["--test", "--test-concurrency=2", "tests/example.test.mjs"]);
   assert.ok(steps.every((step) => step.timeout > 0 && step.timeout <= 600_000));
   assert.equal(steps.at(-1).timeout, 600_000);
   assert.doesNotMatch(JSON.stringify(steps), /deploy|migrat|https?:|powershell/i);
@@ -23,7 +23,7 @@ test("cloud checks run build before tests, without deploying or migrating", () =
 
 test("CI may raise test concurrency and deadline within fixed bounds", () => {
   const steps = validationSteps(["tests/example.test.mjs"], { TNGO_TEST_CONCURRENCY: "4", TNGO_TEST_TIMEOUT_MS: "2100000" });
-  assert.deepEqual(steps.at(-1).args, ["--test", "--import=./tests/support/odoo-enabled-for-tests.mjs", "--test-concurrency=4", "tests/example.test.mjs"]);
+  assert.deepEqual(steps.at(-1).args, ["--test", "--test-concurrency=4", "tests/example.test.mjs"]);
   assert.equal(steps.at(-1).timeout, 2_100_000);
   for (const bad of ["0", "17", "2.5", "x"]) assert.equal(testConcurrency({ TNGO_TEST_CONCURRENCY: bad }), 2);
   for (const bad of ["59999", "2400001", "x"]) assert.equal(testTimeoutMs({ TNGO_TEST_TIMEOUT_MS: bad }), 600_000);

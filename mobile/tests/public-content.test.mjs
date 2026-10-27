@@ -16,7 +16,7 @@ test("published rounded dimensions survive metadata and runtime image shape chec
     // Used by Image.getSize in Home and the shared Picture, not just the response parser.
     assert.equal(matchesPublishedShape(width, height, homeSlots[slot]), true);
   }
-  assert.equal(parseCalendar({ events: [event({ imageWidth: 1000, imageHeight: 563 })] })[0].image, "https://tngotv.com/media/event.jpg");
+  assert.equal(parseCalendar({ events: [event({ imageWidth: 1000, imageHeight: 563 })] })[0].image, "https://tngo.tv/media/event.jpg");
   for (const [width, height] of [[1000, 564], [1000, 561], [0, 563], [1000, 0], [NaN, 563], [Infinity, 563], [1000, Infinity], ["1000", 563]]) {
     assert.equal(matchesPublishedShape(width, height, 16 / 9), false);
     assert.equal(parseHome({ media: [media("films", { width, height })], events: [] }).media.length, 0);
@@ -71,11 +71,11 @@ test("calendar query construction and transport allow only the published read co
   for (const path of ["/api/v1/homepage", "/api/v1/calendar", "/api/v1/calendar?limit=100&upcoming=false", "/api/v1/calendar/event-one", "/api/v1/news?limit=50"]) {
     assert.equal(allowedPath(path), true); assert.equal(allowedPath(path, true), false);
   }
-  for (const path of ["/api/studio/calendar", "/api/v1/calendar?published=0", "/api/v1/calendar?month=2026-13", "/api/v1/calendar?limit=101", "/api/v1/calendar?limit=", "/api/v1/calendar?upcoming=yes", "/api/v1/calendar?month=2026-01&month=2026-02", "/api/v1/calendar/../private", "/api/v1/news?limit=51", "https://user@tngotv.com/api/v1/calendar", "/api\\v1\\calendar"]) assert.equal(allowedPath(path), false, path);
+  for (const path of ["/api/studio/calendar", "/api/v1/calendar?published=0", "/api/v1/calendar?month=2026-13", "/api/v1/calendar?limit=101", "/api/v1/calendar?limit=", "/api/v1/calendar?upcoming=yes", "/api/v1/calendar?month=2026-01&month=2026-02", "/api/v1/calendar/../private", "/api/v1/news?limit=51", "https://user@tngo.tv/api/v1/calendar", "/api\\v1\\calendar"]) assert.equal(allowedPath(path), false, path);
 });
 test("public Home/calendar reads omit identity fallback, never use Studio, and honor withdrawal", async () => {
   const calls = []; let withdrawn = false;
-  const api = createTransport("https://tngotv.com", async () => null, async (url, options) => {
+  const api = createTransport("https://tngo.tv", async () => null, async (url, options) => {
     calls.push(url.pathname); assert.equal(options.method, "GET"); assert.equal(options.headers.Authorization, undefined); assert.equal(options.cache, "no-store"); assert.equal(options.credentials, "omit");
     return Response.json(withdrawn ? { error: "EVENT_NOT_FOUND" } : { event: event() }, { status: withdrawn ? 404 : 200 });
   });

@@ -139,7 +139,7 @@ test("receipts reject replay, changed build/candidate/phase, stale timestamps, u
   for (const mutation of [{ nonce: "e".repeat(64) }, { sha: "f".repeat(40) }, { buildId: "0".repeat(64) }, { phase: "active" }, { issuedAt: now - 30001 }, { issuedAt: now + 30001 }, { safe: false }, { stripeTestOnly: false }, { credential: token }, { issuedAt: String(now) }])
     assert.throws(() => validateReceipt({ ...receipt, ...mutation }, { ...identity, nonce }, now), /TEST_/);
   assert.throws(() => validateReceipt({ ...receipt, safe: false, stripeTestOnly: false }, { ...identity, nonce }, now), error => {
-    assert.deepEqual(error.modeChecks, { safe: false, environmentTest: true, clerkTestOnly: true, stripeTestOnly: false, academyTestOnly: true });
+    assert.deepEqual(error.modeChecks, { safe: false, environmentTest: true, clerkTestOnly: true, stripeTestOnly: false });
     return true;
   });
   assert.throws(() => validateReceipt({ ...receipt, stripeTestOnly: token }, { ...identity, nonce }, now), /TEST_RECEIPT_INVALID/);
@@ -362,11 +362,11 @@ test("a receipt from an edge still serving the previous build is retried, bounde
 test("test deploys accept only the integration branch or the beta batch, checked against that branch's head", async () => {
   const sha = "a".repeat(40); const asked = [];
   const runCommand = async (command, args) => { asked.push(args.join(" ")); return args[0] === "rev-parse" ? sha : "b".repeat(40) + "\trefs/heads/x"; };
-  for (const candidateBranch of ["main", "production", "claude/other", "../claude/beta-batch"])
+  for (const candidateBranch of ["main", "production", "claude/other", "../claude/invitation-batch"])
     await assert.rejects(deployTestCandidate({ configPath: "unused", sha, token, candidateBranch, runCommand }), /TEST_CANDIDATE_INVALID/);
   assert.deepEqual(asked, [], "a refused branch never reaches git or Cloudflare");
-  await assert.rejects(deployTestCandidate({ configPath: "unused", sha, token, candidateBranch: "claude/beta-batch", runCommand }), /TEST_CANDIDATE_SUPERSEDED/);
-  assert.ok(asked.includes("ls-remote origin refs/heads/claude/beta-batch"));
+  await assert.rejects(deployTestCandidate({ configPath: "unused", sha, token, candidateBranch: "claude/invitation-batch", runCommand }), /TEST_CANDIDATE_SUPERSEDED/);
+  assert.ok(asked.includes("ls-remote origin refs/heads/claude/invitation-batch"));
 });
 
 test("a failed deploy command is named with its output tail, never with secrets", async () => {

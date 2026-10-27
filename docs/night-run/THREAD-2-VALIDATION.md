@@ -1,6 +1,6 @@
 # Thread 2 validation, 27 October 2026
 
-Status: **Blocked for release. All eight package branches are reviewable drafts.** No deployment, workflow, production, secret or Odoo change was made.
+Status: **Blocked for release. All eight package branches are reviewable drafts.** No deployment, workflow, production or secret change was made.
 
 ## Candidate and checks
 
@@ -24,7 +24,7 @@ Local combined source candidate: `c12ce8207ee8c922da3ce8909dd143c89a082a65`, ass
 | Review approve/reject | Same journey exercises changes requested with a note, then approval and separate publish. Dedicated review tests cover role/origin and upload revision invalidation. |
 | Edge invalidation on publish | Same journey uses actual migrated SQLite authority queries with the existing #35 edge cache. Publish and withdrawal each create a new reachable cache key and render new HTML. No new purge credential or remote purge service was introduced. |
 | Captions | `studio-captions.test.mjs`: VTT limits, current asset, stale writes, private/public access, generation identity and signed provider adapter. Creator public captions remain pinned to the reviewed revision. |
-| Creator/Business | Creator receipt/custody/Mux playback and Business profile/media regression files pass; onboarding encryption is exercised with local keys and zero Odoo requests. |
+| Creator/Business | Creator receipt/custody/Mux playback and Business profile/media regression files pass; onboarding encryption is exercised with local keys. |
 
 ## PRs and merge order
 
@@ -44,7 +44,7 @@ Migrations: 0110 media review/outbox, 0111 Flare review, 0112 management, 0113 o
 - Owner/Dot: verify the test Worker has `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`, `MUX_SIGNING_PRIVATE_KEY` and `TNGO_MEDIA_SOURCE_SIGNING_SECRET`, using the approved secret process. Run one real Film, Story and auto-caption request, then private and published playback. Values were not printed, provisioned or changed.
 - Owner/Dot: verify the existing `TNGO_SOCIAL_TOKEN_KEK_V1` runtime binding for encrypted onboarding details. Local encryption passed; production configuration was not asserted.
 - Owner/reviewer: enable a browser-capable validation environment and capture the touched screens at 390/1440, with TV at 1920. The available Chromium launch fails with an environment permission error. No screenshots or visual pass are fabricated. Figma frames: Studios 192:159/192:565, Creator 191:159/191:302/191:433/191:752, shared Creator 55:160, Business 55:233, supply map 81:2287 in file `OuJqkqHVlyF6IQvoGm5vuC`.
-- Owner/reviewer: rerun the full test suite in an environment permitting its existing Python child processes; the blocked files are `booking-online-action.test.mjs` and `booking-online-reservation.test.mjs`. No booking or Odoo implementation was changed.
+- Owner/reviewer: rerun the full test suite in an environment permitting its existing Python child processes; the blocked files are `booking-online-action.test.mjs` and `booking-online-reservation.test.mjs`. No booking implementation was changed.
 - Owner/reviewer: obtain green exact-head Verify and required Lighthouse results. Earlier hosted jobs on C/D/E reported startup failures; this report does not diagnose account settings without evidence. Inspect the failed run's startup annotation and correct the named GitHub account/runner setting, then rerun through the approved CI controls. No workflow was edited or run by this thread.
 - Owner/reviewer: perform real invitation routing, signed-in channel access and publication journeys after the packages are integrated. Local injected-provider checks cannot certify the live account setup.
 
