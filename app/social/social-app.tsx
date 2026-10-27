@@ -27,7 +27,22 @@ export function SocialModal({ title, children, close }: {
     title: string;
     children: React.ReactNode;
     close: () => void;
-}) { const ref = useRef<HTMLDialogElement>(null); useEffect(() => { ref.current?.showModal(); }, []); return <dialog ref={ref} className="socialModal" onCancel={close} aria-label={title}><h2>{title}</h2>{children}<button className="socialPill outline" onClick={close}>Cancel</button></dialog>; }
+}) {
+    const ref = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null, dialog = ref.current;
+        dialog?.showModal();
+        return () => { dialog?.close(); if (previous?.isConnected) previous.focus(); };
+    }, []);
+    return <dialog ref={ref} className={'socialModal' + (title === 'Flip' ? ' socialFlip' : '')} onCancel={close} aria-label={title} onClick={e=>{
+        if(e.target!==e.currentTarget)return;const box=e.currentTarget.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)close();
+    }} onKeyDown={e=>{
+        if(['GoBack','BrowserBack','Backspace'].includes(e.key)&&!(e.target as HTMLElement).closest('input,textarea,[contenteditable]')){e.preventDefault();e.stopPropagation();close();return;}
+        if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||(e.target as HTMLElement).closest('input,textarea,select'))return;
+        const items=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,textarea,select')).filter(item=>item.getClientRects().length>0),index=items.indexOf(document.activeElement as HTMLElement);
+        if(!items.length)return;e.preventDefault();items[(index+(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1)+items.length)%items.length].focus();
+    }}><h2>{title}</h2>{children}<button className="socialPill outline" onClick={close}>Cancel</button></dialog>;
+}
 export function ReportButton({ type, id, block }: {
     block?: () => Promise<void>;
     type: string;
@@ -158,6 +173,7 @@ function AccountWarnings() {
     const {data,reload}=useSocialData('warnings'), [error,setError]=useState('');
     return <>{(data?.warnings as Array<{id:string;message:string}>|undefined)?.map(w => <aside key={w.id} className="socialWarning" role="status"><strong>Account warning</strong><p>{w.message}</p><button className="socialPill" onClick={async()=>{try{await socialApi('warnings/'+w.id,{});reload();}catch(e){setError((e as Error).message);}}}>Acknowledge</button></aside>)}{error&&<p role="alert">{error}</p>}</>;
 }
+function SocialIcon({name}:{name:string}) { return <span className="socialNavIcon" aria-hidden="true" style={{maskImage:'url(/social/icons/'+(name==='home'?'feed':name==='notifications'?'notifications':name==='account'?'account':'search')+'.svg)'}}/>; }
 export function SocialApp({ path }: {
     path: string[];
 }) {
@@ -180,9 +196,9 @@ export function SocialApp({ path }: {
         };addEventListener('keydown',listener);return()=>removeEventListener('keydown',listener);
     }, []);
     const status = error === 'PROFILE_REQUIRED' || data && !me;
-    return <div className="socialShell"><header className="socialHeader"><SocialLink href="/" aria-label="TNGO TV"><img src="/tngo-logo.png" width="80" height="60" alt="TNGO"/></SocialLink><nav aria-label="Social">{[['Feed', '/social'], ['Discover', '/social/discover'], ['Notifications', '/social/notifications'], ['Bunker', '/social/bunker'], ['Profile', me ? '/social/profiles/' + me.id : '/social/profile']].map(([label, href]) => <SocialLink className={active === label ? 'active' : ''} href={href} key={label}>{label}</SocialLink>)}</nav><SocialLink className="socialPill outline tvLink" href="/">TNGO TV</SocialLink><SocialLink className="socialPill primary newFlareLink" href="/social/create">New Flare</SocialLink><SocialLink className="socialPhoneSearch" href="/social/discover" aria-label="Search">⌕</SocialLink></header><main className="socialMain">{me&&<AccountWarnings/>}<DataState error={error} data={data} retry={reload}/>{status ? <><h1>Profile</h1><ProfileSetup reload={reload} channels={data?.channels as Array<{
+    return <div className="socialShell"><header className="socialHeader"><SocialLink href="/" aria-label="TNGO TV"><img src="/tngo-logo.png" width="80" height="60" alt="TNGO"/></SocialLink><nav aria-label="Social">{[['Feed', '/social'], ['Discover', '/social/discover'], ['Notifications', '/social/notifications'], ['Bunker', '/social/bunker'], ['Profile', me ? '/social/profiles/' + me.id : '/social/profile']].map(([label, href]) => <SocialLink className={active === label ? 'active' : ''} href={href} key={label}>{label}</SocialLink>)}</nav><SocialLink className="socialPill outline tvLink" href="/">TNGO TV</SocialLink><SocialLink className="socialPill primary newFlareLink" href="/social/create">New Flare</SocialLink><SocialLink className="socialPhoneSearch" href="/social/discover" aria-label="Search"><SocialIcon name="search"/></SocialLink></header><main className="socialMain">{me&&<AccountWarnings/>}<DataState error={error} data={data} retry={reload}/>{status ? <><h1>Profile</h1><ProfileSetup reload={reload} channels={data?.channels as Array<{
         id: string;
         name: string;
         type: string;
-    }>}/></> : me && ['banned','deleted'].includes(me.status) ? <p role="alert">Account unavailable</p> : me ? (!page ? <Feed /> : page === 'create' ? <FlareComposer /> : page === 'discover' ? <Discover /> : page === 'profiles' && target ? <ProfileView key={target} id={target} me={me}/> : page === 'profile' ? <ProfileView key={me.id} id={me.id} me={me}/> : page === 'flares' && target ? <FlareView id={target}/> : page === 'stories' && target === 'create' ? <StoryComposer/> : page === 'stories' && !target ? <><h1>Stories</h1><StoriesRow/></> : page === 'stories' && target ? <StoryViewer key={target} id={target} me={me}/> : page === 'notifications' ? <NotificationsScreen/> : page === 'settings' ? <SettingsScreen/> : page === 'onboarding' ? <OnboardingScreen/> : page === 'comments' && target ? <CommentsScreen targetId={target} type={path[2] === 'story' ? 'story' : 'flare'} me={me}/> : page === 'bunker' ? <Feed bunker/> : <p>Not found</p>) : null}</main><nav className="socialBottom" aria-label="Social phone navigation">{links.map(([label, href, icon]) => <SocialLink key={label} className={(page === 'create' ? label === 'New Flare' : label === active) ? 'active' : ''} href={href}><span aria-hidden="true" className={icon === 'add' ? 'socialAdd' : ''}>{icon === 'add' ? '+' : icon === 'home' ? '⌂' : icon === 'search' ? '⌕' : icon === 'notifications' ? '▤' : '♙'}</span>{label}</SocialLink>)}</nav></div>;
+    }>}/></> : me && ['banned','deleted'].includes(me.status) ? <p role="alert">Account unavailable</p> : me ? (!page ? <Feed /> : page === 'create' ? <FlareComposer /> : page === 'discover' ? <Discover /> : page === 'profiles' && target ? <ProfileView key={target} id={target} me={me}/> : page === 'profile' ? <ProfileView key={me.id} id={me.id} me={me}/> : page === 'flares' && target ? <FlareView id={target}/> : page === 'stories' && target === 'create' ? <StoryComposer/> : page === 'stories' && !target ? <><h1>Stories</h1><StoriesRow/></> : page === 'stories' && target ? <StoryViewer key={target} id={target} me={me}/> : page === 'notifications' ? <NotificationsScreen/> : page === 'settings' ? <SettingsScreen/> : page === 'onboarding' ? <OnboardingScreen/> : page === 'comments' && target ? <CommentsScreen targetId={target} type={path[2] === 'story' ? 'story' : 'flare'} me={me}/> : page === 'bunker' ? <Feed bunker/> : <p>Not found</p>) : null}</main><nav className="socialBottom" aria-label="Social phone navigation">{links.map(([label, href, icon]) => <SocialLink key={label} className={(page === 'create' ? label === 'New Flare' : label === active) ? 'active' : ''} href={href}><span aria-hidden="true" className={icon === 'add' ? 'socialAdd' : ''}>{icon === 'add' ? '+' : <SocialIcon name={icon}/>}</span>{label}</SocialLink>)}</nav></div>;
 }

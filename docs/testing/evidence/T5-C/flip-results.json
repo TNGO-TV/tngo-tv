@@ -1,0 +1,23 @@
+[
+  {
+    "width": 390,
+    "backRestoresFocus": true,
+    "phoneBottomSheet": true,
+    "remoteArrows": true,
+    "escapeRestoresFocus": true
+  },
+  {
+    "width": 1440,
+    "backRestoresFocus": true,
+    "phoneBottomSheet": false,
+    "remoteArrows": true,
+    "escapeRestoresFocus": true
+  },
+  {
+    "width": 1920,
+    "backRestoresFocus": true,
+    "phoneBottomSheet": false,
+    "remoteArrows": true,
+    "escapeRestoresFocus": true
+  }
+]

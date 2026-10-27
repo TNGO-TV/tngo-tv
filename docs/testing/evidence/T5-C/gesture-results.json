@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "Enter opens the real image chooser",
+    "real two-finger pinch reaches 1.5x without dropped pointer updates",
+    "phone-to-desktop resize preserves normalized crop"
+  ]
+}
