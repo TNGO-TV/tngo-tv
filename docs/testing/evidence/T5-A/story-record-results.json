@@ -1,0 +1,11 @@
+{
+  "manualStopBeforeAutomaticLimit": true,
+  "cameraRetakeRebindsStream": true,
+  "clockControlledDeadlineWithoutAnimationFrames": true,
+  "nativePortraitRecording": true,
+  "serverSanitizerAccepts": true,
+  "nativeDecode": true,
+  "width": 720,
+  "height": 1280,
+  "boundary": "Actual StoryComposer with fake local camera/audio and intercepted upload; fixture omits shared Permissions Policy. Real application camera remains blocked by the shared policy until T6 changes it. No provider calls or real camera access."
+}
