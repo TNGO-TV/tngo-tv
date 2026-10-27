@@ -1,3 +1,4 @@
+import {assertNightMigrationOrder} from '../../tests/helpers/migration-order.mjs';
 // Local rehearsal only. Never connects to D1, R2 or a provider.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -229,8 +230,11 @@ async function exerciseArtwork(raw, profile) {
 export async function rehearseCombinedBetaMigrations() {
   const journal = JSON.parse(await readFile(new URL('drizzle/meta/_journal.json', root), 'utf8'));
   const numbered = (await readdir(new URL('drizzle/', root))).filter(name => /^\d+.*\.sql$/.test(name)).sort();
-  assert.deepEqual(journal.entries.map(entry => entry.idx), numbered.map((_, index) => index), 'Migration indexes must be unique and contiguous');
-  assert.deepEqual(journal.entries.map(entry => `${entry.tag}.sql`), numbered, 'Journal order must match numbered files exactly');
+  assertNightMigrationOrder(numbered);
+  const historical=numbered.filter(name=>Number(name.slice(0,4))<100),night=numbered.filter(name=>Number(name.slice(0,4))>=100);
+  for(const name of night)assert.ok(/^\d{4}_/.test(name)&&Number(name.slice(0,4))<=159,'Night-run migrations must use assigned ranges 0100–0159');
+  assert.deepEqual(journal.entries.map(entry => entry.idx), historical.map((_, index) => index), 'Migration indexes must be unique and contiguous');
+  assert.deepEqual(journal.entries.map(entry => `${entry.tag}.sql`), historical, 'Journal order must match numbered files exactly');
   assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
   assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers every registered combined Beta migration');
   const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));
@@ -273,8 +277,8 @@ export async function rehearseCombinedBetaMigrations() {
     }
     return {
       scope: 'Local isolated SQLite only; no D1 connection, providers or migration deployment',
-      numberedMigrations: files.length, baselineLastMigration: 43, integratedMigrations: additions,
-      journalMatchesNumberedFiles: true, eachNumberedMigrationAppliedOnce: true,
+      numberedMigrations: files.length, baselineLastMigration: 43, integratedMigrations: [...additions,...night.map(name=>name.replace(/\.sql$/,''))],
+      journalMatchesHistoricalFiles: true, nightRunMigrations: night, eachNumberedMigrationAppliedOnce: true,
       existingTablesPreserved: existingTables.length,
       existingRowsPreserved: Object.values(before).reduce((total, rows) => total + rows.length, 0),
       fixtures: ['published course and lesson', 'test-only commerce', 'learner enrollment and completed progress',
