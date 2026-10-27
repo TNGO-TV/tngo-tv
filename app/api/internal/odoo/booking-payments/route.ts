@@ -1,3 +1,4 @@
+import {odooEnabled,odooDisabledResponse} from '../../../../../lib/server/odoo-enabled';
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../../db";
 import { CommerceError } from "../../../../../lib/domain/commerce-policy";
@@ -11,6 +12,7 @@ const failure = (code: string, status: number) => reply({ error: { code, message
 
 /** Dedicated VPS commerce capability. Existing catalog/CRM credentials and browser sessions cannot authorize it. */
 export async function POST(request: Request) {
+ if(!odooEnabled())return odooDisabledResponse();
   const token = env.TNGO_ODOO_COMMERCE_TOKEN;
   if (!/^[a-f0-9]{64}$/.test(token ?? "") || token === env.TNGO_ODOO_CRM_TOKEN || token === env.TNGO_ODOO_CATALOG_TOKEN) {
     return failure("BOOKING_PAYMENT_BRIDGE_UNAVAILABLE", 503);

@@ -1,3 +1,4 @@
+import {requireOdooEnabled} from './odoo-enabled';
 import { CommerceError } from "../domain/commerce-policy";
 import type { AppointmentRead } from "./odoo-appointment-reader";
 import type { NativeInvoiceRead } from "./odoo-native-invoice-reader";
@@ -56,7 +57,8 @@ export function createTngoOdooReadTransport(options:{
   for(let attempt=0;attempt<2;attempt++){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),options.timeoutMs??8000);
    try{
-    const response=await send(endpoint,{method:"POST",headers:{"authorization":"Bearer "+key,"content-type":"application/json","accept":"application/json"},
+    requireOdooEnabled();
+   const response=await send(endpoint,{method:"POST",headers:{"authorization":"Bearer "+key,"content-type":"application/json","accept":"application/json"},
      body,redirect:"error",cache:"no-store",credentials:"omit",signal:controller.signal});
     if(response.redirected||response.url&&response.url!==endpoint)throw new CommerceError("ODOO_READ_REDIRECT_REJECTED",503);
     if(response.status!==200){

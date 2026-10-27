@@ -1,3 +1,4 @@
+import {odooEnabled,odooDisabledResponse} from '../../../../../lib/server/odoo-enabled';
 import {env} from "cloudflare:workers";
 import {getD1} from "../../../../../db";
 import {CommerceError} from "../../../../../lib/domain/commerce-policy";
@@ -7,6 +8,7 @@ import {createBookingOperationBridgeService} from "../../../../../lib/server/boo
 const headers={"cache-control":"private, no-store","referrer-policy":"no-referrer","x-content-type-options":"nosniff"};
 const fail=(code:string,status:number)=>Response.json({code},{status,headers});
 export async function POST(request:Request){
+ if(!odooEnabled())return odooDisabledResponse();
  const token=env.TNGO_ODOO_COMMERCE_TOKEN;
  if(!/^[a-f0-9]{64}$/.test(token??"")||token===env.TNGO_ODOO_CRM_TOKEN||token===env.TNGO_ODOO_CATALOG_TOKEN)return fail("BOOKING_OPERATION_BRIDGE_UNAVAILABLE",503);
  if(!validOdooBridgeAuthorization(request,token))return fail("UNAUTHORIZED",401);

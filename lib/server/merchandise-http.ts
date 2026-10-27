@@ -1,3 +1,4 @@
+import {odooEnabled,odooDisabledResponse} from './odoo-enabled';
 import { getD1 } from "../../db";
 import { getCustomerContext } from "./customer-context";
 import { requireSameOrigin } from "./request";
@@ -10,6 +11,7 @@ import { ODOO_TEST_COPY, asMerchandiseGateway, createOdooClaims, createPinnedOdo
 export const merchandiseHeaders={"cache-control":"private, no-store","referrer-policy":"no-referrer"};
 export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:string)=>{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}|Promise<{origin:string;commerce:ReturnType<typeof createMerchandiseCommerce>}>,database:()=>D1DatabaseSession=()=>getD1().withSession("first-primary")){
  return async function merchandiseRequest(request:Request,callback:(service:ReturnType<typeof createMerchandiseCommerce>,account:string,input:unknown)=>Promise<unknown>){
+ if(!compose&&!odooEnabled())return odooDisabledResponse();
  const user=getCustomerContext()?.user;
  if(!user)return Response.json({code:"ACCOUNT_REQUIRED"},{status:401,headers:merchandiseHeaders});
  if(new URL(request.url).search)return Response.json({code:"INVALID_MERCHANDISE_QUERY"},{status:400,headers:merchandiseHeaders});
@@ -38,7 +40,7 @@ export function createMerchandiseHttp(compose?:(db:D1DatabaseSession,origin:stri
  * shop, and only against the pinned Odoo test copy.
  */
 export function testSiteShopRuntime(source:Record<string,string|undefined>,origin:string,db:D1DatabaseSession){
- if(source.TNGO_ENVIRONMENT!=="test"||!isTestSiteOrigin(origin))return undefined;
+ if(source.ODOO_ENABLED!=="true"||source.TNGO_ENVIRONMENT!=="test"||!isTestSiteOrigin(origin))return undefined;
  const odooKey=source.ODOO_TEST_COPY_API_KEY?.trim(),stripeKey=source.STRIPE_TEST_SECRET_KEY?.trim()??"";
  const pricelistId=Number(source.TNGO_SHOP_ODOO_PRICELIST_ID),carrierId=Number(source.TNGO_SHOP_ODOO_CARRIER_ID),journalId=Number(source.TNGO_SHOP_ODOO_JOURNAL_ID);
  if(!odooKey||!/^(?:sk|rk)_test_/.test(stripeKey)||![pricelistId,carrierId,journalId].every(value=>Number.isSafeInteger(value)&&value>0))return undefined;
@@ -49,4 +51,6 @@ function workerSettings():Record<string,string|undefined>{
  // Unit-test harnesses load this module without the Worker environment.
  try{return env as unknown as Record<string,string|undefined>;}catch{return {};}
 }
-export const merchandiseRequest=createMerchandiseHttp((db,origin)=>testSiteShopRuntime(workerSettings(),origin,db)??{origin,commerce:createMerchandiseCommerce({db})});
+const enabledMerchandiseRequest=createMerchandiseHttp((db,origin)=>testSiteShopRuntime(workerSettings(),origin,db)??{origin,commerce:createMerchandiseCommerce({db})});
+
+export const merchandiseRequest:typeof enabledMerchandiseRequest=(...args)=>odooEnabled()?enabledMerchandiseRequest(...args):Promise.resolve(odooDisabledResponse());

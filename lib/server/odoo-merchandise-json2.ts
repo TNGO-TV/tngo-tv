@@ -1,3 +1,4 @@
+import {requireOdooEnabled} from './odoo-enabled';
 import {validateNativeCreditRequest,validateNativeCreditReview,validateOnlineCreditDescriptor,type OdooOnlineCreditDescriptor} from "./odoo-online-merchandise-credit";
 import {validateNativeRefundRequest,validateOnlineRefundDescriptor,type OdooOnlineRefundDescriptor} from "./odoo-online-merchandise-refund";
 import {validateNativeCheckoutObservation} from "./odoo-online-merchandise-completion";
@@ -253,6 +254,7 @@ function merchandiseJson2(options:OdooMerchandiseJson2Options,origin:string):Odo
   const maximum=creditReceiptRead?2*1024*1024:receiptRead?12*1024*1024:model==="account.move"&&Array.isArray(validated.fields)&&validated.fields.includes("invoice_pdf_report_file")?Math.ceil(MAX_MERCHANDISE_INVOICE_BYTES/3)*4+65536:262144;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),options.timeoutMs??8000);
   try{
+   requireOdooEnabled();
    const response=await send(endpoint,{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json",accept:"application/json"},body:JSON.stringify(validated),redirect:"error",credentials:"omit",cache:"no-store",signal:controller.signal});
    if(response.redirected||response.url&&response.url!==endpoint||response.status!==200){
     await response.body?.cancel().catch(()=>{});

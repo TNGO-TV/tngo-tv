@@ -1,3 +1,4 @@
+import {requireOdooEnabled} from './odoo-enabled';
 import {CommerceError} from "../domain/commerce-policy";
 import {sha256Hex} from "./crypto";
 import {creatorPostingCanonical} from "./creator-native-posting";
@@ -19,6 +20,7 @@ const PAYMENT=["id","company_id","partner_id","currency_id","journal_id","paymen
 const LINE=["id","company_id","move_id","partner_id","currency_id","account_id","display_type","balance","amount_currency","reconciled","product_id","quantity","price_unit","price_subtotal","price_total","tax_ids"];
 /** Fixed VPS JSON2 calls only. No caller-selected RPC, payment dispatch or Worker native credential. */
 export function createCreatorNativeSettlementTransport(options:{getApiKey:()=>Promise<string>;actionId:number;postingActionId:number;fetch?:typeof fetch;timeoutMs?:number}){
+ requireOdooEnabled();
  if(typeof window!=="undefined")fail("SERVER_ONLY",403);
  if(!options||Object.keys(options).some(k=>!["getApiKey","actionId","postingActionId","fetch","timeoutMs"].includes(k))
   ||typeof options.getApiKey!=="function"||!positive(options.actionId)||!positive(options.postingActionId)||options.actionId===options.postingActionId
@@ -32,6 +34,7 @@ export function createCreatorNativeSettlementTransport(options:{getApiKey:()=>Pr
   if(body.length>24000)fail("CREATOR_SETTLEMENT_REQUEST_TOO_LARGE",400);
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),options.timeoutMs??8000);
   try{
+   requireOdooEnabled();
    const response=await send(endpoint,{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json",accept:"application/json"},
     body,redirect:"error",cache:"no-store",credentials:"omit",signal:controller.signal});
    if(response.redirected||response.url&&response.url!==endpoint)fail("CREATOR_SETTLEMENT_REDIRECT_REJECTED");
