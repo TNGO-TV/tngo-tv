@@ -105,3 +105,34 @@ Worker passes browser checks at all three sizes, including the full summary and 
 signed-out account requests. See `order-detail-validation.json`,
 `order-detail-cloud-verify.log.gz` and `shop-orders-order-*.png`.
 Cart and later full checks use the supported `TNGO_TEST_CONCURRENCY=8`; all test files run.
+
+## Merchandise review
+
+`/studio/merchandise`: Phone `230:1502`, Desktop `230:1596`, TV `230:1675`.
+Owner-only Products, Orders, Refunds and Credits read/write D1. Product changes use versions;
+images normalise orientation without cropping and become still WebP with metadata removed.
+Image writes require the saved product version. Product publication controls public image access.
+Orders expose signed-Checkout delivery details and snapshot lines only in the owner dashboard.
+All four lists have stable pagination; additive `0145_shop_history_indexes.sql` supports it.
+
+Refund initiation records a request and uses provider idempotency. Signed webhooks alone
+change payment/refund state and credits. Pending/failed refunds update their request state;
+completion reconciles earlier successful refunds so delivery order cannot omit credit rows.
+Provider contracts: [Stripe refunds](https://github.com/stripe/stripe-go/blob/master/refund.go)
+and [Checkout delivery fields](https://github.com/stripe/stripe-php/blob/master/lib/Checkout/Session.php).
+
+Full verification: **1,762 passed, zero failed/skipped/cancelled/todo**.
+`studio-browser-results.json` measures the actual client with its parent styles in an isolated
+unauthorized/empty harness: 390/1440/1920, native 350×48 controls, frame heights and form/row
+positions within one pixel, all four tabs retain three empty rows, arrow-key focus works,
+no page errors or account-only requests. Screenshots are `studio-merchandise-*.png`.
+`studio-client-results.json` separately exercises real client controls against intercepted
+HTTP with private fixtures; no deployed records or Stripe/R2 writes were made by that check.
+The compiled Worker returns a sign-in redirect for the protected page and 401 for a direct
+unauthenticated API probe (`studio-guard-results.json`). Real migrated-D1 tests enforce owner
+membership, scope/version checks, stock, refund bounds, private delivery and webhook authority.
+
+Native local D1 has all 108 migrations and **zero products** (`studio-d1-runtime.json`).
+Review must apply `0144_shop_d1.sql` and `0145_shop_history_indexes.sql` before publishing
+this Worker code. These migrations contain no product or price seeds. Builder A has applied
+only local migrations and has neither merged integration nor deployed.
