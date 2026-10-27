@@ -33,7 +33,7 @@ async function deliveryFixture(extra={}){
  const raw=new DatabaseSync(':memory:');raw.exec(`CREATE TABLE beta_invites(id TEXT PRIMARY KEY,status TEXT,updated_at TEXT);`);raw.exec(await readFile(new URL('../drizzle/0101_beta_delivery.sql',import.meta.url),'utf8'));
  class S{constructor(sql,args=[]){Object.assign(this,{sql,args});}bind(...args){return new S(this.sql,args);}async first(){return raw.prepare(this.sql).get(...this.args)??null;}async run(){return {meta:raw.prepare(this.sql).run(...this.args)};}}
  const db={prepare:sql=>new S(sql),async batch(statements){raw.exec('BEGIN');try{for(const statement of statements)await statement.run();raw.exec('COMMIT');}catch(e){raw.exec('ROLLBACK');throw e;}}};
- let sends=0;const service=await load('lib/server/beta-delivery.ts',{...domain,previewBetaCsv,BrandStudioInputError:Error,sesReadiness:async()=>({ready:true,maxSendRate:1}),sesTransport:()=>({send:async()=>{sends++;return {messageId:'provider-id'};}}),issueBetaInvite:async()=>{raw.exec("INSERT INTO beta_invites VALUES('invite','invited','now')");return {id:'invite',token:'fragment'};},revokeBetaInvite:async()=>{},...extra});
+ let sends=0;const service=await load('lib/server/beta-delivery.ts',{...domain,previewBetaCsv,invitationEmail:input=>({to:input.to,text:input.url}),BrandStudioInputError:Error,sesReadiness:async()=>({ready:true,maxSendRate:1}),sesTransport:()=>({send:async()=>{sends++;return {messageId:'provider-id'};}}),issueBetaInvite:async()=>{raw.exec("INSERT INTO beta_invites VALUES('invite','invited','now')");return {id:'invite',token:'fragment'};},revokeBetaInvite:async()=>{},...extra});
  return {raw,db,service,sends:()=>sends};
 }
 test('dispatch global reservation prevents concurrent sends beyond SES rate',async()=>{

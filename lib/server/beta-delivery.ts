@@ -1,3 +1,4 @@
+import { template as invitationEmail } from './email/templates/invite';
 import { previewBetaCsv } from '../domain/beta-import';
 import { issueBetaInvite,revokeBetaInvite } from './beta-access';
 import { sesReadiness,sesTransport,type SesEnvironment } from './email/ses';
@@ -26,7 +27,7 @@ export async function dispatchBetaInvite(db:D1Database,env:SesEnvironment,origin
  invite=await issueBetaInvite(db,row,row.actor);
  await db.prepare('UPDATE beta_delivery_queue SET invite_id=? WHERE id=?').bind(invite.id,row.id).run();
  const link=new URL(`/beta/invite#invite=${invite.token}`,origin).href;
- const receipt=await sesTransport(env).send({to:row.email,subject:'Your TNGO invitation',text:`Join TNGO\n${link}`});
+ const receipt=await sesTransport(env).send(invitationEmail({to:row.email,url:link}));
  await db.prepare("UPDATE beta_delivery_queue SET state='sent',message_id=?,updated_at=? WHERE id=? AND state='sending'").bind(receipt.messageId,new Date().toISOString(),row.id).run();
  return {sent:true,retryAfterMs:delay};
  }catch{if(invite)await revokeBetaInvite(db,invite.id).catch(()=>undefined);await db.prepare("UPDATE beta_delivery_queue SET state='failed',failure='Delivery unavailable',updated_at=? WHERE id=?").bind(new Date().toISOString(),row.id).run();return {failed:true,retryAfterMs:delay};}
