@@ -10,7 +10,7 @@ export function betaPublicAsset(path:string) {
 export function betaPublicPath(path:string) {
   return betaPublicAsset(path) || /^\/legal(?:\/|$)/.test(path)
     || ['/age-gate','/request-access','/sign-in','/beta/invite','/beta/accept',
-      '/api/internal/beta/delivery-events','/api/beta/invitation','/api/beta/accept','/api/beta/waitlist','/api/beta/access',
+      '/api/internal/beta/delivery-events','/api/beta/invitation','/api/beta/accept','/api/beta/waitlist','/api/beta/access','/api/mobile/v1/session',
       '/api/webhooks/stripe-academy','/api/webhooks/cloudflare-stream','/api/webhooks/social-account'].includes(path)
     || path.startsWith('/__clerk/');
 }
