@@ -111,7 +111,7 @@ type Props = NativeStackScreenProps<Routes>;
 type Api = ReturnType<typeof createTransport>;
 const Stack = createNativeStackNavigator<Routes>();
 const tabs = ["Home", "Watch", "Brands", "Academy", "News", "Account"] as const;
-type Tab = (typeof tabs)[number];
+const anonymousToken = async () => null;
 const theme = {
   ...DarkTheme,
   colors: {
@@ -142,7 +142,7 @@ export default function App() {
         </PreparedClerkProvider>
       ) : (
         <PhoneApp
-          token={async () => null}
+          token={anonymousToken}
           signedIn={false}
           clerkReady={false}
           signOut={async () => {}}
@@ -154,10 +154,11 @@ export default function App() {
 function SignedApp() {
   const { getToken, isSignedIn, signOut, userId } = useAuth();
   const { user } = useUser();
+  const token = useCallback(() => getToken(), [getToken]);
   return (
     <PhoneApp
       key={userId ?? "signed-out"}
-      token={() => getToken()}
+      token={token}
       signedIn={Boolean(isSignedIn)}
       clerkReady
       profile={{ name: user?.fullName ?? "", email: user?.primaryEmailAddress?.emailAddress ?? "" }}
@@ -178,12 +179,7 @@ function PhoneApp({
   signOut: () => Promise<void>;
   profile?: { name: string; email: string };
 }) {
-  const tokenRef = useRef(token);
-  tokenRef.current = token;
-  const api = useMemo(
-    () => createTransport(TEST_SITE, () => tokenRef.current()),
-    [],
-  );
+  const api = useMemo(() => createTransport(TEST_SITE, token), [token]);
   const [analytics, setAnalytics] = useState<PostHog | null>(null);
   useEffect(() => {
     let alive = true;
@@ -424,6 +420,7 @@ function Page({
         )}
         {route.name === "Watch" && (
           <Watch
+            key={(route.params as Routes["Watch"])?.format ?? "all"}
             api={api}
             width={width - 40}
             query={query}
@@ -469,7 +466,7 @@ function Page({
           back={() => navigation.navigate("LearnerCourse", { id: (route.params as Routes["Lesson"]).courseId, slug: (route.params as Routes["Lesson"]).courseSlug })}
           onLesson={(lessonId) => navigation.replace("Lesson", { ...(route.params as Routes["Lesson"]), lessonId })} />}
         {route.name === "News" && (
-          <News api={api} width={width - 40} query={query} initialSection={(route.params as Routes["News"])?.section} more={(section) => openPublic(`/news#${section}`)} />
+          <News key={(route.params as Routes["News"])?.section ?? "all"} api={api} width={width - 40} query={query} initialSection={(route.params as Routes["News"])?.section} more={(section) => openPublic(`/news#${section}`)} />
         )}
         {route.name === "Calendar" && <CalendarScreen api={api} month={(route.params as Routes["Calendar"])?.month} onMonth={(month) => navigation.setParams({ month })} openEvent={(id) => navigation.navigate("CalendarEvent", { id })} footer={<Footer />} />}
         {route.name === "CalendarEvent" && <CalendarEventScreen key={(route.params as Routes["CalendarEvent"]).id} api={api} id={(route.params as Routes["CalendarEvent"]).id} width={width - 40} back={() => navigation.navigate("Calendar")} openEvent={(id) => navigation.replace("CalendarEvent", { id })} openLink={openPublic} footer={<Footer />} />}
@@ -568,7 +565,7 @@ function Brands({
     b.name.toLowerCase().includes(query.toLowerCase()),
   );
   const scroll = useRef<ScrollView>(null);
-  const offset = useRef(new Animated.Value(0)).current;
+  const [offset] = useState(() => new Animated.Value(0));
   const [index, setIndex] = useState(0);
   const cardWidth = Math.min(300, width - 90);
   const stride = cardWidth + 24;
@@ -800,7 +797,7 @@ function Brand({
       {page && (
         <>
           <View style={{ width, height: width * 16 / 9, backgroundColor: colors.panel, justifyContent: "flex-end" }}>
-            <View style={{ position: "absolute", top: 0 }}><EmptyMedia width={width} ratio={9 / 16} /></View>
+            <View style={{ position: "absolute", top: 0 }}><EmptyMedia width={width} ratio={9 / 16} rounded={false} /></View>
             <View style={{ padding: 20, gap: 16 }}>
             <View
               style={{ flexDirection: "row", gap: 16, alignItems: "center" }}
@@ -945,8 +942,7 @@ function Watch({
       [api],
     ),
   );
-  const [row, setRow] = useState<"films" | "stories" | "flares" | null>(null);
-  useEffect(() => setRow(initialRow ?? null), [initialRow]);
+  const [row, setRow] = useState<"films" | "stories" | "flares" | null>(initialRow ?? null);
   const data = resource.data;
   return (
     <View style={{ padding: 20, gap: 32 }}>
@@ -1252,8 +1248,7 @@ function News({
       [api],
     ),
   );
-  const [section, setSection] = useState<string>();
-  useEffect(() => setSection(initialSection), [initialSection]);
+  const [section, setSection] = useState<string | undefined>(initialSection);
   return (
     <View style={{ padding: 20, gap: 32 }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>

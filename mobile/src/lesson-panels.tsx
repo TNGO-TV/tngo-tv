@@ -16,20 +16,24 @@ export function LessonInput({ label, value, onChange, multiline = false, disable
     multiline={multiline} editable={!disabled} maxLength={multiline ? 10000 : 500} style={{ ...type.body, color: colors.text, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: multiline ? 100 : 48, textAlignVertical: "top" }} />;
 }
 export function NotesPanel({ api, base, seconds, seek, video }: { api: Api; base: string; seconds: number; seek: (seconds: number) => void; video: boolean }) {
-  const resource = useResource(useCallback((signal) => api.request(`${base}/notes`, parseNotes, { signal }), [api, base]));
   const [saved, setSaved] = useState<Note[]>(), [body, setBody] = useState(""), [editing, setEditing] = useState<Note>();
   const [error, setError] = useState<unknown>(), [pending, setPending] = useState(false), [reloadRequired, setReloadRequired] = useState(false);
   const guard = useRef(false), request = useRef<Note | null>(null), controller = useRef<AbortController | null>(null);
   useEffect(() => { controller.current = new AbortController(); return () => controller.current?.abort(); }, []);
-  // Reconcile an uncertain create before enabling another save. A confirmed note is never duplicated.
-  useEffect(() => {
-    if (resource.data) setReloadRequired(false);
-    if (resource.data && request.current) {
-      const confirmed = resource.data.find((note) => note.id === request.current?.id);
-      if (confirmed) { setEditing(confirmed.kind === "note" ? confirmed : undefined); setBody(confirmed.body); }
-      request.current = null;
+  // Reconcile only after the server read completes; uncertain local edits survive
+  // while the request is pending or the screen is in the background.
+  const resource = useResource(useCallback(async (signal) => {
+    const notes = await api.request(`${base}/notes`, parseNotes, { signal });
+    if (!signal.aborted) {
+      setReloadRequired(false);
+      if (request.current) {
+        const confirmed = notes.find((note) => note.id === request.current?.id);
+        if (confirmed) { setEditing(confirmed.kind === "note" ? confirmed : undefined); setBody(confirmed.body); }
+        request.current = null;
+      }
     }
-  }, [resource.data]);
+    return notes;
+  }, [api, base]));
   const save = async (kind: Note["kind"]) => {
     if (guard.current || reloadRequired || !resource.data || !controller.current || (kind === "note" && !body.trim())) return;
     guard.current = true; setPending(true); setError(undefined);

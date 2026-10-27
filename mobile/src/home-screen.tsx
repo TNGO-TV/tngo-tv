@@ -17,10 +17,9 @@ function useHomePictures(media: HomeMedia[]) {
   const [state, setState] = useState<{ source: HomeMedia[]; ready: Set<HomeSlot> }>({ source: noMedia, ready: new Set() });
   useEffect(() => {
     let alive = true;
-    setState({ source: media, ready: new Set() });
     for (const item of media) if (item.image) Image.getSize(item.image, (width, height) => {
       if (alive && matchesPublishedShape(width, height, homeSlots[item.slot]))
-        setState((previous) => ({ source: media, ready: new Set([...previous.ready, item.slot]) }));
+        setState((previous) => ({ source: media, ready: new Set([...(previous.source === media ? previous.ready : []), item.slot]) }));
     }, () => {});
     return () => { alive = false; };
   }, [media]);
@@ -39,7 +38,7 @@ export function HomeScreen({ api, width, open, news, footer }: { api: ReturnType
   const heroTitle = media.find((item) => item.slot === "hero")?.title || media.find((item) => item.slot === "hero-phone")?.title;
   const channelCards = channels, formatCards = formats;
   const opportunities = offers, courses = academyChannels;
-  const picture = (item: HomeMedia | undefined, pictureWidth = width, rounded = true, ratio = 16 / 9) => !item ? <EmptyMedia width={pictureWidth} ratio={ratio} /> : <Image source={{ uri: item.image! }} accessibilityLabel={item.alt || item.title} resizeMode="contain" onError={() => pictures.failed(item.slot)} style={{ width: pictureWidth, height: pictureWidth / homeSlots[item.slot], borderRadius: rounded ? 12 : 0 }} />;
+  const picture = (item: HomeMedia | undefined, pictureWidth = width, rounded = true, ratio = 16 / 9) => !item ? <EmptyMedia width={pictureWidth} ratio={ratio} rounded={rounded} /> : <Image source={{ uri: item.image! }} accessibilityLabel={item.alt || item.title} resizeMode="contain" onError={() => pictures.failed(item.slot)} style={{ width: pictureWidth, height: pictureWidth / homeSlots[item.slot], borderRadius: rounded ? 12 : 0 }} />;
   const section = { paddingHorizontal: 20, paddingVertical: 56, gap: 20 };
   return <View testID="home-screen">
     <View style={{ width: width + 40, height: (width + 40) * 16 / 9, backgroundColor: colors.raised }}>

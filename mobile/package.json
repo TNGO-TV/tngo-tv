@@ -10,7 +10,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "prebuild": "expo prebuild --no-install --template expo-template-bare-minimum@56.0.35"
+    "prebuild": "expo prebuild --no-install --template expo-template-bare-minimum@56.0.35",
+    "lint": "eslint --config eslint.config.mjs src"
   },
   "dependencies": {
     "@clerk/expo": "^4.6.6",
@@ -39,6 +40,10 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.0",
+    "@typescript-eslint/eslint-plugin": "8.59.3",
+    "@typescript-eslint/parser": "8.59.3",
+    "eslint": "9.39.4",
+    "eslint-plugin-react-hooks": "7.1.1",
     "typescript": "~6.0.3"
   },
   "engines": {

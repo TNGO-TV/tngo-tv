@@ -164,8 +164,8 @@ export function Picture({
     />
   );
 }
-export function EmptyMedia({ width, ratio = 16 / 9 }: { width: number; ratio?: number }) {
-  return <View testID="empty-media" accessible accessibilityLabel="TNGO" style={{ width, height: width / ratio, borderRadius: 12, backgroundColor: colors.panel, alignItems: "center", justifyContent: "center", overflow: "hidden" }}><Mark /></View>;
+export function EmptyMedia({ width, ratio = 16 / 9, rounded = true }: { width: number; ratio?: number; rounded?: boolean }) {
+  return <View testID="empty-media" accessible accessibilityLabel="TNGO" style={{ width, height: width / ratio, borderRadius: rounded ? 12 : 0, backgroundColor: colors.panel, alignItems: "center", justifyContent: "center", overflow: "hidden" }}><Mark /></View>;
 }
 const icons = {
   Home: require("../assets/foundations/home.png"),

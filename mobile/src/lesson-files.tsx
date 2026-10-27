@@ -30,17 +30,23 @@ function temporaryFile(data: LessonFile): LocalFile {
   catch (error) { if (file.exists) file.delete(); throw error; }
   return { uri: file.uri, mime: data.mime, dispose: () => { if (file.exists) file.delete(); } };
 }
-export function LessonFileView({ api, path, title, imageOnly = false, point, onPoint, disabled = false }: {
+type LessonFileProps = {
   api: Api; path: string; title: string; imageOnly?: boolean;
   point?: { x: number; y: number }; onPoint?: (point: { x: number; y: number }) => void; disabled?: boolean;
-}) {
-  const [attempt, setAttempt] = useState(0), [file, setFile] = useState<LocalFile>(), [error, setError] = useState<unknown>();
+};
+export function LessonFileView(props: LessonFileProps) {
+  const [attempt, setAttempt] = useState(0);
+  const [source, setSource] = useState({ api: props.api, revision: 0 });
+  if (source.api !== props.api) setSource({ api: props.api, revision: source.revision + 1 });
+  return <LessonFileContent key={`${source.revision}:${props.path}:${props.imageOnly ?? false}:${attempt}`} {...props} reload={() => setAttempt(value => value + 1)} />;
+}
+function LessonFileContent({ api, path, title, imageOnly = false, point, onPoint, disabled = false, reload }: LessonFileProps & { reload: () => void }) {
+  const [file, setFile] = useState<LocalFile>(), [error, setError] = useState<unknown>();
   const [ratio, setRatio] = useState<number>(), [sharing, setSharing] = useState(false);
   const busy = useRef(false), mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => {
     const controller = new AbortController(); let local: LocalFile | undefined;
-    setFile(undefined); setError(undefined); setRatio(undefined);
     void fetchLessonFile(api, path, controller.signal).then((data) => {
       if (controller.signal.aborted) return;
       if (imageOnly && !data.mime.startsWith("image/")) throw new AppError("INVALID_RESPONSE");
@@ -50,7 +56,7 @@ export function LessonFileView({ api, path, title, imageOnly = false, point, onP
       }, () => { if (!controller.signal.aborted) setError(new AppError("INVALID_RESPONSE")); });
     }).catch((reason) => { if (!controller.signal.aborted) setError(reason); });
     return () => { controller.abort(); local?.dispose(); };
-  }, [api, path, attempt, imageOnly]);
+  }, [api, path, imageOnly]);
   const share = async () => {
     if (!file || busy.current) return;
     busy.current = true; setSharing(true);
@@ -65,7 +71,7 @@ export function LessonFileView({ api, path, title, imageOnly = false, point, onP
     finally { busy.current = false; if (mounted.current) setSharing(false); }
   };
   return <View style={{ gap: 12 }} testID="lesson-file">
-    {error ? <><Copy>{error instanceof AppError ? errorMessage[error.code] : errorMessage.UNAVAILABLE}</Copy><Action label="Reload file" secondary onPress={() => setAttempt((n) => n + 1)} /></> : !file ? <ActivityIndicator accessibilityLabel="Loading file" /> : <>
+    {error ? <><Copy>{error instanceof AppError ? errorMessage[error.code] : errorMessage.UNAVAILABLE}</Copy><Action label="Reload file" secondary onPress={reload} /></> : !file ? <ActivityIndicator accessibilityLabel="Loading file" /> : <>
       {file.mime.startsWith("image/") && ratio && <Pressable disabled={!onPoint || disabled} accessibilityRole={onPoint ? "button" : "image"} accessibilityLabel={onPoint ? "Select image point" : title}
         onPress={(event) => { if (!onPoint) return; const { locationX, locationY } = event.nativeEvent; event.currentTarget.measure((_x, _y, width, height) => { if (mounted.current && width > 0 && height > 0) onPoint({ x: Math.max(0, Math.min(1, locationX / width)), y: Math.max(0, Math.min(1, locationY / height)) }); }); }}
         style={{ width: "100%", aspectRatio: ratio }}>

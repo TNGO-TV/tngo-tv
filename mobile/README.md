@@ -18,6 +18,7 @@ Use Node **22.23.4** from `.nvmrc` for installation and every check:
 node -v
 npm ci
 npm run typecheck
+npm run lint
 npm test
 npm run export
 ```

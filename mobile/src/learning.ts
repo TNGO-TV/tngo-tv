@@ -33,9 +33,9 @@ export function parseLearnerCourse(value: unknown): LearnerCourse {
       enrollment.progressPercent < 0 || enrollment.progressPercent > 100) throw new AppError("INVALID_RESPONSE");
   const ids = new Set<string>();
   const modules = course.modules.map((value) => {
-    const module = object(value);
-    if (!Array.isArray(module.lessons)) throw new AppError("INVALID_RESPONSE");
-    return { id: identifier(module.id), title: title(module.title), lessons: module.lessons.map((value) => {
+    const section = object(value);
+    if (!Array.isArray(section.lessons)) throw new AppError("INVALID_RESPONSE");
+    return { id: identifier(section.id), title: title(section.title), lessons: section.lessons.map((value) => {
       const lesson = object(value), progress = object(lesson.progress), id = identifier(lesson.id);
       if (ids.has(id) || !["not_started", "in_progress", "completed"].includes(String(progress.status)))
         throw new AppError("INVALID_RESPONSE");
