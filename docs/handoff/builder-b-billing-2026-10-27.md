@@ -33,13 +33,13 @@ Status: built locally; not merged or released. Strict raster equality remains op
 
 ## Evidence and remaining gates
 
-- Targeted billing tests: 21 passed, zero skipped. Tests apply every actual D1 migration.
+- Targeted billing tests: 22 passed, zero skipped. Tests apply every actual D1 migration.
 - Browser renders: 27, with no horizontal overflow, page errors or signed-out account API calls. Public/account routes were rendered through the application. Authenticated Studio visuals were rendered in an isolated component harness with the actual parent styles, Studio navigation and global footer/help components; existing route authentication remains intact.
-- TV arrow navigation and visible focus passed on all nine views.
+- Earlier TV checks passed nine views. The final rerun found a Course Studio focus regression: Watch receives arrow focus but renders a 2px outline, below the 3px check. This gate remains open.
 - Full document height matches each frame; duplicate global navigation/footer/help chrome is hidden only on these billing views.
 - Mapped Figma geometry: zero differences across all 27 views. Every exported mapped rectangle uses the exact Figma bounds.
 - Strict full-image pixel equality is not achieved. See pixel-results.json; text/icon edge raster differences remain despite matching geometry, fonts, colours and original assets. Alternate bundled font formats and Chromium rendering settings did not produce equality. This is not a passed raster gate.
-- A complete cloud verification passed 1,752 tests with zero failures or skips during development. A final verification of the completed tree is required before pushing; its log is recorded separately.
+- Final cloud verification passed type-check, lint, production build and all 1,760 tests, zero failures/skips/todo, on source commit f18ad4c4. The existing auth return policy is preserved; new billing returns resume through a validated Account query bridge.
 - Real authenticated Stripe/Connect acceptance and live deployment verification have not been performed. They require Review to merge the candidate and use authenticated customer/recipient sessions. No secrets or fabricated people were used to manufacture acceptance.
 
 [Evidence](../testing/evidence/BUILDER-B-20261027/)
