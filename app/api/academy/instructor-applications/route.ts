@@ -5,7 +5,7 @@ import {
   InstructorApplicationError,
   readInstructorApplicationRequest,
 } from "../../../../lib/server/academy-instructor-applications";
-import { OdooTestCopyError } from "../../../../lib/server/odoo";
+
 
 const maxBodyBytes = 55 * 1024 * 1024;
 
@@ -29,9 +29,7 @@ export async function POST(request: Request) {
         { status, headers: { "cache-control": "no-store" } },
       );
     }
-    if (error instanceof OdooTestCopyError) {
-      return apiError("APPLICATION_UNAVAILABLE", "Instructor applications are temporarily unavailable.", 503);
-    }
+
     return apiError("APPLICATION_UNAVAILABLE", "Instructor applications are temporarily unavailable.", 503);
   }
 }
