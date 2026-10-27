@@ -12,7 +12,7 @@ export function FoundationsHeader({accountNavigation}:{accountNavigation?:ReactN
     <nav aria-label="Primary navigation" className="foundationsMenu">
       {[["/","Home"],["/watch","Watch"],["/brands","Brands"],["/academy","Academy"],["/news","News"]].map(([href,label])=><a href={href} key={href} data-tv-focus="" aria-current={(href==="/"?pathname===href:pathname.startsWith(href))?"page":undefined}>{label}</a>)}
     </nav>
-    <div className="foundationsActions"><Link prefetch={false} className="foundationsSearch" href="/brands#brand-search" aria-label="Browse brands" data-tv-focus=""><span className="foundationsIcon" style={{maskImage:"url(/branding/foundations/search.png)"}} aria-hidden="true"/></Link>
+    <div className="foundationsActions"><Link prefetch={false} className="foundationsSearch" href="/search" aria-label="Search" data-tv-focus=""><span className="foundationsIcon" style={{maskImage:"url(/branding/foundations/search.png)"}} aria-hidden="true"/></Link>
     <div className="foundationsAccount">{accountNavigation ?? <><a href="/account">My account</a><a className="join" href="/sign-up">Join TNGO</a></>}</div></div>
   </header>;
 }

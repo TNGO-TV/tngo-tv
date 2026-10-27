@@ -58,7 +58,7 @@ export function SiteHeader({ home = false, eventsAvailable = false, foundations 
         </>}
         <div className="mobileAccountActions"><AccountNavigation /></div>
       </nav>
-      <Link className="siteSearch" href="/brands#brand-search" aria-label="Browse brands" onClick={closeMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search brands</span></Link>
+      <Link className="siteSearch" href="/search" aria-label="Search" onClick={closeMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span></Link>
       <div className="headActions"><AccountNavigation /></div>
     </header>
   );

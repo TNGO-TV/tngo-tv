@@ -17,7 +17,7 @@ export function WatchShell({ children, tv = false }: { children: ReactNode; tv?:
       </Link>
       <nav className="wxNavigation" aria-label="Primary navigation">{links.slice(0, 5).map(([href, label]) => <Link key={href} href={href} prefetch={false} aria-current={href === "/watch" ? "page" : undefined} data-tv-focus="">{label}</Link>)}</nav>
       <div className="wxHeaderActions">
-        <Link prefetch={false} href="/brands#brand-search" className="wxSearch" aria-label="Search" data-tv-focus=""><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></Link>
+        <Link prefetch={false} href="/search" className="wxSearch" aria-label="Search" data-tv-focus=""><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></Link>
         <Link prefetch={false} className="wxButton wxSignIn" href="/sign-in" data-tv-focus="">Sign in</Link><Link prefetch={false} className="wxButton wxJoin" href="/sign-up" data-tv-focus="">Join TNGO</Link>
       </div>
     </header>

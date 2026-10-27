@@ -49,7 +49,7 @@ export function EditorialHeader({ active = "News" }: { active?: string }) {
         <Link
           prefetch={false}
           className="edSearch"
-          href="/brands#brand-search"
+          href="/search"
           aria-label="Search"
         >
           <svg
