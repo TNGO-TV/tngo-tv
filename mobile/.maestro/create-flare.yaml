@@ -1,10 +1,17 @@
 appId: com.tngotv.viewer.preview
 # Requires an invited signed-in creator and owner-authorized real media.
-# Selector contract for the native Social screen; currently blocked on T4-A.
+# Native Social controls are supplied by T4-A; requires T4-B access grant.
 ---
 - addMedia:
     - "${TNGO_FLARE_IMAGE}"
 - launchApp
+- scrollUntilVisible:
+    element:
+      text: "Hit"
+    direction: DOWN
+- tapOn: "Hit"
+- assertVisible:
+    id: social-feed
 - tapOn:
     id: new-flare
 - tapOn:
