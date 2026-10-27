@@ -4,8 +4,8 @@ import {creatorRetainedOriginalSql} from "./creator-media-custody";
 import {getPublishedBusinessProfile} from "./business-public-profiles";
 import {streamPlaybackConfigured} from "./cloudflare-stream";
 import {exactMediaShape,type BrandMediaTile} from "../domain/brand-presentation";
-type Row={id:string;title:string;label:string;slug:string;assetId:string;provider:string;providerId:string;width:number;height:number;durationMs:number;releaseVersion:number};
-const select=`SELECT media.id,media.title,media.description AS label,c.slug,asset.id AS assetId,asset.video_provider AS provider,asset.provider_asset_id AS providerId,
+type Row={studio_title?:string|null;studio_label?:string|null;id:string;title:string;label:string;slug:string;assetId:string;provider:string;providerId:string;width:number;height:number;durationMs:number;releaseVersion:number};
+const select=`SELECT media.*,media.description AS label,c.slug,asset.id AS assetId,asset.video_provider AS provider,asset.provider_asset_id AS providerId,
   metadata.width,metadata.height,metadata.duration_ms AS durationMs,media.release_version AS releaseVersion
   ${creatorPublicationMedia.joins} JOIN channels c ON c.id=media.channel_id AND c.organization_id=media.organization_id
   JOIN media_asset_video_metadata metadata ON metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id AND metadata.provider_asset_id=asset.provider_asset_id
@@ -20,7 +20,7 @@ export async function getBusinessChannelFilms(slug:string):Promise<{films:BrandM
   if(!streamPlaybackConfigured()||!await getPublishedBusinessProfile(slug))return result;
   const rows=await getD1().prepare(select+" AND c.slug=? ORDER BY media.sort_order,media.id LIMIT 200").bind(slug).all<Row>();
   for(const row of rows.results){if(!valid(row))continue;
-    const tile={id:row.id,title:row.title,label:row.label,image:`/api/v1/business-films/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(businessFilmVersion(row))}`,href:`/businesses/${encodeURIComponent(slug)}#${slug}-films`,width:row.width,height:row.height,playbackEndpoint:`/api/v1/business-films/${encodeURIComponent(row.id)}/playback`};
+    const tile={id:row.id,title:row.studio_title??row.title,label:row.studio_label??row.label,image:`/api/v1/business-films/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(businessFilmVersion(row))}`,href:`/businesses/${encodeURIComponent(slug)}#${slug}-films`,width:row.width,height:row.height,playbackEndpoint:`/api/v1/business-films/${encodeURIComponent(row.id)}/playback`,captionsEndpoint:`/api/v1/business-films/${encodeURIComponent(row.id)}/captions`};
     (row.width<row.height?result.stories:result.films).push(tile);
   }
   return result;
