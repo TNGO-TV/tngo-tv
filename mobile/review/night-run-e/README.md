@@ -2,13 +2,13 @@
 
 **Blocked — no push delivery is implemented or claimed.**
 
-The integration base has no Expo push-token registration/unregistration endpoint, device-token table or documented notification-preference contract. Searching application/server/Worker/migration source for `pushToken`, `expoPush`, `push_tokens`, `notificationPreferences` and `notification_preferences` found no contract. The App cannot create server-owned notification preferences or durable token storage inside another thread's area, and THREAD 4 has no D1 migration range.
+The integration base has no Expo push-token registration/unregistration endpoint or device-token table. Existing `/api/social/settings` settings in `social_profiles.settings_json` already cover follow/reply and other social notification preferences; reuse those controls. The missing preference contract is the account-level setting for upload publications and course receipts from THREAD 1. A focused search for Expo-token names alone did not detect the existing social settings; this correction supersedes that initial broad absence claim. The App cannot create server-owned notification preferences or durable token storage inside another thread's area, and THREAD 4 has no D1 migration range.
 
 EAS is unauthenticated and the Expo project ID is unset, so project-scoped Android push-token acquisition and its credentials cannot be accepted. No project, credential or hosted setting was changed.
 
 ## Needs from thread 1
 
-Document and expose an authenticated API to register and revoke an Expo device token for the current account, and read the account's notification preferences. Bind ownership to the session, support sign-out/reassignment and token rotation, and reject registration for a different account. The mobile app must not submit an actor ID or infer notification preferences from device permission alone.
+Document and expose an authenticated API to register and revoke an Expo device token for the current account, and read account-level upload/receipt preferences alongside existing social settings. Bind ownership to the session, support sign-out/reassignment and token rotation, and reject registration for a different account. The mobile app must not submit an actor ID or infer notification preferences from device permission alone.
 
 ## Needs from event owners
 
