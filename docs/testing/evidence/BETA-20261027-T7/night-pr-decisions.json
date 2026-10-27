@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-27T07:38:56.345435+00:00",
+  "at": "2026-10-27T07:50:42.879643+00:00",
   "baseSha": "246eff624d8b4ea41a38e7f09cb019349e385bac",
   "baseRuns": [
     {
@@ -125,39 +125,44 @@
     {
       "number": 62,
       "title": "T3-A: Academy D1 system of record",
-      "head": "0759de0694a7b658185c4ae93c59e8dc3c281823",
+      "head": "c273a17063dafd62ce33cafb3950d91b69ae9dc7",
       "state": "OPEN",
       "draft": true,
-      "checks": [
-        {
-          "name": "Brands Lighthouse mobile (90 minimum)",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444109595/job/121991136560"
-        },
-        {
-          "name": "verify",
-          "status": "COMPLETED",
-          "conclusion": "FAILURE",
-          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444109595/job/121991136449"
-        }
-      ],
+      "checks": [],
       "runs": [
         {
-          "conclusion": "failure",
-          "databaseId": 40444109595,
+          "conclusion": "startup_failure",
+          "databaseId": 40468825534,
           "event": "pull_request",
-          "headSha": "0759de0694a7b658185c4ae93c59e8dc3c281823",
-          "name": "Verify TNGO",
+          "headSha": "c273a17063dafd62ce33cafb3950d91b69ae9dc7",
+          "name": "",
           "status": "completed",
-          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444109595"
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40468825534"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40468756730,
+          "event": "pull_request",
+          "headSha": "c273a17063dafd62ce33cafb3950d91b69ae9dc7",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40468756730"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40468750336,
+          "event": "push",
+          "headSha": "c273a17063dafd62ce33cafb3950d91b69ae9dc7",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40468750336"
         }
       ],
       "decision": {
-        "head": "0759de0694a7b658185c4ae93c59e8dc3c281823",
+        "head": "c273a17063dafd62ce33cafb3950d91b69ae9dc7",
         "decision": "REJECTED_FOR_BETA",
         "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/62",
-        "reason": "Full Verify fails eight legacy migration-chain tests at this unchanged head; the required numbering gaps are not accepted by those tests."
+        "reason": "The migration-numbering correction follows the initial full-suite failures, but successful full Verify on the new head and a Ready submission are still absent."
       }
     },
     {
@@ -257,6 +262,15 @@
         }
       ],
       "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40468270694,
+          "event": "pull_request",
+          "headSha": "9a9ce7582202656f03f388404684043f84807bbe",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40468270694"
+        },
         {
           "conclusion": "failure",
           "databaseId": 40445265226,
@@ -1412,6 +1426,74 @@
         "decision": "REJECTED_FOR_BETA",
         "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/89",
         "reason": "Reviewer test corrections pass locally, but exact-head GitHub Verify repeatedly ends startup_failure with zero jobs; no CI waiver is allowed."
+      }
+    },
+    {
+      "number": 90,
+      "title": "T2-C: Brand Studio management",
+      "head": "44059b540bb9db10f0446875d5d1f30b6990ecf8",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40468848522,
+          "event": "pull_request",
+          "headSha": "44059b540bb9db10f0446875d5d1f30b6990ecf8",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40468848522"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40468760539,
+          "event": "push",
+          "headSha": "44059b540bb9db10f0446875d5d1f30b6990ecf8",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40468760539"
+        }
+      ],
+      "decision": {
+        "head": "44059b540bb9db10f0446875d5d1f30b6990ecf8",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/90",
+        "reason": "Full verification, 390/1440 Figma comparison and actual server-scoped PostHog view-count acceptance remain unaccepted; the package is Draft."
+      }
+    },
+    {
+      "number": 91,
+      "title": "T3-I: Academy D1 acceptance tests and explicit release blockers",
+      "head": "293c1e3f72bdef90c1b1cc33f6969cface31a273",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40469000266,
+          "event": "pull_request",
+          "headSha": "293c1e3f72bdef90c1b1cc33f6969cface31a273",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40469000266"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40468944758,
+          "event": "push",
+          "headSha": "293c1e3f72bdef90c1b1cc33f6969cface31a273",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40468944758"
+        }
+      ],
+      "decision": {
+        "head": "293c1e3f72bdef90c1b1cc33f6969cface31a273",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/91",
+        "reason": "Full Verify and legacy contract migration remain unaccepted; Course Studio fails complete master parity, and real-course/provider/learner/checkout acceptance is outstanding."
       }
     }
   ]
