@@ -26,29 +26,42 @@ export async function createAdvertisingInvoice(db:DB,input:Record<string,unknown
  const order=id();await db.prepare("INSERT INTO billing_orders(id,kind,account_user_id,beneficiary_account_user_id,title,amount_minor) VALUES(?,'advertising',?,?,?,?)").bind(order,account,beneficiary,title,amount).run();return {id:order};
 }
 export async function billingOrders(db:DB,account:string|null){if(account)billingAccount(account);return (await db.prepare('SELECT * FROM billing_orders WHERE (? IS NULL OR account_user_id=?) ORDER BY created_at DESC,id LIMIT 100').bind(account,account).all<BillingOrder>()).results;}
+async function retainBillingPayment(db:DB,o:BillingOrder,kind:'session'|'invoice',providerId:string,url:string){
+ const column=kind==='session'?'stripe_session_id':'stripe_invoice_id';
+ const saved=await db.prepare(`UPDATE billing_orders SET ${column}=?,payment_url=?,status='open',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='creating'`).bind(providerId,url,o.id).run();
+ if(saved.meta.changes===1)return {url};
+ const latest=await db.prepare('SELECT * FROM billing_orders WHERE id=?').bind(o.id).first<BillingOrder>();
+ if(latest?.status==='open'&&latest[column]===providerId)return {url};
+ if(latest?.status==='cancelled')await billingStripe(kind==='session'?'/v1/checkout/sessions/'+providerId+'/expire':'/v1/invoices/'+providerId+'/void',{},o.id+':cancel-creation');
+ if(latest?.status==='paid')return {status:'paid'};
+ return fail('ORDER_NOT_PAYABLE',409);
+}
 export async function startBillingPayment(db:DB,orderId:string,account:string,email:string){
  const row=await db.prepare('SELECT * FROM billing_orders WHERE id=? AND account_user_id=?').bind(orderId,billingAccount(account)).first<BillingOrder>();if(!row)fail('ORDER_NOT_FOUND',404);const o=row!;
  if(o.status==='open'&&o.payment_url)return {url:stripePaymentUrl(o.payment_url)};
  if(o.status!=='creating')fail('ORDER_NOT_PAYABLE',409);
  let result:Record<string,unknown>,url:string;
  if(o.kind==='booking'){
- result=await billingStripe('/v1/checkout/sessions',{mode:'payment',customer_email:email,client_reference_id:o.id,'metadata[billing_order_id]':o.id,'metadata[billing_account]':account,'payment_intent_data[metadata][billing_order_id]':o.id,'payment_intent_data[metadata][billing_account]':account,'line_items[0][price_data][currency]':'usd','line_items[0][price_data][unit_amount]':String(o.amount_minor),'line_items[0][price_data][product_data][name]':o.title,'line_items[0][quantity]':'1',success_url:'https://tngo.tv/account/bookings',cancel_url:'https://tngo.tv/account/bookings',expires_at:String(Math.floor(Date.parse(o.created_at.replace(' ','T')+'Z')/1000)+1800)},o.id);
+ result=await billingStripe('/v1/checkout/sessions',{mode:'payment','payment_method_types[0]':'card',customer_email:email,client_reference_id:o.id,'metadata[billing_order_id]':o.id,'metadata[billing_account]':account,'payment_intent_data[metadata][billing_order_id]':o.id,'payment_intent_data[metadata][billing_account]':account,'line_items[0][price_data][currency]':'usd','line_items[0][price_data][unit_amount]':String(o.amount_minor),'line_items[0][price_data][product_data][name]':o.title,'line_items[0][quantity]':'1',success_url:'https://tngo.tv/account/bookings',cancel_url:'https://tngo.tv/account/bookings',expires_at:String(Math.floor(Date.parse(o.created_at.replace(' ','T')+'Z')/1000)+3600)},o.id);
  if(typeof result.id!=='string'||!/^cs_test_/.test(result.id)||result.livemode!==false)fail('PAYMENT_UNAVAILABLE',503);url=stripePaymentUrl(result.url);
- await db.prepare("UPDATE billing_orders SET stripe_session_id=?,payment_url=?,status='open',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='creating'").bind(result.id,url,o.id).run();
+ return retainBillingPayment(db,o,'session',String(result.id),url);
  }else{
  const customer=await billingStripe('/v1/customers',{email,'metadata[billing_account]':account},o.id+':customer');if(typeof customer.id!=='string'||!customer.id.startsWith('cus_'))fail('PAYMENT_UNAVAILABLE',503);
  result=await billingStripe('/v1/invoices',{customer:String(customer.id),collection_method:'send_invoice',days_until_due:'30',auto_advance:'false','metadata[billing_order_id]':o.id,'metadata[billing_account]':account},o.id+':invoice');if(typeof result.id!=='string'||!result.id.startsWith('in_')||result.livemode!==false)fail('PAYMENT_UNAVAILABLE',503);
  await billingStripe('/v1/invoiceitems',{customer:String(customer.id),invoice:String(result.id),amount:String(o.amount_minor),currency:'usd',description:o.title},o.id+':item');
  const invoice=await billingStripe('/v1/invoices/'+result.id+'/finalize',{},o.id+':finalize');url=stripePaymentUrl(invoice.hosted_invoice_url);
- await db.prepare("UPDATE billing_orders SET stripe_invoice_id=?,payment_url=?,status='open',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='creating'").bind(result.id,url,o.id).run();
- }return {url};
+ return retainBillingPayment(db,o,'invoice',String(result.id),url);
+ }
 }
-export async function cancelBillingOrder(db:DB,orderId:string,account:string,owner=false){
- const o=await db.prepare('SELECT * FROM billing_orders WHERE id=? AND (?=1 OR account_user_id=? OR beneficiary_account_user_id=?)').bind(orderId,owner?1:0,account,account).first<BillingOrder>();if(!o)fail('ORDER_NOT_FOUND',404);
+export async function cancelBillingOrder(db:DB,orderId:string,account:string,owner=false,kind:'booking'|'advertising'='booking'){
+ const o=await db.prepare('SELECT * FROM billing_orders WHERE id=? AND kind=? AND (?=1 OR account_user_id=? OR beneficiary_account_user_id=?)').bind(orderId,kind,owner?1:0,account,account).first<BillingOrder>();if(!o)fail('ORDER_NOT_FOUND',404);
  if(['cancelled','refunded','refunding'].includes(o!.status))return {status:o!.status};
  if(o!.status==='creating'){
- // A request could be in flight at Stripe; never free the slot until provider expiry is verified.
- fail('PAYMENT_PENDING',409);
+ // No checkout URL has been delivered while creating. Cancel atomically;
+ // an in-flight provider response is expired/voided instead of being returned.
+ const changed=await db.prepare("UPDATE billing_orders SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='creating'").bind(o!.id).run();
+ if(changed.meta.changes===1)return {status:'cancelled'};
+ return cancelBillingOrder(db,orderId,account,owner,kind);
  }
  if(o!.status==='open'){
  if(o!.stripe_session_id)await billingStripe('/v1/checkout/sessions/'+o!.stripe_session_id+'/expire',{},o!.id+':expire');
@@ -84,6 +97,8 @@ export async function applyBillingEvent(db:DB,event:{id:string;type:string;livem
  }else if(event.type==='charge.refunded'&&Number(x.amount_refunded)>0&&Number(x.amount_refunded)<=o.amount_minor&&x.currency==='usd')state='refunded';
  else if(event.type==='charge.dispute.created'&&x.currency==='usd')state='disputed';
  else if(event.type==='checkout.session.expired'&&x.id===o.stripe_session_id)state='expired';
+ else if(event.type==='checkout.session.async_payment_failed'&&x.id===o.stripe_session_id&&x.payment_status==='unpaid')state='failed';
+ else if(event.type==='invoice.voided'&&x.id===o.stripe_invoice_id&&x.status==='void')state='cancelled';
  if(!state)return null;
  if(['charge.refunded','charge.dispute.created'].includes(event.type)&&x.payment_intent!==o.stripe_payment_intent_id)fail('PAYMENT_MISMATCH');
  if(state==='paid'&&pi){const intent=await retrieveStripeTestObject<Record<string,unknown>>('/v1/payment_intents/'+pi);
@@ -92,7 +107,7 @@ export async function applyBillingEvent(db:DB,event:{id:string;type:string;livem
  if(charge.livemode!==false||charge.payment_intent!==pi||charge.amount!==o.amount_minor||charge.currency!=='usd')fail('PAYMENT_MISMATCH');
  if(charge.disputed===true)state='disputed';else if(Number(charge.amount_refunded)>0)state='refunded';}
 
- const allowed=state==='paid'?"('open','creating')":state==='expired'?"('open','creating')":"('open','creating','paid','refunding','disputed')";
+ const allowed=['paid','expired','failed','cancelled'].includes(state)?"('open','creating')":"('open','creating','paid','refunding','disputed')";
  const statements=[db.prepare('INSERT INTO billing_payment_events(id,order_id,event_type,payload_sha256) VALUES(?,?,?,?)').bind(event.id,o.id,event.type,hash),db.prepare(`UPDATE billing_orders SET status=?,stripe_payment_intent_id=COALESCE(?,stripe_payment_intent_id),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ${allowed}`).bind(state,pi,o.id)];
  if(state==='paid'&&o.beneficiary_account_user_id){const amount=allocateGrossRevenue(o.kind==='advertising'?'advertising':'booking',o.amount_minor).participantMinor;if(amount>0)statements.push(db.prepare("INSERT OR IGNORE INTO billing_settlements(id,order_id,account_user_id,amount_minor) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM billing_orders WHERE id=? AND status='paid')").bind('settle_'+o.id,o.id,o.beneficiary_account_user_id,amount,o.id));}
  if(state==='refunded'||state==='disputed')statements.push(db.prepare("UPDATE billing_settlements SET status='held' WHERE order_id=? AND status<>'reversed'").bind(o.id));

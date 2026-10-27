@@ -20,18 +20,19 @@ Status: built locally; not merged or released. Strict raster equality remains op
 
 - Migration 0150 adds native availability, orders, verified payment events, Connect recipient mappings and settlement records. It seeds no prices or people. Applied historical migrations are unchanged.
 - The existing signed Stripe webhook handles native bookings, advertising invoices, refunds, disputes and Connect transfer reconciliation. Only verified payment evidence marks records paid.
-- Checkout prices, currency and return URLs come from the server. Booking reservations are exclusive; immutable terms and idempotent Stripe operations protect retries. Refunds and disputes hold settlements; a refund racing a successful transfer triggers reversal.
+- Checkout prices, currency and return URLs come from the server. Booking reservations are exclusive; immutable terms and idempotent Stripe operations protect retries. Refunds and disputes hold settlements; a refund racing a successful transfer triggers reversal. Booking cancellation cannot refund an advertising invoice; sponsor refunds require owner authority. An in-flight creation is expired or voided instead of returning a checkout URL after cancellation.
 - Creator Studio supplies recipient onboarding and private invoice records. Operations Studio releases payouts. This separate recipient route is necessary because the existing Operations Studio layout permits owners only.
 - Enquiries remain in the existing D1 table with an owner-only CSV export, formula escaping and an explicit export bound. Account invoices read the native records plus D1 Academy orders.
 
 ## Defaults applied
 
+- Booking checkout uses cards and a one-hour expiry, retaining Stripe’s minimum expiry headroom after reservation latency.
 - USD follows the existing commercial policy. Sponsor invoices use a 30-day payment term; no price or recipient is seeded.
 - Creator and instructor settlement shares use the existing 18% platform policy. The recipient view lives at /channel-studio/settlements because /studio is owner-only.
 
 ## Evidence and remaining gates
 
-- Targeted billing tests: 16 passed, zero skipped. Tests apply every actual D1 migration.
+- Targeted billing tests: 20 passed, zero skipped. Tests apply every actual D1 migration.
 - Browser renders: 27, with no horizontal overflow, page errors or signed-out account API calls. Public/account routes were rendered through the application. Authenticated Studio visuals were rendered in an isolated component harness; existing route authentication remains intact.
 - TV arrow navigation and visible focus passed on all nine views.
 - Mapped Figma geometry: zero differences across all 27 views. Every exported mapped rectangle uses the exact Figma bounds.
