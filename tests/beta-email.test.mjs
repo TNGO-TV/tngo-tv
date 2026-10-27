@@ -14,3 +14,8 @@ test('transactional notification preferences honor email and per-category choice
  const {emailPreferenceAllows}=await load('lib/server/email/messages.ts',Object.fromEntries(Array.from({length:7},(_,i)=>['template'+i,()=>({})])));
  assert.equal(await emailPreferenceAllows(db,'upload-published','a@b.invalid'),false);assert.equal(await emailPreferenceAllows(db,'course-receipt','a@b.invalid'),true);settings={email:false,upload:true,course:true};assert.equal(await emailPreferenceAllows(db,'course-receipt','a@b.invalid'),false);assert.equal(await emailPreferenceAllows(db,'invite','a@b.invalid'),true);
 });
+test('account-bound mail honors preferences for staff and changed emails without an invitation-email match',async()=>{
+ const {emailPreferenceAllows}=await load('lib/server/email/messages.ts',Object.fromEntries(Array.from({length:7},(_,i)=>['template'+i,()=>({})])));
+ const db={prepare:sql=>{assert.ok(!sql.includes('JOIN beta_invites'));return {bind:subject=>{assert.equal(subject,'clerk:user_owner');return {first:async()=>({notifications_json:'{"email":false,"upload":true}'})};}};}};
+ assert.equal(await emailPreferenceAllows(db,'feedback-received','new@fixture.invalid','clerk:user_owner'),false);
+});

@@ -1,5 +1,12 @@
+import {env} from 'cloudflare:workers';
+import {createClerkClient} from '@clerk/backend';
 import {getD1} from '../../../../../db';
 import {requireBetaOwner as requireStudioOwner} from '../../../../../lib/server/beta-auth';
 import {getMediaBucket} from '../../../../../lib/server/storage';
-import {purgeAccountPrivateData} from '../../../../../lib/server/account-deletion';
-export async function POST(request:Request){const auth=await requireStudioOwner(request,{sameOrigin:true});if(auth.response)return auth.response;const db=getD1(),at=new Date().toISOString(),rows=await db.prepare('SELECT account_user_id id FROM account_deletions WHERE purge_after<=? AND clerk_deleted_at IS NOT NULL AND purged_at IS NULL LIMIT 10').bind(at).all<{id:string}>();let privateDataPurged=0;for(const row of rows.results??[]){try{const result=await purgeAccountPrivateData(db,getMediaBucket(),row.id,at);if(result.privateDataPurged)privateDataPurged++;}catch{/* Durable row remains pending; never claim erasure after failure. */}}return Response.json({privateDataPurged,complete:false,reason:'Legacy data purge coverage pending'},{headers:{'cache-control':'private, no-store'}});}
+import {runAccountPurgeBatch} from '../../../../../lib/server/account-deletion';
+import type {ClerkEnvironment} from '../../../../../lib/server/clerk-configuration';
+export async function POST(request:Request){
+ const auth=await requireStudioOwner(request,{sameOrigin:true});if(auth.response)return auth.response;
+ const secret=(env as ClerkEnvironment).CLERK_SECRET_KEY;if(!secret)return Response.json({error:'CLERK_UNAVAILABLE'},{status:503});
+ const clerk=createClerkClient({secretKey:secret});return Response.json(await runAccountPurgeBatch(getD1(),getMediaBucket(),id=>clerk.users.deleteUser(id)),{headers:{'cache-control':'private, no-store'}});
+}
