@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import ts from "typescript";
+import { d1Fixture } from "./support/academy-d1-fixture.mjs";
 async function load(file,deps={}) {
   const source=await readFile(new URL(`../${file}`,import.meta.url),"utf8");
   const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
@@ -65,13 +66,31 @@ test("media reservation rolls back if course version or destination is invalid",
     assert.equal(f.calls(),0);
   }finally{f.raw.close();}
 });
-test("lesson playback uses the existing enrollment gate before media token generation",async()=>{
-  let tokens=0;
-  const make=async(response)=>load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts",{getLearnerCourse:async()=>response,academyPlaybackResponse:async()=>{tokens++;return new Response("signed");},apiError:(error,message,status)=>Response.json({error,message},{status})});
-  const context={params:Promise.resolve({courseId:"course",lessonId:"lesson"})};
-  let route=await make(new Response("denied",{status:403}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,403);
-  route=await make(Response.json({course:{modules:[{lessons:[{id:"other",lessonType:"video"}]}]}}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,404);assert.equal(tokens,0);
-  route=await make(Response.json({course:{modules:[{lessons:[{id:"lesson",lessonType:"video"}]}]}}));assert.equal((await route.GET(new Request("https://tngotv.com"),context)).status,200);assert.equal(tokens,1);
+test("lesson playback uses the existing enrollment gate before media token generation",async(t)=>{
+  // Learner playback now authorizes against D1 enrolments (authorizeD1Lesson) before d1LessonPlayback signs a token.
+  const d1=await d1Fixture(t);
+  d1.raw.exec("UPDATE lessons SET kind='video',mux_playback_id='playback'");
+  d1.raw.exec("INSERT INTO lessons(id,course_id,title,kind,sequence,status,mux_playback_id) VALUES('draft-lesson','course','Draft','video',2,'draft','playback')");
+  d1.raw.exec("INSERT INTO enrolments(id,course_id,account_user_id,status,source) VALUES('e1','course','learner','active','free'),('e2','course','revoked-learner','revoked','free')");
+  let tokens=0;let principal=null;
+  const route=await load("app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/playback/route.ts",{
+    requireAcademyLearner:async()=>principal?{principal}:{response:new Response(null,{status:401})},
+    authorizeD1Lesson:d1.core.authorizeD1Lesson,
+    d1LessonPlayback:async(lesson)=>{tokens++;return Response.json({lessonId:lesson.id});},
+    academyLearnerError:(error)=>Response.json({error:error.code},{status:error.status??500}),
+  });
+  const call=(lessonId="lesson",courseId="course")=>route.GET(new Request("https://tngotv.com"),{params:Promise.resolve({courseId,lessonId})});
+  assert.equal((await call()).status,401,"signed-out learners are rejected");
+  principal={accountUserId:"stranger"};assert.equal((await call()).status,404,"no enrolment");
+  principal={accountUserId:"revoked-learner"};assert.equal((await call()).status,404,"revoked enrolment");
+  principal={accountUserId:"learner"};
+  assert.equal((await call("other")).status,404,"lesson outside the course");
+  assert.equal((await call("draft-lesson")).status,404,"unpublished lesson");
+  assert.equal((await call("lesson","other-course")).status,404,"course outside the enrolment");
+  assert.equal(tokens,0,"no token is minted before the enrolment gate passes");
+  d1.raw.exec("UPDATE courses SET status='archived'");assert.equal((await call()).status,404,"unpublished course");
+  d1.raw.exec("UPDATE courses SET status='published'");
+  const ok=await call();assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{lessonId:"lesson"});assert.equal(tokens,1);
 });
 test("approved lesson video binds only to its original lesson and advances the draft atomically",async()=>{
   const f=await fixture();try{
