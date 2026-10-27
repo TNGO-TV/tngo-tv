@@ -66,3 +66,16 @@ response-body fix. The same browser assertions pass at all three sizes against t
 Worker and migrated local D1, with no overflow, page errors or account-only requests.
 Receipts: [product-validation.json](product-validation.json),
 [product-cloud-verify.log.gz](product-cloud-verify.log.gz), and the three `shop-product-*.png` captures.
+
+## Cart review
+
+`/shop/cart`: Phone `229:2907`, Desktop `229:2908`, TV `229:2909`.
+The three frames and page include the always-visible Total/Price row. Cart totals come from
+D1 lines; unavailable stock prevents checkout. Writes carry the existing account-switch
+scope, so an in-flight request cannot mutate a newly signed-in account. Shop operations
+read through a primary D1 session. The shared signed webhook retains compatibility with
+existing Academy adapters while using primary sessions when supported.
+
+The unchanged browser assertions pass against the compiled Worker and migrated local D1
+at all three widths. See `cart-validation.json`, `cart-cloud-verify.log.gz`,
+`cart-browser-results.json`, and `shop-cart-*.png`. No hosted payment or deployment is claimed.
