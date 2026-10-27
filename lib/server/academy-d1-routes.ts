@@ -1,3 +1,4 @@
+import {readD1Resume,saveD1Resume} from './academy-d1-resume';
 import { env } from 'cloudflare:workers';
 import { getD1 } from '../../db';
 import { authorizeD1Lesson,academyFailure } from './academy-d1';
@@ -34,11 +35,7 @@ export async function d1LessonRoute(request:Request,context:LessonRouteContext,k
    return json(preview?await readD1LessonContent(lessonId,lesson.body,courseId,true):await d1LessonContent(courseId,lessonId,userId));
   }
   if(kind==='notes')return json({notes:write?await saveD1Annotation(userId,lessonId,await readAcademyLearnerJson<Record<string,unknown>>(request,16000)):await d1Annotations(userId,lessonId)});
-  if(kind==='resume'){
-   if(write){const body=await readAcademyLearnerJson<{positionMs:number}>(request,4096);if(!Number.isSafeInteger(body.positionMs)||body.positionMs<0||body.positionMs>lesson.duration_seconds*1000)return academyFailure('Invalid position.',400);
-    await getD1().prepare('INSERT INTO lesson_resume(account_user_id,lesson_id,position_ms) VALUES(?,?,?) ON CONFLICT(account_user_id,lesson_id) DO UPDATE SET position_ms=excluded.position_ms,version=lesson_resume.version+1,updated_at=CURRENT_TIMESTAMP').bind(userId,lessonId,body.positionMs).run();}
-   return json({resume:await getD1().prepare('SELECT position_ms AS positionMs,version FROM lesson_resume WHERE account_user_id=? AND lesson_id=?').bind(userId,lessonId).first()});
-  }
+  if(kind==='resume')return json({resume:write?await saveD1Resume(courseId,lessonId,userId,await readAcademyLearnerJson(request,4096)):await readD1Resume(courseId,lessonId,userId)});
   if(kind==='forum')return json({available:false,posts:[]});
   return json({ok:true});
  }catch(e){return academyLearnerError(e);}
