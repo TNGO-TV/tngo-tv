@@ -211,8 +211,11 @@ export async function reportSocial(viewer: string, input: Record<string, unknown
     if (!(REPORT_REASONS as readonly string[]).includes(reason))
         throw new SocialError('INVALID_REASON');
     let owner = '';
-    if (kind === 'flare')
-        owner = (await getSocialFlare(viewer, target)).profile_id;
+    if (kind === 'flare') {
+        const flare = await getSocialFlare(viewer,target);
+        if(flare.status!=='published')throw new SocialError('NOT_FOUND',404);
+        owner = flare.profile_id;
+    }
     else if (kind === 'profile')
         owner = (await socialProfile(viewer, target)).id;
     else

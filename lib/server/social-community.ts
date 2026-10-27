@@ -46,7 +46,13 @@ export async function handleSocialCommunity(request:Request,path:string[]){
   if(area==='stories'){
    if(!write&&!target)return {stories:await listSocialStories(viewer.id,url.searchParams.get('mode')??'discover')};
    if(write&&target&&operation==='status')return reconcileStory(viewer.id,opaqueId(target));
-   if(!write&&target&&operation==='views'){await ownStory(viewer.id,opaqueId(target));const views=await db.prepare(`WITH viewer AS(SELECT ? id) SELECT p.id,p.name,v.created_at FROM social_story_views v JOIN social_profiles p ON p.id=v.profile_id WHERE v.story_id=? AND ${visibleProfile} ORDER BY v.created_at DESC LIMIT 200`).bind(viewer.id,target).all();return {views:views.results??[]};}
+   if(!write&&target&&operation==='views'){
+    await ownStory(viewer.id,opaqueId(target));
+    const before=url.searchParams.get('before')??'',beforeId=url.searchParams.get('beforeId')??'';
+    const rows=await db.prepare(`WITH viewer AS(SELECT ? id) SELECT p.id,p.name,v.created_at FROM social_story_views v JOIN social_profiles p ON p.id=v.profile_id WHERE v.story_id=? AND ${visibleProfile}
+      AND (?='' OR v.created_at<? OR (v.created_at=? AND p.id<?)) ORDER BY v.created_at DESC,p.id DESC LIMIT 200`).bind(viewer.id,target,before,before,before,beforeId).all<{id:string;name:string;created_at:string}>();
+    const views=rows.results??[],last=views.at(-1);return {views,next:views.length===200&&last?{before:last.created_at,beforeId:last.id}:null};
+   }
    if(!write&&target)return {story:await describeSocialStory(viewer.id,opaqueId(target))};
    if(write&&target&&operation==='play')return {story:await playSocialStory(viewer.id,opaqueId(target))};
    if(write&&!target)return createStory(viewer.id,await boundedBody(request,20*1024*1024),url.origin);
@@ -60,7 +66,7 @@ export async function handleSocialCommunity(request:Request,path:string[]){
    if(write&&target&&operation==='reaction'){await getSocialComment(viewer.id,opaqueId(target));await socialLimit(viewer.id,'reaction',120);const input=await socialJson(request),kind=String(input.action);if(!['hit','miss'].includes(kind))throw new SocialError('INVALID_REACTION');if(input.on===true)await db.prepare('INSERT INTO social_comment_reactions(comment_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT(comment_id,profile_id) DO UPDATE SET kind=excluded.kind,created_at=excluded.created_at').bind(target,viewer.id,kind,now()).run();else await db.prepare('DELETE FROM social_comment_reactions WHERE comment_id=? AND profile_id=?').bind(target,viewer.id).run();return {ok:true};}
   }
   if(area==='notifications'){
-   if(!write){const kind=url.searchParams.get('kind')??'';const result=await db.prepare(`WITH viewer AS(SELECT ? id) SELECT n.id,n.actor_id,n.kind,n.target_id,n.target_type,n.read_at,n.created_at,p.name FROM social_notifications n JOIN social_profiles p ON p.id=n.actor_id WHERE n.profile_id=(SELECT id FROM viewer) AND (?='' OR n.kind=? OR (?='comment' AND n.kind='reply')) AND ${visibleProfile} ORDER BY n.created_at DESC,n.id DESC LIMIT 100`).bind(viewer.id,kind,kind,kind).all();return {notifications:result.results??[]};}
+   if(!write){const kind=url.searchParams.get('kind')??'',before=url.searchParams.get('before')??'',beforeId=url.searchParams.get('beforeId')??'';const result=await db.prepare(`WITH viewer AS(SELECT ? id) SELECT n.id,n.actor_id,n.kind,n.target_id,n.target_type,n.read_at,n.created_at,p.name FROM social_notifications n JOIN social_profiles p ON p.id=n.actor_id WHERE n.profile_id=(SELECT id FROM viewer) AND (?='' OR n.kind=? OR (?='comment' AND n.kind='reply')) AND ${visibleProfile} AND (?='' OR n.created_at<? OR (n.created_at=? AND n.id<?)) ORDER BY n.created_at DESC,n.id DESC LIMIT 100`).bind(viewer.id,kind,kind,kind,before,before,before,beforeId).all<{id:string;created_at:string}>();const notifications=result.results??[],last=notifications.at(-1);return {notifications,next:notifications.length===100&&last?{before:last.created_at,beforeId:last.id}:null};}
    const input=await socialJson(request);if(input.id)await db.prepare('UPDATE social_notifications SET read_at=? WHERE id=? AND profile_id=?').bind(now(),opaqueId(input.id),viewer.id).run();else await db.prepare('UPDATE social_notifications SET read_at=? WHERE profile_id=? AND read_at IS NULL').bind(now(),viewer.id).run();return {ok:true};
   }
   if(area==='settings'){

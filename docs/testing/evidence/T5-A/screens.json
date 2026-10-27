@@ -52,6 +52,31 @@
       "overflow": false
     },
     {
+      "page": "brand-profile",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "creator-profile",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "instructor-profile",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "flare-view",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "story-view",
+      "width": 390,
+      "overflow": false
+    },
+    {
       "page": "feed",
       "width": 1440,
       "overflow": false
@@ -102,6 +127,31 @@
       "overflow": false
     },
     {
+      "page": "brand-profile",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "creator-profile",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "instructor-profile",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "flare-view",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "story-view",
+      "width": 1440,
+      "overflow": false
+    },
+    {
       "page": "feed",
       "width": 1920,
       "overflow": false
@@ -148,6 +198,31 @@
     },
     {
       "page": "settings",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "brand-profile",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "creator-profile",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "instructor-profile",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "flare-view",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "story-view",
       "width": 1920,
       "overflow": false
     }
