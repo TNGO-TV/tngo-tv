@@ -37,15 +37,15 @@ function nativeHandle(manifest) {
   return handle;
 }
 async function mountedPlayer() {
-  let cursor = 0, slots = [], pending = [], resources = [], retired = [], key, currentTree, enabled = true, Player;
+  let cursor = 0, slots = [], pending = [], resources = [], retired = [], key, currentTree, enabled = true, nativeAllowed = true, Player;
   const handles = [];
   const effect = (kind) => (run, deps) => {
     const index = cursor++;
     if (!same(slots[index]?.deps, deps)) pending.push({ kind, index, run, deps });
   };
   const deps = {
-    h, Fragment: "Fragment", View: "View", Text: "Text", Pressable: "Pressable", VideoView: "VideoView", colors: {}, styles: {}, LessonPlaybackAccess: {},
-    useContext: () => enabled,
+    h, Fragment: "Fragment", View: "View", Text: "Text", Pressable: "Pressable", VideoView: "VideoView", colors: {}, styles: {}, LessonPlaybackAccess: {}, NativeAccess: {},
+    useContext: (context) => context === deps.NativeAccess ? nativeAllowed : enabled,
     useRef(value) { const index = cursor++; return slots[index] ??= { current: value }; },
     useCallback(callback, dependencies) { const index = cursor++; if (!same(slots[index]?.deps, dependencies)) slots[index] = { deps: dependencies, callback }; return slots[index].callback; },
     useLayoutEffect: effect("layout"), useEffect: effect("passive"),
@@ -87,7 +87,7 @@ async function mountedPlayer() {
     }
     pending = []; return tree;
   };
-  return { handles, render, unmount, blur() { for (const slot of slots) if (slot?.kind === "focus") { slot.cleanup?.(); slot.cleanup = undefined; } }, enable(value) { enabled = value; }, get tree() { return currentTree; } };
+  return { handles, render, unmount, blur() { for (const slot of slots) if (slot?.kind === "focus") { slot.cleanup?.(); slot.cleanup = undefined; } }, enable(value) { enabled = value; }, nativeEnable(value) { nativeAllowed = value; }, get tree() { return currentTree; } };
 }
 function props(overrides = {}) {
   return { manifest: "https://stream.mux.com/one.m3u8", portrait: false, onPlay() {}, onEnd() {}, onFail() {}, onFlip() {}, flipReady: false, ...overrides };
@@ -136,4 +136,10 @@ test("play/pause, access suspension and resource/listener cleanup preserve nativ
   ui.blur(); assert.equal(handle.paused, 3, "ordinary navigation blur still pauses the live player");
   ui.enable(false); assert.equal(ui.render(initial), null); assert.equal(handle.released, true); assert.equal(handle.listenerCount(), 0); assert.equal(handle.paused, 3);
   ui.enable(true); ui.render(initial); assert.equal(ui.handles.length, 2); assert.equal(ui.handles[1].released, false); ui.unmount();
+});
+
+test("app access suspension releases playback even when lesson access remains allowed", async () => {
+ const ui = await mountedPlayer(); ui.render(props()); const handle = ui.handles[0];
+ ui.nativeEnable(false); assert.equal(ui.render(props()), null); assert.equal(handle.released, true);
+ ui.nativeEnable(true); ui.render(props()); assert.equal(ui.handles.length, 2); ui.unmount();
 });

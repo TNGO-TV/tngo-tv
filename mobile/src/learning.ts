@@ -1,3 +1,4 @@
+import { isCourseId, isLessonPair } from "./academy-identifiers.ts";
 import { AppError } from "./contracts.ts";
 import { object, realTitle, text } from "./site-data.ts";
 import { parseManifest } from "./catalogue.ts";
@@ -45,7 +46,7 @@ export function parseLearnerCourse(value: unknown): LearnerCourse {
         durationMs: typeof lesson.durationMs === "number" && Number.isFinite(lesson.durationMs) && lesson.durationMs > 0 ? lesson.durationMs : null,
         playable: lesson.lessonType === "video" && lesson.playback !== null && lesson.playback !== undefined && object(lesson.playback).status === "request_required",
         available: lesson.lessonType === "video" ? lesson.playback != null && object(lesson.playback).status === "request_required"
-          : /^odoo_\d+$/.test(String(course.id)) && ["article", "document", "slides", "infographic", "quiz", "file", "download"].includes(String(lesson.lessonType)),
+          : isCourseId(course.id) && ["article", "document", "slides", "infographic", "quiz", "file", "download"].includes(String(lesson.lessonType)),
         completed: progress.status === "completed",
       };
     }) };
@@ -79,11 +80,15 @@ export async function loadLesson(api: Api, courseId: string, lessonId: string, s
 }
 export async function completeLesson(api: Api, course: LearnerCourse, lessonId: string, signal: AbortSignal) {
   const lesson = course.modules.flatMap((m) => m.lessons).find((l) => l.id === lessonId);
-  if (!/^odoo_\d+$/.test(course.id) || !lesson || !lesson.available || lesson.type === "quiz" || lesson.completed) throw new AppError("FORBIDDEN");
+  if (!isLessonPair(course.id, lessonId) || !lesson || !lesson.available || lesson.type === "quiz" || lesson.completed) throw new AppError("FORBIDDEN");
   await api.request("/api/academy/odoo/progress", (value) => {
-    if (object(value).ok !== true) throw new AppError("INVALID_RESPONSE");
+    const result = object(value);
+    if (course.id.startsWith("course_")) {
+      const progress = object(result.progress);
+      if (progress.status !== "completed" || progress.percent !== 100 || !Number.isSafeInteger(progress.version) || Number(progress.version) < 0 || !["active", "completed"].includes(String(result.enrollmentStatus))) throw new AppError("INVALID_RESPONSE");
+    } else if (result.ok !== true) throw new AppError("INVALID_RESPONSE");
     return true;
   }, { method: "POST", body: { courseId: course.id, lessonId }, idempotencyKey: `${course.id}-${lessonId}-complete`, signal });
-  // Odoo remains the authority. Never mark local progress complete on a write alone.
+  // The shared server remains the authority. Never mark local progress complete on a write alone.
   return loadLearnerCourse(api, course.id, signal);
 }

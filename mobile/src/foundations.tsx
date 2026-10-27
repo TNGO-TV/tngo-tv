@@ -47,8 +47,13 @@ export const type = StyleSheet.create({
   title: { fontFamily: "PlusJakartaBold", fontSize: 18, lineHeight: 22.5 },
   body: { fontFamily: "PlusJakarta", fontSize: 16, lineHeight: 24 },
   small: { fontFamily: "PlusJakartaMedium", fontSize: 14, lineHeight: 19.6 },
-  nav: { fontFamily: "PlusJakartaBold", fontSize: 15, lineHeight: 18 },
-  label: { fontFamily: "PlusJakartaBold", fontSize: 12, lineHeight: 15.6, letterSpacing: 1.2 },
+  nav: { fontFamily: "PlusJakartaSemi", fontSize: 15, lineHeight: 18 },
+  label: {
+    fontFamily: "PlusJakartaBold",
+    fontSize: 12,
+    lineHeight: 15.6,
+    letterSpacing: 1.2,
+  },
 });
 export function Copy({
   children,
@@ -86,8 +91,10 @@ export function Action({
   disabled = false,
   small = false,
   mode = "dark",
+  testID,
 }: {
   label: string;
+  testID?: string;
   onPress: () => void;
   secondary?: boolean;
   raised?: boolean;
@@ -99,6 +106,7 @@ export function Action({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      testID={testID}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -109,13 +117,21 @@ export function Action({
         borderRadius: 999,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: raised ? colors.raised : secondary ? palette[mode].page : colors.accent,
+        backgroundColor: raised
+          ? colors.raised
+          : secondary
+            ? palette[mode].page
+            : colors.accent,
         borderWidth: secondary && !raised ? 1.5 : 0,
         borderColor: palette[mode].border,
         opacity: disabled ? 0.5 : 1,
       }}
     >
-      <Copy kind="nav" mode={secondary || raised ? mode : "light"}>
+      <Copy
+        kind="nav"
+        mode={secondary || raised ? mode : "light"}
+        style={{ fontFamily: "PlusJakartaBold" }}
+      >
         {label}
       </Copy>
     </Pressable>
@@ -143,7 +159,10 @@ export function Picture({
         uri,
         (w, h) => {
           if (alive)
-            setState({ uri, valid: logo || matchesPublishedShape(w, h, ratio) });
+            setState({
+              uri,
+              valid: logo || matchesPublishedShape(w, h, ratio),
+            });
         },
         () => {
           if (alive) setState({ uri, valid: false });
@@ -153,7 +172,8 @@ export function Picture({
       alive = false;
     };
   }, [uri, ratio, logo]);
-  if (!uri || state?.uri !== uri || !state.valid) return <EmptyMedia width={width} ratio={ratio} />;
+  if (!uri || state?.uri !== uri || !state.valid)
+    return <EmptyMedia width={width} ratio={ratio} />;
   return (
     <Image
       source={{ uri }}
@@ -164,10 +184,37 @@ export function Picture({
     />
   );
 }
-export function EmptyMedia({ width, ratio = 16 / 9, rounded = true }: { width: number; ratio?: number; rounded?: boolean }) {
-  return <View testID="empty-media" accessible accessibilityLabel="TNGO" style={{ width, height: width / ratio, borderRadius: rounded ? 12 : 0, backgroundColor: colors.panel, alignItems: "center", justifyContent: "center", overflow: "hidden" }}><Mark /></View>;
+export function EmptyMedia({
+  width,
+  ratio = 16 / 9,
+  rounded = true,
+}: {
+  width: number;
+  ratio?: number;
+  rounded?: boolean;
+}) {
+  return (
+    <View
+      testID="empty-media"
+      accessible
+      accessibilityLabel="TNGO"
+      style={{
+        width,
+        height: width / ratio,
+        borderRadius: rounded ? 12 : 0,
+        backgroundColor: colors.panel,
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+      }}
+    >
+      <Mark />
+    </View>
+  );
 }
 const icons = {
+  ChevronLeft: require("../assets/foundations/chevron-left.png"),
+  ChevronRight: require("../assets/foundations/chevron-right.png"),
   Home: require("../assets/foundations/home.png"),
   Watch: require("../assets/foundations/watch.png"),
   Brands: require("../assets/foundations/brands.png"),
@@ -176,8 +223,41 @@ const icons = {
   Account: require("../assets/foundations/account.png"),
   Search: require("../assets/foundations/search.png"),
 };
-export function FoundationIcon({ name, selected = false }: { name: keyof typeof icons; selected?: boolean }) {
-  return <Image source={icons[name]} accessible={false} style={{ width: 24, height: 24, tintColor: selected ? colors.accent : colors.muted }} />;
+export function FoundationIcon({
+  name,
+  selected = false,
+}: {
+  name: keyof typeof icons;
+  selected?: boolean;
+}) {
+  return (
+    <Image
+      source={icons[name]}
+      accessible={false}
+      style={{
+        width: 24,
+        height: 24,
+        tintColor: selected
+          ? colors.accent
+          : name === "Search" || name.startsWith("Chevron")
+            ? colors.text
+            : colors.muted,
+      }}
+    />
+  );
+}
+export function SocialWordmark() {
+  return (
+    <Image
+      source={
+        require("../assets/foundations/social-wordmark.png") as ImageSourcePropType
+      }
+      accessibilityLabel="TNGO"
+      testID="tngo-mark"
+      resizeMode="contain"
+      style={{ width: 53, height: 40 }}
+    />
+  );
 }
 export function Mark() {
   return (
@@ -248,7 +328,6 @@ export function Rail({
   sponsor?: string;
   ratio?: number;
 }) {
-
   return (
     <View
       style={{ gap: 16 }}

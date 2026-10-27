@@ -1,3 +1,4 @@
+import { isCourseId, isLessonPair, isEnrollmentId, isSectionId } from "./academy-identifiers.ts";
 import { AppError } from "./contracts.ts";
 import { object, realTitle, siteImage, text } from "./site-data.ts";
 import { loadLearnerCourse, parseLessonManifest } from "./learning.ts";
@@ -21,7 +22,7 @@ function invalid(): never { throw new AppError("INVALID_RESPONSE"); }
 function array(value: unknown): unknown[] { if (!Array.isArray(value)) invalid(); return value; }
 function number(value: unknown, max = Number.MAX_SAFE_INTEGER, integer = true) { if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > max || (integer && !Number.isSafeInteger(value))) invalid(); return value; }
 export function coursePath(id: string) {
-  const native = /^odoo_([1-9]\d*)$/.exec(id)?.[1]; if (!native || !Number.isSafeInteger(Number(native))) invalid();
+  if (!isCourseId(id)) invalid();
   return `/api/academy/courses/${id}`;
 }
 function summary(value: unknown): CourseSummary {
@@ -32,13 +33,13 @@ function summary(value: unknown): CourseSummary {
     accessModel: c.accessModel as "free" | "paid", priceMinor: c.priceMinor == null ? null : number(c.priceMinor), currency: /^[A-Z]{3}$/.test(text(c.currency)) ? text(c.currency) : null,
     minutes: c.estimatedDurationMinutes == null ? null : number(c.estimatedDurationMinutes, Number.MAX_SAFE_INTEGER, false), lessonCount: number(c.lessonCount),
     instructor: text(c.instructorName), channel: text(c.academyChannelName), channelSlug: text(c.academyChannelSlug),
-    cover: cover === `/api/academy/covers/odoo/${id}` ? siteImage(cover) : null, testCheckoutAvailable: c.testCheckoutAvailable === true };
+    cover: (cover === `/api/academy/covers/odoo/${id}` || (id.startsWith("course_") && cover === `/api/academy/covers/${text(c.slug)}`)) ? siteImage(cover) : null, testCheckoutAvailable: c.testCheckoutAvailable === true };
 }
 export function parseLibrary(value: unknown): LibraryCourse[] {
   const seen = new Set<string>();
   return array(object(value).courses).map((entry) => {
     const c = object(entry), course = summary(c), enrollmentId = text(c.enrollmentId);
-    if (seen.has(course.id) || !/^odoo_enroll_[1-9]\d*$/.test(enrollmentId) || !["active", "completed"].includes(text(c.enrollmentStatus))) invalid();
+    if (seen.has(course.id) || !isEnrollmentId(enrollmentId) || !["active", "completed"].includes(text(c.enrollmentStatus))) invalid();
     seen.add(course.id);
     return { ...course, enrollmentId, enrollmentStatus: c.enrollmentStatus as "active" | "completed", percent: number(c.progressPercent, 100, false) };
   });
@@ -46,10 +47,10 @@ export function parseLibrary(value: unknown): LibraryCourse[] {
 export function parsePublicCourse(value: unknown): PublicCourse {
   const c = object(object(value).course), course = summary(c), seen = new Set<string>();
   const modules = array(c.modules).map((entry) => {
-    const m = object(entry); if (!/^odoo_section_\d+$/.test(text(m.id)) || !realTitle(m.title)) invalid();
-    return { id: text(m.id), title: text(m.title), position: number(m.position), lessons: array(m.lessons).map((entry): PublicLesson => {
+    const m = object(entry); if (!isSectionId(text(m.id), course.id) || !realTitle(m.title)) invalid();
+    return { id: text(m.id), title: text(m.title), position: m.id === `outline_${course.id}` && m.position === -1 ? -1 : number(m.position), lessons: array(m.lessons).map((entry): PublicLesson => {
       const l = object(entry), id = text(l.id);
-      if (!/^odoo_slide_[1-9]\d*$/.test(id) || seen.has(id) || !realTitle(l.title) || [l.previewAvailable, l.isIntro, l.requiresSignIn].some((value) => typeof value !== "boolean")) invalid();
+      if (!isLessonPair(course.id, id) || seen.has(id) || !realTitle(l.title) || [l.previewAvailable, l.isIntro, l.requiresSignIn].some((value) => typeof value !== "boolean")) invalid();
       seen.add(id);
       return { id, title: text(l.title), description: text(l.description), type: text(l.lessonType), durationMs: l.durationMs == null ? null : number(l.durationMs), preview: l.previewAvailable as boolean, intro: l.isIntro as boolean, requiresSignIn: l.requiresSignIn as boolean, position: number(l.position) };
     }).sort((a, b) => a.position - b.position) };

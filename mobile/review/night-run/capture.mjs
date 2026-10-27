@@ -8,7 +8,7 @@ try {
     await page.goto('http://127.0.0.1:8088');
     await page.getByTestId('home-screen').waitFor();
     await page.screenshot({ path: `mobile/review/night-run/home-${width}.png` });
-    for (const section of ['home-intro', 'home-channels', 'home-formats', 'home-app', 'home-opportunities', 'home-academy']) {
+    for (const section of ['home-intro', 'home-channels', 'home-formats', 'home-app', 'home-calendar', 'home-opportunities', 'home-academy']) {
       await page.getByTestId(section).scrollIntoViewIfNeeded();
       await page.screenshot({ path: `mobile/review/night-run/${section}-${width}.png` });
     }

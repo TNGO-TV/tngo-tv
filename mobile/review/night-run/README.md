@@ -2,11 +2,11 @@
 
 PR #30 remains draft. This night-run pass integrated the current base into the published `codex/app` history without force-pushing. An attempted local rebase hit historical modify/delete conflicts; it was aborted cleanly, then a normal merge reconciled the branch without conflicts. No workflow files were authored or modified against the integration base.
 
-Implemented: Foundations phone icon exports; branded empty media with no dimensional labels or fake records; Home sections retained when media is empty; News rows retained; brand banner reserved at 9:16; empty Films, Stories and Flares rails retain their respective geometry.
+Implemented: D1 course/lesson/enrolment/section identities and exact owned-resource/progress contracts from THREAD 3; Foundations phone icon exports; branded empty media with no dimensional labels or fake records; Home sections including five calendar row slots retained when empty; News rows retained; brand banner reserved at 9:16; empty Films, Stories and Flares rails retain their respective geometry.
 
 ## Validation
 
-Node 22.23.4. Mobile TypeScript and 78 tests passed, including executable screen checks for retained Home sections and empty media geometry. A dedicated mobile lint configuration now checks the native source (including React hook lifecycle rules and only Metro static-asset require exceptions). Mobile lint passed. Transport creation no longer reads refs during render; pending resource data is scoped to its loader/retry; file-view keys dispose the prior resource on changes; note reconciliation happens on server response. The full repository verifier retry passed site identity, type-check, lint and production build, then timed out during the complete test suite. It is not a full verification pass; a longer run against an isolated committed checkout is pending. Android/iOS bundle exports pass; these are not APKs. The final lifecycle source is being re-exported after the screenshot refresh.
+Node 22.23.4. Mobile TypeScript and 94 tests passed, including executable screen checks for retained Home sections and empty media geometry. A dedicated mobile lint configuration now checks the native source (including React hook lifecycle rules and only Metro static-asset require exceptions). Mobile lint passed. Transport creation no longer reads refs during render; pending resource data is scoped to its loader/retry; file-view keys dispose the prior resource on changes; note reconciliation happens on server response. The full repository verifier retry passed site identity, type-check, lint and production build, then timed out during the complete test suite. The isolated standard run also hit the fixed lint deadline. The same commands with extended deadlines passed lint/build and reached the full suite; that redundant baseline run was stopped after both normal GitHub Verify jobs passed for exactly `08cd8a9c`. No VPS full-suite pass is claimed. The D1/calendar web and Android/iOS Hermes exports passed; no APK is claimed.
 
 The captures below are the actual React Native Web rendering of an exported bundle, with all TNGO network calls explicitly blocked before navigation. No fixture responses, fake content, authentication, playback, native device or APK acceptance is claimed. At 1440 the phone app is centred on its existing 390-wide canvas. Screenshot evidence confirms empty-slot and navigation rendering only.
 
@@ -18,17 +18,49 @@ The captures below are the actual React Native Web rendering of an exported bund
 | Films / Stories / Flares | Same Home master | [Capture](home-formats-390.png) | [Capture](home-formats-1440.png) |
 | App | Same Home master | [Capture](home-app-390.png) | [Capture](home-app-1440.png) |
 | Opportunities | Same Home master | [Capture](home-opportunities-390.png) | [Capture](home-opportunities-1440.png) |
+| Sporting calendar | [80:5947](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=80-5947) | [Capture](home-calendar-390.png) | [Capture](home-calendar-1440.png) |
 | Academy row | Same Home master | [Capture](home-academy-390.png) | [Capture](home-academy-1440.png) |
 | Brands unavailable | [54:53](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=54-53) | [Capture](brands-390.png) | [Capture](brands-1440.png) |
 | Watch unavailable | [App 82:13256](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13256) | [Capture](watch-390.png) | [Capture](watch-1440.png) |
 | Academy unavailable | [App 82:1842](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-1842) | [Capture](academy-390.png) | [Capture](academy-1440.png) |
 | Account signed out | [App 82:13930](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=82-13930) | [Capture](account-390.png) | [Capture](account-1440.png) |
+| Social Feed unavailable | [Social 2:11](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT/TNGO-SOCIAL?node-id=2-11) | [Capture](social-feed-390.png) | [Capture](social-feed-1440.png) |
+| Create Flare empty | [Social 20:433](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT/TNGO-SOCIAL?node-id=20-433) | [Capture](social-create-390.png) | [Capture](social-create-1440.png) |
+| Discover unavailable | Same Social Foundations | [Capture](social-discover-390.png) | [Capture](social-discover-1440.png) |
+| Notifications unavailable | Same Social Foundations | [Capture](social-notifications-390.png) | [Capture](social-notifications-1440.png) |
+| Profile unavailable | [Social 20:1366](https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT/TNGO-SOCIAL?node-id=20-1366) | [Capture](social-profile-390.png) | [Capture](social-profile-1440.png) |
 
 ## Blocked / remaining
 
 - No signed-in device, accessible real media, or APK. Prior recorded test-origin 403s were not retried. Populated Brand [55:306](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=55-306), Watch/player and Academy journeys remain unaccepted.
-- Native Social Feed / Flare create/view / Profile and native signup still require implementation; existing website navigation does not fulfil those phone screens. Current work does not claim every App frame matches.
+- Native Social source is now implemented: Following/Discover feeds, signed-in private Flare images, detail/comments/replies, reactions/Bunker/Flip/report, profile/follow/block, notifications, explicit Story playback, and a manual 4:5 gallery crop composer with draft save/reopen and publish. Native signup, profile Films/Stories/course collections and any unsupported messaging flow remain incomplete. No populated Social or write acceptance is claimed. Current work does not claim every App frame matches.
 - No EAS session (`eas whoami`: Not logged in), configured Expo owner/project ID, Android SDK/emulator, adb or Maestro. No APK install link exists.
 - Native Clerk authentication and Watch/Academy writes still need shared-provider compatibility and device acceptance. A read client or web capture cannot establish them.
 
-OWNER TO CONFIRM: no new public wording introduced in this package.
+OWNER TO CONFIRM: neutral native controls and status wording including “Allow TNGO to select photos.”, “Confirm crop”, “Draft saved”, “Create your profile.”, screenshot attachment/feedback states and reload controls. Figma supplies the principal Feed, Create, Caption, tag, visibility and Save draft/Publish labels.
+
+## Needs from thread 3
+
+The later T3-H stack (`t3/h-player-tools`) returns `course_<UUID>`, `lesson_<UUID>`, `enrol_<UUID>`, `section_<UUID>` / `outline_<courseId>`, string resource IDs and D1 progress acknowledgements. The App now validates those exact shapes, preserves course/lesson binding and re-reads authoritative progress after completion. Legacy identifiers remain supported without calling Odoo from the App.
+
+However, that stack returns 410 from `/api/academy/odoo/catalog` and exposes no replacement public catalogue JSON collection. Supply a publication-filtered mobile-compatible collection or document its replacement path. The App will not scrape HTML, read D1 directly or invent an endpoint. Public catalogue browsing remains blocked on this shared read contract. Native customer authentication/same-origin write compatibility remains required for the existing protected routes.
+
+These are client/contract tests against the supplied DTOs, not deployed D1/Stripe/device acceptance. The fixed full-repository run at `08cd8a9c` predates these later native-only D1/calendar edits; their verification is recorded separately.
+
+Both normal GitHub Verify jobs passed at `08cd8a9cf544d0b4697b176e5bc5f6c0f3b94277`: [job 122001004141](https://github.com/zenascapetown-code/tngo-tv/actions/runs/40447062939/job/122001004141) and [job 122001001925](https://github.com/zenascapetown-code/tngo-tv/actions/runs/40447057192/job/122001001925). These predate the later native-only D1/calendar edits; fresh exact-head CI is required for those.
+
+## Native Social and feedback source checks
+
+The composer opens only the gallery, never crops on import, and emits WebP only after explicit crop confirmation. It preserves the source aspect while dragging/pinching, enforces 4:5 output and ten-image limits, strips metadata through the existing shared WebP sanitizer, and uploads images before publishing through the existing Social API. The author and role remain server-assigned. Stable post identity/version and an authoritative read recover an uncertain save without creating another post. Draft images are read through authenticated transient files, not a public URL or offline entitlement.
+
+Feedback uses the existing T1 multipart contract with bounded optional PNG/JPEG/WebP bytes. FormData is permitted only on that authenticated endpoint; no Origin or browser identity headers are forged. Closing the form aborts its request generation and discards late gallery results. App and lesson access are independent player gates. These source paths require the native-compatible server authentication/write contract before live acceptance.
+
+The Expo 56 lockfile is updated to 56.0.24; gallery/manipulator packages match SDK 56. A Zod 4.6.7 override removes the remaining vulnerable CLI transitive version. Executable compatibility checks cover the installed Expo devtools schemas. `npm audit` reports zero vulnerabilities across production and development dependencies. No camera or microphone permission is introduced.
+
+A separate clean `npm ci` from the committed package manifest/lockfile installed 685 packages and audited 686 with zero vulnerabilities. The source checks include the installed Expo schema compatibility test, multipart endpoint isolation, request-generation cancellation, manual crop gestures, and uncertain post-save recovery by exact identity/version/tags/image order.
+
+## Needs from thread 5
+
+The later T5-A stack adds profile `/media`, `/connections` and `/flares` collections. Profile media currently returns `items` without dimensions or a format discriminant, including the `kind=stories` branch sourced from public Flares. Document the media shape/format and authoritative pagination cursor before the App treats those records as 9:16 Stories. The initial native feed currently reads the server's first page; older-page browsing and the new profile collections remain outstanding. No client inference of media rights, shape or visibility is added.
+
+Native signup remains on the canonical browser invite/signup/accept path. A native signup/accept journey needs a documented exchange for the server's HttpOnly invitation cookie and Clerk session; the App does not assign an invited role or manufacture that cookie.

@@ -1,15 +1,26 @@
-import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { Pressable, Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEvent } from "expo";
 import { colors, styles } from "./theme.ts";
 import type { FilmAction, FilmActions } from "./film-actions.ts";
+import { NativeAccess } from "./native-access.ts";
 import { LessonPlaybackAccess } from "./lesson-playback-access.ts";
 // Release native video surfaces while lesson access is being revalidated. The
 // surrounding editable tools stay mounted so their drafts and request IDs survive.
 export function Player(props: Parameters<typeof ActivePlayer>[0]) {
-  return useContext(LessonPlaybackAccess) ? <ActivePlayer key={props.manifest} {...props} /> : null;
+  const nativeAllowed = useContext(NativeAccess);
+  const lessonAllowed = useContext(LessonPlaybackAccess);
+  return nativeAllowed && lessonAllowed ? (
+    <ActivePlayer key={props.manifest} {...props} />
+  ) : null;
 }
 function ActivePlayer({
   manifest,
@@ -69,13 +80,20 @@ function ActivePlayer({
   // bound to its committed lifetime without replacing precise absolute seeking.
   useLayoutEffect(() => {
     committedPlayer.current = player;
-    return () => { committedPlayer.current = null; };
+    return () => {
+      committedPlayer.current = null;
+    };
   }, [player]);
-  useFocusEffect(useCallback(() => () => {
-    // On unmount Expo may release its handle before this passive cleanup.
-    // Layout cleanup already cleared the ref; ordinary blur still pauses it.
-    if (committedPlayer.current === player) player.pause();
-  }, [player]));
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        // On unmount Expo may release its handle before this passive cleanup.
+        // Layout cleanup already cleared the ref; ordinary blur still pauses it.
+        if (committedPlayer.current === player) player.pause();
+      },
+      [player],
+    ),
+  );
   useEffect(() => {
     if (playingEvent.isPlaying && !started.current) {
       started.current = true;
@@ -84,16 +102,38 @@ function ActivePlayer({
   }, [playingEvent.isPlaying]);
   useEffect(() => {
     const end = player.addListener("playToEnd", () => endRef.current());
-    const tick = player.addListener("timeUpdate", ({ currentTime }) => timeRef.current?.(currentTime));
-    return () => { end.remove(); tick.remove(); };
+    const tick = player.addListener("timeUpdate", ({ currentTime }) =>
+      timeRef.current?.(currentTime),
+    );
+    return () => {
+      end.remove();
+      tick.remove();
+    };
   }, [player]);
   useEffect(() => {
-    if (committedPlayer.current && committedPlayer.current === player && seekTo && status.status === "readyToPlay" && lastSeek.current !== seekTo.revision && Number.isFinite(seekTo.seconds)) {
-      committedPlayer.current.currentTime = Math.max(0, Math.min(seekTo.seconds, committedPlayer.current.duration > 0 ? committedPlayer.current.duration : seekTo.seconds));
+    if (
+      committedPlayer.current &&
+      committedPlayer.current === player &&
+      seekTo &&
+      status.status === "readyToPlay" &&
+      lastSeek.current !== seekTo.revision &&
+      Number.isFinite(seekTo.seconds)
+    ) {
+      committedPlayer.current.currentTime = Math.max(
+        0,
+        Math.min(
+          seekTo.seconds,
+          committedPlayer.current.duration > 0
+            ? committedPlayer.current.duration
+            : seekTo.seconds,
+        ),
+      );
       lastSeek.current = seekTo.revision;
     }
   }, [player, seekTo, status.status]);
-  useEffect(() => { if (pauseRequested) player.pause(); }, [player, pauseRequested]);
+  useEffect(() => {
+    if (pauseRequested) player.pause();
+  }, [player, pauseRequested]);
   useEffect(() => {
     if (status.status === "error" && !failed.current) {
       failed.current = true;
@@ -129,35 +169,38 @@ function ActivePlayer({
         >
           <Text style={styles.icon}>{playing ? "❚❚" : "▶"}</Text>
         </Pressable>
-        {!lesson && <><Word
-          icon="↗"
-          word="Flip"
-          pressed={false}
-          disabled={!flipReady}
-          onPress={onFlip}
-        />
-        <Word
-          icon="+"
-          word="Hit"
-          disabled={actionsDisabled || !actions}
-          pressed={actions?.reaction === "hit"}
-          onPress={() => onAction?.("hit")}
-        />
-        <Word
-          icon="–"
-          word="Miss"
-          disabled={actionsDisabled || !actions}
-          pressed={actions?.reaction === "miss"}
-          onPress={() => onAction?.("miss")}
-        />
-        <Word
-          icon="■"
-          word="Bunker"
-          disabled={actionsDisabled || !actions}
-          pressed={actions?.bunker === true}
-          onPress={() => onAction?.("bunker")}
-        />
-        </>}
+        {!lesson && (
+          <>
+            <Word
+              icon="↗"
+              word="Flip"
+              pressed={false}
+              disabled={!flipReady}
+              onPress={onFlip}
+            />
+            <Word
+              icon="+"
+              word="Hit"
+              disabled={actionsDisabled || !actions}
+              pressed={actions?.reaction === "hit"}
+              onPress={() => onAction?.("hit")}
+            />
+            <Word
+              icon="–"
+              word="Miss"
+              disabled={actionsDisabled || !actions}
+              pressed={actions?.reaction === "miss"}
+              onPress={() => onAction?.("miss")}
+            />
+            <Word
+              icon="■"
+              word="Bunker"
+              disabled={actionsDisabled || !actions}
+              pressed={actions?.bunker === true}
+              onPress={() => onAction?.("bunker")}
+            />
+          </>
+        )}
       </View>
     </View>
   );

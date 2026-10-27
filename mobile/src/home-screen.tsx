@@ -64,7 +64,7 @@ export function HomeScreen({ api, width, open, news, footer }: { api: ReturnType
       })}</View>
     </View>}
     {news}
-    {!!resource.data?.events.length && <View style={section}><CalendarPreview events={resource.data.events} openCalendar={(month) => open(`/calendar${month ? `?month=${month}` : ""}`)} openEvent={(id) => open(`/calendar/${id}`)} /></View>}
+    {<View style={{ paddingHorizontal: 20, paddingBottom: 56 }} testID="home-calendar"><CalendarPreview width={width} events={resource.data?.events ?? []} openCalendar={(month) => open(`/calendar${month ? `?month=${month}` : ""}`)} openEvent={(id) => open(`/calendar/${id}`)} /></View>}
     {opportunities.length > 0 && <View style={section} testID="home-opportunities"><Copy kind="label" mode="light" muted>Work with TNGO</Copy>
       <Swipe width={width}>{opportunities.map(([id, title, label, href]) => <View key={id} style={{ width, gap: 12, padding: 20, borderRadius: 16, borderWidth: 1, borderColor: palette.light.border, backgroundColor: palette.light.panel }}>
         {picture(get(`opportunity-${id}`), width - 40, true, 4 / 5)}<Copy kind="h3" mode="light">{title}</Copy><Action label={label} mode="light" onPress={() => open(href)} />

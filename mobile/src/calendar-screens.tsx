@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
-import { Action, Copy, Picture, Rail, Tile, palette } from "./foundations.tsx";
+import { Action, Copy, EmptyMedia, Picture, Rail, Tile, palette } from "./foundations.tsx";
 import { AppError, errorMessage } from "./contracts.ts";
 import { calendarDetailPath, calendarPath, eventDate, monthName, parseCalendar, parseEvent, validMonth, type CalendarEvent } from "./public-content.ts";
 import { usePublicResource } from "./public-resource.ts";
@@ -12,11 +12,11 @@ export function PublicStatus({ resource }: { resource: { data?: unknown; error?:
   return resource.error ? <View style={{ gap: 16 }}><Copy mode="light">{resource.error instanceof AppError ? errorMessage[resource.error.code] : errorMessage.UNAVAILABLE}</Copy><Action label="Retry" mode="light" onPress={resource.retry} /></View>
     : resource.data === undefined ? <ActivityIndicator accessibilityLabel="Loading" color={colors.accent} /> : null;
 }
-export function MonthTabs({ months, selected, onMonth, all }: { months: string[]; selected?: string; onMonth: (month: string) => void; all?: () => void }) {
+export function MonthTabs({ months, selected, onMonth, all, compact = false }: { months: string[]; selected?: string; onMonth: (month: string) => void; all?: () => void; compact?: boolean }) {
   const scroll = useRef<ScrollView>(null);
   useEffect(() => { const index = months.indexOf(selected ?? ""); if (index >= 0) scroll.current?.scrollTo({ x: index * 122, animated: false }); }, [months, selected]);
   return <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16 }} accessibilityRole="tablist">
-    {months.map((month) => <Pressable key={month} accessibilityRole="tab" accessibilityLabel={`${monthName(month, true)} ${month.slice(0, 4)}`} accessibilityState={{ selected: selected === month }} onPress={() => onMonth(month)} style={{ width: 106, alignItems: "center", gap: 8 }}>
+    {months.map((month) => <Pressable key={month} accessibilityRole="tab" accessibilityLabel={`${monthName(month, true)} ${month.slice(0, 4)}`} accessibilityState={{ selected: selected === month }} onPress={() => onMonth(month)} style={{ width: compact ? undefined : 106, alignItems: "center", gap: 8 }}>
       <Copy kind="nav" mode="light" muted={selected !== month}>{monthName(month)}</Copy><View style={{ width: 24, height: 3, borderRadius: 2, backgroundColor: selected === month ? colors.accent : "transparent" }} />
     </Pressable>)}
     {all && <Pressable accessibilityRole="button" onPress={all}><Copy kind="nav" mode="light">All</Copy></Pressable>}
@@ -33,12 +33,19 @@ export function EventRows({ events, open }: { events: CalendarEvent[]; open: (id
     </View>
   </Pressable>)}</View>;
 }
-export function CalendarPreview({ events, openCalendar, openEvent }: { events: CalendarEvent[]; openCalendar: (month?: string) => void; openEvent: (id: string) => void }) {
-  if (!events.length) return null;
+export function CalendarPreview({ events, openCalendar, openEvent, width = 350 }: { events: CalendarEvent[]; openCalendar: (month?: string) => void; openEvent: (id: string) => void; width?: number }) {
+  const today = new Date();
+  const months = [...new Set(events.map(event => event.date.slice(0, 7)))].slice(0, 3);
+  if (!months.length) for (let offset = 0; offset < 3; offset++) {
+    const date = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+    months.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`);
+  }
   return <View style={{ gap: 20 }}>
     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}><Copy kind="h3" mode="light">Sporting calendar</Copy><Pressable accessibilityRole="button" accessibilityLabel="More Sporting calendar" onPress={() => openCalendar()}><Copy kind="nav" mode="light">More</Copy></Pressable></View>
-    <MonthTabs months={[...new Set(events.map((event) => event.date.slice(0, 7)))].slice(0, 3)} onMonth={openCalendar} all={() => openCalendar()} />
-    <EventRows events={events} open={openEvent} />
+    <MonthTabs compact months={months} selected={months[0]} onMonth={openCalendar} all={() => openCalendar()} />
+    <View><EventRows events={events.slice(0, 5)} open={openEvent} />
+      {Array.from({ length: Math.max(0, 5 - events.length) }, (_, index) => <View key={index} style={{ borderBottomWidth: 1, borderColor: palette.light.border }}><EmptyMedia width={width} ratio={width / 76} rounded={false} /></View>)}
+    </View>
   </View>;
 }
 export function CalendarScreen({ api, month, onMonth, openEvent, footer }: { api: Api; month?: string; onMonth: (month: string) => void; openEvent: (id: string) => void; footer: React.ReactNode }) {
