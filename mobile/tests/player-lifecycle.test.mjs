@@ -24,7 +24,7 @@ function nativeHandle(manifest) {
   const listeners = new Map();
   let position = 0;
   const handle = {
-    manifest, status: "readyToPlay", playing: false, duration: 100, seeks: [], paused: 0, played: 0, released: false,
+    manifest, availableSubtitleTracks: [], subtitleTrack: null, status: "readyToPlay", playing: false, duration: 100, seeks: [], paused: 0, played: 0, released: false,
     get currentTime() { return position; },
     set currentTime(value) { assert.equal(this.released, false); this.seeks.push(value); position = value; },
     pause() { assert.equal(this.released, false); this.paused++; this.playing = false; },
@@ -44,7 +44,7 @@ async function mountedPlayer() {
     if (!same(slots[index]?.deps, deps)) pending.push({ kind, index, run, deps });
   };
   const deps = {
-    h, Fragment: "Fragment", View: "View", Text: "Text", Pressable: "Pressable", VideoView: "VideoView", colors: {}, styles: {}, LessonPlaybackAccess: {}, NativeAccess: {},
+    h, Fragment: "Fragment", View: "View", Text: "Text", Pressable: "Pressable", VideoView: "VideoView", Action: "Action", Copy: "Copy", FoundationIcon: "FoundationIcon", colors: {}, styles: {}, LessonPlaybackAccess: {}, NativeAccess: {},
     useContext: (context) => context === deps.NativeAccess ? nativeAllowed : enabled,
     useRef(value) { const index = cursor++; return slots[index] ??= { current: value }; },
     useCallback(callback, dependencies) { const index = cursor++; if (!same(slots[index]?.deps, dependencies)) slots[index] = { deps: dependencies, callback }; return slots[index].callback; },
@@ -59,7 +59,7 @@ async function mountedPlayer() {
       }
       return slots[index];
     },
-    useEvent(handle, name) { return name === "playingChange" ? { isPlaying: handle.playing } : { status: handle.status }; },
+    useEvent(handle, name) { return name === "playingChange" ? { isPlaying: handle.playing } : name === "availableSubtitleTracksChange" ? {availableSubtitleTracks:handle.availableSubtitleTracks} : name === "subtitleTrackChange" ? {subtitleTrack:handle.subtitleTrack} : { status: handle.status }; },
   };
   Player = await component(deps);
   const unmount = () => {
@@ -142,4 +142,14 @@ test("app access suspension releases playback even when lesson access remains al
  const ui = await mountedPlayer(); ui.render(props()); const handle = ui.handles[0];
  ui.nativeEnable(false); assert.equal(ui.render(props()), null); assert.equal(handle.released, true);
  ui.nativeEnable(true); ui.render(props()); assert.equal(ui.handles.length, 2); ui.unmount();
+});
+
+test("captions use an actual available track and full-screen delegates to the mounted video view", async () => {
+ const ui=await mountedPlayer();const initial=props();ui.render(initial);const handle=ui.handles[0];
+ assert.equal(nodes(ui.tree).find(node=>node.props.label==='Captions').props.disabled,true);
+ const track={id:'english',language:'en',label:'English'};handle.availableSubtitleTracks=[track];ui.render(initial);
+ nodes(ui.tree).find(node=>node.props.label==='Captions').props.onPress();assert.equal(handle.subtitleTrack,track);
+ ui.render(initial);nodes(ui.tree).find(node=>node.props.label==='Captions').props.onPress();assert.equal(handle.subtitleTrack,null);
+ let fullscreen=0;nodes(ui.tree).find(node=>node.type==='VideoView').props.ref.current={enterFullscreen:async()=>{fullscreen++;}};
+ nodes(ui.tree).find(node=>node.props.label==='Full screen').props.onPress();await Promise.resolve();assert.equal(fullscreen,1);ui.unmount();
 });

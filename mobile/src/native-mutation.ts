@@ -1,20 +1,29 @@
 /** UI request lifetime/concurrency only. Server authorization remains mandatory. */
 export function createNativeMutationControl(permitted: boolean) {
-  const controller = new AbortController();
+  let controller = new AbortController();
+  let active = permitted,
+    busy = false;
   if (!permitted) controller.abort();
-  let busy = false;
   return {
-    controller,
+    get controller() {
+      return controller;
+    },
+    activate() {
+      active = permitted;
+    },
     acquire() {
-      if (busy || controller.signal.aborted) return false;
+      if (!active || busy) return false;
+      controller = new AbortController();
       busy = true;
       return true;
     },
-    release() {
-      busy = false;
+    release(signal?: AbortSignal) {
+      if (!signal || signal === controller.signal) busy = false;
     },
     cancel() {
+      active = false;
       controller.abort();
+      busy = false;
     },
   };
 }

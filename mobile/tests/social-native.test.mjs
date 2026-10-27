@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTransport, allowedPath, readLessonFile } from '../src/transport.ts';
-import { parseSocialFeed, parseSocialDetail, parseSocialProfile, socialImagePath, socialPathAllowed } from '../src/social-data.ts';
+import { parseSocialFeed, parseSocialDetail, parseSocialProfile, parseSocialProfilePage, parseSocialFilms, parseSocialStories, parseSocialConnections, socialFlarePagePath, socialImagePath, socialPathAllowed } from '../src/social-data.ts';
 import { cropGeometry, createCropGesture } from '../src/flare-crop.ts';
 const image={id:'image_1',width:1080,height:1350,alt:'',position:0};
 const flare={id:'flare_1',profile_id:'profile_1',name:'Member',type:'viewer',verified:0,caption:'',tags_json:'[]',created_at:'2026-10-26T20:00:00Z',status:'published',visibility:'public',version:1,images:[image],hit:0,miss:0,flip:0,bunker:0,mine:null,saved:0,flipped:0};
@@ -89,4 +89,39 @@ test('uncertain Flare saves reconcile the exact identity, version, tags and orde
  assert.equal(reconcileFlareSave(snapshot,{...after,version:6}),'conflict');
  assert.equal(reconcileFlareSave(snapshot,{...after,tags:[]}),'conflict');
  assert.equal(reconcileFlareSave(snapshot,{...after,id:'different'}),'conflict');
+});
+
+
+test('profile collections use the exact published read routes and reject writes or arbitrary media queries',()=>{
+ for(const path of ['/api/social/profiles/profile_1/media?kind=films','/api/social/profiles/profile_1/media?kind=stories','/api/social/profiles/profile_1/connections?mode=followers','/api/social/profiles/profile_1/connections?mode=following&beforeName=Member&beforeId=profile_2']){
+  assert.equal(socialPathAllowed(path,false,'GET'),true,path);assert.equal(socialPathAllowed(path,true,'POST'),false,path);
+ }
+ for(const path of ['/api/social/profiles/profile_1/media?kind=flares','/api/social/profiles/profile_1/media?kind=stories&role=owner','/api/social/profiles/profile_1/connections?mode=discover','/api/social/profiles/profile_1/connections?mode=followers&beforeId=profile_2'])assert.equal(socialPathAllowed(path,false,'GET'),false,path);
+ const films=parseSocialFilms({items:[{id:'film_1',title:'Marksmanship',image:'/media/film_1.webp',href:'/watch/films/film_1'}]});assert.equal(films[0].id,'film_1');
+ assert.throws(()=>parseSocialFilms({items:[{id:'film_1',title:'Marksmanship',href:'https://outside.invalid'}]}),{code:'INVALID_RESPONSE'});
+ assert.deepEqual(parseSocialStories({stories:[],items:[{id:'untyped_legacy_media'}]}),[],'untyped legacy items cannot enter the 9:16 story viewer');
+});
+test('profile connection cursors bind the last server record and courses retain exact cover binding',()=>{
+ const person={id:'profile_2',name:'Member',type:'viewer',verified:0,following:0};
+ const connections=parseSocialConnections({profiles:[person],next:{id:person.id,name:person.name}});assert.equal(connections.next.id,person.id);
+ assert.throws(()=>parseSocialConnections({profiles:[person],next:{id:'profile_3',name:person.name}}),{code:'INVALID_RESPONSE'});
+ const course={id:'course_11111111-1111-4111-8111-111111111111',slug:'marksmanship',title:'Marksmanship',coverUrl:'/api/academy/covers/marksmanship'};
+ const page=parseSocialProfilePage({profile:person,items:[],courses:[course]});assert.equal(page.courses[0].cover,'https://tngotv.com/api/academy/covers/marksmanship');
+ assert.equal(parseSocialProfilePage({profile:person,items:[],courses:[{...course,coverUrl:'/api/academy/covers/another-course'}]}).courses[0].cover,null);
+});
+
+
+test('feed and profile pagination bind timestamp and identity together without broadening image or write routes',()=>{
+ const cursor={createdAt:'2026-10-26T20:00:00Z',id:'flare_1'};
+ for(const profile of [null,'profile_1']){
+  const path=socialFlarePagePath(profile,'discover',cursor);assert.equal(socialPathAllowed(path,false,'GET'),true,path);
+  assert.equal(socialPathAllowed(path,true,'POST'),false,path);assert.ok(path.includes('beforeId=flare_1'));
+ }
+ assert.equal(socialPathAllowed('/api/social/feed?mode=discover&beforeId=flare_1',false,'GET'),false);
+ assert.equal(socialPathAllowed('/api/social/feed?mode=discover&before=2026-10-26',false,'GET'),false);
+ assert.equal(socialPathAllowed('/api/social/profiles/profile_1/flares?beforeId=flare_1',false,'GET'),false);
+ assert.throws(()=>socialFlarePagePath(null,'discover',{...cursor,id:'../other'}),{code:'INVALID_RESPONSE'});
+ assert.equal(socialPathAllowed('/api/social/stories?mode=bunker',false,'GET'),true);
+ assert.equal(socialPathAllowed('/api/social/feed?mode=bunker',false,'GET'),false);
+ assert.equal(socialPathAllowed('/api/social/profiles?mode=bunker',false,'GET'),false);
 });

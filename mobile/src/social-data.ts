@@ -1,5 +1,5 @@
 import { AppError } from "./contracts.ts";
-import { object, text } from "./site-data.ts";
+import { object, text, siteImage, realTitle } from "./site-data.ts";
 import type { createTransport } from "./transport.ts";
 export type SocialApi = ReturnType<typeof createTransport>;
 export type SocialImage = {
@@ -181,7 +181,32 @@ export const parseSocialPeople = (value: unknown) =>
   array(object(value).profiles).map(parseSocialProfile);
 export function parseSocialProfilePage(value: unknown) {
   const p = object(value);
-  return { profile: parseSocialProfile(p.profile), items: parseSocialFeed(p) };
+  const courseRows = array(p.courses ?? []);
+  if (courseRows.length > 60) invalid();
+  const courses = courseRows
+    .filter((entry) => realTitle(object(entry).title))
+    .map((entry) => {
+      const c = object(entry),
+        slug = bounded(c.slug, 160),
+        id = socialId(c.id);
+      if (!/^[a-z0-9-]+$/.test(slug)) invalid();
+      const cover = c.coverUrl;
+      return {
+        id,
+        slug,
+        title: bounded(c.title, 200),
+        cover:
+          cover === `/api/academy/covers/${slug}` ||
+          cover === `/api/academy/covers/odoo/${id}`
+            ? siteImage(cover)
+            : null,
+      };
+    });
+  return {
+    profile: parseSocialProfile(p.profile),
+    items: parseSocialFeed(p),
+    courses,
+  };
 }
 export function parseSocialComments(value: unknown): SocialComment[] {
   const items = array(object(value).comments);
@@ -201,6 +226,77 @@ export function parseSocialComments(value: unknown): SocialComment[] {
       createdAt: date(c.created_at),
     };
   });
+}
+
+export function parseSocialStories(value: unknown) {
+  const list = array(object(value).stories);
+  if (list.length > 24) invalid();
+  return list.map((entry) => {
+    const item = object(entry);
+    return {
+      id: socialId(item.id),
+      name: bounded(item.name, 80),
+      caption: bounded(item.caption, 2200),
+      poster: siteImage(item.poster),
+    };
+  });
+}
+export function parseSocialFilms(value: unknown) {
+  const list = array(object(value).items);
+  if (list.length > 60) invalid();
+  return list
+    .filter((entry) => realTitle(object(entry).title))
+    .map((entry) => {
+      const item = object(entry),
+        id = socialId(item.id);
+      if (
+        !/^[A-Za-z0-9_-]{1,80}$/.test(id) ||
+        item.href !== `/watch/films/${encodeURIComponent(id)}`
+      )
+        invalid();
+      return {
+        id,
+        title: bounded(item.title, 200),
+        image: siteImage(item.image),
+      };
+    });
+}
+export function parseSocialConnections(value: unknown) {
+  const input = object(value),
+    profiles = parseSocialPeople(input);
+  if (profiles.length > 48) invalid();
+  const raw = input.next,
+    next =
+      raw == null
+        ? null
+        : { id: socialId(object(raw).id), name: bounded(object(raw).name, 80) };
+  if (
+    next &&
+    (!profiles.length ||
+      profiles.at(-1)?.id !== next.id ||
+      profiles.at(-1)?.name !== next.name)
+  )
+    invalid();
+  return { profiles, next };
+}
+export type SocialCursor = { createdAt: string; id: string };
+export function socialFlarePagePath(
+  profile: string | null,
+  mode: "following" | "discover",
+  cursor?: SocialCursor,
+) {
+  if (!["following", "discover"].includes(mode)) invalid();
+  const base = profile
+    ? `/api/social/profiles/${socialId(profile)}/flares`
+    : `/api/social/feed?mode=${mode}`;
+  if (!cursor) return base;
+  const before = date(cursor.createdAt),
+    id = socialId(cursor.id);
+  return (
+    base +
+    (profile ? "?" : "&") +
+    `before=${encodeURIComponent(before)}&beforeId=${encodeURIComponent(id)}`
+  );
 }
 export function socialImagePath(id: string, width: number) {
   socialId(id);
@@ -250,10 +346,45 @@ export function socialPathAllowed(
       (area === "stories" && action === "play")
     );
   }
-  if (action) return false;
+  if (action) {
+    if (area !== "profiles" || !target) return false;
+    const params = url.searchParams;
+    if (action === "media")
+      return (
+        keys.length === 1 &&
+        keys[0] === "kind" &&
+        ["films", "stories"].includes(params.get("kind")!)
+      );
+    if (action === "flares") {
+      if (
+        keys.some((key) => !["before", "beforeId"].includes(key)) ||
+        params.has("before") !== params.has("beforeId")
+      )
+        return false;
+      return (
+        !params.has("before") ||
+        (Number.isFinite(Date.parse(params.get("before")!)) &&
+          opaque.test(params.get("beforeId")!))
+      );
+    }
+    if (action === "connections") {
+      if (
+        keys.some((key) => !["mode", "beforeName", "beforeId"].includes(key)) ||
+        !["followers", "following"].includes(params.get("mode")!)
+      )
+        return false;
+      if (params.has("beforeName") !== params.has("beforeId")) return false;
+      return (
+        !params.has("beforeId") ||
+        (opaque.test(params.get("beforeId")!) &&
+          (params.get("beforeName")?.length ?? 81) <= 80)
+      );
+    }
+    return false;
+  }
   const permitted: Record<string, string[]> = {
     me: [],
-    feed: ["mode", "before"],
+    feed: ["mode", "before", "beforeId"],
     bunker: [],
     profiles: ["q", "type", "mode"],
     flares: [],
@@ -278,9 +409,20 @@ export function socialPathAllowed(
   }
   if (
     url.searchParams.has("mode") &&
-    !["following", "discover", "followers"].includes(
-      url.searchParams.get("mode")!,
-    )
+    !(
+      area === "stories"
+        ? ["following", "discover", "bunker"]
+        : area === "feed"
+          ? ["following", "discover"]
+          : ["following", "discover", "followers"]
+    ).includes(url.searchParams.get("mode")!)
+  )
+    return false;
+  if (
+    area === "feed" &&
+    (url.searchParams.has("before") !== url.searchParams.has("beforeId") ||
+      (url.searchParams.has("beforeId") &&
+        !opaque.test(url.searchParams.get("beforeId")!)))
   )
     return false;
   if (

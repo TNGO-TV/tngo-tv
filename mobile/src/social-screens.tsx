@@ -9,6 +9,7 @@ import React, {
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   Modal,
   Pressable,
   Share,
@@ -32,8 +33,13 @@ import { SocialImage } from "./social-media.tsx";
 import { TEST_SITE } from "./runtime.ts";
 import { Player } from "./player.tsx";
 import { parseManifest } from "./catalogue.ts";
-import { object, siteImage, text } from "./site-data.ts";
+import { object, text } from "./site-data.ts";
 import {
+  socialFlarePagePath,
+  type SocialCursor,
+  parseSocialFilms,
+  parseSocialStories,
+  parseSocialConnections,
   parseSocialMe,
   parseSocialFeed,
   parseSocialDetail,
@@ -56,37 +62,50 @@ type Navigate = {
   create: () => void;
   editDraft: (id: string) => void;
   feed: () => void;
+  bunker: () => void;
   discover: (mode?: "discover" | "following" | "followers") => void;
   website: (path: string) => void;
   story: (id: string) => void;
+  film: (id: string) => void;
+  course: (id: string, slug: string) => void;
 };
 export function useSocialMutation(epoch = 0) {
   const permitted = useContext(NativeAccess);
   const control = useMemo(
-    () => ({ ...createNativeMutationControl(permitted), epoch }),
+    () => Object.assign(createNativeMutationControl(permitted), { epoch }),
     [permitted, epoch],
   );
   const [state, setState] = useState<{
     source: typeof control;
     busy: boolean;
+    signal: AbortSignal;
     error?: unknown;
   }>();
-  const current = state?.source === control ? state : undefined;
-  useLayoutEffect(() => () => control.cancel(), [control]);
+  const current =
+    state?.source === control && !state.signal.aborted ? state : undefined;
+  useLayoutEffect(() => {
+    control.activate();
+    return () => control.cancel();
+  }, [control]);
   const run = async (task: (signal: AbortSignal) => Promise<void>) => {
     if (current?.error || !control.acquire()) return;
-    setState({ source: control, busy: true });
+    const signal = control.controller.signal;
+    setState({ source: control, signal, busy: true });
     try {
-      await task(control.controller.signal);
+      await task(signal);
     } catch (error) {
-      if (!control.controller.signal.aborted)
+      if (!signal.aborted)
         setState((previous) =>
-          previous?.source === control ? { ...previous, error } : previous,
+          previous?.source === control && previous.signal === signal
+            ? { ...previous, error }
+            : previous,
         );
     } finally {
-      control.release();
+      control.release(signal);
       setState((previous) =>
-        previous?.source === control ? { ...previous, busy: false } : previous,
+        previous?.source === control && previous.signal === signal
+          ? { ...previous, busy: false }
+          : previous,
       );
     }
   };
@@ -678,26 +697,6 @@ function ProfileSetup({
     </View>
   );
 }
-type Story = {
-  id: string;
-  name: string;
-  caption: string;
-  poster: string | null;
-};
-function parseStories(value: unknown): Story[] {
-  const list = object(value).stories;
-  if (!Array.isArray(list) || list.length > 24)
-    throw new AppError("INVALID_RESPONSE");
-  return list.map((entry) => {
-    const s = object(entry);
-    return {
-      id: socialId(s.id),
-      name: text(s.name),
-      caption: text(s.caption),
-      poster: siteImage(s.poster),
-    };
-  });
-}
 export function SocialFeedScreen({
   api,
   width,
@@ -712,6 +711,11 @@ export function SocialFeedScreen({
   bunker?: boolean;
 }) {
   const [mode, setMode] = useState<"following" | "discover">("discover");
+  const [cursors, setCursors] = useState<SocialCursor[]>([]);
+  const cursor = cursors.at(-1),
+    feedPath = bunker
+      ? "/api/social/bunker"
+      : socialFlarePagePath(null, mode, cursor);
   const me = usePublicResource(
     useCallback(
       (signal) => api.request("/api/social/me", parseSocialMe, { signal }),
@@ -722,18 +726,18 @@ export function SocialFeedScreen({
     useCallback(
       async (signal) => {
         const [items, stories] = await Promise.all([
+          api.request(feedPath, parseSocialFeed, { signal }),
           api.request(
-            bunker ? "/api/social/bunker" : `/api/social/feed?mode=${mode}`,
-            parseSocialFeed,
-            { signal },
+            `/api/social/stories?mode=${bunker ? "bunker" : mode}`,
+            parseSocialStories,
+            {
+              signal,
+            },
           ),
-          api.request(`/api/social/stories?mode=${mode}`, parseStories, {
-            signal,
-          }),
         ]);
         return { items, stories };
       },
-      [api, mode, bunker],
+      [api, mode, bunker, feedPath],
     ),
   );
   return (
@@ -742,22 +746,23 @@ export function SocialFeedScreen({
         <Copy kind="h2" style={{ color: colors.accent }}>
           {bunker ? "Bunker" : "Feed"}
         </Copy>
-        <Action
-          label="New Flare"
-          small
-          onPress={navigate.create}
-        />
+        <Action label="New Flare" small onPress={navigate.create} />
       </View>
-      <View style={{ flexDirection: "row", gap: 24 }}>
-        {(["following", "discover"] as const).map((value) => (
-          <SocialTab
-            key={value}
-            label={value === "following" ? "Following" : "Discover"}
-            selected={mode === value}
-            onPress={() => setMode(value)}
-          />
-        ))}
-      </View>
+      {!bunker && (
+        <View style={{ flexDirection: "row", gap: 24 }}>
+          {(["following", "discover"] as const).map((value) => (
+            <SocialTab
+              key={value}
+              label={value === "following" ? "Following" : "Discover"}
+              selected={mode === value}
+              onPress={() => {
+                setCursors([]);
+                setMode(value);
+              }}
+            />
+          ))}
+        </View>
+      )}
       <SocialStatus resource={resource} signIn={signIn} />
       {me.data === null && (
         <ProfileSetup
@@ -806,6 +811,18 @@ export function SocialFeedScreen({
         navigate={navigate}
         reload={resource.retry}
       />
+      {!bunker && (
+        <FlarePageControls
+          items={resource.data?.items}
+          cursor={cursor}
+          back={
+            cursors.length
+              ? () => setCursors((value) => value.slice(0, -1))
+              : undefined
+          }
+          more={(next) => setCursors((value) => [...value, next])}
+        />
+      )}
     </View>
   );
 }
@@ -1015,11 +1032,13 @@ function Person({
   profile,
   navigate,
   reload,
+  ownId,
 }: {
   api: SocialApi;
   profile: SocialProfile;
   navigate: Navigate;
   reload: () => void;
+  ownId?: string;
 }) {
   const mutation = useSocialMutation();
   return (
@@ -1037,26 +1056,28 @@ function Person({
         verified={profile.verified}
         onPress={() => navigate.profile(profile.id)}
       />
-      <Action
-        label={profile.following ? "Following" : "Follow"}
-        small
-        raised={profile.following}
-        disabled={mutation.blocked}
-        onPress={() =>
-          void mutation.run(async (signal) => {
-            await api.request(
-              `/api/social/profiles/${profile.id}/follow`,
-              socialOK,
-              {
-                body: { on: !profile.following },
-                idempotencyKey: randomUUID(),
-                signal,
-              },
-            );
-            if (!signal.aborted) reload();
-          })
-        }
-      />
+      {profile.id !== ownId && (
+        <Action
+          label={profile.following ? "Following" : "Follow"}
+          small
+          raised={profile.following}
+          disabled={mutation.blocked}
+          onPress={() =>
+            void mutation.run(async (signal) => {
+              await api.request(
+                `/api/social/profiles/${profile.id}/follow`,
+                socialOK,
+                {
+                  body: { on: !profile.following },
+                  idempotencyKey: randomUUID(),
+                  signal,
+                },
+              );
+              if (!signal.aborted) reload();
+            })
+          }
+        />
+      )}
       <MutationError mutation={mutation} reload={reload} />
     </View>
   );
@@ -1117,6 +1138,218 @@ export function SocialDiscoverScreen({
     </View>
   );
 }
+function FlarePageControls({
+  items,
+  cursor,
+  back,
+  more,
+}: {
+  items: SocialFlare[] | undefined;
+  cursor?: SocialCursor;
+  back?: () => void;
+  more: (cursor: SocialCursor) => void;
+}) {
+  const last = items?.at(-1);
+  return (
+    <View style={{ flexDirection: "row", gap: 12 }}>
+      {back && <Action label="Back" secondary small onPress={back} />}
+      {items?.length === 24 && last && last.id !== cursor?.id && (
+        <Action
+          label="More"
+          secondary
+          small
+          onPress={() => more({ createdAt: last.createdAt, id: last.id })}
+        />
+      )}
+    </View>
+  );
+}
+function ProfileFlares({
+  api,
+  id,
+  width,
+  navigate,
+}: {
+  api: SocialApi;
+  id: string;
+  width: number;
+  navigate: Navigate;
+}) {
+  const [cursors, setCursors] = useState<SocialCursor[]>([]),
+    cursor = cursors.at(-1),
+    path = socialFlarePagePath(id, "discover", cursor);
+  const resource = usePublicResource(
+    useCallback(
+      (signal) => api.request(path, parseSocialFeed, { signal }),
+      [api, path],
+    ),
+  );
+  return (
+    <View style={{ gap: 24 }}>
+      <SocialStatus resource={resource} />
+      <FlareRow
+        api={api}
+        items={resource.data ?? []}
+        width={width}
+        navigate={navigate}
+        reload={resource.retry}
+      />
+      <FlarePageControls
+        items={resource.data}
+        cursor={cursor}
+        back={
+          cursors.length
+            ? () => setCursors((value) => value.slice(0, -1))
+            : undefined
+        }
+        more={(next) => setCursors((value) => [...value, next])}
+      />
+    </View>
+  );
+}
+function ProfileMedia({
+  api,
+  id,
+  kind,
+  width,
+  navigate,
+}: {
+  api: SocialApi;
+  id: string;
+  kind: "films" | "stories";
+  width: number;
+  navigate: Navigate;
+}) {
+  const resource = usePublicResource(
+    useCallback(
+      async (signal) => {
+        const value = await api.request(
+          `/api/social/profiles/${socialId(id)}/media?kind=${kind}`,
+          object,
+          { signal },
+        );
+        // The endpoint's legacy `items` in Stories has no shape contract. Only the
+        // explicitly typed Social Stories collection enters the 9:16 player.
+        return kind === "films"
+          ? { films: parseSocialFilms(value), stories: [] }
+          : { films: [], stories: parseSocialStories(value) };
+      },
+      [api, id, kind],
+    ),
+  );
+  return (
+    <View style={{ gap: 24 }}>
+      <Copy kind="h3">{kind === "films" ? "Films" : "Stories"}</Copy>
+      <SocialStatus resource={resource} />
+      {kind === "films"
+        ? resource.data?.films.map((item) => (
+            <Pressable
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              onPress={() => navigate.film(item.id)}
+              style={{ gap: 12 }}
+            >
+              <Picture
+                uri={item.image}
+                ratio={16 / 9}
+                width={width}
+                alt={item.title}
+              />
+              <Copy kind="title">{item.title}</Copy>
+            </Pressable>
+          ))
+        : resource.data?.stories.map((item) => (
+            <Pressable
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={item.caption || item.name}
+              onPress={() => navigate.story(item.id)}
+              style={{ gap: 12 }}
+            >
+              <Picture
+                uri={item.poster}
+                ratio={9 / 16}
+                width={width}
+                alt={item.caption || item.name}
+              />
+              {!!item.caption && <Copy>{item.caption}</Copy>}
+            </Pressable>
+          ))}
+      {!(kind === "films"
+        ? resource.data?.films.length
+        : resource.data?.stories.length) && (
+        <EmptyMedia width={width} ratio={kind === "films" ? 16 / 9 : 9 / 16} />
+      )}
+    </View>
+  );
+}
+function ProfileConnections({
+  api,
+  id,
+  mode,
+  navigate,
+  ownId,
+}: {
+  api: SocialApi;
+  id: string;
+  mode: "followers" | "following";
+  navigate: Navigate;
+  ownId?: string;
+}) {
+  const [cursors, setCursors] = useState<{ id: string; name: string }[]>([]),
+    cursor = cursors.at(-1);
+  const path =
+    `/api/social/profiles/${socialId(id)}/connections?mode=${mode}` +
+    (cursor
+      ? `&beforeName=${encodeURIComponent(cursor.name)}&beforeId=${encodeURIComponent(cursor.id)}`
+      : "");
+  const resource = usePublicResource(
+    useCallback(
+      (signal) => api.request(path, parseSocialConnections, { signal }),
+      [api, path],
+    ),
+  );
+  return (
+    <View style={{ gap: 24 }}>
+      <Copy kind="h3">{mode === "followers" ? "Followers" : "Following"}</Copy>
+      <SocialStatus resource={resource} />
+      {resource.data?.profiles.map((person) => (
+        <Person
+          key={person.id}
+          api={api}
+          profile={person}
+          ownId={ownId}
+          navigate={navigate}
+          reload={resource.retry}
+        />
+      ))}
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        {!!cursors.length && (
+          <Action
+            label="Back"
+            secondary
+            small
+            onPress={() => setCursors((value) => value.slice(0, -1))}
+          />
+        )}
+        {resource.data?.next && (
+          <Action
+            label="More"
+            secondary
+            small
+            onPress={() => {
+              const next = resource.data?.next;
+              if (next && next.id !== cursor?.id)
+                setCursors((value) => [...value, next]);
+            }}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
 export function SocialProfileScreen({
   api,
   id,
@@ -1148,6 +1381,9 @@ export function SocialProfileScreen({
       [api, target],
     ),
   );
+  const [tab, setTab] = useState<
+    "Flares" | "Films" | "Stories" | "Followers" | "Following"
+  >("Flares");
   const [editing, setEditing] = useState(false),
     mutation = useSocialMutation();
   const p = resource.data?.profile;
@@ -1251,7 +1487,7 @@ export function SocialProfileScreen({
                       label="Bunker"
                       secondary
                       small
-                      onPress={() => navigate.website("/social/bunker")}
+                      onPress={navigate.bunker}
                     />
                   </>
                 )}
@@ -1274,31 +1510,83 @@ export function SocialProfileScreen({
                   }
                 />
               )}
-              <View style={{ flexDirection: "row", gap: 24 }}>
-                <SocialTab label="Flares" selected onPress={() => {}} />
-                {p.id === me.data?.id && (
-                  <>
-                    <SocialTab
-                      label="Followers"
-                      selected={false}
-                      onPress={() => navigate.discover("followers")}
-                    />
-                    <SocialTab
-                      label="Following"
-                      selected={false}
-                      onPress={() => navigate.discover("following")}
-                    />
-                  </>
-                )}
-              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 24 }}
+              >
+                {(
+                  [
+                    "Flares",
+                    "Films",
+                    "Stories",
+                    "Followers",
+                    "Following",
+                  ] as const
+                ).map((label) => (
+                  <SocialTab
+                    key={label}
+                    label={label}
+                    selected={tab === label}
+                    onPress={() => setTab(label)}
+                  />
+                ))}
+              </ScrollView>
               <MutationError mutation={mutation} reload={resource.retry} />
-              <FlareRow
-                api={api}
-                items={resource.data?.items ?? []}
-                width={width}
-                navigate={navigate}
-                reload={resource.retry}
-              />
+              {tab === "Flares" && (
+                <ProfileFlares
+                  key={p.id}
+                  api={api}
+                  id={p.id}
+                  width={width}
+                  navigate={navigate}
+                />
+              )}
+              {(tab === "Films" || tab === "Stories") && (
+                <ProfileMedia
+                  key={`${p.id}:${tab}`}
+                  api={api}
+                  id={p.id}
+                  kind={tab === "Films" ? "films" : "stories"}
+                  width={width}
+                  navigate={navigate}
+                />
+              )}
+              {(tab === "Followers" || tab === "Following") && (
+                <ProfileConnections
+                  ownId={me.data?.id}
+                  key={`${p.id}:${tab}`}
+                  api={api}
+                  id={p.id}
+                  mode={tab === "Followers" ? "followers" : "following"}
+                  navigate={navigate}
+                />
+              )}
+              {p.type === "instructor" && (
+                <View style={{ gap: 24 }}>
+                  <Copy kind="h3">Courses</Copy>
+                  {resource.data?.courses.map((course) => (
+                    <Pressable
+                      key={course.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={course.title}
+                      onPress={() => navigate.course(course.id, course.slug)}
+                      style={{ gap: 12 }}
+                    >
+                      <Picture
+                        uri={course.cover}
+                        width={width}
+                        ratio={16 / 9}
+                        alt={course.title}
+                      />
+                      <Copy kind="title">{course.title}</Copy>
+                    </Pressable>
+                  ))}
+                  {!resource.data?.courses.length && (
+                    <EmptyMedia width={width} ratio={16 / 9} />
+                  )}
+                </View>
+              )}
             </>
           )}
         </>

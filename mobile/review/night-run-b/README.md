@@ -7,7 +7,7 @@ Depends on #30. Implemented against THREAD 1 PR #61's documented Mobile contract
 - Android intent filter claims only `https://tngo.tv/beta/invite`. Custom links use `tngo-preview://beta/invite#invite=…`.
 - A validated link opens a native invitation prompt, then continues the fragment token through the website's HttpOnly-cookie signup/acceptance flow. The user signs in on the app afterwards. Tokens are not API request bodies, navigation params, persistent storage or analytics values. They are cleared on background/unmount/continuation.
 
-TypeScript, native lint and 99 mobile tests passed after integrating the latest #30 lifecycle fixes. Web export passed. [390 capture](gate-390.png) / [1440 capture](gate-1440.png) show the actual fail-closed state with network deliberately blocked; no API success was fabricated and Home did not mount. [Signup phone reference](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=193-463). This native access prompt has no separate accepted Figma frame and is not claimed visually accepted.
+TypeScript, native lint and 107 mobile tests passed after integrating the latest #30 lifecycle fixes. Web export passed. [390 capture](gate-390.png) / [1440 capture](gate-1440.png) show the actual fail-closed state with network deliberately blocked; no API success was fabricated and Home did not mount. [Signup phone reference](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=193-463). This native access prompt has no separate accepted Figma frame and is not claimed visually accepted.
 
 ## Needs from thread 1
 
@@ -25,7 +25,7 @@ No EAS identity/APK/device; THREAD 1 API and web handler are present in the late
 
 OWNER TO CONFIRM: Continue on web, Check access, Close. Existing labels Join TNGO, Request access, Sign in are reused.
 
-The merged App source is `3a0e9a1a` from #30. After a verified grant, background/error revalidation retains the editor component in a hidden, inaccessible subtree with native mutations disabled and playback released. An explicit server denial discards it. Initial missing/error/denied access never mounts it. This preserves the Flare crop/draft across a native gallery permission/picker round trip without showing stale authorized content. The executed component regression covers all these transitions and the public sign-in screen.
+The merged App source is `fb27ddef` from #30. After a verified grant, background/error revalidation retains the editor component in a hidden, inaccessible subtree with native mutations disabled and playback released. An explicit server denial discards it. Initial missing/error/denied access never mounts it. This preserves the Flare crop/draft across a native gallery permission/picker round trip without showing stale authorized content. The executed component regression covers all these transitions and the public sign-in screen.
 
 No browser Origin/Sec-Fetch-Site headers or invitation cookie are manufactured by native code. The gate activity context is a UI lifetime control, not authorization. Every read/write still requires the shared server's authentication and permission checks.
 
