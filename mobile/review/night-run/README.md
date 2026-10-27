@@ -6,7 +6,7 @@ Implemented: Foundations phone icon exports; branded empty media with no dimensi
 
 ## Validation
 
-Node 22.23.4. Mobile TypeScript and 76 tests passed, including executable screen checks for retained Home sections and empty media geometry. Android and iOS Hermes bundle exports passed before the final icon update; final export is pending. The complete repository verifier timed out in lint; a retry is in progress. Repository lint excludes mobile, so it is not native lint coverage.
+Node 22.23.4. Mobile TypeScript and 78 tests passed, including executable screen checks for retained Home sections and empty media geometry. A dedicated mobile lint configuration now checks the native source (including React hook lifecycle rules and only Metro static-asset require exceptions). Mobile lint passed. Transport creation no longer reads refs during render; pending resource data is scoped to its loader/retry; file-view keys dispose the prior resource on changes; note reconciliation happens on server response. The full repository verifier retry passed site identity, type-check, lint and production build, then timed out during the complete test suite. It is not a full verification pass; a longer run against an isolated committed checkout is pending. Android/iOS bundle exports pass; these are not APKs. The final lifecycle source is being re-exported after the screenshot refresh.
 
 The captures below are the actual React Native Web rendering of an exported bundle, with all TNGO network calls explicitly blocked before navigation. No fixture responses, fake content, authentication, playback, native device or APK acceptance is claimed. At 1440 the phone app is centred on its existing 390-wide canvas. Screenshot evidence confirms empty-slot and navigation rendering only.
 
