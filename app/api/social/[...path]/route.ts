@@ -92,7 +92,7 @@ async function route(request: Request, context: Context): Promise<Response> {
             return { profile: await saveSocialProfile(request, await socialJson(request)) };
         const viewer = await currentSocialProfile(request);
         if (area === 'feed' && request.method === 'GET')
-            return { items: await listSocialFlares(viewer.id, { mode: url.searchParams.get('mode') ?? 'discover', before: url.searchParams.get('before') ?? undefined }) };
+            return { items: await listSocialFlares(viewer.id, { mode: url.searchParams.get('mode') ?? 'discover', before: url.searchParams.get('before') ?? undefined, beforeId: url.searchParams.get('beforeId') ?? undefined }) };
         if (area === 'bunker' && request.method === 'GET')
             return { items: await listSocialFlares(viewer.id, { mode: 'bunker' }) };
         if (area === 'profiles' && request.method === 'GET') {

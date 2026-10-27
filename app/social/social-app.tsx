@@ -109,10 +109,24 @@ function ProfileView({ id, me }: {
 }) { const { data, error, reload } = useSocialData('profiles/' + id), p = data?.profile as SocialProfile & {
     following?: number;
 } | undefined; return <><h1>Profile</h1><DataState error={error} data={data} retry={reload}/>{p && <><div className="socialTabs"><span className="active">{p.type[0].toUpperCase() + p.type.slice(1)}</span></div><div className="socialIdentity"><strong>{p.name}</strong>{p.verified === 1 && <span className="socialVerified">✓ Verified</span>}</div>{p.id !== me.id && <><FollowRow profile={p} reload={reload}/><button className="socialPill outline" onClick={async () => { await socialApi('profiles/' + p.id + '/block', { on: true }); location.assign('/social'); }}>Block</button></>}{p.bio && <p>{p.bio}</p>}{p.channel_slug && p.type !== 'viewer' && <SocialLink className="socialPill" href={(p.type === 'brand' ? '/brands/' : p.type === 'instructor' ? '/instructors/' : '/creators/') + p.channel_slug}>{p.type === 'brand' ? 'Visit brand channel' : p.type === 'creator' ? 'Visit channel' : 'Courses'}</SocialLink>}{p.id === me.id && <div className="socialActions"><SocialLink className="socialPill" href="/social/settings">Settings</SocialLink>{!p.onboarded&&<SocialLink className="socialPill" href="/social/onboarding">Pick interests</SocialLink>}</div>}{p.id === me.id && <details><summary>Edit profile</summary><ProfileSetup profile={p} reload={reload}/></details>}<>{p.type === 'instructor' && (data!.courses as FilmTileCourse[]).length > 0 && <section className="socialCourses"><h2>Courses</h2><CourseFilmRow courses={data!.courses as FilmTileCourse[]} min={0}/></section>}</><SocialList items={data!.items as SocialFlare[]}/></>}</>; }
-function Feed({ mode = 'discover', bunker = false }: {
-    mode?: string;
-    bunker?: boolean;
-}) { const [selected, setSelected] = useState(mode), { data, error, reload } = useSocialData(bunker ? 'bunker' : 'feed?mode=' + selected); return <><div className="socialTitle"><h1>{bunker ? 'Bunker' : 'Feed'}</h1>{!bunker&&<SocialLink className="socialPill" href="/social/stories/create">New Story</SocialLink>}</div>{!bunker && <div className="socialTabs">{['following', 'discover'].map(t => <button key={t} onClick={() => setSelected(t)} className={selected === t ? 'active' : ''}>{t === 'following' ? 'Following' : 'Discover'}</button>)}</div>}<StoriesRow mode={bunker?'bunker':selected}/><DataState error={error} data={data} retry={reload}/>{data && <SocialList items={data.items as SocialFlare[]}/>}</>; }
+function Feed({ mode = 'discover', bunker = false }: { mode?: string; bunker?: boolean; }) {
+    const [selected, setSelected] = useState(mode), [items, setItems] = useState<SocialFlare[]>([]), [more, setMore] = useState(false), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
+    const endpoint = bunker ? 'bunker' : 'feed?mode=' + selected;
+    const { data, error, reload } = useSocialData(endpoint);
+    useEffect(() => { const first = (data?.items ?? []) as SocialFlare[]; setItems(first); setMore(first.length === 24 && !bunker); }, [data, bunker]);
+    const loadMore = async () => {
+        const last = items.at(-1); if (!last || busy) return;
+        setBusy(true); setFailure('');
+        try {
+            const response = await fetch('/api/social/' + endpoint + '&before=' + encodeURIComponent(last.created_at) + '&beforeId=' + encodeURIComponent(last.id), { cache: 'no-store' });
+            const result = await response.json() as { items: SocialFlare[]; error?: string };
+            if (!response.ok) throw new Error(result.error);
+            setItems(old => [...old, ...result.items.filter(item => !old.some(existing => existing.id === item.id))]);
+            setMore(result.items.length === 24);
+        } catch (e) { setFailure((e as Error).message); } finally { setBusy(false); }
+    };
+    return <><div className="socialTitle"><h1>{bunker ? 'Bunker' : 'Feed'}</h1>{!bunker && <SocialLink className="socialPill primary" href="/social/create">New Flare</SocialLink>}</div>{!bunker && <div className="socialTabs">{['following', 'discover'].map(t => <button key={t} onClick={() => setSelected(t)} className={selected === t ? 'active' : ''}>{t === 'following' ? 'Following' : 'Discover'}</button>)}</div>}<StoriesRow mode={bunker ? 'bunker' : selected}/><DataState error={error} data={data} retry={reload}/>{data && <><h2>Flares</h2><SocialList items={items}/></>}{more && <button className="socialPill" disabled={busy} onClick={loadMore}>More</button>}{failure && <p role="alert">{failure}</p>}</>;
+}
 function FlareView({ id }: {
     id: string;
 }) { const { data, error, reload } = useSocialData('flares/' + id); return <><h1>Flares</h1><DataState error={error} data={data} retry={reload}/>{data && <div className="socialDetail"><FlareCard flare={data.flare as SocialFlare} detail/></div>}</>; }
