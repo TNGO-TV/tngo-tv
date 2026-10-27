@@ -1,3 +1,4 @@
+import { resolveViewer } from './request';
 import { betaGateEnabled } from '../domain/beta';
 import { getCustomerContext, ownerIdentityAllowed } from './customer-context';
 import { betaCookieHash, findBetaInvite } from './beta-access';
@@ -9,7 +10,7 @@ export function betaPublicAsset(path:string) {
 export function betaPublicPath(path:string) {
   return betaPublicAsset(path) || /^\/legal(?:\/|$)/.test(path)
     || ['/age-gate','/request-access','/sign-in','/beta/invite','/beta/accept',
-      '/api/beta/invitation','/api/beta/accept','/api/beta/waitlist','/api/beta/access',
+      '/api/internal/beta/delivery-events','/api/beta/invitation','/api/beta/accept','/api/beta/waitlist','/api/beta/access',
       '/api/webhooks/stripe-academy','/api/webhooks/cloudflare-stream','/api/webhooks/social-account'].includes(path)
     || path.startsWith('/__clerk/');
 }
@@ -33,6 +34,15 @@ export async function enforceBetaGate(request:Request,db:D1Database,setting?:str
   try {
     const status=await betaAccessStatus(db);
     if (status.accepted) return null;
+    // Existing TV bearer credentials are verified by the shared device resolver.
+    // A header email alone is never a beta grant.
+    if(request.headers.has('authorization') && /^\/api\/v1\/(?:catalog\/home|playback-sessions|progress|watch\/[^/]+\/actions)$/.test(path)){
+      const viewer=await resolveViewer(request);
+      if(viewer?.authType==='device'){
+        const allowed=await db.prepare("SELECT 1 FROM beta_invites WHERE email=? AND status='accepted' UNION ALL SELECT 1 FROM organization_memberships WHERE user_email=? AND organization_id='org_tngo' AND status='active' AND role IN ('owner','platform_owner','staff') LIMIT 1").bind(viewer.userEmail,viewer.userEmail).first();
+        if(allowed)return null;
+      }
+    }
     const hash=betaCookieHash(request),invite=hash?await findBetaInvite(db,hash):null;
     const user=getCustomerContext()?.user;
     if (invite && !user) return null;
