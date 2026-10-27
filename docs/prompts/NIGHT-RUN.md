@@ -20,7 +20,8 @@ RULES
 - Media: Films 16:9, Stories 9:16, Flares 4:5. Fill the box, never crop automatically, never letterbox.
 - Stripe TEST mode only. Never print secrets. Never invent brand media or rights.
 - NEVER add custom fields, models, automations or modules to Odoo. The owner is billed per line of custom Odoo code.
-- Never edit, add or run deploy, release or cleanup workflows. Never delete Worker versions. Never touch production, Boston or secrets. Only the owner or Dot release.
+- Never edit, add or run deploy, release or cleanup workflows. Never delete Worker versions. Never touch production or secrets. Only the owner or Dot release.
+- Working on the Boston VPS (ammosync-us-boston) is ALLOWED inside your own workspace folder (e.g. /srv/ammosync/workspaces/tngo-night-t<N>): clone, build, test, commit, push. Never change the server itself: no system packages, services, cron, firewall, nginx, other folders, the production backup folder, or anything belonging to AmmoSync/LOKD.
 - New D1 migrations use ONLY your thread's number range (given in your prompt), so threads never collide.
 - Stay inside the files and areas of your prompt. If you need a change in another thread's area, write it under "Needs from thread N" in your PR. Don't do it yourself.
 HOW TO WORK
