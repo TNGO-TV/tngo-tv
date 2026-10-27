@@ -36,6 +36,7 @@ export function SocialModal({ title, children, close }: {
     return <dialog ref={ref} className={'socialModal' + (title === 'Flip' ? ' socialFlip' : '')} onCancel={close} aria-label={title} onClick={e=>{
         if(e.target!==e.currentTarget)return;const box=e.currentTarget.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)close();
     }} onKeyDown={e=>{
+        if(['GoBack','BrowserBack','Backspace'].includes(e.key)&&!(e.target as HTMLElement).closest('input,textarea,[contenteditable]')){e.preventDefault();e.stopPropagation();close();return;}
         if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||(e.target as HTMLElement).closest('input,textarea,select'))return;
         const items=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,textarea,select')).filter(item=>item.getClientRects().length>0),index=items.indexOf(document.activeElement as HTMLElement);
         if(!items.length)return;e.preventDefault();items[(index+(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1)+items.length)%items.length].focus();
