@@ -14,8 +14,9 @@ const pageIndex = args.indexOf('--page');
 const pageName = pageIndex >= 0 ? args[pageIndex + 1] : undefined;
 const all = args.length === 1 && args[0] === '--all';
 const output = path.join(root, 'artifacts/figma-check');
+await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-const report = { status: 'BLOCKED', pages: [], errors: [] };
+const report = { status: 'BLOCKED', sourceSha: null, pages: [], errors: [] };
 let browser, server, state;
 async function api(endpoint) {
   const response = await fetch(`https://api.figma.com/v1/${endpoint}`, {
@@ -66,6 +67,7 @@ async function startServer() {
   throw new Error('Built server did not become ready');
 }
 try {
+  report.sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   if (!all && (args.length !== 2 || pageIndex !== 0 || !pageName)) throw new Error('Usage: npm run figma:check -- --page <page> (or --all)');
   const map = JSON.parse(await readFile('docs/figma/page-map.json', 'utf8'));
   const entries = Object.entries(map.pages ?? {});
@@ -102,6 +104,7 @@ try {
       if (!document?.absoluteBoundingBox) throw new Error(`Frame ${frame.node} is missing geometry`);
       const bounds = document.absoluteBoundingBox;
       if (bounds.width !== frame.width || bounds.height !== Math.round(bounds.height)) throw new Error(`Frame ${frame.node} has invalid export dimensions`);
+      if (!nodesResponse.version) throw new Error('Figma did not return a file version');
       const imageResponse = await api(`images/${frame.file}?ids=${encodeURIComponent(frame.node)}&format=png&scale=1&version=${encodeURIComponent(nodesResponse.version)}`);
       const imageUrl = imageResponse.images?.[frame.node];
       if (!imageUrl) throw new Error(`Frame ${frame.node} could not be exported`);
@@ -109,7 +112,6 @@ try {
       if (!response.ok) throw new Error(`Frame PNG download returned ${response.status}`);
       const expectedBuffer = Buffer.from(await response.arrayBuffer());
       await writeFile(path.join(directory, 'expected.png'), expectedBuffer);
-      if (!nodesResponse.version) throw new Error('Figma did not return a file version');
       const fonts = [];
       function collectFonts(node) {
         if (node.visible === false) return;
