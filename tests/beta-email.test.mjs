@@ -9,3 +9,8 @@ for(const kind of ['invite','welcome','email-verification','course-receipt','upl
  assert.throws(()=>template({to:'recipient@fixture.invalid',url:'https://attacker.invalid/account'}));
  assert.throws(()=>template({to:'recipient@fixture.invalid',url:'javascript:alert(1)'}));
 });
+test('transactional notification preferences honor email and per-category choices',async()=>{
+ let settings={email:true,upload:false,course:true};const db={prepare:()=>({bind:()=>({first:async()=>({notifications_json:JSON.stringify(settings)})})})};
+ const {emailPreferenceAllows}=await load('lib/server/email/messages.ts',Object.fromEntries(Array.from({length:7},(_,i)=>['template'+i,()=>({})])));
+ assert.equal(await emailPreferenceAllows(db,'upload-published','a@b.invalid'),false);assert.equal(await emailPreferenceAllows(db,'course-receipt','a@b.invalid'),true);settings={email:false,upload:true,course:true};assert.equal(await emailPreferenceAllows(db,'course-receipt','a@b.invalid'),false);assert.equal(await emailPreferenceAllows(db,'invite','a@b.invalid'),true);
+});
