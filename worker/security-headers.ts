@@ -1,7 +1,7 @@
 /**
  * Security headers for TNGO pages. Existing stricter policies are left in place
  * (private downloads and the recovery page already set their own).
- * Stripe.js is allowed because checkout stays in test mode in application code;
+ * Stripe.js is allowed because checkout uses Stripe test keys in application code;
  * the header cannot tell a test key from a live key.
  */
 

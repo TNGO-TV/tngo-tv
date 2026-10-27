@@ -11,7 +11,7 @@ Distribution is blocked: there is no completed APK or install link yet. These st
 
 Use `mobile/`, Node 22.23.4, and the EAS `preview` profile. It requests internal distribution and an Android APK. Only public configuration belongs in `app.json`; signing keys and credentials stay in EAS.
 
-The 26 October 2026 night run checked EAS CLI identity: **Not logged in**. `expo.owner` and `expo.extra.eas.projectId` are absent. No Expo token was printed or changed. The public Clerk development key must match the approved beta identity provider; no native sign-in acceptance is established.
+The 26 October 2026 night run checked EAS CLI identity: **Not logged in**. `expo.owner` and `expo.extra.eas.projectId` are absent. No Expo token was printed or changed. The public Clerk development key must match the approved identity provider; no native sign-in acceptance is established.
 
 Required before a build can run:
 
@@ -27,4 +27,4 @@ From the configured project, run `eas build --platform android --profile preview
 
 ## Scope
 
-No server package, service, workflow, signing credential, production setting or secret was changed. The app beta is approved for building, but the missing EAS identity still prevents execution.
+No server package, service, workflow, signing credential, production setting or secret was changed. The app is approved for building, but the missing EAS identity still prevents execution.

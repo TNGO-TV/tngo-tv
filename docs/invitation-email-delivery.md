@@ -1,4 +1,4 @@
-# Beta email delivery contract
+# Invitation email delivery contract
 
 Status: implemented locally, **not accepted for sending**. The isolated workspace has no AWS environment credentials, AWS CLI or AWS configuration directory. GetSendQuota/GetAccount cannot be read here without supplying TNGO's existing sender bindings. No credentials have been requested, changed or printed; no invitation has been sent by this development run.
 

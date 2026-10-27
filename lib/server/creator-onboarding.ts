@@ -24,7 +24,7 @@ export type SelfServeCreatorProvisioner = (input: CreatorOnboardingInput & {
 export function getSelfServeCreatorProvisioner(): SelfServeCreatorProvisioner | null { return null; }
 
 /**
- * Payment hook. Stripe stays in test mode and no creator tariff is chosen, so onboarding
+ * Payment hook. Stripe uses test keys only and no creator tariff is chosen, so onboarding
  * never starts checkout. lib/server/stripe-creator-subscription.ts plugs in here later.
  */
 export type CreatorPlanHook = (input: { account: CreatorAccount; handle: string }) => Promise<{ checkoutPath: string | null }>;
