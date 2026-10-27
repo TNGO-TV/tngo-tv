@@ -43,6 +43,12 @@ test('terminal provider failure releases unpaid reservations and invoice voids c
  const invoice=await f.core.createAdvertisingInvoice(f.db,{account,title:'Advertising',amountMinor:10000});f.raw.prepare("UPDATE billing_orders SET status='open',stripe_invoice_id='in_Invoice' WHERE id=?").run(invoice.id);await f.core.applyBillingEvent(f.db,{id:'evt_Void',type:'invoice.voided',livemode:false,dataObject:{id:'in_Invoice',livemode:false,status:'void',metadata:{billing_order_id:invoice.id,billing_account:account}}},'b'.repeat(64));assert.equal(f.raw.prepare('SELECT status FROM billing_orders WHERE id=?').get(invoice.id).status,'cancelled');
 });
 test('new account and booking routes survive sign-in returns without permitting external redirects',async()=>{
- const auth=await loadD1Module('lib/auth/customer.ts');for(const path of ['/account/bookings','/account/advertising','/account/invoices','/instructors/book']){assert.equal(auth.safeAccountReturnTo(path),path);assert.equal(auth.safeAccountReturnTo(path+'?page=2'),path+'?page=2');}
+ const auth=await loadD1Module('lib/auth/billing-return.ts');for(const path of ['/account/bookings','/account/advertising','/account/invoices','/instructors/book']){assert.equal(auth.safeAccountReturnTo(path),path);assert.equal(auth.safeAccountReturnTo(path+'?page=2'),path+'?page=2');}
  for(const value of ['https://foreign.invalid/account/invoices','//foreign.invalid/instructors/book','/\\foreign.invalid/account/bookings'])assert.equal(auth.safeAccountReturnTo(value),'/account');
+});
+
+test('billing login bridge survives the existing account return policy',async()=>{
+ const legacy=await loadD1Module('lib/auth/customer.ts');const billing=await loadD1Module('lib/auth/billing-return.ts',{accountReturnTo:legacy.safeAccountReturnTo});
+ for(const path of ['/account/bookings','/account/advertising','/account/invoices','/instructors/book']){const bridge=billing.billingSignInDestination(path);assert.equal(legacy.safeAccountReturnTo(bridge),bridge);assert.equal(billing.billingAccountDestination(new URL(bridge,'https://tngo.tv').search),path);}
+ assert.equal(billing.billingAccountDestination('?billing_return_to=https://foreign.invalid/account/bookings'),null);
 });
