@@ -1,35 +1,23 @@
 # T1-A: Invite-only beta gate
 
-Implementation in progress. Not ready for release.
+Adds owner-issued, 14-day single-use invitations, server-assigned onboarding destinations, a persisted/rate-limited waitlist and a default-on beta gate. Brand grants consume the existing channel invitation and membership atomically. Tokens use fragments and HttpOnly cookies; D1 stores hashes. Pending invitations open signup only; identity headers never grant beta administration. The gate runs before public caches. Legal pages and provider callbacks stay independent of browser Clerk authentication.
 
-## Decisions made
-- Reuse existing channel invitation and membership records for Brand beta grants, with a D1 transaction trigger for atomic acceptance.
-- Tokens travel in fragments, then an HttpOnly SameSite cookie. Only SHA-256 digests are stored.
-- BETA_GATE defaults on. Accepted beta grants bind to the verified account ID, not a URL role or email alone.
-- OWNER TO CONFIRM: Request access, Invitation unavailable, Access requested, Send, Resend, Revoke.
+## Implemented and checked locally
+- Owner-only invite/paste, resend/revoke, status and brand selection.
+- Expiry, revocation, concurrent single use, wrong-email and URL/body role tampering tests.
+- Browser signup/email verification through Clerk; actual Creator/Instructor/Viewer onboarding routes.
+- Gate on/off, cache isolation, verified TV bearer admission and anonymous request limits.
+- Public access renders at 390, 1440 and 1920 with no horizontal overflow. See screenshots below. These are public-page captures, not forged owner sessions.
 
 ## Blocked
-- No SES sender implementation exists in the checked-out base under lib/server or worker. Connect the existing SES sender through EmailTransport; no secrets are read or changed. Invitations are not reported sent without provider acknowledgement.
+A real isolated Clerk owner/invitee session is unavailable for signup/acceptance and private UI screenshots. SES delivery depends on T1-A2's existing sender bindings. No real invitation delivery is claimed. Keep Draft until live acceptance, CI and private visual comparison pass.
 
-## Design references
-- [Signup desktop](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=193-411)
-- [Signup phone](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=193-463)
-- [Foundations](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=60-2)
+## Needs from thread 4
+Browser session/cookie contract: GET `/api/beta/access`; POST `/api/beta/invitation` with a fragment token; POST `/api/beta/accept`. Read-only `/api/mobile/v1/session` remains available. Integrate native Clerk bearer identity for role/admission APIs without weakening browser authorized-party checks; opaque verified D1 device tokens are admitted only on viewer APIs. Links default to web signup when the app is absent. No URL or client metadata selects a role.
 
-## Mobile contract
-- GET /api/beta/access: gate, accepted, role, next (authenticated account only).
-- POST /api/beta/invitation {token}: validate a fragment token and set HttpOnly invitation cookie; no role accepted.
-- POST /api/beta/accept {}: requires verified invited email and account; consumes cookie grant once and returns {role,next}. Brand grants use the existing channel membership.
-- POST /api/beta/waitlist {email,role}: generic success; IP and email throttled.
+## Figma and evidence
+[Signup desktop](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=193-411) · [Signup phone](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=193-463) · [Foundations](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=60-2)
 
-## Implemented
-- Owner-only /studio/beta with paste emails, per-send role and brand choice, resend/revoke, and invited/accepted/expired list.
-- Public request form with persisted email/role and owner notification status.
-- Invite fragment exchange, HttpOnly cookie, Clerk signup/email verification, atomic server-side role acceptance and onboarding destination.
-- Gate runs inside verified Clerk identity context before any page cache. Owner/staff bypass; signed-in accounts require an accepted grant. Legal and age gate remain public; missing migrations fail closed.
-- Existing Brand invitation entry cannot partially accept a beta-owned grant; legacy channel revocation closes pending beta grants.
+[390](screenshots/request-access-390.png) · [1440](screenshots/request-access-1440.png) · [1920](screenshots/request-access-1920.png)
 
-## Validation
-- 8 focused SQLite integration tests passed (see tests/beta-access.integration.test.mjs).
-- Full verification and visual evidence pending; keep Draft until those and email integration pass.
-- Additional Blocked: a verified Clerk owner session is required for authentic owner UI screenshots. No identity bypass was added.
+Migration: 0100. Full aggregate verification evidence is in T1-F. Implemented/tested locally; unmerged; not deployed. OWNER TO CONFIRM: Request access, Access requested, Invitation unavailable, Send, Resend, Revoke.
