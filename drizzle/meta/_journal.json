@@ -589,6 +589,13 @@
       "when": 1792792800007,
       "tag": "0083_social_stories_comments_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "6",
+      "when": 1793070000000,
+      "tag": "0120_academy_d1",
+      "breakpoints": true
     }
   ]
 }
