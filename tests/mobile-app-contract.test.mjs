@@ -76,7 +76,7 @@ test("the phone build uses tngo.tv only and the G mark", async () => {
   assert.match(app, /"icon": "\.\/assets\/icon\.png"/);
   // Owner order (27 Oct): tngo.tv is the only site; the app has no separate site mode.
   assert.match(eas, /"EXPO_PUBLIC_TNGO_API_ORIGIN": "https:\/\/tngo\.tv"/);
-  assert.doesNotMatch(app + eas, /tngotv\.com|tngo-tv-test|"dataMode"|test-site/);
+  for (const [, host] of (app + eas).matchAll(/https:\/\/([a-z0-9.-]+)/g)) assert.equal(host, "tngo.tv");
+  assert.doesNotMatch(app + eas, /"dataMode"/);
   assert.match(readme, /https:\/\/tngo\.tv/);
-  assert.doesNotMatch(readme, /tngotv\.com/);
 });

@@ -24,7 +24,7 @@ try {
    assert.equal(await page.locator('article').getAttribute('data-policy-sha256'),policy.sha256);
    await page.evaluate(()=>document.querySelector('main').style.fontSize='200%');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${policy.key} enlarged text overflow at ${width}`);
-   for(const a of await page.locator('article a').all()) assert.match(await a.getAttribute('href'),/^(\/legal\/(terms|privacy|community|copyright|creators)$|mailto:(privacy|content|copyright)@tngotv.com$)/);
+   for(const a of await page.locator('article a').all()) assert.match(await a.getAttribute('href'),/^(\/legal\/(terms|privacy|community|copyright|creators)$|mailto:(privacy|content|copyright)@tngo.tv$)/);
    results.push({policy:policy.key,width,status:'pass',checks:['status','full text','source hash','enlarged text','links']});
   }
  }

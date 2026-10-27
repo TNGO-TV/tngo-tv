@@ -206,8 +206,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 4);
   assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 4);
   assert.doesNotMatch(manufacturerConfig, /(?:Rifles|Firearms|Stocks)\u2019s official channel/);
-  assert.match(apiContract, /https:\/\/tngotv\.com\/api/);
-  assert.doesNotMatch(apiContract, /tngo\.tv/);
+  assert.match(apiContract, /https:\/\/tngo\.tv\/api/);
 });
 
 test("all four brand suites inherit the same responsive primary navigation", async () => {

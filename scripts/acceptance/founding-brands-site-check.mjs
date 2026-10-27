@@ -93,7 +93,7 @@ try {
           playerFitsScreen: d ? d.top >= 0 && d.bottom <= innerHeight + 1 && dialog.scrollHeight <= dialog.clientHeight + 1 : null, seconds: v ? Math.round(v.currentTime) : 0 };
       });
       result.sitePlayer = { state: sitePlayer, ...box };
-      await page.screenshot({ path: `player-${SITE.includes("tngotv") ? "test" : "live"}-${slug}.png` });
+      await page.screenshot({ path: `player-live-${slug}.png` });
       if (sitePlayer !== "playing") problem(`${slug}: the site's player did not play (${JSON.stringify(box)})`);
       else if (box.playerFitsScreen === false) problem(`${slug}: the player does not fit the screen (${JSON.stringify(box)})`);
     } else problem(`${slug}: no Play button on the watch page`);
