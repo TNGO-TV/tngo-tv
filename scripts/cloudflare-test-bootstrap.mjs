@@ -203,14 +203,20 @@ export async function prepareArtifacts(configPath, identity, { bindings } = {}) 
   }
   return phases;
 }
+/** Which command failed and the end of its output, with anything secret-shaped removed. */
+export function commandDiagnostic(command, args, output) {
+  const redact = text => String(text).replace(/[A-Za-z0-9_\-]{32,}/g, "[redacted]").replace(/(token|secret|key|password|authorization)\S*\s*[:=]\s*\S+/gi, "$1=[redacted]");
+  return { command: redact([command, ...args.slice(0, 4)].join(" ")).slice(0, 200), tail: redact(output.slice(-1200)).replace(/\s+/g, " ").trim() };
+}
 async function run(command, args) {
   return new Promise((resolveRun, reject) => {
     const child = spawn(command, args, { env: process.env, stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     const collect = chunk => { output += chunk.toString(); if (output.length > 8_000_000) child.kill(); };
     child.stdout.on("data", collect); child.stderr.on("data", collect);
-    child.on("error", () => reject(fail("TEST_COMMAND_FAILED")));
-    child.on("close", code => code === 0 ? resolveRun(output) : reject(fail("TEST_COMMAND_FAILED")));
+    const failed = () => { const error = fail("TEST_COMMAND_FAILED"); error.commandDiagnostic = commandDiagnostic(command, args, output); return error; };
+    child.on("error", () => reject(failed()));
+    child.on("close", code => code === 0 ? resolveRun(output) : reject(failed()));
   });
 }
 // Only these branches may reach the isolated test Worker. The integration branch is the default;
@@ -294,6 +300,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
     const modeChecks = Object.fromEntries(modeNames.filter(key => typeof error?.modeChecks?.[key] === "boolean").map(key => [key, error.modeChecks[key]]));
     if (Object.keys(modeChecks).length) console.error("TEST_MODE_CHECKS " + JSON.stringify(modeChecks));
+    if (error?.commandDiagnostic) {
+      console.error("TEST_COMMAND_DIAGNOSTIC " + JSON.stringify(error.commandDiagnostic));
+      if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Test command failed::${error.commandDiagnostic.command} :: ${error.commandDiagnostic.tail.replace(/%/g, "%25")}`);
+    }
     const stopCode = /^TEST_[A-Z_]+$/.test(error?.code ?? "") ? error.code : "TEST_BOOTSTRAP_FAILED";
     console.error(`Test deployment stopped: ${stopCode}. No settings or credentials changed; no alternate deployment attempted.`);
     // Surface the sanitized stop code as a GitHub annotation so it is visible without the raw log.

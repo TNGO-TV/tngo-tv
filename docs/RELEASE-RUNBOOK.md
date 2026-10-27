@@ -3,9 +3,10 @@
 The owner (23 Oct 2026) has made Dot responsible for the final checks and for releasing to **tngo.tv**.
 Work through this runbook in order. Don't skip a step. If a step fails, stop and fix it; don't release.
 
-- **Test site:** https://tngotv.com. Every push to the integration branch deploys here.
+- **Test site:** https://tngo-tv-test.zenas-capetown.workers.dev. Every push to the integration branch deploys here. Never use tngotv.com.
 - **Live site:** https://tngo.tv. Only the release workflow below ever changes it.
-- **Repo:** `zenascapetown-code/tngo-tv`. Integration branch: `claude/integrate-lanes-20261009`.
+- **Repo:** `TNGO-TV/tngo-tv`. Integration branch: `claude/integrate-lanes-20261009`.
+- **Beta gate:** on. Only the owner, staff (added at /studio/team) and accepted invitees get in.
 - **Figma (the source of truth for every screen):**
   - TNGO TV: https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC
   - TNGO SOCIAL: https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT
@@ -29,12 +30,13 @@ Work through this runbook in order. Don't skip a step. If a step fails, stop and
 
 ---
 
-## 2. Final checks on tngotv.com
+## 2. Final checks on the test site
 Check each page at three widths: **phone 390**, **desktop 1440** and **TV 1920**. In Chrome, use DevTools → device toolbar. Hold each page next to its Figma frame.
 
 **For every page:**
 - [ ] It matches the Figma frame: same sections, same order, same shapes.
-- [ ] No placeholder boxes, size labels, "test", "demo", lorem text or invented paragraphs. Sections with no content are hidden.
+- [ ] Every media slot without content shows its placeholder box at the Figma shape with its Figma label (e.g. "Film 16:9 · 1920×1080", "Banner 2560×1440", "Story 9:16", "Flare 4:5", "Logo 1800×600", "Mark 1200×1200"), and every empty text block shows its Figma placeholder. A placeholder is not a demo (owner, 27 Oct).
+- [ ] No /demo pages, no fake or sample content, no invented copy, no "test mode" wording.
 - [ ] Films are 16:9, Stories 9:16 and Flares 4:5. Pictures fill their boxes: no black bars, no cropped heads.
 - [ ] Titles wrap to 2 lines and are never cut off.
 - [ ] Phone: no half tiles; rows swipe sideways; nothing touches the screen edge.
@@ -50,7 +52,7 @@ Check each page at three widths: **phone 390**, **desktop 1440** and **TV 1920**
 | Brands | /brands carousel → each brand (POF USA, Hardy, Archon, Grayboe) | Carousel turns; brand pages load; a film plays; a Story opens full screen |
 | Watch | /watch → play a film | Plays within 1 s; captions and full screen work |
 | Academy | /academy → a channel → a course → Watch intro (free) → lesson 1 free → Buy course | Intro plays; free lesson opens; checkout opens |
-| Checkout | Pay with Stripe **test** card 4242 4242 4242 4242, any future date, any CVC | Confirmation shows; the course appears in My learning and in Odoo |
+| Checkout | Pay with Stripe **test** card 4242 4242 4242 4242, any future date, any CVC | Confirmation shows; the course appears in My learning (TNGO D1, not Odoo) |
 | Lesson player | Play, note at timestamp, mark complete, quiz, certificate | Each works; progress bar moves |
 | Social | Sign in → create a Flare → Hit, Flip, Bunker → comment → report | Each works; the report appears in the moderation queue |
 | Sign in / Account | Sign up, verify email, sign out, sign in | Works on phone and desktop |
@@ -59,7 +61,7 @@ Check each page at three widths: **phone 390**, **desktop 1440** and **TV 1920**
 - [ ] Performance is **90 or higher** on each.
 
 **Safety:**
-- [ ] Stripe is in **test mode** (the checkout shows "Test mode"). Live payments only when the owner says so in writing.
+- [ ] Stripe uses **test** keys (check the Stripe dashboard; the site itself shows no "test mode" wording). Live payments only when the owner says so in writing.
 - [ ] The 18+ age gate appears for new visitors.
 - [ ] No keys, passwords or tokens are visible in the page source or in the browser console.
 

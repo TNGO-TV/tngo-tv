@@ -368,3 +368,11 @@ test("test deploys accept only the integration branch or the beta batch, checked
   await assert.rejects(deployTestCandidate({ configPath: "unused", sha, token, candidateBranch: "claude/beta-batch", runCommand }), /TEST_CANDIDATE_SUPERSEDED/);
   assert.ok(asked.includes("ls-remote origin refs/heads/claude/beta-batch"));
 });
+
+test("a failed deploy command is named with its output tail, never with secrets", async () => {
+  const { commandDiagnostic } = await import("../scripts/cloudflare-test-bootstrap.mjs");
+  const d = commandDiagnostic("npx", ["wrangler", "d1", "migrations", "apply", "tngo-tv-test"], "x".repeat(5000) + " CLOUDFLARE_API_TOKEN=abc123 ERROR near \"VIRTUAL\": " + "f".repeat(40));
+  assert.equal(d.command, "npx wrangler d1 migrations apply");
+  assert.ok(d.tail.length <= 1200); assert.match(d.tail, /ERROR near "VIRTUAL"/);
+  assert.doesNotMatch(d.tail, /abc123|f{40}/);
+});
