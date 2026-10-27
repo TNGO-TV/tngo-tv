@@ -5,7 +5,13 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 async function load(file, deps = {}) {
- if (file === "app/creators/[slug]/page.tsx") deps = { ...await load("app/manufacturers/brand-social-links.tsx", { useEffect: React.useEffect, useState: React.useState, styles: {} }), getPublicCreatorFilms: async () => [], listPublicFlares: async () => [], isFourByFive: () => false, BrandFlares: () => null, ...await load("app/creators/creator-rows.tsx"), ...await load("app/creators/[slug]/creator-films.tsx", { Link: ({ children, ...props }) => React.createElement("a", props, children), ...await load("app/creators/creator-rows.tsx") }), ...deps };
+ if (file === "app/creators/[slug]/page.tsx") {
+  // The Creator page reuses the shared ChannelPage template and the real presentation service.
+  const media = { getPublicCreatorFilms: async () => [], listPublicFlares: async () => [], ...await load("lib/domain/brand-presentation.ts") };
+  const { getCreatorChannelPresentation } = await load("lib/server/creator-channel-presentation.ts", { ...media, getPublishedCreatorProfile: deps.getPublishedCreatorProfile });
+  const { ChannelPage } = await load("app/channels/channel-page.tsx", { ChannelRow: () => null, ChannelFlares: () => null, ChannelPlay: () => null, BrandFollow: () => null });
+  deps = { ChannelPage, ChannelPlay: () => null, BrandFollow: () => React.createElement("button", null, "Follow"), getCreatorChannelPresentation, ...deps };
+ }
  const source = await readFile(file, "utf8");
  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
  const body = ast.statements.filter(node => !ts.isImportDeclaration(node)).map(node => node.getFullText(ast)).join("\n");
@@ -35,20 +41,25 @@ test("published Creator renders only reviewed identity, links and updates withou
   websiteUrl: "https://creator.example", officialContactUrl: null, disclosure: "Published by this creator", relationshipDisclosure: null,
   hero: { image: "/api/v1/creator-artwork/reviewed/channel_hero", mobileImage: "/api/v1/creator-artwork/reviewed/channel_hero_mobile", alt: "Reviewed hero" },
   logo: { image: "/api/v1/creator-artwork/reviewed/logo_on_light", alt: "Reviewed logo" },
+  mark: { image: "/api/v1/creator-artwork/reviewed/logo_compact", alt: "Reviewed logo" },
   updates: [{ title: "Reviewed news", description: "A published update", url: "https://creator.example/news", kind: "News" }],
  };
  const page = await load("app/creators/[slug]/page.tsx", { notFound, getPublishedCreatorProfile: async slug => { assert.equal(slug, "reviewed"); return profile; } });
  const props = { params: Promise.resolve({ slug: "reviewed" }) };
  const html = renderToStaticMarkup(await page.default(props));
  assert.match(html, /<h1[^>]*>Reviewed Creator<\/h1>/);
- assert.doesNotMatch(html, /Introduction|&lt;script&gt;|unsafe/);
- assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/logo_on_light"/);
- assert.doesNotMatch(html, /<h2>About<\/h2>|Visit website|Reviewed news|Read more/);
+ // Reviewed description is shown as escaped text in the shared About section; markup never executes.
+ assert.match(html, /<h2 id="channel-about">About<\/h2><p>Introduction &lt;script&gt;unsafe&lt;\/script&gt;<\/p>/);
+ assert.doesNotMatch(html, /<script/);
+ assert.match(html, /class="channelMark" src="\/api\/v1\/creator-artwork\/reviewed\/logo_compact"/);
+ assert.match(html, /srcSet="\/api\/v1\/creator-artwork\/reviewed\/channel_hero"/);
+ assert.doesNotMatch(html, /Visit website|Reviewed news|Read more/);
  assert.match(html, />Website</);
- assert.doesNotMatch(html, /No films have been published|channel_hero|Merchandise|Hidden when/);
- assert.doesNotMatch(html, /Published by this creator|Material relationship|Creator channel|16:9|9:16|4:5/);
- // Owner rule (19 Oct): empty rows are hidden, never filled with placeholder tiles.
- assert.doesNotMatch(html, /data-placeholder|id="creator-films"|id="creator-stories"|id="creator-flares"/);
+ assert.doesNotMatch(html, /No films have been published|Merchandise|Hidden when/);
+ assert.doesNotMatch(html, /Published by this creator|Material relationship|Creator channel/);
+ // Owner order (27 Oct): nothing is hidden when empty; empty rows show labelled Figma placeholders.
+ for (const kind of ["film", "story", "flare"]) assert.match(html, new RegExp(`data-placeholder-kind="${kind}"`));
+ assert.equal((html.match(/channelTile--placeholder/g) || []).length, 4 + 6 + 5);
  assert.doesNotMatch(html, /id="creator-updates"|id="about-creator"/);
  assert.doesNotMatch(html, /<video|verified|subscribers|followers|mailto:|private|storageKey|sourceUrl/i);
  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/creators/reviewed");

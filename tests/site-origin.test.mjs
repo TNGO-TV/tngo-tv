@@ -11,7 +11,7 @@ test('requested hosts stay in place, including the Clerk production host',()=>{
  }
 });
 test('old manufacturer URLs redirect to the brands paths and nothing else does',()=>{
- for(const host of ['https://tngo.tv','https://tngo.tv','https://tngo-tv.zenas-capetown.chatgpt.site']){
+ for(const host of ['https://tngo.tv','https://tngo-tv.zenas-capetown.chatgpt.site']){
   for(const method of ['GET','HEAD']){
    const directory=legacyWebsiteRedirect(new Request(`${host}/manufacturers?q=hardy`,{method}));
    assert.equal(directory.status,308);
@@ -45,7 +45,7 @@ test('service entries reach their canonical role-gated destinations without loop
   assert.equal(nested.headers.get('location'),'https://tngo.tv/sign-in?redirect_url=%2Fstudio');
   assert.equal(serviceEntryRedirect(new Request(`https://${host}/api/write`,{method:'POST',body:'private'})).status,405);
  }
- for(const host of ['tngo.tv','tngo-tv-testing.zenas-capetown.chatgpt.site','studio.tngo.tv.evil.test','ads.tngo.tv']){
+ for(const host of ['tngo.tv','tngo-tv-other.zenas-capetown.chatgpt.site','studio.tngo.tv.evil.test','ads.tngo.tv']){
   assert.equal(serviceEntryRedirect(new Request(`https://${host}/`)),null);
  }
 });

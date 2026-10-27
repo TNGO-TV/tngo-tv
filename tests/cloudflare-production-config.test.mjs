@@ -1,4 +1,4 @@
-// The production release config: only production bindings, never test-site values,
+// The production release config: only production bindings,
 // no routes (tngo.tv's routes and domains are left as they are), images kept.
 import assert from "node:assert/strict";
 import test from "node:test";

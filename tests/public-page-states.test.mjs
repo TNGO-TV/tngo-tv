@@ -79,7 +79,7 @@ test('Watch empty catalogue keeps Figma Films|Stories|Flares placecards (not hid
  assert.equal((html.match(/class="wxMedia wxMedia-story"/g)||[]).length,5);
  assert.equal((html.match(/class="wxMedia wxMedia-flare"/g)||[]).length,4);
  assert.doesNotMatch(html,/wxBadge-video|wxBadge-image|>IMAGE<|>Title<|>Label</);
- assert.equal((html.match(/wxEmptyMark/g)||[]).length,15);
+ assert.equal((html.match(/data-placeholder-kind="(?:film|story|flare)"/g)||[]).length,15,'every empty slot carries its labelled placeholder kind');
  assert.match(html,/aria-label="Continue watching"/);
  assert.doesNotMatch(html,/wxBars|Carbon Hunter|<video/);
 });
@@ -135,7 +135,9 @@ test('Homepage empty database keeps every section with Figma placecard counts an
  assert.equal((html.match(/id="academy"[\s\S]*?edJoin/)[0].match(/class="edCard"/g)??[]).length,5);
  assert.equal((html.match(/id="news"[\s\S]*?id="sporting-calendar"/)[0].match(/edNewsPlacecard/g)??[]).length,1+4+3+3+3);
  assert.equal((html.match(/id="sporting-calendar"[\s\S]*?id="opportunities"/)[0].match(/edEventRowPlacecard/g)??[]).length>=5,true);
- assert.match(html,/Join TNGO/);assert.doesNotMatch(html,/isEmpty|homeWheel|Headline|Placeholder|TNGO Test/i);
+ assert.match(html,/Join TNGO/);assert.doesNotMatch(html,/isEmpty|homeWheel|TNGO Test/i);
+ assert.match(html,/<h2 class="edTextPlaceholder" data-placeholder="text">Headline<\/h2>/,'empty text blocks show their Figma placeholder words');
+ assert.match(html,/data-placeholder-kind="film" aria-label="Film 16:9 · 1920×1080"/,'media placeholders carry their Figma label');
 });
 test('Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections',()=>{
  const item={slot:'channel-brands',image:'/approved.webp',muxPlaybackId:null,width:1920,height:1080,title:'',alt:'Brand',href:'',published:1};
@@ -277,7 +279,7 @@ test('same-page header search closes the mobile menu and expanded Explore before
  findElement(fixture.render(),node=>node.props.className==='mobileNavToggle').props.onClick();
  assert.equal(fixture.open,true);fixture.discover.open=true;
  const search=findElement(fixture.render(),node=>node.props.className==='siteSearch');
- assert.equal(search.props.href,'/brands#brand-search');search.props.onClick();
+ assert.equal(search.props.href,'/search');search.props.onClick();
  assert.equal(fixture.open,false);assert.equal(fixture.discover.open,false);
  assert.equal(findElement(fixture.render(),node=>node.props.className==='mobileNavToggle').props['aria-expanded'],false);
 });
@@ -366,14 +368,14 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
-test('brands without approved playable media show real logos and Figma placecard rows',async()=>{
+test('brand pages show the Figma layout with banner, mark and row placeholders only while brand media is on hold',async()=>{
  for(const brand of launchManufacturerChannels){
   const html=renderToStaticMarkup(await BrandPage({channel:brand}));
-  assert.match(html,/<img/);assert.match(html,/hasLogoOnly/);
+  assert.doesNotMatch(html,/<img|<picture/,'brand media is on hold: placeholders only');assert.match(html,/hasLogoOnly/);
+  assert.match(html,/data-placeholder-kind="banner"/);assert.match(html,/data-placeholder-kind="mark"/);
   assert.doesNotMatch(html,/<video|<source|<iframe/);
   assert.match(html,/data-row-placeholders="true"/);
   assert.equal((html.match(/channelTile--placeholder/g)||[]).length,4+6+5);
-  assert.match(html,/channelBannerImage desktopLogo phoneLogo/);
   assert.ok(!html.includes(brand.hero.image));
  }
 });
@@ -390,7 +392,7 @@ test('Brand switcher marks only the current destination and retains directory re
 });
 
 async function creators(rows,failed=false) {
- const {default:Page}=await load('app/creators/page.tsx',{SiteHeader:()=>null,AgeGateBoundary:()=>null,FrameFooter:()=>null,CREATOR_SIGN_UP_PATH:'/creators/sign-up',...await load('app/creators/creator-rows.tsx'),getCreatorHomeRows:async()=>{if(failed)throw Error('Isolated catalogue outage');return rows;}});
+ const {default:Page}=await load('app/creators/page.tsx',{Link,CreatorBottomNav:()=>null,SiteHeader:()=>null,AgeGateBoundary:()=>null,FrameFooter:()=>null,CREATOR_SIGN_UP_PATH:'/creators/sign-up',...await load('app/creators/creator-rows.tsx'),getCreatorHomeRows:async()=>{if(failed)throw Error('Isolated catalogue outage');return rows;}});
  return renderToStaticMarkup(await Page());
 }
 const emptyCreatorRows={channels:[],films:[],stories:[],flares:[]};
@@ -404,8 +406,8 @@ async function checkLocalDestinations(html) {
   catch(error){if(launchManufacturerChannels.some(c=>c.channelPath===pathname)){await access(new URL('../app/manufacturers/[slug]/page.tsx',import.meta.url));}else if(pathname==='/academy/upcoming/get-prs-ready'){await access(new URL('../app/academy/upcoming/[slug]/page.tsx',import.meta.url));}else throw error;}
  }
 }
-test('Creators home uses a placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
- const html=await creators(emptyCreatorRows);assert.doesNotMatch(html,/data-placeholder|creatorHeroMedia/);
+test('Creators home uses a labelled placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
+ const html=await creators(emptyCreatorRows);assert.match(html,/class="creatorHero"[^>]*data-placeholder-kind="banner"/);assert.doesNotMatch(html,/tngo-icon/);
  assert.doesNotMatch(html,/hardy|carbon-hunter|creatorFilmArtwork/i);
  const destination=await watch([]);assert.doesNotMatch(destination,/Carbon Hunter|<video/);
 });

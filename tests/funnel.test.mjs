@@ -13,7 +13,7 @@ test('invitation funnel deduplicates stages and links invitation to accepted acc
 });
 test('US PostHog payload contains random anonymous id and no account, invite, email, path or IP; failed delivery stays pending',async()=>{
  const f=await fixture();await f.service.recordInvitationFunnel(f.db,{},'invite_accepted','clerk:user_one');let sent;
- const env={POSTHOG_PROJECT_KEY:'phc_1234567890',TNGO_ENVIRONMENT:'test'};
+ const env={POSTHOG_PROJECT_KEY:'phc_1234567890'};
  await f.service.flushInvitationFunnel(f.db,env,async(url,options)=>{assert.equal(url,'https://us.i.posthog.com/capture/');sent=JSON.parse(options.body);return new Response('unavailable',{status:503});});assert.equal(f.raw.prepare('SELECT delivered_at FROM funnel_events').get().delivered_at,null);assert.equal(sent.properties.$process_person_profile,false);assert.equal(sent.properties.$geoip_disable,true);assert.ok(!JSON.stringify(sent).includes('clerk:'));assert.ok(!JSON.stringify(sent).includes('invitation_one'));assert.match(sent.distinct_id,/^[a-f0-9-]{36}$/);
  await f.service.flushInvitationFunnel(f.db,env,async()=>new Response('ok'));assert.ok(f.raw.prepare('SELECT delivered_at FROM funnel_events').get().delivered_at);f.raw.close();
 });

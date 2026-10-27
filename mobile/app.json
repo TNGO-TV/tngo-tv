@@ -64,7 +64,6 @@
       ]
     ],
     "extra": {
-      "dataMode": "test-site",
       "releaseReady": false
     }
   }

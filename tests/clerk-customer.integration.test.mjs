@@ -36,7 +36,7 @@ async function mockHandler(state = {}, user = profile) {
     createClerkClient: () => ({
       authenticateRequest: async (_request, options) => {
         assert.equal(options.acceptsToken, "session_token");
-        assert.deepEqual(options.authorizedParties, ["https://tngo.tv", "https://tngo.tv", "https://tngo-tv.zenas-capetown.chatgpt.site"]);
+        assert.deepEqual(options.authorizedParties, ["https://tngo.tv", "https://tngo-tv.zenas-capetown.chatgpt.site"]);
         return { status: "signed-in", isAuthenticated: true, headers: new Headers(), toAuth: () => ({ userId: profile.id, sessionStatus: "active", sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" } }), ...state };
       },
       users: { getUser: async () => user },
@@ -509,20 +509,17 @@ test("RSC matching does not admit lookalike paths, provider endpoints or unappro
   }
 });
 
-test("isolated test Worker admits accounts only with test keys and the test environment flag", async () => {
+test("workers.dev origins cannot obtain accounts with live or development keys", async () => {
   const handler = await mockHandler();
-  const origin = "https://tngo-tv-test.zenas-capetown.workers.dev";
-  const testKeys = { CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from("example.clerk.accounts.dev$").toString("base64")}`, CLERK_SECRET_KEY: "sk_test_fixtureonly", TNGO_CLERK_ENABLED: "true" };
-  for (const [label, candidate] of [["production keys", { ...env, TNGO_ENVIRONMENT: "test" }], ["no test flag", testKeys], ["wrong flag", { ...testKeys, TNGO_ENVIRONMENT: "production" }]]) {
-    const response = await handler.handleCustomerAuthentication(new Request(origin + "/account/billing"), candidate, async () => { throw new Error("test origin reached page: " + label); });
-    assert.equal(response.status, 403, label);
-    assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN", label);
+  const devKeys = { CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from("example.clerk.accounts.dev$").toString("base64")}`, CLERK_SECRET_KEY: "sk_test_fixtureonly", TNGO_CLERK_ENABLED: "true" };
+  for (const origin of ["https://tngo-tv.zenas-capetown.workers.dev", "https://tngo-tv.evil.workers.dev"]) {
+    for (const [label, candidate] of [["live keys", env], ["development keys", devKeys]]) {
+      const response = await handler.handleCustomerAuthentication(new Request(origin + "/account/billing"), candidate, async () => { throw new Error("workers.dev origin reached page: " + label); });
+      assert.equal(response.status, 403, origin + " " + label);
+      assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN", origin + " " + label);
+    }
   }
-  const lookalike = await handler.handleCustomerAuthentication(new Request("https://tngo-tv-test.evil.workers.dev/account/billing"), { ...testKeys, TNGO_ENVIRONMENT: "test" }, async () => { throw new Error("lookalike reached page"); });
-  assert.equal(lookalike.status, 403);
-  assert.equal(handler.TEST_CUSTOMER_ORIGIN, "https://tngo.tv");
-  assert.deepEqual([...handler.TEST_SITE_ORIGINS], ["https://tngo.tv", origin]);
-  for (const forbidden of ["https://tngo.tv", "https://www.tngo.tv", "https://tngo.tv.evil.test"]) assert.equal(handler.isTestSiteOrigin(forbidden), false, forbidden);
+  assert.equal(handler.TEST_SITE_ORIGINS, undefined);
 });
 
 test("removed shop and booking return paths fall back to the account page",()=>{

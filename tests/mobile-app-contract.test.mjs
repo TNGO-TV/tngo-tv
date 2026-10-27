@@ -66,7 +66,7 @@ test("the phone consumes the server row contract without changing media shapes",
   assert.deepEqual(parseBrand({ slug: "pof-usa", name: "POF USA", films: [], stories: [], flares: [] }).films, []);
 });
 
-test("the phone build stays on the test site and the G mark", async () => {
+test("the phone build uses tngo.tv only and the G mark", async () => {
   const [app, eas, readme] = await Promise.all([
     read("../mobile/app.json"),
     read("../mobile/eas.json"),
@@ -74,9 +74,9 @@ test("the phone build stays on the test site and the G mark", async () => {
   ]);
   assert.match(app, /"name": "TNGO"/);
   assert.match(app, /"icon": "\.\/assets\/icon\.png"/);
-  assert.match(app, /"dataMode": "test-site"/);
-  assert.match(eas, /https:\/\/tngotv\.com/);
-  assert.doesNotMatch(app + eas, /tngo\.tv/);
-  assert.match(readme, /tngotv\.com/);
-  assert.match(readme, /Stripe stays in test mode/);
+  // Owner order (27 Oct): tngo.tv is the only site; the app has no separate site mode.
+  assert.match(eas, /"EXPO_PUBLIC_TNGO_API_ORIGIN": "https:\/\/tngo\.tv"/);
+  assert.doesNotMatch(app + eas, /tngotv\.com|tngo-tv-test|"dataMode"|test-site/);
+  assert.match(readme, /https:\/\/tngo\.tv/);
+  assert.doesNotMatch(readme, /tngotv\.com/);
 });

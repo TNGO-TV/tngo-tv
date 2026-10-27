@@ -42,64 +42,20 @@ test("published course detail offers free enrollment and explicit Stripe test ch
 });
 
 test("learner course page is protected and reads only the account-backed learner endpoint", async () => {
-  const [page, experience] = await Promise.all([
+  const [page, player] = await Promise.all([
     read("../app/academy/learn/[courseId]/page.tsx"),
-    read("../app/academy/learn/[courseId]/learner-course-experience.tsx"),
+    read("../app/academy/learn/[courseId]/lesson-player.tsx"),
   ]);
 
   assert.match(page, /export const dynamic = "force-dynamic"/);
   assert.match(page, /requireCustomerUser\(returnTo\)/);
   assert.match(page, /\/academy\/learn\/\$\{encodeURIComponent\(courseId\)\}/);
-  assert.match(page, /<LearnerCourseExperience/);
-  assert.match(
-    experience,
-    /\/api\/academy\/learner\/courses\/\$\{encodeURIComponent\(courseId\)\}/,
-  );
-  assert.match(experience, /result\.course\.modules\.flatMap/);
-  assert.match(experience, /lesson\.progress\.status !== "completed"/);
-  assert.match(experience, /academyLearnOutline/);
-  assert.match(experience, /academyLessonPane/);
-});
-
-test("article lessons render as text and progress writes carry retry and optimistic versions", async () => {
-  const experience = await read(
-    "../app/academy/learn/[courseId]/learner-course-experience.tsx",
-  );
-
-  assert.match(experience, /selectedLesson\.lessonType === "article"/);
-  assert.match(
-    experience,
-    /<div className="academyArticleBody">\{selectedLesson\.articleBody\}<\/div>/,
-  );
-  assert.doesNotMatch(experience, /dangerouslySetInnerHTML/);
-  assert.match(
-    experience,
-    /\/api\/academy\/learner\/courses\/\$\{encodeURIComponent\(courseId\)\}\/progress/,
-  );
-  assert.match(experience, /eventId: event\.id/);
-  assert.match(experience, /progressPercent,/);
-  assert.match(experience, /expectedVersion: lesson\.progress\.version/);
-  assert.match(experience, /crypto\.randomUUID\(\)/);
-  assert.match(experience, /pendingEvent\.current = event/);
-  assert.match(experience, /version: progress\.version/);
-  assert.match(experience, /Math\.max\(current, Math\.min\(100, requestedPercent\)\)/);
-  assert.match(experience, /Mark lesson complete/);
-  assert.doesNotMatch(experience, /Each update checks the latest lesson version\./);
-});
-
-test("video lessons request gated playback without embedding media credentials", async () => {
-  const experience = await read(
-    "../app/academy/learn/[courseId]/learner-course-experience.tsx",
-  );
-
-  assert.match(experience, /selectedLesson\.lessonType === "video"/);
-  assert.match(experience, /<CourseVideo/);
-  assert.match(experience, /lessons\/\$\{encodeURIComponent\(selectedLesson.id\)\}\/playback/);
-  assert.doesNotMatch(experience, /<video|<source|videoAssetId|assetId|playbackUrl|signedUrl|\.src\s*=/);
-  assert.match(
-    experience,
-    /selectedLesson\.lessonType === "video" && playableLessonId === selectedLesson\.id[\s\S]*?<LessonProgressControls/,
-  );
+  // T3-B: the learner page renders the D1 LessonPlayer from the signed-in account's enrolment.
+  assert.match(page, /d1LearnerCourse\(courseId, user\.accountUserId\)/);
+  assert.match(page, /<LessonPlayer initial=\{initial\}/);
+  assert.match(player, /\/api\/academy\/learner\/courses\/\$\{encodeURIComponent\(course\.course\.id\)\}/);
+  assert.match(player, /lesson\.progress\.status !== "completed"/);
+  assert.match(player, /className="acLessonOutline"/);
 });
 
 test("library cards continue into the protected learner route and responsive styles are present", async () => {

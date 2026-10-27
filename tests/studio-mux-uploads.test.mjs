@@ -13,13 +13,13 @@ async function fixture(t){
   const deps={...f.deps,...helpers,...standards,...muxDomain,requireOriginalReceipt:async(id,scope)=>{if(id!==originalId||scope.id!==channel.id||scope.actor!==original.actor)throw new helpers.BrandStudioInputError("ORIGINAL_NOT_FOUND","Original unavailable.",404);return original;},createStreamSourceSignature:async()=>"a".repeat(64)};
   const service=await load("lib/server/studio-mux-uploads.ts",deps);
   const scope={channel:{...channel,channelType:"manufacturer",role:"owner"},principal:{actor:original.actor,organizationId:"org_tngo",isOwner:true}};
-  const request=new Request("https://tngo-tv-test.zenas-capetown.workers.dev/upload",{headers:{"idempotency-key":"mux-upload-local-123456"}});
+  const request=new Request("https://tngo.tv/upload",{headers:{"idempotency-key":"mux-upload-local-123456"}});
   const input={originalId,filename:original.filename,byteSize:original.byte_size,format:"film",title:"Reviewed film",synopsis:"Label",width:1920,height:1080,durationSeconds:30,rightsOwner:"Rights holder",rightsConfirmed:true,publicReleaseConfirmed:true,musicRightsStatus:"owned"};
   return {...f,...service,scope,request,input,original};
 }
 test("Mux ingest uses the verified original once and records provider-measured readiness without publishing",async t=>{
   const f=await fixture(t);let created=0,ready=false,identity;
-  const mux={ingest:async(original,assetId,url)=>{created++;assert.equal(original.originalId,f.original.original_id);assert.match(url,/^https:\/\/tngo-tv-test\.zenas-capetown\.workers\.dev\/api\/internal\/original-source\//);identity=JSON.stringify({assetId,originalId:original.originalId});return {id:"MuxAsset123456",status:"preparing",passthrough:identity};},asset:async()=>({id:"MuxAsset123456",status:ready?"ready":"preparing",passthrough:identity,duration:30,tracks:[{type:"video",max_width:1920,max_height:1080}],playback_ids:[{id:"SignedPlayback123",policy:"signed"}]})};
+  const mux={ingest:async(original,assetId,url)=>{created++;assert.equal(original.originalId,f.original.original_id);assert.match(url,/^https:\/\/tngo\.tv\/api\/internal\/original-source\//);identity=JSON.stringify({assetId,originalId:original.originalId});return {id:"MuxAsset123456",status:"preparing",passthrough:identity};},asset:async()=>({id:"MuxAsset123456",status:ready?"ready":"preparing",passthrough:identity,duration:30,tracks:[{type:"video",max_width:1920,max_height:1080}],playback_ids:[{id:"SignedPlayback123",policy:"signed"}]})};
   const first=await f.startStudioMuxUpload(f.scope,f.request,f.input,mux);assert.equal(first.status,"processing");assert.equal(created,1);
   const replay=await f.startStudioMuxUpload(f.scope,f.request,f.input,mux);assert.equal(replay.id,first.id);assert.equal(created,1);
   ready=true;const rows=await f.listStudioMuxUploads(f.scope,mux);assert.equal(rows[0].status,"ready");

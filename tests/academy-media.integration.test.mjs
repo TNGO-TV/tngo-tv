@@ -168,7 +168,7 @@ test("reservation inspection reads exact media only, redacts failures, never res
 test("reservation recovery requires current production playback while retaining identity and privacy checks", async()=>{
  const row={id:'upload',asset_id:'asset',version:2,status:'failed',provider_asset_id:null};
  const valid={uid:'a'.repeat(32),meta:{tngoAssetId:'asset'},requireSignedURLs:true,allowedOrigins:['tngo.tv'],readyToStream:true,status:{state:'ready'}};
- for(const [change,recoverable] of [[{},true],[{allowedOrigins:['tngo.tv']},false],[{allowedOrigins:['other.example']},false],[{requireSignedURLs:false},false],[{meta:{tngoAssetId:'other'}},false]]){
+ for(const [change,recoverable] of [[{},true],[{allowedOrigins:['tngo-tv.zenas-capetown.chatgpt.site']},false],[{allowedOrigins:['tngo.tv.evil.example']},false],[{allowedOrigins:['other.example']},false],[{requireSignedURLs:false},false],[{meta:{tngoAssetId:'other'}},false]]){
   const service=await load('lib/server/academy-media.ts',{AcademyStudioInputError:class extends Error{},getD1:()=>({prepare:()=>({bind:()=>({first:async()=>null})}),batch:()=>assert.fail('rejected recovery mutated database')}),findExistingStreamVideo:async()=>({...valid,...change})});
   assert.equal((await service.inspectAcademyReservation(row)).recoverable,recoverable);
   if(!recoverable)await assert.rejects(()=>service.reconcileAcademyReservation(row,2),/ACADEMY_RECOVERY_IDENTITY/);
@@ -236,7 +236,7 @@ test('Stream requires signed playback on all TNGO origins and repairs legacy pol
   edits++;assert.equal(options.method,'POST');const body=JSON.parse(options.body);assert.deepEqual(body.allowedOrigins,origins);assert.equal(body.requireSignedURLs,true);
   return Response.json({success:true,result:{uid,requireSignedURLs:true,allowedOrigins:origins}});
  }});
- for(const allowedOrigins of [['tngo.tv'],['tngo.tv'],['*.chatgpt.site'],[]])assert.equal(service.streamVideoPlaybackPolicyValid({uid,requireSignedURLs:true,allowedOrigins}),false);
+ for(const allowedOrigins of [['tngo.tv'],['tngo.tv.evil.example','tngo-tv.zenas-capetown.chatgpt.site'],['*.chatgpt.site'],[]])assert.equal(service.streamVideoPlaybackPolicyValid({uid,requireSignedURLs:true,allowedOrigins}),false);
  assert.equal(service.streamVideoPlaybackPolicyValid({uid,requireSignedURLs:false,allowedOrigins:origins}),false);
  const current=await service.secureStreamVideo({uid,requireSignedURLs:true,allowedOrigins:['tngo.tv']});assert.equal(edits,1);assert.equal(service.streamVideoPlaybackPolicyValid(current),true);
  await service.secureStreamVideo(current);assert.equal(edits,1);

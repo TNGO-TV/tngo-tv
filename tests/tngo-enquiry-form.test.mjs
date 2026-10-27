@@ -160,12 +160,12 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
     assert.match(html, /data-selector="true"/);
     assert.match(html, /To contact a manufacturer about its products/);
   }
-  const { default: Creators } = await load('app/creators/page.tsx', { Link, SiteHeader: () => null, AgeGateBoundary: () => null, FrameFooter: () => null,
+  const { default: Creators } = await load('app/creators/page.tsx', { Link, CreatorBottomNav: () => null, SiteHeader: () => null, AgeGateBoundary: () => null, FrameFooter: () => null,
     CREATOR_SIGN_UP_PATH: '/creators/sign-up', ...await load('app/creators/creator-rows.tsx', {}),
     getCreatorHomeRows: async () => ({ channels: [], films: [], stories: [], flares: [] }) });
   const creators = renderToStaticMarkup(await Creators());
-  // Creator home has one action: sign-up, which continues into creator onboarding and the Creator review queue.
-  assert.equal((creators.match(/href="\/creators\/sign-up"/g) ?? []).length, 1);
+  // Creator home (Figma 191:159) repeats one action, sign-up, under the title and at the foot; it continues into onboarding and review.
+  assert.equal((creators.match(/href="\/creators\/sign-up"/g) ?? []).length, 2);
   assert.doesNotMatch(creators, /mailto:creators@|href="\/enquire/);
   const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => [] });
   const brands = renderToStaticMarkup(await Brands());
