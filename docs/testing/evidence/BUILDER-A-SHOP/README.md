@@ -52,7 +52,7 @@ The portable FFmpeg build is linked from the official FFmpeg download page:
 The downloaded artifact was verified against SHA-256
 `233a9102d82f554230949521332d02aafd048aa0976ec01c4f6e049a9604346d`.
 
-Remaining route pages are delivered in subsequent page commits on this same builder branch.
+All seven routes are implemented. Final verification and the Review handoff are recorded below.
 
 ## Product review
 
@@ -136,3 +136,37 @@ Native local D1 has all 108 migrations and **zero products** (`studio-d1-runtime
 Review must apply `0144_shop_d1.sql` and `0145_shop_history_indexes.sql` before publishing
 this Worker code. These migrations contain no product or price seeds. Builder A has applied
 only local migrations and has neither merged integration nor deployed.
+
+
+## Final source and Account orders
+
+`/account/orders`: Phone `229:2916`, Desktop `229:2917`, TV `229:2918`.
+Account now includes its own Orders entry. History reads the same trusted account-scoped
+D1 orders. Sign-in product selection resumes through Account orders, preserving the
+existing strict return-path policy and account-switch protection.
+
+Final source verification passes **1,763 tests, zero failed/skipped/cancelled/todo**,
+plus type-check, lint and production build. All six public page routes pass against the
+compiled Worker and native migrated D1 at 390/1440/1920 (18 cases): no overflow,
+page errors or signed-out account requests. Studio retains its separate geometry,
+client-control and compiled owner-guard evidence. See `final-validation.json`,
+`final-cloud-verify.log.gz`, `final-browser-results.json` and the Account captures.
+
+Checkout recovery now comes from the account's D1 reserved order, including in a fresh
+browser with no stored checkout key. Empty Cart's Checkout opens that order's real lines
+and total for review; its Checkout action reuses the existing order key. Only pending
+orders expose their own non-authority idempotency key; another account cannot read them.
+Signed payment closes the pending recovery entry without reserving stock again.
+`checkout-recovery-browser-results.json` exercises the real client with substituted
+session/intercepted HTTP; provider navigation was aborted before transport. The matching
+real-migration test covers durability, account isolation and signed-payment closure.
+
+The read-only live probes in `live-review-pending.json` return 404 for all seven page
+paths. Integration remains at the recorded base. **No live release or real Stripe
+payment acceptance is claimed.** Review alone owns integration merges and deployment.
+No authentic product, price, customer or media was fabricated to perform a hosted payment.
+
+Implementation defaults: USD totals; up to 20 cart SKUs and 20 units per SKU; no invented
+shipping charge; Checkout collects delivery for US, ZA, GB, CA, AU, NZ, DE and FR.
+All source changes are confined to Shop, merchandise, account Orders and their own shared
+file additions. No workflows, secrets, live Stripe configuration or Cloudflare settings changed.
