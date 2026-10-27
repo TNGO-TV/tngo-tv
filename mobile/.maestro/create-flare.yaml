@@ -10,10 +10,10 @@ appId: com.tngotv.viewer.preview
 - tapOn:
     id: flare-media-picker
 - tapOn: "${TNGO_FLARE_IMAGE_NAME}"
-- tapOn:
-    id: flare-crop-confirm
 - assertVisible:
     id: flare-crop-4-5
+- tapOn:
+    id: flare-crop-confirm
 - tapOn:
     id: flare-caption
 - inputText: "${TNGO_FLARE_CAPTION}"
