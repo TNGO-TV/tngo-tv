@@ -37,5 +37,5 @@ export function brandStillSet(slug: string, id: string, version: string) {
 
 export type BrandMediaTile = {
   id: string; title: string; label?: string; image: string; srcSet?: string;
-  href: string; width: number; height: number; playbackEndpoint?: string;
+  href: string; width: number; height: number; playbackEndpoint?: string; captionsEndpoint?: string;
 };
