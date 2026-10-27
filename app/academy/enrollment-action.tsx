@@ -38,7 +38,7 @@ export function AcademyEnrollmentAction({
   }
 
   // Paid Academy checkout is Stripe Payment Element only (docs/specs/academy.md).
-  // Odoo courses use /academy/purchase. Hosted Checkout is not offered on visitor pages.
+  // D1 courses use the embedded checkout on /academy/purchase.
   if (accessModel === "paid") {
     return (
       <div className="academyEnrollment">

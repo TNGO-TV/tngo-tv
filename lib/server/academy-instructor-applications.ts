@@ -1,7 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {getD1} from '../../db';
 import {InstructorApplicationError,parseInstructorApplication,parseInstructorOnboarding,certificationFileMaxBytes,certificationFileMaxCount,certificationFileTypes} from '../domain/academy-instructor-application';
-import {createD1Lead,academyLeadRateLimit} from './academy-d1-leads';
+import {notifyAcademyLead,academyLeadRateLimit} from './academy-d1-leads';
 import {sha256Hex} from './crypto';
 export {InstructorApplicationError};
 /** Reads the sign-up form (multipart or JSON) into plain fields plus certification files. */
@@ -57,8 +57,10 @@ export async function createInstructorApplication(fields:Record<string,unknown>,
  const id=`lead_${crypto.randomUUID()}`,leadToken=crypto.randomUUID()+crypto.randomUUID(),attachments:Array<{key:string;name:string}>=[];
  for(const file of files){const bytes=new Uint8Array(await file.arrayBuffer());const pdf=new TextDecoder().decode(bytes.slice(0,5))==='%PDF-',png=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71,jpg=bytes[0]===255&&bytes[1]===216,webp=new TextDecoder().decode(bytes.slice(0,4))==='RIFF'&&new TextDecoder().decode(bytes.slice(8,12))==='WEBP';if(!(file.type==='application/pdf'&&pdf||file.type==='image/png'&&png||file.type==='image/jpeg'&&jpg||file.type==='image/webp'&&webp))throw new InstructorApplicationError('certificationFiles','Invalid file.');
  const key=`academy/applications/${id}/${crypto.randomUUID()}`;await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:file.type}});attachments.push({key,name:file.name.replace(/[^A-Za-z0-9._-]/g,'-').slice(0,120)});}
- await createD1Lead({id,accountUserId,email:input.email,kind:'instructor',message:input.name});
- await getD1().prepare('INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,?)').bind(id,await sha256Hex(leadToken),JSON.stringify(input),JSON.stringify(attachments)).run();
+ await getD1().batch([
+ getD1().prepare("INSERT INTO course_leads(id,organization_id,account_user_id,email,kind,message) VALUES(?,'org_tngo',?,?,'instructor',?)").bind(id,accountUserId,input.email.trim().toLowerCase(),input.name),
+ getD1().prepare('INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,?)').bind(id,await sha256Hex(leadToken),JSON.stringify(input),JSON.stringify(attachments))]);
+ await notifyAcademyLead(id);
  return {id,leadId:id,leadToken,status:'submitted' as const};
 }
 export type InstructorApplicationView={id:string;leadId:string;status:string;stageName:string};

@@ -33,10 +33,22 @@ export async function confirmD1Checkout(sessionOrIntent:string,userId:string){
  return {order:{id:order.id,name:c.title,amount:order.amount_minor,subtotal:order.amount_minor,tax:0,currency:'USD'},course:{id:c.id,title:c.title,slug:c.slug},enrolled:true};
 }
 export async function fulfilD1PaymentEvent(event:{id:string;type:string;objectId:string;dataObject:Record<string,unknown>},payloadHash:string){
+ const db=getD1();
+ if(['charge.refunded','refund.created','refund.updated','charge.dispute.created','charge.dispute.closed'].includes(event.type)){
+  const ref=event.dataObject.payment_intent;
+  const intent=typeof ref==='string'?ref:ref&&typeof ref==='object'&&'id' in ref?String(ref.id):'';
+  if(!/^pi_[A-Za-z0-9]+$/.test(intent))return null;
+  const order=await db.prepare('SELECT * FROM academy_d1_checkouts WHERE stripe_intent_id=?').bind(intent).first<Checkout>();if(!order)return null;
+  const pi=await retrieveStripeTestObject<{object:string;livemode:boolean;latest_charge:{paid:boolean;amount_refunded:number;disputed:boolean}|null}>(`payment_intents/${encodeURIComponent(intent)}?expand%5B%5D=latest_charge`);
+  if(pi.object!=='payment_intent'||pi.livemode!==false||!pi.latest_charge)return academyFailure('Payment evidence invalid.',409);
+  const status=pi.latest_charge.disputed?'disputed':pi.latest_charge.amount_refunded>0?'refunded':null;
+  if(status)await db.batch([db.prepare("UPDATE academy_d1_checkouts SET status=? WHERE id=?").bind(status,order.id),db.prepare("UPDATE enrolments SET status='revoked',completed_at=NULL WHERE stripe_session_id=? AND source='stripe'").bind(order.stripe_session_id)]);
+  return {received:true};
+ }
  const metadata=event.dataObject.metadata as Record<string,string>|undefined;
  if(metadata?.tngo_flow!=='academy_d1')return null;
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded','payment_intent.succeeded'].includes(event.type))return {received:true,ignored:true};
- const db=getD1(),order=await db.prepare('SELECT * FROM academy_d1_checkouts WHERE id=?').bind(metadata.checkout_id).first<Checkout>();
+ const order=await db.prepare('SELECT * FROM academy_d1_checkouts WHERE id=?').bind(metadata.checkout_id).first<Checkout>();
  if(!order||!order.stripe_session_id||metadata.account_user_id!==order.account_user_id||metadata.course_id!==order.course_id)return academyFailure('Payment binding invalid.',409);
  const prior=await db.prepare('SELECT payload_sha256 FROM academy_d1_payment_events WHERE id=?').bind(event.id).first<{payload_sha256:string}>();if(prior){if(prior.payload_sha256!==payloadHash)return academyFailure('Payment event conflict.',409);return {received:true,replayed:true};}
  const session=await sessionRequest(`/${encodeURIComponent(order.stripe_session_id)}`);

@@ -41,7 +41,7 @@ export function createAcademyAdapter<
     getPublishedAcademyCourse(value: string, lookup?: 'slug' | 'id'): Promise<Detail | null>;
   };
   /** One atomic catalogue-service schemaVersion:1 state, or null when absent. */
-  catalogStore: { read(): Promise<unknown> };
+  catalogStore?: { read(): Promise<unknown> };
   now?: () => number;
   /** Defaults to 24 hours; range 1 millisecond through 30 days. */
   maxSnapshotAgeMs?: number;

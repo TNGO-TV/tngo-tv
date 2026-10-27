@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {useOdooEnabled} from "../odoo-availability";
 import QRCode from "qrcode";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import "../watch/frame.css";
@@ -267,7 +268,7 @@ export default function TelevisionPage() {
     ["/watch", "Watch"],
     ["/academy", "Academy"],
     ["/news", "News"],
-    ["/shop", "Shop"],
+    ...(useOdooEnabled() ? [["/shop", "Shop"]] : []),
   ] as const;
 
   return (

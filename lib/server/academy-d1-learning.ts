@@ -27,12 +27,12 @@ export async function saveD1Progress(courseId:string,lessonId:string,userId:stri
  const progress=payload?.course.modules.flatMap(m=>m.lessons).find(l=>l.id===lessonId)?.progress;
  return {progress,enrollmentStatus:payload?.enrollment.status,replayed:false};
 }
-export async function d1Quiz(lessonId:string,includeAnswers=false):Promise<QuizDefinition|null> {
+export async function d1Quiz(lessonId:string,includeAnswers=false):Promise<(QuizDefinition & {sourceVersion:number})|null> {
  const db=getD1();const quiz=await db.prepare('SELECT * FROM quizzes WHERE lesson_id=?').bind(lessonId).first<{id:string;pass_mark:number;max_attempts:number;version:number}>();if(!quiz)return null;
  const questions=(await db.prepare('SELECT * FROM quiz_questions WHERE quiz_id=? ORDER BY sequence,id').bind(quiz.id).all<{id:string;prompt:string;kind:string;points:number;sequence:number}>()).results;
  const full=await Promise.all(questions.map(async q=>{const answers=(await db.prepare('SELECT * FROM quiz_answers WHERE question_id=? ORDER BY sequence,id').bind(q.id).all<{id:string;label:string;is_correct:number;sequence:number}>()).results;return {id:q.sequence+1,title:q.prompt,kind:(q.kind==='boolean'?'true_false':q.kind==='order'?'ordering':q.kind) as 'single'|'multiple'|'true_false'|'ordering',points:q.points,answers:answers.map(a=>({id:Number(a.id.split(':').at(-1)),title:a.label})),correct:answers.filter(a=>q.kind==='order'||a.is_correct).map(a=>Number(a.id.split(':').at(-1)))};}));
  const revision=await sha256Hex(JSON.stringify({quiz,questions:full}));
- return {version:1,revision,policy:{passMark:quiz.pass_mark,maxAttempts:quiz.max_attempts},questions:includeAnswers?full:full.map(({correct:_correct,...q})=>{void _correct;return q;})};
+ return {version:1,revision,sourceVersion:quiz.version,policy:{passMark:quiz.pass_mark,maxAttempts:quiz.max_attempts},questions:includeAnswers?full:full.map(({correct:_correct,...q})=>{void _correct;return q;})};
 }
 export async function d1LessonContent(courseId:string,lessonId:string,userId:string) {
  const {lesson}=await authorizeD1Lesson(courseId,lessonId,userId);return readD1LessonContent(lessonId,lesson.body,courseId);
@@ -54,7 +54,7 @@ export async function submitD1Quiz(courseId:string,lessonId:string,userId:string
  const id=`attempt_${crypto.randomUUID()}`;
  const saved=await db.prepare(`INSERT INTO quiz_attempts(id,quiz_id,enrolment_id,attempt_number,score,passed,answers_json)
  SELECT ?,q.id,?,COALESCE((SELECT MAX(attempt_number) FROM quiz_attempts WHERE quiz_id=q.id AND enrolment_id=?),0)+1,?,?,? FROM quizzes q
- WHERE q.id=? AND q.max_attempts>(SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id=q.id AND enrolment_id=?)`).bind(id,enrollmentId,enrollmentId,score,passed?1:0,JSON.stringify(data.answers),q.id,enrollmentId).run();
+ WHERE q.id=? AND q.version=? AND q.max_attempts>(SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id=q.id AND enrolment_id=?)`).bind(id,enrollmentId,enrollmentId,score,passed?1:0,JSON.stringify(data.answers),q.id,definition.sourceVersion,enrollmentId).run();
  if(!saved.meta.changes)return academyFailure('No attempts remaining.',409);
  if(passed)await saveD1Progress(courseId,lessonId,userId,100,true);
  const count=await db.prepare('SELECT COUNT(*) n FROM quiz_attempts WHERE quiz_id=? AND enrolment_id=?').bind(q.id,enrollmentId).first<{n:number}>();

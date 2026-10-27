@@ -41,7 +41,7 @@ export async function mutateStudioCourse(p:AcademyStudioPrincipal,id:string,inpu
  }else if(input.action==='section'){
   await db.prepare('INSERT INTO course_sections(id,course_id,title,sequence) VALUES(?,?,?,?)').bind(`section_${crypto.randomUUID()}`,id,text(input.name),current.sections.length).run();
  }else if(input.action==='assign-section'){
-  if(!lesson||!current.sections.some(s=>s.id===input.sectionId))return invalid();await db.prepare('UPDATE lessons SET section_id=? WHERE id=? AND course_id=?').bind(input.sectionId,lesson.id,id).run();
+  if(!lesson||lesson.tags.includes('intro')||!current.sections.some(s=>s.id===input.sectionId))return invalid();await db.prepare('UPDATE lessons SET section_id=? WHERE id=? AND course_id=?').bind(input.sectionId,lesson.id,id).run();
  }else if(input.action==='reorder'){
   const ids=input.ids;if(!Array.isArray(ids)||ids.length!==current.lessons.length||new Set(ids).size!==ids.length||ids.some(id=>!current.lessons.some(l=>l.id===id)))return invalid();const intro=current.lessons.find(l=>l.tags.includes('intro'));if(intro&&ids[0]!==intro.id)return invalid('Intro stays first.');
   await db.batch(ids.map((lessonId,i)=>db.prepare('UPDATE lessons SET sequence=?,version=version+1 WHERE id=? AND course_id=?').bind(i,lessonId,id)));
@@ -57,6 +57,7 @@ export async function mutateStudioCourse(p:AcademyStudioPrincipal,id:string,inpu
  }else if(input.action==='question'){
   if(!lesson||lesson.slide_category!=='quiz')return invalid();await saveStudioQuiz(lesson.id,input.definition);
  }else if(input.action==='publish'){
+  if(!p.isOwner)return forbidden();
   const intro=current.lessons.find(l=>l.tags.includes('intro'));if(!intro?.videoReady)return invalid('Upload the course intro first.');
   if(current.lessons.some(l=>l.slide_category==='video'?!l.videoReady:['slides','document','download'].includes(l.slide_category)?!l.fileReady:false))return invalid('Finish lesson uploads first.');
   if(current.quizzes.some(q=>q.questions.length===0))return invalid('Add quiz questions first.');
@@ -65,5 +66,14 @@ export async function mutateStudioCourse(p:AcademyStudioPrincipal,id:string,inpu
  else return invalid();
  return studioCourse(p,id);
 }
-export async function studioStudents(p:AcademyStudioPrincipal,id:string){await studioScope(p,id);return (await getD1().prepare("SELECT id,account_user_id,CASE WHEN status='completed' THEN 100 ELSE 0 END completion,status AS member_status,enrolled_at AS create_date FROM enrolments WHERE course_id=? ORDER BY enrolled_at DESC LIMIT 1000").bind(id).all<{id:string;account_user_id:string;completion:number;member_status:string;create_date:string}>()).results.map(e=>({...e,partner_id:[e.id,e.account_user_id] as [string,string]}));}
-export async function studioAnalytics(p:AcademyStudioPrincipal,id:string,from:string){await studioScope(p,id);if(!/^\d{4}-\d{2}-\d{2}$/.test(from))return invalid();const c=await studioCourse(p,id),members=await studioStudents(p,id);return {from,currency:'USD',revenue:0,refunds:0,purchases:0,enrolments:members.filter(e=>e.create_date>=from).length,activeStudents:members.filter(e=>e.member_status==='active').length,averageRating:null as number|null,introViews:0,freeLessonViews:0,lessons:c.lessons.map(l=>({id:l.id,title:l.name,type:l.slide_category,viewed:0,completed:0,passRate:null as number|null}))};}
+
+export async function studioStudents(p:AcademyStudioPrincipal,id:string){await studioScope(p,id);return (await getD1().prepare("SELECT e.id,e.account_user_id,e.status AS member_status,e.enrolled_at AS create_date,COALESCE((SELECT AVG(COALESCE(p.percent,0)) FROM lessons l LEFT JOIN lesson_progress p ON p.lesson_id=l.id AND p.enrolment_id=e.id WHERE l.course_id=e.course_id AND l.status='published'),0) completion FROM enrolments e WHERE e.course_id=? ORDER BY e.enrolled_at DESC LIMIT 1000").bind(id).all<{id:string;account_user_id:string;completion:number;member_status:string;create_date:string}>()).results.map(e=>({...e,partner_id:[e.id,e.account_user_id] as [string,string]}));}
+export async function studioAnalytics(p:AcademyStudioPrincipal,id:string,from:string){
+ await studioScope(p,id);if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!Number.isFinite(Date.parse(from)))return invalid();const db=getD1();
+ const payments=await db.prepare("SELECT COALESCE(SUM(CASE WHEN status='paid' THEN amount_minor ELSE 0 END),0) revenue,COALESCE(SUM(CASE WHEN status='refunded' THEN amount_minor ELSE 0 END),0) refunds,COUNT(CASE WHEN status='paid' THEN 1 END) purchases FROM academy_d1_checkouts WHERE course_id=? AND created_at>=?").bind(id,from).first<{revenue:number;refunds:number;purchases:number}>();
+ const students=await db.prepare("SELECT COUNT(CASE WHEN enrolled_at>=? THEN 1 END) enrolments,COUNT(CASE WHEN status='active' THEN 1 END) activeStudents FROM enrolments WHERE course_id=?").bind(from,id).first<{enrolments:number;activeStudents:number}>();
+ const rating=await db.prepare("SELECT AVG(r.rating) rating FROM course_reviews r JOIN enrolments e ON e.id=r.enrolment_id WHERE e.course_id=? AND r.created_at>=? AND e.status='completed'").bind(id,from).first<{rating:number|null}>();
+ const views=(await db.prepare('SELECT kind,COUNT(*) n FROM academy_lesson_views WHERE course_id=? AND created_at>=? GROUP BY kind').bind(id,from).all<{kind:string;n:number}>()).results;
+ const lessons=(await db.prepare("SELECT l.id,l.title,l.kind type,(SELECT COUNT(*) FROM lesson_progress p WHERE p.lesson_id=l.id AND p.updated_at>=?) viewed,(SELECT COUNT(*) FROM lesson_progress p WHERE p.lesson_id=l.id AND p.percent=100 AND p.updated_at>=?) completed,(SELECT AVG(a.passed)*100 FROM quiz_attempts a JOIN quizzes q ON q.id=a.quiz_id WHERE q.lesson_id=l.id AND a.created_at>=?) passRate FROM lessons l WHERE l.course_id=? ORDER BY sequence,id").bind(from,from,from,id).all<{id:string;title:string;type:string;viewed:number;completed:number;passRate:number|null}>()).results;
+ return {from,currency:'USD',revenue:(payments?.revenue??0)/100,refunds:(payments?.refunds??0)/100,purchases:payments?.purchases??0,enrolments:students?.enrolments??0,activeStudents:students?.activeStudents??0,averageRating:rating?.rating??null,introViews:views.find(v=>v.kind==='intro')?.n??0,freeLessonViews:views.find(v=>v.kind==='free_lesson')?.n??0,lessons};
+}

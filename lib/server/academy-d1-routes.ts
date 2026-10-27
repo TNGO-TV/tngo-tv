@@ -37,6 +37,8 @@ export async function d1LessonRoute(request:Request,context:LessonRouteContext,k
   if(kind==='notes')return json({notes:write?await saveD1Annotation(userId,lessonId,await readAcademyLearnerJson<Record<string,unknown>>(request,16000)):await d1Annotations(userId,lessonId)});
   if(kind==='resume')return json({resume:write?await saveD1Resume(courseId,lessonId,userId,await readAcademyLearnerJson(request,4096)):await readD1Resume(courseId,lessonId,userId)});
   if(kind==='forum')return json({available:false,posts:[]});
+  if(kind==='view'&&write){const body=await readAcademyLearnerJson<{id:string}>(request,1024);if(typeof body.id!=='string'||!/^[a-f0-9-]{36}$/i.test(body.id))return academyFailure('Invalid view.',400);await getD1().prepare('INSERT OR IGNORE INTO academy_lesson_views(id,lesson_id,course_id,kind) VALUES(?,?,?,?)').bind(body.id,lessonId,courseId,lesson.is_intro?'intro':preview?'free_lesson':'enrolled').run();}
+
   return json({ok:true});
  }catch(e){return academyLearnerError(e);}
 }

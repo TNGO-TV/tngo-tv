@@ -48,6 +48,20 @@ test('Studio scopes courses and enforces intro and quiz policy',async t=>{
  await assert.rejects(()=>studio.mutateStudioCourse(owner,c.channel.id,{action:'intro',lessonId:l.id}),/two minutes/);
  f.raw.prepare('UPDATE lessons SET duration_seconds=120 WHERE id=?').run(l.id);
  await studio.mutateStudioCourse(owner,c.channel.id,{action:'intro',lessonId:l.id});
+ await assert.rejects(()=>studio.mutateStudioCourse({...owner,isOwner:false,channels:[{channelType:'instructor',role:'brand_editor'}]},c.channel.id,{action:'publish'}),/access/);
  await studio.mutateStudioCourse(owner,c.channel.id,{action:'publish'});
  assert.equal((await f.core.getD1PublishedCourse(c.channel.id,'id')).modules[0].lessons[0].isIntro,true);
+});
+test('free-lesson flags preserve public intro and require sign-in only for other previews',async t=>{
+ const f=await d1Fixture(t);
+ f.raw.exec("INSERT INTO lessons(id,course_id,title,kind,is_intro,is_free,sequence,duration_seconds,status) VALUES('intro','course','Intro','video',1,1,0,120,'published'); UPDATE courses SET first_lesson_free=1,free_requires_signin=1");
+ const detail=await f.core.getD1PublishedCourse('course','id'),lessons=detail.modules.flatMap(m=>m.lessons);
+ assert.equal(lessons.find(l=>l.id==='intro').previewAvailable,true);
+ assert.equal(lessons.find(l=>l.id==='intro').requiresSignIn,false);
+ assert.equal(lessons.find(l=>l.id==='lesson').previewAvailable,true);
+ assert.equal(lessons.find(l=>l.id==='lesson').requiresSignIn,true);
+ f.raw.exec('UPDATE courses SET first_lesson_free=0');
+ assert.equal((await f.core.getD1PublishedCourse('course','id')).modules.flatMap(m=>m.lessons).find(l=>l.id==='lesson').previewAvailable,false);
+ f.raw.exec("UPDATE lessons SET is_free=1 WHERE id='lesson'");
+ assert.equal((await f.core.getD1PublishedCourse('course','id')).modules.flatMap(m=>m.lessons).find(l=>l.id==='lesson').previewAvailable,true);
 });
