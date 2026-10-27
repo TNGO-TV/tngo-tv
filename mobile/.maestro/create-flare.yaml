@@ -1,0 +1,34 @@
+appId: com.tngotv.viewer.preview
+# Requires an invited signed-in creator and owner-authorized real media.
+# Native Social controls are supplied by T4-A; requires T4-B access grant.
+---
+- addMedia:
+    - "${TNGO_FLARE_IMAGE}"
+- launchApp
+- scrollUntilVisible:
+    element:
+      text: "Hit"
+    direction: DOWN
+- tapOn: "Hit"
+- assertVisible:
+    id: social-feed
+- tapOn:
+    id: new-flare
+- tapOn:
+    id: flare-media-picker
+- tapOn: "${TNGO_FLARE_IMAGE_NAME}"
+- assertVisible:
+    id: flare-crop-4-5
+- tapOn:
+    id: flare-crop-confirm
+- tapOn:
+    id: flare-caption
+- inputText: "${TNGO_FLARE_CAPTION}"
+- tapOn:
+    id: flare-publish
+- extendedWaitUntil:
+    visible:
+      id: published-flare
+    timeout: 30000
+- assertVisible: "${TNGO_FLARE_CAPTION}"
+- takeScreenshot: flare-published
