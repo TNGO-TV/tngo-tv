@@ -46,6 +46,16 @@ export default function CreatorSubmissions({ channelSlug, media, canEdit, isOwne
   const sequence = useRef(0);
   const alive = useRef(true);
   const selected = items.find(item => item.id === selectedId);
+  useEffect(() => {
+    const receive = (event: Event) => {
+      const detail = (event as CustomEvent<{mediaId:string;vtt:string}>).detail;
+      if (!canEdit || !selected || detail?.mediaId !== selected.mediaId || typeof detail.vtt !== "string") return;
+      setDraft(current => current ? {...current, captionStatus:"provided", captionText:detail.vtt, captionReason:""} : current);
+      setNotice("Captions loaded. Save and submit for review.");
+    };
+    window.addEventListener("studio:captions",receive);
+    return () => window.removeEventListener("studio:captions",receive);
+  },[canEdit,selected]);
   const dirty = Boolean(selected && draft && JSON.stringify(draft) !== JSON.stringify(draftOf(selected)));
 
   const load = useCallback(async () => {

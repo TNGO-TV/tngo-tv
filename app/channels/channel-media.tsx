@@ -19,7 +19,7 @@ function MediaDialog({items,index,onClose}:{items:BrandMediaTile[];index:number;
   }}>
     <button type="button" className="channelClose" aria-label="Close" onClick={onClose}>×</button>
     <div className="channelPlayerStage" onTouchStart={event=>{start.current=event.touches[0].clientY;}} onTouchEnd={event=>{const y=start.current;start.current=null;if(portrait&&y!==null&&Math.abs(event.changedTouches[0].clientY-y)>70)setCurrent(i=>Math.max(0,Math.min(items.length-1,i+(event.changedTouches[0].clientY<y?1:-1))));}}>
-      <Suspense fallback={null}><FilmPlayer key={item.id} title={item.title} poster={item.image} endpoint={item.playbackEndpoint} className="channelPlayer" startOnMount/></Suspense>
+      <Suspense fallback={null}><FilmPlayer key={item.id} title={item.title} poster={item.image} endpoint={item.playbackEndpoint} captionsEndpoint={item.captionsEndpoint} className="channelPlayer" startOnMount/></Suspense>
     </div>
     <h2>{item.title}</h2>
     {portrait&&<nav aria-label="Stories">{current>0&&<button onClick={()=>setCurrent(i=>i-1)} aria-label="Previous Story">↑</button>}{current<items.length-1&&<button onClick={()=>setCurrent(i=>i+1)} aria-label="Next Story">↓</button>}</nav>}

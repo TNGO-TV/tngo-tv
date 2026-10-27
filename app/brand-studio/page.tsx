@@ -12,6 +12,7 @@ import { BrandVideoCategoryEditor } from "./brand-video-category";
 import BrandPublicProfile from "./brand-public-profile";
 import ChannelOperationsOverview, { PortalIcon, mediaNeedsAttention } from "./channel-operations-overview";
 import "./studio-portal.css";
+import {StudioCaptions} from "./studio-captions";
 import CreatorSubmissions from "./creator-submissions";
 import { PublisherTrust } from "./publisher-trust";
 import { UploadReviewStatus } from "./upload-review-status";
@@ -860,6 +861,7 @@ export default function BrandStudioPage() {
             onComplete={() => loadChannel(selectedSlug)}
           />
         )}
+        {selectedAccess && <StudioCaptions key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} creator={selectedChannelType === "creator"} />}
         {selectedAccess && <BrandFlareComposer channelSlug={selectedSlug} canPost={canAdminister && (selectedChannelType === "manufacturer" || selectedChannelType === "business" || selectedChannelType === "creator") && selectedIsVerified && selectedPublishingStatus === "active"} />}
 
         <section className="bsPanel bsLibrary" id="library">
@@ -942,7 +944,7 @@ export default function BrandStudioPage() {
         </section>
         </div>}
 
-        {activeArea === "submissions" && selectedSlug && <CreatorSubmissions key={selectedSlug} creatorChannel={selectedChannelType === "creator"} channelSlug={selectedSlug} media={data.media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} openContent={() => selectArea("content")} />}
+        {activeArea === "submissions" && selectedSlug && <><StudioCaptions key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} creator={selectedChannelType === "creator"}/><CreatorSubmissions key={selectedSlug} creatorChannel={selectedChannelType === "creator"} channelSlug={selectedSlug} media={data.media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} openContent={() => selectArea("content")} /></>}
 
         {activeArea === "appearance" && <div className="bsArea" id="appearance">
         {(selectedChannelType === "manufacturer" || selectedChannelType === "creator" || selectedChannelType === "business") && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} profileKind={selectedChannelType === "business" ? "business" : selectedChannelType === "creator" ? "creator" : "brand"} identityVerified={selectedIsVerified} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}

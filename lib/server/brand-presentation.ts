@@ -36,7 +36,7 @@ export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTi
     stills.push({ ...row, time, version, shortForm: item.shortForm });
     tiles.push({ id: item.id, title: item.title, image: brandStillPath(slug, item.id, version),
       srcSet: brandStillSet(slug, item.id, version), width: row.width, height: row.height,
-      href: item.watchPagePath!, playbackEndpoint: item.playbackEndpoint });
+      href: item.watchPagePath!, playbackEndpoint: item.playbackEndpoint, captionsEndpoint: `/api/v1/watch/${encodeURIComponent(item.id)}/captions` });
   }
   return { tiles, stills };
 }
