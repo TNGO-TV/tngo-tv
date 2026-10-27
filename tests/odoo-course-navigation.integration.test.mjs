@@ -169,28 +169,26 @@ test('catalogue waits for complete auth and signing out clears owner data and pe
   } finally { ui.close(); }
 });
 
-test('server page parses only safe stable course IDs while preserving independent approved template selection', async () => {
-  const pageModule = await load('app/course-studio/page.tsx', { h, env: {}, CourseStudio: 'course-studio', OdooCourseStudio: 'odoo-course-studio',
-    clerkConfiguration: () => ({ enabled: true, publishableKey: 'pk_test_fixture' }),
-    listStudioTemplates: () => [{ id: 'approved-template' }] });
+test('server page passes only safe stable course IDs to the D1 Course Studio', async () => {
+  const pageModule = await load('app/course-studio/page.tsx', { h, OdooCourseStudio: 'odoo-course-studio' });
   for (const id of ['course-target', 'A1_2:3.4-5', 'a'.repeat(200)]) {
-    const result = await pageModule.default({ searchParams: Promise.resolve({ course: id, template: 'approved-template' }) });
-    assert.equal(result.props.initialCourseId, id); assert.equal(result.props.initialTemplateId, 'approved-template'); assert.equal(result.props.previewAvailable, true);
+    const result = await pageModule.default({ searchParams: Promise.resolve({ course: id }) });
+    assert.equal(result.type, 'odoo-course-studio'); assert.equal(result.props.initialCourseId, id);
   }
-  for (const id of [undefined, '', ['course-target'], ['one', 'two'], '/outside', '//outside.example', 'course?owner=1', 'course#other',
+  for (const id of [undefined, '', ['course-target'], ['one', 'two'], '/outside', '//outside.example', 'course?owner=1', 'course&view=students', 'course#other',
     ' course-target', 'course\nother', 'course%2Fother', 'a'.repeat(201)]) {
-    const result = await pageModule.default({ searchParams: Promise.resolve({ course: id, template: 'not-approved' }) });
+    const result = await pageModule.default({ searchParams: Promise.resolve({ course: id }) });
     assert.equal(result.props.initialCourseId, ''); assert.equal(result.type, 'odoo-course-studio');
   }
 });
 
-test('valid course deep link selects its authorized course and mounts the owner panel for that course only', async () => {
+test('valid course deep link selects its authorized course without any Odoo attachment panel', async () => {
   const ui = await harness('app/course-studio/course-studio.tsx', { initialCourseId: 'course-target' }, studioDeps);
   try {
     ui.render(); assert.match(textOf(ui.tree), /Opening Course Studio/);
     await ui.respond(ui.pending('/api/academy-studio/session'), session());
-    const panel = element(ui.tree, 'owner-odoo-panel'); assert.ok(panel);
-    assert.equal(panel.props.courseId, 'course-target'); assert.equal(panel.props.ownerIdentity, 'owner@example.test');
+    // The retired Odoo attachment panel is gone; the selected course is proven by its loaded editor.
+    assert.equal(element(ui.tree, 'owner-odoo-panel'), undefined);
     assert.equal(element(ui.tree, 'input', node => node.props.name === 'title' && node.props.defaultValue)?.props.defaultValue, 'Target course');
     const nav = element(ui.tree, 'button', node => node.props['aria-current'] === 'page'); assert.match(textOf(nav), /Courses/);
   } finally { ui.close(); }
@@ -204,7 +202,7 @@ test('missing or inaccessible deep-linked course never silently selects another 
     assert.equal(element(ui.tree, 'owner-odoo-panel'), undefined);
     assert.equal(element(ui.tree, 'input', node => node.props.name === 'title' && node.props.defaultValue), undefined);
     ui.click('First course');
-    assert.equal(element(ui.tree, 'owner-odoo-panel').props.courseId, 'course-first');
+    assert.equal(element(ui.tree, 'input', node => node.props.name === 'title' && node.props.defaultValue)?.props.defaultValue, 'First course');
     assert.doesNotMatch(textOf(ui.tree), /requested course is not available/);
   } finally { ui.close(); }
 });

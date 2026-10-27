@@ -5,7 +5,6 @@ import Link from "next/link";
 import { CoursePricingPanel } from "./course-pricing-panel";
 import { CourseCoverPanel } from "./course-cover-panel";
 import { CourseMediaPanel } from "./course-media-panel";
-import { CourseOdooPanel } from "./course-odoo-panel";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Area = "pricing" | "overview" | "uploads" | "courses" | "curriculum" | "review" | "instructors" | "marketing";
@@ -288,7 +287,6 @@ export default function CourseStudio({ previewAvailable = false, initialTemplate
 
         {area === "overview" && <Overview data={data} setArea={setArea} />}
         {area === "courses" && <Courses key={data.actor} data={data} selected={selected} setSelected={setSelectedCourseId} perform={perform} working={working} initialTemplateId={initialTemplateId} />}
-        {area === "courses" && data.isOwner && selected && <CourseOdooPanel key={`${data.actor}:${selected.id}`} courseId={selected.id} ownerIdentity={data.actor} />}
         {area === "curriculum" && <Curriculum courses={data.courses} selected={selected} setSelected={setSelectedCourseId} modules={modules} lessons={lessons} perform={perform} working={working} />}
         {area === "uploads" && (selected ? <div key={selected.id}><CourseCoverPanel course={selected} onChanged={async () => { await load(); }} /><CourseMediaPanel key={selected.id} course={selected} lessons={lessons} isOwner={data.isOwner} onChanged={async () => { await load(); }} /></div> : <Uploads selected={selected} lessons={lessons} previewAvailable={previewAvailable} setArea={setArea} />)}
         {area === "pricing" && <><div className="csSelectRow"><label>Course<select value={selectedCourseId} onChange={event=>setSelectedCourseId(event.target.value)}><option value="">Choose a course</option>{data.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label></div>{selected ? <CoursePricingPanel key={`${selected.id}-${selected.version}`} course={selected} onChanged={async () => { await load(); }}/> : <p>Select a course to manage its pricing.</p>}</>}
