@@ -41,6 +41,7 @@ export function StoryViewer({ film }: { film: PublicWatchFilm }) {
     const end = event.changedTouches[0], dy = end.clientY - start.y;
     if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(end.clientX - start.x) * 1.5) go(dy < 0 ? next : previous);
   }} onTouchCancel={() => { touch.current = null; }}>
+    <div className="wxStoryTapZones" aria-hidden="true"><button tabIndex={-1} aria-label="Previous Story" disabled={!previous} onClick={() => go(previous)} /><button tabIndex={-1} aria-label="Next Story" disabled={!next} onClick={() => go(next)}/></div>
     <FilmPlayer key={film.id} title={film.title} className="wxPlayer-story" poster={film.thumbnailPath} captionsEndpoint={film.captionsEndpoint}
       endpoint={film.playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`} />
     <Link prefetch={false} className="wxStoryClose" href="/watch?tab=stories" aria-label="Close Story" onClick={event => { event.preventDefault(); close(); }} data-tv-focus="">×</Link>
