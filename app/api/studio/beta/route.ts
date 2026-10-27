@@ -1,12 +1,7 @@
 import { betaEmail,betaRole } from '../../../../lib/domain/beta';
 import { getD1 } from '../../../../db';
-<<<<<<< HEAD
 import { requireBetaOwner as requireStudioOwner } from '../../../../lib/server/beta-auth';
 import { revokeBetaInvite,betaRateLimit } from '../../../../lib/server/beta-access';
-=======
-import { requireBetaOwner as requireStudioOwner } from '../../../../lib/server/beta-auth';
-import { issueBetaInvite,revokeBetaInvite,betaRateLimit } from '../../../../lib/server/beta-access';
->>>>>>> t1/a-beta-gate
 import { brandStudioError,readBoundedJson,BrandStudioInputError } from '../../../../lib/server/brand-studio';
 import { env } from 'cloudflare:workers';
 import { sesConfigured,type SesEnvironment } from '../../../../lib/server/email/ses';
