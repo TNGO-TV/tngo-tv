@@ -1,0 +1,13 @@
+{
+  "command": "npm audit --omit=dev --package-lock-only",
+  "baseSha": "246eff624d8b4ea41a38e7f09cb019349e385bac",
+  "packageLockSha256": "9f0b6df05179e9ebc94b2a1402f91aec2ba570def8545801750e71a823fe190c",
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  }
+}

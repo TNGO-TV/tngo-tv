@@ -1,0 +1,68 @@
+[
+  {
+    "file": "lighthouse_watch.json",
+    "finalUrl": "https://tngo-tv-test.zenas-capetown.workers.dev/watch",
+    "runtimeError": null,
+    "documents": [
+      {
+        "url": "https://tngo-tv-test.zenas-capetown.workers.dev/watch",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "file": "lighthouse_brands_pof-usa.json",
+    "finalUrl": "https://tngo-tv-test.zenas-capetown.workers.dev/brands/pof-usa",
+    "runtimeError": null,
+    "documents": [
+      {
+        "url": "https://tngo-tv-test.zenas-capetown.workers.dev/brands/pof-usa",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "file": "lighthouse_brands.json",
+    "finalUrl": "https://tngo-tv-test.zenas-capetown.workers.dev/brands",
+    "runtimeError": null,
+    "documents": [
+      {
+        "url": "https://tngo-tv-test.zenas-capetown.workers.dev/brands",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "file": "lighthouse_academy.json",
+    "finalUrl": "https://tngo-tv-test.zenas-capetown.workers.dev/academy",
+    "runtimeError": null,
+    "documents": [
+      {
+        "url": "https://tngo-tv-test.zenas-capetown.workers.dev/academy",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "file": "lighthouse_.json",
+    "finalUrl": "https://tngo-tv-test.zenas-capetown.workers.dev/",
+    "runtimeError": null,
+    "documents": [
+      {
+        "url": "https://tngo-tv-test.zenas-capetown.workers.dev/",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "file": "lighthouse_news.json",
+    "finalUrl": "https://tngo-tv-test.zenas-capetown.workers.dev/news",
+    "runtimeError": null,
+    "documents": [
+      {
+        "url": "https://tngo-tv-test.zenas-capetown.workers.dev/news",
+        "status": 200
+      }
+    ]
+  }
+]

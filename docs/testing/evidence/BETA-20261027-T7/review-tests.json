@@ -1,0 +1,38 @@
+{
+  "node": "22.23.4",
+  "schema62": {
+    "head": "0759de0694",
+    "testsPassed": 4,
+    "withoutMigrationExit": 1,
+    "withoutIntroMaximumExit": 1,
+    "sourceRestored": true
+  },
+  "acceptance89": {
+    "reviewCommit": "2aec094016d073ba948500a656e1a99a0afe487f",
+    "boundaryTestsPassed": 4,
+    "browserChecksPassed": 8,
+    "lintErrors": 0,
+    "lintWarnings": 145,
+    "originalFixtureNegativeControls": {
+      "withoutDirectionalFocusExit": 1,
+      "withoutZoneFilterExit": 0,
+      "withoutHiddenFilterExit": 0
+    },
+    "correctedFixtureNegativeControls": [
+      {
+        "mutation": "remove-directional-focus",
+        "exit": 1
+      },
+      {
+        "mutation": "remove-vertical-zone-filter",
+        "exit": 1
+      },
+      {
+        "mutation": "remove-hidden-filter",
+        "exit": 1
+      }
+    ],
+    "applicationSourceRestored": true,
+    "scope": "Actual component/SQLite fixtures only; not hosted authenticated or Figma application acceptance."
+  }
+}

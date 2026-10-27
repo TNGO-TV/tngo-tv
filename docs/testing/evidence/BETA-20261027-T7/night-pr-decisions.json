@@ -1,0 +1,1418 @@
+{
+  "at": "2026-10-27T07:38:56.345435+00:00",
+  "baseSha": "246eff624d8b4ea41a38e7f09cb019349e385bac",
+  "baseRuns": [
+    {
+      "conclusion": "skipped",
+      "databaseId": 40443293179,
+      "headSha": "246eff624d8b4ea41a38e7f09cb019349e385bac",
+      "name": "Soak customer journeys",
+      "status": "completed",
+      "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40443293179"
+    },
+    {
+      "conclusion": "skipped",
+      "databaseId": 40443293156,
+      "headSha": "246eff624d8b4ea41a38e7f09cb019349e385bac",
+      "name": "Release TNGO to tngo.tv",
+      "status": "completed",
+      "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40443293156"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 40443293138,
+      "headSha": "246eff624d8b4ea41a38e7f09cb019349e385bac",
+      "name": "Deploy TNGO test (Cloudflare)",
+      "status": "completed",
+      "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40443293138"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 40443293234,
+      "headSha": "246eff624d8b4ea41a38e7f09cb019349e385bac",
+      "name": "Verify TNGO",
+      "status": "completed",
+      "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40443293234"
+    }
+  ],
+  "prs": [
+    {
+      "number": 30,
+      "title": "T4-A: App phone alignment and base integration",
+      "head": "4faf027b612d4d56dbc5eef50f134ef4cdc89157",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40465037159,
+          "event": "pull_request",
+          "headSha": "4faf027b612d4d56dbc5eef50f134ef4cdc89157",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40465037159"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40463825728,
+          "event": "pull_request",
+          "headSha": "4faf027b612d4d56dbc5eef50f134ef4cdc89157",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40463825728"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40463820574,
+          "event": "push",
+          "headSha": "4faf027b612d4d56dbc5eef50f134ef4cdc89157",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40463820574"
+        }
+      ],
+      "decision": {
+        "head": "4faf027b612d4d56dbc5eef50f134ef4cdc89157",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/30",
+        "reason": "No accepted APK, installed-device journeys, populated phone/Figma acceptance, push delivery or owned offline playback."
+      }
+    },
+    {
+      "number": 61,
+      "title": "T1-A: Invite-only beta gate",
+      "head": "2be609c9e438f05f73883f2e47c4c213254a7074",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456505273,
+          "event": "pull_request",
+          "headSha": "2be609c9e438f05f73883f2e47c4c213254a7074",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456505273"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456462238,
+          "event": "pull_request",
+          "headSha": "2be609c9e438f05f73883f2e47c4c213254a7074",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456462238"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456457841,
+          "event": "push",
+          "headSha": "2be609c9e438f05f73883f2e47c4c213254a7074",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456457841"
+        }
+      ],
+      "decision": {
+        "head": "2be609c9e438f05f73883f2e47c4c213254a7074",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/61",
+        "reason": "Invite signup/acceptance and owner UI lack isolated Clerk acceptance and responsive evidence; SES delivery is unaccepted."
+      }
+    },
+    {
+      "number": 62,
+      "title": "T3-A: Academy D1 system of record",
+      "head": "0759de0694a7b658185c4ae93c59e8dc3c281823",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444109595/job/121991136560"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444109595/job/121991136449"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40444109595,
+          "event": "pull_request",
+          "headSha": "0759de0694a7b658185c4ae93c59e8dc3c281823",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444109595"
+        }
+      ],
+      "decision": {
+        "head": "0759de0694a7b658185c4ae93c59e8dc3c281823",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/62",
+        "reason": "Full Verify fails eight legacy migration-chain tests at this unchanged head; the required numbering gaps are not accepted by those tests."
+      }
+    },
+    {
+      "number": 63,
+      "title": "T2-A: Brand Studio upload",
+      "head": "5cdefe62d417e717aaf8ec9c51e9a734259746bc",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444374886/job/121992095473"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444374886/job/121992095709"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "success",
+          "databaseId": 40444374886,
+          "event": "pull_request",
+          "headSha": "5cdefe62d417e717aaf8ec9c51e9a734259746bc",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444374886"
+        }
+      ],
+      "decision": {
+        "head": "5cdefe62d417e717aaf8ec9c51e9a734259746bc",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/63",
+        "reason": "Mux ingestion and the 390/1440 Figma comparison remain implementation/acceptance work despite a successful Verify run."
+      }
+    },
+    {
+      "number": 64,
+      "title": "T3-B: Academy D1 adapter and learner routes",
+      "head": "1d31760c329e2d74c987d1c89c21ab9c4d3a5a05",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444717773/job/121993137052"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444717773/job/121993137421"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40444717773,
+          "event": "pull_request",
+          "headSha": "1d31760c329e2d74c987d1c89c21ab9c4d3a5a05",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444717773"
+        }
+      ],
+      "decision": {
+        "head": "1d31760c329e2d74c987d1c89c21ab9c4d3a5a05",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/64",
+        "reason": "The Academy D1 switch has no accepted integrated learner/provider journey; full Verify is red and dependent packages remain unmerged."
+      }
+    },
+    {
+      "number": 65,
+      "title": "T2-B: Publish and review",
+      "head": "9a9ce7582202656f03f388404684043f84807bbe",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445265226/job/121995223365"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445265226/job/121995223169"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40445265226,
+          "event": "pull_request",
+          "headSha": "9a9ce7582202656f03f388404684043f84807bbe",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445265226"
+        }
+      ],
+      "decision": {
+        "head": "9a9ce7582202656f03f388404684043f84807bbe",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/65",
+        "reason": "Publish/review package explicitly remains incomplete; full media-kind coverage, email delivery and visual acceptance are unaccepted."
+      }
+    },
+    {
+      "number": 66,
+      "title": "T1-A2: 1000 invitees",
+      "head": "b5e801c19b2d3b1400a001e1b7ee09c2c098f25b",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456508360,
+          "event": "pull_request",
+          "headSha": "b5e801c19b2d3b1400a001e1b7ee09c2c098f25b",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456508360"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456466237,
+          "event": "pull_request",
+          "headSha": "b5e801c19b2d3b1400a001e1b7ee09c2c098f25b",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456466237"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456461437,
+          "event": "push",
+          "headSha": "b5e801c19b2d3b1400a001e1b7ee09c2c098f25b",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456461437"
+        }
+      ],
+      "decision": {
+        "head": "b5e801c19b2d3b1400a001e1b7ee09c2c098f25b",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/66",
+        "reason": "Actual SES sandbox/quota status, 1000-invite readiness and acknowledged delivery have not been demonstrated."
+      }
+    },
+    {
+      "number": 67,
+      "title": "T3-C: Course Studio authoring on D1",
+      "head": "b020e7392413538c7f917755c380415261ea01d6",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444961547/job/121993920368"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444961547/job/121993920687"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40444961547,
+          "event": "pull_request",
+          "headSha": "b020e7392413538c7f917755c380415261ea01d6",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40444961547"
+        }
+      ],
+      "decision": {
+        "head": "b020e7392413538c7f917755c380415261ea01d6",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/67",
+        "reason": "The PR declares missing interactive-editor panels, pending 390/1440 comparison and unaccepted live Mux upload; full Verify is red."
+      }
+    },
+    {
+      "number": 68,
+      "title": "T1-B: Emails",
+      "head": "d7635c62196aff069898cf94bc4e8335edd024d5",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456508323,
+          "event": "pull_request",
+          "headSha": "d7635c62196aff069898cf94bc4e8335edd024d5",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456508323"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456472105,
+          "event": "pull_request",
+          "headSha": "d7635c62196aff069898cf94bc4e8335edd024d5",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456472105"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456466591,
+          "event": "push",
+          "headSha": "d7635c62196aff069898cf94bc4e8335edd024d5",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456466591"
+        }
+      ],
+      "decision": {
+        "head": "d7635c62196aff069898cf94bc4e8335edd024d5",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/68",
+        "reason": "Real SES delivery is unaccepted and committed upload-review email integration depends on thread 2."
+      }
+    },
+    {
+      "number": 69,
+      "title": "T3-D: Stripe Elements enrolment and D1 certificates",
+      "head": "80ac3a404bb99f3ed11426e485e3a0dee8412b70",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445250948/job/121994869622"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445250948/job/121994869346"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40445250948,
+          "event": "pull_request",
+          "headSha": "80ac3a404bb99f3ed11426e485e3a0dee8412b70",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445250948"
+        }
+      ],
+      "decision": {
+        "head": "80ac3a404bb99f3ed11426e485e3a0dee8412b70",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/69",
+        "reason": "Stripe test checkout through D1 enrolment and responsive checkout acceptance are unaccepted; full Verify is red."
+      }
+    },
+    {
+      "number": 70,
+      "title": "T5-A: Social live data, profiles and Stories",
+      "head": "c6041d69a39ca03058b08ad2feaecd35dd7dc524",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40467097133,
+          "event": "pull_request",
+          "headSha": "c6041d69a39ca03058b08ad2feaecd35dd7dc524",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40467097133"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466617244,
+          "event": "workflow_dispatch",
+          "headSha": "c6041d69a39ca03058b08ad2feaecd35dd7dc524",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466617244"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466564193,
+          "event": "pull_request",
+          "headSha": "c6041d69a39ca03058b08ad2feaecd35dd7dc524",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466564193"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40463554583,
+          "event": "pull_request",
+          "headSha": "c6041d69a39ca03058b08ad2feaecd35dd7dc524",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40463554583"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40463546359,
+          "event": "push",
+          "headSha": "c6041d69a39ca03058b08ad2feaecd35dd7dc524",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40463546359"
+        }
+      ],
+      "decision": {
+        "head": "c6041d69a39ca03058b08ad2feaecd35dd7dc524",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/70",
+        "reason": "Story recording is blocked by the global camera/microphone Permissions-Policy; accepted authenticated Social journeys and current CI are absent."
+      }
+    },
+    {
+      "number": 71,
+      "title": "T1-C: Feedback",
+      "head": "2f8c66803825d93c62dab14404d1255141a57bd4",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456509792,
+          "event": "pull_request",
+          "headSha": "2f8c66803825d93c62dab14404d1255141a57bd4",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456509792"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456477718,
+          "event": "pull_request",
+          "headSha": "2f8c66803825d93c62dab14404d1255141a57bd4",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456477718"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456470300,
+          "event": "push",
+          "headSha": "2f8c66803825d93c62dab14404d1255141a57bd4",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456470300"
+        }
+      ],
+      "decision": {
+        "head": "2f8c66803825d93c62dab14404d1255141a57bd4",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/71",
+        "reason": "Authenticated Feedback button/dialog/upload/inbox acceptance at 390/1440 and acknowledged SES receipt are unaccepted."
+      }
+    },
+    {
+      "number": 72,
+      "title": "T3-E: D1 Academy leads and SES owner notification",
+      "head": "e34dfbbfea7c6006d36d99311a37048264532009",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445501215/job/121995687537"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445501215/job/121995687852"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40445501215,
+          "event": "pull_request",
+          "headSha": "e34dfbbfea7c6006d36d99311a37048264532009",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445501215"
+        }
+      ],
+      "decision": {
+        "head": "e34dfbbfea7c6006d36d99311a37048264532009",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/72",
+        "reason": "D1 leads plus a real acknowledged SES owner notification have not passed acceptance; full Verify is red."
+      }
+    },
+    {
+      "number": 73,
+      "title": "T1-D: Account",
+      "head": "daa43137048ca631cca11c5539ae9a7bd284c372",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456771684,
+          "event": "pull_request",
+          "headSha": "daa43137048ca631cca11c5539ae9a7bd284c372",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456771684"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456766441,
+          "event": "push",
+          "headSha": "daa43137048ca631cca11c5539ae9a7bd284c372",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456766441"
+        }
+      ],
+      "decision": {
+        "head": "daa43137048ca631cca11c5539ae9a7bd284c372",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/73",
+        "reason": "Real Clerk security/deletion, shared-domain personal-data erasure and authenticated 390/1440/1920 acceptance remain unaccepted."
+      }
+    },
+    {
+      "number": 74,
+      "title": "T3-F: Disable retained Odoo integrations by default",
+      "head": "a7956012a516e0173936d22f204aba5bef35119f",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445751605/job/121996513390"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445751605/job/121996513093"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40445751605,
+          "event": "pull_request",
+          "headSha": "a7956012a516e0173936d22f204aba5bef35119f",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445751605"
+        }
+      ],
+      "decision": {
+        "head": "a7956012a516e0173936d22f204aba5bef35119f",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/74",
+        "reason": "Complete default-off legacy/provider integration acceptance is pending; full Verify is red."
+      }
+    },
+    {
+      "number": 75,
+      "title": "T1-E: PostHog beta funnel",
+      "head": "c565f00f9a706d06f8c91e762b8221e7498b3555",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456776093,
+          "event": "pull_request",
+          "headSha": "c565f00f9a706d06f8c91e762b8221e7498b3555",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456776093"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40456769738,
+          "event": "push",
+          "headSha": "c565f00f9a706d06f8c91e762b8221e7498b3555",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40456769738"
+        }
+      ],
+      "decision": {
+        "head": "c565f00f9a706d06f8c91e762b8221e7498b3555",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/75",
+        "reason": "Cross-thread committed-success funnel hooks and anonymous US PostHog delivery are unaccepted."
+      }
+    },
+    {
+      "number": 76,
+      "title": "T5-B: Moderation warnings and atomic report resolution",
+      "head": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40467098821,
+          "event": "pull_request",
+          "headSha": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40467098821"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466619822,
+          "event": "workflow_dispatch",
+          "headSha": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466619822"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466565876,
+          "event": "pull_request",
+          "headSha": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466565876"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40457334992,
+          "event": "pull_request",
+          "headSha": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40457334992"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40454363428,
+          "event": "workflow_dispatch",
+          "headSha": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40454363428"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40453582261,
+          "event": "pull_request",
+          "headSha": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40453582261"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40453578039,
+          "event": "push",
+          "headSha": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40453578039"
+        }
+      ],
+      "decision": {
+        "head": "2f9fb385bfd7350c2aebc91327320119cc0523f5",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/76",
+        "reason": "Current-head GitHub Verify cannot start; no accepted test-site report-to-queue/warn/ban journey is available."
+      }
+    },
+    {
+      "number": 77,
+      "title": "T3-G: Odoo removal inventory and Academy D1 specification",
+      "head": "f88a51f7fe5b6c70bcec91334cf3121f06daa52f",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445997277/job/121997304049"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445997277/job/121997303567"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40445997277,
+          "event": "pull_request",
+          "headSha": "f88a51f7fe5b6c70bcec91334cf3121f06daa52f",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40445997277"
+        }
+      ],
+      "decision": {
+        "head": "f88a51f7fe5b6c70bcec91334cf3121f06daa52f",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/77",
+        "reason": "Account-specific installed Odoo customizations and downgrade steps remain unverified; this stacked branch also has failed Verify."
+      }
+    },
+    {
+      "number": 78,
+      "title": "T4-B: App beta gate and invite deep links",
+      "head": "0ffcdb44b1db08c3933a459acfb70dcd6b07a010",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40465040373,
+          "event": "pull_request",
+          "headSha": "0ffcdb44b1db08c3933a459acfb70dcd6b07a010",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40465040373"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40464863305,
+          "event": "pull_request",
+          "headSha": "0ffcdb44b1db08c3933a459acfb70dcd6b07a010",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40464863305"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40464855683,
+          "event": "push",
+          "headSha": "0ffcdb44b1db08c3933a459acfb70dcd6b07a010",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40464855683"
+        }
+      ],
+      "decision": {
+        "head": "0ffcdb44b1db08c3933a459acfb70dcd6b07a010",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/78",
+        "reason": "Native bearer compatibility, real invite/signup, Android domain association and EAS/device acceptance remain unvalidated."
+      }
+    },
+    {
+      "number": 79,
+      "title": "T3-H: D1 player tools and video-bound resume",
+      "head": "b5b9278bfee4bff36feb04341d123031de52625d",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446120903/job/121997709516"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446120903/job/121997709807"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "failure",
+          "databaseId": 40446120903,
+          "event": "pull_request",
+          "headSha": "b5b9278bfee4bff36feb04341d123031de52625d",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446120903"
+        }
+      ],
+      "decision": {
+        "head": "b5b9278bfee4bff36feb04341d123031de52625d",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/79",
+        "reason": "Signed Mux playback/captions and responsive player acceptance remain unaccepted; full Verify is red."
+      }
+    },
+    {
+      "number": 80,
+      "title": "T1-F: Tests",
+      "head": "51fa759aec30924ea73698632f48cff0468aa9ae",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40461401503,
+          "event": "pull_request",
+          "headSha": "51fa759aec30924ea73698632f48cff0468aa9ae",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40461401503"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40461402003,
+          "event": "pull_request",
+          "headSha": "51fa759aec30924ea73698632f48cff0468aa9ae",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40461402003"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40461398109,
+          "event": "push",
+          "headSha": "51fa759aec30924ea73698632f48cff0468aa9ae",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40461398109"
+        }
+      ],
+      "decision": {
+        "head": "51fa759aec30924ea73698632f48cff0468aa9ae",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/80",
+        "reason": "Live Clerk signup/deletion, shared-domain erasure, cross-thread success hooks and authenticated visual acceptance remain unaccepted."
+      }
+    },
+    {
+      "number": 81,
+      "title": "T4-C: Android internal preview installation",
+      "head": "7ae2b7b79a887afa98a76595b75fe4b550d324b4",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446131314/job/121997743393"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446131314/job/121997743570"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40465043605,
+          "event": "pull_request",
+          "headSha": "7ae2b7b79a887afa98a76595b75fe4b550d324b4",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40465043605"
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 40446131314,
+          "event": "pull_request",
+          "headSha": "7ae2b7b79a887afa98a76595b75fe4b550d324b4",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446131314"
+        }
+      ],
+      "decision": {
+        "head": "7ae2b7b79a887afa98a76595b75fe4b550d324b4",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/81",
+        "reason": "EAS returned Not logged in; no installable APK/internal distribution link or accepted build identity is available."
+      }
+    },
+    {
+      "number": 82,
+      "title": "T4-D: Android Maestro beta journeys",
+      "head": "94955792f969433506fffaf8fdc9aaff75dc1316",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40465042870,
+          "event": "pull_request",
+          "headSha": "94955792f969433506fffaf8fdc9aaff75dc1316",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40465042870"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40464519441,
+          "event": "pull_request",
+          "headSha": "94955792f969433506fffaf8fdc9aaff75dc1316",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40464519441"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40464511287,
+          "event": "push",
+          "headSha": "94955792f969433506fffaf8fdc9aaff75dc1316",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40464511287"
+        }
+      ],
+      "decision": {
+        "head": "94955792f969433506fffaf8fdc9aaff75dc1316",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/82",
+        "reason": "The execution preflight reports adb unavailable; zero installed-device Maestro journeys were run."
+      }
+    },
+    {
+      "number": 83,
+      "title": "T4-E: Expo push notification integration blockers",
+      "head": "48a2306759e7d319749fdd04aecc82508922bc3f",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40447361568/job/122002172279"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40447361568/job/122002172612"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40465045666,
+          "event": "pull_request",
+          "headSha": "48a2306759e7d319749fdd04aecc82508922bc3f",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40465045666"
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 40447361568,
+          "event": "pull_request",
+          "headSha": "48a2306759e7d319749fdd04aecc82508922bc3f",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40447361568"
+        }
+      ],
+      "decision": {
+        "head": "48a2306759e7d319749fdd04aecc82508922bc3f",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/83",
+        "reason": "This is a blocker document: Expo device registration/event integration and push delivery are not implemented or accepted."
+      }
+    },
+    {
+      "number": 84,
+      "title": "T4-F: Owned lesson offline playback blockers",
+      "head": "68fb1ffd2e9060bba6a87aa369321c75c482250d",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Brands Lighthouse mobile (90 minimum)",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446317209/job/121998357511"
+        },
+        {
+          "name": "verify",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446317209/job/121998357427"
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40465045599,
+          "event": "pull_request",
+          "headSha": "68fb1ffd2e9060bba6a87aa369321c75c482250d",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40465045599"
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 40446317209,
+          "event": "pull_request",
+          "headSha": "68fb1ffd2e9060bba6a87aa369321c75c482250d",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40446317209"
+        }
+      ],
+      "decision": {
+        "head": "68fb1ffd2e9060bba6a87aa369321c75c482250d",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/84",
+        "reason": "This is a blocker document: authorized download renditions/lifetime/revocation contracts and owned offline playback are not implemented or accepted."
+      }
+    },
+    {
+      "number": 85,
+      "title": "T5-C: Flare crop, Flip sheet and canonical icons",
+      "head": "6de80c079864072e9508ab5d410786b968411c3a",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40467100239,
+          "event": "pull_request",
+          "headSha": "6de80c079864072e9508ab5d410786b968411c3a",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40467100239"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466622096,
+          "event": "workflow_dispatch",
+          "headSha": "6de80c079864072e9508ab5d410786b968411c3a",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466622096"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466568288,
+          "event": "pull_request",
+          "headSha": "6de80c079864072e9508ab5d410786b968411c3a",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466568288"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466457114,
+          "event": "pull_request",
+          "headSha": "6de80c079864072e9508ab5d410786b968411c3a",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466457114"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466451745,
+          "event": "push",
+          "headSha": "6de80c079864072e9508ab5d410786b968411c3a",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466451745"
+        }
+      ],
+      "decision": {
+        "head": "6de80c079864072e9508ab5d410786b968411c3a",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/85",
+        "reason": "Current-head GitHub Verify cannot start; combined T5 integration/visual acceptance has not been established on the test site."
+      }
+    },
+    {
+      "number": 86,
+      "title": "T5-D: Watch resume, Continue watching and Story navigation",
+      "head": "705b0cf23ce4a463d470206722973e9390a61905",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40467103220,
+          "event": "pull_request",
+          "headSha": "705b0cf23ce4a463d470206722973e9390a61905",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40467103220"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466624827,
+          "event": "workflow_dispatch",
+          "headSha": "705b0cf23ce4a463d470206722973e9390a61905",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466624827"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466570897,
+          "event": "pull_request",
+          "headSha": "705b0cf23ce4a463d470206722973e9390a61905",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466570897"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40457336724,
+          "event": "pull_request",
+          "headSha": "705b0cf23ce4a463d470206722973e9390a61905",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40457336724"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40457048120,
+          "event": "workflow_dispatch",
+          "headSha": "705b0cf23ce4a463d470206722973e9390a61905",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40457048120"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40457036583,
+          "event": "pull_request",
+          "headSha": "705b0cf23ce4a463d470206722973e9390a61905",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40457036583"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40457032980,
+          "event": "push",
+          "headSha": "705b0cf23ce4a463d470206722973e9390a61905",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40457032980"
+        }
+      ],
+      "decision": {
+        "head": "705b0cf23ce4a463d470206722973e9390a61905",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/86",
+        "reason": "Current-head GitHub Verify cannot start; real-media Story/film/resume and test-site responsive acceptance remain unaccepted."
+      }
+    },
+    {
+      "number": 87,
+      "title": "T4-G: App beta readiness evidence",
+      "head": "d77678cbc42b5df40e14b2ee922b7305523b40aa",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40465049935,
+          "event": "pull_request",
+          "headSha": "d77678cbc42b5df40e14b2ee922b7305523b40aa",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40465049935"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40464795922,
+          "event": "pull_request",
+          "headSha": "d77678cbc42b5df40e14b2ee922b7305523b40aa",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40464795922"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40464791549,
+          "event": "push",
+          "headSha": "d77678cbc42b5df40e14b2ee922b7305523b40aa",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40464791549"
+        }
+      ],
+      "decision": {
+        "head": "d77678cbc42b5df40e14b2ee922b7305523b40aa",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/87",
+        "reason": "The readiness record explicitly cannot mark #30 Ready; APK, native journeys, push delivery and owned offline playback remain missing."
+      }
+    },
+    {
+      "number": 88,
+      "title": "T5-E: Published, permitted full-text Search",
+      "head": "a77956a0f53dc317037fbfcf7e83d38730f2925f",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40467104588,
+          "event": "pull_request",
+          "headSha": "a77956a0f53dc317037fbfcf7e83d38730f2925f",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40467104588"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466627306,
+          "event": "workflow_dispatch",
+          "headSha": "a77956a0f53dc317037fbfcf7e83d38730f2925f",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466627306"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466571646,
+          "event": "pull_request",
+          "headSha": "a77956a0f53dc317037fbfcf7e83d38730f2925f",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466571646"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40463526370,
+          "event": "pull_request",
+          "headSha": "a77956a0f53dc317037fbfcf7e83d38730f2925f",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40463526370"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40463520546,
+          "event": "push",
+          "headSha": "a77956a0f53dc317037fbfcf7e83d38730f2925f",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40463520546"
+        }
+      ],
+      "decision": {
+        "head": "a77956a0f53dc317037fbfcf7e83d38730f2925f",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/88",
+        "reason": "FTS5 is blocked by the existing backup/restore guard for virtual tables; current-head CI cannot start, and no accepted integrated Course Search/erasure journey is available."
+      }
+    },
+    {
+      "number": 89,
+      "title": "T5-F: Social, Search and TV acceptance coverage",
+      "head": "05a8be340cb2770d814b96e5eecfc12b3e566012",
+      "state": "OPEN",
+      "draft": true,
+      "checks": [],
+      "runs": [
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40467105664,
+          "event": "pull_request",
+          "headSha": "05a8be340cb2770d814b96e5eecfc12b3e566012",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40467105664"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466629933,
+          "event": "workflow_dispatch",
+          "headSha": "05a8be340cb2770d814b96e5eecfc12b3e566012",
+          "name": "Verify TNGO",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466629933"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466577412,
+          "event": "pull_request",
+          "headSha": "05a8be340cb2770d814b96e5eecfc12b3e566012",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466577412"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466456876,
+          "event": "pull_request",
+          "headSha": "05a8be340cb2770d814b96e5eecfc12b3e566012",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466456876"
+        },
+        {
+          "conclusion": "startup_failure",
+          "databaseId": 40466451595,
+          "event": "push",
+          "headSha": "05a8be340cb2770d814b96e5eecfc12b3e566012",
+          "name": "",
+          "status": "completed",
+          "url": "https://github.com/zenascapetown-code/tngo-tv/actions/runs/40466451595"
+        }
+      ],
+      "decision": {
+        "head": "05a8be340cb2770d814b96e5eecfc12b3e566012",
+        "decision": "REJECTED_FOR_BETA",
+        "commentUrl": "https://github.com/zenascapetown-code/tngo-tv/pull/89",
+        "reason": "Reviewer test corrections pass locally, but exact-head GitHub Verify repeatedly ends startup_failure with zero jobs; no CI waiver is allowed."
+      }
+    }
+  ]
+}

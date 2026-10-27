@@ -1,0 +1,35 @@
+[
+  {
+    "width": 390,
+    "at": "2026-10-27T07:12:37.625Z",
+    "before": "/brands/pof-usa",
+    "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+    "passed": false
+  },
+  {
+    "width": 1440,
+    "at": "2026-10-27T07:12:49.651Z",
+    "before": "/brands/pof-usa",
+    "after": "/brands/hardy-rifles",
+    "focus": {
+      "active": true,
+      "outline": "rgb(197, 218, 32) solid 3px",
+      "boxShadow": "none"
+    },
+    "enterPath": "/brands/hardy-rifles",
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "at": "2026-10-27T07:12:52.005Z",
+    "before": "/brands/pof-usa",
+    "after": "/brands/hardy-rifles",
+    "focus": {
+      "active": true,
+      "outline": "rgb(197, 218, 32) solid 3px",
+      "boxShadow": "none"
+    },
+    "enterPath": "/brands/hardy-rifles",
+    "passed": true
+  }
+]

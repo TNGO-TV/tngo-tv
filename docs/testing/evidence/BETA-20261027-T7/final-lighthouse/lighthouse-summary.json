@@ -1,0 +1,57 @@
+[
+  {
+    "path": "/",
+    "at": "2026-10-27T06:42:48.713Z",
+    "url": "https://tngo-tv-test.zenas-capetown.workers.dev/",
+    "score": 65,
+    "lcpMs": 2703.6725,
+    "scope": "Hosted test site, cold signed-out visit including age gate, mobile simulated; not populated/authenticated journey proof"
+  },
+  {
+    "path": "/brands",
+    "at": "2026-10-27T06:43:08.367Z",
+    "url": "https://tngo-tv-test.zenas-capetown.workers.dev/brands",
+    "score": 72,
+    "lcpMs": 2088.596,
+    "scope": "Hosted test site, cold signed-out visit including age gate, mobile simulated; not populated/authenticated journey proof"
+  },
+  {
+    "path": "/brands/pof-usa",
+    "at": "2026-10-27T06:43:21.428Z",
+    "url": "https://tngo-tv-test.zenas-capetown.workers.dev/brands/pof-usa",
+    "score": 67,
+    "lcpMs": 2098.236,
+    "scope": "Hosted test site, cold signed-out visit including age gate, mobile simulated; not populated/authenticated journey proof"
+  },
+  {
+    "path": "/academy",
+    "at": "2026-10-27T06:43:34.513Z",
+    "url": "https://tngo-tv-test.zenas-capetown.workers.dev/academy",
+    "score": 69,
+    "lcpMs": 3432.293,
+    "scope": "Hosted test site, cold signed-out visit including age gate, mobile simulated; not populated/authenticated journey proof"
+  },
+  {
+    "path": "/watch",
+    "at": "2026-10-27T06:43:47.874Z",
+    "url": "https://tngo-tv-test.zenas-capetown.workers.dev/watch",
+    "score": 53,
+    "lcpMs": 4595.8885,
+    "scope": "Hosted test site, cold signed-out visit including age gate, mobile simulated; not populated/authenticated journey proof"
+  },
+  {
+    "path": "/news",
+    "at": "2026-10-27T06:44:01.358Z",
+    "url": "https://tngo-tv-test.zenas-capetown.workers.dev/news",
+    "score": 57,
+    "lcpMs": 2948.557,
+    "scope": "Hosted test site, cold signed-out visit including age gate, mobile simulated; not populated/authenticated journey proof"
+  },
+  {
+    "area": "course",
+    "path": null,
+    "score": null,
+    "status": "BLOCKED",
+    "reason": "No published course link in the Academy catalogue or Firearms 101 channel; no error page or fabricated course audited."
+  }
+]

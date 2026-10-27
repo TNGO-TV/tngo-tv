@@ -1,0 +1,18 @@
+[
+  {
+    "path": "/demo",
+    "status": 403
+  },
+  {
+    "path": "/demo/brand",
+    "status": 403
+  },
+  {
+    "path": "/robots.txt",
+    "status": 403
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 403
+  }
+]

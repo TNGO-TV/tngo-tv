@@ -1,0 +1,15 @@
+[
+  {
+    "width": 390,
+    "at": "2026-10-27T07:14:46.470Z",
+    "before": "/brands/pof-usa",
+    "after": "/brands/hardy-rifles",
+    "focus": {
+      "active": true,
+      "outline": "rgb(197, 218, 32) solid 3px",
+      "boxShadow": "none"
+    },
+    "enterPath": "/brands/hardy-rifles",
+    "passed": true
+  }
+]
