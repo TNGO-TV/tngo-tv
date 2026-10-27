@@ -11,6 +11,7 @@ async function database() {
     INSERT INTO channels VALUES ('channel_brand', 'org_tngo', 'pof-usa', 'verified', 'active');
   `);
   raw.exec(await readFile(new URL("../drizzle/0074_brand_flares.sql", import.meta.url), "utf8"));
+  raw.exec("ALTER TABLE brand_flares ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0");
   raw.exec(await readFile(new URL("../drizzle/0075_brand_flare_visitors.sql", import.meta.url), "utf8"));
   return raw;
 }

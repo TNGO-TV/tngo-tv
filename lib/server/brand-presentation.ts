@@ -47,7 +47,9 @@ export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel
   const films = media.tiles.filter(item => !storyIds.has(item.id));
   const stories = media.tiles.filter(item => storyIds.has(item.id));
   const flares = board.filter(item => exactMediaShape(item.width, item.height, "flare") && realBrandText(item.body));
-  return { channel, films, stories, flares, banner: films[0], phoneBanner: stories[0],
+  const selection=await getD1().prepare("SELECT featured_media_id AS id FROM channels WHERE id=? AND organization_id='org_tngo'").bind(channel.id).first<{id:string|null}>();
+  const featured=selection?.id?films.find(item=>item.id===selection.id):undefined;
+  return { channel, films, stories, flares, banner: featured??films[0], phoneBanner: stories[0],
     // Only the reviewed published profile can supply About. Legacy editorial summaries are not brand copy.
     about: channel.hero.image.startsWith("/api/v1/brand-artwork/") ? realBrandText(channel.description) : "" };
 }

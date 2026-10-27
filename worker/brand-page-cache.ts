@@ -10,10 +10,10 @@ export function isCacheableBrandRequest(request: Request) {
 const queries = [
   "SELECT channel_id,status FROM channel_studio_workspaces WHERE organization_id='org_tngo' ORDER BY channel_id",
   "SELECT channel_id,id,slot,asset_id,version,alt_text,status,reviewed_by,reviewed_at FROM channel_artwork_public_versions WHERE organization_id='org_tngo' ORDER BY channel_id,id,version",
-  "SELECT id,slug,name,version,verification_status,publishing_status FROM channels WHERE organization_id='org_tngo' AND channel_type='manufacturer' ORDER BY id",
+  "SELECT id,slug,name,version,verification_status,publishing_status,featured_media_id FROM channels WHERE organization_id='org_tngo' AND channel_type='manufacturer' ORDER BY id",
   "SELECT channel_id,version,status,published_json FROM channel_public_profiles WHERE organization_id='org_tngo' ORDER BY channel_id",
   "SELECT channel_id,version,status,disclosure_text FROM channel_relationship_disclosures WHERE organization_id='org_tngo' ORDER BY channel_id,version",
-  "SELECT id,channel_id,archive_asset_id,inclusion_status,release_status,public_approved_at,automatic_publish,automatic_syndication FROM official_channel_media WHERE organization_id='org_tngo' ORDER BY id",
+  "SELECT id,channel_id,archive_asset_id,inclusion_status,release_status,public_approved_at,automatic_publish,automatic_syndication,studio_title,studio_label,sort_order,management_version FROM official_channel_media WHERE organization_id='org_tngo' ORDER BY id",
   "SELECT media_id,version,status FROM official_channel_media_editorial_versions ORDER BY media_id,version",
   "SELECT media_id,version,show_on_channel,video_format FROM official_channel_video_details WHERE organization_id='org_tngo' ORDER BY media_id",
   "SELECT media_id,playback_status,source_kind FROM official_channel_media_playback ORDER BY media_id",
@@ -21,7 +21,7 @@ const queries = [
   "SELECT target_media_id,asset_id,rights_confirmed,public_release_confirmed,music_rights_status FROM media_uploads WHERE organization_id='org_tngo' ORDER BY id",
   "SELECT asset_id,status,updated_at FROM media_asset_mux_playback WHERE organization_id='org_tngo' ORDER BY asset_id",
   "SELECT asset_id,width,height,duration_ms,provider_asset_id FROM media_asset_video_metadata WHERE organization_id='org_tngo' ORDER BY asset_id",
-  "SELECT id,status,body,image_key,image_width,image_height,image_alt FROM brand_flares WHERE organization_id='org_tngo' ORDER BY id",
+  "SELECT id,status,body,image_key,image_width,image_height,image_alt,sort_order FROM brand_flares WHERE organization_id='org_tngo' ORDER BY id",
 ];
 
 /** Read the authority before cache lookup: publish/withdraw/rights changes immediately invalidate HTML.

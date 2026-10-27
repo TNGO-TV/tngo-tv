@@ -13,6 +13,7 @@ import BrandPublicProfile from "./brand-public-profile";
 import ChannelOperationsOverview, { PortalIcon, mediaNeedsAttention } from "./channel-operations-overview";
 import "./studio-portal.css";
 import CreatorSubmissions from "./creator-submissions";
+import {MediaManagement} from "./media-management";
 import MediaProcessingReceipt from "./media-processing-receipt";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
@@ -843,6 +844,7 @@ export default function BrandStudioPage() {
         {activeArea === "analytics" && <section className="bsPortalPanel" aria-labelledby="analytics-heading"><p className="bsPortalAccent">PERFORMANCE</p><h1 id="analytics-heading">Analytics are not connected yet</h1><p>Plays, watch time and audience reports need recorded playback events. There are no performance figures to report for this workspace.</p><button className="bsPortalSecondary" type="button" onClick={() => selectArea("overview")}>Back to overview</button></section>}
 
         {activeArea === "content" && <div className="bsArea" id="content">
+        <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
         <section className="bsPortalPanel"><header><h2>From private media to Studio review</h2><button className="bsPortalSecondary" type="button" onClick={() => selectArea("submissions")}>Open submission review</button></header><p>Create a working revision, attach captions and submit it when playback and rights are ready.</p></section>
         {selectedAccess && data.channel.id && (
           <ChannelMediaUploader
