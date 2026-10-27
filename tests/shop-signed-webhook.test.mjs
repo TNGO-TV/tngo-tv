@@ -9,6 +9,7 @@ import {d1Fixture,loadD1Module} from './support/academy-d1-fixture.mjs';
 
 test('actual signed shared webhook dispatches shop payments, rejects live/invalid events and never trusts return pages',async t=>{
  const f=await d1Fixture(t);
+ f.db.withSession=hint=>{assert.equal(hint,'first-primary');return f.db;};
  const core=await loadD1Module('lib/server/shop.ts',{getD1:()=>f.db});
  f.raw.exec("INSERT INTO shop_products(id,slug,title,price_minor,stock,status) VALUES('p','p','Title',2500,2,'published')");
  await core.saveShopCart('clerk:user_a',{productId:'p',quantity:1});

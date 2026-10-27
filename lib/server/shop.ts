@@ -3,6 +3,7 @@ import { getD1 } from '../../db';
 export class ShopError extends Error {
   constructor(readonly code: string, readonly status = 400) { super(code); }
 }
+export type ShopDatabase = D1Database | D1DatabaseSession;
 export type ShopProduct = { id: string; slug: string; title: string; price_minor: number; currency: string; stock: number; status: string; image_key: string | null; version: number };
 export type ShopOrder = { id: string; account_user_id: string; checkout_key: string; amount_minor: number; currency: string; status: string; stripe_session_id: string | null; stripe_intent_id: string | null; stripe_charge_id: string | null; refunded_minor: number; disputed: number; inventory_released: number; created_at: string };
 export type ShopLine = { product_id: string; title: string; price_minor: number; quantity: number; slug?: string; status?: string; stock?: number };
@@ -19,7 +20,7 @@ export function shopKey(value: unknown): string {
   if (!/^[a-zA-Z0-9_-]{8,80}$/.test(text)) throw new ShopError('SHOP_INPUT_INVALID');
   return text;
 }
-export async function shopCatalogue(cursor = '', db = getD1()) {
+export async function shopCatalogue(cursor = '', db: ShopDatabase = getD1()) {
   if (cursor.length > 200) throw new ShopError('SHOP_INPUT_INVALID');
   const result = await db.prepare("SELECT id,slug,title,price_minor,currency,stock,image_key FROM shop_products WHERE status='published' AND (?='' OR id>?) ORDER BY id LIMIT 25").bind(cursor, cursor).all<ShopProduct>();
   const products = (result.results ?? []).slice(0, 24);
@@ -28,16 +29,16 @@ export async function shopCatalogue(cursor = '', db = getD1()) {
 export function publicProduct(row: ShopProduct) {
   return { id: row.id, slug: row.slug, title: row.title, price_minor: row.price_minor, currency: row.currency, stock: row.stock, image: row.image_key ? `/api/shop/images/${encodeURIComponent(row.id)}` : null };
 }
-export async function shopProduct(slug: string, db = getD1()) {
+export async function shopProduct(slug: string, db: ShopDatabase = getD1()) {
   const row = await db.prepare("SELECT * FROM shop_products WHERE slug=? AND status='published'").bind(shopText(slug)).first<ShopProduct>();
   if (!row) throw new ShopError('SHOP_NOT_FOUND', 404);
   return publicProduct(row);
 }
-export async function shopCart(account: string, db = getD1()) {
+export async function shopCart(account: string, db: ShopDatabase = getD1()) {
   const { results } = await db.prepare('SELECT i.product_id,i.quantity,p.title,p.slug,p.price_minor,p.currency,p.stock,p.status FROM shop_cart_items i JOIN shop_products p ON p.id=i.product_id WHERE i.account_user_id=? ORDER BY i.product_id').bind(account).all<ShopLine>();
   return { items: results ?? [] };
 }
-export async function saveShopCart(account: string, input: Record<string, unknown>, db = getD1()) {
+export async function saveShopCart(account: string, input: Record<string, unknown>, db: ShopDatabase = getD1()) {
   const id = shopText(input.productId), quantity = shopInteger(input.quantity, 0, 20);
   if (quantity === 0) {
     await db.prepare('DELETE FROM shop_cart_items WHERE account_user_id=? AND product_id=?').bind(account, id).run();
@@ -47,12 +48,12 @@ export async function saveShopCart(account: string, input: Record<string, unknow
   }
   return shopCart(account, db);
 }
-export async function shopOrders(account: string, cursor = '', db = getD1()) {
+export async function shopOrders(account: string, cursor = '', db: ShopDatabase = getD1()) {
   if (cursor.length > 200) throw new ShopError('SHOP_INPUT_INVALID');
   const { results } = await db.prepare('SELECT id,amount_minor,currency,status,refunded_minor,created_at FROM shop_orders WHERE account_user_id=? AND (?=\'\' OR id<?) ORDER BY id DESC LIMIT 51').bind(account, cursor, cursor).all<ShopOrder>();
   return { orders: (results ?? []).slice(0, 50), next: (results ?? []).length > 50 ? results?.[49].id : null };
 }
-export async function shopOrder(account: string, id: string, db = getD1()) {
+export async function shopOrder(account: string, id: string, db: ShopDatabase = getD1()) {
   const order = await db.prepare('SELECT * FROM shop_orders WHERE id=? AND account_user_id=?').bind(shopText(id), account).first<ShopOrder>();
   if (!order) throw new ShopError('SHOP_NOT_FOUND', 404);
   const { results } = await db.prepare('SELECT product_id,title,price_minor,quantity FROM shop_order_items WHERE order_id=? ORDER BY product_id').bind(id).all<ShopLine>();
@@ -60,7 +61,7 @@ export async function shopOrder(account: string, id: string, db = getD1()) {
   return { order: { id: order.id, amount_minor: order.amount_minor, currency: order.currency, status: order.status, refunded_minor: order.refunded_minor, created_at: order.created_at }, items: results ?? [] };
 }
 /** Snapshot current catalogue prices and reserve stock in one D1 transaction. */
-export async function prepareShopOrder(account: string, key: string, db = getD1()): Promise<ShopOrder> {
+export async function prepareShopOrder(account: string, key: string, db: ShopDatabase = getD1()): Promise<ShopOrder> {
   shopKey(key);
   const existing = await db.prepare('SELECT * FROM shop_orders WHERE account_user_id=? AND checkout_key=?').bind(account, key).first<ShopOrder>();
   if (existing) return existing;
@@ -87,13 +88,13 @@ export async function prepareShopOrder(account: string, key: string, db = getD1(
   if (!order) throw new ShopError('SHOP_CART_CHANGED', 409);
   return order;
 }
-export async function shopWriteLimit(identity: string, db = getD1()) {
+export async function shopWriteLimit(identity: string, db: ShopDatabase = getD1()) {
   const window = Math.floor(Date.now() / 60000);
   const row = await db.prepare('INSERT INTO shop_request_limits(identity,window,count) VALUES(?,?,1) ON CONFLICT(identity,window) DO UPDATE SET count=count+1 WHERE count<30 RETURNING count').bind(identity, window).first();
   if (!row) throw new ShopError('SHOP_RATE_LIMITED', 429);
   await db.prepare('DELETE FROM shop_request_limits WHERE identity=? AND window<?').bind(identity, window - 5).run();
 }
-export async function saveShopProduct(input: Record<string, unknown>, db = getD1()) {
+export async function saveShopProduct(input: Record<string, unknown>, db: ShopDatabase = getD1()) {
   const id = input.id ? shopText(input.id) : `product_${crypto.randomUUID()}`;
   const slug = shopText(input.slug, 120);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || ['cart','orders'].includes(slug)) throw new ShopError('SHOP_SLUG_INVALID');
@@ -108,7 +109,7 @@ export async function saveShopProduct(input: Record<string, unknown>, db = getD1
   if (!row) throw new ShopError('SHOP_PRODUCT_CHANGED', 409);
   return { id };
 }
-export async function shopStudio(db = getD1()) {
+export async function shopStudio(db: ShopDatabase = getD1()) {
   const [products,orders,refunds,credits] = await Promise.all([
     db.prepare('SELECT * FROM shop_products ORDER BY created_at DESC,id DESC LIMIT 100').all(),
     db.prepare('SELECT id,amount_minor,currency,status,refunded_minor,created_at FROM shop_orders ORDER BY created_at DESC,id DESC LIMIT 100').all(),

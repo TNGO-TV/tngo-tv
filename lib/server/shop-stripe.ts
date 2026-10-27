@@ -1,6 +1,6 @@
 import { getD1 } from '../../db';
 import { requireStripeTestApiKey, retrieveStripeTestObject, stripeTestConfigurationStatus } from './stripe-academy';
-import { ShopError, prepareShopOrder, shopKey, shopInteger, type ShopOrder, type ShopLine } from './shop';
+import { ShopError, prepareShopOrder, shopKey, shopInteger, type ShopOrder, type ShopLine, type ShopDatabase } from './shop';
 
 type ProviderObject = Record<string, unknown>;
 type ShopEvent = { id: string; type: string; livemode: false; created: number; dataObject: ProviderObject };
@@ -15,7 +15,7 @@ async function stripePost(path: string, body: URLSearchParams, key: string): Pro
   if(result.livemode===true || (path==='checkout/sessions' && result.livemode!==false)) throw new ShopError('SHOP_PAYMENT_INVALID',409);
   return result;
 }
-export async function startShopCheckout(account: string, email: string, key: string, db = getD1()) {
+export async function startShopCheckout(account: string, email: string, key: string, db: ShopDatabase = getD1()) {
   if (!stripeTestConfigurationStatus().checkoutConfigured) throw new ShopError('SHOP_CHECKOUT_UNAVAILABLE',503);
   const order = await prepareShopOrder(account,key,db);
   if (!['creating','open'].includes(order.status)) return { orderId:order.id, url:`https://tngo.tv/shop/orders/${order.id}` };
@@ -45,7 +45,7 @@ export async function startShopCheckout(account: string, email: string, key: str
   return {orderId:order.id,url:url.toString()};
 }
 /** Called ONLY inside the existing raw-body, signed, test-only webhook gate. */
-export async function fulfilShopPaymentEvent(event: ShopEvent, payloadHash: string, db = getD1()) {
+export async function fulfilShopPaymentEvent(event: ShopEvent, payloadHash: string, db: ShopDatabase = getD1()) {
   const checkout = event.type.startsWith('checkout.session.');
   const supported = ['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired','charge.refunded','refund.created','refund.updated','refund.failed','charge.dispute.created','charge.dispute.closed','charge.dispute.updated'];
   if (!supported.includes(event.type)) return null;
@@ -115,7 +115,7 @@ export async function fulfilShopPaymentEvent(event: ShopEvent, payloadHash: stri
   await db.batch(commands);
   return {accepted:true};
 }
-export async function requestShopRefund(orderId: string, amount: unknown, requestId: string, actor: string, db=getD1()) {
+export async function requestShopRefund(orderId: string, amount: unknown, requestId: string, actor: string, db: ShopDatabase=getD1()) {
   shopKey(requestId);
   const order=await db.prepare('SELECT * FROM shop_orders WHERE id=?').bind(orderId).first<ShopOrder>();
   if(!order || !['paid','partially_refunded'].includes(order.status) || !order.stripe_intent_id) throw new ShopError('SHOP_REFUND_UNAVAILABLE',409);
