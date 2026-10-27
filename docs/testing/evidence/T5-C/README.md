@@ -14,3 +14,5 @@ Two source-crop invariant tests pass. Browser evidence covers View/Create, visib
 Type-check, lint and production build pass. The earlier complete-suite attempt hit its deadline without a failing case; final verification is recorded on the PR. No migrations, production, workflows, Odoo or secrets changed.
 
 Remote Back now closes the active modal and restores its trigger, while Backspace inside editable fields remains native. `t5-flip-sheet.mjs` verifies arrows, Escape and Back at all three widths. The saved crop/reorder/freeze workflow is reproducible through `tests/browser/t5-crop-workflow.mjs`.
+
+Final full local verification passes: 3,998 tests, 3,973 passed, 25 skipped, zero failures, plus identity/type-check/lint/build. The combined UI captures under T5-F show C's controls/icons with A/B/D/E applied. Exact-head GitHub verification remains blocked before jobs start; local results are not substituted for CI.
