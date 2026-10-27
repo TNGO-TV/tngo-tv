@@ -1,5 +1,5 @@
 import { previewBetaCsv } from '../domain/beta-import';
-import { issueBetaInvite,revokeBetaInvite } from './beta-access';
+import { issueBetaInvite } from './beta-access';
 import { sesReadiness,sesTransport,type SesEnvironment } from './email/ses';
 import { BrandStudioInputError } from './brand-studio';
 export async function importBetaInvites(db:D1Database,csv:string,actor:string,commit=false){
@@ -29,7 +29,7 @@ export async function dispatchBetaInvite(db:D1Database,env:SesEnvironment,origin
  const receipt=await sesTransport(env).send({to:row.email,subject:'Your TNGO invitation',text:`Join TNGO\n${link}`});
  await db.prepare("UPDATE beta_delivery_queue SET state='sent',message_id=?,updated_at=? WHERE id=? AND state='sending'").bind(receipt.messageId,new Date().toISOString(),row.id).run();
  return {sent:true,retryAfterMs:delay};
- }catch{if(invite)await revokeBetaInvite(db,invite.id).catch(()=>undefined);await db.prepare("UPDATE beta_delivery_queue SET state='failed',failure='Delivery unavailable',updated_at=? WHERE id=?").bind(new Date().toISOString(),row.id).run();return {failed:true,retryAfterMs:delay};}
+ }catch{if(invite)await db.prepare("UPDATE beta_invites SET status='failed',updated_at=? WHERE id=? AND status='invited'").bind(new Date().toISOString(),invite.id).run().catch(()=>undefined);await db.prepare("UPDATE beta_delivery_queue SET state='failed',failure='Delivery unavailable',updated_at=? WHERE id=?").bind(new Date().toISOString(),row.id).run();return {failed:true,retryAfterMs:delay};}
 }
 export async function failBetaDelivery(db:D1Database,messageId:string,kind:'Bounce'|'Complaint'){
  const at=new Date().toISOString();await db.batch([
