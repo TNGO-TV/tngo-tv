@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTransport, allowedPath, readLessonFile } from '../src/transport.ts';
-import { parseSocialFeed, parseSocialDetail, parseSocialProfile, parseSocialProfilePage, parseSocialFilms, parseSocialStories, parseSocialConnections, socialFlarePagePath, socialImagePath, socialPathAllowed } from '../src/social-data.ts';
+import { parseSocialFeed, parseSocialDetail, parseSocialProfile, parseSocialOwnedChannels, parseSocialProfilePage, parseSocialFilms, parseSocialStories, parseSocialConnections, socialFlarePagePath, socialImagePath, socialPathAllowed } from '../src/social-data.ts';
 import { cropGeometry, createCropGesture } from '../src/flare-crop.ts';
 const image={id:'image_1',width:1080,height:1350,alt:'',position:0};
 const flare={id:'flare_1',profile_id:'profile_1',name:'Member',type:'viewer',verified:0,caption:'',tags_json:'[]',created_at:'2026-10-26T20:00:00Z',status:'published',visibility:'public',version:1,images:[image],hit:0,miss:0,flip:0,bunker:0,mine:null,saved:0,flipped:0};
@@ -124,4 +124,11 @@ test('feed and profile pagination bind timestamp and identity together without b
  assert.equal(socialPathAllowed('/api/social/stories?mode=bunker',false,'GET'),true);
  assert.equal(socialPathAllowed('/api/social/feed?mode=bunker',false,'GET'),false);
  assert.equal(socialPathAllowed('/api/social/profiles?mode=bunker',false,'GET'),false);
+});
+
+test('native profile setup selects only real owned channel records and never decodes client-assignable role grants',()=>{
+ const channels=parseSocialOwnedChannels({channels:[{id:'channel_1',name:'TNGO',type:'brand',verified:1}],role:'owner'});
+ assert.deepEqual(channels,[{id:'channel_1',name:'TNGO'}]);
+ assert.throws(()=>parseSocialOwnedChannels({channels:[{id:'../other',name:'TNGO'}]}),{code:'INVALID_RESPONSE'});
+ assert.throws(()=>parseSocialOwnedChannels({channels:[{id:'channel_1',name:'TNGO'},{id:'channel_1',name:'TNGO'}]}),{code:'INVALID_RESPONSE'});
 });

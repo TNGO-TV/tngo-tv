@@ -144,12 +144,14 @@ export function Picture({
   width,
   alt,
   logo = false,
+  rounded = true,
 }: {
   uri: string | null;
   ratio: number;
   width: number;
   alt: string;
   logo?: boolean;
+  rounded?: boolean;
 }) {
   const [state, setState] = useState<{ uri: string; valid: boolean }>();
   useEffect(() => {
@@ -173,14 +175,14 @@ export function Picture({
     };
   }, [uri, ratio, logo]);
   if (!uri || state?.uri !== uri || !state.valid)
-    return <EmptyMedia width={width} ratio={ratio} />;
+    return <EmptyMedia width={width} ratio={ratio} rounded={rounded} />;
   return (
     <Image
       source={{ uri }}
       accessibilityLabel={alt}
       resizeMode="contain"
       onError={() => setState({ uri, valid: false })}
-      style={{ width, height: width / ratio, borderRadius: logo ? 0 : 10 }}
+      style={{ width, height: width / ratio, borderRadius: logo || !rounded ? 0 : 10 }}
     />
   );
 }

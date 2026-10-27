@@ -8,7 +8,7 @@ import { academyChannels } from '../src/site-data.ts';
 async function load(file, deps) {
   const source = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const body = ast.statements.filter(n => !ts.isImportDeclaration(n)).map(n => n.getFullText(ast)).join('\n') + (file==='App.tsx' ? '\nexport {FilmPlayer};' : '');
+  const body = ast.statements.filter(n => !ts.isImportDeclaration(n)).map(n => n.getFullText(ast)).join('\n') + (file==='App.tsx' ? '\nexport {FilmPlayer,Page,Brand,Watch,MediaRows};' : '');
   const key = `empty_${crypto.randomUUID()}`;
   globalThis[key] = deps;
   const code = ts.transpileModule(`const {${Object.keys(deps).join(',')}} = globalThis[${JSON.stringify(key)}];\n${body}`, {
@@ -72,4 +72,29 @@ test('unavailable playback keeps the main media box and Films section without in
   const rail=nodes(tree).find(node=>node.type==='Rail');assert.equal(rail.props.title,'Films');assert.deepEqual(rail.props.items,[]);assert.equal(rail.props.ratio,16/9);
   assert.ok(!nodes(tree).some(node=>node.type==='Player'));
  }
+});
+
+test('Join TNGO opens canonical web signup while the installed app retains its own sign-in flow', async () => {
+ const opened=[],routes=[];
+ const deps={...hooks,h,academyChannels,React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
+  View:'View',SafeAreaView:'SafeAreaView',Pressable:'Pressable',Copy:'Copy',ScrollView:'ScrollView',Mark:'Mark',FoundationIcon:'FoundationIcon',HomeScreen:'HomeScreen',FeedbackButton:'FeedbackButton',
+  palette:{light:{page:'#fff'},dark:{page:'#000'}},useWindowDimensions:()=>({width:390,height:844}),useSafeAreaInsets:()=>({top:0,bottom:0}),TEST_SITE:'https://tngotv.com',Linking:{openURL:async url=>{opened.push(url);}},publicHref:value=>value};
+ const {Page}=await load('App.tsx',deps);
+ const props={route:{name:'Home'},navigation:{canGoBack:()=>false,navigate:name=>routes.push(name)},api:{},width:390,clerkReady:false,signOut:async()=>{}};
+ let tree=Page({...props,signedIn:false});nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='Home').props.open('/sign-up');
+ assert.deepEqual(opened,['https://tngotv.com/sign-up']);assert.deepEqual(routes,[]);
+ tree=Page({...props,signedIn:true});nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='Home').props.open('/sign-up');assert.deepEqual(routes,['Account']);assert.equal(opened.length,1);
+});
+
+test('failed Watch and Brand reads retain every media row, the phone banner and About panel', async () => {
+ const {Brand,Watch,MediaRows}=await load('App.tsx',{...hooks,h,React:{Fragment:'fragment'},DarkTheme:{colors:{}},createNativeStackNavigator:()=>({}),colors,
+  View:'View',Copy:'Copy',EmptyMedia:'EmptyMedia',Picture:'Picture',Rail:'Rail',Tile:'Tile',Pressable:'Pressable',Action:'Action',
+  usePublicResource:()=>({error:Error('unavailable')}),useWindowDimensions:()=>({width:390,height:844})});
+ for(const tree of [Watch({api:{},width:350,query:'',play(){}}),Brand({api:{},slug:'tngo',width:390,play(){}})]){
+  const rows=nodes(tree).find(node=>node.type===MediaRows);assert.deepEqual(rows.props.page,{films:[],stories:[],flares:[]});
+  assert.deepEqual(nodes(MediaRows(rows.props)).filter(node=>node.type==='Rail').map(node=>node.props.ratio),[16/9,9/16,4/5]);
+ }
+ const brand=Brand({api:{},slug:'tngo',width:390,play(){}});
+ assert.ok(nodes(brand).some(node=>node.type==='Picture'&&node.props.ratio===9/16&&node.props.width===390&&node.props.uri===null));
+ assert.equal(nodes(brand).find(node=>node.props.testID==='brand-about').props.style.minHeight,144);
 });

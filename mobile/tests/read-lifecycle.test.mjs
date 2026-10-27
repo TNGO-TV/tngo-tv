@@ -57,7 +57,7 @@ async function screen(name) {
   const components = await load(name === "LearnerCourseScreen" ? "learning-screens.tsx" : "App.tsx", {
     ...hooks, usePublicResource, useResource, h: (type, props, ...children) => ({ type, props, children }), Fragment: "fragment",
     View: "View", ScrollView: "ScrollView", Pressable: "Pressable", ActivityIndicator: "ActivityIndicator",
-    Copy: "Copy", Action: "Action", Rail: "Rail", Chip: "Chip", Footer: "Footer", Status: "Status", Failure: "Failure", CourseContent: "CourseContent",
+    Copy: "Copy", Action: "Action", Rail: "Rail", EmptyMedia: "EmptyMedia", Picture: "Picture", MediaRows: "MediaRows", Chip: "Chip", Footer: "Footer", Status: "Status", Failure: "Failure", CourseContent: "CourseContent",
     Animated: { Value: class { constructor(value) { this.value = value; } } }, colors: {}, palette: { light: {} },
     parseChannels, parseCourses, parseBrand, parseBrands, academyChannels, loadLearnerCourse, AppError, errorMessage,
   }, [name]);

@@ -131,3 +131,11 @@ test("film actions require a fresh read after suspension and cannot revive a lat
  assert.deepEqual(store.snapshot().value,{reaction:null,bunker:false,flipped:false});store.dispose();
  await store.load();assert.equal(calls,2,"terminal disposal cannot resume");
 });
+
+test("brand phone banners use only the explicit mobile image rather than cropping desktop artwork", async()=>{
+ const {parseChannels}=await import('../src/site-data.ts');
+ const base={slug:'tngo',name:'TNGO',hero:{image:'/desktop.webp',mobileImage:'/phone.webp',alt:'TNGO'}};
+ const channel=parseChannels({channels:[base]})[0];assert.equal(channel.mobileBanner,origin+'/phone.webp');assert.equal(channel.mobileBannerAlt,'TNGO');
+ assert.equal(parseChannels({channels:[{...base,hero:{image:'/desktop.webp'}}]})[0].mobileBanner,null);
+ assert.equal(parseChannels({channels:[{...base,hero:{mobileImage:'file:///private'}}]})[0].mobileBanner,null);
+});

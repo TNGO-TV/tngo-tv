@@ -40,6 +40,7 @@ import {
   parseSocialFilms,
   parseSocialStories,
   parseSocialConnections,
+  parseSocialOwnedChannels,
   parseSocialMe,
   parseSocialFeed,
   parseSocialDetail,
@@ -656,7 +657,24 @@ function ProfileSetup({
 }) {
   const [name, setName] = useState(profile?.name ?? ""),
     [bio, setBio] = useState(profile?.bio ?? "");
+  const [channelId, setChannelId] = useState<string | null>(null);
+  const creating = !profile;
+  const channels = usePublicResource(
+    useCallback(
+      async (signal) =>
+        creating
+          ? api.request("/api/social/me", parseSocialOwnedChannels, { signal })
+          : [],
+      [api, creating],
+    ),
+  );
   const mutation = useSocialMutation();
+  const unavailable =
+    creating &&
+    (!channels.data ||
+      !!(
+        channelId && !channels.data.some((channel) => channel.id === channelId)
+      ));
   return (
     <View style={{ gap: 20 }}>
       <Copy kind="h2" style={{ color: colors.accent }}>
@@ -667,6 +685,7 @@ function ProfileSetup({
         value={name}
         onChange={setName}
         maxLength={80}
+        disabled={mutation.blocked}
       />
       <SocialInput
         label="Bio"
@@ -674,18 +693,46 @@ function ProfileSetup({
         onChange={setBio}
         multiline
         maxLength={500}
+        disabled={mutation.blocked}
       />
-      <MutationError mutation={mutation} reload={done} />
+      {creating && <SocialStatus resource={channels} />}
+      {creating && !!channels.data?.length && (
+        <View style={{ gap: 12 }}>
+          <Copy kind="title">Channel</Copy>
+          <SocialTab
+            label="Personal profile"
+            selected={channelId === null}
+            onPress={() => {
+              if (!mutation.blocked) setChannelId(null);
+            }}
+          />
+          {channels.data.map((channel) => (
+            <SocialTab
+              key={channel.id}
+              label={channel.name}
+              selected={channelId === channel.id}
+              onPress={() => {
+                if (!mutation.blocked) setChannelId(channel.id);
+              }}
+            />
+          ))}
+        </View>
+      )}
+      <MutationError mutation={mutation} reload={channels.retry} />
       <Action
         label="Save profile"
-        disabled={!name.trim() || mutation.blocked}
+        disabled={!name.trim() || mutation.blocked || unavailable}
         onPress={() =>
           void mutation.run(async (signal) => {
             await api.request(
               "/api/social/me",
               (value) => parseSocialProfile(object(value).profile),
               {
-                body: { name: name.trim(), bio },
+                body: {
+                  name: name.trim(),
+                  bio,
+                  ...(creating && channelId ? { channelId } : {}),
+                },
                 idempotencyKey: randomUUID(),
                 signal,
               },

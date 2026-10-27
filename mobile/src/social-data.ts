@@ -100,6 +100,19 @@ export function parseSocialMe(value: unknown) {
   const m = object(value);
   return m.profile == null ? null : parseSocialProfile(m.profile);
 }
+export function parseSocialOwnedChannels(value: unknown) {
+  const rows = array(object(value).channels);
+  if (rows.length > 1000) invalid();
+  const channels = rows
+    .filter((entry) => realTitle(object(entry).name))
+    .map((entry) => {
+      const item = object(entry);
+      return { id: socialId(item.id), name: bounded(item.name, 200) };
+    });
+  if (new Set(channels.map((channel) => channel.id)).size !== channels.length)
+    invalid();
+  return channels;
+}
 export function parseSocialImage(value: unknown): SocialImage {
   const i = object(value),
     width = count(i.width),

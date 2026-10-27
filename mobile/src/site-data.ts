@@ -7,6 +7,8 @@ export type Channel = {
   description: string;
   logo: string | null;
   website: string | null;
+  mobileBanner: string | null;
+  mobileBannerAlt: string;
 };
 export type NewsItem = {
   slug: string;
@@ -95,12 +97,15 @@ export function parseChannels(value: unknown): Channel[] {
     if (!/^[a-z0-9-]{1,80}$/.test(text(c.slug)) || !realTitle(c.name))
       return [];
     const logo = c.logo && typeof c.logo === "object" ? object(c.logo) : {};
+    const hero = c.hero && typeof c.hero === "object" ? object(c.hero) : {};
     return [
       {
         slug: text(c.slug),
         name: text(c.name),
         description: text(c.description),
         logo: siteImage(logo.hero),
+        mobileBanner: siteImage(hero.mobileImage),
+        mobileBannerAlt: text(hero.alt) || text(c.name),
         website: null,
       },
     ];
@@ -134,7 +139,11 @@ export function parseCourses(value: unknown): Course[] {
   if (!Array.isArray(items)) throw new AppError("INVALID_RESPONSE");
   return items.flatMap((item) => {
     const c = object(item);
-    if (!realTitle(c.title) || !/^[a-z0-9-]{1,160}$/.test(text(c.slug)) || !/^[A-Za-z0-9_-]{1,200}$/.test(text(c.id)))
+    if (
+      !realTitle(c.title) ||
+      !/^[a-z0-9-]{1,160}$/.test(text(c.slug)) ||
+      !/^[A-Za-z0-9_-]{1,200}$/.test(text(c.id))
+    )
       return [];
     if (!academyChannels.some(([slug]) => slug === c.channel)) return [];
     if (c.accessModel !== "free" && c.accessModel !== "paid") return [];
