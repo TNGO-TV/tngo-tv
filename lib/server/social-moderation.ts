@@ -34,7 +34,7 @@ export async function socialWarnings(profile: string) {
     return { warnings: result.results ?? [] };
 }
 export async function acknowledgeSocialWarning(profile: string, warning: string) {
-    const result = await getD1().prepare('UPDATE social_warnings SET acknowledged_at=? WHERE id=? AND profile_id=? AND acknowledged_at IS NULL').bind(now(), opaqueId(warning), profile).run();
-    if (!result.meta.changes) throw new SocialError('NOT_FOUND', 404);
+    const result = await getD1().prepare('UPDATE social_warnings SET acknowledged_at=COALESCE(acknowledged_at,?) WHERE id=? AND profile_id=? RETURNING id').bind(now(), opaqueId(warning), profile).first();
+    if (!result) throw new SocialError('NOT_FOUND', 404);
     return { ok: true };
 }
