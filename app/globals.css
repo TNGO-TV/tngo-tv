@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Builder A: exact TNGO colour variables for light Shop/Account and dark Studio. */
+:root{--shop-light-page:#F5F6F1;--shop-light-deep:#FFFFFF;--shop-light-raised:#ECEEE7;--shop-light-border:#D8DCD2;--shop-light-text:#0B0D0C;--shop-light-muted:#4B534C;--shop-light-subdued:#7A837B;--shop-placeholder:#E2E5DD;--shop-dark-page:#0B0D0C;--shop-dark-deep:#050605;--shop-dark-panel:#151816;--shop-dark-raised:#1E221F;--shop-dark-border:#303630;--shop-dark-text:#F4F5EF;--shop-dark-muted:#A5ADA5;--shop-dark-subdued:#707A72}
 /* Approved TNGo design: Figma 14:7688, 7 October 2026. Shared integration surface. */
 /* Plus Jakarta Sans is bundled on this site. No remote font requests. */
 @font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-Variable.woff2") format("woff2"),url("/fonts/PlusJakartaSans-Variable.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}

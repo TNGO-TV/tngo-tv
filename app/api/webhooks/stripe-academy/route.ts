@@ -230,6 +230,19 @@ export async function POST(request: Request) {
   }
   const event = parsed;
   try {
+    const shopMetadata = event.dataObject.metadata;
+    const shopOrderId = shopMetadata && typeof shopMetadata === 'object'
+      ? (shopMetadata as Record<string, unknown>).shop_order_id : null;
+    const shopReversal = event.type.startsWith('refund.') || event.type.startsWith('charge.');
+    const shopBound = typeof shopOrderId === 'string' || (shopReversal && await getD1()
+      .prepare('SELECT id FROM shop_orders WHERE stripe_charge_id=? OR stripe_intent_id=? LIMIT 1')
+      .bind(typeof event.dataObject.charge === 'string' ? event.dataObject.charge : event.type === 'charge.refunded' ? event.objectId : '',
+        typeof event.dataObject.payment_intent === 'string' ? event.dataObject.payment_intent : '').first());
+    if (shopBound) {
+      const { fulfilShopPaymentEvent } = await import('../../../../lib/server/shop-stripe');
+      const shop = await fulfilShopPaymentEvent(event, await sha256Hex(rawBody));
+      if (shop) return Response.json(shop, {headers:{'cache-control':'no-store'}});
+    }
     const d1 = await fulfilD1PaymentEvent(event, await sha256Hex(rawBody));
     if (d1) return Response.json(d1, {headers:{'cache-control':'no-store'}});
   } catch { return transientResponse(); }

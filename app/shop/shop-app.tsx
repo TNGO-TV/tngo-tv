@@ -1,0 +1,46 @@
+'use client';
+import {useEffect,useState,useCallback,useSyncExternalStore} from 'react';
+import {useUser} from '@clerk/react';
+import {useCustomerSessionEnabled} from '../account/account-panel';
+import {hasCustomerSession} from '../../lib/client/customer-session';
+import {Placecard,TextPlaceholder} from '../home-sections/placecard';
+
+type Product={id:string;slug:string;title:string;price_minor:number;currency:string;stock:number;image:string|null};
+type Line={product_id:string;title:string;price_minor:number;quantity:number;status?:string;stock?:number};
+type Order={id:string;amount_minor:number;currency:string;status:string;refunded_minor:number;created_at:string};
+type Data={products?:Product[];product?:Product;items?:Line[];orders?:Order[];order?:Order;next?:string|null};
+type Props={mode:'catalogue'|'product'|'cart'|'orders'|'order';id?:string};
+export const shopMoney=(minor:number,currency='USD')=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(minor/100);
+async function api<T=Data>(path:string,init?:RequestInit):Promise<T>{const r=await fetch(`/api/shop/${path}`,{...init,cache:'no-store',headers:{...(init?.body?{'content-type':'application/json'}:{}),...init?.headers}});if(!r.ok)throw new Error(r.status===409?'Changed. Retry.':r.status===429?'Retry shortly.':'Unavailable. Retry.');return await r.json() as T;}
+export function ShopApp(props:Props){const enabled=useCustomerSessionEnabled();return enabled?<SessionShop {...props}/>:<ShopView {...props} account=""/>;}
+function SessionShop(props:Props){const {user,isLoaded,isSignedIn}=useUser();return <ShopView key={isLoaded&&isSignedIn?user.id:'signed-out'} {...props} account={isLoaded&&isSignedIn?user.id:''}/>;}
+function ShopView({mode,id,account}:Props&{account:string}){
+ const [data,setData]=useState<Data>({}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0),[checkoutKey,setCheckoutKey]=useState('');
+ const privatePage=['cart','orders','order'].includes(mode),signedIn=Boolean(account);
+ const storageKey=`tngo-shop-checkout:${account}`;
+ const storedCheckoutKey=useSyncExternalStore(subscribeStorage,()=>readCheckoutKey(storageKey),()=>'');
+ const activeCheckoutKey=checkoutKey||storedCheckoutKey;
+ const path=mode==='catalogue'?'products':mode==='product'?`products/${encodeURIComponent(id??'')}`:mode==='order'?`orders/${encodeURIComponent(id??'')}`:mode;
+ useEffect(()=>{if(privatePage&&(!signedIn||!hasCustomerSession()))return;const controller=new AbortController();api(path,{signal:controller.signal}).then(d=>{if(!controller.signal.aborted)setData(d);}).catch(()=>{if(!controller.signal.aborted)setError('Unavailable. Retry.');});return ()=>controller.abort();},[path,privatePage,signedIn,retry]);
+ const mutate=useCallback(async(productId:string,quantity:number)=>{if(!signedIn||!hasCustomerSession()){location.assign(`/sign-in?return_to=${encodeURIComponent(location.pathname)}`);return;}setBusy(true);setError('');try{const cart=await api('cart',{method:'PUT',body:JSON.stringify({productId,quantity})});setCheckoutKey('');sessionStorage.removeItem(storageKey);if(mode==='cart')setData(cart);else location.assign('/shop/cart');}catch(e){setError((e as Error).message);}finally{setBusy(false);}},[signedIn,mode,storageKey]);
+ async function checkout(){if(!signedIn||!hasCustomerSession())return;setBusy(true);setError('');try{const key=activeCheckoutKey||crypto.randomUUID();setCheckoutKey(key);sessionStorage.setItem(storageKey,key);const result=await api<{url:string}>('checkout',{method:'POST',headers:{'idempotency-key':key}});const url=new URL(result.url);if(!['https://checkout.stripe.com','https://tngo.tv'].includes(url.origin)||url.username||url.password)throw new Error('Unavailable. Retry.');location.assign(url.href);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ const title=mode==='catalogue'?'Shop':mode==='product'?data.product?.title:mode==='cart'?'Cart':mode==='order'?'Order':'Orders';
+ const lines=mode==='cart'||mode==='order'?data.items??[]:[],orders=data.orders??[];
+ return <main className="shopContent" aria-busy={busy}>
+  {title?<h1>{title}</h1>:<TextPlaceholder as="h1" text="Title"/>}
+  <nav className="shopTabs" aria-label="Shop">{[['/shop','Shop'],['/shop/cart','Cart'],['/shop/orders','Orders']].map(([href,label])=><a href={href} data-tv-focus="" key={href}>{label}</a>)}</nav>
+  {error&&<div className="shopStatus" role="alert">{error} <button data-tv-focus="" onClick={()=>{setError('');setRetry(v=>v+1);}}>Retry</button></div>}
+  {mode==='catalogue'&&<><div className="shopGrid">{(data.products?.length?data.products:Array.from({length:4},()=>null)).map((p,index)=><ProductTile key={p?.id??index} product={p}/>)}</div>{data.next&&<button className="shopButton" data-tv-focus="" onClick={async()=>{try{const result=await api(`products?after=${encodeURIComponent(data.next??'')}`);setData(old=>({...result,products:[...(old.products??[]),...(result.products??[])]}));}catch{setError('Unavailable. Retry.');}}}>More</button>}</>}
+  {mode==='product'&&<><div className="shopDetail"><ProductTile product={data.product??null} detail/></div><button data-tv-focus="" className="shopButton" disabled={busy||!data.product||data.product.stock<1} onClick={()=>data.product&&void mutate(data.product.id,1)}>Add to cart</button></>}
+  {['cart','orders','order'].includes(mode)&&<div className="shopRows">{mode==='orders'?(orders.length?orders:Array.from({length:3},()=>null)).map((o,i)=><div className="shopRow" key={o?.id??i}><div className="shopRowText">{o?<><h2>{o.id}</h2><p>{o.status.replaceAll('_',' ')}</p><p>{shopMoney(o.amount_minor,o.currency)}</p></>:<EmptyText/>}</div>{o?<a data-tv-focus="" className="shopButton shopOutline" href={`/shop/orders/${encodeURIComponent(o.id)}`}>View</a>:<button className="shopButton shopOutline" disabled>View</button>}</div>):(lines.length?lines:Array.from({length:3},()=>null)).map((l,i)=><div className="shopRow" key={l?.product_id??i}><div className="shopRowText">{l?<><h2>{l.title}</h2><p>{l.quantity}</p><p>{shopMoney(l.price_minor*l.quantity)}</p></>:<EmptyText/>}</div>{mode==='cart'?<button data-tv-focus="" className="shopButton shopOutline" disabled={busy||!l} onClick={()=>l&&void mutate(l.product_id,0)}>Remove</button>:l?<a className="shopButton shopOutline" href="/shop" data-tv-focus="">View</a>:<button className="shopButton shopOutline" disabled>View</button>}</div>)}</div>}
+  {data.order&&<dl className="shopOrderSummary"><dt>Status</dt><dd>{data.order.status.replaceAll('_',' ')}</dd><dt>Total</dt><dd>{shopMoney(data.order.amount_minor)}</dd><dt>Refunded</dt><dd>{shopMoney(data.order.refunded_minor)}</dd></dl>}
+  {mode==='cart'&&<button className="shopButton" data-tv-focus="" disabled={busy||!signedIn||(!lines.length&&!activeCheckoutKey)} onClick={()=>void checkout()}>Checkout</button>}
+  {['orders','order'].includes(mode)&&<a href="/shop" className="shopButton" data-tv-focus="">Shop</a>}
+  {mode==='orders'&&data.next&&<button className="shopButton shopOutline" data-tv-focus="" onClick={async()=>{try{const result=await api(`orders?after=${encodeURIComponent(data.next??'')}`);setData(old=>({...result,orders:[...(old.orders??[]),...(result.orders??[])]}));}catch{setError('Unavailable. Retry.');}}}>More</button>}
+ </main>;
+}
+function EmptyText(){return <><TextPlaceholder as="h2" text="Title"/><TextPlaceholder text="Label"/><TextPlaceholder text="Price"/></>;}
+function ProductTile({product,detail=false}:{product:Product|null;detail?:boolean}){const content=<>{product?.image?<img className="shopPhoto" src={product.image} alt={product.title} width="1080" height="1350" loading="lazy"/>:<Placecard kind="portrait"/>}{product?<><h2>{product.title}</h2><p>{shopMoney(product.price_minor,product.currency)}</p></>:<><TextPlaceholder as="h2" text="Title"/><TextPlaceholder text="Price"/></>}</>;return product&&!detail?<a data-tv-focus="" className="shopTile" href={`/shop/${encodeURIComponent(product.slug)}`}>{content}</a>:<article className="shopTile">{content}</article>;}
+
+function subscribeStorage(update:()=>void){window.addEventListener('storage',update);return ()=>window.removeEventListener('storage',update);}
+function readCheckoutKey(key:string){try{return sessionStorage.getItem(key)??'';}catch{return '';}}
