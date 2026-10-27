@@ -110,17 +110,30 @@ export async function saveShopProduct(input: Record<string, unknown>, db: ShopDa
   const previous = await db.prepare('SELECT * FROM shop_products WHERE id=?').bind(id).first<ShopProduct>();
   if (input.id && (!previous || previous.version !== input.version)) throw new ShopError('SHOP_PRODUCT_CHANGED', 409);
   const row = previous
-    ? await db.prepare('UPDATE shop_products SET slug=?,title=?,price_minor=?,stock=?,status=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? RETURNING id').bind(slug,title,price,stock,status,id,previous.version).first()
-    : await db.prepare('INSERT INTO shop_products(id,slug,title,price_minor,stock,status) VALUES(?,?,?,?,?,?) RETURNING id').bind(id,slug,title,price,stock,status).first();
+    ? await db.prepare('UPDATE shop_products SET slug=?,title=?,price_minor=?,stock=?,status=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? RETURNING id,version').bind(slug,title,price,stock,status,id,previous.version).first()
+    : await db.prepare('INSERT INTO shop_products(id,slug,title,price_minor,stock,status) VALUES(?,?,?,?,?,?) RETURNING id,version').bind(id,slug,title,price,stock,status).first();
   if (!row) throw new ShopError('SHOP_PRODUCT_CHANGED', 409);
-  return { id };
+  return row;
 }
-export async function shopStudio(db: ShopDatabase = getD1()) {
-  const [products,orders,refunds,credits] = await Promise.all([
-    db.prepare('SELECT * FROM shop_products ORDER BY created_at DESC,id DESC LIMIT 100').all(),
-    db.prepare('SELECT id,amount_minor,currency,status,refunded_minor,created_at FROM shop_orders ORDER BY created_at DESC,id DESC LIMIT 100').all(),
-    db.prepare('SELECT id,order_id,amount_minor,status,created_at FROM shop_refund_requests ORDER BY created_at DESC,id DESC LIMIT 100').all(),
-    db.prepare('SELECT stripe_refund_id,order_id,amount_minor,currency,created_at FROM shop_credits ORDER BY created_at DESC,stripe_refund_id DESC LIMIT 100').all(),
-  ]);
-  return { products:products.results??[],orders:orders.results??[],refunds:refunds.results??[],credits:credits.results??[] };
+export async function shopStudio(db: ShopDatabase = getD1(), tab = '', cursor = '') {
+  const tables = {
+    products: {table:'shop_products',key:'id',fields:'*'},
+    orders: {table:'shop_orders',key:'id',fields:'id,amount_minor,currency,status,refunded_minor,created_at,shipping_json'},
+    refunds: {table:'shop_refund_requests',key:'id',fields:'id,order_id,amount_minor,status,created_at'},
+    credits: {table:'shop_credits',key:'stripe_refund_id',fields:'stripe_refund_id,order_id,amount_minor,currency,created_at'},
+  };
+  if ((tab && !Object.hasOwn(tables,tab)) || cursor.length>300 || (cursor&&!tab)) throw new ShopError('SHOP_INPUT_INVALID');
+  let created='',id='';
+  if(cursor){try{const value=JSON.parse(atob(cursor));if(!Array.isArray(value)||value.length!==2||typeof value[0]!=='string'||typeof value[1]!=='string'||!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value[0])||!value[1]||value[1].length>100)throw new Error();[created,id]=value;}catch{throw new ShopError('SHOP_INPUT_INVALID');}}
+  const output:Record<string,unknown>={},next:Record<string,string|null>={};
+  await Promise.all(Object.entries(tables).filter(([name])=>!tab||name===tab).map(async([name,source])=>{
+    const {results}=await db.prepare(`SELECT ${source.fields} FROM ${source.table} WHERE (?='' OR created_at<? OR (created_at=? AND ${source.key}<?)) ORDER BY created_at DESC,${source.key} DESC LIMIT 101`).bind(created,created,created,id).all<Record<string,unknown>>();
+    const rows=(results??[]).slice(0,100),last=rows.at(-1);
+    next[name]=(results??[]).length>100&&last?btoa(JSON.stringify([last.created_at,last[source.key]])):null;
+    if(name==='orders'&&rows.length){
+      const {results:lines}=await db.prepare(`SELECT order_id,product_id,title,price_minor,quantity FROM shop_order_items WHERE order_id IN (${rows.map(()=>'?').join(',')}) ORDER BY order_id,product_id`).bind(...rows.map(row=>row.id)).all<ShopLine&{order_id:string}>();
+      output[name]=rows.map(row=>{const {shipping_json,...order}=row;let shipping:unknown={};try{shipping=JSON.parse(String(shipping_json));}catch{}return {...order,shipping,items:(lines??[]).filter(line=>line.order_id===row.id).map(line=>({product_id:line.product_id,title:line.title,price_minor:line.price_minor,quantity:line.quantity}))};});
+    }else output[name]=rows;
+  }));
+  return {...output,next};
 }

@@ -23,3 +23,14 @@ body:has(#shop-root)>.legalFooter,body:has(#shop-root)>.siteFooterHelp{display:n
 .shopRow p,.shopRow p.edTextPlaceholder{color:var(--text)}
 
 .shopOrderSummary{width:100%;grid-template-columns:1fr auto;font:500 14px/1.4 var(--body)}.shopOrderSummary :is(dt,dd){min-height:20px}.shopOrderSummary dd{text-align:right}.shopOrderSummary .edTextPlaceholder{color:var(--text)}
+
+.shopProductForm{width:min(350px,100%)}
+.shopProductForm :is(input,select),.shopImagePicker{border:0;box-shadow:inset 0 0 0 1px var(--border);padding:12px;background:var(--panel);color:var(--text);font:400 16px/1.5 var(--body);height:48px;border-radius:4px;width:100%}
+.shopProductForm input::placeholder{color:var(--text);opacity:1}
+.shopProductForm label>span:first-child{min-height:20px}
+.shopFileControl{display:block;width:100%}.shopProductForm input[hidden]{display:none}.shopImagePicker{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shopTabs [aria-selected=true]{border-bottom:0;padding-bottom:11px;position:relative}.shopTabs [aria-selected=true]::after{content:"";position:absolute;bottom:0;left:calc(50% - 12px);width:24px;height:3px;border-radius:2px;background:var(--accent)}
+.shopActions{display:flex;flex-wrap:wrap;gap:16px}.shopStudioRows .shopRowText{width:100%;flex:none}
+
+.shopDeliveryContent{display:flex;flex-direction:column;gap:24px;padding-top:24px;font:500 14px/1.4 var(--body);overflow-wrap:anywhere}.shopDeliveryContent address{font-style:normal}.shopDelivery summary{list-style:none;cursor:pointer}.shopDelivery summary::-webkit-details-marker{display:none}
+.shopRefundForm label{display:flex;flex-direction:column;gap:16px;font:500 14px/1.4 var(--body)}.shopRefundForm input{width:200px;height:48px;border:0;border-radius:4px;box-shadow:inset 0 0 0 1px var(--border);padding:12px;background:var(--panel);color:var(--text);font:400 16px/1.5 var(--body)}.shopRefundForm input::placeholder{color:var(--text);opacity:1}

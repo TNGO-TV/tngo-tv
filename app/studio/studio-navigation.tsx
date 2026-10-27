@@ -7,6 +7,7 @@ import "./studio-navigation.css";
 const areas = [
   { label: "Overview", href: "/studio", paths: [] },
   { label: "Templates", href: "/studio/templates", paths: ["templates"] },
+  { label: "Merchandise", href: "/studio/merchandise", paths: ["merchandise"] },
   { label: "Commerce", href: "/studio/commerce", paths: ["commerce"] },
   { label: "Homepage", href: "/studio/homepage", paths: ["homepage"] },
   { label: "News", href: "/studio/news", paths: ["news", "calendar"] },

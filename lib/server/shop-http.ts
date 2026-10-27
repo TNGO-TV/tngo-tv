@@ -4,7 +4,7 @@ import { getCustomerContext } from './customer-context';
 import { requireSameOrigin } from './request';
 import { requireStudioOwner } from './studio';
 import { JsonBodyError, readJsonBody } from './json-body';
-import { readImageInfo } from '../domain/news-image';
+import { sanitiseFlareWebp } from '../domain/social';
 import { sha256Hex } from './crypto';
 import { accountRequestScope, accountScopeMatches } from './account-scope';
 import { ShopError, shopCatalogue, shopProduct, shopCart, saveShopCart, shopOrders, shopOrder, shopStudio, shopWriteLimit, saveShopProduct, type ShopProduct } from './shop';
@@ -21,7 +21,7 @@ export async function shopRoute(request:Request,parts:string[]) {
    const row=await db.prepare("SELECT image_key FROM shop_products WHERE id=? AND status='published'").bind(parts[1]).first<{image_key:string|null}>();
    if(!row?.image_key)throw new ShopError('SHOP_NOT_FOUND',404);
    const object=await env.BUCKET.get(row.image_key);if(!object)throw new ShopError('SHOP_NOT_FOUND',404);
-   return new Response(object.body,{headers:{'content-type':object.httpMetadata?.contentType??'image/jpeg','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
+   return new Response(object.body,{headers:{'content-type':object.httpMetadata?.contentType??'image/jpeg','cache-control':'public, max-age=0, must-revalidate','x-content-type-options':'nosniff'}});
   }
   const user=getCustomerContext()?.user;
   if(!user)return json({error:'SIGN_IN_REQUIRED'},401);
@@ -30,7 +30,7 @@ export async function shopRoute(request:Request,parts:string[]) {
   const account=user.accountUserId;
   if(parts[0]==='studio'){
    const auth=await requireStudioOwner(request,{sameOrigin:write});if(auth.response)return auth.response;
-   if(request.method==='GET' && path==='studio')return json({scope:await accountRequestScope(account),...await shopStudio(db)});
+   if(request.method==='GET' && path==='studio')return json({scope:await accountRequestScope(account),...await shopStudio(db,new URL(request.url).searchParams.get('tab')??'',new URL(request.url).searchParams.get('after')??'')});
    if(request.method==='POST' && path==='studio/products')return json(await saveShopProduct(await record(request),db),201);
    if(request.method==='POST' && path==='studio/refunds'){
     const body=await record(request);if(typeof body.orderId!=='string')throw new ShopError('SHOP_INPUT_INVALID');
@@ -44,11 +44,11 @@ export async function shopRoute(request:Request,parts:string[]) {
     const reader=request.body.getReader(),chunks:Uint8Array[]=[];let size=0;
     try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>8*1024*1024){await reader.cancel();throw new ShopError('SHOP_IMAGE_TOO_LARGE',413);}chunks.push(value);}}finally{reader.releaseLock();}
     const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
-    const info=readImageInfo(bytes);if(!info || info.width<1080 || info.height<1350 || info.width*5!==info.height*4)throw new ShopError('SHOP_IMAGE_4_5_REQUIRED');
+    let image;try{image=sanitiseFlareWebp(bytes);}catch{throw new ShopError('SHOP_IMAGE_4_5_REQUIRED');}if(image.width<1080||image.height<1350)throw new ShopError('SHOP_IMAGE_4_5_REQUIRED');if(request.headers.get('x-tngo-product-version')!==String(product.version))throw new ShopError('SHOP_PRODUCT_CHANGED',409);
     const key=`shop/products/${product.id}/${crypto.randomUUID()}`;
-    await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:info.type}});
+    await env.BUCKET.put(key,image.bytes,{httpMetadata:{contentType:'image/webp'}});
     const saved=await db.prepare('UPDATE shop_products SET image_key=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? RETURNING id').bind(key,product.id,product.version).first();
-    if(!saved)throw new ShopError('SHOP_PRODUCT_CHANGED',409);
+    if(!saved){await env.BUCKET.delete(key);throw new ShopError('SHOP_PRODUCT_CHANGED',409);}
     return json({saved:true});
    }
   }

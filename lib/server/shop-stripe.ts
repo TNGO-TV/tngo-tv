@@ -99,13 +99,16 @@ export async function fulfilShopPaymentEvent(event: ShopEvent, payloadHash: stri
       refunded_minor=MAX(refunded_minor,?),disputed=MAX(disputed,?),
       status=CASE WHEN MAX(disputed,?)=1 THEN 'disputed' WHEN MAX(refunded_minor,?)=amount_minor THEN 'refunded' WHEN MAX(refunded_minor,?)>0 THEN 'partially_refunded' ELSE 'paid' END,updated_at=CURRENT_TIMESTAMP
       WHERE id=? AND inventory_released=0`).bind(session?.id??null,intent.id,charge.id,refunded,disputed,disputed,refunded,refunded,order.id));
-    if(event.type.startsWith('refund.') && object.status==='succeeded'){
-      const rid=providerId(object.id,'re');
-      const refund=rid?await retrieveStripeTestObject<ProviderObject>(`/v1/refunds/${rid}`):null;
-      if(!refund || refund.id!==rid || refund.payment_intent!==intent.id || refund.charge!==charge.id || refund.currency!=='usd' || refund.status!=='succeeded') throw new ShopError('SHOP_PAYMENT_INVALID',409);
-      const amount=shopInteger(refund.amount,1,refunded);
-      commands.push(db.prepare('INSERT OR IGNORE INTO shop_credits(stripe_refund_id,order_id,amount_minor,currency) VALUES(?,?,?,\'USD\')').bind(rid,order.id,amount));
-      commands.push(db.prepare("UPDATE shop_refund_requests SET status='succeeded',stripe_refund_id=? WHERE order_id=? AND (stripe_refund_id=? OR id=?)").bind(rid,order.id,rid,metadata(refund).shop_refund_request_id??''));
+    commands.push(...await shopRefundEvidence(event,order,intent,charge,refunded,db));
+    if(session){
+      const collected=session.collected_information as ProviderObject|undefined;
+      const shipping=collected?.shipping_details??session.shipping_details;
+      if(shipping&&typeof shipping==='object'){
+        const source=shipping as ProviderObject, address=source.address as ProviderObject|undefined, customer=session.customer_details as ProviderObject|undefined;
+        const clean=(value:unknown)=>typeof value==='string'?value.slice(0,300):'';
+        const delivery={name:clean(source.name),address:Object.fromEntries(['line1','line2','city','state','postal_code','country'].map(key=>[key,clean(address?.[key])])),email:clean(customer?.email),phone:clean(customer?.phone)};
+        commands.push(db.prepare('UPDATE shop_orders SET shipping_json=? WHERE id=? AND inventory_released=0').bind(JSON.stringify(delivery),order.id));
+      }
     }
   }else if(session?.status==='expired' && session.payment_status==='unpaid'){
     commands.push(db.prepare("UPDATE shop_orders SET status='expired',inventory_released=1,stripe_session_id=COALESCE(stripe_session_id,?),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('creating','open') AND inventory_released=0").bind(session.id,order.id));
@@ -130,4 +133,34 @@ export async function requestShopRefund(orderId: string, amount: unknown, reques
   // Provider initiation records the request; signed webhooks alone alter orders/credits.
   await db.prepare('UPDATE shop_refund_requests SET stripe_refund_id=? WHERE id=?').bind(id,requestId).run();
   return {requested:true};
+}
+
+/** Reconcile authoritative refund objects even when Checkout completion arrives last. */
+async function shopRefundEvidence(event:ShopEvent,order:ShopOrder,intent:ProviderObject,charge:ProviderObject,refunded:number,db:ShopDatabase){
+ const refunds:ProviderObject[]=[], commands:D1PreparedStatement[]=[];
+ if(event.type.startsWith('refund.')){
+  const id=providerId(event.dataObject.id,'re');if(!id)throw new ShopError('SHOP_PAYMENT_INVALID',409);
+  refunds.push(await retrieveStripeTestObject<ProviderObject>(`/v1/refunds/${id}`));
+ }else if(refunded>0){
+  let after='';
+  for(let page=0;page<10;page++){
+   const result=await retrieveStripeTestObject<ProviderObject>(`/v1/refunds?charge=${encodeURIComponent(String(charge.id))}&limit=100${after?`&starting_after=${encodeURIComponent(after)}`:''}`);
+   if(!Array.isArray(result.data)||result.data.length>100)throw new ShopError('SHOP_PAYMENT_INVALID',409);
+   refunds.push(...result.data as ProviderObject[]);
+   if(result.has_more!==true)break;
+   const last=providerId((result.data.at(-1) as ProviderObject|undefined)?.id,'re');
+   if(!last||last===after||page===9)throw new ShopError('SHOP_PAYMENT_REQUIRES_REVIEW',409);after=last;
+  }
+ }
+ for(const refund of refunds){
+  const id=providerId(refund.id,'re');
+  if(!id||refund.payment_intent!==intent.id||refund.charge!==charge.id||refund.currency!=='usd'||!['pending','requires_action','succeeded','failed','canceled'].includes(String(refund.status)))throw new ShopError('SHOP_PAYMENT_INVALID',409);
+  const amount=shopInteger(refund.amount,1,order.amount_minor);
+  commands.push(db.prepare("UPDATE shop_refund_requests SET status=?,stripe_refund_id=? WHERE order_id=? AND amount_minor=? AND (stripe_refund_id=? OR id=?)").bind(refund.status,id,order.id,amount,id,metadata(refund).shop_refund_request_id??''));
+  if(refund.status==='succeeded'){
+   if(amount>refunded)throw new ShopError('SHOP_PAYMENT_INVALID',409);
+   commands.push(db.prepare("INSERT OR IGNORE INTO shop_credits(stripe_refund_id,order_id,amount_minor,currency) VALUES(?,?,?,'USD')").bind(id,order.id,amount));
+  }
+ }
+ return commands;
 }

@@ -750,6 +750,13 @@
       "tag": "0144_shop_d1",
       "breakpoints": true,
       "idx": 106
+    },
+    {
+      "version": "6",
+      "when": 1793100000001,
+      "tag": "0145_shop_history_indexes",
+      "breakpoints": true,
+      "idx": 107
     }
   ]
 }
