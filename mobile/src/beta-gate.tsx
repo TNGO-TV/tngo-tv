@@ -15,7 +15,7 @@ export function BetaGate({ api, signedIn, signIn, children, authScreen = false }
   if (resource.data && (!resource.data.gate || resource.data.accepted)) return <>{children}</>;
   return <View testID="beta-access-screen" style={{ padding: 20, gap: 20, alignItems: 'center' }}>
     <Mark />
-    <Action label="Request access" onPress={() => void Linking.openURL(`${TEST_SITE}/`)} />
+    <Action label="Request access" onPress={() => void Linking.openURL(`${TEST_SITE}/request-access`)} />
     {!signedIn && <Action label="Sign in" secondary onPress={signIn} />}
     {signedIn && <Action label="Check access" secondary onPress={resource.retry} />}
   </View>;
