@@ -8,7 +8,7 @@ async function hmac(key:Uint8Array,value:string){const imported=await crypto.sub
 export function sesConfigured(env:SesEnvironment){return Boolean(env.AWS_REGION&&env.AWS_ACCESS_KEY_ID&&env.AWS_SECRET_ACCESS_KEY&&env.SES_FROM_EMAIL);}
 /** AWS Signature V4; credentials remain in the server binding and never enter errors. */
 export async function sesRequest(env:SesEnvironment,path:string,body:string,method='POST',fetcher:typeof fetch=fetch,now=new Date()){
- if(!sesConfigured(env)||!/^us-(east|west)-\d$/.test(env.AWS_REGION!))throw new EmailUnavailable();
+ if(!sesConfigured(env)||!/^[a-z]{2}-[a-z]+-\d$/.test(env.AWS_REGION!))throw new EmailUnavailable();
  const region=env.AWS_REGION!,host=`email.${region}.amazonaws.com`,date=now.toISOString().replace(/[:-]|\.\d{3}/g,''),day=date.slice(0,8);
  const headers:Record<string,string>={'content-type':'application/x-www-form-urlencoded; charset=utf-8',host,'x-amz-date':date};
  if(env.AWS_SESSION_TOKEN)headers['x-amz-security-token']=env.AWS_SESSION_TOKEN;
