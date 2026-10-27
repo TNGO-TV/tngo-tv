@@ -232,7 +232,11 @@ export async function rehearseCombinedBetaMigrations() {
   assert.deepEqual(journal.entries.map(entry => entry.idx), numbered.map((_, index) => index), 'Migration indexes must be unique and contiguous');
   assert.deepEqual(journal.entries.map(entry => `${entry.tag}.sql`), numbered, 'Journal order must match numbered files exactly');
   assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
-  assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers every registered combined Beta migration');
+  const historical = journal.entries.filter(entry => Number(entry.tag.slice(0,4)) < 100);
+  assert.deepEqual(historical.slice(44).map(entry => entry.tag), additions, 'Historical combined Beta migration coverage is unchanged');
+  const nightRun = journal.entries.filter(entry => Number(entry.tag.slice(0,4)) >= 100);
+  assert.ok(nightRun.every(entry => Number(entry.tag.slice(0,4)) <= 159), 'Night-run migrations must use the assigned 0100–0159 ranges');
+  const integratedMigrations = journal.entries.slice(44).map(entry => entry.tag);
   const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));
   const fresh = new DatabaseSync(':memory:'), upgrade = new DatabaseSync(':memory:');
   try {
@@ -273,7 +277,7 @@ export async function rehearseCombinedBetaMigrations() {
     }
     return {
       scope: 'Local isolated SQLite only; no D1 connection, providers or migration deployment',
-      numberedMigrations: files.length, baselineLastMigration: 43, integratedMigrations: additions,
+      numberedMigrations: files.length, baselineLastMigration: 43, integratedMigrations,
       journalMatchesNumberedFiles: true, eachNumberedMigrationAppliedOnce: true,
       existingTablesPreserved: existingTables.length,
       existingRowsPreserved: Object.values(before).reduce((total, rows) => total + rows.length, 0),

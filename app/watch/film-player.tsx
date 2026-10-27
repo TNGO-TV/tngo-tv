@@ -276,7 +276,7 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, pro
     {phase === "loading" ? <span className="filmPlayerSpinner" role="progressbar" aria-label={title} aria-busy="true" /> : null}
     {phase === "error" ? <button type="button" className="filmPlayerRetry" onClick={retry} data-tv-focus="">Retry</button> : null}
     {phase === "ready" || (phase === "loading" && time > 0) ? <div className="filmPlayerControls">
-      <input className="filmPlayerScrubber" type="range" min={0} max={duration || 0} step={0.1} value={Math.min(time, duration || 0)}
+      <input data-tv-focus="" className="filmPlayerScrubber" type="range" min={0} max={duration || 0} step={0.1} value={Math.min(time, duration || 0)}
         aria-label="Seek" aria-valuetext={`${formatTime(time)} / ${formatTime(duration)}`} style={{ ["--progress" as string]: `${progress}%` }}
         onChange={event => { const element = video.current; if (element) element.currentTime = Number(event.currentTarget.value); }} />
       <div className="filmPlayerBar">
