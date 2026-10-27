@@ -44,3 +44,8 @@ test('TV beta gate accepts only a verified device belonging to an admitted accou
  const db={prepare:()=>({bind:(...values)=>{assert.deepEqual(values,['one@fixture.invalid','one@fixture.invalid']);queryCalls++;return {first:async()=>admitted?{allowed:1}:null};}})},request=new Request('https://tngo.tv/api/v1/playback-sessions',{method:'POST',headers:{authorization:'Bearer fixture'}});
  assert.equal((await gate.enforceBetaGate(request,db)).status,403);assert.equal(queryCalls,0);verified=true;assert.equal((await gate.enforceBetaGate(request,db)).status,403);admitted=true;assert.equal(await gate.enforceBetaGate(request,db),null);
 });
+test('beta owner boundary rejects legacy spoofed identity headers even when Clerk is disabled',async()=>{
+ let user=null,calls=0;const service=await load('lib/server/beta-auth.ts',{getCustomerContext:()=>({user}),apiError,requireStudioOwner:async()=>{calls++;return {response:forbidden()};}});
+ const request=new Request('https://tngo.tv/api/studio/beta',{headers:{'oai-authenticated-user-email':'owner@fixture.invalid'}});
+ assert.equal((await service.requireBetaOwner(request)).response.status,401);assert.equal(calls,0);user={accountUserId:'clerk:user_one',provider:'clerk'};assert.equal((await service.requireBetaOwner(request)).response.status,403);assert.equal(calls,1);
+});
