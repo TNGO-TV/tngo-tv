@@ -20,10 +20,11 @@ Native Wrangler **local** D1 applied all 107 real migrations, including additive
 [d1-runtime.json](d1-runtime.json) confirms the tables/triggers and zero seeded products.
 No remote database or live provider data was written.
 
-Browser screenshots run the actual application with an empty public catalogue API boundary.
+Browser screenshots run the actual application against its migrated local D1, without catalogue interception.
 At 390/1440/1920: no overflow, page errors or account-only requests while signed out.
 The local environment has Clerk disabled, so its existing header fallback says “My account”;
 production Clerk navigation remains responsible for the actual account state.
+The actual public API returns 200 with an empty catalogue; see [public-api-runtime.json](public-api-runtime.json).
 These captures do not claim authenticated or live Stripe acceptance.
 
 The new D1/HTTP tests cover server-price snapshots, account isolation, stock reservations,
