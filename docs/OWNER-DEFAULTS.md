@@ -19,7 +19,11 @@ note it in the PR description. Do not stop to ask.
   frame at the exact shape (16:9, 9:16, 4:5, banner 2560×1440, phone banner 1080×1920) with only its
   size in small type, e.g. "16:9 · 1920×1080". No fake titles, no test names, no stock or brand art
   forced into the wrong shape. Real brand media only where it is already the right shape.
-- **Live site (tngotv.com / tngo.tv):** rows with no real items are hidden. Real items only.
+- **Beta (owner, 26 Oct):** 1000 real invitees, so there must be no hint of a demo. Invitees see a clean branded empty tile (dark panel + small TNGO mark, exact shape, no size label) where content is missing. Figma size labels and upload controls appear only to the owner/staff in edit mode. No demo pages, no test/sample content, no "test mode" text.
+- **Site (owner, 25 Oct):** the site matches Figma, placeholders included. Any slot without real content
+  shows the same Figma placeholder (exact shape + size label). That lets the owner walk the site and
+  create the copy, images and design ideas in place. Never hide an empty section; never fill it with
+  fake content.
 - Brand tiles/banners: a still from the brand's own film only when the film is that shape;
   otherwise a placeholder container in Figma and the brand's logo on a dark tile on the site,
   until the brand supplies a 2560×1440 banner.

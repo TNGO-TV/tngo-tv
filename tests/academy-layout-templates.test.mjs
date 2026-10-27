@@ -3,7 +3,7 @@ async function load(file,deps={}){const source=await readFile(new URL('../'+file
 class InputError extends Error{constructor(code,message,status){super(message);this.code=code;this.status=status;}}
 test('Academy categories and banner publication use owned assets, explicit approval and stale-write protection',async()=>{
  const raw=new DatabaseSync(':memory:');try{for(const f of (await readdir(new URL('../drizzle',import.meta.url))).filter(f=>f.endsWith('.sql')).sort())raw.exec(await readFile(new URL('../drizzle/'+f,import.meta.url),'utf8'));
- const domain=await load('lib/domain/academy-layout.ts');assert.deepEqual(domain.academySubjects.map(s=>s.name),['Firearms 101','Range Day','Competition Shooting','Gunsmith','Skills']);assert.equal(domain.academyBannerSlots.length,7);
+ const domain=await load('lib/domain/academy-layout.ts');assert.deepEqual(domain.academySubjects.map(s=>s.name),['Firearms 101','Skills and Training','Gunsmith','Sport Shooting','Advanced Skills']);assert.equal(domain.academyBannerSlots.length,7);
  // A fresh DB without seeded owner organizations needs its own isolated fixture.
  raw.prepare("INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')").run();
  const assetId='asset_partner_'+'a'.repeat(32);raw.prepare("INSERT INTO media_assets(id,organization_id,kind,status,filename,mime_type,storage_key,created_by) VALUES(?,'org_tngo','partner_banner_image','ready','banner.png','image/png','test/banner','owner')").run(assetId);

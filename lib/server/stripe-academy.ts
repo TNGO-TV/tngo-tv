@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { applyStripeAdaptivePricing } from "./commerce-currency";
 
 const STRIPE_API_ORIGIN = "https://api.stripe.com";
 const STRIPE_REQUEST_TIMEOUT_MS = 15_000;
@@ -290,6 +291,7 @@ export async function createStripeTestCheckoutSession(
     "payment_intent_data[metadata][academy_course_id]": courseId,
     "payment_intent_data[metadata][academy_account_user_id]": accountUserId,
   });
+  applyStripeAdaptivePricing(body);
 
   const result = await stripeRequest<StripeCheckoutSessionEnvelope>(
     "/v1/checkout/sessions",

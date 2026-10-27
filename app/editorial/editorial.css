@@ -1,0 +1,551 @@
+/* Foundations typography and native device layouts; light surfaces use the existing paper/ink tokens. */
+.edPage {
+  --ed-paper: var(--paper);
+  --ed-ink: var(--ink);
+  --ed-muted: var(--raised);
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  font-family: var(--body);
+  min-height: 50vh;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.edPage * {
+  box-sizing: border-box;
+}
+.edPage h1,
+.edPage h2,
+.edPage h3,
+.edPage p {
+  margin: 0;
+}
+.edPage a {
+  color: inherit;
+  text-decoration: none;
+}
+.edPage a:focus-visible,
+.edHeader a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.edPage h1 {
+  font-size: 48px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+.edPage h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.edPage h3 {
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.edSection {
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.edHeader {
+  height: 88px;
+  background: var(--deep);
+  color: var(--text);
+  display: flex;
+  gap: 48px;
+  align-items: center;
+  padding: 0 64px;
+  font: 600 15px/1.2 var(--body);
+}
+.edHeader a {
+  color: inherit;
+  text-decoration: none;
+}
+.edWordmark {
+  display: block;
+  flex: none;
+  width: 80px;
+  height: 60px;
+}
+.edWordmark img {
+  width: 80px;
+  height: 60px;
+  object-fit: contain;
+}
+.edHeader > nav {
+  display: flex;
+  gap: 32px;
+  flex: 1;
+}
+.edHeader > nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 11px;
+  color: var(--muted);
+}
+.edHeader > nav a[aria-current] {
+  color: var(--text);
+}
+.edHeader > nav a:after {
+  content: "";
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+}
+.edHeader > nav a[aria-current]:after {
+  background: var(--accent);
+}
+.edSearch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.edAccount {
+  display: flex;
+  gap: 16px;
+}
+.edButton,
+.edPage .edButton {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--deep);
+  text-decoration: none;
+  font: 700 15px/1.2 var(--body);
+}
+.edAccount .edButton {
+  padding: 9px 16px;
+  white-space: nowrap;
+}
+.edOutline,
+.edPage .edOutline {
+  background: transparent;
+  border: 1.5px solid currentColor;
+  color: inherit;
+}
+.edRowHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.edRowHead > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.edRowHead > a {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.edGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.edCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.edCard h3,
+.edTwoLines {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  max-height: 2.5em;
+}
+.edMedia {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.edMedia img,
+.edMedia video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.edMeta {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ed-muted);
+}
+.edLabel {
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.edFooter {
+  display: block;
+  background: var(--deep);
+  color: var(--muted);
+  padding: 80px 64px;
+  font: 600 15px/1.4 var(--body);
+}
+.edFooter nav {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.edFooter a {
+  color: inherit;
+  text-decoration: none;
+}
+.edTabs {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.edTabs a {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 8px 0;
+}
+.edTabs a[aria-current]:after {
+  content: "";
+  display: block;
+  height: 3px;
+  width: 24px;
+  margin: 8px auto 0;
+  background: var(--accent);
+}
+.edSponsor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.edSponsor a {
+  background: var(--deep);
+  border-radius: 4px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+}
+.edSponsor img {
+  display: block;
+  width: auto;
+  height: 20px;
+}
+.edEmpty {
+  min-height: 40vh;
+}
+.edArticle {
+  gap: 24px;
+}
+.edBody {
+  max-width: 900px;
+  min-height: 280px;
+  line-height: 1.7;
+}
+.edBody p {
+  margin: 0 0 20px;
+}
+.edBody h2,
+.edBody h3 {
+  margin: 28px 0 16px;
+}
+.edBody a {
+  text-decoration: underline;
+}
+.edArticleFilm {
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+.edArticleFilm .wxPlayStage {
+  height: 100%;
+}
+.edRelated {
+  padding-top: 80px;
+}
+.edArticleLinks {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.edPortrait .edMedia {
+  aspect-ratio: 9/16;
+}
+.edFlares .edMedia {
+  aspect-ratio: 4/5;
+}
+.edHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (min-width: 1600px) {
+  .edSection {
+    padding-inline: 80px;
+  }
+  .edFooter {
+    padding-inline: 80px;
+  }
+}
+@media (max-width: 700px) {
+  /* Foundations/News phone gutters stay 40/20; Homepage 56/20 is scoped in home-approved.css */
+  .edSection {
+    padding: 40px 20px;
+  }
+  .edHeader {
+    height: 64px;
+    padding: 0 20px;
+    gap: 16px;
+    justify-content: space-between;
+  }
+  .edWordmark,
+  .edWordmark img {
+    width: 53px;
+    height: 40px;
+  }
+  .edHeader > nav,
+  .edAccount {
+    display: none;
+  }
+  .edHeader .edSearch {
+    margin-left: auto;
+  }
+  .edFooter {
+    padding: 24px 20px;
+    height: 68px;
+    box-sizing: border-box;
+  }
+  .edFooter nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    height: 100%;
+  }
+  .edPage h1 {
+    font-size: 32px;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
+  .edGrid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 24px;
+    scrollbar-width: none;
+  }
+  .edGrid > .edCard {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+  .edRowHead > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .edBody {
+    min-height: 280px;
+  }
+  .edArticleLinks {
+    flex-direction: column;
+  }
+  .edRelated {
+    padding-top: 40px;
+  }
+}
+.edNewsLead {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.edNewsLead.edSolo {
+  grid-template-columns: 1fr;
+}
+.edNewsLatest {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+.edNewsCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+.edNewsLatest .edNewsCard > a {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.edNewsLatest h3 {
+  font-size: 18px;
+}
+.edNewsLatest .edNewsCopy {
+  margin: 0;
+  gap: 8px;
+}
+.edNewsCategory {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.edNewsCategory + .edNewsCategory {
+  margin-top: 8px;
+}
+@media (max-width: 700px) {
+  .edNewsLead {
+    grid-template-columns: 1fr;
+  }
+  .edNewsLatest .edNewsCard > a {
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .edNewsLatest {
+    gap: 16px;
+  }
+  .edNewsLatest h3 {
+    font-size: 18px;
+  }
+}
+.edBottom {
+  display: none;
+}
+@media (max-width: 700px) {
+  /* TNGO TV Figma 78:560 Bottom bar / Phone — 390×76 */
+  .edBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 76px;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 20px;
+    box-sizing: border-box;
+    background: var(--deep);
+    color: var(--muted);
+    font: 500 12px/1.4 var(--body);
+  }
+  .edBottom a {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .edBottom a[aria-current] {
+    color: var(--accent);
+  }
+}
+/* Player geometry stays inside the explicitly shaped editorial media slot. */
+.edPage .wxPlayer {
+  width: 100%;
+}
+.edPage .wxPlayer video {
+  object-fit: fill;
+}
+.edPage .edMedia .wxPlayer {
+  height: 100%;
+}
+.edPage .edMedia .wxPlayStage {
+  height: 100%;
+}
+.edPage h1,
+.edBody,
+.edBody a,
+.edBody p,
+.edBody li {
+  overflow-wrap: anywhere;
+}
+.edPage .edButton {
+  color: var(--deep);
+}
+.edPage .edButton.edOutline {
+  color: inherit;
+}
+.edHeader .edButton {
+  color: var(--deep);
+}
+.edHeader .edButton.edOutline {
+  color: var(--text);
+}
+.edGrid:has(> .edCard:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.edGrid:has(> .edCard:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.edHomeAcademy:has(> .edCard:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.edHomeAcademy:has(> .edCard:nth-child(4):last-child) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.edFooter a:focus-visible,
+.edBottom a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.edTabs {
+  flex-direction: row;
+}
+.edPage > nav.edTabs {
+  padding-block: 24px;
+}
+.edNewsLatest .edNewsCard > a:not(:has(.edMedia)) {
+  display: block;
+}
+@media (min-width: 701px) {
+  .edNewsLatest .edNewsCard > a {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .edHeader {
+    gap: 24px;
+    padding-inline: 40px;
+  }
+  .edHeader > nav,
+  .edAccount {
+    display: none;
+  }
+  .edSearch {
+    margin-left: auto;
+  }
+}
+.edArticlePage > .edSection {
+  padding: 80px;
+}
+@media (max-width: 700px) {
+  .edArticlePage > .edSection {
+    padding: 20px;
+  }
+}

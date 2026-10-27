@@ -325,11 +325,12 @@ function projectPublishedBrand({ channel, snapshot }: {
   const art = (slot: string) => snapshot.artwork.find(a => a.slot === slot)!;
   const logoSlot = (slot: string) => snapshot.artwork.some(a => a.slot === slot) ? slot : "logo_on_light";
   const url = (slot: string) => `/api/v1/${kind === "business" ? "business" : kind === "creator" ? "creator" : "brand"}-artwork/${encodeURIComponent(channel.slug)}/${slot}`;
+  const logoUrl = (slot: string) => url(slot) + (kind === "manufacturer" ? `?v=${encodeURIComponent(`${art(slot).id}:${art(slot).version}`)}` : "");
   return {
     id: channel.id, slug: channel.slug, name: snapshot.name, description: snapshot.draft.description, websiteUrl: snapshot.draft.websiteUrl, updates: snapshot.draft.updates, ...(kind === "business" ? { services: snapshot.draft.services ?? [] } : {}), userExperienceVideoIds: snapshot.draft.userExperienceVideoIds, verificationStatus: "verified" as const, publishingStatus: "active" as const, relationshipDisclosure: snapshot.disclosures.filter(d => d.kind !== "official_channel_authorship").map(d => d.text).join(" "), officialChannelDisclosure: snapshot.disclosures.find(d => d.kind === "official_channel_authorship")!.text, channelPath: `/${kind === "business" ? "businesses" : kind === "creator" ? "creators" : "brands"}/${channel.slug}`, hero: {
       image: url("channel_hero"), mobileImage: url("channel_hero_mobile"), alt: art("channel_hero").alt, position: "center"
     }, logo: {
-      hero: url("logo_on_light"), card: url("logo_on_light"), compact: url(logoSlot("compact_mark")), alt: art("logo_on_light").alt, surface: "light" as const
+      hero: logoUrl(kind === "manufacturer" ? logoSlot("logo_on_dark") : "logo_on_light"), card: logoUrl("logo_on_light"), compact: logoUrl(logoSlot("compact_mark")), alt: art("logo_on_light").alt, surface: "light" as const
     }, contact: {
       officialUrl: snapshot.draft.officialContactUrl, recipients: snapshot.draft.recipients
     }
@@ -364,11 +365,12 @@ export async function getPublishedBrandArtwork(slug: string, slot: string, kind:
   const art = resolved.snapshot.artwork.find(a => a.slot === slot);
   if (!art)
     return null;
-  return getD1().prepare(`SELECT a.channel_id AS channelId,m.storage_key AS storageKey,m.mime_type AS mimeType,m.byte_size AS byteSize,m.sha256 FROM channel_artwork_public_versions a JOIN media_assets m ON m.id=a.asset_id AND m.organization_id=a.organization_id WHERE a.organization_id='org_tngo' AND a.channel_id=? AND a.id=? AND a.asset_id=? AND a.version=? AND a.status='approved' AND m.status='ready' AND m.kind='channel_artwork' AND m.archive_provider='r2_owned'`).bind(resolved.channel.id, art.id, art.assetId, art.version).first<{
+  const asset = await getD1().prepare(`SELECT a.channel_id AS channelId,m.storage_key AS storageKey,m.mime_type AS mimeType,m.byte_size AS byteSize,m.sha256 FROM channel_artwork_public_versions a JOIN media_assets m ON m.id=a.asset_id AND m.organization_id=a.organization_id WHERE a.organization_id='org_tngo' AND a.channel_id=? AND a.id=? AND a.asset_id=? AND a.version=? AND a.status='approved' AND m.status='ready' AND m.kind='channel_artwork' AND m.archive_provider='r2_owned'`).bind(resolved.channel.id, art.id, art.assetId, art.version).first<{
     channelId: string;
     storageKey: string;
     mimeType: string;
     byteSize: number;
     sha256: string;
   }>();
+  return asset ? { ...asset, version: `${art.id}:${art.version}` } : null;
 }

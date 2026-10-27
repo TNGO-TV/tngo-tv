@@ -1,90 +1,67 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { PublicWatchFilm } from "../../lib/server/public-watch-film";
 
-/**
- * Watch layout blocks (brief: Figma "06 Watch & Player"). Layout only: titles, brand names and
- * marks are neutral placeholder slots; real names travel only as accessible labels.
- * Sizes: films 16:9, Stories 9:16, Flares 4:5; media always fill the tile (no letterbox).
- */
 export type TileKind = "film" | "story" | "flare";
-export type BrandChip = { slug: string; name: string };
-export type BrandGroup = { slug: string; name: string; films: PublicWatchFilm[]; stories: PublicWatchFilm[] };
+export type WatchTile = { id: string; title: string; channelName: string; href: string; image: string; kind: TileKind; responsive?: boolean };
 
-/** Two-line title area (title line + short second line); one line for compact heads. */
-export function Bars({ lines = 2, size = "tile" }: { lines?: 1 | 2; size?: "tile" | "head" | "hero" }) {
-  return <span className={`wxBars wxBars-${size}`} aria-hidden="true">
-    {size === "hero" ? <i className="wxBar wxBarKicker" /> : null}
-    <i className="wxBar wxBarMain" />
-    {lines === 2 ? <i className="wxBar wxBarSecond" /> : null}
-  </span>;
-}
+/** Desktop Figma 82:13101 / 82:13581 visible columns. CSS still collapses on tablet/phone. */
+export const PLACECARD_COUNTS = { film: 3, story: 5, flare: 4 } as const;
+export const PLACECARD_SIZE: Record<TileKind, string> = {
+  film: "16:9 · 1920×1080",
+  story: "9:16 · 1080×1920",
+  flare: "4:5 · 1080×1350",
+};
+export const headingKind = { Films: "film", Stories: "story", Flares: "flare" } as const;
 
-export function PlayPill() {
-  return <span className="wxPlay" aria-hidden="true"><i />Play</span>;
-}
-
-export function Tile({ kind, href, label }: { kind: TileKind; href: string; label: string }) {
-  return <Link className={`wxTile wxTile-${kind}`} href={href} aria-label={label} data-tv-focus="">
-    <span className={`wxMedia wxMedia-${kind}`}><PlayPill /></span>
-    <Bars />
+/** Foundations Tile, with reviewed content replacing Figma's size/title slots. */
+export function Tile({ item, priority = false }: { item: WatchTile; priority?: boolean }) {
+  const sizes = item.kind === "story" ? "(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 30vw, 20vw" : "(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 45vw, 33vw";
+  return <Link prefetch={false} className={`wxTile wxTile-${item.kind}`} href={item.href} aria-label={`${item.title}, ${item.channelName}`} data-tv-focus="">
+    <span className={`wxMedia wxMedia-${item.kind}`}>
+      <span className={`wxBadge wxBadge-${item.kind === "flare" ? "image" : "video"}`} aria-hidden="true">{item.kind === "flare" ? "IMAGE" : "▶ VIDEO"}</span>
+      <img src={item.image} srcSet={item.responsive ? [400, 800, 1280].map(width => `${item.image}&width=${width} ${width}w`).join(", ") : undefined}
+        sizes={item.responsive ? sizes : undefined} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />
+    </span>
+    <strong className="wxTitle">{item.title}</strong><span className="wxMeta">{item.channelName}</span>
   </Link>;
 }
 
-function Chevron({ href, label }: { href: string; label: string }) {
-  return <Link className="wxMore" href={href} aria-label={label} data-tv-focus="">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-  </Link>;
+/** Grey Figma placecard — infrastructure placeholder, not brand media or invented copy. */
+export function PlaceTile({ kind }: { kind: TileKind }) {
+  return <div className={`wxTile wxTile-${kind} wxTile-placecard`} data-placecard="true" aria-hidden="true">
+    <span className={`wxMedia wxMedia-${kind}`}>
+      <span className={`wxBadge wxBadge-${kind === "flare" ? "image" : "video"}`}>{kind === "flare" ? "IMAGE" : "▶ VIDEO"}</span>
+      <span className="wxPlaceSize">{PLACECARD_SIZE[kind]}</span>
+    </span>
+    <strong className="wxTitle">Title</strong><span className="wxMeta">Label</span>
+  </div>;
 }
 
-const filmHref = (film: PublicWatchFilm) => `/watch/films/${encodeURIComponent(film.id)}`;
-const tileLabel = (film: PublicWatchFilm) => `${film.title}, ${film.channelName}`;
+export function filmTile(film: PublicWatchFilm): WatchTile | null {
+  if (!film.thumbnailPath) return null;
+  return { id: film.id, title: film.title, channelName: film.channelName, href: `/watch/films/${encodeURIComponent(film.id)}`,
+    image: film.thumbnailPath, kind: film.shortForm ? "story" : "film", responsive: true };
+}
 
-/** A horizontal rail of tiles. Films and Stories may share a rail; each keeps its own size. */
-export function Rail({ id, films, stories = [] }: { id?: string; films: PublicWatchFilm[]; stories?: PublicWatchFilm[] }) {
-  if (!films.length && !stories.length) return null;
-  return <ul className="wxRail" id={id}>
-    {films.map(film => <li key={film.id}><Tile kind="film" href={filmHref(film)} label={tileLabel(film)} /></li>)}
-    {stories.map(story => <li key={story.id}><Tile kind="story" href={filmHref(story)} label={tileLabel(story)} /></li>)}
+export function Rail({ id, films = [], items, kind, priority = false }: {
+  id?: string; films?: PublicWatchFilm[]; items?: WatchTile[]; kind?: TileKind; priority?: boolean;
+}) {
+  const tiles = items ?? films.map(filmTile).filter((item): item is WatchTile => item !== null);
+  const railKind = kind ?? tiles[0]?.kind ?? "film";
+  if (!tiles.length) {
+    return <ul className={`wxRail wxRail-${railKind}`} id={id} data-placecards="true">
+      {Array.from({ length: PLACECARD_COUNTS[railKind] }, (_, index) => <li key={`placecard-${railKind}-${index}`}><PlaceTile kind={railKind} /></li>)}
+    </ul>;
+  }
+  return <ul className={`wxRail wxRail-${railKind}`} id={id}>
+    {tiles.slice(0, 12).map((item, index) => <li key={item.id}><Tile item={item} priority={priority && index === 0} /></li>)}
   </ul>;
 }
 
-/** One-word section heading ("Films", "Stories") with an icon-only more link. */
-export function Section({ heading, more, children }: { heading: "Films" | "Stories"; more?: string; children: React.ReactNode }) {
-  return <section className="wxSection" aria-label={heading}>
-    <div className="wxHead"><h2>{heading}</h2>{more ? <Chevron href={more} label={heading} /> : null}</div>
+export function Section({ heading, more, children }: { heading: "Films" | "Stories" | "Flares"; more?: string; children: ReactNode }) {
+  return <section className="wxSection" id={`watch-${heading.toLowerCase()}`} aria-label={heading}>
+    <div className="wxHead"><h2>{heading}</h2>{more ? <Link prefetch={false} className="wxMore" href={more} aria-label={`More ${heading.toLowerCase()}`} data-tv-focus="">More</Link> : null}</div>
     {children}
   </section>;
-}
-
-/** A brand block: mark slot + name bar, then only that brand's films and Stories. */
-export function BrandBlock({ group }: { group: BrandGroup }) {
-  const href = `/watch?channel=${encodeURIComponent(group.slug)}`;
-  return <section className="wxBrand" aria-label={group.name}>
-    <div className="wxHead">
-      <Link className="wxBrandHead" href={href} aria-label={group.name} data-tv-focus=""><span className="wxMark" aria-hidden="true" /><Bars lines={1} size="head" /></Link>
-      <Chevron href={href} label={group.name} />
-    </div>
-    <Rail films={group.films} stories={group.stories} />
-  </section>;
-}
-
-/** Brand filter: "All" plus one placeholder chip per brand (name as label). */
-export function Chips({ chips, selected }: { chips: BrandChip[]; selected: string | null }) {
-  return <nav className="wxChips" aria-label="Brands">
-    <Link href="/watch" aria-current={selected ? undefined : "page"} data-tv-focus="">All</Link>
-    {chips.map(chip => <Link key={chip.slug} className="wxChipBar" href={`/watch?channel=${encodeURIComponent(chip.slug)}`} aria-label={chip.name}
-      aria-current={chip.slug === selected ? "page" : undefined} data-tv-focus=""><i aria-hidden="true" /></Link>)}
-  </nav>;
-}
-
-/** Groups films and Stories per brand (catalogue order, first brand first). Brands never mix. */
-export function groupByBrand(channels: BrandChip[], films: PublicWatchFilm[], stories: PublicWatchFilm[], firstSlug?: string | null): BrandGroup[] {
-  const order = [...channels];
-  for (const item of [...films, ...stories]) if (!order.some(channel => channel.slug === item.channelSlug)) order.push({ slug: item.channelSlug, name: item.channelName });
-  if (firstSlug) order.sort((a, b) => Number(b.slug === firstSlug) - Number(a.slug === firstSlug));
-  return order.map(channel => ({
-    slug: channel.slug, name: channel.name,
-    films: films.filter(film => film.channelSlug === channel.slug),
-    stories: stories.filter(story => story.channelSlug === channel.slug),
-  })).filter(group => group.films.length || group.stories.length);
 }

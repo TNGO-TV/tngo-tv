@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { FrameFooter } from "../frame-footer";
-import { listNewsArticles, listNewsBySeries } from "../../lib/server/news";
-import { NEWS_DEFAULT_IMAGE, NEWS_SERIES, isIndexableNewsPath } from "../../lib/domain/news";
-import { NEWS_ROW_CARDS, NewsIndexView } from "./news-ui";
+import { EditorialFooter } from "../editorial/public-shell";
+import { homepageNewsFeed } from "../../lib/server/home-news";
+import { listCalendarEvents } from "../../lib/server/calendar";
+import { CalendarSection } from "../calendar/calendar-ui";
+import { NEWS_SECTIONS, isIndexableNewsPath } from "../../lib/domain/news";
+import { NewsIndexSection } from "./news-index";
 
 export const dynamic = "force-dynamic";
 
@@ -12,21 +14,41 @@ export async function generateMetadata(): Promise<Metadata> {
   const index = isIndexableNewsPath(host, "/news");
   return {
     title: "News | TNGO TV",
-    alternates: { canonical: "https://tngo.tv/news", types: { "application/rss+xml": "https://tngo.tv/news/rss.xml" } },
-    openGraph: { title: "TNGO News", url: "https://tngo.tv/news", type: "website", images: [{ url: NEWS_DEFAULT_IMAGE, width: 1920, height: 1080 }] },
+    alternates: {
+      canonical: "https://tngo.tv/news",
+      types: { "application/rss+xml": "https://tngo.tv/news/rss.xml" },
+    },
+    openGraph: {
+      title: "TNGO News",
+      url: "https://tngo.tv/news",
+      type: "website",
+    },
     robots: { index, follow: index, googleBot: { index, follow: index } },
   };
 }
 
-/** News index: the newest Approved story as the lead, then one row per series with that series' newest stories (the lead included, so every series row is complete). Unavailable data shows empty tiles. */
+/** /news keeps Figma section structure with empty media tiles when a series has no stories. */
 export default async function NewsIndexPage() {
-  const lead = (await listNewsArticles({ limit: 1 }).catch(() => []))[0] ?? null;
-  const rows = await listNewsBySeries(NEWS_ROW_CARDS)
-    .catch(() => NEWS_SERIES.map(series => ({ series, articles: [] })));
+  const [feed, events] = await Promise.all([
+    homepageNewsFeed(true),
+    listCalendarEvents({ upcoming: true, limit: 5 }).catch(() => []),
+  ]);
   return (
     <>
-      <NewsIndexView lead={lead} rows={rows} />
-      <div className="nwFoot"><FrameFooter /></div>
+      <main className="edPage">
+        <nav className="edSection edTabs" aria-label="News sections">
+          {NEWS_SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`}>
+              {s.title}
+            </a>
+          ))}
+          <a href="#sporting-calendar">Sporting calendar</a>
+        </nav>
+        <h1 className="edHidden">News</h1>
+        <NewsIndexSection feed={feed} />
+        <CalendarSection events={events} placecards />
+      </main>
+      <EditorialFooter />
     </>
   );
 }

@@ -30,33 +30,29 @@ const academyPages = [
   "../app/academy/course-paywall.tsx", "../app/academy/checkout/[orderId]/status.tsx", "../app/academy/course-preview/structure-preview.tsx",
 ];
 
-test("public Academy pages are built from media tiles with no default channel", async () => {
-  const [layout, academy, channel, media, domain, ...channelRoutes] = await Promise.all([
-    read("../app/academy/layout.tsx"),
-    read("../app/academy/page.tsx"),
-    read("../app/academy/_ui/channel-page.tsx"),
-    read("../app/academy/_ui/media.tsx"),
-    read("../lib/domain/academy-layout.ts"),
-    ...["firearms-101", "range-day", "competition-shooting", "gunsmith", "skills"].map((slug) => read(`../app/academy/${slug}/page.tsx`)),
-  ]);
-  assert.match(layout, /<AgeGateBoundary \/>/);
-  assert.match(layout, /<SiteHeader \/>/);
-  assert.match(layout, /<AcademyNav \/>/);
-  assert.match(academy, /listPublishedAcademyCourses\(\)\.catch/);
-  assert.match(academy, /academyChannels\.map/);
-  assert.match(academy, /href="\/academy\/teach">Teach on TNGO</);
-  assert.match(academy, /<MediaRow kind="story" count=\{6\} \/>/);
-  assert.match(academy, /<MediaRow kind="flare" count=\{5\} \/>/);
-  assert.doesNotMatch(academy, /courses\.length > 0 &&/, "rows stay visible when there are no courses");
-  assert.match(channel, /academyChannelBySlug\(/);
+test("Academy catalogues use published inventory and the five approved channels", async () => {
+  const routes = ["firearms-101", "skills-and-training", "gunsmith", "sport-shooting", "advanced-skills"];
+  const home = await read("../app/academy/page.tsx");
+  const channel = await read("../app/academy/_ui/channel-page.tsx");
+  const catalogue = await read("../app/academy/_ui/catalogue.tsx");
+  const media = await read("../app/academy/_ui/media.tsx");
+  for (const slug of routes) assert.match(await read(`../app/academy/${slug}/page.tsx`), new RegExp(`slug="${slug}"`));
+  assert.match(home + channel, /listPublishedAcademyCourses/);
+  assert.doesNotMatch(home + channel, /MediaRow/);
+  assert.match(catalogue, /academyChannels\.filter/);
   assert.match(channel, /if \(!channel\) notFound\(\)/);
-  assert.match(channel, /listPublishedAcademyCourses\(channel\.slug\)/);
-  assert.match(channel, /<CourseFilmRow courses=\{courses\} min=\{8\} grid \/>/);
-  assert.match(media, /<EmptyTiles count=\{min - courses\.length\} \/>/);
-  assert.match(media, /src=\{course\.coverUrl\}/);
-  channelRoutes.forEach((route, index) => assert.match(route, new RegExp(`slug="${["firearms-101", "range-day", "competition-shooting", "gunsmith", "skills"][index]}"`)));
-  assert.match(domain, /"Firearms 101"[\s\S]*"Range Day"[\s\S]*"Competition Shooting"[\s\S]*"Gunsmith"[\s\S]*"Skills"/);
-  assert.doesNotMatch([academy, channel, media].join("\n"), /subject=|isSelected|defaultChannel|firearms-101/);
+  assert.doesNotMatch(home, /CoursePlaceholder/);
+  assert.doesNotMatch(channel, /CoursePlaceholder/);
+  assert.doesNotMatch(catalogue, /CoursePlaceholder/);
+  // Empty catalogue must stay walkable: channel tiles + placecard slots, never collapse to a blank stub.
+  assert.match(catalogue, /ChannelTiles|academy-channels/);
+  assert.match(catalogue, /EmptyTiles/);
+  assert.doesNotMatch(catalogue, /if \(!items\.length\) return null/);
+  assert.match(media, /acPlacecard/);
+  assert.match(media, /className=\{\`taMedia\$\{ratio\}\`\}/);
+  assert.match(media, /acPlacecard/);
+  assert.match(await read("../lib/domain/academy-catalogue.ts"), /ACADEMY_HOME_PLACECARDS = 3/);
+  assert.match(await read("../lib/domain/academy-catalogue.ts"), /ACADEMY_CHANNEL_PLACECARDS = 9/);
 });
 
 test("Academy media tiles use the TNGO sizes and fill their frame", async () => {
@@ -64,7 +60,7 @@ test("Academy media tiles use the TNGO sizes and fill their frame", async () => 
   assert.match(css, /\.taMedia\{aspect-ratio:16\/9;/);
   assert.match(css, /\.taMedia\.isStory\{aspect-ratio:9\/16\}/);
   assert.match(css, /\.taMedia\.isFlare\{aspect-ratio:4\/5\}/);
-  assert.match(css, /\.taMedia img\{[^}]*object-fit:cover/);
+  assert.match(css, /\.taMedia img\{[^}]*object-fit:contain/);
   assert.match(css, /-webkit-line-clamp:2/);
 });
 
@@ -72,14 +68,14 @@ test("Academy pages carry no old explanatory or empty-state copy", async () => {
   const source = (await Promise.all(academyPages.map(read))).join("\n").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
   for (const banned of [
     /What do you want to learn/i, /learning library is empty/i, /No courses yet/i, /temporarily unavailable/i, /Return to my library/,
-    /View course details/, /UP NEXT/, /COURSE SETUP/, /coming soon/i, /no commerce/i, /placeholder/i, /this page/i, /in preparation/i,
-    /<h2[^>]*>Channels</, /<h2[^>]*>Courses</, /ABOUT THIS COURSE/, /COURSE ACCESS/, /LEARNER COURSE/, /COURSE INSTRUCTOR/, /TEACHING ON TNGO\?/,
+    /View course details/, /UP NEXT/, /COURSE SETUP/, /coming soon/i, /no commerce/i, /this page/i, /in preparation/i,
+    /ABOUT THIS COURSE/, /COURSE ACCESS/, /LEARNER COURSE/, /COURSE INSTRUCTOR/, /TEACHING ON TNGO\?/,
   ]) assert.doesNotMatch(source, banned);
   for (const fabricated of ["The four universal safety rules", "Know your pistol", "Northline M2", "Jane Doe", "John Doe", "Lorem ipsum"]) {
     assert.doesNotMatch(source, new RegExp(fabricated, "i"));
   }
   assert.doesNotMatch(source, /const\s+(?:courses|instructors|ratings)\s*=\s*\[/);
-  assert.doesNotMatch(source, /\bratings?\b|\bstars?\b/i);
+  assert.match(await read("../app/academy/courses/[slug]/page.tsx"), /course\.reviews && course\.reviews\.length > 0/);
 });
 
 test("course detail is published-data-driven and exposes locked lesson state honestly", async () => {
@@ -90,7 +86,7 @@ test("course detail is published-data-driven and exposes locked lesson state hon
   assert.match(detail, /\[\.\.\.module\.lessons\]\.sort/);
   assert.match(detail, /access \? "Open" : course\.accessModel === "free" \? "Join" : "Unlock"/);
   assert.match(detail, /: "#course-access"/);
-  assert.match(detail, /<Media src=\{course\.coverUrl\} \/>/);
+  assert.match(detail, /className="acBuyCard"/);
   assert.doesNotMatch(detail, /<video|<audio|autoPlay|autoplay|youtube|vimeo/i);
 });
 
@@ -100,8 +96,8 @@ test("learner library requires identity and shows only account-backed enrollment
   assert.match(library, /requireCustomerUser\("\/academy\/library"\)/);
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
   assert.match(library, /course\.progressPercent/);
-  assert.match(library, /role="progressbar"/);
-  assert.match(library, /<EmptyTiles count=\{4 - courses\.length\} \/>/);
+  assert.match(library, /progress=\{course\.progressPercent\}/);
+  assert.doesNotMatch(library, /EmptyTiles/);
 });
 
 test("Academy keeps marketing disclosures and imagery provenance explicit", async () => {

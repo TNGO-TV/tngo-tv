@@ -532,3 +532,11 @@ test("merchandise and booking return paths retain known destinations without ope
  for(const path of ["/shop//evil.test","/shop/../../api/private","/shop/orders/../../api/private","/shop/other","/shop/creator/../unknown","/shop/orders/a/b"])
   assert.equal(paths.safeAccountReturnTo(path),"/account");
 });
+
+
+test("merged Watch and Social return paths preserve both destinations and reject lookalikes", () => {
+  for (const path of ["/watch", "/watch/film", "/social", "/social/profile?tab=flares"])
+    assert.equal(paths.safeAccountReturnTo(path), path);
+  for (const path of ["/watch-evil", "/social-evil", "//evil.test/social", "https://evil.test/watch", "/social/../../api/private"])
+    assert.equal(paths.safeAccountReturnTo(path), "/account");
+});

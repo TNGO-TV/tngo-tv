@@ -5,7 +5,7 @@ import { load } from "./helpers/studios-fixture.mjs";
 
 const valid = {
   name: "Sam Range", email: "Sam@Example.com", phone: "+1 555 0100", country: "United States",
-  channels: ["skills", "range-day"], experience: "Twelve years running range safety days.",
+  channels: ["advanced-skills", "skills-and-training"], experience: "Twelve years running range safety days.",
   credentials: "", certificationLinks: "https://example.com/cert", sampleVideoUrl: "https://example.com/video",
   socialLinks: "https://example.com/a https://example.com/b", agreed: "on",
 };
@@ -67,8 +67,8 @@ async function fixture(odoo = {}) {
 
 test("Academy channels are the owner's five, in order, with no default", async () => {
   const domain = await load("lib/domain/academy-layout.ts");
-  assert.deepEqual(domain.academyChannels.map((c) => c.slug), ["firearms-101", "range-day", "competition-shooting", "gunsmith", "skills"]);
-  assert.equal(domain.academyChannelBySlug("range-days"), null);
+  assert.deepEqual(domain.academyChannels.map((c) => c.slug), ["firearms-101", "skills-and-training", "gunsmith", "sport-shooting", "advanced-skills"]);
+  for (const removed of ["academy", "range-day", "competition-shooting", "skills", "specialist-courses"]) assert.equal(domain.academyChannelBySlug(removed), null);
   assert.equal(domain.academyChannelPath("gunsmith"), "/academy/gunsmith");
 });
 
@@ -83,7 +83,7 @@ test("instructor sign-up creates an Odoo Instructors lead and returns a signed l
   assert.equal(leads.size, 1);
   const lead = [...leads.values()][0];
   assert.equal(lead.email, "sam@example.com");
-  assert.deepEqual(lead.channels, ["range-day", "skills"]);
+  assert.deepEqual(lead.channels, ["skills-and-training", "advanced-skills"]);
 
   for (const [field, patch] of [["channels", { channels: ["reloading"] }], ["agreed", { agreed: "" }], ["email", { email: "nope" }], ["sampleVideoUrl", { sampleVideoUrl: "javascript:alert(1)" }]]) {
     await assert.rejects(() => service.createInstructorApplication({ ...valid, ...patch }, [], null), (e) => e.field === field);
@@ -112,7 +112,7 @@ test("onboarding updates the Odoo lead via lead token and keeps payouts as a tes
   await assert.rejects(() => service.submitInstructorOnboarding("clerk:user_1", "sam@example.com", {}), (e) => e.field === "displayName" || e.field === "channels");
   const created = await service.createInstructorApplication(valid, [], null);
   const result = await service.submitInstructorOnboarding("clerk:user_1", "sam@example.com", {
-    displayName: "Sam Range", bio: "Range officer and instructor.", channel: "skills", courseTitle: "Range basics",
+    displayName: "Sam Range", bio: "Range officer and instructor.", channel: "advanced-skills", courseTitle: "Range basics",
     courseOutline: "Safety, setup and drills.", modules: ["Safety", "Setup", ""], payoutCountry: "US", payoutAccountHolder: "Sam Range",
     leadToken: created.leadToken,
   });
@@ -121,7 +121,7 @@ test("onboarding updates the Odoo lead via lead token and keeps payouts as a tes
   assert.equal(result.leadId, created.leadId);
   assert.equal(result.stageName, "Instructor Fit Review");
   await assert.rejects(() => service.submitInstructorOnboarding("clerk:user_2", "other@example.com", {
-    displayName: "Other", bio: "Someone else entirely.", channel: "skills", courseTitle: "Other", courseOutline: "Other outline text.",
+    displayName: "Other", bio: "Someone else entirely.", channel: "advanced-skills", courseTitle: "Other", courseOutline: "Other outline text.",
   }), (e) => e.field === "application");
 });
 

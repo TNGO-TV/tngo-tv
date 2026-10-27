@@ -15,12 +15,27 @@ async function load(file,deps={}) {
  try{return await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);}finally{delete globalThis[key];}
 }
 const hooks={useEffect:React.useEffect,useState:React.useState,useRef:React.useRef,useCallback:React.useCallback,useMemo:React.useMemo};
+test('public shell omits disabled account runtime and keeps configured children inside its provider',async()=>{
+ const Enabled=React.createContext(false);let enabled=false,calls=0;
+ const Probe=({label})=>React.createElement('span',null,`${label}:${React.useContext(Enabled)}`);
+ const {default:Root}=await load('app/layout.tsx',{
+  env:{},clerkConfiguration:()=>({enabled,publishableKey:'pk_test_fixture'}),
+  CustomerSession:({publishableKey,children})=>{calls++;assert.equal(publishableKey,'pk_test_fixture');return React.createElement(Enabled.Provider,{value:true},children);},
+  PolicyFooter:()=>React.createElement(Probe,{label:'footer'}),AppLifecycle:()=>null,SiteAnalytics:()=>null,
+ });
+ const render=()=>renderToStaticMarkup(React.createElement(Root,null,React.createElement(Probe,{label:'page'})));
+ assert.match(render(),/page:false.*footer:false/);assert.equal(calls,0);
+ enabled=true;assert.match(render(),/page:true.*footer:true/);assert.equal(calls,1);
+});
 const {HomeMediaPlayer}=await load('app/home-media-player.tsx',hooks);
 const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');
 const videoLibrary=await load('lib/domain/brand-video-library.ts');
 const {selectPublicGalleryImages}=await load('lib/domain/public-image-gallery.ts');
 const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
-const {BrandPage}=await load('app/manufacturers/brand-page.tsx');
+const brandPresentation=await load('lib/domain/brand-presentation.ts');
+const {BrandCarousel}=await load('app/brands/brand-carousel.tsx',hooks);
+const {ChannelPage}=await load('app/channels/channel-page.tsx',{ChannelRow:()=>null,ChannelFlares:()=>null,ChannelPlay:()=>null,BrandFollow:()=>React.createElement('button',null,'Follow')});
+const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{...brandPresentation,ChannelPage,getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
 const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
 const homeMedia=await load('lib/domain/home-media.ts');
@@ -31,93 +46,128 @@ const cardWheel=await load('app/home-sections/card-wheel.tsx',{...hooks,...homeM
 const {MediaRow}=await load('app/home-sections/media-rows.tsx',{...homeMedia});
 const {SponsorLockup}=await load('app/home-sections/sponsor-lockup.tsx');
 const {HomeFeatures}=await load('app/home-sections/home-features.tsx',{...hooks,HOME_BRANDS:homeMedia.HOME_BRANDS,PlayIcon:cardWheel.PlayIcon,usePrefersReducedMotion:cardWheel.usePrefersReducedMotion,SponsorLockup});
-const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,Link:NextLink,SponsorLockup});
+const homeEditorial=await load('lib/domain/home-editorial.ts');
+const RowHeading=({title,href,children})=>React.createElement('header',null,React.createElement('h2',null,title),children,React.createElement('a',{href},'More'));
+const placecard=await load('app/home-sections/placecard.tsx',{FilmPlayer:()=>null});
+const {HomeNewsSection}=await load('app/home-sections/home-news-section.tsx',{...homeNews,...placecard,Link:NextLink,SponsorLockup,RowHeading});
+const calendarDomain=await load('lib/domain/calendar.ts');
+const {CalendarSection}=await load('app/calendar/calendar-ui.tsx',{...placecard,...calendarDomain,Link:NextLink,RowHeading,CalendarMonthFocus:()=>null});
 const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...hooks,...homeMedia});
 const {FeaturedEvents}=await load('app/home-sections/featured-events.tsx',{...featuredEvents,SHOTBONUS_SPONSOR:homeNews.SHOTBONUS_SPONSOR,SponsorLockup});
-const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,FeaturedEvents,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
+const academyLayout=await load('lib/domain/academy-layout.ts');
+const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,CardWheel:cardWheel.CardWheel,MediaRow,HomeFeatures,HomeNewsSection,useHomeCatalog,FeaturedEvents,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
 const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null,upcomingFeaturedEvents:featuredEvents.upcomingFeaturedEvents};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 const watchRows=await load('app/watch/watch-ui.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
+const {DeferredFlares}=await load('app/watch/deferred-flares.tsx',{...hooks,...watchRows});
 const {FilmPlayer}=await load('app/watch/film-player.tsx',hooks);
 const watchCalls=[];
-const listedFilm={id:'official_film_1',title:'Approved landscape film',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',shortForm:false,description:'',disclosure:'Official fixture channel'};
-async function watch(channels,query,failed=false,{films=[],stories=[],filmsFailed=false}={}){const {default:Page}=await load('app/watch/page.tsx',{Link:({children,...props})=>React.createElement('a',props,children),WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,FilmPlayer,...watchRows,
- getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated service failure');return channels;},
- listPublicWatchFilms:async options=>{watchCalls.push(options);if(filmsFailed)throw Error('Isolated list failure');return films.filter(f=>!options.channelSlug||f.channelSlug===options.channelSlug);},
- getPublicShortFormPage:async slug=>({items:stories.filter(f=>!slug||f.channelSlug===slug),next:null})});return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));}
-const placeholderCopy=/Published film|16:9|9:16|Official channel|Official film|coming soon|preview|disclaimer|Loading|This channel|Choose another/i;
-// Visible text only: tags removed, and screen-reader-only headings (class srOnly) dropped.
-const visible=html=>html.replace(/<h1[^>]*class="srOnly"[^>]*>[^<]*<\/h1>/g,' ').replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ');
-const words=html=>visible(html).split(/\s+/).filter(Boolean);
-const WATCH_ALLOWED=new Set(['Films','Stories','All','Play','Retry']);
-const pof={slug:'pof-usa',name:'POF USA',channelPath:'/brands/pof-usa',officialChannelDisclosure:'x',hero:{image:'/brands/pof/hero.webp',position:'center'}};
+const listedFilm={id:'official_film_1',title:'Approved landscape film',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',thumbnailPath:'/api/v1/watch/official_film_1/thumbnail?v=1',shortForm:false,description:'',disclosure:'Official fixture channel'};
+async function watch(channels,query,failed=false,{films=[],stories=[],filmsFailed=false,flares=[],deferFlares=false}={}) {
+ const {default:Page}=await load('app/watch/page.tsx',{Link:NextLink,WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,DeferredFlares,...watchRows,
+ watchCatalogue:async slug=>{watchCalls.push({channelSlug:slug});return {films:films.filter(f=>!slug||f.channelSlug===slug),stories:stories.filter(f=>!slug||f.channelSlug===slug),flares,deferFlares,channelSlug:slug,failed:failed||filmsFailed};}});
+ return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));
+}
+const visible=html=>html.replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ');
+const pof={slug:'pof-usa',name:'POF USA'};
 const pofFilm={...listedFilm,id:'pof_film',title:'POF approved film',channelSlug:'pof-usa',channelName:'POF USA'};
 const stories=[{...listedFilm,id:'hardy_story',title:'Hardy story',shortForm:true},{...pofFilm,id:'pof_story',title:'POF story',shortForm:true}];
-
-test('Watch renders no copy: only Films, Stories, All, Play and Retry are visible',async()=>{
- for(const [channels,query,failed,data] of [[[channel,pof],undefined,false,{films:[pofFilm,listedFilm],stories}],[[channel,pof],'pof-usa',false,{films:[pofFilm],stories}],[[],undefined,true,{}],[[channel],undefined,false,{filmsFailed:true}],[[],undefined,false,{}]]){
-  const html=await watch(channels,query,failed,data);
-  const extra=words(html).filter(word=>!WATCH_ALLOWED.has(word));
-  assert.deepEqual(extra,[],`unexpected visible text on /watch: ${extra.join(' ')}`);
-  assert.doesNotMatch(html,/<img|poster=/,'placeholders only: no photos');
- }
+test('Watch empty catalogue keeps Figma Films|Stories|Flares placecards (not hide-empty stubs)',async()=>{
+ const html=await watch([]);
+ assert.match(html,/<h1>Watch<\/h1>/);assert.match(html,/aria-label="Watch formats"/);
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
+ assert.match(html,/aria-label="Films"/);assert.match(html,/aria-label="Stories"/);assert.match(html,/aria-label="Flares"/);
+ assert.match(html,/data-placecards="true"/);assert.match(html,/data-placecard="true"/);
+ assert.match(html,/16:9 · 1920×1080/);assert.match(html,/9:16 · 1080×1920/);assert.match(html,/4:5 · 1080×1350/);
+ assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,3);
+ assert.equal((html.match(/class="wxMedia wxMedia-story"/g)||[]).length,5);
+ assert.equal((html.match(/class="wxMedia wxMedia-flare"/g)||[]).length,4);
+ assert.match(html,/wxBadge-video/);assert.match(html,/▶ VIDEO/);
+ assert.match(html,/wxBadge-image/);assert.match(html,/>IMAGE</);
+ assert.match(html,/<strong class="wxTitle">Title<\/strong>/);assert.match(html,/<span class="wxMeta">Label<\/span>/);
+ assert.doesNotMatch(html,/wxBars|Carbon Hunter|<video/);
 });
-test('Watch selected channel filters rows to that brand and marks its chip',async()=>{
- watchCalls.length=0;
- const html=await watch([channel],'hardy-rifles',false,{films:[listedFilm]});
- assert.match(html,/href="\/watch\?channel=hardy-rifles" aria-label="Hardy Rifles" aria-current="page"/);assert.equal(watchCalls.at(-1).channelSlug,'hardy-rifles');
- assert.match(html,/href="\/watch\/films\/official_film_1" aria-label="Approved landscape film, Hardy Rifles"/);assert.match(html,/<h1 class="srOnly">Approved landscape film<\/h1>/);
-});
-test('Watch catalogue outage keeps the featured film and offers one Retry preserving selection',async()=>{
- const html=await watch([],'hardy-rifles',true);assert.match(html,/href="\/watch"[^>]*>Retry<\/a>/);assert.match(html,/aria-label="Carbon Hunter"/);
- const listFailure=await watch([channel],'hardy-rifles',false,{filmsFailed:true});assert.match(listFailure,/href="\/watch\?channel=hardy-rifles"[^>]*>Retry<\/a>/);
-});
-test('Watch unknown channel falls back to all films; empty catalogue keeps the explicit Carbon Hunter clip',async()=>{
- const missing=await watch([channel],'not-a-channel');assert.match(missing,/href="\/watch" aria-current="page"/);assert.doesNotMatch(visible(missing),placeholderCopy);
- const empty=await watch([]);assert.match(empty,/aria-label="Carbon Hunter"/);assert.doesNotMatch(empty,/wxRail/);
-});
-test('Watch rows: 16:9 film tiles and 9:16 story tiles from real data, titles as two-line bars',async()=>{
- const html=await watch([channel],undefined,false,{films:[listedFilm,{...listedFilm,id:'official_film_2',title:'Second approved film'}],stories:[stories[0]]});
- assert.equal((html.match(/id="watch-films"/g)||[]).length,1);const filmsRow=html.split('id="watch-films"')[1].split('</ul>')[0];assert.equal((filmsRow.match(/class="wxMedia wxMedia-film"/g)||[]).length,2);
- const storiesRow=html.split('id="watch-stories"')[1].split('</ul>')[0];assert.equal((storiesRow.match(/class="wxMedia wxMedia-story"/g)||[]).length,1);
- assert.equal((html.match(/class="wxBars wxBars-tile"/g)||[]).length,(html.match(/class="wxTile /g)||[]).length,'every tile has a title-bar area');assert.equal((html.match(/class="wxBar wxBarSecond"/g)||[]).length,(html.match(/class="wxTile /g)||[]).length,'two lines');
- assert.match(html,/aria-label="Second approved film, Hardy Rifles"/);assert.match(html,/href="\/watch\/short-form\?channel=hardy-rifles"/);
- const none=await watch([channel]);assert.doesNotMatch(none,/wxMedia-story/);
-});
-test('Watch never mixes brands: each brand block holds only its own films and Stories',async()=>{
+test('Watch combines reviewed brands and creators into separate format rows',async()=>{
  const html=await watch([channel,pof],undefined,false,{films:[pofFilm,listedFilm],stories});
- const sections=html.split('<section class="wx').slice(1).map(part=>part.split('</section>')[0]);
- // lead brand: preview block + Films + Stories; then one block per other brand.
- assert.equal(sections.length,4);
- for(const part of sections.slice(0,3))assert.doesNotMatch(part,/hardy_story|official_film_1/,'lead POF sections hold no Hardy items');
- assert.match(sections[0],/^Brand" aria-label="POF USA"/,'featured brand first');assert.match(sections[0],/pof_film/);assert.match(sections[0],/pof_story/);
- assert.match(sections[3],/^Brand" aria-label="Hardy Rifles"/);assert.match(sections[3],/hardy_story/);assert.match(sections[3],/official_film_1/);assert.doesNotMatch(sections[3],/pof_/);
- const one=await watch([channel,pof],'pof-usa',false,{films:[pofFilm,listedFilm],stories});
- assert.doesNotMatch(one,/hardy_story|official_film_1/);assert.match(one,/pof_story/);
+ assert.match(html,/POF approved film/);assert.match(html,/Approved landscape film/);
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
+ assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,2);
+ assert.equal((html.match(/class="wxMedia wxMedia-story"/g)||[]).length,2);
+ assert.equal((html.match(/class="wxMedia wxMedia-flare"/g)||[]).length,4);
+ assert.match(html,/data-placecards="true"/);
+ assert.doesNotMatch(html,/wxBars|wxMark|Carbon Hunter/);
 });
-test('Homepage renders the supplied public edition and preserves the explicit outage fallback',async()=>{
- const published=structuredClone(domain.defaultHomepage);Object.assign(published.sections.find(s=>s.id==='brands').image,{src:'/editorial/isolated-published.webp',alt:'Isolated published artwork'});
- for(const failed of [false,true]){const {default:Home}=await load('app/page.tsx',{...homeServer,defaultHomepage:domain.defaultHomepage,publicHomepage:async()=>{if(failed)throw Error('Unavailable');return published;},HomepageView});const html=renderToStaticMarkup(await Home());assert.equal(html.includes('/editorial/isolated-published.webp'),!failed);assert.match(html,/Featured Events/);assert.doesNotMatch(html,/Carbon Hunter/);}
+test('Watch failed catalogue keeps Figma placecards with channel More links and no lime Retry',async()=>{
+ const html=await watch([],'hardy-rifles',true);
+ assert.doesNotMatch(html,/>Retry</);
+ assert.doesNotMatch(html,/Carbon Hunter/);
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
+ assert.match(html,/data-placecards="true"/);
+ assert.match(html,/href="\/watch\?channel=hardy-rifles&amp;tab=films#watch-films"/);
 });
-test('Homepage News renders sized empty 16:9 tiles in the owner order without copy or the section explainer',()=>{
- const content=structuredClone(domain.defaultHomepage);const news=content.sections.find(s=>s.id==='news');news.text='Isolated section explainer';
- const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));
- assert.ok(html.includes('id="news"'));assert.ok(!html.includes('Isolated section explainer'));
- assert.doesNotMatch(html,/Stories will appear here|will appear here when announced|coming soon|in preparation|in development/i);
- assert.ok((html.match(/homeNewsTile is-lead isEmpty/g)??[]).length===1);assert.equal((html.match(/homeNewsTile is-side isEmpty/g)??[]).length,homeNews.HOME_NEWS_SIDE_COUNT);assert.ok((html.match(/homeNewsTile is-row isEmpty/g)??[]).length>=4*homeNews.HOME_NEWS_ROW_SIZE);
- const order=['news-sport','news-monday-muse','news-industry-watch','news-brand-spotlight'].map(id=>html.indexOf(`id="${id}"`));
- assert.ok(order.every((at,i)=>at>html.indexOf('homeNewsLeadRow')&&(i===0||at>order[i-1])),'lead, then TNGO Sport News, Monday MUSE, Industry Watch, Brand Spotlight');
- assert.match(html,/TNGO Sport News/);assert.match(html,/href="\/news"/);assert.ok(!html.includes('ISSF'));
+test('Watch SSR constructs two rows and only an empty viewport anchor for the deferred third row',async()=>{
+ const html=await watch([channel],undefined,false,{films:[listedFilm],stories,deferFlares:true});
+ assert.equal((html.match(/class="wxSection"/g)||[]).length,2);
+ assert.match(html,/<div id="watch-flares" class="wxDeferredRow"><\/div>/);
+ assert.doesNotMatch(html,/wxMedia-flare|aria-label="Flares"|\/api\/v1\/watch\/flares|brand_flares/);
 });
-test('Homepage wheel, Features and sponsor lockups follow Home v3.1',()=>{
- const content=structuredClone(domain.defaultHomepage);
- const html=renderToStaticMarkup(React.createElement(HomepageView,{content}));
- assert.match(html,/role="tablist" aria-label="Featured"/);for(const tab of ['Films','Stories','Flares','Brands'])assert.match(html,new RegExp(`role="tab"[^>]*>${tab}<`));
- const features=['brands','academy','creators','events'].map(id=>html.indexOf(`id="feature-${id}"`));assert.ok(features.every((at,i)=>at>-1&&(i===0||at>features[i-1])));
- for(const brand of ['POF USA','Hardy Rifles','Archon Firearms','Grayboe'])assert.match(html,new RegExp(brand));
- const sponsors=html.match(/rel="sponsored noopener"[^>]*><img src="\/sponsors\/shotbonus\/shotbonus-lockup\.png" alt="ShotBonus\.com"/g)??[];assert.equal(sponsors.length,2,'TNGO Sport News row and Featured Events strip');
- const strip=html.indexOf('id="featured-events"');assert.ok(strip>features[3]&&strip<html.indexOf('id="news"'),'Featured Events sits between Features and News');
- assert.doesNotMatch(html.slice(features[0],strip),/shotbonus-lockup/,'no lockup inside the Features blocks');
+test('Watch filter and tiles use real approved titles and permanent links',async()=>{
+ const html=await watch([channel,pof],'pof-usa',false,{films:[pofFilm,listedFilm],stories});
+ assert.doesNotMatch(html,/href="\/watch\/films\/(?:hardy_story|official_film_1)"/);assert.match(html,/pof_story/);
+ assert.match(html,/href="\/watch\/films\/pof_film"/);
+ assert.match(html,/<strong class="wxTitle">POF approved film/);
+ assert.match(html,/wxBadge-video/);assert.match(html,/▶ VIDEO/);
+});
+test('Watch Flare tiles use IMAGE badges; film and story tiles use VIDEO',async()=>{
+ const flare={id:'flare1',title:'Approved flare',channelName:'POF USA',href:'/brands/pof-usa#flare-flare1',image:'/api/v1/channels/pof-usa/flares/flare1/image?v=1',kind:'flare',responsive:true};
+ const html=await watch([pof],'pof-usa',false,{films:[pofFilm],stories:[stories[1]],flares:[flare]});
+ assert.match(html,/wxBadge-video/);assert.match(html,/▶ VIDEO/);
+ assert.match(html,/wxBadge-image/);assert.match(html,/>IMAGE</);
+ assert.match(html,/wxMedia-flare/);
+});
+test('Homepage empty database keeps every section with Figma placecard counts and the dark hero',()=>{
+ const html=renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage}));
+ assert.match(html,/edHomeHero/);
+ for(const id of ['about','channels','how-it-works','flares-app','news','sporting-calendar','opportunities','academy']){
+  assert.match(html,new RegExp(`id="${id}"`));
+ }
+ assert.equal((html.match(/data-placecard="true"/g)??[]).length>=20,true,'expected structure placecards');
+ assert.equal((html.match(/id="channels"[\s\S]*?<article class="edCard"/g)??[]).length,1);
+ assert.equal((html.match(/id="channels"[\s\S]*?id="how-it-works"/)[0].match(/<article class="edCard"/g)??[]).length,4);
+ assert.equal((html.match(/edHomeFormat-/g)??[]).length,3);
+ assert.equal((html.match(/edOpportunity/g)??[]).length,3);
+ assert.equal((html.match(/id="academy"[\s\S]*?edJoin/)[0].match(/class="edCard"/g)??[]).length,5);
+ assert.equal((html.match(/id="news"[\s\S]*?id="sporting-calendar"/)[0].match(/edNewsPlacecard/g)??[]).length,1+4+3+3+3);
+ assert.equal((html.match(/id="sporting-calendar"[\s\S]*?id="opportunities"/)[0].match(/edEventRowPlacecard/g)??[]).length>=5,true);
+ assert.match(html,/Join TNGO/);assert.doesNotMatch(html,/isEmpty|homeWheel|Headline|Placeholder|TNGO Test/i);
+});
+test('Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections',()=>{
+ const item={slot:'channel-brands',image:'/approved.webp',muxPlaybackId:null,width:1920,height:1080,title:'',alt:'Brand',href:'',published:1};
+ const render=media=>renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage,media}));
+ assert.match(render([item]),/id="channels"/);assert.match(render([item]),/approved.webp/);
+ assert.match(render([{...item,published:0}]),/id="channels"/);
+ assert.doesNotMatch(render([{...item,published:0}]),/approved.webp/);
+ assert.doesNotMatch(render([{...item,width:1000}]),/approved.webp/);
+});
+test('Homepage download slots retain their identity when optional icon or store links are absent',async()=>{
+ const media=(slot,extra={})=>({slot,image:'/unit-only-media.png',muxPlaybackId:null,width:slot==='app-screen'?390:slot==='app-icon'?100:300,height:slot==='app-screen'?844:100,title:'',alt:'',href:'/download',published:1,...extra});
+ const cases=[
+  ['missing icon',[media('app-store'),media('google-play')],['app-store','google-play']],
+  ['icon without href',[media('app-icon',{href:''}),media('app-store'),media('google-play')],['app-store','google-play']],
+  ['unpublished icon',[media('app-icon',{published:0}),media('app-store')],['app-store']],
+  ['only App Store',[media('app-store')],['app-store']],
+  ['only Google Play',[media('google-play')],['google-play']],
+  ['all slots',[media('app-icon'),media('app-store'),media('google-play')],['app-icon','app-store','google-play']],
+  ['only icon',[media('app-icon')],['app-icon']],
+ ];
+ for(const [name,badges,expected] of cases){
+  const html=renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage,media:[media('app-screen'),...badges]}));
+  assert.deepEqual([...html.matchAll(/<a\b[^>]*data-slot="([^"]+)"/g)].map(match=>match[1]),expected,name);
+ }
+ const css=await readFile(new URL('../app/home-sections/home-approved.css',import.meta.url),'utf8');
+ assert.doesNotMatch(css,/\.edAppBadges[^{}]*:first-child/,'optional media must never inherit geometry from DOM position');
+ assert.match(css,/\.edAppBadges\s*>\s*a\[data-slot="app-icon"\]\s*\{\s*width:\s*64px/);
+ assert.match(css,/\.edAppBadges\s*>\s*a\[data-slot="app-icon"\]\s+\.edMedia\s*\{\s*aspect-ratio:\s*1\s*;/);
 });
 
 const Link = ({children,...props}) => React.createElement('a',props,children);
@@ -278,35 +328,37 @@ test('Escape closes Explore first and then the mobile menu, restoring the corres
 const {DiscoveryFilter} = await load('app/discovery-filter.tsx',hooks);
 const {launchManufacturerChannels,launchManufacturerById} = await load('lib/domain/manufacturer-channels.ts');
 async function directory(channels,failed=false) {
- const {default:Page}=await load('app/brands/page.tsx',{Link,DiscoveryFilter,getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
+ const {default:Page}=await load('app/brands/page.tsx',{...brandPresentation,BrandCarousel,getBrandMedia:async()=>({tiles:[],stills:[]}),getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
  return renderToStaticMarkup(await Page());
 }
-test('Brand directory outage offers retry without suggesting an unsuccessful search',async()=>{
- const html=await directory([],true);
- assert.match(html,/Brand channels could not load/);
- assert.match(html,/href="\/brands">Retry directory/);
- assert.doesNotMatch(html,/No matches|Clear search|No published brand channels|type="search"/);
+test('Brand directory outage propagates to recovery instead of claiming no brands exist',async()=>{
+ await assert.rejects(directory([],true),/Isolated outage/);
 });
-test('Brand directory empty catalogue offers Watch without unusable search controls',async()=>{
+test('Brand directory empty catalogue hides empty sections and invented explanatory copy',async()=>{
  const html=await directory([]);
- assert.match(html,/No published brand channels are available/);
- assert.match(html,/href="\/watch">Return to Watch/);
- assert.doesNotMatch(html,/No matches|Clear search|Retry directory|type="search"/);
+ assert.match(html,/>Brands<\/h1>/);
+ assert.doesNotMatch(html,/<section|type="search"|No published|placeholder/);
 });
-test('Brand directory populated catalogue retains searchable brand names and destinations',async()=>{
+test('Brand directory includes every signed brand destination and its real logo',async()=>{
  const html=await directory(launchManufacturerChannels);
- assert.match(html,/type="search"/);
- for(const brand of launchManufacturerChannels){assert.ok(html.includes(`href="${brand.channelPath}"`));assert.ok(html.includes(brand.name));}
+ for(const brand of launchManufacturerChannels)assert.ok(html.includes('href="'+brand.channelPath+'"'));
+ assert.equal((html.match(/class="brandsCarouselTile"/g)||[]).length,4);
  assert.doesNotMatch(html,/No matches|Retry directory|No published brand channels/);
 });
-test('Brand channel page and metadata resolve eligible channels and preserve anchored navigation',async()=>{
+test('Brand channel page and metadata resolve eligible channels through the shared template',async()=>{
  const brand=launchManufacturerChannels.find(c=>c.slug==='archon-firearms');
  const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');}});
  const args={params:Promise.resolve({slug:brand.slug})};
- const html=renderToStaticMarkup(await Page(args));
- assert.ok(!html.includes(brand.description),'the rebuilt page carries no legacy description');
+ const element=await Page(args);
+ assert.equal(element.type,BrandPage);
+ const html=renderToStaticMarkup(await BrandPage(element.props));
+ assert.ok(!html.includes(brand.description),'the page carries no legacy description');
  assert.doesNotMatch(html,/Loading the official channel|Full media library|<form/);
- const id=`${brand.slug}-films`;assert.ok(html.includes(`href="#${id}"`));assert.ok(html.includes(`id="${id}"`));
+ assert.match(html,/data-row-placeholders="true"/);
+ assert.match(html,/channelRow--film/);
+ assert.match(html,/channelRow--story/);
+ assert.match(html,/channelRow--flare/);
+ assert.ok(html.includes(brand.name));
  assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);
  await assert.rejects(Page({params:Promise.resolve({slug:'unknown'})}),/NOT_FOUND/);
  assert.deepEqual(await generateMetadata({params:Promise.resolve({slug:'unknown'})}),{});
@@ -318,13 +370,15 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
-test('brand pages show no photos or videos: the hero, logo and rows are empty sized surfaces',async()=>{
- const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>launchManufacturerChannels,notFound:()=>{throw Error('NOT_FOUND');}});
+test('brands without approved playable media show real logos and Figma placecard rows',async()=>{
  for(const brand of launchManufacturerChannels){
-  const html=renderToStaticMarkup(await Page({params:Promise.resolve({slug:brand.slug})}));
-  assert.doesNotMatch(html,/<img|<picture|<video|<source|<iframe|Photographs/);
+  const html=renderToStaticMarkup(await BrandPage({channel:brand}));
+  assert.match(html,/<img/);assert.match(html,/hasLogoOnly/);
+  assert.doesNotMatch(html,/<video|<source|<iframe/);
+  assert.match(html,/data-row-placeholders="true"/);
+  assert.equal((html.match(/channelTile--placeholder/g)||[]).length,4+6+5);
+  assert.match(html,/channelBannerImage desktopLogo phoneLogo/);
   assert.ok(!html.includes(brand.hero.image));
-  assert.match(html,/class="brandChannelArtwork" data-empty="true"/);
  }
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
@@ -357,7 +411,7 @@ async function checkLocalDestinations(html) {
 test('Creators home uses a placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
  const html=await creators(emptyCreatorRows);assert.doesNotMatch(html,/data-placeholder|creatorHeroMedia/);
  assert.doesNotMatch(html,/hardy|carbon-hunter|creatorFilmArtwork/i);
- const destination=await watch([]);assert.match(destination,/aria-label="Carbon Hunter"/);
+ const destination=await watch([]);assert.doesNotMatch(destination,/Carbon Hunter|<video/);
 });
 test('Creators home renders published rows and falls back to placeholder tiles per row, including an outage',async()=>{
  const published={channels:[{slug:'reviewed',name:'Reviewed Creator',href:'/creators/reviewed',image:'/api/v1/creator-artwork/reviewed/logo_on_light',alt:''}],
@@ -382,7 +436,7 @@ test('Shooting Sports keeps valid local destinations and no planned-programming 
 
 for(const [file,path,title] of [
  ['app/page.tsx','/','TNGO TV — Independent Firearms Media'],
- ['app/watch/page.tsx','/watch','Watch Films | TNGO TV'],
+ ['app/watch/page.tsx','/watch','Watch | TNGO TV'],
  ['app/creators/page.tsx','/creators','Creators | TNGO TV'],
  ['app/shooting-sports/page.tsx','/shooting-sports','Shooting Sports | TNGO TV'],
 ])test(`Public metadata serializes the canonical destination and review restrictions: ${path}`,async()=>{
@@ -457,15 +511,8 @@ test('Featured Events list the three shotbonus.com events, link out with one lab
  assert.equal(renderToStaticMarkup(React.createElement(FeaturedEvents,{events:[]})),'');
 });
 
-test('Homepage renders only the Home v3.1 brief, in order, with sized empty slots and the brief footer',()=>{
- const html=renderToStaticMarkup(React.createElement(HomepageView,{content:structuredClone(domain.defaultHomepage)}));
- const order=['class="homeWheel','id="films"','id="stories"','id="features"','id="featured-events"','id="news"','id="flares"','class="homeV3Footer"'].map(m=>html.indexOf(m));
- assert.ok(order.every((at,i)=>at>-1&&(i===0||at>order[i-1])),order.join());
- for(const old of [/Carbon Hunter/,/Built for Freedom/,/Second Amendment/,/Shooting Sports/,/TNGO ORIGIN/,/Install TNGO TV/,/partnerPlacement/,/homepagePartner/,/eyebrow/i,/charter/i,/coming up/i])assert.doesNotMatch(html,old);
- const count=(re)=>(html.match(re)??[]).length;
- assert.equal(count(/homeTile homeTile-film isEmpty/g),homeMedia.HOME_ROW_SLOTS.film);assert.equal(homeMedia.HOME_ROW_SLOTS.film,5);
- assert.equal(count(/homeTile homeTile-story isEmpty/g),6);assert.equal(count(/homeTile homeTile-flare isEmpty/g),6);
- for(const [id,href] of [['brands','/brands'],['academy','/academy'],['creators','/creators'],['events','/events']])assert.match(html,new RegExp(`id="feature-${id}"[\\s\\S]*?href="${href}"[^>]*>(?:<svg[\\s\\S]*?</svg>)?Watch</a>`));
- const footer=html.slice(html.indexOf('class="homeV3Footer"'));
- assert.match(footer,/href="\/legal\/terms">Terms</);assert.match(footer,/href="\/legal\/privacy">Privacy</);assert.match(footer,/© 2026 TNGO TV · 18\+/);
+test('Homepage uses the approved master section order without the superseded wheel',async()=>{
+ const source=await readFile(new URL('../app/homepage-view.tsx',import.meta.url),'utf8');
+ const order=['edHomeHero','id="about"','id="channels"','id="how-it-works"','id="flares-app"','<HomeNewsSection','<CalendarSection','id="opportunities"','id="academy"','edJoin','<EditorialFooter'].map(x=>source.lastIndexOf(x));
+ assert.ok(order.every((at,i)=>at>=0&&(i===0||at>order[i-1])),order.join());assert.doesNotMatch(source,/<CardWheel|<HomeFeatures|<FeaturedEvents/);
 });

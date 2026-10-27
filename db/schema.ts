@@ -17,6 +17,18 @@ const createdAt = () =>
 const updatedAt = () =>
   text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`);
 
+export const brandChannelFollows = sqliteTable("brand_channel_follows", {
+  organizationId: text("organization_id").notNull().default("org_tngo"),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "cascade" }),
+  accountUserId: text("account_user_id").notNull(),
+  createdAt: createdAt(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.channelId, table.accountUserId] }),
+  index("brand_channel_follows_account").on(table.accountUserId, table.organizationId),
+  check("brand_channel_follows_org", sql`${table.organizationId} = 'org_tngo'`),
+  check("brand_channel_follows_account", sql`${table.accountUserId} GLOB 'clerk:user_*'`),
+]);
+
 export const organizations = sqliteTable(
   "organizations",
   {
@@ -4850,4 +4862,71 @@ export const merchandiseRefundCreditOperations = sqliteTable("merchandise_refund
   check("merchandise_refund_credit_operations_check_18",sql.raw("length(request_review_sha256)=64 AND request_review_sha256 NOT GLOB '*[^a-f0-9]*'")),
   check("merchandise_refund_credit_operations_check_19",sql.raw("length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*'")),
   check("merchandise_refund_credit_operations_check_20",sql.raw("length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^a-f0-9]*'")),
+]);
+
+/** Watch film state is distinct from Flare reactions and scoped to a hashed verified viewer. */
+export const watchFilmActions = sqliteTable("watch_film_actions", {
+  filmId: text("film_id").notNull().references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+  viewerHash: text("viewer_hash").notNull(),
+  reaction: text("reaction", { enum: ["hit", "miss"] }),
+  bunker: integer("bunker").notNull().default(0),
+  flipped: integer("flipped").notNull().default(0),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.filmId, table.viewerHash] }),
+  index("watch_film_actions_viewer").on(table.viewerHash, table.updatedAt),
+  check("watch_film_actions_reaction", sql`${table.reaction} IS NULL OR ${table.reaction} IN ('hit','miss')`),
+  check("watch_film_actions_bunker", sql`${table.bunker} IN (0,1)`),
+  check("watch_film_actions_flipped", sql`${table.flipped} IN (0,1)`),
+]);
+export const watchPublicRevision = sqliteTable("watch_public_revision", {
+  id: integer("id").primaryKey(),
+  version: integer("version").notNull(),
+}, (table) => [check("watch_public_revision_singleton", sql`${table.id}=1`)]);
+
+// TNGO additions linked to native Odoo IDs; no local course or enrolment copy.
+export const academyOdooAnnotations = sqliteTable("academy_odoo_annotations", {
+  id: text("id").primaryKey().notNull(),
+  accountUserId: text("account_user_id").notNull(),
+  odooSlideId: integer("odoo_slide_id").notNull(),
+  kind: text("kind").notNull(),
+  timestampMs: integer("timestamp_ms").notNull(),
+  body: text("body").notNull().default(""),
+  version: integer("version").notNull().default(1),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  index("academy_odoo_annotations_owner").on(table.accountUserId, table.odooSlideId, table.timestampMs),
+  check("academy_odoo_annotation_slide", sql`odoo_slide_id > 0`),
+  check("academy_odoo_annotation_kind", sql`kind IN ('note', 'bookmark')`),
+  check("academy_odoo_annotation_time", sql`timestamp_ms >= 0`),
+  check("academy_odoo_annotation_body", sql`length(body) <= 10000`),
+]);
+export const academyOdooInteractions = sqliteTable("academy_odoo_interactions", {
+  id: text("id").primaryKey().notNull(),
+  odooSlideId: integer("odoo_slide_id").notNull(),
+  kind: text("kind").notNull(),
+  startMs: integer("start_ms").notNull(),
+  endMs: integer("end_ms").notNull(),
+  payloadJson: text("payload_json").notNull(),
+  version: integer("version").notNull().default(1),
+  createdBy: text("created_by").notNull(),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  index("academy_odoo_interactions_slide").on(table.odooSlideId, table.startMs),
+  check("academy_odoo_interaction_slide", sql`odoo_slide_id > 0`),
+  check("academy_odoo_interaction_kind", sql`kind IN ('hotspot', 'pip', 'checkpoint', 'chapter', 'pause')`),
+  check("academy_odoo_interaction_start", sql`start_ms >= 0`),
+  check("academy_odoo_interaction_end", sql`end_ms >= start_ms`),
+  check("academy_odoo_interaction_payload", sql`json_valid(payload_json)`),
+]);
+export const academyOdooViewEvents = sqliteTable("academy_odoo_view_events", {
+  id: text("id").primaryKey().notNull(),
+  odooChannelId: integer("odoo_channel_id").notNull(),
+  odooSlideId: integer("odoo_slide_id").notNull(),
+  kind: text("kind").notNull(),
+  viewedAt: text("viewed_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  index("academy_odoo_views_period").on(table.odooChannelId, table.viewedAt, table.kind),
+  check("academy_odoo_view_kind", sql`kind IN ('intro', 'free_lesson')`),
 ]);

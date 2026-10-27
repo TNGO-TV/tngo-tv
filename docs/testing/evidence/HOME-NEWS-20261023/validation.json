@@ -1,0 +1,80 @@
+{
+  "node": "22.23.4",
+  "implementation": "bdfb4bf",
+  "deployment": false,
+  "liveDataChanges": false,
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": 3816,
+      "skipped": 23,
+      "failed": 0,
+      "note": "Earlier implementation pass; superseded by the full verification rerun below."
+    },
+    {
+      "command": "TNGO_TEST_CONCURRENCY=4 TNGO_TEST_TIMEOUT_MS=2400000 node scripts/cloud-verify.mjs",
+      "passed": 3818,
+      "skipped": 23,
+      "failed": 0,
+      "note": "Type-check, lint, production build and full test suite passed on the corrected public implementation, before the final Studio image-dimension guard and comment-only correction in lib/domain/news-image.ts."
+    },
+    {
+      "command": "tsc --noEmit --incremental false; npm run lint; npm run build; focused calendar/news/typeface tests",
+      "source": "bdfb4bf",
+      "passed": true,
+      "focusedTests": 16,
+      "lintErrors": 0,
+      "lintWarnings": 125,
+      "note": "Final follow-up requires actual Studio image dimensions rather than defaulting to 1920x1080, and corrects a comment in lib/domain/news-image.ts. Public import-validation values and public layout were unchanged."
+    }
+  ],
+  "browser": {
+    "screens": 5,
+    "widths": [
+      390,
+      1440,
+      1920
+    ],
+    "requests": 15,
+    "statuses": [
+      200
+    ],
+    "horizontalOverflow": false,
+    "pageErrors": 0,
+    "tvKeyboardPages": 5,
+    "semanticsWidths": 3
+  },
+  "acceptance": "Blocked: populated source media, authenticated Studio session, shared shell visual alignment and live-site verification; Lighthouse results are separate loopback evidence.",
+  "home01": {
+    "baseHead": "4bed31fb4c38f70a283a66c58c48de9de8ab8b1a",
+    "finding": "Missing app icon caused a store badge to inherit square geometry through :first-child.",
+    "fix": "Select square geometry only by the actual app-icon slot.",
+    "pageStateTests": {
+      "passed": 36,
+      "failed": 0
+    },
+    "browserGeometry": {
+      "cases": 21,
+      "viewports": [
+        390,
+        1440,
+        1920
+      ],
+      "passed": true,
+      "isolatedFixturesOnly": true,
+      "mediaFetched": false,
+      "publicDataChanged": false
+    },
+    "fullSuiteRerun": false,
+    "exactHeadCi": "pending after push; no green exact-head CI claim",
+    "checks": {
+      "node": "22.23.4",
+      "typecheck": true,
+      "lintErrors": 0,
+      "lintWarnings": 125,
+      "productionBuild": true,
+      "pageStateTestsPassed": 36,
+      "browserGeometryCasesPassed": 21
+    }
+  }
+}

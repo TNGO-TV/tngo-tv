@@ -41,10 +41,11 @@ export async function GET(request: Request) {
     const session = (await response.json()) as {
       payment_status?: string;
       payment_intent?: string | null;
-      metadata?: { academy_course_id?: string };
+      metadata?: { academy_course_id?: string; academy_account_user_id?: string };
+      livemode?: boolean;
       client_reference_id?: string;
     };
-    if (!response.ok || session.payment_status !== "paid" || session.client_reference_id !== orderId) {
+    if (!response.ok || session.livemode !== false || session.payment_status !== "paid" || session.client_reference_id !== orderId || session.metadata?.academy_account_user_id !== auth.principal.accountUserId) {
       return NextResponse.redirect(new URL("/academy", url.origin));
     }
     const courseId = session.metadata?.academy_course_id ?? "";
@@ -55,6 +56,8 @@ export async function GET(request: Request) {
       name: auth.principal!.actor,
       clerkUserId: auth.principal!.accountUserId,
     });
+    const order = (await odooTestCopy<Array<{ partner_id: [number, string] }>>("sale.order", "search_read", { domain: [["id", "=", Number(saleMatch[1])]], fields: ["partner_id"], limit: 1 }))[0];
+    if (order?.partner_id[0] !== partnerId) return NextResponse.redirect(new URL("/academy", url.origin));
     await completeOdooPaidCheckout({
       saleOrderId: Number(saleMatch[1]),
       channelId,

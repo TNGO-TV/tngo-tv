@@ -100,6 +100,12 @@ If anything fails, write it down (page, width, what is wrong, screenshot), send 
 
 ---
 
+## Known issue: the release workflow can't see tngo.tv (owner confirmed 26 Oct)
+tngo.tv loads normally for people, but Cloudflare answers **403** to GitHub's servers, so the workflow's
+"before" and "after" browser checks see only 403. Its automatic switch-back cannot detect a broken release.
+Until the owner adds a Cloudflare rule letting the checker through, **section 5 below is the real
+check. Do all of it, on a phone and a laptop, straight after every release.**
+
 ## 5. After release
 1. Open https://tngo.tv on a phone and on a laptop: Homepage, a Brand page, play a film, an Academy course, News.
 2. Watch PostHog for the next hour for page errors and speed.

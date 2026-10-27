@@ -37,7 +37,7 @@ let shop;
 async function harness(t) {
   const f = await studiosFixture(); t.after(() => f.close());
   const commerceAccount = await load("lib/server/merchandise-commerce.ts", { ...policy, ...domain, ...cryptoHelpers, ...shippingModule, resolveMerchandiseLines: async () => [] });
-  shop = await load("lib/server/merchandise-stripe-odoo.ts", { ...policy, ...domain, ...binary, merchandiseAccountScope: commerceAccount.merchandiseAccountScope });
+  shop = await load("lib/server/merchandise-stripe-odoo.ts", { ...policy, ...domain, ...binary, merchandiseAccountScope: commerceAccount.merchandiseAccountScope, applyStripeAdaptivePricing: (body) => { body.set("adaptive_pricing[enabled]", "false"); return body; } });
   const odoo = fakeOdooSales(shop.OdooCallError), stripe = fakeStripe();
   const source = { storefront: "books", storefrontKey: "field-manual", productId: 11, channelId: null, title: "Field manual", kind: "physical_book", revision: stamp, unitPriceMinor: 2500, currency: "USD" };
   const resolve = async lines => lines.map(line => ({ ...source, ...line }));

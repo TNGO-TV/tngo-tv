@@ -5,7 +5,9 @@ import { getPublicWatchFilm, listPublicWatchFilms } from "../../../../lib/server
 import { AgeGateBoundary } from "../../../age-gate";
 import { FilmPlayer } from "../../film-player";
 import { FilmActions } from "../../film-actions";
-import { Bars, Rail, Section } from "../../watch-ui";
+import { Rail, Section } from "../../watch-ui";
+import { StoryViewer } from "../../story-viewer";
+import { listPublicCreatorWatchFilms } from "../../../../lib/server/public-creator-film";
 import { WatchShell } from "../../watch-shell";
 import "../../watch.css";
 
@@ -28,8 +30,8 @@ export async function generateMetadata({ params }: FilmPageProps): Promise<Metad
 }
 
 /** More films from this film's own brand only; brands never mix. */
-async function moreFilms(id: string, channelSlug: string) {
-  try { return (await listPublicWatchFilms({ channelSlug })).filter(film => film.id !== id && film.channelSlug === channelSlug); }
+async function moreFilms(id: string, channelSlug: string, creator: boolean) {
+  try { return (await (creator ? listPublicCreatorWatchFilms(channelSlug) : listPublicWatchFilms({ channelSlug }))).filter(film => film.id !== id && film.channelSlug === channelSlug); }
   catch { return []; }
 }
 
@@ -41,19 +43,16 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
   const channelHref = film.channelPath ?? `/brands/${encodeURIComponent(film.channelSlug)}`;
   const path = `/watch/films/${encodeURIComponent(film.id)}`;
   const endpoint = film.playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`;
-  const more = film.shortForm ? [] : await moreFilms(film.id, film.channelSlug);
-  // Brief: player, then brand mark + title bars with Flip/Hit/Miss/Bunker, then this brand's Films.
-  // Stories (9:16) use the same player at their own size.
+  const more = film.shortForm ? [] : await moreFilms(film.id, film.channelSlug, Boolean(film.channelPath?.startsWith("/creators/")));
   return <WatchShell tv={tv}>
     <AgeGateBoundary />
-    <main className={`wxMain wxFilm${film.shortForm ? " wxFilm-story" : ""}`}>
-      <h1 className="srOnly">{film.title}</h1>
-      <FilmPlayer className={film.shortForm ? "wxPlayer wxPlayer-story" : "wxPlayer"} title={film.title} captionsEndpoint={film.captionsEndpoint} endpoint={endpoint} />
-      <div className="wxFilmHead">
-        <Link className="wxBrandHead" href={channelHref} aria-label={film.channelName} data-tv-focus=""><span className="wxMark wxMark-film" aria-hidden="true" /><Bars lines={1} size="hero" /></Link>
-        <FilmActions title={film.title} path={path} />
-      </div>
-      {more.length ? <Section heading="Films" more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}><Rail id="watch-more-films" films={more} /></Section> : null}
-    </main>
+    {film.shortForm ? <StoryViewer film={film} /> : <main className="wxMain wxFilm">
+      <FilmPlayer className="wxPlayer" title={film.title} captionsEndpoint={film.captionsEndpoint} endpoint={endpoint} poster={film.thumbnailPath}
+        controlsBelow details={<div className="wxFilmIdentity"><h1>{film.title}</h1><Link prefetch={false} href={channelHref} data-tv-focus="">{film.channelName}</Link></div>} />
+      <FilmActions key={film.id} title={film.title} path={path} filmId={film.id} />
+      <Section heading="Films" more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}>
+        <Rail films={more} kind="film" />
+      </Section>
+    </main>}
   </WatchShell>;
 }

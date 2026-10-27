@@ -6,8 +6,12 @@ import { academyCompanyVals } from "./company";
 import { getAcademyOdooConfig } from "./config";
 import { courseSlug, parseOdooCourseId } from "./mappers";
 import { loadChannels, productPriceMinor } from "./catalogue";
+import { academyUsdOrderVals } from "./currency";
+import { applyStripeAdaptivePricing } from "../commerce-currency";
+import { settlementCurrency } from "../../domain/commerce-currency";
 import { enrolPartnerInChannel, findOrCreatePartner } from "./partners";
 
+/** @deprecated Visitor checkout uses Payment Element via createEmbeddedCheckout (lib/server/odoo/embedded-checkout.ts). Kept for return-path completion helpers only — do not start new hosted Checkout sessions from Academy UI. */
 export async function startOdooPaidCheckout(input: {
   courseId: string;
   email: string;
@@ -34,12 +38,12 @@ export async function startOdooPaidCheckout(input: {
 
   const orderIds = await odooTestCopy<number[]>(OdooModels.saleOrder, "create", {
     vals_list: [
-      academyCompanyVals({
+      academyCompanyVals(await academyUsdOrderVals({
         partner_id: partnerId,
         website_id: config.websiteId,
         client_order_ref: `tngo:academy:${input.courseId}:${input.accountUserId}`.slice(0, 64),
         order_line: [[0, 0, { product_id: productId, product_uom_qty: 1 }]],
-      }),
+      })),
     ],
   });
   const saleOrderId = Array.isArray(orderIds) ? orderIds[0] : orderIds;
@@ -83,7 +87,7 @@ async function createOdooStripeCheckoutSession(input: {
     cancel_url: `${input.origin}/academy/courses/${encodeURIComponent(input.courseSlug)}`,
     client_reference_id: input.orderId,
     customer_email: input.email,
-    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][currency]": settlementCurrency().toLowerCase(),
     "line_items[0][price_data][unit_amount]": String(input.priceMinor),
     "line_items[0][price_data][product_data][name]": input.courseTitle.slice(0, 200),
     "line_items[0][quantity]": "1",
@@ -94,6 +98,7 @@ async function createOdooStripeCheckoutSession(input: {
     "payment_intent_data[metadata][odoo_sale_order_id]": String(input.saleOrderId),
     "payment_intent_data[metadata][academy_course_id]": input.courseId,
   });
+  applyStripeAdaptivePricing(body);
   const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {

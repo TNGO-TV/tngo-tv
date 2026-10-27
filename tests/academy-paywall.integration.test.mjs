@@ -48,7 +48,7 @@ async function fixture() {
     },
     sha256Hex: async value => createHash('sha256').update(value).digest('hex'),
   };
-  const stripe = await load('lib/server/stripe-academy.ts', { env: { STRIPE_TEST_CHECKOUT_ENABLED: 'true', STRIPE_TEST_SECRET_KEY: 'sk_test_fixture', STRIPE_TEST_WEBHOOK_SECRET: 'whsec_fixture' } });
+  const stripe = await load('lib/server/stripe-academy.ts', { env: { STRIPE_TEST_CHECKOUT_ENABLED: 'true', STRIPE_TEST_SECRET_KEY: 'sk_test_fixture', STRIPE_TEST_WEBHOOK_SECRET: 'whsec_fixture' }, applyStripeAdaptivePricing: (body) => { body.set('adaptive_pricing[enabled]', 'false'); return body; } });
   const access = await load('lib/server/academy-course-access.ts', shared);
   Object.assign(shared, access);
   const domain = await load('lib/domain/academy.ts');

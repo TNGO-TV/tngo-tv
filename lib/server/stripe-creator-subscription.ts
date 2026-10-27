@@ -1,5 +1,6 @@
 import { accountSiteOrigin, requireStripeTestApiKey, stripeTestConfigurationStatus } from "./stripe-academy";
 import { CommerceError } from "../domain/commerce-policy";
+import { applyStripeAdaptivePricing } from "./commerce-currency";
 export const CREATOR_SUBSCRIPTION_PLAN_ID = "creator-usd100-monthly-v1";
 export const CREATOR_STRIPE_API_VERSION = "2025-06-30.basil";
 type ObjectValue = Record<string, unknown>;
@@ -55,6 +56,7 @@ export async function createCreatorStripeCheckout(input: { id: string; accountUs
   for (const [key, value] of Object.entries(metadata)) {
     body.set("metadata[" + key + "]", value); body.set("subscription_data[metadata][" + key + "]", value);
   }
+  applyStripeAdaptivePricing(body);
   return request("/v1/checkout/sessions", body, "tngo-creator-checkout:" + input.id);
 }
 export async function cancelCreatorStripeSubscription(subscriptionId: string, localId: string) {

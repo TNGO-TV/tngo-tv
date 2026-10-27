@@ -35,7 +35,7 @@ function seedDraftCourse(db) {
     INSERT INTO channels
       (id, organization_id, slug, name, channel_type, verification_status, publishing_status)
     VALUES
-      ('channel_academy', 'org_tngo', 'academy', 'Academy', 'academy', 'verified', 'active');
+      ('channel_academy', 'org_tngo', 'firearms-101', 'Firearms 101', 'platform', 'verified', 'active');
     INSERT INTO programmes
       (id, organization_id, channel_id, slug, title, classification, rights_confirmed, created_by)
     VALUES

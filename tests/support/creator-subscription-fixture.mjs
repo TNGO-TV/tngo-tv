@@ -31,7 +31,8 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
   });tail=pending.catch(()=>{});return pending;
  }};
  const env={STRIPE_TEST_CHECKOUT_ENABLED:"true",STRIPE_TEST_SECRET_KEY:"sk_test_creator_fixture",STRIPE_TEST_WEBHOOK_SECRET:"whsec_creator_fixture"};
- const deps={AsyncLocalStorage,getD1:()=>db,...native.cryptoHelpers,env};
+ const applyStripeAdaptivePricing=(body)=>{body.set("adaptive_pricing[enabled]","false");return body;};
+ const deps={AsyncLocalStorage,getD1:()=>db,...native.cryptoHelpers,env,applyStripeAdaptivePricing};
  for(const file of ["lib/domain/commerce-policy.ts","lib/server/customer-context.ts","lib/server/request.ts","lib/server/stripe-academy.ts",
  "lib/server/stripe-creator-subscription.ts","lib/server/creator-subscription-evidence.ts","lib/server/odoo-bridge-body.ts","lib/server/creator-subscriptions.ts","lib/server/creator-subscription-http.ts"])
   Object.assign(deps,await load(file,deps));

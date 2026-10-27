@@ -8,6 +8,7 @@ import {
 } from "../../../../../../lib/server/academy-learner";
 import { requestId } from "../../../../../../lib/server/request";
 import {
+  getOdooPublishedCourseWithMux,
   enrolPartnerInChannel,
   findOrCreatePartner,
   odooTestCopyConfigured,
@@ -43,6 +44,10 @@ export async function POST(request: Request, context: RouteContext) {
   const odooChannelId = parseOdooCourseId(courseId);
   if (odooChannelId != null && odooTestCopyConfigured()) {
     try {
+      const course = await getOdooPublishedCourseWithMux(courseId, "id");
+      if (!course || course.enroll !== "public") {
+        return academyLearnerError(new AcademyLearnerInputError("ACADEMY_COMMERCE_UNAVAILABLE", "This course requires access before enrolment.", 409));
+      }
       const email = auth.principal.actor;
       const partnerId = await findOrCreatePartner({
         email,

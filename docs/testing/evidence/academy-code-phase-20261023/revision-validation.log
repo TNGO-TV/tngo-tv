@@ -1,0 +1,41 @@
+Node v22.23.4; codex/academy; no deployment/provider writes/workflow dispatch
+
+academy-revision-verify-final.log
+[TNGO] Site identity verified. Runtime: v22.23.4 linux.
+[TNGO] Type-check
+[TNGO] Lint
+✖ 120 problems (0 errors, 120 warnings)
+[TNGO] Production build
+[TNGO] Tests
+# tests 3854
+# suites 0
+# pass 3831
+# fail 0
+# cancelled 0
+# skipped 23
+# todo 0
+# duration_ms 554355.460388
+[TNGO] All checks passed. No deployment or production data changes were performed.
+
+academy-revision-npm-test.log
+# tests 3854
+# suites 0
+# pass 3831
+# fail 0
+# cancelled 0
+# skipped 23
+# todo 0
+# duration_ms 384532.673222
+
+academy-revision-lint.log
+✖ 120 problems (0 errors, 120 warnings)
+
+academy-revision-races-final.log
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 681.64124

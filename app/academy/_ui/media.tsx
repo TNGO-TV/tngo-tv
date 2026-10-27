@@ -1,29 +1,32 @@
+import { AcademyMediaImage } from "./media-image";
 import Link from "next/link";
 
 export type MediaKind = "film" | "story" | "flare";
 
-const kindClass: Record<MediaKind, string> = { film: "taMedia", story: "taMedia isStory", flare: "taMedia isFlare" };
-
-/** A media frame at the TNGO standard size. With no source it is an empty tile of the same size. */
+/** Missing or wrongly shaped media is omitted instead of cropped. */
 export function Media({ kind = "film", src }: { kind?: MediaKind; src?: string | null }) {
-  return (
-    <span className={kindClass[kind]} aria-hidden={src ? undefined : true}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt="" loading="lazy" />}
-    </span>
-  );
+  if (!src) return null;
+  return <AcademyMediaImage src={src} ratio={kind === "film" ? 16 / 9 : kind === "story" ? 9 / 16 : 4 / 5} />;
 }
 
-/** Empty tiles keep every row and grid at its full shape when there is no media yet. */
-export function EmptyTiles({ kind = "film", count }: { kind?: MediaKind; count: number }) {
-  return <>{Array.from({ length: Math.max(0, count) }, (_, i) => <span key={`empty-${kind}-${i}`} className="taTile" aria-hidden="true"><Media kind={kind} /></span>)}</>;
+/** Empty catalogue slots keep Figma tile geometry (16:9 films). No labels or invented copy. */
+export function EmptyTiles({ count, kind = "film" }: { kind?: MediaKind; count: number }) {
+  if (count <= 0) return null;
+  const ratio = kind === "story" ? " isStory" : kind === "flare" ? " isFlare" : "";
+  return Array.from({ length: count }, (_, index) => (
+    <article key={`placecard-${index}`} className="acCourseCard acPlacecard" aria-hidden="true">
+      <span className={`taMedia${ratio}`} />
+    </article>
+  ));
 }
 
 export function formatCoursePrice(course: { accessModel: "free" | "paid"; priceMinor: number | null; currency: string | null }) {
   if (course.accessModel === "free") return "Free";
   if (course.priceMinor === null || !course.currency) return null;
+  // Launch: catalogue stamps USD. Never present company-book ZAR to visitors.
+  const currency = course.currency.toUpperCase() === "ZAR" ? "USD" : course.currency.toUpperCase();
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: course.currency.toUpperCase() }).format(course.priceMinor / 100);
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(course.priceMinor / 100);
   } catch {
     return null;
   }
@@ -42,18 +45,20 @@ export function CourseFilmTile({ course }: { course: FilmTileCourse }) {
   );
 }
 
-/** A row of course films, topped up with empty 16:9 tiles to `min`. */
-export function CourseFilmRow({ courses, min = 4, grid = false }: { courses: readonly FilmTileCourse[]; min?: number; grid?: boolean }) {
+/** Render only courses returned by the public catalogue. */
+export function CourseFilmRow({ courses, grid = false }: { courses: readonly FilmTileCourse[]; min?: number; grid?: boolean }) {
+  if (!courses.length) return null;
   return (
     <div className={grid ? "taGrid" : "taRow"}>
       {courses.map((course) => <CourseFilmTile key={course.id} course={course} />)}
-      <EmptyTiles count={min - courses.length} />
     </div>
   );
 }
 
 export function MediaRow({ kind, count }: { kind: "story" | "flare"; count: number }) {
-  return <div className={kind === "story" ? "taRow isStories" : "taRow isFlares"}><EmptyTiles kind={kind} count={count} /></div>;
+  void kind;
+  void count;
+  return null;
 }
 
 export function TeachBand() {

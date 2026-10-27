@@ -1,0 +1,98 @@
+{
+  "status": "draft \u2014 native Odoo and provider/Figma acceptance blocked",
+  "node": "v22.23.4",
+  "base": "c0b6ec7fcee518d34e7b5c7cdce2ac2798f3904e",
+  "parent": "7a3315d6228e211300f438bbfc9178f68e279100",
+  "branch": "codex/academy",
+  "checks": {
+    "cloudVerify": {
+      "tests": 3854,
+      "pass": 3831,
+      "fail": 0,
+      "skipped": 23,
+      "cancelled": 0
+    },
+    "cloudVerifyScope": "Passed identity, type-check, lint, build and suite before final legend CSS and native adapter refinements; final package command and syntax/focused checks cover those refinements.",
+    "npmTest": {
+      "tests": 3854,
+      "pass": 3831,
+      "fail": 0,
+      "skipped": 23,
+      "cancelled": 0
+    },
+    "npmLint": {
+      "errors": 0,
+      "warnings": 120
+    },
+    "nativeAddon": "Python syntax checked; coordinator executes against SQLite in regression tests. Not installed; actual Odoo/PostgreSQL acceptance blocked."
+  },
+  "captures": {
+    "public": 18,
+    "isolatedComponents": 108,
+    "widths": [
+      390,
+      1440,
+      1920
+    ],
+    "source": "revision-screen-manifest.json",
+    "inspection": "All states inspected locally for clipping/gutters/control layout. No current-master fidelity or provider completion claim."
+  },
+  "lighthouse": [
+    {
+      "path": "/academy",
+      "performance": 91,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "warnings": [],
+      "scope": "Local production Worker, no Odoo credentials: age accepted; empty catalogue only. Not populated content or live-site acceptance."
+    },
+    {
+      "path": "/academy/firearms-101",
+      "performance": 93,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "warnings": [],
+      "scope": "Local production Worker, no Odoo credentials: age accepted; empty catalogue only. Not populated content or live-site acceptance."
+    },
+    {
+      "path": "/academy/skills-and-training",
+      "performance": 92,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "warnings": [],
+      "scope": "Local production Worker, no Odoo credentials: age accepted; empty catalogue only. Not populated content or live-site acceptance."
+    },
+    {
+      "path": "/academy/gunsmith",
+      "performance": 91,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "warnings": [],
+      "scope": "Local production Worker, no Odoo credentials: age accepted; empty catalogue only. Not populated content or live-site acceptance."
+    },
+    {
+      "path": "/academy/sport-shooting",
+      "performance": 90,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "warnings": [],
+      "scope": "Local production Worker, no Odoo credentials: age accepted; empty catalogue only. Not populated content or live-site acceptance."
+    },
+    {
+      "path": "/academy/advanced-skills",
+      "performance": 93,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "warnings": [],
+      "scope": "Local production Worker, no Odoo credentials: age accepted; empty catalogue only. Not populated content or live-site acceptance."
+    }
+  ],
+  "sourceHashes": "revision-source-sha256.json",
+  "blocked": [
+    "native assessment module hosting/approval/installation and PostgreSQL/Odoo race acceptance",
+    "Figma quota and Studio master/theme reconciliation",
+    "Odoo test/Stripe TEST/Mux credentials and provider journeys",
+    "certificate session/SSO and native forum learner identity",
+    "physical TV and populated-content performance"
+  ]
+}

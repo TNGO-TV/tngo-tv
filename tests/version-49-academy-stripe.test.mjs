@@ -27,10 +27,15 @@ const migrationSource = await read("drizzle/0023_academy_stripe_test_commerce.sq
 
 const stripeTestEnv = {};
 globalThis.__stripeAcademyTestEnv = stripeTestEnv;
-const testableStripeHelper = stripeHelperSource.replace(
-  'import { env } from "cloudflare:workers";',
-  "const env = globalThis.__stripeAcademyTestEnv;",
-);
+const testableStripeHelper = stripeHelperSource
+  .replace(
+    'import { env } from "cloudflare:workers";',
+    "const env = globalThis.__stripeAcademyTestEnv;",
+  )
+  .replace(
+    'import { applyStripeAdaptivePricing } from "./commerce-currency";',
+    'const applyStripeAdaptivePricing = (body) => { body.set("adaptive_pricing[enabled]", "false"); return body; };',
+  );
 const compiledStripeHelper = ts.transpileModule(testableStripeHelper, {
   compilerOptions: {
     module: ts.ModuleKind.ESNext,

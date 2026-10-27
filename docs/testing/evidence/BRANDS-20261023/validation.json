@@ -1,0 +1,98 @@
+{
+  "npmTest": {
+    "logSha256": "6290900292b2c55616e7b29c9ec697688b46a118ddec46dc4d096069c0cf4e8a",
+    "summary": [
+      "# tests 3842",
+      "# pass 3819",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 23",
+      "# duration_ms 551309.445695"
+    ]
+  },
+  "cloudVerify": {
+    "logSha256": "8fb8b2da73f0023f4f29d4eeb3a518c5008696b1eea5f2ea82ce39388048a76a",
+    "summary": [
+      "# tests 3843",
+      "# pass 3820",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 23",
+      "# duration_ms 1019062.880087"
+    ]
+  },
+  "followup": {
+    "logSha256": "be089f9bd2994a60d3db430e5159c2ec25193773afea0717fda0a22a05e9c72e",
+    "summary": [
+      "# tests 51",
+      "# pass 51",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# duration_ms 1912.82547"
+    ]
+  },
+  "profiles": {
+    "logSha256": "488d6d2f55a45af2e85d4c679d3f529cdf6c88d95bfcb63387d34ae3e2f601a4",
+    "summary": [
+      "# tests 4",
+      "# pass 4",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# duration_ms 733.594846",
+      "# tests 45",
+      "# pass 45",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# duration_ms 5278.100608"
+    ]
+  },
+  "runtime": "v22.23.4",
+  "base": "c0b6ec7fcee518d34e7b5c7cdce2ac2798f3904e",
+  "scope": "Cloud-local only; see README for validation sequence and blocked hosted checks",
+  "lighthouseCiFollowup": {
+    "runtime": "v22.23.4",
+    "scores": {
+      "brands": 93,
+      "pof-usa": 91,
+      "hardy-rifles": 90,
+      "archon-firearms": 90,
+      "grayboe": 91
+    },
+    "logs": {
+      "install": "fea366056c0e13bf0a7fa5ab2c9d959b3e2e8d6b6edef420b5f04ad167c80cdf",
+      "build": "cbbbf0fcdc7681628bfe871727f913fb90834f48d0081f4ed9e34ed556056c54",
+      "lint": "2c1c0e95d98a09226b722527dd95c4e59242af7437e263d297f1a27a50f221f8",
+      "tsc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "focused": "f13e3c1d4544b278bf78e93de2e900bbf92b272445b167abb18dcfd00da9e8a0",
+      "ci": "3f46a6e4d6cfd493b15955d47541fecdd81ce0240d85a88480e7c431a35e690f",
+      "browser": "80994610e56db15c833c933d7f67929d27ff0777c37683cc2f88fe19802a193b"
+    },
+    "scope": "Fresh disposable local D1 and Worker; 12 focused tests, full lint, typecheck and production build. Complete test suite reruns in the automatic PR verifier.",
+    "publicWidthsChecked": 35,
+    "screenshotsInspected": 20
+  },
+  "publicShellFollowup": {
+    "runtime": "v22.23.4",
+    "scores": {
+      "brands": 93,
+      "pof-usa": 93,
+      "hardy-rifles": 92,
+      "archon-firearms": 93,
+      "grayboe": 92
+    },
+    "logs": {
+      "build": "e730a47381b13f68f022b0a6788101ef925a3b8e2ef1ea1c7f46277b5cc9f238",
+      "lint": "82adca57dea5f52891911805fafe0d07ab4ddff4555da4a8584de2306eeef2d1",
+      "tsc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests": "635b044c4d909e8e453582ab33b730b66f8d1bc713f0e31b6b9df41f42109e38",
+      "ci": "1bf8344e0bb3b739d99babf06701eb7c01049fc69605c2e41c2f4b90ebbd809f",
+      "browser": "80994610e56db15c833c933d7f67929d27ff0777c37683cc2f88fe19802a193b",
+      "screenshot-comparison": "218e35327d3f262e17c51f3573062e6663a4a48403ed1a851c877630c15bae75"
+    },
+    "publicWidthsChecked": 35,
+    "scope": "45 account/public-shell tests; three static font weights and no disabled account SDK downloads; 19 screenshots byte-identical to inspected prior captures, updated Grayboe TV screenshot inspected again."
+  }
+}

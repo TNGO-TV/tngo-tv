@@ -1,0 +1,107 @@
+[
+  {
+    "run": 1,
+    "screen": "homepage",
+    "page": "/",
+    "performance": 89,
+    "accessibility": 100
+  },
+  {
+    "run": 1,
+    "screen": "news",
+    "page": "/news",
+    "performance": 92,
+    "accessibility": 100
+  },
+  {
+    "run": 1,
+    "screen": "article",
+    "page": "/news/monday-muse-2026-10-12",
+    "performance": 91,
+    "accessibility": 100
+  },
+  {
+    "run": 1,
+    "screen": "calendar",
+    "page": "/calendar?month=2026-11",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "run": 1,
+    "screen": "event",
+    "page": "/calendar/2026-prs-pro-series-finale-presented-by-hornady",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "run": 2,
+    "screen": "homepage",
+    "page": "/",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "run": 2,
+    "screen": "news",
+    "page": "/news",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "run": 2,
+    "screen": "article",
+    "page": "/news/monday-muse-2026-10-12",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "run": 2,
+    "screen": "calendar",
+    "page": "/calendar?month=2026-11",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "run": 2,
+    "screen": "event",
+    "page": "/calendar/2026-prs-pro-series-finale-presented-by-hornady",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "run": 3,
+    "screen": "homepage",
+    "page": "/",
+    "performance": 91,
+    "accessibility": 100
+  },
+  {
+    "run": 3,
+    "screen": "news",
+    "page": "/news",
+    "performance": 91,
+    "accessibility": 100
+  },
+  {
+    "run": 3,
+    "screen": "article",
+    "page": "/news/monday-muse-2026-10-12",
+    "performance": 91,
+    "accessibility": 100
+  },
+  {
+    "run": 3,
+    "screen": "calendar",
+    "page": "/calendar?month=2026-11",
+    "performance": 90,
+    "accessibility": 100
+  },
+  {
+    "run": 3,
+    "screen": "event",
+    "page": "/calendar/2026-prs-pro-series-finale-presented-by-hornady",
+    "performance": 81,
+    "accessibility": 100
+  }
+]

@@ -100,3 +100,26 @@ Client may keep `leadToken` in `sessionStorage` only (opaque). Never store name/
 
 - Stripe test checkout: `STRIPE_TEST_*` only.
 - Mux lesson fields: `x_mux_playback_id`, `x_mux_asset_id` on `slide.slide` (Studio).
+
+## Currency (launch USD)
+
+Owner (24 Oct 2026): visitor commerce launches in **USD only**. Geo → local presentment comes later via Stripe Adaptive Pricing.
+
+| Layer | Behaviour |
+| --- | --- |
+| Visitor catalogue / Course Studio Pricing label | Always **USD** (`lib/domain/commerce-currency.ts` + catalogue `productCurrency`) |
+| Stripe Payment Element / Checkout | Settlement currency **USD**; `adaptive_pricing[enabled]` is explicit (default **false** at launch) |
+| Odoo `sale.order` | Stamped with USD `currency_id` (+ USD pricelist when resolvable). **Does not** change TNGo Media company fiscal country / books |
+| Company books | TNGo Media may remain ZA/ZAR in Odoo; Academy visitor prices and Stripe charges are USD |
+
+### Env
+
+| Env | Default | Purpose |
+| --- | --- | --- |
+| `TNGO_GEO_CURRENCY_ENABLED` | unset/false | When true, visitor currency follows `GEO_CURRENCY_BY_COUNTRY` and Adaptive Pricing turns on |
+| `TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED` | follows geo | Explicit override for Checkout Sessions `adaptive_pricing[enabled]` |
+| `ACADEMY_ODOO_USD_PRICELIST_ID` | optional | Prefer this USD pricelist on Academy orders (else shop pricelist / first USD pricelist) |
+
+Instructors set Course Studio prices in **USD**. Prefer a USD pricelist on the test copy for paid courses so Odoo order totals match Stripe.
+
+See also `docs/specs/commerce-currency.md`.

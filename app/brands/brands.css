@@ -1,0 +1,92 @@
+/* Three static weights from the existing Plus Jakarta Sans, scoped to Brands. */
+@font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-400-Latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-700-Latin.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-800.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-800-Latin.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+FEFF,U+FFFD}
+body:has(.brandsSpace){--body:"Plus Jakarta Sans Brands",Arial,sans-serif;--display:var(--body);font-synthesis:none}
+.brandsSpace{background:var(--page);color:var(--text);min-height:100vh;font-family:var(--body)}
+.brandsSpace :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.brandsSpace h1,.brandsSpace h2,.brandsSpace p{margin:0}
+.brandsSpace .siteHeader.foundationsHeader{height:88px;min-height:88px;flex-wrap:nowrap;padding:0 64px;gap:48px;background:var(--deep);border:0;backdrop-filter:none}
+.brandsSpace .foundationsHeader .siteBrand{min-width:0;width:80px;flex:none}
+.brandsSpace .foundationsHeader .siteBrand img{width:80px;height:60px;min-width:0;object-fit:contain}
+.foundationsMenu{display:flex;align-items:center;gap:32px;flex:1}
+.foundationsMenu a{color:var(--muted);font-size:15px;font-weight:700;line-height:18px;position:relative;text-decoration:none;display:flex;flex-direction:column;justify-content:center;gap:8px;align-items:center}
+.foundationsMenu a[aria-current]{color:var(--text)}
+.foundationsMenu a:after{content:"";display:block;width:24px;height:3px;border-radius:2px}
+.foundationsMenu a[aria-current]:after{background:var(--accent)}
+.foundationsActions{display:flex;align-items:center;gap:16px}
+.foundationsSearch{color:var(--text);display:flex;align-items:center;justify-content:center}
+.foundationsAccount{display:flex;gap:16px;align-items:center}
+.foundationsAccount a,.foundationsAccount button{border:1.5px solid var(--border);border-radius:999px;padding:9px 16px;background:transparent;color:var(--text);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
+.foundationsAccount a:last-child{background:var(--accent);color:var(--page)}
+.brandsBottomBar{display:none}
+/* The fixed-size, already clipped stage can isolate its 3D tile layout/paint. */
+.brandsCarousel{height:640px;overflow:hidden;position:relative;contain:layout paint}
+.brandsCarousel h1{font-size:48px;line-height:1.05;font-weight:800;letter-spacing:-1.5px;position:absolute;top:40px;left:64px}
+.brandsCarouselStage{position:absolute;inset:160px 0 auto;height:360px;touch-action:pan-y}
+.brandsCarouselTile{display:grid;place-items:center;position:absolute;width:640px;aspect-ratio:16/9;left:calc(50% - 320px);top:0;background:var(--panel);border-radius:14px;transition:transform .3s,opacity .3s;overflow:hidden;transform:translateX(calc(var(--offset)*100% + var(--offset)*24px));text-decoration:none}
+.brandsCarouselTile[data-position="0"]{z-index:3}
+.brandsCarouselTile[data-position="-1"]{transform:translateX(-77.2%) perspective(4000px) rotateY(58deg) scale(.88);z-index:2}
+.brandsCarouselTile[data-position="1"]{transform:translateX(77.2%) perspective(4000px) rotateY(-58deg) scale(.88);z-index:2}
+.brandsCarouselTile[data-position="-2"]{transform:translateX(-140%) perspective(4000px) rotateY(64deg) scale(.8);opacity:.6}
+.brandsCarouselTile[data-position="2"]{transform:translateX(140%) perspective(4000px) rotateY(-64deg) scale(.8);opacity:.6}
+.brandsCarouselTile[data-position="hidden"]{visibility:hidden}
+.brandsCarouselTile[aria-hidden="true"]{pointer-events:none}
+.brandsCarouselPhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.brandsCarouselLogo{position:relative;width:240px;height:80px;object-fit:contain;z-index:1}
+.brandsCarouselName{position:absolute;top:532px;width:100%;text-align:center;font-size:18px;font-weight:700;line-height:1.25}
+.brandsCarouselControls{position:absolute;top:568px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px}
+.brandsCarouselControls button{background:none;border:0;color:var(--text);height:48px;width:48px;font-size:32px;line-height:1}
+.brandsCarouselProgress{width:320px;height:2px;background:var(--border)}
+.brandsCarouselProgress span{display:block;height:100%;background:var(--accent);transition:transform .3s}
+.brandsList{padding:48px 80px 32px}
+.brandsList h2{font-size:24px;line-height:1.2;font-weight:700;margin-bottom:24px}
+.brandsList>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.brandsList a{background:var(--panel);border-radius:12px;padding:12px 16px;min-height:72px;display:flex;align-items:center;gap:16px;color:var(--text);text-decoration:none}
+.brandsList img{width:96px;height:32px;object-fit:contain;flex:none}
+.brandsList strong{font-size:18px;line-height:1.25;font-weight:700;flex:1}
+.brandsList a>span{font-size:24px}
+.brandsEmptyTitle{padding:40px 64px;font-size:48px}
+@media(min-width:1920px){
+ .brandsSpace .siteHeader.foundationsHeader{padding-inline:64px}
+ .brandsCarousel{height:1000px}
+ .brandsCarousel h1{top:64px;left:96px;font-size:72px}
+ .brandsCarouselStage{top:270px;height:540px}
+ .brandsCarouselTile{width:960px;left:calc(50% - 480px)}
+ .brandsCarouselLogo{width:360px;height:120px}
+ .brandsCarouselName{top:822px}
+ .brandsCarouselControls{top:858px}
+ .brandsCarouselProgress{width:480px}
+}
+@media(min-width:768px) and (max-width:1199px){
+ .brandsList{padding-inline:40px}.brandsList>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .brandsSpace .siteHeader.foundationsHeader{padding-inline:24px;gap:24px}.foundationsMenu{gap:20px}.foundationsAccount{display:none}
+}
+@media(max-width:767px){
+ .brandsSpace .siteHeader.foundationsHeader{height:64px;min-height:64px;padding:0 20px;gap:0;justify-content:space-between}
+ .brandsSpace .foundationsHeader .siteBrand{width:53px}
+ .brandsSpace .foundationsHeader .siteBrand img{width:53px;height:40px}
+ .foundationsMenu,.foundationsAccount{display:none}
+ .brandsBottomBar{display:flex;position:fixed;bottom:0;left:0;right:0;height:76px;padding:10px 20px max(10px,env(safe-area-inset-bottom));z-index:90;background:var(--deep);justify-content:space-between;gap:4px}
+ .brandsBottomBar a{display:flex;align-items:center;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;line-height:1.3;text-decoration:none}
+ .brandsBottomBar a[aria-current]{color:var(--accent)}
+ .brandsCarousel{height:420px}
+ .brandsCarousel h1{top:28px;left:20px;font-size:32px;letter-spacing:-.5px}
+ .brandsCarouselStage{top:136px;height:auto}
+ .brandsCarouselTile{width:min(300px,calc(100vw - 80px));left:50%;margin-left:calc(min(300px,100vw - 80px) / -2);border-radius:10px}
+ .brandsCarouselLogo{width:120px;height:40px}
+ .brandsCarouselName{top:320px}
+ .brandsCarouselControls{top:348px;gap:12px}
+ .brandsCarouselProgress{width:160px}
+ .brandsList{padding:28px 20px 32px}
+ .brandsList h2{margin-bottom:16px}
+ .brandsList>div{grid-template-columns:1fr}
+ body:has(.brandsSpace) .siteFooterHelp{padding-bottom:88px}
+}
+@media(prefers-reduced-motion:reduce){.brandsCarouselTile,.brandsCarouselProgress span{transition:none}}
+
+/* Exact native Foundations icon silhouettes; colour comes from existing tokens. */
+.foundationsIcon{display:block;width:24px;height:24px;flex:none;background:currentColor;mask-size:contain;mask-repeat:no-repeat;mask-position:center}

@@ -16,13 +16,15 @@ const additions = [
   '0048_academy_lesson_resume', '0049_academy_odoo_links',
   '0050_media_original_receipts', '0051_brand_capabilities', '0052_creator_public_profiles',
   '0053_creator_subscription_lifecycle', '0054_business_public_profiles', '0055_creator_media_publications',
-  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting', '0061_instructor_booking_payments', '0062_broadcast_original_capture', '0063_instructor_booking_operations', '0064_instructor_booking_mappings', '0065_broadcast_capture_control_attempts', '0066_merchandise_payment_operations', '0067_merchandise_refund_operations', '0068_merchandise_refund_credit_operations', '0069_odoo_backoffice_claims', '0070_sponsor_billing_orders', '0071_media_asset_mux_playback', '0072_news_articles', '0073_news_hero_images', '0074_brand_flares', '0075_brand_flare_visitors',
+  '0056_instructor_booking_usage', '0057_merchandise_commerce', '0058_channel_social_template_scope', '0059_merchandise_shipping', '0060_advertising_accounting', '0061_instructor_booking_payments', '0062_broadcast_original_capture', '0063_instructor_booking_operations', '0064_instructor_booking_mappings', '0065_broadcast_capture_control_attempts', '0066_merchandise_payment_operations', '0067_merchandise_refund_operations', '0068_merchandise_refund_credit_operations', '0069_odoo_backoffice_claims', '0070_sponsor_billing_orders', '0071_media_asset_mux_playback', '0072_news_articles', '0073_news_hero_images', '0074_brand_flares', '0075_brand_flare_visitors', '0076_watch_film_actions', '0077_watch_public_cache', '0078_home_news_calendar', '0079_academy_channel_scope', '0080_academy_odoo_additions', '0081_social_phase1', '0082_brand_channel_follows', '0083_social_stories_comments_settings',
 ];
 const newTables = [
+  'brandChannelFollows', 'watchFilmActions', 'watchPublicRevision',
   'newsletterPreferences', 'newsletterPreferenceReceipts',
   'channelArtworkApprovedVersions', 'channelArtworkRevocations',
   'creatorSubmissions', 'creatorSubmissionRevisions', 'creatorSubmissionEvents',
   'academyLessonNotes', 'academyLessonResume', 'academyOdooLinks',
+  'academyOdooAnnotations', 'academyOdooInteractions', 'academyOdooViewEvents',
   'mediaOriginalUploads', 'mediaOriginalParts', 'mediaOriginalReceipts', 'mediaOriginalDeliveries', 'brandCapabilities',
   'creatorSubscriptions', 'creatorSubscriptionInvoices', 'creatorSubscriptionEvents', 'creatorSubscriptionCommands', 'creatorMediaPublications',
   'instructorBookingRecords', 'instructorBookingCancellations', 'instructorBookingUsage',
@@ -130,7 +132,7 @@ function adapter(raw) {
 }
 
 async function seedUpgrade(raw) {
-  seedPublishedPaidCourseWithCommerce(raw);
+  seedPublishedPaidCourseWithCommerce(raw, { legacyAcademyChannel: true });
   raw.exec("UPDATE academy_courses SET paywall_enabled=0,version=version+1,updated_by='owner@tngo.test' WHERE programme_id='stripe_paid_course'");
   insert(raw, 'academy_enrollments', { id: 'migration_enrollment', organization_id: 'org_tngo', course_id: 'stripe_paid_course',
     account_user_id: 'migration_learner', user_email: 'learner@example.test', created_by: 'learner@example.test', updated_by: 'learner@example.test' });
@@ -242,7 +244,16 @@ export async function rehearseCombinedBetaMigrations() {
     const existingTables = upgrade.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(table => table.name);
     const before = rowSnapshot(upgrade, existingTables);
     for (const file of files.slice(44)) upgrade.exec(file.sql);
-    assert.deepEqual(rowSnapshot(upgrade, existingTables), before, 'Every existing table and row must be preserved by upgrade');
+    const after = rowSnapshot(upgrade, existingTables);
+    const addedChannels = after.channels.filter(row => !before.channels.includes(row)).map(row => JSON.parse(row));
+    assert.deepEqual(addedChannels.map(row => row.slug).sort(), ['advanced-skills', 'firearms-101', 'gunsmith', 'skills-and-training', 'sport-shooting']);
+    for (const row of addedChannels) {
+      assert.equal(row.organization_id, 'org_tngo');
+      assert.equal(row.channel_type, 'platform');
+      assert.equal(row.publishing_status, 'active');
+    }
+    after.channels = after.channels.filter(row => before.channels.includes(row));
+    assert.deepEqual(after, before, 'Every existing table and row must be preserved by upgrade');
     assert.deepEqual(definitions(upgrade), definitions(fresh), 'Fresh and populated upgrade definitions must match');
     for (const name of ['newsletter_preferences', 'newsletter_preference_receipts', 'creator_submissions', 'creator_submission_revisions',
       'creator_submission_events', 'academy_lesson_notes', 'academy_lesson_resume', 'academy_odoo_links', 'channel_artwork_revocations',

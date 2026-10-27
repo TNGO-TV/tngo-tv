@@ -22,7 +22,7 @@ export async function readMobileSession(request: Request): Promise<{ signedIn: b
   }
   try {
     const verified = await verifyToken(token, { secretKey: config.secretKey });
-    return { signedIn: /^user_[A-Za-z0-9]+$/.test(sessionSubject(verified.data)) };
+    return { signedIn: /^user_[A-Za-z0-9]+$/.test(sessionSubject(verified)) };
   } catch {
     return { signedIn: false };
   }
