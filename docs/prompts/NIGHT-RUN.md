@@ -12,7 +12,11 @@ RULES
 - Repo zenascapetown-code/tngo-tv, base branch claude/integrate-lanes-20261009. Pull it before each package, and rebase your branch on it before opening each PR.
 - Read docs/BUILD-PLAN.md, docs/OWNER-DEFAULTS.md (including "Done means done" and "Do exactly what you are told"), docs/specs/*.md and this file (docs/prompts/NIGHT-RUN.md).
 - Node 22.23.4. Figma TNGO TV OuJqkqHVlyF6IQvoGm5vuC, TNGO SOCIAL GmK6DCo7cOCda91drHKmGT. Build what the frames show, using the 00 Foundations components (60:2) and the app/globals.css tokens.
-- The site matches Figma, placeholders included: an empty slot shows its Figma placeholder (shape + size label). Never hide an empty section. No test/demo content, no invented copy. Where words are needed and none are given, use a short neutral label marked OWNER TO CONFIRM in the PR.
+- The site matches Figma section for section. Never hide an empty section (see NO DEMO for how empty slots look). No invented copy. Where words are needed and none are given, use a short neutral label marked OWNER TO CONFIRM in the PR.
+- NO DEMO, ANYWHERE (owner, 26 Oct): 1000 real people are invited. Nothing may look like a demo or a test to them.
+  - No demo pages or links, no "test", "sample", "example", "lorem" or seeded/fake records, no test names.
+  - TNGO itself never shows a "test mode" message.
+  - Empty slots: invitees see a clean branded empty tile (dark panel + small TNGO mark, the exact shape, no size label, no "placeholder" text). The Figma size label and upload control show ONLY to the owner/staff in edit mode.
 - Media: Films 16:9, Stories 9:16, Flares 4:5. Fill the box, never crop automatically, never letterbox.
 - Stripe TEST mode only. Never print secrets. Never invent brand media or rights.
 - NEVER add custom fields, models, automations or modules to Odoo. The owner is billed per line of custom Odoo code.
@@ -49,6 +53,12 @@ A. Invite-only beta gate
      - Signed-out visitors without a valid invite get "Request access" (email + role) → D1 + an email to the owner.
      - /legal/* and the age gate stay public.
      - Owner and staff always allowed.
+A2. 1000 invitees
+   - CSV import (email, role, brand) with a preview and duplicate check.
+   - Send through a throttled queue that stays inside the SES sending quota (read it with GetSendQuota using the existing credentials).
+   - Progress shown in /studio/beta.
+   - If SES is still in sandbox mode, or the quota is under 1000 a day, write that under "Blocked" with the exact owner action (request SES production access) and keep the queue ready.
+   - Bounces and complaints mark the invite as failed.
 B. Emails (existing SES sender), one template file per email, wording marked OWNER TO CONFIRM:
    invite, welcome, email verification (if not Clerk's), course receipt, upload published, upload needs changes, feedback received.
    Plain layout, TNGO logo, one button.
@@ -216,6 +226,12 @@ F. Tests:
 ## THREAD 6: Owner edit mode, content, SEO, security and speed (migrations 0150–0159, branch prefix t6/)
 ```
 The owner wants to walk the site and fill in copy and images in place. This thread builds that, plus the hardening for a public beta.
+0. DO THIS FIRST: demo purge (one PR, T6-0)
+   - Delete the /demo routes (/demo, /demo/brand and the rest), the demo tours and every link to them. Remove demo or test seed data from anything that runs against production.
+   - Grep every user-facing string and seeded record for demo | test | sample | example | lorem | dummy | fake | placeholder | "coming soon", and remove or replace each one with the owner's real label or a neutral label marked OWNER TO CONFIRM. Remove the old "TNGO Test" courses.
+   - Placeholders: change the shared Placecard / SlotMedia so the public sees the clean branded empty tile (dark panel + small TNGO mark, exact shape, no size label). The size label and the upload control show ONLY in owner edit mode (package A).
+   - Remove any "test mode" text TNGO itself renders.
+   - Leave the release workflow's demo-tours check alone (you can't edit workflows). List it in the PR for the reviewer.
 A. Owner edit mode
    - For the owner and staff only: an "Edit" switch in the header.
    - While on, every placeholder and every text slot on Homepage, News landing, Calendar, Academy home and the Brands opening can be edited in place:
@@ -243,6 +259,7 @@ E. Speed:
    - Lighthouse mobile 90 or higher on Homepage, /brands, a brand page, /academy, a course page, /watch, /news
    - fix what fails (images, fonts, JS split)
    - extend the existing Brands Lighthouse job's page list in a NEW script only (don't edit workflows); the reviewer wires it in if needed
+E2. Load: a k6 script (scripts/load/beta-1000.js) for 1000 signed-in users browsing Homepage → brand page → film start → course page over 10 minutes, run against the TEST site only. Fix the slowest server routes (cache headers, D1 indexes). Put the p95 results in the PR. Never point it at tngo.tv.
 F. Accessibility (WCAG AA):
    - contrast
    - focus rings
