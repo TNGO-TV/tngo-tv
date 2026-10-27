@@ -41,7 +41,7 @@ async function databaseSnapshot(database:D1Database) {
   const derived=derivedIndexes(applicationSchema);
   if(derived===null)return reply({error:'Schema requires provider snapshot'},422);
   const tableSchema=applicationSchema.filter(s=>s.type==='table'&&(s.name==='sqlite_sequence'||!s.name.startsWith('sqlite_'))&&!derived.tables.has(s.name));
-  if(tableSchema.length>200)return reply({error:'Schema requires provider snapshot'},422);
+  if(tableSchema.length>300)return reply({error:'Schema requires provider snapshot'},422);
   const info=await session.prepare("SELECT m.name AS table_name,p.name,p.type,p.pk,p.hidden FROM sqlite_schema m JOIN pragma_table_xinfo(m.name) p WHERE m.type='table' AND substr(lower(m.name),1,4)!='_cf_' ORDER BY m.name,p.cid").all<ColumnInfo & {table_name:string}>();
   if(!info.success)throw Error('Columns unavailable');
   const tables=tableSchema.map(s=>{

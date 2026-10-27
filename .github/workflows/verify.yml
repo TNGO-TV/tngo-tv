@@ -85,10 +85,21 @@ jobs:
           fi
           exit "$status"
 
+      - name: Share the production build with the test shards
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-build-${{ github.run_id }}
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
   tests:
     # The full suite outgrew one runner (it timed out at ~37 minutes), so it runs in 4 shards
     # that together cover every test file. No test is skipped.
     name: Tests (shard ${{ matrix.shard }}/4)
+    # Some tests read the built Worker, so the shards start from the checks job's build.
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -103,6 +114,11 @@ jobs:
           cache: npm
       - name: Install dependencies (locked)
         run: npm run install:ci
+      - name: Download the production build
+        uses: actions/download-artifact@v4
+        with:
+          name: verify-build-${{ github.run_id }}
+          path: dist/
       - name: Tests
         env:
           TNGO_VERIFY_PART: tests
