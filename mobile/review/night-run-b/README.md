@@ -7,7 +7,7 @@ Depends on #30. Implemented against THREAD 1 PR #61's documented Mobile contract
 - Android intent filter claims only `https://tngo.tv/beta/invite`. Custom links use `tngo-preview://beta/invite#invite=…`.
 - A validated link opens a native invitation prompt, then continues the fragment token through the website's HttpOnly-cookie signup/acceptance flow. The user signs in on the app afterwards. Tokens are not API request bodies, navigation params, persistent storage or analytics values. They are cleared on background/unmount/continuation.
 
-TypeScript, native lint and 81 mobile tests passed after integrating the latest #30 lifecycle fixes. Web export passed. [390 capture](gate-390.png) / [1440 capture](gate-1440.png) show the actual fail-closed state with network deliberately blocked; no API success was fabricated and Home did not mount. [Signup phone reference](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=193-463). This native access prompt has no separate accepted Figma frame and is not claimed visually accepted.
+TypeScript, native lint and 83 mobile tests passed after integrating the latest #30 lifecycle fixes. Web export passed. [390 capture](gate-390.png) / [1440 capture](gate-1440.png) show the actual fail-closed state with network deliberately blocked; no API success was fabricated and Home did not mount. [Signup phone reference](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=193-463). This native access prompt has no separate accepted Figma frame and is not claimed visually accepted.
 
 ## Needs from thread 1
 
@@ -21,6 +21,6 @@ Publish Android `.well-known/assetlinks.json` for `com.tngotv.viewer.preview` wi
 
 ## Blocked
 
-No EAS identity/APK/device; THREAD 1 API and web handler are present in the later T1-D stack (#73); the exact browser contract uses `#invite=…`, and owner/staff access returns `/studio`. The app is aligned to that source. Native bearer compatibility and deployment remain unverified. No live invite, expired/revoked invite or native deep-link acceptance is claimed. Keep draft.
+No EAS identity/APK/device; THREAD 1 API and web handler are present in the later T1-D stack (#73); the exact browser contract uses `#invite=…`, and owner/staff access returns `/studio`. The app is aligned to that source. Native bearer compatibility and deployment remain unverified. Production-component regression coverage confirms that missing, failed and denied access states never mount protected children. No live invite, expired/revoked invite or native deep-link acceptance is claimed. Keep draft.
 
 OWNER TO CONFIRM: Continue on web, Check access, Close. Existing labels Join TNGO, Request access, Sign in are reused.

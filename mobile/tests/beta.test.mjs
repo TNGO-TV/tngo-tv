@@ -33,3 +33,39 @@ test('beta access requests carry the session and cannot write to the read endpoi
   await assert.rejects(api.request('/api/beta/access', parseBetaAccess, { body: { role: 'brand' }, idempotencyKey: 'x' }), { code: 'FORBIDDEN' });
   assert.equal(calls.length, 1);
 });
+
+test('all server staff roles retain access and unknown role/port inputs fail closed', () => {
+  for (const role of ['owner', 'platform_owner', 'staff']) {
+    assert.deepEqual(parseBetaAccess({ gate: true, accepted: true, role, next: '/studio' }), { gate: true, accepted: true, role, next: '/studio' });
+  }
+  assert.equal(invitationWebURL(`tngo-preview://beta:444/invite#invite=${token}`), null);
+  assert.equal(invitationWebURL(`https://tngo.tv:444/beta/invite#invite=${token}`), null);
+});
+
+test('production gate does not mount protected children on absent, failed or denied access', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { default: ts } = await import('typescript');
+  const source = await readFile(new URL('../src/beta-gate.tsx', import.meta.url), 'utf8');
+  const ast = ts.createSourceFile('beta-gate.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const body = ast.statements.filter(n => !ts.isImportDeclaration(n)).map(n => n.getFullText(ast)).join('\n');
+  let response = {};
+  const deps = { React: { Fragment: 'fragment' }, h: (type, props, ...children) => ({ type, props, children }),
+    View: 'View', Action: 'Action', Copy: 'Copy', Mark: 'Mark', useCallback: fn => fn,
+    usePublicResource: () => ({ ...response, retry() {} }) };
+  const key = crypto.randomUUID(); globalThis[key] = deps;
+  const code = ts.transpileModule(`const {${Object.keys(deps).join(',')}}=globalThis[${JSON.stringify(key)}];\n${body}`, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, jsxFactory: 'h' } }).outputText;
+  let BetaGate;
+  try { ({ BetaGate } = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)); }
+  finally { delete globalThis[key]; }
+  const content = { protected: true };
+  const render = () => BetaGate({ api: {}, signedIn: true, signIn() {}, children: content });
+  for (const state of [{}, { error: Error('unavailable') }, { data: { gate: true, accepted: false } }]) {
+    response = state;
+    const tree = render();
+    assert.equal(tree.props.testID, 'beta-access-screen');
+    assert.ok(!JSON.stringify(tree).includes('protected'));
+  }
+  for (const state of [{ gate: true, accepted: true }, { gate: false, accepted: false }]) {
+    response = { data: state }; assert.equal(render().children[0], content);
+  }
+});
