@@ -280,13 +280,16 @@
   border: 1px solid color-mix(in srgb, var(--ink, #151816) 12%, transparent);
   color: var(--ed-muted, #a5ada5);
 }
-.edHomeHero .edPlacecard {
+.edHomeHero .edPlacecard,
+.edHomeHero .edMedia.edPlacecard {
   background: var(--raised, #1e221f);
   border: 0;
   color: color-mix(in srgb, var(--text, #f4f5ef) 55%, transparent);
 }
 .edHomeApp .edPlacecard,
-.edJoin .edPlacecard {
+.edJoin .edPlacecard,
+.edHomeApp .edMedia.edPlacecard,
+.edJoin .edMedia.edPlacecard {
   background: var(--raised, #1e221f);
   border-color: color-mix(in srgb, var(--text, #f4f5ef) 12%, transparent);
   color: color-mix(in srgb, var(--text, #f4f5ef) 55%, transparent);
