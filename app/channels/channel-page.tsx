@@ -42,9 +42,9 @@ export function ChannelPage({slug,name,logo,logoSrcSet,banner,phoneBanner,films,
       </div>
     </section>
     <div className="channelContent">
-      {films.length>0?<ChannelRow title={kind==="academy"?"Courses":"Films"} kind="film" items={films} slug={slug}/>:kind==="brand"?<ChannelRowPlaceholders title="Films" kind="film" slug={slug} count={BRAND_PLACEHOLDER_TILES.film}/>:null}
-      {stories.length>0?<ChannelRow title="Stories" kind="story" items={stories} slug={slug}/>:kind==="brand"?<ChannelRowPlaceholders title="Stories" kind="story" slug={slug} count={BRAND_PLACEHOLDER_TILES.story}/>:null}
-      {flares.length>0?<ChannelFlares items={flares} slug={slug} name={name}/>:kind==="brand"?<ChannelRowPlaceholders title="Flares" kind="flare" slug={slug} count={BRAND_PLACEHOLDER_TILES.flare}/>:null}
+      {films.length>0?<ChannelRow title={kind==="academy"?"Courses":"Films"} kind="film" items={films} slug={slug}/>:kind!=="academy"?<ChannelRowPlaceholders title="Films" kind="film" slug={slug} count={BRAND_PLACEHOLDER_TILES.film}/>:null}
+      {stories.length>0?<ChannelRow title="Stories" kind="story" items={stories} slug={slug}/>:kind!=="academy"?<ChannelRowPlaceholders title="Stories" kind="story" slug={slug} count={BRAND_PLACEHOLDER_TILES.story}/>:null}
+      {flares.length>0?<ChannelFlares items={flares} slug={slug} name={name}/>:kind!=="academy"?<ChannelRowPlaceholders title="Flares" kind="flare" slug={slug} count={BRAND_PLACEHOLDER_TILES.flare}/>:null}
       {about&&<section className="channelAbout" aria-labelledby="channel-about"><h2 id="channel-about">About</h2><p>{about}</p></section>}
       {links.length>0&&<section className="channelLinks" aria-labelledby="channel-links"><h2 id="channel-links">Links &amp; contact</h2><div>{links.map(link=><a key={link.href} href={link.href} rel={link.href.startsWith("https:")?"noopener noreferrer":undefined} data-tv-focus="">{link.label}</a>)}</div></section>}
     </div>

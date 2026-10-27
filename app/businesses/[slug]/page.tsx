@@ -1,4 +1,10 @@
-import { BrandSocialLinks } from "../../manufacturers/brand-social-links";
+import {ChannelPage} from "../../channels/channel-page";
+import {ChannelPlay} from "../../channels/channel-media";
+import {BrandFollow} from "../../brands/brand-follow";
+import {getBusinessChannelFilms} from "../../../lib/server/public-business-film";
+import {listPublicFlares} from "../../../lib/server/brand-flares";
+import {exactMediaShape} from "../../../lib/domain/brand-presentation";
+import {GET as socialLinks} from "../../api/v1/channels/[slug]/social-links/route";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FrameFooter } from "../../frame-footer";
@@ -18,71 +24,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function SlotRow({ href, title, detail }: { href?: string | null; title: string; detail?: string }) {
-  const body = <><i aria-hidden="true" /><span>{title}{detail ? <small>{detail}</small> : null}</span></>;
-  return href
-    ? <a className="frameRow" href={href} target="_blank" rel="noopener noreferrer">{body}</a>
-    : <div className="frameRow">{body}</div>;
-}
-
-export default async function BusinessPage({ params }: Props) {
-  const profile = await getPublishedBusinessProfile((await params).slug);
-  if (!profile) notFound();
-  return (
-    <main className="framePage businessFrame">
-      <p className="frameKicker">Published business</p>
-      <h1 id="business-title">{profile.name}</h1>
-      <p className="frameIntro">{profile.description}</p>
-      <div className="frameArtwork">
-        {profile.hero.image ? (
-          <div className="frameSlot frameBanner">
-            <picture>
-              <source media="(max-width:600px)" srcSet={profile.hero.mobileImage} />
-              <img src={profile.hero.image} alt={profile.hero.alt} fetchPriority="high" />
-            </picture>
-          </div>
-        ) : (
-          <div className="frameSlot frameBanner" role="img" aria-label="Published banner">
-            <p className="frameSlotLabel">Published banner</p>
-          </div>
-        )}
-      </div>
-      <section className="frameSection" aria-labelledby="business-identity">
-        <h2 id="business-identity">Identity</h2>
-        <article className="identityCard">
-          <div className="identityMark">
-            {profile.logo.image
-              ? <img src={profile.logo.image} alt={profile.logo.alt} />
-              : <p className="frameSlotLabel">Published mark</p>}
-          </div>
-          <p>{profile.name}</p>
-        </article>
-      </section>
-      <section className="frameSection" id="about-business" aria-labelledby="about-business-heading">
-        <h2 id="about-business-heading">About this business</h2>
-        <p className="frameCopyText">{profile.description}</p>
-        {profile.disclosure && <p className="frameCopyText">{profile.disclosure}</p>}
-        {profile.relationshipDisclosure && <p className="frameCopyText"><b>Material relationship: </b>{profile.relationshipDisclosure}</p>}
-      </section>
-      {profile.services.length > 0 && (
-        <section className="frameSection" id="business-services" aria-labelledby="business-services-heading">
-          <h2 id="business-services-heading">Products &amp; services</h2>
-          {profile.services.map((service, index) => <SlotRow key={index} href={service.url} title={service.title} detail={service.description} />)}
-        </section>
-      )}
-      {profile.updates.length > 0 && (
-        <section className="frameSection" id="business-updates" aria-labelledby="business-updates-heading">
-          <h2 id="business-updates-heading">Stories &amp; updates</h2>
-          {profile.updates.map((update, index) => <SlotRow key={index} href={update.url} title={update.title} detail={update.description} />)}
-        </section>
-      )}
-      <section className="frameSection" id="business-contact" aria-labelledby="business-contact-heading">
-        <h2 id="business-contact-heading">Contact &amp; enquiries</h2>
-        {profile.officialContactUrl && <SlotRow href={profile.officialContactUrl} title={`Contact ${profile.name}`} />}
-        {profile.websiteUrl && <SlotRow href={profile.websiteUrl} title="Visit website" />}
-        <BrandSocialLinks slug={profile.slug} brandName={profile.name} />
-      </section>
-      <FrameFooter />
-    </main>
-  );
+export default async function BusinessPage({params}:Props){
+  const slug=(await params).slug;const profile=await getPublishedBusinessProfile(slug);if(!profile)notFound();
+  const [media,flares,socialResponse]=await Promise.all([getBusinessChannelFilms(slug),listPublicFlares(slug),socialLinks(new Request("https://tngo.local/social-links"),{params:Promise.resolve({slug})})]);
+  const social=socialResponse.ok?(await socialResponse.json() as {links:{label:string;profileUrl:string}[]}).links:[];
+  const links=[...(profile.websiteUrl?[{label:"Website",href:profile.websiteUrl}]:[]),...(profile.officialContactUrl?[{label:"Contact",href:profile.officialContactUrl}]:[]),...social.map(item=>({label:item.label,href:item.profileUrl}))];
+  const banner={id:"business-banner",title:profile.name,image:profile.hero.image,href:profile.channelPath,width:2560,height:1440};
+  return <><ChannelPage kind="business" slug={slug} name={profile.name} logo={profile.mark.image} banner={banner} phoneBanner={{...banner,image:profile.hero.mobileImage,width:1080,height:1920}}
+    films={media.films} stories={media.stories} flares={flares.filter(item=>exactMediaShape(item.width,item.height,"flare"))} about={profile.description} links={links}
+    actions={<><BrandFollow slug={slug} kind="businesses"/><ChannelPlay item={media.films[0]||media.stories[0]} stories={media.stories}/></>}/><FrameFooter/></>;
 }
