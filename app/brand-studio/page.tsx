@@ -15,6 +15,7 @@ import "./studio-portal.css";
 import CreatorSubmissions from "./creator-submissions";
 import { PublisherTrust } from "./publisher-trust";
 import { UploadReviewStatus } from "./upload-review-status";
+import {MediaManagement} from "./media-management";
 import MediaProcessingReceipt from "./media-processing-receipt";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
@@ -848,6 +849,7 @@ export default function BrandStudioPage() {
         {activeArea === "content" && <div className="bsArea" id="content">
         <UploadReviewStatus key={selectedSlug} slug={selectedSlug} />
         {session.isOwner && selectedAccess && ["manufacturer", "business"].includes(selectedChannelType) && <PublisherTrust key={selectedAccess.id} slug={selectedSlug} initialTrusted={Boolean(selectedAccess.trustedPublisher)} />}
+        <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
         <section className="bsPortalPanel"><header><h2>From private media to Studio review</h2><button className="bsPortalSecondary" type="button" onClick={() => selectArea("submissions")}>Open submission review</button></header><p>Create a working revision, attach captions and submit it when playback and rights are ready.</p></section>
         {selectedAccess && data.channel.id && (
           <ChannelMediaUploader

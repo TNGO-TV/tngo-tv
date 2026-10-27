@@ -6,7 +6,7 @@ import { shortFormEligibleSql } from "./short-form-video";
 import { creatorRetainedOriginalSql, creatorPublicationFingerprintSql } from "./creator-media-custody";
 type Row={publishedAt:string;id:string;channelSlug:string;title:string;description:string;seriesTitle:string;videoFormat:string;providerAssetId:string;captionStatus:string;captionText:string;version:number;durationMs:number|null;videoProvider:string;assetId:string;videoWidth:number;videoHeight:number;muxPlaybackId:string|null};
 const media=creatorPublicationMedia;
-const select=`SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) AS publishedAt,media.id,c.slug AS channelSlug,revision.title,revision.synopsis AS description,
+const select=`SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) AS publishedAt,media.id,c.slug AS channelSlug,COALESCE(media.studio_title,revision.title) AS title,COALESCE(media.studio_label,revision.synopsis) AS description,
  asset.video_provider AS videoProvider,asset.id AS assetId,
  (SELECT width FROM media_asset_video_metadata d WHERE d.asset_id=asset.id AND d.organization_id=asset.organization_id AND d.provider_asset_id=asset.provider_asset_id) AS videoWidth,
  (SELECT height FROM media_asset_video_metadata d WHERE d.asset_id=asset.id AND d.organization_id=asset.organization_id AND d.provider_asset_id=asset.provider_asset_id) AS videoHeight,

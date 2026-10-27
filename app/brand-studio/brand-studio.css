@@ -27,6 +27,7 @@
 .bsArea{min-width:0}
 .bsHeader p,.bsPanelHead p{font-size:10px}
 .bsHeader h1{font-size:clamp(30px,3vw,40px)}
+.bsManagement ol{list-style:none;padding:0;display:grid;gap:24px}.bsManagement li{padding:20px;border:1px solid var(--border);border-radius:10px}.bsManagement form{display:grid;gap:16px}.bsManagement label{display:grid;gap:8px;font-size:14px}.bsManagement input{width:100%;min-height:48px;padding:12px;background:var(--panel);border:1px solid var(--border);border-radius:6px;color:var(--text)}.bsManagementActions{display:flex;flex-wrap:wrap;gap:12px}.bsManagement button{min-height:44px;padding:10px 16px;border:1px solid var(--border);border-radius:999px;background:var(--raised);color:var(--text)}
 .bsPanelHead h2{font-size:22px}
 .bsPanelHead>span,.bsStatus{font-size:10px}
 .bsTruthBanner p{font-size:13px}

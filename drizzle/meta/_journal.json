@@ -654,35 +654,42 @@
       "idx": 92
     },
     {
-      "idx": 93,
+      "version": "6",
+      "when": 1793100000093,
+      "tag": "0112_studio_media_management",
+      "breakpoints": true,
+      "idx": 93
+    },
+    {
+      "idx": 94,
       "version": "6",
       "when": 1793070000000,
       "tag": "0120_academy_d1",
       "breakpoints": true
     },
     {
-      "idx": 94,
+      "idx": 95,
       "version": "6",
       "when": 1793070000001,
       "tag": "0121_academy_d1_checkout",
       "breakpoints": true
     },
     {
-      "idx": 95,
+      "idx": 96,
       "version": "6",
       "when": 1793070000002,
       "tag": "0122_academy_d1_lead_intake",
       "breakpoints": true
     },
     {
-      "idx": 96,
+      "idx": 97,
       "version": "6",
       "when": 1793070000003,
       "tag": "0123_academy_d1_resume_revision",
       "breakpoints": true
     },
     {
-      "idx": 97,
+      "idx": 98,
       "version": "6",
       "when": 1793070000004,
       "tag": "0124_academy_d1_view_events",
@@ -693,21 +700,21 @@
       "when": 1793100000096,
       "tag": "0140_social_moderation_warnings",
       "breakpoints": true,
-      "idx": 98
+      "idx": 99
     },
     {
       "version": "6",
       "when": 1793100000097,
       "tag": "0141_watch_film_progress",
       "breakpoints": true,
-      "idx": 99
+      "idx": 100
     },
     {
       "version": "6",
       "when": 1793100000098,
       "tag": "0142_search_fts",
       "breakpoints": true,
-      "idx": 100
+      "idx": 101
     }
   ]
 }
