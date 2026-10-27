@@ -7,6 +7,8 @@ export function courseSearchStatements(courseId:string){
 }
 export async function publicSearchCourse(id:string,native:boolean){
     if(native)return getD1().prepare("SELECT slug,title FROM courses WHERE id=? AND organization_id='org_tngo' AND status='published'").bind(id).first<{slug:string;title:string}>();
+    // Once native Academy exists it is authoritative; stale legacy candidates cannot reappear.
+    if(await getD1().prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='courses'").first())return null;
     // Same legacy D1 catalogue gates; intentionally no optional Odoo fallback.
     return getD1().prepare(`SELECT p.slug,p.title FROM academy_courses c JOIN programmes p ON p.id=c.programme_id AND p.organization_id=c.organization_id AND p.status='published' AND p.rights_confirmed=1
       JOIN channels i ON i.id=c.instructor_channel_id AND i.organization_id=c.organization_id AND i.channel_type='instructor' AND i.verification_status='verified' AND i.publishing_status='active'
