@@ -1,0 +1,19 @@
+# Zero-difference Figma checker
+
+Run `npm run build`, then `FIGMA_TOKEN=… npm run figma:check -- --page <route>` using a secret supplied through the environment. Never paste tokens into commands or logs. `--all` checks every page in the map. Verify runs this against its built Worker and uploads `artifacts/figma-check` even on failure. The final `verify` job requires the Figma job to succeed. No deployment or runtime settings are changed.
+
+`page-map.json` is the machine-readable companion to PAGE-MAP.md. Every entry needs an owner approval reference and three frames, for example this schema (replace the illustrative IDs with verified approved frames):
+
+```json
+{"route":"/concrete-local-route","approval":"owner approval reference","frames":[{"file":"fileKey","node":"1:2","width":390},{"file":"fileKey","node":"1:3","width":1440},{"file":"fileKey","node":"1:4","width":1920}]}
+```
+
+The checker exports fresh PNGs at 1× through Figma REST using FIGMA_TOKEN. It records visible nodes relative to the root frame, including the root. Builders must put `data-figma-node="<id>"` on each corresponding element. Missing, duplicate and unknown node IDs fail. Coordinates use document-space CSS pixels, including fractions; no tolerance or rounding is applied. Hidden Figma subtrees are excluded. Figma vector subnodes therefore also need matching DOM/SVG elements.
+
+Chromium uses DPR 1, the frame width and height, reduced motion, and waits for fonts and images. Fonts are loaded by the application; the checker never injects styles or substitutes fonts. It requires Plus Jakarta Sans to be loaded. Full-page captures cannot pass if the image dimensions differ. Pixelmatch uses threshold 0 and includes antialiased pixels. The output contains expected.png, actual.png, diff.png, nodes.json and report.json for each viewport, plus an overall report and server log.
+
+Missing mappings, approval, credentials, exports, fonts, server readiness or failed navigation produce BLOCKED and exit 1. They never produce an approval or fabricated pixel results. A measured difference produces FAILED FIGMA CHECK and exit 1. Only all three widths with zero geometry and pixel differences produce PASS.
+
+Review builder PRs at their exact head commit with the independently built checker. A zero-difference run permits approval only, never merge. For measured differences, comment `FAILED FIGMA CHECK`, attach the workflow artifact link with frame/page and head SHA, close the PR, delete its head branch, and report the page requiring a new builder thread. Do not delete the integration branch or branches shared with another PR. Do not mistake historical lane PRs already incorporated via #94 for new page-builder submissions. A blocked check needs its prerequisite resolved before a visual judgment can be made.
+
+The inventory is currently pending the Figma thread's complete approved three-width mappings. Verify intentionally stays red while these are absent. GitHub branch protection must require `verify` to enforce merging restrictions; this workflow alone cannot change repository branch protection.

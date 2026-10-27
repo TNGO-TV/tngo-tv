@@ -56,3 +56,6 @@ mobile/dist/
 mobile/.expo/
 mobile/ios/
 mobile/android/
+
+# Local Figma checker evidence (uploaded by Verify)
+/artifacts/figma-check/

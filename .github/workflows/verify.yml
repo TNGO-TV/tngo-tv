@@ -1,6 +1,7 @@
 # Runs TNGO's standard checks (type-check, lint, production build, full tests)
-# on GitHub's machines for every pull request. Nothing is deployed, no secrets are
-# used and no production data is touched. tngo.tv deploys from Cloudflare Workers
+# on GitHub's machines for every pull request. No deployment or production data access.
+# Standard checks use no secrets. The Figma job uses FIGMA_TOKEN.
+# tngo.tv deploys from Cloudflare Workers
 # Builds (docs/handoff/CLOUDFLARE-DEPLOY.md), not from GitHub (owner, 27 Oct 2026).
 name: Verify TNGO
 
@@ -145,15 +146,47 @@ jobs:
           fi
           exit "$status"
 
+  figma:
+    name: Figma geometry and pixels (zero differences)
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies (locked)
+        run: npm run install:ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Download the production build
+        uses: actions/download-artifact@v4
+        with:
+          name: verify-build-${{ github.run_id }}
+          path: dist/
+      - name: Check every mapped page against approved Figma frames
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+        run: npm run figma:check -- --all
+      - name: Attach Figma exports, screenshots, geometry and diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: figma-check-${{ github.run_id }}
+          path: artifacts/figma-check/
+          if-no-files-found: error
+
   # The one required result: the release checks a passing "verify" for its exact commit.
-  # It passes only when the checks and all four test shards passed.
+  # It passes only when standard checks, all test shards and Figma pass.
   verify:
-    needs: [checks, tests]
+    needs: [checks, tests, figma]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: All checks and every test shard passed
+      - name: All standard checks, test shards and Figma passed
         run: |
-          echo "checks: ${{ needs.checks.result }}  tests: ${{ needs.tests.result }}"
-          test "${{ needs.checks.result }}" = success && test "${{ needs.tests.result }}" = success
+          echo "checks: ${{ needs.checks.result }}  tests: ${{ needs.tests.result }}  figma: ${{ needs.figma.result }}"
+          test "${{ needs.checks.result }}" = success && test "${{ needs.tests.result }}" = success && test "${{ needs.figma.result }}" = success
