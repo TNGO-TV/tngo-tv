@@ -16,7 +16,7 @@ const areas = [
   { label: "Live events", href: "/studio/broadcasts", paths: ["broadcasts"] },
   { label: "Media", href: "/studio/intake", paths: ["intake", "media-review", "processing", "migration", "schema"] },
   { label: "Partners", href: "/studio/partners", paths: ["partners"] },
-  { label: "Access", href: "/studio/channel-access", paths: ["channel-access", "brand-access", "accounts", "community-verification"] },
+  { label: "Access", href: "/studio/channel-access", paths: ["channel-access", "brand-access", "accounts", "community-verification", "beta"] },
 ];
 
 const tools: Record<string, Array<{ label: string; href: string }>> = {
@@ -42,6 +42,7 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
     { label: "Direct stream", href: "/studio/schema/direct-stream" },
   ],
   Access: [
+    {label:"Beta access",href:"/studio/beta"},
     { label: "Channel permissions", href: "/studio/channel-access" },
     { label: "Brand access", href: "/studio/brand-access" },
     { label: "Accounts", href: "/studio/accounts" },

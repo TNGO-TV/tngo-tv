@@ -1,3 +1,4 @@
+import {assertNightMigrationOrder} from './helpers/migration-order.mjs';
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -45,11 +46,7 @@ async function openMigratedDatabase() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   const files = await migrationFiles();
-  assert.deepEqual(
-    files.map((name) => Number(name.slice(0, 4))),
-    Array.from({ length: files.length }, (_, index) => index),
-    "Academy expects a contiguous migration chain from 0000",
-  );
+  assertNightMigrationOrder(files);
   assert.ok(files.includes("0022_academy_learning_foundation.sql"));
   assert.ok(files.includes("0025_tngo_originals_broadcast_audit.sql"));
   for (const name of files) await applyMigration(db, name);

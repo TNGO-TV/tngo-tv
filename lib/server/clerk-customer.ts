@@ -1,3 +1,4 @@
+import {sha256Hex} from './crypto';
 import { createClerkClient, type User } from "@clerk/backend";
 import type { CustomerUser } from "../auth/customer";
 import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration";
@@ -19,8 +20,8 @@ export function isCustomerPath(pathname: string) {
   return isViewerPath(pathname) || pathname === "/api/v1/device-authorizations/approve"
     || pathname === "/api/v1/newsletter-preferences"
     || /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(pathname)
-    || /^\/(?:sign-in|sign-up|account|shop|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(pathname)
-    || /^\/api\/(?:academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(pathname);
+    || /^\/(?:sign-in|sign-up|beta|account|shop|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(pathname)
+    || /^\/api\/(?:beta|academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(pathname);
 }
 
 export function customerFromClerkUser(user: Pick<User, "id" | "banned" | "locked" | "primaryEmailAddressId" | "emailAddresses" | "firstName" | "lastName">): CustomerUser | null {
@@ -47,9 +48,10 @@ export async function handleCustomerAuthentication(
   request: Request,
   env: ClerkEnvironment,
   next: () => Promise<Response>,
+  authenticateAll = false,
 ): Promise<Response> {
   const url = new URL(request.url);
-  if (!isCustomerPath(url.pathname)) return next();
+  if (!authenticateAll && !isCustomerPath(url.pathname)) return next();
   const config = clerkConfiguration(env);
   if (env.TNGO_CLERK_ENABLED === "true" && !config.configured) {
     return Response.json(
@@ -104,9 +106,15 @@ export async function handleCustomerAuthentication(
     if (state.isAuthenticated && auth?.userId && auth.sessionStatus !== "pending"
       && auth.sessionClaims.iss === config.issuer
       && (localDevelopment || isolatedTestSite ? [url.origin] : CUSTOMER_ORIGINS).includes(auth.sessionClaims.azp ?? "")) {
-      const profile = await client.users.getUser(auth.userId);
-      if (profile.id === auth.userId) user = customerFromClerkUser(profile);
+      try {
+        const profile = await client.users.getUser(auth.userId);
+        if (profile.id === auth.userId) user = customerFromClerkUser(profile);
+      } catch(error) {
+        // A deleted user is signed out; provider outages still fail closed below.
+        if(!error || typeof error!=='object' || !('status' in error) || error.status!==404)throw error;
+      }
     }
+    if(user&&(env as ClerkEnvironment & {DB?:D1Database}).DB){const deletion=await (env as ClerkEnvironment & {DB:D1Database}).DB.prepare('SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?)').bind(user.accountUserId,`deleted_${await sha256Hex(user.accountUserId)}`).first();if(deletion&&!['/api/account/delete','/api/beta/access'].includes(url.pathname))return Response.json({error:'ACCOUNT_DELETED',message:'This account has been deleted.'},{status:403,headers:{'cache-control':'private, no-store'}});}
     const canUseOwnerMembership = Boolean(user && /^user_[A-Za-z0-9]+$/.test(env.TNGO_CLERK_OWNER_USER_ID ?? "")
       && user.accountUserId === `clerk:${env.TNGO_CLERK_OWNER_USER_ID}`);
     const response = await withCustomerContext({ user, clerkSessionPresent, canUseOwnerMembership }, next);
