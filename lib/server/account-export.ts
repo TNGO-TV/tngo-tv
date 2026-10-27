@@ -1,7 +1,7 @@
 import {socialExport} from './social-community';
 import {accountTables,ownedAccountScopes} from './account-data';
 // Internal credentials/payloads and private delivery keys are not account export fields.
-const privateColumn=/(token|secret|credential|signature|password|payload|raw_|object_key|storage_key|screenshot_key|claim_id|file_key|cover_key|(?:provider|native|request|response)_.*json|(?:actor|reviewer)_|(?:invited|activated|approved|reviewed|updated|requested|revoked)_by|evidence_reference)/i;
+const privateColumn=/(token|secret|credential|signature|password|payload|raw_|object_key|storage_key|screenshot_key|claim_id|file_key|cover_key|(?:provider|native|request|response)_.*json|(?:actor|reviewer)(?:_|$)|(?:invited|activated|approved|reviewed|updated|requested|revoked)_by|evidence_reference)/i;
 export async function exportAccountData(db:D1Database,user:{accountUserId:string;email:string;fullName?:string|null;displayName?:string}){
  const data:Record<string,unknown>={exportedAt:new Date().toISOString(),account:{id:user.accountUserId,email:user.email,name:user.fullName??user.displayName??null}};
  const tables=await accountTables(db);
