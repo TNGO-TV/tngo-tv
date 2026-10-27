@@ -13,7 +13,7 @@ type Data={products?:Product[];product?:Product;items?:Line[];orders?:Order[];or
 type Props={mode:'catalogue'|'product'|'cart'|'orders'|'order';id?:string};
 export const shopMoney=(minor:number,currency='USD')=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(minor/100);
 class ShopRequestError extends Error {constructor(readonly status:number){super(status===409?'Changed. Retry.':status===429?'Retry shortly.':'Unavailable. Retry.');}}
-async function api<T=Data>(path:string,init?:RequestInit):Promise<T>{const r=await fetch(`/api/shop/${path}`,{...init,cache:'no-store',headers:{...(init?.body?{'content-type':'application/json'}:{}),...init?.headers}});if(!r.ok)throw new ShopRequestError(r.status);return await r.json() as T;}
+async function api<T=Data>(path:string,init?:RequestInit):Promise<T>{const r=await fetch(`/api/shop/${path}`,{...init,cache:'no-store',headers:{...(init?.body?{'content-type':'application/json'}:{}),...init?.headers}});if(!r.ok){await r.arrayBuffer();throw new ShopRequestError(r.status);}return await r.json() as T;}
 export function ShopApp(props:Props){const enabled=useCustomerSessionEnabled();return enabled?<SessionShop {...props}/>:<ShopView key={`${props.mode}:${props.id??''}`} {...props} account=""/>;}
 function SessionShop(props:Props){const {user,isLoaded,isSignedIn}=useUser();return <ShopView key={`${props.mode}:${props.id??''}:${isLoaded&&isSignedIn?user.id:'signed-out'}`} {...props} account={isLoaded&&isSignedIn?user.id:''}/>;}
 function ShopView({mode,id,account}:Props&{account:string}){

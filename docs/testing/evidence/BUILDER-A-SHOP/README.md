@@ -53,3 +53,16 @@ The downloaded artifact was verified against SHA-256
 `233a9102d82f554230949521332d02aafd048aa0976ec01c4f6e049a9604346d`.
 
 Remaining route pages are delivered in subsequent page commits on this same builder branch.
+
+## Product review
+
+`/shop/[product]`: Phone `229:2904`, Desktop `229:2905`, TV `229:2906`.
+The product view retains a clean placeholder for missing/unpublished records; it never invents
+a product. Real catalogue data enables Add to cart. Native Link navigation resets state per
+route/product/account. Failed API response bodies are consumed before errors are handled.
+
+The full suite again passes **1,755/1,755, zero skips**. Final frontend checks pass after the
+response-body fix. The same browser assertions pass at all three sizes against the compiled
+Worker and migrated local D1, with no overflow, page errors or account-only requests.
+Receipts: [product-validation.json](product-validation.json),
+[product-cloud-verify.log.gz](product-cloud-verify.log.gz), and the three `shop-product-*.png` captures.
