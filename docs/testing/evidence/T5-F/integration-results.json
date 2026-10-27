@@ -1,0 +1,94 @@
+{
+  "runtime": "Node 22.23.4",
+  "base": "246eff624d8b4ea41a38e7f09cb019349e385bac",
+  "localCombinedSource": "180e00eb830d48d199cc6427d2bbbc13c573cb3f",
+  "acceptance": {
+    "total": 192,
+    "passed": 191,
+    "skipped": 1,
+    "failed": 0
+  },
+  "migrations": {
+    "count": 87,
+    "freshAndUpgradeDefinitionsMatch": true,
+    "existingTablesPreserved": 96,
+    "existingRowsPreserved": 37,
+    "foreignKeyViolations": 0,
+    "integrityCheck": "ok"
+  },
+  "combinedSourceChecks": [
+    "identity",
+    "type-check",
+    "lint",
+    "production build"
+  ],
+  "browser": {
+    "socialLayouts": 45,
+    "profileTabCaptures": 12,
+    "profileAndBlockChecksWidths": [
+      390,
+      1440,
+      1920
+    ],
+    "flipBackAndEscapeWidths": [
+      390,
+      1440,
+      1920
+    ],
+    "watchFourSectionsWidths": [
+      390,
+      1440,
+      1920
+    ],
+    "searchEightTabsWidths": [
+      390,
+      1440,
+      1920
+    ]
+  },
+  "isolatedFullSuites": {
+    "A": {
+      "total": 4003,
+      "pass": 3978,
+      "skip": 25,
+      "fail": 0,
+      "note": "Before late UI changes; final UI has native browser and combined source checks"
+    },
+    "B": {
+      "total": 4002,
+      "pass": 3977,
+      "skip": 25,
+      "fail": 0
+    },
+    "C": {
+      "total": 3998,
+      "pass": 3973,
+      "skip": 25,
+      "fail": 0
+    },
+    "D": {
+      "total": 4001,
+      "pass": 3976,
+      "skip": 25,
+      "fail": 0,
+      "note": "Complete four-worker retry after one fixture-expiry failure under load"
+    },
+    "F": {
+      "total": 4000,
+      "pass": 3975,
+      "skip": 25,
+      "fail": 0,
+      "note": "Reviewer browser fixes additionally checked separately"
+    }
+  },
+  "blocked": {
+    "all": "Exact-head GitHub Verify startup_failure with zero jobs; no workflow edits or CI substitution",
+    "A": "Shared document policy denies camera/microphone; native camera tested only in isolated fake-device fixture",
+    "E": [
+      "Native course publication indexing needs T3 hook",
+      "Owner recovery rejects FTS5 virtual tables with 422; seven existing custody tests fail"
+    ]
+  },
+  "combinedFullSuite": "Timed out at forty minutes; no complete successful combined full-suite claim. Separate recovery diagnostic completed with seven failures.",
+  "boundary": "Local fixtures and isolated databases only; no authenticated provider journey, deployment, production data or real camera access."
+}
