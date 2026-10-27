@@ -1,3 +1,4 @@
+import {socialProfileMedia,socialConnections,nativeSocialCourses} from '../../../../lib/server/social-profiles';
 import { getPublishedInstructorProfile } from '../../../../lib/server/instructor-public-profiles';
 import { renderSocialImage } from '../../../../lib/server/social-images';
 import { communityReport,handleSocialCommunity } from '../../../../lib/server/social-community';
@@ -92,15 +93,19 @@ async function route(request: Request, context: Context): Promise<Response> {
             return { profile: await saveSocialProfile(request, await socialJson(request)) };
         const viewer = await currentSocialProfile(request);
         if (area === 'feed' && request.method === 'GET')
-            return { items: await listSocialFlares(viewer.id, { mode: url.searchParams.get('mode') ?? 'discover', before: url.searchParams.get('before') ?? undefined }) };
+            return { items: await listSocialFlares(viewer.id, { mode: url.searchParams.get('mode') ?? 'discover', before: url.searchParams.get('before') ?? undefined, beforeId: url.searchParams.get('beforeId') ?? undefined }) };
         if (area === 'bunker' && request.method === 'GET')
             return { items: await listSocialFlares(viewer.id, { mode: 'bunker' }) };
         if (area === 'profiles' && request.method === 'GET') {
             if (!target)
                 return { profiles: await discoverProfiles(viewer.id, url.searchParams.get('q') ?? '', url.searchParams.get('type') ?? '', url.searchParams.get('mode') ?? 'discover') };
             const profile = await socialProfile(viewer.id, opaqueId(target));
-            const instructor = profile.type === 'instructor' && profile.channel_slug ? await getPublishedInstructorProfile(profile.channel_slug) : null;
-            return { profile, courses: instructor?.courses ?? [], items: await listSocialFlares(viewer.id, { profile: target, drafts: target === viewer.id }) };
+            if(operation==='media')return socialProfileMedia(viewer.id,profile.id,url.searchParams.get('kind')??'films');
+            if(operation==='connections')return socialConnections(viewer.id,profile.id,url.searchParams.get('mode')??'followers',url.searchParams.get('beforeName')??'',url.searchParams.get('beforeId')??'');
+            if(operation==='flares')return {items:await listSocialFlares(viewer.id,{profile:profile.id,drafts:profile.id===viewer.id,before:url.searchParams.get('before')??undefined,beforeId:url.searchParams.get('beforeId')??undefined})};
+            const nativeCourses = profile.type==='instructor'?await nativeSocialCourses(viewer.id,profile.id):null;
+            const instructor = nativeCourses===null && profile.type === 'instructor' && profile.channel_slug ? await getPublishedInstructorProfile(profile.channel_slug) : null;
+            return { profile, courses: nativeCourses ?? instructor?.courses ?? [], items: await listSocialFlares(viewer.id, { profile: target, drafts: target === viewer.id }) };
         }
         if (area === 'profiles' && target && write) {
             const input = await socialJson(request);
