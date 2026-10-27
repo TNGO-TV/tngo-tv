@@ -1,0 +1,21 @@
+{
+  "route": "/shop/orders",
+  "cloudVerify": {
+    "tests": 1757,
+    "pass": 1757,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "browser": "compiled Worker and migrated local D1",
+  "widths": [
+    390,
+    1440,
+    1920
+  ],
+  "pageErrors": 0,
+  "signedOutAccountRequests": 0,
+  "liveStripeJourney": false,
+  "builderDeployed": false
+}

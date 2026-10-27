@@ -79,3 +79,16 @@ existing Academy adapters while using primary sessions when supported.
 The unchanged browser assertions pass against the compiled Worker and migrated local D1
 at all three widths. See `cart-validation.json`, `cart-cloud-verify.log.gz`,
 `cart-browser-results.json`, and `shop-cart-*.png`. No hosted payment or deployment is claimed.
+
+## Order history review
+
+`/shop/orders`: Phone `229:2910`, Desktop `229:2911`, TV `229:2912`.
+History reads only the signed-in account's orders and paginates newest first using
+`created_at` plus ID as a stable tie-breaker. Real migrated-D1 tests cover 55 orders,
+equal timestamps, page continuity and another account's exclusion.
+
+The full repository check passes 1,757 tests with zero failed, skipped, cancelled or todo.
+Compiled-Worker browser checks pass at 390/1440/1920, including empty rows, focus,
+no overflow and no signed-out account requests. Receipts are `orders-validation.json`,
+`orders-cloud-verify.log.gz`, `orders-browser-results.json`, and `shop-orders-*.png`.
+The updated structural audit covers all 21 new Figma frames.
