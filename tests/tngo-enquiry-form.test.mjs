@@ -160,7 +160,7 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
     assert.match(html, /data-selector="true"/);
     assert.match(html, /To contact a manufacturer about its products/);
   }
-  const { default: Creators } = await load('app/creators/page.tsx', { SiteHeader: () => null, AgeGateBoundary: () => null, FrameFooter: () => null,
+  const { default: Creators } = await load('app/creators/page.tsx', { Link, SiteHeader: () => null, AgeGateBoundary: () => null, FrameFooter: () => null,
     CREATOR_SIGN_UP_PATH: '/creators/sign-up', ...await load('app/creators/creator-rows.tsx', {}),
     getCreatorHomeRows: async () => ({ channels: [], films: [], stories: [], flares: [] }) });
   const creators = renderToStaticMarkup(await Creators());

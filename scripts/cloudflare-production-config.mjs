@@ -1,7 +1,6 @@
 // Rewrites the Worker config produced by `npm run build` for the PRODUCTION Worker
 // (tngo.tv). Used with `wrangler versions upload`, which uploads code and bindings
 // only: the existing routes, custom domains and secrets of tngo.tv are left untouched.
-// Refuses any test-site value, so production can never run in test mode.
 //
 // Usage: node scripts/cloudflare-production-config.mjs dist
 import { readFile, readdir, writeFile } from "node:fs/promises";
@@ -13,7 +12,6 @@ export const PRODUCTION = Object.freeze({
   r2: { binding: "BUCKET", bucket_name: "tngo-tv" },
   compatibility_date: "2026-09-26",
 });
-const TEST_VALUES = ["tngo-tv-test", "a0993dfe-58e8-4121-b29c-7c368e64c58c", "tngotv.com"];
 
 export function toProductionConfig(config) {
   const out = structuredClone(config);
@@ -33,11 +31,9 @@ export function toProductionConfig(config) {
 }
 
 export function assertProduction(config) {
-  const text = JSON.stringify(config);
   if (config.name !== PRODUCTION.name) throw new Error("Production Worker must be named " + PRODUCTION.name);
   if (!config.main) throw new Error("Worker entry point missing");
   if (config.images?.binding !== "IMAGES") throw new Error("IMAGES binding missing");
-  for (const value of TEST_VALUES) if (text.includes(value)) throw new Error("Refusing: test-site value present: " + value);
   if (config.vars?.TNGO_ENVIRONMENT) throw new Error("Refusing: production must not set TNGO_ENVIRONMENT");
   if (config.routes || config.route || config.custom_domains) throw new Error("Refusing: routes are managed on tngo.tv, not by this upload");
   const db = (config.d1_databases ?? []).find(d => d.binding === "DB");

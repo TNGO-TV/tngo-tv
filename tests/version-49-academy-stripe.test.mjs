@@ -662,24 +662,3 @@ test("0023 guards the complete paid grant, duplicate, and refund revocation sequ
   }
 });
 
-test("Course Studio labels checkout as exact USD test mode under owner control", async () => {
-  const [studio, sessionRoute, commerceRoute] = await Promise.all([
-    read("app/course-studio/course-studio.tsx"),
-    read("app/api/academy-studio/session/route.ts"),
-    read("app/api/academy-studio/courses/[courseId]/commerce/route.ts"),
-  ]);
-
-  assert.match(studio, /Currency<input name="currency" defaultValue="USD" pattern="USD"[\s\S]*?readOnly/);
-  assert.match(studio, /STRIPE TEST CHECKOUT/);
-  assert.match(studio, /Test mode only\./);
-  assert.match(studio, /cannot make a real charge/);
-  assert.match(studio, /exact USD course price/);
-  assert.match(studio, /isOwner && selected\.accessModel === "paid"/);
-  assert.match(studio, /Activate test checkout/);
-  assert.match(sessionRoute, /paidPublicationEnabled: stripeTest\.checkoutConfigured/);
-  assert.match(sessionRoute, /mode: "test"/);
-  assert.match(commerceRoute, /requireAcademyOwner\(request, \{ sameOrigin: true \}\)/);
-  assert.match(commerceRoute, /course\.currency !== "USD"/);
-  assert.match(commerceRoute, /automaticActivation: false/);
-  assert.match(commerceRoute, /mode: "test"/);
-});

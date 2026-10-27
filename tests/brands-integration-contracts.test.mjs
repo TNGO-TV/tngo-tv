@@ -16,7 +16,7 @@ test('Worker preserves both publication caches and the authentication/recovery r
       ...watch, ...brand, 
       applySecurityHeaders: headers => headers.set('x-fixture-security', 'applied'),
       serviceEntryRedirect: () => null, legacyWebsiteRedirect: () => null,
-      merchandiseReturnRedirect: () => null, ownerBackup: async () => null,
+ ownerBackup: async () => null,
       triggersNewsSync: () => false, isIndexableNewsPath: () => false,
       withPageRecovery: (request, render) => { recovered.push(request.url); return render(); },
       handleCustomerAuthentication: (request, _env, render) => { authenticated.push(request.url); return render(); },
@@ -88,7 +88,7 @@ test('shared Flare endpoint retains Brands w and Watch width derivatives and pub
 });
 test('legal pages and authenticated provider callbacks remain independent of browser Clerk authentication',async()=>{
  const clerk=await load('lib/server/clerk-customer.ts',{clerkConfiguration:()=>{throw Error('Browser Clerk must not run for this public path');}});
- const {default:worker}=await load('worker/index.ts',{...clerk,withBrandPageCache:(_request,_db,_cache,_build,render)=>render(),cachedWatch:(_request,_db,_cache,render)=>render(),applySecurityHeaders:()=>{},serviceEntryRedirect:()=>null,legacyWebsiteRedirect:()=>null,merchandiseReturnRedirect:()=>null,ownerBackup:async()=>null,triggersNewsSync:()=>false,isIndexableNewsPath:()=>false,withPageRecovery:(_request,render)=>render(),handler:{fetch:async()=>new Response('Public entry')}});
+ const {default:worker}=await load('worker/index.ts',{...clerk,withBrandPageCache:(_request,_db,_cache,_build,render)=>render(),cachedWatch:(_request,_db,_cache,render)=>render(),applySecurityHeaders:()=>{},serviceEntryRedirect:()=>null,legacyWebsiteRedirect:()=>null,ownerBackup:async()=>null,triggersNewsSync:()=>false,isIndexableNewsPath:()=>false,withPageRecovery:(_request,render)=>render(),handler:{fetch:async()=>new Response('Public entry')}});
  for(const path of ['/legal/privacy','/api/internal/email/delivery-events','/api/mobile/v1/session']){
   const response=await worker.fetch(new Request('https://fixture.test'+path,{headers:{authorization:'Bearer provider-token'}}),{DB:{},TNGO_CLERK_ENABLED:'true'},{waitUntil:()=>{}});assert.equal(response.status,200,path);
  }

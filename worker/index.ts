@@ -1,6 +1,5 @@
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
-import { merchandiseReturnRedirect } from "./merchandise-return";
 import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
 import { withBrandPageCache } from "./brand-page-cache";
@@ -73,8 +72,6 @@ const worker = {
     if (serviceEntry) return secure(serviceEntry);
     const legacy = legacyWebsiteRedirect(request);
     if (legacy) return secure(legacy);
-    const paymentReturn = merchandiseReturnRedirect(request);
-    if (paymentReturn) return secure(paymentReturn);
     const backup = await ownerBackup(request, env);
     if (backup) return secure(backup);
     const url = new URL(request.url);

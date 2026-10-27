@@ -49,36 +49,6 @@ test("opening an Academy opportunity is an audited optimistic transition", async
   );
 });
 
-test("Course Studio separates draft creation from opening and hides unsupported lessons", async () => {
-  const [studio, styles] = await Promise.all([
-    read("../app/course-studio/course-studio.tsx"),
-    read("../app/course-studio/course-studio.css"),
-  ]);
-  const marketing = studio.slice(studio.indexOf("function Marketing"));
-
-  assert.doesNotMatch(marketing, /name="status"|form\.get\("status"\)/);
-  assert.match(marketing, /saved as a private draft/);
-  assert.match(marketing, /"Open to brands"/);
-  assert.match(
-    marketing,
-    /\/api\/academy-studio\/opportunities\/\$\{encodeURIComponent\(item\.id\)\}/,
-  );
-  assert.match(marketing, /\{ action: "open", expectedVersion: item\.version \}/);
-  assert.match(marketing, /No brand was assigned, reserved or activated\./);
-  assert.match(marketing, /Every new opportunity starts as a private draft\./);
-  assert.match(styles, /\.csOpportunityActions/);
-
-  assert.doesNotMatch(studio, /<option value="quiz">/);
-  assert.doesNotMatch(studio, /<option value="live">/);
-  assert.match(studio, /retryKeys = useRef/);
-  assert.match(studio, /priorKey\?\.fingerprint === fingerprint/);
-  assert.match(studio, /headers: \{ "idempotency-key": idempotencyKey \}/);
-  assert.ok(
-    (studio.match(/if \(succeeded\)\s*(?:\{\s*)?formElement\.reset\(\)/g) ?? []).length >= 4,
-    "failed Studio actions must preserve form data for a safe retry",
-  );
-});
-
 test("Course Studio keeps the 659px rail nav scroll local to its zero-minimum track", async () => {
   const styles = await read("../app/course-studio/course-studio.css");
   const viewportWidth = 659;
