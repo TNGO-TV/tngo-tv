@@ -233,8 +233,10 @@ export async function rehearseCombinedBetaMigrations() {
   assertNightMigrationOrder(numbered);
   const historical=numbered.filter(name=>Number(name.slice(0,4))<100),night=numbered.filter(name=>Number(name.slice(0,4))>=100);
   for(const name of night)assert.ok(/^\d{4}_/.test(name)&&Number(name.slice(0,4))<=159,'Night-run migrations must use assigned ranges 0100–0159');
-  assert.deepEqual(journal.entries.map(entry => entry.idx), historical.map((_, index) => index), 'Migration indexes must be unique and contiguous');
-  assert.deepEqual(journal.entries.map(entry => `${entry.tag}.sql`), historical, 'Journal order must match numbered files exactly');
+  assert.deepEqual(journal.entries.map(entry => entry.idx), journal.entries.map((_, index) => index), 'Migration indexes must be unique and contiguous');
+  const journalFiles = journal.entries.map(entry => `${entry.tag}.sql`);
+  assert.deepEqual(journalFiles.filter(name => Number(name.slice(0, 4)) < 100), historical, 'Journal must list every historical migration in order');
+  assert.deepEqual(journalFiles, numbered.filter(name => journalFiles.includes(name)), 'Journal entries must exist and follow file order');
   assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
   assert.deepEqual(journal.entries.slice(44).map(entry => entry.tag), additions, 'This receipt covers every registered combined Beta migration');
   const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));

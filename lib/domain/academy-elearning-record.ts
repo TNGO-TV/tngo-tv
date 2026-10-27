@@ -2,7 +2,7 @@ export type PublicElearningRecord = {
   id: string;
   slug: string;
   title: string;
-  source: "odoo-elearning";
+  source: "odoo-elearning" | "tngo-d1";
 };
 
 const courseSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

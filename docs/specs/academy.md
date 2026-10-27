@@ -1,72 +1,37 @@
-# Academy: built on Odoo eLearning, made our own (owner, 23 Oct)
+# Academy — TNGO D1
 
-The Homepage is for marketing; courses are where the revenue comes from. Odoo eLearning (`website_slides`) is the engine behind courses, lessons, quizzes, progress, certificates, reviews, payment and CRM. TNGO is the screen people see, plus the extra tools listed under "What TNGO adds" below.
+**TNGO D1 is the system of record; Odoo removed.** Every existing Academy master frame stays the same; this change replaces the data source.
 
-## Master frames (Figma, page 03 Academy). Build from these; don't redesign them.
-- Course sales page, desktop: `132:3930`
-- Lesson player, desktop `134:4179`; phone `134:4337`; tab panels `136:4451`
-- Course Studio for instructors (interactive video editor, Slide builder, Quiz builder): `138:4347`
-- Components on 00 Foundations: Lesson row (4 types × 4 states) `127:267`, Course card `127:268`
+## Approved frames
 
-## Where the data comes from in Odoo
-| Screen element | Odoo source |
-|---|---|
-| Course, title, summary, description | `slide.channel` name / description_short / description |
-| Which of the 5 Academy channels a course belongs to | `slide.channel.tag` (tag group "Channel") |
-| Price, Buy button, enrolment | `slide.channel` enroll = payment, product_id; checkout through Odoo eCommerce + Stripe |
-| Sections and lessons | `slide.slide` (is_category = section; slide_category video / document / quiz / infographic / article) |
-| Free preview lessons | `slide.slide.is_preview` |
-| Downloads | `slide.slide.resource` |
-| Quizzes | `slide.question` / `slide.answer`, with points |
-| Progress and completed lessons | `slide.channel.partner`, `slide.slide.partner` |
-| Certificate | Odoo certification (survey) |
-| Reviews and rating | `rating.rating` on `slide.channel` |
-| Q&A | `website_forum` linked to the course |
-| Requirements | `prerequisite_channel_ids` |
-| Instructor sign-up | CRM lead (`crm.lead`) |
+- Sales page `132:3930`; learner desktop `134:4179`, phone `134:4337`, tab panels `136:4451`.
+- Course Studio `138:4347`, `157:*`; Foundations lesson row `127:267`, course card `127:268`.
+- Checkout `183:12799`; Stripe Payment Element, never card fields on TNGO servers.
 
-## What TNGO adds on top (stored in TNGO D1 + Mux, linked by Odoo IDs)
-**Player:** speed control, 0.25× slow motion, frame-by-frame step, A–B loop, captions, quality, picture-in-picture, fullscreen, chapters, and markers on the timeline.
+## Data and access
 
-**Learner tools:**
-- Notes saved at a timestamp
-- Bookmarks
-- Ask the instructor at a timestamp (posts to the Odoo forum)
-- Searchable transcript (from Mux captions)
-- Save offline in the app
+D1 owns `courses`, five `course_channels`, `course_sections`, `lessons`, `lesson_resources`, `quizzes`, `quiz_questions`, `quiz_answers`, `enrolments`, `lesson_progress`, `quiz_attempts`, `certificates`, `course_reviews` and `course_leads`.
 
-**Interactive video:**
-- Hotspots: click inside the video to open a detail card, jump to a time, or open a product or lesson.
-- Picture-in-picture second video, so an instructor close-up shows inside a wide shot.
-- Checkpoint questions that pause the video.
-- Pause points.
-- Product links.
+The five channels are Firearms 101, Skills and Training, Gunsmith, Sport Shooting, Advanced Skills. Courses belong to a channel; lessons belong to a course and optionally a section. All public reads require publication. Every learner read/write uses the stable signed-in account ID, current enrolment and lesson/course relationship. Instructor writes use existing instructor membership and course ownership. Owners may administer TNGO courses.
 
-**Course Studio for instructors:**
-- Outline editor with drag-to-reorder.
-- Add-lesson menu: video, interactive video, slides, quiz, document, file, live session.
-- Timeline editor with tracks for Video, PiP, Slides, Hotspots, Questions and Chapters.
-- Slide builder: import PDF or PPTX, layouts, voice-over.
-- Quiz builder: single choice, multiple choice, true/false, tap on image, put steps in order, video checkpoint; pass mark and number of attempts.
+Private notes, bookmarks, resume positions, chapters and interactions use D1 lesson IDs. Legacy Odoo additions remain archived until an explicit `legacy_odoo_id` mapping rekeys them; native notes/resume are rekeyed only when the lesson ID is preserved. No guessed ID or entitlement import is permitted.
 
-## Rule
-Odoo is the system of record. Never duplicate course, lesson, price or enrolment data in TNGO. TNGO stores only its own additions (notes, hotspots, PiP, checkpoints, transcripts), each keyed to the Odoo `slide.slide` id.
+## Free access
 
-## Free access (owner, 23 Oct)
-- **Every course has an intro video.** It is required, free to everyone, and no longer than 2:00. Studio rejects a longer upload. It plays in the Buy card ("Watch intro · free") and is the first row of the outline.
-  - Odoo: a preview lesson (`slide.slide`, is_preview = true) at sequence 0, tagged "intro".
-- **First lesson free** is an instructor switch in Studio. When it is on, the course page shows a "Watch lesson 1 free" button and a Free label on lesson 1.
-  - Odoo: is_preview on the first lesson.
-- The instructor can also mark any other lesson free, and can require sign-in for free lessons. A sign-in creates an Odoo CRM lead.
+Every course requires a free intro video no longer than 120 seconds. Studio validates authoritative Mux duration, and D1 rejects a longer intro. Intro remains sequence zero and publicly accessible. Instructors can make the first lesson or any other lesson free and require sign-in for free lessons. Such sign-ins create D1 leads. Protected media is authorized on each request; signed Mux playback is issued only after access checks.
 
-## Instructor controls (Course Studio, 138:4347)
-These sit in addition to the controls already listed under "Course Studio" above:
-- Intro video upload, with the 2:00 limit
-- First lesson free switch
-- Mark any lesson free
-- Sign-in needed for free lessons
+## Studio
 
-## Checkout rule
-The Figma checkout (183:12799) shows card fields only to mark where payment goes. In code, that area is
-**Stripe's embedded Payment Element**, which is test mode only until the owner says otherwise. Card details never
-touch TNGO servers or Odoo. Odoo creates the sale.order, and Stripe confirms the payment.transaction.
+Outline drag/keyboard reorder, sections, video, slides rendered from PDF, document, download and quiz lessons. Files stay private in R2; video stays on Mux. Quiz types: single choice, multiple choice, true/false and steps in order. Pass mark and maximum attempts are enforced server-side. Answer keys are never included in learner definitions. Quizzes with recorded attempts require a new lesson rather than rewriting historical grades.
+
+Publish requires the intro, ready lesson assets and complete quizzes. Unpublish immediately removes public access. Missing content is not replaced with seeded courses, claims or fabricated media.
+
+## Buying and completion
+
+Launch prices are USD. Stripe remains TEST only. Checkout Sessions use `ui_mode=elements` and explicitly disable Adaptive Pricing at launch. D1 stores an immutable checkout quote bound to account, course, amount and session. The existing signature-verified `stripe-academy` webhook re-reads Stripe evidence and creates the enrolment. A browser redirect never grants access. Free courses enrol on click. Progress is monotonic; quiz completion requires passing the quiz. Completing every published lesson issues a private downloadable certificate PDF. Reviews require completed enrolment.
+
+## Leads and retained Odoo features
+
+Free-lesson sign-ins, instructor applications/onboarding and enquiries go to D1, with an SES notice to the owner and an owner-only `/studio/leads` list. Failed email does not discard a lead. No new custom field, action, module or model is created in Odoo.
+
+Shop, instructor bookings and creator settlements retain their existing Odoo code behind `ODOO_ENABLED=false` by default. See [Odoo removal](../odoo-removal.md) for the source inventory, owner-executed removal steps and subscription follow-up.

@@ -1,4 +1,4 @@
-import { odooLearnerCourse } from "../../../../lib/server/odoo/learning";
+import { d1LearnerCourse } from "../../../../lib/server/academy-d1";
 import { OdooLessonPlayer } from "./odoo-lesson-player";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -7,7 +7,7 @@ import { getAcademyCourseAccess } from "../../../../lib/server/academy-course-ac
 import { AcademyCoursePaywall } from "../../course-paywall";
 import { requireCustomerUser } from "../../../customer-auth";
 import { Media } from "../../_ui/media";
-import { LearnerCourseExperience } from "./learner-course-experience";
+
 
 type LearnerCoursePageProps = {
   params: Promise<{ courseId: string }>;
@@ -41,19 +41,7 @@ export default async function LearnerCoursePage({
     );
   }
 
-  if (courseId.startsWith("odoo_")) {
-    const initial = await odooLearnerCourse(courseId, user.email);
-    if (!initial) notFound();
-    return <main><OdooLessonPlayer initial={initial} initialLessonId={lesson} /></main>;
-  }
-  return (
-    <main className="academyPage academyLearnPage">
-      <LearnerCourseExperience
-        key={courseId}
-        courseId={courseId}
-        initialLessonId={lesson}
-        learnerName={user.displayName}
-      />
-    </main>
-  );
+  const initial = await d1LearnerCourse(courseId, user.accountUserId);
+  if (!initial) notFound();
+  return <main><OdooLessonPlayer initial={initial} initialLessonId={lesson} /></main>;
 }

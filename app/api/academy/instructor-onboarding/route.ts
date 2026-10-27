@@ -5,7 +5,7 @@ import {
   InstructorApplicationError,
   submitInstructorOnboarding,
 } from "../../../../lib/server/academy-instructor-applications";
-import { OdooTestCopyError } from "../../../../lib/server/odoo";
+
 
 export async function GET(request: Request) {
   const auth = await requireAcademyLearner(request);
@@ -30,9 +30,7 @@ export async function GET(request: Request) {
     if (error instanceof InstructorApplicationError && error.field === "odoo") {
       return apiError("APPLICATION_UNAVAILABLE", error.message, 503);
     }
-    if (error instanceof OdooTestCopyError) {
-      return apiError("APPLICATION_UNAVAILABLE", "Instructor applications are temporarily unavailable.", 503);
-    }
+
     return apiError("APPLICATION_UNAVAILABLE", "Try again.", 503);
   }
 }
@@ -53,9 +51,7 @@ export async function POST(request: Request) {
         { status, headers: { "cache-control": "no-store" } },
       );
     }
-    if (error instanceof OdooTestCopyError) {
-      return apiError("APPLICATION_UNAVAILABLE", "Instructor applications are temporarily unavailable.", 503);
-    }
+
     return apiError("APPLICATION_UNAVAILABLE", "Try again.", 503);
   }
 }

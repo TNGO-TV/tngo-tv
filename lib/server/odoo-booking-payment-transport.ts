@@ -1,3 +1,4 @@
+import {requireOdooEnabled} from './odoo-enabled';
 import { CommerceError } from "../domain/commerce-policy";
 import type { BookingPaymentNativeRequest } from "./odoo-booking-payment-reader";
 const ORIGIN="https://tngo-tv.odoo.com",MAX_BYTES=262144;

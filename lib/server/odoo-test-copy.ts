@@ -1,3 +1,4 @@
+import {odooEnabled,requireOdooEnabled} from './odoo-enabled';
 import { env } from "cloudflare:workers";
 import { academyOdooAllowLive, academyOdooTarget, getAcademyOdooConfig } from "./odoo/config";
 
@@ -25,7 +26,7 @@ function apiKey(): string {
 }
 
 export function odooTestCopyConfigured(): boolean {
-  return Boolean(env.ODOO_TEST_COPY_API_KEY?.trim());
+  return odooEnabled() && Boolean(env.ODOO_TEST_COPY_API_KEY?.trim());
 }
 
 function assertPinned(url: URL, configHost: string) {
@@ -48,6 +49,7 @@ export async function odooTestCopy<T = unknown>(
   body: Record<string, unknown> = {},
   options: { timeoutMs?: number } = {},
 ): Promise<T> {
+  requireOdooEnabled();
   const config = getAcademyOdooConfig();
   if (config.target === "live" && !academyOdooAllowLive()) {
     throw new OdooTestCopyError("ODOO_ORIGIN_INVALID", "Live Academy target refused.", 500);
@@ -112,6 +114,7 @@ export async function odooTestCopy<T = unknown>(
 /** One UUID check per isolate; refuses to proceed on mismatch. */
 export async function assertOdooTestCopyDb() {
   if (uuidChecked) return;
+  requireOdooEnabled();
   const config = getAcademyOdooConfig();
   if (config.target !== "test") {
     // Live path would need its own UUID env; refused unless explicitly allowed above.

@@ -7,7 +7,7 @@ type State = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: str
 
 const leadTokenKey = "tngo.teach.leadToken";
 
-/** Instructor sign-up. Field labels only; the API writes the Instructors CRM lead in Odoo. */
+/** Instructor sign-up. Field labels only; the API saves the application privately in D1. */
 export function TeachSignUpForm() {
   const [state, setState] = useState<State>({ kind: "idle" });
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -103,7 +103,7 @@ export function TeachSignUpForm() {
           </div>
         </div>
         <label>
-          Sample video
+          Video link
           <input name="sampleVideoUrl" type="url" required maxLength={500} />
         </label>
         <label>

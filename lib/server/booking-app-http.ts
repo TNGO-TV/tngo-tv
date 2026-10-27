@@ -1,3 +1,4 @@
+import {requireOdooEnabled} from './odoo-enabled';
 import {getD1} from "../../db";
 import {getCustomerContext} from "./customer-context";
 import {requireSameOrigin} from "./request";
@@ -15,6 +16,7 @@ const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&
 /** The production routes and explicitly mounted isolated caller share these exact
  * boundaries. The default remains unconfigured; no environment or key discovery. */
 export function createBookingAppHttp(compose:()=>BookingAppComposition|Promise<BookingAppComposition>=()=>{
+ requireOdooEnabled();
  const db=getD1().withSession("first-primary");
  // Isolated test site only: free bookings against the Odoo test copy's Appointments.
  let test:BookingAppComposition|undefined;try{test=testSiteBookingComposition(workerSettings(),db);}catch{/* not configured */}

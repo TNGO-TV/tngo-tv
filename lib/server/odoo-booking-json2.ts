@@ -1,3 +1,4 @@
+import {requireOdooEnabled} from './odoo-enabled';
 import {FRESH_BOOKING_COPY} from "./odoo-booking-fresh-copy-profile";
 import {PRIVATE_COPY_AVAILABILITY_SHA256,PRIVATE_COPY_EVENT_SNAPSHOT_SHA256} from "./odoo-booking-private-copy-profile";
 import {CommerceError} from "../domain/commerce-policy";
@@ -123,6 +124,7 @@ function createBookingJson2(options:BookingJson2Options,origin:string,freshCopy=
   if(typeof key!=="string"||!/^[A-Za-z0-9._~+/=-]{1,4096}$/.test(key))throw new CommerceError("ODOO_BOOKING_CREDENTIAL_UNAVAILABLE",503);
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout),maximum=262144;
   try{
+   requireOdooEnabled();
    const response=await send(endpoint,{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json",accept:"application/json"},
     body:JSON.stringify(body),redirect:"error",credentials:"omit",cache:"no-store",signal:controller.signal});
    if(response.redirected||response.url&&response.url!==endpoint||response.status!==200){

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
-/** Read the authorized Odoo binary; no document or lesson copy is persisted. */
+/** Render an authorized private lesson document as slide/page images. */
 export function LessonDocument({ source, title, slides }: { source: string; title: string; slides: boolean }) {
   const [document, setDocument] = useState<PDFDocumentProxy | null>(null);
   const [page, setPage] = useState(1);
