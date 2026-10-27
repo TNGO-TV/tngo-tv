@@ -88,6 +88,8 @@ import { CalendarScreen, CalendarEventScreen } from "./calendar-screens.tsx";
 import { publicHref } from "./public-content.ts";
 import { usePublicResource } from "./public-resource.ts";
 
+import { BetaGate, InviteLinks } from "./beta-gate.tsx";
+
 type Routes = {
   Home: undefined;
   Brands: undefined;
@@ -214,7 +216,7 @@ function PhoneApp({
       style={{ flex: 1, backgroundColor: colors.deep, alignItems: "center" }}
     >
       <View style={{ flex: 1, width }}>
-        <NavigationContainer theme={theme}>
+        <InviteLinks><NavigationContainer theme={theme}>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             {tabs.map((name) => (
               <Stack.Screen key={name} name={name}>
@@ -247,7 +249,7 @@ function PhoneApp({
               {(screen) => <Page {...screen} {...props} />}
             </Stack.Screen>
           </Stack.Navigator>
-        </NavigationContainer>
+        </NavigationContainer></InviteLinks>
       </View>
     </View>
   );
@@ -397,6 +399,7 @@ function Page({
         contentContainerStyle={{ paddingBottom: 0 }}
         keyboardShouldPersistTaps="handled"
       >
+        <BetaGate authScreen={route.name === "SignIn"} api={api} signedIn={signedIn} signIn={() => navigation.navigate("SignIn")}>
         {route.name === "Brands" && (
           <Brands
             api={api}
@@ -489,6 +492,7 @@ function Page({
             }
           />
         )}
+        </BetaGate>
         {route.name === "SignIn" && (clerkReady
           ? <EmailSignIn onDone={() => navigation.navigate("Home")} />
           : <UnavailableSignIn />)}

@@ -157,6 +157,7 @@ export function createTransport(
 
 /** Exact shared website routes. Never add browser identity/origin headers to native requests. */
 export function allowedPath(path: string, write = false, method = "POST") {
+  if (path === "/api/beta/access") return !write;
   if (/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path)) return true;
   if (/^\/api\/v1\/watch\/[A-Za-z0-9_-]{1,80}\/actions$/.test(path))
     return !write || method === "PUT";
