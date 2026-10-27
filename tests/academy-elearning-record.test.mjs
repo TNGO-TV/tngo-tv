@@ -84,6 +84,8 @@ async function load(file, deps = {}) {
 test("Creator is a channel page and does not list Academy classes", async () => {
   const { default: Page } = await load("app/creators/page.tsx", {
     SiteHeader: () => null,
+    Link: ({children,href}) => React.createElement("a",{href},children),
+    CreatorBottomNav: () => null,
     AgeGateBoundary: () => null,
     FrameFooter: () => null,
     CREATOR_SIGN_UP_PATH: "/creators/sign-up",
@@ -114,11 +116,13 @@ test("public Creator and Academy pages do not name the foundation", async () => 
   assert.doesNotMatch(channel, /listPublishedClasses|academy-classes|academy-elearning/);
   assert.doesNotMatch(catalogue, /academy-elearning|elearningIds|listPublishedElearningCourses/);
   assert.doesNotMatch(publicPages, /Odoo|eLearning|Course record/);
-  assert.match(channel, /listPublicFlares\(profile\.slug\)/);
-  assert.match(channel, /isFourByFive/);
-  assert.match(channel, /<BrandFlares/);
-  assert.match(channel, /id="creator-flares"/);
-  assert.match(channel, /creatorMark/);
+  assert.match(channel, /getCreatorChannelPresentation\(/);
+  assert.match(channel, /<ChannelPage kind="creator"/);
+  assert.match(channel, /films=\{films\} stories=\{stories\} flares=\{flares\}/);
+  const presentation = await readFile("lib/server/creator-channel-presentation.ts", "utf8");
+  assert.match(presentation, /getPublishedCreatorProfile\(slug\)/);
+  assert.match(presentation, /listPublicFlares\(slug\)/);
+  assert.match(presentation, /exactMediaShape\(item.width,item.height,"flare"\)/);
   assert.doesNotMatch(channel, /href="#creator-stories"|creatorSectionNav|id="creator-classes"|No Flares have been published|Hidden when|not a brand billboard/);
   assert.match(films, /id="creator-stories"/);
   assert.match(films, /creatorFilmCard--story/);

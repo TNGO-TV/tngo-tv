@@ -11,7 +11,9 @@ Local combined source candidate: `c12ce8207ee8c922da3ce8909dd143c89a082a65`, ass
 - Full repository lint: passed with 0 errors and 147 warnings.
 - TypeScript: passed on the combined source; final check repeated after the Business caption connection.
 - Selected Studio regressions: 21 files passed, 0 failed, approximately 42 seconds.
-- These results do not claim that the full repository Verify suite, hosted CI, browser acceptance or real providers passed.
+- The additional Creator-page compatibility checks in `academy-elearning-record.test.mjs` pass (6 checks) after updating their stripped-import harness and old layout assertions for the new shared template.
+- A broader repository test run was stopped after it reported those now-corrected Creator checks and booking subprocess failures. The booking checks fail with `spawnSync python3 EPERM` in this environment. The full suite is not a pass.
+- These results do not claim that full repository Verify, hosted CI, browser acceptance or real providers passed.
 
 | Required check | Local evidence |
 | --- | --- |
@@ -42,6 +44,7 @@ Migrations: 0110 media review/outbox, 0111 Flare review, 0112 management, 0113 o
 - Owner/Dot: verify the test Worker has `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`, `MUX_SIGNING_PRIVATE_KEY` and `TNGO_MEDIA_SOURCE_SIGNING_SECRET`, using the approved secret process. Run one real Film, Story and auto-caption request, then private and published playback. Values were not printed, provisioned or changed.
 - Owner/Dot: verify the existing `TNGO_SOCIAL_TOKEN_KEK_V1` runtime binding for encrypted onboarding details. Local encryption passed; production configuration was not asserted.
 - Owner/reviewer: enable a browser-capable validation environment and capture the touched screens at 390/1440, with TV at 1920. The available Chromium launch fails with an environment permission error. No screenshots or visual pass are fabricated. Figma frames: Studios 192:159/192:565, Creator 191:159/191:302/191:433/191:752, shared Creator 55:160, Business 55:233, supply map 81:2287 in file `OuJqkqHVlyF6IQvoGm5vuC`.
+- Owner/reviewer: rerun the full test suite in an environment permitting its existing Python child processes; the blocked files are `booking-online-action.test.mjs` and `booking-online-reservation.test.mjs`. No booking or Odoo implementation was changed.
 - Owner/reviewer: obtain green exact-head Verify and required Lighthouse results. Earlier hosted jobs on C/D/E reported startup failures; this report does not diagnose account settings without evidence. Inspect the failed run's startup annotation and correct the named GitHub account/runner setting, then rerun through the approved CI controls. No workflow was edited or run by this thread.
 - Owner/reviewer: perform real invitation routing, signed-in channel access and publication journeys after the packages are integrated. Local injected-provider checks cannot certify the live account setup.
 
