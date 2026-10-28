@@ -22,8 +22,8 @@ No remote database or live provider data was written.
 
 Browser screenshots run the actual application against its migrated local D1, without catalogue interception.
 At 390/1440/1920: no overflow, page errors or account-only requests while signed out.
-The local environment has Clerk disabled, so its existing header fallback says “My account”;
-production Clerk navigation remains responsible for the actual account state.
+The original local fallback said “My account”. The review correction now renders “Sign in”
+when Clerk is disabled; actual hosted Clerk states remain unverified.
 The actual public API returns 200 with an empty catalogue; see [public-api-runtime.json](public-api-runtime.json).
 These captures do not claim authenticated or live Stripe acceptance.
 
@@ -170,3 +170,24 @@ Implementation defaults: USD totals; up to 20 cart SKUs and 20 units per SKU; no
 shipping charge; Checkout collects delivery for US, ZA, GB, CA, AU, NZ, DE and FR.
 All source changes are confined to Shop, merchandise, account Orders and their own shared
 file additions. No workflows, secrets, live Stripe configuration or Cloudflare settings changed.
+
+## Failed-review corrections — 28 October
+
+The latest [review response](../../../handoff/REVIEW-RESPONSE-SHOP.md) and
+[verification receipt](review-corrections/verification.json) supersede the earlier acceptance
+claims where noted. Source `1c066849` passes the complete 1,764-test verification and 18
+compiled-Worker public browser cases. Product placeholders now use plain #E2E5DD without
+border/shadow; missing or unpublished product HTTP reads return 200/null; the disabled-Clerk
+guest header says Sign in. Earlier per-page logs remain historical records.
+
+All 18 strict image comparisons **still fail** at threshold 0 with antialias differences
+included: 213,983 differing pixels total. All image dimensions match. Diff PNGs and exact
+counts are in `review-corrections/`. No threshold or assertion was relaxed. Studio harness
+and signed-out guard evidence do not establish authenticated production-route rendering.
+Hosted Stripe lifecycle and live acceptance remain unverified; no sessions or real records
+were manufactured. No integration merge or deployment was performed.
+
+To reproduce strict comparisons, install pixelmatch 7.1.0 under `.sites-runtime/pixel-tools`
+(root dependencies stay unchanged), provide the approved Figma PNG export directory in
+`TNGO_SHOP_FIGMA_DIR`, and run `node tests/browser/shop-review-pixels.mjs`. The script records
+failures; a successful script exit is not a successful pixel acceptance decision.

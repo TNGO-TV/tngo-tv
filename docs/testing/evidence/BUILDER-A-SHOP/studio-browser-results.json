@@ -36,7 +36,7 @@
     "width": 1440,
     "source": "actual MerchandiseView and parent styles in isolated browser harness; unauthorized, empty",
     "geometry": {
-      "height": 1337.390625,
+      "height": 1337,
       "inputs": [
         {
           "width": 350,
@@ -59,8 +59,8 @@
           "height": 48
         }
       ],
-      "save": 763.390625,
-      "row": 833.390625
+      "save": 763,
+      "row": 833
     },
     "pageErrors": [],
     "accountRequests": []
@@ -69,7 +69,7 @@
     "width": 1920,
     "source": "actual MerchandiseView and parent styles in isolated browser harness; unauthorized, empty",
     "geometry": {
-      "height": 1337.390625,
+      "height": 1337,
       "inputs": [
         {
           "width": 350,
@@ -92,8 +92,8 @@
           "height": 48
         }
       ],
-      "save": 763.390625,
-      "row": 833.390625
+      "save": 763,
+      "row": 833
     },
     "pageErrors": [],
     "accountRequests": []

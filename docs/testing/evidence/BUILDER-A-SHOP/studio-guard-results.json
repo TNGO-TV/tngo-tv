@@ -1,6 +1,6 @@
 {
   "source": "compiled Worker and migrated local D1; signed-out direct HTTP probes",
   "pageStatus": 307,
-  "redirect": "http://127.0.0.1:4312/sign-in?return_to=%2Fstudio",
+  "redirect": "http://127.0.0.1:4315/sign-in?return_to=%2Fstudio",
   "apiStatus": 401
 }

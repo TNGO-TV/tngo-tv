@@ -1,9 +1,9 @@
 # Builder A — ready for Review
 
-Branch: `claude/build-shop`. Validated source: `489c84baa3ed23b0e1ef39ad5f3119fba931a1ce`.
+Branch: `claude/build-shop`. Latest validated source: `1c066849` (review corrections).
 Integration observed: `e4f053e87c9b8247113ef4eb7894e3d13a25d6f0`. No builder merge or deployment.
 
-All seven pages are implemented. Full verification: **1,763 passed, zero skips/failures/todo**.
+All seven pages are implemented. Resubmission is subject to unresolved visual and hosted acceptance in [the review response](REVIEW-RESPONSE-SHOP.md). Full verification: **1,764 passed, zero skips/failures/todo**.
 
 Apply additive `0144_shop_d1.sql` and `0145_shop_history_indexes.sql` before the Worker code is released. Both have been applied only to this workspace's local D1; all 108 migrations pass and no products were seeded.
 
