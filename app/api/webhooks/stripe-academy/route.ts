@@ -1,3 +1,5 @@
+import { applyBillingEvent } from '../../../../lib/server/native-billing';
+import { applyBillingTransfer, reverseBillingSettlement } from '../../../../lib/server/billing-settlements';
 import { fulfilD1PaymentEvent } from "../../../../lib/server/academy-d1-checkout";
 import { processCreatorSubscriptionWebhook } from "../../../../lib/server/creator-subscriptions";
 import { getD1 } from "../../../../db";
@@ -245,6 +247,22 @@ export async function POST(request: Request) {
       const { fulfilShopPaymentEvent } = await import('../../../../lib/server/shop-stripe');
       const shop = await fulfilShopPaymentEvent(event, await sha256Hex(rawBody), shopReader);
       if (shop) return Response.json(shop, {headers:{'cache-control':'no-store'}});
+    }
+    const billingMetadata = event.dataObject.metadata as Record<string,unknown> | undefined;
+    if (['transfer.created','transfer.reversed','transfer.updated'].includes(event.type) && typeof billingMetadata?.billing_settlement_id === 'string') {
+      const transfer = await applyBillingTransfer(getD1(),event.dataObject);
+      if (transfer) return Response.json(transfer,{headers:{'cache-control':'no-store'}});
+    }
+    const billingReference = typeof billingMetadata?.billing_order_id === 'string';
+    const billingReversal = ['charge.refunded','charge.dispute.created'].includes(event.type)
+      && typeof event.dataObject.payment_intent === 'string'
+      && await getD1().prepare('SELECT id FROM billing_orders WHERE stripe_payment_intent_id=?').bind(event.dataObject.payment_intent).first();
+    const billing = billingReference || billingReversal
+      ? await applyBillingEvent(getD1(), event, await sha256Hex(rawBody)) : null;
+    if (billing) {
+      const held = await getD1().prepare("SELECT id FROM billing_settlements WHERE status='held' AND stripe_transfer_id IS NOT NULL").all<{id:string}>();
+      for (const row of held.results) await reverseBillingSettlement(getD1(),row.id);
+      return Response.json(billing, {headers:{'cache-control':'no-store'}});
     }
     const d1 = await fulfilD1PaymentEvent(event, await sha256Hex(rawBody));
     if (d1) return Response.json(d1, {headers:{'cache-control':'no-store'}});
