@@ -16,7 +16,10 @@ export async function shopRoute(request:Request,parts:string[]) {
   const path=parts.join('/'),write=!['GET','HEAD'].includes(request.method),db=getD1().withSession('first-primary');
   if(write){const denied=requireSameOrigin(request);if(denied)return denied;}
   if(request.method==='GET' && path==='products') return json(await shopCatalogue(new URL(request.url).searchParams.get('after')??'',db));
-  if(request.method==='GET' && parts[0]==='products' && parts.length===2) return json({product:await shopProduct(parts[1],db)});
+  if(request.method==='GET' && parts[0]==='products' && parts.length===2){
+   try{return json({product:await shopProduct(parts[1],db)});}
+   catch(error){if(error instanceof ShopError&&error.code==='SHOP_NOT_FOUND')return json({product:null});throw error;}
+  }
   if(request.method==='GET' && parts[0]==='images' && parts.length===2){
    const row=await db.prepare("SELECT image_key FROM shop_products WHERE id=? AND status='published'").bind(parts[1]).first<{image_key:string|null}>();
    if(!row?.image_key)throw new ShopError('SHOP_NOT_FOUND',404);

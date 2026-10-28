@@ -9,7 +9,7 @@ import {Placecard,TextPlaceholder} from '../home-sections/placecard';
 type Product={id:string;slug:string;title:string;price_minor:number;currency:string;stock:number;image:string|null};
 type Line={product_id:string;title:string;price_minor:number;quantity:number;status?:string;stock?:number};
 type Order={id:string;amount_minor:number;currency:string;status:string;refunded_minor:number;created_at:string;checkout_key?:string};
-type Data={pendingOrderId?:string|null;scope?:string;products?:Product[];product?:Product;items?:Line[];orders?:Order[];order?:Order;next?:string|null};
+type Data={pendingOrderId?:string|null;scope?:string;products?:Product[];product?:Product|null;items?:Line[];orders?:Order[];order?:Order;next?:string|null};
 type Props={mode:'catalogue'|'product'|'cart'|'orders'|'order';id?:string};
 export const shopMoney=(minor:number,currency='USD')=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(minor/100);
 class ShopRequestError extends Error {constructor(readonly status:number){super(status===409?'Changed. Retry.':status===429?'Retry shortly.':'Unavailable. Retry.');}}

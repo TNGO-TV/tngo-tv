@@ -5,7 +5,35 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      }
+    ],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop",
@@ -13,7 +41,35 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      }
+    ],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop",
@@ -21,7 +77,35 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      },
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      }
+    ],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/product",
@@ -29,7 +113,20 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      }
+    ],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/product",
@@ -37,7 +134,20 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      }
+    ],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/product",
@@ -45,7 +155,20 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [
+      {
+        "background": "rgb(226, 229, 221)",
+        "border": "0px",
+        "shadow": "none"
+      }
+    ],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/cart",
@@ -53,7 +176,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/cart",
@@ -61,7 +191,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/cart",
@@ -69,7 +206,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/orders",
@@ -77,7 +221,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/orders",
@@ -85,7 +236,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/orders",
@@ -93,7 +251,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/orders/order",
@@ -101,7 +266,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/orders/order",
@@ -109,7 +281,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/shop/orders/order",
@@ -117,7 +296,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/account/orders",
@@ -125,7 +311,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/account/orders",
@@ -133,7 +326,14 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   },
   {
     "route": "/account/orders",
@@ -141,6 +341,13 @@
     "source": "local D1",
     "overflow": false,
     "pageErrors": [],
-    "accountRequests": []
+    "accountRequests": [],
+    "media": [],
+    "apiFailures": [],
+    "applicationConsoleErrors": [],
+    "environmentConsoleErrors": [
+      "Refused to load the image 'https://tngo.tv/favicon.svg?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n",
+      "Refused to load the image 'https://tngo.tv/icons/apple-touch-icon.png?v=20261008' because it violates the following Content Security Policy directive: \"img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com\".\n"
+    ]
   }
 ]
