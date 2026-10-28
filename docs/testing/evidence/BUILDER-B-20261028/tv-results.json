@@ -1,0 +1,56 @@
+[
+  {
+    "route": "instructors/book",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  },
+  {
+    "route": "account/bookings",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  },
+  {
+    "route": "account/advertising",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  },
+  {
+    "route": "account/invoices",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  },
+  {
+    "route": "course-studio/bookings",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  },
+  {
+    "route": "studio/advertising",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  },
+  {
+    "route": "studio/settlements",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  },
+  {
+    "route": "studio/enquiries",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  },
+  {
+    "route": "channel-studio/settlements",
+    "text": "Watch",
+    "outlineStyle": "solid",
+    "outlineWidth": "3px"
+  }
+]

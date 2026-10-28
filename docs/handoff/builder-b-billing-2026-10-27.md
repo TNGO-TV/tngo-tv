@@ -1,6 +1,8 @@
 # Builder B billing candidate — 27 October 2026
 
-Status: built locally; not merged or released. Strict raster equality remains open.
+Status: pushed candidate; not merged or released. Strict raster equality remains open.
+
+See [28 October review corrections and current checks](builder-b-review-corrections-2026-10-28.md). That report supersedes the historical auth, Connect and TV-focus findings below.
 
 ## Pages and approved additive frames
 
