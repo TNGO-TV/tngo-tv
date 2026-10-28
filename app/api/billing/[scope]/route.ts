@@ -28,6 +28,7 @@ async function handle(request:Request,scope:string){
  }
  const db=getD1().withSession('first-primary');
  const input=mutation?await readBillingInput(request):{};
+ if(mutation&&input.editorAccountUserId!==undefined&&input.editorAccountUserId!==user.accountUserId)return json({code:'ACCOUNT_CHANGED'},409);
  if(['invoices','advertising-studio','creator-settlements'].includes(scope)&&!mutation&&new URL(request.url).searchParams.get('document')){
  const id=new URL(request.url).searchParams.get('document');
  const creatorRecord=['invoices','creator-settlements'].includes(scope)?await db.prepare('SELECT s.id,o.title,s.amount_minor,s.currency,s.status,s.created_at FROM billing_settlements s JOIN billing_orders o ON o.id=s.order_id WHERE s.id=? AND s.account_user_id=?').bind(id,user.accountUserId).first<{id:string;title:string;amount_minor:number;currency:string;status:string;created_at:string}>():null;

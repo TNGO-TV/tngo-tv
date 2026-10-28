@@ -6,7 +6,7 @@ type DB=D1Database|D1DatabaseSession;
 export async function connectBillingAccount(db:DB,account:string,email:string){
  billingAccount(account);let saved=await db.prepare('SELECT stripe_account_id FROM billing_connect_accounts WHERE account_user_id=?').bind(account).first<{stripe_account_id:string}>();
  if(!saved){const result=await billingStripe('/v1/accounts',{type:'express',email,'metadata[tngo_account]':account,'capabilities[transfers][requested]':'true'},'billing-connect:'+account);if(typeof result.id!=='string'||!/^acct_/.test(result.id))throw new CommerceError('CONNECT_UNAVAILABLE',503);await db.prepare('INSERT OR IGNORE INTO billing_connect_accounts(account_user_id,stripe_account_id) VALUES(?,?)').bind(account,result.id).run();saved={stripe_account_id:result.id};}
- const link=await billingStripe('/v1/account_links',{account:saved.stripe_account_id,type:'account_onboarding',refresh_url:'https://tngo.tv/studio/settlements',return_url:'https://tngo.tv/studio/settlements'},'billing-link:'+crypto.randomUUID());return {url:stripePaymentUrl(link.url)};
+ const link=await billingStripe('/v1/account_links',{account:saved.stripe_account_id,type:'account_onboarding',refresh_url:'https://tngo.tv/channel-studio/settlements',return_url:'https://tngo.tv/channel-studio/settlements'},'billing-link:'+crypto.randomUUID());return {url:stripePaymentUrl(link.url)};
 }
 export async function listBillingSettlements(db:DB,account:string|null){return (await db.prepare('SELECT s.*,o.title FROM billing_settlements s JOIN billing_orders o ON o.id=s.order_id WHERE (? IS NULL OR s.account_user_id=?) ORDER BY s.created_at DESC,s.id LIMIT 100').bind(account,account).all()).results;}
 export async function payBillingSettlement(db:DB,settlementId:string){
