@@ -1,0 +1,16 @@
+{
+  "status": "FAILED FIGMA CHECK",
+  "scope": "Manual comparison via connected Figma export and live browser capture; no node geometry judgment or release identity established.",
+  "frame": "77:457",
+  "expected": [
+    1440,
+    8190
+  ],
+  "actual": [
+    1440,
+    8831
+  ],
+  "pixelDifferences": 12583516,
+  "threshold": 0,
+  "includeAA": true
+}

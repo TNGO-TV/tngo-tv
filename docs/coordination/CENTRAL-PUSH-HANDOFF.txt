@@ -1,0 +1,11 @@
+TNGO continuation
+
+Branch: codex/tngo-central-push-20261102. Validated application source: dc24d077af4cf86e3ec0a1893cb53af3ffe04cf7.
+
+Completed source changes: homepage device-specific calendar density; approved Opportunities surface/radii/spacing; Academy missing/loading/invalid cover placeholders and currency preservation; unreachable Academy preview route removal; recovered strict checker and fractional-frame support; complete route inventory with unresolved mappings marked; installer process guard made efficient on this shared VPS; GPG scratch moved off quota-exhausted /tmp; observed analytics CSP origins allowed explicitly. No production settings or workflows changed.
+
+Full verification passes 1798 tests, zero failures/skips. Six calendar browser cases pass. Three Opportunities CSS harness widths pass; this is not compiled page or hosted candidate visual acceptance. Live public checks: 18 HTTP 200 cases, no page exceptions/overflow; CSP console errors remain on the currently hosted source. Desktop homepage comparison fails: frame 77:457 is 1440x8190, live is 1440x8831, 12583516 pixels differ at threshold zero.
+
+Not complete: H5P, full frame/device mapping, zero-pixel acceptance, authenticated protected pages, hosted Stripe TEST lifecycle, backup/release acceptance and deployed source identity. No deployment performed.
+
+Read docs/coordination/milestone-ledger.json and docs/testing/evidence/CENTRAL-PUSH-20261102/verification.json. Three current dispatch briefs are under docs/coordination/thread-dispatch. Never restart or replace the existing application. Thread creation and messaging tools were not exposed; no threads were created.

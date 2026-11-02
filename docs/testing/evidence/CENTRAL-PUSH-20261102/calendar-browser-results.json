@@ -1,0 +1,47 @@
+{
+  "provenance": "Actual CalendarSection rendered through React SSR, actual calendar stylesheet, isolated Chromium document. Link and unrelated navigation helpers replaced. Not whole-page Figma acceptance.",
+  "results": [
+    {
+      "full": false,
+      "width": 390,
+      "visibleRows": 4,
+      "expected": 4,
+      "passed": true
+    },
+    {
+      "full": false,
+      "width": 1440,
+      "visibleRows": 5,
+      "expected": 5,
+      "passed": true
+    },
+    {
+      "full": false,
+      "width": 1920,
+      "visibleRows": 5,
+      "expected": 5,
+      "passed": true
+    },
+    {
+      "full": true,
+      "width": 390,
+      "visibleRows": 8,
+      "expected": 8,
+      "passed": true
+    },
+    {
+      "full": true,
+      "width": 1440,
+      "visibleRows": 8,
+      "expected": 8,
+      "passed": true
+    },
+    {
+      "full": true,
+      "width": 1920,
+      "visibleRows": 8,
+      "expected": 8,
+      "passed": true
+    }
+  ]
+}

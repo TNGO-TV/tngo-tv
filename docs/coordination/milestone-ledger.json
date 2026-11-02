@@ -1,0 +1,1820 @@
+{
+  "candidateBase": "fc54b25430b4a01aa54d07e9197f9f925860cf4a",
+  "remoteIntegrationObserved": "36273d67",
+  "reviewMethod": "Current implementation agent conducts separate evidence review; no independent second reviewer is claimed. Historical test counts are provenance, not a fresh pass.",
+  "releaseStatus": "NOT_RELEASE_READY",
+  "criteria": [
+    "Exact submitted SHA",
+    "cloud-verify: typecheck, lint, production build, complete suite",
+    "Figma geometry and pixels: zero differences at 390/1440/1920",
+    "No invented content; canonical placeholders; empty sections retained",
+    "Tenant/account isolation and publication review",
+    "Server prices; signed payment webhook authority; refunds/disputes",
+    "Additive migrations and file ownership",
+    "VPS source/live-data backups and restore evidence before production release",
+    "Verified deployed identity and affected real journeys"
+  ],
+  "milestones": [
+    {
+      "id": "A-calendar-density",
+      "status": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "sourceCommit": "eada678e",
+      "evidence": [
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/calendar-focused.log",
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/calendar-browser-results.json"
+      ],
+      "wholePageVisualAcceptance": "UNVERIFIED",
+      "fullVerification": "PASS: dc24d077, 1798 tests, no skips"
+    },
+    {
+      "id": "B-academy-media-and-currency",
+      "status": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "evidence": [
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/academy-focused.log"
+      ],
+      "wholePageVisualAcceptance": "UNVERIFIED",
+      "sourceCommit": "5516bed7",
+      "fullVerification": "PASS: dc24d077, 1798 tests, no skips"
+    },
+    {
+      "id": "A-strict-checker-import",
+      "status": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "originCommit": "1e7c754f",
+      "openItems": [
+        "Complete full combined verification; focused checker tests pass.",
+        "Complete approved frame mappings and authenticated concrete URLs.",
+        "FIGMA_TOKEN absent; use connected exports for manual comparisons without claiming automated PASS."
+      ],
+      "fullVerification": "PASS: dc24d077, 1798 tests, no skips"
+    },
+    {
+      "id": "B-h5p",
+      "status": "NOT_IMPLEMENTED",
+      "openItems": [
+        "H5P server/editor, R2 content and D1 results integration.",
+        "Approved TNGO frames and styling for every learner/editor state.",
+        "Worker runtime compatibility and full end-to-end acceptance."
+      ]
+    },
+    {
+      "id": "A-opportunities-and-CSP",
+      "sourceCommit": "dc24d077",
+      "status": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "fullVerification": "PASS: dc24d077, 1798 tests, no skips",
+      "evidence": [
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/security-focused.log",
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/opportunities-style-results.json"
+      ],
+      "wholePageVisualAcceptance": "UNVERIFIED"
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "source": "app/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "78:560",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "77:457",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "75:4246",
+          "width": 1920
+        }
+      ],
+      "approval": "docs/handoff/owner-orders-2026-10-27.md: Homepage frame IDs",
+      "evidence": [
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/live-home-pixel-result.json"
+      ],
+      "openItems": [
+        "Live desktop: expected 1440x8190, actual 1440x8831; 12583516 differing pixels at threshold zero. Local calendar and Opportunities corrections require compiled visual acceptance."
+      ],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy",
+      "source": "app/academy/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/advanced-skills",
+      "source": "app/academy/advanced-skills/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/certificates/[certificateId]",
+      "source": "app/academy/certificates/[certificateId]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/courses/[slug]",
+      "source": "app/academy/courses/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "184:13592",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "132:3930",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "153:14378",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/courses/[slug]/preview/[lessonId]",
+      "source": "app/academy/courses/[slug]/preview/[lessonId]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/firearms-101",
+      "source": "app/academy/firearms-101/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/gunsmith",
+      "source": "app/academy/gunsmith/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "source": "app/academy/learn/[courseId]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "134:4337",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "134:4179",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "156:10277",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/library",
+      "source": "app/academy/library/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "182:13083",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "182:12831",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "182:13350",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/purchase/[courseId]",
+      "source": "app/academy/purchase/[courseId]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "183:13073",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "183:12799",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "183:13377",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/skills-and-training",
+      "source": "app/academy/skills-and-training/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/sport-shooting",
+      "source": "app/academy/sport-shooting/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/teach",
+      "source": "app/academy/teach/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/teach/onboarding",
+      "source": "app/academy/teach/onboarding/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/teach/onboarding/[step]",
+      "source": "app/academy/teach/onboarding/[step]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/academy/upcoming/[slug]",
+      "source": "app/academy/upcoming/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/account",
+      "source": "app/account/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/account/advertising",
+      "source": "app/account/advertising/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/account/billing",
+      "source": "app/account/billing/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/account/bookings",
+      "source": "app/account/bookings/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/account/community",
+      "source": "app/account/community/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/account/invoices",
+      "source": "app/account/invoices/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/account/orders",
+      "source": "app/account/orders/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2916",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2917",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2918",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/REVIEW-RESPONSE-SHOP.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Authenticated hosted and Stripe TEST lifecycle acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/account/settings",
+      "source": "app/account/settings/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/account/templates",
+      "source": "app/account/templates/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/activate",
+      "source": "app/activate/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/advertise",
+      "source": "app/advertise/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/brand-access",
+      "source": "app/brand-access/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/brand-channel-guide",
+      "source": "app/brand-channel-guide/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/brand-studio",
+      "source": "app/brand-studio/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/brands",
+      "source": "app/brands/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/brands/[slug]",
+      "source": "app/brands/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/brands/[slug]/library",
+      "source": "app/brands/[slug]/library/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/business-studio",
+      "source": "app/business-studio/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/businesses/[slug]",
+      "source": "app/businesses/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/calendar",
+      "source": "app/calendar/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/calendar/[id]",
+      "source": "app/calendar/[id]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/channel-access",
+      "source": "app/channel-access/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/channel-studio",
+      "source": "app/channel-studio/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/channel-studio/settlements",
+      "source": "app/channel-studio/settlements/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/course-studio",
+      "source": "app/course-studio/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/course-studio/bookings",
+      "source": "app/course-studio/bookings/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/creator-studio",
+      "source": "app/creator-studio/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/creators",
+      "source": "app/creators/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/creators/[slug]",
+      "source": "app/creators/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/creators/example",
+      "source": "app/creators/example/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/creators/onboarding",
+      "source": "app/creators/onboarding/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/creators/sign-up",
+      "source": "app/creators/sign-up/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/enquire",
+      "source": "app/enquire/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/install",
+      "source": "app/install/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/instructors/[slug]",
+      "source": "app/instructors/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/instructors/book",
+      "source": "app/instructors/book/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/invite",
+      "source": "app/invite/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/invite/accept",
+      "source": "app/invite/accept/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/legal",
+      "source": "app/legal/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/legal/[policy]",
+      "source": "app/legal/[policy]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/manufacturers",
+      "source": "app/manufacturers/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/manufacturers/[slug]",
+      "source": "app/manufacturers/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/manufacturers/[slug]/library",
+      "source": "app/manufacturers/[slug]/library/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/manufacturers/hardy-rifles",
+      "source": "app/manufacturers/hardy-rifles/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/news",
+      "source": "app/news/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/news/[slug]",
+      "source": "app/news/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/search",
+      "source": "app/search/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/shooting-sports",
+      "source": "app/shooting-sports/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/shop",
+      "source": "app/shop/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2901",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2902",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2903",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/REVIEW-RESPONSE-SHOP.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Authenticated hosted and Stripe TEST lifecycle acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/shop/[product]",
+      "source": "app/shop/[product]/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2904",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2905",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2906",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/REVIEW-RESPONSE-SHOP.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Authenticated hosted and Stripe TEST lifecycle acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/shop/cart",
+      "source": "app/shop/cart/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2907",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2908",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2909",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/REVIEW-RESPONSE-SHOP.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Authenticated hosted and Stripe TEST lifecycle acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/shop/orders",
+      "source": "app/shop/orders/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2910",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2911",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2912",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/REVIEW-RESPONSE-SHOP.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Authenticated hosted and Stripe TEST lifecycle acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/shop/orders/[orderId]",
+      "source": "app/shop/orders/[orderId]/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2913",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2914",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2915",
+          "width": 1920
+        }
+      ],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/REVIEW-RESPONSE-SHOP.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Authenticated hosted and Stripe TEST lifecycle acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/sign-in",
+      "source": "app/sign-in/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/sign-up",
+      "source": "app/sign-up/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/social/[[...path]]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio",
+      "source": "app/studio/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/academy",
+      "source": "app/studio/academy/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/academy-layout",
+      "source": "app/studio/academy-layout/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/accounts",
+      "source": "app/studio/accounts/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/advertising",
+      "source": "app/studio/advertising/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/studio/brand-access",
+      "source": "app/studio/brand-access/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/brands",
+      "source": "app/studio/brands/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/brands/capacity",
+      "source": "app/studio/brands/capacity/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/broadcasts",
+      "source": "app/studio/broadcasts/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/calendar",
+      "source": "app/studio/calendar/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/channel-access",
+      "source": "app/studio/channel-access/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/commerce",
+      "source": "app/studio/commerce/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/community-verification",
+      "source": "app/studio/community-verification/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/enquiries",
+      "source": "app/studio/enquiries/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/studio/feedback",
+      "source": "app/studio/feedback/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/hardy",
+      "source": "app/studio/hardy/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/homepage",
+      "source": "app/studio/homepage/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/intake",
+      "source": "app/studio/intake/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/invitations",
+      "source": "app/studio/invitations/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/leads",
+      "source": "app/studio/leads/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/media-review",
+      "source": "app/studio/media-review/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/merchandise",
+      "source": "app/studio/merchandise/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/REVIEW-RESPONSE-SHOP.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Authenticated hosted and Stripe TEST lifecycle acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/studio/migration",
+      "source": "app/studio/migration/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/news",
+      "source": "app/studio/news/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/partners",
+      "source": "app/studio/partners/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/processing",
+      "source": "app/studio/processing/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/schema/direct-stream",
+      "source": "app/studio/schema/direct-stream/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/settlements",
+      "source": "app/studio/settlements/page.tsx",
+      "reviewStatus": "FAILED_VISUAL_ACCEPTANCE",
+      "frames": [],
+      "approval": null,
+      "evidence": [
+        "docs/handoff/builder-b-review-corrections-2026-10-28.md"
+      ],
+      "openItems": [
+        "Recorded strict raster differences remain nonzero.",
+        "Actual protected-route and hosted Stripe/Connect acceptance remains unverified."
+      ],
+      "implemented": true,
+      "tested": null,
+      "integrated": {
+        "branch": "claude/integrate-lanes-20261009",
+        "commit": "36273d67",
+        "proof": "git ancestry checked against fetched remote; historical handoff state predates that merge"
+      },
+      "deployed": null
+    },
+    {
+      "route": "/studio/social-moderation",
+      "source": "app/studio/social-moderation/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/studio/templates",
+      "source": "app/studio/templates/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/tv",
+      "source": "app/tv/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/viewers/[slug]",
+      "source": "app/viewers/[slug]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/watch",
+      "source": "app/watch/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/watch/films/[itemId]",
+      "source": "app/watch/films/[itemId]/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    },
+    {
+      "route": "/watch/short-form",
+      "source": "app/watch/short-form/page.tsx",
+      "reviewStatus": "UNVERIFIED",
+      "frames": [],
+      "approval": null,
+      "evidence": [],
+      "openItems": [],
+      "implemented": null,
+      "tested": null,
+      "integrated": null,
+      "deployed": null
+    }
+  ],
+  "retiredRoutes": [
+    {
+      "route": "/academy/course-preview",
+      "reason": "Always called notFound(); no application navigation references found. Crawler exclusion retained as historical deny rule."
+    }
+  ],
+  "candidateSource": "dc24d077af4cf86e3ec0a1893cb53af3ffe04cf7",
+  "publicBrowserEvidence": "docs/testing/evidence/CENTRAL-PUSH-20261102/live-public-summary.json",
+  "visualEvidence": "docs/testing/evidence/CENTRAL-PUSH-20261102/live-home-pixel-result.json",
+  "combinedVerification": "docs/testing/evidence/CENTRAL-PUSH-20261102/verification.json",
+  "openReleaseItems": [
+    "H5P player/editor integration is not implemented.",
+    "Approved page/device/section mapping is incomplete.",
+    "Strict visual acceptance fails; desktop homepage fresh comparison differs by 12583516 pixels and 641px in height.",
+    "FIGMA_TOKEN absent; automated checker reports BLOCKED. Connected Figma PNG exports are available through inline-image fallback; URL downloads returned empty bodies.",
+    "Authenticated protected-route and real Stripe TEST lifecycle acceptance remains unverified.",
+    "Current deployed source identity, production backup/restore and release security acceptance are not established.",
+    "Thread creation and messaging tools are unavailable in this session."
+  ]
+}

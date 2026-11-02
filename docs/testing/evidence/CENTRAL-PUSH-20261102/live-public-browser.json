@@ -1,0 +1,881 @@
+{
+  "scope": "Read-only live public-page browser observations. Non-GET/HEAD browser requests blocked, including analytics; blocked requests are recorded. No authenticated session or payment acceptance. Screenshots are evidence, not zero-pixel approval. No deployed source SHA established.",
+  "results": [
+    {
+      "path": "/",
+      "width": 390,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "TNGO TV — Independent Firearms Media",
+      "calendarRows": 8,
+      "placeholders": 37,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f65b66957c358",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-home-390.png"
+    },
+    {
+      "path": "/shop",
+      "width": 390,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Shop | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 4,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f65cdace4927a",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-shop-390.png"
+    },
+    {
+      "path": "/watch",
+      "width": 390,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Watch | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f65d6add3927a",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    },
+    {
+      "path": "/brands",
+      "width": 390,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Brands | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 0,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/web-vitals-with-attribution.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/web-vitals-with-attribution.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f65e28beb927a",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/web-vitals-with-attribution.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/web-vitals-with-attribution.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    },
+    {
+      "path": "/academy",
+      "width": 390,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Academy | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f65f5da43927a",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-academy-390.png"
+    },
+    {
+      "path": "/news",
+      "width": 390,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "News | TNGO TV",
+      "calendarRows": 8,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f6602af65927a",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "TNGO TV — Independent Firearms Media",
+      "calendarRows": 8,
+      "placeholders": 37,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f66115cb94223",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-home-1440.png"
+    },
+    {
+      "path": "/shop",
+      "width": 1440,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Shop | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 4,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f6627df44c339",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-shop-1440.png"
+    },
+    {
+      "path": "/watch",
+      "width": 1440,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Watch | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f663138ffc339",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    },
+    {
+      "path": "/brands",
+      "width": 1440,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Brands | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 0,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/web-vitals-with-attribution.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/web-vitals-with-attribution.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f6639ea6cc339",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/web-vitals-with-attribution.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/web-vitals-with-attribution.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    },
+    {
+      "path": "/academy",
+      "width": 1440,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Academy | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f664cbdaec339",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-academy-1440.png"
+    },
+    {
+      "path": "/news",
+      "width": 1440,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "News | TNGO TV",
+      "calendarRows": 8,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f665cafefc339",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    },
+    {
+      "path": "/",
+      "width": 1920,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "TNGO TV — Independent Firearms Media",
+      "calendarRows": 8,
+      "placeholders": 37,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f666abc0180d9",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-home-1920.png"
+    },
+    {
+      "path": "/shop",
+      "width": 1920,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Shop | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 4,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f66933839c34d",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-shop-1920.png"
+    },
+    {
+      "path": "/watch",
+      "width": 1920,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Watch | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f669fda69c34d",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    },
+    {
+      "path": "/brands",
+      "width": 1920,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Brands | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 0,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/web-vitals-with-attribution.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/web-vitals-with-attribution.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f66a82bc9c34d",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/web-vitals-with-attribution.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/web-vitals-with-attribution.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    },
+    {
+      "path": "/academy",
+      "width": 1920,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "Academy | TNGO TV",
+      "calendarRows": 0,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/g/jsd/oneshot/c787ce48cf6b/0.9659921107585652:1793578767:RfQnaX_9ZWc_N_3ArSiSHK6dDqhRF0Wg2xZPWFnKVQE/a53f66be7f31c34d",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": "live-academy-1920.png"
+    },
+    {
+      "path": "/news",
+      "width": 1920,
+      "status": 200,
+      "horizontalOverflow": false,
+      "title": "News | TNGO TV",
+      "calendarRows": 8,
+      "placeholders": 15,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Loading the script 'https://us-assets.i.posthog.com/static/1.438.9/exception-autocapture.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://us-assets.i.posthog.com/static/exception-autocapture.js?v=1.438.9' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk.tngo.tv\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Connecting to 'https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config' violates the following Content Security Policy directive: \"connect-src 'self' https://*.mux.com https://*.cloudflarestream.com https://*.videodelivery.net https://upload.videodelivery.net https://upload.cloudflarestream.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.clerk.accounts.dev https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com\". The action has been blocked.",
+        "Fetch API cannot load https://us-assets.i.posthog.com/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config. Refused to connect because it violates the document's Content Security Policy.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "failedRequests": [
+        {
+          "url": "/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "error": "csp"
+        },
+        {
+          "url": "/cdn-cgi/challenge-platform/h/b/jsd/oneshot/d0d7f3571048/0.13226121510820865:1793578457:Lx9n-2RvS36G9_dU10-IieVuzdi7kaF84EC_4LJ67tU/a53f66d08a06c34d",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "url": "/static/1.438.9/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/array/phc_mHJVqbt5a4pe7kdvTfTBrWBYFbsCzQrh5pVXwZi2stbJ/config.js",
+          "error": "csp"
+        },
+        {
+          "url": "/static/exception-autocapture.js",
+          "error": "csp"
+        },
+        {
+          "url": "/flags/",
+          "error": "net::ERR_FAILED"
+        }
+      ],
+      "screenshot": null
+    }
+  ]
+}
