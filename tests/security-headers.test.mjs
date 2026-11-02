@@ -18,6 +18,8 @@ const requiredHosts = [
   "https://challenges.cloudflare.com",
   "https://img.clerk.com",
   "https://us.i.posthog.com",
+  "https://us-assets.i.posthog.com",
+  "https://static.cloudflareinsights.com",
 ];
 
 test("public pages get the security headers and keep stricter policies", () => {
@@ -37,6 +39,15 @@ test("public pages get the security headers and keep stricter policies", () => {
   assert.match(csp, /font-src 'self'/);
   assert.doesNotMatch(csp, /unsafe-eval/);
   for (const host of requiredHosts) assert.ok(csp.includes(host), host);
+  const directives = new Map(csp.split('; ').map(value => {
+    const [name, ...sources] = value.split(' ');
+    return [name, sources];
+  }));
+  assert.ok(directives.get('script-src').includes('https://us-assets.i.posthog.com'));
+  assert.ok(directives.get('script-src').includes('https://static.cloudflareinsights.com'));
+  assert.ok(directives.get('connect-src').includes('https://us-assets.i.posthog.com'));
+  assert.deepEqual(directives.get('default-src'), ["'self'"]);
+  assert.ok(!directives.get('script-src').includes('https://*.posthog.com'));
 
   const locked = new Headers({
     "content-security-policy": "default-src 'none'; sandbox",
