@@ -3,8 +3,29 @@
   max-width: 100%;
   overflow-x: clip;
 }
+.edHome {
+  --ed-paper: var(--shop-light-page);
+  --ed-ink: var(--shop-light-text);
+  letter-spacing: 0;
+}
+.edHome .edTextPlaceholder {
+  color: var(--shop-light-muted);
+}
+.edHome h2.edTextPlaceholder,
+.edHome h3.edTextPlaceholder {
+  color: inherit;
+}
+.edHome > .edSection > h2.edTextPlaceholder {
+  font-size: 32px;
+  line-height: 37px;
+  letter-spacing: -0.5px;
+}
+.edHome .edLabel {
+  color: var(--shop-light-muted);
+}
 .edHome > .edSection {
   padding-block: 96px;
+  gap: 32px;
 }
 .edHomeHero {
   position: relative;
@@ -75,7 +96,7 @@
   aspect-ratio: 4/5;
 }
 .edHomeApp {
-  background: var(--deep);
+  background: var(--page);
   color: var(--text);
   display: flex;
   flex-direction: row;
@@ -92,6 +113,17 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+.edHomeApp .edTextPlaceholder,
+.edHomeHero .edTextPlaceholder {
+  color: var(--muted);
+}
+.edHomeApp h2.edTextPlaceholder,
+.edHomeHero h2.edTextPlaceholder {
+  color: var(--text);
+}
+.edHomeApp .edLabel {
+  color: var(--accent);
 }
 .edAppBadges {
   display: flex;
@@ -144,6 +176,11 @@
   background: var(--deep);
   color: var(--text);
 }
+.edHome > .edJoin > h2.edTextPlaceholder {
+  font-size: 48px;
+  line-height: 50px;
+  letter-spacing: -1.5px;
+}
 .edHome + .edFooter {
   padding-block: 40px;
   font-size: 14px;
@@ -186,6 +223,11 @@
     font-size: 48px;
     line-height: 1.05;
     letter-spacing: -1.5px;
+  }
+  .edHome > .edJoin > h2.edTextPlaceholder {
+    font-size: 32px;
+    line-height: 37px;
+    letter-spacing: -0.5px;
   }
   .edHomeIntro {
     display: flex;
@@ -302,9 +344,25 @@
 }
 .edHomeHero .edPlacecard,
 .edHomeHero .edMedia.edPlacecard {
-  background: var(--raised, #1e221f);
+  background: var(--home-hero-surface);
   border: 0;
   color: color-mix(in srgb, var(--text, #f4f5ef) 55%, transparent);
+}
+.edHome .edMedia.edPlacecard {
+  background: var(--shop-placeholder);
+  border: 0;
+  box-shadow: none;
+  color: var(--shop-light-subdued);
+}
+.edHome .edHomeHero .edMedia.edPlacecard,
+.edHome .edHomeApp .edMedia.edPlacecard {
+  background: var(--home-hero-surface);
+  color: var(--subdued);
+}
+.edHome [data-placeholder-kind="film"]::before,
+.edHome [data-placeholder-kind="story"]::before {
+  background: var(--accent);
+  color: var(--deep);
 }
 .edHomeApp .edPlacecard,
 .edJoin .edPlacecard,

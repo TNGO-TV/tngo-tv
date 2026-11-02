@@ -6,10 +6,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { spawn, execFileSync } from 'node:child_process';
 import { flattenNodes, compareGeometry, validatePage, frameViewport } from './figma-check-core.mjs';
+import { loadExportedReference } from './figma-reference.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(root);
 const args = process.argv.slice(2);
+const referenceIndex = args.indexOf('--references');
+const referenceDirectory = referenceIndex < 0 ? null : args[referenceIndex + 1];
+if (referenceIndex >= 0) args.splice(referenceIndex, 2);
 const pageIndex = args.indexOf('--page');
 const pageName = pageIndex >= 0 ? args[pageIndex + 1] : undefined;
 const all = args.length === 1 && args[0] === '--all';
@@ -32,7 +36,7 @@ async function startServer() {
   assert.equal(settings.d1_databases?.length, 1, 'One local D1 binding required');
   assert.equal(settings.d1_databases[0].database_id, '00000000-0000-4000-8000-000000000000', 'Generated local bindings required');
   assert.deepEqual(settings.vars, {}, 'Hosted variables must not enter the checker');
-  state = await mkdtemp(path.join(tmpdir(), 'tngo-figma-'));
+  state = await mkdtemp(path.join(process.env.TNGO_FIGMA_TMPDIR ?? tmpdir(), 'tngo-figma-'));
   const wrangler = path.join(root, 'node_modules/wrangler/bin/wrangler.js');
   const env = { ...process.env, XDG_CONFIG_HOME: path.join(state, 'config'), WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: path.join(output, 'wrangler.log') };
   delete env.FIGMA_TOKEN;
@@ -90,27 +94,33 @@ try {
   for (const [name, page] of selected) {
     try { validatePage(page); } catch (error) { throw new Error(`${name}: ${error.message}`); }
   }
-  if (!process.env.FIGMA_TOKEN) throw new Error('FIGMA_TOKEN is required; no visual judgment was made');
+  if (referenceIndex >= 0 && !referenceDirectory) throw new Error('--references requires an export directory');
+  if (!referenceDirectory && !process.env.FIGMA_TOKEN) throw new Error('FIGMA_TOKEN or --references <connected-export-directory> is required; no visual judgment was made');
   const [{ chromium }, { PNG }, { default: pixelmatch }] = await Promise.all([import('playwright'), import('pngjs'), import('pixelmatch')]);
   await startServer();
-  browser = await chromium.launch();
+  browser = await chromium.launch(process.env.TNGO_CHROMIUM_PATH ? { executablePath: process.env.TNGO_CHROMIUM_PATH } : {});
   let failures = 0;
   for (const [name, mapping] of selected) {
     for (const frame of mapping.frames) {
       const directory = path.join(output, name.replace(/[^a-zA-Z0-9_-]/g, '_'), String(frame.width));
       await mkdir(directory, { recursive: true });
-      const nodesResponse = await api(`files/${frame.file}/nodes?ids=${encodeURIComponent(frame.node)}`);
-      const document = nodesResponse.nodes?.[frame.node]?.document;
+      let reference;
+      if (referenceDirectory) reference = await loadExportedReference(referenceDirectory, frame);
+      else {
+        const nodesResponse = await api(`files/${frame.file}/nodes?ids=${encodeURIComponent(frame.node)}`);
+        if (!nodesResponse.version) throw new Error('Figma did not return a file version');
+        const imageResponse = await api(`images/${frame.file}?ids=${encodeURIComponent(frame.node)}&format=png&scale=1&version=${encodeURIComponent(nodesResponse.version)}`);
+        const imageUrl = imageResponse.images?.[frame.node];
+        if (!imageUrl) throw new Error(`Frame ${frame.node} could not be exported`);
+        const response = await fetch(imageUrl, { signal: AbortSignal.timeout(60000) });
+        if (!response.ok) throw new Error(`Frame PNG download returned ${response.status}`);
+        reference = { document: nodesResponse.nodes?.[frame.node]?.document, png: Buffer.from(await response.arrayBuffer()), version: nodesResponse.version, reference: { mode: 'figma-api', version: nodesResponse.version } };
+      }
+      const document = reference.document;
       if (!document?.absoluteBoundingBox) throw new Error(`Frame ${frame.node} is missing geometry`);
       const bounds = document.absoluteBoundingBox;
       const viewport = frameViewport(bounds, frame.width);
-      if (!nodesResponse.version) throw new Error('Figma did not return a file version');
-      const imageResponse = await api(`images/${frame.file}?ids=${encodeURIComponent(frame.node)}&format=png&scale=1&version=${encodeURIComponent(nodesResponse.version)}`);
-      const imageUrl = imageResponse.images?.[frame.node];
-      if (!imageUrl) throw new Error(`Frame ${frame.node} could not be exported`);
-      const response = await fetch(imageUrl, { signal: AbortSignal.timeout(60000) });
-      if (!response.ok) throw new Error(`Frame PNG download returned ${response.status}`);
-      const expectedBuffer = Buffer.from(await response.arrayBuffer());
+      const expectedBuffer = reference.png;
       await writeFile(path.join(directory, 'expected.png'), expectedBuffer);
       const fonts = [];
       function collectFonts(node) {
@@ -128,6 +138,15 @@ try {
         const page = await context.newPage();
         const navigation = await page.goto(`http://127.0.0.1:4173${mapping.route}`, { waitUntil: 'networkidle' });
         if (!navigation?.ok() || new URL(page.url()).pathname !== new URL(mapping.route, 'http://localhost').pathname) throw new Error(`Page ${name} failed or redirected`);
+        // Exercise the ordinary entry journey before comparing the destination
+        // frame. Do not inject storage or hide the gate with checker-only CSS.
+        const ageButton = page.getByRole('button', { name: /^I am 18 or older/ });
+        let ageConfirmation = 'not-present';
+        if (await ageButton.isVisible()) {
+          await ageButton.click();
+          await ageButton.waitFor({ state: 'hidden' });
+          ageConfirmation = 'accepted-via-ui';
+        }
         const fontResult = await page.evaluate(async requirements => {
           await document.fonts.ready;
           await Promise.all(Array.from(document.images).map(image => image.decode().catch(() => {})));
@@ -158,7 +177,7 @@ try {
         const pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, { threshold: 0, includeAA: true });
         const dimensionsDiffer = expected.width !== built.width || expected.height !== built.height || expected.width !== viewport.width || expected.height !== viewport.height;
         await writeFile(path.join(directory, 'diff.png'), PNG.sync.write(diff));
-        const result = { figmaVersion: nodesResponse.version, page: name, route: mapping.route, frame, differences, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], fonts: fontResult.fonts, artifacts: path.relative(root, directory) };
+        const result = { figmaVersion: reference.version, reference: reference.reference, page: name, route: mapping.route, frame, ageConfirmation, differences, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], fonts: fontResult.fonts, artifacts: path.relative(root, directory) };
         report.pages.push(result);
         await writeFile(path.join(directory, 'report.json'), JSON.stringify(result, null, 2));
         console.log(`${name} ${frame.width}: ${differences.length} geometry differences, ${pixels} pixel differences${dimensionsDiffer ? ', dimensions differ' : ''}`);
