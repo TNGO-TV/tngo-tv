@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarMonthFocus } from "./month-focus";
 import { eventHasImage, type CalendarEvent } from "../../lib/domain/calendar";
 import { RowHeading } from "../editorial/public-shell";
+import { Placecard, TextPlaceholder } from "../home-sections/placecard";
 import "./calendar.css";
 
 const EMPTY_EVENT_ROWS = 8;
@@ -10,9 +11,10 @@ const HOME_EVENT_ROWS = 5;
 function CalendarFeaturePlacecard() {
   return (
     <div className="edCard edCalendarFeature edPlacecardCard" aria-hidden="true">
-      <span className="edMedia edPlacecard" data-placeholder-kind="image" />
-      <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
-      <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>
+      <Placecard kind="image" />
+      <TextPlaceholder as="span" text="Label" className="edLabel" />
+      <TextPlaceholder as="h3" text="Title" className="edPlacecardText" />
+      <TextPlaceholder as="span" text="Label" className="edMeta edPlacecardMetaText" />
     </div>
   );
 }
@@ -29,7 +31,7 @@ function CalendarEventPlacecard({ index }: { index: number }) {
           <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
           <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>
         </span>
-        <span className="edButton edOutline edEventDetails edEventDetailsPlacecard" />
+        <span className="edButton edOutline edEventDetails edEventDetailsPlacecard">Details</span>
       </div>
     </li>
   );
@@ -78,14 +80,14 @@ export function CalendarSection({
                 },
               )
             : [...new Set(events.map((e) => e.date.slice(0, 7)))].slice(0, 3)
-        ).map((value) => (
+        ).map((value, index) => (
           <Link
             prefetch={false}
             href={`/calendar?month=${value}`}
             key={value}
-            aria-current={value === month ? "page" : undefined}
+            aria-current={value === month || (!full && showEventPlacecards && index === 0) ? "page" : undefined}
           >
-            {new Date(value + "-01T12:00:00Z").toLocaleDateString("en-GB", {
+            {!full && showEventPlacecards ? "Month" : new Date(value + "-01T12:00:00Z").toLocaleDateString("en-GB", {
               month: "short",
               timeZone: "UTC",
             })}

@@ -423,6 +423,23 @@
   padding-top: 0;
   gap: 24px;
 }
+.edCalendarHome .edCalendarFeature.edPlacecardCard {
+  gap: 14px;
+}
+.edCalendarHome .edCalendarFeature h3 {
+  font-size: 24px;
+  line-height: 29px;
+}
+.edCalendarHome .edDate {
+  background: var(--shop-light-deep);
+  border-color: var(--shop-light-border);
+}
+.edCalendarHome .edMonthTabs a {
+  padding: 0;
+  line-height: 18px;
+  flex: 0 0 auto;
+  text-align: left;
+}
 .edHome > #academy {
   padding-top: 0;
 }
