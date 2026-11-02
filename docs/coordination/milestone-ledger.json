@@ -292,6 +292,29 @@
       ],
       "integrated": false,
       "deployed": false
+    },
+    {
+      "id": "B-h5p-atomic-private-drafts",
+      "sourceSha": "19e48764e1d091d8e1974d6e04110cef1da49b08",
+      "status": "INTERNAL_HTTP_CHECKS_PASS_FEATURE_OPEN",
+      "evidence": [
+        "docs/testing/evidence/H5P-ATOMIC-DRAFTS-20261102/verification.json"
+      ],
+      "implemented": [
+        "Conditional manifest commit after complete attachment checks",
+        "Strong-version private HTTP save/read handlers",
+        "Rollback safeguards for swallowed upstream copy errors",
+        "Private file retention and upstream sanitization; no learner authority"
+      ],
+      "openItems": [
+        "Complete authenticated route mounting and immutable asset delivery",
+        "Working-copy resume and asset-version binding",
+        "Native signed-Mux references and publication snapshots/review",
+        "Closed-draft garbage collection",
+        "Full TNGO editor/learner UI, native D1 result integration and all visual/hosted acceptance"
+      ],
+      "integrated": false,
+      "deployed": false
     }
   ],
   "routes": [
@@ -2043,7 +2066,7 @@
     "Connected-export checker runs successfully without FIGMA_TOKEN. At cbc0fbea homepage PNG dimensions match all three frames, but exact geometry annotations and 606873/1221130/1463884 phone/desktop/TV pixel differences still fail acceptance."
   ],
   "activeRole": "A/B implementation continues; all three phases remain incomplete",
-  "academyCandidateSource": "8dd6910999cd117d25cfc211438664fa7d8cd4eb",
+  "academyCandidateSource": "19e48764e1d091d8e1974d6e04110cef1da49b08",
   "phaseRequirements": "docs/coordination/phase-requirements.json",
   "phaseCompletionPolicy": "All three phases remain incomplete until their full acceptance criteria pass; moving between work items does not waive or skip any requirement.",
   "pendingOwnerInput": {
@@ -2052,5 +2075,5 @@
     "status": "PENDING",
     "scope": "UI implementation from new frames waits; backend integration continues."
   },
-  "latestValidatedSource": "8dd6910999cd117d25cfc211438664fa7d8cd4eb"
+  "latestValidatedSource": "19e48764e1d091d8e1974d6e04110cef1da49b08"
 }
