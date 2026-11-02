@@ -12,7 +12,8 @@ function isViewerPath(pathname: string) {
 }
 
 export function isCustomerPath(pathname: string) {
-  return isViewerPath(pathname) || pathname === "/api/v1/device-authorizations/approve"
+  return /^\/api\/billing\/(?:availability|bookings|instructor|advertising|advertising-studio|invoices|settlements|creator-settlements|enquiries)\/?$/.test(pathname)
+    || isViewerPath(pathname) || pathname === "/api/v1/device-authorizations/approve"
     || /^\/(?:shop|api\/shop)(?:\/|\.rsc$|$)/.test(pathname)
     || pathname === "/api/v1/newsletter-preferences"
     || /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(pathname)

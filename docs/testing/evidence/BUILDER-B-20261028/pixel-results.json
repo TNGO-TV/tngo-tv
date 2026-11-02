@@ -1,0 +1,380 @@
+[
+  {
+    "route": "instructors/book",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 11503,
+    "pixels": 491400
+  },
+  {
+    "route": "instructors/book",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1000
+    ],
+    "siteSize": [
+      1440,
+      1000
+    ],
+    "differentPixels": 12756,
+    "pixels": 1440000
+  },
+  {
+    "route": "instructors/book",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1080
+    ],
+    "siteSize": [
+      1920,
+      1080
+    ],
+    "differentPixels": 12756,
+    "pixels": 2073600
+  },
+  {
+    "route": "account/bookings",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 11677,
+    "pixels": 491400
+  },
+  {
+    "route": "account/bookings",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1000
+    ],
+    "siteSize": [
+      1440,
+      1000
+    ],
+    "differentPixels": 12930,
+    "pixels": 1440000
+  },
+  {
+    "route": "account/bookings",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1080
+    ],
+    "siteSize": [
+      1920,
+      1080
+    ],
+    "differentPixels": 12930,
+    "pixels": 2073600
+  },
+  {
+    "route": "account/advertising",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 10409,
+    "pixels": 491400
+  },
+  {
+    "route": "account/advertising",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1000
+    ],
+    "siteSize": [
+      1440,
+      1000
+    ],
+    "differentPixels": 11662,
+    "pixels": 1440000
+  },
+  {
+    "route": "account/advertising",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1080
+    ],
+    "siteSize": [
+      1920,
+      1080
+    ],
+    "differentPixels": 11662,
+    "pixels": 2073600
+  },
+  {
+    "route": "account/invoices",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 10189,
+    "pixels": 491400
+  },
+  {
+    "route": "account/invoices",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1000
+    ],
+    "siteSize": [
+      1440,
+      1000
+    ],
+    "differentPixels": 11442,
+    "pixels": 1440000
+  },
+  {
+    "route": "account/invoices",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1080
+    ],
+    "siteSize": [
+      1920,
+      1080
+    ],
+    "differentPixels": 11442,
+    "pixels": 2073600
+  },
+  {
+    "route": "course-studio/bookings",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 16694,
+    "pixels": 491400
+  },
+  {
+    "route": "course-studio/bookings",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1176
+    ],
+    "siteSize": [
+      1440,
+      1176
+    ],
+    "differentPixels": 17949,
+    "pixels": 1693440
+  },
+  {
+    "route": "course-studio/bookings",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1176
+    ],
+    "siteSize": [
+      1920,
+      1176
+    ],
+    "differentPixels": 17949,
+    "pixels": 2257920
+  },
+  {
+    "route": "studio/advertising",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 15036,
+    "pixels": 491400
+  },
+  {
+    "route": "studio/advertising",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1176
+    ],
+    "siteSize": [
+      1440,
+      1176
+    ],
+    "differentPixels": 16291,
+    "pixels": 1693440
+  },
+  {
+    "route": "studio/advertising",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1176
+    ],
+    "siteSize": [
+      1920,
+      1176
+    ],
+    "differentPixels": 16291,
+    "pixels": 2257920
+  },
+  {
+    "route": "studio/settlements",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 14133,
+    "pixels": 491400
+  },
+  {
+    "route": "studio/settlements",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1000
+    ],
+    "siteSize": [
+      1440,
+      1000
+    ],
+    "differentPixels": 15385,
+    "pixels": 1440000
+  },
+  {
+    "route": "studio/settlements",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1080
+    ],
+    "siteSize": [
+      1920,
+      1080
+    ],
+    "differentPixels": 15385,
+    "pixels": 2073600
+  },
+  {
+    "route": "studio/enquiries",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 10279,
+    "pixels": 491400
+  },
+  {
+    "route": "studio/enquiries",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1000
+    ],
+    "siteSize": [
+      1440,
+      1000
+    ],
+    "differentPixels": 11533,
+    "pixels": 1440000
+  },
+  {
+    "route": "studio/enquiries",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1080
+    ],
+    "siteSize": [
+      1920,
+      1080
+    ],
+    "differentPixels": 11533,
+    "pixels": 2073600
+  },
+  {
+    "route": "channel-studio/settlements",
+    "width": 390,
+    "figmaSize": [
+      390,
+      1260
+    ],
+    "siteSize": [
+      390,
+      1260
+    ],
+    "differentPixels": 15198,
+    "pixels": 491400
+  },
+  {
+    "route": "channel-studio/settlements",
+    "width": 1440,
+    "figmaSize": [
+      1440,
+      1000
+    ],
+    "siteSize": [
+      1440,
+      1000
+    ],
+    "differentPixels": 16450,
+    "pixels": 1440000
+  },
+  {
+    "route": "channel-studio/settlements",
+    "width": 1920,
+    "figmaSize": [
+      1920,
+      1080
+    ],
+    "siteSize": [
+      1920,
+      1080
+    ],
+    "differentPixels": 16450,
+    "pixels": 2073600
+  }
+]

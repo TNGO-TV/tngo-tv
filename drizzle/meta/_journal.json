@@ -757,6 +757,13 @@
       "tag": "0145_shop_history_indexes",
       "breakpoints": true,
       "idx": 107
+    },
+    {
+      "version": "6",
+      "when": 1793134800000,
+      "tag": "0150_native_billing",
+      "breakpoints": true,
+      "idx": 108
     }
   ]
 }
