@@ -1,0 +1,37 @@
+{
+  "sourceSha": "560d40bca6098a43a7fec6d39850445d4bc303e8",
+  "typecheck": "PASS",
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "tests": {
+    "pass": 1835,
+    "fail": 0,
+    "skip": 0,
+    "todo": 0
+  },
+  "releaseId": "06ad025a6c9cb37769f8a73fe30e2d14854202f043622b60135eac1fda86745d",
+  "stagedLibraries": 67,
+  "stagedFrameworks": 2,
+  "assetsHashVerified": 2613,
+  "upstreamBuilds": 13,
+  "originalBuildLocksPreserved": true,
+  "compilerEnvironment": "Allowlisted; actual subprocess exclusion test passes. No detected inherited sensitive values in earlier local candidates. No production upload.",
+  "browserInitialization": {
+    "formats": [
+      "slides",
+      "quiz",
+      "video"
+    ],
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "failedRequests": 0,
+    "externalRequests": 0,
+    "policy": "Existing worker/security-headers.ts, unsafe evaluation blocked"
+  },
+  "scope": "Private editor capability, offline read dispatcher and real unstyled upstream engine initialization. Read-only filesystem asset fixture in browser; separate actual D1/R2 engine verification. Not approved TNGO UI, uploads/saves/publication/learner/live acceptance.",
+  "phaseA": "INCOMPLETE",
+  "phaseB": "INCOMPLETE",
+  "phaseC": "INCOMPLETE",
+  "integrated": false,
+  "deployed": false
+}

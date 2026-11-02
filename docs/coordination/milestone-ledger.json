@@ -51,7 +51,7 @@
       "id": "B-h5p",
       "status": "IN_PROGRESS_BACKEND_COMPONENTS_VERIFIED",
       "openItems": [
-        "R2 temporary uploads, trusted content-library assets and complete editor endpoint adapter",
+        "Actual core/editor/content libraries are staged locally and initialize in browsers; complete native HTTP uploads/saves/file delivery and production asset release remain open.",
         "Course Studio editor integration and TNGO iframe styling",
         "Learner h5p-standalone player and signed Mux interactive-video integration",
         "D1 result integration through server grading, not client-reported scores",
@@ -68,7 +68,9 @@
         "Private bounded R2 authoring storage and immutable files",
         "D1 authoring sessions with course/organization/lesson foreign keys",
         "Request-scope authoring permissions; no library installation, embed/download or learner-result authority"
-      ]
+      ],
+      "currentBackendSource": "560d40bca6098a43a7fec6d39850445d4bc303e8",
+      "currentBackendEvidence": "docs/testing/evidence/H5P-ASSETS-20261102/verification.json"
     },
     {
       "id": "A-opportunities-and-CSP",
@@ -241,6 +243,31 @@
         "Immutable review/publication snapshots",
         "Learner player, signed Mux and authoritative D1 assessment",
         "Approved state/frame matching and real hosted acceptance"
+      ],
+      "integrated": false,
+      "deployed": false
+    },
+    {
+      "id": "B-h5p-assets-and-browser-initialization",
+      "sourceSha": "560d40bca6098a43a7fec6d39850445d4bc303e8",
+      "status": "LOCAL_ENGINE_CHECKS_PASS_FEATURE_OPEN",
+      "releaseId": "06ad025a6c9cb37769f8a73fe30e2d14854202f043622b60135eac1fda86745d",
+      "evidence": [
+        "docs/testing/evidence/H5P-ASSETS-20261102/verification.json"
+      ],
+      "implemented": [
+        "Pinned public source preparation with archive verification and bounded extraction",
+        "Original-lockfile builds under an allowlisted compiler environment",
+        "Hash-addressed private local release staging",
+        "Offline metadata and selected-format legacy/detailed/batch read dispatcher",
+        "Renderer excludes account identity and generic user-result requests"
+      ],
+      "openItems": [
+        "Bounded native HTTP upload/save/file handling and asset endpoint delivery",
+        "Signed Mux policy and immutable owner-reviewed publication",
+        "TNGO Course Studio and learner integration and full approved design mapping",
+        "Authoritative native D1 assessment for supported H5P interactions",
+        "Hosted customer journeys and complete phase C release checks"
       ],
       "integrated": false,
       "deployed": false
@@ -1995,7 +2022,7 @@
     "Connected-export checker runs successfully without FIGMA_TOKEN. At cbc0fbea homepage PNG dimensions match all three frames, but exact geometry annotations and 606873/1221130/1463884 phone/desktop/TV pixel differences still fail acceptance."
   ],
   "activeRole": "A/B implementation continues; all three phases remain incomplete",
-  "academyCandidateSource": "43a9e64b8ee7ced6ce8c5cfe5128384a8aa15fc6",
+  "academyCandidateSource": "560d40bca6098a43a7fec6d39850445d4bc303e8",
   "phaseRequirements": "docs/coordination/phase-requirements.json",
   "phaseCompletionPolicy": "All three phases remain incomplete until their full acceptance criteria pass; moving between work items does not waive or skip any requirement.",
   "pendingOwnerInput": {
@@ -2004,5 +2031,5 @@
     "status": "PENDING",
     "scope": "UI implementation from new frames waits; backend integration continues."
   },
-  "latestValidatedSource": "356cb4f6f6a6649ee234ebc2d183e807193d64b7"
+  "latestValidatedSource": "560d40bca6098a43a7fec6d39850445d4bc303e8"
 }
