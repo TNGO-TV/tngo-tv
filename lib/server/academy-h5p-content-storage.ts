@@ -18,7 +18,7 @@ export function h5pFilePath(value: string) {
  */
 export class H5pR2ContentStorage implements IContentStorage {
   readonly prefix: string;
-  constructor(private bucket: R2Bucket, private scope: H5pEditingScope) {
+  constructor(protected bucket: R2Bucket, protected scope: H5pEditingScope) {
     for (const key of ['organizationId', 'courseId', 'lessonId', 'revisionId', 'userId'] as const) {
       const value = scope[key];
       if (typeof value !== 'string' || !/^[A-Za-z0-9:_-]{1,160}$/.test(value)) throw new Error('Invalid lesson storage scope');
@@ -26,19 +26,23 @@ export class H5pR2ContentStorage implements IContentStorage {
     if (!/^draft_[A-Za-z0-9_-]+$/.test(scope.revisionId)) throw new Error('Only draft lesson revisions can be edited');
     this.prefix = `academy/h5p/${scope.organizationId}/${scope.courseId}/${scope.lessonId}/${scope.revisionId}/`;
   }
-  private authorize(contentId: string, user?: IUser) {
+  protected authorize(contentId: string, user?: IUser) {
     if (contentId !== this.scope.lessonId || user?.id !== this.scope.userId) throw new Error('Lesson access required');
   }
-  private file(contentId: string, filename: string) {
+  protected file(contentId: string, filename: string) {
     if (contentId !== this.scope.lessonId) throw new Error('Lesson access required');
     return this.prefix + 'files/' + h5pFilePath(filename);
   }
-  async addContent(metadata: IContentMetadata, parameters: ContentParameters, user: IUser, contentId = this.scope.lessonId) {
+  protected contentBody(metadata: IContentMetadata, parameters: ContentParameters, user: IUser, contentId: string) {
     this.authorize(contentId, user);
     if (!['H5P.CoursePresentation', 'H5P.QuestionSet', 'H5P.InteractiveVideo'].includes(metadata.mainLibrary)) throw new Error('Unsupported lesson format');
     if (this.scope.mainLibrary && metadata.mainLibrary !== this.scope.mainLibrary) throw new Error('Lesson format changed');
     const body = JSON.stringify({ metadata, parameters });
     if (new TextEncoder().encode(body).byteLength > MAX_MANIFEST_BYTES) throw new Error('Lesson content is too large');
+    return body;
+  }
+  async addContent(metadata: IContentMetadata, parameters: ContentParameters, user: IUser, contentId = this.scope.lessonId) {
+    const body = this.contentBody(metadata, parameters, user, contentId);
     await this.bucket.put(this.prefix + 'manifest.json', body, { httpMetadata: { contentType: 'application/json' } });
     return contentId;
   }
@@ -64,7 +68,7 @@ export class H5pR2ContentStorage implements IContentStorage {
     return contentId === this.scope.lessonId && Boolean(await this.bucket.head(this.prefix + 'manifest.json'));
   }
   async fileExists(contentId: string, filename: string) { return Boolean(await this.bucket.head(this.file(contentId, filename))); }
-  private async manifest(contentId: string, user?: IUser): Promise<{ metadata: IContentMetadata; parameters: ContentParameters }> {
+  protected async manifest(contentId: string, user?: IUser): Promise<{ metadata: IContentMetadata; parameters: ContentParameters }> {
     this.authorize(contentId, user);
     const object = await this.bucket.get(this.prefix + 'manifest.json');
     if (!object || object.size > MAX_MANIFEST_BYTES) throw new Error('Lesson content unavailable');

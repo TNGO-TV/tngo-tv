@@ -15,12 +15,14 @@ const root=resolve(process.argv[2]),reportDirectory=resolve(process.argv[3]);awa
 const release=JSON.parse(await readFile(join(root,'release.json'),'utf8'));
 const unbox=m=>m.default??m,H5PEditor=unbox(EditorModule),H5PConfig=unbox(ConfigModule),InstalledLibrary=unbox(InstalledModule),Ajax=unbox(AjaxModule),render=unbox(RendererModule);
 const content=await loadD1Module('lib/server/academy-h5p-content-storage.ts',{Readable});
+const attachments=await loadD1Module('lib/server/academy-h5p-save-attachments.ts',content);
+const atomic=await loadD1Module('lib/server/academy-h5p-atomic-storage.ts',content);
 const temporary=await loadD1Module('lib/server/academy-h5p-temporary-storage.ts',{Readable,Buffer,...content});
 const libraries=await loadD1Module('lib/server/academy-h5p-library-storage.ts',{Readable,Buffer,InstalledLibrary,...content});
 const permissions=await loadD1Module('lib/server/academy-h5p-permissions.ts',{ContentPermission,TemporaryFilePermission});
 const formats={slides:'H5P.CoursePresentation',quiz:'H5P.QuestionSet',video:'H5P.InteractiveVideo'};
 const authorizeH5pDraft=async(_p,id)=>({id,organization_id:'org_tngo',course_id:'course',lesson_id:'lesson',main_library:formats[id.replace('draft_browser_','')]});
-const {createAcademyH5pEditor}=await loadD1Module('lib/server/academy-h5p-editor.ts',{H5PEditor,H5PConfig,...content,...temporary,...libraries,...permissions,authorizeH5pDraft});
+const {createAcademyH5pEditor}=await loadD1Module('lib/server/academy-h5p-editor.ts',{H5PEditor,H5PConfig,...content,...attachments,...atomic,...temporary,...libraries,...permissions,authorizeH5pDraft});
 const {applySecurityHeaders}=await loadD1Module('worker/security-headers.ts');
 const prefix=`academy/h5p/libraries/${release.id}/`;
 const bucket={async get(key){if(!key.startsWith(prefix))return null;const relative=key.slice(prefix.length);content.h5pFilePath(relative);try{const bytes=await readFile(join(root,'objects',key));return {size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),uploaded:new Date(0)};}catch(e){if(e.code==='ENOENT')return null;throw e;}},async head(key){return this.get(key);}};

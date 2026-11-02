@@ -12,7 +12,7 @@ const MAX_LIFETIME_MS = 120 * 60 * 1000;
 export class H5pR2TemporaryStorage implements ITemporaryFileStorage {
   readonly prefix: string;
   private readonly userId: string;
-  constructor(private bucket: R2Bucket, scope: H5pEditingScope, private now: () => number = Date.now) {
+  constructor(private bucket: R2Bucket, scope: H5pEditingScope, private now: () => number = Date.now, private retainUntilExpiry = false) {
     this.prefix = new H5pR2ContentStorage(bucket, scope).prefix + `temporary/${scope.userId}/`;
     this.userId = scope.userId;
   }
@@ -51,7 +51,12 @@ export class H5pR2TemporaryStorage implements ITemporaryFileStorage {
   }
   async deleteFile(filename: string, ownerId: string) {
     this.authorize(ownerId);
-    await this.bucket.delete(this.key(filename));
+    const key = this.key(filename);
+    if (this.retainUntilExpiry) {
+      const object = await this.bucket.head(key);
+      if (object && this.expiration(object) > this.now()) return;
+    }
+    await this.bucket.delete(key);
   }
   async fileExists(filename: string, user: IUser) {
     this.authorize(user?.id);

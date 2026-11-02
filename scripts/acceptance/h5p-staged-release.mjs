@@ -18,13 +18,15 @@ const H5PEditor = EditorModule.default ?? EditorModule, H5PConfig = ConfigModule
 try {
   const f = await d1Fixture(lifecycle);
   const content = await loadD1Module('lib/server/academy-h5p-content-storage.ts', { Readable });
+  const attachments = await loadD1Module('lib/server/academy-h5p-save-attachments.ts', content);
+  const atomic = await loadD1Module('lib/server/academy-h5p-atomic-storage.ts', content);
   const temporary = await loadD1Module('lib/server/academy-h5p-temporary-storage.ts', { Readable, Buffer, ...content });
   const libraries = await loadD1Module('lib/server/academy-h5p-library-storage.ts', { Readable, Buffer, InstalledLibrary, ...content });
   const permissions = await loadD1Module('lib/server/academy-h5p-permissions.ts', { ContentPermission, TemporaryFilePermission });
   class AcademyStudioInputError extends Error {}
   const studio = await loadD1Module('lib/server/academy-d1-studio.ts', { ...f.deps, AcademyStudioInputError });
   const drafts = await loadD1Module('lib/server/academy-h5p-drafts.ts', { ...f.deps, ...content, ...temporary, studioScope: studio.studioScope, AcademyStudioInputError });
-  const { createAcademyH5pEditor } = await loadD1Module('lib/server/academy-h5p-editor.ts', { H5PEditor, H5PConfig, ...content, ...temporary, ...libraries, ...permissions, ...drafts });
+  const { createAcademyH5pEditor } = await loadD1Module('lib/server/academy-h5p-editor.ts', { H5PEditor, H5PConfig, ...content, ...attachments, ...atomic, ...temporary, ...libraries, ...permissions, ...drafts });
   // An isolated local R2 binding only. No production identity or credentials.
   const runtime = new Miniflare({ modules: true, script: 'export default {fetch(){return new Response("asset verification");}}', r2Buckets: ['BUCKET'] });
   lifecycle.after(() => runtime.dispose());

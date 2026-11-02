@@ -2,6 +2,8 @@ import H5PEditor from '@lumieducation/h5p-server/build/src/H5PEditor';
 import H5PConfig from '@lumieducation/h5p-server/build/src/implementation/H5PConfig';
 import type { IKeyValueStorage, IUser } from '@lumieducation/h5p-server';
 import { authorizeH5pDraft } from './academy-h5p-drafts';
+import { inspectH5pSaveAttachments } from './academy-h5p-save-attachments';
+import { H5pAtomicContentStorage } from './academy-h5p-atomic-storage';
 import { H5pR2ContentStorage } from './academy-h5p-content-storage';
 import { H5pR2TemporaryStorage } from './academy-h5p-temporary-storage';
 import { H5pR2LibraryStorage, type H5pLibraryRelease } from './academy-h5p-library-storage';
@@ -32,7 +34,7 @@ export function h5pOfflineCatalog(): IKeyValueStorage {
  * No routes expose this until the complete asset release is validated.
  */
 export async function createAcademyH5pEditor(bucket: R2Bucket, principal: AcademyStudioPrincipal,
-  revisionId: string, release: H5pLibraryRelease) {
+  revisionId: string, release: H5pLibraryRelease, save?: { etag: string | null }) {
   const draft = await authorizeH5pDraft(principal, revisionId);
   const scope = { organizationId: draft.organization_id, courseId: draft.course_id,
     lessonId: draft.lesson_id, revisionId: draft.id, userId: principal.accountUserId, mainLibrary: draft.main_library };
@@ -51,8 +53,9 @@ export async function createAcademyH5pEditor(bucket: R2Bucket, principal: Academ
     platformName: 'TNGO', platformVersion: '1', siteType: 'local',
   });
   const Editor = (H5PEditor as unknown as { default?: typeof H5PEditor }).default ?? H5PEditor;
+  const contentStorage = save ? new H5pAtomicContentStorage(bucket, scope, save.etag) : new H5pR2ContentStorage(bucket, scope);
   const editor = new Editor(h5pOfflineCatalog(), config, libraryStorage,
-    new H5pR2ContentStorage(bucket, scope), new H5pR2TemporaryStorage(bucket, scope),
+    contentStorage, new H5pR2TemporaryStorage(bucket, scope, Date.now, Boolean(save)),
     undefined, undefined, { permissionSystem: h5pAuthoringPermissions(scope) });
   editor.setRenderer(model => {
     // Browser identity would enable generic H5P user-data requests (including
@@ -63,5 +66,17 @@ export async function createAcademyH5pEditor(bucket: R2Bucket, principal: Academ
     return { integration: { ...integration, hubIsEnabled: false }, scripts: model.scripts, styles: model.styles };
   });
   const user: IUser = { id: principal.accountUserId, email: '', name: '', type: 'local' };
-  return { editor, user, lessonId: scope.lessonId, mainLibrary: main[0] };
+  if (contentStorage instanceof H5pAtomicContentStorage) {
+    const performSave = editor.saveOrUpdateContentReturnMetaData.bind(editor);
+    editor.saveOrUpdateContentReturnMetaData = async (...args: Parameters<typeof performSave>) => {
+      try {
+        const verifyAttachments = await inspectH5pSaveAttachments(editor, scope.lessonId, args[1], args[4]);
+        const result = await performSave(...args);
+        await verifyAttachments();
+        return result;
+      } catch (error) { contentStorage.abort();throw error; }
+    };
+  }
+  return { editor, user, lessonId: scope.lessonId, mainLibrary: main[0], manifestKey: contentStorage.prefix + 'manifest.json',
+    commit: contentStorage instanceof H5pAtomicContentStorage ? () => contentStorage.commit() : undefined };
 }
