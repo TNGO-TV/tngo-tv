@@ -49,11 +49,25 @@
     },
     {
       "id": "B-h5p",
-      "status": "NOT_IMPLEMENTED",
+      "status": "IN_PROGRESS_BACKEND_COMPONENTS_VERIFIED",
       "openItems": [
-        "H5P server/editor, R2 content and D1 results integration.",
-        "Approved TNGO frames and styling for every learner/editor state.",
-        "Worker runtime compatibility and full end-to-end acceptance."
+        "R2 temporary uploads, trusted content-library assets and complete editor endpoint adapter",
+        "Course Studio editor integration and TNGO iframe styling",
+        "Learner h5p-standalone player and signed Mux interactive-video integration",
+        "D1 result integration through server grading, not client-reported scores",
+        "Full approved frame/state mapping at all three widths and strict visual acceptance",
+        "Remove superseded authoring paths after feature parity and regression acceptance",
+        "Authenticated hosted acceptance; complete role is not release-ready"
+      ],
+      "sourceCommit": "b1a2a1664597d0fb683049e9573c02a7c3a36737",
+      "evidence": [
+        "docs/testing/evidence/ACADEMY-H5P-20261102/verification.json"
+      ],
+      "implementedBackend": [
+        "Worker-safe upstream schema validators and native ZIP CRC compatibility",
+        "Private bounded R2 authoring storage and immutable files",
+        "D1 authoring sessions with course/organization/lesson foreign keys",
+        "Request-scope authoring permissions; no library installation, embed/download or learner-result authority"
       ]
     },
     {
@@ -1809,12 +1823,14 @@
   "visualEvidence": "docs/testing/evidence/CENTRAL-PUSH-20261102/live-home-pixel-result.json",
   "combinedVerification": "docs/testing/evidence/CENTRAL-PUSH-20261102/verification.json",
   "openReleaseItems": [
-    "H5P player/editor integration is not implemented.",
+    "H5P internal backend components now verified; complete Course Studio/learner editor-player integration is still unimplemented.",
     "Approved page/device/section mapping is incomplete.",
     "Strict visual acceptance fails; desktop homepage fresh comparison differs by 12583516 pixels and 641px in height.",
     "FIGMA_TOKEN absent; automated checker reports BLOCKED. Connected Figma PNG exports are available through inline-image fallback; URL downloads returned empty bodies.",
     "Authenticated protected-route and real Stripe TEST lifecycle acceptance remains unverified.",
     "Current deployed source identity, production backup/restore and release security acceptance are not established.",
     "Thread creation and messaging tools are unavailable in this session."
-  ]
+  ],
+  "activeRole": "B \u2014 Academy and H5P",
+  "academyCandidateSource": "b1a2a1664597d0fb683049e9573c02a7c3a36737"
 }

@@ -1,0 +1,11 @@
+Academy / H5P continuation
+
+Branch: codex/tngo-academy-h5p-20261102. Validated application source: b1a2a1664597d0fb683049e9573c02a7c3a36737
+
+Implemented internal components: pinned H5P packages; build-time upstream schema validators preserving validation; pure JavaScript ZIP CRC in place of native code; private R2 draft content/files with actor and revision boundaries; native D1 draft sessions and tenant/course/lesson foreign keys; restrictive authoring permissions. Eleven focused tests and all 1809 repository tests pass, with zero failures/skips. Type-check, lint and production build pass. No existing test removed or weakened.
+
+These are internal backend components, not a completed editor/player integration or Academy release. No new UI or endpoint is exposed. Do not mark ROLE B COMPLETE. Migration 0156 has not been applied to production. No live data, secrets, settings or workflows changed.
+
+Next: complete temporary/library storage and editor endpoint adapter; integrate H5P inside approved Course Studio frames, add TNGO styling, learner player and server-graded D1 results; keep signed Mux playback and publication approval. Complete missing device/state design mapping before UI changes. Approved 136:4451 is a 1040x1520 tab-panel reference, not a fullscreen 1440 frame. Review every milestone; the first role also retains its strict visual acceptance failures.
+
+Evidence: docs/testing/evidence/ACADEMY-H5P-20261102/verification.json and docs/coordination/milestone-ledger.json.

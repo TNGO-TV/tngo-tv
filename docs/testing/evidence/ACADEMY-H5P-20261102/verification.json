@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "b1a2a1664597d0fb683049e9573c02a7c3a36737",
+  "status": "PASS",
+  "typecheck": "PASS",
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "counts": {
+    "tests": 1809,
+    "pass": 1809,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "logSha256": "5788f8947e76fc1a9a51754be9f1e18a0c26f5efdf065a70d7a607cb5ef1c1e4",
+  "migration": "0156_academy_h5p_drafts.sql tested against full real SQLite migration history; no production application",
+  "workerdTest": "Actual H5PEditor construction, valid/invalid metadata and incremental ZIP CRC32 verified with runtime code generation forbidden; local workerd compatibility date 2026-05-22, production settings unchanged.",
+  "storageTest": "Actual local Miniflare R2; scope, immutable file writes, ranges, draft deletion and size bounds.",
+  "applicationIntegration": "Internal backend components only. No editor/player UI, route or complete H5P journey is claimed.",
+  "integratedIntoProductionBranch": false,
+  "deployed": false,
+  "visualAcceptance": "NOT_RUN: no UI changed"
+}

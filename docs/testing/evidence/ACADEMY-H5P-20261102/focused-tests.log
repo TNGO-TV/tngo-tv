@@ -1,0 +1,82 @@
+TAP version 13
+# (node:2672649) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native D1 allocates isolated private H5P edit sessions without publishing or granting access
+ok 1 - native D1 allocates isolated private H5P edit sessions without publishing or granting access
+  ---
+  duration_ms: 815.488519
+  type: 'test'
+  ...
+# Subtest: H5P drafts reject other instructors, organizations, learners, mismatched lessons and archived content
+ok 2 - H5P drafts reject other instructors, organizations, learners, mismatched lessons and archived content
+  ---
+  duration_ms: 465.168358
+  type: 'test'
+  ...
+# Subtest: H5P draft storage is reauthorized after course ownership changes and D1 rejects cross-course records
+ok 3 - H5P draft storage is reauthorized after course ownership changes and D1 rejects cross-course records
+  ---
+  duration_ms: 515.081398
+  type: 'test'
+  ...
+# (node:2672650) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: H5P authoring permissions bind every content action to the authorized author and lesson
+ok 4 - H5P authoring permissions bind every content action to the authorized author and lesson
+  ---
+  duration_ms: 1.060676
+  type: 'test'
+  ...
+# Subtest: H5P cannot install executable libraries or write TNGO learner results through authoring permissions
+ok 5 - H5P cannot install executable libraries or write TNGO learner results through authoring permissions
+  ---
+  duration_ms: 0.394132
+  type: 'test'
+  ...
+# (node:2672656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: H5P draft manifests and streamed files round-trip through actual local R2 with ranges
+ok 6 - H5P draft manifests and streamed files round-trip through actual local R2 with ranges
+  ---
+  duration_ms: 1243.448827
+  type: 'test'
+  ...
+# Subtest: H5P scope, user, path and revision checks prevent reads or writes outside the draft
+ok 7 - H5P scope, user, path and revision checks prevent reads or writes outside the draft
+  ---
+  duration_ms: 362.297534
+  type: 'test'
+  ...
+# Subtest: H5P conditional writes prevent replacement and draft deletion preserves published objects
+ok 8 - H5P conditional writes prevent replacement and draft deletion preserves published objects
+  ---
+  duration_ms: 448.625639
+  type: 'test'
+  ...
+# Subtest: H5P oversized inputs are rejected before any R2 object is committed
+ok 9 - H5P oversized inputs are rejected before any R2 object is committed
+  ---
+  duration_ms: 388.626635
+  type: 'test'
+  ...
+# Subtest: actual H5P editor constructs and validates metadata in workerd with runtime code generation forbidden
+ok 10 - actual H5P editor constructs and validates metadata in workerd with runtime code generation forbidden
+  ---
+  duration_ms: 1600.397412
+  type: 'test'
+  ...
+# Subtest: H5P compatibility transform fails closed when the upstream validator layout changes
+ok 11 - H5P compatibility transform fails closed when the upstream validator layout changes
+  ---
+  duration_ms: 9.480682
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3595.689242
