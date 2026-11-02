@@ -271,6 +271,27 @@
       ],
       "integrated": false,
       "deployed": false
+    },
+    {
+      "id": "B-h5p-private-images",
+      "sourceSha": "8dd6910999cd117d25cfc211438664fa7d8cd4eb",
+      "status": "INTERNAL_HTTP_CHECKS_PASS_FEATURE_OPEN",
+      "evidence": [
+        "docs/testing/evidence/H5P-PRIVATE-IMAGES-20261102/verification.json"
+      ],
+      "implemented": [
+        "Bounded image upload with native D1 reauthorization and format verification",
+        "Private GET/HEAD/range delivery and same-draft temporary fallback",
+        "Actual Worker image validation/upload round-trip without runtime eval"
+      ],
+      "openItems": [
+        "Mount complete authenticated HTTP adapter only with validated assets and editor release",
+        "Atomic draft saves and immutable reviewed publication",
+        "Signed Mux integration and learner player/native D1 assessment",
+        "Approved TNGO UI, full visual matching and real hosted acceptance"
+      ],
+      "integrated": false,
+      "deployed": false
     }
   ],
   "routes": [
@@ -2022,7 +2043,7 @@
     "Connected-export checker runs successfully without FIGMA_TOKEN. At cbc0fbea homepage PNG dimensions match all three frames, but exact geometry annotations and 606873/1221130/1463884 phone/desktop/TV pixel differences still fail acceptance."
   ],
   "activeRole": "A/B implementation continues; all three phases remain incomplete",
-  "academyCandidateSource": "560d40bca6098a43a7fec6d39850445d4bc303e8",
+  "academyCandidateSource": "8dd6910999cd117d25cfc211438664fa7d8cd4eb",
   "phaseRequirements": "docs/coordination/phase-requirements.json",
   "phaseCompletionPolicy": "All three phases remain incomplete until their full acceptance criteria pass; moving between work items does not waive or skip any requirement.",
   "pendingOwnerInput": {
@@ -2031,5 +2052,5 @@
     "status": "PENDING",
     "scope": "UI implementation from new frames waits; backend integration continues."
   },
-  "latestValidatedSource": "560d40bca6098a43a7fec6d39850445d4bc303e8"
+  "latestValidatedSource": "8dd6910999cd117d25cfc211438664fa7d8cd4eb"
 }
