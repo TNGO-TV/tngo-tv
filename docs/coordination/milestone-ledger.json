@@ -221,6 +221,29 @@
       ],
       "integrationSha": null,
       "deployedSha": null
+    },
+    {
+      "id": "B-h5p-editor-capability",
+      "sourceSha": "356cb4f6f6a6649ee234ebc2d183e807193d64b7",
+      "status": "BACKEND_CHECKS_PASS_FEATURE_OPEN",
+      "evidence": [
+        "docs/testing/evidence/H5P-EDITOR-20261102/verification.json"
+      ],
+      "implemented": [
+        "Reauthorized native D1 editor capability with private R2 adapters",
+        "Offline installed catalog and disabled hub, statistics, finished/user-state authority",
+        "Actual upstream draft save/read, library semantics and model generation",
+        "Actual factory Worker execution with runtime evaluation blocked"
+      ],
+      "openItems": [
+        "Complete upstream assets and supported interaction policy",
+        "Editor endpoints and Course Studio UI",
+        "Immutable review/publication snapshots",
+        "Learner player, signed Mux and authoritative D1 assessment",
+        "Approved state/frame matching and real hosted acceptance"
+      ],
+      "integrated": false,
+      "deployed": false
     }
   ],
   "routes": [
@@ -1980,5 +2003,6 @@
     "source": "docs/handoff/owner-orders-2026-10-27.md:156",
     "status": "PENDING",
     "scope": "UI implementation from new frames waits; backend integration continues."
-  }
+  },
+  "latestValidatedSource": "356cb4f6f6a6649ee234ebc2d183e807193d64b7"
 }
