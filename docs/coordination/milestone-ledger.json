@@ -181,6 +181,46 @@
       ],
       "integrationSha": null,
       "deployedSha": null
+    },
+    {
+      "id": "B-editor-device-and-state-references",
+      "status": "FRAMES_ADDED_PENDING_OWNER_REVIEW",
+      "evidence": "docs/testing/evidence/ACADEMY-DESIGN-20261102",
+      "frames": [
+        "270:1742",
+        "270:2060",
+        "275:1928",
+        "275:2674",
+        "275:3381",
+        "275:2301",
+        "275:3028",
+        "275:3737"
+      ],
+      "sourceMaster": "138:4347 remains unchanged",
+      "review": "Source components all resolve beneath 60:2; Plus Jakarta Sans only; no Stories or H5P marks found. Screenshots inspected and layout defects corrected. This is authoring reference work, not implemented editor UI, owner approval or independent acceptance.",
+      "openItems": [
+        "Owner approval of added references",
+        "Complete editor assets, library storage, endpoints and UI; validate rendered implementation at all widths."
+      ]
+    },
+    {
+      "id": "B-immutable-H5P-library-storage",
+      "sourceCommit": "43a9e64b8ee7ced6ce8c5cfe5128384a8aa15fc6",
+      "status": "BACKEND_COMPONENT_VERIFIED_PHASE_OPEN",
+      "evidence": "docs/testing/evidence/H5P-LIBRARIES-20261102",
+      "fullVerification": "All 1822 tests, type-check, lint and production build pass; zero failures/skips/TODO.",
+      "implemented": [
+        "Manifest-pinned library identity, asset paths and closed dependency set",
+        "R2 bytes verified against SHA-256 before use",
+        "Upstream InstalledLibrary metadata and dependency/language APIs",
+        "Runtime library installation and replacement denied",
+        "Actual workerd integration for library and temporary adapters with eval blocked"
+      ],
+      "openItems": [
+        "Fetch and validate actual upstream assets; integrate editor factory/endpoints and approved UI."
+      ],
+      "integrationSha": null,
+      "deployedSha": null
     }
   ],
   "routes": [
@@ -1932,7 +1972,13 @@
     "Connected-export checker runs successfully without FIGMA_TOKEN. At cbc0fbea homepage PNG dimensions match all three frames, but exact geometry annotations and 606873/1221130/1463884 phone/desktop/TV pixel differences still fail acceptance."
   ],
   "activeRole": "A/B implementation continues; all three phases remain incomplete",
-  "academyCandidateSource": "e58352cb3e1eb30f53b1e4abc5c4a3a22d14dc9f",
+  "academyCandidateSource": "43a9e64b8ee7ced6ce8c5cfe5128384a8aa15fc6",
   "phaseRequirements": "docs/coordination/phase-requirements.json",
-  "phaseCompletionPolicy": "All three phases remain incomplete until their full acceptance criteria pass; moving between work items does not waive or skip any requirement."
+  "phaseCompletionPolicy": "All three phases remain incomplete until their full acceptance criteria pass; moving between work items does not waive or skip any requirement.",
+  "pendingOwnerInput": {
+    "request": "Approve eight newly drawn editor reference frames for implementation",
+    "source": "docs/handoff/owner-orders-2026-10-27.md:156",
+    "status": "PENDING",
+    "scope": "UI implementation from new frames waits; backend integration continues."
+  }
 }

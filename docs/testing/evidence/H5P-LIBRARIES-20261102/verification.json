@@ -1,0 +1,18 @@
+{
+  "sourceSha": "43a9e64b8ee7ced6ce8c5cfe5128384a8aa15fc6",
+  "typecheck": "PASS",
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "tests": {
+    "pass": 1822,
+    "fail": 0,
+    "skip": 0,
+    "todo": 0
+  },
+  "focusedLibraryTests": 5,
+  "workerEvidence": "Actual library and temporary adapters execute with workerd R2 bindings; runtime new Function remains blocked.",
+  "scope": "Immutable validated library release adapter; actual upstream assets and editor endpoint/UI integration remain open.",
+  "phaseB": "INCOMPLETE",
+  "integrated": false,
+  "deployed": false
+}
