@@ -80,6 +80,22 @@
         "docs/testing/evidence/CENTRAL-PUSH-20261102/opportunities-style-results.json"
       ],
       "wholePageVisualAcceptance": "UNVERIFIED"
+    },
+    {
+      "id": "A-news-missing-media-slots",
+      "builder": "Central Command acting as Builder A",
+      "sourceSha": "70af047b",
+      "routes": [
+        "/news",
+        "/news/[slug]"
+      ],
+      "status": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "change": "Missing or incompatible News photos retain canonical labeled image placeholders; valid published photo behavior and structured-data exclusion preserved.",
+      "focusedVerification": "46 page-state tests and 6 checker tests passed; full type-check, lint, production build and all 1809 repository tests passed, zero failures/skips/todos.",
+      "visualAcceptance": "OPEN \u2014 no full page Figma pass asserted",
+      "integrationSha": null,
+      "deployedSha": null,
+      "evidence": "docs/testing/evidence/PHASE-COMPLETION-20261102/verification.json"
     }
   ],
   "routes": [
@@ -1831,6 +1847,8 @@
     "Current deployed source identity, production backup/restore and release security acceptance are not established.",
     "Thread creation and messaging tools are unavailable in this session."
   ],
-  "activeRole": "B \u2014 Academy and H5P",
-  "academyCandidateSource": "b1a2a1664597d0fb683049e9573c02a7c3a36737"
+  "activeRole": "A \u2014 complete implementation and visual acceptance; B and C remain required",
+  "academyCandidateSource": "b1a2a1664597d0fb683049e9573c02a7c3a36737",
+  "phaseRequirements": "docs/coordination/phase-requirements.json",
+  "phaseCompletionPolicy": "All three phases remain incomplete until their full acceptance criteria pass; moving between work items does not waive or skip any requirement."
 }
