@@ -4,21 +4,30 @@ import { readFile } from 'node:fs/promises';
 import { builtinModules } from 'node:module';
 import { build } from 'esbuild';
 import { Miniflare } from 'miniflare';
+import sharp from 'sharp';
 import { compileH5pValidators, transformH5pWorkerSource, h5pCrc32Source } from '../build/h5p-worker-compat.mjs';
 
 test('actual H5P editor constructs and validates metadata in workerd with runtime code generation forbidden', { timeout: 120000 }, async () => {
+  const image = await sharp({create:{width:64,height:36,channels:3,background:'#ffffff'}}).png().toBuffer();
   const builtin = new Set(builtinModules.map(name => name.replace(/^node:/, '')));
   const result = await build({ stdin: { resolveDir: process.cwd(), contents: `
     import {createAcademyH5pEditor} from './lib/server/academy-h5p-editor';
+    import {Buffer} from 'node:buffer';
+    import {inspectChannelArtwork} from './lib/server/channel-artwork';
     import {crc32} from 'virtual:tngo-h5p-crc-test';
     export default {async fetch(request,env) {
       const {editor,user}=await createAcademyH5pEditor(env.BUCKET,{accountUserId:'instructor'},'draft_worker',{
         id:'a'.repeat(64),libraries:{'H5P.QuestionSet-1.20':{metadata:{machineName:'H5P.QuestionSet',majorVersion:1,minorVersion:20,patchVersion:31,title:'Question Set',runnable:1},files:{}}}
       });
       const model=await editor.render('lesson','en',user);
+      const image=Buffer.from(${JSON.stringify(image.toString('base64'))},'base64');
+      const inspected=inspectChannelArtwork(image);
+      const uploaded=await editor.saveContentFile('lesson',{name:'image',type:'image'},{data:image,mimetype:'image/png',name:'image.png',size:image.length},user);
+      const chunks=[];for await(const chunk of await editor.temporaryStorage.getFileStream(uploaded.path.slice(0,-4),user))chunks.push(chunk);
+      const privateImage=uploaded.width===64&&uploaded.height===36&&inspected?.mimeType==='image/png'&&Buffer.concat(chunks).equals(image);
       let runtimeCompilationBlocked = false;
       try { new Function('return 1')(); } catch { runtimeCompilationBlocked = true; }
-      return Response.json({constructed: Boolean(editor.contentManager), runtimeCompilationBlocked, offline:editor.config.fetchingDisabled===1&&editor.config.contentHubEnabled===false&&editor.config.setFinishedEnabled===false&&model.integration.user===undefined&&model.integration.hubIsEnabled===false, scopedScripts:model.scripts.every(url=>url.startsWith('/api/academy-studio/h5p/draft_worker/')),
+      return Response.json({constructed: Boolean(editor.contentManager), runtimeCompilationBlocked, privateImage, offline:editor.config.fetchingDisabled===1&&editor.config.contentHubEnabled===false&&editor.config.setFinishedEnabled===false&&model.integration.user===undefined&&model.integration.hubIsEnabled===false, scopedScripts:model.scripts.every(url=>url.startsWith('/api/academy-studio/h5p/draft_worker/')),
         valid: editor.contentMetadataValidator({title: 'Title'}), invalid: editor.contentMetadataValidator({}),
         crc: crc32('123456789'), incrementalCrc: crc32('56789', crc32('1234'))});
     }};` }, bundle: true, platform: 'node', format: 'esm', write: false,
@@ -40,7 +49,7 @@ test('actual H5P editor constructs and validates metadata in workerd with runtim
   try {
     const response = await runtime.dispatchFetch('http://localhost/');
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { constructed: true, runtimeCompilationBlocked: true, offline:true, scopedScripts:true, valid: true, invalid: false, crc: 0xcbf43926, incrementalCrc: 0xcbf43926 });
+    assert.deepEqual(await response.json(), { constructed: true, runtimeCompilationBlocked: true, privateImage:true, offline:true, scopedScripts:true, valid: true, invalid: false, crc: 0xcbf43926, incrementalCrc: 0xcbf43926 });
   } finally { await runtime.dispose(); }
 });
 
