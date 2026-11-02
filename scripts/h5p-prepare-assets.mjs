@@ -3,18 +3,22 @@ import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { extractH5pSource } from './lib/h5p-source-archive.mjs';
+import { h5pBuildEnvironment } from './lib/h5p-build-environment.mjs';
 const args = process.argv.slice(2);
 if (args.length !== 4 || args[0] !== '--lock' || args[2] !== '--workdir') throw new Error('Usage: node scripts/h5p-prepare-assets.mjs --lock FILE --workdir NEW_DIR');
 const lock = JSON.parse(await readFile(args[1], 'utf8')), workdir = resolve(args[3]);
 if (lock.schema !== 1 || !lock.sources || Object.keys(lock.sources).length > 258) throw new Error('Invalid H5P source lock');
 await mkdir(workdir, { recursive: false });
 for (const child of ['sources', 'archives', 'logs', 'npm-cache', 'tmp']) await mkdir(join(workdir, child));
+await writeFile(join(workdir, 'npm-user.config'), 'registry=https://registry.npmjs.org/\n', { flag: 'wx', mode: 0o600 });
+await writeFile(join(workdir, 'npm-global.config'), '', { flag: 'wx', mode: 0o600 });
+const buildEnvironment = h5pBuildEnvironment(workdir);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex'), receipts = [];
 async function command(args, cwd, log) {
   const { createWriteStream } = await import('node:fs'), output = createWriteStream(log, { flags: 'a' });
   try {
     await new Promise((resolve, reject) => {
-      const child = spawn('npm', args, { cwd, env: { ...process.env, npm_config_cache: join(workdir, 'npm-cache'), TMPDIR: join(workdir, 'tmp') }, stdio: ['ignore', 'pipe', 'pipe'] });
+      const child = spawn('npm', args, { cwd, env: buildEnvironment, stdio: ['ignore', 'pipe', 'pipe'] });
       child.stdout.pipe(output, { end: false });child.stderr.pipe(output, { end: false });
       child.on('error', reject);child.on('close', code => code === 0 ? resolve() : reject(new Error(`H5P source command failed (${code}); see ${log}`)));
     });

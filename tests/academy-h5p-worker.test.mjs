@@ -18,7 +18,7 @@ test('actual H5P editor constructs and validates metadata in workerd with runtim
       const model=await editor.render('lesson','en',user);
       let runtimeCompilationBlocked = false;
       try { new Function('return 1')(); } catch { runtimeCompilationBlocked = true; }
-      return Response.json({constructed: Boolean(editor.contentManager), runtimeCompilationBlocked, offline:editor.config.fetchingDisabled===1&&editor.config.contentHubEnabled===false&&editor.config.setFinishedEnabled===false, scopedScripts:model.scripts.every(url=>url.startsWith('/api/academy-studio/h5p/draft_worker/')),
+      return Response.json({constructed: Boolean(editor.contentManager), runtimeCompilationBlocked, offline:editor.config.fetchingDisabled===1&&editor.config.contentHubEnabled===false&&editor.config.setFinishedEnabled===false&&model.integration.user===undefined&&model.integration.hubIsEnabled===false, scopedScripts:model.scripts.every(url=>url.startsWith('/api/academy-studio/h5p/draft_worker/')),
         valid: editor.contentMetadataValidator({title: 'Title'}), invalid: editor.contentMetadataValidator({}),
         crc: crc32('123456789'), incrementalCrc: crc32('56789', crc32('1234'))});
     }};` }, bundle: true, platform: 'node', format: 'esm', write: false,

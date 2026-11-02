@@ -18,6 +18,8 @@ export function h5pOfflineCatalog(): IKeyValueStorage {
     async load(key: string) {
       if (key === 'contentTypeCache') return [];
       if (key === 'contentTypeCacheUpdate') return Date.now();
+      if (/^contentHubMetadataUpdate(?:-[A-Za-z0-9-]{1,32})?$/.test(key)) return Date.now();
+      if (/^contentHubMetadata(?:-[A-Za-z0-9-]{1,32})?$/.test(key)) return { disciplines: [], languages: [], levels: [], licenses: [] };
       return undefined;
     },
     async save() { throw new Error('H5P runtime catalog changes are disabled'); },
@@ -52,7 +54,14 @@ export async function createAcademyH5pEditor(bucket: R2Bucket, principal: Academ
   const editor = new Editor(h5pOfflineCatalog(), config, libraryStorage,
     new H5pR2ContentStorage(bucket, scope), new H5pR2TemporaryStorage(bucket, scope),
     undefined, undefined, { permissionSystem: h5pAuthoringPermissions(scope) });
-  editor.setRenderer(model => ({ integration: model.integration, scripts: model.scripts, styles: model.styles }));
+  editor.setRenderer(model => {
+    // Browser identity would enable generic H5P user-data requests (including
+    // guided tours). Keep identity in the authorized server capability only;
+    // native D1 owns learner progress and assessment.
+    const { user: browserIdentity, ...integration } = model.integration;
+    void browserIdentity;
+    return { integration: { ...integration, hubIsEnabled: false }, scripts: model.scripts, styles: model.styles };
+  });
   const user: IUser = { id: principal.accountUserId, email: '', name: '', type: 'local' };
   return { editor, user, lessonId: scope.lessonId, mainLibrary: main[0] };
 }
