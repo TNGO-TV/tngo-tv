@@ -1,0 +1,856 @@
+{
+  "version": 1,
+  "pages": {
+    "/": {
+      "route": "/",
+      "source": "app/page.tsx",
+      "approval": "docs/handoff/owner-orders-2026-10-27.md: Homepage frame IDs",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "78:560",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "77:457",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "75:4246",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "Hero",
+        "Who TNGO is",
+        "Channels",
+        "How it works",
+        "Flares + app",
+        "News",
+        "Sporting calendar",
+        "Opportunities",
+        "Academy",
+        "Join",
+        "Footer"
+      ]
+    },
+    "/academy": {
+      "route": "/academy",
+      "source": "app/academy/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/advanced-skills": {
+      "route": "/academy/advanced-skills",
+      "source": "app/academy/advanced-skills/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/certificates/[certificateId]": {
+      "route": "/academy/certificates/[certificateId]",
+      "source": "app/academy/certificates/[certificateId]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/courses/[slug]": {
+      "route": "/academy/courses/[slug]",
+      "source": "app/academy/courses/[slug]/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "184:13592",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "132:3930",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "153:14378",
+          "width": 1920
+        }
+      ],
+      "sections": [],
+      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
+    },
+    "/academy/courses/[slug]/preview/[lessonId]": {
+      "route": "/academy/courses/[slug]/preview/[lessonId]",
+      "source": "app/academy/courses/[slug]/preview/[lessonId]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/firearms-101": {
+      "route": "/academy/firearms-101",
+      "source": "app/academy/firearms-101/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/gunsmith": {
+      "route": "/academy/gunsmith",
+      "source": "app/academy/gunsmith/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/learn/[courseId]": {
+      "route": "/academy/learn/[courseId]",
+      "source": "app/academy/learn/[courseId]/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "134:4337",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "134:4179",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "156:10277",
+          "width": 1920
+        }
+      ],
+      "sections": [],
+      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
+    },
+    "/academy/library": {
+      "route": "/academy/library",
+      "source": "app/academy/library/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "182:13083",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "182:12831",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "182:13350",
+          "width": 1920
+        }
+      ],
+      "sections": [],
+      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
+    },
+    "/academy/purchase/[courseId]": {
+      "route": "/academy/purchase/[courseId]",
+      "source": "app/academy/purchase/[courseId]/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "183:13073",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "183:12799",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "183:13377",
+          "width": 1920
+        }
+      ],
+      "sections": [],
+      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
+    },
+    "/academy/skills-and-training": {
+      "route": "/academy/skills-and-training",
+      "source": "app/academy/skills-and-training/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/sport-shooting": {
+      "route": "/academy/sport-shooting",
+      "source": "app/academy/sport-shooting/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/teach": {
+      "route": "/academy/teach",
+      "source": "app/academy/teach/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/teach/onboarding": {
+      "route": "/academy/teach/onboarding",
+      "source": "app/academy/teach/onboarding/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/teach/onboarding/[step]": {
+      "route": "/academy/teach/onboarding/[step]",
+      "source": "app/academy/teach/onboarding/[step]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/academy/upcoming/[slug]": {
+      "route": "/academy/upcoming/[slug]",
+      "source": "app/academy/upcoming/[slug]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/account": {
+      "route": "/account",
+      "source": "app/account/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/account/advertising": {
+      "route": "/account/advertising",
+      "source": "app/account/advertising/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/account/billing": {
+      "route": "/account/billing",
+      "source": "app/account/billing/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/account/bookings": {
+      "route": "/account/bookings",
+      "source": "app/account/bookings/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/account/community": {
+      "route": "/account/community",
+      "source": "app/account/community/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/account/invoices": {
+      "route": "/account/invoices",
+      "source": "app/account/invoices/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/account/orders": {
+      "route": "/account/orders",
+      "source": "app/account/orders/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2916",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2917",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2918",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+    },
+    "/account/settings": {
+      "route": "/account/settings",
+      "source": "app/account/settings/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/account/templates": {
+      "route": "/account/templates",
+      "source": "app/account/templates/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/activate": {
+      "route": "/activate",
+      "source": "app/activate/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/advertise": {
+      "route": "/advertise",
+      "source": "app/advertise/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/brand-access": {
+      "route": "/brand-access",
+      "source": "app/brand-access/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/brand-channel-guide": {
+      "route": "/brand-channel-guide",
+      "source": "app/brand-channel-guide/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/brand-studio": {
+      "route": "/brand-studio",
+      "source": "app/brand-studio/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/brands": {
+      "route": "/brands",
+      "source": "app/brands/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/brands/[slug]": {
+      "route": "/brands/[slug]",
+      "source": "app/brands/[slug]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/brands/[slug]/library": {
+      "route": "/brands/[slug]/library",
+      "source": "app/brands/[slug]/library/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/business-studio": {
+      "route": "/business-studio",
+      "source": "app/business-studio/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/businesses/[slug]": {
+      "route": "/businesses/[slug]",
+      "source": "app/businesses/[slug]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/calendar": {
+      "route": "/calendar",
+      "source": "app/calendar/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/calendar/[id]": {
+      "route": "/calendar/[id]",
+      "source": "app/calendar/[id]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/channel-access": {
+      "route": "/channel-access",
+      "source": "app/channel-access/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/channel-studio": {
+      "route": "/channel-studio",
+      "source": "app/channel-studio/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/channel-studio/settlements": {
+      "route": "/channel-studio/settlements",
+      "source": "app/channel-studio/settlements/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/course-studio": {
+      "route": "/course-studio",
+      "source": "app/course-studio/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/course-studio/bookings": {
+      "route": "/course-studio/bookings",
+      "source": "app/course-studio/bookings/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/creator-studio": {
+      "route": "/creator-studio",
+      "source": "app/creator-studio/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/creators": {
+      "route": "/creators",
+      "source": "app/creators/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/creators/[slug]": {
+      "route": "/creators/[slug]",
+      "source": "app/creators/[slug]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/creators/example": {
+      "route": "/creators/example",
+      "source": "app/creators/example/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/creators/onboarding": {
+      "route": "/creators/onboarding",
+      "source": "app/creators/onboarding/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/creators/sign-up": {
+      "route": "/creators/sign-up",
+      "source": "app/creators/sign-up/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/enquire": {
+      "route": "/enquire",
+      "source": "app/enquire/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/install": {
+      "route": "/install",
+      "source": "app/install/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/instructors/[slug]": {
+      "route": "/instructors/[slug]",
+      "source": "app/instructors/[slug]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/instructors/book": {
+      "route": "/instructors/book",
+      "source": "app/instructors/book/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/invite": {
+      "route": "/invite",
+      "source": "app/invite/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/invite/accept": {
+      "route": "/invite/accept",
+      "source": "app/invite/accept/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/legal": {
+      "route": "/legal",
+      "source": "app/legal/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/legal/[policy]": {
+      "route": "/legal/[policy]",
+      "source": "app/legal/[policy]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/manufacturers": {
+      "route": "/manufacturers",
+      "source": "app/manufacturers/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/manufacturers/[slug]": {
+      "route": "/manufacturers/[slug]",
+      "source": "app/manufacturers/[slug]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/manufacturers/[slug]/library": {
+      "route": "/manufacturers/[slug]/library",
+      "source": "app/manufacturers/[slug]/library/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/manufacturers/hardy-rifles": {
+      "route": "/manufacturers/hardy-rifles",
+      "source": "app/manufacturers/hardy-rifles/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/news": {
+      "route": "/news",
+      "source": "app/news/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/news/[slug]": {
+      "route": "/news/[slug]",
+      "source": "app/news/[slug]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/search": {
+      "route": "/search",
+      "source": "app/search/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/shooting-sports": {
+      "route": "/shooting-sports",
+      "source": "app/shooting-sports/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/shop": {
+      "route": "/shop",
+      "source": "app/shop/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2901",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2902",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2903",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+    },
+    "/shop/[product]": {
+      "route": "/shop/[product]",
+      "source": "app/shop/[product]/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2904",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2905",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2906",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+    },
+    "/shop/cart": {
+      "route": "/shop/cart",
+      "source": "app/shop/cart/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2907",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2908",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2909",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+    },
+    "/shop/orders": {
+      "route": "/shop/orders",
+      "source": "app/shop/orders/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2910",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2911",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2912",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+    },
+    "/shop/orders/[orderId]": {
+      "route": "/shop/orders/[orderId]",
+      "source": "app/shop/orders/[orderId]/page.tsx",
+      "approval": null,
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2913",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2914",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2915",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+    },
+    "/sign-in": {
+      "route": "/sign-in",
+      "source": "app/sign-in/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/sign-up": {
+      "route": "/sign-up",
+      "source": "app/sign-up/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/social/[[...path]]": {
+      "route": "/social/[[...path]]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio": {
+      "route": "/studio",
+      "source": "app/studio/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/academy": {
+      "route": "/studio/academy",
+      "source": "app/studio/academy/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/academy-layout": {
+      "route": "/studio/academy-layout",
+      "source": "app/studio/academy-layout/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/accounts": {
+      "route": "/studio/accounts",
+      "source": "app/studio/accounts/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/advertising": {
+      "route": "/studio/advertising",
+      "source": "app/studio/advertising/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/brand-access": {
+      "route": "/studio/brand-access",
+      "source": "app/studio/brand-access/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/brands": {
+      "route": "/studio/brands",
+      "source": "app/studio/brands/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/brands/capacity": {
+      "route": "/studio/brands/capacity",
+      "source": "app/studio/brands/capacity/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/broadcasts": {
+      "route": "/studio/broadcasts",
+      "source": "app/studio/broadcasts/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/calendar": {
+      "route": "/studio/calendar",
+      "source": "app/studio/calendar/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/channel-access": {
+      "route": "/studio/channel-access",
+      "source": "app/studio/channel-access/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/commerce": {
+      "route": "/studio/commerce",
+      "source": "app/studio/commerce/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/community-verification": {
+      "route": "/studio/community-verification",
+      "source": "app/studio/community-verification/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/enquiries": {
+      "route": "/studio/enquiries",
+      "source": "app/studio/enquiries/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/feedback": {
+      "route": "/studio/feedback",
+      "source": "app/studio/feedback/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/hardy": {
+      "route": "/studio/hardy",
+      "source": "app/studio/hardy/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/homepage": {
+      "route": "/studio/homepage",
+      "source": "app/studio/homepage/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/intake": {
+      "route": "/studio/intake",
+      "source": "app/studio/intake/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/invitations": {
+      "route": "/studio/invitations",
+      "source": "app/studio/invitations/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/leads": {
+      "route": "/studio/leads",
+      "source": "app/studio/leads/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/media-review": {
+      "route": "/studio/media-review",
+      "source": "app/studio/media-review/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/merchandise": {
+      "route": "/studio/merchandise",
+      "source": "app/studio/merchandise/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/migration": {
+      "route": "/studio/migration",
+      "source": "app/studio/migration/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/news": {
+      "route": "/studio/news",
+      "source": "app/studio/news/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/partners": {
+      "route": "/studio/partners",
+      "source": "app/studio/partners/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/processing": {
+      "route": "/studio/processing",
+      "source": "app/studio/processing/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/schema/direct-stream": {
+      "route": "/studio/schema/direct-stream",
+      "source": "app/studio/schema/direct-stream/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/settlements": {
+      "route": "/studio/settlements",
+      "source": "app/studio/settlements/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/social-moderation": {
+      "route": "/studio/social-moderation",
+      "source": "app/studio/social-moderation/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/studio/templates": {
+      "route": "/studio/templates",
+      "source": "app/studio/templates/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/tv": {
+      "route": "/tv",
+      "source": "app/tv/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/viewers/[slug]": {
+      "route": "/viewers/[slug]",
+      "source": "app/viewers/[slug]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/watch": {
+      "route": "/watch",
+      "source": "app/watch/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/watch/films/[itemId]": {
+      "route": "/watch/films/[itemId]",
+      "source": "app/watch/films/[itemId]/page.tsx",
+      "approval": null,
+      "frames": []
+    },
+    "/watch/short-form": {
+      "route": "/watch/short-form",
+      "source": "app/watch/short-form/page.tsx",
+      "approval": null,
+      "frames": []
+    }
+  }
+}

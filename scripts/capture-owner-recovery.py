@@ -287,9 +287,10 @@ def verify_original_custody(snapshot,manifest,source):
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):raise RuntimeError('Redirect not permitted')
 def seal(source,archive,key):
- # Keep gpg homedir under /tmp so the agent socket path stays short (AF_UNIX ~108).
+ # Keep the homedir on a short disk-backed path (AF_UNIX ~108).
+ # Shared /tmp can exhaust its per-user tmpfs quota even with free disk space.
  # cloud-verify sets TMPDIR to a deep .sites-runtime path that breaks gpg-agent.
- gh=Path(tempfile.mkdtemp(prefix='tngo-gpg-', dir='/tmp'));os.chmod(gh,0o700)
+ gh=Path(tempfile.mkdtemp(prefix='tngo-gpg-', dir='/var/tmp'));os.chmod(gh,0o700)
  try:
   hashes={str(f.relative_to(source)):digest(f) for f in source.rglob('*') if f.is_file()}
   (source/'FILE-HASHES.json').write_text(json.dumps(hashes,indent=2))

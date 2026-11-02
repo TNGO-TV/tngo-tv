@@ -1,0 +1,961 @@
+{
+  "file": "OuJqkqHVlyF6IQvoGm5vuC",
+  "sessionId": "20d4b2e0-9fc6-4e80-8b5f-edc4039de738",
+  "provenance": "Read-only connected Figma inventory. Presence does not assert owner approval.",
+  "pages": [
+    {
+      "page": "01 Homepage",
+      "frames": [
+        {
+          "id": "75:4246",
+          "name": "Homepage / TV 1920",
+          "width": 1920,
+          "height": 9327.1318359375
+        },
+        {
+          "id": "77:457",
+          "name": "Homepage / Desktop 1440 / structure",
+          "width": 1440,
+          "height": 8189.279296875
+        },
+        {
+          "id": "78:560",
+          "name": "Homepage / Phone 390 / structure",
+          "width": 390,
+          "height": 8579.22265625
+        },
+        {
+          "id": "50:2",
+          "name": "Homepage / light / Desktop 1440 / review",
+          "width": 1440,
+          "height": 8946.640625
+        },
+        {
+          "id": "50:53",
+          "name": "Homepage / light / Phone 390 / review",
+          "width": 390,
+          "height": 8918.21484375
+        },
+        {
+          "id": "9:2",
+          "name": "Home v3.1 — Laptop 1440",
+          "width": 1440,
+          "height": 7732
+        },
+        {
+          "id": "9:228",
+          "name": "Home v3.1 — Phone 390",
+          "width": 390,
+          "height": 6253
+        },
+        {
+          "id": "9:492",
+          "name": "Home v3.1 — TV 1920",
+          "width": 1920,
+          "height": 10291
+        },
+        {
+          "id": "9:871",
+          "name": "Home v3 — Laptop 1440",
+          "width": 1440,
+          "height": 6451
+        },
+        {
+          "id": "9:1054",
+          "name": "Home v3 — Phone 390",
+          "width": 390,
+          "height": 4596
+        },
+        {
+          "id": "9:1204",
+          "name": "Home v3 — TV 1920",
+          "width": 1920,
+          "height": 8592
+        },
+        {
+          "id": "9:1387",
+          "name": "Home v2 — Laptop 1440",
+          "width": 1440,
+          "height": 2821
+        },
+        {
+          "id": "9:1490",
+          "name": "Home v2 — Phone 390",
+          "width": 390,
+          "height": 2153
+        },
+        {
+          "id": "9:1590",
+          "name": "Home v2 — TV 1920",
+          "width": 1920,
+          "height": 3711
+        }
+      ]
+    },
+    {
+      "page": "02 Brand pages",
+      "frames": [
+        {
+          "id": "9:444",
+          "name": "Brand page — TV 1920×1080 — Hardy Rifles",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "9:722",
+          "name": "Brand page — Desktop 1440 — Hardy Rifles",
+          "width": 1440,
+          "height": 2474
+        },
+        {
+          "id": "9:1857",
+          "name": "Brand page — Phone 390 — Hardy Rifles",
+          "width": 390,
+          "height": 1840
+        },
+        {
+          "id": "9:1938",
+          "name": "Brand page — Hardy Rifles — Laptop 1440 — v2",
+          "width": 1440,
+          "height": 1383
+        },
+        {
+          "id": "9:2020",
+          "name": "Brand page — Hardy Rifles — Phone 390 — v2",
+          "width": 390,
+          "height": 1073
+        },
+        {
+          "id": "9:2066",
+          "name": "Brand page — Hardy Rifles — TV 1920 — v2",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "9:2115",
+          "name": "Brand row — Flare card 4:5 — Laptop 1440",
+          "width": 1440,
+          "height": 655
+        },
+        {
+          "id": "94:2441",
+          "name": "POF USA / Desktop",
+          "width": 1440,
+          "height": 2736.07861328125
+        },
+        {
+          "id": "94:2665",
+          "name": "POF USA / Phone",
+          "width": 390,
+          "height": 3298.59716796875
+        },
+        {
+          "id": "94:2940",
+          "name": "POF USA / TV",
+          "width": 1920,
+          "height": 3365.80078125
+        },
+        {
+          "id": "94:3167",
+          "name": "Hardy Rifles / Desktop",
+          "width": 1440,
+          "height": 2736.07861328125
+        },
+        {
+          "id": "94:3391",
+          "name": "Hardy Rifles / Phone",
+          "width": 390,
+          "height": 3298.59716796875
+        },
+        {
+          "id": "94:3666",
+          "name": "Hardy Rifles / TV",
+          "width": 1920,
+          "height": 3365.80078125
+        },
+        {
+          "id": "94:3893",
+          "name": "Archon Firearms / Desktop",
+          "width": 1440,
+          "height": 2736.07861328125
+        },
+        {
+          "id": "94:4117",
+          "name": "Archon Firearms / Phone",
+          "width": 390,
+          "height": 3298.59716796875
+        },
+        {
+          "id": "94:4392",
+          "name": "Archon Firearms / TV",
+          "width": 1920,
+          "height": 3365.80078125
+        },
+        {
+          "id": "94:4619",
+          "name": "Grayboe / Desktop",
+          "width": 1440,
+          "height": 2736.07861328125
+        },
+        {
+          "id": "94:4843",
+          "name": "Grayboe / Phone",
+          "width": 390,
+          "height": 3298.59716796875
+        },
+        {
+          "id": "94:5118",
+          "name": "Grayboe / TV",
+          "width": 1920,
+          "height": 3365.80078125
+        }
+      ]
+    },
+    {
+      "page": "05 News",
+      "frames": [
+        {
+          "id": "6:2",
+          "name": "News — Phone 390",
+          "width": 390,
+          "height": 552
+        },
+        {
+          "id": "6:27",
+          "name": "News — Laptop 1440 (populated)",
+          "width": 1440,
+          "height": 1643
+        },
+        {
+          "id": "6:57",
+          "name": "News — Laptop 1440",
+          "width": 1440,
+          "height": 1127
+        },
+        {
+          "id": "6:74",
+          "name": "News — TV 1920",
+          "width": 1920,
+          "height": 1374
+        },
+        {
+          "id": "6:91",
+          "name": "News — Phone 390 (populated)",
+          "width": 390,
+          "height": 957
+        },
+        {
+          "id": "6:118",
+          "name": "News — TV 1920 (populated)",
+          "width": 1920,
+          "height": 2016
+        },
+        {
+          "id": "6:228",
+          "name": "News article — Phone 390",
+          "width": 390,
+          "height": 2611
+        },
+        {
+          "id": "6:674",
+          "name": "News article — Laptop 1440",
+          "width": 1440,
+          "height": 3140
+        },
+        {
+          "id": "6:750",
+          "name": "News article — TV 1920",
+          "width": 1920,
+          "height": 3772
+        },
+        {
+          "id": "6:803",
+          "name": "News · Empty — Phone 390",
+          "width": 390,
+          "height": 1005
+        },
+        {
+          "id": "6:850",
+          "name": "News · Empty — Laptop 1440",
+          "width": 1440,
+          "height": 1844
+        },
+        {
+          "id": "6:892",
+          "name": "News · Empty — TV 1920",
+          "width": 1920,
+          "height": 2271
+        },
+        {
+          "id": "11:2",
+          "name": "News · Series — Phone 390",
+          "width": 390,
+          "height": 1670
+        },
+        {
+          "id": "11:91",
+          "name": "News · Series — Laptop 1440",
+          "width": 1440,
+          "height": 2571
+        },
+        {
+          "id": "11:204",
+          "name": "News · Series — TV 1920",
+          "width": 1920,
+          "height": 3214
+        },
+        {
+          "id": "50:97",
+          "name": "News / light / Desktop 1440 / review",
+          "width": 1440,
+          "height": 3038.1875
+        },
+        {
+          "id": "50:119",
+          "name": "Article / light / Desktop 1440 / review",
+          "width": 1440,
+          "height": 2103
+        },
+        {
+          "id": "50:146",
+          "name": "News / light / Phone 390 / review",
+          "width": 390,
+          "height": 2764.5
+        },
+        {
+          "id": "50:165",
+          "name": "Article / light / Phone 390 / review",
+          "width": 390,
+          "height": 1440.75
+        },
+        {
+          "id": "75:4779",
+          "name": "News / light / TV 1920 / review",
+          "width": 1920,
+          "height": 3475.127685546875
+        },
+        {
+          "id": "75:4780",
+          "name": "Article / light / TV 1920 / review",
+          "width": 1920,
+          "height": 2463
+        },
+        {
+          "id": "75:4781",
+          "name": "Brand Spotlight article / light / Desktop 1440 / review",
+          "width": 1440,
+          "height": 3959.4072265625
+        },
+        {
+          "id": "75:4782",
+          "name": "Brand Spotlight article / light / Phone 390 / review",
+          "width": 390,
+          "height": 3032.47216796875
+        },
+        {
+          "id": "75:4783",
+          "name": "Brand Spotlight article / light / TV 1920 / review",
+          "width": 1920,
+          "height": 4803.85205078125
+        },
+        {
+          "id": "100:18788",
+          "name": "Sporting calendar / Month and event list / 1440",
+          "width": 1440,
+          "height": 1393
+        },
+        {
+          "id": "100:18952",
+          "name": "Sporting calendar / Event detail / 1440",
+          "width": 1440,
+          "height": 2045
+        },
+        {
+          "id": "100:19060",
+          "name": "Sporting calendar / Month and event list / 390",
+          "width": 390,
+          "height": 1181
+        },
+        {
+          "id": "100:19156",
+          "name": "Sporting calendar / Event detail / 390",
+          "width": 390,
+          "height": 1491.75
+        },
+        {
+          "id": "100:19239",
+          "name": "Sporting calendar / Month and event list / 1920",
+          "width": 1920,
+          "height": 1393
+        },
+        {
+          "id": "100:19403",
+          "name": "Sporting calendar / Event detail / 1920",
+          "width": 1920,
+          "height": 2405
+        }
+      ]
+    },
+    {
+      "page": "06 Watch & Player",
+      "frames": [
+        {
+          "id": "82:13101",
+          "name": "Watch — Desktop 1440",
+          "width": 1440,
+          "height": 1807.477783203125
+        },
+        {
+          "id": "82:13426",
+          "name": "Watch — TV 1920",
+          "width": 1920,
+          "height": 2218.14453125
+        },
+        {
+          "id": "82:13581",
+          "name": "Player — Desktop 1440",
+          "width": 1440,
+          "height": 1550
+        },
+        {
+          "id": "82:13791",
+          "name": "Player — TV 1920",
+          "width": 1920,
+          "height": 1910
+        },
+        {
+          "id": "6:148",
+          "name": "Film Player — Laptop 1440 Error",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "6:155",
+          "name": "Watch — Phone 390",
+          "width": 390,
+          "height": 1688
+        },
+        {
+          "id": "6:278",
+          "name": "Watch — Laptop 1440",
+          "width": 1440,
+          "height": 2678
+        },
+        {
+          "id": "6:384",
+          "name": "Watch — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "6:437",
+          "name": "Film Player — Phone 390",
+          "width": 390,
+          "height": 866
+        },
+        {
+          "id": "6:501",
+          "name": "Film Player — Laptop 1440",
+          "width": 1440,
+          "height": 1530
+        },
+        {
+          "id": "6:584",
+          "name": "Film Player — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "6:639",
+          "name": "Film Player — TV 1920 Fullscreen",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "6:727",
+          "name": "Film Player — Laptop 1440 Fullscreen",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "6:842",
+          "name": "Film Player — Laptop 1440 Loading",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "page": "07 Shop & Account",
+      "frames": [
+        {
+          "id": "82:13878",
+          "name": "Account — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "82:14020",
+          "name": "Account — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "193:650",
+          "name": "Account — Phone 390",
+          "width": 390,
+          "height": 902
+        },
+        {
+          "id": "193:731",
+          "name": "Orders — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "193:769",
+          "name": "Settings — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "193:820",
+          "name": "Orders — Phone 390",
+          "width": 390,
+          "height": 933
+        },
+        {
+          "id": "193:873",
+          "name": "Settings — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "193:939",
+          "name": "Orders — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "193:977",
+          "name": "Settings — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:1397",
+          "name": "Book a session — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "229:1467",
+          "name": "Book a session — Desktop 1440",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "id": "229:1521",
+          "name": "Book a session — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:1575",
+          "name": "Bookings — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "229:1645",
+          "name": "Bookings — Desktop 1440",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "id": "229:1699",
+          "name": "Bookings — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:1753",
+          "name": "Advertising — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "229:1823",
+          "name": "Advertising — Desktop 1440",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "id": "229:1877",
+          "name": "Advertising — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:1931",
+          "name": "Invoices — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "229:2001",
+          "name": "Invoices — Desktop 1440",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "id": "229:2055",
+          "name": "Invoices — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:2901",
+          "name": "/shop — Phone 390",
+          "width": 390,
+          "height": 854.5
+        },
+        {
+          "id": "229:2902",
+          "name": "/shop — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "229:2903",
+          "name": "/shop — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:2904",
+          "name": "/shop/[product] — Phone 390",
+          "width": 390,
+          "height": 924.5
+        },
+        {
+          "id": "229:2905",
+          "name": "/shop/[product] — Desktop 1440",
+          "width": 1440,
+          "height": 1208
+        },
+        {
+          "id": "229:2906",
+          "name": "/shop/[product] — TV 1920",
+          "width": 1920,
+          "height": 1208
+        },
+        {
+          "id": "229:2907",
+          "name": "/shop/cart — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "229:2908",
+          "name": "/shop/cart — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "229:2909",
+          "name": "/shop/cart — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:2910",
+          "name": "/shop/orders — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "229:2911",
+          "name": "/shop/orders — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "229:2912",
+          "name": "/shop/orders — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:2913",
+          "name": "/shop/orders/[orderId] — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "229:2914",
+          "name": "/shop/orders/[orderId] — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "229:2915",
+          "name": "/shop/orders/[orderId] — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:2916",
+          "name": "/account/orders — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "229:2917",
+          "name": "/account/orders — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "229:2918",
+          "name": "/account/orders — TV 1920",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "page": "09 Studios",
+      "frames": [
+        {
+          "id": "192:159",
+          "name": "Brand Studio · Upload — Desktop 1440",
+          "width": 1440,
+          "height": 3504.4814453125
+        },
+        {
+          "id": "192:307",
+          "name": "Brand Studio · Upload progress — Desktop 1440",
+          "width": 1440,
+          "height": 1247.073974609375
+        },
+        {
+          "id": "192:375",
+          "name": "Brand Studio · Wrong shape rejected — Desktop 1440",
+          "width": 1440,
+          "height": 1231.073974609375
+        },
+        {
+          "id": "192:435",
+          "name": "Brand Studio · Processing — Desktop 1440",
+          "width": 1440,
+          "height": 1186.073974609375
+        },
+        {
+          "id": "192:497",
+          "name": "Brand Studio · Published — Desktop 1440",
+          "width": 1440,
+          "height": 1268.073974609375
+        },
+        {
+          "id": "192:565",
+          "name": "Brand Studio · Upload — Phone 390",
+          "width": 390,
+          "height": 5479.36083984375
+        },
+        {
+          "id": "192:728",
+          "name": "Brand Studio · Upload progress — Phone 390",
+          "width": 390,
+          "height": 2149.59716796875
+        },
+        {
+          "id": "192:811",
+          "name": "Brand Studio · Wrong shape rejected — Phone 390",
+          "width": 390,
+          "height": 2101.59716796875
+        },
+        {
+          "id": "192:886",
+          "name": "Brand Studio · Processing — Phone 390",
+          "width": 390,
+          "height": 1966.59716796875
+        },
+        {
+          "id": "192:963",
+          "name": "Brand Studio · Published — Phone 390",
+          "width": 390,
+          "height": 2212.59716796875
+        },
+        {
+          "id": "192:1046",
+          "name": "Creator Studio · Upload — Desktop 1440",
+          "width": 1440,
+          "height": 3504.4814453125
+        },
+        {
+          "id": "192:1194",
+          "name": "Creator Studio · Upload progress — Desktop 1440",
+          "width": 1440,
+          "height": 1247.073974609375
+        },
+        {
+          "id": "192:1262",
+          "name": "Creator Studio · Wrong shape rejected — Desktop 1440",
+          "width": 1440,
+          "height": 1231.073974609375
+        },
+        {
+          "id": "192:1322",
+          "name": "Creator Studio · Processing — Desktop 1440",
+          "width": 1440,
+          "height": 1186.073974609375
+        },
+        {
+          "id": "192:1384",
+          "name": "Creator Studio · Published — Desktop 1440",
+          "width": 1440,
+          "height": 1268.073974609375
+        },
+        {
+          "id": "192:1452",
+          "name": "Creator Studio · Upload — Phone 390",
+          "width": 390,
+          "height": 5479.36083984375
+        },
+        {
+          "id": "192:1615",
+          "name": "Creator Studio · Upload progress — Phone 390",
+          "width": 390,
+          "height": 2149.59716796875
+        },
+        {
+          "id": "192:1698",
+          "name": "Creator Studio · Wrong shape rejected — Phone 390",
+          "width": 390,
+          "height": 2101.59716796875
+        },
+        {
+          "id": "192:1773",
+          "name": "Creator Studio · Processing — Phone 390",
+          "width": 390,
+          "height": 1966.59716796875
+        },
+        {
+          "id": "192:1850",
+          "name": "Creator Studio · Published — Phone 390",
+          "width": 390,
+          "height": 2212.59716796875
+        },
+        {
+          "id": "229:2110",
+          "name": "Instructor bookings — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "229:2195",
+          "name": "Instructor bookings — Desktop 1440",
+          "width": 1440,
+          "height": 1176
+        },
+        {
+          "id": "229:2264",
+          "name": "Instructor bookings — TV 1920",
+          "width": 1920,
+          "height": 1176
+        },
+        {
+          "id": "229:2333",
+          "name": "Advertising — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "229:2418",
+          "name": "Advertising — Desktop 1440",
+          "width": 1440,
+          "height": 1176
+        },
+        {
+          "id": "229:2487",
+          "name": "Advertising — TV 1920",
+          "width": 1920,
+          "height": 1176
+        },
+        {
+          "id": "229:2556",
+          "name": "Creator settlements — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "229:2626",
+          "name": "Creator settlements — Desktop 1440",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "id": "229:2680",
+          "name": "Creator settlements — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "229:2734",
+          "name": "Enquiries — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "229:2800",
+          "name": "Enquiries — Desktop 1440",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "id": "229:2850",
+          "name": "Enquiries — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "242:1629",
+          "name": "Creator Studio settlements — Phone 390",
+          "width": 390,
+          "height": 1260
+        },
+        {
+          "id": "242:1701",
+          "name": "Creator Studio settlements — Desktop 1440",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "id": "242:1757",
+          "name": "Creator Studio settlements — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "230:1502",
+          "name": "/studio/merchandise — Phone 390",
+          "width": 390,
+          "height": 1376
+        },
+        {
+          "id": "230:1596",
+          "name": "/studio/merchandise — Desktop 1440",
+          "width": 1440,
+          "height": 1337
+        },
+        {
+          "id": "230:1675",
+          "name": "/studio/merchandise — TV 1920",
+          "width": 1920,
+          "height": 1337
+        }
+      ]
+    }
+  ]
+}

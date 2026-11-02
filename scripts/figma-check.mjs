@@ -1,0 +1,185 @@
+import { readFile, writeFile, mkdir, mkdtemp, rm, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+import { spawn, execFileSync } from 'node:child_process';
+import { flattenNodes, compareGeometry, validatePage, frameViewport } from './figma-check-core.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+process.chdir(root);
+const args = process.argv.slice(2);
+const pageIndex = args.indexOf('--page');
+const pageName = pageIndex >= 0 ? args[pageIndex + 1] : undefined;
+const all = args.length === 1 && args[0] === '--all';
+const output = path.join(root, 'artifacts/figma-check');
+await rm(output, { recursive: true, force: true });
+await mkdir(output, { recursive: true });
+const report = { status: 'BLOCKED', sourceSha: null, pages: [], errors: [] };
+let browser, server, state;
+async function api(endpoint) {
+  const response = await fetch(`https://api.figma.com/v1/${endpoint}`, {
+    headers: { 'X-Figma-Token': process.env.FIGMA_TOKEN }, signal: AbortSignal.timeout(60000),
+  });
+  if (!response.ok) throw new Error(`Figma API returned ${response.status}`);
+  return response.json();
+}
+async function startServer() {
+  const log = await import('node:fs').then(fs => fs.openSync(path.join(output, 'server.log'), 'w'));
+  const config = path.join(root, 'dist/server/wrangler.json');
+  const settings = JSON.parse(await readFile(config, 'utf8'));
+  assert.equal(settings.d1_databases?.length, 1, 'One local D1 binding required');
+  assert.equal(settings.d1_databases[0].database_id, '00000000-0000-4000-8000-000000000000', 'Generated local bindings required');
+  assert.deepEqual(settings.vars, {}, 'Hosted variables must not enter the checker');
+  state = await mkdtemp(path.join(tmpdir(), 'tngo-figma-'));
+  const wrangler = path.join(root, 'node_modules/wrangler/bin/wrangler.js');
+  const env = { ...process.env, XDG_CONFIG_HOME: path.join(state, 'config'), WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: path.join(output, 'wrangler.log') };
+  delete env.FIGMA_TOKEN;
+  execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'DB', '--local', '--config', config, '--persist-to', state, '--command', 'CREATE TABLE figma_check_local_identity (id INTEGER)'], { cwd: root, env, stdio: ['ignore', log, log], timeout: 120000 });
+  const databaseDirectory = path.join(state, 'v3/d1/miniflare-D1DatabaseObject');
+  const candidates = [];
+  for (const file of await readdir(databaseDirectory)) {
+    if (!file.endsWith('.sqlite')) continue;
+    const candidate = new DatabaseSync(path.join(databaseDirectory, file), { readOnly: true });
+    try {
+      if (candidate.prepare("SELECT name FROM sqlite_master WHERE name='figma_check_local_identity'").get()) candidates.push(file);
+    } finally { candidate.close(); }
+  }
+  assert.equal(candidates.length, 1, 'One disposable local DB required');
+  const db = new DatabaseSync(path.join(databaseDirectory, candidates[0]));
+  try {
+    db.exec('DROP TABLE figma_check_local_identity; PRAGMA foreign_keys=ON');
+    for (const file of (await readdir(path.join(root, 'drizzle'))).filter(file => /^\d.*\.sql$/.test(file)).sort()) {
+      db.exec(await readFile(path.join(root, 'drizzle', file), 'utf8'));
+      if (file.startsWith('0000_')) db.prepare('INSERT INTO organizations (id,slug,name,kind) VALUES (?,?,?,?)').run('org_tngo', 'tngo', 'TNGO', 'platform');
+    }
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+  } finally { db.close(); }
+  server = spawn(process.execPath, [wrangler, 'dev', '--local', '--config', config, '--persist-to', state, '--ip', '127.0.0.1', '--port', '4173'], {
+    cwd: root, env, stdio: ['ignore', log, log], detached: true,
+  });
+  for (let attempt = 0; attempt < 120; attempt++) {
+    if (server.exitCode !== null) throw new Error('Built server exited; see server.log');
+    try { await fetch('http://127.0.0.1:4173', { signal: AbortSignal.timeout(1000) }); return; } catch { /* wait for startup */ }
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  throw new Error('Built server did not become ready');
+}
+try {
+  report.sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  if (!all && (args.length !== 2 || pageIndex !== 0 || !pageName)) throw new Error('Usage: npm run figma:check -- --page <page> (or --all)');
+  const map = JSON.parse(await readFile('docs/figma/page-map.json', 'utf8'));
+  const entries = Object.entries(map.pages ?? {});
+  if (all) {
+    async function routes(directory) {
+      const result = [];
+      for (const entry of await readdir(directory, { withFileTypes: true })) {
+        const target = path.join(directory, entry.name);
+        if (entry.isDirectory()) result.push(...await routes(target));
+        else if (/^page\.(tsx|ts|jsx|js)$/.test(entry.name)) result.push(path.relative(root, target));
+      }
+      return result;
+    }
+    const sources = new Set(entries.map(([, page]) => page.source));
+    const missing = (await routes(path.join(root, 'app'))).filter(source => !sources.has(source));
+    if (missing.length) throw new Error(`Routes missing from PAGE-MAP: ${missing.join(', ')}`);
+  }
+  const selected = all ? entries : entries.filter(([name, page]) => name === pageName || page.route === pageName);
+  if (!selected.length) throw new Error('No approved page mapping found in docs/figma/page-map.json');
+  for (const [name, page] of selected) {
+    try { validatePage(page); } catch (error) { throw new Error(`${name}: ${error.message}`); }
+  }
+  if (!process.env.FIGMA_TOKEN) throw new Error('FIGMA_TOKEN is required; no visual judgment was made');
+  const [{ chromium }, { PNG }, { default: pixelmatch }] = await Promise.all([import('playwright'), import('pngjs'), import('pixelmatch')]);
+  await startServer();
+  browser = await chromium.launch();
+  let failures = 0;
+  for (const [name, mapping] of selected) {
+    for (const frame of mapping.frames) {
+      const directory = path.join(output, name.replace(/[^a-zA-Z0-9_-]/g, '_'), String(frame.width));
+      await mkdir(directory, { recursive: true });
+      const nodesResponse = await api(`files/${frame.file}/nodes?ids=${encodeURIComponent(frame.node)}`);
+      const document = nodesResponse.nodes?.[frame.node]?.document;
+      if (!document?.absoluteBoundingBox) throw new Error(`Frame ${frame.node} is missing geometry`);
+      const bounds = document.absoluteBoundingBox;
+      const viewport = frameViewport(bounds, frame.width);
+      if (!nodesResponse.version) throw new Error('Figma did not return a file version');
+      const imageResponse = await api(`images/${frame.file}?ids=${encodeURIComponent(frame.node)}&format=png&scale=1&version=${encodeURIComponent(nodesResponse.version)}`);
+      const imageUrl = imageResponse.images?.[frame.node];
+      if (!imageUrl) throw new Error(`Frame ${frame.node} could not be exported`);
+      const response = await fetch(imageUrl, { signal: AbortSignal.timeout(60000) });
+      if (!response.ok) throw new Error(`Frame PNG download returned ${response.status}`);
+      const expectedBuffer = Buffer.from(await response.arrayBuffer());
+      await writeFile(path.join(directory, 'expected.png'), expectedBuffer);
+      const fonts = [];
+      function collectFonts(node) {
+        if (node.visible === false) return;
+        for (const style of [node.style, ...Object.values(node.styleOverrideTable ?? {})]) {
+          if (style?.fontFamily) fonts.push({ family: style.fontFamily, size: style.fontSize ?? 16, weight: style.fontWeight ?? 400 });
+        }
+        for (const child of node.children ?? []) collectFonts(child);
+      }
+      collectFonts(document);
+      const nodes = flattenNodes(document);
+      await writeFile(path.join(directory, 'nodes.json'), JSON.stringify(nodes, null, 2));
+      const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: mapping.colorScheme ?? 'light', locale: 'en-ZA', timezoneId: 'Africa/Johannesburg', serviceWorkers: 'block' });
+      try {
+        const page = await context.newPage();
+        const navigation = await page.goto(`http://127.0.0.1:4173${mapping.route}`, { waitUntil: 'networkidle' });
+        if (!navigation?.ok() || new URL(page.url()).pathname !== new URL(mapping.route, 'http://localhost').pathname) throw new Error(`Page ${name} failed or redirected`);
+        const fontResult = await page.evaluate(async requirements => {
+          await document.fonts.ready;
+          await Promise.all(Array.from(document.images).map(image => image.decode().catch(() => {})));
+          for (const font of requirements) {
+            const descriptor = `${font.weight} ${font.size}px ${JSON.stringify(font.family)}`;
+            const loaded = await document.fonts.load(descriptor);
+            if (!loaded.length || !document.fonts.check(descriptor)) throw new Error(`Figma font unavailable: ${font.family} ${font.weight}`);
+          }
+          const fonts = Array.from(document.fonts).map(font => ({ family: font.family, status: font.status }));
+          return { fonts, jakarta: document.fonts.check('16px "Plus Jakarta Sans"') && fonts.some(font => font.family.replaceAll('"', '').replaceAll("'", '') === 'Plus Jakarta Sans' && font.status === 'loaded') };
+        }, fonts);
+        if (!fontResult.jakarta || fontResult.fonts.some(font => font.status === 'error')) throw new Error(`Page ${name} has missing fonts`);
+        const actual = await page.locator('[data-figma-node]').evaluateAll(elements => elements.map(element => {
+          const box = element.getBoundingClientRect();
+          return { id: element.getAttribute('data-figma-node'), x: box.x + scrollX, y: box.y + scrollY, width: box.width, height: box.height };
+        }));
+        const differences = compareGeometry(nodes, actual);
+        const actualBuffer = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
+        await writeFile(path.join(directory, 'actual.png'), actualBuffer);
+        const expected = PNG.sync.read(expectedBuffer), built = PNG.sync.read(actualBuffer);
+        const width = Math.max(expected.width, built.width), height = Math.max(expected.height, built.height);
+        function pad(source) {
+          const result = new PNG({ width, height });
+          for (let y = 0; y < source.height; y++) source.data.copy(result.data, y * width * 4, y * source.width * 4, (y + 1) * source.width * 4);
+          return result;
+        }
+        const diff = new PNG({ width, height });
+        const pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, { threshold: 0, includeAA: true });
+        const dimensionsDiffer = expected.width !== built.width || expected.height !== built.height || expected.width !== viewport.width || expected.height !== viewport.height;
+        await writeFile(path.join(directory, 'diff.png'), PNG.sync.write(diff));
+        const result = { figmaVersion: nodesResponse.version, page: name, route: mapping.route, frame, differences, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], fonts: fontResult.fonts, artifacts: path.relative(root, directory) };
+        report.pages.push(result);
+        await writeFile(path.join(directory, 'report.json'), JSON.stringify(result, null, 2));
+        console.log(`${name} ${frame.width}: ${differences.length} geometry differences, ${pixels} pixel differences${dimensionsDiffer ? ', dimensions differ' : ''}`);
+        for (const difference of differences) console.log(`${difference.node} · ${JSON.stringify(difference.expected)} · ${JSON.stringify(difference.actual)}`);
+        if (differences.length || pixels || dimensionsDiffer) failures++;
+      } finally { await context.close(); }
+    }
+  }
+  report.status = failures ? 'FAILED FIGMA CHECK' : 'PASS';
+  process.exitCode = failures ? 1 : 0;
+} catch (error) {
+  report.errors.push(error.message);
+  console.error(`FIGMA CHECK BLOCKED: ${error.message}`);
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+  if (server?.pid) {
+    const stopped = new Promise(resolve => server.once('exit', resolve));
+    try { process.kill(-server.pid, 'SIGTERM'); } catch { /* already stopped */ }
+    await Promise.race([stopped, new Promise(resolve => setTimeout(resolve, 3000))]);
+  }
+  if (state) await rm(state, { recursive: true, force: true });
+  await writeFile(path.join(output, 'report.json'), JSON.stringify(report, null, 2));
+}
