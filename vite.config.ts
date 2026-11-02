@@ -2,6 +2,7 @@ import vinext from "vinext";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
+import { h5pWorkerCompatibility } from "./build/h5p-worker-compat.mjs";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
   "00000000-0000-4000-8000-000000000000";
@@ -78,6 +79,7 @@ export default defineConfig(async () => {
         : {}),
     },
     plugins: [
+      h5pWorkerCompatibility(),
       vinext(),
       sites(),
       cloudflare({
