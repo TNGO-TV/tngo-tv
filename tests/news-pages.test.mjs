@@ -88,6 +88,9 @@ test("empty News is never hidden: every Figma slot shows its labeled placeholder
   for (const id of ['id="news"', 'id="feature"', 'id="sport"', 'id="brand-spotlight"', 'id="industry-watch"'])
     assert.ok(html.includes(id), id);
   assert.ok((html.match(/data-placeholder-kind="image"/g) || []).length >= 8);
+  assert.equal((html.match(/edNewsEmptyCard/g) || []).length, 14);
+  assert.equal((html.match(/data-placeholder="text">Title</g) || []).length, 14);
+  assert.equal((html.match(/data-placeholder="text">Label</g) || []).length, 14);
   assert.match(html, /data-placeholder-kind="image"/);
   assert.doesNotMatch(html, /layout test|sample|demo/i);
   assert.match(
@@ -114,7 +117,11 @@ test("News feature has four distinct latest stories; rows follow Sport, Spotligh
   for (const id of ["feature", "sport", "brand-spotlight", "industry-watch"])
     assert.ok(html.includes('href="/news#' + id + '"'));
   assert.match(html, /ShotBonus/);
-  assert.doesNotMatch(html, /isEmpty|Placeholder/);
+  assert.doesNotMatch(html, /isEmpty/);
+  const publishedCards = html.match(/<article class="edCard edNewsCard is-(?:lead|side|row)">[\s\S]*?<\/article>/g) ?? [];
+  assert.equal(publishedCards.length, 10);
+  for (const card of publishedCards) assert.doesNotMatch(card, /Placeholder|data-placecard/);
+  assert.equal((html.match(/edNewsEmptyCard/g) || []).length, 4);
 });
 test("Article renders date, body formatting and only real related cards", () => {
   const html = render(

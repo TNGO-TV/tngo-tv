@@ -396,7 +396,8 @@
   gap: 12px;
   margin-top: 12px;
 }
-.edNewsLatest .edNewsCard > a {
+.edNewsLatest .edNewsCard > a,
+.edNewsLatest .edNewsCard > .edNewsEmptyCard {
   display: grid;
   grid-template-columns: 40% minmax(0, 1fr);
   gap: 16px;
@@ -421,7 +422,8 @@
   .edNewsLead {
     grid-template-columns: 1fr;
   }
-  .edNewsLatest .edNewsCard > a {
+  .edNewsLatest .edNewsCard > a,
+  .edNewsLatest .edNewsCard > .edNewsEmptyCard {
     grid-template-columns: 128px minmax(0, 1fr);
     gap: 12px;
   }
@@ -524,7 +526,8 @@
   display: block;
 }
 @media (min-width: 701px) {
-  .edNewsLatest .edNewsCard > a {
+  .edNewsLatest .edNewsCard > a,
+  .edNewsLatest .edNewsCard > .edNewsEmptyCard {
     grid-template-columns: 176px minmax(0, 1fr);
   }
 }

@@ -6,7 +6,7 @@ import {
   type HomeNewsStory,
 } from "../../lib/domain/home-news";
 import { RowHeading } from "../editorial/public-shell";
-import { Placecard } from "./placecard";
+import { Placecard, TextPlaceholder } from "./placecard";
 
 function StoryTile({
   story,
@@ -54,7 +54,14 @@ function NewsPlacecardTile({ size = "row" }: { size?: "lead" | "side" | "row" })
       data-placecard="true"
       aria-hidden="true"
     >
-      <Placecard kind="image" />
+      <div className="edNewsEmptyCard">
+        <Placecard kind="image" />
+        <span className="edNewsCopy">
+          {size === "side" && <TextPlaceholder as="span" text="Label" className="edLabel" />}
+          <TextPlaceholder as="h3" text="Title" />
+          {size !== "side" && <TextPlaceholder as="span" text="Label" className="edMeta" />}
+        </span>
+      </div>
     </article>
   );
 }
