@@ -679,13 +679,166 @@
       "route": "/calendar",
       "source": "app/calendar/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "100:19060",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "100:18788",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "100:19239",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "100:19060",
+          "name": "Sporting calendar / Month and event list / 390",
+          "page": "05 News"
+        },
+        {
+          "node": "100:18788",
+          "name": "Sporting calendar / Month and event list / 1440",
+          "page": "05 News"
+        },
+        {
+          "node": "100:19239",
+          "name": "Sporting calendar / Month and event list / 1920",
+          "page": "05 News"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/calendar/[id]": {
       "route": "/calendar/[id]",
       "source": "app/calendar/[id]/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "100:19156",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "100:18952",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "100:19403",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "100:19156",
+          "name": "Sporting calendar / Event detail / 390",
+          "page": "05 News"
+        },
+        {
+          "node": "100:18952",
+          "name": "Sporting calendar / Event detail / 1440",
+          "page": "05 News"
+        },
+        {
+          "node": "100:19403",
+          "name": "Sporting calendar / Event detail / 1920",
+          "page": "05 News"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "100:18953",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I100:18953;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I100:18953;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I100:18953;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "100:18984",
+          "name": "Event detail",
+          "children": [
+            {
+              "id": "100:18985",
+              "name": "Tab"
+            },
+            {
+              "id": "100:18988",
+              "name": "Headline"
+            },
+            {
+              "id": "100:18989",
+              "name": "Label"
+            },
+            {
+              "id": "100:18990",
+              "name": "Tile"
+            },
+            {
+              "id": "100:18998",
+              "name": "Event details"
+            },
+            {
+              "id": "100:19008",
+              "name": "Body"
+            },
+            {
+              "id": "100:19009",
+              "name": "Button"
+            }
+          ]
+        },
+        {
+          "id": "100:19011",
+          "name": "Related events",
+          "children": [
+            {
+              "id": "100:19012",
+              "name": "Row header"
+            },
+            {
+              "id": "100:19021",
+              "name": "Related events row"
+            }
+          ]
+        },
+        {
+          "id": "100:19043",
+          "name": "Footer",
+          "children": [
+            {
+              "id": "100:19044",
+              "name": "Footer navigation"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Event detail",
+        "Related events",
+        "Footer"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory."
     },
     "/channel-access": {
       "route": "/channel-access",
@@ -703,7 +856,89 @@
       "route": "/channel-studio/settlements",
       "source": "app/channel-studio/settlements/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "242:1629",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "242:1701",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "242:1757",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "242:1629",
+          "name": "Creator Studio settlements \u2014 Phone 390",
+          "page": "09 Studios"
+        },
+        {
+          "node": "242:1701",
+          "name": "Creator Studio settlements \u2014 Desktop 1440",
+          "page": "09 Studios"
+        },
+        {
+          "node": "242:1757",
+          "name": "Creator Studio settlements \u2014 TV 1920",
+          "page": "09 Studios"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "242:1702",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I242:1702;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I242:1702;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I242:1702;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "242:1703",
+          "name": "Content",
+          "children": [
+            {
+              "id": "242:1704",
+              "name": "Creator settlements"
+            },
+            {
+              "id": "242:1705",
+              "name": "Navigation"
+            },
+            {
+              "id": "242:1708",
+              "name": "Invoices and payouts"
+            },
+            {
+              "id": "242:1722",
+              "name": "Button"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Content"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "colorScheme": "dark"
     },
     "/course-studio": {
       "route": "/course-studio",
@@ -715,7 +950,89 @@
       "route": "/course-studio/bookings",
       "source": "app/course-studio/bookings/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2110",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2195",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2264",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "229:2110",
+          "name": "Instructor bookings \u2014 Phone 390",
+          "page": "09 Studios"
+        },
+        {
+          "node": "229:2195",
+          "name": "Instructor bookings \u2014 Desktop 1440",
+          "page": "09 Studios"
+        },
+        {
+          "node": "229:2264",
+          "name": "Instructor bookings \u2014 TV 1920",
+          "page": "09 Studios"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "229:2196",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I229:2196;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I229:2196;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I229:2196;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "229:2223",
+          "name": "Content",
+          "children": [
+            {
+              "id": "229:2224",
+              "name": "Instructor bookings"
+            },
+            {
+              "id": "229:2225",
+              "name": "Navigation"
+            },
+            {
+              "id": "229:2232",
+              "name": "Details"
+            },
+            {
+              "id": "229:2247",
+              "name": "Sessions"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Content"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "colorScheme": "dark"
     },
     "/creator-studio": {
       "route": "/creator-studio",
@@ -1070,13 +1387,171 @@
       "route": "/sign-in",
       "source": "app/sign-in/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "193:273",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "82:14072",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "82:14188",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "193:273",
+          "name": "Sign in \u2014 Phone 390",
+          "page": "08 Sign in & Onboarding"
+        },
+        {
+          "node": "82:14072",
+          "name": "Sign in \u2014 Desktop 1440",
+          "page": "08 Sign in & Onboarding"
+        },
+        {
+          "node": "82:14188",
+          "name": "Sign in \u2014 TV 1920",
+          "page": "08 Sign in & Onboarding"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "82:14073",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I82:14073;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I82:14073;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I82:14073;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "82:14102",
+          "name": "Content",
+          "children": [
+            {
+              "id": "82:14103",
+              "name": "Sign in"
+            },
+            {
+              "id": "82:14104",
+              "name": "Sign in"
+            }
+          ]
+        },
+        {
+          "id": "82:14110",
+          "name": "Space",
+          "children": []
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Content",
+        "Space"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory."
     },
     "/sign-up": {
       "route": "/sign-up",
       "source": "app/sign-up/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "193:463",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "193:411",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "193:530",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "193:463",
+          "name": "Sign up \u2014 Phone 390",
+          "page": "08 Sign in & Onboarding"
+        },
+        {
+          "node": "193:411",
+          "name": "Sign up \u2014 Desktop 1440",
+          "page": "08 Sign in & Onboarding"
+        },
+        {
+          "node": "193:530",
+          "name": "Sign up \u2014 TV 1920",
+          "page": "08 Sign in & Onboarding"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "193:412",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I193:412;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I193:412;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I193:412;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "193:439",
+          "name": "Content",
+          "children": [
+            {
+              "id": "193:440",
+              "name": "Sign up"
+            },
+            {
+              "id": "193:441",
+              "name": "Create account"
+            }
+          ]
+        },
+        {
+          "id": "193:462",
+          "name": "Space",
+          "children": []
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Content",
+        "Space"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory."
     },
     "/social/[[...path]]": {
       "route": "/social/[[...path]]",
@@ -1112,7 +1587,89 @@
       "route": "/studio/advertising",
       "source": "app/studio/advertising/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2333",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2418",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2487",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "229:2333",
+          "name": "Advertising \u2014 Phone 390",
+          "page": "09 Studios"
+        },
+        {
+          "node": "229:2418",
+          "name": "Advertising \u2014 Desktop 1440",
+          "page": "09 Studios"
+        },
+        {
+          "node": "229:2487",
+          "name": "Advertising \u2014 TV 1920",
+          "page": "09 Studios"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "229:2419",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I229:2419;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I229:2419;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I229:2419;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "229:2446",
+          "name": "Content",
+          "children": [
+            {
+              "id": "229:2447",
+              "name": "Advertising"
+            },
+            {
+              "id": "229:2448",
+              "name": "Navigation"
+            },
+            {
+              "id": "229:2455",
+              "name": "Details"
+            },
+            {
+              "id": "229:2470",
+              "name": "Invoices"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Content"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "colorScheme": "dark"
     },
     "/studio/brand-access": {
       "route": "/studio/brand-access",
@@ -1166,7 +1723,89 @@
       "route": "/studio/enquiries",
       "source": "app/studio/enquiries/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2734",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2800",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2850",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "229:2734",
+          "name": "Enquiries \u2014 Phone 390",
+          "page": "09 Studios"
+        },
+        {
+          "node": "229:2800",
+          "name": "Enquiries \u2014 Desktop 1440",
+          "page": "09 Studios"
+        },
+        {
+          "node": "229:2850",
+          "name": "Enquiries \u2014 TV 1920",
+          "page": "09 Studios"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "229:2801",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I229:2801;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I229:2801;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I229:2801;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "229:2828",
+          "name": "Content",
+          "children": [
+            {
+              "id": "229:2829",
+              "name": "Enquiries"
+            },
+            {
+              "id": "229:2830",
+              "name": "Navigation"
+            },
+            {
+              "id": "229:2837",
+              "name": "Enquiries"
+            },
+            {
+              "id": "229:2848",
+              "name": "Button"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Content"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "colorScheme": "dark"
     },
     "/studio/feedback": {
       "route": "/studio/feedback",
@@ -1214,7 +1853,97 @@
       "route": "/studio/merchandise",
       "source": "app/studio/merchandise/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "230:1502",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "230:1596",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "230:1675",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "230:1502",
+          "name": "/studio/merchandise \u2014 Phone 390",
+          "page": "09 Studios"
+        },
+        {
+          "node": "230:1596",
+          "name": "/studio/merchandise \u2014 Desktop 1440",
+          "page": "09 Studios"
+        },
+        {
+          "node": "230:1675",
+          "name": "/studio/merchandise \u2014 TV 1920",
+          "page": "09 Studios"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "230:1597",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I230:1597;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I230:1597;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I230:1597;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "230:1624",
+          "name": "Content",
+          "children": [
+            {
+              "id": "230:1625",
+              "name": "Merchandise"
+            },
+            {
+              "id": "230:1626",
+              "name": "Merchandise tabs"
+            },
+            {
+              "id": "230:1639",
+              "name": "Product"
+            },
+            {
+              "id": "230:1657",
+              "name": "Product row"
+            },
+            {
+              "id": "230:1663",
+              "name": "Product row"
+            },
+            {
+              "id": "230:1669",
+              "name": "Product row"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Content"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "colorScheme": "dark"
     },
     "/studio/migration": {
       "route": "/studio/migration",
@@ -1250,7 +1979,85 @@
       "route": "/studio/settlements",
       "source": "app/studio/settlements/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2556",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2626",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2680",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "229:2556",
+          "name": "Creator settlements \u2014 Phone 390",
+          "page": "09 Studios"
+        },
+        {
+          "node": "229:2626",
+          "name": "Creator settlements \u2014 Desktop 1440",
+          "page": "09 Studios"
+        },
+        {
+          "node": "229:2680",
+          "name": "Creator settlements \u2014 TV 1920",
+          "page": "09 Studios"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "sectionInventory": [
+        {
+          "id": "229:2627",
+          "name": "Header / Desktop",
+          "children": [
+            {
+              "id": "I229:2627;61:96",
+              "name": "TNGO wordmark"
+            },
+            {
+              "id": "I229:2627;61:97",
+              "name": "Menu"
+            },
+            {
+              "id": "I229:2627;61:113",
+              "name": "Actions"
+            }
+          ]
+        },
+        {
+          "id": "229:2654",
+          "name": "Content",
+          "children": [
+            {
+              "id": "229:2655",
+              "name": "Creator settlements"
+            },
+            {
+              "id": "229:2656",
+              "name": "Navigation"
+            },
+            {
+              "id": "229:2663",
+              "name": "Invoices and payouts"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        "Header / Desktop",
+        "Content"
+      ],
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "colorScheme": "dark"
     },
     "/studio/social-moderation": {
       "route": "/studio/social-moderation",

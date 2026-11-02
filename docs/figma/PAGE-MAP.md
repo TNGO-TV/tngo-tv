@@ -40,13 +40,13 @@ Route inventory from current source and connected Figma reads. Frame presence do
 | `/brands/[slug]/library` | `app/brands/[slug]/library/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/business-studio` | `app/business-studio/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/businesses/[slug]` | `app/businesses/[slug]/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/calendar` | `app/calendar/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/calendar/[id]` | `app/calendar/[id]/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
+| `/calendar` | `app/calendar/page.tsx` | 100:19060 / 100:18788 / 100:19239 | Unverified | Pending inspection |
+| `/calendar/[id]` | `app/calendar/[id]/page.tsx` | 100:19156 / 100:18952 / 100:19403 | Unverified | Header / Desktop → Event detail → Related events → Footer |
 | `/channel-access` | `app/channel-access/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/channel-studio` | `app/channel-studio/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/channel-studio/settlements` | `app/channel-studio/settlements/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
+| `/channel-studio/settlements` | `app/channel-studio/settlements/page.tsx` | 242:1629 / 242:1701 / 242:1757 | Unverified | Header / Desktop → Content |
 | `/course-studio` | `app/course-studio/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/course-studio/bookings` | `app/course-studio/bookings/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
+| `/course-studio/bookings` | `app/course-studio/bookings/page.tsx` | 229:2110 / 229:2195 / 229:2264 | Unverified | Header / Desktop → Content |
 | `/creator-studio` | `app/creator-studio/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/creators` | `app/creators/page.tsx` | 191:587 / 191:159 / 191:1038 | Unverified | Pending inspection |
 | `/creators/[slug]` | `app/creators/[slug]/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
@@ -74,14 +74,14 @@ Route inventory from current source and connected Figma reads. Frame presence do
 | `/shop/cart` | `app/shop/cart/page.tsx` | 229:2907 / 229:2908 / 229:2909 | Unverified | Pending inspection |
 | `/shop/orders` | `app/shop/orders/page.tsx` | 229:2910 / 229:2911 / 229:2912 | Unverified | Pending inspection |
 | `/shop/orders/[orderId]` | `app/shop/orders/[orderId]/page.tsx` | 229:2913 / 229:2914 / 229:2915 | Unverified | Pending inspection |
-| `/sign-in` | `app/sign-in/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/sign-up` | `app/sign-up/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
+| `/sign-in` | `app/sign-in/page.tsx` | 193:273 / 82:14072 / 82:14188 | Unverified | Header / Desktop → Content → Space |
+| `/sign-up` | `app/sign-up/page.tsx` | 193:463 / 193:411 / 193:530 | Unverified | Header / Desktop → Content → Space |
 | `/social/[[...path]]` | `app/social/[[...path]]/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio` | `app/studio/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/academy` | `app/studio/academy/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/academy-layout` | `app/studio/academy-layout/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/accounts` | `app/studio/accounts/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/studio/advertising` | `app/studio/advertising/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
+| `/studio/advertising` | `app/studio/advertising/page.tsx` | 229:2333 / 229:2418 / 229:2487 | Unverified | Header / Desktop → Content |
 | `/studio/brand-access` | `app/studio/brand-access/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/brands` | `app/studio/brands/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/brands/capacity` | `app/studio/brands/capacity/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
@@ -90,7 +90,7 @@ Route inventory from current source and connected Figma reads. Frame presence do
 | `/studio/channel-access` | `app/studio/channel-access/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/commerce` | `app/studio/commerce/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/community-verification` | `app/studio/community-verification/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/studio/enquiries` | `app/studio/enquiries/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
+| `/studio/enquiries` | `app/studio/enquiries/page.tsx` | 229:2734 / 229:2800 / 229:2850 | Unverified | Header / Desktop → Content |
 | `/studio/feedback` | `app/studio/feedback/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/hardy` | `app/studio/hardy/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/homepage` | `app/studio/homepage/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
@@ -98,13 +98,13 @@ Route inventory from current source and connected Figma reads. Frame presence do
 | `/studio/invitations` | `app/studio/invitations/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/leads` | `app/studio/leads/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/media-review` | `app/studio/media-review/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/studio/merchandise` | `app/studio/merchandise/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
+| `/studio/merchandise` | `app/studio/merchandise/page.tsx` | 230:1502 / 230:1596 / 230:1675 | Unverified | Header / Desktop → Content |
 | `/studio/migration` | `app/studio/migration/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/news` | `app/studio/news/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/partners` | `app/studio/partners/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/processing` | `app/studio/processing/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/schema/direct-stream` | `app/studio/schema/direct-stream/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/studio/settlements` | `app/studio/settlements/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
+| `/studio/settlements` | `app/studio/settlements/page.tsx` | 229:2556 / 229:2626 / 229:2680 | Unverified | Header / Desktop → Content |
 | `/studio/social-moderation` | `app/studio/social-moderation/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/templates` | `app/studio/templates/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/tv` | `app/tv/page.tsx` | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |

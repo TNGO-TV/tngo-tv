@@ -164,6 +164,10 @@ try {
           return { id: element.getAttribute('data-figma-node'), x: box.x + scrollX, y: box.y + scrollY, width: box.width, height: box.height };
         }));
         const differences = compareGeometry(nodes, actual);
+        const sectionLayout = await page.locator('main.edHome > section').evaluateAll(elements => elements.map(element => {
+          const box = element.getBoundingClientRect();
+          return { id: element.id, className: element.className, x: box.x + scrollX, y: box.y + scrollY, width: box.width, height: box.height };
+        }));
         const actualBuffer = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
         await writeFile(path.join(directory, 'actual.png'), actualBuffer);
         const expected = PNG.sync.read(expectedBuffer), built = PNG.sync.read(actualBuffer);
@@ -177,7 +181,7 @@ try {
         const pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, { threshold: 0, includeAA: true });
         const dimensionsDiffer = expected.width !== built.width || expected.height !== built.height || expected.width !== viewport.width || expected.height !== viewport.height;
         await writeFile(path.join(directory, 'diff.png'), PNG.sync.write(diff));
-        const result = { figmaVersion: reference.version, reference: reference.reference, page: name, route: mapping.route, frame, ageConfirmation, differences, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], fonts: fontResult.fonts, artifacts: path.relative(root, directory) };
+        const result = { figmaVersion: reference.version, reference: reference.reference, page: name, route: mapping.route, frame, ageConfirmation, differences, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], sectionLayout, fonts: fontResult.fonts, artifacts: path.relative(root, directory) };
         report.pages.push(result);
         await writeFile(path.join(directory, 'report.json'), JSON.stringify(result, null, 2));
         console.log(`${name} ${frame.width}: ${differences.length} geometry differences, ${pixels} pixel differences${dimensionsDiffer ? ', dimensions differ' : ''}`);

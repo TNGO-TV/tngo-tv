@@ -1,0 +1,1 @@
+Measured compiled candidate 06944adb against connected Figma references after ordinary age confirmation via UI. All three widths FAILED; no acceptance, integration or deployment claimed. The checker scripts were under development during this diagnostic. Subsequent News tile corrections are not represented in these screenshots.

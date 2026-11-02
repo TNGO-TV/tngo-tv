@@ -1,0 +1,4991 @@
+{
+  "figmaVersion": null,
+  "reference": {
+    "mode": "connected-tool-export",
+    "sessionId": "20d4b2e0-9fc6-4e80-8b5f-edc4039de738",
+    "exportedAt": "2026-11-02T02:41:07.143Z",
+    "geometrySha256": "d1bc363aa019255d109064ddb3f53f46d781e9938dfe9be196e4c80ea18de058",
+    "pngSha256": "720fc2a4c957090f8b2c9af86d4f6be586310481968478060005be5ebf6cdda4"
+  },
+  "page": "/",
+  "route": "/",
+  "frame": {
+    "file": "OuJqkqHVlyF6IQvoGm5vuC",
+    "node": "75:4246",
+    "width": 1920
+  },
+  "ageConfirmation": "accepted-via-ui",
+  "differences": [
+    {
+      "node": "75:4246",
+      "expected": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 9327.1318359375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11872",
+      "expected": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 88
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3943",
+      "expected": {
+        "x": 64,
+        "y": 14,
+        "width": 80,
+        "height": 60
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3944",
+      "expected": {
+        "x": 192,
+        "y": 29.5,
+        "width": 1369,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3945",
+      "expected": {
+        "x": 192,
+        "y": 29.5,
+        "width": 44,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3945;60:23",
+      "expected": {
+        "x": 192,
+        "y": 29.5,
+        "width": 44,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3945;60:24",
+      "expected": {
+        "x": 202,
+        "y": 55.5,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3946",
+      "expected": {
+        "x": 268,
+        "y": 29.5,
+        "width": 47,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3946;60:26",
+      "expected": {
+        "x": 268,
+        "y": 29.5,
+        "width": 47,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3946;60:27",
+      "expected": {
+        "x": 279.5,
+        "y": 55.5,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3947",
+      "expected": {
+        "x": 347,
+        "y": 29.5,
+        "width": 52,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3947;60:26",
+      "expected": {
+        "x": 347,
+        "y": 29.5,
+        "width": 52,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3947;60:27",
+      "expected": {
+        "x": 361,
+        "y": 55.5,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3948",
+      "expected": {
+        "x": 431,
+        "y": 29.5,
+        "width": 70,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3948;60:26",
+      "expected": {
+        "x": 431,
+        "y": 29.5,
+        "width": 70,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3948;60:27",
+      "expected": {
+        "x": 454,
+        "y": 55.5,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3949",
+      "expected": {
+        "x": 533,
+        "y": 29.5,
+        "width": 41,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3949;60:26",
+      "expected": {
+        "x": 533,
+        "y": 29.5,
+        "width": 41,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3949;60:27",
+      "expected": {
+        "x": 541.5,
+        "y": 55.5,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3950",
+      "expected": {
+        "x": 1609,
+        "y": 24.5,
+        "width": 247,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3951",
+      "expected": {
+        "x": 1609,
+        "y": 32,
+        "width": 24,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3951;61:81",
+      "expected": {
+        "x": 1609,
+        "y": 32,
+        "width": 24,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3951;61:82",
+      "expected": {
+        "x": 1613,
+        "y": 36,
+        "width": 14,
+        "height": 14
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3951;61:83",
+      "expected": {
+        "x": 1625.5,
+        "y": 48.5,
+        "width": 3.5,
+        "height": 3.5
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3952",
+      "expected": {
+        "x": 1649,
+        "y": 24.5,
+        "width": 83,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3952;60:17",
+      "expected": {
+        "x": 1666.5,
+        "y": 35,
+        "width": 48,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3953",
+      "expected": {
+        "x": 1748,
+        "y": 26,
+        "width": 108,
+        "height": 36
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11872;73:3953;60:9",
+      "expected": {
+        "x": 1764,
+        "y": 35,
+        "width": 76,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11899",
+      "expected": {
+        "x": 0,
+        "y": 88,
+        "width": 1920,
+        "height": 1080
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11900",
+      "expected": {
+        "x": 903,
+        "y": 618,
+        "width": 114,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11901",
+      "expected": {
+        "x": 80,
+        "y": 898,
+        "width": 820,
+        "height": 190
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11902",
+      "expected": {
+        "x": 80,
+        "y": 898,
+        "width": 820,
+        "height": 72
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11903",
+      "expected": {
+        "x": 80,
+        "y": 994,
+        "width": 620,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11904",
+      "expected": {
+        "x": 80,
+        "y": 1042,
+        "width": 232,
+        "height": 46
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11905",
+      "expected": {
+        "x": 80,
+        "y": 1042,
+        "width": 124,
+        "height": 46
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11905;60:7",
+      "expected": {
+        "x": 104,
+        "y": 1056,
+        "width": 76,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11906",
+      "expected": {
+        "x": 216,
+        "y": 1042,
+        "width": 96,
+        "height": 46
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11906;60:11",
+      "expected": {
+        "x": 240,
+        "y": 1056,
+        "width": 48,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11907",
+      "expected": {
+        "x": 12,
+        "y": 100,
+        "width": 80,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11907;80:94",
+      "expected": {
+        "x": 22,
+        "y": 105,
+        "width": 60,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11909",
+      "expected": {
+        "x": 0,
+        "y": 1168,
+        "width": 1920,
+        "height": 687.34619140625
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11910",
+      "expected": {
+        "x": 80,
+        "y": 1264,
+        "width": 1760,
+        "height": 495.3461608886719
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11911",
+      "expected": {
+        "x": 80,
+        "y": 1412.173095703125,
+        "width": 815.3846435546875,
+        "height": 199
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11912",
+      "expected": {
+        "x": 80,
+        "y": 1412.173095703125,
+        "width": 92,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11913",
+      "expected": {
+        "x": 80,
+        "y": 1448.173095703125,
+        "width": 815.3846435546875,
+        "height": 50
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11914",
+      "expected": {
+        "x": 80,
+        "y": 1518.173095703125,
+        "width": 560,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11915",
+      "expected": {
+        "x": 80,
+        "y": 1562.173095703125,
+        "width": 144,
+        "height": 49
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11915;60:15",
+      "expected": {
+        "x": 105.5,
+        "y": 1577.673095703125,
+        "width": 93,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11916",
+      "expected": {
+        "x": 959.384765625,
+        "y": 1264,
+        "width": 880.6153564453125,
+        "height": 495.3461608886719
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11917",
+      "expected": {
+        "x": 1343.693359375,
+        "y": 1501.673095703125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11918",
+      "expected": {
+        "x": 971.384765625,
+        "y": 1276,
+        "width": 80,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11918;80:94",
+      "expected": {
+        "x": 981.384765625,
+        "y": 1281,
+        "width": 60,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11920",
+      "expected": {
+        "x": 0,
+        "y": 1855.34619140625,
+        "width": 1920,
+        "height": 680.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11921",
+      "expected": {
+        "x": 80,
+        "y": 1951.34619140625,
+        "width": 75,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11922",
+      "expected": {
+        "x": 80,
+        "y": 1999.34619140625,
+        "width": 900,
+        "height": 37
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11923",
+      "expected": {
+        "x": 80,
+        "y": 2068.34619140625,
+        "width": 1760,
+        "height": 371.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11924",
+      "expected": {
+        "x": 80,
+        "y": 2068.34619140625,
+        "width": 422,
+        "height": 371.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11925",
+      "expected": {
+        "x": 80,
+        "y": 2068.34619140625,
+        "width": 422,
+        "height": 237.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11926",
+      "expected": {
+        "x": 235,
+        "y": 2177.03369140625,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11927",
+      "expected": {
+        "x": 92,
+        "y": 2080.34619140625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11927;80:96",
+      "expected": {
+        "x": 102,
+        "y": 2085.34619140625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11928",
+      "expected": {
+        "x": 80,
+        "y": 2319.72119140625,
+        "width": 83,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11929",
+      "expected": {
+        "x": 80,
+        "y": 2362.72119140625,
+        "width": 422,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11930",
+      "expected": {
+        "x": 80,
+        "y": 2400.72119140625,
+        "width": 91,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11930;60:17",
+      "expected": {
+        "x": 97.5,
+        "y": 2411.22119140625,
+        "width": 56,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11931",
+      "expected": {
+        "x": 526,
+        "y": 2068.34619140625,
+        "width": 422,
+        "height": 371.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11932",
+      "expected": {
+        "x": 526,
+        "y": 2068.34619140625,
+        "width": 422,
+        "height": 237.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11933",
+      "expected": {
+        "x": 681,
+        "y": 2177.03369140625,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11934",
+      "expected": {
+        "x": 538,
+        "y": 2080.34619140625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11934;80:96",
+      "expected": {
+        "x": 548,
+        "y": 2085.34619140625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11935",
+      "expected": {
+        "x": 526,
+        "y": 2319.72119140625,
+        "width": 103,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11936",
+      "expected": {
+        "x": 526,
+        "y": 2362.72119140625,
+        "width": 422,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11937",
+      "expected": {
+        "x": 526,
+        "y": 2400.72119140625,
+        "width": 91,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11937;60:17",
+      "expected": {
+        "x": 543.5,
+        "y": 2411.22119140625,
+        "width": 56,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11938",
+      "expected": {
+        "x": 972,
+        "y": 2068.34619140625,
+        "width": 422,
+        "height": 371.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11939",
+      "expected": {
+        "x": 972,
+        "y": 2068.34619140625,
+        "width": 422,
+        "height": 237.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11940",
+      "expected": {
+        "x": 1127,
+        "y": 2177.03369140625,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11941",
+      "expected": {
+        "x": 984,
+        "y": 2080.34619140625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11941;80:96",
+      "expected": {
+        "x": 994,
+        "y": 2085.34619140625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11942",
+      "expected": {
+        "x": 972,
+        "y": 2319.72119140625,
+        "width": 112,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11943",
+      "expected": {
+        "x": 972,
+        "y": 2362.72119140625,
+        "width": 422,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11944",
+      "expected": {
+        "x": 972,
+        "y": 2400.72119140625,
+        "width": 91,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11944;60:17",
+      "expected": {
+        "x": 989.5,
+        "y": 2411.22119140625,
+        "width": 56,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11945",
+      "expected": {
+        "x": 1418,
+        "y": 2068.34619140625,
+        "width": 422,
+        "height": 371.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11946",
+      "expected": {
+        "x": 1418,
+        "y": 2068.34619140625,
+        "width": 422,
+        "height": 237.375
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11947",
+      "expected": {
+        "x": 1573,
+        "y": 2177.03369140625,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11948",
+      "expected": {
+        "x": 1430,
+        "y": 2080.34619140625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11948;80:96",
+      "expected": {
+        "x": 1440,
+        "y": 2085.34619140625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11949",
+      "expected": {
+        "x": 1418,
+        "y": 2319.72119140625,
+        "width": 66,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11950",
+      "expected": {
+        "x": 1418,
+        "y": 2362.72119140625,
+        "width": 422,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11951",
+      "expected": {
+        "x": 1418,
+        "y": 2400.72119140625,
+        "width": 91,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11951;60:17",
+      "expected": {
+        "x": 1435.5,
+        "y": 2411.22119140625,
+        "width": 56,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11956",
+      "expected": {
+        "x": 0,
+        "y": 2535.72119140625,
+        "width": 1920,
+        "height": 768.75
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11957",
+      "expected": {
+        "x": 80,
+        "y": 2631.72119140625,
+        "width": 105,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11958",
+      "expected": {
+        "x": 80,
+        "y": 2679.72119140625,
+        "width": 900,
+        "height": 37
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11959",
+      "expected": {
+        "x": 80,
+        "y": 2748.72119140625,
+        "width": 1760,
+        "height": 459.75
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11960",
+      "expected": {
+        "x": 80,
+        "y": 2806.47119140625,
+        "width": 570.6666870117188,
+        "height": 402
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11961",
+      "expected": {
+        "x": 80,
+        "y": 2806.47119140625,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11962",
+      "expected": {
+        "x": 309.3330078125,
+        "y": 2956.97119140625,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11963",
+      "expected": {
+        "x": 92,
+        "y": 2818.47119140625,
+        "width": 80,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11963;80:94",
+      "expected": {
+        "x": 102,
+        "y": 2823.47119140625,
+        "width": 60,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11964",
+      "expected": {
+        "x": 334.8330078125,
+        "y": 3141.47119140625,
+        "width": 61,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11965",
+      "expected": {
+        "x": 80,
+        "y": 3184.47119140625,
+        "width": 570.6666870117188,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11966",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 2752.360107421875,
+        "width": 570.6666870117188,
+        "height": 456.1111145019531
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11967",
+      "expected": {
+        "x": 854.5,
+        "y": 2752.360107421875,
+        "width": 211,
+        "height": 375.1111145019531
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11968",
+      "expected": {
+        "x": 904,
+        "y": 2929.915771484375,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11969",
+      "expected": {
+        "x": 866.5,
+        "y": 2764.360107421875,
+        "width": 80,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11969;80:94",
+      "expected": {
+        "x": 876.5,
+        "y": 2769.360107421875,
+        "width": 60,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11970",
+      "expected": {
+        "x": 918,
+        "y": 3141.47119140625,
+        "width": 84,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11971",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 3184.47119140625,
+        "width": 570.6666870117188,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11972",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 2748.72119140625,
+        "width": 570.6666870117188,
+        "height": 459.75
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11973",
+      "expected": {
+        "x": 1403.16796875,
+        "y": 2748.72119140625,
+        "width": 303,
+        "height": 378.75
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11974",
+      "expected": {
+        "x": 1500.66796875,
+        "y": 2928.09619140625,
+        "width": 108,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11975",
+      "expected": {
+        "x": 1415.16796875,
+        "y": 2760.72119140625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11975;80:96",
+      "expected": {
+        "x": 1425.16796875,
+        "y": 2765.72119140625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11976",
+      "expected": {
+        "x": 1519.16796875,
+        "y": 3141.47119140625,
+        "width": 71,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11977",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 3184.47119140625,
+        "width": 570.6666870117188,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11978",
+      "expected": {
+        "x": 0,
+        "y": 3304.47119140625,
+        "width": 1920,
+        "height": 885
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11979",
+      "expected": {
+        "x": 80,
+        "y": 3400.47119140625,
+        "width": 1760,
+        "height": 693
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11980",
+      "expected": {
+        "x": 80,
+        "y": 3400.47119140625,
+        "width": 320,
+        "height": 693
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11981",
+      "expected": {
+        "x": 208.5,
+        "y": 3736.97119140625,
+        "width": 63,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11982",
+      "expected": {
+        "x": 92,
+        "y": 3412.47119140625,
+        "width": 106,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:11982;80:100",
+      "expected": {
+        "x": 102,
+        "y": 3417.47119140625,
+        "width": 86,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11983",
+      "expected": {
+        "x": 496,
+        "y": 3580.47119140625,
+        "width": 640,
+        "height": 333
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11984",
+      "expected": {
+        "x": 496,
+        "y": 3580.47119140625,
+        "width": 51,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11985",
+      "expected": {
+        "x": 496,
+        "y": 3620.47119140625,
+        "width": 640,
+        "height": 50
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11986",
+      "expected": {
+        "x": 496,
+        "y": 3694.47119140625,
+        "width": 560,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11987",
+      "expected": {
+        "x": 496,
+        "y": 3742.47119140625,
+        "width": 608,
+        "height": 83
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11988",
+      "expected": {
+        "x": 496,
+        "y": 3742.47119140625,
+        "width": 140,
+        "height": 83
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11989",
+      "expected": {
+        "x": 516,
+        "y": 3758.47119140625,
+        "width": 26,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11990",
+      "expected": {
+        "x": 516,
+        "y": 3789.47119140625,
+        "width": 100,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11991",
+      "expected": {
+        "x": 652,
+        "y": 3742.47119140625,
+        "width": 140,
+        "height": 83
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11992",
+      "expected": {
+        "x": 672,
+        "y": 3758.47119140625,
+        "width": 40,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11993",
+      "expected": {
+        "x": 672,
+        "y": 3789.47119140625,
+        "width": 100,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11994",
+      "expected": {
+        "x": 808,
+        "y": 3742.47119140625,
+        "width": 140,
+        "height": 83
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11995",
+      "expected": {
+        "x": 828,
+        "y": 3758.47119140625,
+        "width": 32,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11996",
+      "expected": {
+        "x": 828,
+        "y": 3789.47119140625,
+        "width": 100,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11997",
+      "expected": {
+        "x": 964,
+        "y": 3742.47119140625,
+        "width": 140,
+        "height": 83
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11998",
+      "expected": {
+        "x": 984,
+        "y": 3758.47119140625,
+        "width": 62,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:11999",
+      "expected": {
+        "x": 984,
+        "y": 3789.47119140625,
+        "width": 100,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12000",
+      "expected": {
+        "x": 496,
+        "y": 3849.47119140625,
+        "width": 400,
+        "height": 64
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12001",
+      "expected": {
+        "x": 496,
+        "y": 3849.47119140625,
+        "width": 64,
+        "height": 64
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12002",
+      "expected": {
+        "x": 497.5,
+        "y": 3858.47119140625,
+        "width": 61,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12002;80:98",
+      "expected": {
+        "x": 507.5,
+        "y": 3863.47119140625,
+        "width": 41,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12003",
+      "expected": {
+        "x": 519.5,
+        "y": 3888.47119140625,
+        "width": 17,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12004",
+      "expected": {
+        "x": 572,
+        "y": 3855.47119140625,
+        "width": 156,
+        "height": 52
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12005",
+      "expected": {
+        "x": 607.5,
+        "y": 3873.47119140625,
+        "width": 20,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12006",
+      "expected": {
+        "x": 631.5,
+        "y": 3868.47119140625,
+        "width": 61,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12006;80:98",
+      "expected": {
+        "x": 641.5,
+        "y": 3873.47119140625,
+        "width": 41,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12007",
+      "expected": {
+        "x": 740,
+        "y": 3855.47119140625,
+        "width": 156,
+        "height": 52
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12008",
+      "expected": {
+        "x": 775.5,
+        "y": 3873.47119140625,
+        "width": 20,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12009",
+      "expected": {
+        "x": 799.5,
+        "y": 3868.47119140625,
+        "width": 61,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12009;80:98",
+      "expected": {
+        "x": 809.5,
+        "y": 3873.47119140625,
+        "width": 41,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12010",
+      "expected": {
+        "x": 0,
+        "y": 4189.47119140625,
+        "width": 1920,
+        "height": 2417.252685546875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12011",
+      "expected": {
+        "x": 80,
+        "y": 4285.47119140625,
+        "width": 1760,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12011;60:51",
+      "expected": {
+        "x": 80,
+        "y": 4285.47119140625,
+        "width": 66,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12011;60:52",
+      "expected": {
+        "x": 80,
+        "y": 4285.47119140625,
+        "width": 66,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12011;60:56",
+      "expected": {
+        "x": 1802,
+        "y": 4290.97119140625,
+        "width": 38,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12012",
+      "expected": {
+        "x": 80,
+        "y": 4346.47119140625,
+        "width": 1760,
+        "height": 718.252685546875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12013",
+      "expected": {
+        "x": 80,
+        "y": 4346.47119140625,
+        "width": 1157.7825927734375,
+        "height": 718.252685546875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12013;60:33",
+      "expected": {
+        "x": 80,
+        "y": 4346.47119140625,
+        "width": 1157.7825927734375,
+        "height": 651.252685546875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12013;60:34",
+      "expected": {
+        "x": 602.8916015625,
+        "y": 4662.09765625,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12013;80:102",
+      "expected": {
+        "x": 90,
+        "y": 4356.47119140625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12013;80:102;80:96",
+      "expected": {
+        "x": 100,
+        "y": 4361.47119140625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12013;60:35",
+      "expected": {
+        "x": 80,
+        "y": 5009.7236328125,
+        "width": 1157.7825927734375,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12013;60:36",
+      "expected": {
+        "x": 80,
+        "y": 5044.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12014",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4346.47119140625,
+        "width": 578.2174072265625,
+        "height": 718.252685546875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12015",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4346.47119140625,
+        "width": 578.2174072265625,
+        "height": 99
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12016",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4346.47119140625,
+        "width": 176,
+        "height": 99
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12017",
+      "expected": {
+        "x": 1293.783203125,
+        "y": 4419.47119140625,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12018",
+      "expected": {
+        "x": 1269.783203125,
+        "y": 4352.47119140625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12018;80:96",
+      "expected": {
+        "x": 1279.783203125,
+        "y": 4357.47119140625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12019",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4373.47119140625,
+        "width": 200,
+        "height": 45
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12020",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4373.47119140625,
+        "width": 42,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12021",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4395.47119140625,
+        "width": 200,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12022",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4552.888671875,
+        "width": 578.2174072265625,
+        "height": 99
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12023",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4552.888671875,
+        "width": 176,
+        "height": 99
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12024",
+      "expected": {
+        "x": 1293.783203125,
+        "y": 4625.888671875,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12025",
+      "expected": {
+        "x": 1269.783203125,
+        "y": 4558.888671875,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12025;80:96",
+      "expected": {
+        "x": 1279.783203125,
+        "y": 4563.888671875,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12026",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4579.888671875,
+        "width": 200,
+        "height": 45
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12027",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4579.888671875,
+        "width": 42,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12028",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4601.888671875,
+        "width": 200,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12029",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4759.30615234375,
+        "width": 578.2174072265625,
+        "height": 99
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12030",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4759.30615234375,
+        "width": 176,
+        "height": 99
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12031",
+      "expected": {
+        "x": 1293.783203125,
+        "y": 4832.30615234375,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12032",
+      "expected": {
+        "x": 1269.783203125,
+        "y": 4765.30615234375,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12032;80:96",
+      "expected": {
+        "x": 1279.783203125,
+        "y": 4770.30615234375,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12033",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4786.30615234375,
+        "width": 200,
+        "height": 45
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12034",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4786.30615234375,
+        "width": 42,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12035",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4808.30615234375,
+        "width": 200,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12036",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4965.7236328125,
+        "width": 578.2174072265625,
+        "height": 99
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12037",
+      "expected": {
+        "x": 1261.783203125,
+        "y": 4965.7236328125,
+        "width": 176,
+        "height": 99
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12038",
+      "expected": {
+        "x": 1293.783203125,
+        "y": 5038.7236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12039",
+      "expected": {
+        "x": 1269.783203125,
+        "y": 4971.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12039;80:96",
+      "expected": {
+        "x": 1279.783203125,
+        "y": 4976.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12040",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4992.7236328125,
+        "width": 200,
+        "height": 45
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12041",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 4992.7236328125,
+        "width": 42,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12042",
+      "expected": {
+        "x": 1453.783203125,
+        "y": 5014.7236328125,
+        "width": 200,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12043",
+      "expected": {
+        "x": 80,
+        "y": 5096.7236328125,
+        "width": 1760,
+        "height": 32
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12043;60:51",
+      "expected": {
+        "x": 80,
+        "y": 5096.7236328125,
+        "width": 366,
+        "height": 32
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12043;60:52",
+      "expected": {
+        "x": 80,
+        "y": 5098.2236328125,
+        "width": 67,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12043;60:53",
+      "expected": {
+        "x": 163,
+        "y": 5102.7236328125,
+        "width": 171,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12043;60:54",
+      "expected": {
+        "x": 350,
+        "y": 5096.7236328125,
+        "width": 96,
+        "height": 32
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12043;92:14300",
+      "expected": {
+        "x": 353.5,
+        "y": 5099.7236328125,
+        "width": 61,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12043;92:14300;80:98",
+      "expected": {
+        "x": 363.5,
+        "y": 5104.7236328125,
+        "width": 41,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12043;60:55",
+      "expected": {
+        "x": 422.5,
+        "y": 5104.7236328125,
+        "width": 20,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12043;60:56",
+      "expected": {
+        "x": 1802,
+        "y": 5103.7236328125,
+        "width": 38,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12044",
+      "expected": {
+        "x": 80,
+        "y": 5160.7236328125,
+        "width": 1760,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12045",
+      "expected": {
+        "x": 80,
+        "y": 5160.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12045;60:33",
+      "expected": {
+        "x": 80,
+        "y": 5160.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12045;60:34",
+      "expected": {
+        "x": 309.3330078125,
+        "y": 5311.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12045;80:102",
+      "expected": {
+        "x": 90,
+        "y": 5170.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12045;80:102;80:96",
+      "expected": {
+        "x": 100,
+        "y": 5175.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12045;60:35",
+      "expected": {
+        "x": 80,
+        "y": 5493.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12045;60:36",
+      "expected": {
+        "x": 80,
+        "y": 5528.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12046",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 5160.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12046;60:33",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 5160.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12046;60:34",
+      "expected": {
+        "x": 904,
+        "y": 5311.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12046;80:102",
+      "expected": {
+        "x": 684.6669921875,
+        "y": 5170.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12046;80:102;80:96",
+      "expected": {
+        "x": 694.6669921875,
+        "y": 5175.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12046;60:35",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 5493.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12046;60:36",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 5528.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12047",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 5160.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12047;60:33",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 5160.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12047;60:34",
+      "expected": {
+        "x": 1498.66796875,
+        "y": 5311.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12047;80:102",
+      "expected": {
+        "x": 1279.333984375,
+        "y": 5170.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12047;80:102;80:96",
+      "expected": {
+        "x": 1289.333984375,
+        "y": 5175.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12047;60:35",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 5493.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12047;60:36",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 5528.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12048",
+      "expected": {
+        "x": 80,
+        "y": 5580.7236328125,
+        "width": 1760,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12048;60:51",
+      "expected": {
+        "x": 80,
+        "y": 5580.7236328125,
+        "width": 183,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12048;60:52",
+      "expected": {
+        "x": 80,
+        "y": 5580.7236328125,
+        "width": 183,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12048;60:56",
+      "expected": {
+        "x": 1802,
+        "y": 5586.2236328125,
+        "width": 38,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12049",
+      "expected": {
+        "x": 80,
+        "y": 5641.7236328125,
+        "width": 1760,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12050",
+      "expected": {
+        "x": 80,
+        "y": 5641.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12050;60:33",
+      "expected": {
+        "x": 80,
+        "y": 5641.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12050;60:34",
+      "expected": {
+        "x": 309.3330078125,
+        "y": 5792.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12050;80:102",
+      "expected": {
+        "x": 90,
+        "y": 5651.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12050;80:102;80:96",
+      "expected": {
+        "x": 100,
+        "y": 5656.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12050;60:35",
+      "expected": {
+        "x": 80,
+        "y": 5974.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12050;60:36",
+      "expected": {
+        "x": 80,
+        "y": 6009.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12051",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 5641.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12051;60:33",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 5641.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12051;60:34",
+      "expected": {
+        "x": 904,
+        "y": 5792.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12051;80:102",
+      "expected": {
+        "x": 684.6669921875,
+        "y": 5651.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12051;80:102;80:96",
+      "expected": {
+        "x": 694.6669921875,
+        "y": 5656.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12051;60:35",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 5974.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12051;60:36",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 6009.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12052",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 5641.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12052;60:33",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 5641.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12052;60:34",
+      "expected": {
+        "x": 1498.66796875,
+        "y": 5792.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12052;80:102",
+      "expected": {
+        "x": 1279.333984375,
+        "y": 5651.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12052;80:102;80:96",
+      "expected": {
+        "x": 1289.333984375,
+        "y": 5656.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12052;60:35",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 5974.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12052;60:36",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 6009.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12053",
+      "expected": {
+        "x": 80,
+        "y": 6061.7236328125,
+        "width": 1760,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12053;60:51",
+      "expected": {
+        "x": 80,
+        "y": 6061.7236328125,
+        "width": 177,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12053;60:52",
+      "expected": {
+        "x": 80,
+        "y": 6061.7236328125,
+        "width": 177,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12053;60:56",
+      "expected": {
+        "x": 1802,
+        "y": 6067.2236328125,
+        "width": 38,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12054",
+      "expected": {
+        "x": 80,
+        "y": 6122.7236328125,
+        "width": 1760,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12055",
+      "expected": {
+        "x": 80,
+        "y": 6122.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12055;60:33",
+      "expected": {
+        "x": 80,
+        "y": 6122.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12055;60:34",
+      "expected": {
+        "x": 309.3330078125,
+        "y": 6273.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12055;80:102",
+      "expected": {
+        "x": 90,
+        "y": 6132.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12055;80:102;80:96",
+      "expected": {
+        "x": 100,
+        "y": 6137.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12055;60:35",
+      "expected": {
+        "x": 80,
+        "y": 6455.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12055;60:36",
+      "expected": {
+        "x": 80,
+        "y": 6490.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12056",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 6122.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12056;60:33",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 6122.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12056;60:34",
+      "expected": {
+        "x": 904,
+        "y": 6273.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12056;80:102",
+      "expected": {
+        "x": 684.6669921875,
+        "y": 6132.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12056;80:102;80:96",
+      "expected": {
+        "x": 694.6669921875,
+        "y": 6137.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12056;60:35",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 6455.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12056;60:36",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 6490.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12057",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 6122.7236328125,
+        "width": 570.6666870117188,
+        "height": 388
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12057;60:33",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 6122.7236328125,
+        "width": 570.6666870117188,
+        "height": 321
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12057;60:34",
+      "expected": {
+        "x": 1498.66796875,
+        "y": 6273.2236328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12057;80:102",
+      "expected": {
+        "x": 1279.333984375,
+        "y": 6132.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12057;80:102;80:96",
+      "expected": {
+        "x": 1289.333984375,
+        "y": 6137.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12057;60:35",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 6455.7236328125,
+        "width": 570.6666870117188,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12057;60:36",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 6490.7236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12141",
+      "expected": {
+        "x": 0,
+        "y": 6606.7236328125,
+        "width": 1920,
+        "height": 703.875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12142",
+      "expected": {
+        "x": 80,
+        "y": 6606.7236328125,
+        "width": 1760,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12142;60:51",
+      "expected": {
+        "x": 80,
+        "y": 6606.7236328125,
+        "width": 210,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12142;60:52",
+      "expected": {
+        "x": 80,
+        "y": 6606.7236328125,
+        "width": 210,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12142;60:56",
+      "expected": {
+        "x": 1802,
+        "y": 6612.2236328125,
+        "width": 38,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12143",
+      "expected": {
+        "x": 80,
+        "y": 6659.7236328125,
+        "width": 261,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12144",
+      "expected": {
+        "x": 80,
+        "y": 6659.7236328125,
+        "width": 47,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12144;60:23",
+      "expected": {
+        "x": 80,
+        "y": 6659.7236328125,
+        "width": 47,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12144;60:24",
+      "expected": {
+        "x": 91.5,
+        "y": 6685.7236328125,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12145",
+      "expected": {
+        "x": 159,
+        "y": 6659.7236328125,
+        "width": 47,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12145;60:26",
+      "expected": {
+        "x": 159,
+        "y": 6659.7236328125,
+        "width": 47,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12145;60:27",
+      "expected": {
+        "x": 170.5,
+        "y": 6685.7236328125,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12146",
+      "expected": {
+        "x": 238,
+        "y": 6659.7236328125,
+        "width": 47,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12146;60:26",
+      "expected": {
+        "x": 238,
+        "y": 6659.7236328125,
+        "width": 47,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12146;60:27",
+      "expected": {
+        "x": 249.5,
+        "y": 6685.7236328125,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12147",
+      "expected": {
+        "x": 317,
+        "y": 6659.7236328125,
+        "width": 24,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12147;60:26",
+      "expected": {
+        "x": 320,
+        "y": 6659.7236328125,
+        "width": 18,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12147;60:27",
+      "expected": {
+        "x": 317,
+        "y": 6685.7236328125,
+        "width": 24,
+        "height": 3
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12148",
+      "expected": {
+        "x": 80,
+        "y": 6712.7236328125,
+        "width": 1760,
+        "height": 501.875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12149",
+      "expected": {
+        "x": 80,
+        "y": 6712.7236328125,
+        "width": 702,
+        "height": 501.875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12150",
+      "expected": {
+        "x": 80,
+        "y": 6712.7236328125,
+        "width": 702,
+        "height": 394.875
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12151",
+      "expected": {
+        "x": 375,
+        "y": 6900.1611328125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12152",
+      "expected": {
+        "x": 92,
+        "y": 6724.7236328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12152;80:96",
+      "expected": {
+        "x": 102,
+        "y": 6729.7236328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12153",
+      "expected": {
+        "x": 80,
+        "y": 7121.5986328125,
+        "width": 42,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12154",
+      "expected": {
+        "x": 80,
+        "y": 7151.5986328125,
+        "width": 702,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12155",
+      "expected": {
+        "x": 80,
+        "y": 7194.5986328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12156",
+      "expected": {
+        "x": 814,
+        "y": 6712.7236328125,
+        "width": 1026,
+        "height": 485
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12157",
+      "expected": {
+        "x": 814,
+        "y": 6712.7236328125,
+        "width": 1026,
+        "height": 97
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12158",
+      "expected": {
+        "x": 814,
+        "y": 6728.7236328125,
+        "width": 90.85173797607422,
+        "height": 64
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12159",
+      "expected": {
+        "x": 841.42578125,
+        "y": 6738.2236328125,
+        "width": 36,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12160",
+      "expected": {
+        "x": 842.92578125,
+        "y": 6767.2236328125,
+        "width": 33,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12161",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6737.2236328125,
+        "width": 809.1482543945312,
+        "height": 47
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12162",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6737.2236328125,
+        "width": 38,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12163",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6764.2236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12164",
+      "expected": {
+        "x": 1754,
+        "y": 6741.2236328125,
+        "width": 86,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12164;60:17",
+      "expected": {
+        "x": 1771.5,
+        "y": 6751.7236328125,
+        "width": 51,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12165",
+      "expected": {
+        "x": 814,
+        "y": 6809.7236328125,
+        "width": 1026,
+        "height": 97
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12166",
+      "expected": {
+        "x": 814,
+        "y": 6825.7236328125,
+        "width": 90.85173797607422,
+        "height": 64
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12167",
+      "expected": {
+        "x": 841.42578125,
+        "y": 6835.2236328125,
+        "width": 36,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12168",
+      "expected": {
+        "x": 842.92578125,
+        "y": 6864.2236328125,
+        "width": 33,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12169",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6834.2236328125,
+        "width": 809.1482543945312,
+        "height": 47
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12170",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6834.2236328125,
+        "width": 38,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12171",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6861.2236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12172",
+      "expected": {
+        "x": 1754,
+        "y": 6838.2236328125,
+        "width": 86,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12172;60:17",
+      "expected": {
+        "x": 1771.5,
+        "y": 6848.7236328125,
+        "width": 51,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12173",
+      "expected": {
+        "x": 814,
+        "y": 6906.7236328125,
+        "width": 1026,
+        "height": 97
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12174",
+      "expected": {
+        "x": 814,
+        "y": 6922.7236328125,
+        "width": 90.85173797607422,
+        "height": 64
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12175",
+      "expected": {
+        "x": 841.42578125,
+        "y": 6932.2236328125,
+        "width": 36,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12176",
+      "expected": {
+        "x": 842.92578125,
+        "y": 6961.2236328125,
+        "width": 33,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12177",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6931.2236328125,
+        "width": 809.1482543945312,
+        "height": 47
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12178",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6931.2236328125,
+        "width": 38,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12179",
+      "expected": {
+        "x": 924.8515625,
+        "y": 6958.2236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12180",
+      "expected": {
+        "x": 1754,
+        "y": 6935.2236328125,
+        "width": 86,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12180;60:17",
+      "expected": {
+        "x": 1771.5,
+        "y": 6945.7236328125,
+        "width": 51,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12181",
+      "expected": {
+        "x": 814,
+        "y": 7003.7236328125,
+        "width": 1026,
+        "height": 97
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12182",
+      "expected": {
+        "x": 814,
+        "y": 7019.7236328125,
+        "width": 90.85173797607422,
+        "height": 64
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12183",
+      "expected": {
+        "x": 841.42578125,
+        "y": 7029.2236328125,
+        "width": 36,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12184",
+      "expected": {
+        "x": 842.92578125,
+        "y": 7058.2236328125,
+        "width": 33,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12185",
+      "expected": {
+        "x": 924.8515625,
+        "y": 7028.2236328125,
+        "width": 809.1482543945312,
+        "height": 47
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12186",
+      "expected": {
+        "x": 924.8515625,
+        "y": 7028.2236328125,
+        "width": 38,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12187",
+      "expected": {
+        "x": 924.8515625,
+        "y": 7055.2236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12188",
+      "expected": {
+        "x": 1754,
+        "y": 7032.2236328125,
+        "width": 86,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12188;60:17",
+      "expected": {
+        "x": 1771.5,
+        "y": 7042.7236328125,
+        "width": 51,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12189",
+      "expected": {
+        "x": 814,
+        "y": 7100.7236328125,
+        "width": 1026,
+        "height": 97
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12190",
+      "expected": {
+        "x": 814,
+        "y": 7116.7236328125,
+        "width": 90.85173797607422,
+        "height": 64
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12191",
+      "expected": {
+        "x": 841.42578125,
+        "y": 7126.2236328125,
+        "width": 36,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12192",
+      "expected": {
+        "x": 842.92578125,
+        "y": 7155.2236328125,
+        "width": 33,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12193",
+      "expected": {
+        "x": 924.8515625,
+        "y": 7125.2236328125,
+        "width": 809.1482543945312,
+        "height": 47
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12194",
+      "expected": {
+        "x": 924.8515625,
+        "y": 7125.2236328125,
+        "width": 38,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12195",
+      "expected": {
+        "x": 924.8515625,
+        "y": 7152.2236328125,
+        "width": 37,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12196",
+      "expected": {
+        "x": 1754,
+        "y": 7129.2236328125,
+        "width": 86,
+        "height": 39
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12196;60:17",
+      "expected": {
+        "x": 1771.5,
+        "y": 7139.7236328125,
+        "width": 51,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12207",
+      "expected": {
+        "x": 0,
+        "y": 7310.5986328125,
+        "width": 1920,
+        "height": 1251.333251953125
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12208",
+      "expected": {
+        "x": 80,
+        "y": 7406.5986328125,
+        "width": 125,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12209",
+      "expected": {
+        "x": 80,
+        "y": 7454.5986328125,
+        "width": 900,
+        "height": 37
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12210",
+      "expected": {
+        "x": 80,
+        "y": 7523.5986328125,
+        "width": 1760,
+        "height": 942.3333129882812
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12211",
+      "expected": {
+        "x": 80,
+        "y": 7523.5986328125,
+        "width": 570.6666870117188,
+        "height": 942.3333129882812
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12212",
+      "expected": {
+        "x": 105,
+        "y": 7548.5986328125,
+        "width": 522.6666870117188,
+        "height": 653.3333129882812
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12213",
+      "expected": {
+        "x": 312.3330078125,
+        "y": 7865.26513671875,
+        "width": 108,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12214",
+      "expected": {
+        "x": 117,
+        "y": 7560.5986328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12214;80:96",
+      "expected": {
+        "x": 127,
+        "y": 7565.5986328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12215",
+      "expected": {
+        "x": 105,
+        "y": 8217.931640625,
+        "width": 125,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12216",
+      "expected": {
+        "x": 105,
+        "y": 8262.931640625,
+        "width": 522.6666870117188,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12217",
+      "expected": {
+        "x": 105,
+        "y": 8302.931640625,
+        "width": 522.6666870117188,
+        "height": 76
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12218",
+      "expected": {
+        "x": 105,
+        "y": 8302.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12219",
+      "expected": {
+        "x": 105,
+        "y": 8330.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12220",
+      "expected": {
+        "x": 105,
+        "y": 8358.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12221",
+      "expected": {
+        "x": 105,
+        "y": 8394.931640625,
+        "width": 184,
+        "height": 46
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12221;60:7",
+      "expected": {
+        "x": 129,
+        "y": 8408.931640625,
+        "width": 136,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12222",
+      "expected": {
+        "x": 674.6669921875,
+        "y": 7523.5986328125,
+        "width": 570.6666870117188,
+        "height": 942.3333129882812
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12223",
+      "expected": {
+        "x": 699.6669921875,
+        "y": 7548.5986328125,
+        "width": 522.6666870117188,
+        "height": 653.3333129882812
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12224",
+      "expected": {
+        "x": 907,
+        "y": 7865.26513671875,
+        "width": 108,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12225",
+      "expected": {
+        "x": 711.6669921875,
+        "y": 7560.5986328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12225;80:96",
+      "expected": {
+        "x": 721.6669921875,
+        "y": 7565.5986328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12226",
+      "expected": {
+        "x": 699.6669921875,
+        "y": 8217.931640625,
+        "width": 171,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12227",
+      "expected": {
+        "x": 699.6669921875,
+        "y": 8262.931640625,
+        "width": 522.6666870117188,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12228",
+      "expected": {
+        "x": 699.6669921875,
+        "y": 8302.931640625,
+        "width": 522.6666870117188,
+        "height": 76
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12229",
+      "expected": {
+        "x": 699.6669921875,
+        "y": 8302.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12230",
+      "expected": {
+        "x": 699.6669921875,
+        "y": 8330.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12231",
+      "expected": {
+        "x": 699.6669921875,
+        "y": 8358.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12232",
+      "expected": {
+        "x": 699.6669921875,
+        "y": 8394.931640625,
+        "width": 160,
+        "height": 46
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12232;60:7",
+      "expected": {
+        "x": 723.6669921875,
+        "y": 8408.931640625,
+        "width": 112,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12233",
+      "expected": {
+        "x": 1269.333984375,
+        "y": 7523.5986328125,
+        "width": 570.6666870117188,
+        "height": 942.3333129882812
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12234",
+      "expected": {
+        "x": 1294.333984375,
+        "y": 7548.5986328125,
+        "width": 522.6666870117188,
+        "height": 653.3333129882812
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12235",
+      "expected": {
+        "x": 1501.66796875,
+        "y": 7865.26513671875,
+        "width": 108,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12236",
+      "expected": {
+        "x": 1306.333984375,
+        "y": 7560.5986328125,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12236;80:96",
+      "expected": {
+        "x": 1316.333984375,
+        "y": 7565.5986328125,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12237",
+      "expected": {
+        "x": 1294.333984375,
+        "y": 8217.931640625,
+        "width": 146,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12238",
+      "expected": {
+        "x": 1294.333984375,
+        "y": 8262.931640625,
+        "width": 522.6666870117188,
+        "height": 24
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12239",
+      "expected": {
+        "x": 1294.333984375,
+        "y": 8302.931640625,
+        "width": 522.6666870117188,
+        "height": 76
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12240",
+      "expected": {
+        "x": 1294.333984375,
+        "y": 8302.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12241",
+      "expected": {
+        "x": 1294.333984375,
+        "y": 8330.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12242",
+      "expected": {
+        "x": 1294.333984375,
+        "y": 8358.931640625,
+        "width": 522.6666870117188,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12243",
+      "expected": {
+        "x": 1294.333984375,
+        "y": 8394.931640625,
+        "width": 178,
+        "height": 46
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12243;60:7",
+      "expected": {
+        "x": 1318.333984375,
+        "y": 8408.931640625,
+        "width": 130,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12247",
+      "expected": {
+        "x": 0,
+        "y": 8561.931640625,
+        "width": 1920,
+        "height": 377.20001220703125
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12248",
+      "expected": {
+        "x": 80,
+        "y": 8561.931640625,
+        "width": 1760,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12248;60:51",
+      "expected": {
+        "x": 80,
+        "y": 8561.931640625,
+        "width": 112,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12248;60:52",
+      "expected": {
+        "x": 80,
+        "y": 8561.931640625,
+        "width": 112,
+        "height": 29
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12248;60:56",
+      "expected": {
+        "x": 1802,
+        "y": 8567.431640625,
+        "width": 38,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12249",
+      "expected": {
+        "x": 80,
+        "y": 8622.931640625,
+        "width": 1760,
+        "height": 220.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12250",
+      "expected": {
+        "x": 80,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 220.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12251",
+      "expected": {
+        "x": 80,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 187.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12252",
+      "expected": {
+        "x": 190.400390625,
+        "y": 8706.53125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12253",
+      "expected": {
+        "x": 92,
+        "y": 8634.931640625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12253;80:96",
+      "expected": {
+        "x": 102,
+        "y": 8639.931640625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12254",
+      "expected": {
+        "x": 80,
+        "y": 8820.1318359375,
+        "width": 107,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12255",
+      "expected": {
+        "x": 436.7998046875,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 220.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12256",
+      "expected": {
+        "x": 436.7998046875,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 187.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12257",
+      "expected": {
+        "x": 547.2001953125,
+        "y": 8706.53125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12258",
+      "expected": {
+        "x": 448.7998046875,
+        "y": 8634.931640625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12258;80:96",
+      "expected": {
+        "x": 458.7998046875,
+        "y": 8639.931640625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12259",
+      "expected": {
+        "x": 436.7998046875,
+        "y": 8820.1318359375,
+        "width": 153,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12260",
+      "expected": {
+        "x": 793.599609375,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 220.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12261",
+      "expected": {
+        "x": 793.599609375,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 187.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12262",
+      "expected": {
+        "x": 904,
+        "y": 8706.53125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12263",
+      "expected": {
+        "x": 805.599609375,
+        "y": 8634.931640625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12263;80:96",
+      "expected": {
+        "x": 815.599609375,
+        "y": 8639.931640625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12264",
+      "expected": {
+        "x": 793.599609375,
+        "y": 8820.1318359375,
+        "width": 85,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12265",
+      "expected": {
+        "x": 1150.400390625,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 220.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12266",
+      "expected": {
+        "x": 1150.400390625,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 187.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12267",
+      "expected": {
+        "x": 1260.80078125,
+        "y": 8706.53125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12268",
+      "expected": {
+        "x": 1162.400390625,
+        "y": 8634.931640625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12268;80:96",
+      "expected": {
+        "x": 1172.400390625,
+        "y": 8639.931640625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12269",
+      "expected": {
+        "x": 1150.400390625,
+        "y": 8820.1318359375,
+        "width": 134,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12270",
+      "expected": {
+        "x": 1507.19921875,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 220.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12271",
+      "expected": {
+        "x": 1507.19921875,
+        "y": 8622.931640625,
+        "width": 332.79998779296875,
+        "height": 187.1999969482422
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12272",
+      "expected": {
+        "x": 1617.599609375,
+        "y": 8706.53125,
+        "width": 112,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12273",
+      "expected": {
+        "x": 1519.19921875,
+        "y": 8634.931640625,
+        "width": 64,
+        "height": 26
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12273;80:96",
+      "expected": {
+        "x": 1529.19921875,
+        "y": 8639.931640625,
+        "width": 44,
+        "height": 16
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12274",
+      "expected": {
+        "x": 1507.19921875,
+        "y": 8820.1318359375,
+        "width": 138,
+        "height": 23
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12280",
+      "expected": {
+        "x": 0,
+        "y": 8939.1318359375,
+        "width": 1920,
+        "height": 288
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12281",
+      "expected": {
+        "x": 861,
+        "y": 9019.1318359375,
+        "width": 198,
+        "height": 50
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12282",
+      "expected": {
+        "x": 898,
+        "y": 9101.1318359375,
+        "width": 124,
+        "height": 46
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "I116:12282;60:7",
+      "expected": {
+        "x": 922,
+        "y": 9115.1318359375,
+        "width": 76,
+        "height": 18
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12284",
+      "expected": {
+        "x": 0,
+        "y": 9227.1318359375,
+        "width": 1920,
+        "height": 100
+      },
+      "actual": [],
+      "reason": "missing node"
+    },
+    {
+      "node": "116:12285",
+      "expected": {
+        "x": 80,
+        "y": 9267.1318359375,
+        "width": 229,
+        "height": 20
+      },
+      "actual": [],
+      "reason": "missing node"
+    }
+  ],
+  "pixels": 2779341,
+  "dimensionsDiffer": true,
+  "expectedSize": [
+    1920,
+    9328
+  ],
+  "actualSize": [
+    1920,
+    9552
+  ],
+  "sectionLayout": [
+    {
+      "id": "",
+      "className": "edHomeHero",
+      "x": 0,
+      "y": 88,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "about",
+      "className": "edSection edHomeIntro",
+      "x": 0,
+      "y": 1168,
+      "width": 1920,
+      "height": 696.6875
+    },
+    {
+      "id": "channels",
+      "className": "edSection",
+      "x": 0,
+      "y": 1864.6875,
+      "width": 1920,
+      "height": 682.765625
+    },
+    {
+      "id": "how-it-works",
+      "className": "edSection",
+      "x": 0,
+      "y": 2547.453125,
+      "width": 1920,
+      "height": 764.140625
+    },
+    {
+      "id": "flares-app",
+      "className": "edSection edHomeApp",
+      "x": 0,
+      "y": 3311.59375,
+      "width": 1920,
+      "height": 884.5
+    },
+    {
+      "id": "news",
+      "className": "edSection edNews",
+      "x": 0,
+      "y": 4196.09375,
+      "width": 1920,
+      "height": 2404.75
+    },
+    {
+      "id": "sporting-calendar",
+      "className": "edSection edCalendar edCalendarHome",
+      "x": 0,
+      "y": 6600.84375,
+      "width": 1920,
+      "height": 808.296875
+    },
+    {
+      "id": "opportunities",
+      "className": "edSection",
+      "x": 0,
+      "y": 7409.140625,
+      "width": 1920,
+      "height": 1247.5
+    },
+    {
+      "id": "academy",
+      "className": "edSection",
+      "x": 0,
+      "y": 8656.640625,
+      "width": 1920,
+      "height": 474.484375
+    },
+    {
+      "id": "",
+      "className": "edSection edJoin",
+      "x": 0,
+      "y": 9131.125,
+      "width": 1920,
+      "height": 320
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Plus Jakarta Sans",
+      "status": "loaded"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "status": "loaded"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "status": "unloaded"
+    },
+    {
+      "family": "Plus Jakarta Sans Brands",
+      "status": "unloaded"
+    },
+    {
+      "family": "Plus Jakarta Sans Brands",
+      "status": "unloaded"
+    },
+    {
+      "family": "Plus Jakarta Sans Brands",
+      "status": "unloaded"
+    },
+    {
+      "family": "Plus Jakarta Sans Brands",
+      "status": "unloaded"
+    },
+    {
+      "family": "Plus Jakarta Sans Brands",
+      "status": "unloaded"
+    },
+    {
+      "family": "Plus Jakarta Sans Brands",
+      "status": "unloaded"
+    }
+  ],
+  "artifacts": "artifacts/figma-check/_/1920"
+}

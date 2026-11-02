@@ -96,6 +96,22 @@
       "integrationSha": null,
       "deployedSha": null,
       "evidence": "docs/testing/evidence/PHASE-COMPLETION-20261102/verification.json"
+    },
+    {
+      "id": "A-connected-checker-homepage-and-News-layout",
+      "sourceCommit": "d38a8565",
+      "status": "CODE_CHECKS_PASS_VISUAL_FAILED",
+      "fullVerification": "All 1812 tests, type-check, lint and production build passed.",
+      "evidence": "docs/testing/evidence/FIGMA-LOCAL-20261102/d38a8565",
+      "wholePageVisualAcceptance": "FAILED at all three widths. No completion claimed.",
+      "implemented": [
+        "Connected Figma exports with provenance and hashes; exact pixel and geometry thresholds preserved",
+        "Normal age-entry journey before destination capture",
+        "Approved homepage colors, heading typography and gaps",
+        "Canonical News text placeholders and compact side-card layout"
+      ],
+      "integrationSha": null,
+      "deployedSha": null
     }
   ],
   "routes": [
@@ -1834,18 +1850,17 @@
       "reason": "Always called notFound(); no application navigation references found. Crawler exclusion retained as historical deny rule."
     }
   ],
-  "candidateSource": "dc24d077af4cf86e3ec0a1893cb53af3ffe04cf7",
+  "candidateSource": "d38a8565",
   "publicBrowserEvidence": "docs/testing/evidence/CENTRAL-PUSH-20261102/live-public-summary.json",
   "visualEvidence": "docs/testing/evidence/CENTRAL-PUSH-20261102/live-home-pixel-result.json",
   "combinedVerification": "docs/testing/evidence/CENTRAL-PUSH-20261102/verification.json",
   "openReleaseItems": [
     "H5P internal backend components now verified; complete Course Studio/learner editor-player integration is still unimplemented.",
     "Approved page/device/section mapping is incomplete.",
-    "Strict visual acceptance fails; desktop homepage fresh comparison differs by 12583516 pixels and 641px in height.",
-    "FIGMA_TOKEN absent; automated checker reports BLOCKED. Connected Figma PNG exports are available through inline-image fallback; URL downloads returned empty bodies.",
     "Authenticated protected-route and real Stripe TEST lifecycle acceptance remains unverified.",
     "Current deployed source identity, production backup/restore and release security acceptance are not established.",
-    "Thread creation and messaging tools are unavailable in this session."
+    "Thread creation and messaging tools are unavailable in this session.",
+    "Connected-export mode resolves the token prerequisite. Strict compiled homepage checks still FAIL all widths: 816451 phone, 2127799 desktop, 2779341 TV pixel differences at d38a8565, plus missing node annotations and height mismatches. Further spacing corrections are in progress."
   ],
   "activeRole": "A \u2014 complete implementation and visual acceptance; B and C remain required",
   "academyCandidateSource": "b1a2a1664597d0fb683049e9573c02a7c3a36737",
