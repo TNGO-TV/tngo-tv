@@ -9,3 +9,5 @@ These are internal backend components, not a completed editor/player integration
 Next: complete temporary/library storage and editor endpoint adapter; integrate H5P inside approved Course Studio frames, add TNGO styling, learner player and server-graded D1 results; keep signed Mux playback and publication approval. Complete missing device/state design mapping before UI changes. Approved 136:4451 is a 1040x1520 tab-panel reference, not a fullscreen 1440 frame. Review every milestone; the first role also retains its strict visual acceptance failures.
 
 Evidence: docs/testing/evidence/ACADEMY-H5P-20261102/verification.json and docs/coordination/milestone-ledger.json.
+
+Continuation update: e58352cb adds scoped expiring temporary uploads and the D1-authorized factory. Actual R2 and upstream TemporaryFileManager tests pass, including racing writes, expiry, pagination, draft/tenant/actor boundaries and ownership revocation. Full verification passes all 1817 tests, type-check, lint and build; zero skips/TODO. See docs/testing/evidence/H5P-UPLOADS-20261102. Editor/library assets, endpoints, UI and learner results remain open. A and C remain open too.

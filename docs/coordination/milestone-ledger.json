@@ -1,6 +1,6 @@
 {
   "candidateBase": "fc54b25430b4a01aa54d07e9197f9f925860cf4a",
-  "remoteIntegrationObserved": "36273d67",
+  "remoteIntegrationObserved": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
   "reviewMethod": "Current implementation agent conducts separate evidence review; no independent second reviewer is claimed. Historical test counts are provenance, not a fresh pass.",
   "releaseStatus": "NOT_RELEASE_READY",
   "criteria": [
@@ -109,6 +109,75 @@
         "Normal age-entry journey before destination capture",
         "Approved homepage colors, heading typography and gaps",
         "Canonical News text placeholders and compact side-card layout"
+      ],
+      "integrationSha": null,
+      "deployedSha": null
+    },
+    {
+      "id": "A-homepage-spacing-and-calendar-placeholders",
+      "sourceCommit": "cbc0fbea65978731a57a3e44bc4a10ce8f30bb8c",
+      "status": "CODE_CHECKS_PASS_VISUAL_FAILED",
+      "evidence": "docs/testing/evidence/FIGMA-LOCAL-20261102/cbc0fbea",
+      "fullVerification": "Type-check, lint, production build and all 1812 tests pass, zero skipped/TODO. Six calendar browser cases pass.",
+      "wholePageVisualAcceptance": [
+        {
+          "width": 390,
+          "expectedSize": [
+            390,
+            8580
+          ],
+          "actualSize": [
+            390,
+            8580
+          ],
+          "pixelDifferences": 606873,
+          "geometryDifferences": 421
+        },
+        {
+          "width": 1440,
+          "expectedSize": [
+            1440,
+            8190
+          ],
+          "actualSize": [
+            1440,
+            8190
+          ],
+          "pixelDifferences": 1221130,
+          "geometryDifferences": 440
+        },
+        {
+          "width": 1920,
+          "expectedSize": [
+            1920,
+            9328
+          ],
+          "actualSize": [
+            1920,
+            9328
+          ],
+          "pixelDifferences": 1463884,
+          "geometryDifferences": 440
+        }
+      ],
+      "integrationSha": null,
+      "deployedSha": null
+    },
+    {
+      "id": "B-h5p-temporary-upload-storage",
+      "sourceCommit": "e58352cb3e1eb30f53b1e4abc5c4a3a22d14dc9f",
+      "status": "BACKEND_COMPONENT_VERIFIED_PHASE_OPEN",
+      "evidence": "docs/testing/evidence/H5P-UPLOADS-20261102/verification.json",
+      "fullVerification": "1817 tests, type-check, lint and production build pass; zero skips or TODOs.",
+      "implemented": [
+        "Actor/tenant/draft scoped private temporary R2 files",
+        "Two-hour maximum expiry, bounded uploads and ranges",
+        "Conditional writes prevent racing replacement",
+        "Cursor pagination and upstream cleanup support",
+        "D1 reauthorization before temporary storage capability is returned"
+      ],
+      "openItems": [
+        "Complete H5P library/editor asset installation, editor endpoints, approved UI and learner results integration."
       ],
       "integrationSha": null,
       "deployedSha": null
@@ -1850,7 +1919,7 @@
       "reason": "Always called notFound(); no application navigation references found. Crawler exclusion retained as historical deny rule."
     }
   ],
-  "candidateSource": "d38a8565",
+  "candidateSource": "cbc0fbea65978731a57a3e44bc4a10ce8f30bb8c",
   "publicBrowserEvidence": "docs/testing/evidence/CENTRAL-PUSH-20261102/live-public-summary.json",
   "visualEvidence": "docs/testing/evidence/CENTRAL-PUSH-20261102/live-home-pixel-result.json",
   "combinedVerification": "docs/testing/evidence/CENTRAL-PUSH-20261102/verification.json",
@@ -1860,10 +1929,10 @@
     "Authenticated protected-route and real Stripe TEST lifecycle acceptance remains unverified.",
     "Current deployed source identity, production backup/restore and release security acceptance are not established.",
     "Thread creation and messaging tools are unavailable in this session.",
-    "Connected-export mode resolves the token prerequisite. Strict compiled homepage checks still FAIL all widths: 816451 phone, 2127799 desktop, 2779341 TV pixel differences at d38a8565, plus missing node annotations and height mismatches. Further spacing corrections are in progress."
+    "Connected-export checker runs successfully without FIGMA_TOKEN. At cbc0fbea homepage PNG dimensions match all three frames, but exact geometry annotations and 606873/1221130/1463884 phone/desktop/TV pixel differences still fail acceptance."
   ],
-  "activeRole": "A \u2014 complete implementation and visual acceptance; B and C remain required",
-  "academyCandidateSource": "b1a2a1664597d0fb683049e9573c02a7c3a36737",
+  "activeRole": "A/B implementation continues; all three phases remain incomplete",
+  "academyCandidateSource": "e58352cb3e1eb30f53b1e4abc5c4a3a22d14dc9f",
   "phaseRequirements": "docs/coordination/phase-requirements.json",
   "phaseCompletionPolicy": "All three phases remain incomplete until their full acceptance criteria pass; moving between work items does not waive or skip any requirement."
 }
