@@ -46,7 +46,41 @@
       "route": "/academy/advanced-skills",
       "source": "app/academy/advanced-skills/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:22563",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:6625",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:27731",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "155:22563",
+          "name": "Advanced Skills / Course catalogue / Phone 390 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:6625",
+          "name": "Advanced Skills / Course catalogue / Desktop 1440 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:27731",
+          "name": "Advanced Skills / Course catalogue / TV 1920 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/academy/certificates/[certificateId]": {
       "route": "/academy/certificates/[certificateId]",
@@ -88,13 +122,81 @@
       "route": "/academy/firearms-101",
       "source": "app/academy/firearms-101/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:21427",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:5405",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:26187",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "155:21427",
+          "name": "Firearms 101 / Course catalogue / Phone 390 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:5405",
+          "name": "Firearms 101 / Course catalogue / Desktop 1440 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:26187",
+          "name": "Firearms 101 / Course catalogue / TV 1920 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/academy/gunsmith": {
       "route": "/academy/gunsmith",
       "source": "app/academy/gunsmith/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:21995",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:6015",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:26959",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "155:21995",
+          "name": "Gunsmith / Course catalogue / Phone 390 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:6015",
+          "name": "Gunsmith / Course catalogue / Desktop 1440 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:26959",
+          "name": "Gunsmith / Course catalogue / TV 1920 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/academy/learn/[courseId]": {
       "route": "/academy/learn/[courseId]",
@@ -172,13 +274,81 @@
       "route": "/academy/skills-and-training",
       "source": "app/academy/skills-and-training/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:21711",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:5710",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:26573",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "155:21711",
+          "name": "Skills and Training / Course catalogue / Phone 390 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:5710",
+          "name": "Skills and Training / Course catalogue / Desktop 1440 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:26573",
+          "name": "Skills and Training / Course catalogue / TV 1920 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/academy/sport-shooting": {
       "route": "/academy/sport-shooting",
       "source": "app/academy/sport-shooting/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:22279",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:6320",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "155:27345",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "155:22279",
+          "name": "Sport Shooting / Course catalogue / Phone 390 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:6320",
+          "name": "Sport Shooting / Course catalogue / Desktop 1440 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        },
+        {
+          "node": "155:27345",
+          "name": "Sport Shooting / Course catalogue / TV 1920 \u00b7 slide.channel.tag",
+          "page": "03 Academy"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/academy/teach": {
       "route": "/academy/teach",
@@ -208,13 +378,81 @@
       "route": "/account",
       "source": "app/account/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "193:650",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "82:13878",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "82:14020",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "193:650",
+          "name": "Account \u2014 Phone 390",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "82:13878",
+          "name": "Account \u2014 Desktop 1440",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "82:14020",
+          "name": "Account \u2014 TV 1920",
+          "page": "07 Shop & Account"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/account/advertising": {
       "route": "/account/advertising",
       "source": "app/account/advertising/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1753",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1823",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1877",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "229:1753",
+          "name": "Advertising \u2014 Phone 390",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "229:1823",
+          "name": "Advertising \u2014 Desktop 1440",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "229:1877",
+          "name": "Advertising \u2014 TV 1920",
+          "page": "07 Shop & Account"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/account/billing": {
       "route": "/account/billing",
@@ -226,7 +464,41 @@
       "route": "/account/bookings",
       "source": "app/account/bookings/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1575",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1645",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1699",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "229:1575",
+          "name": "Bookings \u2014 Phone 390",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "229:1645",
+          "name": "Bookings \u2014 Desktop 1440",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "229:1699",
+          "name": "Bookings \u2014 TV 1920",
+          "page": "07 Shop & Account"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/account/community": {
       "route": "/account/community",
@@ -238,7 +510,41 @@
       "route": "/account/invoices",
       "source": "app/account/invoices/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1931",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2001",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:2055",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "229:1931",
+          "name": "Invoices \u2014 Phone 390",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "229:2001",
+          "name": "Invoices \u2014 Desktop 1440",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "229:2055",
+          "name": "Invoices \u2014 TV 1920",
+          "page": "07 Shop & Account"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/account/orders": {
       "route": "/account/orders",
@@ -267,7 +573,41 @@
       "route": "/account/settings",
       "source": "app/account/settings/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "193:873",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "193:769",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "193:977",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "193:873",
+          "name": "Settings \u2014 Phone 390",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "193:769",
+          "name": "Settings \u2014 Desktop 1440",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "193:977",
+          "name": "Settings \u2014 TV 1920",
+          "page": "07 Shop & Account"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/account/templates": {
       "route": "/account/templates",
@@ -387,7 +727,41 @@
       "route": "/creators",
       "source": "app/creators/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "191:587",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "191:159",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "191:1038",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "191:587",
+          "name": "Creator home \u2014 Phone 390",
+          "page": "04 Creator"
+        },
+        {
+          "node": "191:159",
+          "name": "Creator home \u2014 Desktop 1440",
+          "page": "04 Creator"
+        },
+        {
+          "node": "191:1038",
+          "name": "Creator home \u2014 TV 1920",
+          "page": "04 Creator"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/creators/[slug]": {
       "route": "/creators/[slug]",
@@ -411,7 +785,41 @@
       "route": "/creators/sign-up",
       "source": "app/creators/sign-up/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "191:684",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "191:242",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "191:1121",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "191:684",
+          "name": "Creator sign-up \u2014 Phone 390",
+          "page": "04 Creator"
+        },
+        {
+          "node": "191:242",
+          "name": "Creator sign-up \u2014 Desktop 1440",
+          "page": "04 Creator"
+        },
+        {
+          "node": "191:1121",
+          "name": "Creator sign-up \u2014 TV 1920",
+          "page": "04 Creator"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/enquire": {
       "route": "/enquire",
@@ -435,7 +843,41 @@
       "route": "/instructors/book",
       "source": "app/instructors/book/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1397",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1467",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "229:1521",
+          "width": 1920
+        }
+      ],
+      "mappingEvidence": [
+        {
+          "node": "229:1397",
+          "name": "Book a session \u2014 Phone 390",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "229:1467",
+          "name": "Book a session \u2014 Desktop 1440",
+          "page": "07 Shop & Account"
+        },
+        {
+          "node": "229:1521",
+          "name": "Book a session \u2014 TV 1920",
+          "page": "07 Shop & Account"
+        }
+      ],
+      "mappingStatus": "Device references identified; section order, states and approval still require verification"
     },
     "/invite": {
       "route": "/invite",

@@ -1,0 +1,1201 @@
+{
+  "file": "OuJqkqHVlyF6IQvoGm5vuC",
+  "sessionId": "20d4b2e0-9fc6-4e80-8b5f-edc4039de738",
+  "provenance": "Connected read-only inventory. Existing alternatives and FOR OWNER APPROVAL frames are not automatically approved or suitable; 200px category stubs are not full page acceptance references.",
+  "pages": [
+    {
+      "page": "03 Academy",
+      "frames": [
+        {
+          "id": "3:2",
+          "name": "Academy home — phone",
+          "width": 390,
+          "height": 1289
+        },
+        {
+          "id": "3:48",
+          "name": "Academy home — laptop",
+          "width": 1440,
+          "height": 1714
+        },
+        {
+          "id": "3:97",
+          "name": "Academy home — TV",
+          "width": 1920,
+          "height": 2100
+        },
+        {
+          "id": "4:2",
+          "name": "Academy channel — phone",
+          "width": 390,
+          "height": 1301
+        },
+        {
+          "id": "4:26",
+          "name": "Academy channel — laptop",
+          "width": 1440,
+          "height": 824
+        },
+        {
+          "id": "4:65",
+          "name": "Academy channel — TV",
+          "width": 1920,
+          "height": 974
+        },
+        {
+          "id": "4:104",
+          "name": "Teach on TNGO sign-up — phone",
+          "width": 390,
+          "height": 1805
+        },
+        {
+          "id": "4:165",
+          "name": "Teach on TNGO sign-up — laptop",
+          "width": 1440,
+          "height": 1464
+        },
+        {
+          "id": "4:231",
+          "name": "Teach on TNGO onboarding — laptop",
+          "width": 1440,
+          "height": 1067
+        },
+        {
+          "id": "4:291",
+          "name": "Teach on TNGO onboarding — phone",
+          "width": 390,
+          "height": 1163
+        },
+        {
+          "id": "30:15",
+          "name": "Academy home v2 — phone",
+          "width": 390,
+          "height": 2835
+        },
+        {
+          "id": "30:170",
+          "name": "Academy home v2 — laptop",
+          "width": 1440,
+          "height": 4129
+        },
+        {
+          "id": "30:333",
+          "name": "Academy home v2 — TV",
+          "width": 1920,
+          "height": 5232
+        },
+        {
+          "id": "30:509",
+          "name": "Academy channel v2 — phone",
+          "width": 390,
+          "height": 2271
+        },
+        {
+          "id": "30:613",
+          "name": "Academy channel v2 — laptop",
+          "width": 1440,
+          "height": 3284
+        },
+        {
+          "id": "30:725",
+          "name": "Academy channel v2 — TV",
+          "width": 1920,
+          "height": 4167
+        },
+        {
+          "id": "30:850",
+          "name": "Teach on TNGO sign-up v2 — phone",
+          "width": 390,
+          "height": 1780
+        },
+        {
+          "id": "30:931",
+          "name": "Teach on TNGO sign-up v2 — laptop",
+          "width": 1440,
+          "height": 1242
+        },
+        {
+          "id": "30:1023",
+          "name": "Teach on TNGO onboarding v2 — laptop",
+          "width": 1440,
+          "height": 1111
+        },
+        {
+          "id": "30:1119",
+          "name": "Teach on TNGO onboarding v2 — phone",
+          "width": 390,
+          "height": 1120
+        },
+        {
+          "id": "35:2",
+          "name": "TNGO Academy — phase 1 — desktop",
+          "width": 1440,
+          "height": 2894.376220703125
+        },
+        {
+          "id": "35:102",
+          "name": "TNGO Academy — phase 1 — phone",
+          "width": 390,
+          "height": 2669.179443359375
+        },
+        {
+          "id": "85:4560",
+          "name": "Academy home — Foundations — TV",
+          "width": 1920,
+          "height": 2918.820556640625
+        },
+        {
+          "id": "85:6027",
+          "name": "Teach on TNGO signup — Foundations — TV",
+          "width": 1920,
+          "height": 1930
+        },
+        {
+          "id": "86:2854",
+          "name": "Teach onboarding — Account — desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "86:2927",
+          "name": "Teach onboarding — Account — phone",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "86:3015",
+          "name": "Teach onboarding — Account — TV",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "86:3088",
+          "name": "Teach onboarding — Profile — desktop",
+          "width": 1440,
+          "height": 998
+        },
+        {
+          "id": "86:3168",
+          "name": "Teach onboarding — Profile — phone",
+          "width": 390,
+          "height": 898
+        },
+        {
+          "id": "86:3263",
+          "name": "Teach onboarding — Profile — TV",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "86:3343",
+          "name": "Teach onboarding — Channel — desktop",
+          "width": 1440,
+          "height": 1416
+        },
+        {
+          "id": "86:3435",
+          "name": "Teach onboarding — Channel — phone",
+          "width": 390,
+          "height": 1316
+        },
+        {
+          "id": "86:3542",
+          "name": "Teach onboarding — Channel — TV",
+          "width": 1920,
+          "height": 1416
+        },
+        {
+          "id": "86:3634",
+          "name": "Teach onboarding — Payouts — desktop",
+          "width": 1440,
+          "height": 916
+        },
+        {
+          "id": "86:3713",
+          "name": "Teach onboarding — Payouts — phone",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "86:3807",
+          "name": "Teach onboarding — Payouts — TV",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "86:3886",
+          "name": "Teach onboarding — Review — desktop",
+          "width": 1440,
+          "height": 1018
+        },
+        {
+          "id": "86:3972",
+          "name": "Teach onboarding — Review — phone",
+          "width": 390,
+          "height": 918
+        },
+        {
+          "id": "86:4073",
+          "name": "Teach onboarding — Review — TV",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "35:186",
+          "name": "Firearms 101 — phase 1 — desktop",
+          "width": 1440,
+          "height": 3242.20361328125
+        },
+        {
+          "id": "35:283",
+          "name": "Firearms 101 — phase 1 — phone",
+          "width": 390,
+          "height": 3325.8193359375
+        },
+        {
+          "id": "85:4765",
+          "name": "Firearms 101 — Foundations — TV",
+          "width": 1920,
+          "height": 3894.42578125
+        },
+        {
+          "id": "35:364",
+          "name": "Skills and Training — phase 1 — desktop",
+          "width": 1440,
+          "height": 3242.20361328125
+        },
+        {
+          "id": "35:461",
+          "name": "Skills and Training — phase 1 — phone",
+          "width": 390,
+          "height": 3325.8193359375
+        },
+        {
+          "id": "85:4951",
+          "name": "Skills and Training — Foundations — TV",
+          "width": 1920,
+          "height": 3894.42578125
+        },
+        {
+          "id": "35:542",
+          "name": "Gunsmith — phase 1 — desktop",
+          "width": 1440,
+          "height": 3242.20361328125
+        },
+        {
+          "id": "35:639",
+          "name": "Gunsmith — phase 1 — phone",
+          "width": 390,
+          "height": 3325.8193359375
+        },
+        {
+          "id": "85:5137",
+          "name": "Gunsmith — Foundations — TV",
+          "width": 1920,
+          "height": 3894.42578125
+        },
+        {
+          "id": "35:720",
+          "name": "Sport Shooting — phase 1 — desktop",
+          "width": 1440,
+          "height": 3242.20361328125
+        },
+        {
+          "id": "35:817",
+          "name": "Sport Shooting — phase 1 — phone",
+          "width": 390,
+          "height": 3325.8193359375
+        },
+        {
+          "id": "85:5323",
+          "name": "Sport Shooting — Foundations — TV",
+          "width": 1920,
+          "height": 3894.42578125
+        },
+        {
+          "id": "35:898",
+          "name": "Advanced Skills — phase 1 — desktop",
+          "width": 1440,
+          "height": 3242.20361328125
+        },
+        {
+          "id": "35:995",
+          "name": "Advanced Skills — phase 1 — phone",
+          "width": 390,
+          "height": 3325.8193359375
+        },
+        {
+          "id": "85:5509",
+          "name": "Advanced Skills — Foundations — TV",
+          "width": 1920,
+          "height": 3894.42578125
+        },
+        {
+          "id": "45:74",
+          "name": "Course — typography review — desktop",
+          "width": 1440,
+          "height": 1411
+        },
+        {
+          "id": "45:107",
+          "name": "Course — typography review — phone",
+          "width": 390,
+          "height": 999.75
+        },
+        {
+          "id": "85:5695",
+          "name": "Course — Foundations — TV",
+          "width": 1920,
+          "height": 1501
+        },
+        {
+          "id": "45:134",
+          "name": "Teach on TNGO — typography review — desktop",
+          "width": 1440,
+          "height": 1930
+        },
+        {
+          "id": "45:196",
+          "name": "Teach on TNGO — typography review — phone",
+          "width": 390,
+          "height": 1809
+        },
+        {
+          "id": "87:3515",
+          "name": "Lesson — Foundations — desktop",
+          "width": 1440,
+          "height": 1459
+        },
+        {
+          "id": "87:3631",
+          "name": "Lesson — Foundations — phone",
+          "width": 390,
+          "height": 1389.75
+        },
+        {
+          "id": "87:3762",
+          "name": "Lesson — Foundations — TV",
+          "width": 1920,
+          "height": 1664
+        },
+        {
+          "id": "75:3796",
+          "name": "My learning — Foundations — desktop",
+          "width": 1440,
+          "height": 1461
+        },
+        {
+          "id": "75:3934",
+          "name": "My learning — Foundations — phone",
+          "width": 390,
+          "height": 1255.75
+        },
+        {
+          "id": "85:5790",
+          "name": "My learning — Foundations — TV",
+          "width": 1920,
+          "height": 1641
+        },
+        {
+          "id": "75:4087",
+          "name": "Checkout — Foundations — desktop",
+          "width": 1440,
+          "height": 1024
+        },
+        {
+          "id": "75:4159",
+          "name": "Checkout — Foundations — phone",
+          "width": 390,
+          "height": 1050.875
+        },
+        {
+          "id": "85:5943",
+          "name": "Checkout — Foundations — TV",
+          "width": 1920,
+          "height": 1294
+        },
+        {
+          "id": "132:3930",
+          "name": "Course page / Desktop 1440 / MASTER (Odoo slide.channel)",
+          "width": 1440,
+          "height": 3542.871826171875
+        },
+        {
+          "id": "134:4179",
+          "name": "Lesson player / Desktop 1440 / MASTER (Odoo slide.slide)",
+          "width": 1440,
+          "height": 1214
+        },
+        {
+          "id": "134:4337",
+          "name": "Lesson player / Phone 390 / MASTER",
+          "width": 390,
+          "height": 1121
+        },
+        {
+          "id": "136:4451",
+          "name": "Lesson player · tab panels (desktop)",
+          "width": 1040,
+          "height": 1520
+        },
+        {
+          "id": "138:4347",
+          "name": "Course Studio / Instructor / Interactive video editor / Desktop 1440 / MASTER",
+          "width": 1440,
+          "height": 1740
+        },
+        {
+          "id": "153:13922",
+          "name": "Course page / Phone 390 · slide.channel",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "153:14378",
+          "name": "Course page / TV 1920 · slide.channel",
+          "width": 1920,
+          "height": 3572.56396484375
+        },
+        {
+          "id": "155:5405",
+          "name": "Firearms 101 / Course catalogue / Desktop 1440 · slide.channel.tag",
+          "width": 1440,
+          "height": 1851.025634765625
+        },
+        {
+          "id": "155:5710",
+          "name": "Skills and Training / Course catalogue / Desktop 1440 · slide.channel.tag",
+          "width": 1440,
+          "height": 1851.025634765625
+        },
+        {
+          "id": "155:6015",
+          "name": "Gunsmith / Course catalogue / Desktop 1440 · slide.channel.tag",
+          "width": 1440,
+          "height": 1851.025634765625
+        },
+        {
+          "id": "155:6320",
+          "name": "Sport Shooting / Course catalogue / Desktop 1440 · slide.channel.tag",
+          "width": 1440,
+          "height": 1851.025634765625
+        },
+        {
+          "id": "155:6625",
+          "name": "Advanced Skills / Course catalogue / Desktop 1440 · slide.channel.tag",
+          "width": 1440,
+          "height": 1851.025634765625
+        },
+        {
+          "id": "155:21427",
+          "name": "Firearms 101 / Course catalogue / Phone 390 · slide.channel.tag",
+          "width": 390,
+          "height": 1706.3076171875
+        },
+        {
+          "id": "155:21711",
+          "name": "Skills and Training / Course catalogue / Phone 390 · slide.channel.tag",
+          "width": 390,
+          "height": 1706.3076171875
+        },
+        {
+          "id": "155:21995",
+          "name": "Gunsmith / Course catalogue / Phone 390 · slide.channel.tag",
+          "width": 390,
+          "height": 1706.3076171875
+        },
+        {
+          "id": "155:22279",
+          "name": "Sport Shooting / Course catalogue / Phone 390 · slide.channel.tag",
+          "width": 390,
+          "height": 1706.3076171875
+        },
+        {
+          "id": "155:22563",
+          "name": "Advanced Skills / Course catalogue / Phone 390 · slide.channel.tag",
+          "width": 390,
+          "height": 1706.3076171875
+        },
+        {
+          "id": "155:26187",
+          "name": "Firearms 101 / Course catalogue / TV 1920 · slide.channel.tag",
+          "width": 1920,
+          "height": 1865.6923828125
+        },
+        {
+          "id": "155:26573",
+          "name": "Skills and Training / Course catalogue / TV 1920 · slide.channel.tag",
+          "width": 1920,
+          "height": 1865.6923828125
+        },
+        {
+          "id": "155:26959",
+          "name": "Gunsmith / Course catalogue / TV 1920 · slide.channel.tag",
+          "width": 1920,
+          "height": 1865.6923828125
+        },
+        {
+          "id": "155:27345",
+          "name": "Sport Shooting / Course catalogue / TV 1920 · slide.channel.tag",
+          "width": 1920,
+          "height": 1865.6923828125
+        },
+        {
+          "id": "155:27731",
+          "name": "Advanced Skills / Course catalogue / TV 1920 · slide.channel.tag",
+          "width": 1920,
+          "height": 1865.6923828125
+        },
+        {
+          "id": "156:10277",
+          "name": "Lesson / Video / TV 1920 · slide.slide",
+          "width": 1920,
+          "height": 1484
+        },
+        {
+          "id": "156:10516",
+          "name": "Lesson / Slides / Desktop 1440 · slide.slide",
+          "width": 1440,
+          "height": 1202.875
+        },
+        {
+          "id": "156:10789",
+          "name": "Lesson / Document / Desktop 1440 · slide.slide",
+          "width": 1440,
+          "height": 1349
+        },
+        {
+          "id": "156:11041",
+          "name": "Lesson / Quiz / Desktop 1440 · slide.slide",
+          "width": 1440,
+          "height": 983
+        },
+        {
+          "id": "156:11304",
+          "name": "Lesson / Quiz result — Pass / Desktop 1440 · slide.slide",
+          "width": 1440,
+          "height": 917
+        },
+        {
+          "id": "156:11572",
+          "name": "Lesson / Quiz result — Fail / Desktop 1440 · slide.slide",
+          "width": 1440,
+          "height": 917
+        },
+        {
+          "id": "156:11838",
+          "name": "Lesson / Certificate / Desktop 1440 · survey.user_input",
+          "width": 1440,
+          "height": 1338.75
+        },
+        {
+          "id": "156:12106",
+          "name": "Lesson / Slides / Phone 390 · slide.slide",
+          "width": 390,
+          "height": 1299.25
+        },
+        {
+          "id": "156:12262",
+          "name": "Lesson / Document / Phone 390 · slide.slide",
+          "width": 390,
+          "height": 1483.5
+        },
+        {
+          "id": "156:12397",
+          "name": "Lesson / Quiz / Phone 390 · slide.slide",
+          "width": 390,
+          "height": 1280
+        },
+        {
+          "id": "156:12543",
+          "name": "Lesson / Quiz result — Pass / Phone 390 · slide.slide",
+          "width": 390,
+          "height": 1166
+        },
+        {
+          "id": "156:12694",
+          "name": "Lesson / Quiz result — Fail / Phone 390 · slide.slide",
+          "width": 390,
+          "height": 1166
+        },
+        {
+          "id": "156:12843",
+          "name": "Lesson / Certificate / Phone 390 · survey.user_input",
+          "width": 390,
+          "height": 1323.375
+        },
+        {
+          "id": "156:12994",
+          "name": "Lesson / Slides / TV 1920 · slide.slide",
+          "width": 1920,
+          "height": 1472.375
+        },
+        {
+          "id": "156:13267",
+          "name": "Lesson / Document / TV 1920 · slide.slide",
+          "width": 1920,
+          "height": 1349
+        },
+        {
+          "id": "156:13519",
+          "name": "Lesson / Quiz / TV 1920 · slide.slide",
+          "width": 1920,
+          "height": 983
+        },
+        {
+          "id": "156:13782",
+          "name": "Lesson / Quiz result — Pass / TV 1920 · slide.slide",
+          "width": 1920,
+          "height": 917
+        },
+        {
+          "id": "156:14050",
+          "name": "Lesson / Quiz result — Fail / TV 1920 · slide.slide",
+          "width": 1920,
+          "height": 917
+        },
+        {
+          "id": "156:14316",
+          "name": "Lesson / Certificate / TV 1920 · survey.user_input",
+          "width": 1920,
+          "height": 1338.75
+        },
+        {
+          "id": "157:11747",
+          "name": "Course Studio / Outline / Desktop 1440 · Odoo",
+          "width": 1440,
+          "height": 1152
+        },
+        {
+          "id": "157:12155",
+          "name": "Course Studio / Pricing / Desktop 1440 · Odoo",
+          "width": 1440,
+          "height": 1152
+        },
+        {
+          "id": "157:12491",
+          "name": "Course Studio / Students / Desktop 1440 · Odoo",
+          "width": 1440,
+          "height": 1152
+        },
+        {
+          "id": "157:12864",
+          "name": "Course Studio / Analytics / Desktop 1440 · Odoo",
+          "width": 1440,
+          "height": 1002
+        },
+        {
+          "id": "157:13242",
+          "name": "Course Studio / Outline / Phone 390 · Odoo",
+          "width": 390,
+          "height": 2224
+        },
+        {
+          "id": "157:13653",
+          "name": "Course Studio / Pricing / Phone 390 · Odoo",
+          "width": 390,
+          "height": 1721
+        },
+        {
+          "id": "157:13992",
+          "name": "Course Studio / Students / Phone 390 · Odoo",
+          "width": 390,
+          "height": 2421
+        },
+        {
+          "id": "157:14368",
+          "name": "Course Studio / Analytics / Phone 390 · Odoo",
+          "width": 390,
+          "height": 2016
+        },
+        {
+          "id": "157:14749",
+          "name": "Course Studio / Outline / TV 1920 · Odoo",
+          "width": 1920,
+          "height": 1152
+        },
+        {
+          "id": "157:15157",
+          "name": "Course Studio / Pricing / TV 1920 · Odoo",
+          "width": 1920,
+          "height": 1152
+        },
+        {
+          "id": "157:15493",
+          "name": "Course Studio / Students / TV 1920 · Odoo",
+          "width": 1920,
+          "height": 1152
+        },
+        {
+          "id": "157:15866",
+          "name": "Course Studio / Analytics / TV 1920 · Odoo",
+          "width": 1920,
+          "height": 965
+        },
+        {
+          "id": "182:12831",
+          "name": "My learning / Course style / Desktop · slide.channel.partner",
+          "width": 1440,
+          "height": 1370.67529296875
+        },
+        {
+          "id": "182:13083",
+          "name": "My learning / Course style / Phone · slide.channel.partner",
+          "width": 390,
+          "height": 1548.4359130859375
+        },
+        {
+          "id": "182:13350",
+          "name": "My learning / Course style / TV · slide.channel.partner",
+          "width": 1920,
+          "height": 1375.5640869140625
+        },
+        {
+          "id": "183:12799",
+          "name": "Checkout / Course style / Desktop · sale.order / payment.transaction",
+          "width": 1440,
+          "height": 1099.94873046875
+        },
+        {
+          "id": "183:12926",
+          "name": "Checkout confirmation / Desktop · sale.order / payment.transaction",
+          "width": 1440,
+          "height": 843.94873046875
+        },
+        {
+          "id": "183:13073",
+          "name": "Checkout / Course style / Phone · sale.order / payment.transaction",
+          "width": 390,
+          "height": 1525.3590087890625
+        },
+        {
+          "id": "183:13215",
+          "name": "Checkout confirmation / Phone · sale.order / payment.transaction",
+          "width": 390,
+          "height": 1071.3590087890625
+        },
+        {
+          "id": "183:13377",
+          "name": "Checkout / Course style / TV · sale.order / payment.transaction",
+          "width": 1920,
+          "height": 1235.3333740234375
+        },
+        {
+          "id": "183:13504",
+          "name": "Checkout confirmation / TV · sale.order / payment.transaction",
+          "width": 1920,
+          "height": 979.3333740234375
+        },
+        {
+          "id": "184:13592",
+          "name": "Course page / Phone 390 / Full-length review · slide.channel",
+          "width": 390,
+          "height": 4561.18603515625
+        }
+      ]
+    },
+    {
+      "page": "04 Creator",
+      "frames": [
+        {
+          "id": "9:1693",
+          "name": "Creator home — Laptop 1440",
+          "width": 1440,
+          "height": 2114.5556640625
+        },
+        {
+          "id": "9:1754",
+          "name": "Creator home — Phone 390",
+          "width": 390,
+          "height": 1174.791748046875
+        },
+        {
+          "id": "9:1795",
+          "name": "Creator home — TV 1920",
+          "width": 1920,
+          "height": 2674.666748046875
+        },
+        {
+          "id": "23:9",
+          "name": "Creator channel — Phone 390",
+          "width": 390,
+          "height": 1365.791748046875
+        },
+        {
+          "id": "23:46",
+          "name": "Creator channel — Laptop 1440",
+          "width": 1440,
+          "height": 2265.5556640625
+        },
+        {
+          "id": "23:86",
+          "name": "Creator channel — TV 1920",
+          "width": 1920,
+          "height": 2805.666748046875
+        },
+        {
+          "id": "191:159",
+          "name": "Creator home — Desktop 1440",
+          "width": 1440,
+          "height": 2084.073974609375
+        },
+        {
+          "id": "191:242",
+          "name": "Creator sign-up — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "191:302",
+          "name": "Creator onboarding · Profile — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "191:366",
+          "name": "Creator onboarding · Channel — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "191:433",
+          "name": "Creator onboarding · Payouts — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "191:507",
+          "name": "Creator onboarding · Review — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "191:587",
+          "name": "Creator home — Phone 390",
+          "width": 390,
+          "height": 2353.59716796875
+        },
+        {
+          "id": "191:684",
+          "name": "Creator sign-up — Phone 390",
+          "width": 390,
+          "height": 794
+        },
+        {
+          "id": "191:752",
+          "name": "Creator onboarding · Profile — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "191:821",
+          "name": "Creator onboarding · Channel — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "191:890",
+          "name": "Creator onboarding · Payouts — Phone 390",
+          "width": 390,
+          "height": 861
+        },
+        {
+          "id": "191:962",
+          "name": "Creator onboarding · Review — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "191:1038",
+          "name": "Creator home — TV 1920",
+          "width": 1920,
+          "height": 2601.5556640625
+        },
+        {
+          "id": "191:1121",
+          "name": "Creator sign-up — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "191:1181",
+          "name": "Creator onboarding · Profile — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "191:1245",
+          "name": "Creator onboarding · Channel — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "191:1312",
+          "name": "Creator onboarding · Payouts — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "191:1386",
+          "name": "Creator onboarding · Review — TV 1920",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "page": "08 Sign in & Onboarding",
+      "frames": [
+        {
+          "id": "82:14072",
+          "name": "Sign in — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "82:14188",
+          "name": "Sign in — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "82:14227",
+          "name": "Email verification — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "82:14347",
+          "name": "Email verification — TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "193:273",
+          "name": "Sign in — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "193:341",
+          "name": "Email verification — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "193:411",
+          "name": "Sign up — Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "193:463",
+          "name": "Sign up — Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "193:530",
+          "name": "Sign up — TV 1920",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "page": "12 TV",
+      "frames": []
+    },
+    {
+      "page": "FOR OWNER APPROVAL",
+      "frames": [
+        {
+          "id": "228:159",
+          "name": "Legal / Phone 390",
+          "width": 390,
+          "height": 1400
+        },
+        {
+          "id": "228:175",
+          "name": "Legal / Desktop 1440",
+          "width": 1440,
+          "height": 1600
+        },
+        {
+          "id": "228:191",
+          "name": "Legal / TV 1920",
+          "width": 1920,
+          "height": 1800
+        },
+        {
+          "id": "228:207",
+          "name": "404 / Phone 390",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "id": "228:213",
+          "name": "404 / Desktop 1440",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "228:219",
+          "name": "404 / TV 1920",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "228:225",
+          "name": "Search / Phone 390",
+          "width": 390,
+          "height": 1200
+        },
+        {
+          "id": "228:233",
+          "name": "Search / Desktop 1440",
+          "width": 1440,
+          "height": 1400
+        },
+        {
+          "id": "228:241",
+          "name": "Search / TV 1920",
+          "width": 1920,
+          "height": 1600
+        },
+        {
+          "id": "228:249",
+          "name": "Shop / Phone 390",
+          "width": 390,
+          "height": 1600
+        },
+        {
+          "id": "228:262",
+          "name": "Shop / Desktop 1440",
+          "width": 1440,
+          "height": 1800
+        },
+        {
+          "id": "228:278",
+          "name": "Shop / TV 1920",
+          "width": 1920,
+          "height": 2000
+        },
+        {
+          "id": "228:294",
+          "name": "Instructors / Phone 390",
+          "width": 390,
+          "height": 1500
+        },
+        {
+          "id": "228:307",
+          "name": "Instructors / Desktop 1440",
+          "width": 1440,
+          "height": 1700
+        },
+        {
+          "id": "228:323",
+          "name": "Instructors / TV 1920",
+          "width": 1920,
+          "height": 1900
+        },
+        {
+          "id": "228:339",
+          "name": "Advertise / Phone 390",
+          "width": 390,
+          "height": 1400
+        },
+        {
+          "id": "228:352",
+          "name": "Advertise / Desktop 1440",
+          "width": 1440,
+          "height": 1600
+        },
+        {
+          "id": "228:368",
+          "name": "Advertise / TV 1920",
+          "width": 1920,
+          "height": 1800
+        },
+        {
+          "id": "228:384",
+          "name": "Shooting sports / Phone 390",
+          "width": 390,
+          "height": 1800
+        },
+        {
+          "id": "228:397",
+          "name": "Shooting sports / Desktop 1440",
+          "width": 1440,
+          "height": 2000
+        },
+        {
+          "id": "228:413",
+          "name": "Shooting sports / TV 1920",
+          "width": 1920,
+          "height": 2200
+        },
+        {
+          "id": "228:429",
+          "name": "News / Sport / Phone 390",
+          "width": 390,
+          "height": 200
+        },
+        {
+          "id": "228:447",
+          "name": "News / Sport / Desktop 1440",
+          "width": 1440,
+          "height": 200
+        },
+        {
+          "id": "228:465",
+          "name": "News / Sport / TV 1920",
+          "width": 1920,
+          "height": 200
+        },
+        {
+          "id": "228:483",
+          "name": "News / Brand Spotlight / Phone 390",
+          "width": 390,
+          "height": 200
+        },
+        {
+          "id": "228:501",
+          "name": "News / Brand Spotlight / Desktop 1440",
+          "width": 1440,
+          "height": 200
+        },
+        {
+          "id": "228:519",
+          "name": "News / Brand Spotlight / TV 1920",
+          "width": 1920,
+          "height": 200
+        },
+        {
+          "id": "228:537",
+          "name": "News / Industry Watch / Phone 390",
+          "width": 390,
+          "height": 200
+        },
+        {
+          "id": "228:555",
+          "name": "News / Industry Watch / Desktop 1440",
+          "width": 1440,
+          "height": 200
+        },
+        {
+          "id": "228:573",
+          "name": "News / Industry Watch / TV 1920",
+          "width": 1920,
+          "height": 200
+        },
+        {
+          "id": "228:591",
+          "name": "PAGE-MAP note",
+          "width": 800,
+          "height": 311
+        }
+      ]
+    }
+  ]
+}

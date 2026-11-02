@@ -90,9 +90,9 @@ test("empty News is never hidden: every Figma slot shows its labeled placeholder
   assert.ok((html.match(/data-placeholder-kind="image"/g) || []).length >= 8);
   assert.match(html, /data-placeholder-kind="image"/);
   assert.doesNotMatch(html, /layout test|sample|demo/i);
-  assert.equal(
+  assert.match(
     render(React.createElement(ui.NewsTile, { article: null, sizes: "100vw" })),
-    "",
+    /data-placeholder-kind="image"/,
   );
 });
 test("News feature has four distinct latest stories; rows follow Sport, Spotlight, Industry order and More destinations", () => {
@@ -192,7 +192,12 @@ test("Photo standard rejects every ratio that would require cropping or letterbo
 test("nonconforming published photos stay out of tiles and structured data", () => {
   const original = { ...article, heroWidth: 6000, heroHeight: 4000 };
   assert.equal(news.hasNewsPhoto(original), false);
-  assert.equal(render(React.createElement(ui.NewsTile, { article: original, sizes: "100vw" })), "");
+  const tile = render(React.createElement(ui.NewsTile, { article: original, sizes: "100vw", className: "newsLead" }));
+  assert.match(tile, /data-placeholder-kind="image"/);
+  assert.match(tile, /aria-label="Image 16:9 · 1920×1080"/);
+  assert.match(tile, /aspect-ratio:16 \/ 9/);
+  assert.match(tile, /newsLead/);
+  assert.doesNotMatch(tile, /<img|src=/);
   assert.equal(ui.newsArticleJsonLd(original).image, undefined);
   assert.equal(news.hasNewsPhoto(article), true);
   assert.equal(ui.newsArticleJsonLd(article).image.length, 1);

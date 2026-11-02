@@ -1,9 +1,10 @@
 // TNGO News: index and article building blocks (Figma "TNGO TV", page 05 News).
-// Published editorial content only; absent media never produces a placeholder tile.
+// Published editorial content; absent or incompatible media keeps its Figma slot.
 import Link from "next/link";
 import "../watch/watch.css";
 import "./news-placecards.css";
 import { FilmPlayer } from "../watch/film-player";
+import { Placecard } from "../home-sections/placecard";
 import { RowHeading } from "../editorial/public-shell";
 import type { SpotlightMedia } from "../../lib/server/news-spotlight";
 import type {
@@ -37,7 +38,7 @@ export function NewsTile({
   eager?: boolean;
   className?: string;
 }) {
-  if (!article?.heroImageKey || !hasNewsPhoto(article)) return null;
+  if (!article?.heroImageKey || !hasNewsPhoto(article)) return <Placecard kind="image" className={className} />;
   return (
     <span className={className ? `edMedia ${className}` : "edMedia"}>
       <img
@@ -232,9 +233,7 @@ export function NewsArticleView({
         <time className="edMeta" dateTime={article.editionDate}>
           {displayEditionDate(article.editionDate)}
         </time>
-        {!review && (hasNewsPhoto(article)
-          ? <NewsTile article={article} sizes="100vw" eager />
-          : <span className="edMedia edPlacecard" data-placeholder-kind="image" />)}
+        {!review && <NewsTile article={article} sizes="100vw" eager />}
         {!review && hasNewsPhoto(article) && article.imageCredit && <p className="edMeta">{article.imageCredit}</p>}
         <NewsStoryBody blocks={blocks} />
         {spotlight?.brandHref && (
