@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { d1Fixture, loadD1Module } from './support/academy-d1-fixture.mjs';
+import { Readable } from 'node:stream';
+
+const content = await loadD1Module('lib/server/academy-h5p-content-storage.ts', { Readable });
+const temporary = await loadD1Module('lib/server/academy-h5p-temporary-storage.ts', { Readable, Buffer, ...content });
 
 const principal = { organizationId: 'org_tngo', accountUserId: 'instructor', isOwner: false,
   channels: [{ channelType: 'instructor', role: 'brand_editor' }] };
@@ -8,7 +12,7 @@ class AcademyStudioInputError extends Error { constructor(code, message, status)
 async function fixture(t) {
   const f = await d1Fixture(t);
   const studio = await loadD1Module('lib/server/academy-d1-studio.ts', { ...f.deps, AcademyStudioInputError });
-  const drafts = await loadD1Module('lib/server/academy-h5p-drafts.ts', { ...f.deps, studioScope: studio.studioScope, AcademyStudioInputError });
+  const drafts = await loadD1Module('lib/server/academy-h5p-drafts.ts', { ...f.deps, ...content, ...temporary, studioScope: studio.studioScope, AcademyStudioInputError });
   f.raw.exec("UPDATE lessons SET kind='slides' WHERE id='lesson'");
   return { ...f, drafts };
 }
@@ -45,8 +49,11 @@ test('H5P drafts reject other instructors, organizations, learners, mismatched l
 test('H5P draft storage is reauthorized after course ownership changes and D1 rejects cross-course records', async t => {
   const { raw, drafts } = await fixture(t);
   const draft = await drafts.createH5pDraft(principal, 'course', 'lesson');
+  const temporaryStorage = await drafts.h5pDraftTemporaryStorage({}, principal, draft.id);
+  assert.ok(temporaryStorage.prefix.endsWith(`/${draft.id}/temporary/instructor/`));
   raw.exec("UPDATE courses SET instructor_user_id='replacement' WHERE id='course'");
   await assert.rejects(() => drafts.authorizeH5pDraft(principal, draft.id));
+  await assert.rejects(() => drafts.h5pDraftTemporaryStorage({}, principal, draft.id));
   assert.throws(() => raw.exec("INSERT INTO academy_h5p_drafts(id,organization_id,course_id,lesson_id,created_by,main_library) VALUES('draft_bad','other_org','course','lesson','instructor','H5P.QuestionSet')"), /FOREIGN KEY/);
   assert.throws(() => raw.exec("INSERT INTO academy_h5p_drafts(id,organization_id,course_id,lesson_id,created_by,main_library) VALUES('draft_bad','org_tngo','course','other_lesson','instructor','H5P.QuestionSet')"), /FOREIGN KEY/);
 });

@@ -2,6 +2,7 @@ import { getD1 } from '../../db';
 import { studioScope } from './academy-d1-studio';
 import { AcademyStudioInputError, type AcademyStudioPrincipal } from './academy-studio';
 import { H5pR2ContentStorage } from './academy-h5p-content-storage';
+import { H5pR2TemporaryStorage } from './academy-h5p-temporary-storage';
 
 const formats: Record<string, string> = { slides: 'H5P.CoursePresentation', quiz: 'H5P.QuestionSet', video: 'H5P.InteractiveVideo' };
 const denied = (): never => { throw new AcademyStudioInputError('ACADEMY_H5P_UNAVAILABLE', 'Lesson access required.', 404); };
@@ -36,5 +37,11 @@ export async function authorizeH5pDraft(principal: AcademyStudioPrincipal, revis
 export async function h5pDraftStorage(bucket: R2Bucket, principal: AcademyStudioPrincipal, revisionId: string) {
   const draft = await authorizeH5pDraft(principal, revisionId);
   return new H5pR2ContentStorage(bucket, { organizationId: draft.organization_id, courseId: draft.course_id,
+    lessonId: draft.lesson_id, revisionId: draft.id, userId: principal.accountUserId, mainLibrary: draft.main_library });
+}
+
+export async function h5pDraftTemporaryStorage(bucket: R2Bucket, principal: AcademyStudioPrincipal, revisionId: string) {
+  const draft = await authorizeH5pDraft(principal, revisionId);
+  return new H5pR2TemporaryStorage(bucket, { organizationId: draft.organization_id, courseId: draft.course_id,
     lessonId: draft.lesson_id, revisionId: draft.id, userId: principal.accountUserId, mainLibrary: draft.main_library });
 }
