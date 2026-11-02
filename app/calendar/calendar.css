@@ -62,6 +62,10 @@
   margin: 0;
 }
 @media (max-width: 700px) {
+  /* Homepage frame 80:5969 contains four rows; desktop/TV contain five. */
+  .edCalendarHome .edEventList > li:nth-child(n + 5) {
+    display: none;
+  }
   .edCalendarBody {
     display: block;
   }

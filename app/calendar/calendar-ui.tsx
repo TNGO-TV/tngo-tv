@@ -5,6 +5,7 @@ import { RowHeading } from "../editorial/public-shell";
 import "./calendar.css";
 
 const EMPTY_EVENT_ROWS = 8;
+const HOME_EVENT_ROWS = 5;
 
 function CalendarFeaturePlacecard() {
   return (
@@ -50,7 +51,7 @@ export function CalendarSection({
   const showFeaturePlacecard = keepStructure && !feature;
   const showEventPlacecards = keepStructure && events.length === 0;
   return (
-    <section className="edSection edCalendar" id="sporting-calendar">
+    <section className={`edSection edCalendar${full ? "" : " edCalendarHome"}`} id="sporting-calendar">
       {full ? (
         <>
           <Link prefetch={false} href="/calendar">
@@ -155,7 +156,7 @@ export function CalendarSection({
               </li>
             ))}
             {showEventPlacecards &&
-              Array.from({ length: EMPTY_EVENT_ROWS }, (_, i) => (
+              Array.from({ length: full ? EMPTY_EVENT_ROWS : HOME_EVENT_ROWS }, (_, i) => (
                 <CalendarEventPlacecard key={i} index={i} />
               ))}
           </ol>
