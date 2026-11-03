@@ -10,7 +10,8 @@ export const PUBLIC_NAV = [
   ["News", "/news"],
 ] as const;
 /** Device-native Foundations Header. */
-export function EditorialHeader({ active = "News", figma }: { active?: string; figma?: FigmaNodeIds }) {
+export function EditorialHeader({ active = "News", figma, frame }: { active?: string; figma?: FigmaNodeIds; frame?: React.ReactNode }) {
+  if (frame !== undefined) return <><link rel="preload" href="/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" /><AgeGateBoundary />{frame}</>;
   const node = (phone: string, desktop: string, tv: string) => figma ? {
     'data-figma-phone': phone, 'data-figma-desktop': desktop, 'data-figma-tv': tv,
   } : {};
@@ -83,7 +84,8 @@ export function EditorialHeader({ active = "News", figma }: { active?: string; f
     </>
   );
 }
-export function EditorialFooter({ home = false, figma }: { home?: boolean; figma?: FigmaNodeIds }) {
+export function EditorialFooter({ home = false, figma, frame }: { home?: boolean; figma?: FigmaNodeIds; frame?: React.ReactNode }) {
+  if (frame !== undefined) return <>{frame}</>;
   return (
     <footer className="edFooter" data-figma-phone={figma?.[0]} data-figma-desktop={figma?.[1]} data-figma-tv={figma?.[2]}>
       {home ? (

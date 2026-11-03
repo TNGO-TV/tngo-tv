@@ -1,0 +1,11 @@
+#home-exact{position:relative;margin:0;padding:0;letter-spacing:0;background:var(--shop-light-page);isolation:isolate}
+#home-exact *{text-decoration:none;min-width:0}
+#home-exact .homeExactAsset{position:absolute;inset:0;object-fit:contain;pointer-events:none}
+#home-exact a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body:has(#home-exact)>.legalFooter,body:has(#home-exact) .legalFooter{display:none}
+
+body:has(#home-exact) .siteFooterHelp{display:none}
+#home-exact .homePublishedMedia,#home-exact .homePublishedMedia>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#home-exact{font-synthesis:none;-webkit-font-smoothing:antialiased}
+#home-exact .homeExactAsset[alt="TNGO"]{width:100%;height:100%}
+#home-exact .edTextPlaceholder{font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;margin:0;padding:0}

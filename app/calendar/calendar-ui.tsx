@@ -44,12 +44,15 @@ export function CalendarSection({
   full = false,
   month,
   figma,
+  frame,
 }: {
   events: readonly CalendarEvent[];
   full?: boolean;
   month?: string;
   figma?: FigmaNodeIds;
+  frame?: React.ReactNode;
 }) {
+  if (frame !== undefined) return <>{frame}</>;
   const keepStructure = true;
   const feature = events.find(eventHasImage),
     year = (month ?? new Date().toISOString().slice(0, 7)).slice(0, 4);

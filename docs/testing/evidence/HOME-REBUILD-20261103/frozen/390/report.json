@@ -1,0 +1,131 @@
+{
+  "figmaVersion": null,
+  "reference": {
+    "mode": "connected-tool-export",
+    "sessionId": "20d4b2e0-9fc6-4e80-8b5f-edc4039de738",
+    "exportedAt": "2026-11-02T02:41:07.034Z",
+    "geometrySha256": "5ec4959ef5f2cbd34a7c5108c90c2c841624f6fa2042dc1b8a6819937b66f573",
+    "pngSha256": "c8137f4ef7f30cee9333ff553e2b5959d2f3b2445b213f93fe6e66be9f71b427"
+  },
+  "page": "/",
+  "route": "/",
+  "frame": {
+    "file": "OuJqkqHVlyF6IQvoGm5vuC",
+    "node": "78:560",
+    "width": 390
+  },
+  "ageConfirmation": "accepted-via-ui",
+  "differences": [
+    {
+      "node": "78:560",
+      "expected": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 8579.22265625
+      },
+      "actual": {
+        "id": "78:560",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 8579.21875
+      },
+      "reason": "geometry differs"
+    },
+    {
+      "node": "78:617",
+      "expected": {
+        "x": 0,
+        "y": 1795.75,
+        "width": 390,
+        "height": 1720.59716796875
+      },
+      "actual": {
+        "id": "78:617",
+        "x": 0,
+        "y": 1795.75,
+        "width": 390,
+        "height": 1720.59375
+      },
+      "reason": "geometry differs"
+    },
+    {
+      "node": "78:625",
+      "expected": {
+        "x": 20,
+        "y": 2234.625,
+        "width": 350,
+        "height": 695.2222290039062
+      },
+      "actual": {
+        "id": "78:625",
+        "x": 20,
+        "y": 2234.625,
+        "width": 350,
+        "height": 695.21875
+      },
+      "reason": "geometry differs"
+    },
+    {
+      "node": "78:626",
+      "expected": {
+        "x": 20,
+        "y": 2234.625,
+        "width": 350,
+        "height": 622.2222290039062
+      },
+      "actual": {
+        "id": "78:626",
+        "x": 20,
+        "y": 2234.625,
+        "width": 350,
+        "height": 622.21875
+      },
+      "reason": "geometry differs"
+    },
+    {
+      "node": "78:801",
+      "expected": {
+        "x": 0,
+        "y": 7903.34716796875,
+        "width": 390,
+        "height": 332.875
+      },
+      "actual": {
+        "id": "78:801",
+        "x": 0,
+        "y": 7903.34716796875,
+        "width": 390,
+        "height": 332.87548828125
+      },
+      "reason": "geometry differs"
+    }
+  ],
+  "pixels": 115373,
+  "dimensionsDiffer": false,
+  "expectedSize": [
+    390,
+    8580
+  ],
+  "actualSize": [
+    390,
+    8580
+  ],
+  "sectionLayout": [],
+  "fonts": [
+    {
+      "family": "Plus Jakarta Sans",
+      "status": "loaded"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "status": "loaded"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "status": "unloaded"
+    }
+  ],
+  "artifacts": "artifacts/figma-check/_/390"
+}

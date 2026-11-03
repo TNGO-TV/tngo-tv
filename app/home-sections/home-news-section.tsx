@@ -87,12 +87,15 @@ export function HomeNewsSection({
   title = "News",
   full = false,
   figma,
+  frame,
 }: {
   feed: HomeNewsFeed;
   title?: string;
   full?: boolean;
   figma?: FigmaNodeIds;
+  frame?: React.ReactNode;
 }) {
+  if (frame !== undefined) return <>{frame}</>;
   // News is never hidden (owner, 27 Oct): empty slots keep the Figma tile counts as placeholders.
   const placecards = true;
 

@@ -1,6 +1,5 @@
-import { readFile, writeFile, mkdir, mkdtemp, rm, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, mkdtemp, rm, readdir, access } from 'node:fs/promises';
 import path from 'node:path';
-import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(root);
 const args = process.argv.slice(2);
 const referenceIndex = args.indexOf('--references');
-const referenceDirectory = referenceIndex < 0 ? null : args[referenceIndex + 1];
+let referenceDirectory = referenceIndex < 0 ? null : args[referenceIndex + 1];
 if (referenceIndex >= 0) args.splice(referenceIndex, 2);
 const pageIndex = args.indexOf('--page');
 const pageName = pageIndex >= 0 ? args[pageIndex + 1] : undefined;
@@ -20,8 +19,9 @@ const all = args.length === 1 && args[0] === '--all';
 const output = path.join(root, 'artifacts/figma-check');
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-const report = { status: 'BLOCKED', sourceSha: null, pages: [], errors: [] };
+const report = { status: 'BLOCKED', sourceSha: null, pages: [], errors: [], setup: {} };
 let browser, server, state;
+let selected = [];
 async function api(endpoint) {
   const response = await fetch(`https://api.figma.com/v1/${endpoint}`, {
     headers: { 'X-Figma-Token': process.env.FIGMA_TOKEN }, signal: AbortSignal.timeout(60000),
@@ -36,11 +36,19 @@ async function startServer() {
   assert.equal(settings.d1_databases?.length, 1, 'One local D1 binding required');
   assert.equal(settings.d1_databases[0].database_id, '00000000-0000-4000-8000-000000000000', 'Generated local bindings required');
   assert.deepEqual(settings.vars, {}, 'Hosted variables must not enter the checker');
-  state = await mkdtemp(path.join(process.env.TNGO_FIGMA_TMPDIR ?? tmpdir(), 'tngo-figma-'));
+  const temporaryRoot = process.env.TNGO_FIGMA_TMPDIR ?? path.join(root, '.sites-runtime/figma-tmp');
+  await mkdir(temporaryRoot, { recursive: true });
+  state = await mkdtemp(path.join(temporaryRoot, 'tngo-figma-'));
   const wrangler = path.join(root, 'node_modules/wrangler/bin/wrangler.js');
   const env = { ...process.env, XDG_CONFIG_HOME: path.join(state, 'config'), WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: path.join(output, 'wrangler.log') };
   delete env.FIGMA_TOKEN;
-  execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'DB', '--local', '--config', config, '--persist-to', state, '--command', 'CREATE TABLE figma_check_local_identity (id INTEGER)'], { cwd: root, env, stdio: ['ignore', log, log], timeout: 120000 });
+  // Initialise native D1 directly, with a process deadline, without loading a
+  // second Wrangler CLI. Keep Wrangler's generated identity and storage path.
+  const databaseStarted = performance.now();
+  execFileSync(process.execPath, [path.join(root, 'scripts/figma-local-d1.mjs'), path.join(state, 'v3/d1'), settings.d1_databases[0].database_id, settings.compatibility_date], {
+    cwd: root, env, stdio: ['ignore', log, log], timeout: 120000, killSignal: 'SIGKILL',
+  });
+  report.setup.databaseInitializationMs = Math.round(performance.now() - databaseStarted);
   const databaseDirectory = path.join(state, 'v3/d1/miniflare-D1DatabaseObject');
   const candidates = [];
   for (const file of await readdir(databaseDirectory)) {
@@ -60,12 +68,13 @@ async function startServer() {
     }
     assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
   } finally { db.close(); }
+  const serverStarted = performance.now();
   server = spawn(process.execPath, [wrangler, 'dev', '--local', '--config', config, '--persist-to', state, '--ip', '127.0.0.1', '--port', '4173'], {
     cwd: root, env, stdio: ['ignore', log, log], detached: true,
   });
   for (let attempt = 0; attempt < 120; attempt++) {
     if (server.exitCode !== null) throw new Error('Built server exited; see server.log');
-    try { await fetch('http://127.0.0.1:4173', { signal: AbortSignal.timeout(1000) }); return; } catch { /* wait for startup */ }
+    try { await fetch('http://127.0.0.1:4173', { signal: AbortSignal.timeout(1000) }); report.setup.serverStartupMs = Math.round(performance.now() - serverStarted); return; } catch { /* wait for startup */ }
     await new Promise(resolve => setTimeout(resolve, 500));
   }
   throw new Error('Built server did not become ready');
@@ -89,18 +98,35 @@ try {
     const missing = (await routes(path.join(root, 'app'))).filter(source => !sources.has(source));
     if (missing.length) throw new Error(`Routes missing from PAGE-MAP: ${missing.join(', ')}`);
   }
-  const selected = all ? entries : entries.filter(([name, page]) => name === pageName || page.route === pageName);
+  selected = all ? entries : entries.filter(([name, page]) => name === pageName || page.route === pageName);
   if (!selected.length) throw new Error('No approved page mapping found in docs/figma/page-map.json');
   for (const [name, page] of selected) {
-    try { validatePage(page); } catch (error) { throw new Error(`${name}: ${error.message}`); }
+    try { validatePage(page); } catch (error) {
+      const message = `${name}: ${error.message}`;
+      report.errors.push(message);
+      for (const frame of page.frames?.length ? page.frames : [null]) report.pages.push({ page: name, route: page.route, frame, status: 'BLOCKED', error: message, differences: null, pixels: null });
+    }
   }
   if (referenceIndex >= 0 && !referenceDirectory) throw new Error('--references requires an export directory');
+  if (!referenceDirectory && !process.env.FIGMA_TOKEN) {
+    const connectedExports = path.join(root, '.sites-runtime/figma-references');
+    try { await access(connectedExports); referenceDirectory = connectedExports; } catch { /* require explicit authenticated references below */ }
+  }
   if (!referenceDirectory && !process.env.FIGMA_TOKEN) throw new Error('FIGMA_TOKEN or --references <connected-export-directory> is required; no visual judgment was made');
   const [{ chromium }, { PNG }, { default: pixelmatch }] = await Promise.all([import('playwright'), import('pngjs'), import('pixelmatch')]);
   await startServer();
-  browser = await chromium.launch(process.env.TNGO_CHROMIUM_PATH ? { executablePath: process.env.TNGO_CHROMIUM_PATH } : {});
-  let failures = 0;
+  let executablePath = process.env.TNGO_CHROMIUM_PATH;
+  if (!executablePath) {
+    for (const candidate of [chromium.executablePath(), '/opt/google/chrome/chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']) {
+      try { await access(candidate); executablePath = candidate; break; } catch { /* try an installed browser */ }
+    }
+  }
+  if (!executablePath) throw new Error('Chromium is unavailable; install the locked Playwright browser or set TNGO_CHROMIUM_PATH');
+  browser = await chromium.launch({ executablePath });
+  report.browser = { executablePath, version: browser.version() };
+  let failures = report.pages.length;
   for (const [name, mapping] of selected) {
+    if (report.pages.some(result => result.page === name && result.status === 'BLOCKED')) continue;
     for (const frame of mapping.frames) {
       const directory = path.join(output, name.replace(/[^a-zA-Z0-9_-]/g, '_'), String(frame.width));
       await mkdir(directory, { recursive: true });
@@ -194,6 +220,15 @@ try {
   process.exitCode = failures ? 1 : 0;
 } catch (error) {
   report.errors.push(error.message);
+  // A setup failure is a result for every requested frame, never an empty
+  // report that could be mistaken for successful visual acceptance.
+  for (const [name, mapping] of selected) {
+    for (const frame of mapping.frames?.length ? mapping.frames : [null]) {
+      if (!report.pages.some(result => result.page === name && result.frame?.node === frame?.node)) {
+        report.pages.push({ page: name, route: mapping.route, frame, status: 'BLOCKED', error: error.message, differences: null, pixels: null });
+      }
+    }
+  }
   console.error(`FIGMA CHECK BLOCKED: ${error.message}`);
   process.exitCode = 1;
 } finally {
