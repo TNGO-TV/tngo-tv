@@ -1,5 +1,15 @@
 # TNGO decisions log
 
+## 3 November 2026 (owner, reaffirmed in Command)
+
+**Academy design approval and acceptance**
+- Academy frames `132:3930`, `134:4179`, `134:4337`, `136:4451`, `138:4347`, `157:*` and `183:12799` are owner-approved, as recorded on 27 October.
+- New Academy and H5P frames that follow the Figma rules are approved as drawn. Do not hold conforming designs for another approval request.
+- Design approval is separate from implementation and visual acceptance. Record them separately; approval does not establish a zero-difference result.
+- Exact H5P release binding is resolved. The implemented fix is `b08d1713`, with migration journal registration `87c193bd`; the combined source at `87c193bd` passed the complete 1,855-test verification. Evidence: `docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json`.
+- Keep the zero-difference checker unchanged. All other feature, visual, integration and deployment acceptance requirements remain in force.
+- No questions are required for these directions. Command forwarded them to the Academy implementation chat and the independent reviewer.
+
 ## 27 October 2026 (owner)
 
 **Brand pages: build-out comes last**

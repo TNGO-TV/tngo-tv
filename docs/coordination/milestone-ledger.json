@@ -186,7 +186,7 @@
     },
     {
       "id": "B-editor-device-and-state-references",
-      "status": "OWNER_APPROVED_REFERENCES_IMPLEMENTATION_OPEN",
+      "status": "DESIGN_APPROVAL_RECORDED_CONFORMANCE_AND_VISUAL_TRACKED_SEPARATELY",
       "evidence": "docs/testing/evidence/ACADEMY-DESIGN-20261102",
       "frames": [
         "270:1742",
@@ -201,7 +201,8 @@
       "sourceMaster": "138:4347 remains unchanged",
       "review": "Existing source/component evidence retained. Owner directly approved H5P implementation in the Academy chat; this approval is distinct from independent component conformance and rendered zero-difference acceptance.",
       "openItems": [
-        "Complete editor assets, library storage, endpoints and UI; validate rendered implementation at all widths."
+        "Correct and independently recheck nonconforming frame details; conforming new Academy/H5P frames need no further owner approval.",
+        "Complete editor and learner feature/state coverage and rendered zero-difference acceptance."
       ],
       "ownerApproval": {
         "threadId": "01a1a2d3-3a3e-7270-b224-b71ed0541212",
@@ -209,7 +210,35 @@
         "userMessageId": "01a1a2db-3c99-76c2-97ad-7ce844b3af1a",
         "date": "2026-11-03",
         "quote": "TNGO owner. Everything is approved. No questions, no check-ins. Fix the review findings on ccb04bc0 and finish H5P end to end."
-      }
+      },
+      "approvalPolicy": {
+        "date": "2026-11-03",
+        "source": "docs/handoff/decisions.md: 3 November 2026 owner reaffirmation",
+        "existingFrames": [
+          "132:3930",
+          "134:4179",
+          "134:4337",
+          "136:4451",
+          "138:4347",
+          "157:*",
+          "183:12799"
+        ],
+        "existingFrameStatus": "OWNER_APPROVED",
+        "newFramePolicy": "Academy and H5P frames conforming to the Figma rules are approved as drawn.",
+        "visualAcceptance": "SEPARATE_AND_OPEN",
+        "checkerPolicy": "UNCHANGED_ZERO_DIFFERENCES"
+      },
+      "conformanceFindings": [
+        {
+          "nodes": [
+            "270:1823",
+            "270:2141"
+          ],
+          "status": "FIX_REQUIRED",
+          "finding": "Bind hotspot fills to accent variable while retaining opacity."
+        }
+      ],
+      "visualAcceptance": "OPEN"
     },
     {
       "id": "B-immutable-H5P-library-storage",
@@ -346,7 +375,9 @@
       ],
       "independentReview": "Prior release-binding P2 resolved at source level by both reviewers; full1855test verification now recorded separately. No mounted journey acceptance.",
       "integrated": false,
-      "deployed": false
+      "deployed": false,
+      "findingStatus": "RESOLVED",
+      "resolutionEvidence": "docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json"
     },
     {
       "id": "C-current-production-identity",
@@ -2114,14 +2145,24 @@
   "pendingOwnerInput": {
     "request": "Approve eight newly drawn editor reference frames for implementation",
     "source": "docs/handoff/owner-orders-2026-10-27.md:156",
-    "status": "RESOLVED_BY_DIRECT_OWNER_H5P_APPROVAL",
+    "status": "RESOLVED_OWNER_REAFFIRMED_20261103",
     "scope": "H5P implementation authorized in Academy chat on 2026-11-03. Rendered visual and feature acceptance still required.",
     "resolution": {
-      "threadId": "01a1a2d3-3a3e-7270-b224-b71ed0541212",
-      "turnId": "01a1a2db-3c26-77e3-af43-ed12565c0b94",
-      "userMessageId": "01a1a2db-3c99-76c2-97ad-7ce844b3af1a",
       "date": "2026-11-03",
-      "quote": "TNGO owner. Everything is approved. No questions, no check-ins. Fix the review findings on ccb04bc0 and finish H5P end to end."
+      "source": "docs/handoff/decisions.md: 3 November 2026 owner reaffirmation",
+      "existingFrames": [
+        "132:3930",
+        "134:4179",
+        "134:4337",
+        "136:4451",
+        "138:4347",
+        "157:*",
+        "183:12799"
+      ],
+      "existingFrameStatus": "OWNER_APPROVED",
+      "newFramePolicy": "Academy and H5P frames conforming to the Figma rules are approved as drawn.",
+      "visualAcceptance": "SEPARATE_AND_OPEN",
+      "checkerPolicy": "UNCHANGED_ZERO_DIFFERENCES"
     }
   },
   "latestValidatedSource": "87c193bd2c8d4d99dfe5433cbd1e29b7128c8bc1",
@@ -2145,17 +2186,27 @@
   "activeThreads": {
     "command": {
       "threadId": "01a199af-1caf-70f0-ad76-349ba7595aba",
-      "scope": "A implementation; C release coordination"
+      "scope": "A implementation; C release coordination",
+      "worktree": "/home/ammosync/tngo-review-20261027"
     },
     "academy": {
       "threadId": "01a1a2d3-3a3e-7270-b224-b71ed0541212",
-      "scope": "B end-to-end implementation by direct owner order on 2026-11-03"
+      "scope": "B end-to-end implementation by direct owner order on 2026-11-03",
+      "worktree": "/home/ammosync/tngo-h5p-complete-20261103",
+      "branch": "codex/tngo-h5p-complete-20261103",
+      "observedBase": "b08d17131dfbf25a4c3cc2de88cd05ce0a798e91"
     },
     "independentReview": {
       "threadId": "01a1a2dc-5354-7792-939a-d9334fa10d2f",
       "scope": "Read-only independent A/B/C milestone acceptance",
       "status": "IN_PROGRESS",
       "lastReport": "docs/coordination/thread-dispatch/independent-acceptance-20261103.md"
+    },
+    "builderA": {
+      "threadId": "01a1a2de-830e-76e2-817f-62608906ae4f",
+      "worktree": "/home/ammosync/tngo-review-20261027",
+      "scope": "A public layouts, Shop, mapping, shared Placecard/public shell annotations",
+      "status": "IMPLEMENTING"
     }
   },
   "ownerH5pAuthorization": {
@@ -2165,5 +2216,23 @@
     "date": "2026-11-03",
     "quote": "TNGO owner. Everything is approved. No questions, no check-ins. Fix the review findings on ccb04bc0 and finish H5P end to end."
   },
-  "observedProductionIdentity": "docs/testing/evidence/RELEASE-AUDIT-20261103/deployed-identity.json"
+  "observedProductionIdentity": "docs/testing/evidence/RELEASE-AUDIT-20261103/deployed-identity.json",
+  "milestoneReviewQueue": "docs/coordination/milestone-review-queue.json",
+  "academyDesignApproval": {
+    "date": "2026-11-03",
+    "source": "docs/handoff/decisions.md: 3 November 2026 owner reaffirmation",
+    "existingFrames": [
+      "132:3930",
+      "134:4179",
+      "134:4337",
+      "136:4451",
+      "138:4347",
+      "157:*",
+      "183:12799"
+    ],
+    "existingFrameStatus": "OWNER_APPROVED",
+    "newFramePolicy": "Academy and H5P frames conforming to the Figma rules are approved as drawn.",
+    "visualAcceptance": "SEPARATE_AND_OPEN",
+    "checkerPolicy": "UNCHANGED_ZERO_DIFFERENCES"
+  }
 }

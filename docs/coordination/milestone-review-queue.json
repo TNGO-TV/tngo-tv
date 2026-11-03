@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "reviewerThread": "01a1a2dc-5354-7792-939a-d9334fa10d2f",
+  "commandThread": "01a199af-1caf-70f0-ad76-349ba7595aba",
+  "policy": "Every milestone needs an exact source and review evidence. Source inspection is not an independently rerun check, visual PASS, integration or deployment. Missing source remains unresolved, never silently accepted. New milestones must enter this queue before phase completion.",
+  "phaseStatus": "A/B/C INCOMPLETE",
+  "milestones": [
+    {
+      "milestone": "A-calendar-density",
+      "source": "eada678e",
+      "recordedStatus": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/calendar-focused.log",
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/calendar-browser-results.json"
+      ],
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "B-academy-media-and-currency",
+      "source": "5516bed7",
+      "recordedStatus": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/academy-focused.log"
+      ],
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "A-strict-checker-import",
+      "source": "1e7c754f",
+      "recordedStatus": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [],
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "B-h5p",
+      "source": "b1a2a1664597d0fb683049e9573c02a7c3a36737",
+      "recordedStatus": "IN_PROGRESS_BACKEND_COMPONENTS_VERIFIED",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [
+        "docs/testing/evidence/ACADEMY-H5P-20261102/verification.json"
+      ],
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "A-opportunities-and-CSP",
+      "source": "dc24d077",
+      "recordedStatus": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/security-focused.log",
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/opportunities-style-results.json"
+      ],
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "A-news-missing-media-slots",
+      "source": "70af047b",
+      "recordedStatus": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": "docs/testing/evidence/PHASE-COMPLETION-20261102/verification.json",
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "A-connected-checker-homepage-and-News-layout",
+      "source": "d38a8565",
+      "recordedStatus": "CODE_CHECKS_PASS_VISUAL_FAILED",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": "docs/testing/evidence/FIGMA-LOCAL-20261102/d38a8565",
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "A-homepage-spacing-and-calendar-placeholders",
+      "source": "cbc0fbea65978731a57a3e44bc4a10ce8f30bb8c",
+      "recordedStatus": "CODE_CHECKS_PASS_VISUAL_FAILED",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": "docs/testing/evidence/FIGMA-LOCAL-20261102/cbc0fbea",
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "B-h5p-temporary-upload-storage",
+      "source": "e58352cb3e1eb30f53b1e4abc5c4a3a22d14dc9f",
+      "recordedStatus": "BACKEND_COMPONENT_VERIFIED_PHASE_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": "docs/testing/evidence/H5P-UPLOADS-20261102/verification.json",
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "B-editor-device-and-state-references",
+      "source": {
+        "file": "OuJqkqHVlyF6IQvoGm5vuC",
+        "frames": [
+          "270:1742",
+          "270:2060",
+          "275:1928",
+          "275:2301",
+          "275:2674",
+          "275:3028",
+          "275:3381",
+          "275:3737"
+        ],
+        "inventory": "docs/figma/academy-editor-reference-inventory.json",
+        "inventorySha256": "e0eae42873bbe695970c8760c85b47ec4119ff92e75b06b95d84f182ceb0dc2f"
+      },
+      "recordedStatus": "OWNER_APPROVED_REFERENCES_IMPLEMENTATION_OPEN",
+      "reviewStatus": "CONFORMANCE_FIXES_REQUIRED_VISUAL_ACCEPTANCE_OPEN",
+      "evidence": "docs/testing/evidence/ACADEMY-DESIGN-20261102",
+      "integration": null,
+      "deployment": null,
+      "sourceKind": "FIGMA_REFERENCE_NOT_APPLICATION_SOURCE",
+      "designApproval": {
+        "date": "2026-11-03",
+        "source": "docs/handoff/decisions.md: 3 November 2026 owner reaffirmation",
+        "existingFrames": [
+          "132:3930",
+          "134:4179",
+          "134:4337",
+          "136:4451",
+          "138:4347",
+          "157:*",
+          "183:12799"
+        ],
+        "existingFrameStatus": "OWNER_APPROVED",
+        "newFramePolicy": "Academy and H5P frames conforming to the Figma rules are approved as drawn.",
+        "visualAcceptance": "SEPARATE_AND_OPEN",
+        "checkerPolicy": "UNCHANGED_ZERO_DIFFERENCES"
+      }
+    },
+    {
+      "milestone": "B-immutable-H5P-library-storage",
+      "source": "43a9e64b8ee7ced6ce8c5cfe5128384a8aa15fc6",
+      "recordedStatus": "BACKEND_COMPONENT_VERIFIED_PHASE_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": "docs/testing/evidence/H5P-LIBRARIES-20261102",
+      "integration": null,
+      "deployment": null
+    },
+    {
+      "milestone": "B-h5p-editor-capability",
+      "source": "356cb4f6f6a6649ee234ebc2d183e807193d64b7",
+      "recordedStatus": "BACKEND_CHECKS_PASS_FEATURE_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [
+        "docs/testing/evidence/H5P-EDITOR-20261102/verification.json"
+      ],
+      "integration": false,
+      "deployment": false
+    },
+    {
+      "milestone": "B-h5p-assets-and-browser-initialization",
+      "source": "560d40bca6098a43a7fec6d39850445d4bc303e8",
+      "recordedStatus": "LOCAL_ENGINE_CHECKS_PASS_FEATURE_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [
+        "docs/testing/evidence/H5P-ASSETS-20261102/verification.json"
+      ],
+      "integration": false,
+      "deployment": false
+    },
+    {
+      "milestone": "B-h5p-private-images",
+      "source": "8dd6910999cd117d25cfc211438664fa7d8cd4eb",
+      "recordedStatus": "INTERNAL_HTTP_CHECKS_PASS_FEATURE_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [
+        "docs/testing/evidence/H5P-PRIVATE-IMAGES-20261102/verification.json"
+      ],
+      "integration": false,
+      "deployment": false
+    },
+    {
+      "milestone": "B-h5p-atomic-private-drafts",
+      "source": "19e48764e1d091d8e1974d6e04110cef1da49b08",
+      "recordedStatus": "INTERNAL_HTTP_CHECKS_PASS_FEATURE_OPEN",
+      "reviewStatus": "DETAILED_RECONCILIATION_REQUIRED",
+      "evidence": [
+        "docs/testing/evidence/H5P-ATOMIC-DRAFTS-20261102/verification.json"
+      ],
+      "integration": false,
+      "deployment": false
+    },
+    {
+      "milestone": "A-home-foundation-and-flares-news",
+      "source": "3fa8cdae",
+      "recordedStatus": "CODE_CHECKS_PASS_VISUAL_OPEN",
+      "reviewStatus": "SOURCE_INSPECTED_ACCEPTANCE_OPEN",
+      "evidence": [
+        "docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json",
+        "docs/testing/evidence/FIGMA-LOCAL-20261103/87c193bd/report.json"
+      ],
+      "integration": false,
+      "deployment": false
+    },
+    {
+      "milestone": "B-exact-h5p-release-binding",
+      "source": "b08d1713",
+      "recordedStatus": "COMPONENT_VERIFIED_FEATURE_OPEN",
+      "reviewStatus": "RESOLVED_COMPONENT_FINDING_FEATURE_ACCEPTANCE_OPEN",
+      "evidence": [
+        "docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json"
+      ],
+      "integration": false,
+      "deployment": false,
+      "findingStatus": "RESOLVED"
+    },
+    {
+      "milestone": "C-current-production-identity",
+      "source": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
+      "recordedStatus": "READ_ONLY_IDENTITY_ESTABLISHED_RELEASE_OPEN",
+      "reviewStatus": "SOURCE_INSPECTED_ACCEPTANCE_OPEN",
+      "evidence": [
+        "docs/testing/evidence/RELEASE-AUDIT-20261103/deployed-identity.json",
+        "docs/testing/evidence/RELEASE-AUDIT-20261103/live-http-security.json"
+      ],
+      "integration": null,
+      "deployment": null
+    }
+  ]
+}
