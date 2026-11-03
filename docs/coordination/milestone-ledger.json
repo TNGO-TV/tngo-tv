@@ -24,7 +24,20 @@
         "docs/testing/evidence/CENTRAL-PUSH-20261102/calendar-browser-results.json"
       ],
       "wholePageVisualAcceptance": "UNVERIFIED",
-      "fullVerification": "PASS: dc24d077, 1798 tests, no skips"
+      "fullVerification": "PASS: dc24d077, 1798 tests, no skips",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      },
+      "integrationSourceIncluded": true,
+      "integrationSha": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
+      "sourceHistoryDeployment": {
+        "version": "fd87a620-f94b-4be7-a5ae-25dfa550ceb6",
+        "sourceSha": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
+        "sourceAncestor": "eada678ee20829b3539d90f89a9c804834caefc8",
+        "evidence": "docs/testing/evidence/RELEASE-AUDIT-20261103/deployed-identity.json",
+        "limit": "Source ancestry establishes inclusion in deployed history, not complete visual/customer acceptance or unchanged behavior."
+      }
     },
     {
       "id": "B-academy-media-and-currency",
@@ -34,18 +47,42 @@
       ],
       "wholePageVisualAcceptance": "UNVERIFIED",
       "sourceCommit": "5516bed7",
-      "fullVerification": "PASS: dc24d077, 1798 tests, no skips"
+      "fullVerification": "PASS: dc24d077, 1798 tests, no skips",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      },
+      "integrationSourceIncluded": true,
+      "integrationSha": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
+      "sourceHistoryDeployment": {
+        "version": "fd87a620-f94b-4be7-a5ae-25dfa550ceb6",
+        "sourceSha": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
+        "sourceAncestor": "5516bed7b347a7d9c9f807bc136bb30d17f0c89f",
+        "evidence": "docs/testing/evidence/RELEASE-AUDIT-20261103/deployed-identity.json",
+        "limit": "Source ancestry establishes inclusion in deployed history, not complete visual/customer acceptance or unchanged behavior."
+      }
     },
     {
       "id": "A-strict-checker-import",
       "status": "CODE_CHECKS_PASS_VISUAL_OPEN",
-      "originCommit": "1e7c754f",
       "openItems": [
         "Complete full combined verification; focused checker tests pass.",
         "Complete approved frame mappings and authenticated concrete URLs.",
         "FIGMA_TOKEN absent; use connected exports for manual comparisons without claiming automated PASS."
       ],
-      "fullVerification": "PASS: dc24d077, 1798 tests, no skips"
+      "fullVerification": "PASS: dc24d077, 1798 tests, no skips",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      },
+      "sourceCommit": "5516bed7b347a7d9c9f807bc136bb30d17f0c89f",
+      "originProvenanceCommit": "1e7c754f",
+      "sourceProvenance": "Current repository added checker files in5516bed7;1e7c754f describes provenance handling, not the entire imported checker. Connected exports and later measurement reporting are separate commits06944adb/d4056c3b.",
+      "evidence": [
+        "docs/testing/evidence/CENTRAL-PUSH-20261102/verification.json",
+        "docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json"
+      ],
+      "provenanceReview": "CORRECTED_RECHECK_REQUIRED"
     },
     {
       "id": "B-h5p",
@@ -70,7 +107,11 @@
         "Request-scope authoring permissions; no library installation, embed/download or learner-result authority"
       ],
       "currentBackendSource": "560d40bca6098a43a7fec6d39850445d4bc303e8",
-      "currentBackendEvidence": "docs/testing/evidence/H5P-ASSETS-20261102/verification.json"
+      "currentBackendEvidence": "docs/testing/evidence/H5P-ASSETS-20261102/verification.json",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "A-opportunities-and-CSP",
@@ -81,7 +122,20 @@
         "docs/testing/evidence/CENTRAL-PUSH-20261102/security-focused.log",
         "docs/testing/evidence/CENTRAL-PUSH-20261102/opportunities-style-results.json"
       ],
-      "wholePageVisualAcceptance": "UNVERIFIED"
+      "wholePageVisualAcceptance": "UNVERIFIED",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      },
+      "integrationSourceIncluded": true,
+      "integrationSha": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
+      "sourceHistoryDeployment": {
+        "version": "fd87a620-f94b-4be7-a5ae-25dfa550ceb6",
+        "sourceSha": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
+        "sourceAncestor": "dc24d077af4cf86e3ec0a1893cb53af3ffe04cf7",
+        "evidence": "docs/testing/evidence/RELEASE-AUDIT-20261103/deployed-identity.json",
+        "limit": "Source ancestry establishes inclusion in deployed history, not complete visual/customer acceptance or unchanged behavior."
+      }
     },
     {
       "id": "A-news-missing-media-slots",
@@ -97,7 +151,11 @@
       "visualAcceptance": "OPEN \u2014 no full page Figma pass asserted",
       "integrationSha": null,
       "deployedSha": null,
-      "evidence": "docs/testing/evidence/PHASE-COMPLETION-20261102/verification.json"
+      "evidence": "docs/testing/evidence/PHASE-COMPLETION-20261102/verification.json",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "A-connected-checker-homepage-and-News-layout",
@@ -113,7 +171,11 @@
         "Canonical News text placeholders and compact side-card layout"
       ],
       "integrationSha": null,
-      "deployedSha": null
+      "deployedSha": null,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "A-homepage-spacing-and-calendar-placeholders",
@@ -163,7 +225,11 @@
         }
       ],
       "integrationSha": null,
-      "deployedSha": null
+      "deployedSha": null,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "B-h5p-temporary-upload-storage",
@@ -182,7 +248,11 @@
         "Complete H5P library/editor asset installation, editor endpoints, approved UI and learner results integration."
       ],
       "integrationSha": null,
-      "deployedSha": null
+      "deployedSha": null,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "B-editor-device-and-state-references",
@@ -238,7 +308,11 @@
           "finding": "Bind hotspot fills to accent variable while retaining opacity."
         }
       ],
-      "visualAcceptance": "OPEN"
+      "visualAcceptance": "OPEN",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "B-immutable-H5P-library-storage",
@@ -257,7 +331,11 @@
         "Fetch and validate actual upstream assets; integrate editor factory/endpoints and approved UI."
       ],
       "integrationSha": null,
-      "deployedSha": null
+      "deployedSha": null,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "B-h5p-editor-capability",
@@ -280,7 +358,11 @@
         "Approved state/frame matching and real hosted acceptance"
       ],
       "integrated": false,
-      "deployed": false
+      "deployed": false,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "B-h5p-assets-and-browser-initialization",
@@ -305,7 +387,11 @@
         "Hosted customer journeys and complete phase C release checks"
       ],
       "integrated": false,
-      "deployed": false
+      "deployed": false,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "B-h5p-private-images",
@@ -326,7 +412,11 @@
         "Approved TNGO UI, full visual matching and real hosted acceptance"
       ],
       "integrated": false,
-      "deployed": false
+      "deployed": false,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "B-h5p-atomic-private-drafts",
@@ -349,7 +439,11 @@
         "Full TNGO editor/learner UI, native D1 result integration and all visual/hosted acceptance"
       ],
       "integrated": false,
-      "deployed": false
+      "deployed": false,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "A-home-foundation-and-flares-news",
@@ -362,7 +456,11 @@
       ],
       "independentReview": "Source inspected by independent reviewer; no functional regression confirmed. Rendered acceptance remains open.",
       "integrated": false,
-      "deployed": false
+      "deployed": false,
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "B-exact-h5p-release-binding",
@@ -377,7 +475,11 @@
       "integrated": false,
       "deployed": false,
       "findingStatus": "RESOLVED",
-      "resolutionEvidence": "docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json"
+      "resolutionEvidence": "docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     },
     {
       "id": "C-current-production-identity",
@@ -387,7 +489,11 @@
         "docs/testing/evidence/RELEASE-AUDIT-20261103/deployed-identity.json",
         "docs/testing/evidence/RELEASE-AUDIT-20261103/live-http-security.json"
       ],
-      "limits": "No new deployment, authenticated acceptance or backup/restore. Public browser matrix attempt BLOCKED."
+      "limits": "No new deployment, authenticated acceptance or backup/restore. Public browser matrix attempt BLOCKED.",
+      "independentMilestoneReview": {
+        "report": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md",
+        "scope": "Source and recorded evidence inspected; no independent test rerun or phase/visual acceptance."
+      }
     }
   ],
   "routes": [
@@ -2200,7 +2306,7 @@
       "threadId": "01a1a2dc-5354-7792-939a-d9334fa10d2f",
       "scope": "Read-only independent A/B/C milestone acceptance",
       "status": "IN_PROGRESS",
-      "lastReport": "docs/coordination/thread-dispatch/independent-acceptance-20261103.md"
+      "lastReport": "docs/coordination/thread-dispatch/all-milestones-review-20261103.md"
     },
     "builderA": {
       "threadId": "01a1a2de-830e-76e2-817f-62608906ae4f",
@@ -2234,5 +2340,12 @@
     "newFramePolicy": "Academy and H5P frames conforming to the Figma rules are approved as drawn.",
     "visualAcceptance": "SEPARATE_AND_OPEN",
     "checkerPolicy": "UNCHANGED_ZERO_DIFFERENCES"
+  },
+  "sourceCheckpointBackup": {
+    "evidence": "docs/testing/evidence/RELEASE-AUDIT-20261103/source-checkpoint-backup.json",
+    "sourceSha": "6c93fbf434544d8cdac23a6f8da0e11fca8c637c",
+    "restoreVerification": "PASS",
+    "productionLiveDataIncluded": false,
+    "releaseBackupComplete": false
   }
 }

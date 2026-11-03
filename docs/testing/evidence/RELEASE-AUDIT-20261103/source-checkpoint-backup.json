@@ -1,0 +1,13 @@
+{
+  "createdAt": "2026-11-03T19:48:56.294177+00:00",
+  "sourceSha": "6c93fbf434544d8cdac23a6f8da0e11fca8c637c",
+  "sourceTree": "1fcd863e5960f0ff97e34d3f786d82bffc3638dc",
+  "scope": "Committed TNGO Git source and history reachable from HEAD, retained on VPS only. Active uncommitted builder changes and production D1/R2 data are outside this checkpoint.",
+  "bundleSha256": "83516b6b8f63da510422f389859514138570d38184d92c8e2cbebd4a7cec5d6d",
+  "bundleBytes": 190043088,
+  "restoredArchiveSha256": "6f6fc3342fadf35e7615793e6adfd147b8d37223293b1c670cfce79de4d9adfa",
+  "restoreVerification": "PASS: bundle verified, imported into a fresh bare repository, restored archive byte-identical to original Git archive and extracted successfully.",
+  "releaseBackupComplete": false,
+  "productionChanged": false,
+  "vpsDirectory": "/home/ammosync/tngo-review-20261027/.sites-runtime/backups/6c93fbf43454"
+}
