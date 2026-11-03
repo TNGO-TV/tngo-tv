@@ -5,6 +5,8 @@
   "browserInitialization": "Slides and quiz initialize without console errors; latest independent interactive-video initialization also has no console errors. Captures are initialization evidence, not full browser save/reload acceptance.",
   "visualAcceptance": "OPEN; no zero-difference result",
   "signedMuxLiveAcceptance": "OPEN",
-  "integration": "Uncommitted isolated source; not integrated",
-  "deployment": "None"
+  "integration": "Local checkpoint only; not integrated",
+  "deployment": "None",
+  "sourceCheckpoint": "4549c9816e6cc828234dd37d908c07d8a8d96d0d",
+  "typeScript": "PASS"
 }
