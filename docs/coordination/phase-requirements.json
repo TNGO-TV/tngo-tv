@@ -775,7 +775,10 @@
           "sourceLine": 195,
           "requirement": "- The live tngo.tv commit SHA.",
           "status": "OPEN",
-          "acceptanceEvidence": []
+          "acceptanceEvidence": [
+            "docs/testing/evidence/RELEASE-AUDIT-20261103/deployed-identity.json"
+          ],
+          "note": "Current production identity established by connected deployment/version/build linkage; final candidate release and whole C phase remain open."
         },
         {
           "id": "C-035",

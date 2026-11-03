@@ -1,0 +1,8 @@
+{
+  "status": "BLOCKED",
+  "sourceSha": "87c193bd2c8d4d99dfe5433cbd1e29b7128c8bc1",
+  "pages": [],
+  "errors": [
+    "spawnSync /usr/bin/node ETIMEDOUT"
+  ]
+}

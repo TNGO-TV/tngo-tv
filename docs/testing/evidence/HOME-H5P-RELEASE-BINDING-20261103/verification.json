@@ -1,0 +1,30 @@
+{
+  "validatedSource": "87c193bd2c8d4d99dfe5433cbd1e29b7128c8bc1",
+  "applicationCommits": [
+    "3fa8cdae",
+    "b08d1713",
+    "87c193bd"
+  ],
+  "status": "PASS",
+  "typecheck": "PASS",
+  "lint": {
+    "errors": 0,
+    "warnings": 109
+  },
+  "productionBuild": "PASS",
+  "tests": {
+    "passed": 1855,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "focusedTests": 12,
+  "migrationRehearsal": "PASS",
+  "logSha256": "5bcbb1d386a0be3e128c932cb3a95d98adc326db8b87dfa0a3bed0ae7aaad66a",
+  "runtime": "Node 22.23.4 Linux VPS",
+  "visualAcceptance": "BLOCKED at final source; earlier diagnostics FAILED. No visual PASS.",
+  "independentReview": "Binding source fix accepted as limited component milestone; phase acceptance remains open.",
+  "productionDeployment": false,
+  "productionDataChanged": false
+}

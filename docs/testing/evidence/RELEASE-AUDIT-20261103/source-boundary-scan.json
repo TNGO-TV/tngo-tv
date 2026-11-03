@@ -1,0 +1,25 @@
+{
+  "base": "9f4d4fe68d508af02a1dd23296ddc97054c5751d",
+  "source": "87c193bd2c8d4d99dfe5433cbd1e29b7128c8bc1",
+  "scope": "Added committed lines in application, worker, database, migration, build and script sources; dependency lock included. Deleted lines excluded. This is not a whole-codebase or live-rendered search.",
+  "patterns": [
+    "removed_erp",
+    "old_domain",
+    "beta_gate",
+    "demo",
+    "sample",
+    "test_mode",
+    "layout_test"
+  ],
+  "matches": [
+    {
+      "file": "scripts/lib/h5p-asset-release.mjs",
+      "line": 9,
+      "terms": [
+        "demo"
+      ]
+    }
+  ],
+  "changedWorkflowFiles": [],
+  "productionChanged": false
+}

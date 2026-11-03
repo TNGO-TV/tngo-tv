@@ -1,0 +1,1 @@
+Source 87c193bd. Clean-head strict comparison was BLOCKED: disposable local D1 setup timed out before page capture. No visual acceptance is established. Earlier diagnostic log is retained as development evidence only; it used uncommitted CSS and predates the final phone sponsor-gap change. Do not treat it as a clean-source acceptance report.
