@@ -9,7 +9,7 @@ export class H5pDraftAttachmentError extends Error {
  * references need their own D1-validated resolver; arbitrary media URLs and
  * external-provider widgets must never become an alternate delivery path.
  */
-function references(parameters: unknown) {
+export function h5pReferences(parameters: unknown, nativePaths = new Set<string>()) {
   const paths = new Map<string, string>(), seen = new Set<object>();let nodes = 0;
   function visit(value: unknown, location: string, depth: number) {
     if (!value || typeof value !== 'object') return;
@@ -22,6 +22,7 @@ function references(parameters: unknown) {
       const next = location + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1');
       if (key === 'path' && entry !== '') {
         if (typeof entry !== 'string') throw new H5pDraftAttachmentError();
+        if (nativePaths.has(entry)) continue;
         const path = entry.endsWith('#tmp') ? entry.slice(0, -4) : entry;
         if (path.includes('#')) throw new H5pDraftAttachmentError();
         try { h5pFilePath(path); } catch { throw new H5pDraftAttachmentError(); }
@@ -33,8 +34,8 @@ function references(parameters: unknown) {
   visit(parameters, '', 0);return paths;
 }
 
-export async function inspectH5pSaveAttachments(editor: H5PEditor, lessonId: string, parameters: unknown, user: IUser) {
-  const expected = references(parameters);
+export async function inspectH5pSaveAttachments(editor: H5PEditor, lessonId: string, parameters: unknown, user: IUser, nativePaths = new Set<string>()) {
+  const expected = h5pReferences(parameters, nativePaths);
   for (const path of new Set(expected.values())) {
     // Prefer retained content, then a still-valid upload from this actor/draft.
     try {
@@ -43,7 +44,7 @@ export async function inspectH5pSaveAttachments(editor: H5PEditor, lessonId: str
     } catch { throw new H5pDraftAttachmentError(); }
   }
   return async () => {
-    const actual = references(parameters);
+    const actual = h5pReferences(parameters, nativePaths);
     for (const [location, path] of expected) {
       if (actual.get(location) !== path) throw new H5pDraftAttachmentError();
     }

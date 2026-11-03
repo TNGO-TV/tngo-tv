@@ -9,7 +9,7 @@
       "height": 4533.25,
       "page": "09 Studios",
       "section": "FOR OWNER APPROVAL",
-      "approval": "PENDING",
+      "approval": "APPROVED",
       "invalidInstanceSources": [],
       "fontFamilies": [
         "Plus Jakarta Sans"
@@ -47,7 +47,8 @@
           "width": 390,
           "height": 76
         }
-      ]
+      ],
+      "visualAcceptance": "OPEN"
     },
     {
       "id": "270:2060",
@@ -56,7 +57,7 @@
       "height": 1788,
       "page": "09 Studios",
       "section": "FOR OWNER APPROVAL",
-      "approval": "PENDING",
+      "approval": "APPROVED",
       "invalidInstanceSources": [],
       "fontFamilies": [
         "Plus Jakarta Sans"
@@ -88,7 +89,8 @@
           "width": 1920,
           "height": 524
         }
-      ]
+      ],
+      "visualAcceptance": "OPEN"
     },
     {
       "id": "275:1928",
@@ -97,7 +99,7 @@
       "height": 1738.6875,
       "page": "09 Studios",
       "section": "FOR OWNER APPROVAL",
-      "approval": "PENDING",
+      "approval": "APPROVED",
       "invalidInstanceSources": [],
       "fontFamilies": [
         "Plus Jakarta Sans"
@@ -129,7 +131,8 @@
           "width": 390,
           "height": 76
         }
-      ]
+      ],
+      "visualAcceptance": "OPEN"
     },
     {
       "id": "275:2301",
@@ -138,7 +141,7 @@
       "height": 1901,
       "page": "09 Studios",
       "section": "FOR OWNER APPROVAL",
-      "approval": "PENDING",
+      "approval": "APPROVED",
       "invalidInstanceSources": [],
       "fontFamilies": [
         "Plus Jakarta Sans"
@@ -170,7 +173,8 @@
           "width": 390,
           "height": 76
         }
-      ]
+      ],
+      "visualAcceptance": "OPEN"
     },
     {
       "id": "275:2674",
@@ -179,7 +183,7 @@
       "height": 1296,
       "page": "09 Studios",
       "section": "FOR OWNER APPROVAL",
-      "approval": "PENDING",
+      "approval": "APPROVED",
       "invalidInstanceSources": [],
       "fontFamilies": [
         "Plus Jakarta Sans"
@@ -205,7 +209,8 @@
           "width": 1440,
           "height": 1080
         }
-      ]
+      ],
+      "visualAcceptance": "OPEN"
     },
     {
       "id": "275:3028",
@@ -214,7 +219,7 @@
       "height": 1240,
       "page": "09 Studios",
       "section": "FOR OWNER APPROVAL",
-      "approval": "PENDING",
+      "approval": "APPROVED",
       "invalidInstanceSources": [],
       "fontFamilies": [
         "Plus Jakarta Sans"
@@ -240,7 +245,8 @@
           "width": 1440,
           "height": 1024
         }
-      ]
+      ],
+      "visualAcceptance": "OPEN"
     },
     {
       "id": "275:3381",
@@ -249,7 +255,7 @@
       "height": 1296,
       "page": "09 Studios",
       "section": "FOR OWNER APPROVAL",
-      "approval": "PENDING",
+      "approval": "APPROVED",
       "invalidInstanceSources": [],
       "fontFamilies": [
         "Plus Jakarta Sans"
@@ -275,7 +281,8 @@
           "width": 1920,
           "height": 1080
         }
-      ]
+      ],
+      "visualAcceptance": "OPEN"
     },
     {
       "id": "275:3737",
@@ -284,7 +291,7 @@
       "height": 1240,
       "page": "09 Studios",
       "section": "FOR OWNER APPROVAL",
-      "approval": "PENDING",
+      "approval": "APPROVED",
       "invalidInstanceSources": [],
       "fontFamilies": [
         "Plus Jakarta Sans"
@@ -310,7 +317,8 @@
           "width": 1920,
           "height": 1024
         }
-      ]
+      ],
+      "visualAcceptance": "OPEN"
     }
   ],
   "sourceMaster": {
@@ -323,5 +331,17 @@
       "138:4560"
     ]
   },
-  "implementation": "NOT_IMPLEMENTED"
+  "implementation": "NOT_IMPLEMENTED",
+  "approval": "OWNER_APPROVED",
+  "approvalSource": "Direct TNGO owner instruction, 3 November 2026: everything approved; new Academy/H5P frames following the Figma rules are approved as drawn.",
+  "visualAcceptance": "OPEN \u2014 design approval is separate from implementation pixel/geometry acceptance.",
+  "tokenRepairs": {
+    "nodes": [
+      "270:1823",
+      "270:2141"
+    ],
+    "variable": "VariableID:5:3",
+    "paintOpacity": 0.3,
+    "evidence": "docs/testing/evidence/H5P-MOUNTED-20261103/hotspot-token-binding.json"
+  }
 }

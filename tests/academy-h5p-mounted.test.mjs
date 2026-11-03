@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import sharp from 'sharp';
+import { mountedH5pRuntime } from './support/h5p-mounted-runtime.mjs';
+
+test('real pinned libraries create, save, reload, upload and enforce stale versions and revoked native ownership through mounted routes', { timeout: 240000 }, async t => {
+  const f = await mountedH5pRuntime(t), root = '/api/academy-studio/h5p/';
+  const post = (path, body, headers = {}, actor) => f.fetch(root + path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }, actor);
+  assert.equal((await f.runtime.dispatchFetch('https://tngo.tv' + root + 'drafts', { method: 'POST', headers: { origin: 'https://tngo.tv' }, body: '{}' })).status, 401);
+  const definitions = {
+    slides: { presentation: { slides: [{ elements: [], keywords: [] }] } },
+    quiz: { questions: [{ library: 'H5P.TrueFalse 1.8', subContentId: 'question_one', params: { question: '<p>Does the saved question reload?</p>', correct: 'true' } }], passPercentage: 70 },
+    video: { interactiveVideo: { video: { files: [] }, assets: { interactions: [], bookmarks: [] } } },
+  };
+  const saved = {};
+  for (const kind of Object.keys(definitions)) {
+    const created = await post('drafts', { courseId: 'course', lessonId: kind });
+    assert.equal(created.status, 200, await created.clone().text());
+    const draft = await created.json();
+    const document = await f.fetch(root + draft.id + '/editor');assert.equal(document.status, 200, await document.clone().text());
+    assert.match(await document.text(), /TNGO lesson|Lesson editor \| TNGO/);
+    const main = Object.values(f.release.libraries).find(entry => entry.metadata.machineName === { slides: 'H5P.CoursePresentation', quiz: 'H5P.QuestionSet', video: 'H5P.InteractiveVideo' }[kind]).metadata;
+    const payload = { params: definitions[kind], metadata: { title: kind + ' acceptance' }, library: `${main.machineName} ${main.majorVersion}.${main.minorVersion}` };
+    const response = await post(draft.id + '/save', payload, { 'if-none-match': '*' });
+    assert.equal(response.status, 200, await response.clone().text());
+    const etag = response.headers.get('etag');assert.ok(etag);
+    const read = await f.fetch(root + draft.id + '/params/' + kind);assert.equal(read.status, 200);
+    const data = await read.json();assert.equal(data.params.metadata.title, payload.metadata.title);assert.equal(read.headers.get('etag'), etag);
+    assert.ok(Object.keys(data.params.params).length > 0, 'Actual library parameters survive real upstream sanitization');
+    assert.equal((await post(draft.id + '/save', payload, { 'if-none-match': '*' })).status, 409);
+    saved[kind] = { draft, payload, etag };
+  }
+  const { draft, payload, etag } = saved.slides;
+  const image = await sharp({ create: { width: 64, height: 36, channels: 3, background: '#fff' } }).png().toBuffer();
+  const form = new FormData();form.set('file', new File([image], 'image.png', { type: 'image/png' }));form.set('field', JSON.stringify({ type: 'image' }));form.set('contentId', 'slides');
+  const upload = await f.fetch(root + draft.id + '/ajax?action=files', { method: 'POST', body: form });assert.equal(upload.status, 200, await upload.clone().text());
+  const uploaded = await upload.json();assert.equal(uploaded.width, 64);assert.equal(uploaded.height, 36);
+  payload.params.presentation.slides[0].elements.push({ x: 0, y: 0, width: 25, height: 25, action: { library: 'H5P.Image 1.1', subContentId: 'image_one', params: { file: uploaded, alt: 'Acceptance image' } } });
+  const withImage = await post(draft.id + '/save', payload, { 'if-match': etag });assert.equal(withImage.status, 200, await withImage.clone().text());
+  assert.equal((await post(draft.id + '/save', payload, { 'if-match': etag })).status, 409);
+  const latest = await f.fetch(root + draft.id + '/params/slides');assert.ok((await latest.text()).includes(uploaded.path.replace('#tmp', '')));
+  await f.db.prepare("UPDATE courses SET instructor_user_id='replacement' WHERE id='course'").run();
+  assert.equal((await post(draft.id + '/save', payload, { 'if-match': withImage.headers.get('etag') })).status, 403);
+  assert.equal((await f.fetch(root + draft.id + '/params/slides')).status, 403);
+  assert.equal((await f.db.prepare('SELECT COUNT(*) n FROM lesson_progress').first()).n, 0);
+  assert.equal((await f.db.prepare('SELECT COUNT(*) n FROM quiz_attempts').first()).n, 0);
+});
+
+test('owner-reviewed immutable snapshots are the only learner H5P authority and browser scores cannot grant D1 completion', { timeout: 240000 }, async t => {
+  const f = await mountedH5pRuntime(t), root = '/api/academy-studio/h5p/';
+  const post = (path, body, headers = {}, actor = 'instructor') => f.fetch(root + path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }, actor);
+  const created = await post('drafts', { courseId: 'course', lessonId: 'quiz' });assert.equal(created.status,200,await created.clone().text());const draft=await created.json();
+  const params={questions:[{library:'H5P.TrueFalse 1.8',subContentId:'native_boolean',params:{question:'<p>Is the authority stored on TNGO?</p>',correct:'true'}},{library:'H5P.TrueFalse 1.8',subContentId:'native_second',params:{question:'<p>May browser scores grant completion?</p>',correct:'false'}}],passPercentage:70};
+  const saved=await post(draft.id+'/save',{metadata:{title:'Native assessment'},params,library:'H5P.QuestionSet 1.20'},{'if-none-match':'*'});assert.equal(saved.status,200,await saved.clone().text());
+  assert.equal((await post(draft.id+'/review',{}, {'if-match':saved.headers.get('etag')})).status,403);
+  assert.equal((await post(draft.id+'/submit',{}, {'if-match':saved.headers.get('etag')})).status,200);
+  const preview=await f.fetch(root+draft.id+'/review-preview/'+saved.headers.get('etag').slice(1,-1)+'/player',{},'owner');assert.equal(preview.status,200,await preview.clone().text());assert.match(await preview.text(),/data-readonly="true"/);
+  const review=await post(draft.id+'/review',{}, {'if-match':saved.headers.get('etag')},'owner');assert.equal(review.status,200,await review.clone().text());const publication=await review.json();
+  await assert.rejects(f.db.prepare("UPDATE academy_h5p_publications SET reviewed_by='other' WHERE id=?").bind(publication.publicationId).run(),/immutable/);
+  await f.db.batch([f.db.prepare("UPDATE courses SET status='published',price_minor=1000 WHERE id='course'"),f.db.prepare("UPDATE lessons SET status='published' WHERE id='quiz'"),
+    f.db.prepare("INSERT INTO enrolments(id,course_id,account_user_id,source) VALUES('learner_enrolment','course','learner','free')")]);
+  const base='/api/academy/learner/courses/course/lessons/quiz/h5p/';
+  assert.equal((await f.fetch(base+'player',{},'unassigned')).status,404);
+  const content=await f.fetch(base+'content/content.json',{},'learner');assert.equal(content.status,200,await content.clone().text());assert.equal((await content.json()).questions[0].params.correct,'true');
+  const result=answers=>f.fetch(base+'results',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({publicationId:publication.publicationId,score:100,passed:true,answers})},'learner');
+  const wrong=await result([{id:'native_boolean',response:'false'},{id:'native_second',response:'true'}]);assert.equal(wrong.status,200,await wrong.clone().text());assert.equal((await wrong.json()).score,0);
+  assert.equal((await f.db.prepare("SELECT COUNT(*) n FROM lesson_progress WHERE lesson_id='quiz'").first()).n,0);
+  await f.db.prepare("UPDATE quizzes SET pass_mark=1 WHERE lesson_id='quiz'").run();
+  const half=await result([{id:'native_boolean',response:'true'},{id:'native_second',response:'true'}]);assert.equal(half.status,200,await half.clone().text());const halfResult=await half.json();assert.equal(halfResult.score,50);assert.equal(halfResult.passed,false,'Reviewed policy remains authoritative after the live quiz policy changes');
+  const correct=await result([{id:'native_boolean',response:'true'},{id:'native_second',response:'false'}]);assert.equal(correct.status,200,await correct.clone().text());assert.equal((await correct.json()).passed,true);
+  assert.equal((await f.db.prepare("SELECT percent FROM lesson_progress WHERE lesson_id='quiz'").first()).percent,100);
+  const attempt=await f.db.prepare('SELECT h5p_publication_id,score FROM quiz_attempts ORDER BY attempt_number DESC LIMIT 1').first();assert.equal(attempt.h5p_publication_id,publication.publicationId);assert.equal(attempt.score,100);
+  await f.db.prepare("UPDATE enrolments SET status='revoked',completed_at=NULL WHERE id='learner_enrolment'").run();
+  assert.equal((await f.fetch(base+'content/content.json',{},'learner')).status,404);
+});

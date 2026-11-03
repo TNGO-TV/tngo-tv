@@ -18,6 +18,7 @@ export async function completeD1Course(enrollmentId:string,courseId:string) {
 export async function saveD1Progress(courseId:string,lessonId:string,userId:string,percent=100,quizPassed=false) {
  if(!Number.isInteger(percent)||percent<0||percent>100)return academyFailure('Invalid progress.',400);
  const {lesson,enrollmentId}=await authorizeD1Lesson(courseId,lessonId,userId);
+ if(lesson.h5p_enabled)return academyFailure('Complete the reviewed interactive lesson.',409);
  if(lesson.kind==='quiz'&&!quizPassed)return academyFailure('Pass the quiz to complete.',409);
  await getD1().prepare(`INSERT INTO lesson_progress(enrolment_id,lesson_id,course_id,percent,completed_at)
  SELECT ?,l.id,l.course_id,?,CASE WHEN ?=100 THEN CURRENT_TIMESTAMP ELSE NULL END FROM lessons l JOIN courses c ON c.id=l.course_id
@@ -35,7 +36,7 @@ export async function d1Quiz(lessonId:string,includeAnswers=false):Promise<(Quiz
  return {version:1,revision,sourceVersion:quiz.version,policy:{passMark:quiz.pass_mark,maxAttempts:quiz.max_attempts},questions:includeAnswers?full:full.map(({correct:_correct,...q})=>{void _correct;return q;})};
 }
 export async function d1LessonContent(courseId:string,lessonId:string,userId:string) {
- const {lesson}=await authorizeD1Lesson(courseId,lessonId,userId);return readD1LessonContent(lessonId,lesson.body,courseId);
+ const {lesson}=await authorizeD1Lesson(courseId,lessonId,userId);return {...await readD1LessonContent(lessonId,lesson.body,courseId),h5p: Boolean(lesson.h5p_enabled),h5pPublicationId:lesson.h5p_publication_id??null};
 }
 export async function readD1LessonContent(lessonId:string,body:string,courseId:string,preview=false) {
  const db=getD1();const resources=(await db.prepare('SELECT id,title AS name FROM lesson_resources WHERE lesson_id=? ORDER BY sequence,id').bind(lessonId).all<{id:string;name:string}>()).results;
@@ -43,7 +44,7 @@ export async function readD1LessonContent(lessonId:string,body:string,courseId:s
  return {assessment:await d1Quiz(lessonId),questions:[],article:body||null,resources:resources.map(r=>({...r,href:preview?`/api/academy/courses/${courseId}/preview/${lessonId}/file?resource=${encodeURIComponent(r.id)}`:`/api/academy/learner/courses/${courseId}/lessons/${lessonId}/file?resource=${encodeURIComponent(r.id)}`})),interactions:interactions.map(({payload_json,...i})=>({...i,payload:JSON.parse(payload_json) as Record<string,unknown>}))};
 }
 export async function submitD1Quiz(courseId:string,lessonId:string,userId:string,input:unknown) {
- const {lesson,enrollmentId}=await authorizeD1Lesson(courseId,lessonId,userId);if(lesson.kind!=='quiz')return academyFailure();
+ const {lesson,enrollmentId}=await authorizeD1Lesson(courseId,lessonId,userId);if(lesson.kind!=='quiz'||lesson.h5p_enabled)return academyFailure();
  if(!input||typeof input!=='object')return academyFailure('Invalid answers.',400);
  const data=input as {revision?:string;answers?:QuizAnswer[]};const definition=await d1Quiz(lessonId,true);if(!definition||!definition.questions.length||data.revision!==definition.revision||!Array.isArray(data.answers))return academyFailure('Reload this quiz.',409);
  if(data.answers.length!==definition.questions.length||new Set(data.answers.map(a=>a.questionId)).size!==data.answers.length)return academyFailure('Answer each question.',400);

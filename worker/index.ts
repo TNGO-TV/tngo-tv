@@ -1,3 +1,4 @@
+import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
@@ -107,6 +108,7 @@ const worker = {
   /** Monday-morning cron (configured on the live Worker): import newly approved articles. */
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(syncNews(env, 10 * 60));
+    ctx.waitUntil(collectH5pDrafts(env.DB, env.BUCKET));
   },
 };
 

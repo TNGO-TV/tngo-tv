@@ -9,7 +9,7 @@ export { LessonQuiz } from "./lesson-quiz";
 import type { d1LearnerCourse } from "../../../../lib/server/academy-d1";
 
 type Course = NonNullable<Awaited<ReturnType<typeof d1LearnerCourse>>>;
-export type LessonContent = { assessment: QuizDefinition | null; resources: Array<{ id: string | number; name: string; href: string }>; questions: Array<{ id: number; title: string; answers: Array<{ id: number; title: string }> }>; article: string | null; interactions: Array<{ id: string; kind: string; startMs: number; endMs: number; payload: Record<string, unknown> }> };
+export type LessonContent = { h5p?: boolean; h5pPublicationId?: string | null; assessment: QuizDefinition | null; resources: Array<{ id: string | number; name: string; href: string }>; questions: Array<{ id: number; title: string; answers: Array<{ id: number; title: string }> }>; article: string | null; interactions: Array<{ id: string; kind: string; startMs: number; endMs: number; payload: Record<string, unknown> }> };
 type Note = { id: string; kind: "note" | "bookmark"; timestampMs: number; body: string; version: number };
 const timeLabel = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 async function read<T>(url: string, body?: object): Promise<T> {
@@ -79,12 +79,13 @@ export function LessonPlayer({ initial, initialLessonId }: { initial: Course; in
     <header className="acLessonHeader"><Link href={`/academy/courses/${encodeURIComponent(course.course.slug)}`}>{course.course.title}</Link><progress aria-label="Course progress" max={100} value={course.enrollment.progressPercent} />{next && <button onClick={() => select(next.id)}>Next lesson</button>}</header>
     {course.enrollment.status==="completed"&&<CompletedCourseReview courseId={course.course.id}/>}
     <div className="acLessonGrid"><article className="acLessonMain">
-      {lesson.lessonType === "video" && <InteractiveLesson key={lesson.id} title={lesson.title} courseId={course.course.id} lessonId={lesson.id} base={base} interactions={content?.interactions ?? []} onTimeChange={setSeconds} onSeek={setSeek} seekTo={seek} chapters={chapters} />}
-      {["document", "slides"].includes(lesson.lessonType) && <LessonDocument key={lesson.id} source={`${base}/file`} title={lesson.title} slides={lesson.lessonType === "slides"} />}
+      {!lesson.h5p && lesson.lessonType === "video" && <InteractiveLesson key={lesson.id} title={lesson.title} courseId={course.course.id} lessonId={lesson.id} base={base} interactions={content?.interactions ?? []} onTimeChange={setSeconds} onSeek={setSeek} seekTo={seek} chapters={chapters} />}
+      {!lesson.h5p && ["document", "slides"].includes(lesson.lessonType) && <LessonDocument key={lesson.id} source={`${base}/file`} title={lesson.title} slides={lesson.lessonType === "slides"} />}
       {lesson.lessonType === "infographic" && <LessonImage key={lesson.id} source={`${base}/file`} title={lesson.title} />}
       {lesson.lessonType === "article" && content?.article && <p className="acArticle">{content.article}</p>}
-      {lesson.lessonType === "quiz" && content && <LessonQuiz key={lesson.id} assessment={content.assessment} endpoint={`${base}/content`} onPassed={() => void refresh()} />}
-      <div className="acLessonTitle"><h1>{lesson.title}</h1>{lesson.lessonType !== "quiz" && <button disabled={working || lesson.progress.status === "completed"} onClick={() => void complete()}>{lesson.progress.status === "completed" ? "Completed" : "Mark complete"}</button>}</div>
+      {!lesson.h5p && lesson.lessonType === "quiz" && content && <LessonQuiz key={lesson.id} assessment={content.assessment} endpoint={`${base}/content`} onPassed={() => void refresh()} />}
+      {lesson.h5p && <iframe title="TNGO interactive lesson" src={`${base}/h5p/player`} style={{width:"100%",minHeight:680,border:0}} allow="fullscreen; picture-in-picture" />}
+      <div className="acLessonTitle"><h1>{lesson.title}</h1>{!lesson.h5p && lesson.lessonType !== "quiz" && <button disabled={working || lesson.progress.status === "completed"} onClick={() => void complete()}>{lesson.progress.status === "completed" ? "Completed" : "Mark complete"}</button>}</div>
       {lesson.lessonType === "video" && <div className="acPlayerControls"><button disabled={working} onClick={() => { setTab("My notes"); document.getElementById("lesson-note")?.focus(); }}>Note at {timeLabel(seconds)}</button><button disabled={working} onClick={() => void save("bookmark")}>Bookmark</button></div>}
       <div className="acLessonTabs" role="tablist" aria-label="Lesson details">{tabs.map((name) => <button key={name} role="tab" id={`ac-tab-${name.replaceAll(" ", "-")}`} aria-selected={tab === name} tabIndex={tab === name ? 0 : -1} onKeyDown={(event) => {
         const at = tabs.indexOf(name);
