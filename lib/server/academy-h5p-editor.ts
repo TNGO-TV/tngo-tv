@@ -35,7 +35,7 @@ export function h5pOfflineCatalog(): IKeyValueStorage {
  */
 export async function createAcademyH5pEditor(bucket: R2Bucket, principal: AcademyStudioPrincipal,
   revisionId: string, release: H5pLibraryRelease, save?: { etag: string | null }) {
-  const draft = await authorizeH5pDraft(principal, revisionId);
+  const draft = await authorizeH5pDraft(principal, revisionId, release.id);
   const scope = { organizationId: draft.organization_id, courseId: draft.course_id,
     lessonId: draft.lesson_id, revisionId: draft.id, userId: principal.accountUserId, mainLibrary: draft.main_library };
   const libraryStorage = new H5pR2LibraryStorage(bucket, release);

@@ -38,7 +38,7 @@ test('actual H5P editor constructs and validates metadata in workerd with runtim
     banner: { js: 'import {createRequire} from "node:module"; const require=createRequire("file:///h5p.js");' },
     plugins: [{ name: 'actual-h5p-worker-test', setup(bundle) {
       bundle.onResolve({filter:/^\.\/academy-h5p-drafts$/},args=>args.importer.endsWith('/academy-h5p-editor.ts')?{path:'authorize',namespace:'draft-auth-fixture'}:null);
-      bundle.onLoad({filter:/.*/,namespace:'draft-auth-fixture'},()=>({contents:"export async function authorizeH5pDraft(){return {id:'draft_worker',organization_id:'org_tngo',course_id:'course',lesson_id:'lesson',main_library:'H5P.QuestionSet'};}"}));
+      bundle.onLoad({filter:/.*/,namespace:'draft-auth-fixture'},()=>({contents:"export async function authorizeH5pDraft(){return {id:'draft_worker',organization_id:'org_tngo',course_id:'course',lesson_id:'lesson',release_id:'a'.repeat(64),main_library:'H5P.QuestionSet'};}"}));
       bundle.onResolve({ filter: /^@node-rs\/crc32$|^virtual:tngo-h5p-crc-test$/ }, () => ({ path: 'crc', namespace: 'h5p-crc' }));
       bundle.onLoad({ filter: /.*/, namespace: 'h5p-crc' }, () => ({ contents: h5pCrc32Source, resolveDir: process.cwd(), loader: 'js' }));
       bundle.onResolve({ filter: /.*/ }, args => builtin.has(args.path.replace(/^node:/, '')) ? { path: 'node:' + args.path.replace(/^node:/, ''), external: true } : null);

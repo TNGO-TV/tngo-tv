@@ -32,10 +32,10 @@ export async function fixture(t) {
   const f = await d1Fixture(t);
   const studio = await loadD1Module('lib/server/academy-d1-studio.ts', { ...f.deps, AcademyStudioInputError });
   const drafts = await loadD1Module('lib/server/academy-h5p-drafts.ts', { ...f.deps, ...content, ...temporary, studioScope: studio.studioScope, AcademyStudioInputError });
-  const api = await loadD1Module('lib/server/academy-h5p-editor.ts', { H5PEditor, H5PConfig, ...content, ...attachments, ...atomic, ...temporary, ...libraries, ...permissions, ...drafts });
+  const api = await loadD1Module('lib/server/academy-h5p-editor.ts', { H5PEditor, H5PConfig, AcademyStudioInputError, ...content, ...attachments, ...atomic, ...temporary, ...libraries, ...permissions, ...drafts });
   const ajax = await loadD1Module('lib/server/academy-h5p-ajax.ts', { H5PAjaxEndpoint, AcademyStudioInputError });
   f.raw.exec("UPDATE lessons SET kind='quiz' WHERE id='lesson'");
-  const draft = await drafts.createH5pDraft(principal, 'course', 'lesson');
+  const draft = await drafts.createH5pDraft(principal, 'course', 'lesson', release.id);
   const runtime = new Miniflare({ modules: true, script: 'export default {fetch(){return new Response("fixture");}}', r2Buckets: ['BUCKET'] });
   t.after(() => runtime.dispose());
   const bucket = await runtime.getR2Bucket('BUCKET');

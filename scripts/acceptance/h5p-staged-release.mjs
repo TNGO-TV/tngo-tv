@@ -26,7 +26,7 @@ try {
   class AcademyStudioInputError extends Error {}
   const studio = await loadD1Module('lib/server/academy-d1-studio.ts', { ...f.deps, AcademyStudioInputError });
   const drafts = await loadD1Module('lib/server/academy-h5p-drafts.ts', { ...f.deps, ...content, ...temporary, studioScope: studio.studioScope, AcademyStudioInputError });
-  const { createAcademyH5pEditor } = await loadD1Module('lib/server/academy-h5p-editor.ts', { H5PEditor, H5PConfig, ...content, ...attachments, ...atomic, ...temporary, ...libraries, ...permissions, ...drafts });
+  const { createAcademyH5pEditor } = await loadD1Module('lib/server/academy-h5p-editor.ts', { H5PEditor, H5PConfig, AcademyStudioInputError, ...content, ...attachments, ...atomic, ...temporary, ...libraries, ...permissions, ...drafts });
   // An isolated local R2 binding only. No production identity or credentials.
   const runtime = new Miniflare({ modules: true, script: 'export default {fetch(){return new Response("asset verification");}}', r2Buckets: ['BUCKET'] });
   lifecycle.after(() => runtime.dispose());
@@ -54,7 +54,7 @@ try {
   const results = [];
   for (const kind of ['slides', 'quiz', 'video']) {
     f.raw.prepare("UPDATE lessons SET kind=? WHERE id='lesson'").run(kind);
-    const draft = await drafts.createH5pDraft(principal, 'course', 'lesson');
+    const draft = await drafts.createH5pDraft(principal, 'course', 'lesson', release.id);
     const { editor, user, mainLibrary } = await createAcademyH5pEditor(bucket, principal, draft.id, release);
     const data = await editor.getLibraryData(mainLibrary.machineName, String(mainLibrary.majorVersion), String(mainLibrary.minorVersion), 'en');
     const model = await editor.render('lesson', 'en', user);

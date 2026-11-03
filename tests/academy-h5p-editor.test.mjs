@@ -45,6 +45,17 @@ test('editor construction rechecks membership and rejects absent, ambiguous or n
   await assert.rejects(f.createAcademyH5pEditor(f.bucket, principal, f.draft.id, release));
 });
 
+test('a draft cannot reopen against a different release or an unbound legacy session', async t => {
+  const f = await fixture(t);
+  const different = structuredClone(release);
+  different.id = 'b'.repeat(64);
+  const noReadBucket = { get() { throw new Error('Release mismatch must precede asset reads'); } };
+  await assert.rejects(f.createAcademyH5pEditor(noReadBucket, principal, f.draft.id, different), error => error.status === 409 && error.code === 'ACADEMY_H5P_RELEASE_CHANGED');
+  f.raw.prepare('UPDATE academy_h5p_drafts SET release_id=NULL WHERE id=?').run(f.draft.id);
+  await assert.rejects(f.createAcademyH5pEditor(noReadBucket, principal, f.draft.id, release), error => error.status === 409);
+  assert.equal(f.raw.prepare('SELECT COUNT(*) n FROM lesson_progress').get().n, 0);
+});
+
 test('offline catalog values cannot be mutated or saved into runtime settings', async t => {
   const { h5pOfflineCatalog } = await fixture(t);
   const cache = h5pOfflineCatalog();
