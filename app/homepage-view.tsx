@@ -187,7 +187,8 @@ export function HomepageView({
                   key={label}
                   className="edFlareAction"
                 >
-                  {label}
+                  <span className="edFlareActionTitle">{label}</span>
+                  <TextPlaceholder as="span" text="Label" />
                 </Link>
               ))}
             </div>

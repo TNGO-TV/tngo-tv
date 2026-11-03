@@ -456,3 +456,192 @@
     gap: 20px;
   }
 }
+
+/* Approved Foundation text boxes use explicit line heights, not rounded ratios. */
+.edHome .edLabel {
+  line-height: 16px;
+}
+.edHome > .edSection > h2.edTextPlaceholder {
+  max-width: 900px;
+}
+.edHomeHeroCopy {
+  width: min(820px, calc(100% - 128px));
+}
+.edHomeIntro h2,
+.edHomeApp h2,
+.edHome > .edJoin > h2.edTextPlaceholder {
+  font-weight: 800;
+  line-height: 50px;
+}
+.edHome .edCard h2,
+.edHome #academy .edRowHead h2 {
+  line-height: 29px;
+}
+.edHomeChannels > .edCard,
+.edHomeFormats > .edCard {
+  gap: 14px;
+}
+/* Include the 1.5 px Foundation stroke in layout without integer border rounding. */
+.edHome .edOutline {
+  border: 0;
+  padding: 15.5px 25.5px;
+  box-shadow: inset 0 0 0 1.5px var(--shop-light-border);
+}
+.edHomeChannels .edOutline {
+  padding: 10.5px 17.5px;
+}
+.edHomeHero .edOutline {
+  padding: 14px 24px;
+  box-shadow: none;
+  background: var(--raised);
+  color: var(--text);
+}
+.edHome .edCalendarHome .edEventDetails {
+  padding: 10.5px 17.5px !important;
+}
+.edHome .edEventDetailsPlacecard {
+  height: 39px;
+}
+.edHomeAcademy > .edCard {
+  gap: 10px;
+}
+.edHomeAcademy h3 {
+  line-height: 23px;
+}
+.edHome .edOpportunity {
+  padding-block: 25px;
+}
+/* The master includes the card stroke in vertical layout and offsets its content. */
+.edHome .edOpportunity > * {
+  margin-inline-start: 1px;
+  margin-inline-end: -1px;
+}
+.edHome .edWorkPoints {
+  line-height: 20px;
+}
+.edHome .edRowHead h2 {
+  line-height: 29px;
+}
+.edHome .edRowHead {
+  align-items: center;
+}
+.edHome .edRowHead > a {
+  line-height: 18px;
+  font-weight: 600;
+}
+.edHome .edNewsCard h3 {
+  font-size: 18px;
+  line-height: 23px;
+}
+.edHome .edNewsCard .edMeta {
+  line-height: 20px;
+  font-weight: 500;
+}
+.edHome .edNewsCategory + .edNewsCategory {
+  margin-top: 0;
+}
+@media (min-width: 701px) {
+  .edHome .edNewsLead {
+    grid-template-columns: minmax(0, 859fr) minmax(0, 429fr);
+  }
+  .edHome .edNewsCategory {
+    gap: 32px;
+  }
+  .edHome .edNewsLatest .edNewsCopy {
+    gap: 6px;
+    max-width: 200px;
+  }
+}
+.edHomeApp p.edTextPlaceholder {
+  max-width: 560px;
+}
+.edHomeApp .edFlareAction {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 20px;
+}
+.edHomeApp .edFlareActionTitle {
+  font-size: 18px;
+  line-height: 23px;
+  font-weight: 700;
+}
+.edHomeApp .edFlareAction .edTextPlaceholder {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+@media (min-width: 701px) {
+  .edHome > .edHomeApp {
+    gap: 96px;
+  }
+}
+@media (max-width: 700px) {
+  .edHome .edNewsCategory,
+  .edHome .edNewsLead,
+  .edHome .edNewsLatest {
+    gap: 20px;
+  }
+  .edHome .edNewsLatest .edNewsCopy {
+    gap: 4px;
+  }
+  .edHome .edNewsCategory .edRowHead > div {
+    gap: 20px;
+  }
+  .edHomeApp > div:last-child {
+    display: contents;
+  }
+  .edHomeApp > .edAppScreen {
+    order: 1;
+  }
+  .edHomeApp .edFlareActions {
+    order: 2;
+    gap: 8px;
+  }
+  .edHomeApp .edAppBadges {
+    order: 3;
+  }
+  .edHomeApp .edFlareAction {
+    gap: 4px;
+    padding: 12px 16px;
+  }
+  .edHome > #opportunities > .edGrid {
+    gap: 12px;
+  }
+  .edHomeHeroCopy {
+    width: auto;
+    bottom: 82px;
+    gap: 16px;
+  }
+  .edHomeHeroCopy h2 {
+    line-height: 50px;
+  }
+  .edHomeHeroCopy .edHomeActions {
+    gap: 10px;
+  }
+  .edHomeIntro h2,
+  .edHomeApp h2,
+  .edHome > .edJoin > h2.edTextPlaceholder {
+    font-weight: 700;
+    line-height: 37px;
+  }
+  .edHomeIntro .edButton {
+    order: 1;
+  }
+  .edHomeChannels,
+  .edHomeAcademy {
+    gap: 12px;
+  }
+  .edHomeChannels > .edCard,
+  .edHomeFormats > .edCard {
+    gap: 10px;
+  }
+  .edHomeFormats {
+    gap: 20px;
+  }
+  .edHome .edOpportunity {
+    padding-block: 21px;
+    gap: 14px;
+  }
+}
