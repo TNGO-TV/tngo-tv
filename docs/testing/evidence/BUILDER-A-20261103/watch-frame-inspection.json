@@ -1,0 +1,186 @@
+{
+  "file": "OuJqkqHVlyF6IQvoGm5vuC",
+  "sessionId": "19819e75-5e6c-4b90-a3b7-ca72be85fcab",
+  "provenance": "connected-figma-read-only",
+  "approval": "No approval inferred from reference presence",
+  "frames": [
+    {
+      "id": "82:13101",
+      "name": "Watch — Desktop 1440",
+      "type": "FRAME",
+      "width": 1440,
+      "height": 1807.477783203125,
+      "children": [
+        {
+          "id": "82:13102",
+          "name": "Header / Desktop",
+          "type": "INSTANCE",
+          "width": 1440,
+          "height": 88
+        },
+        {
+          "id": "82:13133",
+          "name": "Content",
+          "type": "FRAME",
+          "width": 1440,
+          "height": 1719.477783203125
+        }
+      ]
+    },
+    {
+      "id": "82:13426",
+      "name": "Watch — TV 1920",
+      "type": "FRAME",
+      "width": 1920,
+      "height": 2218.14453125,
+      "children": [
+        {
+          "id": "82:13427",
+          "name": "Header / Desktop",
+          "type": "INSTANCE",
+          "width": 1920,
+          "height": 88
+        },
+        {
+          "id": "82:13458",
+          "name": "Content",
+          "type": "FRAME",
+          "width": 1920,
+          "height": 2130.14453125
+        }
+      ]
+    },
+    {
+      "id": "82:13581",
+      "name": "Player — Desktop 1440",
+      "type": "FRAME",
+      "width": 1440,
+      "height": 1550,
+      "children": [
+        {
+          "id": "82:13582",
+          "name": "Header / Desktop",
+          "type": "INSTANCE",
+          "width": 1440,
+          "height": 88
+        },
+        {
+          "id": "82:13613",
+          "name": "Content",
+          "type": "FRAME",
+          "width": 1440,
+          "height": 1462
+        }
+      ]
+    },
+    {
+      "id": "82:13791",
+      "name": "Player — TV 1920",
+      "type": "FRAME",
+      "width": 1920,
+      "height": 1910,
+      "children": [
+        {
+          "id": "82:13792",
+          "name": "Header / Desktop",
+          "type": "INSTANCE",
+          "width": 1920,
+          "height": 88
+        },
+        {
+          "id": "82:13823",
+          "name": "Content",
+          "type": "FRAME",
+          "width": 1920,
+          "height": 1822
+        }
+      ]
+    },
+    {
+      "id": "189:9284",
+      "name": "Archive",
+      "type": "SECTION",
+      "width": 2100,
+      "height": 14052,
+      "children": [
+        {
+          "id": "6:148",
+          "name": "Film Player — Laptop 1440 Error",
+          "type": "FRAME",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "6:155",
+          "name": "Watch — Phone 390",
+          "type": "FRAME",
+          "width": 390,
+          "height": 1688
+        },
+        {
+          "id": "6:278",
+          "name": "Watch — Laptop 1440",
+          "type": "FRAME",
+          "width": 1440,
+          "height": 2678
+        },
+        {
+          "id": "6:384",
+          "name": "Watch — TV 1920",
+          "type": "FRAME",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "6:437",
+          "name": "Film Player — Phone 390",
+          "type": "FRAME",
+          "width": 390,
+          "height": 866
+        },
+        {
+          "id": "6:501",
+          "name": "Film Player — Laptop 1440",
+          "type": "FRAME",
+          "width": 1440,
+          "height": 1530
+        },
+        {
+          "id": "6:584",
+          "name": "Film Player — TV 1920",
+          "type": "FRAME",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "6:639",
+          "name": "Film Player — TV 1920 Fullscreen",
+          "type": "FRAME",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "6:651",
+          "name": "Film Player — Phone 390 Fullscreen",
+          "type": "FRAME",
+          "width": 844,
+          "height": 390
+        },
+        {
+          "id": "6:727",
+          "name": "Film Player — Laptop 1440 Fullscreen",
+          "type": "FRAME",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "id": "6:842",
+          "name": "Film Player — Laptop 1440 Loading",
+          "type": "FRAME",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    }
+  ]
+}

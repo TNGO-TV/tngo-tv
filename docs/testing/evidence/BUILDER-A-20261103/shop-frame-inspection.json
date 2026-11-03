@@ -1,0 +1,356 @@
+{
+  "file": "OuJqkqHVlyF6IQvoGm5vuC",
+  "sessionId": "19819e75-5e6c-4b90-a3b7-ca72be85fcab",
+  "provenance": "connected-figma-read-only",
+  "approval": "No owner approval inferred from frame presence",
+  "frames": [
+    {
+      "id": "229:2901",
+      "name": "/shop — Phone 390",
+      "parent": {
+        "id": "229:2900",
+        "name": "FOR OWNER APPROVAL"
+      },
+      "width": 390,
+      "height": 854.5,
+      "children": [
+        {
+          "id": "229:2919",
+          "name": "Header / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 64
+        },
+        {
+          "id": "229:2925",
+          "name": "Content",
+          "type": "FRAME",
+          "x": 0,
+          "y": 64,
+          "width": 390,
+          "height": 714.5
+        },
+        {
+          "id": "243:3351",
+          "name": "Space",
+          "type": "FRAME",
+          "x": 0,
+          "y": 778.5,
+          "width": 390,
+          "height": 1
+        },
+        {
+          "id": "229:2945",
+          "name": "Bottom bar / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 779.5,
+          "width": 390,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "229:2902",
+      "name": "/shop — Desktop 1440",
+      "parent": {
+        "id": "229:2900",
+        "name": "FOR OWNER APPROVAL"
+      },
+      "width": 1440,
+      "height": 900,
+      "children": [
+        {
+          "id": "229:2981",
+          "name": "Header / Desktop",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 88
+        },
+        {
+          "id": "229:3008",
+          "name": "Content",
+          "type": "FRAME",
+          "x": 0,
+          "y": 88,
+          "width": 1440,
+          "height": 667.5
+        }
+      ]
+    },
+    {
+      "id": "229:2903",
+      "name": "/shop — TV 1920",
+      "parent": {
+        "id": "229:2900",
+        "name": "FOR OWNER APPROVAL"
+      },
+      "width": 1920,
+      "height": 1080,
+      "children": [
+        {
+          "id": "229:3049",
+          "name": "Header / TV",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 88
+        },
+        {
+          "id": "229:3076",
+          "name": "Content",
+          "type": "FRAME",
+          "x": 0,
+          "y": 88,
+          "width": 1920,
+          "height": 817.5
+        }
+      ]
+    },
+    {
+      "id": "229:2904",
+      "name": "/shop/[product] — Phone 390",
+      "parent": {
+        "id": "229:2900",
+        "name": "FOR OWNER APPROVAL"
+      },
+      "width": 390,
+      "height": 924.5,
+      "children": [
+        {
+          "id": "229:3117",
+          "name": "Header / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 64
+        },
+        {
+          "id": "229:3123",
+          "name": "Content",
+          "type": "FRAME",
+          "x": 0,
+          "y": 64,
+          "width": 390,
+          "height": 784.5
+        },
+        {
+          "id": "243:3352",
+          "name": "Space",
+          "type": "FRAME",
+          "x": 0,
+          "y": 848.5,
+          "width": 390,
+          "height": 1
+        },
+        {
+          "id": "229:3145",
+          "name": "Bottom bar / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 849.5,
+          "width": 390,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "229:2907",
+      "name": "/shop/cart — Phone 390",
+      "parent": {
+        "id": "229:2900",
+        "name": "FOR OWNER APPROVAL"
+      },
+      "width": 390,
+      "height": 844,
+      "children": [
+        {
+          "id": "229:3279",
+          "name": "Header / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 64
+        },
+        {
+          "id": "229:3285",
+          "name": "Content",
+          "type": "FRAME",
+          "x": 0,
+          "y": 64,
+          "width": 390,
+          "height": 609
+        },
+        {
+          "id": "243:3353",
+          "name": "Space",
+          "type": "FRAME",
+          "x": 0,
+          "y": 673,
+          "width": 390,
+          "height": 95
+        },
+        {
+          "id": "229:3321",
+          "name": "Bottom bar / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 768,
+          "width": 390,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "229:2910",
+      "name": "/shop/orders — Phone 390",
+      "parent": {
+        "id": "229:2900",
+        "name": "FOR OWNER APPROVAL"
+      },
+      "width": 390,
+      "height": 844,
+      "children": [
+        {
+          "id": "229:3483",
+          "name": "Header / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 64
+        },
+        {
+          "id": "229:3489",
+          "name": "Content",
+          "type": "FRAME",
+          "x": 0,
+          "y": 64,
+          "width": 390,
+          "height": 565
+        },
+        {
+          "id": "243:3354",
+          "name": "Space",
+          "type": "FRAME",
+          "x": 0,
+          "y": 629,
+          "width": 390,
+          "height": 139
+        },
+        {
+          "id": "229:3525",
+          "name": "Bottom bar / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 768,
+          "width": 390,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "229:2913",
+      "name": "/shop/orders/[orderId] — Phone 390",
+      "parent": {
+        "id": "229:2900",
+        "name": "FOR OWNER APPROVAL"
+      },
+      "width": 390,
+      "height": 844,
+      "children": [
+        {
+          "id": "229:3687",
+          "name": "Header / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 64
+        },
+        {
+          "id": "229:3693",
+          "name": "Content",
+          "type": "FRAME",
+          "x": 0,
+          "y": 64,
+          "width": 390,
+          "height": 673
+        },
+        {
+          "id": "243:3355",
+          "name": "Space",
+          "type": "FRAME",
+          "x": 0,
+          "y": 737,
+          "width": 390,
+          "height": 31
+        },
+        {
+          "id": "229:3729",
+          "name": "Bottom bar / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 768,
+          "width": 390,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "229:2916",
+      "name": "/account/orders — Phone 390",
+      "parent": {
+        "id": "229:2900",
+        "name": "FOR OWNER APPROVAL"
+      },
+      "width": 390,
+      "height": 844,
+      "children": [
+        {
+          "id": "229:3891",
+          "name": "Header / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 64
+        },
+        {
+          "id": "229:3897",
+          "name": "Content",
+          "type": "FRAME",
+          "x": 0,
+          "y": 64,
+          "width": 390,
+          "height": 565
+        },
+        {
+          "id": "243:3356",
+          "name": "Space",
+          "type": "FRAME",
+          "x": 0,
+          "y": 629,
+          "width": 390,
+          "height": 139
+        },
+        {
+          "id": "229:3933",
+          "name": "Bottom bar / Phone",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 768,
+          "width": 390,
+          "height": 76
+        }
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ const items = [
 ] as const;
 export function HomeBottomNav() {
   return (
-    <nav className="edBottom" aria-label="Phone navigation">
+    <nav className="edBottom" aria-label="Phone navigation" data-figma-phone="78:836">
       {items.map(([name, href, path]) => (
         <Link
           prefetch={false}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { TvFocus } from "../watch/tv-focus";
+import { ResponsiveFigmaNodes } from "../home-sections/responsive-figma-nodes";
 /** The same spatial keyboard navigation as Watch, scoped to these public pages. */
 export function EditorialTvNavigation() {
   useEffect(() => {
@@ -18,5 +19,5 @@ export function EditorialTvNavigation() {
     screen.addEventListener("change", update);
     return () => screen.removeEventListener("change", update);
   }, []);
-  return <TvFocus rootId="ed-surface" />;
+  return <><TvFocus rootId="ed-surface" /><ResponsiveFigmaNodes rootId="ed-surface" /></>;
 }

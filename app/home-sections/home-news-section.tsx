@@ -7,6 +7,7 @@ import {
 } from "../../lib/domain/home-news";
 import { RowHeading } from "../editorial/public-shell";
 import { Placecard, TextPlaceholder } from "./placecard";
+import type { FigmaNodeIds } from "./figma-node";
 
 function StoryTile({
   story,
@@ -85,10 +86,12 @@ export function HomeNewsSection({
   feed,
   title = "News",
   full = false,
+  figma,
 }: {
   feed: HomeNewsFeed;
   title?: string;
   full?: boolean;
+  figma?: FigmaNodeIds;
 }) {
   // News is never hidden (owner, 27 Oct): empty slots keep the Figma tile counts as placeholders.
   const placecards = true;
@@ -98,7 +101,7 @@ export function HomeNewsSection({
   ).filter((c) => placecards || feed.categories[c.id]?.length);
 
   return (
-    <section className="edSection edNews" id="news">
+    <section className="edSection edNews" id="news" data-figma-phone={figma?.[0]} data-figma-desktop={figma?.[1]} data-figma-tv={figma?.[2]}>
       {(placecards || feed.lead) && (
         <>
           <RowHeading title={title} href="/news#feature" />

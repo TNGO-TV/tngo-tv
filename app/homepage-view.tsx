@@ -33,7 +33,7 @@ const channels = [
 const formats = [
   ["films", "Films", "/watch", "film"],
   ["stories", "Stories", "/watch/short-form", "story"],
-  ["flares", "Flares", "/watch?format=flares", "flare"],
+  ["flares", "Flares", "/watch?tab=flares#watch-flares", "flare"],
 ] as const;
 const opportunities = [
   ["brands", "For Brands", "Partner with TNGO", "/advertise"],
@@ -77,15 +77,15 @@ export function HomepageView({
     intro = get("intro"),
     screen = get("app-screen");
   return (
-    <div id="ed-surface">
-      <EditorialHeader active="Home" />
+    <div id="ed-surface" data-figma-phone="78:560" data-figma-desktop="77:457" data-figma-tv="75:4246">
+      <EditorialHeader active="Home" figma={["78:561", "77:458", "116:11872"]} />
       <main
         className="edPage edHome"
         id="top"
         data-preview={preview || undefined}
       >
         <h1 className="edHidden">TNGO TV</h1>
-        <section className="edHomeHero" aria-label="TNGO">
+        <section className="edHomeHero" aria-label="TNGO" data-figma-phone="78:567" data-figma-desktop="77:485" data-figma-tv="116:11899">
           <SlotMedia
             item={hero}
             kind="film"
@@ -96,9 +96,9 @@ export function HomepageView({
             kind="story"
             className="edPhoneHero"
           />
-          <div className="edHomeHeroCopy">
-            {hero?.title ? <h2>{hero.title}</h2> : <><TextPlaceholder as="h2" text="Headline" /><TextPlaceholder text="Label" /></>}
-            <div className="edHomeActions">
+          <div className="edHomeHeroCopy" data-figma-phone="78:569" data-figma-desktop="77:487" data-figma-tv="116:11901">
+            {hero?.title ? <h2>{hero.title}</h2> : <><TextPlaceholder as="h2" text="Headline" figma={["78:570", "77:488", "116:11902"]} /><TextPlaceholder text="Label" figma={["78:571", "77:489", "116:11903"]} /></>}
+            <div className="edHomeActions" data-figma-phone="78:572" data-figma-desktop="77:490" data-figma-tv="116:11904">
               <Link prefetch={false} className="edButton" href="/sign-up">
                 Join TNGO
               </Link>
@@ -112,10 +112,10 @@ export function HomepageView({
             </div>
           </div>
         </section>
-        <section className="edSection edHomeIntro" id="about">
+        <section className="edSection edHomeIntro" id="about" data-figma-phone="78:577" data-figma-desktop="77:495" data-figma-tv="116:11909">
           <div>
-            <span className="edLabel">About TNGO</span>
-            {intro?.title ? <h2>{intro.title}</h2> : <><TextPlaceholder as="h2" text="Headline" /><TextPlaceholder text="Label" /></>}
+            <span className="edLabel" data-figma-phone="78:578" data-figma-desktop="77:498" data-figma-tv="116:11912">About TNGO</span>
+            {intro?.title ? <h2>{intro.title}</h2> : <><TextPlaceholder as="h2" text="Headline" figma={["78:579", "77:499", "116:11913"]} /><TextPlaceholder text="Label" figma={["78:580", "77:500", "116:11914"]} /></>}
             <Link
               prefetch={false}
               className="edButton edOutline"
@@ -124,9 +124,9 @@ export function HomepageView({
               About TNGO
             </Link>
           </div>
-          <SlotMedia item={intro} kind="film" />
+          <SlotMedia item={intro} kind="film" figma={{media: ["78:581", "77:503", "116:11916"], caption: ["78:582", "77:504", "116:11917"], chip: ["80:5891", "80:5757", "116:11918"], chipText: ["I80:5891;80:94", "I80:5757;80:94", "I116:11918;80:94"]}} />
         </section>
-        <section className="edSection" id="channels">
+        <section className="edSection" id="channels" data-figma-phone="78:585" data-figma-desktop="77:505" data-figma-tv="116:11920">
           <span className="edLabel">Channels</span>
           <TextPlaceholder as="h2" text="Headline" />
           <div className="edGrid edHomeChannels">
@@ -149,7 +149,7 @@ export function HomepageView({
             ))}
           </div>
         </section>
-        <section className="edSection" id="how-it-works">
+        <section className="edSection" id="how-it-works" data-figma-phone="78:617" data-figma-desktop="77:537" data-figma-tv="116:11956">
           <span className="edLabel">How it works</span>
           <TextPlaceholder as="h2" text="Headline" />
           <div className="edGrid edHomeFormats">
@@ -170,7 +170,7 @@ export function HomepageView({
             ))}
           </div>
         </section>
-        <section className="edSection edHomeApp" id="flares-app">
+        <section className="edSection edHomeApp" id="flares-app" data-figma-phone="78:635" data-figma-desktop="77:556" data-figma-tv="116:11978">
           <SlotMedia
             item={screen}
             kind="phone"
@@ -183,7 +183,7 @@ export function HomepageView({
               {["Hit", "Miss", "Flip", "Bunker"].map((label) => (
                 <Link
                   prefetch={false}
-                  href="/watch?format=flares"
+                  href="/watch?tab=flares#watch-flares"
                   key={label}
                   className="edFlareAction"
                 >
@@ -211,9 +211,9 @@ export function HomepageView({
             </div>
           </div>
         </section>
-        <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} />
-        <CalendarSection events={events.slice(0, 5)} />
-        <section className="edSection" id="opportunities">
+        <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} figma={["78:661", "77:584", "116:12010"]} />
+        <CalendarSection events={events.slice(0, 5)} figma={["80:5947", "80:5813", "116:12141"]} />
+        <section className="edSection" id="opportunities" data-figma-phone="78:767" data-figma-desktop="77:692" data-figma-tv="116:12207">
           <span className="edLabel">Work with TNGO</span>
           <TextPlaceholder as="h2" text="Headline" />
           <div className="edGrid">
@@ -233,7 +233,7 @@ export function HomepageView({
             ))}
           </div>
         </section>
-        <section className="edSection" id="academy">
+        <section className="edSection" id="academy" data-figma-phone="78:801" data-figma-desktop="77:729" data-figma-tv="116:12247">
           <RowHeading title="Academy" href="/academy" />
           <div className="edGrid edHomeAcademy">
             {academy.map(([id, title]) => (
@@ -256,14 +256,14 @@ export function HomepageView({
             ))}
           </div>
         </section>
-        <section className="edSection edJoin">
+        <section className="edSection edJoin" data-figma-phone="78:830" data-figma-desktop="77:758" data-figma-tv="116:12280">
           <TextPlaceholder as="h2" text="Headline" />
           <Link prefetch={false} className="edButton" href="/sign-up">
             Join TNGO
           </Link>
         </section>
       </main>
-      <EditorialFooter home />
+      <EditorialFooter home figma={["78:834", "77:762", "116:12284"]} />
       <HomeBottomNav />
       <EditorialTvNavigation />
     </div>

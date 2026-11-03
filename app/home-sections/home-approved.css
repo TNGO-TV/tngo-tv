@@ -645,3 +645,84 @@
     gap: 14px;
   }
 }
+/* Match the approved media typography; canonical label content stays in the shared placeholder rules. */
+.edHome [data-placeholder-kind]::before {
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+.edHome [data-placeholder-kind]::after {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.edHome .edNewsLatest [data-placeholder-kind]::before {
+  top: 6px;
+  left: 8px;
+}
+.edHome .edNewsLatest [data-placeholder-kind]::after {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+}
+@media (max-width: 700px) {
+  .edHome .edNewsLatest [data-placeholder-kind]::after {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+  }
+}
+/* Annotated placeholders expose their real caption and chip boxes to layout inspection. */
+.edHome .edPlacecard.hasFigmaNodes::before,
+.edHome .edPlacecard.hasFigmaNodes::after {
+  content: none;
+}
+.edHome .edPlacecardCaption {
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: center;
+}
+.edHome .edPlacecardChip {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--shop-dark-page);
+  color: var(--shop-dark-text);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+.edHome .edPlacecard[data-placeholder-kind="film"] .edPlacecardChip,
+.edHome .edPlacecard[data-placeholder-kind="story"] .edPlacecardChip {
+  background: var(--accent);
+  color: var(--deep);
+}
+.edHome .edPlacecardChipLabel[data-placeholder-kind] {
+  position: static;
+  display: block;
+  overflow: visible;
+}
+.edHome .edPlacecardChipLabel[data-placeholder-kind]::after {
+  content: none;
+}
+.edHome .edPlacecardChipLabel[data-placeholder-kind]::before {
+  position: static;
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}

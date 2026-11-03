@@ -34,7 +34,8 @@
         "Academy",
         "Join",
         "Footer"
-      ]
+      ],
+      "figmaPage": "01 Homepage"
     },
     "/academy": {
       "route": "/academy",
@@ -110,7 +111,16 @@
         }
       ],
       "sections": [],
-      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
+      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma",
+      "designApproval": {
+        "reference": "docs/handoff/decisions.md: 3 November 2026",
+        "explicitlyApprovedFrames": [
+          "132:3930"
+        ],
+        "additionalAcademyFrames": "Approved as drawn when conforming to Figma rules; conformance evidence is separate",
+        "visualAcceptance": "OPEN"
+      },
+      "approvalStatus": "Owner-approved listed frame(s): 132:3930; conforming new Academy frames approved as drawn; visual acceptance OPEN"
     },
     "/academy/courses/[slug]/preview/[lessonId]": {
       "route": "/academy/courses/[slug]/preview/[lessonId]",
@@ -220,7 +230,17 @@
         }
       ],
       "sections": [],
-      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
+      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma",
+      "designApproval": {
+        "reference": "docs/handoff/decisions.md: 3 November 2026",
+        "explicitlyApprovedFrames": [
+          "134:4337",
+          "134:4179"
+        ],
+        "additionalAcademyFrames": "Approved as drawn when conforming to Figma rules; conformance evidence is separate",
+        "visualAcceptance": "OPEN"
+      },
+      "approvalStatus": "Owner-approved listed frame(s): 134:4337, 134:4179; conforming new Academy frames approved as drawn; visual acceptance OPEN"
     },
     "/academy/library": {
       "route": "/academy/library",
@@ -268,7 +288,16 @@
         }
       ],
       "sections": [],
-      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
+      "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma",
+      "designApproval": {
+        "reference": "docs/handoff/decisions.md: 3 November 2026",
+        "explicitlyApprovedFrames": [
+          "183:12799"
+        ],
+        "additionalAcademyFrames": "Approved as drawn when conforming to Figma rules; conformance evidence is separate",
+        "visualAcceptance": "OPEN"
+      },
+      "approvalStatus": "Owner-approved listed frame(s): 183:12799; conforming new Academy frames approved as drawn; visual acceptance OPEN"
     },
     "/academy/skills-and-training": {
       "route": "/academy/skills-and-training",
@@ -412,7 +441,11 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "07 Shop & Account",
+      "sections": [
+        "AccountScreen: account mode"
+      ]
     },
     "/account/advertising": {
       "route": "/account/advertising",
@@ -452,13 +485,22 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "07 Shop & Account"
     },
     "/account/billing": {
       "route": "/account/billing",
       "source": "app/account/billing/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Authentication",
+        "Site header",
+        "Account back link",
+        "Billing history heading",
+        "Course orders (or empty/error status)",
+        "Creator subscription panel"
+      ]
     },
     "/account/bookings": {
       "route": "/account/bookings",
@@ -498,13 +540,21 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "07 Shop & Account"
     },
     "/account/community": {
       "route": "/account/community",
       "source": "app/account/community/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Site header",
+        "Account back link",
+        "Community heading",
+        "Community profile form",
+        "Community verification panel"
+      ]
     },
     "/account/invoices": {
       "route": "/account/invoices",
@@ -544,7 +594,8 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "07 Shop & Account"
     },
     "/account/orders": {
       "route": "/account/orders",
@@ -567,7 +618,19 @@
           "width": 1920
         }
       ],
-      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma",
+      "figmaPage": "07 Shop & Account",
+      "sections": [
+        "Foundations header",
+        "Orders heading",
+        "Shop / Cart / Orders tabs",
+        "Order rows (three placeholders when empty)",
+        "Shop",
+        "More when paginated",
+        "Phone primary navigation"
+      ],
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/shop-frame-inspection.json"
     },
     "/account/settings": {
       "route": "/account/settings",
@@ -607,13 +670,28 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "07 Shop & Account",
+      "sections": [
+        "Invitation shell",
+        "Settings heading",
+        "Settings panel or account-unavailable status"
+      ]
     },
     "/account/templates": {
       "route": "/account/templates",
       "source": "app/account/templates/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Authentication",
+        "Site header",
+        "Account back link",
+        "Workspace heading",
+        "Template navigation",
+        "Template workspace cards",
+        "Private profile footer link"
+      ]
     },
     "/activate": {
       "route": "/activate",
@@ -625,7 +703,50 @@
       "route": "/advertise",
       "source": "app/advertise/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:339",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:352",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:368",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "Age boundary",
+        "Site header",
+        "Advertising enquiry heading",
+        "Enquiry guidance",
+        "Advertising enquiry form",
+        "Home / enquiry / creator links"
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "mappingEvidence": [
+        {
+          "node": "228:339",
+          "name": "Advertise / Phone 390",
+          "page": "FOR OWNER APPROVAL"
+        },
+        {
+          "node": "228:352",
+          "name": "Advertise / Desktop 1440",
+          "page": "FOR OWNER APPROVAL"
+        },
+        {
+          "node": "228:368",
+          "name": "Advertise / TV 1920",
+          "page": "FOR OWNER APPROVAL"
+        }
+      ]
     },
     "/brand-access": {
       "route": "/brand-access",
@@ -649,13 +770,101 @@
       "route": "/brands",
       "source": "app/brands/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "54:53",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "54:2",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "54:99",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "Site header",
+        "Curved carousel \u00b7 4 signed brands",
+        "Brands list",
+        "Brand list logo \u00b7 LOGO \u00b7 3:1 \u00b7 1800\u00d7600",
+        "Brand list logo \u00b7 LOGO \u00b7 3:1 \u00b7 1800\u00d7600",
+        "Brand list logo \u00b7 LOGO \u00b7 3:1 \u00b7 1800\u00d7600",
+        "Brand list logo \u00b7 LOGO \u00b7 3:1 \u00b7 1800\u00d7600"
+      ],
+      "figmaPage": "02 Brand pages",
+      "mappingEvidence": [
+        {
+          "node": "54:53",
+          "name": "Brands opening / Phone",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "54:2",
+          "name": "Brands opening / Desktop",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "54:99",
+          "name": "Brands opening / TV",
+          "page": "02 Brand pages"
+        }
+      ],
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/brand-frame-inspection.json",
+      "approvalStatus": "Owner lists 54:53; device sibling approval not inferred"
     },
     "/brands/[slug]": {
       "route": "/brands/[slug]",
       "source": "app/brands/[slug]/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:306",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:14",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:554",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "02 Brand pages",
+      "mappingEvidence": [
+        {
+          "node": "55:306",
+          "name": "ChannelPage / Phone",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "55:14",
+          "name": "ChannelPage / Desktop",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "55:554",
+          "name": "ChannelPage / TV",
+          "page": "02 Brand pages"
+        }
+      ],
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/brand-frame-inspection.json",
+      "approvalStatus": "Owner lists 55:306; device sibling approval not inferred",
+      "sections": [
+        "Site header",
+        "Channel banner",
+        "Channel identity",
+        "Channel content",
+        "Footer"
+      ]
     },
     "/brands/[slug]/library": {
       "route": "/brands/[slug]/library",
@@ -667,13 +876,60 @@
       "route": "/business-studio",
       "source": "app/business-studio/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Authenticate",
+        "Authorize business channel",
+        "Redirect to /brand-studio?channel=<authorized slug>#content; otherwise 404"
+      ]
     },
     "/businesses/[slug]": {
       "route": "/businesses/[slug]",
       "source": "app/businesses/[slug]/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:492",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:233",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:773",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "02 Brand pages",
+      "mappingEvidence": [
+        {
+          "node": "55:492",
+          "name": "Business channel / Phone",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "55:233",
+          "name": "Business channel / Desktop",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "55:773",
+          "name": "Business channel / TV",
+          "page": "02 Brand pages"
+        }
+      ],
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/brand-frame-inspection.json",
+      "approvalStatus": "Unverified; shared template instance is not approval",
+      "sections": [
+        "Site header",
+        "Channel banner",
+        "Channel content",
+        "Footer"
+      ]
     },
     "/calendar": {
       "route": "/calendar",
@@ -713,7 +969,14 @@
           "page": "05 News"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "05 News",
+      "sections": [
+        "Editorial header",
+        "Sporting calendar (month selector and full list)",
+        "Editorial footer",
+        "TV navigation"
+      ]
     },
     "/calendar/[id]": {
       "route": "/calendar/[id]",
@@ -838,7 +1101,8 @@
         "Related events",
         "Footer"
       ],
-      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory."
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "figmaPage": "05 News"
     },
     "/channel-access": {
       "route": "/channel-access",
@@ -938,7 +1202,8 @@
         "Content"
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
-      "colorScheme": "dark"
+      "colorScheme": "dark",
+      "figmaPage": "09 Studios"
     },
     "/course-studio": {
       "route": "/course-studio",
@@ -1038,7 +1303,12 @@
       "route": "/creator-studio",
       "source": "app/creator-studio/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Authenticate",
+        "Authorize creator channel",
+        "Redirect to /brand-studio?channel=<authorized slug>#content; otherwise 404"
+      ]
     },
     "/creators": {
       "route": "/creators",
@@ -1078,19 +1348,74 @@
           "page": "04 Creator"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "04 Creator",
+      "sections": [
+        "Age boundary",
+        "Site header",
+        "Placeholder hero",
+        "Create heading / Get started",
+        "Your channel / Creator Studio / Payouts",
+        "Films / Stories / Flares",
+        "Phone bottom navigation"
+      ]
     },
     "/creators/[slug]": {
       "route": "/creators/[slug]",
       "source": "app/creators/[slug]/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:430",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:160",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:700",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "02 Brand pages",
+      "mappingEvidence": [
+        {
+          "node": "55:430",
+          "name": "Creator channel / Phone",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "55:160",
+          "name": "Creator channel / Desktop",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "55:700",
+          "name": "Creator channel / TV",
+          "page": "02 Brand pages"
+        }
+      ],
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/brand-frame-inspection.json",
+      "approvalStatus": "Owner lists 55:160; device sibling approval not inferred",
+      "sections": [
+        "Site header",
+        "Channel banner",
+        "Channel content",
+        "Footer"
+      ]
     },
     "/creators/example": {
       "route": "/creators/example",
       "source": "app/creators/example/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Redirect to /creators (legacy placeholder alias)"
+      ]
     },
     "/creators/onboarding": {
       "route": "/creators/onboarding",
@@ -1136,7 +1461,8 @@
           "page": "04 Creator"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "04 Creator"
     },
     "/enquire": {
       "route": "/enquire",
@@ -1148,7 +1474,16 @@
       "route": "/install",
       "source": "app/install/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Home link",
+        "Install heading",
+        "Install controls",
+        "iPhone and iPad instructions",
+        "Android instructions",
+        "Desktop instructions",
+        "Offline and updates"
+      ]
     },
     "/instructors/[slug]": {
       "route": "/instructors/[slug]",
@@ -1194,7 +1529,8 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "figmaPage": "07 Shop & Account"
     },
     "/invite": {
       "route": "/invite",
@@ -1212,7 +1548,46 @@
       "route": "/legal",
       "source": "app/legal/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:159",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:175",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:191",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "Policies heading",
+        "Policy links"
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "mappingEvidence": [
+        {
+          "node": "228:159",
+          "name": "Legal / Phone 390",
+          "page": "FOR OWNER APPROVAL"
+        },
+        {
+          "node": "228:175",
+          "name": "Legal / Desktop 1440",
+          "page": "FOR OWNER APPROVAL"
+        },
+        {
+          "node": "228:191",
+          "name": "Legal / TV 1920",
+          "page": "FOR OWNER APPROVAL"
+        }
+      ]
     },
     "/legal/[policy]": {
       "route": "/legal/[policy]",
@@ -1224,13 +1599,59 @@
       "route": "/manufacturers",
       "source": "app/manufacturers/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Redirect to /brands (compatibility alias)"
+      ]
     },
     "/manufacturers/[slug]": {
       "route": "/manufacturers/[slug]",
       "source": "app/manufacturers/[slug]/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:306",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:14",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "55:554",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "02 Brand pages",
+      "mappingEvidence": [
+        {
+          "node": "55:306",
+          "name": "ChannelPage / Phone",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "55:14",
+          "name": "ChannelPage / Desktop",
+          "page": "02 Brand pages"
+        },
+        {
+          "node": "55:554",
+          "name": "ChannelPage / TV",
+          "page": "02 Brand pages"
+        }
+      ],
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/brand-frame-inspection.json",
+      "approvalStatus": "Owner lists 55:306; device sibling approval not inferred",
+      "sections": [
+        "Site header",
+        "Channel banner",
+        "Channel identity",
+        "Channel content",
+        "Footer"
+      ]
     },
     "/manufacturers/[slug]/library": {
       "route": "/manufacturers/[slug]/library",
@@ -1248,7 +1669,49 @@
       "route": "/news",
       "source": "app/news/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "50:146",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "50:97",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "75:4779",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "News section tabs",
+        "News index sections",
+        "Sporting calendar",
+        "Editorial footer"
+      ],
+      "figmaPage": "05 News",
+      "mappingEvidence": [
+        {
+          "node": "50:146",
+          "name": "News / light / Phone 390 / review",
+          "page": "05 News"
+        },
+        {
+          "node": "50:97",
+          "name": "News / light / Desktop 1440 / review",
+          "page": "05 News"
+        },
+        {
+          "node": "75:4779",
+          "name": "News / light / TV 1920 / review",
+          "page": "05 News"
+        }
+      ],
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/news-frame-inspection.json",
+      "approvalStatus": "Unverified; reference presence is not owner approval"
     },
     "/news/[slug]": {
       "route": "/news/[slug]",
@@ -1260,13 +1723,99 @@
       "route": "/search",
       "source": "app/search/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:225",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:233",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:241",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "Foundations site header",
+        "Age boundary",
+        "Search application",
+        "TV focus navigation"
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "mappingEvidence": [
+        {
+          "node": "228:225",
+          "name": "Search / Phone 390",
+          "page": "FOR OWNER APPROVAL"
+        },
+        {
+          "node": "228:233",
+          "name": "Search / Desktop 1440",
+          "page": "FOR OWNER APPROVAL"
+        },
+        {
+          "node": "228:241",
+          "name": "Search / TV 1920",
+          "page": "FOR OWNER APPROVAL"
+        }
+      ]
     },
     "/shooting-sports": {
       "route": "/shooting-sports",
       "source": "app/shooting-sports/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:384",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:397",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "228:413",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "Age boundary",
+        "Site header",
+        "Sports photo hero",
+        "Section navigation",
+        "Programming",
+        "Competitors / clubs / organisers",
+        "Brand partners",
+        "Watch / Academy links"
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "mappingEvidence": [
+        {
+          "node": "228:384",
+          "name": "Shooting sports / Phone 390",
+          "page": "FOR OWNER APPROVAL"
+        },
+        {
+          "node": "228:397",
+          "name": "Shooting sports / Desktop 1440",
+          "page": "FOR OWNER APPROVAL"
+        },
+        {
+          "node": "228:413",
+          "name": "Shooting sports / TV 1920",
+          "page": "FOR OWNER APPROVAL"
+        }
+      ]
     },
     "/shop": {
       "route": "/shop",
@@ -1289,7 +1838,18 @@
           "width": 1920
         }
       ],
-      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma",
+      "figmaPage": "07 Shop & Account",
+      "sections": [
+        "Foundations header",
+        "Shop heading",
+        "Shop / Cart / Orders tabs",
+        "Product grid (minimum four slots)",
+        "More when paginated",
+        "Phone primary navigation"
+      ],
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/shop-frame-inspection.json"
     },
     "/shop/[product]": {
       "route": "/shop/[product]",
@@ -1312,7 +1872,18 @@
           "width": 1920
         }
       ],
-      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma",
+      "figmaPage": "07 Shop & Account",
+      "sections": [
+        "Foundations header",
+        "Product title",
+        "Shop / Cart / Orders tabs",
+        "Product media / title / price",
+        "Add to cart",
+        "Phone primary navigation"
+      ],
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/shop-frame-inspection.json"
     },
     "/shop/cart": {
       "route": "/shop/cart",
@@ -1335,7 +1906,19 @@
           "width": 1920
         }
       ],
-      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma",
+      "figmaPage": "07 Shop & Account",
+      "sections": [
+        "Foundations header",
+        "Cart heading",
+        "Shop / Cart / Orders tabs",
+        "Cart rows (three placeholders when empty)",
+        "Total",
+        "Checkout",
+        "Phone primary navigation"
+      ],
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/shop-frame-inspection.json"
     },
     "/shop/orders": {
       "route": "/shop/orders",
@@ -1358,7 +1941,19 @@
           "width": 1920
         }
       ],
-      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma",
+      "figmaPage": "07 Shop & Account",
+      "sections": [
+        "Foundations header",
+        "Orders heading",
+        "Shop / Cart / Orders tabs",
+        "Order rows (three placeholders when empty)",
+        "Shop",
+        "More when paginated",
+        "Phone primary navigation"
+      ],
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/shop-frame-inspection.json"
     },
     "/shop/orders/[orderId]": {
       "route": "/shop/orders/[orderId]",
@@ -1381,7 +1976,19 @@
           "width": 1920
         }
       ],
-      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma"
+      "mappingEvidence": "docs/handoff/BUILDER-A-SHOP-READY.md; verified in connected Figma",
+      "figmaPage": "07 Shop & Account",
+      "sections": [
+        "Foundations header",
+        "Order heading",
+        "Shop / Cart / Orders tabs",
+        "Order item rows (three placeholders when empty)",
+        "Status / Total / Refunded",
+        "Checkout or Shop",
+        "Phone primary navigation"
+      ],
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/shop-frame-inspection.json"
     },
     "/sign-in": {
       "route": "/sign-in",
@@ -1462,11 +2069,10 @@
         }
       ],
       "sections": [
-        "Header / Desktop",
-        "Content",
-        "Space"
+        "AccountScreen: sign-in with validated return destination"
       ],
-      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory."
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "figmaPage": "08 Sign in & Onboarding"
     },
     "/sign-up": {
       "route": "/sign-up",
@@ -1547,11 +2153,10 @@
         }
       ],
       "sections": [
-        "Header / Desktop",
-        "Content",
-        "Space"
+        "AccountScreen: sign-up with validated return destination"
       ],
-      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory."
+      "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
+      "figmaPage": "08 Sign in & Onboarding"
     },
     "/social/[[...path]]": {
       "route": "/social/[[...path]]",
@@ -1669,7 +2274,8 @@
         "Content"
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
-      "colorScheme": "dark"
+      "colorScheme": "dark",
+      "figmaPage": "09 Studios"
     },
     "/studio/brand-access": {
       "route": "/studio/brand-access",
@@ -1805,7 +2411,8 @@
         "Content"
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
-      "colorScheme": "dark"
+      "colorScheme": "dark",
+      "figmaPage": "09 Studios"
     },
     "/studio/feedback": {
       "route": "/studio/feedback",
@@ -1943,7 +2550,8 @@
         "Content"
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
-      "colorScheme": "dark"
+      "colorScheme": "dark",
+      "figmaPage": "09 Studios"
     },
     "/studio/migration": {
       "route": "/studio/migration",
@@ -2057,7 +2665,8 @@
         "Content"
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
-      "colorScheme": "dark"
+      "colorScheme": "dark",
+      "figmaPage": "09 Studios"
     },
     "/studio/social-moderation": {
       "route": "/studio/social-moderation",
@@ -2081,25 +2690,109 @@
       "route": "/viewers/[slug]",
       "source": "app/viewers/[slug]/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [],
+      "sections": [
+        "Intentional 404: personal profiles are private; retain security boundary"
+      ]
     },
     "/watch": {
       "route": "/watch",
       "source": "app/watch/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "82:13101",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "82:13426",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "Watch shell",
+        "Age boundary",
+        "Watch heading",
+        "Films / Stories / Flares tabs",
+        "Continue watching",
+        "Films",
+        "Stories",
+        "Flares"
+      ],
+      "figmaPage": "06 Watch & Player",
+      "mappingEvidence": [
+        {
+          "node": "82:13101",
+          "name": "Watch \u2014 Desktop 1440",
+          "page": "06 Watch & Player"
+        },
+        {
+          "node": "82:13426",
+          "name": "Watch \u2014 TV 1920",
+          "page": "06 Watch & Player"
+        }
+      ],
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/watch-frame-inspection.json",
+      "approvalStatus": "Unverified; reference presence is not owner approval",
+      "mappingBlocker": "Current phone frame missing. Archived phone 6:155 not substituted."
     },
     "/watch/films/[itemId]": {
       "route": "/watch/films/[itemId]",
       "source": "app/watch/films/[itemId]/page.tsx",
       "approval": null,
-      "frames": []
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "82:13581",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "82:13791",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "06 Watch & Player",
+      "mappingEvidence": [
+        {
+          "node": "82:13581",
+          "name": "Player \u2014 Desktop 1440",
+          "page": "06 Watch & Player"
+        },
+        {
+          "node": "82:13791",
+          "name": "Player \u2014 TV 1920",
+          "page": "06 Watch & Player"
+        }
+      ],
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/watch-frame-inspection.json",
+      "approvalStatus": "Unverified; reference presence is not owner approval",
+      "mappingBlocker": "Current phone frame missing. Archived phone 6:437 not substituted."
     },
     "/watch/short-form": {
       "route": "/watch/short-form",
       "source": "app/watch/short-form/page.tsx",
       "approval": null,
       "frames": []
+    }
+  },
+  "approvalPolicies": {
+    "academy": {
+      "reference": "docs/handoff/decisions.md: 3 November 2026",
+      "approvedFrames": [
+        "132:3930",
+        "134:4179",
+        "134:4337",
+        "136:4451",
+        "138:4347",
+        "183:12799",
+        "157:*"
+      ],
+      "newFrames": "New Academy and H5P frames following Figma rules are approved as drawn; record conformance evidence separately",
+      "visualAcceptance": "Separate zero-difference check required; design approval is not visual acceptance",
+      "releaseBinding": "RESOLVED: b08d1713 and migration journal 87c193bd; complete verification evidence in docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json"
     }
   }
 }

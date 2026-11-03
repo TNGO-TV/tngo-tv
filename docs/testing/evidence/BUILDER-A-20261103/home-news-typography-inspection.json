@@ -1,0 +1,960 @@
+{
+  "file": "OuJqkqHVlyF6IQvoGm5vuC",
+  "sessionId": "19819e75-5e6c-4b90-a3b7-ca72be85fcab",
+  "frame": "77:457",
+  "provenance": "connected-figma-read-only",
+  "nodes": [
+    {
+      "id": "I77:593;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 373.5,
+      "y": 231.59376525878906,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:593;60:33",
+        "name": "Media",
+        "width": 859,
+        "height": 483.1875305175781,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:593;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:593;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "77:601",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 32,
+      "y": 73,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "77:600",
+        "name": "Media slot",
+        "width": 176,
+        "height": 99,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I80:5779;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "80:5779",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "77:607",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 32,
+      "y": 72.999755859375,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "77:606",
+        "name": "Media slot",
+        "width": 176,
+        "height": 99,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I80:5781;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "80:5781",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "77:613",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 32,
+      "y": 73,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "77:612",
+        "name": "Media slot",
+        "width": 176,
+        "height": 99,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I80:5783;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "80:5783",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "77:619",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 32,
+      "y": 73,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "77:618",
+        "name": "Media slot",
+        "width": 176,
+        "height": 99,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I80:5785;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "80:5785",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:631;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:631;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:631;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:631;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:636;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:636;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:636;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:636;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:641;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:641;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:641;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:641;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:654;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:654;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:654;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:654;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:659;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:659;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:659;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:659;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:664;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:664;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:664;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:664;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:677;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:677;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:677;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:677;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:682;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:682;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:682;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:682;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    },
+    {
+      "id": "I77:687;60:34",
+      "text": "16:9 · 1920×1080",
+      "fontSize": 14,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 139.9999976158142
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "x": 154.6666717529297,
+      "y": 108.5,
+      "width": 112,
+      "height": 20,
+      "parent": {
+        "id": "I77:687;60:33",
+        "name": "Media",
+        "width": 421.3333435058594,
+        "height": 237,
+        "paddingLeft": 0,
+        "paddingRight": 0,
+        "paddingTop": 0,
+        "paddingBottom": 0
+      }
+    },
+    {
+      "id": "I77:687;80:102;80:96",
+      "text": "IMAGE",
+      "fontSize": 12,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "lineHeight": {
+        "unit": "PERCENT",
+        "value": 129.99999523162842
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 1.2000000476837158
+      },
+      "x": 10,
+      "y": 5,
+      "width": 44,
+      "height": 16,
+      "parent": {
+        "id": "I77:687;80:102",
+        "name": "Slot type",
+        "width": 64,
+        "height": 26,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 5,
+        "paddingBottom": 5
+      }
+    }
+  ]
+}

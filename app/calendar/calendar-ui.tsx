@@ -3,6 +3,7 @@ import { CalendarMonthFocus } from "./month-focus";
 import { eventHasImage, type CalendarEvent } from "../../lib/domain/calendar";
 import { RowHeading } from "../editorial/public-shell";
 import { Placecard, TextPlaceholder } from "../home-sections/placecard";
+import type { FigmaNodeIds } from "../home-sections/figma-node";
 import "./calendar.css";
 
 const EMPTY_EVENT_ROWS = 8;
@@ -42,10 +43,12 @@ export function CalendarSection({
   events,
   full = false,
   month,
+  figma,
 }: {
   events: readonly CalendarEvent[];
   full?: boolean;
   month?: string;
+  figma?: FigmaNodeIds;
 }) {
   const keepStructure = true;
   const feature = events.find(eventHasImage),
@@ -53,7 +56,7 @@ export function CalendarSection({
   const showFeaturePlacecard = keepStructure && !feature;
   const showEventPlacecards = keepStructure && events.length === 0;
   return (
-    <section className={`edSection edCalendar${full ? "" : " edCalendarHome"}`} id="sporting-calendar">
+    <section className={`edSection edCalendar${full ? "" : " edCalendarHome"}`} id="sporting-calendar" data-figma-phone={figma?.[0]} data-figma-desktop={figma?.[1]} data-figma-tv={figma?.[2]}>
       {full ? (
         <>
           <Link prefetch={false} href="/calendar">
