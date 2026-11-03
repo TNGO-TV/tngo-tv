@@ -9,7 +9,9 @@
     "tests": 1856,
     "failures": 0,
     "skipped": 0,
-    "log": "cloud-verify.log"
+    "log": "cloud-verify.log",
+    "rawLogSha256": "b63171c16265ef5a2a0832a0aaba51884a9ddc937378a31a90fd6cb3754662ec",
+    "logFormatting": "Trailing whitespace removed; original retained in ignored runtime log"
   },
   "homepage": {
     "route": "/",
@@ -70,5 +72,6 @@
   },
   "thresholds": "Unchanged; exact geometry and pixelmatch threshold 0, includeAA true",
   "existingTests": "Unchanged",
-  "h5pCheckpoint": "4549c9816e6cc828234dd37d908c07d8a8d96d0d"
+  "h5pCheckpoint": "4549c9816e6cc828234dd37d908c07d8a8d96d0d",
+  "homepageSourceCheckpoint": "95c788c77df0b74fea27e2be848774356c9170fd"
 }
