@@ -111,6 +111,6 @@ Figma page names come from `frame-inventory.json` and `remaining-page-inventory.
 | `/studio/templates` | `app/studio/templates/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/tv` | `app/tv/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/viewers/[slug]` | `app/viewers/[slug]/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Intentional 404: personal profiles are private; retain security boundary |
-| `/watch` | `app/watch/page.tsx` | 06 Watch & Player | Unmapped / 82:13101 / 82:13426 | Unverified; reference presence is not owner approval | Watch shell → Age boundary → Watch heading → Films / Stories / Flares tabs → Continue watching → Films → Stories → Flares |
+| `/watch` | `app/watch/page.tsx` | 06 Watch & Player | 288:524 / 82:13101 / 82:13426 | Phone candidate FOR OWNER APPROVAL; visual acceptance OPEN | Watch shell → Age boundary → Watch heading → Films / Stories / Flares tabs → Continue watching → Films → Stories → Flares |
 | `/watch/films/[itemId]` | `app/watch/films/[itemId]/page.tsx` | 06 Watch & Player | Unmapped / 82:13581 / 82:13791 | Unverified; reference presence is not owner approval | Pending inspection |
 | `/watch/short-form` | `app/watch/short-form/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |

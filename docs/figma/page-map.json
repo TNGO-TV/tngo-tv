@@ -2702,6 +2702,11 @@
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "288:524",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
           "node": "82:13101",
           "width": 1440
         },
@@ -2724,6 +2729,11 @@
       "figmaPage": "06 Watch & Player",
       "mappingEvidence": [
         {
+          "node": "288:524",
+          "name": "/watch \u2014 Phone 390 \u00b7 current candidate",
+          "page": "06 Watch & Player / FOR OWNER APPROVAL"
+        },
+        {
           "node": "82:13101",
           "name": "Watch \u2014 Desktop 1440",
           "page": "06 Watch & Player"
@@ -2734,9 +2744,12 @@
           "page": "06 Watch & Player"
         }
       ],
-      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/watch-frame-inspection.json",
-      "approvalStatus": "Unverified; reference presence is not owner approval",
-      "mappingBlocker": "Current phone frame missing. Archived phone 6:155 not substituted."
+      "frameInspectionEvidence": [
+        "docs/testing/evidence/BUILDER-A-20261103/watch-frame-inspection.json",
+        "docs/testing/evidence/BUILDER-A-20261103/watch-phone-candidate.json"
+      ],
+      "approvalStatus": "Phone candidate FOR OWNER APPROVAL; no new design or visual approval inferred",
+      "mappingBlocker": "New phone candidate 288:524 is FOR OWNER APPROVAL; approval and strict visual acceptance remain open. Archived phone 6:155 was preserved."
     },
     "/watch/films/[itemId]": {
       "route": "/watch/films/[itemId]",

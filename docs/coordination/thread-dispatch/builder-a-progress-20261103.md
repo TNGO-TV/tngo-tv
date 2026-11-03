@@ -63,3 +63,11 @@ Owner's 3 November Academy approval clarification is preserved in the page-map `
 ## Local checkpoint ready for serial build/visual slot
 
 Focused tests: 48 PASS. Typecheck: PASS. Scoped lint: zero errors, five existing image warnings plus one notice that CSS is outside ESLint configuration. Evidence manifest and source hashes: `docs/testing/evidence/BUILDER-A-20261103/verification.json`. A will commit only its listed source, mapping and evidence files. Production build/full suite and strict Figma for this source remain pending. No integration push/deployment. A continues implementation after this checkpoint; every A requirement remains OPEN.
+
+
+**Exact source checkpoint: `92070236`** (25 A-owned files only). Full verification/build/browser slot still requested from Command; do not treat the checkpoint as A completion. Focused tests, typecheck and lint ran serially; no build/browser command was launched by A. Shared Command docs committed concurrently as `0519447d` were preserved. Git's missing author identity was handled with per-command existing Codex identity, without changing global/repository Git configuration.
+
+
+## Additive missing Watch phone design
+
+Created candidate `288:524` (390×1990.597...) in section `288:523` FOR OWNER APPROVAL on 06 Watch & Player. Existing/current desktop and TV plus Archive were preserved. Built only from permitted local 60:2 instances and TNGO styles/variables; no published TNGO library or Code Connect file was available. Full-width 350px tiles maintain 16:9 / 9:16 / 4:5 with canonical captions and tags. Phone header/bottom bar are device-native; Watch is active. Editable validation: 27 instances, 28 styled Plus Jakarta Sans text nodes, no scaled instances, only the existing TNGO wordmark has an image fill. Composition screenshot inspected with no clipping/overlap or half tiles. Evidence `watch-phone-candidate.json` and `watch-phone-candidate.png` in A evidence folder. Map now associates the phone candidate but keeps approval null and acceptance OPEN. No Watch application source was changed to follow this unapproved candidate.
