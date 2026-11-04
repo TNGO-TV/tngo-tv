@@ -269,3 +269,23 @@ test("homepage CalendarSection is never hidden: empty keeps its labeled placehol
   assert.match(html, /data-placeholder-kind="image"/);
   assert.match(html, />Title</);
 });
+
+test("empty homepage calendar links advance consecutive months across month ends and years", async () => {
+  for (const [now, expected] of [
+    ["2026-01-31T23:30:00Z", ["2026-01", "2026-02", "2026-03"]],
+    ["2028-01-31T12:00:00Z", ["2028-01", "2028-02", "2028-03"]],
+    ["2026-12-31T23:30:00Z", ["2026-12", "2027-01", "2027-02"]],
+  ]) {
+    class CalendarDate extends Date {
+      constructor(...args) { super(...(args.length ? args : [now])); }
+    }
+    const { CalendarSection: MonthEndCalendar } = await load("app/calendar/calendar-ui.tsx", {
+      ...placecard, ...calendarDomain, RowHeading,
+      Date: CalendarDate, CalendarMonthFocus: () => null,
+      Link: ({ children, ...props }) => React.createElement("a", props, children),
+    });
+    const html = render(React.createElement(MonthEndCalendar, { events: [] }));
+    const destinations = [...html.matchAll(/href="\/calendar\?month=(\d{4}-\d{2})"/g)].map(match => match[1]);
+    assert.deepEqual(destinations, expected, now);
+  }
+});

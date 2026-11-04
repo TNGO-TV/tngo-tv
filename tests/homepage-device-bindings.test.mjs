@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+import {load} from './helpers/studios-fixture.mjs';
+
+const media = await load('lib/domain/home-editorial.ts');
+const news = await load('lib/domain/home-news.ts');
+async function homepageBindings(clock = Date) {
+  const source = await readFile(new URL('../app/homepage-view.tsx', import.meta.url), 'utf8');
+  const ast = ts.createSourceFile('homepage-view.tsx', source, ts.ScriptTarget.Latest, true);
+  const body = ast.statements.filter(node => !ts.isImportDeclaration(node)).map(node => node.getFullText(ast)).join('\n');
+  const key = '__home_bindings_' + crypto.randomUUID().replaceAll('-', '');
+  globalThis[key] = {...media, ...news, Date: clock};
+  const js = ts.transpileModule(`const {visibleHomeMedia,emptyHomeNewsFeed,Date}=globalThis[${JSON.stringify(key)}];\n${body}\nexport const sourceLayouts=layouts;`, {
+    fileName: 'homepage-view.tsx', compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React},
+  }).outputText;
+  try { return await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64')); }
+  finally { delete globalThis[key]; }
+}
+
+test('published News binds every lead, side and category card in all actual device layouts', async () => {
+  const {homeBindings, sourceLayouts} = await homepageBindings();
+  const story = id => ({slug: id, headline: `Published ${id}`, date: '2026-11-03', image: `/news/${id}.webp`, alt: `News ${id}`, href: `/news/${id}`});
+  const feed = news.emptyHomeNewsFeed();
+  feed.lead = story('lead');
+  feed.side = Array.from({length: 4}, (_, index) => story(`side-${index}`));
+  for (const category of ['sport', 'brand-spotlight', 'industry-watch']) feed.categories[category] = Array.from({length: 3}, (_, index) => story(`${category}-${index}`));
+  const stories = [feed.lead, ...feed.side, ...feed.categories.sport, ...feed.categories['brand-spotlight'], ...feed.categories['industry-watch']];
+  for (const [device, layout] of Object.entries(sourceLayouts)) {
+    const bound = [...homeBindings(layout.nodes, [], feed).values()];
+    for (const item of stories) {
+      assert.ok(bound.some(value => value.href === item.href), `${device}: missing link ${item.slug}`);
+      assert.ok(bound.some(value => value.text === item.headline), `${device}: missing title ${item.slug}`);
+      assert.ok(bound.some(value => value.media?.image === item.image), `${device}: missing image ${item.slug}`);
+    }
+    assert.equal([...homeBindings(layout.nodes, [], news.emptyHomeNewsFeed()).values()].filter(value => value.media?.slot === 'news').length, 0, `${device}: empty feed must retain placeholders`);
+  }
+});
+
+test('homepage month links remain consecutive at month ends and across year boundaries', async () => {
+  for (const [now, expected] of [
+    ['2026-01-31T23:30:00Z', ['2026-01', '2026-02', '2026-03']],
+    ['2028-01-31T12:00:00Z', ['2028-01', '2028-02', '2028-03']],
+    ['2026-12-31T23:30:00Z', ['2026-12', '2027-01', '2027-02']],
+  ]) {
+    class CalendarDate extends Date { constructor(...args) { super(...(args.length ? args : [now])); } }
+    const {homeBindings, sourceLayouts} = await homepageBindings(CalendarDate);
+    for (const [device, layout] of Object.entries(sourceLayouts)) {
+      const months = [...homeBindings(layout.nodes, []).values()].map(value => value.href).filter(href => href?.startsWith('/calendar?month=')).map(href => href.split('=')[1]);
+      assert.deepEqual(months, expected, `${device}: ${now}`);
+    }
+  }
+});

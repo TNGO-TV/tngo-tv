@@ -1,0 +1,32 @@
+{
+  "validatedSource": "9038cffea7f9abb7f2837192d482252b72f32758",
+  "status": "PASS",
+  "runtime": "Node.js 22.23.4 Linux VPS",
+  "typecheck": "PASS",
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "tests": {
+    "passed": 1859,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "focusedTests": 13,
+  "rawLogSha256": "7d8209620f043248547cdba7db6cceccc541ad7ca29bc8730930665fadf015b3",
+  "sourceSha256": {
+    "app/homepage-view.tsx": "42605d3935cf63845862c50e99f4dff754f6ff5ca960e40c0562c24578d0a885",
+    "app/calendar/calendar-ui.tsx": "0222779267601588bd63cc8b3aa5ed88d2530532d0dda4db493cb1f496818196",
+    "tests/homepage-device-bindings.test.mjs": "70dd04545d9ce6081555712ebc647681d8ed6bbfc54a4c4afe7aca7495840561",
+    "tests/news-pages.test.mjs": "0b9fd66b6022f6d2db8135148c623a7b6699dc53f0ac5b8d84448c2936bd4c68"
+  },
+  "featureBranch": "claude/run2-figma",
+  "pushedSource": "9038cffea7f9abb7f2837192d482252b72f32758",
+  "integration": false,
+  "deployment": false,
+  "visualAcceptance": "OPEN; no new visual result claimed by this functional binding checkpoint",
+  "changes": [
+    "Published lead, side and category News projected into actual phone/Desktop/TV layout nodes",
+    "Consecutive empty Calendar month destinations at month ends and year boundaries in both homepage and shared Calendar UI"
+  ]
+}

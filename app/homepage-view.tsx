@@ -1535,11 +1535,11 @@ export function homeBindings(nodes: HomeContentNode[], media: readonly HomeMedia
   if (newsSection) for (const node of descendants(newsSection)) {
     const chain = ancestors(node);
     let story;
-    if (node.name === 'Feature') story = feed.lead;
-    if (node.name === 'Item' && chain.some(parent => parent.name.startsWith('Latest'))) story = feed.side[kids(byId.get(node.parent!)!).filter(child => child.name === 'Item').indexOf(node)];
+    if (node.name === 'Feature' || (node.name === 'Tile' && node.parent === newsSection.id)) story = feed.lead;
+    if (node.name === 'Item' && (node.parent === newsSection.id || chain.some(parent => parent.name.startsWith('Latest')))) story = feed.side[kids(byId.get(node.parent!)!).filter(child => child.name === 'Item').indexOf(node)];
     if (node.name === 'Tile') {
-      const row = chain.find(parent => / row$/.test(parent.name));
-      const category = row?.name.replace(/ row$/, '').toLowerCase().replaceAll(' ', '-') as keyof HomeNewsFeed['categories'];
+      const row = chain.find(parent => / row$| · swipe →$/.test(parent.name));
+      const category = row?.name.replace(/ row$| · swipe →$/, '').toLowerCase().replaceAll(' ', '-') as keyof HomeNewsFeed['categories'];
       if (row && feed.categories[category]) story = feed.categories[category][kids(row).filter(child => child.name === 'Tile').indexOf(node)];
     }
     if (!story) continue;
@@ -1556,7 +1556,7 @@ export function homeBindings(nodes: HomeContentNode[], media: readonly HomeMedia
   if (monthStrip) kids(monthStrip).forEach((tab, index) => {
     const label = descendants(tab).find(child => child.text === 'Month' || child.text === 'All');
     if (!label) return;
-    const date = new Date();date.setUTCMonth(date.getUTCMonth() + index);
+    const date = new Date();date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth() + index);
     const month = months[index] ?? date.toISOString().slice(0, 7);
     result.set(tab.id, { href: label.text === 'All' ? '/calendar' : `/calendar?month=${month}` });
     if (label.text !== 'All' && events.length && months[index]) result.set(label.id, { text: new Date(month + '-01T12:00:00Z').toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }) });
