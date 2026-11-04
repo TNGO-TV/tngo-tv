@@ -25,6 +25,7 @@ export async function d1LessonRoute(request:Request,context:LessonRouteContext,k
   const userId=auth?.principal?.accountUserId??'';
   const lesson=access?.raw??(await authorizeD1Lesson(courseId,lessonId,userId)).lesson;
   if(kind==='file'){
+   if(lesson.h5p_enabled&&!new URL(request.url).searchParams.has('resource'))return academyFailure('Use the reviewed interactive lesson.',409);
    const resource=new URL(request.url).searchParams.get('resource');
    const file=resource?await getD1().prepare('SELECT file_key,content_type,title FROM lesson_resources WHERE id=? AND lesson_id=?').bind(resource,lessonId).first<{file_key:string;content_type:string;title:string}>():{file_key:lesson.file_key,content_type:lesson.kind==='download'?'application/octet-stream':'application/pdf',title:lesson.title};
    if(!file?.file_key)return academyFailure();const object=await env.BUCKET.get(file.file_key);if(!object)return academyFailure();

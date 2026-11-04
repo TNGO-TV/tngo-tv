@@ -211,7 +211,7 @@
     "/academy/learn/[courseId]": {
       "route": "/academy/learn/[courseId]",
       "source": "app/academy/learn/[courseId]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/decisions.md: owner-approved Academy learner frames; direct owner confirmation, 3 November 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1208,8 +1208,31 @@
     "/course-studio": {
       "route": "/course-studio",
       "source": "app/course-studio/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "docs/figma/academy-editor-reference-inventory.json: owner approval, 3 November 2026",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "270:1742",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "138:4347",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "270:2060",
+          "width": 1920
+        }
+      ],
+      "sections": [
+        "Top bar",
+        "Main",
+        "Builders"
+      ],
+      "colorScheme": "dark",
+      "mappingStatus": "Approved interactive-video editor references; authenticated selected-course/state capture and strict visual acceptance remain open."
     },
     "/course-studio/bookings": {
       "route": "/course-studio/bookings",

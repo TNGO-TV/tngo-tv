@@ -25,6 +25,11 @@ export function sites(): Plugin {
       root = config.root;
     },
     async closeBundle() {
+      // Pinned installed player assets are packaged with the existing site.
+      const playerDirectory = resolve(root, 'dist/client/tngo-h5p/standalone');
+      await mkdir(playerDirectory, { recursive: true });
+      await cp(resolve(root, 'node_modules/h5p-standalone/dist'), playerDirectory, { recursive: true });
+      await cp(resolve(root, 'node_modules/hls.js/dist/hls.min.js'), resolve(root, 'dist/client/tngo-h5p/hls.min.js'));
       const outputDirectory = resolve(root, "dist", ".openai");
       const hostingConfig = resolve(root, ".openai", "hosting.json");
       const drizzleSource = resolve(root, "drizzle");

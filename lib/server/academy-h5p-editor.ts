@@ -70,7 +70,7 @@ export async function createAcademyH5pEditor(bucket: R2Bucket, principal: Academ
     const performSave = editor.saveOrUpdateContentReturnMetaData.bind(editor);
     editor.saveOrUpdateContentReturnMetaData = async (...args: Parameters<typeof performSave>) => {
       try {
-        const verifyAttachments = await inspectH5pSaveAttachments(editor, scope.lessonId, args[1], args[4]);
+        const verifyAttachments = await inspectH5pSaveAttachments(editor, scope.lessonId, args[1], args[4], draft.muxReady ? new Set([`https://tngo.tv/api/academy/h5p-video/${scope.lessonId}`]) : new Set());
         const result = await performSave(...args);
         await verifyAttachments();
         return result;
@@ -78,5 +78,8 @@ export async function createAcademyH5pEditor(bucket: R2Bucket, principal: Academ
     };
   }
   return { editor, user, lessonId: scope.lessonId, mainLibrary: main[0], manifestKey: contentStorage.prefix + 'manifest.json',
-    commit: contentStorage instanceof H5pAtomicContentStorage ? () => contentStorage.commit() : undefined };
+    commit: contentStorage instanceof H5pAtomicContentStorage ? async () => {
+      await authorizeH5pDraft(principal, revisionId, release.id);
+      return contentStorage.commit();
+    } : undefined };
 }

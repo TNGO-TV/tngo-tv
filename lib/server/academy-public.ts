@@ -39,6 +39,7 @@ export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
       title: string;
       description: string;
       lessonType: string;
+      h5p?: boolean;
       durationMs: number | null;
       previewAvailable: boolean;
       isIntro?: boolean;
