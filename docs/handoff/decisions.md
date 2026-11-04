@@ -1,5 +1,19 @@
 # TNGO decisions log
 
+## 4 November 2026 (owner, build and ship)
+
+Direct owner instruction verified in independent review chat `01a1a2dc-5354-7792-939a-d9334fa10d2f`, turn `01a1a5b1-cd0b-7ac1-b0c4-de46c4d7bef9`. The owner explicitly requested distribution to all threads. This mode supersedes earlier conflicting checker and visual merge gates.
+
+- Keep the approved checker policy: geometry rounds to 1/64 px; anti-aliasing differences are excluded.
+- Builders push each checkpoint to their feature branch whenever `cloud-verify` passes.
+- Review merges qualified checkpoints into `claude/integrate-lanes-20261009` within the hour: passing `cloud-verify`, no secrets/live Stripe/workflow changes, additive migrations, and affected pages loading on `tngo.tv` without errors.
+- Figma differences do not block merges. Log them and continue fixing them. Design approval, visual results, source verification and deployment remain separate records.
+- Revert only if `tngo.tv` breaks.
+- B priority: H5P authoring and learner completion in a real browser, only gradable question types shown, scores authoritative in D1, signed Mux playback.
+- A priority: Figma improvements page by page; Homepage, Academy, Shop, account pages, then Studio. Coordinate Academy changes with B.
+- Review owns the single merge/deploy queue and checks `tngo.tv` after each deployment. Command avoids duplicate integration pushes.
+- One short status line per merge; full report at the end of each day. No questions or approval requests.
+
 ## 3 November 2026 (owner, reaffirmed in Command)
 
 **Academy design approval and acceptance**

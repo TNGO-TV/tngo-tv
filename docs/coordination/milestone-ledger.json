@@ -2347,5 +2347,29 @@
     "restoreVerification": "PASS",
     "productionLiveDataIncluded": false,
     "releaseBackupComplete": false
+  },
+  "workingMode": {
+    "date": "2026-11-04",
+    "source": "docs/handoff/decisions.md: 4 November 2026 owner build-and-ship mode",
+    "ownerEvidence": {
+      "threadId": "01a1a2dc-5354-7792-939a-d9334fa10d2f",
+      "turnId": "01a1a5b1-cd0b-7ac1-b0c4-de46c4d7bef9"
+    },
+    "checkpointPushGate": "cloud-verify PASS",
+    "visualDifferencesBlockMerge": false,
+    "checker": {
+      "geometryRounding": "1/64 px",
+      "includeAntialiasingDifferences": false
+    },
+    "mergeOwner": "01a1a2dc-5354-7792-939a-d9334fa10d2f",
+    "mergeTarget": "claude/integrate-lanes-20261009",
+    "mergeGates": [
+      "cloud-verify PASS",
+      "No secrets/live Stripe/workflow changes",
+      "Additive migrations",
+      "Affected pages load on tngo.tv without errors"
+    ],
+    "revertPolicy": "Only if tngo.tv breaks",
+    "reportPolicy": "One short status per merge; full end-of-day report"
   }
 }
