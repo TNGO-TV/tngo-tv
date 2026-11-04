@@ -81,6 +81,7 @@ export function CalendarSection({
                 { length: 3 },
                 (_, i) => {
                   const d = new Date();
+                  d.setUTCDate(1);
                   d.setUTCMonth(d.getUTCMonth() + i);
                   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
                 },
