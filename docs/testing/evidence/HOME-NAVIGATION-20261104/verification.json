@@ -1,0 +1,31 @@
+{
+  "validatedSource": "4bbcf4ba2cd4695e72bf8803678f272060b07090",
+  "status": "PASS",
+  "runtime": "Node.js 22.23.4 Linux VPS",
+  "typecheck": "PASS",
+  "lint": "PASS (existing warnings; zero errors)",
+  "productionBuild": "PASS",
+  "tests": {
+    "passed": 1860,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "focusedTests": 14,
+  "rawLogSha256": "386e94107e6cc5180dc9f25399c050c03038ff284a7191c9fba540ac1ec7f892",
+  "sourceSha256": {
+    "app/homepage-view.tsx": "1f3bc55ab40938db2bec479ff434011f5a8a701991a1fbe3501327aafffe8f2d",
+    "tests/homepage-device-bindings.test.mjs": "bf921498f60620dbe38f837ec82284535168b9e7e9c76f0f921b574d1fad3834"
+  },
+  "featureBranch": "claude/run2-figma",
+  "pushed": true,
+  "integration": false,
+  "deployment": false,
+  "visualAcceptance": "OPEN; no new visual result claimed by this navigation checkpoint",
+  "changes": [
+    "Restore four Channel Explore links on each device",
+    "Restore Hit/Miss/Flip/Bunker explanatory links to Flares",
+    "Preserve News More links to their corresponding category anchors"
+  ]
+}
