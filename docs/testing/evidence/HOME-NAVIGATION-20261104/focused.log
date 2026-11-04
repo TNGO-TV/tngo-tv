@@ -1,0 +1,101 @@
+TAP version 13
+# (node:74308) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: published News binds every lead, side and category card in all actual device layouts
+ok 1 - published News binds every lead, side and category card in all actual device layouts
+  ---
+  duration_ms: 436.993605
+  type: 'test'
+  ...
+# Subtest: homepage month links remain consecutive at month ends and across year boundaries
+ok 2 - homepage month links remain consecutive at month ends and across year boundaries
+  ---
+  duration_ms: 953.969151
+  type: 'test'
+  ...
+# Subtest: empty homepage Explore and News More controls keep their actual destinations on every device
+ok 3 - empty homepage Explore and News More controls keep their actual destinations on every device
+  ---
+  duration_ms: 279.419664
+  type: 'test'
+  ...
+# (node:74365) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Received `false` for a non-boolean attribute `prefetch`.
+# If you want to write it to the DOM, pass a string instead: prefetch="false" or prefetch={value.toString()}.
+# If you used to conditionally omit it with prefetch={condition && value}, pass prefetch={condition ? value : undefined} instead.
+# Subtest: empty News is never hidden: every Figma slot shows its labeled placeholder
+ok 4 - empty News is never hidden: every Figma slot shows its labeled placeholder
+  ---
+  duration_ms: 15.845413
+  type: 'test'
+  ...
+# Subtest: News feature has four distinct latest stories; rows follow Sport, Spotlight, Industry order and More destinations
+ok 5 - News feature has four distinct latest stories; rows follow Sport, Spotlight, Industry order and More destinations
+  ---
+  duration_ms: 28.183609
+  type: 'test'
+  ...
+# Subtest: Article renders date, body formatting and only real related cards
+ok 6 - Article renders date, body formatting and only real related cards
+  ---
+  duration_ms: 4.137632
+  type: 'test'
+  ...
+# Subtest: Spotlight starts with approved review player and links to its shooting day and brand channel
+ok 7 - Spotlight starts with approved review player and links to its shooting day and brand channel
+  ---
+  duration_ms: 1.90776
+  type: 'test'
+  ...
+# Subtest: Photo standard rejects every ratio that would require cropping or letterboxing
+ok 8 - Photo standard rejects every ratio that would require cropping or letterboxing
+  ---
+  duration_ms: 0.309421
+  type: 'test'
+  ...
+# Subtest: nonconforming published photos stay out of tiles and structured data
+ok 9 - nonconforming published photos stay out of tiles and structured data
+  ---
+  duration_ms: 0.606884
+  type: 'test'
+  ...
+# Subtest: native phone gutters and full tile swipe use Foundations typography and two-line titles
+ok 10 - native phone gutters and full tile swipe use Foundations typography and two-line titles
+  ---
+  duration_ms: 17.07474
+  type: 'test'
+  ...
+# Subtest: /news empty feed keeps Figma placecard structure and ShotBonus on Sport
+ok 11 - /news empty feed keeps Figma placecard structure and ShotBonus on Sport
+  ---
+  duration_ms: 6.272572
+  type: 'test'
+  ...
+# Subtest: /calendar empty with placecards keeps feature slot and eight event rows
+ok 12 - /calendar empty with placecards keeps feature slot and eight event rows
+  ---
+  duration_ms: 6.740875
+  type: 'test'
+  ...
+# Subtest: homepage CalendarSection is never hidden: empty keeps its labeled placeholders
+ok 13 - homepage CalendarSection is never hidden: empty keeps its labeled placeholders
+  ---
+  duration_ms: 3.226897
+  type: 'test'
+  ...
+# Subtest: empty homepage calendar links advance consecutive months across month ends and years
+ok 14 - empty homepage calendar links advance consecutive months across month ends and years
+  ---
+  duration_ms: 82.423714
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3403.915394
