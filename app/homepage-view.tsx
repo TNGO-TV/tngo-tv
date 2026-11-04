@@ -1673,7 +1673,7 @@ function ApprovedHomepage({ media = [], news, events = [] }: { media?: readonly 
     const fontSize = style.fontSize ?? 16;
     const lineHeight = style.lineHeight?.unit === 'PERCENT' ? fontSize * style.lineHeight.value! / 100 : style.lineHeight?.value ?? fontSize * 1.26;
     const baseline = Math.round(lineHeight / 2 + fontSize * (1.038 - 0.222) / 2);
-    const text = style.type === 'TEXT' ? node.text?.includes('▶') ? <svg className="homeExactGlyphText" role="img" aria-label="Video"><text x="0" y={baseline} fill="currentColor">{textContent}</text></svg> : <span className="homeExactText" style={{ top: baseline }}>{textContent}</span> : textContent;
+    const text = style.type === 'TEXT' ? footer ? <div className="homeExactFooterText">{textContent}</div> : node.text?.includes('▶') ? <svg className="homeExactGlyphText" role="img" aria-label="Video"><text x="0" y={baseline} fill="currentColor">{textContent}</text></svg> : <span className="homeExactText" style={{ top: baseline }}>{textContent}</span> : textContent;
     const content = <>
       {source && <img className="homeExactAsset" src={source} alt={node.name === 'TNGO wordmark' ? 'TNGO' : ''} />}
       {published ? <div className="homePublishedMedia">{published.muxPlaybackId ? <FilmPlayer title={published.title || 'TNGO'} src={`https://stream.mux.com/${published.muxPlaybackId}.m3u8`} poster={published.image || undefined} /> : <img src={published.image!} alt={published.alt} />}</div> : text}
