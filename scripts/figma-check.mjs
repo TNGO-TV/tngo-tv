@@ -19,7 +19,7 @@ const all = args.length === 1 && args[0] === '--all';
 const output = path.join(root, 'artifacts/figma-check');
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-const report = { status: 'BLOCKED', sourceSha: null, pages: [], errors: [], setup: {} };
+const report = { rules: { geometryGrid: '1/64px; round Figma values, exact actual equality', pixelThreshold: 0, includeAA: false }, status: 'BLOCKED', sourceSha: null, pages: [], errors: [], setup: {} };
 let browser, server, state;
 let selected = [];
 async function api(endpoint) {
@@ -204,7 +204,7 @@ try {
           return result;
         }
         const diff = new PNG({ width, height });
-        const pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, { threshold: 0, includeAA: true });
+        const pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, { threshold: 0, includeAA: false });
         const dimensionsDiffer = expected.width !== built.width || expected.height !== built.height || expected.width !== viewport.width || expected.height !== viewport.height;
         await writeFile(path.join(directory, 'diff.png'), PNG.sync.write(diff));
         const result = { figmaVersion: reference.version, reference: reference.reference, page: name, route: mapping.route, frame, ageConfirmation, differences, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], sectionLayout, fonts: fontResult.fonts, artifacts: path.relative(root, directory) };

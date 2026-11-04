@@ -63,7 +63,7 @@ const layouts = {
       {"type":"TEXT","strokeWeight":1,"strokeAlign":"OUTSIDE","opacity":1,"fontSize":12,"fontName":{"family":"Plus Jakarta Sans","style":"Bold","variationSettings":{"wght":700}},"fontWeight":700,"lineHeight":{"unit":"PERCENT","value":129.99999523162842},"letterSpacing":{"unit":"PIXELS","value":1.2000000476837158},"textAlignHorizontal":"LEFT","textAlignVertical":"TOP","fills":[{"type":"SOLID","color":{"r":0.47843137383461,"g":0.5137255191802979,"b":0.48235294222831726},"opacity":1}],"strokes":[]},
       {"type":"TEXT","strokeWeight":1,"strokeAlign":"OUTSIDE","opacity":1,"fontSize":15,"fontName":{"family":"Plus Jakarta Sans","style":"SemiBold","variationSettings":{"wght":600}},"fontWeight":600,"lineHeight":{"unit":"PERCENT","value":120.00000476837158},"letterSpacing":{"unit":"PIXELS","value":0},"textAlignHorizontal":"LEFT","textAlignVertical":"TOP","fills":[{"type":"SOLID","color":{"r":0.29411765933036804,"g":0.32549020648002625,"b":0.2980392277240753},"opacity":1}],"strokes":[]},
       {"type":"FRAME","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":12,"opacity":1,"clipsContent":true,"fills":[{"type":"SOLID","color":{"r":0.886274516582489,"g":0.8980392217636108,"b":0.8666666746139526},"opacity":1}],"strokes":[]},
-      {"type":"FRAME","strokeAlign":"INSIDE","cornerRadius":0,"opacity":1,"clipsContent":true,"fills":[],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
+      {"type":"FRAME","strokeBottomWeight":1,"strokeAlign":"INSIDE","cornerRadius":0,"opacity":1,"clipsContent":true,"fills":[],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"FRAME","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":12,"opacity":1,"clipsContent":true,"fills":[{"type":"SOLID","color":{"r":1,"g":1,"b":1},"opacity":1}],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"FRAME","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":18,"opacity":1,"clipsContent":true,"fills":[{"type":"SOLID","color":{"r":1,"g":1,"b":1},"opacity":1}],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"TEXT","strokeWeight":1,"strokeAlign":"OUTSIDE","opacity":1,"fontSize":14,"fontName":{"family":"Plus Jakarta Sans","style":"Medium","variationSettings":{"wght":500}},"fontWeight":500,"lineHeight":{"unit":"PERCENT","value":139.9999976158142},"letterSpacing":{"unit":"PIXELS","value":0},"textAlignHorizontal":"LEFT","textAlignVertical":"TOP","fills":[{"type":"SOLID","color":{"r":0.04313725605607033,"g":0.05098039284348488,"b":0.0470588244497776},"opacity":1}],"strokes":[]},
@@ -559,7 +559,7 @@ const layouts = {
       {"type":"RECTANGLE","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":2,"opacity":1,"fills":[{"type":"SOLID","color":{"r":0.772549033164978,"g":0.8549019694328308,"b":0.125490203499794},"opacity":1}],"strokes":[]},
       {"type":"TEXT","strokeWeight":1,"strokeAlign":"OUTSIDE","opacity":1,"fontSize":15,"fontName":{"family":"Plus Jakarta Sans","style":"SemiBold","variationSettings":{"wght":600}},"fontWeight":600,"lineHeight":{"unit":"PERCENT","value":120.00000476837158},"letterSpacing":{"unit":"PIXELS","value":0},"textAlignHorizontal":"LEFT","textAlignVertical":"TOP","fills":[{"type":"SOLID","color":{"r":0.29411765933036804,"g":0.32549020648002625,"b":0.2980392277240753},"opacity":1}],"strokes":[]},
       {"type":"RECTANGLE","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":2,"opacity":1,"fills":[],"strokes":[]},
-      {"type":"FRAME","strokeAlign":"INSIDE","cornerRadius":0,"opacity":1,"clipsContent":true,"fills":[],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
+      {"type":"FRAME","strokeBottomWeight":1,"strokeAlign":"INSIDE","cornerRadius":0,"opacity":1,"clipsContent":true,"fills":[],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"FRAME","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":12,"opacity":1,"clipsContent":true,"fills":[{"type":"SOLID","color":{"r":1,"g":1,"b":1},"opacity":1}],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"FRAME","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":16,"opacity":1,"clipsContent":true,"fills":[{"type":"SOLID","color":{"r":1,"g":1,"b":1},"opacity":1}],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"TEXT","strokeWeight":1,"strokeAlign":"OUTSIDE","opacity":1,"fontSize":14,"fontName":{"family":"Plus Jakarta Sans","style":"Medium","variationSettings":{"wght":500}},"fontWeight":500,"lineHeight":{"unit":"PERCENT","value":139.9999976158142},"letterSpacing":{"unit":"PIXELS","value":0},"textAlignHorizontal":"LEFT","textAlignVertical":"TOP","fills":[{"type":"SOLID","color":{"r":0.04313725605607033,"g":0.05098039284348488,"b":0.0470588244497776},"opacity":1}],"strokes":[]},
@@ -1042,7 +1042,7 @@ const layouts = {
       {"type":"TEXT","strokeWeight":1,"strokeAlign":"OUTSIDE","opacity":1,"fontSize":12,"fontName":{"family":"Plus Jakarta Sans","style":"Bold","variationSettings":{"wght":700}},"fontWeight":700,"lineHeight":{"unit":"PERCENT","value":129.99999523162842},"letterSpacing":{"unit":"PIXELS","value":1.2000000476837158},"textAlignHorizontal":"LEFT","textAlignVertical":"TOP","fills":[{"type":"SOLID","color":{"r":0.47843137383461,"g":0.5137255191802979,"b":0.48235294222831726},"opacity":1}],"strokes":[]},
       {"type":"TEXT","strokeWeight":1,"strokeAlign":"OUTSIDE","opacity":1,"fontSize":15,"fontName":{"family":"Plus Jakarta Sans","style":"SemiBold","variationSettings":{"wght":600}},"fontWeight":600,"lineHeight":{"unit":"PERCENT","value":120.00000476837158},"letterSpacing":{"unit":"PIXELS","value":0},"textAlignHorizontal":"LEFT","textAlignVertical":"TOP","fills":[{"type":"SOLID","color":{"r":0.29411765933036804,"g":0.32549020648002625,"b":0.2980392277240753},"opacity":1}],"strokes":[]},
       {"type":"FRAME","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":12,"opacity":1,"clipsContent":true,"fills":[{"type":"SOLID","color":{"r":0.886274516582489,"g":0.8980392217636108,"b":0.8666666746139526},"opacity":1}],"strokes":[]},
-      {"type":"FRAME","strokeAlign":"INSIDE","cornerRadius":0,"opacity":1,"clipsContent":true,"fills":[],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
+      {"type":"FRAME","strokeBottomWeight":1,"strokeAlign":"INSIDE","cornerRadius":0,"opacity":1,"clipsContent":true,"fills":[],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"FRAME","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":12,"opacity":1,"clipsContent":true,"fills":[{"type":"SOLID","color":{"r":1,"g":1,"b":1},"opacity":1}],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"FRAME","strokeWeight":1,"strokeAlign":"INSIDE","cornerRadius":18,"opacity":1,"clipsContent":true,"fills":[{"type":"SOLID","color":{"r":1,"g":1,"b":1},"opacity":1}],"strokes":[{"type":"SOLID","color":{"r":0.8470588326454163,"g":0.8627451062202454,"b":0.8235294222831726},"opacity":1}]},
       {"type":"TEXT","strokeWeight":1,"strokeAlign":"OUTSIDE","opacity":1,"fontSize":14,"fontName":{"family":"Plus Jakarta Sans","style":"Medium","variationSettings":{"wght":500}},"fontWeight":500,"lineHeight":{"unit":"PERCENT","value":139.9999976158142},"letterSpacing":{"unit":"PIXELS","value":0},"textAlignHorizontal":"LEFT","textAlignVertical":"TOP","fills":[{"type":"SOLID","color":{"r":0.04313725605607033,"g":0.05098039284348488,"b":0.0470588244497776},"opacity":1}],"strokes":[]},
@@ -1587,7 +1587,7 @@ export function homeBindings(nodes: HomeContentNode[], media: readonly HomeMedia
 
 type Paint = { type: string; color?: { r: number; g: number; b: number }; opacity?: number };
 type TextMeasure = { unit: string; value?: number };
-type FrameStyle = { type: string; fills: Paint[]; strokes: Paint[]; strokeWeight?: number; cornerRadius?: number; opacity?: number; clipsContent?: boolean; fontSize?: number; fontWeight?: number; lineHeight?: TextMeasure; letterSpacing?: TextMeasure; textAlignHorizontal?: string };
+type FrameStyle = { type: string; fills: Paint[]; strokes: Paint[]; strokeWeight?: number; strokeBottomWeight?: number; cornerRadius?: number; opacity?: number; clipsContent?: boolean; fontSize?: number; fontWeight?: number; lineHeight?: TextMeasure; letterSpacing?: TextMeasure; textAlignHorizontal?: string };
 type LayoutNode = { id: string; parent: string | null; visible: boolean; box: number[] | null; style: number; text: string | null; name: string; textCase?: string };
 type Layout = { id: string; styles: FrameStyle[]; nodes: LayoutNode[] };
 type Device = 'phone' | 'desktop' | 'tv';
@@ -1603,15 +1603,16 @@ function paint(value?: Paint) {
   return `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${value.opacity ?? 1})`;
 }
 function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: FrameStyle): CSSProperties {
-  const [x, y, width, height] = node.box!;
+  const grid = (value: number) => Math.round(value * 64) / 64;
+  const [x, y, width, height] = node.box!.map(grid);
   const text = style.type === 'TEXT';
   return {
-    position: parent ? 'absolute' : 'relative', left: parent ? 0 : undefined, top: parent ? 0 : undefined, transform: parent ? `translate(${x - parent.box![0]}px, ${y - parent.box![1]}px)` : undefined,
+    position: parent ? 'absolute' : 'relative', left: parent ? 0 : undefined, top: parent ? 0 : undefined, transform: parent ? `translate(${x - grid(parent.box![0])}px, ${y - grid(parent.box![1])}px)` : undefined,
     width, height, margin: 0, padding: 0, border: 0, boxSizing: 'border-box',
     backgroundColor: text ? undefined : paint(style.fills[0]), color: text ? paint(style.fills[0]) : undefined,
     borderRadius: style.cornerRadius, opacity: style.opacity,
     overflow: style.clipsContent ? 'hidden' : undefined, overflowX: node.name.includes('swipe') ? 'auto' : undefined,
-    boxShadow: style.strokes.length ? `inset 0 0 0 ${style.strokeWeight}px ${paint(style.strokes[0])}` : undefined,
+    boxShadow: style.strokes.length ? style.strokeBottomWeight ? `inset 0 -${style.strokeBottomWeight}px 0 ${paint(style.strokes[0])}` : `inset 0 0 0 ${style.strokeWeight}px ${paint(style.strokes[0])}` : undefined,
     fontFamily: '"Plus Jakarta Sans", sans-serif', fontWeight: style.fontWeight, fontSize: style.fontSize,
     lineHeight: style.lineHeight?.unit === 'PERCENT' ? `${style.lineHeight.value! / 100}` : style.lineHeight?.unit === 'PIXELS' ? `${style.lineHeight.value}px` : undefined,
     textTransform: node.textCase === 'UPPER' ? 'uppercase' : node.textCase === 'LOWER' ? 'lowercase' : node.textCase === 'TITLE' ? 'capitalize' : undefined,
@@ -1657,7 +1658,14 @@ function ApprovedHomepage({ media = [], news, events = [] }: { media?: readonly 
     const kind = node.name === 'App screen' ? 'app-screen' : sectionId === 'opportunities' || parent?.name === 'Flares' ? 'flare' : parent?.name === 'Stories' ? 'story' : 'film';
     const footer = node.text?.startsWith('Terms · Privacy · Contact');
     const Heading = section.name.startsWith('1 ·') ? 'h1' : 'h2';
-    const text = footer ? <><Link href="/legal/terms">Terms</Link>{' · '}<Link href="/legal/privacy">Privacy</Link>{' · '}<Link href="/advertise">Contact</Link>{' · © TNGO'}</> : node.text === 'Headline' ? <Heading className="edTextPlaceholder" data-placeholder={binding?.text ? undefined : 'text'}>{binding?.text ?? node.text}</Heading> : binding?.text ?? node.text;
+    const textContent = footer ? <><Link href="/legal/terms">Terms</Link>{' · '}<Link href="/legal/privacy">Privacy</Link>{' · '}<Link href="/advertise">Contact</Link>{' · © TNGO'}</> : node.text === 'Headline' ? <Heading className="edTextPlaceholder" data-placeholder={binding?.text ? undefined : 'text'}>{binding?.text ?? node.text}</Heading> : binding?.text ?? node.text;
+    // Figma rounds the local baseline, whereas CSS line boxes round font
+    // ascent and descent independently. Use the bundled font's hhea metrics
+    // (1038 / -222 units per 1000 em) to preserve the approved text baseline.
+    const fontSize = style.fontSize ?? 16;
+    const lineHeight = style.lineHeight?.unit === 'PERCENT' ? fontSize * style.lineHeight.value! / 100 : style.lineHeight?.value ?? fontSize * 1.26;
+    const baseline = Math.round(lineHeight / 2 + fontSize * (1.038 - 0.222) / 2);
+    const text = style.type === 'TEXT' ? node.text?.includes('▶') ? <svg className="homeExactGlyphText" role="img" aria-label="Video"><text x="0" y={baseline} fill="currentColor">{textContent}</text></svg> : <span className="homeExactText" style={{ top: baseline }}>{textContent}</span> : textContent;
     const content = <>
       {source && <img className="homeExactAsset" src={source} alt={node.name === 'TNGO wordmark' ? 'TNGO' : ''} />}
       {published ? <div className="homePublishedMedia">{published.muxPlaybackId ? <FilmPlayer title={published.title || 'TNGO'} src={`https://stream.mux.com/${published.muxPlaybackId}.m3u8`} poster={published.image || undefined} /> : <img src={published.image!} alt={published.alt} />}</div> : text}

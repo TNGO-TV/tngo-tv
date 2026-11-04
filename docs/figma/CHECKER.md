@@ -8,9 +8,9 @@ Run `npm run build`, then `FIGMA_TOKEN=… npm run figma:check -- --page <route>
 {"route":"/concrete-local-route","approval":"owner approval reference","frames":[{"file":"fileKey","node":"1:2","width":390},{"file":"fileKey","node":"1:3","width":1440},{"file":"fileKey","node":"1:4","width":1920}]}
 ```
 
-The checker exports fresh PNGs at 1× through Figma REST using FIGMA_TOKEN, or loads connected-tool exports as documented below. It records visible nodes relative to the root frame, including the root. Builders must put `data-figma-node="<id>"` on each corresponding element. Missing, duplicate and unknown node IDs fail. Coordinates use document-space CSS pixels, including fractions; no tolerance or rounding is applied. Hidden Figma subtrees are excluded. Figma vector subnodes therefore also need matching DOM/SVG elements.
+The checker exports fresh PNGs at 1× through Figma REST using FIGMA_TOKEN, or loads connected-tool exports as documented below. It records visible nodes relative to the root frame, including the root. Builders must put `data-figma-node="<id>"` on each corresponding element. Missing, duplicate and unknown node IDs fail. Coordinates use document-space CSS pixels. Figma values are rounded to Chromium’s 1/64 px layout grid; browser values must then equal them exactly, with no tolerance. Hidden Figma subtrees are excluded. Figma vector subnodes therefore also need matching DOM/SVG elements.
 
-Chromium uses DPR 1, the frame width and height, reduced motion, and waits for fonts and images. Fonts are loaded by the application; the checker never injects styles or substitutes fonts. It requires Plus Jakarta Sans to be loaded. Full-page captures cannot pass if the image dimensions differ. Pixelmatch uses threshold 0 and includes antialiased pixels. The output contains expected.png, actual.png, diff.png, nodes.json and report.json for each viewport, plus an overall report and server log.
+Chromium uses DPR 1, the frame width and height, reduced motion, and waits for fonts and images. Fonts are loaded by the application; the checker never injects styles or substitutes fonts. It requires Plus Jakarta Sans to be loaded. Full-page captures cannot pass if the image dimensions differ. Pixelmatch uses threshold 0 with `includeAA: false`, excluding anti-aliasing-only differences as instructed by the owner on 3 November. The output contains expected.png, actual.png, diff.png, nodes.json and report.json for each viewport, plus an overall report and server log.
 
 Missing mappings, approval, credentials, exports, fonts, server readiness or failed navigation produce BLOCKED and exit 1. They never produce an approval or fabricated pixel results. A measured difference produces FAILED FIGMA CHECK and exit 1. Only all three widths with zero geometry and pixel differences produce PASS.
 
@@ -18,7 +18,7 @@ Review builder PRs at their exact head commit with the independently built check
 
 The inventory remains incomplete. Unmapped or unapproved routes produce BLOCKED, never PASS. Current work uses builder branches and milestone review; historical PR administration below is context, not an instruction to delete shared branches.
 
-Fractional Figma node coordinates are preserved exactly. Browser viewport and PNG dimensions use the ceiling of the frame height. This matches the connected export of frame 77:457 (height 8189.279296875, PNG height 8190). Pixel threshold remains zero.
+Fractional Figma node coordinates are rounded to the nearest 1/64 px for comparison. Browser viewport and PNG dimensions use the ceiling of the frame height. This matches the connected export of frame 77:457 (height 8189.279296875, PNG height 8190). Pixel threshold remains zero.
 
 ## Connected-tool export fallback
 

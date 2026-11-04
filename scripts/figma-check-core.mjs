@@ -1,6 +1,7 @@
 export const WIDTHS = [390, 1440, 1920];
 // Figma layout coordinates retain fractions; PNG exports and browser viewports
-// require whole pixels. Preserve fractional node geometry separately.
+// require whole pixels. Geometry follows the owner-approved 1/64px layout grid.
+export const chromiumGrid = value => Math.round(value * 64) / 64;
 export function frameViewport(bounds, width) {
   if (!bounds || bounds.width !== width || !WIDTHS.includes(width) || !Number.isFinite(bounds.height) || bounds.height <= 0) throw new Error('Invalid frame dimensions');
   return { width, height: Math.ceil(bounds.height) };
@@ -12,8 +13,8 @@ export function flattenNodes(frame) {
     if (node.absoluteBoundingBox) {
       const b = node.absoluteBoundingBox;
       nodes.push({ id: node.id, name: node.name, expected: {
-        x: b.x - frame.absoluteBoundingBox.x,
-        y: b.y - frame.absoluteBoundingBox.y, width: b.width, height: b.height,
+        x: chromiumGrid(b.x - frame.absoluteBoundingBox.x),
+        y: chromiumGrid(b.y - frame.absoluteBoundingBox.y), width: chromiumGrid(b.width), height: chromiumGrid(b.height),
       }});
     }
     for (const child of node.children ?? []) visit(child);
