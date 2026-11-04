@@ -1517,6 +1517,8 @@ export function homeBindings(nodes: HomeContentNode[], media: readonly HomeMedia
     }
     if (node.text === 'Headline' && section?.name.startsWith('2 ·') && records.get('intro')?.title) result.set(node.id, { text: records.get('intro')!.title });
     if (node.name === 'App screen') bindMedia(node, 'app-screen');
+    if (section?.name.startsWith('3 ·') && node.name === 'Button' && routes[parent?.name ?? '']) result.set(node.id, { href: routes[parent.name] });
+    if (section?.name.startsWith('5 ·') && node.text === null && ['Hit', 'Miss', 'Flip', 'Bunker'].includes(node.name)) result.set(node.id, { href: routes.Flares });
     if (node.name !== 'Media slot') continue;
     if (section?.name.startsWith('2 ·')) bindMedia(node, 'intro');
     if (section?.name.startsWith('3 ·')) bindMedia(node, `channel-${parent.name.toLowerCase()}`);
@@ -1534,6 +1536,12 @@ export function homeBindings(nodes: HomeContentNode[], media: readonly HomeMedia
   const newsSection = nodes.find(node => /^6 · News/.test(node.name));
   if (newsSection) for (const node of descendants(newsSection)) {
     const chain = ancestors(node);
+    if (node.name === 'Row header') {
+      const title = descendants(node).find(child => child.name === 'Title')?.text;
+      const anchors: Record<string, string> = { News: 'feature', Sport: 'sport', 'Brand Spotlight': 'brand-spotlight', 'Industry Watch': 'industry-watch' };
+      const more = kids(node).find(child => child.name === 'More');
+      if (title && anchors[title] && more) result.set(more.id, { href: `/news#${anchors[title]}` });
+    }
     let story;
     if (node.name === 'Feature' || (node.name === 'Tile' && node.parent === newsSection.id)) story = feed.lead;
     if (node.name === 'Item' && (node.parent === newsSection.id || chain.some(parent => parent.name.startsWith('Latest')))) story = feed.side[kids(byId.get(node.parent!)!).filter(child => child.name === 'Item').indexOf(node)];

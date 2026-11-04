@@ -52,3 +52,32 @@ test('homepage month links remain consecutive at month ends and across year boun
     }
   }
 });
+
+test('empty homepage Explore and News More controls keep their actual destinations on every device', async () => {
+  const {homeBindings, sourceLayouts} = await homepageBindings();
+  const destinations = {Brands: '/brands', Creators: '/creators', Academy: '/academy', News: '/news'};
+  const anchors = {News: 'feature', Sport: 'sport', 'Brand Spotlight': 'brand-spotlight', 'Industry Watch': 'industry-watch'};
+  for (const [device, layout] of Object.entries(sourceLayouts)) {
+    const bound = homeBindings(layout.nodes, []);
+    const channels = layout.nodes.find(node => node.name.startsWith('3 · Channels'));
+    const channelCards = layout.nodes.find(node => node.parent === channels.id && node.name.startsWith('Channel cards'));
+    const cards = layout.nodes.filter(node => node.parent === channelCards.id && Object.hasOwn(destinations, node.name));
+    assert.equal(cards.length, 4, `${device}: four Channel destinations`);
+    for (const card of cards) {
+      const button = layout.nodes.find(node => node.parent === card.id && node.name === 'Button');
+      assert.ok(button, `${device}: missing Explore control for ${card.name}`);
+      assert.equal(bound.get(button.id)?.href, destinations[card.name], `${device}: ${card.name} Explore`);
+    }
+    const actions = layout.nodes.filter(node => node.text === null && ['Hit', 'Miss', 'Flip', 'Bunker'].includes(node.name));
+    assert.equal(actions.length, 4, `${device}: four Flare actions`);
+    for (const action of actions) assert.equal(bound.get(action.id)?.href, '/watch?tab=flares#watch-flares', `${device}: ${action.name}`);
+    const section = layout.nodes.find(node => node.name === '6 · News');
+    const headings = layout.nodes.filter(node => node.parent === section.id && node.name === 'Row header');
+    assert.equal(headings.length, 4, `${device}: four News headings`);
+    for (const heading of headings) {
+      const title = layout.nodes.find(node => node.id.startsWith(`I${heading.id};`) && node.name === 'Title');
+      const more = layout.nodes.find(node => node.parent === heading.id && node.name === 'More');
+      assert.equal(bound.get(more.id)?.href, `/news#${anchors[title.text]}`, `${device}: ${title.text} More`);
+    }
+  }
+});
