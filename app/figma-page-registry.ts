@@ -270,6 +270,96 @@ export const pageFrames: PageFrameReference[] = [
       "1440": "360:5625",
       "1920": "360:5704"
     }
+  },
+  {
+    "route": "/channel-studio",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:5784",
+      "1440": "360:5867",
+      "1920": "360:5949"
+    }
+  },
+  {
+    "route": "/course-studio",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:6032",
+      "1440": "360:6132",
+      "1920": "360:6217"
+    }
+  },
+  {
+    "route": "/creator-studio",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:6303",
+      "1440": "360:6380",
+      "1920": "360:6456"
+    }
+  },
+  {
+    "route": "/studio",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:6533",
+      "1440": "360:6614",
+      "1920": "360:6680"
+    }
+  },
+  {
+    "route": "/studio/academy",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:6747",
+      "1440": "360:6805",
+      "1920": "360:6848"
+    }
+  },
+  {
+    "route": "/studio/accounts",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:6892",
+      "1440": "360:6953",
+      "1920": "360:6999"
+    }
+  },
+  {
+    "route": "/studio/brand-access",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:7046",
+      "1440": "360:7138",
+      "1920": "360:7215"
+    }
+  },
+  {
+    "route": "/studio/brands",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:7293",
+      "1440": "360:7366",
+      "1920": "360:7424"
+    }
+  },
+  {
+    "route": "/studio/brands/capacity",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:7483",
+      "1440": "360:7558",
+      "1920": "360:7618"
+    }
+  },
+  {
+    "route": "/studio/broadcasts",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:7679",
+      "1440": "360:7777",
+      "1920": "360:7860"
+    }
   }
 ];
 
