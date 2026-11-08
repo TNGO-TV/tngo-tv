@@ -450,6 +450,51 @@ export const pageFrames: PageFrameReference[] = [
       "1440": "361:7641",
       "1920": "361:7719"
     }
+  },
+  {
+    "route": "/studio/news",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "362:6798",
+      "1440": "362:6861",
+      "1920": "362:6909"
+    }
+  },
+  {
+    "route": "/studio/partners",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "362:6958",
+      "1440": "362:7055",
+      "1920": "362:7151"
+    }
+  },
+  {
+    "route": "/studio/processing",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "362:7248",
+      "1440": "362:7319",
+      "1920": "362:7375"
+    }
+  },
+  {
+    "route": "/studio/social-moderation",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "362:7432",
+      "1440": "362:7502",
+      "1920": "362:7557"
+    }
+  },
+  {
+    "route": "/studio/templates",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "362:7613",
+      "1440": "362:7677",
+      "1920": "362:7726"
+    }
   }
 ];
 
