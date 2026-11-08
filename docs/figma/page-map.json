@@ -69,7 +69,7 @@
     "/academy/advanced-skills": {
       "route": "/academy/advanced-skills",
       "source": "app/academy/advanced-skills/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -104,7 +104,7 @@
           "page": "03 Academy"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification"
     },
     "/academy/certificates/[certificateId]": {
       "route": "/academy/certificates/[certificateId]",
@@ -136,7 +136,7 @@
     "/academy/courses/[slug]": {
       "route": "/academy/courses/[slug]",
       "source": "app/academy/courses/[slug]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -198,7 +198,7 @@
     "/academy/firearms-101": {
       "route": "/academy/firearms-101",
       "source": "app/academy/firearms-101/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -233,12 +233,12 @@
           "page": "03 Academy"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification"
     },
     "/academy/gunsmith": {
       "route": "/academy/gunsmith",
       "source": "app/academy/gunsmith/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -273,12 +273,12 @@
           "page": "03 Academy"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification"
     },
     "/academy/learn/[courseId]": {
       "route": "/academy/learn/[courseId]",
       "source": "app/academy/learn/[courseId]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -312,7 +312,7 @@
     "/academy/library": {
       "route": "/academy/library",
       "source": "app/academy/library/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -336,7 +336,7 @@
     "/academy/purchase/[courseId]": {
       "route": "/academy/purchase/[courseId]",
       "source": "app/academy/purchase/[courseId]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -369,7 +369,7 @@
     "/academy/skills-and-training": {
       "route": "/academy/skills-and-training",
       "source": "app/academy/skills-and-training/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -404,12 +404,12 @@
           "page": "03 Academy"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification"
     },
     "/academy/sport-shooting": {
       "route": "/academy/sport-shooting",
       "source": "app/academy/sport-shooting/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -444,7 +444,7 @@
           "page": "03 Academy"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification"
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification"
     },
     "/academy/teach": {
       "route": "/academy/teach",
@@ -562,7 +562,7 @@
     "/account": {
       "route": "/account",
       "source": "app/account/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -597,7 +597,7 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "07 Shop & Account",
       "sections": [
         "AccountScreen: account mode"
@@ -606,7 +606,7 @@
     "/account/advertising": {
       "route": "/account/advertising",
       "source": "app/account/advertising/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -641,7 +641,7 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "07 Shop & Account"
     },
     "/account/billing": {
@@ -674,7 +674,7 @@
     "/account/bookings": {
       "route": "/account/bookings",
       "source": "app/account/bookings/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -709,7 +709,7 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "07 Shop & Account"
     },
     "/account/community": {
@@ -743,7 +743,7 @@
     "/account/invoices": {
       "route": "/account/invoices",
       "source": "app/account/invoices/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -778,13 +778,13 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "07 Shop & Account"
     },
     "/account/orders": {
       "route": "/account/orders",
       "source": "app/account/orders/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -819,7 +819,7 @@
     "/account/settings": {
       "route": "/account/settings",
       "source": "app/account/settings/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -854,7 +854,7 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "07 Shop & Account",
       "sections": [
         "Invitation shell",
@@ -921,7 +921,7 @@
     "/advertise": {
       "route": "/advertise",
       "source": "app/advertise/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1057,7 +1057,7 @@
     "/brands": {
       "route": "/brands",
       "source": "app/brands/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1108,7 +1108,7 @@
     "/brands/[slug]": {
       "route": "/brands/[slug]",
       "source": "app/brands/[slug]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1215,7 +1215,7 @@
     "/businesses/[slug]": {
       "route": "/businesses/[slug]",
       "source": "app/businesses/[slug]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1263,7 +1263,7 @@
     "/calendar": {
       "route": "/calendar",
       "source": "app/calendar/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1298,7 +1298,7 @@
           "page": "05 News"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "05 News",
       "sections": [
         "Editorial header",
@@ -1310,7 +1310,7 @@
     "/calendar/[id]": {
       "route": "/calendar/[id]",
       "source": "app/calendar/[id]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1345,7 +1345,7 @@
           "page": "05 News"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "100:18953",
@@ -1493,7 +1493,7 @@
     "/channel-studio/settlements": {
       "route": "/channel-studio/settlements",
       "source": "app/channel-studio/settlements/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1528,7 +1528,7 @@
           "page": "09 Studios"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "242:1702",
@@ -1577,7 +1577,8 @@
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
-      "figmaPage": "09 Studios"
+      "figmaPage": "09 Studios",
+      "designMode": "Studio Dark"
     },
     "/course-studio": {
       "route": "/course-studio",
@@ -1612,7 +1613,7 @@
     "/course-studio/bookings": {
       "route": "/course-studio/bookings",
       "source": "app/course-studio/bookings/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1647,7 +1648,7 @@
           "page": "09 Studios"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "229:2196",
@@ -1695,7 +1696,8 @@
         "Content"
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
-      "colorScheme": "dark"
+      "colorScheme": "dark",
+      "designMode": "Studio Dark"
     },
     "/creator-studio": {
       "route": "/creator-studio",
@@ -1729,7 +1731,7 @@
     "/creators": {
       "route": "/creators",
       "source": "app/creators/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1764,7 +1766,7 @@
           "page": "04 Creator"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "04 Creator",
       "sections": [
         "Age boundary",
@@ -1779,7 +1781,7 @@
     "/creators/[slug]": {
       "route": "/creators/[slug]",
       "source": "app/creators/[slug]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1856,7 +1858,7 @@
     "/creators/sign-up": {
       "route": "/creators/sign-up",
       "source": "app/creators/sign-up/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1891,7 +1893,7 @@
           "page": "04 Creator"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "04 Creator"
     },
     "/enquire": {
@@ -1984,7 +1986,7 @@
     "/instructors/book": {
       "route": "/instructors/book",
       "source": "app/instructors/book/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2019,7 +2021,7 @@
           "page": "07 Shop & Account"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "07 Shop & Account"
     },
     "/invite": {
@@ -2081,7 +2083,7 @@
     "/legal": {
       "route": "/legal",
       "source": "app/legal/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2155,7 +2157,7 @@
     "/news": {
       "route": "/news",
       "source": "app/news/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2232,7 +2234,7 @@
     "/search": {
       "route": "/search",
       "source": "app/search/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2279,7 +2281,7 @@
     "/shooting-sports": {
       "route": "/shooting-sports",
       "source": "app/shooting-sports/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2330,7 +2332,7 @@
     "/shop": {
       "route": "/shop",
       "source": "app/shop/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2364,7 +2366,7 @@
     "/shop/[product]": {
       "route": "/shop/[product]",
       "source": "app/shop/[product]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2398,7 +2400,7 @@
     "/shop/cart": {
       "route": "/shop/cart",
       "source": "app/shop/cart/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2433,7 +2435,7 @@
     "/shop/orders": {
       "route": "/shop/orders",
       "source": "app/shop/orders/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2468,7 +2470,7 @@
     "/shop/orders/[orderId]": {
       "route": "/shop/orders/[orderId]",
       "source": "app/shop/orders/[orderId]/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2503,7 +2505,7 @@
     "/sign-in": {
       "route": "/sign-in",
       "source": "app/sign-in/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2538,7 +2540,7 @@
           "page": "08 Sign in & Onboarding"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "82:14073",
@@ -2587,7 +2589,7 @@
     "/sign-up": {
       "route": "/sign-up",
       "source": "app/sign-up/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2622,7 +2624,7 @@
           "page": "08 Sign in & Onboarding"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "193:412",
@@ -2785,7 +2787,7 @@
     "/studio/advertising": {
       "route": "/studio/advertising",
       "source": "app/studio/advertising/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2820,7 +2822,7 @@
           "page": "09 Studios"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "229:2419",
@@ -2869,7 +2871,8 @@
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
-      "figmaPage": "09 Studios"
+      "figmaPage": "09 Studios",
+      "designMode": "Studio Dark"
     },
     "/studio/brand-access": {
       "route": "/studio/brand-access",
@@ -3105,7 +3108,7 @@
     "/studio/enquiries": {
       "route": "/studio/enquiries",
       "source": "app/studio/enquiries/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3140,7 +3143,7 @@
           "page": "09 Studios"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "229:2801",
@@ -3189,7 +3192,8 @@
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
-      "figmaPage": "09 Studios"
+      "figmaPage": "09 Studios",
+      "designMode": "Studio Dark"
     },
     "/studio/feedback": {
       "route": "/studio/feedback",
@@ -3364,7 +3368,7 @@
     "/studio/merchandise": {
       "route": "/studio/merchandise",
       "source": "app/studio/merchandise/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3399,7 +3403,7 @@
           "page": "09 Studios"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "230:1597",
@@ -3456,7 +3460,8 @@
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
-      "figmaPage": "09 Studios"
+      "figmaPage": "09 Studios",
+      "designMode": "Studio Dark"
     },
     "/studio/news": {
       "route": "/studio/news",
@@ -3546,7 +3551,7 @@
     "/studio/settlements": {
       "route": "/studio/settlements",
       "source": "app/studio/settlements/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3581,7 +3586,7 @@
           "page": "09 Studios"
         }
       ],
-      "mappingStatus": "Device references identified; section order, states and approval still require verification",
+      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "sectionInventory": [
         {
           "id": "229:2627",
@@ -3626,7 +3631,8 @@
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
-      "figmaPage": "09 Studios"
+      "figmaPage": "09 Studios",
+      "designMode": "Studio Dark"
     },
     "/studio/social-moderation": {
       "route": "/studio/social-moderation",
@@ -3744,7 +3750,7 @@
     "/watch": {
       "route": "/watch",
       "source": "app/watch/page.tsx",
-      "approval": null,
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",

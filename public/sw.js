@@ -11,7 +11,7 @@ const PUBLIC_PAGES = new Set([
   "/",
   "/watch",
   "/install",
-  "/manufacturers",
+  "/brands",
   "/creators",
   "/shooting-sports",
 ]);
