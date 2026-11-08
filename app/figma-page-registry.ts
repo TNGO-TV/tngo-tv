@@ -360,6 +360,96 @@ export const pageFrames: PageFrameReference[] = [
       "1440": "360:7777",
       "1920": "360:7860"
     }
+  },
+  {
+    "route": "/studio/calendar",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:5620",
+      "1440": "361:5697",
+      "1920": "361:5759"
+    }
+  },
+  {
+    "route": "/studio/channel-access",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:5822",
+      "1440": "361:5914",
+      "1920": "361:5991"
+    }
+  },
+  {
+    "route": "/studio/commerce",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:6069",
+      "1440": "361:6140",
+      "1920": "361:6196"
+    }
+  },
+  {
+    "route": "/studio/community-verification",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:6253",
+      "1440": "361:6328",
+      "1920": "361:6388"
+    }
+  },
+  {
+    "route": "/studio/feedback",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:6449",
+      "1440": "361:6519",
+      "1920": "361:6574"
+    }
+  },
+  {
+    "route": "/studio/homepage",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:6630",
+      "1440": "361:6729",
+      "1920": "361:6827"
+    }
+  },
+  {
+    "route": "/studio/intake",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:6926",
+      "1440": "361:7023",
+      "1920": "361:7119"
+    }
+  },
+  {
+    "route": "/studio/invitations",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:7216",
+      "1440": "361:7288",
+      "1920": "361:7345"
+    }
+  },
+  {
+    "route": "/studio/leads",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:7403",
+      "1440": "361:7461",
+      "1920": "361:7504"
+    }
+  },
+  {
+    "route": "/studio/media-review",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "361:7548",
+      "1440": "361:7641",
+      "1920": "361:7719"
+    }
   }
 ];
 
