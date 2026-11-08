@@ -1464,8 +1464,31 @@
     "/channel-studio": {
       "route": "/channel-studio",
       "source": "app/channel-studio/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:5784",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:5867",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:5949",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Your channel",
+        "Channel library",
+        "Appearance"
+      ]
     },
     "/channel-studio/settlements": {
       "route": "/channel-studio/settlements",
@@ -1559,8 +1582,32 @@
     "/course-studio": {
       "route": "/course-studio",
       "source": "app/course-studio/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6032",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6132",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6217",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Courses & lessons",
+        "Outline builder",
+        "Lesson editor",
+        "Pricing & sales"
+      ]
     },
     "/course-studio/bookings": {
       "route": "/course-studio/bookings",
@@ -1653,13 +1700,31 @@
     "/creator-studio": {
       "route": "/creator-studio",
       "source": "app/creator-studio/page.tsx",
-      "approval": null,
-      "frames": [],
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6303",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6380",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6456",
+          "width": 1920
+        }
+      ],
       "sections": [
-        "Authenticate",
-        "Authorize creator channel",
-        "Redirect to /brand-studio?channel=<authorized slug>#content; otherwise 404"
-      ]
+        "Your creator channel",
+        "Content",
+        "Public identity"
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark"
     },
     "/creators": {
       "route": "/creators",
@@ -2635,20 +2700,87 @@
     "/studio": {
       "route": "/studio",
       "source": "app/studio/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6533",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6614",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6680",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Content pipeline",
+        "Distribution readiness",
+        "Latest audit events"
+      ]
     },
     "/studio/academy": {
       "route": "/studio/academy",
       "source": "app/studio/academy/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6747",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6805",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6848",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Class paywalls",
+        "Courses & lessons"
+      ]
     },
     "/studio/accounts": {
       "route": "/studio/accounts",
       "source": "app/studio/accounts/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6892",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6953",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:6999",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Account access",
+        "What these counts mean"
+      ]
     },
     "/studio/advertising": {
       "route": "/studio/advertising",
@@ -2742,26 +2874,119 @@
     "/studio/brand-access": {
       "route": "/studio/brand-access",
       "source": "app/studio/brand-access/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7046",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7138",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7215",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Create a Channel Studio workspace",
+        "Create a one-time invitation",
+        "Channel members"
+      ]
     },
     "/studio/brands": {
       "route": "/studio/brands",
       "source": "app/studio/brands/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7293",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7366",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7424",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Brand presentation capacity",
+        "Official channel workspaces",
+        "Upload brand media",
+        "Review & release",
+        "Brand enquiries"
+      ]
     },
     "/studio/brands/capacity": {
       "route": "/studio/brands/capacity",
       "source": "app/studio/brands/capacity/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7483",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7558",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7618",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Brand capacity",
+        "Approved placements"
+      ]
     },
     "/studio/broadcasts": {
       "route": "/studio/broadcasts",
       "source": "app/studio/broadcasts/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7679",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7777",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:7860",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Official TNGO profiles",
+        "Secure destinations",
+        "Broadcasts and screenings"
+      ]
     },
     "/studio/calendar": {
       "route": "/studio/calendar",
