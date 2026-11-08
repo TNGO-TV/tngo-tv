@@ -8,7 +8,9 @@ import { getPublishedCreatorProfile } from "../../../lib/server/creator-public-p
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const profile = await getPublishedCreatorProfile((await params).slug);
+  const { slug } = await params;
+  if (slug === "example") return {};
+  const profile = await getPublishedCreatorProfile(slug);
   if (!profile) return {};
   return {
     title: `${profile.name} | Creator | TNGO TV`, description: profile.description,
@@ -17,7 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 export default async function CreatorPage({params}:Props){
-  const data=await getCreatorChannelPresentation((await params).slug);
+  const { slug } = await params;
+  if (slug === "example") notFound();
+  const data=await getCreatorChannelPresentation(slug);
   if(!data)notFound();
   const {profile,films,stories,flares}=data;
   const banner={id:"channel-banner",title:profile.name,image:profile.hero.image,href:profile.channelPath,width:2560,height:1440};

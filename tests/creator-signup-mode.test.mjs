@@ -92,7 +92,6 @@ test("Get started leads to the Clerk sign-up form only, then onboarding", async 
   assert.match(signUp, /<AccountPanel mode="sign-up" returnTo=\{CREATOR_ONBOARDING_PATH\} \/>/);
   assert.doesNotMatch(signUp, /AccountScreen|Your TNGO starts here|Explore the Academy/);
   assert.match(customer, /"\/creators\/onboarding"/);
-  // The retired /creators/example route is deleted (owner, 8 Nov).
   await assert.rejects(readFile("app/creators/example/page.tsx", "utf8"), { code: "ENOENT" });
 });
 

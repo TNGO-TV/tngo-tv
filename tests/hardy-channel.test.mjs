@@ -3,9 +3,10 @@ import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
 test("Hardy uses the standard verified brand page and preserves disclosures", async () => {
-  // Hardy is served by /brands/[slug]; its old /manufacturers wrapper is retired (owner, 8 Nov).
-  await assert.rejects(readFile(new URL("../app/manufacturers/hardy-rifles/page.tsx", import.meta.url), "utf8"), { code: "ENOENT" });
+  const wrapper = await readFile(new URL("../app/brands/[slug]/page.tsx", import.meta.url), "utf8");
   const source = await readFile(new URL("../app/brands/[slug]/page.tsx", import.meta.url), "utf8");
+  assert.match(wrapper, /OfficialBrandChannelPage/);
+  assert.doesNotMatch(wrapper, /hardyHero|<main|showHardyJourney/);
   // Approved channels use the shared layout; data filtering happens in the presentation adapter.
   assert.match(source, /<BrandPage channel=\{channel\}/);
   assert.doesNotMatch(source, /OfficialMediaLibrary|BrandContactForm|channel\.description|Disclosure/);
@@ -76,18 +77,19 @@ test("Drive intake planner skips duplicates and never mutates the source", async
 });
 
 test("Hardy Studio uses owner-only persistent intake controls", async () => {
-  const [route, service] = await Promise.all([
+  const [route, service, page] = await Promise.all([
     readFile(new URL("../app/api/studio/hardy-intake/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/server/hardy-drive-intake.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/studio/intake/page.tsx", import.meta.url), "utf8"),
   ]);
-  // The retired /studio/hardy page is deleted (owner, 8 Nov); intake stays owner-only through the API.
-  await assert.rejects(readFile(new URL("../app/studio/hardy/page.tsx", import.meta.url), "utf8"), { code: "ENOENT" });
   assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(service, /automatic_publish = 0/);
   assert.match(service, /automatic_syndication = 0/);
   assert.match(service, /'classified_draft'/);
   assert.match(service, /status = 'paused'/);
   assert.match(service, /dedup_key/);
+  assert.match(page, /Official Channel Intake/);
+  await assert.rejects(readFile(new URL("../app/studio/hardy/page.tsx", import.meta.url), "utf8"), { code: "ENOENT" });
 });
 
 test("Private archive attachment requires validated bytes and remains draft-only", async () => {

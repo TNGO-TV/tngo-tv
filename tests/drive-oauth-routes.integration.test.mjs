@@ -91,7 +91,7 @@ function result(response) {
   assert.equal(response.headers.get('cache-control'),'private, no-store');
   assert.match(response.headers.get('set-cookie'),/Max-Age=0/);
   const url = new URL(response.headers.get('location'));
-  assert.equal(url.origin+url.pathname,'https://tngo.tv/studio/migration');
+  assert.equal(url.origin+url.pathname,'https://tngo.tv/studio/intake');
   return url.searchParams.get('drive');
 }
 test('Drive OAuth initiation requires owner/same-origin and configured credentials',async t=>{

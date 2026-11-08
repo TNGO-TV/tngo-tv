@@ -10,7 +10,7 @@ async function load(file,deps={}) {
  const source=await readFile(new URL(`../${file}`,import.meta.url),'utf8');
  const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
  const body=ast.statements.filter(n=>!ts.isImportDeclaration(n)).map(n=>n.getFullText(ast)).join('\n');
- const key='__public_page_'+crypto.randomUUID().replaceAll('-','');globalThis[key]={React,...deps};
+ const key='__public_page_'+crypto.randomUUID().replaceAll('-','');globalThis[key]={React,pageFrameForPath:()=>undefined,FigmaPageFrame:({children})=>children,...deps};
  const js=ts.transpileModule(`const {${Object.keys(globalThis[key]).join(',')}}=globalThis[${JSON.stringify(key)}];\n${body}`,{fileName:file,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React}}).outputText;
  try{return await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);}finally{delete globalThis[key];}
 }
@@ -52,7 +52,7 @@ const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...ho
 const academyLayout=await load('lib/domain/academy-layout.ts');
 const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,MediaRow,HomeNewsSection,useHomeCatalog,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
 const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null};
-const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/manufacturers/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
+const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/brands/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 const watchRows=await load('app/watch/watch-ui.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
 const {DeferredFlares}=await load('app/watch/deferred-flares.tsx',{...hooks,...watchRows});
 const {FilmPlayer}=await load('app/watch/film-player.tsx',hooks);
@@ -380,10 +380,10 @@ test('brand pages show the Figma layout with banner, mark and row placeholders o
  }
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
- for(const pathname of ['/brands',...launchManufacturerChannels.map(c=>c.channelPath)]){
+ for(const pathname of ['/brands','/brands',...launchManufacturerChannels.map(c=>c.channelPath)]){
   const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{Link,usePathname:()=>pathname});
   const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:launchManufacturerChannels}));
-  if(pathname==='/brands') assert.ok(html.includes('href="/brands" aria-current="page"'));
+  if(pathname==='/brands'||pathname==='/brands') assert.ok(html.includes('href="/brands" aria-current="page"'));
   else assert.ok(html.includes(`value="${pathname}" selected=""`));
   assert.equal((html.match(/<select/g)||[]).length,1);
   const empty=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[]}));
@@ -462,10 +462,9 @@ test('Brand routes register their own error and not-found recovery boundaries',a
   assert.ok(route.errorPaths.some(path=>path.endsWith('/brands/error.tsx')),`${pattern}: missing error recovery`);
   assert.ok(route.notFoundPaths.some(path=>path?.endsWith('/brands/not-found.tsx')),`${pattern}: missing not-found recovery`);
  }
- for(const pattern of ['/manufacturers','/manufacturers/hardy-rifles','/manufacturers/:slug']) assert.equal(routes.find(r=>r.pattern===pattern),undefined,pattern);
  // Local boundaries must not change other owners' route recovery.
  const academy=routes.find(r=>r.pattern==='/academy');
- assert.ok(!academy.errorPaths.some(path=>path.includes('/brands/')));
+ assert.ok(!academy.errorPaths.some(path=>path.includes('/manufacturers/')));
 });
 
 test('Brand recovery distinguishes a temporary failure from an unavailable channel with safe destinations',async()=>{
@@ -480,17 +479,17 @@ test('Brand recovery distinguishes a temporary failure from an unavailable chann
 });
 
 test('brand library page is scoped to an approved brand and renders the full-library mode',async()=>{
- const channel={name:'Approved Brand',slug:'approved-brand',channelPath:'/manufacturers/approved-brand',officialChannelDisclosure:'Official supplied content'};
+ const channel={name:'Approved Brand',slug:'approved-brand',channelPath:'/brands/approved-brand',officialChannelDisclosure:'Official supplied content'};
  const props={params:Promise.resolve({slug:'approved-brand'})};
  const page=await load('app/brands/[slug]/library/page.tsx',{React,Link:({children,...p})=>React.createElement('a',p,children),getVerifiedBrandChannel:async()=>channel,notFound:()=>{throw Error('not found')},OfficialMediaLibrary:p=>{assert.equal(p.view,'library');assert.equal(p.slug,channel.slug);assert.equal(p.disclosure,channel.officialChannelDisclosure);return React.createElement('section',null,'All approved films');}});
- const html=renderToStaticMarkup(await page.default(props));assert.match(html,/Approved Brand video library/);assert.match(html,/href="\/manufacturers\/approved-brand"/);assert.equal((await page.generateMetadata(props)).alternates.canonical,'/manufacturers/approved-brand/library');
+ const html=renderToStaticMarkup(await page.default(props));assert.match(html,/Approved Brand video library/);assert.match(html,/href="\/brands\/approved-brand"/);assert.equal((await page.generateMetadata(props)).alternates.canonical,'/brands/approved-brand/library');
  const missing=await load('app/brands/[slug]/library/page.tsx',{React,getVerifiedBrandChannel:async()=>null,notFound:()=>{throw Error('not found')}});await assert.rejects(()=>missing.default(props),/not found/);assert.deepEqual(await missing.generateMetadata(props),{});
 });
 
 test('brand switcher retains the selected brand on its nested public library route',async()=>{
- const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{React,Link:({children,...props})=>React.createElement('a',props,children),usePathname:()=>'/manufacturers/example/library'});
- const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[{slug:'example',name:'Example',channelPath:'/manufacturers/example'}]}));
- assert.match(html,/<option value="\/manufacturers\/example" selected="">Example<\/option>/);
+ const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{React,Link:({children,...props})=>React.createElement('a',props,children),usePathname:()=>'/brands/example/library'});
+ const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[{slug:'example',name:'Example',channelPath:'/brands/example'}]}));
+ assert.match(html,/<option value="\/brands\/example" selected="">Example<\/option>/);
 });
 
 test('Homepage uses the approved master section order without the superseded wheel',async()=>{

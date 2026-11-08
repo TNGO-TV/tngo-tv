@@ -5,8 +5,15 @@ import ts from 'typescript';
 const source=await readFile(new URL('../worker/site-origin.ts',import.meta.url),'utf8');
 const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const {serviceEntryRedirect}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
-test('the old manufacturer redirect is retired with the /manufacturers routes (owner, 8 Nov)',()=>{
- assert.doesNotMatch(source,/legacyWebsiteRedirect|\/manufacturers/);
+test('requested hosts stay in place, including the Clerk production host',()=>{
+ for(const url of ['https://tngo.tv/account','https://tngo.tv/account?return_to=%2Facademy%2Flibrary','https://tngo.tv/','https://tngo.tv/academy','https://tngo.tv/account','https://tngo.tv/brands','https://tngo.tv/brands/hardy-rifles','https://tngo.tv/brands/hardy-rifles/library']){
+  for(const method of ['GET','HEAD']) assert.equal(serviceEntryRedirect(new Request(url,{method})),null);
+ }
+});
+test('retired manufacturer routes have no worker redirect aliases',async()=>{
+ assert.doesNotMatch(source, /manufacturers|legacyWebsiteRedirect/);
+ const worker=await readFile(new URL('../worker/index.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(worker, /legacyWebsiteRedirect/);
 });
 
 test('service entries reach their canonical role-gated destinations without loops',()=>{

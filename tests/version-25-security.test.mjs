@@ -325,7 +325,7 @@ test("exact upload binding, range rehash and explicit release are fail-closed", 
 });
 
 test("signed Stream, direct brand gating and public client privacy remain enforced", async () => {
-  const [stream, playback, channelApi, uploadsApi, intake, manufacturerLayout, switcher, contact, contactRoute, genericPage, library, homepage] = await Promise.all([
+  const [stream, playback, channelApi, uploadsApi, intake, manufacturerLayout, switcher, contact, contactRoute, genericPage, hardyPage, library, homepage] = await Promise.all([
     read("../lib/server/cloudflare-stream.ts"),
     read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
@@ -335,6 +335,7 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
     read("../app/manufacturers/brand-channel-switcher.tsx"),
     read("../app/manufacturers/brand-contact-form.tsx"),
     read("../app/api/v1/channels/[slug]/contact-enquiries/route.ts"),
+    read("../app/brands/[slug]/page.tsx"),
     read("../app/brands/[slug]/page.tsx"),
     read("../app/manufacturers/official-media-library.tsx"),
     Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
@@ -374,6 +375,7 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(contactRoute, /created_at >= \?\) < 100/);
   assert.match(contactRoute, /created_at >= \?\) < 30/);
   assert.doesNotMatch(genericPage, /contact\.recipients|BrandContactForm/);
+  assert.match(hardyPage, /<BrandPage channel=\{channel\}/);
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);

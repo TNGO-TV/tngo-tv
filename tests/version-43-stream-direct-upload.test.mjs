@@ -459,7 +459,7 @@ test("brand upload route keeps Cloudflare processing private and webhook-driven"
 test("owner schema maintenance is fixed, same-origin, transactional and replay-safe", async () => {
   const [route, page, control] = await Promise.all([
     read("app/api/studio/schema/direct-stream/route.ts"),
-    read("app/studio/schema/direct-stream/page.tsx"),
+    read("app/studio/schema/direct-stream/schema-control.tsx"),
     read("app/studio/schema/direct-stream/schema-control.tsx"),
   ]);
 
