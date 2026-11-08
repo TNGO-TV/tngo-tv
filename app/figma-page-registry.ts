@@ -180,6 +180,96 @@ export const pageFrames: PageFrameReference[] = [
       "1440": "360:3577",
       "1920": "360:3616"
     }
+  },
+  {
+    "route": "/academy/courses/[slug]/preview/[lessonId]",
+    "mode": "Light",
+    "nodes": {
+      "390": "360:3656",
+      "1440": "360:3728",
+      "1920": "360:3785"
+    }
+  },
+  {
+    "route": "/academy/teach",
+    "mode": "Light",
+    "nodes": {
+      "390": "360:3843",
+      "1440": "360:3917",
+      "1920": "360:3990"
+    }
+  },
+  {
+    "route": "/academy/teach/onboarding",
+    "mode": "Light",
+    "nodes": {
+      "390": "360:4064",
+      "1440": "360:4126",
+      "1920": "360:4173"
+    }
+  },
+  {
+    "route": "/academy/teach/onboarding/[step]",
+    "mode": "Light",
+    "nodes": {
+      "390": "360:4221",
+      "1440": "360:4291",
+      "1920": "360:4346"
+    }
+  },
+  {
+    "route": "/academy/upcoming/[slug]",
+    "mode": "Light",
+    "nodes": {
+      "390": "360:4402",
+      "1440": "360:4501",
+      "1920": "360:4639"
+    }
+  },
+  {
+    "route": "/account/billing",
+    "mode": "Light",
+    "nodes": {
+      "390": "360:4778",
+      "1440": "360:4839",
+      "1920": "360:4885"
+    }
+  },
+  {
+    "route": "/account/community",
+    "mode": "Light",
+    "nodes": {
+      "390": "360:4932",
+      "1440": "360:4997",
+      "1920": "360:5047"
+    }
+  },
+  {
+    "route": "/account/templates",
+    "mode": "Light",
+    "nodes": {
+      "390": "360:5098",
+      "1440": "360:5164",
+      "1920": "360:5215"
+    }
+  },
+  {
+    "route": "/brand-studio",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:5267",
+      "1440": "360:5360",
+      "1920": "360:5452"
+    }
+  },
+  {
+    "route": "/business-studio",
+    "mode": "Studio Dark",
+    "nodes": {
+      "390": "360:5545",
+      "1440": "360:5625",
+      "1920": "360:5704"
+    }
   }
 ];
 
