@@ -40,8 +40,31 @@
     "/academy": {
       "route": "/academy",
       "source": "app/academy/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2988",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:3104",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:3313",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Course catalogue",
+        "Skills and training",
+        "Teach on TNGO"
+      ]
     },
     "/academy/advanced-skills": {
       "route": "/academy/advanced-skills",
@@ -86,8 +109,29 @@
     "/academy/certificates/[certificateId]": {
       "route": "/academy/certificates/[certificateId]",
       "source": "app/academy/certificates/[certificateId]/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:3523",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:3577",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:3616",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Certificate of completion"
+      ]
     },
     "/academy/courses/[slug]": {
       "route": "/academy/courses/[slug]",
@@ -1749,8 +1793,30 @@
     "/invite/accept": {
       "route": "/invite/accept",
       "source": "app/invite/accept/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:1529",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:1594",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:1644",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Accept invitation",
+        "Your invitation"
+      ]
     },
     "/legal": {
       "route": "/legal",
@@ -1800,8 +1866,31 @@
     "/legal/[policy]": {
       "route": "/legal/[policy]",
       "source": "app/legal/[policy]/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:1695",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:1754",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:1798",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Policy version",
+        "Policy document",
+        "Related policies"
+      ]
     },
     "/news": {
       "route": "/news",
@@ -1854,8 +1943,31 @@
     "/news/[slug]": {
       "route": "/news/[slug]",
       "source": "app/news/[slug]/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:1843",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:1915",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2000",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Article",
+        "Article body",
+        "More news"
+      ]
     },
     "/search": {
       "route": "/search",
@@ -2299,8 +2411,31 @@
     "/social/[[...path]]": {
       "route": "/social/[[...path]]",
       "source": "app/social/[[...path]]/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2086",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2167",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2261",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Dark",
+      "sections": [
+        "Feed \u00b7 Flares \u00b7 Profile \u00b7 Search",
+        "Stories",
+        "Comments"
+      ]
     },
     "/studio": {
       "route": "/studio",
@@ -2797,17 +2932,58 @@
     "/tv": {
       "route": "/tv",
       "source": "app/tv/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2356",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2427",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2497",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Dark",
+      "sections": [
+        "Connect your television",
+        "Now playing",
+        "Films"
+      ]
     },
     "/viewers/[slug]": {
       "route": "/viewers/[slug]",
       "source": "app/viewers/[slug]/page.tsx",
-      "approval": null,
-      "frames": [],
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2568",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2624",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2665",
+          "width": 1920
+        }
+      ],
       "sections": [
-        "Intentional 404: personal profiles are private; retain security boundary"
-      ]
+        "Private profile"
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light"
     },
     "/watch": {
       "route": "/watch",
@@ -2868,8 +3044,13 @@
     "/watch/films/[itemId]": {
       "route": "/watch/films/[itemId]",
       "source": "app/watch/films/[itemId]/page.tsx",
-      "approval": null,
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2707",
+          "width": 390
+        },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
           "node": "82:13581",
@@ -2881,7 +3062,7 @@
           "width": 1920
         }
       ],
-      "figmaPage": "06 Watch & Player",
+      "figmaPage": "FOR OWNER APPROVAL",
       "mappingEvidence": [
         {
           "node": "82:13581",
@@ -2896,13 +3077,40 @@
       ],
       "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/watch-frame-inspection.json",
       "approvalStatus": "Unverified; reference presence is not owner approval",
-      "mappingBlocker": "Current phone frame missing. Archived phone 6:437 not substituted."
+      "mappingBlocker": "Current phone frame missing. Archived phone 6:437 not substituted.",
+      "designMode": "Dark",
+      "sections": [
+        "Film",
+        "Films"
+      ]
     },
     "/watch/short-form": {
       "route": "/watch/short-form",
       "source": "app/watch/short-form/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2782",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2851",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "360:2919",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Dark",
+      "sections": [
+        "Stories",
+        "Story details"
+      ]
     }
   },
   "approvalPolicies": {
