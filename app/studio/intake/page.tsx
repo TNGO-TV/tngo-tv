@@ -798,7 +798,6 @@ export default function MediaIntakePage() {
         </Link>
         <nav className="intakeNav" aria-label="Studio navigation">
           <Link href="/studio">Control room</Link>
-          <Link href="/studio/migration">Cloud migration</Link>
           <Link href="/studio/media-review">Media review</Link>
           <Link className="current" href="/studio/intake">Media intake</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>

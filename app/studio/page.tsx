@@ -220,7 +220,6 @@ export default function StudioPage() {
           </div>
           <div className="studioHeaderActions">
             <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
-            <Link className="livingRoomLink" href="/studio/migration">Cloud migration</Link>
             <Link className="livingRoomLink" href="/studio/media-review">Review media</Link>
             <Link className="livingRoomLink" href="/studio/partners">Manage placements</Link>
             {overview.initialized && (

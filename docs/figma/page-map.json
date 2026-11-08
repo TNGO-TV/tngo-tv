@@ -696,8 +696,30 @@
     "/activate": {
       "route": "/activate",
       "source": "app/activate/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "355:160",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "355:219",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "355:263",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Television code",
+        "Device connected"
+      ]
     },
     "/advertise": {
       "route": "/advertise",
@@ -751,14 +773,59 @@
     "/brand-access": {
       "route": "/brand-access",
       "source": "app/brand-access/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:258",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:319",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:365",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Channel invitation",
+        "Channel access"
+      ]
     },
     "/brand-channel-guide": {
       "route": "/brand-channel-guide",
       "source": "app/brand-channel-guide/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:566",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:641",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:715",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Start with the basics",
+        "Your artwork kit",
+        "Your channel"
+      ]
     },
     "/brand-studio": {
       "route": "/brand-studio",
@@ -869,8 +936,31 @@
     "/brands/[slug]/library": {
       "route": "/brands/[slug]/library",
       "source": "app/brands/[slug]/library/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:790",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:871",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:979",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Dark",
+      "sections": [
+        "Video library",
+        "Films",
+        "Stories"
+      ]
     },
     "/business-studio": {
       "route": "/business-studio",
@@ -1107,8 +1197,30 @@
     "/channel-access": {
       "route": "/channel-access",
       "source": "app/channel-access/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:412",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:473",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:519",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Channel invitation",
+        "Channel access"
+      ]
     },
     "/channel-studio": {
       "route": "/channel-studio",
@@ -1408,20 +1520,34 @@
         "Footer"
       ]
     },
-    "/creators/example": {
-      "route": "/creators/example",
-      "source": "app/creators/example/page.tsx",
-      "approval": null,
-      "frames": [],
-      "sections": [
-        "Redirect to /creators (legacy placeholder alias)"
-      ]
-    },
     "/creators/onboarding": {
       "route": "/creators/onboarding",
       "source": "app/creators/onboarding/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1088",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1169",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1235",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Account",
+        "Profile",
+        "Channel"
+      ]
     },
     "/creators/sign-up": {
       "route": "/creators/sign-up",
@@ -1467,29 +1593,89 @@
     "/enquire": {
       "route": "/enquire",
       "source": "app/enquire/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1302",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1373",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1429",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Your idea. Clear next steps.",
+        "Enquiry"
+      ]
     },
     "/install": {
       "route": "/install",
       "source": "app/install/page.tsx",
-      "approval": null,
-      "frames": [],
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1486",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1551",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1601",
+          "width": 1920
+        }
+      ],
       "sections": [
-        "Home link",
-        "Install heading",
-        "Install controls",
-        "iPhone and iPad instructions",
-        "Android instructions",
-        "Desktop instructions",
+        "Install TNGO TV",
+        "iPhone and iPad",
+        "Android",
+        "Desktop",
         "Offline and updates"
-      ]
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light"
     },
     "/instructors/[slug]": {
       "route": "/instructors/[slug]",
       "source": "app/instructors/[slug]/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1652",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1736",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1859",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Instructor profile",
+        "Courses"
+      ]
     },
     "/instructors/book": {
       "route": "/instructors/book",
@@ -1535,8 +1721,30 @@
     "/invite": {
       "route": "/invite",
       "source": "app/invite/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:1983",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:2045",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "356:2092",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Light",
+      "sections": [
+        "Invitation",
+        "Invitation status"
+      ]
     },
     "/invite/accept": {
       "route": "/invite/accept",
@@ -1592,76 +1800,6 @@
     "/legal/[policy]": {
       "route": "/legal/[policy]",
       "source": "app/legal/[policy]/page.tsx",
-      "approval": null,
-      "frames": []
-    },
-    "/manufacturers": {
-      "route": "/manufacturers",
-      "source": "app/manufacturers/page.tsx",
-      "approval": null,
-      "frames": [],
-      "sections": [
-        "Redirect to /brands (compatibility alias)"
-      ]
-    },
-    "/manufacturers/[slug]": {
-      "route": "/manufacturers/[slug]",
-      "source": "app/manufacturers/[slug]/page.tsx",
-      "approval": null,
-      "frames": [
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "55:306",
-          "width": 390
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "55:14",
-          "width": 1440
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "55:554",
-          "width": 1920
-        }
-      ],
-      "figmaPage": "02 Brand pages",
-      "mappingEvidence": [
-        {
-          "node": "55:306",
-          "name": "ChannelPage / Phone",
-          "page": "02 Brand pages"
-        },
-        {
-          "node": "55:14",
-          "name": "ChannelPage / Desktop",
-          "page": "02 Brand pages"
-        },
-        {
-          "node": "55:554",
-          "name": "ChannelPage / TV",
-          "page": "02 Brand pages"
-        }
-      ],
-      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/brand-frame-inspection.json",
-      "approvalStatus": "Owner lists 55:306; device sibling approval not inferred",
-      "sections": [
-        "Site header",
-        "Channel banner",
-        "Channel identity",
-        "Channel content",
-        "Footer"
-      ]
-    },
-    "/manufacturers/[slug]/library": {
-      "route": "/manufacturers/[slug]/library",
-      "source": "app/manufacturers/[slug]/library/page.tsx",
-      "approval": null,
-      "frames": []
-    },
-    "/manufacturers/hardy-rifles": {
-      "route": "/manufacturers/hardy-rifles",
-      "source": "app/manufacturers/hardy-rifles/page.tsx",
       "approval": null,
       "frames": []
     },
@@ -2176,12 +2314,6 @@
       "approval": null,
       "frames": []
     },
-    "/studio/academy-layout": {
-      "route": "/studio/academy-layout",
-      "source": "app/studio/academy-layout/page.tsx",
-      "approval": null,
-      "frames": []
-    },
     "/studio/accounts": {
       "route": "/studio/accounts",
       "source": "app/studio/accounts/page.tsx",
@@ -2420,12 +2552,6 @@
       "approval": null,
       "frames": []
     },
-    "/studio/hardy": {
-      "route": "/studio/hardy",
-      "source": "app/studio/hardy/page.tsx",
-      "approval": null,
-      "frames": []
-    },
     "/studio/homepage": {
       "route": "/studio/homepage",
       "source": "app/studio/homepage/page.tsx",
@@ -2553,12 +2679,6 @@
       "colorScheme": "dark",
       "figmaPage": "09 Studios"
     },
-    "/studio/migration": {
-      "route": "/studio/migration",
-      "source": "app/studio/migration/page.tsx",
-      "approval": null,
-      "frames": []
-    },
     "/studio/news": {
       "route": "/studio/news",
       "source": "app/studio/news/page.tsx",
@@ -2574,12 +2694,6 @@
     "/studio/processing": {
       "route": "/studio/processing",
       "source": "app/studio/processing/page.tsx",
-      "approval": null,
-      "frames": []
-    },
-    "/studio/schema/direct-stream": {
-      "route": "/studio/schema/direct-stream",
-      "source": "app/studio/schema/direct-stream/page.tsx",
       "approval": null,
       "frames": []
     },

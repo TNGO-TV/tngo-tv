@@ -52,7 +52,6 @@ Figma page names come from `frame-inventory.json` and `remaining-page-inventory.
 | `/creator-studio` | `app/creator-studio/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Authenticate → Authorize creator channel → Redirect to /brand-studio?channel=<authorized slug>#content; otherwise 404 |
 | `/creators` | `app/creators/page.tsx` | 04 Creator | 191:587 / 191:159 / 191:1038 | Unverified | Age boundary → Site header → Placeholder hero → Create heading / Get started → Your channel / Creator Studio / Payouts → Films / Stories / Flares → Phone bottom navigation |
 | `/creators/[slug]` | `app/creators/[slug]/page.tsx` | 02 Brand pages | 55:430 / 55:160 / 55:700 | Owner lists 55:160; device sibling approval not inferred | Site header → Channel banner → Channel content → Footer |
-| `/creators/example` | `app/creators/example/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Redirect to /creators (legacy placeholder alias) |
 | `/creators/onboarding` | `app/creators/onboarding/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/creators/sign-up` | `app/creators/sign-up/page.tsx` | 04 Creator | 191:684 / 191:242 / 191:1121 | Unverified | Pending inspection |
 | `/enquire` | `app/enquire/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
@@ -63,10 +62,6 @@ Figma page names come from `frame-inventory.json` and `remaining-page-inventory.
 | `/invite/accept` | `app/invite/accept/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/legal` | `app/legal/page.tsx` | FOR OWNER APPROVAL | 228:159 / 228:175 / 228:191 | FOR OWNER APPROVAL; no owner approval evidence recorded | Policies heading → Policy links |
 | `/legal/[policy]` | `app/legal/[policy]/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/manufacturers` | `app/manufacturers/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Redirect to /brands (compatibility alias) |
-| `/manufacturers/[slug]` | `app/manufacturers/[slug]/page.tsx` | 02 Brand pages | 55:306 / 55:14 / 55:554 | Owner lists 55:306; device sibling approval not inferred | Site header → Channel banner → Channel identity → Channel content → Footer |
-| `/manufacturers/[slug]/library` | `app/manufacturers/[slug]/library/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/manufacturers/hardy-rifles` | `app/manufacturers/hardy-rifles/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/news` | `app/news/page.tsx` | 05 News | 50:146 / 50:97 / 75:4779 | Unverified; reference presence is not owner approval | News section tabs → News index sections → Sporting calendar → Editorial footer |
 | `/news/[slug]` | `app/news/[slug]/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/search` | `app/search/page.tsx` | FOR OWNER APPROVAL | 228:225 / 228:233 / 228:241 | FOR OWNER APPROVAL; no owner approval evidence recorded | Foundations site header → Age boundary → Search application → TV focus navigation |
@@ -81,7 +76,6 @@ Figma page names come from `frame-inventory.json` and `remaining-page-inventory.
 | `/social/[[...path]]` | `app/social/[[...path]]/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio` | `app/studio/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/academy` | `app/studio/academy/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/studio/academy-layout` | `app/studio/academy-layout/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/accounts` | `app/studio/accounts/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/advertising` | `app/studio/advertising/page.tsx` | 09 Studios | 229:2333 / 229:2418 / 229:2487 | Unverified | Header / Desktop → Content |
 | `/studio/brand-access` | `app/studio/brand-access/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
@@ -94,18 +88,15 @@ Figma page names come from `frame-inventory.json` and `remaining-page-inventory.
 | `/studio/community-verification` | `app/studio/community-verification/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/enquiries` | `app/studio/enquiries/page.tsx` | 09 Studios | 229:2734 / 229:2800 / 229:2850 | Unverified | Header / Desktop → Content |
 | `/studio/feedback` | `app/studio/feedback/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/studio/hardy` | `app/studio/hardy/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/homepage` | `app/studio/homepage/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/intake` | `app/studio/intake/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/invitations` | `app/studio/invitations/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/leads` | `app/studio/leads/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/media-review` | `app/studio/media-review/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/merchandise` | `app/studio/merchandise/page.tsx` | 09 Studios | 230:1502 / 230:1596 / 230:1675 | Unverified | Header / Desktop → Content |
-| `/studio/migration` | `app/studio/migration/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/news` | `app/studio/news/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/partners` | `app/studio/partners/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/processing` | `app/studio/processing/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
-| `/studio/schema/direct-stream` | `app/studio/schema/direct-stream/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/settlements` | `app/studio/settlements/page.tsx` | 09 Studios | 229:2556 / 229:2626 / 229:2680 | Unverified | Header / Desktop → Content |
 | `/studio/social-moderation` | `app/studio/social-moderation/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
 | `/studio/templates` | `app/studio/templates/page.tsx` | Unmapped | Unmapped / Unmapped / Unmapped | Unverified | Pending inspection |
