@@ -59,13 +59,11 @@ test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
 });
 
 test("the Hardy Drive manifest is not imported into a public client component", async () => {
-  const [hardyClient, hardyServer] = await Promise.all([
-    read("../app/studio/hardy/page.tsx"),
-    read("../lib/server/hardy-drive-intake.ts"),
-  ]);
-  assert.doesNotMatch(hardyClient, /hardy-drive-manifest\.json/);
-  assert.match(hardyClient, /overview\.items/);
-  assert.match(hardyClient, /overview\.manifest\.summary/);
+  const hardyServer = await read("../lib/server/hardy-drive-intake.ts");
+  // The retired /studio/hardy page is deleted (owner, 8 Nov); no public client imports the manifest.
+  for (const file of await (await import("node:fs/promises")).readdir(new URL("../app/", import.meta.url), { recursive: true })) {
+    if (/\.(tsx|ts)$/.test(file)) assert.doesNotMatch(await read(`../app/${file}`), /hardy-drive-manifest\.json/, file);
+  }
   assert.match(hardyServer, /hardy-drive-manifest\.json/);
 });
 
@@ -300,11 +298,10 @@ test("the TNGO player uses hls.js without losing static MP4 support", async () =
 });
 
 test("brand contact forms are bounded, first-party and keep recipient emails server-side", async () => {
-  const [contact, route, genericPage, hardyPage] = await Promise.all([
+  const [contact, route, genericPage] = await Promise.all([
     read("../app/manufacturers/brand-contact-form.tsx"),
     read("../app/api/v1/channels/[slug]/contact-enquiries/route.ts"),
-    read("../app/manufacturers/[slug]/page.tsx"),
-    read("../app/manufacturers/hardy-rifles/page.tsx"),
+    read("../app/brands/[slug]/page.tsx"),
   ]);
   assert.doesNotMatch(contact, /mailto:|email:\s*string/);
   assert.match(contact, /fetch\([\s\S]*?\/contact-enquiries/);
@@ -324,7 +321,6 @@ test("brand contact forms are bounded, first-party and keep recipient emails ser
   assert.match(route, /configured\.contact\.recipients\.find/);
   assert.match(route, /verification_status = 'verified'/);
   assert.doesNotMatch(genericPage, /contact\.recipients|BrandContactForm/, "the rebuilt brand page carries no contact form or recipients");
-  assert.match(hardyPage, /return OfficialBrandChannelPage/);
 });
 
 test("owner Stream submission is one explicit Studio action without a second browser dialog", async () => {

@@ -173,7 +173,7 @@ function readCookie(request: Request, name: string) {
 }
 
 function redirect(status: string) {
-  const target = new URL("https://tngo.tv/studio/migration");
+  const target = new URL("https://tngo.tv/studio/intake");
   target.searchParams.set("drive", status);
   return new Response(null, {
     status: 303,

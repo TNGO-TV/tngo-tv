@@ -210,11 +210,10 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
 });
 
 test("all four brand suites inherit the same responsive primary navigation", async () => {
-  const [siteHeader, manufacturerLayout, genericPage, hardyPage, globals, styles, genericStyles, hardyStyles, libraryStyles] = await Promise.all([
+  const [siteHeader, manufacturerLayout, genericPage, globals, styles, genericStyles, hardyStyles, libraryStyles] = await Promise.all([
     read("../app/site-header.tsx"),
     read("../app/manufacturers/layout.tsx"),
-    read("../app/manufacturers/[slug]/page.tsx"),
-    read("../app/manufacturers/hardy-rifles/page.tsx"),
+    read("../app/brands/[slug]/page.tsx"),
     read("../app/globals.css"),
     read("../app/v11.css"),
     read("../app/manufacturers/[slug]/official-channel.css"),
@@ -234,9 +233,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
   assert.doesNotMatch(genericPage, /contact\.recipients/);
-  assert.match(hardyPage, /return OfficialBrandChannelPage/);
   assert.doesNotMatch(genericPage, /officialTopbar|Official channel navigation/);
-  assert.doesNotMatch(hardyPage, /hardyTopbar|Hardy official channel navigation/);
   assert.doesNotMatch(`${genericStyles}\n${hardyStyles}`, /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/);
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])header\s*\{/m);
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])nav\s*\{/m);

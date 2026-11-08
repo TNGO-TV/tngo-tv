@@ -87,12 +87,13 @@ test("onboarding requires sign-in, consent, a submission key, known fields and o
 });
 
 test("Get started leads to the Clerk sign-up form only, then onboarding", async () => {
-  const [home, signUp, customer, example] = await Promise.all(["app/creators/page.tsx", "app/creators/sign-up/page.tsx", "lib/auth/customer.ts", "app/creators/example/page.tsx"].map(file => readFile(file, "utf8")));
+  const [home, signUp, customer] = await Promise.all(["app/creators/page.tsx", "app/creators/sign-up/page.tsx", "lib/auth/customer.ts"].map(file => readFile(file, "utf8")));
   assert.match(home, /href=\{CREATOR_SIGN_UP_PATH\}>Get started</);
   assert.match(signUp, /<AccountPanel mode="sign-up" returnTo=\{CREATOR_ONBOARDING_PATH\} \/>/);
   assert.doesNotMatch(signUp, /AccountScreen|Your TNGO starts here|Explore the Academy/);
   assert.match(customer, /"\/creators\/onboarding"/);
-  assert.match(example, /redirect\("\/creators"\)/);
+  // The retired /creators/example route is deleted (owner, 8 Nov).
+  await assert.rejects(readFile("app/creators/example/page.tsx", "utf8"), { code: "ENOENT" });
 });
 
 test("onboarding keeps only fields, short labels and short buttons", async () => {

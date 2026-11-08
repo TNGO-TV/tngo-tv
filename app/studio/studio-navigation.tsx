@@ -11,10 +11,10 @@ const areas = [
   { label: "Commerce", href: "/studio/commerce", paths: ["commerce"] },
   { label: "Homepage", href: "/studio/homepage", paths: ["homepage"] },
   { label: "News", href: "/studio/news", paths: ["news", "calendar"] },
-  { label: "Brands", href: "/studio/brands", paths: ["brands", "hardy", "enquiries"] },
-  { label: "Academy", href: "/studio/academy", paths: ["academy", "academy-layout"] },
+  { label: "Brands", href: "/studio/brands", paths: ["brands", "enquiries"] },
+  { label: "Academy", href: "/studio/academy", paths: ["academy"] },
   { label: "Live events", href: "/studio/broadcasts", paths: ["broadcasts"] },
-  { label: "Media", href: "/studio/intake", paths: ["intake", "media-review", "processing", "migration", "schema"] },
+  { label: "Media", href: "/studio/intake", paths: ["intake", "media-review", "processing"] },
   { label: "Partners", href: "/studio/partners", paths: ["partners"] },
   { label: "Access", href: "/studio/channel-access", paths: ["channel-access", "brand-access", "accounts", "community-verification", "invitations", "feedback"] },
 ];
@@ -30,18 +30,14 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
   Brands: [
     { label: "Brand workspaces", href: "/studio/brands" },
     { label: "Brand enquiries", href: "/studio/enquiries" },
-    { label: "Hardy archive", href: "/studio/hardy" },
   ],
   Academy: [
     { label: "Academy workspace", href: "/studio/academy" },
-    { label: "Artwork & banners", href: "/studio/academy-layout" },
   ],
   Media: [
     { label: "Upload media", href: "/studio/intake" },
     { label: "Review & release", href: "/studio/media-review" },
     { label: "Processing health", href: "/studio/processing" },
-    { label: "Archive migration", href: "/studio/migration" },
-    { label: "Direct stream", href: "/studio/schema/direct-stream" },
   ],
   Access: [
     {label:"Invitations",href:"/studio/invitations"},

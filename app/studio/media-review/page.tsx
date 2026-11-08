@@ -462,10 +462,8 @@ export default function MediaReviewPage() {
         </Link>
         <nav className="studioNav" aria-label="Studio navigation">
           <Link href="/studio">Control room</Link>
-          <Link href="/studio/migration">Cloud migration</Link>
           <Link className="current" href="/studio/media-review" aria-current="page">Media review</Link>
           <Link href="/studio/intake">Media intake</Link>
-          <Link href="/studio/hardy">Hardy Studio</Link>
           <Link href="/studio/partners">Partner messages</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
           <Link href="/studio/channel-access">Channel access</Link>

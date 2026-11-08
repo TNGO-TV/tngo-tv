@@ -345,7 +345,7 @@ test('Brand directory includes every signed brand destination and its real logo'
 });
 test('Brand channel page and metadata resolve eligible channels through the shared template',async()=>{
  const brand=launchManufacturerChannels.find(c=>c.slug==='archon-firearms');
- const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');}});
+ const {default:Page,generateMetadata}=await load('app/brands/[slug]/page.tsx',{BrandPage,getVerifiedFoundingBrandChannels:async()=>[brand],notFound:()=>{throw Error('NOT_FOUND');}});
  const args={params:Promise.resolve({slug:brand.slug})};
  const element=await Page(args);
  assert.equal(element.type,BrandPage);
@@ -363,7 +363,7 @@ test('Brand channel page and metadata resolve eligible channels through the shar
 });
 test('Brand lookup outage propagates to the error boundary instead of becoming a false not-found',async()=>{
  const failure=Error('Isolated catalogue outage');
- const {default:Page,generateMetadata}=await load('app/manufacturers/[slug]/page.tsx',{launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>{throw failure;},notFound:()=>{throw Error('NOT_FOUND');}});
+ const {default:Page,generateMetadata}=await load('app/brands/[slug]/page.tsx',{launchManufacturerById,getVerifiedFoundingBrandChannels:async()=>{throw failure;},notFound:()=>{throw Error('NOT_FOUND');}});
  const args={params:Promise.resolve({slug:'archon-firearms'})};
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
@@ -380,10 +380,10 @@ test('brand pages show the Figma layout with banner, mark and row placeholders o
  }
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
- for(const pathname of ['/brands','/manufacturers',...launchManufacturerChannels.map(c=>c.channelPath)]){
+ for(const pathname of ['/brands',...launchManufacturerChannels.map(c=>c.channelPath)]){
   const {BrandChannelSwitcher}=await load('app/manufacturers/brand-channel-switcher.tsx',{Link,usePathname:()=>pathname});
   const html=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:launchManufacturerChannels}));
-  if(pathname==='/brands'||pathname==='/manufacturers') assert.ok(html.includes('href="/brands" aria-current="page"'));
+  if(pathname==='/brands') assert.ok(html.includes('href="/brands" aria-current="page"'));
   else assert.ok(html.includes(`value="${pathname}" selected=""`));
   assert.equal((html.match(/<select/g)||[]).length,1);
   const empty=renderToStaticMarkup(React.createElement(BrandChannelSwitcher,{channels:[]}));
@@ -403,7 +403,7 @@ async function checkLocalDestinations(html) {
   if(!href.startsWith('/')||href.startsWith('//'))continue;
   const pathname=href.split(/[?#]/)[0];
   try{await access(new URL(`../app${pathname==='/'?'':pathname}/page.tsx`,import.meta.url));}
-  catch(error){if(launchManufacturerChannels.some(c=>c.channelPath===pathname)){await access(new URL('../app/manufacturers/[slug]/page.tsx',import.meta.url));}else if(pathname==='/academy/upcoming/get-prs-ready'){await access(new URL('../app/academy/upcoming/[slug]/page.tsx',import.meta.url));}else throw error;}
+  catch(error){if(launchManufacturerChannels.some(c=>c.channelPath===pathname)){await access(new URL('../app/brands/[slug]/page.tsx',import.meta.url));}else if(pathname==='/academy/upcoming/get-prs-ready'){await access(new URL('../app/academy/upcoming/[slug]/page.tsx',import.meta.url));}else throw error;}
  }
 }
 test('Creators home uses a labelled placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
@@ -457,14 +457,15 @@ test('Brand routes register their own error and not-found recovery boundaries',a
  const {fileURLToPath}=await import('node:url');
  invalidateAppRouteCache();
  const routes=await appRouter(fileURLToPath(new URL('../app',import.meta.url)));
- for(const pattern of ['/manufacturers','/manufacturers/hardy-rifles','/manufacturers/:slug']){
+ for(const pattern of ['/brands','/brands/:slug']){
   const route=routes.find(r=>r.pattern===pattern);assert.ok(route,pattern);
-  assert.ok(route.errorPaths.some(path=>path.endsWith('/manufacturers/error.tsx')),`${pattern}: missing error recovery`);
-  assert.ok(route.notFoundPaths.some(path=>path?.endsWith('/manufacturers/not-found.tsx')),`${pattern}: missing not-found recovery`);
+  assert.ok(route.errorPaths.some(path=>path.endsWith('/brands/error.tsx')),`${pattern}: missing error recovery`);
+  assert.ok(route.notFoundPaths.some(path=>path?.endsWith('/brands/not-found.tsx')),`${pattern}: missing not-found recovery`);
  }
+ for(const pattern of ['/manufacturers','/manufacturers/hardy-rifles','/manufacturers/:slug']) assert.equal(routes.find(r=>r.pattern===pattern),undefined,pattern);
  // Local boundaries must not change other owners' route recovery.
  const academy=routes.find(r=>r.pattern==='/academy');
- assert.ok(!academy.errorPaths.some(path=>path.includes('/manufacturers/')));
+ assert.ok(!academy.errorPaths.some(path=>path.includes('/brands/')));
 });
 
 test('Brand recovery distinguishes a temporary failure from an unavailable channel with safe destinations',async()=>{
@@ -481,9 +482,9 @@ test('Brand recovery distinguishes a temporary failure from an unavailable chann
 test('brand library page is scoped to an approved brand and renders the full-library mode',async()=>{
  const channel={name:'Approved Brand',slug:'approved-brand',channelPath:'/manufacturers/approved-brand',officialChannelDisclosure:'Official supplied content'};
  const props={params:Promise.resolve({slug:'approved-brand'})};
- const page=await load('app/manufacturers/[slug]/library/page.tsx',{React,Link:({children,...p})=>React.createElement('a',p,children),getVerifiedBrandChannel:async()=>channel,notFound:()=>{throw Error('not found')},OfficialMediaLibrary:p=>{assert.equal(p.view,'library');assert.equal(p.slug,channel.slug);assert.equal(p.disclosure,channel.officialChannelDisclosure);return React.createElement('section',null,'All approved films');}});
+ const page=await load('app/brands/[slug]/library/page.tsx',{React,Link:({children,...p})=>React.createElement('a',p,children),getVerifiedBrandChannel:async()=>channel,notFound:()=>{throw Error('not found')},OfficialMediaLibrary:p=>{assert.equal(p.view,'library');assert.equal(p.slug,channel.slug);assert.equal(p.disclosure,channel.officialChannelDisclosure);return React.createElement('section',null,'All approved films');}});
  const html=renderToStaticMarkup(await page.default(props));assert.match(html,/Approved Brand video library/);assert.match(html,/href="\/manufacturers\/approved-brand"/);assert.equal((await page.generateMetadata(props)).alternates.canonical,'/manufacturers/approved-brand/library');
- const missing=await load('app/manufacturers/[slug]/library/page.tsx',{React,getVerifiedBrandChannel:async()=>null,notFound:()=>{throw Error('not found')}});await assert.rejects(()=>missing.default(props),/not found/);assert.deepEqual(await missing.generateMetadata(props),{});
+ const missing=await load('app/brands/[slug]/library/page.tsx',{React,getVerifiedBrandChannel:async()=>null,notFound:()=>{throw Error('not found')}});await assert.rejects(()=>missing.default(props),/not found/);assert.deepEqual(await missing.generateMetadata(props),{});
 });
 
 test('brand switcher retains the selected brand on its nested public library route',async()=>{

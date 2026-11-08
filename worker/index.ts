@@ -1,7 +1,7 @@
 import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
-import { legacyWebsiteRedirect, serviceEntryRedirect } from "./site-origin";
+import { serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
 import { withBrandPageCache } from "./brand-page-cache";
 declare const __TNGO_BRANDS_BUILD__: string;
@@ -70,8 +70,6 @@ const worker = {
     };
     const serviceEntry = serviceEntryRedirect(request);
     if (serviceEntry) return secure(serviceEntry);
-    const legacy = legacyWebsiteRedirect(request);
-    if (legacy) return secure(legacy);
     const backup = await ownerBackup(request, env);
     if (backup) return secure(backup);
     const url = new URL(request.url);
