@@ -24,7 +24,7 @@ test('verified catalogue binds thirty configured brands and excludes unverified/
 test('every configured brand routes through the same channel component and unknown brands fail closed',async()=>{
  const ChannelPage=()=>null;
  const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{ChannelPage,optimizedBrandLogo:source=>({src:source}),getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
- const {default:Page}=await load('app/manufacturers/[slug]/page.tsx',{
+ const {default:Page}=await load('app/brands/[slug]/page.tsx',{
   BrandPage,getVerifiedFoundingBrandChannels:async()=>[...configured,...launchManufacturerChannels],notFound(){throw Error('not found');},
  });
  for(const brand of [...configured,...launchManufacturerChannels]){

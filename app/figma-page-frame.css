@@ -1,0 +1,135 @@
+/* Foundations 60:2: existing route controls inherit the same tokens as their frames. */
+.figmaPageFrame {
+  --page: #f5f6f1;
+  --deep: #050605;
+  --panel: #fff;
+  --raised: #eceee7;
+  --border: #d8dcd2;
+  --text: #0b0d0c;
+  --muted: #4b534c;
+  --subdued: #7a837b;
+  --placeholder: #e2e5dd;
+  --on-accent: #0b0d0c;
+  --accent: #c5da20;
+  --ink: var(--page);
+  --paper: var(--text);
+  min-height: 100svh;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.figmaPageFrame[data-frame-theme="Dark"],
+.figmaPageFrame[data-frame-theme="Studio Dark"] {
+  --page: #0b0d0c;
+  --panel: #151816;
+  --raised: #1e221f;
+  --border: #303630;
+  --text: #f4f5ef;
+  --muted: #a5ada5;
+  --subdued: #707a72;
+  --placeholder: #2a2e2b;
+  color-scheme: dark;
+}
+.figmaPageFrame[data-frame-theme="Light"] { color-scheme: light; }
+.figmaPageFrame[data-frame-route] main {
+  width: min(1280px, calc(100% - 32px));
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 32px 0 48px;
+  color: var(--text);
+  background: var(--page);
+  font-family: inherit;
+}
+.figmaPageFrame[data-frame-route] main h1 {
+  font-family: inherit;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.figmaPageFrame[data-frame-route] main h2 {
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: none;
+}
+.figmaPageFrame[data-frame-route] main h3 { font-family: inherit; font-size: 18px; line-height: 1.3; }
+.figmaPageFrame[data-frame-route] main p { font-family: inherit; font-size: 16px; line-height: 1.5; }
+.figmaPageFrame[data-frame-route] main label {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.figmaPageFrame[data-frame-route] main :is(input, select, textarea, button) { font-family: inherit; }
+.figmaPageFrame[data-frame-route] main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea) {
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--panel);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.figmaPageFrame[data-frame-route] main textarea { min-height: 96px; }
+.figmaPageFrame[data-frame-route] main :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.figmaPageFrame[data-frame-route] main button {
+  min-height: 46px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.figmaPageFrame[data-frame-route] main button[type="submit"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.figmaPageFrame[data-frame-route] main :is(td, th) { font-family: inherit; font-size: 14px; line-height: 1.4; }
+.figmaPageFrame[data-frame-route] main :is(form, table) { max-width: 100%; }
+.figmaPageFrame[data-frame-route] main table { border-collapse: collapse; }
+.figmaPageFrame[data-frame-route] main :is(td, th) { padding: 16px; border-bottom: 1px solid var(--border); }
+.figmaPageFrame[data-frame-route] main :is(video, img) { max-width: 100%; }
+.figmaPageFrame[data-frame-route] .siteHeader { color: #f4f5ef; background: #050605; --text: #f4f5ef; --muted: #a5ada5; --border: #303630; }
+.figmaPageFrame[data-frame-route] .foundationsHeader { display: flex; align-items: center; gap: 48px; height: 88px; padding: 0 64px; border: 0; position: relative; }
+.figmaPageFrame[data-frame-route] .foundationsHeader .siteBrand { min-width: 80px; width: 80px; flex: 0 0 80px; }
+.figmaPageFrame[data-frame-route] .foundationsHeader .siteBrand img { width: 80px; height: 60px; object-fit: contain; }
+.figmaPageFrame[data-frame-route] .foundationsMenu { display: flex; flex: 1; align-items: center; gap: 32px; margin: 0; }
+.figmaPageFrame[data-frame-route] .foundationsMenu a { color: #a5ada5; font-size: 15px; font-weight: 600; text-decoration: none; }
+.figmaPageFrame[data-frame-route] .foundationsMenu a[aria-current="page"] { color: #f4f5ef; }
+.figmaPageFrame[data-frame-route] .foundationsActions { display: flex; align-items: center; gap: 16px; }
+.figmaPageFrame[data-frame-route] .foundationsSearch { display: flex; width: 24px; height: 24px; color: #f4f5ef; }
+.figmaPageFrame[data-frame-route] .foundationsIcon { width: 24px; height: 24px; display: block; background: currentColor; mask-size: contain; mask-repeat: no-repeat; }
+.figmaPageFrame[data-frame-route] .foundationsAccount { display: flex; align-items: center; gap: 16px; }
+.figmaBottomBar { display: none; }
+.figmaPageFrame[data-frame-route] .age { --panel: #151816; --text: #f4f5ef; --muted: #a5ada5; --border: #303630; color: var(--text); }
+.figmaPageFrame[data-frame-route] .operationsStudio { background: var(--page); color: var(--text); }
+.figmaPageFrame[data-frame-route] .legalFooter { background: var(--page); color: var(--muted); }
+@media (max-width: 900px) {
+  .figmaPageFrame[data-frame-route] .foundationsHeader { height: 64px; padding: 0 16px; }
+  .figmaPageFrame[data-frame-route] .foundationsHeader .siteBrand { min-width: 53px; width: 53px; flex-basis: 53px; }
+  .figmaPageFrame[data-frame-route] .foundationsHeader .siteBrand img { width: 53px; height: 40px; }
+  .figmaPageFrame[data-frame-route] .foundationsMenu, .figmaPageFrame[data-frame-route] .foundationsAccount { display: none; }
+  .figmaPageFrame[data-frame-route] .foundationsActions { margin-left: auto; }
+  .figmaBottomBar { display: flex; height: 76px; padding: 12px 8px 8px; gap: 8px; background: #050605; color: #a5ada5; }
+  .figmaBottomBar a { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: center; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; font-size: 12px; }
+  .figmaBottomBar a[aria-current="page"] { color: #c5da20; }
+  .figmaBottomBar a span { width: 24px; height: 24px; background: currentColor; mask-size: contain; mask-repeat: no-repeat; }
+  .figmaPageFrame[data-frame-route] main h1 { font-size: 32px; line-height: 1.1; letter-spacing: -0.5px; }
+  .figmaPageFrame[data-frame-route] main :is(input, select, textarea) { max-width: 100%; }
+  .figmaPageFrame[data-frame-route] main :is(td, th) { padding: 12px; overflow-wrap: anywhere; }
+}

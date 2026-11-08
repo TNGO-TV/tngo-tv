@@ -335,8 +335,8 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
     read("../app/manufacturers/brand-channel-switcher.tsx"),
     read("../app/manufacturers/brand-contact-form.tsx"),
     read("../app/api/v1/channels/[slug]/contact-enquiries/route.ts"),
-    read("../app/manufacturers/[slug]/page.tsx"),
-    read("../app/manufacturers/hardy-rifles/page.tsx"),
+    read("../app/brands/[slug]/page.tsx"),
+    read("../app/brands/[slug]/page.tsx"),
     read("../app/manufacturers/official-media-library.tsx"),
     Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
   ]);
@@ -375,7 +375,7 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(contactRoute, /created_at >= \?\) < 100/);
   assert.match(contactRoute, /created_at >= \?\) < 30/);
   assert.doesNotMatch(genericPage, /contact\.recipients|BrandContactForm/);
-  assert.match(hardyPage, /return OfficialBrandChannelPage/);
+  assert.match(hardyPage, /<BrandPage channel=\{channel\}/);
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);

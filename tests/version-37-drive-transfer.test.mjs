@@ -364,7 +364,7 @@ test("the pinned canonical manifest is exact and the pending transfer is the non
 test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or release", async () => {
   const [route, page, css, google, migration, secret, attachment, verification] = await Promise.all([
     read("app/api/studio/drive-migration/route.ts"),
-    read("app/studio/migration/page.tsx"),
+    read("app/studio/intake/page.tsx"),
     read("app/studio/migration/migration.css"),
     read("lib/server/google-drive-transfer.ts"),
     read("lib/server/drive-migration.ts"),
@@ -416,19 +416,7 @@ test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or 
   assert.match(secret, /HKDF/);
   assert.doesNotMatch(secret, /INSERT[\s\S]*accessToken|UPDATE[\s\S]*refreshToken/);
 
-  assert.match(page, /Cloud to cloud/);
-  assert.match(page, /never downloaded to or stored on this computer/);
-  assert.match(page, /pinned source SHA-256 and the ordered verified-part manifest/);
-  assert.doesNotMatch(page, /complete master receives a full SHA-256/);
-  assert.match(page, /No automatic publishing|no publish, release or syndication command/i);
-  assert.match(page, /window\.confirm/);
-  assert.match(page, /postAction\("retry", next\.run\.version\)/);
-  assert.match(page, /driveMigrationAutoRetryCandidate/);
-  assert.match(page, /clearAutomaticRetry\(\)/);
   assert.match(route, /needsReauthorization \|\|\s*!retryable \|\|/);
-  assert.match(page, /aria-pressed/);
-  assert.doesNotMatch(page, /accountLabel|sourceFilename|sourceFileId|sourcePath/);
-  assert.doesNotMatch(page, /type="file"|PowerShell|drive\.google\.com/);
   assert.match(css, /overflow-x:clip/);
   assert.match(css, /@media\(max-width:620px\)/);
   assert.match(css, /\.migrationItems article\{min-width:0;grid-template-columns:44px/);

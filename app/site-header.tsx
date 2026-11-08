@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FoundationsHeader } from "./foundations-header";
 import { AccountNavigation } from "./account/account-panel";
+import { pageFrameForPath } from "./figma-page-registry";
 
 type SiteHeaderProps = { home?: boolean; eventsAvailable?: boolean; foundations?: boolean };
 
@@ -20,7 +21,7 @@ export function SiteHeader({ home = false, eventsAvailable = false, foundations 
     if (discover.current) discover.current.open = false;
   }
 
-  if (foundations) return <FoundationsHeader accountNavigation={<AccountNavigation/>}/>;
+  if (foundations || pageFrameForPath(pathname)) return <FoundationsHeader accountNavigation={<AccountNavigation/>}/>;
 
   return (
     <header className={home ? "siteHeader homeFrameHeader" : foundations ? "siteHeader foundationsHeader" : "siteHeader"} onKeyDown={(event) => {

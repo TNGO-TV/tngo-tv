@@ -5,10 +5,12 @@ import type { Metadata, Viewport } from "next";
 import { SiteAnalytics } from "./analytics/site-analytics";
 import { PolicyFooter } from "./legal/policy-footer";
 import { AppLifecycle } from "./install/app-lifecycle";
+import { FigmaPageFrame } from "./figma-page-frame";
 import "./globals.css";
 import "./v11.css";
 import "./broadcast.css";
 import "./brand-typography.css";
+import "./figma-page-frame.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tngo.tv"),
@@ -36,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const config = clerkConfiguration(env as ClerkEnvironment);
-  const content = <>{children}<PolicyFooter /><AppLifecycle /><SiteAnalytics /></>;
+  const content = <><FigmaPageFrame>{children}<PolicyFooter /></FigmaPageFrame><AppLifecycle /><SiteAnalytics /></>;
   return (
     <html lang="en">
       <body>
