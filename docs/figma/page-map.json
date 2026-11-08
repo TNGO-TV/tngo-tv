@@ -2991,26 +2991,116 @@
     "/studio/calendar": {
       "route": "/studio/calendar",
       "source": "app/studio/calendar/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:5620",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:5697",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:5759",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Events",
+        "Event details"
+      ]
     },
     "/studio/channel-access": {
       "route": "/studio/channel-access",
       "source": "app/studio/channel-access/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:5822",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:5914",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:5991",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Create a Channel Studio workspace",
+        "Create invitation",
+        "Channel members"
+      ]
     },
     "/studio/commerce": {
       "route": "/studio/commerce",
       "source": "app/studio/commerce/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6069",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6140",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6196",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Revenue policy",
+        "Course orders",
+        "Reconciliation"
+      ]
     },
     "/studio/community-verification": {
       "route": "/studio/community-verification",
       "source": "app/studio/community-verification/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6253",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6328",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6388",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Community members",
+        "Assisted identity check"
+      ]
     },
     "/studio/enquiries": {
       "route": "/studio/enquiries",
@@ -3104,38 +3194,172 @@
     "/studio/feedback": {
       "route": "/studio/feedback",
       "source": "app/studio/feedback/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6449",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6519",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6574",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Feedback inbox",
+        "Feedback details"
+      ]
     },
     "/studio/homepage": {
       "route": "/studio/homepage",
       "source": "app/studio/homepage/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6630",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6729",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6827",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Section order",
+        "Section content",
+        "Image & attribution"
+      ]
     },
     "/studio/intake": {
       "route": "/studio/intake",
       "source": "app/studio/intake/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:6926",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7023",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7119",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Video and metadata",
+        "Rights & release",
+        "Master archive"
+      ]
     },
     "/studio/invitations": {
       "route": "/studio/invitations",
       "source": "app/studio/invitations/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7216",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7288",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7345",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Create invitation",
+        "Invitations"
+      ]
     },
     "/studio/leads": {
       "route": "/studio/leads",
       "source": "app/studio/leads/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7403",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7461",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7504",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Academy leads"
+      ]
     },
     "/studio/media-review": {
       "route": "/studio/media-review",
       "source": "app/studio/media-review/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7548",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7641",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "361:7719",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Review queue",
+        "Film review",
+        "Rights and publication"
+      ]
     },
     "/studio/merchandise": {
       "route": "/studio/merchandise",
