@@ -3461,20 +3461,87 @@
     "/studio/news": {
       "route": "/studio/news",
       "source": "app/studio/news/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:6798",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:6861",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:6909",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Published articles",
+        "Newsroom"
+      ]
     },
     "/studio/partners": {
       "route": "/studio/partners",
       "source": "app/studio/partners/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:6958",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7055",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7151",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Create placement",
+        "Placement preview",
+        "Managed placements"
+      ]
     },
     "/studio/processing": {
       "route": "/studio/processing",
       "source": "app/studio/processing/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7248",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7319",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7375",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Recovery checks",
+        "Jobs to review"
+      ]
     },
     "/studio/settlements": {
       "route": "/studio/settlements",
@@ -3564,14 +3631,59 @@
     "/studio/social-moderation": {
       "route": "/studio/social-moderation",
       "source": "app/studio/social-moderation/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7432",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7502",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7557",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Reports",
+        "Report details"
+      ]
     },
     "/studio/templates": {
       "route": "/studio/templates",
       "source": "app/studio/templates/page.tsx",
-      "approval": null,
-      "frames": []
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "frames": [
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7613",
+          "width": 390
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7677",
+          "width": 1440
+        },
+        {
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "362:7726",
+          "width": 1920
+        }
+      ],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "designMode": "Studio Dark",
+      "sections": [
+        "Page templates",
+        "Starting sections",
+        "Writing prompts"
+      ]
     },
     "/tv": {
       "route": "/tv",
