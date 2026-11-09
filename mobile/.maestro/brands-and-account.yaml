@@ -1,4 +1,4 @@
-appId: com.tngotv.viewer.preview
+appId: tv.tngo.app
 ---
 - launchApp
 - extendedWaitUntil:

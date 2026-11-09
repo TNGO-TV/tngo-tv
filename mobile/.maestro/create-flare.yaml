@@ -1,4 +1,4 @@
-appId: com.tngotv.viewer.preview
+appId: tv.tngo.app
 # Requires an invited signed-in creator and owner-authorized real media.
 # Native Social controls are supplied by T4-A; requires T4-B access grant.
 ---

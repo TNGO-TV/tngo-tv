@@ -135,7 +135,10 @@ export function parseNews(value: unknown): NewsItem[] {
   });
 }
 export function parseCourses(value: unknown): Course[] {
-  const items = object(value).courses;
+  const catalogue = object(value);
+  // Previously shipped mobile catalogues contain only brands. Keep those
+  // responses compatible during rollout; malformed course collections fail.
+  const items = catalogue.courses === undefined && Array.isArray(catalogue.brands) ? [] : catalogue.courses;
   if (!Array.isArray(items)) throw new AppError("INVALID_RESPONSE");
   return items.flatMap((item) => {
     const c = object(item);

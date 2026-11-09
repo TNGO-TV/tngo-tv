@@ -1498,10 +1498,8 @@ function Academy({
 }) {
   const resource = usePublicResource(
     useCallback(
-      // The retired catalogue endpoint is gone; the app is parked until the new Academy
-      // (owner, 27 Oct) provides its D1 catalogue. Until then the catalogue shows its empty state.
-      async (): Promise<Course[]> => [],
-      [],
+      (signal) => api.request('/api/mobile/v1/catalogue', parseCourses, { signal, auth: 'optional' }),
+      [api],
     ),
   );
   const [price, setPrice] = useState<"all" | "free" | "paid">("all");

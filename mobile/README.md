@@ -27,6 +27,22 @@ Metro watches the repository's shared analytics policy. Keep `mobile/` inside th
 
 ## Android setup
 
+Builder C preparation (9 November 2026): the phone app now uses `tv.tngo.app`
+on iOS and Android, the `tngo` scheme and portrait orientation. All Maestro
+flows target `tv.tngo.app`. Android prebuild succeeds with the pinned Expo 56
+template; generated native files remain ignored. Type-check, lint, all 113
+mobile tests and iOS/Android bundle export passed for the initial Messages
+working tree. Native Story work is being verified separately. These results
+do not represent an APK, installed-device acceptance or a production release.
+
+For a managed environment with a read-only default user directory, use an
+owned Expo/cache directory without changing `HOME`:
+
+```sh
+EXPO_HOME=/tmp/tngo-expo EXPO_NO_TELEMETRY=1 npm_config_cache=/tmp/tngo-npm npm run prebuild -- --platform android
+EXPO_HOME=/tmp/tngo-expo EXPO_NO_TELEMETRY=1 npm run export
+```
+
 The latest code-phase brief authorizes an internal Android preview build, but no GitHub workflow execution or edits. The build is blocked until these prerequisites exist:
 
 1. In the owner's Expo organization, select/create `tngo-mobile`. Set its public identifiers in `expo.owner` and `expo.extra.eas.projectId` in `app.json`. Both are currently absent.
@@ -35,7 +51,12 @@ The latest code-phase brief authorizes an internal Android preview build, but no
 4. Configure the preview Android keystore in EAS. No Play Store or Apple password is needed for an internal APK.
 5. Run `eas build --platform android --profile preview --non-interactive` only once those prerequisites are available. The preview profile pins Node 22.23.4 and builds an internal APK. Wait for a successful build and attach the completed APK link to PR #30. A queued build or a skipped workflow is not an APK.
 
-No EAS build has been attempted in the code-phase work. iOS credentials have not been verified and no iOS build is claimed.
+No EAS build has been attempted. The four owner prerequisites above are still
+absent: an Expo organization/project with its public owner/project ID,
+`EXPO_TOKEN`, the Clerk publishable key for the website's Clerk instance, and
+the EAS Android keystore. Do not invoke EAS until all four exist. No workflow
+change is required for this preparation. iOS credentials have not been verified
+and no iOS build is claimed.
 
 ## Device acceptance
 
