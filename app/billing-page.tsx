@@ -12,8 +12,10 @@ import { hasCustomerSession } from '../lib/client/customer-session';
 import './billing-page.css';
 import { billingSignInDestination } from '../lib/auth/billing-return';
 import { billingFrameNodes } from './billing-frame-map';
+import { FigmaLayoutView,type RouteLayouts } from './figma-layouts/figma-layout-view';
+import { billingFrameBindings } from './billing-frame-bindings';
 type Row={id:string;title?:string;starts_at?:string;ends_at?:string;amount_minor?:number;currency?:string;status?:string;message?:string;sender_name?:string;reply_email?:string;payment_url?:string;created_at?:string};
-type Props={scope:string;title:string;list:string;frames:readonly string[];dark?:boolean;fields?:readonly string[];action?:string|null;rowAction?:string|null;nav:readonly (readonly [string,string])[]};
+type Props={layouts?:RouteLayouts;scope:string;title:string;list:string;frames:readonly string[];dark?:boolean;fields?:readonly string[];action?:string|null;rowAction?:string|null;nav:readonly (readonly [string,string])[]};
 const money=(r:Row)=>typeof r.amount_minor==='number'?new Intl.NumberFormat('en-US',{style:'currency',currency:r.currency||'USD'}).format(r.amount_minor/100):'';
 export function BillingPage(p:Props){
  const enabled=useCustomerSessionEnabled();
@@ -39,6 +41,18 @@ function BillingSessionPage(p:Props&{identity:{userId:string;sessionId:string}|n
  function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const data=new FormData(e.currentTarget);const price=String(data.get('Price')??'');if(!/^\d+(?:\.\d{1,2})?$/.test(price)){setNotice('Enter price');return;}const [dollars,cents='']=price.split('.');const amountMinor=Number(dollars)*100+Number(cents.padEnd(2,'0'));void mutate({action:p.scope==='instructor'?'availability':'create',title:String(data.get('Title')??''),starts:data.get('Starts')?new Date(String(data.get('Starts'))).toISOString():'',ends:data.get('Ends')?new Date(String(data.get('Ends'))).toISOString():'',account:String(data.get('Account')??''),beneficiaryAccount:String(data.get('Creator')??''),amountMinor});}
  function csv(){if(current())window.location.assign('/api/billing/enquiries?format=csv');}
  function rowClick(row:Row){if(p.scope!=='availability'&&!current())return;if(p.scope==='availability')void mutate({action:'book',slotId:row.id});else if(p.rowAction==='Cancel')void mutate({action:'cancel',id:row.id});else if(p.rowAction==='Pay')void mutate({action:'pay',id:row.id});else if(['invoices','advertising-studio','creator-settlements'].includes(p.scope)){window.open('/api/billing/'+p.scope+'?document='+encodeURIComponent(row.id),'_blank','noopener,noreferrer');}else if(row.payment_url){const u=new URL(row.payment_url);if(u.protocol==='https:'&&['invoice.stripe.com','pay.stripe.com','checkout.stripe.com'].includes(u.hostname))window.location.assign(u.toString());}}
+ // The approved frame for this route, when supplied (exact node geometry; same API actions).
+ // Frame buttons dispatch a page event so actions run outside render (see the effect below).
+ if(p.layouts){
+  const formId='billing-form-'+p.scope;
+  const fire=(detail:{action:string;id?:string})=>()=>window.dispatchEvent(new CustomEvent('tngo-billing-action',{detail}));
+  const views=rows.filter(row=>row.title).map(row=>({id:row.id,title:row.title??'',label:[row.starts_at?new Date(row.starts_at).toLocaleString():null,money(row),row.status,row.message].filter(Boolean).join(' · '),
+   actions:[...(p.rowAction?[{label:p.rowAction,onClick:fire({action:'row',id:row.id}),disabled:p.rowAction==='Cancel'&&['cancelled','refunded','refunding','disputed','failed','expired'].includes(row.status??'')}]:[]),
+    ...(p.scope==='bookings'?[{label:'Pay',onClick:fire({action:'pay',id:row.id}),disabled:!['creating','open'].includes(row.status??'')}]:[])]}));
+  const extra=p.scope==='enquiries'?{label:'Download CSV',onClick:fire({action:'csv'}),disabled:!p.identity}:p.scope==='creator-settlements'?{label:'Connect',onClick:fire({action:'connect'})}:undefined;
+  const bindings=billingFrameBindings(p.layouts,{formId,fields:p.fields??[],nav:p.nav,list:p.list,rows:views,busy,signedIn:Boolean(p.identity),extra});
+  return <><BillingFrameActions rows={rows} rowClick={rowClick} mutate={mutate} csv={csv}/><form id={formId} onSubmit={submit} hidden/>{notice?<div className="figmaExactStatus" role="status">{notice}</div>:null}<FigmaLayoutView layouts={p.layouts} bindings={bindings}/></>;
+ }
  return <main id="billing-surface" className={'billingPage '+(p.dark?'billingDark':'billingLight')} data-figma-node={frame}>
  <div className="billingHeader" data-figma-node={nodes.header}><FoundationsHeader accountNavigation={<><a href={'/sign-in?return_to='+encodeURIComponent(billingSignInDestination(pathname))}>Sign in</a><a className="join" href={'/sign-up?return_to='+encodeURIComponent(billingSignInDestination(pathname))}>Join TNGO</a></>}/></div>
  <div className="billingContent" data-figma-node={nodes.content}><h1 data-figma-node={nodes.title}>{p.title}</h1><nav className="billingNav" data-figma-node={nodes.nav} aria-label={p.title}>{p.nav.map(([label,href],i)=><a data-figma-node={nodes.navItems[i]?.id} style={{width:nodes.navItems[i]?.width}} key={label} href={href} data-tv-focus="">{label}</a>)}</nav>
@@ -49,4 +63,14 @@ function BillingSessionPage(p:Props&{identity:{userId:string;sessionId:string}|n
  {notice?<p role="status">{notice}</p>:null}
  </div><div className="billingSpace"/><div className="billingBottom" data-figma-node={nodes.bottom??undefined}><HomeBottomNav/></div><TvFocus rootId="billing-surface"/>
  </main>;
+}
+
+/** Runs frame button actions from the page event, outside render. */
+function BillingFrameActions({rows,rowClick,mutate,csv}:{rows:Row[];rowClick:(row:Row)=>void;mutate:(input:Record<string,unknown>)=>Promise<void>;csv:()=>void}){
+ useEffect(()=>{
+  const handle=(event:Event)=>{const {action,id}=(event as CustomEvent<{action:string;id?:string}>).detail;const row=rows.find(item=>item.id===id);
+   if(action==='row'&&row)rowClick(row);else if(action==='pay'&&id)void mutate({action:'pay',id});else if(action==='csv')csv();else if(action==='connect')void mutate({action:'connect'});};
+  window.addEventListener('tngo-billing-action',handle);return()=>window.removeEventListener('tngo-billing-action',handle);
+ },[rows,rowClick,mutate,csv]);
+ return null;
 }

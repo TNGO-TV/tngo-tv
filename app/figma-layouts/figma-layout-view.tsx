@@ -22,7 +22,10 @@ export type NodeBinding = {
   text?: string;
   href?: string;
   image?: { src: string; alt: string };
-  input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string };
+  /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
+  input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string; form?: string; required?: boolean; multiline?: boolean };
+  /** A submit button for a page-level form (by id). */
+  submit?: string;
   links?: Array<{ text: string; href?: string }>;
   /** A clipped container whose frame lays slides out side by side becomes a swipeable carousel. */
   scroller?: boolean;
@@ -169,9 +172,13 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
             {binding.select.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </form>}
-        {binding.input && <form className="figmaBoundForm" action={binding.input.action} method="get" role="search">
-          <input className="figmaBoundInput" name={binding.input.name} type={binding.input.type ?? "text"} aria-label={binding.input.label} defaultValue={binding.input.value} autoComplete={binding.input.autoComplete} />
-        </form>}
+        {binding.input && (binding.input.form
+          ? binding.input.multiline
+            ? <textarea className="figmaBoundInput" form={binding.input.form} name={binding.input.name} aria-label={binding.input.label} placeholder=" " defaultValue={binding.input.value} required={binding.input.required} />
+            : <input className="figmaBoundInput" form={binding.input.form} name={binding.input.name} type={binding.input.type ?? "text"} aria-label={binding.input.label} defaultValue={binding.input.value} autoComplete={binding.input.autoComplete} placeholder=" " required={binding.input.required} />
+          : <form className="figmaBoundForm" action={binding.input.action} method="get" role="search">
+            <input className="figmaBoundInput" name={binding.input.name} type={binding.input.type ?? "text"} aria-label={binding.input.label} defaultValue={binding.input.value} autoComplete={binding.input.autoComplete} />
+          </form>)}
       </>;
     }
     const props = {
@@ -182,6 +189,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     };
     const Tag: React.ElementType = isText ? (binding.heading ?? (node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p"))
       : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
+    if (binding.submit) return <button key={node.id} type="submit" form={binding.submit} {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled}>{content}</button>;
     if (binding.onClick) {
       const action = binding.onClick;
       return <button key={node.id} type="button" {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled} onClick={() => action()}>{content}</button>;

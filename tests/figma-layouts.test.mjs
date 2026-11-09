@@ -31,5 +31,5 @@ test('every exact route renders the three approved frames from PAGE-MAP', async 
 
 test('the shared page frame steps aside for exact routes so node ids stay unique', async () => {
   const frame = await readFile('app/figma-page-frame.tsx', 'utf8');
-  assert.match(frame, /if \(!frame \|\| exactRoutes\.has\(frame\.route\)\) return children;/);
+  assert.match(frame, /if \(!frame \|\| exactRoutes\.has\(frame\.route\) \|\| exactRoutes\.has\(pathname \?\? ""\)\) return children;/);
 });

@@ -8,19 +8,20 @@ import {Placecard,TextPlaceholder} from '../home-sections/placecard';
 import {FigmaLayoutView,type RouteLayouts} from '../figma-layouts/figma-layout-view';
 import cartLayouts from '../figma-layouts/data/shop--cart.json';
 import ordersLayouts from '../figma-layouts/data/shop--orders.json';
+import accountOrdersLayouts from '../figma-layouts/data/account--orders.json';
 import {shopCartBindings,shopOrdersBindings} from './shop-frame-bindings';
 
 type Product={id:string;slug:string;title:string;price_minor:number;currency:string;stock:number;image:string|null};
 type Line={product_id:string;title:string;price_minor:number;quantity:number;status?:string;stock?:number};
 type Order={id:string;amount_minor:number;currency:string;status:string;refunded_minor:number;created_at:string;checkout_key?:string};
 type Data={pendingOrderId?:string|null;scope?:string;products?:Product[];product?:Product|null;items?:Line[];orders?:Order[];order?:Order;next?:string|null};
-type Props={mode:'catalogue'|'product'|'cart'|'orders'|'order';id?:string};
+type Props={mode:'catalogue'|'product'|'cart'|'orders'|'order';id?:string;inAccount?:boolean};
 export const shopMoney=(minor:number,currency='USD')=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(minor/100);
 class ShopRequestError extends Error {constructor(readonly status:number){super(status===409?'Changed. Retry.':status===429?'Retry shortly.':'Unavailable. Retry.');}}
 async function api<T=Data>(path:string,init?:RequestInit):Promise<T>{const r=await fetch(`/api/shop/${path}`,{...init,cache:'no-store',headers:{...(init?.body?{'content-type':'application/json'}:{}),...init?.headers}});if(!r.ok){await r.arrayBuffer();throw new ShopRequestError(r.status);}return await r.json() as T;}
 export function ShopApp(props:Props){const enabled=useCustomerSessionEnabled();return enabled?<SessionShop {...props}/>:<ShopView key={`${props.mode}:${props.id??''}`} {...props} account=""/>;}
 function SessionShop(props:Props){const {user,isLoaded,isSignedIn}=useUser();return <ShopView key={`${props.mode}:${props.id??''}:${isLoaded&&isSignedIn?user.id:'signed-out'}`} {...props} account={isLoaded&&isSignedIn?user.id:''}/>;}
-function ShopView({mode,id,account}:Props&{account:string}){
+function ShopView({mode,id,account,inAccount=false}:Props&{account:string}){
  const [data,setData]=useState<Data>({}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0),[checkoutKey,setCheckoutKey]=useState('');
  const privatePage=['cart','orders','order'].includes(mode),signedIn=Boolean(account);
  const storageKey=`tngo-shop-checkout:${account}`;
@@ -42,7 +43,7 @@ function ShopView({mode,id,account}:Props&{account:string}){
  // Cart and Orders are the approved Shop frames (229:2904 / 229:2910 families).
  if(mode==='cart'||mode==='orders'){
   const status=error?<div className="figmaExactStatus" role="alert">{error}<button onClick={()=>{setError('');setRetry(v=>v+1);}}>Retry</button></div>:null;
-  const frames=(mode==='cart'?cartLayouts:ordersLayouts) as unknown as RouteLayouts;
+  const frames=(mode==='cart'?cartLayouts:inAccount?accountOrdersLayouts:ordersLayouts) as unknown as RouteLayouts;
   const bindings=mode==='cart'?shopCartBindings(frames,lines,{remove:productId=>void mutate(productId,0),checkout:()=>void checkout(),checkoutDisabled:!signedIn||!data.scope||cartUnavailable||total>99999999||(!lines.length&&!data.pendingOrderId),busy}):shopOrdersBindings(frames,orders);
   return <>{status}<FigmaLayoutView layouts={frames} bindings={bindings}/></>;
  }
