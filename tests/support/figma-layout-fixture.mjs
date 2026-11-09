@@ -31,3 +31,6 @@ export async function creatorsBindings() {
   const academy = await academyBindings();
   return load('app/creators/creators-exact-bindings.ts', { ...bind, bindFooter: academy.bindFooter });
 }
+export async function creatorsPageDeps() {
+  return { FigmaLayoutView, layouts: await layout('creators'), ...(await creatorsBindings()) };
+}

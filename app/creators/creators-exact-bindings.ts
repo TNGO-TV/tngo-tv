@@ -12,10 +12,13 @@ export function creatorHomeBindings(layouts: RouteLayouts, signUpPath: string, f
     for (const button of tree.find(tree.root, "Button")) if (tree.textIn(button)?.text === "Get started") set(button, { href: signUpPath });
     const toolRow = tree.section("Creator tools");
     if (toolRow) for (const tool of tree.children(toolRow)) if (tools[tree.base(tool)]) set(tool, { href: tools[tree.base(tool)] });
+    // The creator frame's slots carry no size labels; name their kinds for the placeholder rule.
+    set(tree.section("Hero"), { placeholder: "banner" });
     const formatRow = tree.section("Formats");
     if (formatRow) for (const format of tree.children(formatRow)) {
       const item = formats[tree.base(format) as keyof typeof formats];
       const tile = tree.find(format, "Tile")[0];
+      if (tile) set(tree.find(tile, "Media")[0], { placeholder: { Films: "film", Stories: "story", Flares: "flare" }[tree.base(format)] });
       if (!item || !tile) continue;
       set(tile, { href: item.href, label: item.title });
       if (item.image) set(tree.find(tile, "Media")[0], { image: { src: item.image, alt: item.alt || item.title } });

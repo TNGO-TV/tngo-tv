@@ -32,6 +32,7 @@ test("Creator is a channel page and does not list Academy classes", async () => 
     CREATOR_SIGN_UP_PATH: "/creators/sign-up",
     getCreatorHomeRows: async () => ({ channels: [], films: [], stories: [], flares: [] }),
     ...await load("app/creators/creator-rows.tsx", {}),
+    ...await (await import("./support/figma-layout-fixture.mjs")).creatorsPageDeps(),
   });
   const html = renderToStaticMarkup(await Page());
   assert.doesNotMatch(html, /id="classes"|PUBLISHED CLASSES|No published class is listed yet/);

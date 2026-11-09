@@ -88,6 +88,7 @@ test('Creators home keeps every Figma slot as a labelled placeholder and its two
       React, Link:({children,...props})=>React.createElement('a',props,children), CreatorBottomNav:()=>null, SiteHeader:()=>null, AgeGateBoundary:()=>null, FrameFooter:()=>null, CREATOR_SIGN_UP_PATH:'/creators/sign-up',
       getCreatorHomeRows:async()=>{if(state==='failed')throw Error('Unavailable');return {channels:[],films:[],stories:[],flares:[]};},
       ...await load('app/creators/creator-rows.tsx',{React}),
+      ...await (await import('./support/figma-layout-fixture.mjs')).creatorsPageDeps(),
     });
     const html=renderToStaticMarkup(await page.default());
     // Figma 191:159: "Get started" under the title and again at the foot of the page.
@@ -95,7 +96,7 @@ test('Creators home keeps every Figma slot as a labelled placeholder and its two
     // Owner order (27 Oct): nothing hidden when empty; each slot shows its labelled placeholder.
     for(const kind of ['banner','film','story','flare'])assert.match(html,new RegExp(`data-placeholder-kind="${kind}"`));
     assert.doesNotMatch(html,/tngo-icon/);
-    assert.doesNotMatch(html,/16:9|9:16|4:5|Hardy|Carbon Hunter|enquire/);
+    assert.doesNotMatch(html,/Hardy|Carbon Hunter|enquire/);
   }
 });
 

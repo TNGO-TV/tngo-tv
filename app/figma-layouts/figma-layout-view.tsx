@@ -26,6 +26,8 @@ export type NodeBinding = {
   links?: Array<{ text: string; href?: string }>;
   /** A clipped container whose frame lays slides out side by side becomes a swipeable carousel. */
   scroller?: boolean;
+  /** Placeholder kind for an empty media slot whose frame carries no size label. */
+  placeholder?: string;
   /** In-page link target (element id). */
   anchor?: string;
   snap?: boolean;
@@ -106,6 +108,17 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
   const children = new Map<string, LayoutNode[]>();
   for (const node of layout.nodes) if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
   const firstHeading = layout.nodes.filter(node => node.text !== null && node.visible).sort((a, b) => (layout.styles[b.style]?.fontSize ?? 0) - (layout.styles[a.style]?.fontSize ?? 0))[0]?.id;
+  // The frame's own size label and chip name the slot (lib/domain/media-placeholders.ts kinds).
+  const placeholderKind = (node: LayoutNode) => {
+    const texts = (children.get(node.id) ?? []).flatMap(child => [child.text, ...(children.get(child.id) ?? []).map(grand => grand.text)]).filter(Boolean).join(" ");
+    if (/Banner/i.test(texts)) return "banner";
+    if (/Logo|Mark/i.test(texts)) return "logo";
+    if (/App screen/i.test(texts)) return "app-screen";
+    if (/FLARE|Flare/.test(texts)) return "flare";
+    if (/9:16/.test(texts)) return "story";
+    if (/VIDEO|Film/.test(texts)) return "film";
+    return "image";
+  };
   const label = (node: LayoutNode): string | undefined => node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
   function render(node: LayoutNode, insideLink: boolean, concealed = false): ReactNode {
     if (!node.visible || !node.box) return null;
@@ -127,7 +140,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     if (binding.scroller) Object.assign(css, { overflowX: "auto", overflowY: "hidden", scrollSnapType: "x mandatory", scrollbarWidth: "none", overscrollBehaviorX: "contain" });
     if (binding.snap) css.scrollSnapAlign = "start";
     const baseName = node.name.split(" · ")[0];
-    const isMedia = !isText && (["Media", "Media slot", "Placeholder"].includes(baseName) || (children.get(node.id) ?? []).some(child => child.name === "Slot type" || child.name === "Size label"));
+    const isMedia = Boolean(binding.placeholder) || (!isText && (["Media", "Media slot", "Placeholder"].includes(baseName) || (children.get(node.id) ?? []).some(child => child.name === "Slot type" || child.name === "Size label")));
     let content: ReactNode;
     if (isText) {
       const value = binding.text ?? node.text ?? "";
@@ -161,6 +174,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     const props = {
       id: binding.anchor, style: css, "data-figma-node": node.id,
       "data-placecard": isMedia && !binding.image ? "true" : undefined,
+      "data-placeholder-kind": isMedia && !binding.image ? binding.placeholder ?? placeholderKind(node) : undefined,
       "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
     };
     const Tag: React.ElementType = isText ? (binding.heading ?? (node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p"))
