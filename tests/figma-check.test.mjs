@@ -37,6 +37,10 @@ test('maps require owner approval and all three unique widths', () => {
   assert.throws(() => validatePage({ ...page, frames: [page.frames[0], page.frames[0], page.frames[2]] }));
   assert.throws(() => validatePage({ ...page, route: '//remote.example' }));
   assert.throws(() => validatePage({ ...page, route: '/news/[slug]' }));
+  // A parameterised route needs a concrete, local checkPath.
+  assert.doesNotThrow(() => validatePage({ ...page, route: '/news/[slug]', checkPath: '/news/fixture-story' }));
+  assert.throws(() => validatePage({ ...page, route: '/news/[slug]', checkPath: '/news/[slug]' }));
+  assert.throws(() => validatePage({ ...page, route: '/news/[slug]', checkPath: '//remote.example/x' }));
 });
 test('pixelmatch threshold zero includes a single-channel one-unit pixel difference', () => {
   const a = Buffer.from([100, 100, 100, 255]);

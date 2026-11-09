@@ -36,7 +36,7 @@ const brandPresentation=await load('lib/domain/brand-presentation.ts');
 const figma=await import('./support/figma-layout-fixture.mjs');
 const brandsFrame={FigmaLayoutView:figma.FigmaLayoutView,layouts:await figma.layout('brands'),...(await figma.brandsBindings())};
 const {ChannelPage}=await load('app/channels/channel-page.tsx',{ChannelRow:()=>null,ChannelFlares:()=>null,ChannelPlay:()=>null,BrandFollow:()=>React.createElement('button',null,'Follow')});
-const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{...brandPresentation,ChannelPage,getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
+const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{...brandPresentation,ChannelPage,...(await (await import('./support/figma-layout-fixture.mjs')).brandPageDeps()),getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
 const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
 const domain=await load('lib/domain/homepage.ts');
 const homeMedia=await load('lib/domain/home-media.ts');
@@ -347,10 +347,9 @@ test('Brand channel page and metadata resolve eligible channels through the shar
  const html=renderToStaticMarkup(await BrandPage(element.props));
  assert.ok(!html.includes(brand.description),'the page carries no legacy description');
  assert.doesNotMatch(html,/Loading the official channel|Full media library|<form/);
- assert.match(html,/data-row-placeholders="true"/);
- assert.match(html,/channelRow--film/);
- assert.match(html,/channelRow--story/);
- assert.match(html,/channelRow--flare/);
+ // ChannelPage frame 55:14: Films, Stories and Flares rows keep their placeholder tiles.
+ for(const row of ['Films','Stories','Flares'])assert.match(html,new RegExp(`>${row}<`));
+ assert.match(html,/data-placecard="true"/);
  assert.ok(html.includes(brand.name));
  assert.equal((await generateMetadata(args)).alternates.canonical,brand.channelPath);
  await assert.rejects(Page({params:Promise.resolve({slug:'unknown'})}),/NOT_FOUND/);
@@ -366,12 +365,11 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
 test('brand pages show the Figma layout with banner, mark and row placeholders only while brand media is on hold',async()=>{
  for(const brand of launchManufacturerChannels){
   const html=renderToStaticMarkup(await BrandPage({channel:brand}));
-  assert.doesNotMatch(html,/<img|<picture/,'brand media is on hold: placeholders only');assert.match(html,/hasLogoOnly/);
-  assert.match(html,/data-placeholder-kind="banner"/);assert.match(html,/data-placeholder-kind="mark"/);
-  assert.doesNotMatch(html,/<video|<source|<iframe/);
-  assert.match(html,/data-row-placeholders="true"/);
-  assert.equal((html.match(/channelTile--placeholder/g)||[]).length,4+6+5);
-  assert.ok(!html.includes(brand.hero.image));
+  assert.doesNotMatch(html,/<picture|<video|<source|<iframe/,'brand media is on hold: placeholders only');
+  assert.ok(!html.includes(brand.hero.image));assert.ok(!html.includes(brand.logo.hero));
+  // Banner, mark and all 14 row tiles (desktop frame 55:14) stay placecards.
+  assert.equal((html.match(/data-placecard="true"/g)||[]).length,16);
+  assert.match(html,/>Follow</);
  }
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{

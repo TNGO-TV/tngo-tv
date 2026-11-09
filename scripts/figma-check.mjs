@@ -162,8 +162,9 @@ try {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: mapping.colorScheme ?? 'light', locale: 'en-ZA', timezoneId: 'Africa/Johannesburg', serviceWorkers: 'block' });
       try {
         const page = await context.newPage();
-        const navigation = await page.goto(`http://127.0.0.1:4173${mapping.route}`, { waitUntil: 'networkidle' });
-        if (!navigation?.ok() || new URL(page.url()).pathname !== new URL(mapping.route, 'http://localhost').pathname) throw new Error(`Page ${name} failed or redirected`);
+        const target = mapping.checkPath ?? mapping.route;
+        const navigation = await page.goto(`http://127.0.0.1:4173${target}`, { waitUntil: 'networkidle' });
+        if (!navigation?.ok() || new URL(page.url()).pathname !== new URL(target, 'http://localhost').pathname) throw new Error(`Page ${name} failed or redirected`);
         // Exercise the ordinary entry journey before comparing the destination
         // frame. Do not inject storage or hide the gate with checker-only CSS.
         const ageButton = page.getByRole('button', { name: /^I am 18 or older/ });

@@ -1294,7 +1294,8 @@
         "Channel identity",
         "Channel content",
         "Footer"
-      ]
+      ],
+      "checkPath": "/brands/pof-usa"
     },
     "/brands/[slug]/library": {
       "route": "/brands/[slug]/library",

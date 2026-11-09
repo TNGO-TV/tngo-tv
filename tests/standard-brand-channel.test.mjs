@@ -23,7 +23,8 @@ test('verified catalogue binds thirty configured brands and excludes unverified/
 });
 test('every configured brand routes through the same channel component and unknown brands fail closed',async()=>{
  const ChannelPage=()=>null;
- const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{ChannelPage,optimizedBrandLogo:source=>({src:source}),getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
+ const FigmaLayoutView=()=>null;
+ const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{ChannelPage,FigmaLayoutView,layouts:{},channelFrameBindings:(layouts,data)=>({data}),BrandFollow:()=>null,optimizedBrandLogo:source=>({src:source}),getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
  const {default:Page}=await load('app/brands/[slug]/page.tsx',{
   BrandPage,getVerifiedFoundingBrandChannels:async()=>[...configured,...launchManufacturerChannels],notFound(){throw Error('not found');},
  });
@@ -31,8 +32,10 @@ test('every configured brand routes through the same channel component and unkno
   const page=await Page({params:Promise.resolve({slug:brand.slug})});
   assert.equal(page.type,BrandPage);assert.equal(page.props.channel,brand);
   const layout=await BrandPage(page.props);
-  assert.equal(layout.type,ChannelPage);assert.equal(layout.props.slug,brand.slug);
-  assert.deepEqual(layout.props.films,[]);assert.deepEqual(layout.props.stories,[]);assert.deepEqual(layout.props.flares,[]);
+  // Every brand renders the one approved ChannelPage frame, with no media while brand media is on hold.
+  assert.equal(layout.type,FigmaLayoutView);const data=layout.props.bindings.data;
+  assert.equal(data.name,brand.slug==='grayboe-rifle-stocks'?'Grayboe':brand.name);
+  assert.deepEqual(data.films,[]);assert.deepEqual(data.stories,[]);assert.deepEqual(data.flares,[]);
  }
  await assert.rejects(()=>Page({params:Promise.resolve({slug:'unknown'})}),/not found/);
 });

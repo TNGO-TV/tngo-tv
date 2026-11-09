@@ -29,6 +29,8 @@ export type NodeBinding = {
   links?: Array<{ text: string; href?: string }>;
   /** A clipped container whose frame lays slides out side by side becomes a swipeable carousel. */
   scroller?: boolean;
+  /** A live control (e.g. a client component such as Follow) drawn over the node's box. */
+  element?: ReactNode;
   /** Client-side action (only from client components; never serialised from the server). */
   onClick?: () => void;
   disabled?: boolean;
@@ -165,7 +167,8 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
         {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
         {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
         {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} />}
-        {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || Boolean(binding.image)))}
+        {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || Boolean(binding.image) || Boolean(binding.element)))}
+        {binding.element ? <div className="figmaBoundElement">{binding.element}</div> : null}
         {binding.select && <form className="figmaBoundForm" method="get">
           {Object.entries(binding.select.keep ?? {}).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
           <select className="figmaBoundSelect" name={binding.select.name} aria-label={binding.select.label} defaultValue={binding.select.value ?? ""} onChange={event => event.currentTarget.form?.requestSubmit()}>

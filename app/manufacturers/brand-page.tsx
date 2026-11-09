@@ -1,4 +1,8 @@
 import { ChannelPage } from "../channels/channel-page";
+import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import layouts from "../figma-layouts/data/brands--_slug.json";
+import { channelFrameBindings } from "../channels/channel-frame-bindings";
+import { BrandFollow } from "../brands/brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
 import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
 import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-brand-channels";
@@ -11,7 +15,8 @@ export const BRAND_MEDIA_ON_HOLD = true;
 
 export async function BrandPage({channel}:{channel:VerifiedFoundingBrandChannel}){
   const name=channel.slug==="grayboe-rifle-stocks"?"Grayboe":channel.name;
-  if(BRAND_MEDIA_ON_HOLD)return <ChannelPage slug={channel.slug} name={name} films={[]} stories={[]} flares={[]} links={[]}/>;
+  // The approved ChannelPage frame (55:14 family) with the brand's name and Follow; slots stay placeholders.
+  if(BRAND_MEDIA_ON_HOLD){const frames=layouts as unknown as RouteLayouts;return <FigmaLayoutView layouts={frames} bindings={channelFrameBindings(frames,{name,films:[],stories:[],flares:[],links:[],follow:<BrandFollow slug={channel.slug}/>})}/>;}
   const data=await getBrandPresentation(channel);
   const logo=optimizedBrandLogo(channel.logo.hero);
   const links=[...(channel.websiteUrl?[{label:"Website",href:channel.websiteUrl}]:[]),

@@ -34,3 +34,6 @@ export async function creatorsBindings() {
 export async function creatorsPageDeps() {
   return { FigmaLayoutView, layouts: await layout('creators'), ...(await creatorsBindings()) };
 }
+export async function brandPageDeps() {
+  return { FigmaLayoutView, layouts: await layout('brands--_slug'), ...(await load('app/channels/channel-frame-bindings.tsx', { ...bind })), BrandFollow: () => React.createElement('button', { type: 'button' }, 'Follow') };
+}

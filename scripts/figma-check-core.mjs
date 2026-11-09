@@ -37,7 +37,10 @@ export function compareGeometry(nodes, actual) {
   return differences;
 }
 export function validatePage(page) {
-  if (!page || !page.route?.startsWith('/') || (page.route.startsWith('//') || /[\[\]\\?#]/.test(page.route)) || !page.approval) throw new Error('Page needs a local route and an owner approval reference');
+  // A parameterised route ([slug]) is checked at its concrete checkPath, backed by a checker fixture record.
+  const local = value => typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !/[\[\]\\?#]/.test(value);
+  if (!page || !page.route?.startsWith('/') || page.route.startsWith('//') || !page.approval
+    || !(local(page.route) || (/\[/.test(page.route) && local(page.checkPath)))) throw new Error('Page needs a local route (or a concrete checkPath) and an owner approval reference');
   if (!Array.isArray(page.frames) || page.frames.length !== 3 || WIDTHS.some(width => page.frames.filter(frame => frame.width === width).length !== 1)) throw new Error('Page needs exactly one approved frame at 390, 1440 and 1920');
   for (const frame of page.frames) if (!/^[\w-]+$/.test(frame.file ?? '') || !/^\d+:\d+$/.test(frame.node ?? '')) throw new Error('Invalid Figma file key or node ID');
 }
