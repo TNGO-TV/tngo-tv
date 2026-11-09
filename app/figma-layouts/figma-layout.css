@@ -75,3 +75,23 @@ body:has(.figmaExact){overflow-x:hidden}
 .figmaExact .figmaBoundSwitch[data-on="true"]{background:var(--accent,#c8f169)!important}
 .figmaExact .figmaBoundSwitch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#0b0d0c;transition:left .15s}
 .figmaExact .figmaBoundSwitch[data-on="true"]::after{left:calc(100% - 21px)}
+.figmaExact .figmaFrameHost{display:contents}
+.figmaExact .figmaBoundList[data-grow]{bottom:auto;min-height:100%;overflow:visible}
+.figmaExact .figmaBoundList[style*="flex-direction: row"]>*{flex:none}
+/* Social frames: live fields and media drawn over the frames' input and media boxes. */
+.figmaExact .figmaSocialInput{width:100%;height:100%;box-sizing:border-box;border:0;border-radius:inherit;background:transparent;color:inherit;font:400 16px/24px "Plus Jakarta Sans",sans-serif;padding:12px 17px;resize:none;outline-offset:2px}
+.figmaExact .figmaSocialInput::placeholder{color:currentColor;opacity:.55}
+.figmaExact .figmaSocialInput:disabled{opacity:.7}
+.figmaExact .figmaSocialStrip{display:flex;gap:16px;overflow-x:auto;align-items:flex-start;height:100%;scrollbar-width:thin}
+.figmaExact .figmaSocialStrip>*{flex:none}
+.figmaExact .socialCrop{width:100%;height:100%;position:relative;overflow:hidden;touch-action:none;border-radius:inherit}
+.figmaExact .socialCrop>img{position:absolute;left:50%;top:50%;max-width:none}
+.figmaExact .socialStoryCrop{max-width:none;margin:0;width:100%;height:100%}
+.figmaExact .figmaSocialStory{position:relative;width:100%;height:100%;overflow:hidden;border-radius:inherit;background:#050605}
+.figmaExact .figmaSocialStory video,.figmaExact .figmaSocialStory>img{width:100%;height:100%;object-fit:cover}
+.figmaExact .figmaSocialRange{display:flex;align-items:center;gap:10px;width:100%;height:100%;box-sizing:border-box;padding:0 14px;font:500 14px/20px "Plus Jakarta Sans",sans-serif}
+.figmaExact .figmaSocialRange input{flex:1;min-width:0;accent-color:var(--accent,#c8f169)}
+.figmaExact .figmaSocialRange output{min-width:44px;text-align:right}
+.socialFramed:empty{display:none}
+.socialFramed{position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:20;width:min(560px,calc(100vw - 32px))}
+.figmaExact .figmaPinned{position:fixed!important;top:auto!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;z-index:10}

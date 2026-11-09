@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { d1Fixture, loadD1Module } from './support/academy-d1-fixture.mjs';
 import { storyMp4Fixture } from './support/social-mp4-fixture.mjs';
+import { storyEditDeps } from './support/story-edit-deps.mjs';
 async function fixture(t, outcome = 'success') {
   const f = await d1Fixture(t), domain = await loadD1Module('lib/domain/social.ts');
   for (const profile of ['a', 'b']) f.raw.prepare('INSERT INTO social_profiles(id,account_user_id,name,created_at,updated_at) VALUES(?,?,?,?,?)').run(profile, 'account-' + profile, profile, '2026-11-09', '2026-11-09');
   const core = await loadD1Module('lib/server/social.ts', { ...domain, ...f.deps });
-  const mp4 = await loadD1Module('lib/domain/social-mp4.ts', domain), webm = await loadD1Module('lib/domain/social-webm.ts', domain), hashes = await loadD1Module('lib/server/crypto.ts');
+  const mp4 = await loadD1Module('lib/domain/social-mp4.ts', { ...domain, ...storyEditDeps }), webm = await loadD1Module('lib/domain/social-webm.ts', domain), hashes = await loadD1Module('lib/server/crypto.ts');
   const objects = new Map();let calls = 0;
   const env = { MUX_TOKEN_ID: 'localfixture', MUX_TOKEN_SECRET: 'localfixture', TNGO_MEDIA_SOURCE_SIGNING_SECRET: 'local-fixture-source-signing-key-32' };
-  const service = await loadD1Module('lib/server/social-stories.ts', { ...domain, ...core, ...f.deps, ...mp4, ...webm, ...hashes, env,
+  const service = await loadD1Module('lib/server/social-stories.ts', {...storyEditDeps, ...domain, ...core, ...f.deps, ...mp4, ...webm, ...hashes, env,
     muxSigningKey: () => ({}), getMediaBucket: () => ({ async put(key, bytes, metadata) { objects.set(key, { bytes, metadata }); }, async get(key) { const item = objects.get(key);return item ? { body: item.bytes } : null; } }),
     fetch: async (url, options) => { calls++;assert.equal(url, 'https://api.mux.com/video/v1/assets');assert.equal(options.method, 'POST');const body = JSON.parse(options.body);assert.deepEqual(body.playback_policies, ['signed']);assert.match(body.inputs[0].url, /^https:\/\/tngo.tv\/api\/social\/story-source\//);if (outcome === 'unknown') throw new TypeError('Lost acknowledgement');return Response.json({ data: { id: 'localAsset' + calls } }); },
   });
@@ -34,7 +35,7 @@ test('an uncertain Story provider outcome cannot allocate another asset on expli
 });
 test('invalid native Story shape, duration and retry identity make no provider request', async t => {
   const f = await fixture(t);
-  for (const options of [{ seconds: 61 }, { width: 160, height: 90 }]) await assert.rejects(f.createStory('a', storyMp4Fixture(options), 'https://tngo.tv', 'native-request-invalid'));
+  for (const options of [{ seconds: 61 }, { width: 400, height: 90 }]) await assert.rejects(f.createStory('a', storyMp4Fixture(options), 'https://tngo.tv', 'native-request-invalid'));
   await assert.rejects(f.createStory('a', storyMp4Fixture(), 'https://tngo.tv', 'short'));
   assert.equal(f.calls(), 0);assert.equal(f.objects.size, 0);
 });

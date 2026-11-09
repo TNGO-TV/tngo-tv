@@ -210,7 +210,13 @@ try {
           } else if (step.click) await page.getByRole(step.click.role ?? 'button', { name: step.click.name, exact: true }).first().click();
           else throw new Error(`Unknown checker step ${JSON.stringify(step)}`);
         }
-        await page.locator(`[data-figma-node="${frame.node}"]`).waitFor({ state: 'attached', timeout: 30000 });
+        try { await page.locator(`[data-figma-node="${frame.node}"]`).waitFor({ state: 'attached', timeout: 30000 }); }
+        catch (error) {
+          // Keep what the page showed instead of the frame, for diagnosis.
+          await writeFile(path.join(directory, 'blocked.html'), await page.content()).catch(() => {});
+          await page.screenshot({ path: path.join(directory, 'blocked.png'), fullPage: true }).catch(() => {});
+          throw error;
+        }
         await page.waitForLoadState('networkidle');
         const fontResult = await page.evaluate(async requirements => {
           await document.fonts.ready;
@@ -229,6 +235,7 @@ try {
           return { id: element.getAttribute('data-figma-node'), x: box.x + scrollX, y: box.y + scrollY, width: box.width, height: box.height };
         }));
         const differences = compareGeometry(nodes, actual);
+        if (process.env.TNGO_FIGMA_DEBUG) for (const difference of differences.slice(0, 3)) console.log('DEBUG', difference.node, await page.evaluate(id => { const el = document.querySelector(`[data-figma-node="${CSS.escape(id)}"]`); return el ? { style: el.getAttribute('style')?.slice(0, 300), data: el.dataset.figmaHeight } : null; }, difference.node));
         const sectionLayout = await page.locator('main.edHome > section').evaluateAll(elements => elements.map(element => {
           const box = element.getBoundingClientRect();
           return { id: element.id, className: element.className, x: box.x + scrollX, y: box.y + scrollY, width: box.width, height: box.height };

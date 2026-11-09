@@ -1,12 +1,20 @@
 import { getD1 } from '../../db';
 import { getCustomerContext } from './customer-context';
-import { requireSameOrigin } from './request';
+import { actorEmail, actorUserId, requireSameOrigin } from './request';
+import type { CustomerUser } from '../auth/customer';
 import { flareInput, opaqueId, REPORT_REASONS, SocialError, textValue, type SocialFlare, type SocialImage, type SocialProfile } from '../domain/social';
 export { SocialError };
 export const now = () => new Date().toISOString();
 export const id = () => crypto.randomUUID();
+/** Local development and the Figma checker sign in with the trusted-ingress identity headers;
+ * only on a loopback host and only when no Clerk session context exists. */
+function localUser(request: Request): CustomerUser | null {
+    if (getCustomerContext() || !['localhost', '127.0.0.1'].includes(new URL(request.url).hostname)) return null;
+    const accountUserId = actorUserId(request), email = actorEmail(request);
+    return accountUserId && email ? { accountUserId, email, displayName: email, fullName: null, provider: 'clerk' } : null;
+}
 export function socialUser(request: Request) {
-    const user = getCustomerContext()?.user;
+    const user = getCustomerContext()?.user ?? localUser(request);
     if (!user)
         throw new SocialError('SIGN_IN_REQUIRED', 401);
     if (!['GET', 'HEAD'].includes(request.method) && requireSameOrigin(request))

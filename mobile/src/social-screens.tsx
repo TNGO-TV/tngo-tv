@@ -32,6 +32,7 @@ import { usePublicResource } from "./public-resource.ts";
 import { SocialImage } from "./social-media.tsx";
 import { SITE } from "./runtime.ts";
 import { Player } from "./player.tsx";
+import { parseStoryEdit } from "../../lib/domain/story-edit.ts";
 import { parseManifest } from "./catalogue.ts";
 import { object, text } from "./site-data.ts";
 import {
@@ -1732,6 +1733,7 @@ export function SocialStoryScreen({ api, id }: { api: SocialApi; id: string }) {
                 manifestUrl: story.url,
               }),
               caption: text(story.caption),
+              edit: parseStoryEdit(story.edit),
             };
           },
           { body: {}, idempotencyKey: randomUUID(), signal },
@@ -1760,6 +1762,7 @@ export function SocialStoryScreen({ api, id }: { api: SocialApi; id: string }) {
           <Player
             manifest={resource.data.manifest}
             portrait
+            edit={resource.data.edit}
             onPlay={() => {}}
             onEnd={() => {}}
             onFail={() => setFailed(true)}

@@ -14,6 +14,8 @@ import { colors, styles } from "./theme.ts";
 import type { FilmAction, FilmActions } from "./film-actions.ts";
 import { NativeAccess } from "./native-access.ts";
 import { LessonPlaybackAccess } from "./lesson-playback-access.ts";
+import type { StoryEdit } from "../../lib/domain/story-edit.ts";
+import { StoryWindow, seekPlayer } from "./story-crop.tsx";
 // Release native video surfaces while lesson access is being revalidated. The
 // surrounding editable tools stay mounted so their drafts and request IDs survive.
 export function Player(props: Parameters<typeof ActivePlayer>[0]) {
@@ -39,6 +41,7 @@ function ActivePlayer({
   seekTo,
   pauseRequested = false,
   info,
+  edit = null,
 }: {
   manifest: string;
   portrait: boolean;
@@ -55,10 +58,12 @@ function ActivePlayer({
   seekTo?: { seconds: number; revision: number };
   pauseRequested?: boolean;
   info?: React.ReactNode;
+  /** A Story's 9:16 window and part to play; the source is shown through it. */
+  edit?: StoryEdit | null;
 }) {
   const player = useVideoPlayer(manifest, (item) => {
     item.staysActiveInBackground = false;
-    item.timeUpdateEventInterval = 0.5;
+    item.timeUpdateEventInterval = edit ? 0.1 : 0.5;
   });
   const status = useEvent(player, "statusChange", { status: player.status });
   const playingEvent = useEvent(player, "playingChange", {
@@ -110,11 +115,22 @@ function ActivePlayer({
       playRef.current();
     }
   }, [playingEvent.isPlaying]);
+  const clip = useRef(edit);
+  useLayoutEffect(() => {
+    clip.current = edit;
+  }, [edit]);
   useEffect(() => {
     const end = player.addListener("playToEnd", () => endRef.current());
-    const tick = player.addListener("timeUpdate", ({ currentTime }) =>
-      timeRef.current?.(currentTime),
-    );
+    const tick = player.addListener("timeUpdate", ({ currentTime }) => {
+      const range = clip.current;
+      if (range && currentTime >= range.end) {
+        player.pause();
+        seekPlayer(player, range.start);
+        endRef.current();
+        return;
+      }
+      timeRef.current?.(range ? Math.max(0, currentTime - range.start) : currentTime);
+    });
     return () => {
       end.remove();
       tick.remove();
@@ -142,6 +158,10 @@ function ActivePlayer({
     }
   }, [player, seekTo, status.status]);
   useEffect(() => {
+    if (status.status === "readyToPlay" && clip.current && committedPlayer.current === player && player.currentTime < clip.current.start)
+      seekPlayer(player, clip.current.start);
+  }, [player, status.status]);
+  useEffect(() => {
     if (pauseRequested) player.pause();
   }, [player, pauseRequested]);
   useEffect(() => {
@@ -153,7 +173,7 @@ function ActivePlayer({
   const playing = playingEvent.isPlaying;
   return (
     <View style={{ gap: 16 }}>
-      <VideoView
+      {edit ? <StoryWindow player={player} edit={edit} label="Story player"/> : <VideoView
         ref={videoView}
         style={portrait ? styles.videoStory : styles.videoFilm}
         player={player}
@@ -165,7 +185,7 @@ function ActivePlayer({
         }}
         allowsPictureInPicture={false}
         accessibilityLabel={lesson ? "Lesson player" : "Film player"}
-      />
+      />}
       {info}
       <View style={{ flexDirection: "row", gap: 24, alignItems: "center" }}>
         <Pressable
@@ -205,6 +225,7 @@ function ActivePlayer({
         <Action
           label="Full screen"
           raised
+          disabled={!!edit}
           onPress={() => {
             if (committedPlayer.current !== player) return;
             const view = videoView.current;

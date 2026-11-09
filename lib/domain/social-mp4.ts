@@ -1,4 +1,5 @@
 import { SocialError } from './social';
+import { storyShapeAllowed } from './story-edit';
 
 type Box = { type: string; start: number; data: number; end: number };
 const maximum = 20 * 1024 * 1024;
@@ -64,7 +65,7 @@ export function sanitiseStoryMp4(input: Uint8Array) {
       if (!['65536,0,0,65536', '0,65536,-65536,0', '-65536,0,0,-65536', '0,-65536,65536,0'].includes(rotation) || m[2] || m[5] || m[8] !== 1073741824) invalid();
       width = view.getUint32(header.end - 8) / 65536;height = view.getUint32(header.end - 4) / 65536;
       if (!m[0]) [width, height] = [height, width];
-      if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || width * 16 !== height * 9) throw new SocialError('STORY_9_16_MAX_60_SECONDS');
+      if (!storyShapeAllowed(width, height)) throw new SocialError('STORY_SHAPE_UNSUPPORTED');
     }
     const minf = one(media, 'minf'), info = boxes(minf.data, minf.end);
     keep(info, ['vmhd', 'smhd', 'dinf', 'stbl']);

@@ -6,9 +6,10 @@ import { SocialError, textValue } from '../domain/social';
 import { sanitiseStoryWebm } from '../domain/social-webm';
 import { sanitiseStoryMp4 } from '../domain/social-mp4';
 import { sha256Hex } from './crypto';
+import { parseStoryEdit, storyEdit, storyShapeAllowed } from '../domain/story-edit';
 import { muxSigningKey, signMuxPlaybackToken, muxSignedHlsUrl } from './mux-playback';
 
-type Story={id:string;profile_id:string;object_key:string;mux_asset_id:string|null;playback_id:string|null;caption:string;visibility:string;status:string;duration:number|null;created_at:string;expires_at:string|null;name?:string;error_code?:string;hit?:number;miss?:number;flipped?:number;saved?:number;mine?:string};
+type Story={id:string;profile_id:string;object_key:string;mux_asset_id:string|null;playback_id:string|null;caption:string;visibility:string;status:string;duration:number|null;source_width?:number|null;source_height?:number|null;edit?:string|null;created_at:string;expires_at:string|null;name?:string;error_code?:string;hit?:number;miss?:number;flipped?:number;saved?:number;mine?:string};
 type MediaEnvironment={MUX_TOKEN_ID?:string;MUX_TOKEN_SECRET?:string;TNGO_MEDIA_SOURCE_SIGNING_SECRET?:string};
 export function muxSocialConfigured(){const e=env as unknown as MediaEnvironment;return !!(e.MUX_TOKEN_ID&&e.MUX_TOKEN_SECRET&&e.TNGO_MEDIA_SOURCE_SIGNING_SECRET&&muxSigningKey());}
 export async function muxSocial(path:string,method='GET',body?:unknown){
@@ -39,19 +40,19 @@ export async function createStory(viewer:string,bytes:Uint8Array,origin:string,r
 }
 export async function ownStory(viewer:string,storyId:string){const row=await getD1().prepare('SELECT * FROM social_stories WHERE id=? AND profile_id=?').bind(storyId,viewer).first<Story>();if(!row)throw new SocialError('NOT_FOUND',404);return row;}
 export async function reconcileStory(viewer:string,storyId:string){
- const story=await ownStory(viewer,storyId);if(story.status!=='processing'||!story.mux_asset_id)return {id:story.id,status:story.status,error:story.error_code};
+ const story=await ownStory(viewer,storyId);if(story.status!=='processing'||!story.mux_asset_id)return {id:story.id,status:story.status,error:story.error_code,...(story.status==='draft'&&story.source_width?{duration:story.duration,width:story.source_width,height:story.source_height}:{})};
  const asset=await muxSocial('assets/'+encodeURIComponent(story.mux_asset_id));if(!asset)throw new SocialError('MUX_UNAVAILABLE',503);
  if(asset.status==='errored'){await getD1().prepare("UPDATE social_stories SET status='error',error_code='VIDEO_PROCESSING_FAILED' WHERE id=? AND status='processing'").bind(storyId).run();return {id:storyId,status:'error'};}
  if(asset.status!=='ready')return {id:storyId,status:'processing'};
  const duration=Number(asset.duration),tracks=Array.isArray(asset.tracks)?asset.tracks as Array<Record<string,unknown>>:[],video=tracks.find(t=>t.type==='video'),w=Number(video?.max_width),h=Number(video?.max_height);
  const playback=Array.isArray(asset.playback_ids)?(asset.playback_ids as Array<{id:string;policy:string}>).find(p=>p.policy==='signed'):undefined;
- if(!(duration>0&&duration<=60)||!video||w*16!==h*9||!w||!playback||!/^[A-Za-z0-9]{10,80}$/.test(playback.id)){
+ if(!(duration>0&&duration<=60)||!video||!storyShapeAllowed(w,h)||!playback||!/^[A-Za-z0-9]{10,80}$/.test(playback.id)){
   await getD1().prepare("UPDATE social_stories SET status='error',error_code='STORY_9_16_MAX_60_SECONDS' WHERE id=? AND status='processing'").bind(storyId).run();await muxSocial('assets/'+encodeURIComponent(story.mux_asset_id),'DELETE');return {id:storyId,status:'error',error:'STORY_9_16_MAX_60_SECONDS'};
  }
- await getD1().prepare("UPDATE social_stories SET status='draft',playback_id=?,duration=? WHERE id=? AND status='processing'").bind(playback.id,duration,storyId).run();return {id:storyId,status:'draft',duration};
+ await getD1().prepare("UPDATE social_stories SET status='draft',playback_id=?,duration=?,source_width=?,source_height=? WHERE id=? AND status='processing'").bind(playback.id,duration,w,h,storyId).run();return {id:storyId,status:'draft',duration,width:w,height:h};
 }
 export const visibleStory=`${visibleProfile} AND s.status='published' AND s.expires_at>? AND (s.visibility='public' OR s.profile_id=(SELECT id FROM viewer) OR EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=s.profile_id))`;
-async function storyMedia(story:Story){if(!story.playback_id)throw new SocialError('STORY_UNAVAILABLE',503);const key=muxSigningKey();if(!key)throw new SocialError('MUX_PLAYBACK_NOT_CONFIGURED',503);const at=Date.now();return {id:story.id,profile_id:story.profile_id,name:story.name,caption:story.caption,created_at:story.created_at,duration:story.duration,hit:story.hit??0,miss:story.miss??0,flipped:story.flipped??0,saved:story.saved??0,mine:story.mine??null,poster:`https://image.mux.com/${story.playback_id}/thumbnail.webp?token=${encodeURIComponent(await signMuxPlaybackToken(story.playback_id,key,'t',at,undefined,120))}`};}
+async function storyMedia(story:Story){if(!story.playback_id)throw new SocialError('STORY_UNAVAILABLE',503);const key=muxSigningKey();if(!key)throw new SocialError('MUX_PLAYBACK_NOT_CONFIGURED',503);const at=Date.now(),edit=parseStoryEdit(story.edit);return {id:story.id,profile_id:story.profile_id,name:story.name,caption:story.caption,created_at:story.created_at,duration:edit?Math.round((edit.end-edit.start)*100)/100:story.duration,edit,hit:story.hit??0,miss:story.miss??0,flipped:story.flipped??0,saved:story.saved??0,mine:story.mine??null,poster:`https://image.mux.com/${story.playback_id}/thumbnail.webp?token=${encodeURIComponent(await signMuxPlaybackToken(story.playback_id,key,'t',at,undefined,120))}`};}
 const storySelect=`s.*,p.name,(SELECT count(*) FROM social_story_reactions WHERE story_id=s.id AND kind='hit') hit,(SELECT count(*) FROM social_story_reactions WHERE story_id=s.id AND kind='miss') miss,(SELECT kind FROM social_story_reactions WHERE story_id=s.id AND profile_id=(SELECT id FROM viewer) AND kind IN ('hit','miss')) mine,EXISTS(SELECT 1 FROM social_story_reactions WHERE story_id=s.id AND profile_id=(SELECT id FROM viewer) AND kind='flip') flipped,EXISTS(SELECT 1 FROM social_story_reactions WHERE story_id=s.id AND profile_id=(SELECT id FROM viewer) AND kind='bunker') saved`;
 export async function visibleSocialStory(viewer:string,storyId:string){const row=await getD1().prepare(`WITH viewer AS(SELECT ? id) SELECT ${storySelect} FROM social_stories s JOIN social_profiles p ON p.id=s.profile_id WHERE s.id=? AND ${visibleStory}`).bind(viewer,storyId,now()).first<Story>();if(!row)throw new SocialError('NOT_FOUND',404);return row;}
 export async function listSocialStories(viewer:string,mode='discover',profile=''){
@@ -64,11 +65,13 @@ export async function describeSocialStory(viewer:string,storyId:string){return s
 export async function playSocialStory(viewer:string,storyId:string){const story=await visibleSocialStory(viewer,storyId),key=muxSigningKey();if(!key||!story.playback_id)throw new SocialError('MUX_PLAYBACK_NOT_CONFIGURED',503);await getD1().prepare('INSERT INTO social_story_views(story_id,profile_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING').bind(storyId,viewer,now()).run();return {...await storyMedia(story),url:muxSignedHlsUrl(story.playback_id,await signMuxPlaybackToken(story.playback_id,key,'v',Date.now(),undefined,120))};}
 export async function publishStory(viewer:string,storyId:string,input:Record<string,unknown>){
  const story=await ownStory(viewer,storyId),caption=textValue(input.caption,2200),visibility=input.visibility==='followers'?'followers':'public';
- if(story.status==='published'&&story.caption===caption&&story.visibility===visibility)return {id:storyId,status:'published'};
+ // Stories stored before source sizes were recorded are already 9:16 and play whole.
+ const edit=story.source_width&&story.source_height&&story.duration?storyEdit(story.source_width,story.source_height,story.duration,input.edit):(input.edit==null?null:(()=>{throw new SocialError('STORY_EDIT_INVALID');})()),editText=edit?JSON.stringify(edit):null;
+ if(story.status==='published'&&story.caption===caption&&story.visibility===visibility&&(story.edit??null)===editText)return {id:storyId,status:'published'};
  if(story.status!=='draft'||!story.playback_id||!story.duration)throw new SocialError('STORY_NOT_READY',409);
  const at=now(),expires=new Date(Date.now()+86400000).toISOString();
- await getD1().prepare("UPDATE social_stories SET status='published',caption=?,visibility=?,published_at=?,expires_at=? WHERE id=? AND profile_id=? AND status='draft'").bind(caption,visibility,at,expires,storyId,viewer).run();
+ await getD1().prepare("UPDATE social_stories SET status='published',caption=?,visibility=?,edit=?,published_at=?,expires_at=? WHERE id=? AND profile_id=? AND status='draft'").bind(caption,visibility,editText,at,expires,storyId,viewer).run();
  const saved=await ownStory(viewer,storyId);
- if(saved.status!=='published'||saved.caption!==caption||saved.visibility!==visibility)throw new SocialError('STORY_CONFLICT',409);
+ if(saved.status!=='published'||saved.caption!==caption||saved.visibility!==visibility||(saved.edit??null)!==editText)throw new SocialError('STORY_CONFLICT',409);
  return {id:storyId,status:'published'};
 }

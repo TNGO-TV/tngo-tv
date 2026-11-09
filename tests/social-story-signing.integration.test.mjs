@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {generateKeyPairSync, createVerify} from 'node:crypto';
 import {load} from './helpers/studios-fixture.mjs';
 import {socialFixture} from './helpers/social-fixture.mjs';
+import { storyEditDeps } from './support/story-edit-deps.mjs';
 
 test('Story playback and poster keep 120-second signed lifetimes with the shared Watch signer', async () => {
   const f = await socialFixture();
@@ -17,7 +18,7 @@ test('Story playback and poster keep 120-second signed lifetimes with the shared
     const [author, viewer] = f.profiles;
     f.raw.prepare("INSERT INTO social_stories(id,profile_id,object_key,playback_id,status,duration,created_at,expires_at) VALUES(?,?,?,?,'published',1,?,?)")
       .run(storyId, author.id, 'private/story', playbackId, new Date().toISOString(), new Date(Date.now() + 86400000).toISOString());
-    const stories = await load('lib/server/social-stories.ts', {
+    const stories = await load('lib/server/social-stories.ts', {...storyEditDeps,
       ...f.domain, ...f.service, ...mux, getD1: () => f.db,
       fetch: () => { throw new Error('No provider requests allowed in this local regression'); },
     });

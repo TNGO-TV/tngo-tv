@@ -21,7 +21,7 @@ export type RouteLayouts = { route: string; mode: string | null; phone: FrameLay
 export type NodeBinding = {
   text?: string;
   href?: string;
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; fit?: "cover" | "contain" };
   /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
   input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string; form?: string; required?: boolean; multiline?: boolean };
   /** A submit button for a page-level form (by id). */
@@ -49,12 +49,19 @@ export type NodeBinding = {
    * the template's node ids). The frame's children keep their geometry but are hidden; copies
    * carry no data-figma-node, so any number of records fits the approved composition. */
   list?: Array<{ key: string; template: string; bindings?: Record<string, NodeBinding> }>;
+  /** How list copies flow: a column (default), a sideways-scrolling row of tiles, or wrapping
+   * rows (e.g. two list items per row). With `grow`, a longer list extends the page instead of
+   * scrolling inside the frame's box: the frame, the list's ancestors and every layer below it
+   * move down by the extra height (the approved geometry is kept whenever the records fit). */
+  listLayout?: { direction?: "column" | "row" | "wrap"; columnGap?: number; grow?: boolean; fit?: boolean };
   /** Live content drawn over this node by the page (FigmaLayoutView `overlay`): the frame's
    * children keep their geometry but are hidden, and no placeholder card is drawn. */
   covered?: boolean;
   /** A progress track: the frame's fill keeps its geometry but is hidden, and a fill of the
    * same paint is drawn at the record's value (0–100). */
   meter?: { value: number; label: string };
+  /** A bar pinned to the bottom of the screen (e.g. the phone navigation bar). */
+  pin?: "bottom";
   /** A switch drawn by the frame (e.g. "Toggle"): its knob keeps its geometry but is hidden, and
    * the switch shows the record's on/off state. */
   switch?: boolean;
@@ -144,14 +151,14 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     return "image";
   };
   const label = (node: LayoutNode): string | undefined => node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
-  function render(node: LayoutNode, insideLink: boolean, concealed = false, copy?: Record<string, NodeBinding>, copyRoot = false): ReactNode {
+  function render(node: LayoutNode, insideLink: boolean, concealed = false, copy?: Record<string, NodeBinding>, copyRoot: false | "offset" | "flow" = false, copyTop = 0): ReactNode {
     if (!node.visible || !node.box) return null;
     const style = layout.styles[node.style];
     const parent = node.parent && !copyRoot ? byId.get(node.parent) : undefined;
     const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
-    if (copyRoot) Object.assign(css, { flex: "none", marginLeft: grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) });
+    if (copyRoot) Object.assign(css, { flex: "none", marginTop: copyTop || undefined, marginLeft: copyRoot === "offset" ? grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) : 0 });
     // Placeholder chips under published media keep their frame geometry but are not shown.
     if (concealed) css.visibility = "hidden";
     // A vector's own paint is drawn by its exported SVG.
@@ -197,7 +204,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       content = <>
         {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
         {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
-        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} />}
+        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} loading="lazy" decoding="async" style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}
         {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || Boolean(binding.image) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy))}
         {binding.meter ? (() => {
           const fill = (children.get(node.id) ?? []).find(child => child.visible && child.box);
@@ -208,10 +215,48 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
         {binding.element ? <div className="figmaBoundElement">{binding.element}</div> : null}
         {binding.list ? (() => {
           const rows = (children.get(node.id) ?? []).filter(child => child.visible && child.box);
+          const direction = binding.listLayout?.direction ?? "column";
           const top = rows[0] ? grid(rows[0].box![1]) - grid(node.box![1]) : 0;
-          const gap = rows[1] ? Math.max(0, grid(rows[1].box![1]) - grid(rows[0].box![1]) - grid(rows[0].box![3])) : 0;
-          return <div className="figmaBoundList" style={{ paddingTop: top, gap }}>
-            {binding.list.map(item => { const template = byId.get(item.template); return template ? <React.Fragment key={item.key}>{render(template, insideLink, false, item.bindings ?? {}, true)}</React.Fragment> : null; })}
+          const left = direction === "column" ? 0 : Math.min(...rows.map(row => grid(row.box![0]) - grid(node.box![0])));
+          const gap = direction === "row"
+            ? (rows[1] ? Math.max(0, grid(rows[1].box![0]) - grid(rows[0].box![0]) - grid(rows[0].box![2])) : 0)
+            : (rows[1] ? Math.max(0, grid(rows[1].box![1]) - grid(rows[0].box![1]) - grid(rows[0].box![3])) : 0);
+          const style: CSSProperties = direction === "row"
+            ? { flexDirection: "row", overflowX: "auto", overflowY: "hidden", paddingLeft: left, paddingTop: top, gap, scrollbarWidth: "none" }
+            : direction === "wrap" ? { flexDirection: "row", flexWrap: "wrap", alignContent: "flex-start", paddingLeft: left, paddingTop: top, rowGap: gap, columnGap: binding.listLayout?.columnGap ?? gap }
+            : { paddingTop: top, gap: binding.listLayout?.fit && binding.list.length > 1
+              // Fit a column of records into the frame's own box by sharing out the space between them.
+              ? Math.max(4, Math.min(gap, (grid(node.box![3]) - top * 2 - binding.list.reduce((sum, item) => sum + grid(byId.get(item.template)?.box?.[3] ?? 0), 0)) / (binding.list.length - 1)))
+              : gap };
+          // Vertical spacing follows the frame: each record sits where its layer sits below the
+          // previous one; repeated records keep the spacing between the frame's repeated layers.
+          const outer = (template: LayoutNode) => { let current = template; while (current.parent && current.parent !== node.id) current = byId.get(current.parent)!; return current; };
+          const below = (a: LayoutNode, b: LayoutNode) => grid(b.box![1]) - grid(a.box![1]) - grid(a.box![3]);
+          const repeat = (template: LayoutNode) => {
+            const row = outer(template), siblings = rows.filter(other => other.name === row.name), at = siblings.indexOf(row);
+            return siblings[at + 1] ? below(row, siblings[at + 1]) : siblings[at - 1] ? below(siblings[at - 1], row) : gap;
+          };
+          const spaced = direction !== "row" && !binding.listLayout?.fit;
+          if (spaced) { style.gap = undefined; style.rowGap = 0; }
+          return <div className="figmaBoundList" data-grow={binding.listLayout?.grow ? "true" : undefined} style={style}>
+            {(() => {
+              let runStart = 0, rowMargin = 0;
+              return binding.list!.map((item, index) => {
+                const template = byId.get(item.template);
+                if (!template) return null;
+                const previous = index ? byId.get(binding.list![index - 1].template) : undefined;
+                if (previous !== template) runStart = index;
+                // Records laid out in rows (e.g. two list items per row) start a new row every `columns`.
+                const row = outer(template), columns = direction === "wrap" && row !== template ? Math.max(1, (children.get(row.id) ?? []).filter(other => other.visible && other.name === template.name).length) : 1;
+                const position = index - runStart;
+                if (position % columns === 0) {
+                  // After a run of records, a layer keeps the frame's own gap above it (from the layer before it in the frame).
+                  const before = rows.filter(other => other !== row && grid(other.box![1]) + grid(other.box![3]) <= grid(row.box![1]) + 0.5).sort((a, b) => grid(b.box![1]) + grid(b.box![3]) - grid(a.box![1]) - grid(a.box![3]))[0];
+                  rowMargin = !spaced || !previous ? 0 : position ? repeat(template) : Math.max(0, below(before && before !== row ? before : outer(previous), row));
+                }
+                return <React.Fragment key={item.key}>{render(template, insideLink, false, item.bindings ?? {}, direction === "column" ? "offset" : "flow", rowMargin)}</React.Fragment>;
+              });
+            })()}
           </div>;
         })() : null}
         {binding.select && <form className="figmaBoundForm" method="get">
@@ -231,7 +276,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     }
     const props = {
       id: binding.anchor, style: css, "data-figma-node": copy ? undefined : node.id, "aria-pressed": binding.pressed,
-      className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined, "data-on": binding.switch === undefined ? undefined : String(binding.switch),
+      className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined, "data-pin": binding.pin, "data-on": binding.switch === undefined ? undefined : String(binding.switch),
       "data-placecard": isMedia && !binding.image ? "true" : undefined,
       "data-placeholder-kind": isMedia && !binding.image ? binding.placeholder ?? placeholderKind(node) : undefined,
       "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
@@ -256,7 +301,50 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     if (href) return <Link key={node.id} {...props} prefetch={false} href={href} aria-label={props["aria-label"] ?? (node.name === "Icon/Search" ? "Search" : undefined)}>{content}</Link>;
     return <Tag key={node.id} {...props}>{content}</Tag>;
   }
-  return <>{render(layout.nodes[0], false)}</>;
+  const root = React.useRef<HTMLDivElement>(null);
+  // A growing list extends the page: its ancestors and the frame grow by the extra height and
+  // every layer below the list moves down by it. Nothing moves while the records fit the frame.
+  // A pinned bar stays at the bottom of the screen whenever the frame is taller than the screen.
+  React.useLayoutEffect(() => {
+    const host = root.current, frame = host?.firstElementChild as HTMLElement | null;
+    const pins = host ? Array.from(host.querySelectorAll<HTMLElement>("[data-pin=bottom]")) : [];
+    if (!frame || !pins.length) return;
+    const update = () => { const pinned = frame.getBoundingClientRect().height > innerHeight + 1; for (const pin of pins) pin.classList.toggle("figmaPinned", pinned); };
+    update();
+    addEventListener("resize", update);
+    const observer = new ResizeObserver(update);
+    observer.observe(frame);
+    return () => { removeEventListener("resize", update); observer.disconnect(); };
+  });
+  React.useLayoutEffect(() => {
+    const host = root.current;
+    const list = host?.querySelector<HTMLElement>(".figmaBoundList[data-grow]");
+    const container = list?.parentElement;
+    if (!host || !list || !container) return;
+    const frame = host.firstElementChild as HTMLElement | null;
+    if (!frame) return;
+    const apply = () => {
+      // Heights come from the frame data (style), never from rounded layout measurements.
+      const original = (element: HTMLElement) => Number((element.dataset.figmaHeight ??= element.style.height).replace("px", ""));
+      const overflow = list.scrollHeight - original(container);
+      const extra = overflow > 1 ? Math.ceil(overflow) : 0;
+      const moved: HTMLElement[] = [];
+      for (let element: HTMLElement | null = container; element && element !== host; element = element.parentElement) {
+        // Untouched while the records fit: style.height reads back rounded, so it is only rewritten
+        // when the list grows (and restored if it shrinks again).
+        if (extra) { element.style.height = `${original(element) + extra}px`; element.dataset.figmaGrown = "true"; }
+        else if (element.dataset.figmaGrown) { element.style.height = element.dataset.figmaHeight!; delete element.dataset.figmaGrown; }
+        for (let sibling = element.nextElementSibling; sibling; sibling = sibling.nextElementSibling) if (sibling instanceof HTMLElement && sibling.dataset.figmaNode && !sibling.dataset.pin) moved.push(sibling);
+      }
+      for (const element of moved) element.style.translate = extra ? `0 ${extra}px` : "";
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(list);
+    for (const child of Array.from(list.children)) observer.observe(child);
+    return () => observer.disconnect();
+  });
+  return <div ref={root} className="figmaFrameHost">{render(layout.nodes[0], false)}</div>;
 }
 
 /** Renders the approved frame for the current device (phone ≤700px, TV ≥1920px, desktop

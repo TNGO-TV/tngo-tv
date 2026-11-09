@@ -4,6 +4,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import { load } from './helpers/studios-fixture.mjs';
+import { storyEditDeps } from './support/story-edit-deps.mjs';
 
 const origin = 'https://tngo.tv';
 const env = {
@@ -25,7 +26,7 @@ async function fixture({ invalid = null } = {}) {
     CREATE TABLE organization_memberships(organization_id TEXT,user_email TEXT,status TEXT,role TEXT);
     INSERT INTO organization_memberships VALUES('org_tngo','first@fixture.test','active','owner');
     CREATE TABLE devices(id TEXT PRIMARY KEY,user_email TEXT,token_hash TEXT,status TEXT,token_expires_at TEXT,last_seen_at TEXT,updated_at TEXT);`);
-  for (const migration of ['0076_watch_film_actions', '0081_social_phase1', '0083_social_stories_comments_settings']) {
+  for (const migration of ['0076_watch_film_actions', '0081_social_phase1', '0083_social_stories_comments_settings', '0166_social_story_edit']) {
     raw.exec(await readFile(new URL('../drizzle/' + migration + '.sql', import.meta.url), 'utf8'));
   }
   const queries = [], authentications = [];
@@ -66,7 +67,7 @@ async function fixture({ invalid = null } = {}) {
   const interests = await load('lib/domain/community-profile.ts');
   const providerBoundary = { env: {}, getD1: () => db, getMediaBucket: () => { throw new Error('No provider storage allowed'); },
     fetch: () => { throw new Error('No provider requests allowed'); } };
-  const stories = await load('lib/server/social-stories.ts', { ...social, ...domain, ...providerBoundary });
+  const stories = await load('lib/server/social-stories.ts', {...storyEditDeps, ...social, ...domain, ...providerBoundary });
   const deletion = await load('lib/server/social-account-deletion.ts', { ...domain, ...stories, ...providerBoundary });
   const community = await load('lib/server/social-community.ts', { ...social, ...http, ...domain, ...stories, ...deletion, ...interests, getD1: () => db });
   const socialRoute = await load('app/api/social/[...path]/route.ts', { ...social, ...http, ...domain, ...studio, ...community, getD1: () => db });
