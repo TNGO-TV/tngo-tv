@@ -785,6 +785,13 @@
       "tag": "0158_academy_h5p_lifecycle",
       "breakpoints": true,
       "idx": 111
+    },
+    {
+      "version": "6",
+      "when": 1794182400000,
+      "tag": "0159_academy_h5p_submissions",
+      "breakpoints": true,
+      "idx": 112
     }
   ]
 }

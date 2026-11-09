@@ -35,7 +35,9 @@ export async function saveAcademyH5pDraft(request: Request, bucket: R2Bucket, pr
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, allow: 'POST' } });
   const originError = requireSameOrigin(request);if (originError) return originError;
   try {
-    const etag = condition(request), capability = await createAcademyH5pEditor(bucket, principal, revisionId, release, { etag });
+    const etag = condition(request), capability = await createAcademyH5pEditor(bucket, principal, revisionId, release, {
+      etag, onUnsupported: () => invalid('Use the supported lesson content and complete each question before saving.', 422),
+    });
     if (new URL(request.url).pathname !== `${capability.editor.config.baseUrl}/save`) return invalid('Save action unavailable.');
     if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return invalid('Use the lesson editor to save.', 415);
     const current = await bucket.head(capability.manifestKey);

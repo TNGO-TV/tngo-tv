@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InteractiveLesson } from "./interactive-lesson";
 import { LessonDocument, LessonImage } from "./lesson-document";
 import { LessonQuiz } from "./lesson-quiz";
@@ -37,7 +37,26 @@ export function LessonPlayer({ initial, initialLessonId }: { initial: Course; in
   const [seek, setSeek] = useState<number | undefined>();
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
+  const h5pFrame = useRef<HTMLIFrameElement>(null);
+  const [h5pHeight, setH5pHeight] = useState(680);
   const base = `/api/academy/learner/courses/${encodeURIComponent(course.course.id)}/lessons/${encodeURIComponent(lesson?.id ?? "")}`;
+  useEffect(() => {
+    let active = true;
+    const receive = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== h5pFrame.current?.contentWindow) return;
+      if (event.data?.type === 'tngo-lesson-player-size') {
+        const value = event.data.height;
+        if (typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 20000) setH5pHeight(value);
+        return;
+      }
+      if (event.data?.type !== 'tngo-lesson-result') return;
+      // The frame's message is a notification, never completion authority.
+      void read<Course>(`/api/academy/learner/courses/${encodeURIComponent(course.course.id)}`).then(value => { if (active) setCourse(value); })
+        .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Progress unavailable'); });
+    };
+    window.addEventListener('message', receive);
+    return () => { active = false; window.removeEventListener('message', receive); };
+  }, [course.course.id]);
   useEffect(() => {
     let active = true;
     void Promise.all([read<LessonContent>(`${base}/content`), read<{ notes: Note[] }>(`${base}/notes`)]).then(([details, annotations]) => {
@@ -84,7 +103,7 @@ export function LessonPlayer({ initial, initialLessonId }: { initial: Course; in
       {lesson.lessonType === "infographic" && <LessonImage key={lesson.id} source={`${base}/file`} title={lesson.title} />}
       {lesson.lessonType === "article" && content?.article && <p className="acArticle">{content.article}</p>}
       {!lesson.h5p && lesson.lessonType === "quiz" && content && <LessonQuiz key={lesson.id} assessment={content.assessment} endpoint={`${base}/content`} onPassed={() => void refresh()} />}
-      {lesson.h5p && <iframe title="TNGO interactive lesson" src={`${base}/h5p/player`} style={{width:"100%",minHeight:680,border:0}} allow="fullscreen; picture-in-picture" />}
+      {lesson.h5p && <iframe key={lesson.id} ref={h5pFrame} title="TNGO interactive lesson" src={`${base}/h5p/player`} style={{width:"100%",height:h5pHeight,border:0}} allow="fullscreen; picture-in-picture" />}
       <div className="acLessonTitle"><h1>{lesson.title}</h1>{!lesson.h5p && lesson.lessonType !== "quiz" && <button disabled={working || lesson.progress.status === "completed"} onClick={() => void complete()}>{lesson.progress.status === "completed" ? "Completed" : "Mark complete"}</button>}</div>
       {lesson.lessonType === "video" && <div className="acPlayerControls"><button disabled={working} onClick={() => { setTab("My notes"); document.getElementById("lesson-note")?.focus(); }}>Note at {timeLabel(seconds)}</button><button disabled={working} onClick={() => void save("bookmark")}>Bookmark</button></div>}
       <div className="acLessonTabs" role="tablist" aria-label="Lesson details">{tabs.map((name) => <button key={name} role="tab" id={`ac-tab-${name.replaceAll(" ", "-")}`} aria-selected={tab === name} tabIndex={tab === name ? 0 : -1} onKeyDown={(event) => {

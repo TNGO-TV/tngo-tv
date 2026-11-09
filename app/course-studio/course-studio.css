@@ -10,5 +10,4 @@
 .csPaywallControl h3{color:var(--text);font-size:22px;margin:0 0 16px}.csPaywallControl p{font-size:16px;line-height:1.6}.csPaywallControl button{background:var(--accent);border:1px solid var(--accent);color:var(--deep);font-size:14px;font-weight:700;min-height:44px;padding:12px 16px}.csPaywallControl button:disabled{background:var(--raised);border-color:var(--accent);color:var(--muted);cursor:not-allowed}.csPaywallControl .csActionGrid{gap:12px}
 
 .csTemplatePreview{background:var(--raised);border-left:3px solid var(--border);padding:16px 20px;color:var(--text);font-size:13px;line-height:1.6}.csTemplatePreview p{margin:0 0 12px}.csTemplatePreview ol{padding-left:24px}.csTemplatePreview p:last-child{color:var(--muted);margin-bottom:0}
-.osH5pEditor{width:100%;min-height:900px;border:0;background:var(--shop-light-page)}
-@media(max-width:700px){.osH5pEditor{min-height:1200px}}
+.osH5pEditor{width:100%;min-height:440px;border:0;background:var(--shop-light-page)}

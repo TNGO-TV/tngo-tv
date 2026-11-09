@@ -11,6 +11,16 @@ export async function h5pEditorDocument(bucket: R2Bucket, principal: AcademyStud
   // The frame is embedded within Course Studio; it has no independent navigation.
   const integration = model.integration;
   integration.editor.assets.css.push('/tngo-h5p/theme.css');
+  integration.editor.assets.js.push('/tngo-h5p/hls.min.js', '/tngo-h5p/video.js', '/tngo-h5p/native-video.js');
+  integration.core = {
+    styles: [...model.styles.filter((url: string) => url.includes('/core/')), '/tngo-h5p/theme.css'],
+    scripts: [...model.scripts.filter((url: string) => url.includes('/core/')), '/tngo-h5p/hls.min.js', '/tngo-h5p/video.js'],
+  };
+  // h5peditor.js copies its parent's integration and namespace. It belongs in
+  // the inner widget frame, whose parent is this document, never in this host
+  // frame whose parent is the React Course Studio application.
+  const hostScripts = model.scripts.filter((url: string) => !url.includes('/editor/')
+    || url.includes('/scripts/h5peditor-editor.js') || url.includes('/language/'));
   const main = capability.mainLibrary;
   const draft = await authorizeH5pDraft(principal, draftId, academyH5pRelease.id);
   const existing = await bucket.head(capability.manifestKey);
@@ -19,7 +29,7 @@ export async function h5pEditorDocument(bucket: R2Bucket, principal: AcademyStud
     <script>window.H5PIntegration=${encode(integration)};window.TNGOLesson=${encode(config)};</script>
     ${model.styles.map((url: string) => `<link rel="stylesheet" href="${attribute(url)}">`).join('')}
     <link rel="stylesheet" href="/tngo-h5p/theme.css">
-    ${model.scripts.map((url: string) => `<script src="${attribute(url)}"></script>`).join('')}
+    ${hostScripts.map((url: string) => `<script src="${attribute(url)}"></script>`).join('')}
     <script src="/tngo-h5p/hls.min.js"></script><script src="/tngo-h5p/video.js"></script>
     <script src="/tngo-h5p/editor.js" defer></script></head><body>
     <main><div id="lesson-editor"></div><footer class="tngo-toolbar"><button id="lesson-save" type="button" disabled>Save lesson</button><button id="lesson-review" type="button" disabled>Review and approve</button><button id="lesson-close" type="button">Close editing session</button><p id="lesson-status" role="status"></p></footer></main></body></html>`,
