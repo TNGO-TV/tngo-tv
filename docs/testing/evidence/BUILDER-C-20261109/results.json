@@ -1,0 +1,158 @@
+{
+  "sourceSha": "1cacad870bcb4504e6a7c73c5d997a8ae56a90a1",
+  "pushedSha": "94270ae06ed770f8478229f08c88b03b62355d65",
+  "pullRequest": "https://github.com/TNGO-TV/tngo-tv/pull/102",
+  "release": "Not integrated or deployed by this work",
+  "cloudVerify": {
+    "command": "node scripts/cloud-verify.mjs",
+    "status": "FAIL",
+    "typecheck": "PASS",
+    "lint": "PASS (108 warnings, zero errors)",
+    "build": "PASS",
+    "counts": {
+      "tests": 1883,
+      "pass": 1875,
+      "fail": 8,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "failures": [
+      "combined migrations preserve populated baseline data and exact artwork publication",
+      "Version 42 applies the complete chain, seeds the four verified brands, and replays safely",
+      "an explicitly provisioned creator can join while unprovisioned and suspended creators are denied",
+      "channel artwork enforces exact canvases, active tenancy, private R2 assets, and review history",
+      "Version 48 applies and replays idempotently without seeding Academy actors or content",
+      "Version 48 supports draft shells, review reset, and the owner-approved publish order",
+      "Version 48 guards learner identity, monotonic progress, and owner marketing control",
+      "Version 48 database publication guard rejects paid access and a missing instructor"
+    ],
+    "reason": "Existing tests/helpers/migration-order.mjs rejects every migration above 0159; owner assigned 0164\u20130169 and prohibits editing existing tests.",
+    "logSha256": "fe30323e1aa949621dcf7c6b5982c473860343e3df9599593e28cefd4e29fba3"
+  },
+  "mobile": {
+    "node": "22.23.4",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "tests": {
+      "tests": 117,
+      "pass": 117,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "export": "PASS",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "easInvoked": false,
+    "apk": null,
+    "deviceAcceptance": "NOT RUN"
+  },
+  "android": {
+    "prebuild": "PASS, clean Expo 56.0.35 Android generation",
+    "package": "tv.tngo.app",
+    "scheme": "tngo",
+    "activityOrientation": "portrait",
+    "cameraPermission": "Expo Image Picker dependency manifest",
+    "audioPermission": "Present in generated application manifest",
+    "ownerPrerequisites": [
+      "Expo organization/project (owner and project ID)",
+      "EXPO_TOKEN supplied securely",
+      "Website Clerk publishable key in EAS preview environment",
+      "Android signing keystore in EAS"
+    ]
+  },
+  "liveAcceptance": {
+    "status": "NOT RUN",
+    "anonymousMessagesStatus": 401,
+    "configuredCredentialMode": "Clerk development",
+    "designatedAcceptanceAccountsFound": 0,
+    "productionWrites": false,
+    "realMediaProvided": false
+  },
+  "mediaDecode": {
+    "fixture": "Locally generated H.264/AAC MP4; never uploaded",
+    "metadataRemoved": [
+      "title/container location text",
+      "creation/modification timestamps",
+      "handler/compressor names"
+    ],
+    "ffmpegDecode": "PASS",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 90,
+          "height": 160
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.000000",
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41"
+        }
+      }
+    }
+  },
+  "latestSourceSha": "b45ab10265c7fa6cc2b7fb6674134c0f4acf04c4",
+  "cssValidation": {
+    "sourceSha": "b45ab10265c7fa6cc2b7fb6674134c0f4acf04c4",
+    "scope": "CSS-only correction after the functional full-suite run",
+    "build": "PASS",
+    "browser": "PASS"
+  },
+  "visual": {
+    "sourceSha": "b45ab10265c7fa6cc2b7fb6674134c0f4acf04c4",
+    "screen": "Messages",
+    "frame": {
+      "file": "GmK6DCo7cOCda91drHKmGT",
+      "node": "23:61",
+      "width": 390
+    },
+    "status": "FAIL",
+    "geometryDifferences": 132,
+    "geometryReasons": [
+      "missing node"
+    ],
+    "pixels": 4749,
+    "dimensionsDiffer": false,
+    "expectedSize": [
+      390,
+      1060
+    ],
+    "actualSize": [
+      390,
+      1060
+    ],
+    "rules": {
+      "geometryGrid": "1/64px; round Figma values, exact actual equality",
+      "pixelThreshold": 0,
+      "includeAA": false
+    },
+    "otherSocialWidthsAndScreens": "NOT RUN"
+  },
+  "mapCoverage": {
+    "entries": 114,
+    "withAllThreeWidths": 114,
+    "socialPrimaryScreens": 15,
+    "socialStateGroups": 80,
+    "socialExistingFrames": 240,
+    "appExistingPhoneFrames": 22,
+    "newCanvasFrames": 0
+  },
+  "reviewArtifact": {
+    "path": "docs/handoff/BUILDER-C-IMPLEMENTATION-20261109.patch",
+    "scope": "Unapplied application source and regression tests from 1cacad8 and b45ab10; documentation and frame inventory are provided separately",
+    "status": "REVIEW ONLY \u2014 full functional gate has eight assigned-range failures"
+  }
+}

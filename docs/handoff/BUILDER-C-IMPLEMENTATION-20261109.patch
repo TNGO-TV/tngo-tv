@@ -1,0 +1,1856 @@
+From 1cacad870bcb4504e6a7c73c5d997a8ae56a90a1 Mon Sep 17 00:00:00 2001
+From: Zenas <zenas.capetown@gmail.com>
+Date: Mon, 9 Nov 2026 03:05:22 +0000
+Subject: [PATCH 1/2] Implement mutual Social messages and native Story uploads
+
+---
+ app/api/social/[...path]/route.ts             |  13 +-
+ app/figma-page-frame.tsx                      |   3 +
+ app/install/app-lifecycle.tsx                 |   3 +
+ app/legal/policy-footer.tsx                   |   4 +
+ app/social/messages.tsx                       |  63 +++++++++
+ app/social/social-app.tsx                     |  18 +--
+ app/social/social.css                         |   8 ++
+ app/studio/social-moderation/page.tsx         |   3 +-
+ drizzle/0164_social_messages.sql              |  39 ++++++
+ drizzle/0165_social_story_requests.sql        |   5 +
+ drizzle/meta/_journal.json                    |  14 ++
+ lib/domain/social-mp4.ts                      |  92 +++++++++++++
+ lib/domain/social.ts                          |   1 +
+ lib/server/social-community.ts                |  10 +-
+ lib/server/social-messages.ts                 | 127 ++++++++++++++++++
+ lib/server/social-moderation.ts               |  20 ++-
+ lib/server/social-stories.ts                  |  30 ++++-
+ lib/server/social.ts                          |   4 +-
+ mobile/app.json                               |   8 +-
+ mobile/src/App.tsx                            |  10 ++
+ mobile/src/auth-preparation.tsx               |   4 +-
+ mobile/src/foundations.tsx                    |   9 +-
+ mobile/src/messages-data.ts                   |  39 ++++++
+ mobile/src/messages-screen.tsx                |  47 +++++++
+ mobile/src/sign-in.tsx                        |   2 +-
+ mobile/src/social-data.ts                     |  10 +-
+ mobile/src/social-screens.tsx                 |   8 +-
+ mobile/src/story-composer.tsx                 |  77 +++++++++++
+ mobile/src/story-data.ts                      |   8 ++
+ mobile/src/theme.ts                           |   2 +
+ mobile/src/transport.ts                       |   9 +-
+ mobile/tests/messages.test.mjs                |  41 ++++++
+ mobile/tests/stories.test.mjs                 |  31 +++++
+ scripts/acceptance/social-frame-browser.mjs   |  33 +++++
+ .../acceptance/social-messages-browser.mjs    |  83 ++++++++++++
+ scripts/acceptance/social-messages-local.mjs  |  61 +++++++++
+ tests/social-messages.test.mjs                | 114 ++++++++++++++++
+ tests/social-mp4.test.mjs                     |  24 ++++
+ tests/social-story-upload.test.mjs            |  51 +++++++
+ tests/support/social-mp4-fixture.mjs          |  15 +++
+ 40 files changed, 1105 insertions(+), 38 deletions(-)
+ create mode 100644 app/social/messages.tsx
+ create mode 100644 drizzle/0164_social_messages.sql
+ create mode 100644 drizzle/0165_social_story_requests.sql
+ create mode 100644 lib/domain/social-mp4.ts
+ create mode 100644 lib/server/social-messages.ts
+ create mode 100644 mobile/src/messages-data.ts
+ create mode 100644 mobile/src/messages-screen.tsx
+ create mode 100644 mobile/src/story-composer.tsx
+ create mode 100644 mobile/src/story-data.ts
+ create mode 100644 mobile/tests/messages.test.mjs
+ create mode 100644 mobile/tests/stories.test.mjs
+ create mode 100644 scripts/acceptance/social-frame-browser.mjs
+ create mode 100644 scripts/acceptance/social-messages-browser.mjs
+ create mode 100644 scripts/acceptance/social-messages-local.mjs
+ create mode 100644 tests/social-messages.test.mjs
+ create mode 100644 tests/social-mp4.test.mjs
+ create mode 100644 tests/social-story-upload.test.mjs
+ create mode 100644 tests/support/social-mp4-fixture.mjs
+
+diff --git a/app/api/social/[...path]/route.ts b/app/api/social/[...path]/route.ts
+index 9def2c6..f26db56 100644
+--- a/app/api/social/[...path]/route.ts
++++ b/app/api/social/[...path]/route.ts
+@@ -9,6 +9,7 @@ import { requireStudioOwner } from '../../../../lib/server/studio';
+ import { boundedBody, socialJson, socialReply } from '../../../../lib/server/social-http';
+ import { blockProfile, currentSocialProfile, discoverProfiles, followProfile, getSocialFlare, id, listSocialFlares, now, reactToFlare, reportSocial, saveSocialFlare, saveSocialProfile, socialLimit, socialProfile, socialUser, SocialError } from '../../../../lib/server/social';
+ import { opaqueId, sanitiseFlareWebp } from '../../../../lib/domain/social';
++import { messageInbox, messageHistory, sendSocialMessage, updateMessageRead, reportSocialMessage } from '../../../../lib/server/social-messages';
+ type Context = {
+     params: Promise<{
+         path: string[];
+@@ -66,6 +67,16 @@ async function route(request: Request, context: Context): Promise<Response> {
+         if (area === 'me' && request.method === 'POST')
+             return { profile: await saveSocialProfile(request, await socialJson(request)) };
+         const viewer = await currentSocialProfile(request);
++        if (area === 'messages') {
++            if (request.method === 'GET' && path.length === 1) return messageInbox(viewer.id);
++            if (request.method === 'GET' && path.length === 2) return messageHistory(viewer.id, opaqueId(target), url.searchParams.get('before') ?? undefined);
++            if (request.method === 'POST' && target && path.length <= 3) {
++                const input = await socialJson(request, 16384), peer = opaqueId(target);
++                if (!operation) return sendSocialMessage(viewer.id, peer, input);
++                if (operation === 'read' || operation === 'mute') return updateMessageRead(viewer.id, peer, input, operation === 'mute');
++            }
++            throw new SocialError('NOT_FOUND', 404);
++        }
+         if (area === 'warnings' && request.method === 'GET' && !target) return socialWarnings(viewer.id);
+         if (area === 'warnings' && request.method === 'POST' && target) return acknowledgeSocialWarning(viewer.id, target);
+         if (area === 'feed' && request.method === 'GET')
+@@ -121,7 +132,7 @@ async function route(request: Request, context: Context): Promise<Response> {
+             }
+             return { image: { id: imageId, width: clean.width, height: clean.height, alt: '', position: 0 } };
+         }
+-        if (area === 'reports' && request.method === 'POST'){const input=await socialJson(request);return ['story','comment'].includes(String(input.targetType))?communityReport(viewer.id,input):reportSocial(viewer.id,input);}
++        if (area === 'reports' && request.method === 'POST'){const input=await socialJson(request);if(input.targetType==='message')return reportSocialMessage(viewer.id,input);return ['story','comment'].includes(String(input.targetType))?communityReport(viewer.id,input):reportSocial(viewer.id,input);}
+         throw new SocialError('NOT_FOUND', 404);
+     });
+ }
+diff --git a/app/figma-page-frame.tsx b/app/figma-page-frame.tsx
+index e044fe9..0a93832 100644
+--- a/app/figma-page-frame.tsx
++++ b/app/figma-page-frame.tsx
+@@ -20,6 +20,9 @@ export function FigmaPageFrame({ children }: { children: ReactNode }) {
+   const pathname = usePathname();
+   const width = useSyncExternalStore(subscribeViewport, viewportWidth, () => 1440 as const);
+   const frame = pageFrameForPath(pathname);
++  // Social supplies its own Foundations layout and responsive navigation.
++  // The generic page form rules otherwise override its 20px gutter and 36px buttons.
++  if (pathname === '/social' || pathname?.startsWith('/social/')) return children;
+   if (!frame || exactRoutes.has(frame.route) || exactRoutes.has(pathname ?? "")) return children;
+   const suppliedHeader = frame.route.startsWith("/academy") || ["/brand-channel-guide", "/brands/[slug]/library", "/creators/onboarding", "/enquire", "/invite", "/invite/accept", "/news/[slug]", "/social/[[...path]]", "/watch/films/[itemId]", "/watch/short-form", "/account/billing", "/account/community", "/account/templates"].includes(frame.route);
+   const suppliedBottom = ["/brands/[slug]/library", "/creators/onboarding", "/invite", "/invite/accept", "/news/[slug]", "/social/[[...path]]", "/watch/films/[itemId]", "/watch/short-form"].includes(frame.route);
+diff --git a/app/install/app-lifecycle.tsx b/app/install/app-lifecycle.tsx
+index a763dbf..52d22b4 100644
+--- a/app/install/app-lifecycle.tsx
++++ b/app/install/app-lifecycle.tsx
+@@ -1,7 +1,9 @@
+ "use client";
+ import Link from "next/link";
++import { usePathname } from 'next/navigation';
+ import { useEffect, useState } from "react";
+ export function AppLifecycle() {
++  const pathname = usePathname();
+   const [updateReady, setUpdateReady] = useState(false);
+   useEffect(() => {
+     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+@@ -38,6 +40,7 @@ export function AppLifecycle() {
+       removers.forEach((remove) => remove());
+     };
+   }, []);
++  if (pathname === '/social' || pathname?.startsWith('/social/')) return null;
+   return (
+     <aside aria-label="TNGO app" className="siteFooterHelp">
+       <Link href="/install">Install TNGO TV / app help</Link>
+diff --git a/app/legal/policy-footer.tsx b/app/legal/policy-footer.tsx
+index 7c569ad..ab6458e 100644
+--- a/app/legal/policy-footer.tsx
++++ b/app/legal/policy-footer.tsx
+@@ -1,5 +1,9 @@
++'use client';
+ import Link from "next/link";
++import { usePathname } from 'next/navigation';
+ import "./legal.css";
+ export function PolicyFooter() {
++  const pathname = usePathname();
++  if (pathname === '/social' || pathname?.startsWith('/social/')) return null;
+   return <nav className="legalFooter" aria-label="Website policies"><Link href="/legal/terms">Terms</Link><Link href="/legal/privacy">Privacy &amp; Cookies</Link><Link href="/legal/community">Community &amp; Content</Link><Link href="/legal/copyright">Copyright &amp; Reporting</Link><Link href="/legal/creators">Creator / Channel Agreement</Link><Link href="/legal">All policies</Link></nav>;
+ }
+diff --git a/app/social/messages.tsx b/app/social/messages.tsx
+new file mode 100644
+index 0000000..cc290a3
+--- /dev/null
++++ b/app/social/messages.tsx
+@@ -0,0 +1,63 @@
++'use client';
++import Link from 'next/link';
++import { useEffect, useRef, useState } from 'react';
++import { useSearchParams } from 'next/navigation';
++import type { SocialFlare, SocialProfile } from '../../lib/domain/social';
++import { DataState, ReportButton, SocialEmptyTile, socialApi, useSocialData } from './social-app';
++import { TextPlaceholder } from '../home-sections/placecard';
++
++type Peer = { id: string; name: string; type: string };
++type Conversation = { id: string; profile_id: string; name: string; type: string; preview: string; unread: number; message_id?: string };
++type Message = { id: string; sequence: number; senderId: string; body: string; createdAt: string; flare: SocialFlare | null; sharedFlare: boolean };
++type Send = { id: string; body: string; flareId: string | null };
++export function MessagesScreen({ me, peerId }: { me: SocialProfile; peerId?: string }) {
++  const params = useSearchParams(), initialFlare = params.get('flare');
++  return <MessageView key={(peerId ?? 'inbox') + ':' + (initialFlare ?? '')} me={me} peerId={peerId} initialFlare={initialFlare}/>;
++}
++function MessageView({ me, peerId, initialFlare }: { me: SocialProfile; peerId?: string; initialFlare: string | null }) {
++  const [before, setBefore] = useState<number>();
++  const inbox = useSocialData('messages'), history = useSocialData(peerId ? 'messages/' + peerId + (before ? '?before=' + before : '') : 'messages');
++  const [search, setSearch] = useState(''), [tab, setTab] = useState('All'), [newMessage, setNewMessage] = useState(false);
++  const [body, setBody] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [attach, setAttach] = useState(false);
++  const [flareId, setFlareId] = useState<string | null>(initialFlare);
++  const pending = useRef<Send | null>(null), controller = useRef<AbortController | null>(null);
++  const readThrough = useRef(0);
++  const profile = history.data?.profile as Peer | undefined;
++  const messages = (history.data?.items ?? []) as Message[];
++  const contacts = (inbox.data?.contacts ?? []) as Peer[];
++  const conversations = (inbox.data?.conversations ?? []) as Conversation[];
++  const drafts = useSocialData('flares'), available = ((drafts.data?.items ?? []) as SocialFlare[]).filter(f => f.status === 'published');
++  useEffect(() => () => controller.current?.abort(), []);
++  useEffect(() => {
++    const refresh = () => { if (document.visibilityState === 'visible') { inbox.reload();history.reload(); } };
++    window.addEventListener('focus', refresh);
++    return () => window.removeEventListener('focus', refresh);
++  }, [inbox, history]);
++  const latest = messages.at(-1)?.sequence ?? 0;
++  useEffect(() => {
++    if (!peerId || latest <= readThrough.current) return;
++    const abort = new AbortController();
++    void socialApi('messages/' + peerId + '/read', { throughSequence: latest }, abort.signal)
++      .then(() => { if (!abort.signal.aborted) readThrough.current = latest; }).catch(() => {});
++    return () => abort.abort();
++  }, [peerId, latest]);
++  const open = (id: string) => '/social/messages/' + id + (flareId ? '?flare=' + encodeURIComponent(flareId) : '');
++  const mutate = async (path: string, value: unknown) => {
++    if (busy) return false;
++    controller.current?.abort();const abort = new AbortController();controller.current = abort;
++    setBusy(true);setError('');
++    try { await socialApi(path, value, abort.signal);return !abort.signal.aborted; }
++    catch (failure) { if (!abort.signal.aborted) setError((failure as Error).message);return false; }
++    finally { if (!abort.signal.aborted) setBusy(false); }
++  };
++  const rows: Conversation[] = tab === 'Requests' ? [] : newMessage ? contacts.map(p => ({ ...p, profile_id: p.id, preview: p.type, unread: 0 })) : conversations;
++  const filtered = rows.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) && (tab !== 'Unread' || p.unread > 0));
++  const list = <><label>Search<input type="search" placeholder="Search" maxLength={100} value={search} onChange={event => setSearch(event.target.value)} /></label><div className="socialMessageContacts">{filtered.length ? filtered.map(p => <article className="socialMessageContact" key={p.profile_id}><span className="socialAccountIcon" aria-hidden="true"/><div><strong>{p.name}</strong><small>{p.preview || p.type}{p.unread > 0 && <span aria-label="Unread messages"> · {p.unread}</span>}</small></div><Link className="socialPill" href={open(p.profile_id)}>Open</Link><ReportButton type={p.message_id ? "message" : "profile"} id={p.message_id ?? p.profile_id}/></article>) : Array.from({ length: peerId ? 4 : 6 }, (_, n) => <article className="socialMessageContact" key={n} aria-label="Account slot"><span className="socialAccountIcon" aria-hidden="true"/><div><strong><TextPlaceholder as="span" text="Title"/></strong><small><TextPlaceholder as="span" text="Label"/></small></div><button className="socialPill" disabled>Open</button><button className="socialPill outline" disabled>Report</button></article>)}</div></>;
++  return <><div className="socialTitle socialMessagesTitle"><h1>Messages</h1>{peerId ? <Link className="socialPill" href="/social/messages">Back</Link> : <button className="socialPill primary" onClick={() => { setNewMessage(!newMessage);setTab('All'); }}>{newMessage ? 'Back' : 'New message'}</button>}{Number(inbox.data?.unread) > 0 && <span aria-label="Unread messages">{String(inbox.data?.unread)}</span>}</div>
++    {!peerId && <div className="socialTabs">{['All', 'Unread', 'Requests'].map(name => <button className={tab === name ? 'active' : ''} key={name} onClick={() => { setTab(name);setNewMessage(name === 'Requests'); }}>{name}</button>)}</div>}
++    <DataState data={inbox.data} error={inbox.error} retry={inbox.reload}/>
++    <div className={'socialMessages ' + (peerId ? 'conversation' : 'inbox')}><aside>{list}</aside>{peerId && <section className="socialConversation"><DataState data={history.data} error={history.error} retry={history.reload}/>{profile && <><div className="socialIdentity"><span className="socialAccountIcon" aria-hidden="true"/><div><strong>{profile.name}</strong><small>{profile.type}</small></div></div><div className="socialActions"><Link className="socialPill" href={'/social/profiles/' + profile.id}>Profile</Link><button className="socialPill" disabled={busy} onClick={async () => { if (await mutate('messages/' + peerId + '/mute', { muted: !history.data?.muted })) history.reload(); }}>{history.data?.muted ? 'Unmute' : 'Mute'}</button><button className="socialPill" disabled={busy} onClick={async () => { if (await mutate('profiles/' + peerId + '/block', { on: true })) location.assign('/social/messages'); }}>Block</button></div>
++    {(history.data?.next != null || before) && <div className="socialActions">{history.data?.next != null && <button className="socialPill" onClick={() => setBefore(Number(history.data?.next))}>Earlier messages</button>}{before && <button className="socialPill" onClick={() => setBefore(undefined)}>Latest messages</button>}</div>}
++    <div className="socialMessageHistory" aria-live="polite">{messages.length ? messages.map(message => <article key={message.id} className={'socialMessage ' + (message.senderId === me.id ? 'sent' : 'received')}><div className="socialMessageBubble">{message.body && <p>{message.body}</p>}{message.sharedFlare && (message.flare ? <Link href={'/social/flares/' + message.flare.id}>{message.flare.images[0] && <img width="108" height="135" src={'/api/social/images/' + message.flare.images[0].id + '?width=240'} alt={message.flare.images[0].alt}/>} {!message.flare.images[0] && <SocialEmptyTile shape="flare"/>}<span>{message.flare.caption || 'Flare'}</span></Link> : <span>Flare unavailable</span>)}</div><ReportButton type="message" id={message.id}/></article>) : [0, 1, 2, 3].map(n => <div key={n} className={'socialMessage ' + (n % 2 ? 'sent' : 'received')}><div className="socialMessageBubble"><TextPlaceholder as="span" text="Message · 3 lines"/></div><button className="socialPill outline" disabled>Report</button></div>)}</div>
++    <form className="socialMessageForm" onSubmit={async event => { event.preventDefault();const previous = pending.current;if (!previous || previous.body !== body.trim() || previous.flareId !== flareId) pending.current = { id: crypto.randomUUID(), body: body.trim(), flareId };if (await mutate('messages/' + peerId, pending.current)) { pending.current = null;setBody('');setFlareId(null);setBefore(undefined);history.reload();inbox.reload(); } }}><label>Message<input value={body} placeholder="Message" maxLength={2000} onChange={event => setBody(event.target.value)} /></label><div className="socialActions"><button className="socialPill" type="button" onClick={() => setAttach(!attach)}>Attach</button>{flareId && <button className="socialPill outline" type="button" onClick={() => setFlareId(null)}>Remove Flare</button>}</div>{attach && <label>Flare<select value={flareId ?? ''} onChange={event => setFlareId(event.target.value || null)}><option value="">Flare</option>{available.map(flare => <option key={flare.id} value={flare.id}>{flare.caption || 'Flare'}</option>)}</select></label>}<button className="socialPill primary" disabled={busy || (!body.trim() && !flareId)}>Send</button></form></>}{error && <p role="alert">{error.replaceAll('_', ' ')}</p>}</section>}</div></>;
++}
+diff --git a/app/social/social-app.tsx b/app/social/social-app.tsx
+index 11eb578..09284ea 100644
+--- a/app/social/social-app.tsx
++++ b/app/social/social-app.tsx
+@@ -6,12 +6,14 @@ import { useEffect, useRef, useState } from 'react';
+ import type { SocialFlare, SocialProfile } from '../../lib/domain/social';
+ import { REPORT_REASONS } from '../../lib/domain/social';
+ import { CourseFilmRow, type FilmTileCourse } from '../academy/_ui/media';
++import { Placecard } from '../home-sections/placecard';
++import { MessagesScreen } from './messages';
+ import { StoriesRow, StoryViewer } from './story-screens';
+ import { StoryComposer } from './story-composer';
+ import { FlareComposer } from './flare-composer';
+ import { CommentsScreen, NotificationsScreen, OnboardingScreen, SettingsScreen } from './community-screens';
+ function SocialLink(props:React.ComponentProps<typeof Link>){const href=typeof props.href==='string'?props.href:'';if(!SOCIAL_COMMUNITY_ENABLED&&(href.startsWith('/social/comments/')||href==='/social/notifications'))return <span className={props.className} aria-disabled="true">{props.children}</span>;return <Link {...props}/>;}
+-export async function socialApi(path: string, body?: unknown) { const response = await fetch('/api/social/' + path, { method: body === undefined ? 'GET' : 'POST', headers: body === undefined ? undefined : { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store' }); const data = await response.json() as {
++export async function socialApi(path: string, body?: unknown, signal?: AbortSignal) { const response = await fetch('/api/social/' + path, { method: body === undefined ? 'GET' : 'POST', headers: body === undefined ? undefined : { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal }); const data = await response.json() as {
+     error?: string;
+     flare: SocialFlare;
+     profile: SocialProfile;
+@@ -77,7 +79,7 @@ export function FlareCard({ flare, onChange, detail = false }: {
+         setBusy(false);
+     } };
+     return <article className="socialFlare" data-detail={detail?"true":undefined}><header className="socialIdentity"><span className="socialAccountIcon" aria-hidden="true"/><SocialLink href={'/social/profiles/' + current.profile_id}>{current.name}</SocialLink>{current.verified === 1 && <span className="socialVerified" aria-label="Verified">✓</span>}<time dateTime={current.created_at}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(current.created_at))}</time></header><div className="socialPictures">{!current.images.length&&<SocialEmptyTile/>}{current.images.map((im, i) => <SocialLink key={im.id} href={detail ? '#flare-actions' : '/social/flares/' + current.id} aria-label="Open Flare"><picture><source type="image/avif" srcSet={[360, 720, 1080].map(w => `/api/social/images/${im.id}?width=${w} ${w}w`).join(',')}/><img src={'/api/social/images/' + im.id + '?width=720'} srcSet={[360, 720, 1080].map(w => `/api/social/images/${im.id}?width=${w} ${w}w`).join(',')} sizes="(max-width:767px) calc(100vw - 40px), (max-width:1919px) 44vw, 44vw" width={im.width} height={im.height} alt={im.alt} loading={i === 0 && detail ? 'eager' : 'lazy'} decoding="async"/></picture></SocialLink>)}</div><p className="socialCaption">{current.caption}</p>{current.status==='published'&&<div className="socialActions" id={detail ? 'flare-actions' : undefined}>{(['hit', 'miss'] as const).map(k => <button disabled={busy} key={k} aria-pressed={current.mine === k} className="socialPill" onClick={() => act(k, current.mine !== k)}>{k === 'hit' ? 'Hit' : 'Miss'} {current[k] || ''}</button>)}<SocialLink className="socialPill" href={'/social/comments/' + current.id}>Reply</SocialLink><button className="socialPill" onClick={() => setShare(true)}>Flip {current.flip || ''}</button><button disabled={busy} className="socialPill" aria-pressed={!!current.saved} onClick={() => act('bunker', !current.saved)}>Bunker</button><ReportButton type="flare" id={current.id}/></div>}{current.status === 'draft' && <SocialLink href={'/social/create?draft=' + current.id}>Edit draft</SocialLink>}{error && <p role="alert">{error}</p>}{share && <SocialModal title="Flip" close={() => setShare(false)}><button disabled={busy} className="socialPill primary" onClick={async () => { if (await act('flip', !current.flipped))
+-        setShare(false); }}>{current.flipped ? 'Remove Flip' : 'Flip to my feed'}</button><button className="socialPill" disabled>Send in a message</button><button className="socialPill" onClick={async () => { try {
++        setShare(false); }}>{current.flipped ? 'Remove Flip' : 'Flip to my feed'}</button><SocialLink className="socialPill" href={'/social/messages?flare='+current.id}>Send in a message</SocialLink><button className="socialPill" onClick={async () => { try {
+         await navigator.clipboard.writeText(new URL('/social/flares/' + current.id, location.origin).href);
+         setCopied(true);
+     }
+@@ -85,7 +87,7 @@ export function FlareCard({ flare, onChange, detail = false }: {
+         setError('COPY_LINK_UNAVAILABLE');
+     } }}>{copied ? 'Copied' : 'Copy link'}</button></SocialModal>}</article>;
+ }
+-export function SocialEmptyTile({ shape = 'flare' }: { shape?: 'flare' | 'story' | 'film' }) { return <div className={'socialEmptyTile ' + shape} aria-hidden="true"><img src="/branding/tngo-icon.png" alt="" width="32" height="32"/></div>; }
++export function SocialEmptyTile({ shape = 'flare' }: { shape?: 'flare' | 'story' | 'film' }) { return <Placecard kind={shape} className={'socialEmptyTile ' + shape}/>; }
+ export function SocialList({ items }: {
+     items: SocialFlare[];
+ }) { return items.length ? <div className="socialFeed">{items.map(f => <FlareCard key={f.id + f.version} flare={f}/>)}</div> : <div className="socialFeed socialEmptyFeed">{[0,1,2].map(n => <SocialEmptyTile key={n}/>)}</div>; }
+@@ -105,7 +107,7 @@ catch (e) {
+ }
+ finally {
+     setBusy(false);
+-} }}>{following ? 'Following' : 'Follow'}</button>{compact&&<button className="socialPill" disabled>Message</button>}<ReportButton type="profile" id={profile.id} block={block}/>{error && <p role="alert">{error}</p>}</article>; }
++} }}>{following ? 'Following' : 'Follow'}</button>{compact&&(profile.mutual?<SocialLink className="socialPill" href={'/social/messages/'+profile.id}>Message</SocialLink>:<button className="socialPill" disabled>Message</button>)}<ReportButton type="profile" id={profile.id} block={block}/>{error && <p role="alert">{error}</p>}</article>; }
+ function ProfileSetup({ reload, profile, channels = [] }: {
+     reload: () => void;
+     profile?: SocialProfile | null;
+@@ -122,7 +124,7 @@ function ProfileSetup({ reload, profile, channels = [] }: {
+ catch (e) {
+     setError((e as Error).message);
+ } }}><>{channels.length > 0 && <label>Channel<select value={channelId} onChange={e => setChannelId(e.target.value)}><option value="">Viewer</option>{channels.map(c => <option key={c.id} value={c.id}>{c.name} · {c.type}</option>)}</select></label>}</><label>Name<input autoComplete="nickname" required maxLength={80} value={name} onChange={e => setName(e.target.value)}/></label><label>Bio<textarea maxLength={500} value={bio} onChange={e => setBio(e.target.value)}/></label><button className="socialPill primary">Save profile</button>{error && <p role="alert">{error}</p>}</form>; }
+-function Discover() { const [q, setQ] = useState(''), [type, setType] = useState(''), [mode, setMode] = useState('discover'), { data, error, reload } = useSocialData('profiles?q=' + encodeURIComponent(q) + '&type=' + type + '&mode=' + mode); return <><h1>Follow &amp; Discover</h1><div className="socialTabs">{['discover', 'following', 'followers'].map(m => <button className={mode === m ? 'active' : ''} onClick={() => setMode(m)} key={m}>{m[0].toUpperCase() + m.slice(1)}</button>)}</div><label>Search<input type="search" value={q} maxLength={100} onChange={e => setQ(e.target.value)}/></label><div className="socialTabs">{['', 'viewer', 'creator', 'brand', 'instructor'].map(t => <button className={type === t ? 'active' : ''} key={t} onClick={() => setType(t)}>{t ? t[0].toUpperCase() + t.slice(1) + 's' : 'All'}</button>)}</div><DataState error={error} data={data} retry={reload}/>{data && <div className="socialPeople">{(data.profiles as SocialProfile[]).map(p => <FollowRow key={p.id} profile={p} reload={reload}/>)}</div>}</>; }
++function Discover({initialMode="discover"}:{initialMode?:string} = {}) { const [q, setQ] = useState(''), [type, setType] = useState(''), [mode, setMode] = useState(initialMode), { data, error, reload } = useSocialData('profiles?q=' + encodeURIComponent(q) + '&type=' + type + '&mode=' + mode); return <><h1>Follow &amp; Discover</h1><div className="socialTabs">{['discover', 'following', 'followers'].map(m => <button className={mode === m ? 'active' : ''} onClick={() => setMode(m)} key={m}>{m[0].toUpperCase() + m.slice(1)}</button>)}</div><label>Search<input type="search" value={q} maxLength={100} onChange={e => setQ(e.target.value)}/></label><div className="socialTabs">{['', 'viewer', 'creator', 'brand', 'instructor'].map(t => <button className={type === t ? 'active' : ''} key={t} onClick={() => setType(t)}>{t ? t[0].toUpperCase() + t.slice(1) + 's' : 'All'}</button>)}</div><DataState error={error} data={data} retry={reload}/>{data && <div className="socialPeople">{(data.profiles as SocialProfile[]).map(p => <FollowRow key={p.id} profile={p} reload={reload}/>)}</div>}</>; }
+ function ProfileMedia({id,kind}:{id:string;kind:'films'|'stories'}) {
+     const {data,error,reload}=useSocialData('profiles/'+id+'/media?kind='+kind);
+     const media=(data?.items??[]) as Array<{id:string;title:string;image:string;href:string}>, stories=(data?.stories??[]) as Array<{id:string;caption:string;poster:string}>;
+@@ -141,7 +143,7 @@ function ProfileFlares({id,initial}:{id:string;initial:SocialFlare[]}) {
+ function ProfileView({ id, me }: {id:string;me:SocialProfile;}) {
+     const {data,error,reload}=useSocialData('profiles/'+id),p=data?.profile as SocialProfile|undefined,[tab,setTab]=useState('flares');
+     const courses=(data?.courses??[]) as FilmTileCourse[];
+-    return <><h1>Profile</h1><DataState error={error} data={data} retry={reload}/>{p&&<><div className="socialTabs"><span className="active">{p.type[0].toUpperCase()+p.type.slice(1)}</span></div><div className="socialIdentity"><span className="socialAccountIcon" aria-hidden="true"/><strong>{p.name}</strong>{p.verified===1&&<span className="socialVerified" aria-label="Verified">✓</span>}</div>{p.id!==me.id&&<div className="socialActions"><FollowRow compact profile={p} reload={reload} block={async()=>{await socialApi('profiles/'+p.id+'/block',{on:true});location.assign('/social');}}/></div>}<div className="socialBio">{p.bio&&<p>{p.bio}</p>}</div>{p.channel_slug&&p.type!=='viewer'&&<SocialLink className="socialPill" href={(p.type==='brand'?'/brands/':p.type==='instructor'?'/instructors/':'/creators/')+p.channel_slug}>{p.type==='brand'?'Visit brand channel':p.type==='creator'?'Visit channel':'Courses'}</SocialLink>}{p.id===me.id&&<><div className="socialActions"><SocialLink className="socialPill" href="/social/settings">Settings</SocialLink>{!p.onboarded&&<SocialLink className="socialPill" href="/social/onboarding">Pick interests</SocialLink>}</div><details><summary>Edit profile</summary><ProfileSetup profile={p} reload={reload}/></details></>}<div className="socialTabs">{['flares','films','stories','followers','following'].map(value=><button key={value} className={tab===value?'active':''} onClick={()=>setTab(value)}>{value[0].toUpperCase()+value.slice(1)}</button>)}</div>{tab==='flares'?<><ProfileFlares key={p.id} id={p.id} initial={(data?.items??[]) as SocialFlare[]}/>{p.type==='instructor'&&<section className="socialCourses"><h2>Courses</h2>{courses.length?<CourseFilmRow courses={courses}/>:<div className="socialCourseEmptyRow">{[0,1,2,3].map(n=><SocialEmptyTile key={n} shape="film"/>)}</div>}</section>}</>:tab==='films'||tab==='stories'?<ProfileMedia key={p.id+tab} id={p.id} kind={tab}/>:<ProfileConnections key={p.id+tab} id={p.id} mode={tab}/>}</>}</>;
++    return <><h1>Profile</h1><DataState error={error} data={data} retry={reload}/>{p&&<><div className="socialTabs"><span className="active">{p.type[0].toUpperCase()+p.type.slice(1)}</span></div><div className="socialIdentity"><span className="socialAccountIcon" aria-hidden="true"/><strong>{p.name}</strong>{p.verified===1&&<span className="socialVerified" aria-label="Verified">✓</span>}</div>{p.id!==me.id&&<div className="socialActions"><FollowRow compact profile={p} reload={reload} block={async()=>{await socialApi('profiles/'+p.id+'/block',{on:true});location.assign('/social');}}/></div>}<div className="socialBio">{p.bio&&<p>{p.bio}</p>}</div>{p.channel_slug&&p.type!=='viewer'&&<SocialLink className="socialPill" href={(p.type==='brand'?'/brands/':p.type==='instructor'?'/instructors/':'/creators/')+p.channel_slug}>{p.type==='brand'?'Visit brand channel':p.type==='creator'?'Visit channel':'Courses'}</SocialLink>}{p.id===me.id&&<><div className="socialActions"><SocialLink className="socialPill" href="/social/messages">Messages</SocialLink><SocialLink className="socialPill" href="/social/settings">Settings</SocialLink>{!p.onboarded&&<SocialLink className="socialPill" href="/social/onboarding">Pick interests</SocialLink>}</div><details><summary>Edit profile</summary><ProfileSetup profile={p} reload={reload}/></details></>}<div className="socialTabs">{['flares','films','stories','followers','following'].map(value=><button key={value} className={tab===value?'active':''} onClick={()=>setTab(value)}>{value[0].toUpperCase()+value.slice(1)}</button>)}</div>{tab==='flares'?<><ProfileFlares key={p.id} id={p.id} initial={(data?.items??[]) as SocialFlare[]}/>{p.type==='instructor'&&<section className="socialCourses"><h2>Courses</h2>{courses.length?<CourseFilmRow courses={courses}/>:<div className="socialCourseEmptyRow">{[0,1,2,3].map(n=><SocialEmptyTile key={n} shape="film"/>)}</div>}</section>}</>:tab==='films'||tab==='stories'?<ProfileMedia key={p.id+tab} id={p.id} kind={tab}/>:<ProfileConnections key={p.id+tab} id={p.id} mode={tab}/>}</>}</>;
+ }
+ function Feed({ mode = 'discover', bunker = false }: { mode?: string; bunker?: boolean; }) {
+     const [selected, setSelected] = useState(mode), [extra, setExtra] = useState<SocialFlare[]>([]), [more, setMore] = useState(true), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
+@@ -178,7 +180,7 @@ export function SocialApp({ path }: {
+     path: string[];
+ }) {
+     const { data, error, reload } = useSocialData('me'), me = data?.profile as SocialProfile | null | undefined, [page, target] = path;
+-    const active = page === 'discover' ? 'Discover' : page === 'notifications' ? 'Notifications' : page === 'bunker' ? 'Bunker' : ['profiles', 'settings'].includes(page) ? 'Profile' : 'Feed';
++    const active = page === 'discover' ? 'Discover' : page === 'notifications' ? 'Notifications' : page === 'bunker' ? 'Bunker' : ['profiles', 'settings', 'messages'].includes(page) ? 'Profile' : 'Feed';
+     const links = [['Feed', '/social', 'home'], ['Discover', '/social/discover', 'search'], ['New Flare', '/social/create', 'add'], ['Notifications', '/social/notifications', 'notifications'], ['Profile', me ? '/social/profiles/' + me.id : '/social/profile', 'account']];
+     useEffect(() => {
+         const listener=(e:KeyboardEvent)=>{
+@@ -200,5 +202,5 @@ export function SocialApp({ path }: {
+         id: string;
+         name: string;
+         type: string;
+-    }>}/></> : me && ['banned','deleted'].includes(me.status) ? <p role="alert">Account unavailable</p> : me ? (!page ? <Feed /> : page === 'create' ? <FlareComposer /> : page === 'discover' ? <Discover /> : page === 'profiles' && target ? <ProfileView key={target} id={target} me={me}/> : page === 'profile' ? <ProfileView key={me.id} id={me.id} me={me}/> : page === 'flares' && target ? <FlareView id={target}/> : page === 'stories' && target === 'create' ? <StoryComposer/> : page === 'stories' && !target ? <><h1>Stories</h1><StoriesRow/></> : page === 'stories' && target ? <StoryViewer key={target} id={target} me={me}/> : page === 'notifications' ? <NotificationsScreen/> : page === 'settings' ? <SettingsScreen/> : page === 'onboarding' ? <OnboardingScreen/> : page === 'comments' && target ? <CommentsScreen targetId={target} type={path[2] === 'story' ? 'story' : 'flare'} me={me}/> : page === 'bunker' ? <Feed bunker/> : <p>Not found</p>) : null}</main><nav className="socialBottom" aria-label="Social phone navigation">{links.map(([label, href, icon]) => <SocialLink key={label} className={(page === 'create' ? label === 'New Flare' : label === active) ? 'active' : ''} href={href}><span aria-hidden="true" className={icon === 'add' ? 'socialAdd' : ''}>{icon === 'add' ? '+' : <SocialIcon name={icon}/>}</span>{label}</SocialLink>)}</nav></div>;
++    }>}/></> : me && ['banned','deleted'].includes(me.status) ? <p role="alert">Account unavailable</p> : me ? (!page ? <Feed /> : page === 'messages' ? <MessagesScreen key={target??'inbox'} peerId={target} me={me}/> : page === 'create' ? <FlareComposer /> : page === 'discover' ? <Discover /> : page === 'followers' ? <Discover initialMode="followers"/> : page === 'profiles' && target ? <ProfileView key={target} id={target} me={me}/> : page === 'profile' ? <ProfileView key={me.id} id={me.id} me={me}/> : page === 'flares' && target ? <FlareView id={target}/> : page === 'stories' && target === 'create' ? <StoryComposer/> : page === 'stories' && !target ? <><h1>Stories</h1><StoriesRow/></> : page === 'stories' && target ? <StoryViewer key={target} id={target} me={me}/> : page === 'notifications' ? <NotificationsScreen/> : page === 'settings' ? <SettingsScreen/> : page === 'onboarding' ? <OnboardingScreen/> : page === 'comments' && target ? <CommentsScreen targetId={target} type={path[2] === 'story' ? 'story' : 'flare'} me={me}/> : page === 'bunker' ? <Feed bunker/> : <p>Not found</p>) : null}</main><nav className="socialBottom" aria-label="Social phone navigation">{links.map(([label, href, icon]) => <SocialLink key={label} className={(page === 'create' ? label === 'New Flare' : label === active) ? 'active' : ''} href={href}><span aria-hidden="true" className={icon === 'add' ? 'socialAdd' : ''}>{icon === 'add' ? '+' : <SocialIcon name={icon}/>}</span>{label}</SocialLink>)}</nav></div>;
+ }
+diff --git a/app/social/social.css b/app/social/social.css
+index f907629..aef66dc 100644
+--- a/app/social/social.css
++++ b/app/social/social.css
+@@ -24,3 +24,11 @@
+ .socialShell .socialNavIcon{display:block;width:24px;height:24px;background:currentColor;mask-size:contain;mask-repeat:no-repeat;mask-position:center}.socialFlip[open]{gap:24px}.socialPublish{padding-bottom:max(24px,env(safe-area-inset-bottom))}@media(max-width:767px){.socialBottom{height:calc(76px + env(safe-area-inset-bottom));padding-bottom:calc(12px + env(safe-area-inset-bottom))}.socialPublish{bottom:calc(76px + env(safe-area-inset-bottom));padding:20px}.socialFlip{margin:auto 0 0;width:100%;max-width:none;max-height:calc(100dvh - 64px);border-radius:24px 24px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}}
+ 
+ .socialThumb{position:relative}.socialThumb img{position:absolute;left:50%;top:50%;max-width:none;object-fit:fill}
++
++.socialMessages{min-width:0;width:100%}.socialMessages.inbox>aside{display:flex;flex-direction:column;gap:32px}.socialMessageContacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}.socialMessageContact{display:flex;align-items:center;gap:16px;padding:16px;background:var(--panel);min-width:0}.socialMessageContact>div{flex:1;min-width:0}.socialMessageContact strong{font-size:18px;line-height:1.25}.socialMessageContact small,.socialConversation .socialIdentity small{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--muted);font-weight:500;overflow-wrap:anywhere}.socialMessages.conversation{display:grid;grid-template-columns:384px minmax(0,1fr);gap:32px}.socialMessages.conversation>aside,.socialConversation{display:flex;flex-direction:column;gap:24px;min-width:0}.socialMessages.conversation .socialMessageContacts{grid-template-columns:1fr;gap:24px}.socialMessageHistory{display:flex;flex-direction:column;gap:24px}.socialMessage{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.socialMessage.sent{align-items:flex-end}.socialMessageBubble{display:flex;flex-direction:column;justify-content:center;min-height:72px;width:78%;background:var(--shop-placeholder,var(--raised));color:var(--text);padding:12px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.socialMessageBubble p{margin:0}.socialMessageBubble a{display:flex;flex-direction:column;gap:8px}.socialMessageBubble img{object-fit:contain;max-width:100%;height:auto}.socialMessageForm{display:flex;flex-direction:column;gap:24px}.socialMessageForm input{min-height:48px}.socialMessageContact .socialAccountIcon{flex-shrink:0}@media(max-width:1100px){.socialMessages.conversation{grid-template-columns:280px minmax(0,1fr)}.socialMessageContact{flex-wrap:wrap}}@media(max-width:767px){.socialMessageContacts{grid-template-columns:1fr;gap:24px}.socialMessages.conversation{display:block}.socialMessages.conversation>aside{display:none}.socialConversation{gap:32px}.socialMessageHistory{gap:32px}.socialMessageContact{gap:12px;flex-wrap:nowrap}.socialMessageContact .socialPill{padding:9px 12px}}
++.socialMessageBubble{background:var(--placeholder,#2A2E2B)}
++.socialShell{--page:#0B0D0C;--deep:#050605;--panel:#151816;--raised:#1E221F;--border:#303630;--text:#F4F5EF;--muted:#A5ADA5;--subdued:#707A72;--placeholder:#2A2E2B;--accent:#C5DA20;--on-accent:#0B0D0C;padding-bottom:0;color-scheme:dark}
++.socialMain{width:100%;max-width:2200px;padding:48px 80px}.socialShell label{line-height:20px}.socialTabs>*{font:600 15px/18px var(--body);min-height:29px;min-width:24px}.socialShell .socialPill.outline{border:1.5px solid var(--border);background:transparent}.socialShell .socialPill:disabled{opacity:1}.socialMessageContact>div{display:flex;flex-direction:column;gap:4px}.socialMessageContact strong{display:block;line-height:23px}.socialMessageContact small{line-height:20px;margin-top:0}.socialMessageContact{gap:16px}.socialMessageContacts{gap:32px 24px}.socialMessagesTitle{gap:24px}.socialMessages input{height:48px;min-height:48px;padding:11px 16px}.socialMessageContact>a.socialPill{min-width:74px}
++@media(max-width:767px){.socialMain{padding:24px 20px}.socialShell{padding-bottom:76px}.socialShell h1{font-weight:700;line-height:37px}.socialMessageContacts{gap:32px}.socialMessageContact .socialPill{padding:9px 16px}.socialBottom a{line-height:20px}}
++.socialShell .socialEmptyTile.edPlacecard{position:relative;background:var(--placeholder);width:100%;overflow:hidden}.socialShell .socialEmptyTile.edPlacecard::after{content:attr(aria-label);font:500 14px/20px var(--body);color:var(--subdued);text-align:center}.socialMessageBubble .socialEmptyTile{width:108px;max-width:100%}
++.socialMessageBubble [data-placeholder="text"]{color:var(--subdued)}
+diff --git a/app/studio/social-moderation/page.tsx b/app/studio/social-moderation/page.tsx
+index faa7853..cfb2847 100644
+--- a/app/studio/social-moderation/page.tsx
++++ b/app/studio/social-moderation/page.tsx
+@@ -6,13 +6,14 @@ type Report = {
+     target_type: string;
+     target_id: string;
+     target_name: string;
++    message_body?: string;
+     comment_flare_id?:string;
+     comment_story_id?:string;
+     reason: string;
+     details: string;
+     created_at: string;
+ };
+-export default function SocialModeration() { const { data, error, reload } = useSocialData('moderation'), [failure, setFailure] = useState(''), [busy, setBusy] = useState(''); return <main><h1>Social moderation</h1><DataState error={error} data={data} retry={reload}/>{failure && <p role="alert">{failure}</p>}{data && (data.reports as Report[]).map(r => <article key={r.id}><h2>{r.target_name} · {r.target_type}</h2><p>{r.reason}</p><p>{r.details}</p><time dateTime={r.created_at}>{new Date(r.created_at).toLocaleString()}</time><a href={r.target_type === 'comment' ? '/social/comments/'+(r.comment_flare_id??r.comment_story_id)+(r.comment_story_id?'/story':'') : r.target_type === 'profile' ? '/social/profiles/' + r.target_id : r.target_type === 'flare' ? '/social/flares/' + r.target_id : '/social/' + r.target_type + 's/' + r.target_id}>Open</a>{(['accept', 'remove', 'warn', 'ban'] as const).map(action => <button disabled={!!busy} key={action} onClick={async () => { if (action === 'ban' && !confirm('Ban account?'))
++export default function SocialModeration() { const { data, error, reload } = useSocialData('moderation'), [failure, setFailure] = useState(''), [busy, setBusy] = useState(''); return <main><h1>Social moderation</h1><DataState error={error} data={data} retry={reload}/>{failure && <p role="alert">{failure}</p>}{data && (data.reports as Report[]).map(r => <article key={r.id}><h2>{r.target_name} · {r.target_type}</h2><p>{r.reason}</p><p>{r.details}</p><time dateTime={r.created_at}>{new Date(r.created_at).toLocaleString()}</time>{r.target_type==='message'?<blockquote>{r.message_body}</blockquote>:<a href={r.target_type === 'comment' ? '/social/comments/'+(r.comment_flare_id??r.comment_story_id)+(r.comment_story_id?'/story':'') : r.target_type === 'profile' ? '/social/profiles/' + r.target_id : r.target_type === 'flare' ? '/social/flares/' + r.target_id : '/social/' + r.target_type + 's/' + r.target_id}>Open</a>}{(['accept', 'remove', 'warn', 'ban'] as const).filter(action=>r.target_type!=='message'||action!=='warn').map(action => <button disabled={!!busy} key={action} onClick={async () => { if (action === 'ban' && !confirm('Ban account?'))
+     return; setBusy(r.id); setFailure(''); try {
+     const message = action === 'warn' ? prompt('Warning', r.reason) : undefined;
+     if (action === 'warn' && !message?.trim()) return;
+diff --git a/drizzle/0164_social_messages.sql b/drizzle/0164_social_messages.sql
+new file mode 100644
+index 0000000..4266f37
+--- /dev/null
++++ b/drizzle/0164_social_messages.sql
+@@ -0,0 +1,39 @@
++CREATE TABLE social_conversations (
++ id TEXT PRIMARY KEY,
++ first_profile_id TEXT NOT NULL REFERENCES social_profiles(id) ON DELETE CASCADE,
++ second_profile_id TEXT NOT NULL REFERENCES social_profiles(id) ON DELETE CASCADE,
++ created_at TEXT NOT NULL,
++ CHECK(first_profile_id < second_profile_id),
++ UNIQUE(first_profile_id,second_profile_id)
++);
++CREATE TABLE social_messages (
++ sequence INTEGER PRIMARY KEY AUTOINCREMENT,
++ id TEXT NOT NULL UNIQUE,
++ conversation_id TEXT NOT NULL REFERENCES social_conversations(id) ON DELETE CASCADE,
++ sender_id TEXT NOT NULL REFERENCES social_profiles(id) ON DELETE CASCADE,
++ body TEXT NOT NULL DEFAULT '' CHECK(length(body)<=2000),
++ flare_id TEXT REFERENCES social_flares(id) ON DELETE SET NULL,
++  shared_flare INTEGER NOT NULL DEFAULT 0 CHECK(shared_flare IN (0,1)),
++ status TEXT NOT NULL DEFAULT 'sent' CHECK(status IN('sent','removed')),
++ created_at TEXT NOT NULL
++);
++CREATE INDEX social_message_history ON social_messages(conversation_id,sequence DESC);
++CREATE TABLE social_message_reads (
++ conversation_id TEXT NOT NULL REFERENCES social_conversations(id) ON DELETE CASCADE,
++ profile_id TEXT NOT NULL REFERENCES social_profiles(id) ON DELETE CASCADE,
++ through_sequence INTEGER NOT NULL DEFAULT 0 CHECK(through_sequence>=0),
++ muted INTEGER NOT NULL DEFAULT 0 CHECK(muted IN(0,1)),
++ PRIMARY KEY(conversation_id,profile_id)
++);
++CREATE TABLE social_message_reports (
++ id TEXT PRIMARY KEY,
++ reporter_id TEXT NOT NULL REFERENCES social_profiles(id) ON DELETE CASCADE,
++ message_id TEXT NOT NULL REFERENCES social_messages(id) ON DELETE CASCADE,
++ target_profile_id TEXT NOT NULL REFERENCES social_profiles(id) ON DELETE CASCADE,
++ reason TEXT NOT NULL,
++ details TEXT NOT NULL DEFAULT '',
++ status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN('pending','accepted','removed','banned')),
++ resolved_by TEXT, created_at TEXT NOT NULL, resolved_at TEXT,
++ UNIQUE(reporter_id,message_id)
++);
++CREATE INDEX social_message_moderation ON social_message_reports(status,created_at);
+diff --git a/drizzle/0165_social_story_requests.sql b/drizzle/0165_social_story_requests.sql
+new file mode 100644
+index 0000000..fbc33f6
+--- /dev/null
++++ b/drizzle/0165_social_story_requests.sql
+@@ -0,0 +1,5 @@
++ALTER TABLE social_stories ADD COLUMN request_key TEXT;
++--> statement-breakpoint
++ALTER TABLE social_stories ADD COLUMN source_sha256 TEXT;
++--> statement-breakpoint
++CREATE UNIQUE INDEX social_story_request ON social_stories(profile_id,request_key) WHERE request_key IS NOT NULL;
+diff --git a/drizzle/meta/_journal.json b/drizzle/meta/_journal.json
+index 131d3a8..adaf161 100644
+--- a/drizzle/meta/_journal.json
++++ b/drizzle/meta/_journal.json
+@@ -785,6 +785,20 @@
+       "tag": "0158_academy_h5p_lifecycle",
+       "breakpoints": true,
+       "idx": 111
++    },
++    {
++      "version": "6",
++      "when": 1794182400000,
++      "tag": "0164_social_messages",
++      "breakpoints": true,
++      "idx": 112
++    },
++    {
++      "version": "6",
++      "when": 1794182401000,
++      "tag": "0165_social_story_requests",
++      "breakpoints": true,
++      "idx": 113
+     }
+   ]
+ }
+diff --git a/lib/domain/social-mp4.ts b/lib/domain/social-mp4.ts
+new file mode 100644
+index 0000000..8161ea8
+--- /dev/null
++++ b/lib/domain/social-mp4.ts
+@@ -0,0 +1,92 @@
++import { SocialError } from './social';
++
++type Box = { type: string; start: number; data: number; end: number };
++const maximum = 20 * 1024 * 1024;
++const invalid = (): never => { throw new SocialError('STORY_MP4_REQUIRED'); };
++/** Non-fragmented native MP4/MOV only. Preserve every offset while removing metadata. */
++export function sanitiseStoryMp4(input: Uint8Array) {
++  if (input.length < 32 || input.length > maximum) invalid();
++  const bytes = new Uint8Array(input), view = new DataView(bytes.buffer);
++  let count = 0;
++  function boxes(start: number, end: number): Box[] {
++    const result: Box[] = [];
++    while (start < end) {
++      if (++count > 10000 || end - start < 8) invalid();
++      const size32 = view.getUint32(start), type = String.fromCharCode(...bytes.subarray(start + 4, start + 8));
++      let size = size32, header = 8;
++      if (size32 === 1) { if (end - start < 16) invalid();const large = view.getBigUint64(start + 8);if (large > BigInt(maximum)) invalid();size = Number(large);header = 16; }
++      else if (size32 === 0) size = end - start;
++      if (size < header || start + size > end) invalid();
++      result.push({ type, start, data: start + header, end: start + size });start += size;
++    }
++    return result;
++  }
++  function need(box: Box, length: number) { if (box.end - box.data < length) invalid(); }
++  function one(list: Box[], type: string) { const selected = list.filter(b => b.type === type);if (selected.length !== 1) invalid();return selected[0]; }
++  function erase(box: Box) { bytes.set([102, 114, 101, 101], box.start + 4);bytes.fill(0, box.data, box.end); }
++  function keep(list: Box[], allowed: string[]) { for (const box of list) if (!allowed.includes(box.type)) erase(box); }
++  function duration(box: Box) {
++    need(box, 20);const version = bytes[box.data];if (version !== 0 && version !== 1) invalid();
++    const time = version === 1 ? 20 : 12, length = version === 1 ? 8 : 4;
++    need(box, time + 4 + length);
++    const scale = view.getUint32(box.data + time), ticks = version === 1 ? Number(view.getBigUint64(box.data + time + 4)) : view.getUint32(box.data + time + 4);
++    if (!scale || !Number.isSafeInteger(ticks) || !(ticks > 0 && ticks / scale <= 60)) throw new SocialError('STORY_9_16_MAX_60_SECONDS');
++    bytes.fill(0, box.data + 4, box.data + time);
++    return ticks / scale;
++  }
++  const top = boxes(0, bytes.length), ftyp = one(top, 'ftyp'), moov = one(top, 'moov');
++  need(ftyp, 8);
++  const brands = [];
++  for (let at = ftyp.data; at + 4 <= ftyp.end; at += at === ftyp.data ? 8 : 4) brands.push(String.fromCharCode(...bytes.subarray(at, at + 4)));
++  if (!brands.some(brand => ['isom', 'iso2', 'mp41', 'mp42', 'avc1', 'qt  '].includes(brand)) || !top.some(b => b.type === 'mdat' && b.end > b.data) || top.some(b => ['moof', 'mfra'].includes(b.type))) invalid();
++  keep(top, ['ftyp', 'moov', 'mdat']);
++  const movie = boxes(moov.data, moov.end), seconds = duration(one(movie, 'mvhd'));
++  keep(movie, ['mvhd', 'trak']);
++  let videos = 0, tracks = 0, width = 0, height = 0;
++  for (const track of movie.filter(b => b.type === 'trak')) {
++    if (++tracks > 2) invalid();
++    const parts = boxes(track.data, track.end), header = one(parts, 'tkhd'), mdia = one(parts, 'mdia');
++    keep(parts, ['tkhd', 'mdia', 'edts']);
++    for (const edits of parts.filter(b => b.type === 'edts')) keep(boxes(edits.data, edits.end), ['elst']);
++    const v = bytes[header.data];if (v !== 0 && v !== 1) invalid();
++    need(header, v === 1 ? 96 : 84);
++    bytes.fill(0, header.data + 4, header.data + (v === 1 ? 20 : 12));
++    const media = boxes(mdia.data, mdia.end), handler = one(media, 'hdlr');
++    duration(one(media, 'mdhd'));need(handler, 24);
++    const kind = String.fromCharCode(...bytes.subarray(handler.data + 8, handler.data + 12));
++    if (!['vide', 'soun'].includes(kind)) invalid();
++    bytes.fill(0, handler.data + 24, handler.end);
++    keep(media, ['mdhd', 'hdlr', 'minf']);
++    if (kind === 'vide') {
++      if (++videos !== 1) invalid();
++      const matrix = header.data + (v === 1 ? 52 : 40), m = Array.from({ length: 9 }, (_, i) => view.getInt32(matrix + i * 4));
++      const rotation = [m[0], m[1], m[3], m[4]].join(',');
++      if (!['65536,0,0,65536', '0,65536,-65536,0', '-65536,0,0,-65536', '0,-65536,65536,0'].includes(rotation) || m[2] || m[5] || m[8] !== 1073741824) invalid();
++      width = view.getUint32(header.end - 8) / 65536;height = view.getUint32(header.end - 4) / 65536;
++      if (!m[0]) [width, height] = [height, width];
++      if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || width * 16 !== height * 9) throw new SocialError('STORY_9_16_MAX_60_SECONDS');
++    }
++    const minf = one(media, 'minf'), info = boxes(minf.data, minf.end);
++    keep(info, ['vmhd', 'smhd', 'dinf', 'stbl']);
++    const dinf = one(info, 'dinf'), references = boxes(dinf.data, dinf.end), dref = one(references, 'dref');need(dref, 8);keep(references, ['dref']);
++    const urls = boxes(dref.data + 8, dref.end);
++    if (view.getUint32(dref.data + 4) !== urls.length || urls.length !== 1 || urls[0].type !== 'url ') invalid();
++    need(urls[0], 4);if (view.getUint32(urls[0].data) !== 1 || urls[0].end !== urls[0].data + 4) invalid();
++    const stbl = one(info, 'stbl'), samples = boxes(stbl.data, stbl.end);
++    keep(samples, ['stsd', 'stts', 'stss', 'ctts', 'stsc', 'stsz', 'stz2', 'stco', 'co64', 'sdtp']);
++    const stsd = one(samples, 'stsd');need(stsd, 8);
++    const entries = boxes(stsd.data + 8, stsd.end);
++    if (entries.length !== 1 || view.getUint32(stsd.data + 4) !== 1) invalid();
++    const entry = entries[0], visual = kind === 'vide';
++    if (!(visual ? ['avc1', 'avc3', 'hvc1', 'hev1'] : ['mp4a']).includes(entry.type)) invalid();
++    need(entry, visual ? 78 : 28);
++    if (view.getUint16(entry.data + 6) !== 1 || (!visual && view.getUint16(entry.data + 8) !== 0)) invalid();
++    if (visual) bytes.fill(0, entry.data + 42, entry.data + 74); // Compressor name.
++    const codecs = boxes(entry.data + (visual ? 78 : 28), entry.end);
++    if (!codecs.some(b => (visual ? ['avcC', 'hvcC'] : ['esds']).includes(b.type))) invalid();
++    for (const pixel of codecs.filter(b => b.type === 'pasp')) { need(pixel, 8);if (view.getUint32(pixel.data) !== view.getUint32(pixel.data + 4) || !view.getUint32(pixel.data)) invalid(); }
++    keep(codecs, visual ? ['avcC', 'hvcC', 'btrt', 'colr', 'pasp'] : ['esds', 'btrt']);
++  }
++  if (videos !== 1) invalid();
++  return { bytes, width, height, duration: seconds };
++}
+diff --git a/lib/domain/social.ts b/lib/domain/social.ts
+index d04fec0..e407e18 100644
+--- a/lib/domain/social.ts
++++ b/lib/domain/social.ts
+@@ -11,6 +11,7 @@ export type SocialProfile = {
+     channel_slug?: string;
+     status: string;
+     onboarded: number;
++    mutual?: number;
+     interests_json: string;
+ };
+ export type SocialImage = {
+diff --git a/lib/server/social-community.ts b/lib/server/social-community.ts
+index 62fb038..e2b3a71 100644
+--- a/lib/server/social-community.ts
++++ b/lib/server/social-community.ts
+@@ -36,7 +36,13 @@ export async function socialExport(viewer:string){
+  for(const table of ['social_flares','social_comments','social_reactions','social_flips','social_bunker','social_notifications','social_story_views','social_story_reactions']){data[table]=(await db.prepare(`SELECT * FROM ${table} WHERE profile_id=?`).bind(viewer).all()).results??[];}
+  data.warnings=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_warnings'").first()?(await db.prepare('SELECT id,message,created_at,acknowledged_at FROM social_warnings WHERE profile_id=?').bind(viewer).all()).results??[]:[];
+  data.images=(await db.prepare('SELECT id,flare_id,alt,position,width,height,created_at FROM social_images WHERE profile_id=?').bind(viewer).all()).results??[];data.stories=(await db.prepare('SELECT id,caption,visibility,status,duration,created_at,published_at,expires_at FROM social_stories WHERE profile_id=?').bind(viewer).all()).results??[];
+- data.follows=(await db.prepare('SELECT follower_id,following_id,created_at FROM social_follows WHERE follower_id=? OR following_id=?').bind(viewer,viewer).all()).results??[];data.blocks=(await db.prepare('SELECT blocked_id,created_at FROM social_blocks WHERE blocker_id=?').bind(viewer).all()).results??[];data.reports=(await db.prepare('SELECT target_type,target_id,reason,details,status,created_at FROM social_reports WHERE reporter_id=?').bind(viewer).all()).results??[];return data;
++ data.follows=(await db.prepare('SELECT follower_id,following_id,created_at FROM social_follows WHERE follower_id=? OR following_id=?').bind(viewer,viewer).all()).results??[];data.blocks=(await db.prepare('SELECT blocked_id,created_at FROM social_blocks WHERE blocker_id=?').bind(viewer).all()).results??[];data.reports=(await db.prepare('SELECT target_type,target_id,reason,details,status,created_at FROM social_reports WHERE reporter_id=?').bind(viewer).all()).results??[];
++ if(await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_messages'").first()){
++  data.messages=(await db.prepare('SELECT m.id,m.sender_id,m.body,m.flare_id,m.status,m.created_at FROM social_messages m JOIN social_conversations c ON c.id=m.conversation_id WHERE ? IN(c.first_profile_id,c.second_profile_id) ORDER BY m.sequence').bind(viewer).all()).results??[];
++  data.messageReads=(await db.prepare('SELECT conversation_id,through_sequence,muted FROM social_message_reads WHERE profile_id=?').bind(viewer).all()).results??[];
++  data.messageReports=(await db.prepare('SELECT message_id,reason,details,status,created_at FROM social_message_reports WHERE reporter_id=?').bind(viewer).all()).results??[];
++ }
++ return data;
+ }
+ export async function handleSocialCommunity(request:Request,path:string[]){
+  const [area,target,operation]=path,write=request.method!=='GET',url=new URL(request.url);
+@@ -56,7 +62,7 @@ export async function handleSocialCommunity(request:Request,path:string[]){
+    }
+    if(!write&&target)return {story:await describeSocialStory(viewer.id,opaqueId(target))};
+    if(write&&target&&operation==='play')return {story:await playSocialStory(viewer.id,opaqueId(target))};
+-   if(write&&!target)return createStory(viewer.id,await boundedBody(request,20*1024*1024),url.origin);
++   if(write&&!target)return createStory(viewer.id,await boundedBody(request,20*1024*1024),url.origin,request.headers.get('idempotency-key')??undefined);
+    if(write&&target&&operation==='publish')return publishStory(viewer.id,opaqueId(target),await socialJson(request));
+    if(write&&target&&operation==='reaction'){const story=await visibleSocialStory(viewer.id,opaqueId(target));await socialLimit(viewer.id,'reaction',120);const input=await socialJson(request),kind=String(input.action);if(!['hit','miss','flip','bunker'].includes(kind))throw new SocialError('INVALID_REACTION');const stmts=[];if(input.on===true){if(kind==='hit'||kind==='miss')stmts.push(db.prepare('DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?').bind(target,viewer.id,kind==='hit'?'miss':'hit'));stmts.push(db.prepare('INSERT INTO social_story_reactions(story_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING').bind(target,viewer.id,kind,now()));}else stmts.push(db.prepare('DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?').bind(target,viewer.id,kind));const results=await db.batch(stmts);if(input.on===true&&kind!=='bunker'&&results[results.length-1].meta.changes===1)await notify(story.profile_id,viewer.id,kind,target,'story');return {ok:true};}
+   }
+diff --git a/lib/server/social-messages.ts b/lib/server/social-messages.ts
+new file mode 100644
+index 0000000..0f15902
+--- /dev/null
++++ b/lib/server/social-messages.ts
+@@ -0,0 +1,127 @@
++import { getD1 } from '../../db';
++import { opaqueId, REPORT_REASONS, SocialError, textValue } from '../domain/social';
++import { getSocialFlare, id, now, socialLimit } from './social';
++
++// This predicate is repeated at the actual read/write, after any preflight.
++// A block or lost follow must take effect even while a request is in flight.
++const allowedPair = (a: string, b: string) => `${a}.id<>${b}.id AND ${a}.status='active' AND ${b}.status='active'
++ AND EXISTS(SELECT 1 FROM social_follows WHERE follower_id=${a}.id AND following_id=${b}.id)
++ AND EXISTS(SELECT 1 FROM social_follows WHERE follower_id=${b}.id AND following_id=${a}.id)
++ AND NOT EXISTS(SELECT 1 FROM social_blocks WHERE (blocker_id=${a}.id AND blocked_id=${b}.id) OR (blocker_id=${b}.id AND blocked_id=${a}.id))`;
++const canSeeFlare = (who: string) => `(p.id=${who} OR p.privacy='public' OR (p.privacy='followers' AND EXISTS(SELECT 1 FROM social_follows WHERE follower_id=${who} AND following_id=p.id)))
++ AND (f.visibility='public' OR p.id=${who} OR EXISTS(SELECT 1 FROM social_follows WHERE follower_id=${who} AND following_id=p.id))
++ AND NOT EXISTS(SELECT 1 FROM social_blocks WHERE (blocker_id=${who} AND blocked_id=p.id) OR (blocked_id=${who} AND blocker_id=p.id))`;
++const members = `FROM social_conversations c JOIN social_profiles a ON a.id=?
++ JOIN social_profiles b ON b.id=CASE WHEN c.first_profile_id=a.id THEN c.second_profile_id ELSE c.first_profile_id END
++ WHERE a.id IN(c.first_profile_id,c.second_profile_id) AND ${allowedPair('a', 'b')}`;
++type Peer = { id: string; name: string; type: string; verified: number };
++type Message = { sequence: number; id: string; conversation_id: string; sender_id: string; body: string; flare_id: string | null; shared_flare: number; created_at: string };
++
++async function peerAccess(viewer: string, target: string) {
++  const peer = await getD1().prepare(`SELECT b.id,b.name,b.type,b.verified FROM social_profiles a JOIN social_profiles b ON b.id=? WHERE a.id=? AND ${allowedPair('a', 'b')}`)
++    .bind(opaqueId(target), viewer).first<Peer>();
++  if (!peer) throw new SocialError('MESSAGE_ACCESS_REQUIRED', 404);
++  return peer;
++}
++async function conversation(viewer: string, target: string) {
++  const pair = [viewer, target].sort();
++  return getD1().prepare('SELECT id FROM social_conversations WHERE first_profile_id=? AND second_profile_id=?').bind(...pair).first<{ id: string }>();
++}
++function cursor(value: unknown) {
++  if (value === undefined || value === null || value === '') return 0;
++  if (!/^[1-9][0-9]*$/.test(String(value)) || !Number.isSafeInteger(Number(value))) throw new SocialError('INVALID_CURSOR');
++  return Number(value);
++}
++async function describe(viewer: string, message: Message) {
++  let flare = null;
++  if (message.flare_id) {
++    try { flare = await getSocialFlare(viewer, message.flare_id); }
++    catch (error) { if (!(error instanceof SocialError) || error.status !== 404) throw error; }
++  }
++  return { id: message.id, sequence: message.sequence, senderId: message.sender_id, body: message.body, createdAt: message.created_at, flare, sharedFlare: Boolean(message.shared_flare) };
++}
++export async function messageInbox(viewer: string) {
++  const db = getD1();
++  const rows = await db.prepare(`SELECT c.id,b.id profile_id,b.name,b.type,b.verified,
++    (SELECT id FROM social_messages WHERE conversation_id=c.id AND status='sent' ORDER BY sequence DESC LIMIT 1) message_id,
++    (SELECT body FROM social_messages WHERE conversation_id=c.id AND status='sent' ORDER BY sequence DESC LIMIT 1) preview,
++    (SELECT MAX(sequence) FROM social_messages WHERE conversation_id=c.id AND status='sent') latest,
++    (SELECT COUNT(*) FROM social_messages m WHERE m.conversation_id=c.id AND m.status='sent' AND m.sender_id<>a.id
++      AND m.sequence>COALESCE((SELECT through_sequence FROM social_message_reads WHERE conversation_id=c.id AND profile_id=a.id),0)) unread,
++    COALESCE((SELECT muted FROM social_message_reads WHERE conversation_id=c.id AND profile_id=a.id),0) muted
++    ${members} ORDER BY latest DESC,c.id LIMIT 50`).bind(viewer).all();
++  const contacts = await db.prepare(`SELECT b.id,b.name,b.type,b.verified FROM social_profiles a JOIN social_profiles b ON ${allowedPair('a', 'b')}
++    WHERE a.id=? ORDER BY b.name,b.id LIMIT 100`).bind(viewer).all<Peer>();
++  const count = await db.prepare(`SELECT COUNT(*) total FROM social_messages m WHERE m.status='sent' AND m.sender_id<>?
++    AND EXISTS(SELECT 1 ${members} AND c.id=m.conversation_id
++      AND m.sequence>COALESCE((SELECT through_sequence FROM social_message_reads WHERE conversation_id=c.id AND profile_id=a.id),0))`).bind(viewer, viewer).first<{ total: number }>();
++  return { conversations: rows.results ?? [], contacts: contacts.results ?? [], unread: count?.total ?? 0 };
++}
++export async function messageHistory(viewer: string, target: string, before?: string) {
++  const profile = await peerAccess(viewer, target), selected = await conversation(viewer, target), beforeSequence = cursor(before);
++  if (!selected) return { profile, items: [], next: null, muted: false };
++  const rows = await getD1().prepare(`SELECT m.* FROM social_messages m WHERE m.conversation_id=? AND m.status='sent'
++    AND (?=0 OR m.sequence<?) AND EXISTS(SELECT 1 ${members} AND c.id=m.conversation_id AND b.id=?)
++    ORDER BY m.sequence DESC LIMIT 50`).bind(selected.id, beforeSequence, beforeSequence, viewer, target).all<Message>();
++  const items = rows.results ?? [];
++  const read = await getD1().prepare('SELECT muted FROM social_message_reads WHERE conversation_id=? AND profile_id=?').bind(selected.id, viewer).first<{ muted: number }>();
++  return { profile, items: await Promise.all(items.toReversed().map(item => describe(viewer, item))), next: items.length === 50 ? items.at(-1)!.sequence : null, muted: Boolean(read?.muted) };
++}
++export async function sendSocialMessage(viewer: string, target: string, input: Record<string, unknown>) {
++  const messageId = opaqueId(input.id), body = textValue(input.body ?? '', 2000), flareId = input.flareId == null ? null : opaqueId(input.flareId);
++  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(messageId) || (!body && !flareId)) throw new SocialError('INVALID_MESSAGE');
++  await peerAccess(viewer, target);
++  const db = getD1(), pair = [viewer, target].sort();
++  await db.prepare(`INSERT INTO social_conversations(id,first_profile_id,second_profile_id,created_at)
++    SELECT ?,a.id,b.id,? FROM social_profiles a JOIN social_profiles b ON b.id=? WHERE a.id=? AND ${allowedPair('a', 'b')}
++    ON CONFLICT(first_profile_id,second_profile_id) DO NOTHING`).bind(id(), now(), pair[1], pair[0]).run();
++  const selected = await conversation(viewer, target);
++  if (!selected) throw new SocialError('MESSAGE_ACCESS_REQUIRED', 404);
++  const existing = await db.prepare(`SELECT m.* FROM social_messages m WHERE m.id=? AND m.sender_id=? AND m.conversation_id=?
++    AND EXISTS(SELECT 1 ${members} AND c.id=m.conversation_id AND b.id=?)`).bind(messageId, viewer, selected.id, viewer, target).first<Message>();
++  if (!existing) {
++    await socialLimit(viewer, 'message', 120, 600);
++    await db.prepare(`INSERT INTO social_messages(id,conversation_id,sender_id,body,flare_id,shared_flare,created_at)
++      SELECT ?,c.id,a.id,?,?,?,? ${members} AND c.id=? AND b.id=?
++      AND (? IS NULL OR EXISTS(SELECT 1 FROM social_flares f JOIN social_profiles p ON p.id=f.profile_id
++        WHERE f.id=? AND f.status='published' AND p.status='active' AND ${canSeeFlare('a.id')} AND ${canSeeFlare('b.id')}))
++      ON CONFLICT(id) DO NOTHING`).bind(messageId, body, flareId, flareId ? 1 : 0, now(), viewer, selected.id, target, flareId, flareId).run();
++  }
++  const saved = await db.prepare(`SELECT m.* FROM social_messages m WHERE m.id=? AND m.sender_id=? AND m.conversation_id=?
++    AND EXISTS(SELECT 1 ${members} AND c.id=m.conversation_id AND b.id=?)`).bind(messageId, viewer, selected.id, viewer, target).first<Message>();
++  if (!saved) throw new SocialError('MESSAGE_UNAVAILABLE', 404);
++  if (saved.body !== body || saved.flare_id !== flareId) throw new SocialError('MESSAGE_CONFLICT', 409);
++  return { message: await describe(viewer, saved) };
++}
++export async function updateMessageRead(viewer: string, target: string, input: Record<string, unknown>, mute = false) {
++  await peerAccess(viewer, target);
++  const selected = await conversation(viewer, target);
++  if (!selected) throw new SocialError('NOT_FOUND', 404);
++  const sequence = mute ? 0 : cursor(input.throughSequence);
++  if (mute && typeof input.muted !== 'boolean' || !mute && !sequence) throw new SocialError('INVALID_INPUT');
++  const result = await getD1().prepare(`INSERT INTO social_message_reads(conversation_id,profile_id,through_sequence,muted)
++    SELECT c.id,a.id,?,? ${members} AND c.id=? AND b.id=?
++    AND (?=1 OR EXISTS(SELECT 1 FROM social_messages WHERE conversation_id=c.id AND sequence=?))
++    ON CONFLICT(conversation_id,profile_id) DO UPDATE SET through_sequence=MAX(social_message_reads.through_sequence,excluded.through_sequence),
++      muted=CASE WHEN ?=1 THEN excluded.muted ELSE social_message_reads.muted END`)
++    .bind(sequence, mute && input.muted ? 1 : 0, viewer, selected.id, target, mute ? 1 : 0, sequence, mute ? 1 : 0).run();
++  if (!result.meta.changes) throw new SocialError('MESSAGE_UNAVAILABLE', 404);
++  return { ok: true };
++}
++export async function reportSocialMessage(viewer: string, input: Record<string, unknown>) {
++  const target = opaqueId(input.targetId), reason = String(input.reason), details = textValue(input.details ?? '', 2000);
++  if (!(REPORT_REASONS as readonly string[]).includes(reason)) throw new SocialError('INVALID_REASON');
++  await socialLimit(viewer, 'report', 20, 600);
++  const result = await getD1().prepare(`INSERT INTO social_message_reports(id,reporter_id,message_id,target_profile_id,reason,details,created_at)
++    SELECT ?,a.id,m.id,m.sender_id,?,?,? FROM social_messages m JOIN social_conversations c ON c.id=m.conversation_id
++    JOIN social_profiles a ON a.id=? JOIN social_profiles b ON b.id=CASE WHEN c.first_profile_id=a.id THEN c.second_profile_id ELSE c.first_profile_id END
++    WHERE m.id=? AND m.status='sent' AND a.id IN(c.first_profile_id,c.second_profile_id) AND ${allowedPair('a', 'b')}
++    ON CONFLICT(reporter_id,message_id) DO NOTHING`).bind(id(), reason, details, now(), viewer, target).run();
++  if (!result.meta.changes) {
++    const prior = await getD1().prepare(`SELECT r.id FROM social_message_reports r JOIN social_messages m ON m.id=r.message_id
++      WHERE r.reporter_id=? AND r.message_id=? AND EXISTS(SELECT 1 ${members} AND c.id=m.conversation_id)`)
++      .bind(viewer, target, viewer).first();
++    if (!prior) throw new SocialError('NOT_FOUND', 404);
++  }
++  return { status: 'Reported' };
++}
+diff --git a/lib/server/social-moderation.ts b/lib/server/social-moderation.ts
+index e8d773d..2140886 100644
+--- a/lib/server/social-moderation.ts
++++ b/lib/server/social-moderation.ts
+@@ -4,17 +4,30 @@ import { opaqueId, textValue } from '../domain/social';
+ 
+ export async function listSocialReports() {
+     const result = await getD1().prepare("SELECT r.*,p.name target_name,c.flare_id comment_flare_id,c.story_id comment_story_id FROM social_reports r JOIN social_profiles p ON p.id=r.target_profile_id LEFT JOIN social_comments c ON r.target_type='comment' AND c.id=r.target_id WHERE r.status='pending' ORDER BY r.created_at,r.id LIMIT 100").all();
+-    return { reports: result.results ?? [] };
++    if (!await messageReportsAvailable()) return { reports: result.results ?? [] };
++    const messages = await getD1().prepare("SELECT r.*,r.message_id target_id,'message' target_type,p.name target_name,m.body message_body FROM social_message_reports r JOIN social_profiles p ON p.id=r.target_profile_id JOIN social_messages m ON m.id=r.message_id WHERE r.status='pending' ORDER BY r.created_at,r.id LIMIT 100").all();
++    const reports = [...(result.results ?? []), ...(messages.results ?? [])];
++    reports.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || String(a.id).localeCompare(String(b.id)));
++    return { reports: reports.slice(0, 100) };
++}
++async function messageReportsAvailable() {
++    return Boolean(await getD1().prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_message_reports'").first());
+ }
+ 
+ /** Call only after requireStudioOwner, including its same-origin check for writes. */
+ export async function resolveSocialReport(actor: string, target: string, input: Record<string, unknown>) {
+     const action = String(input.action), reportId = opaqueId(target), db = getD1();
+     if (!['accept', 'remove', 'warn', 'ban'].includes(action)) throw new SocialError('INVALID_ACTION');
+-    const report = await db.prepare("SELECT target_type,target_id,target_profile_id,reason FROM social_reports WHERE id=? AND status='pending'").bind(reportId).first<{target_type:string;target_id:string;target_profile_id:string;reason:string}>();
++    let table = 'social_reports';
++    let report = await db.prepare("SELECT target_type,target_id,target_profile_id,reason FROM social_reports WHERE id=? AND status='pending'").bind(reportId).first<{target_type:string;target_id:string;target_profile_id:string;reason:string}>();
++    if (!report && await messageReportsAvailable()) {
++        report = await db.prepare("SELECT 'message' target_type,message_id target_id,target_profile_id,reason FROM social_message_reports WHERE id=? AND status='pending'").bind(reportId).first<typeof report>();
++        table = 'social_message_reports';
++    }
+     if (!report) throw new SocialError('NOT_FOUND', 404);
++    if (report.target_type === 'message' && action === 'warn') throw new SocialError('INVALID_ACTION');
+     const at = now(), status = action === 'ban' ? 'banned' : action === 'remove' ? 'removed' : 'accepted';
+-    const statements = [db.prepare("UPDATE social_reports SET status=?,resolved_by=?,resolved_at=? WHERE id=? AND status='pending'").bind(status, actor, at, reportId),
++    const statements = [db.prepare(`UPDATE ${table} SET status=?,resolved_by=?,resolved_at=? WHERE id=? AND status='pending'`).bind(status, actor, at, reportId),
+         // D1 batch is transactional: a second resolver cannot warn or remove after losing the claim.
+         db.prepare("SELECT json(CASE WHEN changes()=1 THEN '{}' ELSE 'report already resolved' END)")];
+     if (action === 'warn') statements.push(db.prepare('INSERT INTO social_warnings(id,report_id,profile_id,message,issued_by,created_at) VALUES(?,?,?,?,?,?)').bind(id(), reportId, report.target_profile_id, textValue(input.message ?? report.reason, 2000, true), actor, at));
+@@ -23,6 +36,7 @@ export async function resolveSocialReport(actor: string, target: string, input:
+         if (report.target_type === 'flare') statements.push(db.prepare("UPDATE social_flares SET status='removed',updated_at=? WHERE id=?").bind(at, report.target_id));
+         else if (report.target_type === 'story') statements.push(db.prepare("UPDATE social_stories SET status='removed' WHERE id=?").bind(report.target_id));
+         else if (report.target_type === 'comment') statements.push(db.prepare("UPDATE social_comments SET status='removed',body='',updated_at=? WHERE id=?").bind(at, report.target_id));
++        else if (report.target_type === 'message') statements.push(db.prepare("UPDATE social_messages SET status='removed',body='',flare_id=NULL WHERE id=?").bind(report.target_id));
+         else throw new SocialError('INVALID_TARGET');
+     }
+     await db.batch(statements);
+diff --git a/lib/server/social-stories.ts b/lib/server/social-stories.ts
+index 6a11fd4..1980e65 100644
+--- a/lib/server/social-stories.ts
++++ b/lib/server/social-stories.ts
+@@ -4,6 +4,8 @@ import { getMediaBucket } from './storage';
+ import { id, now, socialLimit, visibleProfile } from './social';
+ import { SocialError, textValue } from '../domain/social';
+ import { sanitiseStoryWebm } from '../domain/social-webm';
++import { sanitiseStoryMp4 } from '../domain/social-mp4';
++import { sha256Hex } from './crypto';
+ import { muxSigningKey, signMuxPlaybackToken, muxSignedHlsUrl } from './mux-playback';
+ 
+ type Story={id:string;profile_id:string;object_key:string;mux_asset_id:string|null;playback_id:string|null;caption:string;visibility:string;status:string;duration:number|null;created_at:string;expires_at:string|null;name?:string;error_code?:string;hit?:number;miss?:number;flipped?:number;saved?:number;mine?:string};
+@@ -19,13 +21,18 @@ export async function storySource(request:Request,storyId:string){
+  const url=new URL(request.url),expires=Number(url.searchParams.get('expires')),signature=url.searchParams.get('signature')??'';
+  if(!Number.isSafeInteger(expires)||expires<Date.now()/1000||expires>Date.now()/1000+3600||!/^[a-f0-9]{64}$/.test(signature))throw new SocialError('NOT_FOUND',404);
+  const expected=await sourceSignature(storyId,expires);let diff=0;for(let i=0;i<64;i++)diff|=expected.charCodeAt(i)^signature.charCodeAt(i);if(diff)throw new SocialError('NOT_FOUND',404);
+- const story=await getD1().prepare("SELECT s.object_key FROM social_stories s JOIN social_profiles p ON p.id=s.profile_id WHERE s.id=? AND s.status IN ('processing','draft') AND p.status='active'").bind(storyId).first<{object_key:string}>();if(!story)throw new SocialError('NOT_FOUND',404);const object=await getMediaBucket().get(story.object_key);if(!object)throw new SocialError('NOT_FOUND',404);return new Response(object.body,{headers:{'content-type':'video/webm','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
++ const story=await getD1().prepare("SELECT s.object_key FROM social_stories s JOIN social_profiles p ON p.id=s.profile_id WHERE s.id=? AND s.status IN ('processing','draft') AND p.status='active'").bind(storyId).first<{object_key:string}>();if(!story)throw new SocialError('NOT_FOUND',404);const object=await getMediaBucket().get(story.object_key);if(!object)throw new SocialError('NOT_FOUND',404);return new Response(object.body,{headers:{'content-type':story.object_key.endsWith('.mp4')?'video/mp4':'video/webm','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
+ }
+-export async function createStory(viewer:string,bytes:Uint8Array,origin:string){
+- if(!muxSocialConfigured())throw new SocialError('MUX_INGEST_NOT_CONFIGURED',503);await socialLimit(viewer,'story',10,600);
+- const clean=sanitiseStoryWebm(bytes),storyId=id(),objectKey=`social/${viewer}/stories/${storyId}.webm`,at=now(),db=getD1();
+- await getMediaBucket().put(objectKey,clean,{httpMetadata:{contentType:'video/webm'}});
+- try{await db.prepare('INSERT INTO social_stories(id,profile_id,object_key,created_at) VALUES(?,?,?,?)').bind(storyId,viewer,objectKey,at).run();}catch(e){await getMediaBucket().delete(objectKey);throw e;}
++export async function createStory(viewer:string,bytes:Uint8Array,origin:string,requestKey?:string){
++ if(!muxSocialConfigured())throw new SocialError('MUX_INGEST_NOT_CONFIGURED',503);
++ if(requestKey!==undefined&&!/^[A-Za-z0-9_-]{16,100}$/.test(requestKey))throw new SocialError('INVALID_REQUEST_KEY');
++ const mp4=bytes.length>=8&&new TextDecoder().decode(bytes.subarray(4,8))==='ftyp',clean=mp4?sanitiseStoryMp4(bytes).bytes:sanitiseStoryWebm(bytes),hash=requestKey?await sha256Hex(clean.buffer as ArrayBuffer):null,storyId=id(),objectKey=`social/${viewer}/stories/${storyId}.${mp4?'mp4':'webm'}`,at=now(),db=getD1();
++ const previous=async()=>{const row=await db.prepare('SELECT id,status,error_code,source_sha256 FROM social_stories WHERE profile_id=? AND request_key=?').bind(viewer,requestKey!).first<{id:string;status:string;error_code:string|null;source_sha256:string}>();if(!row)throw new SocialError('STORY_UNAVAILABLE',503);if(row.source_sha256!==hash)throw new SocialError('REQUEST_CONFLICT',409);return {id:row.id,status:row.status,error:row.error_code??undefined};};
++ if(requestKey&&await db.prepare('SELECT 1 FROM social_stories WHERE profile_id=? AND request_key=?').bind(viewer,requestKey).first())return previous();
++ await socialLimit(viewer,'story',10,600);
++ if(requestKey){const inserted=await db.prepare('INSERT INTO social_stories(id,profile_id,object_key,created_at,request_key,source_sha256) VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING id').bind(storyId,viewer,objectKey,at,requestKey,hash).first();if(!inserted)return previous();}
++ else await db.prepare('INSERT INTO social_stories(id,profile_id,object_key,created_at) VALUES(?,?,?,?)').bind(storyId,viewer,objectKey,at).run();
++ try{await getMediaBucket().put(objectKey,clean,{httpMetadata:{contentType:mp4?'video/mp4':'video/webm'}});}catch(error){await db.prepare("UPDATE social_stories SET status='error',error_code='SOURCE_UPLOAD_FAILED' WHERE id=?").bind(storyId).run();throw error;}
+  const expires=Math.floor(Date.now()/1000)+3600,source=new URL('/api/social/story-source/'+storyId,origin);source.searchParams.set('expires',String(expires));source.searchParams.set('signature',await sourceSignature(storyId,expires));
+  try{const asset=await muxSocial('assets','POST',{inputs:[{url:source.href}],playback_policies:['signed'],video_quality:'basic',passthrough:storyId,meta:{external_id:storyId}});if(!asset||typeof asset.id!=='string'||!/^[A-Za-z0-9]{10,100}$/.test(asset.id))throw new SocialError('MUX_UNAVAILABLE',503);await db.prepare('UPDATE social_stories SET mux_asset_id=? WHERE id=?').bind(asset.id,storyId).run();return {id:storyId,status:'processing'};}
+  catch(e){await db.prepare("UPDATE social_stories SET status='error',error_code='INGEST_OUTCOME_UNKNOWN' WHERE id=?").bind(storyId).run();throw e;}
+@@ -55,4 +62,13 @@ export async function listSocialStories(viewer:string,mode='discover',profile=''
+ }
+ export async function describeSocialStory(viewer:string,storyId:string){return storyMedia(await visibleSocialStory(viewer,storyId));}
+ export async function playSocialStory(viewer:string,storyId:string){const story=await visibleSocialStory(viewer,storyId),key=muxSigningKey();if(!key||!story.playback_id)throw new SocialError('MUX_PLAYBACK_NOT_CONFIGURED',503);await getD1().prepare('INSERT INTO social_story_views(story_id,profile_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING').bind(storyId,viewer,now()).run();return {...await storyMedia(story),url:muxSignedHlsUrl(story.playback_id,await signMuxPlaybackToken(story.playback_id,key,'v',Date.now(),undefined,120))};}
+-export async function publishStory(viewer:string,storyId:string,input:Record<string,unknown>){const story=await ownStory(viewer,storyId);if(story.status!=='draft'||!story.playback_id||!story.duration)throw new SocialError('STORY_NOT_READY',409);const at=now(),expires=new Date(Date.now()+86400000).toISOString();await getD1().prepare("UPDATE social_stories SET status='published',caption=?,visibility=?,published_at=?,expires_at=? WHERE id=? AND profile_id=? AND status='draft'").bind(textValue(input.caption,2200),input.visibility==='followers'?'followers':'public',at,expires,storyId,viewer).run();return {id:storyId,status:'published'};}
++export async function publishStory(viewer:string,storyId:string,input:Record<string,unknown>){
++ const story=await ownStory(viewer,storyId),caption=textValue(input.caption,2200),visibility=input.visibility==='followers'?'followers':'public';
++ if(story.status==='published'&&story.caption===caption&&story.visibility===visibility)return {id:storyId,status:'published'};
++ if(story.status!=='draft'||!story.playback_id||!story.duration)throw new SocialError('STORY_NOT_READY',409);
++ const at=now(),expires=new Date(Date.now()+86400000).toISOString();
++ await getD1().prepare("UPDATE social_stories SET status='published',caption=?,visibility=?,published_at=?,expires_at=? WHERE id=? AND profile_id=? AND status='draft'").bind(caption,visibility,at,expires,storyId,viewer).run();
++ const saved=await ownStory(viewer,storyId);
++ if(saved.status!=='published'||saved.caption!==caption||saved.visibility!==visibility)throw new SocialError('STORY_CONFLICT',409);
++ return {id:storyId,status:'published'};
++}
+diff --git a/lib/server/social.ts b/lib/server/social.ts
+index 20ec8ac..2d5d8fc 100644
+--- a/lib/server/social.ts
++++ b/lib/server/social.ts
+@@ -29,7 +29,9 @@ export const visibleProfile = `p.status='active' AND (p.id=(SELECT id FROM viewe
+ export const visibleFlare = `${visibleProfile} AND f.status='published' AND (f.visibility='public' OR f.profile_id=(SELECT id FROM viewer) OR EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=f.profile_id))`;
+ export async function socialProfile(viewer: string, target: string) {
+     const p = await getD1().prepare(`WITH viewer AS(SELECT ? id) SELECT p.id,p.name,p.bio,p.type,p.verified,p.channel_id,p.privacy,p.status,p.onboarded,p.interests_json,c.slug channel_slug,
+- EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id) following
++ EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id) following,
++ (EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id)
++  AND EXISTS(SELECT 1 FROM social_follows WHERE following_id=(SELECT id FROM viewer) AND follower_id=p.id)) mutual
+  FROM social_profiles p LEFT JOIN channels c ON c.id=p.channel_id AND c.organization_id='org_tngo'
+  WHERE p.id=? AND ${visibleProfile}`).bind(viewer, target).first<SocialProfile & {
+         following: number;
+diff --git a/mobile/app.json b/mobile/app.json
+index edccd1f..93f7f81 100644
+--- a/mobile/app.json
++++ b/mobile/app.json
+@@ -14,8 +14,6 @@
+     "android": {
+       "package": "tv.tngo.app",
+       "blockedPermissions": [
+-        "android.permission.RECORD_AUDIO",
+-        "android.permission.CAMERA",
+         "android.permission.READ_EXTERNAL_STORAGE",
+         "android.permission.WRITE_EXTERNAL_STORAGE",
+         "android.permission.VIBRATE"
+@@ -57,9 +55,9 @@
+       [
+         "expo-image-picker",
+         {
+-          "photosPermission": "Allow TNGO to select photos.",
+-          "cameraPermission": false,
+-          "microphonePermission": false
++          "photosPermission": "Allow TNGO to select photos and videos.",
++          "cameraPermission": "Allow TNGO to record a Story.",
++          "microphonePermission": "Allow TNGO to record Story audio."
+         }
+       ]
+     ],
+diff --git a/mobile/src/App.tsx b/mobile/src/App.tsx
+index 57f5d2c..96ab7f4 100644
+--- a/mobile/src/App.tsx
++++ b/mobile/src/App.tsx
+@@ -1,3 +1,4 @@
++import { MessagesScreen } from "./messages-screen.tsx";
+ import React, {
+   useCallback,
+   useContext,
+@@ -111,6 +112,7 @@ import { FeedbackButton } from "./native-feedback.tsx";
+ import { NativeAccess } from "./native-access.ts";
+ import { isCourseId } from "./academy-identifiers.ts";
+ import { NativeFlareComposer } from "./flare-composer.tsx";
++import { NativeStoryComposer } from "./story-composer.tsx";
+ 
+ import { InviteLinks } from "./invite-links.tsx";
+ 
+@@ -140,6 +142,8 @@ type Routes = {
+   SocialDiscover: { mode?: "discover" | "following" | "followers" } | undefined;
+   SocialNotifications: undefined;
+   SocialStory: { id: string };
++  SocialStoryCreate: undefined;
++  SocialMessages: { peerId?: string; flareId?: string } | undefined;
+ };
+ type Props = NativeStackScreenProps<Routes>;
+ type Api = ReturnType<typeof createTransport>;
+@@ -271,6 +275,8 @@ function PhoneApp({
+                   "SocialDiscover",
+                   "SocialNotifications",
+                   "SocialStory",
++                  "SocialStoryCreate",
++                  "SocialMessages",
+                 ] as const
+               ).map((name) => (
+                 <Stack.Screen key={name} name={name}>
+@@ -395,6 +401,8 @@ function Page({
+               : route.name;
+   const social = route.name.startsWith("Social");
+   const socialNavigation = {
++    createStory: () => navigation.navigate("SocialStoryCreate"),
++    messages: (peerId?: string, flareId?: string) => flareId ? navigation.push("SocialMessages", { peerId, flareId }) : navigation.navigate("SocialMessages", { peerId, flareId }),
+     feed: () => navigation.navigate("SocialFeed"),
+     bunker: () => navigation.navigate("SocialBunker"),
+     create: () => navigation.navigate("SocialCreate"),
+@@ -643,6 +651,7 @@ function Page({
+           {route.name === "SocialNotifications" && (
+             <SocialNotificationsScreen api={api} navigate={socialNavigation} />
+           )}
++          {route.name === "SocialMessages" && <MessagesScreen key={(route.params as Routes["SocialMessages"])?.peerId ?? "inbox"} api={api} width={width-40} peerId={(route.params as Routes["SocialMessages"])?.peerId} sharedFlareId={(route.params as Routes["SocialMessages"])?.flareId} open={socialNavigation.messages} profile={socialNavigation.profile} flare={socialNavigation.flare}/>}
+           {route.name === "SocialStory" && (
+             <SocialStoryScreen
+               key={(route.params as Routes["SocialStory"]).id}
+@@ -650,6 +659,7 @@ function Page({
+               id={(route.params as Routes["SocialStory"]).id}
+             />
+           )}
++          {route.name === "SocialStoryCreate" && <NativeStoryComposer api={api} width={width-40} cancel={socialNavigation.feed} done={id => navigation.replace("SocialStory", { id })}/>}
+           {route.name === "SocialCreate" && (
+             <NativeFlareComposer
+               key={(route.params as Routes["SocialCreate"])?.draftId ?? "new"}
+diff --git a/mobile/src/auth-preparation.tsx b/mobile/src/auth-preparation.tsx
+index 849b27c..51cf4d8 100644
+--- a/mobile/src/auth-preparation.tsx
++++ b/mobile/src/auth-preparation.tsx
+@@ -1,4 +1,4 @@
+-/** Clerk sessions use the designated test instance and the phone secure store. */
++/** Clerk sessions use the website's configured instance and the phone secure store. */
+ import { ClerkProvider, useSSO } from "@clerk/expo";
+ import { tokenCache } from "@clerk/expo/token-cache";
+ import type { ReactNode } from "react";
+@@ -17,7 +17,7 @@ export function usePreparedBrowserSignIn() {
+     // Call only for a provider verified enabled in the designated instance.
+     const result = await startSSOFlow({
+       strategy,
+-      redirectUrl: "tngo-preview://sso-callback",
++      redirectUrl: "tngo://sso-callback",
+     });
+     if (result.createdSessionId && result.setActive) {
+       await result.setActive({ session: result.createdSessionId });
+diff --git a/mobile/src/foundations.tsx b/mobile/src/foundations.tsx
+index 3d12c37..83ff315 100644
+--- a/mobile/src/foundations.tsx
++++ b/mobile/src/foundations.tsx
+@@ -11,6 +11,7 @@ import {
+ } from "react-native";
+ import { colors } from "./theme.ts";
+ import { matchesPublishedShape } from "./public-content.ts";
++import { mediaPlaceholder, type MediaPlaceholderKind } from '../../lib/domain/media-placeholders.ts';
+ 
+ // 00 Foundations 60:2; dark values mirror app/globals.css, light values are its Figma mode.
+ export const palette = {
+@@ -89,6 +90,7 @@ export function Action({
+   secondary = false,
+   raised = false,
+   disabled = false,
++  dimDisabled = true,
+   small = false,
+   mode = "dark",
+   testID,
+@@ -99,6 +101,7 @@ export function Action({
+   secondary?: boolean;
+   raised?: boolean;
+   disabled?: boolean;
++  dimDisabled?: boolean;
+   small?: boolean;
+   mode?: Mode;
+ }) {
+@@ -124,7 +127,7 @@ export function Action({
+             : colors.accent,
+         borderWidth: secondary && !raised ? 1.5 : 0,
+         borderColor: palette[mode].border,
+-        opacity: disabled ? 0.5 : 1,
++        opacity: disabled && dimDisabled ? 0.5 : 1,
+       }}
+     >
+       <Copy
+@@ -214,6 +217,10 @@ export function EmptyMedia({
+     </View>
+   );
+ }
++export function SlotMedia({ width, kind, rounded = true }: { width: number; kind: MediaPlaceholderKind; rounded?: boolean }) {
++  const slot = mediaPlaceholder(kind), [w, h] = slot.aspect.split('/').map(Number);
++  return <View testID="empty-media" accessible accessibilityLabel={slot.label} style={{ width, height: width * h / w, borderRadius: rounded ? 10 : 0, backgroundColor: colors.placeholder, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}><Copy kind="small" style={{ color: colors.subdued }}>{slot.label}</Copy>{kind === 'story' && <View style={{ position: 'absolute', top: 10, left: 10, borderRadius: 999, backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 5 }}><Copy kind="label" mode="light">▶ VIDEO</Copy></View>}</View>;
++}
+ const icons = {
+   Play: require("../assets/foundations/play.png"),
+   ChevronLeft: require("../assets/foundations/chevron-left.png"),
+diff --git a/mobile/src/messages-data.ts b/mobile/src/messages-data.ts
+new file mode 100644
+index 0000000..c316988
+--- /dev/null
++++ b/mobile/src/messages-data.ts
+@@ -0,0 +1,39 @@
++import { AppError } from './contracts.ts';
++import { object } from './site-data.ts';
++import { parseSocialDetail, socialId, type SocialFlare } from './social-data.ts';
++
++function bounded(value: unknown, max: number) { if (typeof value !== 'string' || value.length > max) throw new AppError('INVALID_RESPONSE');return value; }
++function count(value: unknown) { if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new AppError('INVALID_RESPONSE');return value; }
++export type MessagePeer = { id: string; name: string; type: string };
++export type NativeMessage = { id: string; sequence: number; senderId: string; body: string; createdAt: string; sharedFlare: boolean; flare: SocialFlare | null };
++export function messagePeer(value: unknown): MessagePeer {
++  const p = object(value);
++  if (!['viewer', 'brand', 'creator', 'instructor'].includes(String(p.type))) throw new AppError('INVALID_RESPONSE');
++  return { id: socialId(p.id), name: bounded(p.name, 80), type: String(p.type) };
++}
++export function nativeMessage(value: unknown): NativeMessage {
++  const m = object(value), sequence = count(m.sequence), createdAt = bounded(m.createdAt, 64);
++  if (!sequence || !Number.isFinite(Date.parse(createdAt)) || typeof m.sharedFlare !== 'boolean') throw new AppError('INVALID_RESPONSE');
++  return { id: socialId(m.id), sequence, senderId: socialId(m.senderId), body: bounded(m.body, 2000), createdAt,
++    sharedFlare: m.sharedFlare, flare: m.flare == null ? null : parseSocialDetail({ flare: m.flare }) };
++}
++export const parseMessageSent = (value: unknown) => nativeMessage(object(value).message);
++export function parseMessageInbox(value: unknown) {
++  const data = object(value);
++  if (!Array.isArray(data.contacts) || data.contacts.length > 100 || !Array.isArray(data.conversations) || data.conversations.length > 50) throw new AppError('INVALID_RESPONSE');
++  const contacts = data.contacts.map(messagePeer), conversations = data.conversations.map(value => {
++    const c = object(value);
++    return { id: socialId(c.id), peer: messagePeer({ ...c, id: c.profile_id }), messageId: c.message_id == null ? undefined : socialId(c.message_id), preview: c.preview == null ? '' : bounded(c.preview, 2000), unread: count(c.unread) };
++  });
++  if (new Set(contacts.map(p => p.id)).size !== contacts.length || new Set(conversations.map(c => c.id)).size !== conversations.length) throw new AppError('INVALID_RESPONSE');
++  return { contacts, conversations, unread: count(data.unread) };
++}
++export function parseMessageHistory(value: unknown) {
++  const data = object(value);
++  if (!Array.isArray(data.items) || data.items.length > 50 || typeof data.muted !== 'boolean') throw new AppError('INVALID_RESPONSE');
++  const items = data.items.map(nativeMessage);
++  if (new Set(items.map(m => m.id)).size !== items.length || items.some((m, i) => i > 0 && m.sequence <= items[i - 1].sequence)) throw new AppError('INVALID_RESPONSE');
++  const next = data.next == null ? null : count(data.next);
++  if (next !== null && (!next || !items.length || next !== items[0].sequence)) throw new AppError('INVALID_RESPONSE');
++  return { profile: messagePeer(data.profile), items, muted: data.muted, next };
++}
+diff --git a/mobile/src/messages-screen.tsx b/mobile/src/messages-screen.tsx
+new file mode 100644
+index 0000000..22705de
+--- /dev/null
++++ b/mobile/src/messages-screen.tsx
+@@ -0,0 +1,47 @@
++import React, { useCallback, useRef, useState } from 'react';
++import { View } from 'react-native';
++import { randomUUID } from 'expo-crypto';
++import { Action, Copy, SlotMedia, FoundationIcon } from './foundations.tsx';
++import { SocialInput, SocialStatus, SocialTab, ReportButton, useSocialMutation } from './social-screens.tsx';
++import { usePublicResource } from './public-resource.ts';
++import { parseSocialMe, parseSocialFeed, socialId, socialOK, type SocialApi } from './social-data.ts';
++import { parseMessageHistory, parseMessageInbox, parseMessageSent } from './messages-data.ts';
++import { colors } from './theme.ts';
++import { SocialImage } from './social-media.tsx';
++import { AppError, errorMessage } from './contracts.ts';
++
++export function MessagesScreen({ api, width, peerId, sharedFlareId, open, profile, flare }: {
++  api: SocialApi; width: number; peerId?: string; sharedFlareId?: string;
++  open: (peer?: string, sharedFlareId?: string) => void; profile: (id: string) => void; flare: (id: string) => void;
++}) {
++  const inbox = usePublicResource(useCallback(signal => api.request('/api/social/messages', parseMessageInbox, { signal }), [api]));
++  const me = usePublicResource(useCallback(signal => api.request('/api/social/me', parseSocialMe, { signal }), [api]));
++  const [before, setBefore] = useState<number>();
++  const history = usePublicResource(useCallback(async signal => {
++    if (!peerId) return null;
++    const path = '/api/social/messages/' + socialId(peerId);
++    const readPath = path + (before ? '?before=' + before : '');
++    const data = await api.request(readPath, parseMessageHistory, { signal });
++    const last = data.items.at(-1);
++    if (!signal.aborted && last) await api.request(path + '/read', socialOK, { body: { throughSequence: last.sequence }, idempotencyKey: randomUUID(), signal });
++    return data;
++  }, [api, peerId, before]));
++  const published = usePublicResource(useCallback(signal => api.request('/api/social/flares', parseSocialFeed, { signal }), [api]));
++  const [search, setSearch] = useState(''), [tab, setTab] = useState('All'), [creating, setCreating] = useState(false);
++  const [body, setBody] = useState(''), [shareId, setShareId] = useState(sharedFlareId), [attaching, setAttaching] = useState(false);
++  const pending = useRef<{ id: string; body: string; flareId: string | null } | null>(null), mutation = useSocialMutation();
++  const rows = creating ? inbox.data?.contacts.map(peer => ({ peer, preview: peer.type, unread: 0, messageId: undefined as string | undefined })) ?? [] : inbox.data?.conversations ?? [];
++  const available = (published.data ?? []).filter(item => item.status === 'published');
++  const visible = rows.filter(row => row.peer.name.toLowerCase().includes(search.toLowerCase()) && (tab !== 'Unread' || row.unread > 0));
++  return <View style={{ padding: 20, paddingTop: 24, gap: 32, width: width + 40 }}>
++    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}><Copy kind="h2" style={{ color: colors.accent }}>Messages</Copy><Action label={peerId ? 'Back' : creating ? 'Back' : 'New message'} small raised={!!peerId} onPress={() => peerId ? open() : setCreating(!creating)}/></View>
++    {!peerId ? <><View style={{ flexDirection: 'row', gap: 24 }}>{['All', 'Unread', 'Requests'].map(name => <SocialTab key={name} label={name} selected={tab === name} onPress={() => setTab(name)}/>)}</View><SocialInput label="Search" value={search} onChange={setSearch} maxLength={100}/><SocialStatus resource={inbox}/>{visible.length && tab !== 'Requests' ? visible.map(row => <View key={row.peer.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, backgroundColor: colors.panel }}><FoundationIcon name="Account"/><View style={{ flex: 1, gap: 4 }}><Copy kind="title" style={{ lineHeight: 23 }}>{row.peer.name}</Copy><Copy kind="small" muted style={{ lineHeight: 20 }}>{row.preview || row.peer.type}{row.unread ? ' · ' + row.unread : ''}</Copy></View><Action label="Open" small raised onPress={() => open(row.peer.id, shareId)}/><ReportButton api={api} type={row.messageId ? "message" : "profile"} id={row.messageId ?? row.peer.id}/></View>) : [0, 1, 2, 3, 4, 5].map(n => <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, backgroundColor: colors.panel }}><FoundationIcon name="Account"/><View style={{ flex: 1, gap: 4 }}><Copy kind="title" style={{ lineHeight: 23 }}>Title</Copy><Copy kind="small" muted style={{ lineHeight: 20 }}>Label</Copy></View><Action label="Open" small raised disabled dimDisabled={false} onPress={() => {}}/><Action label="Report" small secondary disabled dimDisabled={false} onPress={() => {}}/></View>)}</> : <>
++      <SocialStatus resource={history}/>{history.data && <><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><FoundationIcon name="Account"/><View><Copy kind="title">{history.data.profile.name}</Copy><Copy kind="small" muted>{history.data.profile.type}</Copy></View></View><View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><Action label="Profile" small raised onPress={() => profile(peerId)}/><Action label={history.data.muted ? 'Unmute' : 'Mute'} small raised disabled={mutation.blocked} onPress={() => void mutation.run(async signal => { await api.request('/api/social/messages/' + peerId + '/mute', socialOK, { body: { muted: !history.data?.muted }, idempotencyKey: randomUUID(), signal });if (!signal.aborted) history.retry(); })}/><Action label="Block" small raised disabled={mutation.blocked} onPress={() => void mutation.run(async signal => { await api.request('/api/social/profiles/' + peerId + '/block', socialOK, { body: { on: true }, idempotencyKey: randomUUID(), signal });if (!signal.aborted) open(); })}/></View>
++      {(history.data.next != null || before) && <View style={{ flexDirection: 'row', gap: 8 }}>{history.data.next != null && <Action label="Earlier messages" small raised onPress={() => setBefore(history.data!.next!)}/>} {!!before && <Action label="Latest messages" small raised onPress={() => setBefore(undefined)}/>}</View>}
++      {history.data.items.length ? history.data.items.map(message => <View key={message.id} style={{ gap: 8, alignItems: message.senderId === me.data?.id ? 'flex-end' : 'flex-start' }}><View style={{ minHeight: 72, padding: 12, width: width * .78, justifyContent: 'center', backgroundColor: colors.placeholder }}>{!!message.body && <Copy kind="small">{message.body}</Copy>}{message.sharedFlare && (message.flare ? <><Action label="Flare" small raised onPress={() => flare(message.flare!.id)}/>{message.flare.images[0] && <SocialImage api={api} image={message.flare.images[0]} width={Math.min(108, width * .6)}/>}</> : <Copy kind="small" muted>Flare unavailable</Copy>)}</View><ReportButton api={api} type="message" id={message.id}/></View>) : [0, 1, 2, 3].map(n => <View key={n} style={{ gap: 8, alignItems: n % 2 ? 'flex-end' : 'flex-start' }}><View style={{ minHeight: 72, padding: 12, width: width * .78, justifyContent: 'center', backgroundColor: colors.placeholder }}><Copy kind="small" muted>Message · 3 lines</Copy></View><Action label="Report" small secondary disabled dimDisabled={false} onPress={() => {}}/></View>)}
++      <SocialInput label="Message" value={body} onChange={setBody} maxLength={2000}/><Action label="Attach" small raised onPress={() => setAttaching(!attaching)}/>{shareId && <Action label="Remove Flare" small secondary onPress={() => setShareId(undefined)}/>} {attaching && <View style={{ gap: 12 }}><Copy kind="title">Flares</Copy>{available.length ? available.map(item => <Action key={item.id} label={item.caption || 'Flare'} small raised onPress={() => { setShareId(item.id);setAttaching(false); }}/>) : <SlotMedia width={Math.min(108, width)} kind="flare"/>}</View>}
++      <Action label="Send" small disabled={mutation.blocked || (!body.trim() && !shareId)} onPress={() => void mutation.run(async signal => { const previous = pending.current;if (!previous || previous.body !== body.trim() || previous.flareId !== (shareId ?? null)) pending.current = { id: randomUUID(), body: body.trim(), flareId: shareId ?? null };const input = pending.current!;await api.request('/api/social/messages/' + peerId, parseMessageSent, { body: input, idempotencyKey: input.id, signal });if (!signal.aborted) { pending.current = null;setBody('');setShareId(undefined);setBefore(undefined);history.retry();inbox.retry(); } })}/></>}
++      {!!mutation.error && <><Copy>{mutation.error instanceof AppError ? errorMessage[mutation.error.code] : errorMessage.UNAVAILABLE}</Copy><Action label="Retry" small secondary onPress={mutation.reset}/></>}
++    </>}
++  </View>;
++}
+diff --git a/mobile/src/sign-in.tsx b/mobile/src/sign-in.tsx
+index 70ee45d..5f02ef6 100644
+--- a/mobile/src/sign-in.tsx
++++ b/mobile/src/sign-in.tsx
+@@ -67,7 +67,7 @@ export function UnavailableSignIn() {
+     onEmail={() => {}} onCode={() => {}} onSubmit={() => {}} onResend={() => {}} />;
+ }
+ 
+-/** Clerk's email-code flow, using only the configured development instance. */
++/** Clerk's email-code flow, using the configured website instance. */
+ export function EmailSignIn({ onDone }: { onDone: () => void }) {
+   const { signIn } = useSignIn();
+   const [email, setEmail] = useState("");
+diff --git a/mobile/src/social-data.ts b/mobile/src/social-data.ts
+index 2e740b1..3b812fa 100644
+--- a/mobile/src/social-data.ts
++++ b/mobile/src/social-data.ts
+@@ -16,6 +16,7 @@ export type SocialProfile = {
+   type: "viewer" | "brand" | "creator" | "instructor";
+   verified: boolean;
+   following: boolean;
++  mutual?: boolean;
+   channelSlug: string | null;
+ };
+ export type SocialFlare = {
+@@ -91,6 +92,7 @@ export function parseSocialProfile(value: unknown): SocialProfile {
+     type: p.type as SocialProfile["type"],
+     verified: flag(p.verified),
+     following: flag(p.following ?? 0),
++    ...(p.mutual === undefined ? {} : { mutual: flag(p.mutual) }),
+     channelSlug: /^[a-z0-9-]{1,160}$/.test(text(p.channel_slug))
+       ? text(p.channel_slug)
+       : null,
+@@ -327,6 +329,7 @@ export function socialPathAllowed(
+   }
+   if (
+     url.origin !== "https://native.invalid" ||
++    url.pathname !== path.split("?")[0] ||
+     url.hash ||
+     /[\\\s]/.test(path)
+   )
+@@ -340,6 +343,10 @@ export function socialPathAllowed(
+   if (target !== undefined && !opaque.test(target)) return false;
+   const keys = [...url.searchParams.keys()];
+   if (new Set(keys).size !== keys.length) return false;
++  if (area === "messages") {
++    if (write) return method === "POST" && !!target && keys.length === 0 && (!action || ["read", "mute"].includes(action));
++    return !action && keys.every(key => key === "before") && (!url.searchParams.has("before") || (!!target && /^[1-9][0-9]*$/.test(url.searchParams.get("before")!) && Number.isSafeInteger(Number(url.searchParams.get("before")))));
++  }
+   if (write) {
+     if (method !== "POST" || keys.length) return false;
+     if (!target)
+@@ -350,12 +357,13 @@ export function socialPathAllowed(
+         "reports",
+         "comments",
+         "notifications",
++        "stories",
+       ].includes(area);
+     return (
+       (area === "profiles" && ["follow", "block"].includes(action)) ||
+       (area === "flares" && action === "reaction") ||
+       (area === "comments" && ["delete", "reaction"].includes(action)) ||
+-      (area === "stories" && action === "play")
++      (area === "stories" && ["play", "status", "publish"].includes(action))
+     );
+   }
+   if (action) {
+diff --git a/mobile/src/social-screens.tsx b/mobile/src/social-screens.tsx
+index 28d0d5f..938a5b1 100644
+--- a/mobile/src/social-screens.tsx
++++ b/mobile/src/social-screens.tsx
+@@ -58,6 +58,8 @@ import {
+ } from "./social-data.ts";
+ 
+ type Navigate = {
++  createStory: () => void;
++  messages: (peerId?: string, flareId?: string) => void;
+   flare: (id: string) => void;
+   profile: (id: string) => void;
+   create: () => void;
+@@ -375,7 +377,7 @@ export function ReportButton({
+   id,
+ }: {
+   api: SocialApi;
+-  type: "flare" | "profile" | "comment";
++  type: "flare" | "profile" | "comment" | "message";
+   id: string;
+ }) {
+   const [visible, setVisible] = useState(false),
+@@ -588,6 +590,7 @@ export function FlareCard({
+               disabled={mutation.blocked}
+               onPress={() => void react("flip", !flare.flipped)}
+             />
++            <Action label="Send in a message" secondary onPress={() => { setFlip(false);navigate.messages(undefined, flare.id); }}/>
+             <Action
+               label="Share"
+               secondary
+@@ -794,6 +797,7 @@ export function SocialFeedScreen({
+           {bunker ? "Bunker" : "Feed"}
+         </Copy>
+         <Action label="New Flare" small onPress={navigate.create} />
++        <Action label="New Story" small raised onPress={navigate.createStory} />
+       </View>
+       {!bunker && (
+         <View style={{ flexDirection: "row", gap: 24 }}>
+@@ -1494,6 +1498,7 @@ export function SocialProfileScreen({
+                         })
+                       }
+                     />
++                    <Action label="Message" secondary small disabled={!p.mutual} onPress={() => navigate.messages(p.id)}/>
+                     <Action
+                       label="Block"
+                       secondary
+@@ -1530,6 +1535,7 @@ export function SocialProfileScreen({
+                       small
+                       onPress={() => navigate.website("/account/settings")}
+                     />
++                    <Action label="Messages" secondary small onPress={() => navigate.messages()}/>
+                     <Action
+                       label="Bunker"
+                       secondary
+diff --git a/mobile/src/story-composer.tsx b/mobile/src/story-composer.tsx
+new file mode 100644
+index 0000000..df1f547
+--- /dev/null
++++ b/mobile/src/story-composer.tsx
+@@ -0,0 +1,77 @@
++import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
++import { View } from 'react-native';
++import * as ImagePicker from 'expo-image-picker';
++import { File } from 'expo-file-system';
++import { randomUUID } from 'expo-crypto';
++import { sanitiseStoryMp4 } from '../../lib/domain/social-mp4.ts';
++import { Action, Copy, SlotMedia } from './foundations.tsx';
++import { SocialInput, SocialStatus, SocialTab, useSocialMutation } from './social-screens.tsx';
++import { NativeAccess } from './native-access.ts';
++import { usePublicResource } from './public-resource.ts';
++import { parseStoryUpload } from './story-data.ts';
++import { type SocialApi } from './social-data.ts';
++import { AppError, errorMessage } from './contracts.ts';
++import { Player } from './player.tsx';
++import { colors } from './theme.ts';
++
++type Selected = { uri: string; bytes: Uint8Array; key: string };
++export function NativeStoryComposer({ api, width, cancel, done }: { api: SocialApi; width: number; cancel: () => void; done: (id: string) => void }) {
++  const access = useContext(NativeAccess), mutation = useSocialMutation();
++  const [selected, setSelected] = useState<Selected>(), [story, setStory] = useState<ReturnType<typeof parseStoryUpload>>();
++  const [caption, setCaption] = useState(''), [visibility, setVisibility] = useState<'public' | 'followers'>('public');
++  const [picking, setPicking] = useState(false), [preview, setPreview] = useState(false), [localError, setLocalError] = useState('');
++  const mounted = useRef(false), busy = useRef(false);
++  useEffect(() => { mounted.current = true;return () => { mounted.current = false; }; }, []);
++  const status = usePublicResource(useCallback(async signal => {
++    if (!story) return null;
++    return api.request('/api/social/stories/' + story.id + '/status', parseStoryUpload, { body: {}, idempotencyKey: randomUUID(), signal });
++  }, [api, story]));
++  const current = status.data ?? story;
++  const disabled = !access || picking || mutation.blocked;
++  const pick = async (camera = false) => {
++    if (disabled || busy.current) return;
++    busy.current = true;setPicking(true);setLocalError('');
++    try {
++      if (camera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) throw new AppError('FORBIDDEN');
++      const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['videos'], allowsEditing: true, videoMaxDuration: 60, videoQuality: ImagePicker.UIImagePickerControllerQualityType.High, videoExportPreset: ImagePicker.VideoExportPreset.Passthrough, exif: false };
++      const result = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
++      if (result.canceled || !mounted.current) return;
++      const asset = result.assets[0], file = new File(asset.uri);
++      if ((asset.fileSize ?? file.size) > 20 * 1024 * 1024) throw new AppError('INVALID_RESPONSE');
++      const clean = sanitiseStoryMp4(await file.bytes());
++      if (!mounted.current) return;
++      setSelected({ uri: asset.uri, bytes: clean.bytes, key: randomUUID() });setStory(undefined);setPreview(false);mutation.reset();
++    } catch (error) {
++      if (mounted.current) setLocalError(error instanceof AppError && error.code === 'FORBIDDEN' ? errorMessage.FORBIDDEN : 'Choose a 9:16 video up to 60 seconds and 20 MB.');
++    } finally { busy.current = false;if (mounted.current) setPicking(false); }
++  };
++  return <View style={{ padding: 20, paddingTop: 24, gap: 32 }}>
++    <Copy kind="h2" style={{ color: colors.accent }}>Create Story</Copy>
++    <View style={{ flexDirection: 'row', gap: 24 }}><SocialTab label="View" selected={false} onPress={cancel}/><SocialTab label="Create" selected onPress={() => {}}/></View>
++    <View style={{ gap: 24 }}>
++      {selected && preview ? <Player manifest={selected.uri} portrait onPlay={() => {}} onEnd={() => {}} onFail={() => setLocalError(errorMessage.UNAVAILABLE)} onFlip={() => {}} flipReady={false}/> : <SlotMedia width={width} kind="story"/>}
++      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Action label="Trim" small raised disabled={disabled} onPress={() => void pick()}/><Action label="Record in app" small raised disabled={disabled} onPress={() => void pick(true)}/></View>
++      <Action label="Upload" small raised disabled={disabled} onPress={() => void pick()}/>
++      <View accessibilityRole="progressbar" accessibilityLabel="Story upload" accessibilityValue={{ min: 0, max: 100, now: current?.status === 'draft' || current?.status === 'published' ? 100 : 0 }} style={{ height: 4, backgroundColor: current?.status === 'draft' ? colors.accent : colors.border, width }}/>
++      <SocialInput label="Caption" value={caption} onChange={setCaption} maxLength={2200} disabled={disabled || current?.status === 'published'}/>
++      <View style={{ flexDirection: 'row', gap: 24 }}>{(['public', 'followers'] as const).map(value => <SocialTab key={value} label={value === 'public' ? 'Public' : 'Followers'} selected={visibility === value} onPress={() => { if (!disabled && current?.status !== 'published') setVisibility(value); }}/>)}</View>
++      <View style={{ flexDirection: 'row', gap: 8 }}><Action label="Cancel" small raised onPress={cancel}/><Action label="Preview" small raised disabled={disabled || !selected} onPress={() => setPreview(!preview)}/></View>
++      {!!story && <SocialStatus resource={status}/>}
++      {current?.status === 'processing' && <><Copy kind="small">Processing</Copy><Action label="Refresh" small raised disabled={disabled} onPress={status.retry}/></>}
++      {current?.status === 'error' && <Copy>Story unavailable. Select the video again.</Copy>}
++      <Action label="Publish Story" small disabled={disabled || !selected || current?.status === 'processing' || current?.status === 'error'} onPress={() => void mutation.run(async signal => {
++        let ready = current;
++        if (!ready) {
++          const uploaded = await api.request('/api/social/stories', parseStoryUpload, { body: selected!.bytes, idempotencyKey: selected!.key, signal });
++          if (signal.aborted) return;
++          setStory(uploaded);ready = uploaded;
++        }
++        if (ready.status !== 'draft') return;
++        const published = await api.request('/api/social/stories/' + ready.id + '/publish', parseStoryUpload, { body: { caption, visibility }, idempotencyKey: selected!.key, signal });
++        if (!signal.aborted && published.status === 'published') done(published.id);
++      })}/>
++      {!!localError && <Copy>{localError}</Copy>}
++      {!!mutation.error && <><Copy>{mutation.error instanceof AppError ? errorMessage[mutation.error.code] : errorMessage.UNAVAILABLE}</Copy><Action label="Retry" small secondary onPress={mutation.reset}/></>}
++    </View>
++  </View>;
++}
+diff --git a/mobile/src/story-data.ts b/mobile/src/story-data.ts
+new file mode 100644
+index 0000000..4bb0186
+--- /dev/null
++++ b/mobile/src/story-data.ts
+@@ -0,0 +1,8 @@
++import { AppError } from './contracts.ts';
++import { object } from './site-data.ts';
++import { socialId } from './social-data.ts';
++export function parseStoryUpload(value: unknown) {
++  const data = object(value), id = socialId(data.id);
++  if (!['processing', 'draft', 'published', 'error'].includes(String(data.status)) || (data.error != null && (typeof data.error !== 'string' || !/^[A-Z0-9_]{1,80}$/.test(data.error)))) throw new AppError('INVALID_RESPONSE');
++  return { id, status: data.status as 'processing' | 'draft' | 'published' | 'error', error: data.error as string | undefined };
++}
+diff --git a/mobile/src/theme.ts b/mobile/src/theme.ts
+index 32b4b52..4399cd1 100644
+--- a/mobile/src/theme.ts
++++ b/mobile/src/theme.ts
+@@ -9,6 +9,8 @@ export const colors = {
+   text: "#F4F5EF",
+   muted: "#A5ADA5",
+   border: "#303630",
++  placeholder: "#2A2E2B",
++  subdued: "#707A72",
+ };
+ 
+ export const styles = StyleSheet.create({
+diff --git a/mobile/src/transport.ts b/mobile/src/transport.ts
+index 052c2f4..4ba3e80 100644
+--- a/mobile/src/transport.ts
++++ b/mobile/src/transport.ts
+@@ -165,8 +165,9 @@ export function createTransport(
+         (options.body instanceof FormData &&
+           (path !== "/api/feedback" || options.auth === "optional")) ||
+         (options.body instanceof Uint8Array &&
+-          (path !== "/api/social/images" ||
+-            options.body.byteLength > 12 * 1024 * 1024 ||
++          ((!['/api/social/images', '/api/social/stories'].includes(path)) ||
++            options.body.byteLength === 0 ||
++            options.body.byteLength > (path === '/api/social/stories' ? 20 : 12) * 1024 * 1024 ||
+             options.auth === "optional")) ||
+         path.includes("..") ||
+         path.includes("//")
+@@ -178,7 +179,7 @@ export function createTransport(
+       const abort = () => controller.abort();
+       options.signal?.addEventListener("abort", abort, { once: true });
+       if (options.signal?.aborted) controller.abort();
+-      const timer = setTimeout(abort, 15000);
++      const timer = setTimeout(abort, path === '/api/social/stories' && options.body instanceof Uint8Array ? 60000 : 15000);
+       try {
+         const bearer = await token();
+         if (current !== generation || controller.signal.aborted)
+@@ -210,7 +211,7 @@ export function createTransport(
+                     : {
+                         "Content-Type":
+                           options.body instanceof Uint8Array
+-                            ? "image/webp"
++                            ? path === '/api/social/stories' ? new TextDecoder().decode(options.body.subarray(4, 8)) === 'ftyp' ? 'video/mp4' : 'video/webm' : "image/webp"
+                             : "application/json",
+                       }),
+                   "Idempotency-Key": options.idempotencyKey!,
+diff --git a/mobile/tests/messages.test.mjs b/mobile/tests/messages.test.mjs
+new file mode 100644
+index 0000000..1249aaf
+--- /dev/null
++++ b/mobile/tests/messages.test.mjs
+@@ -0,0 +1,41 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { parseMessageInbox, parseMessageHistory, parseMessageSent } from '../src/messages-data.ts';
++import { socialPathAllowed } from '../src/social-data.ts';
++import { createTransport } from '../src/transport.ts';
++import { invitationWebURL } from '../src/invite-url.ts';
++
++const peer = { id: 'peer', name: 'Title', type: 'viewer' };
++const message = { id: 'message', sequence: 1, senderId: 'peer', body: 'Message', createdAt: '2026-11-09T00:00:00Z', sharedFlare: true, flare: null };
++test('native message paths allow only scoped reads and explicit send/read/mute mutations', () => {
++  for (const path of ['/api/social/messages', '/api/social/messages/peer', '/api/social/messages/peer?before=12']) assert.equal(socialPathAllowed(path, false, 'GET'), true);
++  for (const path of ['/api/social/messages/peer', '/api/social/messages/peer/read', '/api/social/messages/peer/mute']) assert.equal(socialPathAllowed(path, true, 'POST'), true);
++  for (const path of ['/api/social/messages?accountUserId=another', '/api/social/messages/peer?before=-1', '/api/social/messages/peer?before=1&before=2', '/api/social/messages/peer/delete', '/api/social/messages/peer/../moderation']) assert.equal(socialPathAllowed(path, false, 'GET'), false);
++  assert.equal(socialPathAllowed('/api/social/messages', true, 'POST'), false);
++  assert.equal(socialPathAllowed('/api/social/messages/peer/read', true, 'PUT'), false);
++});
++test('message projections validate identities, counts, ordering and missing shared content', () => {
++  const inbox = parseMessageInbox({ contacts: [peer], conversations: [{ ...peer, id: 'conversation', profile_id: 'peer', preview: 'Message', unread: 1 }], unread: 1 });
++  assert.equal(inbox.unread, 1);assert.equal(inbox.contacts[0].id, 'peer');
++  assert.equal(parseMessageSent({ message }).flare, null);
++  const history = { profile: peer, items: [message], next: null, muted: false };
++  assert.equal(parseMessageHistory(history).items[0].sharedFlare, true);
++  for (const bad of [{ ...history, items: [message, message] }, { ...history, items: [{ ...message, sequence: 2 }, message] }, { ...history, items: [{ ...message, createdAt: 'invalid' }] }, { ...history, muted: 'false' }]) assert.throws(() => parseMessageHistory(bad));
++  assert.throws(() => parseMessageInbox({ contacts: [peer, peer], conversations: [], unread: 0 }));
++});
++test('native sends require a session, omit browser identity, and never automatically replay a failed message', async () => {
++  let calls = 0;
++  const input = { id: crypto.randomUUID(), body: 'Message', flareId: null };
++  const api = createTransport('https://tngo.tv', async () => 'local-token', async (url, options) => {
++    calls++;assert.equal(url.pathname, '/api/social/messages/peer');assert.equal(options.credentials, 'omit');
++    assert.equal(options.headers.Origin, undefined);assert.equal(options.headers.Authorization, 'Bearer local-token');
++    assert.deepEqual(JSON.parse(options.body), input);throw new TypeError('connection lost');
++  });
++  await assert.rejects(api.request('/api/social/messages/peer', parseMessageSent, { body: input, idempotencyKey: input.id }));
++  assert.equal(calls, 1);api.clear();
++});
++test('the final app scheme opens only canonical fragment-bound invitation links', () => {
++  const token = 'a'.repeat(43);
++  assert.equal(invitationWebURL('tngo://invite#invite=' + token), 'https://tngo.tv/invite#invite=' + token);
++  assert.equal(invitationWebURL('tngo://invite?role=owner#invite=' + token), null);
++});
+diff --git a/mobile/tests/stories.test.mjs b/mobile/tests/stories.test.mjs
+new file mode 100644
+index 0000000..506bc71
+--- /dev/null
++++ b/mobile/tests/stories.test.mjs
+@@ -0,0 +1,31 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createTransport } from '../src/transport.ts';
++import { parseStoryUpload } from '../src/story-data.ts';
++import { socialPathAllowed } from '../src/social-data.ts';
++test('native Story routes permit authenticated create/status/publish without opening unrelated mutations', () => {
++  for (const path of ['/api/social/stories', '/api/social/stories/story/status', '/api/social/stories/story/publish']) assert.equal(socialPathAllowed(path, true, 'POST'), true);
++  for (const path of ['/api/social/stories/story/delete', '/api/social/stories?profile=another', '/api/social/stories/story/publish?visibility=public']) assert.equal(socialPathAllowed(path, true, 'POST'), false);
++  assert.equal(socialPathAllowed('/api/social/stories/story/publish', true, 'PUT'), false);
++});
++test('native Story upload sends private MP4 bytes once with a stable retry key and no browser identity', async () => {
++  let calls = 0;
++  const bytes = new Uint8Array([0, 0, 0, 12, 102, 116, 121, 112, 105, 115, 111, 109]);
++  const api = createTransport('https://tngo.tv', async () => 'local-token', async (url, options) => {
++    calls++;assert.equal(url.pathname, '/api/social/stories');assert.equal(options.headers['Content-Type'], 'video/mp4');
++    assert.equal(options.headers['Idempotency-Key'], 'story-request-1234');assert.equal(options.headers.Origin, undefined);
++    assert.equal(options.credentials, 'omit');assert.deepEqual(new Uint8Array(options.body), bytes);
++    return Response.json({ id: 'story', status: 'processing' });
++  });
++  assert.equal((await api.request('/api/social/stories', parseStoryUpload, { body: bytes, idempotencyKey: 'story-request-1234' })).status, 'processing');assert.equal(calls, 1);
++});
++test('binary Story writes stay bounded and require a session; arbitrary binary endpoints stay closed', async () => {
++  let calls = 0;
++  const api = createTransport('https://tngo.tv', async () => null, async () => { calls++;throw Error('Unexpected transport'); });
++  for (const [path, bytes, auth] of [['/api/social/stories', new Uint8Array(20 * 1024 * 1024 + 1)], ['/api/social/stories', new Uint8Array(4), 'optional'], ['/api/social/messages/peer', new Uint8Array(4)], ['/api/social/stories', new Uint8Array(0)]]) await assert.rejects(api.request(path, parseStoryUpload, { body: bytes, auth, idempotencyKey: 'story-request-1234' }));
++  await assert.rejects(api.request('/api/social/stories', parseStoryUpload, { body: new Uint8Array(4), idempotencyKey: 'story-request-1234' }), e => e.code === 'AUTH_REQUIRED');assert.equal(calls, 0);
++});
++test('Story processing state accepts only scoped IDs and explicit server states', () => {
++  assert.equal(parseStoryUpload({ id: 'story', status: 'draft' }).status, 'draft');
++  for (const value of [{ id: '../peer', status: 'draft' }, { id: 'story', status: 'ready' }, { id: 'story', status: 'error', error: 'https://private.invalid' }]) assert.throws(() => parseStoryUpload(value));
++});
+diff --git a/scripts/acceptance/social-frame-browser.mjs b/scripts/acceptance/social-frame-browser.mjs
+new file mode 100644
+index 0000000..8f57a65
+--- /dev/null
++++ b/scripts/acceptance/social-frame-browser.mjs
+@@ -0,0 +1,33 @@
++// Uses the same geometry grid and pixel comparator as scripts/figma-check.mjs.
++// Local principal fixture is explicit; it cannot establish hosted authentication.
++import { readFile, mkdir, writeFile } from 'node:fs/promises';
++import { resolve } from 'node:path';
++import { chromium } from 'playwright';
++import { PNG } from 'pngjs';
++import pixelmatch from 'pixelmatch';
++import { flattenNodes, compareGeometry, frameViewport } from '../figma-check-core.mjs';
++import { loadExportedReference } from '../figma-reference.mjs';
++const info = JSON.parse(await readFile('.sites-runtime/social-browser/latest.json', 'utf8'));
++if (!info.principalFixture || info.port !== 4185) throw Error('Disposable principal fixture required');
++const frame = { file: 'GmK6DCo7cOCda91drHKmGT', node: '23:61', width: 390 };
++const reference = await loadExportedReference(resolve('.sites-runtime/figma-references'), frame);
++const viewport = frameViewport(reference.document.absoluteBoundingBox, frame.width);
++const output = resolve('.sites-runtime/social-browser/visual-messages-phone');await mkdir(output, { recursive: true });
++const browser = await chromium.launch({ executablePath: process.env.TNGO_CHROMIUM_EXECUTABLE || '/usr/bin/chromium', headless: true });
++try {
++  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: 'dark', locale: 'en-ZA', timezoneId: 'Africa/Johannesburg', serviceWorkers: 'block', extraHTTPHeaders: { 'oai-authenticated-user-email': 'social-a@tngo.test', 'oai-authenticated-user-id': 'social-a' } });
++  const page = await context.newPage();await page.goto('http://127.0.0.1:4185/social/messages', { waitUntil: 'networkidle' });
++  const gate = page.getByRole('button', { name: /^I am 18 or older/ });if (await gate.isVisible()) await gate.click();
++  await page.getByRole('heading', { name: 'Messages', exact: true }).waitFor();
++  await page.evaluate(async () => { await document.fonts.ready;await Promise.all([...document.images].map(image => image.decode().catch(() => {}))); });
++  const actual = await page.locator('[data-figma-node]').evaluateAll(elements => elements.map(element => { const b = element.getBoundingClientRect();return { id: element.getAttribute('data-figma-node'), x: b.x + scrollX, y: b.y + scrollY, width: b.width, height: b.height }; }));
++  const differences = compareGeometry(flattenNodes(reference.document), actual), actualPng = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
++  const expected = PNG.sync.read(reference.png), built = PNG.sync.read(actualPng), width = Math.max(expected.width, built.width), height = Math.max(expected.height, built.height);
++  const pad = source => { const out = new PNG({ width, height });for (let y = 0; y < source.height; y++) source.data.copy(out.data, y * width * 4, y * source.width * 4, (y + 1) * source.width * 4);return out; };
++  const diff = new PNG({ width, height }), pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, { threshold: 0, includeAA: false });
++  const dimensionsDiffer = expected.width !== built.width || expected.height !== built.height;
++  const report = { frame, scope: 'Compiled local app with explicit principal fixture; connected Figma export', originalBuildSha256: info.originalBuildSha256, reference: reference.reference, rules: { geometryGrid: '1/64px; round Figma values, exact actual equality', pixelThreshold: 0, includeAA: false }, status: differences.length || pixels || dimensionsDiffer ? 'FAIL' : 'PASS', geometryDifferences: differences.length, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], differences };
++  await writeFile(output + '/report.json', JSON.stringify(report, null, 2) + '\n');await writeFile(output + '/expected.png', reference.png);await writeFile(output + '/actual.png', actualPng);await writeFile(output + '/diff.png', PNG.sync.write(diff));
++  console.log(JSON.stringify({ status: report.status, geometryDifferences: differences.length, pixels, dimensionsDiffer, expectedSize: report.expectedSize, actualSize: report.actualSize }));
++  if (report.status !== 'PASS') process.exitCode = 1;
++} finally { await browser.close(); }
+diff --git a/scripts/acceptance/social-messages-browser.mjs b/scripts/acceptance/social-messages-browser.mjs
+new file mode 100644
+index 0000000..136cfb8
+--- /dev/null
++++ b/scripts/acceptance/social-messages-browser.mjs
+@@ -0,0 +1,83 @@
++// Real compiled routes and UI, with trusted-ingress fixture identities and local D1.
++import assert from 'node:assert/strict';
++import { readFile, mkdir, writeFile } from 'node:fs/promises';
++import { DatabaseSync } from 'node:sqlite';
++import { chromium } from 'playwright';
++import { resolve } from 'node:path';
++
++const info = JSON.parse(await readFile('.sites-runtime/social-browser/latest.json', 'utf8'));
++assert.ok(info.state.startsWith(resolve('.sites-runtime/social-browser/state-')));
++assert.ok(info.databasePath.startsWith(info.state + '/'));
++const output = resolve(process.argv[2] || '.sites-runtime/social-browser/report');
++await mkdir(output, { recursive: true });
++const origin = 'http://127.0.0.1:' + info.port;
++const report = { scope: info.principalFixture ? 'Compiled routes/UI and native D1/R2; explicit local principal fixture in an ignored build copy; no Clerk, production, exact Figma or installed-device acceptance' : 'Compiled application, native D1/R2; no production or installed-device acceptance', originalBuildSha256: info.originalBuildSha256, checks: [], errors: [], status: 'RUNNING' };
++const browser = await chromium.launch({ executablePath: process.env.TNGO_CHROMIUM_EXECUTABLE || '/usr/bin/chromium', headless: true });
++async function actor(name) {
++  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block', extraHTTPHeaders: { 'oai-authenticated-user-email': `social-${name}@tngo.test`, 'oai-authenticated-user-id': 'social-' + name } });
++  context.on('page', page => page.on('pageerror', error => report.errors.push(error.message)));
++  return context;
++}
++async function visit(context, path) {
++  const page = await context.newPage();
++  await page.goto(origin + path, { waitUntil: 'networkidle' });
++  const gate = page.getByRole('button', { name: /^I am 18 or older/ });
++  if (await gate.isVisible()) await gate.click();
++  return page;
++}
++function withDb(action) {
++  const db = new DatabaseSync(info.databasePath);db.exec('PRAGMA busy_timeout=10000;PRAGMA foreign_keys=ON;');
++  try { return action(db); } finally { db.close(); }
++}
++try {
++  assert.equal(withDb(db => db.prepare('SELECT count(*) n FROM social_messages').get().n), 0, 'Use a fresh fixture');
++  const a = await actor('a'), b = await actor('b'), c = await actor('c');
++  const inbox = await visit(a, '/social/messages');
++  await inbox.getByRole('heading', { name: 'Messages', exact: true }).waitFor();
++  await inbox.getByRole('button', { name: 'New message', exact: true }).click();
++  await inbox.getByText('Account B', { exact: true }).waitFor();
++  await inbox.getByRole('link', { name: 'Open', exact: true }).click();
++  await inbox.getByLabel('Message', { exact: true }).fill('Private browser acceptance message');
++  await inbox.getByRole('button', { name: 'Send', exact: true }).click();
++  await inbox.locator('.socialMessageBubble').getByText('Private browser acceptance message', { exact: true }).waitFor();
++  await inbox.reload({ waitUntil: 'networkidle' });
++  await inbox.locator('.socialMessageBubble').getByText('Private browser acceptance message', { exact: true }).waitFor();
++  assert.equal(withDb(db => db.prepare('SELECT count(*) n FROM social_messages').get().n), 1);
++  report.checks.push('Mutual contact opens, sends and reloads persisted text');
++  const received = await visit(b, '/social/messages');
++  await received.getByLabel('Unread messages').first().waitFor();
++  await received.getByRole('link', { name: 'Open', exact: true }).click();
++  await received.locator('.socialMessageBubble').getByText('Private browser acceptance message', { exact: true }).waitFor();
++  let unread = 1;
++  for (let attempt = 0; attempt < 30 && unread; attempt++) { unread = (await (await b.request.get(origin + '/api/social/messages')).json()).unread;if (unread) await received.waitForTimeout(100); }
++  assert.equal(unread, 0);
++  report.checks.push('Recipient sees unread and opening acknowledges the read marker');
++  await received.locator('.socialMessage').first().getByRole('button', { name: 'Report', exact: true }).click();
++  await received.getByRole('button', { name: 'Submit', exact: true }).click();
++  await received.getByRole('status').filter({ hasText: 'Reported' }).waitFor();
++  assert.equal(withDb(db => db.prepare('SELECT count(*) n FROM social_message_reports').get().n), 1);
++  await received.getByRole('button', { name: 'Cancel', exact: true }).click();
++  await received.getByRole('button', { name: 'Mute', exact: true }).click();
++  await received.getByRole('button', { name: 'Unmute', exact: true }).waitFor();
++  report.checks.push('Message reports persist in moderation; mute persists');
++  assert.equal((await c.request.get(origin + '/api/social/messages/a')).status(), 404);
++  report.checks.push('Unrelated account cannot read the conversation');
++  for (const width of [390, 1440, 1920]) {
++    await received.setViewportSize({ width, height: 1200 });
++    assert.equal(await received.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
++    await received.screenshot({ path: `${output}/conversation-${width}.png`, fullPage: true });
++  }
++  report.checks.push('Conversation has no horizontal overflow at 390/1440/1920 (not an exact Figma result)');
++  await received.getByRole('button', { name: 'Block', exact: true }).click();
++  await received.waitForURL(origin + '/social/messages');
++  for (const [context, peer] of [[a, 'b'], [b, 'a']]) {
++    assert.equal((await context.request.get(origin + '/api/social/messages/' + peer)).status(), 404);
++    assert.equal((await context.request.post(origin + '/api/social/messages/' + peer, { headers: { origin }, data: { id: crypto.randomUUID(), body: 'Blocked' } })).status(), 404);
++    assert.deepEqual((await (await context.request.get(origin + '/api/social/messages')).json()).conversations, []);
++  }
++  report.checks.push('Block removes both inboxes and denies subsequent reads and sends in both directions');
++  assert.deepEqual(report.errors, []);
++  report.status = 'PASS';
++} catch (error) { report.status = 'FAIL';report.errors.push(error.stack);process.exitCode = 1; }
++finally { await browser.close();await writeFile(output + '/report.json', JSON.stringify(report, null, 2) + '\n'); }
++console.log(JSON.stringify(report));
+diff --git a/scripts/acceptance/social-messages-local.mjs b/scripts/acceptance/social-messages-local.mjs
+new file mode 100644
+index 0000000..f388df3
+--- /dev/null
++++ b/scripts/acceptance/social-messages-local.mjs
+@@ -0,0 +1,61 @@
++// Compiled application with disposable local D1/R2. Never reads hosted secrets.
++import { readFile, readdir, mkdir, mkdtemp, writeFile, cp } from 'node:fs/promises';
++import { createHash } from 'node:crypto';
++import ts from 'typescript';
++import { DatabaseSync } from 'node:sqlite';
++import { spawn } from 'node:child_process';
++import { createServer } from 'node:net';
++import { fileURLToPath } from 'node:url';
++import { resolve, dirname } from 'node:path';
++
++const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
++process.chdir(root);
++const config = JSON.parse(await readFile('dist/server/wrangler.json', 'utf8'));
++if (JSON.stringify(config.vars) !== '{}' || config.d1_databases[0].database_id !== '00000000-0000-4000-8000-000000000000') throw Error('Disposable local configuration required');
++const probe = createServer();
++await new Promise((resolve, reject) => { probe.once('error', reject); probe.listen(4185, '127.0.0.1', resolve); });
++await new Promise(resolve => probe.close(resolve));
++await mkdir('.sites-runtime/social-browser', { recursive: true });
++const state = await mkdtemp(root + '/.sites-runtime/social-browser/state-');
++const principalFixture = process.argv.includes('--principal-fixture');
++let configurationPath = root + '/dist/server/wrangler.json', originalBuildSha256;
++if (principalFixture) {
++  // Explicit test-only principal boundary, in an ignored copy of the build.
++  // No application source, permissions predicate or route is replaced.
++  await cp(root + '/dist', state + '/build', { recursive: true });
++  configurationPath = state + '/build/server/wrangler.json';
++  const entry = state + '/build/server/index.js', source = await readFile(entry, 'utf8');
++  originalBuildSha256 = createHash('sha256').update(source).digest('hex');
++  const ast = ts.createSourceFile(entry, source, ts.ScriptTarget.Latest, true);
++  const nodes = ast.statements.filter(node => ts.isFunctionDeclaration(node) && node.name?.text === 'socialUser');
++  if (nodes.length !== 1) throw Error('Principal fixture boundary changed');
++  const node = nodes[0], fixture = `function socialUser(request) {
++    const url=new URL(request.url),accountUserId=request.headers.get('oai-authenticated-user-id');
++    if(url.origin!=='http://127.0.0.1:4185'||!['social-a','social-b','social-c'].includes(accountUserId))throw new SocialError('SIGN_IN_REQUIRED',401);
++    if(!['GET','HEAD'].includes(request.method)&&requireSameOrigin(request))throw new SocialError('ORIGIN_FORBIDDEN',403);
++    return {accountUserId,email:accountUserId+'@tngo.test',displayName:accountUserId,fullName:null,provider:'clerk'};
++  }`;
++  await writeFile(entry, source.slice(0, node.getStart(ast)) + fixture + source.slice(node.end));
++}
++process.env.XDG_CONFIG_HOME = state + '/config';
++process.env.WRANGLER_LOG_PATH = state + '/wrangler.log';
++process.env.WRANGLER_SEND_METRICS = 'false';
++const { getPlatformProxy } = await import(root + '/node_modules/wrangler/wrangler-dist/cli.js');
++const proxy = await getPlatformProxy({ configPath: configurationPath, persist: { path: state + '/v3' }, envFiles: [], remoteBindings: false });
++try {
++  await proxy.env.DB.prepare('CREATE TABLE social_browser_local_identity(id INTEGER)').run();
++  const dir = state + '/v3/d1/miniflare-D1DatabaseObject';
++  const file = (await readdir(dir)).find(f => f.endsWith('.sqlite') && f !== 'metadata.sqlite');
++  if (!file) throw Error('Missing disposable local D1');
++  const databasePath = dir + '/' + file, db = new DatabaseSync(databasePath);
++  db.exec('PRAGMA foreign_keys=ON; DROP TABLE social_browser_local_identity;');
++  for (const name of (await readdir('drizzle')).filter(n => /^\d{4}_.+\.sql$/.test(n)).sort()) db.exec(await readFile('drizzle/' + name, 'utf8'));
++  for (const name of ['a', 'b', 'c']) db.prepare('INSERT INTO social_profiles(id,account_user_id,name,onboarded,created_at,updated_at) VALUES(?,?,?,1,?,?)').run(name, 'social-' + name, 'Account ' + name.toUpperCase(), '2026-11-09T00:00:00Z', '2026-11-09T00:00:00Z');
++  db.exec("INSERT INTO social_follows VALUES('a','b','2026-11-09'),('b','a','2026-11-09');");
++  if (db.prepare('PRAGMA foreign_key_check').all().length) throw Error('Invalid fixture');
++  db.close();
++  await writeFile('.sites-runtime/social-browser/latest.json', JSON.stringify({ state, databasePath, port: 4185, principalFixture, originalBuildSha256 }, null, 2) + '\n');
++} finally { await proxy.dispose(); }
++const child = spawn(process.execPath, ['node_modules/wrangler/wrangler-dist/cli.js', 'dev', '--local', '--config', configurationPath, '--persist-to', state, '--ip', '127.0.0.1', '--port', '4185'], { stdio: 'inherit', env: process.env, detached: true });
++for (const signal of ['SIGTERM', 'SIGINT']) process.prependListener(signal, () => { try { process.kill(-child.pid, signal); } catch {} });
++await new Promise(resolve => child.once('exit', resolve));
+diff --git a/tests/social-messages.test.mjs b/tests/social-messages.test.mjs
+new file mode 100644
+index 0000000..664fd1c
+--- /dev/null
++++ b/tests/social-messages.test.mjs
+@@ -0,0 +1,114 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { d1Fixture, loadD1Module } from './support/academy-d1-fixture.mjs';
++
++async function fixture(t) {
++  const f = await d1Fixture(t), domain = await loadD1Module('lib/domain/social.ts');
++  for (const profile of ['a', 'b', 'c']) f.raw.prepare('INSERT INTO social_profiles(id,account_user_id,name,created_at,updated_at) VALUES(?,?,?,?,?)').run(profile, 'account-' + profile, profile, '2026-11-09', '2026-11-09');
++  const social = await loadD1Module('lib/server/social.ts', { ...domain, ...f.deps });
++  const service = await loadD1Module('lib/server/social-messages.ts', { ...domain, ...social, ...f.deps });
++  const mutual = () => f.raw.exec("INSERT OR IGNORE INTO social_follows VALUES('a','b','2026-11-09'),('b','a','2026-11-09')");
++  const message = (body = 'Message') => ({ id: crypto.randomUUID(), body });
++  return { ...f, domain, social, service, mutual, message };
++}
++const denied = error => error.status === 404;
++test('messages require mutual follows, deduplicate retries, reject changed retry bodies and keep one conversation', async t => {
++  const f = await fixture(t), input = f.message();
++  await assert.rejects(f.service.sendSocialMessage('a', 'b', input), denied);
++  f.raw.exec("INSERT INTO social_follows VALUES('a','b','2026-11-09')");
++  await assert.rejects(f.service.sendSocialMessage('a', 'b', input), denied);
++  f.mutual();
++  const first = await f.service.sendSocialMessage('a', 'b', input);
++  assert.equal(first.message.body, 'Message');
++  assert.equal((await f.service.sendSocialMessage('a', 'b', input)).message.id, input.id);
++  await assert.rejects(f.service.sendSocialMessage('a', 'b', { ...input, body: 'Changed' }), error => error.status === 409);
++  await Promise.all([f.service.sendSocialMessage('a', 'b', f.message()), f.service.sendSocialMessage('b', 'a', f.message())]);
++  assert.equal(f.raw.prepare('SELECT count(*) n FROM social_conversations').get().n, 1);
++  assert.equal(f.raw.prepare('SELECT count(*) n FROM social_messages').get().n, 3);
++  await assert.rejects(f.service.messageHistory('c', 'a'), denied);
++  await assert.rejects(f.service.sendSocialMessage('a', 'a', f.message()), denied);
++});
++test('unread counts use monotonic bounded read markers; muting cannot change a read position', async t => {
++  const f = await fixture(t);f.mutual();
++  const first = (await f.service.sendSocialMessage('a', 'b', f.message())).message;
++  const second = (await f.service.sendSocialMessage('a', 'b', f.message())).message;
++  assert.equal((await f.service.messageInbox('b')).unread, 2);
++  await assert.rejects(f.service.updateMessageRead('b', 'a', { throughSequence: second.sequence + 100 }), denied);
++  await f.service.updateMessageRead('b', 'a', { throughSequence: second.sequence });
++  await f.service.updateMessageRead('b', 'a', { throughSequence: first.sequence });
++  await f.service.updateMessageRead('b', 'a', { muted: true }, true);
++  assert.equal((await f.service.messageInbox('b')).unread, 0);
++  assert.equal((await f.service.messageHistory('b', 'a')).muted, true);
++  assert.equal(f.raw.prepare("SELECT through_sequence FROM social_message_reads WHERE profile_id='b'").get().through_sequence, second.sequence);
++});
++test('either block direction, an unfollow or account suspension immediately hides reads, inbox, writes and reports', async t => {
++  const f = await fixture(t);f.mutual();
++  const saved = (await f.service.sendSocialMessage('a', 'b', f.message())).message;
++  const report = { targetId: saved.id, reason: 'Spam', details: '' };
++  await f.service.reportSocialMessage('b', report);
++  await f.social.blockProfile('a', 'b', true);
++  for (const [viewer, peer] of [['a', 'b'], ['b', 'a']]) {
++    assert.deepEqual((await f.service.messageInbox(viewer)).conversations, []);
++    await assert.rejects(f.service.messageHistory(viewer, peer), denied);
++    await assert.rejects(f.service.sendSocialMessage(viewer, peer, f.message()), denied);
++    await assert.rejects(f.service.updateMessageRead(viewer, peer, { throughSequence: saved.sequence }), denied);
++  }
++  await assert.rejects(f.service.reportSocialMessage('b', report), denied);
++  await f.social.blockProfile('a', 'b', false);f.mutual();
++  f.raw.exec("DELETE FROM social_follows WHERE follower_id='b' AND following_id='a'");
++  await assert.rejects(f.service.messageHistory('a', 'b'), denied);
++  f.mutual();f.raw.exec("UPDATE social_profiles SET status='banned' WHERE id='b'");
++  await assert.rejects(f.service.sendSocialMessage('a', 'b', f.message()), denied);
++});
++test('Flare shares require visibility for both participants and redact content after withdrawal', async t => {
++  const f = await fixture(t);f.mutual();
++  f.raw.exec("INSERT INTO social_flares(id,profile_id,caption,status,visibility,created_at,updated_at) VALUES('flare','c','Flare','published','followers','2026-11-09','2026-11-09');INSERT INTO social_follows VALUES('a','c','2026-11-09')");
++  const share = { ...f.message(''), flareId: 'flare' };
++  await assert.rejects(f.service.sendSocialMessage('a', 'b', share), denied);
++  assert.equal(f.raw.prepare('SELECT count(*) n FROM social_messages').get().n, 0);
++  f.raw.exec("INSERT INTO social_follows VALUES('b','c','2026-11-09')");
++  await f.service.sendSocialMessage('a', 'b', share);
++  assert.equal((await f.service.messageHistory('b', 'a')).items[0].flare.id, 'flare');
++  f.raw.exec("UPDATE social_flares SET status='removed' WHERE id='flare'");
++  const row = (await f.service.messageHistory('b', 'a')).items[0];
++  assert.equal(row.flare, null);assert.equal(row.sharedFlare, true);
++  f.raw.exec("DELETE FROM social_flares WHERE id='flare'");
++  const deleted = (await f.service.messageHistory('b', 'a')).items[0];
++  assert.equal(deleted.flare, null);assert.equal(deleted.sharedFlare, true);
++});
++test('earlier message pages have no gaps or overlaps and cannot advance another conversation read marker', async t => {
++  const f = await fixture(t);f.mutual();
++  for (let n = 0; n < 51; n++) await f.service.sendSocialMessage('a', 'b', f.message('Message ' + n));
++  const latest = await f.service.messageHistory('b', 'a');
++  assert.equal(latest.items.length, 50);assert.equal(latest.next, latest.items[0].sequence);
++  const earlier = await f.service.messageHistory('b', 'a', String(latest.next));
++  assert.equal(earlier.items.length, 1);assert.equal(earlier.next, null);
++  assert.equal(new Set([...earlier.items, ...latest.items].map(m => m.id)).size, 51);
++  await assert.rejects(f.service.messageHistory('b', 'a', '-1'), e => e.status === 400);
++});
++test('a block racing after preflight cannot insert a message', async t => {
++  const f = await fixture(t);f.mutual();let changed = false;
++  const raced = { ...f.db, prepare(sql) {
++    if (!changed && sql.startsWith('INSERT INTO social_messages(')) {
++      changed = true;f.raw.exec("INSERT INTO social_blocks VALUES('b','a','2026-11-09')");
++    }
++    return f.db.prepare(sql);
++  } };
++  const service = await loadD1Module('lib/server/social-messages.ts', { ...f.domain, ...f.social, getD1: () => raced });
++  await assert.rejects(service.sendSocialMessage('a', 'b', f.message()), denied);
++  assert.equal(changed, true);assert.equal(f.raw.prepare('SELECT count(*) n FROM social_messages').get().n, 0);
++});
++test('message reports enter owner moderation, removal clears delivery, and account deletion cascades private records', async t => {
++  const f = await fixture(t);f.mutual();
++  const saved = (await f.service.sendSocialMessage('a', 'b', f.message())).message;
++  await assert.rejects(f.service.reportSocialMessage('c', { targetId: saved.id, reason: 'Spam' }), denied);
++  await f.service.reportSocialMessage('b', { targetId: saved.id, reason: 'Spam' });
++  const moderation = await loadD1Module('lib/server/social-moderation.ts', { ...f.domain, ...f.social, ...f.deps });
++  const reports = (await moderation.listSocialReports()).reports;
++  assert.equal(reports.length, 1);assert.equal(reports[0].message_body, 'Message');
++  await moderation.resolveSocialReport('owner', reports[0].id, { action: 'remove' });
++  assert.equal((await f.service.messageHistory('b', 'a')).items.length, 0);
++  assert.equal(f.raw.prepare('SELECT body FROM social_messages').get().body, '');
++  f.raw.exec("DELETE FROM social_profiles WHERE id='a'");
++  for (const table of ['social_conversations', 'social_messages', 'social_message_reads', 'social_message_reports']) assert.equal(f.raw.prepare('SELECT count(*) n FROM ' + table).get().n, 0);
++});
+diff --git a/tests/social-mp4.test.mjs b/tests/social-mp4.test.mjs
+new file mode 100644
+index 0000000..7665edc
+--- /dev/null
++++ b/tests/social-mp4.test.mjs
+@@ -0,0 +1,24 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { loadD1Module } from './support/academy-d1-fixture.mjs';
++const domain = await loadD1Module('lib/domain/social.ts');
++const { sanitiseStoryMp4 } = await loadD1Module('lib/domain/social-mp4.ts', domain);
++import { storyMp4Fixture as fixture } from './support/social-mp4-fixture.mjs';
++
++test('native MP4 metadata is removed without moving media or changing caller bytes', () => {
++  const input = fixture(), original = Buffer.from(input), clean = sanitiseStoryMp4(input);
++  assert.equal(clean.bytes.length, input.length);assert.deepEqual(input, original);
++  for (const value of ['PRIVATE_LOCATION', 'PRIVATE_ENCODER', 'PRIVATE_TITLE_LOCATION']) assert.equal(Buffer.from(clean.bytes).includes(Buffer.from(value)), false);
++  assert.equal(Buffer.from(clean.bytes).indexOf(Buffer.from('mdat')), input.indexOf(Buffer.from('mdat')));
++  assert.equal(clean.duration, 60);assert.equal(clean.width, 90);assert.equal(clean.height, 160);
++});
++test('native MP4 validates 9:16 display geometry including portrait rotation and the 60-second bound', () => {
++  const rotated = sanitiseStoryMp4(fixture({ width: 160, height: 90, rotation: true }));assert.equal(rotated.width, 90);assert.equal(rotated.height, 160);
++  for (const options of [{ width: 160, height: 90 }, { seconds: 61 }, { seconds: 0 }]) assert.throws(() => sanitiseStoryMp4(fixture(options)), /STORY_9_16_MAX_60_SECONDS/);
++});
++test('native MP4 rejects external references, fragmented media, malformed sizes and excessive inputs', () => {
++  assert.throws(() => sanitiseStoryMp4(fixture({ external: true })));
++  assert.throws(() => sanitiseStoryMp4(Buffer.concat([fixture(), Buffer.from([0,0,0,12,109,111,111,102,0,0,0,0])])));
++  const truncated = fixture();truncated.writeUInt32BE(0x7fffffff);assert.throws(() => sanitiseStoryMp4(truncated));
++  assert.throws(() => sanitiseStoryMp4(new Uint8Array(20 * 1024 * 1024 + 1)));
++});
+diff --git a/tests/social-story-upload.test.mjs b/tests/social-story-upload.test.mjs
+new file mode 100644
+index 0000000..afe18eb
+--- /dev/null
++++ b/tests/social-story-upload.test.mjs
+@@ -0,0 +1,51 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { d1Fixture, loadD1Module } from './support/academy-d1-fixture.mjs';
++import { storyMp4Fixture } from './support/social-mp4-fixture.mjs';
++async function fixture(t, outcome = 'success') {
++  const f = await d1Fixture(t), domain = await loadD1Module('lib/domain/social.ts');
++  for (const profile of ['a', 'b']) f.raw.prepare('INSERT INTO social_profiles(id,account_user_id,name,created_at,updated_at) VALUES(?,?,?,?,?)').run(profile, 'account-' + profile, profile, '2026-11-09', '2026-11-09');
++  const core = await loadD1Module('lib/server/social.ts', { ...domain, ...f.deps });
++  const mp4 = await loadD1Module('lib/domain/social-mp4.ts', domain), webm = await loadD1Module('lib/domain/social-webm.ts', domain), hashes = await loadD1Module('lib/server/crypto.ts');
++  const objects = new Map();let calls = 0;
++  const env = { MUX_TOKEN_ID: 'localfixture', MUX_TOKEN_SECRET: 'localfixture', TNGO_MEDIA_SOURCE_SIGNING_SECRET: 'local-fixture-source-signing-key-32' };
++  const service = await loadD1Module('lib/server/social-stories.ts', { ...domain, ...core, ...f.deps, ...mp4, ...webm, ...hashes, env,
++    muxSigningKey: () => ({}), getMediaBucket: () => ({ async put(key, bytes, metadata) { objects.set(key, { bytes, metadata }); }, async get(key) { const item = objects.get(key);return item ? { body: item.bytes } : null; } }),
++    fetch: async (url, options) => { calls++;assert.equal(url, 'https://api.mux.com/video/v1/assets');assert.equal(options.method, 'POST');const body = JSON.parse(options.body);assert.deepEqual(body.playback_policies, ['signed']);assert.match(body.inputs[0].url, /^https:\/\/tngo.tv\/api\/social\/story-source\//);if (outcome === 'unknown') throw new TypeError('Lost acknowledgement');return Response.json({ data: { id: 'localAsset' + calls } }); },
++  });
++  return { ...f, ...service, objects, calls: () => calls };
++}
++test('native MP4 upload strips metadata, keeps a private source and deduplicates the provider allocation', async t => {
++  const f = await fixture(t), bytes = storyMp4Fixture(), key = 'native-request-123456';
++  const first = await f.createStory('a', bytes, 'https://tngo.tv', key);
++  assert.equal(first.status, 'processing');
++  assert.equal((await f.createStory('a', bytes, 'https://tngo.tv', key)).id, first.id);
++  assert.equal(f.calls(), 1);assert.equal(f.objects.size, 1);
++  const [objectKey, value] = [...f.objects][0];assert.match(objectKey, /^social\/a\/stories\/.+\.mp4$/);assert.equal(value.metadata.httpMetadata.contentType, 'video/mp4');assert.equal(Buffer.from(value.bytes).includes(Buffer.from('PRIVATE_LOCATION')), false);
++  await assert.rejects(f.createStory('a', storyMp4Fixture({ seconds: 59 }), 'https://tngo.tv', key), e => e.status === 409);
++  await assert.rejects(f.ownStory('b', first.id), e => e.status === 404);
++  assert.equal(f.raw.prepare('SELECT count(*) n FROM social_stories').get().n, 1);
++});
++test('an uncertain Story provider outcome cannot allocate another asset on explicit retry', async t => {
++  const f = await fixture(t, 'unknown'), bytes = storyMp4Fixture(), key = 'native-request-unknown';
++  await assert.rejects(f.createStory('a', bytes, 'https://tngo.tv', key));
++  const replay = await f.createStory('a', bytes, 'https://tngo.tv', key);
++  assert.equal(replay.status, 'error');assert.equal(replay.error, 'INGEST_OUTCOME_UNKNOWN');assert.equal(f.calls(), 1);
++});
++test('invalid native Story shape, duration and retry identity make no provider request', async t => {
++  const f = await fixture(t);
++  for (const options of [{ seconds: 61 }, { width: 160, height: 90 }]) await assert.rejects(f.createStory('a', storyMp4Fixture(options), 'https://tngo.tv', 'native-request-invalid'));
++  await assert.rejects(f.createStory('a', storyMp4Fixture(), 'https://tngo.tv', 'short'));
++  assert.equal(f.calls(), 0);assert.equal(f.objects.size, 0);
++});
++test('Story publication retry cannot duplicate publication, extend expiry or replace an accepted caption', async t => {
++  const f = await fixture(t);
++  const story = await f.createStory('a', storyMp4Fixture(), 'https://tngo.tv', 'native-publish-request');
++  f.raw.prepare("UPDATE social_stories SET status='draft',playback_id='signedPlayback123',duration=1 WHERE id=?").run(story.id);
++  await f.publishStory('a', story.id, { caption: 'Caption', visibility: 'followers' });
++  const first = await f.ownStory('a', story.id);
++  await f.publishStory('a', story.id, { caption: 'Caption', visibility: 'followers' });
++  assert.equal((await f.ownStory('a', story.id)).expires_at, first.expires_at);
++  await assert.rejects(f.publishStory('a', story.id, { caption: 'Changed', visibility: 'followers' }), e => e.status === 409);
++  await assert.rejects(f.publishStory('b', story.id, { caption: 'Caption', visibility: 'followers' }), e => e.status === 404);
++});
+diff --git a/tests/support/social-mp4-fixture.mjs b/tests/support/social-mp4-fixture.mjs
+new file mode 100644
+index 0000000..070e752
+--- /dev/null
++++ b/tests/support/social-mp4-fixture.mjs
+@@ -0,0 +1,15 @@
++const box = (type, ...parts) => { const body = Buffer.concat(parts), head = Buffer.alloc(8);head.writeUInt32BE(body.length + 8);head.write(type, 4, 4, 'latin1');return Buffer.concat([head, body]); };
++export function storyMp4Fixture({ width = 90, height = 160, seconds = 60, rotation = false, external = false } = {}) {
++  const mvhd = Buffer.alloc(100);mvhd.writeUInt32BE(1234, 4);mvhd.writeUInt32BE(1000, 12);mvhd.writeUInt32BE(seconds * 1000, 16);
++  const tkhd = Buffer.alloc(84);tkhd.writeUInt32BE(1234, 4);tkhd.writeInt32BE(rotation ? 0 : 65536, 40);tkhd.writeInt32BE(rotation ? 65536 : 0, 44);tkhd.writeInt32BE(rotation ? -65536 : 0, 52);tkhd.writeInt32BE(rotation ? 0 : 65536, 56);tkhd.writeInt32BE(1073741824, 72);tkhd.writeUInt32BE(width * 65536, 76);tkhd.writeUInt32BE(height * 65536, 80);
++  const mdhd = Buffer.alloc(24);mdhd.writeUInt32BE(1234, 4);mdhd.writeUInt32BE(1000, 12);mdhd.writeUInt32BE(seconds * 1000, 16);
++  const hdlr = Buffer.alloc(48);hdlr.write('vide', 8);hdlr.write('PRIVATE_LOCATION', 24);
++  const sample = Buffer.alloc(78);sample.writeUInt16BE(1, 6);sample.write('PRIVATE_ENCODER', 42);
++  const stsd = Buffer.alloc(8);stsd.writeUInt32BE(1, 4);
++  const url = Buffer.alloc(4);url.writeUInt32BE(external ? 0 : 1);
++  const refs = Buffer.alloc(8);refs.writeUInt32BE(1, 4);
++  const stbl = box('stbl', box('stsd', stsd, box('avc1', sample, box('avcC', Buffer.from([1, 2, 3, 4])))), box('stco', Buffer.alloc(8)));
++  const minf = box('minf', box('vmhd', Buffer.alloc(12)), box('dinf', box('dref', refs, box('url ', url))), stbl);
++  const mdia = box('mdia', box('mdhd', mdhd), box('hdlr', hdlr), minf);
++  return Buffer.concat([box('ftyp', Buffer.from('isom\0\0\0\0isommp42', 'latin1')), box('moov', box('mvhd', mvhd), box('trak', box('tkhd', tkhd), mdia), box('udta', Buffer.from('PRIVATE_TITLE_LOCATION'))), box('mdat', Buffer.from([0, 1, 2, 3]))]);
++}
+-- 
+2.52.0
+
+
+From b45ab10265c7fa6cc2b7fb6674134c0f4acf04c4 Mon Sep 17 00:00:00 2001
+From: Zenas <zenas.capetown@gmail.com>
+Date: Mon, 9 Nov 2026 03:14:31 +0000
+Subject: [PATCH 2/2] Correct Social placeholder contrast and outlined control
+ geometry
+
+---
+ app/social/social.css | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/app/social/social.css b/app/social/social.css
+index aef66dc..bdbd40a 100644
+--- a/app/social/social.css
++++ b/app/social/social.css
+@@ -32,3 +32,5 @@
+ @media(max-width:767px){.socialMain{padding:24px 20px}.socialShell{padding-bottom:76px}.socialShell h1{font-weight:700;line-height:37px}.socialMessageContacts{gap:32px}.socialMessageContact .socialPill{padding:9px 16px}.socialBottom a{line-height:20px}}
+ .socialShell .socialEmptyTile.edPlacecard{position:relative;background:var(--placeholder);width:100%;overflow:hidden}.socialShell .socialEmptyTile.edPlacecard::after{content:attr(aria-label);font:500 14px/20px var(--body);color:var(--subdued);text-align:center}.socialMessageBubble .socialEmptyTile{width:108px;max-width:100%}
+ .socialMessageBubble [data-placeholder="text"]{color:var(--subdued)}
++.socialShell .socialMessageContact [data-placeholder="text"]{color:inherit}.socialShell .socialMessages input{padding:11px 16px}.socialShell .socialPill.outline{border:0;outline:0;box-shadow:inset 0 0 0 1.5px var(--border);padding:10.5px 17.5px}.socialShell .socialPill.outline:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
++@media(max-width:767px){.socialMessagesTitle h1{width:153px;flex-shrink:0}}
+-- 
+2.52.0
+

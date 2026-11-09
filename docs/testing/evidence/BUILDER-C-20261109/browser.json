@@ -1,0 +1,15 @@
+{
+  "scope": "Compiled routes/UI and native D1/R2; explicit local principal fixture in an ignored build copy; no Clerk, production, exact Figma or installed-device acceptance",
+  "originalBuildSha256": "03ecf466c0744c70d4b2165eb22e1a8371ca13f0c0a419f937b280792bcd0a2b",
+  "checks": [
+    "Mutual contact opens, sends and reloads persisted text",
+    "Recipient sees unread and opening acknowledges the read marker",
+    "Message reports persist in moderation; mute persists",
+    "Unrelated account cannot read the conversation",
+    "Conversation has no horizontal overflow at 390/1440/1920 (not an exact Figma result)",
+    "Block removes both inboxes and denies subsequent reads and sends in both directions"
+  ],
+  "errors": [],
+  "status": "PASS",
+  "sourceSha": "b45ab10265c7fa6cc2b7fb6674134c0f4acf04c4"
+}
