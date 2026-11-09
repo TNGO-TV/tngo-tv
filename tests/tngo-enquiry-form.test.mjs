@@ -162,7 +162,9 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
   }
   const { default: Creators } = await load('app/creators/page.tsx', { Link, CreatorBottomNav: () => null, SiteHeader: () => null, AgeGateBoundary: () => null, FrameFooter: () => null,
     CREATOR_SIGN_UP_PATH: '/creators/sign-up', ...await load('app/creators/creator-rows.tsx', {}),
-    getCreatorHomeRows: async () => ({ channels: [], films: [], stories: [], flares: [] }) });
+    getCreatorHomeRows: async () => ({ channels: [], films: [], stories: [], flares: [] }),
+    FigmaLayoutView: (await import('./support/figma-layout-fixture.mjs')).FigmaLayoutView, layouts: await (await import('./support/figma-layout-fixture.mjs')).layout('creators'),
+    ...await (await import('./support/figma-layout-fixture.mjs')).creatorsBindings() });
   const creators = renderToStaticMarkup(await Creators());
   // Creator home (Figma 191:159) repeats one action, sign-up, under the title and at the foot; it continues into onboarding and review.
   assert.equal((creators.match(/href="\/creators\/sign-up"/g) ?? []).length, 2);

@@ -20,3 +20,6 @@ body:has(.figmaExact){overflow-x:hidden}
 .figmaExact .figmaBoundButton{appearance:none;background:transparent;color:inherit;cursor:pointer;font:inherit}
 .figmaExact .figmaBoundButton:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .figmaExact [style*="scroll-snap-type"]::-webkit-scrollbar{display:none}
+/* Route layouts that wrap pages (e.g. /legal) step aside around an exact frame. */
+.legalPage:has(> .figmaExact){display:contents}
+.legalPage:has(> .figmaExact)>nav{display:none}

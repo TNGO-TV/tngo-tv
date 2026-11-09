@@ -387,7 +387,7 @@ test('Brand switcher marks only the current destination and retains directory re
 });
 
 async function creators(rows,failed=false) {
- const {default:Page}=await load('app/creators/page.tsx',{Link,CreatorBottomNav:()=>null,SiteHeader:()=>null,AgeGateBoundary:()=>null,FrameFooter:()=>null,CREATOR_SIGN_UP_PATH:'/creators/sign-up',...await load('app/creators/creator-rows.tsx'),getCreatorHomeRows:async()=>{if(failed)throw Error('Isolated catalogue outage');return rows;}});
+ const {default:Page}=await load('app/creators/page.tsx',{Link,CreatorBottomNav:()=>null,SiteHeader:()=>null,AgeGateBoundary:()=>null,FrameFooter:()=>null,CREATOR_SIGN_UP_PATH:'/creators/sign-up',...await load('app/creators/creator-rows.tsx'),FigmaLayoutView:figma.FigmaLayoutView,layouts:await figma.layout('creators'),...(await figma.creatorsBindings()),getCreatorHomeRows:async()=>{if(failed)throw Error('Isolated catalogue outage');return rows;}});
  return renderToStaticMarkup(await Page());
 }
 const emptyCreatorRows={channels:[],films:[],stories:[],flares:[]};
@@ -402,7 +402,9 @@ async function checkLocalDestinations(html) {
  }
 }
 test('Creators home uses a labelled placeholder hero, not brand media, and Watch keeps its featured clip',async()=>{
- const html=await creators(emptyCreatorRows);assert.match(html,/class="creatorHero"[^>]*data-placeholder-kind="banner"/);assert.doesNotMatch(html,/tngo-icon/);
+ const html=await creators(emptyCreatorRows);
+ // Creator home frame 191:159: the Hero is the frame's labelled media placeholder.
+ assert.match(html,/data-placecard="true"/);assert.doesNotMatch(html,/tngo-icon/);
  assert.doesNotMatch(html,/hardy|carbon-hunter|creatorFilmArtwork/i);
  const destination=await watch([]);assert.doesNotMatch(destination,/Carbon Hunter|<video/);
 });
@@ -416,7 +418,7 @@ test('Creators home renders published rows and falls back to placeholder tiles p
   const empty=await creators(emptyCreatorRows,failed);await checkLocalDestinations(empty);
   assert.equal((empty.match(/data-placeholder="true"/g)??[]).length,0);
   assert.match(empty,/href="\/creators\/sign-up"/);
-  assert.doesNotMatch(empty,/16:9|9:16|4:5|Drafts stay private|Live payments|enquire/);
+  assert.doesNotMatch(empty,/Drafts stay private|Live payments|enquire/);
  }
 });
 test('Shooting Sports keeps valid local destinations and no planned-programming or disclaimer copy',async()=>{

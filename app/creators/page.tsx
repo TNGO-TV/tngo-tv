@@ -1,23 +1,15 @@
-import Link from "next/link";
 import type {Metadata} from "next";
 import {CREATOR_SIGN_UP_PATH} from "../../lib/domain/creator-signup";
 import {getCreatorHomeRows,type CreatorHomeRows} from "../../lib/server/creator-home";
 import {AgeGateBoundary} from "../age-gate";
-import {SiteHeader} from "../site-header";
-import {CreatorBottomNav} from "./creator-bottom-nav";
-import "../public-frame.css";
-import "./creators.css";
+import {FigmaLayoutView,type RouteLayouts} from "../figma-layouts/figma-layout-view";
+import layouts from "../figma-layouts/data/creators.json";
+import {creatorHomeBindings} from "./creators-exact-bindings";
 export const metadata:Metadata={alternates:{canonical:"/creators"},title:"Creators | TNGO TV"};
 export const dynamic="force-dynamic";
 export default async function CreatorsPage(){
   let rows:CreatorHomeRows={films:[],stories:[],flares:[]};
-  try{rows=await getCreatorHomeRows();}catch{/* The branded slots remain visible. */}
-  const formats=[{label:"Films",kind:"film",items:rows.films},{label:"Stories",kind:"story",items:rows.stories},{label:"Flares",kind:"flare",items:rows.flares}];
-  return <><AgeGateBoundary/><SiteHeader/><main className="creatorHome creatorHome">
-    <div className="creatorHero" aria-label="Creator media" data-placeholder-kind="banner"></div>
-    <h1>Create</h1><a className="creatorPrimary" href={CREATOR_SIGN_UP_PATH}>Get started</a>
-    <div className="creatorTools"><Link href="/creators/onboarding?step=channel"><h2>Your channel</h2></Link><a href="/brand-studio"><h2>Creator Studio</h2></a><Link href="/creators/onboarding?step=payouts"><h2>Payouts</h2></Link></div>
-    <div className="creatorFormats">{formats.map(format=>{const item=format.items[0];return <section key={format.kind}><h2>{format.label}</h2>{item?<a href={item.href} className={`creatorSlot creatorSlot--${format.kind}`} data-placeholder-kind={item.image?undefined:format.kind}>{item.image?<img src={item.image} alt={item.alt||item.title}/>:null}</a>:<div className={`creatorSlot creatorSlot--${format.kind}`} aria-label={format.label} data-placeholder-kind={format.kind}></div>}</section>;})}</div>
-    <a className="creatorPrimary" href={CREATOR_SIGN_UP_PATH}>Get started</a>
-  </main><CreatorBottomNav/></>;
+  try{rows=await getCreatorHomeRows();}catch{/* The frame's branded slots remain visible. */}
+  const frames=layouts as unknown as RouteLayouts;
+  return <><AgeGateBoundary/><FigmaLayoutView layouts={frames} bindings={creatorHomeBindings(frames,CREATOR_SIGN_UP_PATH,{Films:rows.films[0],Stories:rows.stories[0],Flares:rows.flares[0]})}/></>;
 }

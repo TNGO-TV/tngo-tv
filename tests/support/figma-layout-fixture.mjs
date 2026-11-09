@@ -27,3 +27,7 @@ export async function watchBindings() {
   const academy = await academyBindings();
   return load('app/watch/watch-exact-bindings.ts', { ...bind, bindFooter: academy.bindFooter });
 }
+export async function creatorsBindings() {
+  const academy = await academyBindings();
+  return load('app/creators/creators-exact-bindings.ts', { ...bind, bindFooter: academy.bindFooter });
+}
