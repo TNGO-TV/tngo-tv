@@ -46,12 +46,15 @@
       working = true;save.disabled = true;review.disabled = true;
       try {
         const payload = JSON.parse(content.params);
-        const result = await write('save', { library: content.library, params: payload.params, metadata: payload.metadata }, version ? { 'if-match': version } : { 'if-none-match': '*' });
+        // The pinned editor adds this clipboard-only title alias. It is not
+        // part of H5P content metadata; keep the server's strict schema intact.
+        const metadata = { ...payload.metadata };delete metadata.extraTitle;
+        const result = await write('save', { library: content.library, params: payload.params, metadata }, version ? { 'if-match': version } : { 'if-none-match': '*' });
         version = result.response.headers.get('etag');review.disabled = false;message('Saved');
         parent.postMessage({ type: 'tngo-lesson-saved' }, location.origin);
       } catch (error) { message(error.message); }
       finally { working = false;save.disabled = false; }
-    });
+    }, function () { message('Complete the required lesson fields before saving.'); });
   });
   review.addEventListener('click', async function () {
     if (!version || working) return;
