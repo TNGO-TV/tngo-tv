@@ -7,7 +7,7 @@
 .figmaExact .figmaExactText *{font-family:inherit;line-height:0}
 .figmaExact .figmaExactVector{position:absolute;display:block;max-width:none;pointer-events:none}
 .figmaExact .figmaExactAsset{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.figmaExact .figmaBoundImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.figmaExact .figmaBoundImage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .figmaExact .figmaBoundForm{position:absolute;inset:0;margin:0}
 .figmaExact .figmaBoundInput{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:0;background:transparent;color:inherit;font:400 16px/1.5 "Plus Jakarta Sans",sans-serif;padding:12px;border-radius:inherit}
 .figmaExact .figmaBoundInput:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -17,3 +17,6 @@ body:has(.figmaExact) .siteHeader,body:has(.figmaExact) .foundationsHeader,body:
 body:has(.figmaExact){overflow-x:hidden}
 .figmaExact .figmaBoundSelect{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit}
 .figmaExact .figmaBoundForm:has(.figmaBoundSelect:focus-visible){outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
+.figmaExact .figmaBoundButton{appearance:none;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.figmaExact .figmaBoundButton:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.figmaExact [style*="scroll-snap-type"]::-webkit-scrollbar{display:none}

@@ -24,6 +24,11 @@ export type NodeBinding = {
   image?: { src: string; alt: string };
   input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string };
   links?: Array<{ text: string; href?: string }>;
+  /** A clipped container whose frame lays slides out side by side becomes a swipeable carousel. */
+  scroller?: boolean;
+  snap?: boolean;
+  /** Carousel arrows: scroll the bound scroller by one slide, wrapping at either end. */
+  scroll?: { target: string; direction: -1 | 1 };
   select?: { name: string; label: string; value?: string; options: Array<{ value: string; label: string }>; keep?: Record<string, string> };
   heading?: "h1" | "h2" | "h3";
   label?: string;
@@ -100,18 +105,25 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
   for (const node of layout.nodes) if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
   const firstHeading = layout.nodes.filter(node => node.text !== null && node.visible).sort((a, b) => (layout.styles[b.style]?.fontSize ?? 0) - (layout.styles[a.style]?.fontSize ?? 0))[0]?.id;
   const label = (node: LayoutNode): string | undefined => node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
-  function render(node: LayoutNode, insideLink: boolean): ReactNode {
+  function render(node: LayoutNode, insideLink: boolean, concealed = false): ReactNode {
     if (!node.visible || !node.box) return null;
     const style = layout.styles[node.style];
     const parent = node.parent ? byId.get(node.parent) : undefined;
     const binding = bindings[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
+    // Placeholder chips under published media keep their frame geometry but are not shown.
+    if (concealed) css.visibility = "hidden";
+    // A vector's own paint is drawn by its exported SVG.
+    if (node.vector || ["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "STAR", "LINE", "POLYGON"].includes(style.type)) { css.background = undefined; css.boxShadow = undefined; }
     const isText = style.type === "TEXT";
     const directText = (children.get(node.id) ?? []).find(child => child.text !== null)?.text ?? undefined;
     const automatic = node.name === "TNGO wordmark" ? "/" : node.name === "Icon/Search" ? "/search"
       : ["Button", "Tab", "Bottom bar item"].includes(node.name) && directText ? routes[directText] : undefined;
     const href = insideLink ? undefined : binding.href ?? automatic;
-    const isMedia = (node.name === "Media" || node.name === "Media slot" || node.name === "Placeholder") && !isText;
+    if (binding.scroller) Object.assign(css, { overflowX: "auto", overflowY: "hidden", scrollSnapType: "x mandatory", scrollbarWidth: "none", overscrollBehaviorX: "contain" });
+    if (binding.snap) css.scrollSnapAlign = "start";
+    const baseName = node.name.split(" · ")[0];
+    const isMedia = !isText && (["Media", "Media slot", "Placeholder"].includes(baseName) || (children.get(node.id) ?? []).some(child => child.name === "Slot type" || child.name === "Size label"));
     let content: ReactNode;
     if (isText) {
       const value = binding.text ?? node.text ?? "";
@@ -130,7 +142,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
         {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
         {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
         {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} />}
-        {(binding.image ? [] : children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href)))}
+        {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || Boolean(binding.image)))}
         {binding.select && <form className="figmaBoundForm" method="get">
           {Object.entries(binding.select.keep ?? {}).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
           <select className="figmaBoundSelect" name={binding.select.name} aria-label={binding.select.label} defaultValue={binding.select.value ?? ""} onChange={event => event.currentTarget.form?.requestSubmit()}>
@@ -149,6 +161,16 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     };
     const Tag: React.ElementType = isText ? (binding.heading ?? (node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p"))
       : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
+    if (binding.scroll) {
+      const { target, direction } = binding.scroll;
+      return <button key={node.id} type="button" {...props} aria-label={binding.label ?? (direction < 0 ? "Previous" : "Next")} className="figmaBoundButton" onClick={() => {
+        const scroller = document.querySelector<HTMLElement>(`[data-figma-node="${CSS.escape(target)}"]`);
+        if (!scroller) return;
+        const width = scroller.clientWidth, end = scroller.scrollWidth - width;
+        const next = scroller.scrollLeft + direction * width;
+        scroller.scrollTo({ left: next < -1 ? end : next > end + 1 ? 0 : next, behavior: "smooth" });
+      }}>{content}</button>;
+    }
     if (href) return <Link key={node.id} {...props} prefetch={false} href={href} aria-label={props["aria-label"] ?? (node.name === "Icon/Search" ? "Search" : undefined)}>{content}</Link>;
     return <Tag key={node.id} {...props}>{content}</Tag>;
   }

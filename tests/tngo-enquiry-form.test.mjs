@@ -167,10 +167,11 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
   // Creator home (Figma 191:159) repeats one action, sign-up, under the title and at the foot; it continues into onboarding and review.
   assert.equal((creators.match(/href="\/creators\/sign-up"/g) ?? []).length, 2);
   assert.doesNotMatch(creators, /mailto:creators@|href="\/enquire/);
-  const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => [] });
+  const figma = await import('./support/figma-layout-fixture.mjs');
+  const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => [], getBrandMedia: async () => ({ tiles: [], stills: [] }), optimizedBrandLogo: () => ({ src: '' }), realBrandText: () => true, FigmaLayoutView: figma.FigmaLayoutView, layouts: await figma.layout('brands'), ...(await figma.brandsBindings()) });
   const brands = renderToStaticMarkup(await Brands());
   // Approved opening contains signed brands only; onboarding remains on its existing dedicated route.
-  assert.doesNotMatch(brands, /href="\/enquire|placeholder|No published/);
+  assert.doesNotMatch(brands, /href="\/enquire|No published/);
   const guide=await readFile(new URL("../app/brand-channel-guide/page.tsx",import.meta.url),"utf8");
   assert.match(guide,/brand-channel-guide|BrandChannelGuide|Brand channel/);
 });

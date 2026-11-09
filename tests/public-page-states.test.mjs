@@ -33,7 +33,8 @@ const videoLibrary=await load('lib/domain/brand-video-library.ts');
 const {selectPublicGalleryImages}=await load('lib/domain/public-image-gallery.ts');
 const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
 const brandPresentation=await load('lib/domain/brand-presentation.ts');
-const {BrandCarousel}=await load('app/brands/brand-carousel.tsx',hooks);
+const figma=await import('./support/figma-layout-fixture.mjs');
+const brandsFrame={FigmaLayoutView:figma.FigmaLayoutView,layouts:await figma.layout('brands'),...(await figma.brandsBindings())};
 const {ChannelPage}=await load('app/channels/channel-page.tsx',{ChannelRow:()=>null,ChannelFlares:()=>null,ChannelPlay:()=>null,BrandFollow:()=>React.createElement('button',null,'Follow')});
 const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{...brandPresentation,ChannelPage,getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
 const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});
@@ -326,21 +327,24 @@ test('Escape closes Explore first and then the mobile menu, restoring the corres
 const {DiscoveryFilter} = await load('app/discovery-filter.tsx',hooks);
 const {launchManufacturerChannels,launchManufacturerById} = await load('lib/domain/manufacturer-channels.ts');
 async function directory(channels,failed=false) {
- const {default:Page}=await load('app/brands/page.tsx',{...brandPresentation,BrandCarousel,getBrandMedia:async()=>({tiles:[],stills:[]}),getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
+ const {default:Page}=await load('app/brands/page.tsx',{...brandPresentation,...brandsFrame,getBrandMedia:async()=>({tiles:[],stills:[]}),getVerifiedFoundingBrandChannels:async()=>{if(failed)throw Error('Isolated outage');return channels;}});
  return renderToStaticMarkup(await Page());
 }
 test('Brand directory outage propagates to recovery instead of claiming no brands exist',async()=>{
  await assert.rejects(directory([],true),/Isolated outage/);
 });
-test('Brand directory empty catalogue hides empty sections and invented explanatory copy',async()=>{
+test('Brand directory empty catalogue keeps the approved frame placeholders and no invented copy',async()=>{
  const html=await directory([]);
- assert.match(html,/>Brands<\/h1>/);
- assert.doesNotMatch(html,/<section|type="search"|No published|placeholder/);
+ assert.match(html,/<h1[^>]*>(?:<span[^>]*>)?Brands</);
+ // Owner rule: nothing is hidden when empty; the frame's LOGO and IMAGE slots stay as placecards.
+ assert.match(html,/data-placecard="true"/);
+ assert.doesNotMatch(html,/type="search"|No published|No matches|Retry directory/);
 });
 test('Brand directory includes every signed brand destination and its real logo',async()=>{
  const html=await directory(launchManufacturerChannels);
  for(const brand of launchManufacturerChannels)assert.ok(html.includes('href="'+brand.channelPath+'"'));
- assert.equal((html.match(/class="brandsCarouselTile"/g)||[]).length,4);
+ // Each signed brand owns one carousel slide hero and one list row in the approved frame.
+ for(const brand of launchManufacturerChannels)assert.ok((html.match(new RegExp('href="'+brand.channelPath+'"','g'))||[]).length>=2,brand.channelPath);
  assert.doesNotMatch(html,/No matches|Retry directory|No published brand channels/);
 });
 test('Brand channel page and metadata resolve eligible channels through the shared template',async()=>{
