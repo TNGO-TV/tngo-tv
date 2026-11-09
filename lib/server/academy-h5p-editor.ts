@@ -20,6 +20,11 @@ export function h5pAuthoringSemantics(library: ILibraryName, semantics: ISemanti
     if (!value || typeof value !== 'object') return;
     if (Array.isArray(value)) { value.forEach(visit); return; }
     const field = value as Record<string, unknown>;
+    if (field.type === 'video') {
+      if (library.machineName === 'H5P.InteractiveVideo' && field.name === 'files') field.widget = 'tngoVideo';
+      else { field.widget = 'none'; field.optional = true; delete field.default; }
+    }
+    if (library.machineName === 'H5P.QuestionSet' && field.name === 'showVideos') { field.widget = 'none'; field.default = false; }
     if (field.type === 'library' && Array.isArray(field.options)) {
       field.options = field.options.filter(option => typeof option === 'string' && authoringTypes.has(option.split(' ')[0]));
       if (!(field.options as unknown[]).length) { field.widget = 'none'; field.optional = true; delete field.default; }

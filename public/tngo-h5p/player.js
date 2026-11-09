@@ -4,6 +4,9 @@
   let sending = false, submission = null;
   const retry = document.createElement('button');
   retry.type = 'button';retry.textContent = 'Retry saving result';retry.hidden = true;status.after(retry);
+  new ResizeObserver(function () {
+    parent.postMessage({ type: 'tngo-lesson-player-size', height: document.body.scrollHeight }, location.origin);
+  }).observe(document.body);
   async function deliver() {
     if (!submission || submission.saved || sending) return;
     const current = submission;
@@ -41,5 +44,26 @@
       submission ??= { body: { publicationId: el.dataset.publication, submissionId: crypto.randomUUID(), answers: [...answers.values()] }, saved: false };
       void deliver();
     });
+    // A presentation with no assessed interactions has no native summary
+    // screen. Let the learner explicitly complete its final slide, using the
+    // presentation's own xAPI dispatcher and the same authoritative D1 path.
+    function presentationCompletion() {
+      const runtime = el.querySelector('iframe')?.contentWindow?.H5P ?? window.H5P;
+      const presentation = runtime.instances?.find(instance =>
+        typeof instance.getCurrentSlideIndex === 'function' && typeof instance.getMaxScore === 'function' && instance.getMaxScore() === 0);
+      if (!presentation || el.dataset.readonly === 'true' || document.getElementById('lesson-complete')) return;
+      const complete = document.createElement('button');
+      complete.id = 'lesson-complete';complete.type = 'button';complete.textContent = 'Complete lesson';
+      const update = function () { complete.hidden = presentation.getCurrentSlideIndex() !== presentation.slides.length - 1; };
+      complete.addEventListener('click', function () {
+        if (presentation.getCurrentSlideIndex() !== presentation.slides.length - 1) return;
+        presentation.triggerXAPICompleted(0, 0);
+      });
+      presentation.on('xAPI', update);status.before(complete);update();
+    }
+    // Standalone resolves after creating the frame; its content libraries
+    // initialize asynchronously inside it and announce readiness separately.
+    window.H5P.externalDispatcher.on('initialized', presentationCompletion);
+    presentationCompletion();
   }).catch(function () { status.textContent = 'Lesson unavailable.'; });
 }());

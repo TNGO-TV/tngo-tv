@@ -55,6 +55,8 @@ body:has(.acLight){background:var(--paper)}
 .foundationsHeader{padding-inline:64px;background:var(--deep)}@media(max-width:900px){.foundationsHeader{padding-inline:20px}}
 
 .acNotes label{display:flex;flex-direction:column;gap:8px}.acNotes textarea{width:100%}.acLessonTabs button{white-space:nowrap;flex:none}.acLessonMain a{color:var(--accent)}
+.acLesson{--page:var(--shop-light-page);--deep:var(--shop-light-deep);--panel:var(--shop-light-deep);--raised:var(--shop-light-raised);--border:var(--shop-light-border);--text:var(--shop-light-text);--muted:var(--shop-light-muted);--subdued:var(--shop-light-subdued)}
+.acLessonMain a{color:var(--text)}
 
 .acSlideLayout{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:20px}.acPdfPage{position:relative;min-width:0}.acPdfPage canvas{display:block;width:100%;height:auto}.acPdfText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.acSlideList{list-style:none;padding:0;margin:0;max-height:480px;overflow:auto;display:grid;gap:8px}.acSlideList button{width:100%;text-align:left}.acSlideList [aria-current=page]{border-color:var(--accent)}@media(max-width:600px){.acSlideLayout{grid-template-columns:minmax(0,1fr)}.acSlideList{display:flex;overflow-x:auto}.acSlideList button{white-space:nowrap}}
 

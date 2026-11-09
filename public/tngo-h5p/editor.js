@@ -8,6 +8,9 @@
   const review = document.getElementById('lesson-review');
   review.textContent = config.canReview ? 'Review and approve' : 'Submit for review';
   const message = value => { status.textContent = value; };
+  new ResizeObserver(function () {
+    parent.postMessage({ type: 'tngo-lesson-editor-size', height: document.body.scrollHeight }, location.origin);
+  }).observe(document.body);
   async function write(action, body, headers) {
     const response = await fetch(config.base + '/' + action, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body), credentials: 'same-origin', cache: 'no-store' });
     const result = await response.json();
@@ -27,7 +30,11 @@
         if (!response.ok) throw new Error('Lesson unavailable.');
         params = (await response.json()).params;version = response.headers.get('etag');
       }
-      if (config.nativeVideoPath && !version) params.params = { interactiveVideo: { video: { files: [{ path: config.nativeVideoPath, mime: 'application/x-mpegURL' }] }, assets: { interactions: [] } } };
+      if (config.nativeVideoPath) {
+        // Rebind saved drafts too; keep every authored interaction and bookmark.
+        const video = params.params.interactiveVideo ??= {};
+        (video.video ??= {}).files = [{ path: config.nativeVideoPath, mime: 'application/x-mpegURL' }];
+      }
       editor = new ns.Editor(config.library, JSON.stringify(params), document.getElementById('lesson-editor'));
       save.disabled = false;
       review.disabled = !version;

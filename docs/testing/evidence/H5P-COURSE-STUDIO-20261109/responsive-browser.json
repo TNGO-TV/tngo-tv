@@ -1,0 +1,110 @@
+[
+  {
+    "width": 390,
+    "errors": [],
+    "frames": [
+      {
+        "url": "/course-studio",
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 1000,
+        "scrollHeight": 2645,
+        "theme": false,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      },
+      {
+        "url": "/api/academy-studio/h5p/draft_ce7c2a3c-d2fd-4810-b143-c13f0b1a08f8/editor",
+        "width": 316,
+        "scrollWidth": 316,
+        "height": 764,
+        "scrollHeight": 764,
+        "theme": true,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      },
+      {
+        "url": "/api/academy-studio/h5p/draft_ce7c2a3c-d2fd-4810-b143-c13f0b1a08f8/editor",
+        "width": 316,
+        "scrollWidth": 316,
+        "height": 544,
+        "scrollHeight": 544,
+        "theme": true,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "errors": [],
+    "frames": [
+      {
+        "url": "/course-studio",
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1000,
+        "scrollHeight": 1620,
+        "theme": false,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      },
+      {
+        "url": "/api/academy-studio/h5p/draft_ce7c2a3c-d2fd-4810-b143-c13f0b1a08f8/editor",
+        "width": 886,
+        "scrollWidth": 886,
+        "height": 994,
+        "scrollHeight": 994,
+        "theme": true,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      },
+      {
+        "url": "/api/academy-studio/h5p/draft_ce7c2a3c-d2fd-4810-b143-c13f0b1a08f8/editor",
+        "width": 886,
+        "scrollWidth": 886,
+        "height": 880,
+        "scrollHeight": 880,
+        "theme": true,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      }
+    ]
+  },
+  {
+    "width": 1920,
+    "errors": [],
+    "frames": [
+      {
+        "url": "/course-studio",
+        "width": 1920,
+        "scrollWidth": 1920,
+        "height": 1000,
+        "scrollHeight": 1570,
+        "theme": false,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      },
+      {
+        "url": "/api/academy-studio/h5p/draft_ce7c2a3c-d2fd-4810-b143-c13f0b1a08f8/editor",
+        "width": 806,
+        "scrollWidth": 806,
+        "height": 944,
+        "scrollHeight": 944,
+        "theme": true,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      },
+      {
+        "url": "/api/academy-studio/h5p/draft_ce7c2a3c-d2fd-4810-b143-c13f0b1a08f8/editor",
+        "width": 806,
+        "scrollWidth": 806,
+        "height": 830,
+        "scrollHeight": 830,
+        "theme": true,
+        "font": "\"Plus Jakarta Sans\", Arial, sans-serif",
+        "marks": []
+      }
+    ]
+  }
+]

@@ -155,13 +155,121 @@
         }
       ],
       "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.imageUpload",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "391:7344",
+          "width": 390
+        },
+        {
+          "node": "391:7553",
+          "width": 1440
+        },
+        {
+          "node": "391:7747",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.saveConflict",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "391:7941",
+          "width": 390
+        },
+        {
+          "node": "391:8143",
+          "width": 1440
+        },
+        {
+          "node": "391:8330",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.ownershipRevoked",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "391:8517",
+          "width": 390
+        },
+        {
+          "node": "391:8719",
+          "width": 1440
+        },
+        {
+          "node": "391:8906",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.sessionClosed",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "391:9093",
+          "width": 390
+        },
+        {
+          "node": "391:9295",
+          "width": 1440
+        },
+        {
+          "node": "391:9482",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.resultSaveRetry",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "391:9669",
+          "width": 390
+        },
+        {
+          "node": "391:9812",
+          "width": 1440
+        },
+        {
+          "node": "391:10009",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.slidesComplete",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "391:10206",
+          "width": 390
+        },
+        {
+          "node": "391:10360",
+          "width": 1440
+        },
+        {
+          "node": "391:10568",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
     }
   ],
-  "missingStateFrames": [
-    "studio.imageUpload",
-    "studio.saveConflict",
-    "studio.ownershipRevoked",
-    "studio.sessionClosed",
-    "learner.resultSaveRetry"
-  ]
+  "missingStateFrames": []
 }

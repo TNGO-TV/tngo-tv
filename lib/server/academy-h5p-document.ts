@@ -11,7 +11,7 @@ export async function h5pEditorDocument(bucket: R2Bucket, principal: AcademyStud
   // The frame is embedded within Course Studio; it has no independent navigation.
   const integration = model.integration;
   integration.editor.assets.css.push('/tngo-h5p/theme.css');
-  integration.editor.assets.js.push('/tngo-h5p/hls.min.js', '/tngo-h5p/video.js');
+  integration.editor.assets.js.push('/tngo-h5p/hls.min.js', '/tngo-h5p/video.js', '/tngo-h5p/native-video.js');
   integration.core = {
     styles: [...model.styles.filter((url: string) => url.includes('/core/')), '/tngo-h5p/theme.css'],
     scripts: [...model.scripts.filter((url: string) => url.includes('/core/')), '/tngo-h5p/hls.min.js', '/tngo-h5p/video.js'],

@@ -307,7 +307,149 @@
         "additionalAcademyFrames": "Approved as drawn when conforming to Figma rules; conformance evidence is separate",
         "visualAcceptance": "OPEN"
       },
-      "approvalStatus": "Owner-approved listed frame(s): 134:4337, 134:4179; conforming new Academy frames approved as drawn; visual acceptance OPEN"
+      "approvalStatus": "Owner-approved listed frame(s): 134:4337, 134:4179; conforming new Academy frames approved as drawn; visual acceptance OPEN",
+      "h5pStates": [
+        {
+          "state": "learner.video",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "134:4337",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "134:4179",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:10277",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "learner.slides",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:12106",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:10516",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:12994",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "learner.quiz",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:12397",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:11041",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:13519",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "learner.quizPassed",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:12543",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:11304",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:13782",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "learner.quizFailed",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:12694",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:11572",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "156:14050",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "learner.resultSaveRetry",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:9669",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:9812",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:10009",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "learner.slidesComplete",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:10206",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:10360",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:10568",
+              "width": 1920
+            }
+          ]
+        }
+      ]
     },
     "/academy/library": {
       "route": "/academy/library",
@@ -1607,6 +1749,148 @@
         "Outline builder",
         "Lesson editor",
         "Pricing & sales"
+      ],
+      "h5pStates": [
+        {
+          "state": "studio.slides",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "275:1928",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "275:2674",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "275:3381",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "studio.quiz",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "275:2301",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "275:3028",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "275:3737",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "studio.interactiveVideo",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "270:1742",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "138:4347",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "270:2060",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "studio.imageUpload",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:7344",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:7553",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:7747",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "studio.saveConflict",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:7941",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:8143",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:8330",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "studio.ownershipRevoked",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:8517",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:8719",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:8906",
+              "width": 1920
+            }
+          ]
+        },
+        {
+          "state": "studio.sessionClosed",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:9093",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:9295",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "391:9482",
+              "width": 1920
+            }
+          ]
+        }
       ]
     },
     "/course-studio/bookings": {

@@ -21,3 +21,11 @@ button,.h5p-joubelui-button{border:1px solid var(--shop-light-border);border-rad
 .h5peditor-form button,.h5peditor-form .h5peditor-button,.h5p-content .h5p-joubelui-button{background:var(--accent)!important;color:var(--shop-light-text)!important;border-color:var(--shop-light-border)!important;box-shadow:none!important;text-shadow:none!important}
 .h5p-course-presentation .h5p-progressbar .h5p-progressbar-part,.h5p-course-presentation .h5p-progressbar .h5p-progressbar-part-show,.h5p-coursepresentation-editor .h5p-progressbar{background:var(--accent)!important;background-image:none!important}
 .h5peditor-form .h5peditor-legend,.h5peditor-form .h5peditor-label{color:var(--shop-light-text)!important;background-color:var(--shop-light-raised)!important}
+.h5p-copyright-button,.h5peditor-copy-button,.h5peditor-paste-button{display:none!important}
+.h5peditor-form a.h5peditor-button,.h5peditor-form a.h5peditor-button:visited,.h5peditor-form .h5peditor-tab-li a{color:var(--shop-light-text)!important;background:var(--shop-light-raised)!important;border-color:var(--shop-light-border)!important;text-shadow:none!important;box-shadow:none!important}
+.h5peditor-form .h5peditor-tab-li.current a,.h5peditor-form .h5peditor-tab-li.active a{background:var(--accent)!important}
+.h5peditor-form .h5peditor-label-wrapper,.h5peditor-form .h5peditor-group{color:var(--shop-light-text);border-color:var(--shop-light-border)!important}
+.tngo-toolbar button,#lesson-status+button,#lesson>button,main+button{font-size:15px;font-weight:700;border-radius:999px}
+.tngo-video-source{padding:16px;background:var(--shop-light-raised);border:1px solid var(--shop-light-border);border-radius:8px}
+/* Closed vendor panels otherwise extend the iframe's horizontal scroll area. */
+.form-manager-hidden,.h5p-settings-wrapper.hidden{display:none!important}
