@@ -3,16 +3,16 @@
     "name": "TNGO",
     "slug": "tngo-mobile",
     "version": "0.1.0",
-    "scheme": "tngo-preview",
-    "orientation": "default",
+    "scheme": "tngo",
+    "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
     "ios": {
-      "bundleIdentifier": "com.tngotv.viewer.preview",
-      "supportsTablet": true
+      "bundleIdentifier": "tv.tngo.app",
+      "supportsTablet": false
     },
     "android": {
-      "package": "com.tngotv.viewer.preview",
+      "package": "tv.tngo.app",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA",

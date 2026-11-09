@@ -2,11 +2,13 @@ import { GET as listFoundingBrands } from "../../app/api/v1/channels/founding-br
 import { GET as listOfficialMedia } from "../../app/api/v1/channels/[slug]/official-media/route";
 import { listPublicFlares } from "./brand-flares";
 import { mobileBrandRows, mobilePublishedFlares, type PublicMediaItem } from "../domain/mobile-catalogue";
+import { listD1PublishedCourses } from './academy-d1';
 
 export type BrandSummary = { slug: string; name: string };
 
 export async function loadMobileCatalogue() {
-  return { brands: await loadFoundingBrandSummaries() };
+  const [brands, published] = await Promise.all([loadFoundingBrandSummaries(), listD1PublishedCourses()]);
+  return { brands, courses: published.map(course => ({ id: course.id, slug: course.slug, title: course.title, channel: course.academyChannelSlug, accessModel: course.accessModel, priceMinor: course.priceMinor, currency: course.currency })) };
 }
 
 export async function loadMobileBrand(slug: string, known?: readonly BrandSummary[]) {

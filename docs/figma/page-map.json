@@ -4274,6 +4274,2106 @@
         "Stories",
         "Story details"
       ]
+    },
+    "/social": {
+      "route": "/social",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "feed",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "2:11",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "2:12",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "18:305",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Feed",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "2:11",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "2:12",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "18:305",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Flip",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:399",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:510",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:626",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Feed / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:763",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:1082",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:1407",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Feed / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:869",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:1190",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:1536",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Feed / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:976",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:1299",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "59:1666",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/discover": {
+      "route": "/social/discover",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "discover",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:221",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:373",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Follow & Discover",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:61",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:221",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:373",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Follow & Discover / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:14741",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15102",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15451",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Follow & Discover / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:14861",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15218",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15569",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Follow & Discover / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:14982",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15335",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15688",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/flares/[flareId]": {
+      "route": "/social/flares/[flareId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "flare",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:195",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:314",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Flares",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:61",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:195",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:314",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Report Flare",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:4575",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:4806",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5026",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Reported / Flare",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:4674",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:4901",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5121",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Flares / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5246",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5559",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5851",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Flares / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5350",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5656",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5948",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Flares / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5455",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:5754",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:6046",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/stories/[storyId]": {
+      "route": "/social/stories/[storyId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "storyViewer",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:907",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:999",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1076",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Stories",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:907",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:999",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1076",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Report Story",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7373",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7786",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8171",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Reported / Story",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7453",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7859",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8244",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Viewed by",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7566",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7965",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8350",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Stories / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8556",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8812",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9047",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Stories / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8641",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8890",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9125",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Stories / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8727",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8969",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9204",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/stories/create": {
+      "route": "/social/stories/create",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "storyComposer",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1153",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1234",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1300",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Create Story",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1153",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1234",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1300",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Record Story",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7691",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8083",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:8468",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Create Story / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9282",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9529",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9755",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Create Story / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9364",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9604",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9830",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Create Story / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9447",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9680",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:9906",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/create": {
+      "route": "/social/create",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "flareComposer",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:433",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:514",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:580",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Create Flare",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:433",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:514",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:580",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Create Flare / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:6143",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:6567",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:6970",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Create Flare / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:6284",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:6701",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7104",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Create Flare / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:6426",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:6836",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:7239",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/profiles/[profileId]": {
+      "route": "/social/profiles/[profileId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "profile",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1366",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1476",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1581",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Viewer profile",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1366",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1476",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1581",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Creator profile",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1691",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1801",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:1906",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Brand profile",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:2016",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:2126",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:2231",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Instructor profile",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:2341",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:2451",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "20:2556",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Report Profile",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22540",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22717",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22892",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Reported / Profile",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22612",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22788",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22966",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Viewer profile / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23073",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23305",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23534",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Viewer profile / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23150",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23381",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23613",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Viewer profile / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23228",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23458",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23693",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Creator profile / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23772",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24007",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24239",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Creator profile / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23850",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24084",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24319",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Creator profile / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:23929",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24162",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24400",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Brand profile / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24480",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24724",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24965",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Brand profile / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24561",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24804",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25048",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Brand profile / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24643",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:24885",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25132",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Instructor profile / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25215",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25477",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25742",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Instructor profile / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25302",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25565",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25834",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Instructor profile / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25390",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25654",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:25927",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/followers": {
+      "route": "/social/followers",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "followers",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:221",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:373",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "state": "Follow & Discover · Followers tab",
+      "mappingBasis": "Existing follower list variant of the shared discovery screen"
+    },
+    "/social/notifications": {
+      "route": "/social/notifications",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "notifications",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2302",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2414",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2511",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Notifications",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:2302",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:2414",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:2511",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Notifications / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15806",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16056",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16285",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Notifications / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15889",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16132",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16361",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Notifications / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:15973",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16209",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16438",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/comments/[targetId]": {
+      "route": "/social/comments/[targetId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "comments",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2608",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2755",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2887",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Comments",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:2608",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:2755",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:2887",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Report Comment",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16514",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16771",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17014",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Reported / Comment",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16626",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:16876",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17119",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Comments / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17257",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17609",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17940",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Comments / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17374",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17719",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18050",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Comments / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17492",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:17830",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18161",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/bunker": {
+      "route": "/social/bunker",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "bunker",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:3019",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:3136",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:3268",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Bunker",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:3019",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:3136",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "21:3268",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Bunker / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18271",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18545",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18840",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Bunker / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18362",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18643",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18952",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Bunker / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18454",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:18742",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19065",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/settings": {
+      "route": "/social/settings",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "settings",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "22:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "22:233",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "22:390",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Settings",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "22:61",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "22:233",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "22:390",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Settings / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19177",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19529",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19860",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Settings / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19294",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19639",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19970",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Settings / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19412",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:19750",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20081",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/onboarding": {
+      "route": "/social/onboarding",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "onboarding",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "60:13460",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "60:13893",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "60:14314",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Pick interests",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:13460",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:13893",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:14314",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Suggested accounts",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:13575",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:14004",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:14427",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Onboarding done",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:13690",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:14115",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:14540",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/messages": {
+      "route": "/social/messages",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "messages",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:189",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:299",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Messages",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "23:61",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "23:189",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "23:299",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Report Message",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20191",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20416",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20621",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Reported / Message",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20287",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20502",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20706",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Messages / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20824",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21128",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21402",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Messages / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:20925",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21219",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21492",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Messages / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21027",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21311",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21583",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
+    },
+    "/social/messages/[profileId]": {
+      "route": "/social/messages/[profileId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "screen": "conversation",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:408",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:492",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:608",
+          "width": 1920
+        }
+      ],
+      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
+      "figmaPage": "TNGO SOCIAL",
+      "designMode": "Dark",
+      "visualAcceptance": "OPEN",
+      "variants": [
+        {
+          "state": "Conversation",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "23:408",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "23:492",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "23:608",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Conversation / Empty",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21673",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21908",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22224",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Conversation / Loading",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21751",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22013",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22329",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        },
+        {
+          "state": "Conversation / Error",
+          "frames": [
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:21830",
+              "width": 390
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22119",
+              "width": 1440
+            },
+            {
+              "file": "GmK6DCo7cOCda91drHKmGT",
+              "node": "60:22435",
+              "width": 1920
+            }
+          ],
+          "visualAcceptance": "OPEN"
+        }
+      ]
     }
   },
   "approvalPolicies": {

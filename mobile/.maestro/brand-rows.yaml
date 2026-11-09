@@ -1,4 +1,4 @@
-appId: com.tngotv.viewer.preview
+appId: tv.tngo.app
 # Supply a published brand and film from the test site's real catalogue.
 # Missing content fails this flow; it must never turn into a skipped success.
 ---

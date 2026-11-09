@@ -1,4 +1,4 @@
-appId: com.tngotv.viewer.preview
+appId: tv.tngo.app
 # Requires a real enrolled learner and a valid email code supplied at execution.
 # Requires the shared Academy PR APIs, compatible native authentication and installed APK.
 # The native route exists; real device execution is still unverified. No conditional skips.
