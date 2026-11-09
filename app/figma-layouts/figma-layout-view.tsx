@@ -120,6 +120,8 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     const automatic = node.name === "TNGO wordmark" ? "/" : node.name === "Icon/Search" ? "/search"
       : ["Button", "Tab", "Bottom bar item"].includes(node.name) && directText ? routes[directText] : undefined;
     const href = insideLink ? undefined : binding.href ?? automatic;
+    // Frame rows named "… swipe" scroll sideways through their tiles.
+    if (/swipe/i.test(node.name) && style.clipsContent) Object.assign(css, { overflowX: "auto", overflowY: "hidden", scrollbarWidth: "none" });
     if (binding.scroller) Object.assign(css, { overflowX: "auto", overflowY: "hidden", scrollSnapType: "x mandatory", scrollbarWidth: "none", overscrollBehaviorX: "contain" });
     if (binding.snap) css.scrollSnapAlign = "start";
     const baseName = node.name.split(" · ")[0];

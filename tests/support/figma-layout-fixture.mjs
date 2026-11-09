@@ -23,3 +23,7 @@ export async function brandsBindings() {
   const academy = await academyBindings();
   return load('app/brands/brands-exact-bindings.ts', { ...bind, bindFooter: academy.bindFooter });
 }
+export async function watchBindings() {
+  const academy = await academyBindings();
+  return load('app/watch/watch-exact-bindings.ts', { ...bind, bindFooter: academy.bindFooter });
+}

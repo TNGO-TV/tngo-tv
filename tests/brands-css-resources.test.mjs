@@ -30,7 +30,7 @@ test("route-specific CSS remains available in the built resource graph", async (
   for (const [module, selector] of [
     ["app/academy/layout.tsx", ".academyPage"],
     ["app/social/layout.tsx", ".socialComposerFields"],
-    ["app/watch/page.tsx", ".wx{"],
+    ["app/watch/layout.tsx", ".wx{"],
     ["app/legal/layout.tsx", ".legalPage"],
   ]) assert.ok((await stylesFor("app/layout.tsx", module)).includes(selector), `${module} retains ${selector}`);
 });

@@ -55,72 +55,63 @@ const {HomepageView}=await load('app/homepage-view.tsx',{...hooks,Link:NextLink,
 const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/brands/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
 const watchRows=await load('app/watch/watch-ui.tsx',{Link:({children,...props})=>React.createElement('a',props,children)});
-const {DeferredFlares}=await load('app/watch/deferred-flares.tsx',{...hooks,...watchRows});
 const {FilmPlayer}=await load('app/watch/film-player.tsx',hooks);
-const {ContinueWatching}=await load('app/watch/continue-watching.tsx',{...hooks,...watchRows});
 const watchCalls=[];
 const listedFilm={id:'official_film_1',title:'Approved landscape film',channelSlug:'hardy-rifles',channelName:'Hardy Rifles',artworkPath:'/brands/hardy/media/hardy-hunter-forest.webp',thumbnailPath:'/api/v1/watch/official_film_1/thumbnail?v=1',shortForm:false,description:'',disclosure:'Official fixture channel'};
+const watchFrame={FigmaLayoutView:figma.FigmaLayoutView,layouts:await figma.layout('watch'),...(await figma.watchBindings())};
+let flareCalls=0;
 async function watch(channels,query,failed=false,{films=[],stories=[],filmsFailed=false,flares=[],deferFlares=false}={}) {
- const {default:Page}=await load('app/watch/page.tsx',{Link:NextLink,WatchShell:({children})=>React.createElement('div',null,children),AgeGateBoundary:()=>null,ContinueWatching,DeferredFlares,...watchRows,
- watchCatalogue:async slug=>{watchCalls.push({channelSlug:slug});return {films:films.filter(f=>!slug||f.channelSlug===slug),stories:stories.filter(f=>!slug||f.channelSlug===slug),flares,deferFlares,channelSlug:slug,failed:failed||filmsFailed};}});
+ const {default:Page}=await load('app/watch/page.tsx',{AgeGateBoundary:()=>null,...watchRows,...watchFrame,
+ watchFlares:async()=>{flareCalls++;return flares;},
+ watchCatalogue:async slug=>{watchCalls.push({channelSlug:slug});return {films:films.filter(f=>!slug||f.channelSlug===slug),stories:stories.filter(f=>!slug||f.channelSlug===slug),flares:deferFlares?[]:flares,deferFlares,channelSlug:slug,failed:failed||filmsFailed};}});
  return renderToStaticMarkup(await Page({searchParams:Promise.resolve(query?{channel:query}:{})}));
 }
 const visible=html=>html.replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ');
 const pof={slug:'pof-usa',name:'POF USA'};
 const pofFilm={...listedFilm,id:'pof_film',title:'POF approved film',channelSlug:'pof-usa',channelName:'POF USA'};
 const stories=[{...listedFilm,id:'hardy_story',title:'Hardy story',shortForm:true},{...pofFilm,id:'pof_story',title:'POF story',shortForm:true}];
+// Watch is the approved frame 82:13101 (desktop): 3 Films, 5 Stories and 4 Flares tiles.
+const tileCount=12;
 test('Watch empty catalogue keeps Figma Films|Stories|Flares placecards (not hide-empty stubs)',async()=>{
  const html=await watch([]);
- assert.match(html,/<h1>Watch<\/h1>/);assert.match(html,/aria-label="Watch formats"/);
- assert.equal((html.match(/class="wxSection"/g)||[]).length,4);
- assert.match(html,/aria-label="Films"/);assert.match(html,/aria-label="Stories"/);assert.match(html,/aria-label="Flares"/);
- assert.match(html,/data-placecards="true"/);assert.match(html,/data-placecard="true"/);
- assert.doesNotMatch(html,/16:9 · 1920×1080|9:16 · 1080×1920|4:5 · 1080×1350/);
- assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,6);
- assert.equal((html.match(/class="wxMedia wxMedia-story"/g)||[]).length,5);
- assert.equal((html.match(/class="wxMedia wxMedia-flare"/g)||[]).length,4);
- assert.doesNotMatch(html,/wxBadge-video|wxBadge-image|>IMAGE<|>Title<|>Label</);
- assert.equal((html.match(/data-placeholder-kind="(?:film|story|flare)"/g)||[]).length,15,'every empty slot carries its labelled placeholder kind');
- assert.match(html,/aria-label="Continue watching"/);
- assert.doesNotMatch(html,/wxBars|Carbon Hunter|<video/);
+ assert.match(html,/<h1[^>]*>(?:<span[^>]*>)?Watch</);
+ for(const tab of ['films','stories','flares'])assert.match(html,new RegExp(`href="/watch\\?tab=${tab}#watch-${tab}"`));
+ assert.equal((html.match(/data-placecard="true"/g)||[]).length,tileCount,'every empty slot keeps its frame placeholder');
+ assert.doesNotMatch(html,/wxBars|Carbon Hunter|<video|>Retry</);
 });
 test('Watch combines reviewed brands and creators into separate format rows',async()=>{
  const html=await watch([channel,pof],undefined,false,{films:[pofFilm,listedFilm],stories});
- assert.match(html,/POF approved film/);assert.match(html,/Approved landscape film/);
- assert.equal((html.match(/class="wxSection"/g)||[]).length,4);
- assert.equal((html.match(/class="wxMedia wxMedia-film"/g)||[]).length,5);
- assert.equal((html.match(/class="wxMedia wxMedia-story"/g)||[]).length,2);
- assert.equal((html.match(/class="wxMedia wxMedia-flare"/g)||[]).length,4);
- assert.match(html,/data-placecards="true"/);
+ assert.match(html,/POF approved film/);assert.match(html,/Approved landscape film/);assert.match(html,/Hardy story/);
+ assert.match(html,/href="\/watch\/films\/pof_film"/);assert.match(html,/href="\/watch\/films\/hardy_story"/);
+ assert.equal((html.match(/data-placecard="true"/g)||[]).length,tileCount-4);
  assert.doesNotMatch(html,/wxBars|wxMark|Carbon Hunter/);
 });
 test('Watch failed catalogue keeps Figma placecards with channel More links and no lime Retry',async()=>{
  const html=await watch([],'hardy-rifles',true);
  assert.doesNotMatch(html,/>Retry</);
  assert.doesNotMatch(html,/Carbon Hunter/);
- assert.equal((html.match(/class="wxSection"/g)||[]).length,4);
- assert.match(html,/data-placecards="true"/);
+ assert.equal((html.match(/data-placecard="true"/g)||[]).length,tileCount);
  assert.match(html,/href="\/watch\?channel=hardy-rifles&amp;tab=films#watch-films"/);
 });
-test('Watch SSR constructs two rows and only an empty viewport anchor for the deferred third row',async()=>{
- const html=await watch([channel],undefined,false,{films:[listedFilm],stories,deferFlares:true});
- assert.equal((html.match(/class="wxSection"/g)||[]).length,3);
- assert.match(html,/<div id="watch-flares" class="wxDeferredRow"><\/div>/);
- assert.doesNotMatch(html,/wxMedia-flare|aria-label="Flares"|\/api\/v1\/watch\/flares|brand_flares/);
+test('Watch fills the Flares row from the flares source when the catalogue defers it',async()=>{
+ flareCalls=0;
+ const flare={id:'flare_1',title:'Approved flare',channelName:'POF USA',href:'/social/flares/flare_1',image:'/flare.webp',kind:'flare'};
+ const html=await watch([channel],undefined,false,{films:[listedFilm],stories,deferFlares:true,flares:[flare]});
+ assert.equal(flareCalls,1);
+ assert.match(html,/Approved flare/);assert.match(html,/href="\/social\/flares\/flare_1"/);
 });
 test('Watch filter and tiles use real approved titles and permanent links',async()=>{
  const html=await watch([channel,pof],'pof-usa',false,{films:[pofFilm,listedFilm],stories});
  assert.doesNotMatch(html,/href="\/watch\/films\/(?:hardy_story|official_film_1)"/);assert.match(html,/pof_story/);
  assert.match(html,/href="\/watch\/films\/pof_film"/);
- assert.match(html,/<strong class="wxTitle">POF approved film/);
- assert.match(html,/wxBadge-video/);assert.match(html,/▶ VIDEO/);
+ assert.match(html,/>POF approved film</);
+ assert.match(html,/▶ VIDEO/);
 });
-test('Watch Flare tiles use IMAGE badges; film and story tiles use VIDEO',async()=>{
+test('Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VIDEO',async()=>{
  const flare={id:'flare1',title:'Approved flare',channelName:'POF USA',href:'/brands/pof-usa#flare-flare1',image:'/api/v1/channels/pof-usa/flares/flare1/image?v=1',kind:'flare',responsive:true};
  const html=await watch([pof],'pof-usa',false,{films:[pofFilm],stories:[stories[1]],flares:[flare]});
- assert.match(html,/wxBadge-video/);assert.match(html,/▶ VIDEO/);
- assert.match(html,/wxBadge-image/);assert.match(html,/>IMAGE</);
- assert.match(html,/wxMedia-flare/);
+ assert.match(html,/▶ VIDEO/);assert.match(html,/>IMAGE</);
+ assert.match(html,/src="\/api\/v1\/channels\/pof-usa\/flares\/flare1\/image\?v=1"/);
 });
 test('Homepage empty database keeps every section with Figma placecard counts and the dark hero',()=>{
  const html=renderToStaticMarkup(React.createElement(HomepageView,{content:domain.defaultHomepage}));
