@@ -1,3 +1,4 @@
+import { MessagesScreen } from "./messages-screen.tsx";
 import React, {
   useCallback,
   useContext,
@@ -111,6 +112,7 @@ import { FeedbackButton } from "./native-feedback.tsx";
 import { NativeAccess } from "./native-access.ts";
 import { isCourseId } from "./academy-identifiers.ts";
 import { NativeFlareComposer } from "./flare-composer.tsx";
+import { NativeStoryComposer } from "./story-composer.tsx";
 
 import { InviteLinks } from "./invite-links.tsx";
 
@@ -140,6 +142,8 @@ type Routes = {
   SocialDiscover: { mode?: "discover" | "following" | "followers" } | undefined;
   SocialNotifications: undefined;
   SocialStory: { id: string };
+  SocialStoryCreate: undefined;
+  SocialMessages: { peerId?: string; flareId?: string } | undefined;
 };
 type Props = NativeStackScreenProps<Routes>;
 type Api = ReturnType<typeof createTransport>;
@@ -271,6 +275,8 @@ function PhoneApp({
                   "SocialDiscover",
                   "SocialNotifications",
                   "SocialStory",
+                  "SocialStoryCreate",
+                  "SocialMessages",
                 ] as const
               ).map((name) => (
                 <Stack.Screen key={name} name={name}>
@@ -395,6 +401,8 @@ function Page({
               : route.name;
   const social = route.name.startsWith("Social");
   const socialNavigation = {
+    createStory: () => navigation.navigate("SocialStoryCreate"),
+    messages: (peerId?: string, flareId?: string) => flareId ? navigation.push("SocialMessages", { peerId, flareId }) : navigation.navigate("SocialMessages", { peerId, flareId }),
     feed: () => navigation.navigate("SocialFeed"),
     bunker: () => navigation.navigate("SocialBunker"),
     create: () => navigation.navigate("SocialCreate"),
@@ -643,6 +651,7 @@ function Page({
           {route.name === "SocialNotifications" && (
             <SocialNotificationsScreen api={api} navigate={socialNavigation} />
           )}
+          {route.name === "SocialMessages" && <MessagesScreen key={(route.params as Routes["SocialMessages"])?.peerId ?? "inbox"} api={api} width={width-40} peerId={(route.params as Routes["SocialMessages"])?.peerId} sharedFlareId={(route.params as Routes["SocialMessages"])?.flareId} open={socialNavigation.messages} profile={socialNavigation.profile} flare={socialNavigation.flare}/>}
           {route.name === "SocialStory" && (
             <SocialStoryScreen
               key={(route.params as Routes["SocialStory"]).id}
@@ -650,6 +659,7 @@ function Page({
               id={(route.params as Routes["SocialStory"]).id}
             />
           )}
+          {route.name === "SocialStoryCreate" && <NativeStoryComposer api={api} width={width-40} cancel={socialNavigation.feed} done={id => navigation.replace("SocialStory", { id })}/>}
           {route.name === "SocialCreate" && (
             <NativeFlareComposer
               key={(route.params as Routes["SocialCreate"])?.draftId ?? "new"}

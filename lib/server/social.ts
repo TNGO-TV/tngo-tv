@@ -29,7 +29,9 @@ export const visibleProfile = `p.status='active' AND (p.id=(SELECT id FROM viewe
 export const visibleFlare = `${visibleProfile} AND f.status='published' AND (f.visibility='public' OR f.profile_id=(SELECT id FROM viewer) OR EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=f.profile_id))`;
 export async function socialProfile(viewer: string, target: string) {
     const p = await getD1().prepare(`WITH viewer AS(SELECT ? id) SELECT p.id,p.name,p.bio,p.type,p.verified,p.channel_id,p.privacy,p.status,p.onboarded,p.interests_json,c.slug channel_slug,
- EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id) following
+ EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id) following,
+ (EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id)
+  AND EXISTS(SELECT 1 FROM social_follows WHERE following_id=(SELECT id FROM viewer) AND follower_id=p.id)) mutual
  FROM social_profiles p LEFT JOIN channels c ON c.id=p.channel_id AND c.organization_id='org_tngo'
  WHERE p.id=? AND ${visibleProfile}`).bind(viewer, target).first<SocialProfile & {
         following: number;

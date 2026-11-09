@@ -36,7 +36,13 @@ export async function socialExport(viewer:string){
  for(const table of ['social_flares','social_comments','social_reactions','social_flips','social_bunker','social_notifications','social_story_views','social_story_reactions']){data[table]=(await db.prepare(`SELECT * FROM ${table} WHERE profile_id=?`).bind(viewer).all()).results??[];}
  data.warnings=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_warnings'").first()?(await db.prepare('SELECT id,message,created_at,acknowledged_at FROM social_warnings WHERE profile_id=?').bind(viewer).all()).results??[]:[];
  data.images=(await db.prepare('SELECT id,flare_id,alt,position,width,height,created_at FROM social_images WHERE profile_id=?').bind(viewer).all()).results??[];data.stories=(await db.prepare('SELECT id,caption,visibility,status,duration,created_at,published_at,expires_at FROM social_stories WHERE profile_id=?').bind(viewer).all()).results??[];
- data.follows=(await db.prepare('SELECT follower_id,following_id,created_at FROM social_follows WHERE follower_id=? OR following_id=?').bind(viewer,viewer).all()).results??[];data.blocks=(await db.prepare('SELECT blocked_id,created_at FROM social_blocks WHERE blocker_id=?').bind(viewer).all()).results??[];data.reports=(await db.prepare('SELECT target_type,target_id,reason,details,status,created_at FROM social_reports WHERE reporter_id=?').bind(viewer).all()).results??[];return data;
+ data.follows=(await db.prepare('SELECT follower_id,following_id,created_at FROM social_follows WHERE follower_id=? OR following_id=?').bind(viewer,viewer).all()).results??[];data.blocks=(await db.prepare('SELECT blocked_id,created_at FROM social_blocks WHERE blocker_id=?').bind(viewer).all()).results??[];data.reports=(await db.prepare('SELECT target_type,target_id,reason,details,status,created_at FROM social_reports WHERE reporter_id=?').bind(viewer).all()).results??[];
+ if(await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_messages'").first()){
+  data.messages=(await db.prepare('SELECT m.id,m.sender_id,m.body,m.flare_id,m.status,m.created_at FROM social_messages m JOIN social_conversations c ON c.id=m.conversation_id WHERE ? IN(c.first_profile_id,c.second_profile_id) ORDER BY m.sequence').bind(viewer).all()).results??[];
+  data.messageReads=(await db.prepare('SELECT conversation_id,through_sequence,muted FROM social_message_reads WHERE profile_id=?').bind(viewer).all()).results??[];
+  data.messageReports=(await db.prepare('SELECT message_id,reason,details,status,created_at FROM social_message_reports WHERE reporter_id=?').bind(viewer).all()).results??[];
+ }
+ return data;
 }
 export async function handleSocialCommunity(request:Request,path:string[]){
  const [area,target,operation]=path,write=request.method!=='GET',url=new URL(request.url);
@@ -56,7 +62,7 @@ export async function handleSocialCommunity(request:Request,path:string[]){
    }
    if(!write&&target)return {story:await describeSocialStory(viewer.id,opaqueId(target))};
    if(write&&target&&operation==='play')return {story:await playSocialStory(viewer.id,opaqueId(target))};
-   if(write&&!target)return createStory(viewer.id,await boundedBody(request,20*1024*1024),url.origin);
+   if(write&&!target)return createStory(viewer.id,await boundedBody(request,20*1024*1024),url.origin,request.headers.get('idempotency-key')??undefined);
    if(write&&target&&operation==='publish')return publishStory(viewer.id,opaqueId(target),await socialJson(request));
    if(write&&target&&operation==='reaction'){const story=await visibleSocialStory(viewer.id,opaqueId(target));await socialLimit(viewer.id,'reaction',120);const input=await socialJson(request),kind=String(input.action);if(!['hit','miss','flip','bunker'].includes(kind))throw new SocialError('INVALID_REACTION');const stmts=[];if(input.on===true){if(kind==='hit'||kind==='miss')stmts.push(db.prepare('DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?').bind(target,viewer.id,kind==='hit'?'miss':'hit'));stmts.push(db.prepare('INSERT INTO social_story_reactions(story_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING').bind(target,viewer.id,kind,now()));}else stmts.push(db.prepare('DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?').bind(target,viewer.id,kind));const results=await db.batch(stmts);if(input.on===true&&kind!=='bunker'&&results[results.length-1].meta.changes===1)await notify(story.profile_id,viewer.id,kind,target,'story');return {ok:true};}
   }

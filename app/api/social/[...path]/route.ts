@@ -9,6 +9,7 @@ import { requireStudioOwner } from '../../../../lib/server/studio';
 import { boundedBody, socialJson, socialReply } from '../../../../lib/server/social-http';
 import { blockProfile, currentSocialProfile, discoverProfiles, followProfile, getSocialFlare, id, listSocialFlares, now, reactToFlare, reportSocial, saveSocialFlare, saveSocialProfile, socialLimit, socialProfile, socialUser, SocialError } from '../../../../lib/server/social';
 import { opaqueId, sanitiseFlareWebp } from '../../../../lib/domain/social';
+import { messageInbox, messageHistory, sendSocialMessage, updateMessageRead, reportSocialMessage } from '../../../../lib/server/social-messages';
 type Context = {
     params: Promise<{
         path: string[];
@@ -66,6 +67,16 @@ async function route(request: Request, context: Context): Promise<Response> {
         if (area === 'me' && request.method === 'POST')
             return { profile: await saveSocialProfile(request, await socialJson(request)) };
         const viewer = await currentSocialProfile(request);
+        if (area === 'messages') {
+            if (request.method === 'GET' && path.length === 1) return messageInbox(viewer.id);
+            if (request.method === 'GET' && path.length === 2) return messageHistory(viewer.id, opaqueId(target), url.searchParams.get('before') ?? undefined);
+            if (request.method === 'POST' && target && path.length <= 3) {
+                const input = await socialJson(request, 16384), peer = opaqueId(target);
+                if (!operation) return sendSocialMessage(viewer.id, peer, input);
+                if (operation === 'read' || operation === 'mute') return updateMessageRead(viewer.id, peer, input, operation === 'mute');
+            }
+            throw new SocialError('NOT_FOUND', 404);
+        }
         if (area === 'warnings' && request.method === 'GET' && !target) return socialWarnings(viewer.id);
         if (area === 'warnings' && request.method === 'POST' && target) return acknowledgeSocialWarning(viewer.id, target);
         if (area === 'feed' && request.method === 'GET')
@@ -121,7 +132,7 @@ async function route(request: Request, context: Context): Promise<Response> {
             }
             return { image: { id: imageId, width: clean.width, height: clean.height, alt: '', position: 0 } };
         }
-        if (area === 'reports' && request.method === 'POST'){const input=await socialJson(request);return ['story','comment'].includes(String(input.targetType))?communityReport(viewer.id,input):reportSocial(viewer.id,input);}
+        if (area === 'reports' && request.method === 'POST'){const input=await socialJson(request);if(input.targetType==='message')return reportSocialMessage(viewer.id,input);return ['story','comment'].includes(String(input.targetType))?communityReport(viewer.id,input):reportSocial(viewer.id,input);}
         throw new SocialError('NOT_FOUND', 404);
     });
 }

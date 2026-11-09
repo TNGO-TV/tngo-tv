@@ -67,7 +67,7 @@ export function UnavailableSignIn() {
     onEmail={() => {}} onCode={() => {}} onSubmit={() => {}} onResend={() => {}} />;
 }
 
-/** Clerk's email-code flow, using only the configured development instance. */
+/** Clerk's email-code flow, using the configured website instance. */
 export function EmailSignIn({ onDone }: { onDone: () => void }) {
   const { signIn } = useSignIn();
   const [email, setEmail] = useState("");

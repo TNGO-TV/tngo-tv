@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from "react";
 export function AppLifecycle() {
+  const pathname = usePathname();
   const [updateReady, setUpdateReady] = useState(false);
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
@@ -38,6 +40,7 @@ export function AppLifecycle() {
       removers.forEach((remove) => remove());
     };
   }, []);
+  if (pathname === '/social' || pathname?.startsWith('/social/')) return null;
   return (
     <aside aria-label="TNGO app" className="siteFooterHelp">
       <Link href="/install">Install TNGO TV / app help</Link>

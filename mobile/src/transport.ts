@@ -165,8 +165,9 @@ export function createTransport(
         (options.body instanceof FormData &&
           (path !== "/api/feedback" || options.auth === "optional")) ||
         (options.body instanceof Uint8Array &&
-          (path !== "/api/social/images" ||
-            options.body.byteLength > 12 * 1024 * 1024 ||
+          ((!['/api/social/images', '/api/social/stories'].includes(path)) ||
+            options.body.byteLength === 0 ||
+            options.body.byteLength > (path === '/api/social/stories' ? 20 : 12) * 1024 * 1024 ||
             options.auth === "optional")) ||
         path.includes("..") ||
         path.includes("//")
@@ -178,7 +179,7 @@ export function createTransport(
       const abort = () => controller.abort();
       options.signal?.addEventListener("abort", abort, { once: true });
       if (options.signal?.aborted) controller.abort();
-      const timer = setTimeout(abort, 15000);
+      const timer = setTimeout(abort, path === '/api/social/stories' && options.body instanceof Uint8Array ? 60000 : 15000);
       try {
         const bearer = await token();
         if (current !== generation || controller.signal.aborted)
@@ -210,7 +211,7 @@ export function createTransport(
                     : {
                         "Content-Type":
                           options.body instanceof Uint8Array
-                            ? "image/webp"
+                            ? path === '/api/social/stories' ? new TextDecoder().decode(options.body.subarray(4, 8)) === 'ftyp' ? 'video/mp4' : 'video/webm' : "image/webp"
                             : "application/json",
                       }),
                   "Idempotency-Key": options.idempotencyKey!,

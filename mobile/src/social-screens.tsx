@@ -58,6 +58,8 @@ import {
 } from "./social-data.ts";
 
 type Navigate = {
+  createStory: () => void;
+  messages: (peerId?: string, flareId?: string) => void;
   flare: (id: string) => void;
   profile: (id: string) => void;
   create: () => void;
@@ -375,7 +377,7 @@ export function ReportButton({
   id,
 }: {
   api: SocialApi;
-  type: "flare" | "profile" | "comment";
+  type: "flare" | "profile" | "comment" | "message";
   id: string;
 }) {
   const [visible, setVisible] = useState(false),
@@ -588,6 +590,7 @@ export function FlareCard({
               disabled={mutation.blocked}
               onPress={() => void react("flip", !flare.flipped)}
             />
+            <Action label="Send in a message" secondary onPress={() => { setFlip(false);navigate.messages(undefined, flare.id); }}/>
             <Action
               label="Share"
               secondary
@@ -794,6 +797,7 @@ export function SocialFeedScreen({
           {bunker ? "Bunker" : "Feed"}
         </Copy>
         <Action label="New Flare" small onPress={navigate.create} />
+        <Action label="New Story" small raised onPress={navigate.createStory} />
       </View>
       {!bunker && (
         <View style={{ flexDirection: "row", gap: 24 }}>
@@ -1494,6 +1498,7 @@ export function SocialProfileScreen({
                         })
                       }
                     />
+                    <Action label="Message" secondary small disabled={!p.mutual} onPress={() => navigate.messages(p.id)}/>
                     <Action
                       label="Block"
                       secondary
@@ -1530,6 +1535,7 @@ export function SocialProfileScreen({
                       small
                       onPress={() => navigate.website("/account/settings")}
                     />
+                    <Action label="Messages" secondary small onPress={() => navigate.messages()}/>
                     <Action
                       label="Bunker"
                       secondary

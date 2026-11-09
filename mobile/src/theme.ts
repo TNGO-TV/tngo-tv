@@ -9,6 +9,8 @@ export const colors = {
   text: "#F4F5EF",
   muted: "#A5ADA5",
   border: "#303630",
+  placeholder: "#2A2E2B",
+  subdued: "#707A72",
 };
 
 export const styles = StyleSheet.create({

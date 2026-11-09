@@ -1,4 +1,4 @@
-/** Clerk sessions use the designated test instance and the phone secure store. */
+/** Clerk sessions use the website's configured instance and the phone secure store. */
 import { ClerkProvider, useSSO } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import type { ReactNode } from "react";
@@ -17,7 +17,7 @@ export function usePreparedBrowserSignIn() {
     // Call only for a provider verified enabled in the designated instance.
     const result = await startSSOFlow({
       strategy,
-      redirectUrl: "tngo-preview://sso-callback",
+      redirectUrl: "tngo://sso-callback",
     });
     if (result.createdSessionId && result.setActive) {
       await result.setActive({ session: result.createdSessionId });

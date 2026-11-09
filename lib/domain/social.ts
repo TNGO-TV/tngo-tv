@@ -11,6 +11,7 @@ export type SocialProfile = {
     channel_slug?: string;
     status: string;
     onboarded: number;
+    mutual?: number;
     interests_json: string;
 };
 export type SocialImage = {

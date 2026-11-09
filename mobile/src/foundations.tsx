@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { colors } from "./theme.ts";
 import { matchesPublishedShape } from "./public-content.ts";
+import { mediaPlaceholder, type MediaPlaceholderKind } from '../../lib/domain/media-placeholders.ts';
 
 // 00 Foundations 60:2; dark values mirror app/globals.css, light values are its Figma mode.
 export const palette = {
@@ -89,6 +90,7 @@ export function Action({
   secondary = false,
   raised = false,
   disabled = false,
+  dimDisabled = true,
   small = false,
   mode = "dark",
   testID,
@@ -99,6 +101,7 @@ export function Action({
   secondary?: boolean;
   raised?: boolean;
   disabled?: boolean;
+  dimDisabled?: boolean;
   small?: boolean;
   mode?: Mode;
 }) {
@@ -124,7 +127,7 @@ export function Action({
             : colors.accent,
         borderWidth: secondary && !raised ? 1.5 : 0,
         borderColor: palette[mode].border,
-        opacity: disabled ? 0.5 : 1,
+        opacity: disabled && dimDisabled ? 0.5 : 1,
       }}
     >
       <Copy
@@ -213,6 +216,10 @@ export function EmptyMedia({
       <Mark />
     </View>
   );
+}
+export function SlotMedia({ width, kind, rounded = true }: { width: number; kind: MediaPlaceholderKind; rounded?: boolean }) {
+  const slot = mediaPlaceholder(kind), [w, h] = slot.aspect.split('/').map(Number);
+  return <View testID="empty-media" accessible accessibilityLabel={slot.label} style={{ width, height: width * h / w, borderRadius: rounded ? 10 : 0, backgroundColor: colors.placeholder, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}><Copy kind="small" style={{ color: colors.subdued }}>{slot.label}</Copy>{kind === 'story' && <View style={{ position: 'absolute', top: 10, left: 10, borderRadius: 999, backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 5 }}><Copy kind="label" mode="light">▶ VIDEO</Copy></View>}</View>;
 }
 const icons = {
   Play: require("../assets/foundations/play.png"),

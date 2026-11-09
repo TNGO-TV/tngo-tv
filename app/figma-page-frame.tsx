@@ -20,6 +20,9 @@ export function FigmaPageFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const width = useSyncExternalStore(subscribeViewport, viewportWidth, () => 1440 as const);
   const frame = pageFrameForPath(pathname);
+  // Social supplies its own Foundations layout and responsive navigation.
+  // The generic page form rules otherwise override its 20px gutter and 36px buttons.
+  if (pathname === '/social' || pathname?.startsWith('/social/')) return children;
   if (!frame || exactRoutes.has(frame.route) || exactRoutes.has(pathname ?? "")) return children;
   const suppliedHeader = frame.route.startsWith("/academy") || ["/brand-channel-guide", "/brands/[slug]/library", "/creators/onboarding", "/enquire", "/invite", "/invite/accept", "/news/[slug]", "/social/[[...path]]", "/watch/films/[itemId]", "/watch/short-form", "/account/billing", "/account/community", "/account/templates"].includes(frame.route);
   const suppliedBottom = ["/brands/[slug]/library", "/creators/onboarding", "/invite", "/invite/accept", "/news/[slug]", "/social/[[...path]]", "/watch/films/[itemId]", "/watch/short-form"].includes(frame.route);

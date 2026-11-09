@@ -16,6 +16,7 @@ export type SocialProfile = {
   type: "viewer" | "brand" | "creator" | "instructor";
   verified: boolean;
   following: boolean;
+  mutual?: boolean;
   channelSlug: string | null;
 };
 export type SocialFlare = {
@@ -91,6 +92,7 @@ export function parseSocialProfile(value: unknown): SocialProfile {
     type: p.type as SocialProfile["type"],
     verified: flag(p.verified),
     following: flag(p.following ?? 0),
+    ...(p.mutual === undefined ? {} : { mutual: flag(p.mutual) }),
     channelSlug: /^[a-z0-9-]{1,160}$/.test(text(p.channel_slug))
       ? text(p.channel_slug)
       : null,
@@ -327,6 +329,7 @@ export function socialPathAllowed(
   }
   if (
     url.origin !== "https://native.invalid" ||
+    url.pathname !== path.split("?")[0] ||
     url.hash ||
     /[\\\s]/.test(path)
   )
@@ -340,6 +343,10 @@ export function socialPathAllowed(
   if (target !== undefined && !opaque.test(target)) return false;
   const keys = [...url.searchParams.keys()];
   if (new Set(keys).size !== keys.length) return false;
+  if (area === "messages") {
+    if (write) return method === "POST" && !!target && keys.length === 0 && (!action || ["read", "mute"].includes(action));
+    return !action && keys.every(key => key === "before") && (!url.searchParams.has("before") || (!!target && /^[1-9][0-9]*$/.test(url.searchParams.get("before")!) && Number.isSafeInteger(Number(url.searchParams.get("before")))));
+  }
   if (write) {
     if (method !== "POST" || keys.length) return false;
     if (!target)
@@ -350,12 +357,13 @@ export function socialPathAllowed(
         "reports",
         "comments",
         "notifications",
+        "stories",
       ].includes(area);
     return (
       (area === "profiles" && ["follow", "block"].includes(action)) ||
       (area === "flares" && action === "reaction") ||
       (area === "comments" && ["delete", "reaction"].includes(action)) ||
-      (area === "stories" && action === "play")
+      (area === "stories" && ["play", "status", "publish"].includes(action))
     );
   }
   if (action) {
