@@ -4,7 +4,7 @@ import { AcademyLearnerInputError } from './academy-learner';
 
 export const academyFailure = (message = 'Course access required.', status = 404): never => { throw new AcademyLearnerInputError('ACADEMY_UNAVAILABLE', message, status); };
 export type D1Lesson = { id: string; course_id: string; section_id: string | null; title: string; description: string; kind: string; is_free: number; is_intro: number; sequence: number; duration_seconds: number; mux_playback_id: string | null; mux_asset_id: string | null; file_key: string | null; body: string; status: string; h5p_enabled?: number; h5p_publication_id?: string | null };
-export type D1Course = { id: string; organization_id: string; channel_id: string; instructor_user_id: string; instructor_name: string; slug: string; title: string; summary: string; description: string; level: string; price_minor: number; currency: string; status: string; first_lesson_free: number; free_requires_signin: number; cover_key: string | null };
+export type D1Course = { id: string; organization_id: string; channel_id: string; instructor_user_id: string; instructor_name: string; slug: string; title: string; summary: string; description: string; level: string; price_minor: number; currency: string; status: string; first_lesson_free: number; free_requires_signin: number; cover_key: string | null; version: number };
 export type D1Enrolment = { id: string; course_id: string; account_user_id: string; status: 'active'|'completed'|'revoked'; enrolled_at: string; completed_at: string|null };
 const realTitle = (title: string) => Boolean(title.trim()) && !/\b(test|demo|example|sample|fixture|lorem|dummy|fake)\b/i.test(title);
 export async function rawCourse(id: string) {

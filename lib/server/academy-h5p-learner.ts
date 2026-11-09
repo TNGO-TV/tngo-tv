@@ -58,5 +58,7 @@ export async function submitH5pAnswers(bucket: R2Bucket, courseId: string, lesso
       .bind(lessonId, publication.id, enrollmentId, userId).run();
     await completeD1Course(enrollmentId, courseId);
   }
-  return { ...result, passed, publicationId: publication.id };
+  const used = await db.prepare('SELECT COUNT(*) AS n FROM quiz_attempts WHERE quiz_id=? AND enrolment_id=?').bind(quiz.id, enrollmentId).first<{ n: number }>();
+  // The learner's result panel shows the reviewed pass mark and the attempts still allowed.
+  return { ...result, passed, publicationId: publication.id, passMark: snapshot.policy.passMark, attemptsRemaining: Math.max(0, snapshot.policy.maxAttempts - Number(used?.n ?? 0)) };
 }

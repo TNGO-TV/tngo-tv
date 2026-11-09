@@ -29,9 +29,10 @@ async function actor(name) {
   context.on('page', page => page.on('pageerror', error => report.errors.push(error.message)));
   return context;
 }
-async function studio(context) {
+async function studio(context, lesson = 'slides') {
   const page = await context.newPage();
-  await page.goto(origin + '/course-studio?course=course', { waitUntil: 'domcontentloaded' });
+  // ?lesson= opens the lesson in Course Studio's lesson editor frame.
+  await page.goto(origin + '/course-studio?course=course&lesson=' + lesson, { waitUntil: 'domcontentloaded' });
   const host = page.frameLocator('iframe[title="TNGO lesson editor"]');
   const inner = host.frameLocator('iframe.h5p-editor-iframe');
   await inner.getByText('Slide 1 of 1', { exact: true }).waitFor();
@@ -88,8 +89,10 @@ try {
   await first.inner.locator('[contenteditable=true]:visible').first().fill('Question');
   await action(first, 'Save lesson', 'save');
   await action(first, 'Submit for review', 'submit');
-  const owner = await actor('owner'), review = await studio(owner);
+  const owner = await actor('owner');
   for (const title of ['Slides', 'Quiz']) {
+    // Each pending review is shown with its lesson in the lesson editor.
+    const review = await studio(owner, title.toLowerCase());
     const panel = review.page.locator('section.osPanel').filter({ has: review.page.locator(`iframe[title="Review ${title}"]`) });
     const [response] = await Promise.all([review.page.waitForResponse(response => response.url().endsWith('/review') && response.request().method() === 'POST'), panel.getByRole('button', { name: 'Approve reviewed lesson', exact: true }).click()]);
     assert.equal(response.status(), 200, await response.text());
@@ -105,13 +108,13 @@ try {
   await questions.getByRole('button', { name: /^Check the answers/ }).click();
   const [grade] = await Promise.all([quiz.page.waitForResponse(response => response.url().endsWith('/results') && response.request().method() === 'POST'), questions.getByRole('button', { name: /Finish/i }).click()]);
   assert.equal(grade.status(), 200);assert.equal((await grade.json()).score, 100);
-  await quiz.page.waitForFunction(() => document.querySelector('progress[aria-label="Course progress"]')?.value === 50);
+  await quiz.page.waitForFunction(() => document.querySelector('[role=progressbar][aria-label="Course progress"]')?.getAttribute('aria-valuenow') === '50');
   await quiz.page.screenshot({ path: resolve(output, 'quiz-passed.png'), fullPage: true });
   await quiz.context.close();
   const slides = await learner('slides');
-  const [completion] = await Promise.all([slides.page.waitForResponse(response => response.url().endsWith('/results') && response.request().method() === 'POST'), slides.host.getByRole('button', { name: 'Complete lesson', exact: true }).click()]);
+  const [completion] = await Promise.all([slides.page.waitForResponse(response => response.url().endsWith('/results') && response.request().method() === 'POST'), slides.page.getByRole('button', { name: 'Complete lesson', exact: true }).click()]);
   assert.equal(completion.status(), 200);assert.equal((await completion.json()).score, 100);
-  await slides.page.waitForFunction(() => document.querySelector('progress[aria-label="Course progress"]')?.value === 100);
+  await slides.page.waitForFunction(() => document.querySelector('[role=progressbar][aria-label="Course progress"]')?.getAttribute('aria-valuenow') === '100');
   await slides.page.screenshot({ path: resolve(output, 'slides-completed.png'), fullPage: true });
   await slides.context.close();
 
@@ -125,8 +128,9 @@ try {
   await native.getByRole('radio', { name: /False$/ }).click();
   await native.getByRole('button', { name: /^Check the answers/ }).click();
   await native.getByRole('button', { name: /Finish/i }).click();
-  await retry.host.getByRole('button', { name: 'Retry saving result', exact: true }).waitFor();
-  const [retried] = await Promise.all([retry.page.waitForResponse(response => response.url().endsWith('/results') && response.request().method() === 'POST'), retry.host.getByRole('button', { name: 'Retry saving result', exact: true }).click()]);
+  // The host page draws the save-retry frame and sends the player its retry command.
+  await retry.page.getByRole('button', { name: 'Retry saving result', exact: true }).waitFor();
+  const [retried] = await Promise.all([retry.page.waitForResponse(response => response.url().endsWith('/results') && response.request().method() === 'POST'), retry.page.getByRole('button', { name: 'Retry saving result', exact: true }).click()]);
   assert.equal(retried.status(), 200);assert.equal((await retried.json()).score, 0);
   assert.equal(submissions.length, 2);assert.deepEqual(submissions[0], submissions[1]);
   const attempts = withDb(db => db.prepare('SELECT q.lesson_id,a.score,a.passed,a.h5p_submission_id FROM quiz_attempts a JOIN quizzes q ON q.id=a.quiz_id ORDER BY a.created_at,a.id').all());

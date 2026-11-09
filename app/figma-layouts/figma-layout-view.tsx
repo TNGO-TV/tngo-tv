@@ -44,6 +44,22 @@ export type NodeBinding = {
   select?: { name: string; label: string; value?: string; options: Array<{ value: string; label: string }>; keep?: Record<string, string> };
   heading?: "h1" | "h2" | "h3";
   label?: string;
+  /** A list drawn over the node's box: each item is a copy of a template node from this frame,
+   * stacked in a scrolling column at the frame's own spacing, with its own bindings (keyed by
+   * the template's node ids). The frame's children keep their geometry but are hidden; copies
+   * carry no data-figma-node, so any number of records fits the approved composition. */
+  list?: Array<{ key: string; template: string; bindings?: Record<string, NodeBinding> }>;
+  /** Live content drawn over this node by the page (FigmaLayoutView `overlay`): the frame's
+   * children keep their geometry but are hidden, and no placeholder card is drawn. */
+  covered?: boolean;
+  /** A progress track: the frame's fill keeps its geometry but is hidden, and a fill of the
+   * same paint is drawn at the record's value (0–100). */
+  meter?: { value: number; label: string };
+  /** A switch drawn by the frame (e.g. "Toggle"): its knob keeps its geometry but is hidden, and
+   * the switch shows the record's on/off state. */
+  switch?: boolean;
+  /** Visible "pressed" state for tabs and toggles. */
+  pressed?: boolean;
 };
 export type DeviceBindings = Partial<Record<Device, Record<string, NodeBinding>>>;
 
@@ -128,12 +144,14 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     return "image";
   };
   const label = (node: LayoutNode): string | undefined => node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
-  function render(node: LayoutNode, insideLink: boolean, concealed = false): ReactNode {
+  function render(node: LayoutNode, insideLink: boolean, concealed = false, copy?: Record<string, NodeBinding>, copyRoot = false): ReactNode {
     if (!node.visible || !node.box) return null;
     const style = layout.styles[node.style];
-    const parent = node.parent ? byId.get(node.parent) : undefined;
-    const binding = bindings[node.id] ?? {};
+    const parent = node.parent && !copyRoot ? byId.get(node.parent) : undefined;
+    const scope = copy ?? bindings;
+    const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
+    if (copyRoot) Object.assign(css, { flex: "none", marginLeft: grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) });
     // Placeholder chips under published media keep their frame geometry but are not shown.
     if (concealed) css.visibility = "hidden";
     // A vector's own paint is drawn by its exported SVG.
@@ -148,27 +166,54 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     if (binding.scroller) Object.assign(css, { overflowX: "auto", overflowY: "hidden", scrollSnapType: "x mandatory", scrollbarWidth: "none", overscrollBehaviorX: "contain" });
     if (binding.snap) css.scrollSnapAlign = "start";
     const baseName = node.name.split(" · ")[0];
-    const isMedia = Boolean(binding.placeholder) || (!isText && (["Media", "Media slot", "Placeholder"].includes(baseName) || (children.get(node.id) ?? []).some(child => child.name === "Slot type" || child.name === "Size label")));
+    const isMedia = !binding.covered && (Boolean(binding.placeholder) || (!isText && (["Media", "Media slot", "Placeholder"].includes(baseName) || (children.get(node.id) ?? []).some(child => child.name === "Slot type" || child.name === "Size label"))));
     let content: ReactNode;
     if (isText) {
       const value = binding.text ?? node.text ?? "";
       const lineHeight = lineHeightPx(style);
       const singleLine = node.box[3] < lineHeight * 1.5;
-      if (binding.text !== undefined || style.textTruncation === "ENDING") { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
+      // A hugging text layer keeps its frame box; a longer record grows away from the side it is
+      // anchored to (the nearer edge of its parent) instead of being cut off.
+      const hugging = binding.text !== undefined && style.textAutoResize === "WIDTH_AND_HEIGHT" && style.textTruncation !== "ENDING" && node.box[3] < lineHeightPx(style) * 1.5;
+      const anchoredRight = hugging && parent?.box && node.box[0] + node.box[2] / 2 > parent.box[0] + parent.box[2] / 2 && style.textAlignHorizontal !== "CENTER";
+      // It may grow only up to the next layer beside it on that side (or its parent's edge).
+      const room = (() => {
+        if (!hugging || !parent?.box) return undefined;
+        const [x, y, w, h] = node.box;
+        const beside = (children.get(parent.id) ?? []).filter(other => other.id !== node.id && other.visible && other.box && other.box[1] < y + h && other.box[1] + other.box[3] > y);
+        if (anchoredRight) return x + w - Math.max(parent.box[0], ...beside.filter(other => other.box![0] + other.box![2] <= x).map(other => other.box![0] + other.box![2] + 8));
+        return Math.min(parent.box[0] + parent.box[2], ...beside.filter(other => other.box![0] >= x + w).map(other => other.box![0] - 8)) - x;
+      })();
+      if (!hugging && (binding.text !== undefined || style.textTruncation === "ENDING")) { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
       css.whiteSpace = singleLine ? "pre" : "pre-wrap";
       const fontSize = style.fontSize ?? 16;
       const baseline = Math.round(lineHeight / 2 + fontSize * (1.038 - 0.222) / 2);
       const parts: ReactNode = binding.links ? binding.links.map((part, index) => <React.Fragment key={index}>{part.href && !insideLink ? <Link prefetch={false} href={part.href}>{part.text}</Link> : part.text}</React.Fragment>)
         : node.segments && binding.text === undefined ? node.segments.map(segment => <span key={segment.start} style={{ fontSize: segment.fontSize, fontWeight: segment.fontWeight, color: paint(segment.fills[0]) }}>{value.slice(segment.start, segment.end)}</span>)
         : value;
-      content = singleLine && !binding.links ? <span className="figmaExactText" style={{ top: baseline }}>{parts}</span> : parts;
+      content = binding.element ? <div className="figmaBoundElement">{binding.element}</div>
+        : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline }}>{parts}</span> : parts;
     } else {
       content = <>
         {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
         {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
         {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} />}
-        {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || Boolean(binding.image) || Boolean(binding.element)))}
+        {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || Boolean(binding.image) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy))}
+        {binding.meter ? (() => {
+          const fill = (children.get(node.id) ?? []).find(child => child.visible && child.box);
+          const value = Math.max(0, Math.min(100, binding.meter.value));
+          return <div className="figmaBoundMeter" role="progressbar" aria-label={binding.meter.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}
+            style={{ width: `${value}%`, background: fill ? paint(layout.styles[fill.style]?.fills[0]) : undefined, borderRadius: fill ? layout.styles[fill.style]?.cornerRadius : undefined }} />;
+        })() : null}
         {binding.element ? <div className="figmaBoundElement">{binding.element}</div> : null}
+        {binding.list ? (() => {
+          const rows = (children.get(node.id) ?? []).filter(child => child.visible && child.box);
+          const top = rows[0] ? grid(rows[0].box![1]) - grid(node.box![1]) : 0;
+          const gap = rows[1] ? Math.max(0, grid(rows[1].box![1]) - grid(rows[0].box![1]) - grid(rows[0].box![3])) : 0;
+          return <div className="figmaBoundList" style={{ paddingTop: top, gap }}>
+            {binding.list.map(item => { const template = byId.get(item.template); return template ? <React.Fragment key={item.key}>{render(template, insideLink, false, item.bindings ?? {}, true)}</React.Fragment> : null; })}
+          </div>;
+        })() : null}
         {binding.select && <form className="figmaBoundForm" method="get">
           {Object.entries(binding.select.keep ?? {}).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
           <select className="figmaBoundSelect" name={binding.select.name} aria-label={binding.select.label} defaultValue={binding.select.value ?? ""} onChange={event => event.currentTarget.form?.requestSubmit()}>
@@ -185,12 +230,13 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       </>;
     }
     const props = {
-      id: binding.anchor, style: css, "data-figma-node": node.id,
+      id: binding.anchor, style: css, "data-figma-node": copy ? undefined : node.id, "aria-pressed": binding.pressed,
+      className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined, "data-on": binding.switch === undefined ? undefined : String(binding.switch),
       "data-placecard": isMedia && !binding.image ? "true" : undefined,
       "data-placeholder-kind": isMedia && !binding.image ? binding.placeholder ?? placeholderKind(node) : undefined,
       "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
     };
-    const Tag: React.ElementType = isText ? (binding.heading ?? (node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p"))
+    const Tag: React.ElementType = isText ? (binding.heading ?? (copy ? "p" : node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p"))
       : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
     if (binding.submit) return <button key={node.id} type="submit" form={binding.submit} {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled}>{content}</button>;
     if (binding.onClick) {
@@ -215,7 +261,9 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
 
 /** Renders the approved frame for the current device (phone ≤700px, TV ≥1920px, desktop
  * otherwise). At widths other than the frame's own, the composition is scaled to fit. */
-export function FigmaLayoutView({ layouts, bindings = {} }: { layouts: RouteLayouts; bindings?: DeviceBindings }) {
+/** `overlay` keeps one live element (e.g. an H5P player whose session must survive a change of
+ * state frame) mounted at a stable place, drawn over the named node of whichever frame shows. */
+export function FigmaLayoutView({ layouts, bindings = {}, overlay }: { layouts: RouteLayouts; bindings?: DeviceBindings; overlay?: { nodes: Partial<Record<Device, string>>; element: ReactNode; label?: string } }) {
   const selected = React.useSyncExternalStore(subscribe, device, () => "desktop" as Device);
   const viewport = React.useSyncExternalStore(subscribe, width, () => 1440);
   const layout = layouts[selected];
@@ -223,5 +271,10 @@ export function FigmaLayoutView({ layouts, bindings = {} }: { layouts: RouteLayo
   const zoom = viewport === frameWidth ? undefined : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
   return <main className="figmaExact" data-figma-route={layouts.route} data-figma-device={selected} style={{ zoom }}>
     <FrameView key={selected} layout={layout} selected={selected} bindings={bindings[selected] ?? {}} />
+    {overlay ? (() => {
+      const box = layout.nodes.find(node => node.id === overlay.nodes[selected])?.box?.map(grid);
+      return <div className="figmaBoundOverlay" role="region" aria-label={overlay.label} hidden={!box}
+        style={box ? { left: box[0], top: box[1], width: box[2], height: box[3] } : undefined}>{overlay.element}</div>;
+    })() : null}
   </main>;
 }

@@ -45,7 +45,16 @@ async function handle(request: Request, context: Context) {
     }
     if (action === 'player') return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson | TNGO</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/tngo-h5p/theme.css"><script src="/tngo-h5p/standalone/main.bundle.js"></script><script src="/tngo-h5p/hls.min.js"></script><script src="/tngo-h5p/video.js"></script></head><body><main id="lesson" data-base="${base}" data-publication="${publication.id}"></main><p id="lesson-status" role="status"></p><script src="/tngo-h5p/player.js"></script></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store' } });
     return new Response(null, { status: 404 });
-  } catch (error) { return academyLearnerError(error); }
+  } catch (error) {
+    const response = academyLearnerError(error);
+    const { path } = await context.params;
+    if (request.method !== 'GET' || path.join('/') !== 'player') return response;
+    // The player is a framed document: show its message as a page, not as raw JSON.
+    const { message } = await response.clone().json().catch(() => ({ message: '' })) as { message?: string };
+    const text = (message || 'Lesson unavailable.').replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
+    return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson | TNGO</title><style>html,body{margin:0;height:100%;background:#050605;color:#f5f6f1;font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}</style></head><body><p role="status">${text}</p></body></html>`,
+      { status: response.status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'" } });
+  }
 }
 export const GET = handle;
 export const HEAD = handle;

@@ -39,17 +39,18 @@ test('Studio scopes courses and enforces intro and quiz policy',async t=>{
  const studio=await loadD1Module('lib/server/academy-d1-studio.ts',{...f.deps,...f.learning,...domain,AcademyStudioInputError});
  const owner={accountUserId:'owner',organizationId:'org_tngo',isOwner:true,channels:[],actor:'owner@tngo.test'};
  const stranger={...owner,isOwner:false,accountUserId:'stranger',channels:[{channelType:'instructor',role:'brand_editor'}]};
+ const at=async id=>(await studio.studioCourse(owner,id)).version;
  await assert.rejects(()=>studio.studioCourse(stranger,'course'),/access/);
  const created=await studio.createStudioCourse(owner,{name:'Course title',channel:'gunsmith'});
  assert.equal(created.channel.is_published,false);
- await assert.rejects(()=>studio.mutateStudioCourse(owner,created.channel.id,{action:'publish'}),/intro/);
- const c=await studio.mutateStudioCourse(owner,created.channel.id,{action:'add',name:'Intro',category:'video'});
+ await assert.rejects(async()=>studio.mutateStudioCourse(owner,created.channel.id,{version:await at(created.channel.id),action:'publish'}),/intro/);
+ const c=await studio.mutateStudioCourse(owner,created.channel.id,{version:await at(created.channel.id),action:'add',name:'Intro',category:'video'});
  const l=c.lessons[0];f.raw.prepare('UPDATE lessons SET duration_seconds=121,mux_playback_id=? WHERE id=?').run('signed',l.id);
- await assert.rejects(()=>studio.mutateStudioCourse(owner,c.channel.id,{action:'intro',lessonId:l.id}),/two minutes/);
+ await assert.rejects(async()=>studio.mutateStudioCourse(owner,c.channel.id,{version:await at(c.channel.id),action:'intro',lessonId:l.id}),/two minutes/);
  f.raw.prepare('UPDATE lessons SET duration_seconds=120 WHERE id=?').run(l.id);
- await studio.mutateStudioCourse(owner,c.channel.id,{action:'intro',lessonId:l.id});
- await assert.rejects(()=>studio.mutateStudioCourse({...owner,isOwner:false,channels:[{channelType:'instructor',role:'brand_editor'}]},c.channel.id,{action:'publish'}),/access/);
- await studio.mutateStudioCourse(owner,c.channel.id,{action:'publish'});
+ await studio.mutateStudioCourse(owner,c.channel.id,{version:await at(c.channel.id),action:'intro',lessonId:l.id});
+ await assert.rejects(async()=>studio.mutateStudioCourse({...owner,isOwner:false,channels:[{channelType:'instructor',role:'brand_editor'}]},c.channel.id,{version:await at(c.channel.id),action:'publish'}),/access/);
+ await studio.mutateStudioCourse(owner,c.channel.id,{version:await at(c.channel.id),action:'publish'});
  assert.equal((await f.core.getD1PublishedCourse(c.channel.id,'id')).modules[0].lessons[0].isIntro,true);
 });
 test('free-lesson flags preserve public intro and require sign-in only for other previews',async t=>{
@@ -74,12 +75,37 @@ test('Course Studio pricing saves exact cents, rejects invalid prices and stays 
  const studio=await loadD1Module('lib/server/academy-d1-studio.ts',{...f.deps,...f.learning,...domain,AcademyStudioInputError});
  const owner={accountUserId:'owner',organizationId:'org_tngo',isOwner:true,channels:[],actor:'owner@tngo.test'};
  const stranger={...owner,isOwner:false,accountUserId:'stranger',channels:[{channelType:'instructor',role:'brand_editor'}]};
+ const at=async id=>(await studio.studioCourse(owner,id)).version;
  const created=await studio.createStudioCourse(owner,{name:'Priced course',channel:'gunsmith'});
  const id=created.channel.id;
- await studio.mutateStudioCourse(owner,id,{action:'pricing',price:19.99});
+ await studio.mutateStudioCourse(owner,id,{version:await at(id),action:'pricing',price:19.99});
  assert.equal(f.raw.prepare('SELECT price_minor,currency FROM courses WHERE id=?').get(id).price_minor,1999);
- for(const price of [-1,1000001,Number.NaN,'19.99'])await assert.rejects(()=>studio.mutateStudioCourse(owner,id,{action:'pricing',price}));
+ for(const price of [-1,1000001,Number.NaN,'19.99'])await assert.rejects(async()=>studio.mutateStudioCourse(owner,id,{version:await at(id),action:'pricing',price}));
  assert.equal(f.raw.prepare('SELECT price_minor FROM courses WHERE id=?').get(id).price_minor,1999);
- await assert.rejects(()=>studio.mutateStudioCourse(stranger,id,{action:'pricing',price:1}),/access/);
+ await assert.rejects(async()=>studio.mutateStudioCourse(stranger,id,{version:await at(id),action:'pricing',price:1}),/access/);
  assert.equal(f.raw.prepare('SELECT price_minor FROM courses WHERE id=?').get(id).price_minor,1999);
+});
+
+test('Course Studio changes are compare-and-set and replayed adds are idempotent',async t=>{
+ const f=await d1Fixture(t);const {loadD1Module}=await import('./support/academy-d1-fixture.mjs');
+ class AcademyStudioInputError extends Error{constructor(code,message,status=400){super(message);this.code=code;this.status=status;}}
+ const domain=await loadD1Module('lib/domain/academy-assessment.ts');
+ const studio=await loadD1Module('lib/server/academy-d1-studio.ts',{...f.deps,...f.learning,...domain,AcademyStudioInputError});
+ const owner={accountUserId:'owner',organizationId:'org_tngo',isOwner:true,channels:[],actor:'owner@tngo.test'};
+ const requestId='0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+ const created=await studio.createStudioCourse(owner,{name:'Course title',channel:'gunsmith',requestId});
+ assert.equal((await studio.createStudioCourse(owner,{name:'Course title',channel:'gunsmith',requestId})).channel.id,created.channel.id);
+ assert.equal(f.raw.prepare("SELECT COUNT(*) n FROM courses WHERE title='Course title'").get().n,1);
+ const id=created.channel.id,read=created.version;
+ const add={action:'add',name:'Slides',category:'slides',requestId:'1a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',version:read};
+ const once=await studio.mutateStudioCourse(owner,id,add);
+ assert.equal(once.version,read+1);
+ // The same request again (e.g. a retried network call) returns the course without a second lesson.
+ const again=await studio.mutateStudioCourse(owner,id,add);
+ assert.equal(again.lessons.length,1);assert.equal(again.version,read+1);
+ // A change made from a stale read is refused and writes nothing.
+ await assert.rejects(()=>studio.mutateStudioCourse(owner,id,{action:'pricing',price:5,version:read}),error=>error.status===409);
+ assert.equal(f.raw.prepare('SELECT price_minor FROM courses WHERE id=?').get(id).price_minor,0);
+ await studio.mutateStudioCourse(owner,id,{action:'pricing',price:5,version:read+1});
+ assert.equal(f.raw.prepare('SELECT price_minor,version FROM courses WHERE id=?').get(id).price_minor,500);
 });

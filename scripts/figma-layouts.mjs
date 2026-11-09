@@ -75,16 +75,15 @@ await mkdir(path.join(root, 'app/figma-layouts/data'), { recursive: true });
 await mkdir(path.join(root, 'public/figma-assets'), { recursive: true });
 await mkdir(referenceDir, { recursive: true });
 const written = [];
-for (const [name, page] of Object.entries(map.pages)) {
-  if (page.route === '/' || (only.length && !only.includes(page.route) && !only.includes(name))) continue;
+async function writeLayouts(frames, route, mode, slug) {
   const raw = {};
-  for (const frame of page.frames) {
+  for (const frame of frames) {
     const file = path.join(rawDir, `${frame.node.replace(':', '-')}.raw.json`);
     if (await exists(file)) raw[frame.width] = JSON.parse(await readFile(file, 'utf8'));
   }
-  if (Object.keys(raw).length !== 3) { if (only.length) console.error(`${page.route}: missing exports`); continue; }
+  if (Object.keys(raw).length !== 3) return false;
   const layouts = {};
-  for (const frame of page.frames) {
+  for (const frame of frames) {
     const { document, exportedAt } = raw[frame.width];
     layouts[devices[frame.width]] = layoutFor(document);
     for (const node of layouts[devices[frame.width]].nodes) if (node.vector) {
@@ -99,8 +98,16 @@ for (const [name, page] of Object.entries(map.pages)) {
     if (await exists(png)) metadata.pngSha256 = createHash('sha256').update(await readFile(png)).digest('hex');
     await writeFile(path.join(referenceDir, `${base}.json`), JSON.stringify(metadata));
   }
+  await writeFile(path.join(root, 'app/figma-layouts/data', `${slug}.json`), JSON.stringify({ route, mode, ...layouts }));
+  written.push(`${route} → app/figma-layouts/data/${slug}.json`);
+  return true;
+}
+for (const [name, page] of Object.entries(map.pages)) {
+  if (page.route === '/' || (only.length && !only.includes(page.route) && !only.includes(name))) continue;
   const slug = slugForRoute(page.route);
-  await writeFile(path.join(root, 'app/figma-layouts/data', `${slug}.json`), JSON.stringify({ route: page.route, mode: page.colorScheme ?? null, ...layouts }));
-  written.push(`${page.route} → app/figma-layouts/data/${slug}.json`);
+  if (!await writeLayouts(page.frames, page.route, page.colorScheme ?? null, slug) && only.length) console.error(`${page.route}: missing exports`);
+  // Interaction states (e.g. H5P learner.quizPassed) each have their own approved frames.
+  for (const state of page.h5pStates ?? []) if (JSON.stringify(state.frames) !== JSON.stringify(page.frames))
+    if (!await writeLayouts(state.frames, page.route, page.colorScheme ?? null, `${slug}--${state.state.replace(/\W+/g, '-')}`)) console.error(`${page.route} ${state.state}: missing exports`);
 }
 console.log(written.join('\n'));

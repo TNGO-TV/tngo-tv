@@ -15,6 +15,12 @@ let referenceDirectory = referenceIndex < 0 ? null : args[referenceIndex + 1];
 if (referenceIndex >= 0) args.splice(referenceIndex, 2);
 const pageIndex = args.indexOf('--page');
 const pageName = pageIndex >= 0 ? args[pageIndex + 1] : undefined;
+const stateIndex = args.indexOf('--state');
+const stateName = stateIndex >= 0 ? args[stateIndex + 1] : undefined;
+if (stateIndex >= 0) args.splice(stateIndex, 2);
+const statesIndex = args.indexOf('--states');
+const allStates = statesIndex >= 0;
+if (allStates) args.splice(statesIndex, 1);
 const all = args.length === 1 && args[0] === '--all';
 const output = path.join(root, 'artifacts/figma-check');
 await rm(output, { recursive: true, force: true });
@@ -66,6 +72,12 @@ async function startServer() {
       db.exec(await readFile(path.join(root, 'drizzle', file), 'utf8'));
       if (file.startsWith('0000_')) db.prepare('INSERT INTO organizations (id,slug,name,kind) VALUES (?,?,?,?)').run('org_tngo', 'tngo', 'TNGO', 'platform');
     }
+    // Checker fixtures (docs/figma/fixtures) give parameterised and signed-in pages the records
+    // their approved frames show. They enter only this disposable database.
+    for (const fixture of new Set(selected.map(([, page]) => page.fixture).filter(Boolean))) {
+      assert.match(fixture, /^docs\/figma\/fixtures\/[\w-]+\.sql$/, 'Fixtures live in docs/figma/fixtures');
+      db.exec(await readFile(path.join(root, fixture), 'utf8'));
+    }
     assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
   } finally { db.close(); }
   const serverStarted = performance.now();
@@ -81,7 +93,7 @@ async function startServer() {
 }
 try {
   report.sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  if (!all && (args.length !== 2 || pageIndex !== 0 || !pageName)) throw new Error('Usage: npm run figma:check -- --page <page> (or --all)');
+  if (!all && (args.length !== 2 || pageIndex !== 0 || !pageName)) throw new Error('Usage: npm run figma:check -- --page <page> [--state <state> | --states] (or --all)');
   const map = JSON.parse(await readFile('docs/figma/page-map.json', 'utf8'));
   const entries = Object.entries(map.pages ?? {});
   if (all) {
@@ -127,8 +139,17 @@ try {
   let failures = report.pages.length;
   for (const [name, mapping] of selected) {
     if (report.pages.some(result => result.page === name && result.status === 'BLOCKED')) continue;
-    for (const frame of mapping.frames) {
-      const directory = path.join(output, name.replace(/[^a-zA-Z0-9_-]/g, '_'), String(frame.width));
+    // The route's own frames, then (with --state/--states/--all) each approved interaction state,
+    // reached from its checkPath by the steps PAGE-MAP records for it.
+    const runs = stateName ? [] : [{ state: null, frames: mapping.frames, target: mapping.checkPath ?? mapping.route, steps: [] }];
+    for (const entry of mapping.h5pStates ?? []) {
+      if (stateName ? entry.state !== stateName : !(allStates || all)) continue;
+      if (JSON.stringify(entry.frames) === JSON.stringify(mapping.frames) && !stateName) continue;
+      runs.push({ state: entry.state, frames: entry.frames, target: entry.checkPath ?? mapping.checkPath ?? mapping.route, steps: entry.steps ?? [] });
+    }
+    if (stateName && !runs.length) throw new Error(`No state ${stateName} for ${name}`);
+    for (const run of runs) for (const frame of run.frames) {
+      const directory = path.join(output, name.replace(/[^a-zA-Z0-9_-]/g, '_'), ...(run.state ? [run.state] : []), String(frame.width));
       await mkdir(directory, { recursive: true });
       let reference;
       if (referenceDirectory) reference = await loadExportedReference(referenceDirectory, frame);
@@ -159,10 +180,13 @@ try {
       collectFonts(document);
       const nodes = flattenNodes(document);
       await writeFile(path.join(directory, 'nodes.json'), JSON.stringify(nodes, null, 2));
-      const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: mapping.colorScheme ?? 'light', locale: 'en-ZA', timezoneId: 'Africa/Johannesburg', serviceWorkers: 'block' });
+      // Signed-in pages use the local trusted-ingress identity (lib/server/request.ts); hosted
+      // Clerk sessions never apply to this disposable server.
+      const identity = mapping.identity ? { 'oai-authenticated-user-email': mapping.identity.email, 'oai-authenticated-user-id': mapping.identity.id } : undefined;
+      const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: mapping.colorScheme ?? 'light', locale: 'en-ZA', timezoneId: 'Africa/Johannesburg', serviceWorkers: 'block', extraHTTPHeaders: identity });
       try {
         const page = await context.newPage();
-        const target = mapping.checkPath ?? mapping.route;
+        const target = run.target;
         const navigation = await page.goto(`http://127.0.0.1:4173${target}`, { waitUntil: 'networkidle' });
         if (!navigation?.ok() || new URL(page.url()).pathname !== new URL(target, 'http://localhost').pathname) throw new Error(`Page ${name} failed or redirected`);
         // Exercise the ordinary entry journey before comparing the destination
@@ -174,6 +198,20 @@ try {
           await ageButton.waitFor({ state: 'hidden' });
           ageConfirmation = 'accepted-via-ui';
         }
+        for (const step of run.steps) {
+          // A player or editor state is the message its embedded document sends the host page.
+          if (step.message) {
+            const handle = await page.waitForSelector(step.frame, { state: 'attached' });
+            const child = await handle.contentFrame();
+            if (!child) throw new Error(`Player ${step.frame} has no document`);
+            await child.waitForLoadState('load');
+            assert.match(step.message.type ?? '', /^tngo-lesson-(state|editor-state)$/, 'Checker steps send only lesson state messages');
+            await child.evaluate(message => parent.postMessage(message, location.origin), step.message);
+          } else if (step.click) await page.getByRole(step.click.role ?? 'button', { name: step.click.name, exact: true }).first().click();
+          else throw new Error(`Unknown checker step ${JSON.stringify(step)}`);
+        }
+        await page.locator(`[data-figma-node="${frame.node}"]`).waitFor({ state: 'attached', timeout: 30000 });
+        await page.waitForLoadState('networkidle');
         const fontResult = await page.evaluate(async requirements => {
           await document.fonts.ready;
           await Promise.all(Array.from(document.images).map(image => image.decode().catch(() => {})));
@@ -208,10 +246,10 @@ try {
         const pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, { threshold: 0, includeAA: false });
         const dimensionsDiffer = expected.width !== built.width || expected.height !== built.height || expected.width !== viewport.width || expected.height !== viewport.height;
         await writeFile(path.join(directory, 'diff.png'), PNG.sync.write(diff));
-        const result = { figmaVersion: reference.version, reference: reference.reference, page: name, route: mapping.route, frame, ageConfirmation, differences, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], sectionLayout, fonts: fontResult.fonts, artifacts: path.relative(root, directory) };
+        const result = { figmaVersion: reference.version, reference: reference.reference, page: name, route: mapping.route, state: run.state, frame, ageConfirmation, differences, pixels, dimensionsDiffer, expectedSize: [expected.width, expected.height], actualSize: [built.width, built.height], sectionLayout, fonts: fontResult.fonts, artifacts: path.relative(root, directory) };
         report.pages.push(result);
         await writeFile(path.join(directory, 'report.json'), JSON.stringify(result, null, 2));
-        console.log(`${name} ${frame.width}: ${differences.length} geometry differences, ${pixels} pixel differences${dimensionsDiffer ? ', dimensions differ' : ''}`);
+        console.log(`${name}${run.state ? ' ' + run.state : ''} ${frame.width}: ${differences.length} geometry differences, ${pixels} pixel differences${dimensionsDiffer ? ', dimensions differ' : ''}`);
         for (const difference of differences) console.log(`${difference.node} · ${JSON.stringify(difference.expected)} · ${JSON.stringify(difference.actual)}`);
         if (differences.length || pixels || dimensionsDiffer) failures++;
       } finally { await context.close(); }

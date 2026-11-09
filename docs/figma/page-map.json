@@ -327,7 +327,8 @@
               "node": "156:10277",
               "width": 1920
             }
-          ]
+          ],
+          "checkPath": "/academy/learn/figma_course?lesson=figma_video"
         },
         {
           "state": "learner.slides",
@@ -347,7 +348,8 @@
               "node": "156:12994",
               "width": 1920
             }
-          ]
+          ],
+          "checkPath": "/academy/learn/figma_course?lesson=figma_slides"
         },
         {
           "state": "learner.quiz",
@@ -367,7 +369,8 @@
               "node": "156:13519",
               "width": 1920
             }
-          ]
+          ],
+          "checkPath": "/academy/learn/figma_course?lesson=figma_quiz"
         },
         {
           "state": "learner.quizPassed",
@@ -386,6 +389,23 @@
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
               "node": "156:13782",
               "width": 1920
+            }
+          ],
+          "checkPath": "/academy/learn/figma_course?lesson=figma_quiz",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO interactive lesson\"]",
+              "message": {
+                "type": "tngo-lesson-state",
+                "save": "saved",
+                "result": {
+                  "passed": true,
+                  "score": 100,
+                  "passMark": 80,
+                  "attemptsRemaining": 2,
+                  "assessed": true
+                }
+              }
             }
           ]
         },
@@ -407,6 +427,23 @@
               "node": "156:14050",
               "width": 1920
             }
+          ],
+          "checkPath": "/academy/learn/figma_course?lesson=figma_quiz",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO interactive lesson\"]",
+              "message": {
+                "type": "tngo-lesson-state",
+                "save": "saved",
+                "result": {
+                  "passed": false,
+                  "score": 40,
+                  "passMark": 80,
+                  "attemptsRemaining": 2,
+                  "assessed": true
+                }
+              }
+            }
           ]
         },
         {
@@ -426,6 +463,17 @@
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
               "node": "391:10009",
               "width": 1920
+            }
+          ],
+          "checkPath": "/academy/learn/figma_course?lesson=figma_quiz",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO interactive lesson\"]",
+              "message": {
+                "type": "tngo-lesson-state",
+                "save": "failed",
+                "message": "Result unavailable."
+              }
             }
           ]
         },
@@ -447,9 +495,25 @@
               "node": "391:10568",
               "width": 1920
             }
+          ],
+          "checkPath": "/academy/learn/figma_course?lesson=figma_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO interactive lesson\"]",
+              "message": {
+                "type": "tngo-lesson-state",
+                "lastSlide": true
+              }
+            }
           ]
         }
-      ]
+      ],
+      "checkPath": "/academy/learn/figma_course?lesson=figma_video",
+      "identity": {
+        "email": "learner@tngo.test",
+        "id": "figma_learner"
+      },
+      "fixture": "docs/figma/fixtures/academy-learner.sql"
     },
     "/academy/library": {
       "route": "/academy/library",
@@ -1771,7 +1835,8 @@
               "node": "275:3381",
               "width": 1920
             }
-          ]
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides"
         },
         {
           "state": "studio.quiz",
@@ -1791,7 +1856,8 @@
               "node": "275:3737",
               "width": 1920
             }
-          ]
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz"
         },
         {
           "state": "studio.interactiveVideo",
@@ -1811,7 +1877,8 @@
               "node": "270:2060",
               "width": 1920
             }
-          ]
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_video"
         },
         {
           "state": "studio.imageUpload",
@@ -1830,6 +1897,16 @@
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
               "node": "391:7747",
               "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO lesson editor\"]",
+              "message": {
+                "type": "tngo-lesson-editor-state",
+                "upload": "started"
+              }
             }
           ]
         },
@@ -1851,6 +1928,17 @@
               "node": "391:8330",
               "width": 1920
             }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO lesson editor\"]",
+              "message": {
+                "type": "tngo-lesson-editor-state",
+                "state": "conflict",
+                "message": "The saved lesson changed. Refresh before saving."
+              }
+            }
           ]
         },
         {
@@ -1870,6 +1958,17 @@
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
               "node": "391:8906",
               "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO lesson editor\"]",
+              "message": {
+                "type": "tngo-lesson-editor-state",
+                "state": "revoked",
+                "message": "Course access required."
+              }
             }
           ]
         },
@@ -1891,9 +1990,26 @@
               "node": "391:9482",
               "width": 1920
             }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO lesson editor\"]",
+              "message": {
+                "type": "tngo-lesson-editor-state",
+                "state": "closed",
+                "message": "Editing session closed"
+              }
+            }
           ]
         }
-      ]
+      ],
+      "checkPath": "/course-studio?course=figma_studio_course",
+      "identity": {
+        "email": "instructor@tngo.test",
+        "id": "figma_instructor"
+      },
+      "fixture": "docs/figma/fixtures/course-studio.sql"
     },
     "/course-studio/bookings": {
       "route": "/course-studio/bookings",
