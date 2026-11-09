@@ -8,7 +8,7 @@ const sourceRoot=path.resolve(process.argv[2]||process.cwd());
 const output=path.resolve(process.argv[3]||".sites-runtime/media-retained-reingest");
 assert.ok(output.startsWith(path.resolve(".sites-runtime")+path.sep));
 await mkdir(output,{mode:0o700});
-const sourceFiles=["lib/server/media-originals.ts","lib/server/video-provider-adapters.ts","lib/server/academy-media.ts","lib/server/r2-range.ts","app/api/internal/original-source/[originalId]/route.ts","app/api/brand-studio/channels/[slug]/stream-uploads/route.ts","app/api/academy-studio/courses/[courseId]/media/route.ts"];
+const sourceFiles=["lib/server/media-originals.ts","lib/server/video-provider-adapters.ts","lib/server/academy-media.ts","lib/server/r2-range.ts","app/api/internal/original-source/[originalId]/route.ts","app/api/brand-studio/channels/[slug]/stream-uploads/route.ts"];
 const sourceHashes=Object.fromEntries(await Promise.all(sourceFiles.map(async file=>[file,await digest(await readFile(path.join(sourceRoot,file)))])));
 const bytes=await readFile(path.join(sourceRoot,"public/tngo-system-test.mp4"));
 const apiError=(code,message,status=400)=>Response.json({code,message},{status});
@@ -18,7 +18,8 @@ function snapshot(raw){return {tables:["media_original_uploads","media_original_
  const statement=raw.prepare("SELECT * FROM "+name),columns=statement.columns().map(c=>({name:c.name,hidden:0}));
  return {name,rowid:null,columns,rows:statement.all().map(row=>columns.map(c=>row[c.name]===null?["null",null]:typeof row[c.name]==="number"?["integer",String(row[c.name])]:["text",row[c.name]]))};
 })};}
-for(const kind of ["brand","academy_trailer","academy_lesson"]){
+// Academy media re-ingest used the removed /api/academy-studio/courses/** routes; brand uploads remain.
+for(const kind of ["brand"]){
  const directory=path.join(output,kind);await mkdir(directory,{mode:0o700});
  const target=kind==="brand"?scope:{...scope,kind:"course",id:"course"};
  const original=await fixture({sourceRoot});let backup,oldId;
