@@ -9,10 +9,14 @@ export function frameTree(layout: FrameLayout) {
   for (const node of layout.nodes) if (node.parent && node.visible) kids.set(node.parent, [...(kids.get(node.parent) ?? []), node]);
   const children = (node: LayoutNode) => kids.get(node.id) ?? [];
   const descendants = (node: LayoutNode): LayoutNode[] => children(node).flatMap(child => [child, ...descendants(child)]);
-  const find = (scope: LayoutNode, name: string) => descendants(scope).filter(node => node.name === name);
-  const section = (name: string) => layout.nodes.find(node => node.visible && node.name === name && node.text === null);
-  const textNamed = (scope: LayoutNode, name: string) => descendants(scope).find(node => node.text !== null && node.name === name);
-  return { root: layout.nodes[0], byId, children, descendants, find, section, textNamed };
+  // Frame layer names may carry a data annotation after " · " (e.g. "Title · slide.channel.name").
+  const base = (node: LayoutNode) => node.name.split(" · ")[0];
+  const find = (scope: LayoutNode, name: string) => descendants(scope).filter(node => base(node) === name);
+  const section = (name: string) => layout.nodes.find(node => node.visible && base(node) === name && node.text === null);
+  const sections = (name: string) => layout.nodes.filter(node => node.visible && base(node) === name && node.text === null);
+  const textNamed = (scope: LayoutNode, name: string) => descendants(scope).find(node => node.text !== null && base(node) === name);
+  const textIn = (scope: LayoutNode) => descendants(scope).find(node => node.text !== null);
+  return { root: layout.nodes[0], byId, children, descendants, base, find, section, sections, textNamed, textIn };
 }
 
 /** Runs one binder per device and collects its bindings. */

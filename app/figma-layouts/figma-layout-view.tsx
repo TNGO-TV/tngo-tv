@@ -24,6 +24,7 @@ export type NodeBinding = {
   image?: { src: string; alt: string };
   input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string };
   links?: Array<{ text: string; href?: string }>;
+  select?: { name: string; label: string; value?: string; options: Array<{ value: string; label: string }>; keep?: Record<string, string> };
   heading?: "h1" | "h2" | "h3";
   label?: string;
 };
@@ -130,6 +131,12 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
         {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
         {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} />}
         {(binding.image ? [] : children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href)))}
+        {binding.select && <form className="figmaBoundForm" method="get">
+          {Object.entries(binding.select.keep ?? {}).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+          <select className="figmaBoundSelect" name={binding.select.name} aria-label={binding.select.label} defaultValue={binding.select.value ?? ""} onChange={event => event.currentTarget.form?.requestSubmit()}>
+            {binding.select.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </form>}
         {binding.input && <form className="figmaBoundForm" action={binding.input.action} method="get" role="search">
           <input className="figmaBoundInput" name={binding.input.name} type={binding.input.type ?? "text"} aria-label={binding.input.label} defaultValue={binding.input.value} autoComplete={binding.input.autoComplete} />
         </form>}

@@ -34,20 +34,21 @@ test("Academy catalogues use published inventory and the five approved channels"
   const routes = ["firearms-101", "skills-and-training", "gunsmith", "sport-shooting", "advanced-skills"];
   const home = await read("../app/academy/page.tsx");
   const channel = await read("../app/academy/_ui/channel-page.tsx");
-  const catalogue = await read("../app/academy/_ui/catalogue.tsx");
+  // The catalogue is the approved Course catalogue frame; app/academy/academy-exact-bindings.ts fills it.
+  const catalogue = await read("../app/academy/academy-exact-bindings.ts");
   const media = await read("../app/academy/_ui/media.tsx");
   for (const slug of routes) assert.match(await read(`../app/academy/${slug}/page.tsx`), new RegExp(`slug="${slug}"`));
   assert.match(home + channel, /listPublishedAcademyCourses/);
   assert.doesNotMatch(home + channel, /MediaRow/);
-  assert.match(catalogue, /academyChannels\.filter/);
+  assert.match(catalogue, /academyChannels\.find/);
   assert.match(channel, /if \(!channel\) notFound\(\)/);
   assert.doesNotMatch(home, /CoursePlaceholder/);
   assert.doesNotMatch(channel, /CoursePlaceholder/);
   assert.doesNotMatch(catalogue, /CoursePlaceholder/);
-  // Empty catalogue must stay walkable: channel tiles + placecard slots, never collapse to a blank stub.
-  assert.match(catalogue, /ChannelTiles|academy-channels/);
-  assert.match(catalogue, /EmptyTiles/);
-  assert.doesNotMatch(catalogue, /if \(!items\.length\) return null/);
+  // Empty catalogue must stay walkable: channel chips + the frame's card slots, never collapse to a blank stub.
+  assert.match(catalogue, /set\(chip, \{ href: academyChannelPath\(channel\.slug\) \}\)/);
+  assert.match(catalogue, /if \(courses\[index\]\) bindCourseCard/);
+  assert.doesNotMatch(catalogue, /return null/);
   assert.match(media, /acPlacecard/);
   assert.match(media, /className=\{\`taMedia\$\{ratio\}\`\}/);
   assert.match(media, /acPlacecard/);
