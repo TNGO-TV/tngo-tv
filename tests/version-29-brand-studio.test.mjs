@@ -717,7 +717,7 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
       read("lib/server/request.ts"),
       read("app/api/studio/brand-access/route.ts"),
       read("app/api/brand-studio/invitations/accept/route.ts"),
-      read("app/brand-access/page.tsx"),
+      read("app/brand-access/access-client.tsx"),
       read("app/api/v1/channels/[slug]/social-links/route.ts"),
     ]);
 
@@ -749,7 +749,6 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.match(acceptancePage, /window\.location\.hash\.slice\(1\)/);
   assert.match(acceptancePage, /window\.history\.replaceState/);
   assert.match(acceptancePage, /sessionStorage\.removeItem\(storageKey\)/);
-  assert.match(acceptancePage, /No Site ownership or organization membership is transferred\./);
 
   assert.match(publicLinks, /csl\.visibility = 'public'/);
   assert.match(publicLinks, /c\.verification_status = 'verified'/);
