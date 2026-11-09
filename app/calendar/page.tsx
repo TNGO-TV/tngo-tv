@@ -1,8 +1,9 @@
-import { EditorialTvNavigation } from "../editorial/tv-navigation";
 import type { Metadata } from "next";
 import { listCalendarEvents } from "../../lib/server/calendar";
-import { EditorialHeader, EditorialFooter } from "../editorial/public-shell";
-import { CalendarSection } from "./calendar-ui";
+import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import layouts from "../figma-layouts/data/calendar.json";
+import { calendarBindings } from "../news/news-exact-bindings";
+
 export const metadata: Metadata = {
   title: "Sporting calendar | TNGO TV",
   alternates: { canonical: "/calendar" },
@@ -19,14 +20,6 @@ export default async function CalendarPage({
       ? requested
       : new Date().toISOString().slice(0, 7);
   const events = await listCalendarEvents({ month }).catch(() => []);
-  return (
-    <div id="ed-surface">
-      <EditorialHeader />
-      <main className="edPage">
-        <CalendarSection events={events} full month={month} />
-      </main>
-      <EditorialFooter />
-      <EditorialTvNavigation />
-    </div>
-  );
+  const frames = layouts as unknown as RouteLayouts;
+  return <FigmaLayoutView layouts={frames} bindings={calendarBindings(frames, events, month)} />;
 }

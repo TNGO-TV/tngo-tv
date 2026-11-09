@@ -26,6 +26,8 @@ export type NodeBinding = {
   links?: Array<{ text: string; href?: string }>;
   /** A clipped container whose frame lays slides out side by side becomes a swipeable carousel. */
   scroller?: boolean;
+  /** In-page link target (element id). */
+  anchor?: string;
   snap?: boolean;
   /** Carousel arrows: scroll the bound scroller by one slide, wrapping at either end. */
   scroll?: { target: string; direction: -1 | 1 };
@@ -157,7 +159,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       </>;
     }
     const props = {
-      style: css, "data-figma-node": node.id,
+      id: binding.anchor, style: css, "data-figma-node": node.id,
       "data-placecard": isMedia && !binding.image ? "true" : undefined,
       "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
     };

@@ -13,7 +13,7 @@
 .figmaExact .figmaBoundInput:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .figmaExact [data-placecard]::before,.figmaExact [data-placecard]::after{content:none}
 /* The approved frame carries its own header, footer and phone bar. */
-body:has(.figmaExact) .siteHeader,body:has(.figmaExact) .foundationsHeader,body:has(.figmaExact) .figmaBottomBar,body:has(.figmaExact) .legalFooter,body:has(.figmaExact) .siteFooterHelp,body:has(.figmaExact) .taNav{display:none}
+body:has(.figmaExact) .siteHeader,body:has(.figmaExact) .foundationsHeader,body:has(.figmaExact) .figmaBottomBar,body:has(.figmaExact) .legalFooter,body:has(.figmaExact) .siteFooterHelp,body:has(.figmaExact) .taNav,body:has(.figmaExact) .edHeader{display:none}
 body:has(.figmaExact){overflow-x:hidden}
 .figmaExact .figmaBoundSelect{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit}
 .figmaExact .figmaBoundForm:has(.figmaBoundSelect:focus-visible){outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}

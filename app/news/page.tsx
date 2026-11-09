@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { EditorialFooter } from "../editorial/public-shell";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { listCalendarEvents } from "../../lib/server/calendar";
-import { CalendarSection } from "../calendar/calendar-ui";
-import { NEWS_SECTIONS, isIndexableNewsPath } from "../../lib/domain/news";
-import { NewsIndexSection } from "./news-index";
+import { isIndexableNewsPath } from "../../lib/domain/news";
+import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import layouts from "../figma-layouts/data/news.json";
+import { newsBindings } from "./news-exact-bindings";
 
 export const dynamic = "force-dynamic";
 
@@ -27,28 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** /news keeps Figma section structure with empty media tiles when a series has no stories. */
+/** /news is the approved News frame: Feature, the latest four, the series rows and the Sporting
+ * calendar. Sections never hide; unfilled slots keep their placeholders (owner, 27 Oct). */
 export default async function NewsIndexPage() {
   const [feed, events] = await Promise.all([
     homepageNewsFeed(true),
     listCalendarEvents({ upcoming: true, limit: 5 }).catch(() => []),
   ]);
-  return (
-    <>
-      <main className="edPage">
-        <nav className="edSection edTabs" aria-label="News sections">
-          {NEWS_SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`}>
-              {s.title}
-            </a>
-          ))}
-          <a href="#sporting-calendar">Sporting calendar</a>
-        </nav>
-        <h1 className="edHidden">News</h1>
-        <NewsIndexSection feed={feed} />
-        <CalendarSection events={events} />
-      </main>
-      <EditorialFooter />
-    </>
-  );
+  const frames = layouts as unknown as RouteLayouts;
+  return <FigmaLayoutView layouts={frames} bindings={newsBindings(frames, feed, events)} />;
 }
