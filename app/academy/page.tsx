@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { listPublishedAcademyCourses } from "../../lib/server/academy-source";
-import { AcademyCatalogue } from "./_ui/catalogue";
-import { TeachBand } from "./_ui/media";
+import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import layouts from "../figma-layouts/data/academy.json";
+import { academyHomeBindings } from "./academy-exact-bindings";
 
 export const metadata: Metadata = { title: "Academy | TNGO TV", alternates: { canonical: "/academy" } };
 export default async function AcademyHomePage() {
   const courses = await listPublishedAcademyCourses();
-  return <main className="taPage acLight" data-academy="home"><h1>Academy</h1><AcademyCatalogue courses={courses} /><TeachBand /></main>;
+  const frames = layouts as unknown as RouteLayouts;
+  return <FigmaLayoutView layouts={frames} bindings={academyHomeBindings(frames, courses)} />;
 }

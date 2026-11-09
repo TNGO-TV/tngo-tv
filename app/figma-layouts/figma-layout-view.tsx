@@ -1,0 +1,162 @@
+"use client";
+import React, { type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
+import "./figma-layout.css";
+
+/** Approved Figma frame data (scripts/figma-layouts.mjs). Each element keeps its Figma node
+ * id, position and size; pages bind real records, links and controls onto named nodes. */
+export type Paint = { type: string; color?: { r: number; g: number; b: number }; opacity?: number; gradientStops?: Array<{ position: number; color: { r: number; g: number; b: number; a: number } }> };
+type Measure = { unit: string; value?: number };
+type Effect = { type: string; color?: { r: number; g: number; b: number; a: number }; offset?: { x: number; y: number }; radius?: number; spread?: number };
+export type FrameStyle = { type: string; fills: Paint[]; strokes: Paint[]; strokeWeight?: number; strokeAlign?: string; strokeTopWeight?: number; strokeBottomWeight?: number; strokeLeftWeight?: number; strokeRightWeight?: number;
+  cornerRadius?: number; topLeftRadius?: number; topRightRadius?: number; bottomLeftRadius?: number; bottomRightRadius?: number; opacity?: number; clipsContent?: boolean; effects?: Effect[];
+  fontSize?: number; fontWeight?: number; lineHeight?: Measure; letterSpacing?: Measure; textAlignHorizontal?: string; textAlignVertical?: string; textDecoration?: string; textTruncation?: string; textAutoResize?: string };
+type Segment = { start: number; end: number; fontSize: number; fontWeight: number; fills: Paint[] };
+export type LayoutNode = { id: string; parent: string | null; visible: boolean; box: number[] | null; style: number; text: string | null; name: string; textCase?: string; segments?: Segment[]; component?: string; vector?: [string, number, number, number, number] };
+export type FrameLayout = { id: string; styles: FrameStyle[]; nodes: LayoutNode[] };
+export type Device = "phone" | "desktop" | "tv";
+export type RouteLayouts = { route: string; mode: string | null; phone: FrameLayout; desktop: FrameLayout; tv: FrameLayout };
+
+/** Serializable bindings computed by the page on the server. */
+export type NodeBinding = {
+  text?: string;
+  href?: string;
+  image?: { src: string; alt: string };
+  input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string };
+  links?: Array<{ text: string; href?: string }>;
+  heading?: "h1" | "h2" | "h3";
+  label?: string;
+};
+export type DeviceBindings = Partial<Record<Device, Record<string, NodeBinding>>>;
+
+const routes: Record<string, string> = {
+  Home: "/", Watch: "/watch", Brands: "/brands", Creators: "/creators", Academy: "/academy", News: "/news", Account: "/account", "Your account": "/account",
+  "Sign in": "/sign-in", "Join TNGO": "/sign-up", "TNGO TV": "/", Legal: "/legal", Terms: "/legal/terms", Privacy: "/legal/privacy", Contact: "/advertise",
+  "Partner with TNGO": "/advertise", "Teach on TNGO": "/academy/teach", "Become a creator": "/creators/sign-up", Search: "/search", Calendar: "/calendar",
+};
+
+function subscribe(callback: () => void) { window.addEventListener("resize", callback); return () => window.removeEventListener("resize", callback); }
+function device(): Device { return window.innerWidth <= 700 ? "phone" : window.innerWidth >= 1920 ? "tv" : "desktop"; }
+function width(): number { return window.innerWidth; }
+const grid = (value: number) => Math.round(value * 64) / 64;
+function rgba(color: { r: number; g: number; b: number }, opacity = 1) { return `rgba(${Math.round(color.r * 255)},${Math.round(color.g * 255)},${Math.round(color.b * 255)},${opacity})`; }
+function paint(value?: Paint) {
+  if (!value) return undefined;
+  if (value.type === "SOLID" && value.color) return rgba(value.color, value.opacity ?? 1);
+  if (value.type.startsWith("GRADIENT") && value.gradientStops) return `linear-gradient(${value.gradientStops.map(stop => `${rgba(stop.color, stop.color.a)} ${stop.position * 100}%`).join(",")})`;
+}
+function textCase(value?: string): CSSProperties["textTransform"] {
+  return value === "UPPER" ? "uppercase" : value === "LOWER" ? "lowercase" : value === "TITLE" ? "capitalize" : undefined;
+}
+function lineHeightPx(style: FrameStyle) {
+  const size = style.fontSize ?? 16;
+  if (style.lineHeight?.unit === "PERCENT") return size * style.lineHeight.value! / 100;
+  if (style.lineHeight?.unit === "PIXELS") return style.lineHeight.value!;
+  return size * 1.26;
+}
+
+function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: FrameStyle): CSSProperties {
+  const [x, y, w, h] = node.box!.map(grid);
+  const text = style.type === "TEXT";
+  const fill = style.fills[0];
+  const shadows: string[] = [];
+  const stroke = style.strokes[0];
+  if (stroke && !text) {
+    const color = paint(stroke);
+    const sides = [style.strokeTopWeight, style.strokeRightWeight, style.strokeBottomWeight, style.strokeLeftWeight];
+    if (sides.some(value => value !== undefined) && new Set(sides).size > 1) {
+      if (style.strokeTopWeight) shadows.push(`inset 0 ${style.strokeTopWeight}px 0 ${color}`);
+      if (style.strokeBottomWeight) shadows.push(`inset 0 -${style.strokeBottomWeight}px 0 ${color}`);
+      if (style.strokeLeftWeight) shadows.push(`inset ${style.strokeLeftWeight}px 0 0 ${color}`);
+      if (style.strokeRightWeight) shadows.push(`inset -${style.strokeRightWeight}px 0 0 ${color}`);
+    } else if (style.strokeWeight) shadows.push(style.strokeAlign === "OUTSIDE" ? `0 0 0 ${style.strokeWeight}px ${color}` : `inset 0 0 0 ${style.strokeWeight}px ${color}`);
+  }
+  for (const effect of style.effects ?? []) if (effect.type === "DROP_SHADOW" && effect.color)
+    shadows.push(`${effect.offset?.x ?? 0}px ${effect.offset?.y ?? 0}px ${effect.radius ?? 0}px ${effect.spread ?? 0}px ${rgba(effect.color, effect.color.a)}`);
+  const radius = style.cornerRadius ?? undefined;
+  const background = text ? undefined : paint(fill);
+  return {
+    position: parent ? "absolute" : "relative", left: parent ? 0 : undefined, top: parent ? 0 : undefined,
+    transform: parent ? `translate(${x - grid(parent.box![0])}px, ${y - grid(parent.box![1])}px)` : undefined,
+    width: w, height: h, margin: 0, padding: 0, border: 0, boxSizing: "border-box",
+    background, color: text ? paint(fill) : undefined,
+    borderRadius: radius ?? (style.topLeftRadius !== undefined ? `${style.topLeftRadius}px ${style.topRightRadius}px ${style.bottomRightRadius}px ${style.bottomLeftRadius}px` : undefined),
+    opacity: style.opacity === 1 ? undefined : style.opacity,
+    overflow: style.clipsContent ? "hidden" : undefined,
+    boxShadow: shadows.length ? shadows.join(",") : undefined,
+    fontFamily: text ? '"Plus Jakarta Sans", sans-serif' : undefined, fontWeight: style.fontWeight, fontSize: style.fontSize,
+    lineHeight: text ? `${lineHeightPx(style)}px` : undefined,
+    textTransform: textCase(node.textCase),
+    letterSpacing: style.letterSpacing?.unit === "PIXELS" ? style.letterSpacing.value : style.letterSpacing?.unit === "PERCENT" && style.fontSize ? style.fontSize * style.letterSpacing.value! / 100 : undefined,
+    textAlign: style.textAlignHorizontal === "JUSTIFIED" ? "justify" : style.textAlignHorizontal?.toLowerCase() as CSSProperties["textAlign"],
+    textDecoration: style.textDecoration === "UNDERLINE" ? "underline" : undefined,
+  };
+}
+
+function FrameView({ layout, selected, bindings }: { layout: FrameLayout; selected: Device; bindings: Record<string, NodeBinding> }) {
+  const byId = new Map(layout.nodes.map(node => [node.id, node]));
+  const children = new Map<string, LayoutNode[]>();
+  for (const node of layout.nodes) if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
+  const firstHeading = layout.nodes.filter(node => node.text !== null && node.visible).sort((a, b) => (layout.styles[b.style]?.fontSize ?? 0) - (layout.styles[a.style]?.fontSize ?? 0))[0]?.id;
+  const label = (node: LayoutNode): string | undefined => node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
+  function render(node: LayoutNode, insideLink: boolean): ReactNode {
+    if (!node.visible || !node.box) return null;
+    const style = layout.styles[node.style];
+    const parent = node.parent ? byId.get(node.parent) : undefined;
+    const binding = bindings[node.id] ?? {};
+    const css = nodeStyle(node, parent, style);
+    const isText = style.type === "TEXT";
+    const directText = (children.get(node.id) ?? []).find(child => child.text !== null)?.text ?? undefined;
+    const automatic = node.name === "TNGO wordmark" ? "/" : node.name === "Icon/Search" ? "/search"
+      : ["Button", "Tab", "Bottom bar item"].includes(node.name) && directText ? routes[directText] : undefined;
+    const href = insideLink ? undefined : binding.href ?? automatic;
+    const isMedia = (node.name === "Media" || node.name === "Media slot" || node.name === "Placeholder") && !isText;
+    let content: ReactNode;
+    if (isText) {
+      const value = binding.text ?? node.text ?? "";
+      const lineHeight = lineHeightPx(style);
+      const singleLine = node.box[3] < lineHeight * 1.5;
+      if (binding.text !== undefined || style.textTruncation === "ENDING") { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
+      css.whiteSpace = singleLine ? "pre" : "pre-wrap";
+      const fontSize = style.fontSize ?? 16;
+      const baseline = Math.round(lineHeight / 2 + fontSize * (1.038 - 0.222) / 2);
+      const parts: ReactNode = binding.links ? binding.links.map((part, index) => <React.Fragment key={index}>{part.href && !insideLink ? <Link prefetch={false} href={part.href}>{part.text}</Link> : part.text}</React.Fragment>)
+        : node.segments && binding.text === undefined ? node.segments.map(segment => <span key={segment.start} style={{ fontSize: segment.fontSize, fontWeight: segment.fontWeight, color: paint(segment.fills[0]) }}>{value.slice(segment.start, segment.end)}</span>)
+        : value;
+      content = singleLine && !binding.links ? <span className="figmaExactText" style={{ top: baseline }}>{parts}</span> : parts;
+    } else {
+      content = <>
+        {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
+        {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
+        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} />}
+        {(binding.image ? [] : children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href)))}
+        {binding.input && <form className="figmaBoundForm" action={binding.input.action} method="get" role="search">
+          <input className="figmaBoundInput" name={binding.input.name} type={binding.input.type ?? "text"} aria-label={binding.input.label} defaultValue={binding.input.value} autoComplete={binding.input.autoComplete} />
+        </form>}
+      </>;
+    }
+    const props = {
+      style: css, "data-figma-node": node.id,
+      "data-placecard": isMedia && !binding.image ? "true" : undefined,
+      "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
+    };
+    const Tag: React.ElementType = isText ? (binding.heading ?? (node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p"))
+      : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
+    if (href) return <Link key={node.id} {...props} prefetch={false} href={href} aria-label={props["aria-label"] ?? (node.name === "Icon/Search" ? "Search" : undefined)}>{content}</Link>;
+    return <Tag key={node.id} {...props}>{content}</Tag>;
+  }
+  return <>{render(layout.nodes[0], false)}</>;
+}
+
+/** Renders the approved frame for the current device (phone ≤700px, TV ≥1920px, desktop
+ * otherwise). At widths other than the frame's own, the composition is scaled to fit. */
+export function FigmaLayoutView({ layouts, bindings = {} }: { layouts: RouteLayouts; bindings?: DeviceBindings }) {
+  const selected = React.useSyncExternalStore(subscribe, device, () => "desktop" as Device);
+  const viewport = React.useSyncExternalStore(subscribe, width, () => 1440);
+  const layout = layouts[selected];
+  const frameWidth = layout.nodes[0].box![2];
+  const zoom = viewport === frameWidth ? undefined : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
+  return <main className="figmaExact" data-figma-route={layouts.route} data-figma-device={selected} style={{ zoom }}>
+    <FrameView key={selected} layout={layout} selected={selected} bindings={bindings[selected] ?? {}} />
+  </main>;
+}

@@ -1,0 +1,17 @@
+/* Approved Figma frames rendered at their exact node geometry (figma-layout-view.tsx). */
+@font-face{font-family:"TNGO Exact Metrics";src:url("/fonts/PlusJakartaSans-Latin.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap;ascent-override:0%;descent-override:0%;line-gap-override:0%}
+.figmaExact{display:block;margin:0 auto;font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;width:max-content}
+.figmaExact a{color:inherit;text-decoration:none}
+.figmaExact a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.figmaExact .figmaExactText{position:absolute;left:0;width:100%;font-family:"TNGO Exact Metrics","Plus Jakarta Sans",sans-serif;line-height:0}
+.figmaExact .figmaExactText *{font-family:inherit;line-height:0}
+.figmaExact .figmaExactVector{position:absolute;display:block;max-width:none;pointer-events:none}
+.figmaExact .figmaExactAsset{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.figmaExact .figmaBoundImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.figmaExact .figmaBoundForm{position:absolute;inset:0;margin:0}
+.figmaExact .figmaBoundInput{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:0;background:transparent;color:inherit;font:400 16px/1.5 "Plus Jakarta Sans",sans-serif;padding:12px;border-radius:inherit}
+.figmaExact .figmaBoundInput:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.figmaExact [data-placecard]::before,.figmaExact [data-placecard]::after{content:none}
+/* The approved frame carries its own header, footer and phone bar. */
+body:has(.figmaExact) .siteHeader,body:has(.figmaExact) .foundationsHeader,body:has(.figmaExact) .figmaBottomBar,body:has(.figmaExact) .legalFooter,body:has(.figmaExact) .siteFooterHelp,body:has(.figmaExact) .taNav{display:none}
+body:has(.figmaExact){overflow-x:hidden}

@@ -4,6 +4,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { pageFrameForPath } from "./figma-page-registry";
 import { SiteHeader } from "./site-header";
+import { exactRoutes } from "./figma-layouts/exact-routes";
 
 function subscribeViewport(update: () => void) {
   window.addEventListener("resize", update);
@@ -19,7 +20,7 @@ export function FigmaPageFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const width = useSyncExternalStore(subscribeViewport, viewportWidth, () => 1440 as const);
   const frame = pageFrameForPath(pathname);
-  if (!frame) return children;
+  if (!frame || exactRoutes.has(frame.route)) return children;
   const suppliedHeader = frame.route.startsWith("/academy") || ["/brand-channel-guide", "/brands/[slug]/library", "/creators/onboarding", "/enquire", "/invite", "/invite/accept", "/news/[slug]", "/social/[[...path]]", "/watch/films/[itemId]", "/watch/short-form", "/account/billing", "/account/community", "/account/templates"].includes(frame.route);
   const suppliedBottom = ["/brands/[slug]/library", "/creators/onboarding", "/invite", "/invite/accept", "/news/[slug]", "/social/[[...path]]", "/watch/films/[itemId]", "/watch/short-form"].includes(frame.route);
   return <div className="figmaPageFrame" data-frame-route={frame.route}
