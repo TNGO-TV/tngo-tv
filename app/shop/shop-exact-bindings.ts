@@ -1,6 +1,7 @@
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
 import { bindFooter } from "../academy/academy-exact-bindings";
+import { bindShopTabs } from "./shop-frame-bindings";
 
 export type CatalogueProduct = { id: string; slug: string; title: string; price_minor: number; currency: string; image: string | null };
 const money = (minor: number, currency = "USD") => new Intl.NumberFormat("en-US", { style: "currency", currency }).format(minor / 100);
@@ -9,13 +10,7 @@ const money = (minor: number, currency = "USD") => new Intl.NumberFormat("en-US"
  * order. Unfilled tiles keep their placeholders; prices are the server's. */
 export function shopCatalogueBindings(layouts: RouteLayouts, products: CatalogueProduct[]) {
   return bindDevices(layouts, (tree, set) => {
-    const nav = tree.section("Shop navigation");
-    if (nav) for (const tab of tree.find(nav, "Tab")) {
-      const label = tree.textIn(tab)?.text;
-      if (label === "Shop") set(tab, { href: "/shop" });
-      if (label === "Cart") set(tab, { href: "/shop/cart" });
-      if (label === "Orders") set(tab, { href: "/shop/orders" });
-    }
+    bindShopTabs(tree, set);
     const grid = tree.section("Products");
     if (grid) tree.find(grid, "Tile").forEach((tile, index) => {
       const product = products[index];

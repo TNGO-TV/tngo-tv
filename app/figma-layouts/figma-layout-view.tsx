@@ -26,6 +26,9 @@ export type NodeBinding = {
   links?: Array<{ text: string; href?: string }>;
   /** A clipped container whose frame lays slides out side by side becomes a swipeable carousel. */
   scroller?: boolean;
+  /** Client-side action (only from client components; never serialised from the server). */
+  onClick?: () => void;
+  disabled?: boolean;
   /** Placeholder kind for an empty media slot whose frame carries no size label. */
   placeholder?: string;
   /** In-page link target (element id). */
@@ -179,6 +182,10 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     };
     const Tag: React.ElementType = isText ? (binding.heading ?? (node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p"))
       : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
+    if (binding.onClick) {
+      const action = binding.onClick;
+      return <button key={node.id} type="button" {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled} onClick={() => action()}>{content}</button>;
+    }
     if (binding.scroll) {
       const { target, direction } = binding.scroll;
       return <button key={node.id} type="button" {...props} aria-label={binding.label ?? (direction < 0 ? "Previous" : "Next")} className="figmaBoundButton" onClick={() => {

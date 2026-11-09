@@ -23,3 +23,8 @@ body:has(.figmaExact){overflow-x:hidden}
 /* Route layouts that wrap pages (e.g. /legal) step aside around an exact frame. */
 .legalPage:has(> .figmaExact){display:contents}
 .legalPage:has(> .figmaExact)>nav{display:none}
+.figmaExact .figmaBoundButton:disabled{cursor:not-allowed;opacity:.55}
+.figmaExactStatus{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--text,#0b0d0c);color:var(--page,#f5f6f1);border-radius:999px;padding:10px 16px;font:600 14px/1.4 "Plus Jakarta Sans",sans-serif;display:flex;gap:12px;align-items:center}
+.figmaExactStatus button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.shopShell:has(.figmaExact){display:contents}
+.shopShell:has(.figmaExact)>.siteHeader,.shopShell:has(.figmaExact)>.shopBottom{display:none}

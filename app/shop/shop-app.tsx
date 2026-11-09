@@ -5,6 +5,10 @@ import {useUser} from '@clerk/react';
 import {useCustomerSessionEnabled} from '../account/account-panel';
 import {hasCustomerSession} from '../../lib/client/customer-session';
 import {Placecard,TextPlaceholder} from '../home-sections/placecard';
+import {FigmaLayoutView,type RouteLayouts} from '../figma-layouts/figma-layout-view';
+import cartLayouts from '../figma-layouts/data/shop--cart.json';
+import ordersLayouts from '../figma-layouts/data/shop--orders.json';
+import {shopCartBindings,shopOrdersBindings} from './shop-frame-bindings';
 
 type Product={id:string;slug:string;title:string;price_minor:number;currency:string;stock:number;image:string|null};
 type Line={product_id:string;title:string;price_minor:number;quantity:number;status?:string;stock?:number};
@@ -35,17 +39,22 @@ function ShopView({mode,id,account}:Props&{account:string}){
  const lines=mode==='cart'||mode==='order'?data.items??[]:[],orders=data.orders??[];
  const total=lines.reduce((amount,line)=>amount+line.price_minor*line.quantity,0);
  const cartUnavailable=mode==='cart'&&lines.some(line=>line.status!=='published'||(line.stock??0)<line.quantity);
+ // Cart and Orders are the approved Shop frames (229:2904 / 229:2910 families).
+ if(mode==='cart'||mode==='orders'){
+  const status=error?<div className="figmaExactStatus" role="alert">{error}<button onClick={()=>{setError('');setRetry(v=>v+1);}}>Retry</button></div>:null;
+  const frames=(mode==='cart'?cartLayouts:ordersLayouts) as unknown as RouteLayouts;
+  const bindings=mode==='cart'?shopCartBindings(frames,lines,{remove:productId=>void mutate(productId,0),checkout:()=>void checkout(),checkoutDisabled:!signedIn||!data.scope||cartUnavailable||total>99999999||(!lines.length&&!data.pendingOrderId),busy}):shopOrdersBindings(frames,orders);
+  return <>{status}<FigmaLayoutView layouts={frames} bindings={bindings}/></>;
+ }
  return <main className="shopContent" aria-busy={busy}>
   {title?<h1>{title}</h1>:<TextPlaceholder as="h1" text="Title"/>}
   <nav className="shopTabs" aria-label="Shop">{[['/shop','Shop'],['/shop/cart','Cart'],['/shop/orders','Orders']].map(([href,label])=><Link prefetch={false} href={href} data-tv-focus="" key={href}>{label}</Link>)}</nav>
   {error&&<div className="shopStatus" role="alert">{error} <button data-tv-focus="" onClick={()=>{setError('');setRetry(v=>v+1);}}>Retry</button></div>}
   {mode==='catalogue'&&<><div className="shopGrid">{Array.from({length:Math.max(4,Math.ceil((data.products?.length??0)/4)*4)},(_,index)=>data.products?.[index]??null).map((p,index)=><ProductTile key={p?.id??index} product={p}/>)}</div>{data.next&&<button className="shopButton" data-tv-focus="" onClick={async()=>{try{const result=await api(`products?after=${encodeURIComponent(data.next??'')}`);setData(old=>({...result,products:[...(old.products??[]),...(result.products??[])]}));}catch{setError('Unavailable. Retry.');}}}>More</button>}</>}
   {mode==='product'&&<><div className="shopDetail"><ProductTile product={data.product??null} detail/></div><button data-tv-focus="" className="shopButton" disabled={busy||!data.product||data.product.stock<1} onClick={()=>data.product&&void mutate(data.product.id,1)}>Add to cart</button></>}
-  {['cart','orders','order'].includes(mode)&&<div className="shopRows">{mode==='orders'?(orders.length?orders:Array.from({length:3},()=>null)).map((o,i)=><div className="shopRow" key={o?.id??i}><div className="shopRowText">{o?<><h2>{o.id}</h2><p>{o.status.replaceAll('_',' ')}</p><p>{shopMoney(o.amount_minor,o.currency)}</p></>:<EmptyText/>}</div>{o?<Link prefetch={false} data-tv-focus="" className="shopButton shopOutline" href={`/shop/orders/${encodeURIComponent(o.id)}`}>View</Link>:<button className="shopButton shopOutline" disabled>View</button>}</div>):(lines.length?lines:Array.from({length:3},()=>null)).map((l,i)=><div className="shopRow" key={l?.product_id??i}><div className="shopRowText">{l?<><h2>{l.title}</h2><p>{mode==='cart'&&(l.status!=='published'||(l.stock??0)<l.quantity)?'Unavailable':l.quantity}</p><p>{shopMoney(l.price_minor*l.quantity)}</p></>:<EmptyText/>}</div>{mode==='cart'?<button data-tv-focus="" className="shopButton shopOutline" disabled={busy||!l} onClick={()=>l&&void mutate(l.product_id,0)}>Remove</button>:l?<Link prefetch={false} className="shopButton shopOutline" href="/shop" data-tv-focus="">View</Link>:<button className="shopButton shopOutline" disabled>View</button>}</div>)}</div>}
+  {mode==='order'&&<div className="shopRows">{(lines.length?lines:Array.from({length:3},()=>null)).map((l,i)=><div className="shopRow" key={l?.product_id??i}><div className="shopRowText">{l?<><h2>{l.title}</h2><p>{l.quantity}</p><p>{shopMoney(l.price_minor*l.quantity)}</p></>:<EmptyText/>}</div>{l?<Link prefetch={false} className="shopButton shopOutline" href="/shop" data-tv-focus="">View</Link>:<button className="shopButton shopOutline" disabled>View</button>}</div>)}</div>}
   {mode==='order'&&<dl className="shopOrderSummary"><dt>Status</dt><dd>{data.order?data.order.status.replaceAll('_',' '):<TextPlaceholder as="span" text="Label"/>}</dd><dt>Total</dt><dd>{data.order?shopMoney(data.order.amount_minor,data.order.currency):<TextPlaceholder as="span" text="Price"/>}</dd><dt>Refunded</dt><dd>{data.order?shopMoney(data.order.refunded_minor,data.order.currency):<TextPlaceholder as="span" text="Price"/>}</dd></dl>}
-  {mode==='cart'&&<><div className="shopTotal"><span>Total</span>{lines.length?<span>{shopMoney(total)}</span>:<TextPlaceholder as="span" text="Price"/>}</div><button className="shopButton" data-tv-focus="" disabled={busy||!signedIn||!data.scope||cartUnavailable||total>99999999||(!lines.length&&!data.pendingOrderId)} onClick={()=>void checkout()}>Checkout</button></>}
-  {mode==='order'&&data.order?.checkout_key?<button className="shopButton" data-tv-focus="" disabled={busy||!signedIn||!data.scope} onClick={()=>void checkout()}>Checkout</button>:['orders','order'].includes(mode)&&<Link prefetch={false} href="/shop" className="shopButton" data-tv-focus="">Shop</Link>}
-  {mode==='orders'&&data.next&&<button className="shopButton shopOutline" data-tv-focus="" onClick={async()=>{try{const result=await api(`orders?after=${encodeURIComponent(data.next??'')}`);setData(old=>({...result,orders:[...(old.orders??[]),...(result.orders??[])]}));}catch{setError('Unavailable. Retry.');}}}>More</button>}
+  {mode==='order'&&data.order?.checkout_key?<button className="shopButton" data-tv-focus="" disabled={busy||!signedIn||!data.scope} onClick={()=>void checkout()}>Checkout</button>:mode==='order'&&<Link prefetch={false} href="/shop" className="shopButton" data-tv-focus="">Shop</Link>}
  </main>;
 }
 function EmptyText(){return <><TextPlaceholder as="h2" text="Title"/><TextPlaceholder text="Label"/><TextPlaceholder text="Price"/></>;}
