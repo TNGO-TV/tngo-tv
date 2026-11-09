@@ -8,7 +8,7 @@ The G mark is the app icon and app-bar mark. Shared colours and Plus Jakarta San
 
 Lesson file delivery uses authenticated requests and transient cache files, cleared when their view unmounts or the account changes, and at App startup. Native PDFs use the OS document/share sheet; images preserve their aspect ratio. This is not offline video permission or an owned downloads library. Quiz attempts, grades and progress remain server-authoritative. Resource files and these learner clients still need authenticated device acceptance.
 
-Sign in and email verification use the approved form geometry and Continue / Verify / Resend code actions. Account reads the signed-in name and email from Clerk. Clerk email-code authentication is enabled only with a development publishable key. Clerk's native secure token cache holds the session. The app has no provider signing keys and accepts server-issued signed playback. Stripe uses test keys; there is no in-app payment implementation.
+Sign in and email verification use the approved form geometry and Continue / Verify / Resend code actions. Account reads the signed-in name and email from Clerk. Clerk email-code authentication uses the same configured Clerk instance as tngo.tv. Clerk's native secure token cache holds the session. The app has no provider signing keys and accepts server-issued signed playback. Stripe uses test keys; there is no in-app payment implementation.
 
 ## Local checks
 
@@ -30,9 +30,11 @@ Metro watches the repository's shared analytics policy. Keep `mobile/` inside th
 Builder C preparation (9 November 2026): the phone app now uses `tv.tngo.app`
 on iOS and Android, the `tngo` scheme and portrait orientation. All Maestro
 flows target `tv.tngo.app`. Android prebuild succeeds with the pinned Expo 56
-template; generated native files remain ignored. Type-check, lint, all 113
-mobile tests and iOS/Android bundle export passed for the initial Messages
-working tree. Native Story work is being verified separately. These results
+template; generated native files remain ignored. The pending Story/Messages
+implementation and its evidence are in `docs/handoff/BUILDER-C-20261109.md`.
+Its 117 mobile tests and all other mobile checks pass, while eight legacy
+migration-range checks block installation of that implementation. This handoff
+checkpoint supplies the source patch without applying it. These results
 do not represent an APK, installed-device acceptance or a production release.
 
 For a managed environment with a read-only default user directory, use an
@@ -46,8 +48,8 @@ EXPO_HOME=/tmp/tngo-expo EXPO_NO_TELEMETRY=1 npm run export
 The latest code-phase brief authorizes an internal Android preview build, but no GitHub workflow execution or edits. The build is blocked until these prerequisites exist:
 
 1. In the owner's Expo organization, select/create `tngo-mobile`. Set its public identifiers in `expo.owner` and `expo.extra.eas.projectId` in `app.json`. Both are currently absent.
-2. Store an Expo access token with access to that project as the GitHub secret `EXPO_TOKEN` for a separately approved workflow, or supply it securely to the cloud build environment for a direct build. Never put it in source or chat.
-3. Set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` to the development publishable key for the same instance as tngo.tv in the EAS preview environment. The existing workflow maps GitHub secret `TEST_CLERK_PUBLISHABLE_KEY` to that variable. Enable Clerk native applications and email-code authentication. Never supply a Clerk secret key to the app.
+2. Supply `EXPO_TOKEN`, with access to that project, securely to the cloud build environment for a direct build. Never put it in source or chat. No GitHub workflow change is part of this preparation.
+3. Set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` to the publishable key for the same Clerk instance as tngo.tv in the EAS preview environment. Enable Clerk native applications and email-code authentication. Never supply a Clerk secret key to the app. A key from a different development instance cannot authenticate against the website's existing users.
 4. Configure the preview Android keystore in EAS. No Play Store or Apple password is needed for an internal APK.
 5. Run `eas build --platform android --profile preview --non-interactive` only once those prerequisites are available. The preview profile pins Node 22.23.4 and builds an internal APK. Wait for a successful build and attach the completed APK link to PR #30. A queued build or a skipped workflow is not an APK.
 
