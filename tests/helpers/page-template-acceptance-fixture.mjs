@@ -33,8 +33,6 @@ export async function pageTemplateAcceptanceFixture(){
   personal:'app/api/account/community-profile/route.ts',
   academy:'app/api/academy-studio/session/route.ts',
   instructorReview:'app/api/academy-studio/instructors/[channelId]/review/route.ts',
-  courses:'app/api/academy-studio/courses/route.ts',
-  course:'app/api/academy-studio/courses/[courseId]/route.ts',
  }))routes[key]=await load(file,deps);
  const approved=await routes.instructorReview.POST(new Request('http://fixture.test/api/review',{method:'POST',headers:{origin:'http://fixture.test','content-type':'application/json','idempotency-key':'fixture-instructor-review-0001'},body:JSON.stringify({action:'approve',displayName:'Synthetic instructor',headline:'Synthetic teaching profile for private acceptance only.'})}),{params:Promise.resolve({channelId:channels.instructor})});
  if(approved.status!==200)throw Error('Fixture review failed '+await approved.text());
@@ -46,8 +44,6 @@ export async function pageTemplateAcceptanceFixture(){
   const path=new URL(req.url).pathname;let key,params={},m;
   if(path==='/api/account/community-profile')key='personal';
   else if(path==='/api/academy-studio/session')key='academy';
-  else if(path==='/api/academy-studio/courses')key='courses';
-  else if((m=path.match(/^\/api\/academy-studio\/courses\/([^/]+)$/))){key='course';params={courseId:m[1]};}
   else if((m=path.match(/^\/api\/brand-studio\/channels\/([^/]+)\/(creator|business)-profile$/))){key=m[2];params={slug:m[1]};}
   else return f.dispatch(req);
   return routes[key]?.[req.method]?routes[key][req.method](req,{params:Promise.resolve(params)}):new Response(null,{status:404});

@@ -65,3 +65,21 @@ test('free-lesson flags preserve public intro and require sign-in only for other
  f.raw.exec("UPDATE lessons SET is_free=1 WHERE id='lesson'");
  assert.equal((await f.core.getD1PublishedCourse('course','id')).modules.flatMap(m=>m.lessons).find(l=>l.id==='lesson').previewAvailable,true);
 });
+
+// Course pricing lives in the D1 Course Studio (the legacy /api/academy-studio/courses/** routes were removed).
+test('Course Studio pricing saves exact cents, rejects invalid prices and stays course-scoped',async t=>{
+ const f=await d1Fixture(t);const {loadD1Module}=await import('./support/academy-d1-fixture.mjs');
+ class AcademyStudioInputError extends Error{constructor(code,message,status=400){super(message);this.code=code;this.status=status;}}
+ const domain=await loadD1Module('lib/domain/academy-assessment.ts');
+ const studio=await loadD1Module('lib/server/academy-d1-studio.ts',{...f.deps,...f.learning,...domain,AcademyStudioInputError});
+ const owner={accountUserId:'owner',organizationId:'org_tngo',isOwner:true,channels:[],actor:'owner@tngo.test'};
+ const stranger={...owner,isOwner:false,accountUserId:'stranger',channels:[{channelType:'instructor',role:'brand_editor'}]};
+ const created=await studio.createStudioCourse(owner,{name:'Priced course',channel:'gunsmith'});
+ const id=created.channel.id;
+ await studio.mutateStudioCourse(owner,id,{action:'pricing',price:19.99});
+ assert.equal(f.raw.prepare('SELECT price_minor,currency FROM courses WHERE id=?').get(id).price_minor,1999);
+ for(const price of [-1,1000001,Number.NaN,'19.99'])await assert.rejects(()=>studio.mutateStudioCourse(owner,id,{action:'pricing',price}));
+ assert.equal(f.raw.prepare('SELECT price_minor FROM courses WHERE id=?').get(id).price_minor,1999);
+ await assert.rejects(()=>studio.mutateStudioCourse(stranger,id,{action:'pricing',price:1}),/access/);
+ assert.equal(f.raw.prepare('SELECT price_minor FROM courses WHERE id=?').get(id).price_minor,1999);
+});

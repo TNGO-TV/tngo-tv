@@ -106,16 +106,6 @@ test("reservation cap stops provider calls and rolls back excess assets; existin
   await f.service.startAcademyMedia("course","owner@example.com","clerk:owner",1,{...input,idempotencyKey:"reservation_request_0"});assert.equal(f.calls(),5);
  }finally{f.raw.close();}
 });
-test("owner and course access denials precede moderation; stale screening decisions fail",async()=>{
- const f=await fixture();try {
-  const row=await quarantined(f);await f.moderation.runAcademyScreening(row.id);
-  await assert.rejects(()=>decide(f,row,"approve","intruder@example.com"),/owner review/);
-  await assert.rejects(()=>f.service.reviewAcademyMedia(row,"owner@example.com","approve","Complete review recorded",row.version,1),/Refresh screening/);
-  const route=await load("app/api/academy-studio/courses/[courseId]/media/[uploadId]/route.ts",{requireAcademyCourse:async()=>({response:new Response(null,{status:403})})});
-  for(const action of ["screen","approve","reject","refresh","preview","attach"]){const response=await route.POST(new Request("https://tngo.tv/media",{method:"POST",body:JSON.stringify({action})}),{params:Promise.resolve({courseId:"other-course",uploadId:row.id})});assert.equal(response.status,403);}
-  assert.equal((await f.moderation.findScreening(row.id)).decision,null);
- }finally{f.raw.close();}
-});
 test("daily account and repeated-destination caps also apply after processing finishes",async()=>{
  const f=await fixture();try {
   for(let i=0;i<21;i++) {
@@ -129,18 +119,5 @@ test("daily account and repeated-destination caps also apply after processing fi
   assert.equal(f.calls(),20);
   await assert.rejects(()=>f.service.startAcademyMedia("daily_course_0","owner@example.com","clerk:another",1,{...input,idempotencyKey:"repeated_destination_1234"}),error=>error.status===429);
   assert.equal(f.calls(),20);
- }finally{f.raw.close();}
-});
-test("processing endpoint enforces a shared per-upload request limit",async()=>{
- const f=await fixture();try {
-  const row=await quarantined(f);
-  const route=await load("app/api/academy-studio/courses/[courseId]/media/[uploadId]/route.ts",{
-   requireAcademyCourse:async()=>({response:null,principal:{accountUserId:"clerk:owner"}}),findAcademyMedia:async()=>row,
-   readAcademyStudioJson:request=>request.json(),...f.limits,refreshAcademyMedia:async()=>({id:row.id}),
-   academyStudioError:error=>Response.json({message:error.message},{status:error.status||500})});
-  for(let i=0;i<7;i++){
-   const response=await route.POST(new Request("https://tngo.tv/media",{method:"POST",body:JSON.stringify({action:"refresh"})}),{params:Promise.resolve({courseId:"course",uploadId:row.id})});
-   assert.equal(response.status,i<6?200:429);
-  }
  }finally{f.raw.close();}
 });

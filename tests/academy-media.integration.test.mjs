@@ -175,15 +175,6 @@ test("reservation recovery requires current production playback while retaining 
  }
 });
 
-test("reservation inspection denies non-owners before making a provider call",async()=>{
- const route=await load('app/api/academy-studio/courses/[courseId]/media/[uploadId]/route.ts',{
-  requireAcademyCourse:async()=>({principal:{accountUserId:'editor'}}),findAcademyMedia:async()=>({id:'upload'}),consumeAcademyLimit:async()=>{},
-  readAcademyStudioJson:request=>request.json(),requireStudioOwner:async()=>({response:new Response(null,{status:403})}),
-  inspectAcademyReservation:async()=>{assert.fail('non-owner reached provider inspection')},
- });
- const response=await route.POST(new Request('https://tngo.tv/media',{method:'POST',body:JSON.stringify({action:'inspect'})}),{params:Promise.resolve({courseId:'course',uploadId:'upload'})});assert.equal(response.status,403);
-});
-
 test('original inventory uses HEAD only and separates absence, size mismatch and hash metadata',async()=>{
  const rows=[{id:'a',storage_key:'a',byte_size:10,sha256:'saved'},{id:'b',storage_key:'b',byte_size:20,sha256:null},{id:'c',storage_key:'c',byte_size:5},{id:'d',storage_key:'d',byte_size:5}];
  const service=await load('lib/server/media-original-inventory.ts',{getD1:()=>({prepare:()=>({bind:(org,after)=>{assert.equal(org,'org_tngo');assert.equal(after,'');return {all:async()=>({results:rows})}}})}),getMediaBucket:()=>({head:async key=>{if(key==='d')throw Error('private failure');return key==='b'?null:{size:10}}})});

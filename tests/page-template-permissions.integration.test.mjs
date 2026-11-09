@@ -42,25 +42,6 @@ for(const kind of ['brand','creator','business'])test(kind+' actual scoped profi
   assert.equal(f.raw.prepare('SELECT version FROM channel_public_profiles WHERE channel_id=?').get(f.channels[kind]).version,initial+1);
  }finally{f.close();}
 });
-test('Instructor actual course handlers preserve scoped private draft and reject replay conflicts, stale and revoked changes',async()=>{
- const f=await pageTemplateAcceptanceFixture();try{
-  f.setIdentity('editor');const key={'idempotency-key':'five-template-course-0001'};
-  let response=await f.dispatch(f.request('/api/academy-studio/courses','POST',f.courseBrief,key));assert.equal(response.status,201,await response.clone().text());
-  const {course}=await response.json(),path='/api/academy-studio/courses/'+course.id;
-  assert.equal((await f.dispatch(f.request('/api/academy-studio/courses','POST',f.courseBrief,key))).status,200);
-  assert.equal((await f.dispatch(f.request('/api/academy-studio/courses','POST',{...f.courseBrief,title:'Different private course'},key))).status,409);
-  const update={...f.courseBrief,expectedVersion:1,description:'Private teaching details',outcomes:[],audience:'',prerequisites:''};
-  response=await f.dispatch(f.request(path,'PATCH',update));assert.equal(response.status,200,await response.clone().text());
-  assert.equal((await f.dispatch(f.request(path,'PATCH',update))).status,409);
-  const state=await(await f.dispatch(f.request('/api/academy-studio/session'))).json();assert.equal(state.courses[0].description,update.description);assert.equal(state.courses[0].status,'draft');
-  for(const actor of ['viewer','member','signed-out']){
-   f.setIdentity(actor);assert.equal((await f.dispatch(f.request(path,'PATCH',{...update,expectedVersion:2}))).status,actor==='signed-out'?401:403);
-  }
-  f.setIdentity('editor');assert.equal((await f.dispatch(f.request('/api/academy-studio/courses/unknown','PATCH',update))).status,404);
-  f.revoke();assert.equal((await f.dispatch(f.request(path,'PATCH',{...update,expectedVersion:2}))).status,403);
-  assert.equal(f.raw.prepare('SELECT status,version FROM academy_courses WHERE programme_id=?').get(course.id).version,2);
- }finally{f.close();}
-});
 test('Personal actual account scope stays private across workspace roles, stale edits and account changes',async()=>{
  const f=await pageTemplateAcceptanceFixture();try{
   f.setIdentity('member');const path='/api/account/community-profile',initial=await(await f.dispatch(f.request(path))).json();
