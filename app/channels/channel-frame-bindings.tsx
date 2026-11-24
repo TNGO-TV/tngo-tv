@@ -15,10 +15,18 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
   return bindDevices(layouts, (tree, set, device) => {
     const banner = tree.section("Channel banner");
     const bannerImage = device === "phone" ? data.phoneBanner ?? data.banner : data.banner;
-    if (banner && bannerImage) set(banner, { image: { src: bannerImage.image, alt: "", behind: true } });
+    if (banner && bannerImage) set(banner, { image: { src: bannerImage.image, alt: "", behind: true, fit: "cover" } });
     const info = tree.section("Channel info");
     if (info) {
-      set(tree.textNamed(info, "Name"), { text: data.name, heading: "h1" });
+      const name = tree.textNamed(info, "Name");
+      // A longer name than the frame's sample may run to the banner's inner edge before "…";
+      // the clipping Identity row and Channel info widen with it.
+      const room = banner?.box && info.box && name?.box && data.name.length > (name.text ?? "").length ? banner.box[0] + banner.box[2] - (info.box[0] - banner.box[0]) - name.box[0] - name.box[2] : 0;
+      const identity = name?.parent ? tree.byId.get(name.parent) : undefined;
+      const widen = (node?: { box?: number[] | null }) => room > 0 && node?.box ? node.box[2] + room : undefined;
+      set(info, { widen: widen(info) });
+      set(identity, { widen: widen(identity) });
+      set(name, { text: data.name, heading: "h1", widen: widen(name) });
       set(tree.find(info, "Mark slot")[0], data.logo ? { image: { src: data.logo, alt: "" } } : { placeholder: "mark" });
       for (const button of tree.find(info, "Button")) {
         const label = tree.textIn(button)?.text;

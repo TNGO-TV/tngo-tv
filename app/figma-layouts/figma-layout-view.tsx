@@ -71,6 +71,9 @@ export type NodeBinding = {
   /** A switch drawn by the frame (e.g. "Toggle"): its knob keeps its geometry but is hidden, and
    * the switch shows the record's on/off state. */
   switch?: boolean;
+  /** A left-anchored text layer may extend to the right up to this width (px) when the record
+   * is longer than the frame's sample (e.g. a channel name), then ends in an ellipsis. */
+  widen?: number;
   /** Visible "pressed" state for tabs and toggles. */
   pressed?: boolean;
 };
@@ -164,6 +167,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     if (copyRoot) Object.assign(css, { flex: "none", marginTop: copyTop || undefined, marginLeft: copyRoot === "offset" ? grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) : 0 });
     // Placeholder chips under published media keep their frame geometry but are not shown.
     if (concealed) css.visibility = "hidden";
+    if (binding.widen && binding.widen > node.box[2]) css.width = binding.widen;
     // A vector's own paint is drawn by its exported SVG.
     if (node.vector || ["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "STAR", "LINE", "POLYGON"].includes(style.type)) { css.background = undefined; css.boxShadow = undefined; }
     const isText = style.type === "TEXT";
