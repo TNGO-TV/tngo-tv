@@ -367,7 +367,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
  * otherwise). At widths other than the frame's own, the composition is scaled to fit. */
 /** `overlay` keeps one live element (e.g. an H5P player whose session must survive a change of
  * state frame) mounted at a stable place, drawn over the named node of whichever frame shows. */
-export function FigmaLayoutView({ layouts, bindings = {}, overlay }: { layouts: RouteLayouts; bindings?: DeviceBindings; overlay?: { nodes: Partial<Record<Device, string>>; element: ReactNode; label?: string } }) {
+export function FigmaLayoutView({ layouts, bindings = {}, overlay }: { layouts: RouteLayouts; bindings?: DeviceBindings; overlay?: { nodes: Partial<Record<Device, string>>; element: ReactNode; label?: string; place?: "over" | "below" } }) {
   const { device: selected, width: viewport } = useViewport();
   const layout = layouts[selected];
   const frameWidth = layout.nodes[0].box![2];
@@ -375,8 +375,11 @@ export function FigmaLayoutView({ layouts, bindings = {}, overlay }: { layouts: 
   return <main className="figmaExact" data-figma-route={layouts.route} data-figma-device={selected} style={{ zoom }}>
     <FrameView key={selected} layout={layout} selected={selected} bindings={bindings[selected] ?? {}} />
     {overlay ? (() => {
-      const box = layout.nodes.find(node => node.id === overlay.nodes[selected])?.box?.map(grid);
-      return <div className="figmaBoundOverlay" role="region" aria-label={overlay.label} hidden={!box}
+      const anchor = layout.nodes.find(node => node.id === overlay.nodes[selected])?.box?.map(grid);
+      // "below": the empty frame space under the named node, down to the bottom of its parent.
+      const parentBox = layout.nodes.find(node => node.id === layout.nodes.find(other => other.id === overlay.nodes[selected])?.parent)?.box?.map(grid);
+      const box = anchor && overlay.place === "below" && parentBox ? [anchor[0], anchor[1] + anchor[3] + 24, anchor[2], Math.max(0, parentBox[1] + parentBox[3] - anchor[1] - anchor[3] - 48)] : anchor;
+      return <div className="figmaBoundOverlay" data-place={overlay.place} role="region" aria-label={overlay.label} hidden={!box}
         style={box ? { left: box[0], top: box[1], width: box[2], height: box[3] } : undefined}>{overlay.element}</div>;
     })() : null}
   </main>;

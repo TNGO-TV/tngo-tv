@@ -9,7 +9,8 @@ import {FigmaLayoutView,type RouteLayouts} from '../figma-layouts/figma-layout-v
 import cartLayouts from '../figma-layouts/data/shop--cart.json';
 import ordersLayouts from '../figma-layouts/data/shop--orders.json';
 import accountOrdersLayouts from '../figma-layouts/data/account--orders.json';
-import {shopCartBindings,shopOrdersBindings} from './shop-frame-bindings';
+import {shopCartBindings,shopOrdersBindings,shopProductBindings} from './shop-frame-bindings';
+import productLayouts from '../figma-layouts/data/shop--_product.json';
 
 type Product={id:string;slug:string;title:string;price_minor:number;currency:string;stock:number;image:string|null};
 type Line={product_id:string;title:string;price_minor:number;quantity:number;status?:string;stock?:number};
@@ -47,12 +48,16 @@ function ShopView({mode,id,account,inAccount=false}:Props&{account:string}){
   const bindings=mode==='cart'?shopCartBindings(frames,lines,{remove:productId=>void mutate(productId,0),checkout:()=>void checkout(),checkoutDisabled:!signedIn||!data.scope||cartUnavailable||total>99999999||(!lines.length&&!data.pendingOrderId),busy}):shopOrdersBindings(frames,orders);
   return <>{status}<FigmaLayoutView layouts={frames} bindings={bindings}/></>;
  }
+ if(mode==='product'){
+  const status=error?<div className="figmaExactStatus" role="alert">{error}<button onClick={()=>{setError('');setRetry(v=>v+1);}}>Retry</button></div>:null;
+  const frames=productLayouts as unknown as RouteLayouts;
+  return <>{status}<FigmaLayoutView layouts={frames} bindings={shopProductBindings(frames,data.product??null,{onClick:()=>data.product&&void mutate(data.product.id,1),busy})}/></>;
+ }
  return <main className="shopContent" aria-busy={busy}>
   {title?<h1>{title}</h1>:<TextPlaceholder as="h1" text="Title"/>}
   <nav className="shopTabs" aria-label="Shop">{[['/shop','Shop'],['/shop/cart','Cart'],['/shop/orders','Orders']].map(([href,label])=><Link prefetch={false} href={href} data-tv-focus="" key={href}>{label}</Link>)}</nav>
   {error&&<div className="shopStatus" role="alert">{error} <button data-tv-focus="" onClick={()=>{setError('');setRetry(v=>v+1);}}>Retry</button></div>}
   {mode==='catalogue'&&<><div className="shopGrid">{Array.from({length:Math.max(4,Math.ceil((data.products?.length??0)/4)*4)},(_,index)=>data.products?.[index]??null).map((p,index)=><ProductTile key={p?.id??index} product={p}/>)}</div>{data.next&&<button className="shopButton" data-tv-focus="" onClick={async()=>{try{const result=await api(`products?after=${encodeURIComponent(data.next??'')}`);setData(old=>({...result,products:[...(old.products??[]),...(result.products??[])]}));}catch{setError('Unavailable. Retry.');}}}>More</button>}</>}
-  {mode==='product'&&<><div className="shopDetail"><ProductTile product={data.product??null} detail/></div><button data-tv-focus="" className="shopButton" disabled={busy||!data.product||data.product.stock<1} onClick={()=>data.product&&void mutate(data.product.id,1)}>Add to cart</button></>}
   {mode==='order'&&<div className="shopRows">{(lines.length?lines:Array.from({length:3},()=>null)).map((l,i)=><div className="shopRow" key={l?.product_id??i}><div className="shopRowText">{l?<><h2>{l.title}</h2><p>{l.quantity}</p><p>{shopMoney(l.price_minor*l.quantity)}</p></>:<EmptyText/>}</div>{l?<Link prefetch={false} className="shopButton shopOutline" href="/shop" data-tv-focus="">View</Link>:<button className="shopButton shopOutline" disabled>View</button>}</div>)}</div>}
   {mode==='order'&&<dl className="shopOrderSummary"><dt>Status</dt><dd>{data.order?data.order.status.replaceAll('_',' '):<TextPlaceholder as="span" text="Label"/>}</dd><dt>Total</dt><dd>{data.order?shopMoney(data.order.amount_minor,data.order.currency):<TextPlaceholder as="span" text="Price"/>}</dd><dt>Refunded</dt><dd>{data.order?shopMoney(data.order.refunded_minor,data.order.currency):<TextPlaceholder as="span" text="Price"/>}</dd></dl>}
   {mode==='order'&&data.order?.checkout_key?<button className="shopButton" data-tv-focus="" disabled={busy||!signedIn||!data.scope} onClick={()=>void checkout()}>Checkout</button>:mode==='order'&&<Link prefetch={false} href="/shop" className="shopButton" data-tv-focus="">Shop</Link>}

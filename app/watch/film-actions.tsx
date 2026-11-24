@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 type State = { reaction: "hit" | "miss" | null; bunker: boolean; flipped: boolean };
 type Kind = "hit" | "miss" | "bunker" | "flip";
-export function FilmActions({ title, path, filmId }: { title: string; path: string; filmId: string }) {
+/** Hit, Miss, Bunker and Flip for one film: the viewer's saved state and the actions. */
+export function useFilmActions({ title, path, filmId }: { title: string; path: string; filmId: string }) {
   const [state, setState] = useState<State>({ reaction: null, bunker: false, flipped: false });
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState<{ kind: Kind; active: boolean } | null>(null);
@@ -38,6 +39,10 @@ export function FilmActions({ title, path, filmId }: { title: string; path: stri
       await fetch(endpoint, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "flip", active: true }) }).catch(() => {});
     } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) setRetry({ kind: "flip", active: true }); }
   }
+  return { state, busy, retry, save, flip };
+}
+export function FilmActions(props: { title: string; path: string; filmId: string }) {
+  const { state, busy, retry, save, flip } = useFilmActions(props);
   return <div className="wxActions" aria-busy={busy}>
     <button type="button" onClick={() => void flip()} aria-pressed={state.flipped} data-tv-focus="">Flip</button>
     <button type="button" disabled={busy} onClick={() => void save("hit", state.reaction !== "hit")} aria-pressed={state.reaction === "hit"} data-tv-focus="">Hit</button>

@@ -1638,7 +1638,9 @@
         "Footer"
       ],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
-      "figmaPage": "05 News"
+      "figmaPage": "05 News",
+      "checkPath": "/calendar/figma-check-event",
+      "fixture": "docs/figma/fixtures/calendar-event.sql"
     },
     "/channel-access": {
       "route": "/channel-access",
@@ -2798,7 +2800,9 @@
         "Phone primary navigation"
       ],
       "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
-      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/shop-frame-inspection.json"
+      "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/shop-frame-inspection.json",
+      "checkPath": "/shop/figma-check-product",
+      "fixture": "docs/figma/fixtures/shop-product.sql"
     },
     "/shop/cart": {
       "route": "/shop/cart",

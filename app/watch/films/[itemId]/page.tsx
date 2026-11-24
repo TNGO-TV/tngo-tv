@@ -5,7 +5,8 @@ import { getPublicWatchFilm, listPublicWatchFilms } from "../../../../lib/server
 import { AgeGateBoundary } from "../../../age-gate";
 import { FilmPlayer } from "../../film-player";
 import { FilmActions } from "../../film-actions";
-import { Rail, Section } from "../../watch-ui";
+import { Rail, Section, filmTile } from "../../watch-ui";
+import { FilmFrame } from "./film-frame";
 import { StoryViewer } from "../../story-viewer";
 import { listPublicCreatorWatchFilms } from "../../../../lib/server/public-creator-film";
 import { WatchShell } from "../../watch-shell";
@@ -44,7 +45,8 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
   const path = `/watch/films/${encodeURIComponent(film.id)}`;
   const endpoint = film.playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`;
   const more = film.shortForm ? [] : await moreFilms(film.id, film.channelSlug, Boolean(film.channelPath?.startsWith("/creators/")));
-  return <WatchShell tv={tv}>
+  // The TV app keeps its focus-navigated shell; every browser gets the approved Player frame.
+  if (tv || film.shortForm) return <WatchShell tv={tv}>
     <AgeGateBoundary />
     {film.shortForm ? <StoryViewer film={film} /> : <main className="wxMain wxFilm">
       <FilmPlayer className="wxPlayer" title={film.title} progressEndpoint={"/api/v1/watch/progress?film="+encodeURIComponent(film.id)} captionsEndpoint={film.captionsEndpoint} endpoint={endpoint} poster={film.thumbnailPath}
@@ -55,4 +57,9 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       </Section>
     </main>}
   </WatchShell>;
+  return <>
+    <AgeGateBoundary />
+    <FilmFrame key={film.id} film={{ id: film.id, title: film.title, channelName: film.channelName, channelHref, endpoint, captionsEndpoint: film.captionsEndpoint, poster: film.thumbnailPath, moreHref: `/watch?channel=${encodeURIComponent(film.channelSlug)}` }}
+      more={more.map(filmTile).filter((item): item is NonNullable<ReturnType<typeof filmTile>> => item !== null)} />
+  </>;
 }

@@ -107,3 +107,5 @@ body:has(.figmaExact){overflow-x:hidden}
 .figmaExact .figmaProseLinks{display:flex;gap:16px;flex-wrap:wrap}
 .figmaExact .figmaProse .edBody{max-width:none;min-height:0;line-height:inherit;font:inherit;color:inherit;display:block;gap:0}
 .figmaExact .figmaProse>:last-child,.figmaExact .figmaProse .edBody>:last-child{margin-bottom:0}
+.figmaExact .figmaBoundOverlay[data-place=below]{overflow:auto;display:block}
+.figmaExact .figmaBoundOverlay[data-place=below]>*{height:auto}

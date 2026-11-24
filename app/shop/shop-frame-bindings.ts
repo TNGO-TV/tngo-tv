@@ -58,3 +58,24 @@ export function shopOrdersBindings(layouts: RouteLayouts, orders: OrderSummary[]
     set(shop, { href: "/shop" });
   });
 }
+
+export type ProductView = { id: string; title: string; price_minor: number; currency?: string; image?: string | null; stock: number };
+
+/** Product frames: the product's title, picture and price, and Add to cart. */
+export function shopProductBindings(layouts: RouteLayouts, product: ProductView | null, add: { onClick: () => void; busy: boolean }) {
+  return bindDevices(layouts, (tree, set) => {
+    bindShopTabs(tree, set);
+    const content = tree.section("Content") ?? tree.root;
+    const direct = tree.children(content);
+    const tile = tree.find(content, "Tile")[0];
+    if (product) {
+      set(direct.find(node => node.text !== null && tree.base(node) === "Title"), { text: product.title, heading: "h1" });
+      if (tile) {
+        if (product.image) set(tree.find(tile, "Media")[0], { image: { src: product.image, alt: product.title } });
+        set(tree.textNamed(tile, "Title"), { text: product.title });
+        set(tree.textNamed(tile, "Meta"), { text: product.stock < 1 ? `${shopMoney(product.price_minor, product.currency)} · Sold out` : shopMoney(product.price_minor, product.currency) });
+      }
+    }
+    set(direct.find(node => tree.base(node) === "Button"), { onClick: add.onClick, disabled: add.busy || !product || product.stock < 1, label: product ? `Add ${product.title} to cart` : "Add to cart" });
+  });
+}
