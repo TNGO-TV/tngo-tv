@@ -191,13 +191,15 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       })();
       if (!hugging && (binding.text !== undefined || style.textTruncation === "ENDING")) { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
       css.whiteSpace = singleLine ? "pre" : "pre-wrap";
+      // A record longer than its line ends in "…" rather than being cut through a letter.
+      const ellipsis: CSSProperties = { overflowX: "clip", overflowY: "visible", textOverflow: "ellipsis" };
       const fontSize = style.fontSize ?? 16;
       const baseline = Math.round(lineHeight / 2 + fontSize * (1.038 - 0.222) / 2);
       const parts: ReactNode = binding.links ? binding.links.map((part, index) => <React.Fragment key={index}>{part.href && !insideLink ? <Link prefetch={false} href={part.href}>{part.text}</Link> : part.text}</React.Fragment>)
         : node.segments && binding.text === undefined ? node.segments.map(segment => <span key={segment.start} style={{ fontSize: segment.fontSize, fontWeight: segment.fontWeight, color: paint(segment.fills[0]) }}>{value.slice(segment.start, segment.end)}</span>)
         : value;
       content = binding.element ? <div className="figmaBoundElement">{binding.element}</div>
-        : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline }}>{parts}</span> : parts;
+        : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
     } else {
       content = <>
         {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
