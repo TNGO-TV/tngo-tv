@@ -366,15 +366,24 @@ test('Brand lookup outage propagates to the error boundary instead of becoming a
  await assert.rejects(Page(args),e=>e===failure);
  await assert.rejects(generateMetadata(args),e=>e===failure);
 });
-test('brand pages show the Figma layout with banner, mark and row placeholders only while brand media is on hold',async()=>{
+test('brand pages show the Figma layout; slots without approved brand media keep their placeholders',async()=>{
  for(const brand of launchManufacturerChannels){
   const html=renderToStaticMarkup(await BrandPage({channel:brand}));
-  assert.doesNotMatch(html,/<picture|<video|<source|<iframe/,'brand media is on hold: placeholders only');
-  assert.ok(!html.includes(brand.hero.image));assert.ok(!html.includes(brand.logo.hero));
-  // Banner, mark and all 14 row tiles (desktop frame 55:14) stay placecards.
-  assert.equal((html.match(/data-placecard="true"/g)||[]).length,16);
+  assert.doesNotMatch(html,/<video|<iframe/,'no media without approved brand media');
+  // Banner and all 14 row tiles (desktop frame 55:14) stay placecards; the mark shows the brand logo.
+  assert.equal((html.match(/data-placecard="true"/g)||[]).length,brand.logo.hero?15:16);
   assert.match(html,/>Follow</);
  }
+});
+test('brand pages fill banner, Play and the Films row from approved brand films',async()=>{
+ const tile=(id,title)=>({id,title,image:`/api/v1/brand-still/archon-firearms?item=${id}&v=1&width=1280`,width:1920,height:1080,href:`/watch/films/${id}`,playbackEndpoint:`/api/v1/official-channel-media/${id}/playback`});
+ const films=[tile('f1','Archon'),tile('f2','Control'),tile('f3','Versatility')];
+ const {BrandPage:Filled}=await load('app/manufacturers/brand-page.tsx',{...brandPresentation,...(await (await import('./support/figma-layout-fixture.mjs')).brandPageDeps()),ChannelPlay:({item})=>React.createElement('a',{href:item.href},'Play'),getBrandPresentation:async()=>({films,stories:[],flares:[],banner:films[0]})});
+ const brand=launchManufacturerChannels.find(c=>c.slug==='archon-firearms');
+ const html=renderToStaticMarkup(await Filled({channel:brand}));
+ for(const film of films){assert.ok(html.includes(`href="/watch/films/${film.id}"`),film.id);assert.ok(html.includes(`>${film.title}<`),film.title);}
+ assert.ok(html.includes('brand-still/archon-firearms?item=f1'));
+ assert.match(html,/>Play</);
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
  for(const pathname of ['/brands','/brands',...launchManufacturerChannels.map(c=>c.channelPath)]){

@@ -1,27 +1,28 @@
-import { ChannelPage } from "../channels/channel-page";
 import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/brands--_slug.json";
 import { channelFrameBindings } from "../channels/channel-frame-bindings";
+import { ChannelPlay } from "../channels/channel-media";
 import { BrandFollow } from "../brands/brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
 import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
 import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-brand-channels";
-/**
- * Owner order, 27 Oct 2026: brand pages are the Figma layout with placeholders only, with no
- * brand media and no filling, until the owner says the team's walk of the site is finished.
- * Set to false only on the owner's word.
- */
-export const BRAND_MEDIA_ON_HOLD = true;
 
+/**
+ * Owner order, 24 Nov 2026 (lifting the 27 Oct hold): brand pages show the brand's approved media.
+ * The approved ChannelPage frame (55:14 family): banner, name, mark, Follow and Play, the brand's
+ * released films, stories and flares, About and links. Slots with no approved media keep the
+ * frame's placeholders; nothing is filled in on a brand's behalf.
+ */
 export async function BrandPage({channel}:{channel:VerifiedFoundingBrandChannel}){
   const name=channel.slug==="grayboe-rifle-stocks"?"Grayboe":channel.name;
-  // The approved ChannelPage frame (55:14 family) with the brand's name and Follow; slots stay placeholders.
-  if(BRAND_MEDIA_ON_HOLD){const frames=layouts as unknown as RouteLayouts;return <FigmaLayoutView layouts={frames} bindings={channelFrameBindings(frames,{name,films:[],stories:[],flares:[],links:[],follow:<BrandFollow slug={channel.slug}/>})}/>;}
   const data=await getBrandPresentation(channel);
-  const logo=optimizedBrandLogo(channel.logo.hero);
+  const logo=channel.logo.hero?optimizedBrandLogo(channel.logo.hero).src:undefined;
   const links=[...(channel.websiteUrl?[{label:"Website",href:channel.websiteUrl}]:[]),
     ...(channel.contact.officialUrl?[{label:"Contact",href:channel.contact.officialUrl}]:[]),
     ...(channel.socialLinks||[]).map(link=>({label:link.label,href:link.profileUrl}))];
-  return <ChannelPage slug={channel.slug} name={name} logo={logo.src} logoSrcSet={logo.srcSet}
-    banner={data.banner} playItem={data.banner} phoneBanner={data.phoneBanner} films={data.films} stories={data.stories} flares={data.flares} about={data.about} links={links}/>;
+  const first=data.banner??data.films[0]??data.stories[0];
+  const frames=layouts as unknown as RouteLayouts;
+  return <FigmaLayoutView layouts={frames} bindings={channelFrameBindings(frames,{name,logo,banner:data.banner,phoneBanner:data.phoneBanner,
+    films:data.films,stories:data.stories,flares:data.flares.map(flare=>({...flare,href:"/watch?tab=flares#watch-flares"})),about:data.about,links,
+    follow:<BrandFollow slug={channel.slug}/>,play:first?<ChannelPlay item={first} stories={data.stories}/>:undefined})}/>;
 }
