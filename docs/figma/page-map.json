@@ -2555,7 +2555,8 @@
         "Policy version",
         "Policy document",
         "Related policies"
-      ]
+      ],
+      "checkPath": "/legal/terms"
     },
     "/news": {
       "route": "/news",
@@ -4152,7 +4153,8 @@
         "Private profile"
       ],
       "figmaPage": "FOR OWNER APPROVAL",
-      "designMode": "Light"
+      "designMode": "Light",
+      "checkPath": "/viewers/someone"
     },
     "/watch": {
       "route": "/watch",

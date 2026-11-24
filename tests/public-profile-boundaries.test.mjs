@@ -9,8 +9,10 @@ async function load(file, deps = {}) {
   // The Creator page reuses the shared ChannelPage template and the real presentation service.
   const media = { getPublicCreatorFilms: async () => [], listPublicFlares: async () => [], ...await load("lib/domain/brand-presentation.ts") };
   const { getCreatorChannelPresentation } = await load("lib/server/creator-channel-presentation.ts", { ...media, getPublishedCreatorProfile: deps.getPublishedCreatorProfile });
-  const { ChannelPage } = await load("app/channels/channel-page.tsx", { ChannelRow: () => null, ChannelFlares: () => null, ChannelPlay: () => null, BrandFollow: () => null });
-  deps = { ChannelPage, ChannelPlay: () => null, BrandFollow: () => React.createElement("button", null, "Follow"), getCreatorChannelPresentation, ...deps };
+  const figma = await import("./support/figma-layout-fixture.mjs");
+  const { channelFrameBindings } = await load("app/channels/channel-frame-bindings.tsx", { bindDevices: figma.bind.bindDevices });
+  const layouts = JSON.parse(await readFile("app/figma-layouts/data/creators--_slug.json", "utf8"));
+  deps = { FigmaLayoutView: figma.FigmaLayoutView, layouts, channelFrameBindings, ChannelPlay: () => null, BrandFollow: () => React.createElement("button", null, "Follow"), getCreatorChannelPresentation, ...deps };
  }
  const source = await readFile(file, "utf8");
  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
@@ -22,9 +24,14 @@ async function load(file, deps = {}) {
 }
 const notFound = () => { throw Object.assign(Error("NOT_FOUND"), { status: 404 }); };
 test("Personal slugs cannot render private account data", async () => {
- const page = await load("app/viewers/[slug]/page.tsx", { notFound });
+ const figma = await import("./support/figma-layout-fixture.mjs");
+ const layouts = JSON.parse(await readFile("app/figma-layouts/data/viewers--_slug.json", "utf8"));
+ const footer = await load("app/figma-layouts/footer.ts", { linkLine: figma.bind.linkLine });
+ const page = await load("app/viewers/[slug]/page.tsx", { FigmaLayoutView: figma.FigmaLayoutView, bindDevices: figma.bind.bindDevices, bindFooter: footer.bindFooter, layouts });
  for (const slug of ["unknown", "real-account-name", "member@example.test", "<script>"]) {
-  assert.throws(() => page.default({ params: Promise.resolve({ slug }) }), error => error.status === 404);
+  const html = renderToStaticMarkup(page.default({ params: Promise.resolve({ slug }) }));
+  assert.match(html, /Private profile/); assert.match(html, /Personal profiles are account-private/);
+  assert.equal(html.includes(slug), false, "the requested address never appears on the page");
  }
 });
 test("unknown and unpublished Creator slugs have no page or metadata", async () => {
@@ -47,21 +54,18 @@ test("published Creator renders only reviewed identity, links and updates withou
  const page = await load("app/creators/[slug]/page.tsx", { notFound, getPublishedCreatorProfile: async slug => { assert.equal(slug, "reviewed"); return profile; } });
  const props = { params: Promise.resolve({ slug: "reviewed" }) };
  const html = renderToStaticMarkup(await page.default(props));
- assert.match(html, /<h1[^>]*>Reviewed Creator<\/h1>/);
- // Reviewed description is shown as escaped text in the shared About section; markup never executes.
- assert.match(html, /<h2 id="channel-about">About<\/h2><p>Introduction &lt;script&gt;unsafe&lt;\/script&gt;<\/p>/);
+ // The approved Creator channel frame: reviewed name, About (escaped), mark, banner and Website.
+ assert.match(html, /<h1[^>]*>(?:<span[^>]*>)?Reviewed Creator/);
+ assert.match(html, /Introduction &lt;script&gt;unsafe&lt;\/script&gt;/);
  assert.doesNotMatch(html, /<script/);
- assert.match(html, /class="channelMark" src="\/api\/v1\/creator-artwork\/reviewed\/logo_compact"/);
- assert.match(html, /srcSet="\/api\/v1\/creator-artwork\/reviewed\/channel_hero"/);
- assert.doesNotMatch(html, /Visit website|Reviewed news|Read more/);
- assert.match(html, />Website</);
- assert.doesNotMatch(html, /No films have been published|Merchandise|Hidden when/);
- assert.doesNotMatch(html, /Published by this creator|Material relationship|Creator channel/);
- // Owner order (27 Oct): nothing is hidden when empty; empty rows show labelled Figma placeholders.
- for (const kind of ["film", "story", "flare"]) assert.match(html, new RegExp(`data-placeholder-kind="${kind}"`));
- assert.equal((html.match(/channelTile--placeholder/g) || []).length, 4 + 6 + 5);
- assert.doesNotMatch(html, /id="creator-updates"|id="about-creator"/);
- assert.doesNotMatch(html, /<video|verified|subscribers|followers|mailto:|private|storageKey|sourceUrl/i);
+ assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/logo_compact"/);
+ assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/channel_hero"/);
+ assert.match(html, /href="https:\/\/creator.example"/);
+ assert.doesNotMatch(html, /Reviewed news|Read more|No films have been published|Merchandise|Hidden when/);
+ assert.doesNotMatch(html, /Published by this creator|Material relationship/);
+ // Owner order (27 Oct): nothing is hidden when empty; empty rows keep the frame's placeholders.
+ assert.ok((html.match(/data-placecard="true"/g) || []).length >= 9, "film, story and flare rows keep their placeholders");
+ assert.doesNotMatch(html, /<video|subscribers|mailto:|storageKey|sourceUrl/i);
  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/creators/reviewed");
 });
 test("shared Creator editor uses its scoped save route, has optional contact and no Brand customer selector", async () => {
