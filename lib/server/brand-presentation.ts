@@ -4,7 +4,7 @@ import { listPublicFlares } from "./brand-flares";
 import { getVerifiedBrandChannel, type VerifiedFoundingBrandChannel } from "./founding-brand-channels";
 import { brandStillPath, brandStillSet, exactMediaShape, realBrandText, type BrandMediaTile } from "../domain/brand-presentation";
 
-type Item = { id: string; title: string; shortForm: boolean; showOnChannel: boolean; playbackStatus: string; watchPagePath?: string; playbackEndpoint?: string };
+type Item = { id: string; title: string; shortForm: boolean; showOnChannel: boolean; playbackStatus: string; watchPagePath?: string; playbackEndpoint?: string; cardArtworkPath?: string | null };
 export type BrandStill = { id: string; playbackId: string; width: number; height: number; version: string; time: number; shortForm: boolean };
 
 /** Same rights/review/release authority as playback; a poster never widens access. */
@@ -34,8 +34,10 @@ export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTi
     const time = Math.min(1, Math.max(0, (row.durationMs || 1000) / 2000));
     const version = `${row.version}-${row.playbackId}-${time}`;
     stills.push({ ...row, time, version, shortForm: item.shortForm });
-    tiles.push({ id: item.id, title: item.title, image: brandStillPath(slug, item.id, version),
-      srcSet: brandStillSet(slug, item.id, version), width: row.width, height: row.height,
+    // The reviewed card artwork chosen for the film, else the film's own still.
+    const artwork = !item.shortForm && item.cardArtworkPath?.startsWith("/") ? item.cardArtworkPath : undefined;
+    tiles.push({ id: item.id, title: item.title, image: artwork ?? brandStillPath(slug, item.id, version),
+      srcSet: artwork ? undefined : brandStillSet(slug, item.id, version), width: row.width, height: row.height,
       href: item.watchPagePath!, playbackEndpoint: item.playbackEndpoint, captionsEndpoint: `/api/v1/watch/${encodeURIComponent(item.id)}/captions` });
   }
   return { tiles, stills };

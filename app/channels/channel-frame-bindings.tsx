@@ -46,7 +46,7 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
         const item = items[index];
         if (!item) return;
         set(tile, { href: item.href, label: item.title });
-        set(tree.find(tile, "Media")[0], { image: { src: item.image, alt: "" } });
+        set(tree.find(tile, "Media")[0], { image: { src: item.image, alt: "", fit: "cover" } });
         set(tree.textNamed(tile, "Title"), { text: item.title });
         if (item.label) set(tree.textNamed(tile, "Meta"), { text: item.label });
       });

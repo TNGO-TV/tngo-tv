@@ -17,6 +17,10 @@ test("presentation intersects publication authority with owned, ready metadata",
  const result=await getBrandMedia("hardy-rifles");
  assert.deepEqual(result.tiles.map(x=>x.id),["approved"]);assert.equal(result.stills[0].time,1);
  assert.match(result.tiles[0].srcSet,/2560w/);
+ // A film's reviewed card artwork, when chosen, is its tile image instead of the opening still.
+ const withArt={...deps,officialMedia:async()=>Response.json({items:[{...item("approved"),cardArtworkPath:"/brands/hardy/media/card.webp"}]})};
+ const art=await (await load("lib/server/brand-presentation.ts",withArt)).getBrandMedia("hardy-rifles");
+ assert.equal(art.tiles[0].image,"/brands/hardy/media/card.webp");assert.equal(art.tiles[0].srcSet,undefined);
 });
 test("thumbnail route rejects withdrawn/stale assets and missing signing configuration",async()=>{
  let still=null;
