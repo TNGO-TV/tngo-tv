@@ -199,7 +199,8 @@ async function exerciseArtwork(raw, profile) {
   assert.equal(beforeAsset.storageKey, 'private/migration/channel_hero');
   const trigger = name => raw.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?").get(name).sql;
   assert.match(trigger('channel_artwork_bytes_immutable'), /channel_artwork_approved_versions/);
-  assert.match(trigger('official_media_editorial_brand_artwork_insert'), /channel_artwork_public_versions/);
+  assert.match(trigger('official_media_editorial_hero_artwork_insert'), /channel_artwork_public_versions/);
+  assert.match(trigger('official_media_editorial_hero_current_artwork_insert'), /channel_artwork_public_versions/);
   insert(raw, 'media_assets', { id: 'migration_replacement_asset', organization_id: 'org_tngo', kind: 'channel_artwork',
     storage_key: 'private/migration/replacement', sha256: 'f'.repeat(64), status: 'ready', archive_provider: 'r2_owned', mime_type: 'image/png', byte_size: 20 });
   raw.exec("UPDATE channel_artwork_assets SET asset_id='migration_replacement_asset',status='pending_review',reviewed_by=NULL,reviewed_at=NULL,version=version+1 WHERE id='migration_art_channel_hero'");
