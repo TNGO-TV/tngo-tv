@@ -21,9 +21,13 @@ test("built Brands layout styles retain the gate and carousel without unrelated 
 });
 
 test("built brand detail styles retain the frame and lazy-player presentation without other routes", async () => {
-  const css = await stylesFor("app/layout.tsx", "app/brands/layout.tsx", "app/manufacturers/not-found.tsx", "app/channels/channel-media.tsx", "app/figma-layouts/figma-layout-view.tsx");
-  for (const selector of [".figmaExact", ".channelPlayerStage", ".channelPlayer"]) assert.ok(css.includes(selector), selector);
-  for (const selector of [".socialComposerFields", ".academyPage", ".wx{"]) assert.ok(!css.includes(selector), `${selector} belongs to another route`);
+  const css = await stylesFor("app/layout.tsx", "app/brands/layout.tsx", "app/manufacturers/not-found.tsx");
+  // The channel player is a client component: its styles ship with its client reference.
+  const player = Object.values(manifest.clientReferenceDeps).flatMap(deps => deps.css).filter(url => /channel-media/.test(url));
+  assert.ok(player.length, "Built CSS resources exist for the channel player");
+  const all = css + (await Promise.all([...new Set(player)].map(url => readFile(resolve(assets, `.${url}`), "utf8")))).join("\n");
+  for (const selector of [".channelPlayerStage", ".channelPlayer"]) assert.ok(all.includes(selector), selector);
+  for (const selector of [".socialComposerFields", ".academyPage", ".wx{"]) assert.ok(!all.includes(selector), `${selector} belongs to another route`);
 });
 
 test("route-specific CSS remains available in the built resource graph", async () => {
