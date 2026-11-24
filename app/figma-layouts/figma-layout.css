@@ -95,7 +95,7 @@ body:has(.figmaExact){overflow-x:hidden}
 .socialFramed:empty{display:none}
 .socialFramed{position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:20;width:min(560px,calc(100vw - 32px))}
 .figmaExact .figmaPinned{position:fixed!important;top:auto!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;z-index:10}
-.figmaExact .figmaGrowContent{position:relative;width:100%}
+.figmaExact .figmaGrowContent{position:relative;width:100%;display:block}
 .figmaExact [data-grow]{overflow:visible}
 .figmaExact .figmaBoundElement[data-grow-content]{position:relative;inset:auto;min-height:100%;display:block}
 /* Long-form copy (article bodies, policies) inside a frame text box: the frame's type, real paragraphs. */

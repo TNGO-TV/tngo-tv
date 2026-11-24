@@ -188,7 +188,8 @@ try {
         const page = await context.newPage();
         const target = run.target;
         const navigation = await page.goto(`http://127.0.0.1:4173${target}`, { waitUntil: 'networkidle' });
-        if (!navigation?.ok() || new URL(page.url()).pathname !== new URL(target, 'http://localhost').pathname) throw new Error(`Page ${name} failed or redirected`);
+        // A mapping may declare the status its frame is served with (e.g. a 404 page drawn from a frame).
+        if (!(navigation?.ok() || (mapping.expectStatus && navigation?.status() === mapping.expectStatus)) || new URL(page.url()).pathname !== new URL(target, 'http://localhost').pathname) throw new Error(`Page ${name} failed or redirected`);
         // Exercise the ordinary entry journey before comparing the destination
         // frame. Do not inject storage or hide the gate with checker-only CSS.
         const ageButton = page.getByRole('button', { name: /^I am 18 or older/ });

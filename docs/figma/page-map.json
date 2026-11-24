@@ -4154,7 +4154,8 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "checkPath": "/viewers/someone"
+      "checkPath": "/viewers/someone",
+      "expectStatus": 404
     },
     "/watch": {
       "route": "/watch",

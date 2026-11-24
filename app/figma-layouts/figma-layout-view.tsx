@@ -202,7 +202,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
         : node.segments && binding.text === undefined ? node.segments.map(segment => <span key={segment.start} style={{ fontSize: segment.fontSize, fontWeight: segment.fontWeight, color: paint(segment.fills[0]) }}>{value.slice(segment.start, segment.end)}</span>)
         : value;
       content = binding.element ? <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>{binding.element}</div>
-        : binding.grow ? <div className="figmaGrowContent" data-grow-content="true">{parts}</div>
+        : binding.grow ? <span className="figmaGrowContent" data-grow-content="true">{parts}</span>
         : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
     } else {
       content = <>
@@ -286,7 +286,10 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       "data-placeholder-kind": isMedia && !binding.image ? binding.placeholder ?? placeholderKind(node) : undefined,
       "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
     };
-    const Tag: React.ElementType = isText ? (binding.heading ?? (copy ? "p" : node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p"))
+    // A text layer holding an element or growing copy cannot be a <p>: block content inside a
+    // paragraph is re-parented by the browser and breaks hydration.
+    const textTag = binding.heading ?? (copy ? "p" : node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p");
+    const Tag: React.ElementType = isText ? (textTag === "p" && (binding.element || binding.grow) ? "div" : textTag)
       : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
     if (binding.submit) return <button key={node.id} type="submit" form={binding.submit} {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled}>{content}</button>;
     if (binding.onClick) {

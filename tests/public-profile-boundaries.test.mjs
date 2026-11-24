@@ -24,15 +24,17 @@ async function load(file, deps = {}) {
 }
 const notFound = () => { throw Object.assign(Error("NOT_FOUND"), { status: 404 }); };
 test("Personal slugs cannot render private account data", async () => {
+ const page = await load("app/viewers/[slug]/page.tsx", { notFound });
+ for (const slug of ["unknown", "real-account-name", "member@example.test", "<script>"]) {
+  assert.throws(() => page.default({ params: Promise.resolve({ slug }) }), error => error.status === 404);
+ }
+ // The 404 shows the approved private-profile frame, which names no account.
  const figma = await import("./support/figma-layout-fixture.mjs");
  const layouts = JSON.parse(await readFile("app/figma-layouts/data/viewers--_slug.json", "utf8"));
  const footer = await load("app/figma-layouts/footer.ts", { linkLine: figma.bind.linkLine });
- const page = await load("app/viewers/[slug]/page.tsx", { FigmaLayoutView: figma.FigmaLayoutView, bindDevices: figma.bind.bindDevices, bindFooter: footer.bindFooter, layouts });
- for (const slug of ["unknown", "real-account-name", "member@example.test", "<script>"]) {
-  const html = renderToStaticMarkup(page.default({ params: Promise.resolve({ slug }) }));
-  assert.match(html, /Private profile/); assert.match(html, /Personal profiles are account-private/);
-  assert.equal(html.includes(slug), false, "the requested address never appears on the page");
- }
+ const missing = await load("app/viewers/[slug]/not-found.tsx", { FigmaLayoutView: figma.FigmaLayoutView, bindDevices: figma.bind.bindDevices, bindFooter: footer.bindFooter, layouts });
+ const html = renderToStaticMarkup(missing.default());
+ assert.match(html, /Private profile/); assert.match(html, /Personal profiles are account-private/);
 });
 test("unknown and unpublished Creator slugs have no page or metadata", async () => {
  const page = await load("app/creators/[slug]/page.tsx", { notFound, getPublishedCreatorProfile: async () => null });
