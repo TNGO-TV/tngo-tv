@@ -20,9 +20,9 @@ test("built Brands layout styles retain the gate and carousel without unrelated 
   for (const selector of [".socialComposerFields", ".academyPage", ".wx{"]) assert.ok(!css.includes(selector), `${selector} belongs to another route`);
 });
 
-test("built brand detail styles retain channel and lazy-player presentation without other routes", async () => {
-  const css = await stylesFor("app/layout.tsx", "app/brands/layout.tsx", "app/manufacturers/not-found.tsx", "app/channels/channel-page.tsx");
-  for (const selector of [".channelPage", ".channelBannerImage", ".channelIdentity", ".channelPlayer"]) assert.ok(css.includes(selector), selector);
+test("built brand detail styles retain the frame and lazy-player presentation without other routes", async () => {
+  const css = await stylesFor("app/layout.tsx", "app/brands/layout.tsx", "app/manufacturers/not-found.tsx", "app/channels/channel-media.tsx", "app/figma-layouts/figma-layout-view.tsx");
+  for (const selector of [".figmaExact", ".channelPlayerStage", ".channelPlayer"]) assert.ok(css.includes(selector), selector);
   for (const selector of [".socialComposerFields", ".academyPage", ".wx{"]) assert.ok(!css.includes(selector), `${selector} belongs to another route`);
 });
 

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
 import { BRAND_IMAGE_WIDTHS } from "../../lib/domain/brand-presentation";
 import type { PublicFlare } from "../../lib/server/brand-flares";
+import "./channel-page.css";
 const FilmPlayer=lazy(()=>import("../watch/film-player").then(module=>({default:module.FilmPlayer})));
 const FlareView=lazy(()=>import("../manufacturers/brand-flares").then(module=>({default:module.BrandFlares})));
 function MediaDialog({items,index,onClose}:{items:BrandMediaTile[];index:number;onClose:()=>void}){
