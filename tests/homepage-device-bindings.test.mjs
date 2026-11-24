@@ -12,10 +12,11 @@ async function homepageBindings(clock = Date) {
   const body = ast.statements.filter(node => !ts.isImportDeclaration(node)).map(node => node.getFullText(ast)).join('\n');
   const key = '__home_bindings_' + crypto.randomUUID().replaceAll('-', '');
   globalThis[key] = {...media, ...news, Date: clock};
-  const js = ts.transpileModule(`const {visibleHomeMedia,emptyHomeNewsFeed,Date}=globalThis[${JSON.stringify(key)}];\n${body}\nexport const sourceLayouts=layouts;`, {
+  const js = ts.transpileModule(`const {visibleHomeMedia,emptyHomeNewsFeed,Date}=globalThis[${JSON.stringify(key)}];\n${body}`, {
     fileName: 'homepage-view.tsx', compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React},
   }).outputText;
-  try { return await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64')); }
+  const sourceLayouts = Object.fromEntries(await Promise.all(['desktop', 'phone', 'tv'].map(async device => [device, JSON.parse(await readFile(new URL(`../app/homepage/frames/${device}.json`, import.meta.url), 'utf8'))])));
+  try { return { ...(await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))), sourceLayouts }; }
   finally { delete globalThis[key]; }
 }
 
