@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { EditorialFooter } from "../../editorial/public-shell";
 import { spotlightMedia } from "../../../lib/server/news-spotlight";
 import { publicNewsArticle } from "../../../lib/server/home-news";
 import { getNewsArticle, listNewsArticles } from "../../../lib/server/news";
@@ -11,16 +10,19 @@ import {
   articleImage,
   articlePath,
   canonicalArticleUrl,
-  findSeries,
   isIndexableNewsPath,
   parseBody,
   seriesMasthead,
 } from "../../../lib/domain/news";
 import {
   NEWS_MORE_CARDS,
-  NewsArticleView,
+  NewsStoryBody,
   newsArticleJsonLd,
 } from "../news-ui";
+import { FilmPlayer } from "../../watch/film-player";
+import { FigmaLayoutView, type RouteLayouts } from "../../figma-layouts/figma-layout-view";
+import layouts from "../../figma-layouts/data/news--_slug.json";
+import { articleBindings } from "../article-exact-bindings";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -77,12 +79,23 @@ export default async function NewsArticlePage({ params }: Props) {
   const { slug } = await params;
   const article = await getNewsArticle(slug);
   if (!article || !publicNewsArticle(article)) notFound();
-  const spotlight = await spotlightMedia(article);
+  const spotlight = await spotlightMedia(article).catch(() => undefined);
   const related = (
     await listNewsArticles({ limit: NEWS_MORE_CARDS + 1 }).catch(() => [])
   )
     .filter((other) => other.slug !== article.slug && publicNewsArticle(other))
     .slice(0, NEWS_MORE_CARDS);
+  const blocks = parseBody(article.bodyJson);
+  const review = spotlight?.review;
+  // Brand Spotlight extras (review film page, Stories, Flares, brand channel) follow the body.
+  const body = <div className="figmaProse">
+    <NewsStoryBody blocks={blocks} />
+    {spotlight?.brandHref && <p className="figmaProseLinks">
+      {review && <a href={`/watch/films/${encodeURIComponent(review.id)}`}>Review film</a>}
+      <a href={spotlight.brandHref}>Brand channel</a>
+    </p>}
+  </div>;
+  const frames = layouts as unknown as RouteLayouts;
   return (
     <>
       <script
@@ -94,14 +107,10 @@ export default async function NewsArticlePage({ params }: Props) {
           ),
         }}
       />
-      <NewsArticleView
-        article={article}
-        series={findSeries(article.series)}
-        blocks={parseBody(article.bodyJson)}
-        related={related}
-        spotlight={spotlight}
-      />
-      <EditorialFooter />
+      <FigmaLayoutView layouts={frames} bindings={articleBindings(frames, {
+        article, blocks, body, related,
+        review: review ? { title: review.title, node: <FilmPlayer title={review.title} endpoint={review.playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(review.id)}/playback`} captionsEndpoint={review.captionsEndpoint} /> } : null,
+      })} />
     </>
   );
 }

@@ -2630,7 +2630,9 @@
         "Article",
         "Article body",
         "More news"
-      ]
+      ],
+      "checkPath": "/news/figma-check-article",
+      "fixture": "docs/figma/fixtures/news-article.sql"
     },
     "/search": {
       "route": "/search",

@@ -95,3 +95,15 @@ body:has(.figmaExact){overflow-x:hidden}
 .socialFramed:empty{display:none}
 .socialFramed{position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:20;width:min(560px,calc(100vw - 32px))}
 .figmaExact .figmaPinned{position:fixed!important;top:auto!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;z-index:10}
+.figmaExact .figmaGrowContent{position:relative;width:100%}
+.figmaExact [data-grow]{overflow:visible}
+.figmaExact .figmaBoundElement[data-grow-content]{position:relative;inset:auto;min-height:100%;display:block}
+/* Long-form copy (article bodies, policies) inside a frame text box: the frame's type, real paragraphs. */
+.figmaExact .figmaProse{font:inherit;color:inherit;white-space:normal;line-height:inherit}
+.figmaExact .figmaProse :is(p,ul,ol,blockquote){margin:0 0 1em;font:inherit;color:inherit}
+.figmaExact .figmaProse :is(h2,h3){margin:1.4em 0 .6em;font-family:inherit;font-weight:700;font-size:1.15em;line-height:1.3;color:inherit}
+.figmaExact .figmaProse .nwSectionRule{display:none}
+.figmaExact .figmaProse a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.figmaExact .figmaProseLinks{display:flex;gap:16px;flex-wrap:wrap}
+.figmaExact .figmaProse .edBody{max-width:none;min-height:0;line-height:inherit;font:inherit;color:inherit;display:block;gap:0}
+.figmaExact .figmaProse>:last-child,.figmaExact .figmaProse .edBody>:last-child{margin-bottom:0}

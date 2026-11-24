@@ -55,6 +55,9 @@ export type NodeBinding = {
    * scrolling inside the frame's box: the frame, the list's ancestors and every layer below it
    * move down by the extra height (the approved geometry is kept whenever the records fit). */
   listLayout?: { direction?: "column" | "row" | "wrap"; columnGap?: number; grow?: boolean; fit?: boolean };
+  /** Text or an element longer than its frame box (an article body, a form) extends the page:
+   * the box, its ancestors and the frame grow, and the layers below move down. */
+  grow?: boolean;
   /** Live content drawn over this node by the page (FigmaLayoutView `overlay`): the frame's
    * children keep their geometry but are hidden, and no placeholder card is drawn. */
   covered?: boolean;
@@ -198,7 +201,8 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       const parts: ReactNode = binding.links ? binding.links.map((part, index) => <React.Fragment key={index}>{part.href && !insideLink ? <Link prefetch={false} href={part.href}>{part.text}</Link> : part.text}</React.Fragment>)
         : node.segments && binding.text === undefined ? node.segments.map(segment => <span key={segment.start} style={{ fontSize: segment.fontSize, fontWeight: segment.fontWeight, color: paint(segment.fills[0]) }}>{value.slice(segment.start, segment.end)}</span>)
         : value;
-      content = binding.element ? <div className="figmaBoundElement">{binding.element}</div>
+      content = binding.element ? <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>{binding.element}</div>
+        : binding.grow ? <div className="figmaGrowContent" data-grow-content="true">{parts}</div>
         : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
     } else {
       content = <>
@@ -277,6 +281,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     const props = {
       id: binding.anchor, style: css, "data-figma-node": copy ? undefined : node.id, "aria-pressed": binding.pressed,
       className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined, "data-pin": binding.pin, "data-on": binding.switch === undefined ? undefined : String(binding.switch),
+      "data-grow": binding.grow ? "true" : undefined,
       "data-placecard": isMedia && !binding.image ? "true" : undefined,
       "data-placeholder-kind": isMedia && !binding.image ? binding.placeholder ?? placeholderKind(node) : undefined,
       "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
@@ -316,32 +321,43 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     observer.observe(frame);
     return () => { removeEventListener("resize", update); observer.disconnect(); };
   });
+  // Growing lists, text and elements extend the page. Each grower's box, its ancestors and the
+  // frame grow by the extra height, and every layer below a grown box (in the frame's own
+  // positions) moves down by it. Nothing moves while the content fits its frame box.
   React.useLayoutEffect(() => {
     const host = root.current;
-    const list = host?.querySelector<HTMLElement>(".figmaBoundList[data-grow]");
-    const container = list?.parentElement;
-    if (!host || !list || !container) return;
-    const frame = host.firstElementChild as HTMLElement | null;
-    if (!frame) return;
+    if (!host) return;
+    const growers = Array.from(host.querySelectorAll<HTMLElement>(".figmaBoundList[data-grow], [data-grow-content]"));
+    if (!growers.length) return;
+    // Heights and positions come from the frame data (style), never from rounded measurements.
+    const original = (element: HTMLElement) => Number((element.dataset.figmaHeight ??= element.style.height).replace("px", "")) || 0;
+    const top = (element: HTMLElement) => Number(element.dataset.figmaTop ??= /translate\([^,]+,\s*(-?[\d.]+)px\)/.exec(element.style.transform)?.[1] ?? "0");
     const apply = () => {
-      // Heights come from the frame data (style), never from rounded layout measurements.
-      const original = (element: HTMLElement) => Number((element.dataset.figmaHeight ??= element.style.height).replace("px", ""));
-      const overflow = list.scrollHeight - original(container);
-      const extra = overflow > 1 ? Math.ceil(overflow) : 0;
-      const moved: HTMLElement[] = [];
-      for (let element: HTMLElement | null = container; element && element !== host; element = element.parentElement) {
-        // Untouched while the records fit: style.height reads back rounded, so it is only rewritten
-        // when the list grows (and restored if it shrinks again).
-        if (extra) { element.style.height = `${original(element) + extra}px`; element.dataset.figmaGrown = "true"; }
-        else if (element.dataset.figmaGrown) { element.style.height = element.dataset.figmaHeight!; delete element.dataset.figmaGrown; }
-        for (let sibling = element.nextElementSibling; sibling; sibling = sibling.nextElementSibling) if (sibling instanceof HTMLElement && sibling.dataset.figmaNode && !sibling.dataset.pin) moved.push(sibling);
+      const heights = new Map<HTMLElement, number>(), shifts = new Map<HTMLElement, number>();
+      for (const grower of growers) {
+        const box = grower.parentElement;
+        if (!box) continue;
+        const content = grower.classList.contains("figmaBoundList") ? grower.scrollHeight : grower.offsetHeight + grower.offsetTop;
+        const overflow = content - original(box);
+        const extra = overflow > 1 ? Math.ceil(overflow) : 0;
+        if (!extra) continue;
+        for (let element: HTMLElement | null = box; element && element !== host; element = element.parentElement) {
+          if (!element.dataset.figmaNode) continue;
+          heights.set(element, (heights.get(element) ?? 0) + extra);
+          const parent: HTMLElement | null = element.parentElement, bottom = top(element) + original(element);
+          if (parent) for (const sibling of Array.from(parent.children) as Element[]) if (sibling !== element && sibling instanceof HTMLElement && sibling.dataset.figmaNode && !sibling.dataset.pin && top(sibling) >= bottom - 1)
+            shifts.set(sibling, (shifts.get(sibling) ?? 0) + extra);
+        }
       }
-      for (const element of moved) element.style.translate = extra ? `0 ${extra}px` : "";
+      // style.height reads back rounded, so it is only rewritten when grown (and restored after).
+      for (const element of Array.from(host.querySelectorAll<HTMLElement>("[data-figma-grown]"))) if (!heights.has(element)) { element.style.height = element.dataset.figmaHeight!; delete element.dataset.figmaGrown; }
+      for (const [element, extra] of heights) { element.style.height = `${original(element) + extra}px`; element.dataset.figmaGrown = "true"; }
+      for (const element of Array.from(host.querySelectorAll<HTMLElement>("[data-figma-shifted]"))) if (!shifts.has(element)) { element.style.translate = ""; delete element.dataset.figmaShifted; }
+      for (const [element, shift] of shifts) { element.style.translate = `0 ${shift}px`; element.dataset.figmaShifted = "true"; }
     };
     apply();
     const observer = new ResizeObserver(apply);
-    observer.observe(list);
-    for (const child of Array.from(list.children)) observer.observe(child);
+    for (const grower of growers) { observer.observe(grower); for (const child of Array.from(grower.children)) observer.observe(child); }
     return () => observer.disconnect();
   });
   return <div ref={root} className="figmaFrameHost">{render(layout.nodes[0], false)}</div>;
