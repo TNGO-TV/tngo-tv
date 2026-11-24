@@ -189,10 +189,11 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       // A hugging text layer keeps its frame box; a longer record grows away from the side it is
       // anchored to (the nearer edge of its parent) instead of being cut off.
       const hugging = binding.text !== undefined && style.textAutoResize === "WIDTH_AND_HEIGHT" && style.textTruncation !== "ENDING" && node.box[3] < lineHeightPx(style) * 1.5;
-      const anchoredRight = hugging && parent?.box && node.box[0] + node.box[2] / 2 > parent.box[0] + parent.box[2] / 2 && style.textAlignHorizontal !== "CENTER";
+      const anchoredRight = hugging && !binding.widen && parent?.box && node.box[0] + node.box[2] / 2 > parent.box[0] + parent.box[2] / 2 && style.textAlignHorizontal !== "CENTER";
       // It may grow only up to the next layer beside it on that side (or its parent's edge).
       const room = (() => {
         if (!hugging || !parent?.box) return undefined;
+        if (binding.widen) return binding.widen;
         const [x, y, w, h] = node.box;
         const beside = (children.get(parent.id) ?? []).filter(other => other.id !== node.id && other.visible && other.box && other.box[1] < y + h && other.box[1] + other.box[3] > y);
         if (anchoredRight) return x + w - Math.max(parent.box[0], ...beside.filter(other => other.box![0] + other.box![2] <= x).map(other => other.box![0] + other.box![2] + 8));

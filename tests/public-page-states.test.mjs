@@ -388,6 +388,8 @@ test('brand pages fill banner, Play and the Films row from approved brand films'
  for(const film of films){assert.ok(html.includes(`href="/watch/films/${film.id}"`),film.id);assert.ok(html.includes(`>${film.title}<`),film.title);}
  assert.ok(html.includes('brand-still/archon-firearms?item=f1'));
  assert.match(html,/>Play</);
+ // "Archon Firearms" is longer than the frame's sample name: it runs left-anchored to the banner's inner edge (desktop 1440 − 64 − 152).
+ assert.match(html,/<h1[^>]*width:1224px[^>]*><span class="figmaExactText" style="[^"]*max-width:1224px[^"]*left:0/);
 });
 test('Brand switcher marks only the current destination and retains directory recovery with no channels',async()=>{
  for(const pathname of ['/brands','/brands',...launchManufacturerChannels.map(c=>c.channelPath)]){
