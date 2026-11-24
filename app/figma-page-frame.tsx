@@ -1,24 +1,17 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { type ReactNode } from "react";
+import { useViewport } from "./device-hint";
 import { usePathname } from "next/navigation";
 import { pageFrameForPath } from "./figma-page-registry";
 import { SiteHeader } from "./site-header";
 import { exactRoutes } from "./figma-layouts/exact-routes";
 
-function subscribeViewport(update: () => void) {
-  window.addEventListener("resize", update);
-  return () => window.removeEventListener("resize", update);
-}
-
-function viewportWidth(): 390 | 1440 | 1920 {
-  return window.innerWidth <= 900 ? 390 : window.innerWidth >= 1680 ? 1920 : 1440;
-}
-
 /** Apply the responsive Foundations surface around the existing route and its controls. */
 export function FigmaPageFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const width = useSyncExternalStore(subscribeViewport, viewportWidth, () => 1440 as const);
+  const viewport = useViewport().width;
+  const width = viewport <= 900 ? 390 : viewport >= 1680 ? 1920 : 1440;
   const frame = pageFrameForPath(pathname);
   // Social supplies its own Foundations layout and responsive navigation.
   // The generic page form rules otherwise override its 20px gutter and 36px buttons.

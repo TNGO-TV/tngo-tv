@@ -413,6 +413,9 @@ footer.frameFoot {
   flex-direction: column;
   gap: 8px;
   padding: 28px 48px 32px;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 footer.frameFoot p {

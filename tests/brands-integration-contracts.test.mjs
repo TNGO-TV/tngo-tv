@@ -5,6 +5,7 @@ import { load } from './helpers/studios-fixture.mjs';
 test('Worker preserves both publication caches and the authentication/recovery renderer', async () => {
   const watch = await load('worker/watch-cache.ts');
   const brand = await load('worker/brand-page-cache.ts');
+  const publicPages = await load('worker/public-page-cache.ts', await load('app/viewport.ts'));
   const entries = new Map(), pending = [], rendered = [], authenticated = [], recovered = [];
   let revision = 1;
   const cache = { match: async key => entries.get(key.url)?.clone(), put: async (key, response) => entries.set(key.url, response) };
@@ -13,7 +14,7 @@ test('Worker preserves both publication caches and the authentication/recovery r
   Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: cache } });
   try {
     const { default: worker } = await load('worker/index.ts', {
-      ...watch, ...brand, 
+      ...watch, ...brand, ...publicPages,
       applySecurityHeaders: headers => headers.set('x-fixture-security', 'applied'),
       serviceEntryRedirect: () => null, legacyWebsiteRedirect: () => null,
  ownerBackup: async () => null,
@@ -41,6 +42,10 @@ test('Worker preserves both publication caches and the authentication/recovery r
         assert.equal(rendered.length, count + 2, `${path} bypasses personalized/RSC HTML`);
       }
     }
+    const home = rendered.length;
+    assert.equal(await run('/'), await run('/'));
+    assert.equal(rendered.length, home + 1, '/ is served from the public edge copy');
+    await run('/', { rsc: '1' }); assert.equal(rendered.length, home + 2, 'RSC requests render');
     assert.deepEqual(authenticated, rendered);
     assert.deepEqual(recovered, rendered);
     assert.ok([...entries.keys()].some(url => url.includes('__watch_revision')));

@@ -1,4 +1,5 @@
 "use client";
+import { useViewport } from './device-hint';
 import React, { type CSSProperties } from 'react';
 import Link from 'next/link';
 import { visibleHomeMedia, type HomeMediaRecord } from '../lib/domain/home-editorial';
@@ -1600,11 +1601,6 @@ type LayoutNode = { id: string; parent: string | null; visible: boolean; box: nu
 type Layout = { id: string; styles: FrameStyle[]; nodes: LayoutNode[] };
 type Device = 'phone' | 'desktop' | 'tv';
 const routes: Record<string, string> = { Home: '/', Watch: '/watch', Brands: '/brands', Creators: '/creators', Academy: '/academy', News: '/news', Account: '/account', 'Sign in': '/sign-in', 'Join TNGO': '/sign-up', 'About TNGO': '/watch', 'Partner with TNGO': '/advertise', 'Teach on TNGO': '/academy/teach', 'Become a creator': '/creators/sign-up', Films: '/watch', Stories: '/watch/short-form', Flares: '/watch?tab=flares#watch-flares' };
-function subscribe(callback: () => void) {
-  window.addEventListener('resize', callback);
-  return () => window.removeEventListener('resize', callback);
-}
-function device(): Device { return window.innerWidth <= 700 ? 'phone' : window.innerWidth >= 1920 ? 'tv' : 'desktop'; }
 function paint(value?: Paint) {
   if (!value?.color) return undefined;
   const { r, g, b } = value.color;
@@ -1640,8 +1636,11 @@ function asset(node: LayoutNode, device: Device) {
 /** Three owner-approved compositions. Dimensions and typography belong to the
  * source layout, not checker output or browser-specific reference overrides. */
 function ApprovedHomepage({ media = [], news, events = [] }: { media?: readonly HomeMediaRecord[]; news?: HomeNewsFeed; events?: readonly CalendarEvent[] }) {
-  const selected = React.useSyncExternalStore(subscribe, device, () => 'desktop' as Device);
+  const { device: selected, width: viewport } = useViewport();
   const layout = layouts[selected] as unknown as Layout;
+  // Phones narrower or wider than the 390px frame (and desktops between frames) see it scaled to fit.
+  const frameWidth = layout.nodes[0].box![2];
+  const zoom = viewport === frameWidth ? undefined : Math.min(viewport, selected === 'desktop' ? 1919 : viewport) / frameWidth;
   const bindings = homeBindings(layout.nodes, media, news, events);
   const byId = new Map(layout.nodes.map(node => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
@@ -1711,7 +1710,7 @@ function ApprovedHomepage({ media = [], news, events = [] }: { media?: readonly 
       {sections[12] && render(sections[12])}
     </>;
   }
-  return <main id="home-exact" aria-label="TNGO TV">{render(layout.nodes[0])}</main>;
+  return <main id="home-exact" aria-label="TNGO TV" data-figma-device={selected} style={{ zoom }}>{render(layout.nodes[0])}</main>;
 }
 
 export function HomepageView(props: { content: HomepageContent; media?: readonly HomeMediaRecord[]; news?: HomeNewsFeed; events?: readonly CalendarEvent[]; preview?: boolean }) {

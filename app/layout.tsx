@@ -6,6 +6,9 @@ import { SiteAnalytics } from "./analytics/site-analytics";
 import { PolicyFooter } from "./legal/policy-footer";
 import { AppLifecycle } from "./install/app-lifecycle";
 import { FigmaPageFrame } from "./figma-page-frame";
+import { headers } from "next/headers";
+import { DeviceHintProvider } from "./device-hint";
+import { deviceFromRequest } from "./viewport";
 import "./globals.css";
 import "./v11.css";
 import "./broadcast.css";
@@ -36,9 +39,11 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const config = clerkConfiguration(env as ClerkEnvironment);
-  const content = <><FigmaPageFrame>{children}<PolicyFooter /></FigmaPageFrame><AppLifecycle /><SiteAnalytics /></>;
+  // Phones get the phone frame in the first HTML; the browser corrects any wrong guess.
+  const device = deviceFromRequest(await headers());
+  const content = <DeviceHintProvider device={device}><FigmaPageFrame>{children}<PolicyFooter /></FigmaPageFrame><AppLifecycle /><SiteAnalytics /></DeviceHintProvider>;
   return (
     <html lang="en">
       <body>

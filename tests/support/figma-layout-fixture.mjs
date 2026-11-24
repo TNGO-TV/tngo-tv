@@ -13,7 +13,9 @@ async function load(file, deps = {}) {
   const js = ts.transpileModule(`const {${Object.keys(globalThis[key]).join(',')}}=globalThis[${JSON.stringify(key)}];\n${body}`, { fileName: file, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React } }).outputText;
   try { return await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`); } finally { delete globalThis[key]; }
 }
-export const { FigmaLayoutView } = await load('app/figma-layouts/figma-layout-view.tsx', { Link });
+// Static rendering draws the desktop frame, as the server does for a computer.
+export const useViewport = () => ({ device: 'desktop', width: 1440 });
+export const { FigmaLayoutView } = await load('app/figma-layouts/figma-layout-view.tsx', { Link, useViewport });
 export const bind = await load('app/figma-layouts/bind.ts');
 export const layout = async slug => JSON.parse(await readFile(new URL(`../../app/figma-layouts/data/${slug}.json`, import.meta.url), 'utf8'));
 export async function academyBindings(extra = {}) {

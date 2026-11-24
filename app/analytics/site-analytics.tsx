@@ -10,7 +10,9 @@ export function SiteAnalytics() {
     // Invitation fragments must never be captured by pageview or replay.
     if (window.location.pathname.startsWith('/invite') || window.location.pathname === '/sign-up') return;
     const controller = new AbortController();
-    void fetch("/api/v1/analytics/config", { cache: "no-store", signal: controller.signal })
+    // Analytics (and session replay) start after the page has loaded and the browser is idle, so
+    // they never compete with the page itself on a phone.
+    const start = () => void fetch("/api/v1/analytics/config", { cache: "no-store", signal: controller.signal })
       .then(async (response) => (response.ok ? await response.json() as AnalyticsConfig : { enabled: false as const }))
       .then(async (config) => {
         if (!config.enabled || config.host !== POSTHOG_US_HOST) return;
@@ -47,7 +49,19 @@ export function SiteAnalytics() {
         });
       })
       .catch(() => undefined);
-    return () => controller.abort();
+    let idle: number | undefined, timer: number | undefined;
+    const schedule = () => {
+      if (controller.signal.aborted) return;
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(start, { timeout: 4000 });
+      else timer = setTimeout(start, 1500) as unknown as number;
+    };
+    if (document.readyState === "complete") schedule(); else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      controller.abort();
+      window.removeEventListener("load", schedule);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      if (timer !== undefined) clearTimeout(timer);
+    };
   }, []);
   return null;
 }

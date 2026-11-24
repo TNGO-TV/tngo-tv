@@ -1,4 +1,5 @@
 'use client';
+import { viewportWidth } from '../viewport';
 import Link from 'next/link';
 import {nextFocusTarget} from '../watch/tv-focus';
 import { SOCIAL_COMMUNITY_ENABLED } from '../../lib/domain/social-features';
@@ -186,7 +187,7 @@ export function SocialApp({ path }: {
     const links = [['Feed', '/social', 'home'], ['Discover', '/social/discover', 'search'], ['New Flare', '/social/create', 'add'], ['Notifications', '/social/notifications', 'notifications'], ['Profile', me ? '/social/profiles/' + me.id : '/social/profile', 'account']];
     useEffect(() => {
         const listener=(e:KeyboardEvent)=>{
-            if(e.defaultPrevented||innerWidth<1920)return;
+            if(e.defaultPrevented||viewportWidth()<1920)return;
             const target=e.target as HTMLElement,input=target.closest('input');
             if(input instanceof HTMLInputElement&&input.type==='checkbox'&&e.key==='Enter'){e.preventDefault();input.click();return;}
             if(target.closest('textarea,select,[contenteditable]')||input instanceof HTMLInputElement&&!['checkbox','radio'].includes(input.type))return;

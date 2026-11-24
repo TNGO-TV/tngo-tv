@@ -1,4 +1,5 @@
 import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
+import { cachedPublicPage } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
@@ -88,9 +89,9 @@ const worker = {
 
     const cache = typeof caches === "undefined" ? undefined : (caches as CacheStorage & { default?: Cache }).default;
     const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
-    const response = await withBrandPageCache(request, env.DB, cache,
-      typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development",
-      () => cache ? cachedWatch(request, env.DB, cache, render) : render(),
+    const build = typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development";
+    const response = await withBrandPageCache(request, env.DB, cache, build,
+      () => cache ? cachedWatch(request, env.DB, cache, () => cachedPublicPage(request, cache, build, render, promise => ctx.waitUntil(promise))) : render(),
       promise => ctx.waitUntil(promise));
     const headers = new Headers(response.headers);
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.

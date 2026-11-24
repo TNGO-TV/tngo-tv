@@ -8,8 +8,8 @@ type Set = (node: LayoutNode | undefined, binding: NodeBinding) => void;
 const anchors: Record<string, string> = { News: "feature", Feature: "feature", Sport: "sport", "Brand Spotlight": "brand-spotlight", "Industry Watch": "industry-watch", "Sporting calendar": "sporting-calendar" };
 const rows: Array<[string, keyof HomeNewsFeed["categories"]]> = [["Sport row", "sport"], ["Brand Spotlight row", "brand-spotlight"], ["Industry Watch row", "industry-watch"]];
 
-function bindStory(tree: Tree, set: Set, card: LayoutNode, story: HomeNewsStory | null | undefined) {
-  if (!story) return;
+function bindStory(tree: Tree, set: Set, card: LayoutNode | undefined, story: HomeNewsStory | null | undefined) {
+  if (!story || !card) return;
   set(card, { href: story.href, label: story.headline });
   const media = tree.descendants(card).find(node => ["Media", "Media slot"].includes(tree.base(node)));
   if (story.image) set(media, { image: { src: story.image, alt: story.alt } });
@@ -33,11 +33,15 @@ export function newsBindings(layouts: RouteLayouts, feed: HomeNewsFeed, events: 
       if (anchor) set(header, { anchor });
       set(tree.find(header, "More")[0], { href: anchor === "sporting-calendar" ? "/calendar" : "/news/latest" });
     }
-    bindStory(tree, set, tree.section("Feature")!, feed.lead);
+    // Desktop and TV group the lead story and the latest four ("Feature", "Latest · 4"); the phone
+    // frame lists the lead Tile and the Items directly in the News section.
+    const news = tree.section("6") ?? tree.root;
+    const direct = (name: string) => tree.children(news).filter(node => tree.base(node) === name);
+    bindStory(tree, set, tree.section("Feature") ?? direct("Tile")[0], feed.lead);
     const latest = tree.section("Latest");
-    if (latest) tree.find(latest, "Item").forEach((item, index) => bindStory(tree, set, item, feed.side[index]));
+    (latest ? tree.find(latest, "Item") : direct("Item")).forEach((item, index) => bindStory(tree, set, item, feed.side[index]));
     for (const [name, category] of rows) {
-      const row = tree.section(name);
+      const row = tree.section(name) ?? tree.section(name.replace(/ row$/, ""));
       if (row) tree.find(row, "Tile").forEach((tile, index) => bindStory(tree, set, tile, feed.categories[category]?.[index]));
     }
     bindCalendar(tree, set, events, "Months");

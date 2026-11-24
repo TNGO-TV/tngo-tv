@@ -1,4 +1,5 @@
 "use client";
+import { useViewport } from "../device-hint";
 import React, { type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import "./figma-layout.css";
@@ -76,9 +77,6 @@ const routes: Record<string, string> = {
   "Partner with TNGO": "/advertise", "Teach on TNGO": "/academy/teach", "Become a creator": "/creators/sign-up", Search: "/search", Calendar: "/calendar",
 };
 
-function subscribe(callback: () => void) { window.addEventListener("resize", callback); return () => window.removeEventListener("resize", callback); }
-function device(): Device { return window.innerWidth <= 700 ? "phone" : window.innerWidth >= 1920 ? "tv" : "desktop"; }
-function width(): number { return window.innerWidth; }
 const grid = (value: number) => Math.round(value * 64) / 64;
 function rgba(color: { r: number; g: number; b: number }, opacity = 1) { return `rgba(${Math.round(color.r * 255)},${Math.round(color.g * 255)},${Math.round(color.b * 255)},${opacity})`; }
 function paint(value?: Paint) {
@@ -352,8 +350,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
 /** `overlay` keeps one live element (e.g. an H5P player whose session must survive a change of
  * state frame) mounted at a stable place, drawn over the named node of whichever frame shows. */
 export function FigmaLayoutView({ layouts, bindings = {}, overlay }: { layouts: RouteLayouts; bindings?: DeviceBindings; overlay?: { nodes: Partial<Record<Device, string>>; element: ReactNode; label?: string } }) {
-  const selected = React.useSyncExternalStore(subscribe, device, () => "desktop" as Device);
-  const viewport = React.useSyncExternalStore(subscribe, width, () => 1440);
+  const { device: selected, width: viewport } = useViewport();
   const layout = layouts[selected];
   const frameWidth = layout.nodes[0].box![2];
   const zoom = viewport === frameWidth ? undefined : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
