@@ -21,8 +21,12 @@ export async function BrandPage({channel}:{channel:VerifiedFoundingBrandChannel}
     ...(channel.contact.officialUrl?[{label:"Contact",href:channel.contact.officialUrl}]:[]),
     ...(channel.socialLinks||[]).map(link=>({label:link.label,href:link.profileUrl}))];
   const first=data.banner??data.films[0]??data.stories[0];
+  // The banner is the brand's own hero artwork; without it, the featured film's still.
+  const hero=channel.hero.image?{id:"channel-banner",title:name,image:channel.hero.image,href:channel.channelPath,width:2560,height:1440}:undefined;
+  const label=(tile:typeof data.films[number])=>({...tile,label:tile.label??name});
   const frames=layouts as unknown as RouteLayouts;
-  return <FigmaLayoutView layouts={frames} bindings={channelFrameBindings(frames,{name,logo,banner:data.banner,phoneBanner:data.phoneBanner,
-    films:data.films,stories:data.stories,flares:data.flares.map(flare=>({...flare,href:"/watch?tab=flares#watch-flares"})),about:data.about,links,
+  return <FigmaLayoutView layouts={frames} bindings={channelFrameBindings(frames,{name,logo,banner:hero??data.banner,
+    phoneBanner:hero&&channel.hero.mobileImage?{...hero,image:channel.hero.mobileImage}:data.phoneBanner??hero,
+    films:data.films.map(label),stories:data.stories.map(label),flares:data.flares.map(flare=>({...flare,href:"/watch?tab=flares#watch-flares"})),about:data.about,links,
     follow:<BrandFollow slug={channel.slug}/>,play:first?<ChannelPlay item={first} stories={data.stories}/>:undefined})}/>;
 }

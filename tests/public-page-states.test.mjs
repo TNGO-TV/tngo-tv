@@ -370,8 +370,12 @@ test('brand pages show the Figma layout; slots without approved brand media keep
  for(const brand of launchManufacturerChannels){
   const html=renderToStaticMarkup(await BrandPage({channel:brand}));
   assert.doesNotMatch(html,/<video|<iframe/,'no media without approved brand media');
-  // Banner and all 14 row tiles (desktop frame 55:14) stay placecards; the mark shows the brand logo.
-  assert.equal((html.match(/data-placecard="true"/g)||[]).length,brand.logo.hero?15:16);
+  // All 14 row tiles (desktop frame 55:14) stay placecards; the banner is the brand's own hero
+  // artwork with the name, mark and Follow still showing over it.
+  assert.equal((html.match(/data-placecard="true"/g)||[]).length,(brand.hero.image?14:15)+(brand.logo.hero?0:1));
+  assert.ok(html.includes(brand.hero.image));
+  const heading=html.indexOf('<h1');assert.ok(heading>0);
+  for(const id of ['I69:3959;68:107','I69:3959;68:108','I69:3959;68:111']){const at=html.indexOf(`data-figma-node="${id}"`);assert.ok(at>0,id);assert.doesNotMatch(html.slice(html.lastIndexOf('<',at),at),/visibility:hidden/,`${id}: the channel name shows over the banner`);}
   assert.match(html,/>Follow</);
  }
 });
