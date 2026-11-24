@@ -1,5 +1,6 @@
 "use client";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
 import { BRAND_IMAGE_WIDTHS } from "../../lib/domain/brand-presentation";
 import type { PublicFlare } from "../../lib/server/brand-flares";
@@ -14,7 +15,8 @@ function MediaDialog({items,index,onClose}:{items:BrandMediaTile[];index:number;
     window.addEventListener("orientationchange",landscape);
     return()=>{element?.close();document.body.style.overflow=overflow;window.removeEventListener("orientationchange",landscape);previous?.focus({preventScroll:true});};
   },[]);
-  return <dialog ref={dialog} className={`channelMediaDialog ${portrait?"isStory":""}`} aria-label={item.title} onCancel={onClose} onKeyDown={event=>{
+  // Portalled to <body>: inside a scaled frame the dialog would inherit its zoom.
+  return createPortal(<dialog ref={dialog} className={`channelMediaDialog ${portrait?"isStory":""}`} aria-label={item.title} onCancel={onClose} onKeyDown={event=>{
     if((event.target as HTMLElement).closest("input,video"))return;
     if(portrait&&(event.key==="ArrowDown"||event.key==="ArrowUp")){event.preventDefault();setCurrent(i=>Math.max(0,Math.min(items.length-1,i+(event.key==="ArrowDown"?1:-1))));}
   }}>
@@ -24,7 +26,7 @@ function MediaDialog({items,index,onClose}:{items:BrandMediaTile[];index:number;
     </div>
     <h2>{item.title}</h2>
     {portrait&&<nav aria-label="Stories">{current>0&&<button onClick={()=>setCurrent(i=>i-1)} aria-label="Previous Story">↑</button>}{current<items.length-1&&<button onClick={()=>setCurrent(i=>i+1)} aria-label="Next Story">↓</button>}</nav>}
-  </dialog>;
+  </dialog>,document.body);
 }
 export function ChannelPlay({item,stories}:{item?:BrandMediaTile;stories:BrandMediaTile[]}){
   const [open,setOpen]=useState(false);if(!item)return null;
