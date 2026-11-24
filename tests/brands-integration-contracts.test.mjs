@@ -91,6 +91,27 @@ test('shared Flare endpoint retains Brands w and Watch width derivatives and pub
   for (const query of ['?w=640', '?width=800']) assert.equal((await run(query)).status, 404);
   assert.equal(reads, beforeInvalid, 'withdrawn media never reaches storage for either caller');
 });
+test('a Flare photo shipped in the brand folder is served from site assets; other paths never are',async()=>{
+  const fetched=[];let key='static:/brands/archon/flares/archon-welcome.webp',reads=0;
+  const { GET } = await load('app/api/v1/channels/[slug]/flares/[flareId]/image/route.ts', {
+    ...await load('lib/domain/brand-presentation.ts'), ...await load('lib/server/watch-image.ts', { env:{} }), env:{},
+    flareImage: async () => ({ imageKey: key }),
+    getMediaBucket: () => ({ get: async () => { reads++; return null; } }),
+    getStaticAssets: () => ({ fetch: async request => { fetched.push(new URL(request.url).pathname); return new Response('webp', { headers: { 'content-type': 'image/webp' } }); } }),
+  });
+  const context = { params: Promise.resolve({ slug: 'archon-firearms', flareId: 'flare_' + 'b'.repeat(32) }) };
+  const response = await GET(new Request('https://fixture.test/image'), context);
+  assert.equal(response.status, 200); assert.equal(response.headers.get('content-type'), 'image/webp');
+  assert.deepEqual(fetched, ['/brands/archon/flares/archon-welcome.webp']); assert.equal(reads, 0);
+  for (key of ['static:/brands/archon/media/x.webp', 'static:/../secrets.webp', 'static:/brands/other/flares/x.webp']) {
+    assert.equal((await GET(new Request('https://fixture.test/image'), context)).status, 404, key);
+  }
+  assert.equal(fetched.length, 1, 'only the brand flare folder is ever read');
+  for (const brand of ['archon','hardy','pof','grayboe']) {
+    const { statSync } = await import('node:fs');
+    assert.ok(statSync(`public/brands/${brand}/flares/${brand}-welcome.webp`).size > 10_000, brand);
+  }
+});
 test('legal pages and authenticated provider callbacks remain independent of browser Clerk authentication',async()=>{
  const clerk=await load('lib/server/clerk-customer.ts',{clerkConfiguration:()=>{throw Error('Browser Clerk must not run for this public path');}});
  const {default:worker}=await load('worker/index.ts',{...clerk,withBrandPageCache:(_request,_db,_cache,_build,render)=>render(),cachedWatch:(_request,_db,_cache,render)=>render(),applySecurityHeaders:()=>{},serviceEntryRedirect:()=>null,legacyWebsiteRedirect:()=>null,ownerBackup:async()=>null,triggersNewsSync:()=>false,isIndexableNewsPath:()=>false,withPageRecovery:(_request,render)=>render(),handler:{fetch:async()=>new Response('Public entry')}});

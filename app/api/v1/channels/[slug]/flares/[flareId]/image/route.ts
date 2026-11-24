@@ -1,6 +1,6 @@
 import { watchImageResponse } from "../../../../../../../../lib/server/watch-image";
 import { flareImage } from "../../../../../../../../lib/server/brand-flares";
-import { getMediaBucket } from "../../../../../../../../lib/server/storage";
+import { getMediaBucket, getStaticAssets } from "../../../../../../../../lib/server/storage";
 import { env } from "cloudflare:workers";
 import { BRAND_IMAGE_WIDTHS } from "../../../../../../../../lib/domain/brand-presentation";
 type ImagesBinding = { input(stream: ReadableStream): { transform(options: {width:number;fit:string}): {output(options:{format:string;quality:number}):Promise<{response():Response}>} } };
@@ -14,7 +14,7 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
   if (!row) return new Response("Not found", { status: 404 });
   const width = Number(new URL(request.url).searchParams.get("w") || 0);
   if(width && !(BRAND_IMAGE_WIDTHS as readonly number[]).includes(width))return new Response(null,{status:400});
-  const object = await getMediaBucket().get(row.imageKey);
+  const object = await flareObject(row.imageKey, request);
   if (!object) return new Response("Not found", { status: 404 });
   const images=(env as unknown as {IMAGES?:ImagesBinding}).IMAGES;
   if(width&&images){
@@ -32,4 +32,15 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
       "x-content-type-options": "nosniff",
     },
   });
+}
+
+/** A Flare photo lives in the private bucket, or (for brand photos the site already ships, e.g.
+ * the owner-approved welcome Flares) in the site's own brand folder: `static:/brands/<brand>/flares/<file>`. */
+const STATIC_FLARE = /^static:(\/brands\/(?:archon|hardy|pof|grayboe)\/flares\/[a-z0-9-]+\.(?:webp|jpg|png))$/;
+async function flareObject(key: string, request: Request) {
+  const local = STATIC_FLARE.exec(key);
+  if (!local) return getMediaBucket().get(key);
+  const response = await getStaticAssets().fetch(new Request(new URL(local[1], request.url)));
+  if (!response.ok || !response.body) return null;
+  return { body: response.body, httpMetadata: { contentType: response.headers.get("content-type") ?? "image/webp" } };
 }
