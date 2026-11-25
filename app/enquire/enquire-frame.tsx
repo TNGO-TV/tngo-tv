@@ -86,7 +86,9 @@ export function EnquireFrame({ layouts, initialIntent }: { layouts: RouteLayouts
       set(idea, { input: { form: FORM_ID, name: "message", label: "Your idea", multiline: true, required: true } });
       set(link, { input: { form: FORM_ID, name: "link", type: "url", label: "Public viewing link", autoComplete: "url" } });
     }
-    const actions = tree.section("Actions") ?? tree.descendants(tree.root).find(node => node.name === "Actions");
+    // The form's Actions row: the parent of the frame's "Send enquiry" button (the header has its own Actions).
+    const send = tree.find(tree.root, "Button").find(node => tree.textIn(node)?.text === "Send enquiry");
+    const actions = send?.parent ? tree.byId.get(send.parent) : undefined;
     set(actions, { grow: true, element: <div className="enquireActions">
       <label className="enquireConsent"><input type="checkbox" form={FORM_ID} name="consentConfirmed" value="yes" checked={consent} onChange={event => setConsent(event.target.checked)} required /><span>{route.consent}</span></label>
       <button type="submit" form={FORM_ID} className="enquireSend" disabled={busy || !available}>{busy ? "Sending…" : "Send enquiry"}</button>

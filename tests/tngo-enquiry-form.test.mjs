@@ -185,7 +185,8 @@ test('the Enquire frame is the live form: five fields, the team consent and Send
   assert.match(html, /<select[^>]*form="tngo-enquiry"[^>]*name="intent"/);
   assert.ok(html.includes(domain.resolveTngoEnquiryRoute('brand').consent.replaceAll('&', '&amp;')), 'the team consent is shown');
   assert.match(html, /<input type="checkbox" form="tngo-enquiry" required="" name="consentConfirmed"/);
-  assert.match(html, /<button type="submit" form="tngo-enquiry"[^>]*>Send enquiry<\/button>/);
+  assert.equal((html.match(/<button type="submit" form="tngo-enquiry"[^>]*>Send enquiry<\/button>/g) ?? []).length, 1);
+  assert.match(html, />Sign in</, 'the header keeps its own actions');
   assert.match(html, /Keep your reference/);
   assert.doesNotMatch(html, /Process copy|3 numbered steps/);
   assert.match(html, /name="website"/);
