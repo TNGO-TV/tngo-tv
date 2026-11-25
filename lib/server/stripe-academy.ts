@@ -104,7 +104,7 @@ export function requireStripeTestApiKey() {
   if (!isStripeTestApiKey(apiKey)) {
     throw new StripeAcademyError(
       "STRIPE_TEST_API_KEY_NOT_CONFIGURED",
-      "Stripe test checkout is not configured.",
+      "Checkout is not configured yet.",
       503,
     );
   }
@@ -116,7 +116,7 @@ export function requireStripeTestWebhookSecret() {
   if (!isStripeWebhookSecret(secret)) {
     throw new StripeAcademyError(
       "STRIPE_TEST_WEBHOOK_NOT_CONFIGURED",
-      "Stripe test webhook verification is not configured.",
+      "Payment confirmation is not configured yet.",
       503,
     );
   }
@@ -204,8 +204,8 @@ function stripeRequestError(responseStatus: number) {
   return new StripeAcademyError(
     "STRIPE_TEST_REQUEST_FAILED",
     responseStatus === 401 || responseStatus === 403
-      ? "Stripe test credentials were rejected."
-      : "Stripe test checkout is temporarily unavailable.",
+      ? "Checkout is temporarily unavailable."
+      : "Checkout is temporarily unavailable.",
     responseStatus === 401 || responseStatus === 403 ? 503 : 502,
   );
 }
@@ -228,7 +228,7 @@ async function stripeRequest<T>(path: string, init?: RequestInit) {
     if (reason instanceof StripeAcademyError) throw reason;
     throw new StripeAcademyError(
       "STRIPE_TEST_REQUEST_FAILED",
-      "Stripe test checkout is temporarily unavailable.",
+      "Checkout is temporarily unavailable.",
       503,
     );
   }
@@ -319,7 +319,7 @@ export async function createStripeTestCheckoutSession(
   ) {
     throw new StripeAcademyError(
       "STRIPE_TEST_RESPONSE_INVALID",
-      "Stripe returned an invalid test Checkout Session.",
+      "Checkout returned an invalid session.",
       502,
     );
   }

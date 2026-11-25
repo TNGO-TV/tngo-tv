@@ -84,6 +84,6 @@ test("unsafe checkout links are withheld and retries retain the same request ide
 });
 test("unconfigured checkout and a refunded plan do not render a false active state or enabled purchase",async()=>{
  const h=await harness({...base,checkoutConfigured:false,canStart:false,subscriptions:[{...subscription,status:"payment_refunded",invoices:[{...subscription.invoices[0],status:"refunded",refundedMinor:10000}]}]});
- const html=renderToStaticMarkup(h.render());assert.match(html,/Payment refunded/);assert.match(html,/Test subscription checkout is not configured yet/);
+ const html=renderToStaticMarkup(h.render());assert.match(html,/Payment refunded/);assert.match(html,/Subscription checkout is not available yet/);assert.doesNotMatch(html,/\btest\b/i);
  assert.doesNotMatch(html,/Start test subscription/);assert.match(html,/Cancel at period end/);h.cleanup();
 });

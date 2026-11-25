@@ -186,13 +186,13 @@ export default function StudioPage() {
         message?: string;
         archive?: { byteSize: number; sha256: string };
       };
-      if (!response.ok) throw new Error(payload.message ?? "The playback test could not be installed.");
+      if (!response.ok) throw new Error(payload.message ?? "The playback check could not be installed.");
       await loadOverview();
       setNotice(
-        `Owned playback test archived and published. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
+        `Owned playback check archived and published. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The playback test could not be installed.");
+      setError(reason instanceof Error ? reason.message : "The playback check could not be installed.");
     } finally {
       setWorking(false);
     }
@@ -202,7 +202,7 @@ export default function StudioPage() {
     () => [
       ["Tenant boundary", overview.initialized ? "Active" : "Waiting"],
       ["Editorial audit", overview.initialized ? "Append-only" : "Waiting"],
-      ["Owned media test", overview.stats.systemTestReady ? "Ready in R2" : "Not installed"],
+      ["Owned media check", overview.stats.systemTestReady ? "Ready in R2" : "Not installed"],
       ["Manufacturer intake", "Resumable R2 active"],
       ["Production video engine", "Provider contract pending"],
       ["Native clients", "Shared API active"],
@@ -411,8 +411,8 @@ export default function StudioPage() {
                   {working
                     ? "Installing…"
                     : overview.stats.systemTestReady
-                      ? "Re-verify owned playback test"
-                      : "Install owned playback test"}
+                      ? "Re-verify owned playback check"
+                      : "Install owned playback check"}
                 </button>
                 <p className="panelFoot">
                   Copies the TNGO-owned H.264/AAC test master into the private R2 archive, records its SHA-256 digest and publishes one auditable catalogue item.

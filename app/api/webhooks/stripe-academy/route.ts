@@ -192,7 +192,7 @@ export async function POST(request: Request) {
   } catch {
     return apiError(
       "STRIPE_TEST_WEBHOOK_NOT_CONFIGURED",
-      "Stripe test webhook verification is not configured.",
+      "Payment confirmation is not configured yet.",
       503,
     );
   }

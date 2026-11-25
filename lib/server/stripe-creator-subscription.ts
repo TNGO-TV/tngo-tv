@@ -49,7 +49,7 @@ export async function createCreatorStripeCheckout(input: { id: string; accountUs
     client_reference_id: input.id, customer_email: input.email,
     "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "10000",
     "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][recurring][interval_count]": "1",
-    "line_items[0][price_data][product_data][name]": "TNGo Creator monthly plan (test)",
+    "line_items[0][price_data][product_data][name]": "TNGo Creator monthly plan",
     "line_items[0][quantity]": "1", "payment_method_types[0]": "card",
     "automatic_tax[enabled]": "false", allow_promotion_codes: "false",
   });

@@ -84,12 +84,12 @@ export function CreatorSubscriptionWorkspace(){
   {data&&<>
    <p><strong>{money(data.priceMinor)} USD / month</strong></p>
    <p>Instructor accounts have no monthly fee. Instructor data charges are per booking; rates are not configured.</p>
-   {!data.checkoutConfigured&&<p className="billingNotice">Test subscription checkout is not configured yet. Existing billing records remain available.</p>}
+   {!data.checkoutConfigured&&<p className="billingNotice">Subscription checkout is not available yet. Existing billing records remain available.</p>}
    {!data.subscriptions.length&&<p>No Creator subscription is recorded for this account.</p>}
    {data.canStart&&<form onSubmit={event=>{event.preventDefault();void act("start");}}>
     <label className="creatorBillingConsent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)} required/>
      <span>I agree to the Creator plan at {money(data.priceMinor)} USD per month, renewing until canceled.</span></label>
-    <button type="submit" disabled={busy||!consent}>{busy?"Opening…":"Start test subscription"}</button>
+    <button type="submit" disabled={busy||!consent}>{busy?"Opening…":"Start subscription"}</button>
    </form>}
    {data.subscriptions.map(sub=><article className="creatorBillingRecord" key={sub.id}>
     <header><h3>{labels[sub.status]??"Status unavailable"}</h3><span>{money(sub.priceMinor)} USD / month</span></header>
@@ -97,12 +97,12 @@ export function CreatorSubscriptionWorkspace(){
     {sub.cancelAtPeriodEnd&&sub.status!=="canceled"&&<p className="billingNotice">Cancellation scheduled for {date(sub.periodEnd)}. This plan will not renew after that period.</p>}
     {sub.cancellation==="pending"&&<p className="billingNotice">Cancellation was requested and is awaiting provider confirmation.</p>}
     <div className="creatorBillingActions">
-     {sub.checkoutAvailable&&data.eligible&&data.checkoutConfigured&&<button type="button" disabled={busy} onClick={()=>void act("start")}>Resume test checkout</button>}
+     {sub.checkoutAvailable&&data.eligible&&data.checkoutConfigured&&<button type="button" disabled={busy} onClick={()=>void act("start")}>Resume checkout</button>}
      {sub.providerStatus!=="creating"&&<button type="button" disabled={busy} onClick={()=>void act("refresh",sub.id)}>Refresh payment status</button>}
      {["active","past_due","unpaid","incomplete","paused"].includes(sub.providerStatus)&&!sub.cancelAtPeriodEnd&&
       <button type="button" disabled={busy} onClick={()=>void act("cancel",sub.id)}>{sub.cancellation==="pending"?"Retry cancellation":"Cancel at period end"}</button>}
     </div>
-    <h4>Test subscription invoices</h4>
+    <h4>Subscription invoices</h4>
     {!sub.invoices.length?<p>No verified subscription invoices are available yet.</p>:<ul>
      {sub.invoices.map(invoice=><li key={invoice.id}>
       <div><strong>{labels[invoice.status]??"Status unavailable"}</strong><span>{date(invoice.periodStart)} – {date(invoice.periodEnd)}</span></div>
@@ -111,7 +111,7 @@ export function CreatorSubscriptionWorkspace(){
     </ul>}
    </article>)}
    {data.hasMore&&<p>Showing your latest ten subscription records.</p>}
-   <p>These are verified test billing records. Verified invoice observations appear below when linked. Account balances are not connected.</p>
+   <p>These are verified billing records. Verified invoice observations appear below when linked. Account balances are not connected.</p>
   </>}
  </section>;
 }
