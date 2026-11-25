@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { COMMUNITY_INTERESTS, type CommunityProfile } from "../../../lib/domain/community-profile";
 type ProfileResponse = { profile: CommunityProfile; profileScope: string };
@@ -20,7 +19,8 @@ async function readProfile(signal?: AbortSignal): Promise<ProfileResponse | null
   if (!response.ok) throw new Error("Your profile is temporarily unavailable. Please try again.");
   return profileResponse(await response.json());
 }
-export function CommunityProfileForm() {
+/** The member's private community profile: load, edit and save. */
+export function useCommunityProfile() {
   const [profile, setProfile] = useState<CommunityProfile | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
@@ -45,8 +45,8 @@ export function CommunityProfileForm() {
     catch (error) { setMessage(error instanceof Error ? error.message : "Please try again."); }
     finally { setBusy(false); }
   }
-  async function save(event: FormEvent) {
-    event.preventDefault();if (!profile || !profileScope || busy || conflict) return;
+  async function save(event?: FormEvent) {
+    event?.preventDefault();if (!profile || !profileScope || busy || conflict) return;
     setBusy(true);setMessage("");
     try {
       const response = await fetch("/api/account/community-profile", { method: "PUT", headers: { "content-type": "application/json", "x-tngo-profile-scope": profileScope }, body: JSON.stringify(profile) });
@@ -65,18 +65,6 @@ export function CommunityProfileForm() {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Your profile could not be saved."); }
     finally { setBusy(false); }
   }
-  if (signedOut) return <section className="communityCard"><h2>Your profile belongs to you.</h2><p>Sign in to create or update your private profile.</p><a className="communityButton" href="/sign-in?return_to=%2Faccount%2Fcommunity">Sign in</a></section>;
-  if (!profile) return <section className="communityCard" aria-busy={busy}><p role="status">{message || (busy ? "Loading your profile…" : "Your profile is temporarily unavailable. Please try again.")}</p>{!busy && <button onClick={reloadProfile}>{conflict ? "Reload saved profile" : "Try again"}</button>}</section>;
-  return <div className="communityProfileGrid"><form className="communityCard" onSubmit={save} aria-busy={busy}>
-    <h2>Your introduction</h2>
-    <label htmlFor="community-name">Display name</label>
-    <input id="community-name" value={profile.displayName} required minLength={2} maxLength={50} autoComplete="nickname" disabled={busy} onChange={event => setProfile({ ...profile, displayName: event.target.value })} aria-describedby="community-name-help" />
-    <p id="community-name-help" className="communityHint">Choose the name you want to use. It does not have to be your legal name.</p>
-    <label htmlFor="community-bio">A little about you <span>(optional)</span></label>
-    <textarea id="community-bio" value={profile.bio} maxLength={300} rows={3} disabled={busy} onChange={event => setProfile({ ...profile, bio: event.target.value })} />
-    <fieldset disabled={busy}><legend>Your interests <span>Choose up to five</span></legend><div className="communityInterests">{COMMUNITY_INTERESTS.map(interest => <label key={interest.id}><input type="checkbox" checked={profile.interests.includes(interest.id)} disabled={!profile.interests.includes(interest.id) && profile.interests.length >= 5} onChange={event => setProfile({ ...profile, interests: event.target.checked ? [...profile.interests, interest.id] : profile.interests.filter(id => id !== interest.id) })} /><span>{interest.label}</span></label>)}</div></fieldset>
-    <button className="communityButton" type="submit" disabled={busy || conflict}>{busy ? "Saving…" : "Save private profile"}</button>
-    {conflict && <button type="button" onClick={reloadProfile} disabled={busy}>Reload saved profile</button>}
-    <p role="status" className="communityStatus">{message}</p>
-  </form><aside className="communityCard communityPrivacy"><span className="communityPrivateLabel">PRIVATE TO YOU</span><h2>A considered introduction.</h2><p>Your profile is saved privately while we prepare the TNGO community. It is not listed in a member directory or visible to other members.</p><p>Request an identity review below. Community participation is not open yet. Saving a profile does not verify your identity or start a paid membership.</p><Link href="/legal/privacy">How we handle your information</Link></aside></div>;
+  return { profile, setProfile, message, busy, signedOut, conflict, reloadProfile, save };
 }
+export { COMMUNITY_INTERESTS };

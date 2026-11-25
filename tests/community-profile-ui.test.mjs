@@ -40,7 +40,7 @@ async function fixture() {
   });
   const cleanup = [];
   function render() {
-    cursor = 0; tree = component.CommunityProfileForm();
+    cursor = 0; tree = component.useCommunityProfile();
     if (!mounted) { mounted = true; cleanup.push(...effects.map(effect => effect())); }
     return tree;
   }
@@ -58,12 +58,12 @@ async function fixture() {
   };
 }
 
+// The hook behind the Community profile frame (app/account/community/community-frame.tsx).
 test('an unresolved profile request exposes loading without a premature retry', async () => {
   const ui = await fixture();
   try {
-    assert.match(textOf(ui.render()), /Loading your profile/);
-    assert.equal(ui.tree.props['aria-busy'], true);
-    assert.equal(element(ui.tree, 'button'), undefined);
+    const state = ui.render();
+    assert.equal(state.busy, true); assert.equal(state.profile, null); assert.equal(state.message, '');
     assert.equal(ui.requests[0].url, '/api/account/community-profile');
     assert.equal(ui.requests[0].options.cache, 'no-store');
   } finally { ui.close(); }
@@ -73,30 +73,21 @@ test('a completed response without a profile reports unavailable and retry can r
   const ui = await fixture();
   try {
     ui.render(); await ui.respond(0, {});
-    assert.equal(ui.tree.props['aria-busy'], false);
-    assert.doesNotMatch(textOf(ui.tree), /Loading your profile/);
-    assert.match(textOf(ui.tree), /could not confirm your profile/);
-    const retry = element(ui.tree, 'button', node => textOf(node) === 'Try again');
-    assert.ok(retry);
-    const pending = retry.props.onClick(); ui.render();
-    assert.match(textOf(ui.tree), /Loading your profile/);
-    assert.equal(element(ui.tree, 'button'), undefined);
+    assert.equal(ui.tree.busy, false); assert.equal(ui.tree.profile, null);
+    assert.match(ui.tree.message, /could not confirm your profile/);
+    const pending = ui.tree.reloadProfile(); ui.render();
+    assert.equal(ui.tree.busy, true);
     await ui.respond(1, {profile: {displayName: '', bio: '', interests: [], version: 0}});
     await pending; ui.render();
-    assert.ok(element(ui.tree, 'form'));
-    assert.equal(element(ui.tree, 'input', node => node.props.id === 'community-name').props.value, '');
-    assert.doesNotMatch(textOf(ui.tree), /Loading your profile|temporarily unavailable|Try again/);
+    assert.equal(ui.tree.profile.displayName, ''); assert.equal(ui.tree.message, ''); assert.equal(ui.tree.busy, false);
   } finally { ui.close(); }
 });
 
-test('a completed request with an empty error cannot retain the loading label', async () => {
+test('a completed request with an empty error cannot retain the loading state', async () => {
   const ui = await fixture();
   try {
     ui.render(); await ui.reject(0, new Error(''));
-    assert.equal(ui.tree.props['aria-busy'], false);
-    assert.match(textOf(ui.tree), /profile is temporarily unavailable/);
-    assert.doesNotMatch(textOf(ui.tree), /Loading your profile/);
-    assert.ok(element(ui.tree, 'button', node => textOf(node) === 'Try again'));
+    assert.equal(ui.tree.busy, false); assert.equal(ui.tree.profile, null); assert.equal(ui.tree.signedOut, false);
   } finally { ui.close(); }
 });
 
@@ -104,59 +95,49 @@ test('ordinary server failure keeps its error message and authentication failure
   const ui = await fixture(), signedOut = await fixture();
   try {
     ui.render(); await ui.respond(0, {}, 503);
-    assert.match(textOf(ui.tree), /profile is temporarily unavailable/);
-    assert.doesNotMatch(textOf(ui.tree), /Loading your profile/);
+    assert.match(ui.tree.message, /profile is temporarily unavailable/); assert.equal(ui.tree.signedOut, false);
     signedOut.render(); await signedOut.respond(0, {}, 401);
-    assert.match(textOf(signedOut.tree), /Sign in to create or update your private profile/);
-    assert.equal(element(signedOut.tree, 'a').props.href, '/sign-in?return_to=%2Faccount%2Fcommunity');
-    assert.equal(element(signedOut.tree, 'button'), undefined);
-    assert.doesNotMatch(textOf(signedOut.tree), /Loading your profile|temporarily unavailable/);
+    assert.equal(signedOut.tree.signedOut, true); assert.equal(signedOut.tree.profile, null); assert.equal(signedOut.tree.busy, false);
   } finally { ui.close(); signedOut.close(); }
 });
-
 
 test('an account-switch response clears the previous private draft and requires a fresh load', async () => {
   const ui = await fixture();
   try {
     ui.render();
     await ui.respond(0, {profile: {displayName: 'Private A draft', bio: 'Private A biography', interests: [], version: 1}});
-    const pending = element(ui.tree, 'form').props.onSubmit({preventDefault() {}});
+    const pending = ui.tree.save({preventDefault() {}});
     ui.render();
     assert.equal(ui.requests[1].options.headers['x-tngo-profile-scope'], 'a'.repeat(64));
     await ui.respond(1, {error: 'PROFILE_ACCOUNT_CHANGED', message: 'Your signed-in account changed.'}, 409);
-    await pending;ui.render();
-    assert.equal(element(ui.tree, 'form'), undefined);
-    assert.doesNotMatch(textOf(ui.tree), /Private A/);
-    const reload = element(ui.tree, 'button', node => textOf(node) === 'Reload saved profile');
-    assert.ok(reload);
-    const loading = reload.props.onClick();ui.render();
+    await pending; ui.render();
+    assert.equal(ui.tree.profile, null); assert.doesNotMatch(JSON.stringify(ui.tree.profile), /Private A/);
+    const loading = ui.tree.reloadProfile(); ui.render();
     await ui.respond(2, {profile: {displayName: '', bio: '', interests: [], version: 0}, profileScope: 'b'.repeat(64)});
-    await loading;ui.render();
-    assert.equal(element(ui.tree, 'input', node => node.props.id === 'community-name').props.value, '');
+    await loading; ui.render();
+    assert.equal(ui.tree.profile.displayName, '');
   } finally { ui.close(); }
 });
 
-test('an unauthorized save removes the private form even when the response is not a JSON envelope', async () => {
+test('an unauthorized save removes the private draft even when the response is not a JSON envelope', async () => {
   const ui = await fixture();
   try {
-    ui.render();await ui.respond(0, {profile: {displayName: 'Private member', bio: 'Private biography', interests: [], version: 1}});
-    const pending = element(ui.tree, 'form').props.onSubmit({preventDefault() {}});
-    ui.render();await ui.respond(1, null, 401);await pending;ui.render();
-    assert.equal(element(ui.tree, 'form'), undefined);
-    assert.match(textOf(ui.tree), /Sign in to create or update/);
-    assert.doesNotMatch(textOf(ui.tree), /Private member|Private biography/);
+    ui.render(); await ui.respond(0, {profile: {displayName: 'Private member', bio: 'Private biography', interests: [], version: 1}});
+    const pending = ui.tree.save();
+    ui.render(); await ui.respond(1, null, 401); await pending; ui.render();
+    assert.equal(ui.tree.profile, null); assert.equal(ui.tree.signedOut, true);
   } finally { ui.close(); }
 });
 
 test('malformed successful save cannot report success or discard the current draft', async () => {
   const ui = await fixture();
   try {
-    ui.render();await ui.respond(0, {profile: {displayName: 'Keep this draft', bio: '', interests: [], version: 1}});
-    const pending = element(ui.tree, 'form').props.onSubmit({preventDefault() {}});
-    ui.render();await ui.respond(1, {profile: {displayName: 'Broken response', bio: '', interests: null, version: 2}, profileScope: 'a'.repeat(64)});
-    await pending;ui.render();
-    assert.equal(element(ui.tree, 'input', node => node.props.id === 'community-name').props.value, 'Keep this draft');
-    assert.match(textOf(ui.tree), /could not confirm your profile/);
-    assert.doesNotMatch(textOf(ui.tree), /has been saved/);
+    ui.render(); await ui.respond(0, {profile: {displayName: 'Keep this draft', bio: '', interests: [], version: 1}});
+    const pending = ui.tree.save();
+    ui.render(); await ui.respond(1, {profile: {displayName: 'Broken response', bio: '', interests: null, version: 2}, profileScope: 'a'.repeat(64)});
+    await pending; ui.render();
+    assert.equal(ui.tree.profile.displayName, 'Keep this draft');
+    assert.match(ui.tree.message, /could not confirm your profile/);
+    assert.doesNotMatch(ui.tree.message, /has been saved/);
   } finally { ui.close(); }
 });
