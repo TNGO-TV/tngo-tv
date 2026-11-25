@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "initial focus",
+    "hidden/disabled excluded",
+    "nearest directional target",
+    "visible Watch focus ring",
+    "native Enter activation",
+    "vertical zone isolation",
+    "text input arrows retained",
+    "Back returns through history"
+  ],
+  "boundary": "Actual TvFocus component and Watch CSS in an isolated browser fixture; no live media"
+}

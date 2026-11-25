@@ -2,42 +2,48 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import { bindDevices } from "../figma-layouts/bind";
+import { bindFooter } from "../figma-layouts/footer";
 
 function normalize(value: string) {
   return value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
 }
 
-function format(value: string) {
-  const clean = normalize(value);
-  return clean.length > 4 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
-}
+const FORM_ID = "activate-television";
 
-export default function ActivationForm({ initialCode }: { initialCode: string }) {
-  const [code, setCode] = useState(format(initialCode));
+/** /activate is the approved Television code frame: the code field and Approve television post
+ * to the device authorisation API; Device connected shows the approved television. */
+export default function ActivationForm({ initialCode, layouts }: { initialCode: string; layouts: RouteLayouts }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+  const [code, setCode] = useState(normalize(initialCode));
   const [approved, setApproved] = useState<{ deviceName: string; platform: string } | null>(null);
 
   const approve = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const userCode = normalize(String(new FormData(event.currentTarget).get("userCode") ?? ""));
+    setCode(userCode);
+    if (userCode.length !== 8) { setError("Enter the 8-character code."); return; }
     setWorking(true);
     setError("");
+    setNeedsSignIn(false);
     try {
       const response = await fetch("/api/v1/device-authorizations/approve", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ userCode: code }),
+        body: JSON.stringify({ userCode }),
       });
-      const payload = (await response.json()) as {
-        message?: string;
-        deviceName?: string;
-        platform?: string;
-      };
-      if (!response.ok) throw new Error(payload.message ?? "The television could not be approved.");
-      setApproved({
-        deviceName: payload.deviceName ?? "TNGO television",
-        platform: payload.platform ?? "television",
-      });
+      const payload = (await response.json()) as { status?: string; message?: string; deviceName?: string; platform?: string };
+      if (!response.ok) {
+        setNeedsSignIn(response.status === 401);
+        throw new Error(typeof payload?.message === "string" ? payload.message : "The television could not be approved.");
+      }
+      if (payload?.status !== "approved" || typeof payload.deviceName !== "string" || typeof payload.platform !== "string") {
+        throw new Error("Approval could not be confirmed. Keep this code and try again.");
+      }
+      setApproved({ deviceName: payload.deviceName, platform: payload.platform });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The television could not be approved.");
     } finally {
@@ -45,57 +51,21 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
     }
   };
 
-  return (
-    <main className="activateShell">
-      <Link className="activateBrand" href="/" aria-label="TNGO TV home">
-        <img src="/tngo-logo.png" alt="TNGO" />
-        <span>TV</span>
-      </Link>
+  const bindings = bindDevices(layouts, (tree, set) => {
+    const card = tree.section("Television code");
+    if (card) {
+      set(tree.find(card, "Input")[0], { input: { form: FORM_ID, name: "userCode", label: "Television code", value: code, autoComplete: "one-time-code", required: true } });
+      set(tree.find(card, "Button")[0], { submit: FORM_ID, disabled: working, label: "Approve television" });
+    }
+    const connected = tree.section("Device connected");
+    const detail = connected && tree.children(connected).filter(node => node.text !== null)[1];
+    if (approved && detail) set(detail, { text: `${approved.deviceName} is approved. Return to the television.` });
+    bindFooter(tree, set);
+  });
 
-      <section className="activateCard">
-        {approved ? (
-          <div className="activateSuccess" role="status">
-            <span className="successMark">✓</span>
-            <p className="activateKicker">DEVICE CONNECTED</p>
-            <h1>Your television is ready.</h1>
-            <p>
-              <b>{approved.deviceName}</b> has been approved. Return to the television and TNGO will load the private catalogue.
-            </p>
-            <Link className="activateAction" href="/tv">Open living-room test</Link>
-          </div>
-        ) : (
-          <>
-            <p className="activateKicker">SECURE TV SIGN-IN</p>
-            <h1>Connect your television.</h1>
-            <p className="activateIntro">
-              Enter the code shown on the TNGO TV screen. Only approve a television you can see and control.
-            </p>
-            <form onSubmit={approve}>
-              <label htmlFor="television-code">Television code</label>
-              <input
-                id="television-code"
-                value={code}
-                onChange={(event) => setCode(format(event.target.value))}
-                inputMode="text"
-                autoComplete="one-time-code"
-                autoCapitalize="characters"
-                spellCheck={false}
-                placeholder="XXXX-XXXX"
-                maxLength={9}
-                autoFocus
-                required
-              />
-              {error && <div className="activateError" role="alert">{error}</div>}
-              <button type="submit" disabled={normalize(code).length !== 8 || working}>
-                {working ? "Approving…" : "Approve television"}
-              </button>
-            </form>
-            <p className="activateFoot">
-              This approval creates a device-only viewing credential. It cannot access Studio, change content or manage your account.
-            </p>
-          </>
-        )}
-      </section>
-    </main>
-  );
+  return <>
+    <form id={FORM_ID} onSubmit={approve} hidden />
+    {error ? <div className="figmaExactStatus" role="alert">{error}{needsSignIn ? <Link href={`/sign-in?return_to=${encodeURIComponent(`/activate?code=${code}`)}`}>Sign in</Link> : null}</div> : null}
+    <FigmaLayoutView layouts={layouts} bindings={bindings} />
+  </>;
 }

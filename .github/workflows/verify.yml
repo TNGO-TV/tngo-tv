@@ -1,0 +1,159 @@
+# Runs TNGO's standard checks (type-check, lint, production build, full tests)
+# on GitHub's machines for every pull request. Nothing is deployed, no secrets are
+# used and no production data is touched. tngo.tv deploys from Cloudflare Workers
+# Builds (docs/handoff/CLOUDFLARE-DEPLOY.md), not from GitHub (owner, 27 Oct 2026).
+name: Verify TNGO
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  brands-lighthouse:
+    name: Brands Lighthouse mobile (90 minimum)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Install dependencies (locked)
+        run: npm run install:ci
+      - name: Build local Worker
+        run: npm run build
+      - name: Install isolated audit tools and browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/brands-audit" --no-audit --no-fund --package-lock=false lighthouse@12.8.2 puppeteer@24.43.1
+          echo "TNGO_LIGHTHOUSE_MODULE=$RUNNER_TEMP/brands-audit/node_modules/lighthouse/core/index.js" >> "$GITHUB_ENV"
+          echo "TNGO_PUPPETEER_MODULE=$RUNNER_TEMP/brands-audit/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js" >> "$GITHUB_ENV"
+          node --input-type=module -e 'const {default:p}=await import(process.env.RUNNER_TEMP+"/brands-audit/node_modules/puppeteer/lib/esm/puppeteer/puppeteer.js"); console.log("CHROME_PATH="+p.executablePath())' >> "$GITHUB_ENV"
+      - name: Audit all five public Brands pages
+        run: node scripts/acceptance/brands-lighthouse-ci.mjs
+      - name: Upload Lighthouse reports and local preview logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brands-lighthouse-${{ github.run_id }}
+          path: artifacts/brands-lighthouse/
+          if-no-files-found: warn
+  checks:
+    name: Type-check, lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+      - name: Install dependencies (locked)
+        run: npm run install:ci
+      - name: Type-check, lint and build
+        env:
+          TNGO_VERIFY_PART: checks
+        run: |
+          set +e
+          node scripts/cloud-verify.mjs 2>&1 | tee verify.log
+          status=${PIPESTATUS[0]}
+          enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
+          if [ "$status" -ne 0 ]; then
+            # Failing test names and assertion lines first, then the tail.
+            {
+              # ESLint errors with their file, then failing tests and type errors.
+              awk '/^\/.*\.(ts|tsx|mjs|js|cjs)$/{file=$0} /^ +[0-9]+:[0-9]+ +error /{print file": "$0}' verify.log
+              grep -nE '^\s*not ok|AssertionError|error TS|could not finish|failed \(|[1-9][0-9]* errors?' verify.log | grep -v ' 0 errors'
+              # The assertion detail of the first failing tests.
+              grep -A28 -E '^\s*not ok' verify.log | grep -E 'not ok|error:|expected|actual|message|at .*\.(mjs|ts):' | head -n 40
+            } | head -n 80 | enc > fails.txt
+            echo "::error title=Verify failures::$(cat fails.txt)"
+            tail -n 60 verify.log | enc > tail.txt
+            echo "::error title=Verify tail::$(cat tail.txt)"
+          else
+            grep -E '^# (tests|pass|fail|skipped|todo|duration_ms)' verify.log | tail -n 8 | enc > sum.txt
+            echo "::notice title=Verify summary::$(cat sum.txt)"
+          fi
+          exit "$status"
+
+      - name: Share the production build with the test shards
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-build-${{ github.run_id }}
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
+  tests:
+    # The full suite outgrew one runner (it timed out at ~37 minutes), so it runs in 4 shards
+    # that together cover every test file. No test is skipped.
+    name: Tests (shard ${{ matrix.shard }}/4)
+    # Some tests read the built Worker, so the shards start from the checks job's build.
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+      - name: Install dependencies (locked)
+        run: npm run install:ci
+      - name: Download the production build
+        uses: actions/download-artifact@v4
+        with:
+          name: verify-build-${{ github.run_id }}
+          path: dist/
+      - name: Tests
+        env:
+          TNGO_VERIFY_PART: tests
+          TNGO_TEST_SHARD: "${{ matrix.shard }}/4"
+          TNGO_TEST_CONCURRENCY: "4"
+          TNGO_TEST_TIMEOUT_MS: "1680000"
+        run: |
+          set +e
+          node scripts/cloud-verify.mjs 2>&1 | tee verify.log
+          status=${PIPESTATUS[0]}
+          enc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
+          if [ "$status" -ne 0 ]; then
+            # Failing test names and assertion lines first, then the tail.
+            {
+              # ESLint errors with their file, then failing tests and type errors.
+              awk '/^\/.*\.(ts|tsx|mjs|js|cjs)$/{file=$0} /^ +[0-9]+:[0-9]+ +error /{print file": "$0}' verify.log
+              grep -nE '^\s*not ok|AssertionError|error TS|could not finish|failed \(|[1-9][0-9]* errors?' verify.log | grep -v ' 0 errors'
+              # The assertion detail of the first failing tests.
+              grep -A28 -E '^\s*not ok' verify.log | grep -E 'not ok|error:|expected|actual|message|at .*\.(mjs|ts):' | head -n 40
+            } | head -n 80 | enc > fails.txt
+            echo "::error title=Verify failures::$(cat fails.txt)"
+            tail -n 60 verify.log | enc > tail.txt
+            echo "::error title=Verify tail::$(cat tail.txt)"
+          else
+            grep -E '^# (tests|pass|fail|skipped|todo|duration_ms)' verify.log | tail -n 8 | enc > sum.txt
+            echo "::notice title=Verify summary::$(cat sum.txt)"
+          fi
+          exit "$status"
+
+  # The one required result: the release checks a passing "verify" for its exact commit.
+  # It passes only when the checks and all four test shards passed.
+  verify:
+    needs: [checks, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All checks and every test shard passed
+        run: |
+          echo "checks: ${{ needs.checks.result }}  tests: ${{ needs.tests.result }}"
+          test "${{ needs.checks.result }}" = success && test "${{ needs.tests.result }}" = success

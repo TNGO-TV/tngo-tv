@@ -1,0 +1,89 @@
+import { socialDeletionConfigured } from './social-account-deletion';
+import { getD1 } from '../../db';
+import { COMMUNITY_INTERESTS } from '../domain/community-profile';
+import { opaqueId, REPORT_REASONS, SocialError, textValue } from '../domain/social';
+import { currentSocialProfile, getSocialFlare, id, notify, now, socialLimit, visibleProfile } from './social';
+import { boundedBody, socialJson, socialReply } from './social-http';
+import { createStory, describeSocialStory, listSocialStories, ownStory, playSocialStory, publishStory, reconcileStory, storySource, visibleSocialStory } from './social-stories';
+
+async function commentTarget(viewer:string,type:string,target:string){if(type==='flare')return (await getSocialFlare(viewer,target)).profile_id;if(type==='story')return (await visibleSocialStory(viewer,target)).profile_id;throw new SocialError('INVALID_TARGET');}
+export async function listSocialComments(viewer:string,type:string,target:string){
+ await commentTarget(viewer,type,target);const column=type==='flare'?'flare_id':'story_id';const result=await getD1().prepare(`WITH viewer AS(SELECT ? id) SELECT c.id,c.profile_id,c.parent_id,c.status,c.created_at,p.name,
+ CASE WHEN c.status='active' THEN c.body ELSE '' END body,
+ (SELECT count(*) FROM social_comment_reactions WHERE comment_id=c.id AND kind='hit') hit,
+ (SELECT count(*) FROM social_comment_reactions WHERE comment_id=c.id AND kind='miss') miss,
+ (SELECT kind FROM social_comment_reactions WHERE comment_id=c.id AND profile_id=(SELECT id FROM viewer)) mine
+ FROM social_comments c JOIN social_profiles p ON p.id=c.profile_id WHERE c.${column}=? AND ${visibleProfile} ORDER BY c.created_at,c.id LIMIT 400`).bind(viewer,target).all();return result.results??[];
+}
+export async function getSocialComment(viewer:string,commentId:string){const c=await getD1().prepare(`WITH viewer AS(SELECT ? id) SELECT c.id,c.profile_id,c.flare_id,c.story_id,c.parent_id FROM social_comments c JOIN social_profiles p ON p.id=c.profile_id WHERE c.id=? AND c.status='active' AND ${visibleProfile}`).bind(viewer,commentId).first<{id:string;profile_id:string;flare_id:string|null;story_id:string|null;parent_id:string|null}>();if(!c)throw new SocialError('NOT_FOUND',404);await commentTarget(viewer,c.flare_id?'flare':'story',c.flare_id??c.story_id!);return c;}
+export async function addSocialComment(viewer:string,input:Record<string,unknown>){
+ const type=String(input.targetType),target=opaqueId(input.targetId),owner=await commentTarget(viewer,type,target),body=textValue(input.body,2000,true),parent=input.parentId?opaqueId(input.parentId):null,db=getD1();
+ const preferences=await db.prepare('SELECT settings_json FROM social_profiles WHERE id=?').bind(owner).first<{settings_json:string}>();const settings=JSON.parse(preferences?.settings_json??'{}');if(owner!==viewer&&settings.comments==='followers'){const followed=await db.prepare('SELECT 1 FROM social_follows WHERE follower_id=? AND following_id=?').bind(viewer,owner).first();if(!followed)throw new SocialError('FOLLOW_REQUIRED',403);}
+ let parentOwner='';if(parent){const c=await getSocialComment(viewer,parent);if((type==='flare'?c.flare_id:c.story_id)!==target)throw new SocialError('INVALID_THREAD');parentOwner=c.profile_id;
+  const depth=await db.prepare('WITH RECURSIVE ancestors(id,parent_id,depth) AS (SELECT id,parent_id,1 FROM social_comments WHERE id=? UNION ALL SELECT c.id,c.parent_id,a.depth+1 FROM social_comments c JOIN ancestors a ON a.parent_id=c.id WHERE a.depth<9) SELECT max(depth) n FROM ancestors').bind(parent).first<{n:number}>();if(Number(depth?.n)>=8)throw new SocialError('THREAD_DEPTH_LIMIT');
+ }
+ await socialLimit(viewer,'comment',30,600);const commentId=id(),at=now();await db.prepare('INSERT INTO social_comments(id,profile_id,flare_id,story_id,parent_id,body,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind(commentId,viewer,type==='flare'?target:null,type==='story'?target:null,parent,body,at,at).run();await notify(owner,viewer,'comment',target,type);if(parentOwner&&parentOwner!==owner)await notify(parentOwner,viewer,'reply',target,type);return {id:commentId};
+}
+export async function communityReport(viewer:string,input:Record<string,unknown>){
+ const type=String(input.targetType),target=opaqueId(input.targetId);let owner='';if(type==='story')owner=(await visibleSocialStory(viewer,target)).profile_id;else if(type==='comment')owner=(await getSocialComment(viewer,target)).profile_id;else throw new SocialError('INVALID_TARGET');if(!(REPORT_REASONS as readonly string[]).includes(String(input.reason)))throw new SocialError('INVALID_REASON');await socialLimit(viewer,'report',12,3600);const reportId=id();await getD1().prepare('INSERT INTO social_reports(id,reporter_id,target_type,target_id,target_profile_id,reason,details,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(reportId,viewer,type,target,owner,String(input.reason),textValue(input.details,2000),now()).run();return {id:reportId,status:'Reported'};
+}
+export async function saveSocialSettings(viewer:string,input:Record<string,unknown>){
+ if(!['public','followers','private'].includes(String(input.privacy))||!['everyone','followers'].includes(String(input.comments)))throw new SocialError('INVALID_SETTINGS');const n=input.notifications;if(!n||typeof n!=='object'||Array.isArray(n))throw new SocialError('INVALID_SETTINGS');const notifications:Record<string,boolean>={};for(const kind of ['follow','hit','miss','flip','comment','reply']){const value=(n as Record<string,unknown>)[kind];if(typeof value!=='boolean')throw new SocialError('INVALID_SETTINGS');notifications[kind]=value;}
+ await getD1().prepare('UPDATE social_profiles SET privacy=?,settings_json=?,updated_at=? WHERE id=?').bind(input.privacy,JSON.stringify({comments:input.comments,notifications}),now(),viewer).run();return {ok:true};
+}
+export async function socialExport(viewer:string){
+ const db=getD1(),profile=await db.prepare('SELECT id,type,name,bio,privacy,interests_json,onboarded,settings_json,created_at,updated_at FROM social_profiles WHERE id=?').bind(viewer).first();const data:Record<string,unknown>={profile};
+ for(const table of ['social_flares','social_comments','social_reactions','social_flips','social_bunker','social_notifications','social_story_views','social_story_reactions']){data[table]=(await db.prepare(`SELECT * FROM ${table} WHERE profile_id=?`).bind(viewer).all()).results??[];}
+ data.warnings=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_warnings'").first()?(await db.prepare('SELECT id,message,created_at,acknowledged_at FROM social_warnings WHERE profile_id=?').bind(viewer).all()).results??[]:[];
+ data.images=(await db.prepare('SELECT id,flare_id,alt,position,width,height,created_at FROM social_images WHERE profile_id=?').bind(viewer).all()).results??[];data.stories=(await db.prepare('SELECT id,caption,visibility,status,duration,created_at,published_at,expires_at FROM social_stories WHERE profile_id=?').bind(viewer).all()).results??[];
+ data.follows=(await db.prepare('SELECT follower_id,following_id,created_at FROM social_follows WHERE follower_id=? OR following_id=?').bind(viewer,viewer).all()).results??[];data.blocks=(await db.prepare('SELECT blocked_id,created_at FROM social_blocks WHERE blocker_id=?').bind(viewer).all()).results??[];data.reports=(await db.prepare('SELECT target_type,target_id,reason,details,status,created_at FROM social_reports WHERE reporter_id=?').bind(viewer).all()).results??[];
+ if(await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_messages'").first()){
+  data.messages=(await db.prepare('SELECT m.id,m.sender_id,m.body,m.flare_id,m.status,m.created_at FROM social_messages m JOIN social_conversations c ON c.id=m.conversation_id WHERE ? IN(c.first_profile_id,c.second_profile_id) ORDER BY m.sequence').bind(viewer).all()).results??[];
+  data.messageReads=(await db.prepare('SELECT conversation_id,through_sequence,muted FROM social_message_reads WHERE profile_id=?').bind(viewer).all()).results??[];
+  data.messageReports=(await db.prepare('SELECT message_id,reason,details,status,created_at FROM social_message_reports WHERE reporter_id=?').bind(viewer).all()).results??[];
+ }
+ return data;
+}
+export async function handleSocialCommunity(request:Request,path:string[]){
+ const [area,target,operation]=path,write=request.method!=='GET',url=new URL(request.url);
+ if(area==='story-source'&&target){try{return await storySource(request,opaqueId(target));}catch(e){return socialReply(async()=>{throw e;});}}
+ if(area==='export'&&!write){try{const viewer=await currentSocialProfile(request);return Response.json(await socialExport(viewer.id),{headers:{'cache-control':'private, no-store','content-disposition':'attachment; filename="tngo-social-data.json"'}});}catch(e){return socialReply(async()=>{throw e;});}}
+ return socialReply(async()=>{
+  const viewer=await currentSocialProfile(request),db=getD1();
+  if(area==='stories'){
+   if(!write&&!target)return {stories:await listSocialStories(viewer.id,url.searchParams.get('mode')??'discover')};
+   if(write&&target&&operation==='status')return reconcileStory(viewer.id,opaqueId(target));
+   if(!write&&target&&operation==='views'){
+    await ownStory(viewer.id,opaqueId(target));
+    const before=url.searchParams.get('before')??'',beforeId=url.searchParams.get('beforeId')??'';
+    const rows=await db.prepare(`WITH viewer AS(SELECT ? id) SELECT p.id,p.name,v.created_at FROM social_story_views v JOIN social_profiles p ON p.id=v.profile_id WHERE v.story_id=? AND ${visibleProfile}
+      AND (?='' OR v.created_at<? OR (v.created_at=? AND p.id<?)) ORDER BY v.created_at DESC,p.id DESC LIMIT 200`).bind(viewer.id,target,before,before,before,beforeId).all<{id:string;name:string;created_at:string}>();
+    const views=rows.results??[],last=views.at(-1);return {views,next:views.length===200&&last?{before:last.created_at,beforeId:last.id}:null};
+   }
+   if(!write&&target)return {story:await describeSocialStory(viewer.id,opaqueId(target))};
+   if(write&&target&&operation==='play')return {story:await playSocialStory(viewer.id,opaqueId(target))};
+   if(write&&!target)return createStory(viewer.id,await boundedBody(request,20*1024*1024),url.origin,request.headers.get('idempotency-key')??undefined);
+   if(write&&target&&operation==='publish')return publishStory(viewer.id,opaqueId(target),await socialJson(request));
+   if(write&&target&&operation==='reaction'){const story=await visibleSocialStory(viewer.id,opaqueId(target));await socialLimit(viewer.id,'reaction',120);const input=await socialJson(request),kind=String(input.action);if(!['hit','miss','flip','bunker'].includes(kind))throw new SocialError('INVALID_REACTION');const stmts=[];if(input.on===true){if(kind==='hit'||kind==='miss')stmts.push(db.prepare('DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?').bind(target,viewer.id,kind==='hit'?'miss':'hit'));stmts.push(db.prepare('INSERT INTO social_story_reactions(story_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING').bind(target,viewer.id,kind,now()));}else stmts.push(db.prepare('DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?').bind(target,viewer.id,kind));const results=await db.batch(stmts);if(input.on===true&&kind!=='bunker'&&results[results.length-1].meta.changes===1)await notify(story.profile_id,viewer.id,kind,target,'story');return {ok:true};}
+  }
+  if(area==='comments'){
+   if(!write&&target)return {comments:await listSocialComments(viewer.id,url.searchParams.get('type')??'flare',opaqueId(target))};
+   if(write&&!target)return addSocialComment(viewer.id,await socialJson(request));
+   if(write&&target&&operation==='delete'){const result=await db.prepare("UPDATE social_comments SET status='deleted',body='',updated_at=? WHERE id=? AND profile_id=? AND status='active'").bind(now(),opaqueId(target),viewer.id).run();if(!result.meta.changes)throw new SocialError('NOT_FOUND',404);return {ok:true};}
+   if(write&&target&&operation==='reaction'){await getSocialComment(viewer.id,opaqueId(target));await socialLimit(viewer.id,'reaction',120);const input=await socialJson(request),kind=String(input.action);if(!['hit','miss'].includes(kind))throw new SocialError('INVALID_REACTION');if(input.on===true)await db.prepare('INSERT INTO social_comment_reactions(comment_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT(comment_id,profile_id) DO UPDATE SET kind=excluded.kind,created_at=excluded.created_at').bind(target,viewer.id,kind,now()).run();else await db.prepare('DELETE FROM social_comment_reactions WHERE comment_id=? AND profile_id=?').bind(target,viewer.id).run();return {ok:true};}
+  }
+  if(area==='notifications'){
+   if(!write){const kind=url.searchParams.get('kind')??'',before=url.searchParams.get('before')??'',beforeId=url.searchParams.get('beforeId')??'';const result=await db.prepare(`WITH viewer AS(SELECT ? id) SELECT n.id,n.actor_id,n.kind,n.target_id,n.target_type,n.read_at,n.created_at,p.name FROM social_notifications n JOIN social_profiles p ON p.id=n.actor_id WHERE n.profile_id=(SELECT id FROM viewer) AND (?='' OR n.kind=? OR (?='comment' AND n.kind='reply')) AND ${visibleProfile} AND (?='' OR n.created_at<? OR (n.created_at=? AND n.id<?)) ORDER BY n.created_at DESC,n.id DESC LIMIT 100`).bind(viewer.id,kind,kind,kind,before,before,before,beforeId).all<{id:string;created_at:string}>();const notifications=result.results??[],last=notifications.at(-1);return {notifications,next:notifications.length===100&&last?{before:last.created_at,beforeId:last.id}:null};}
+   const input=await socialJson(request);if(input.id)await db.prepare('UPDATE social_notifications SET read_at=? WHERE id=? AND profile_id=?').bind(now(),opaqueId(input.id),viewer.id).run();else await db.prepare('UPDATE social_notifications SET read_at=? WHERE profile_id=? AND read_at IS NULL').bind(now(),viewer.id).run();return {ok:true};
+  }
+  if(area==='settings'){
+   if(write)return saveSocialSettings(viewer.id,await socialJson(request));
+   const settings=await db.prepare('SELECT settings_json FROM social_profiles WHERE id=?').bind(viewer.id).first<{settings_json:string}>(),blocks=await db.prepare('SELECT p.id,p.name FROM social_blocks b JOIN social_profiles p ON p.id=b.blocked_id WHERE b.blocker_id=? ORDER BY p.name').bind(viewer.id).all();return {deletionReady:socialDeletionConfigured(),privacy:viewer.privacy,settings:JSON.parse(settings?.settings_json??'{}'),blocks:blocks.results??[]};
+  }
+  if(area==='onboarding'){
+   if(write){const input=await socialJson(request),interests=input.interests,allowed=new Set<string>(COMMUNITY_INTERESTS.map(i=>i.id));if(!Array.isArray(interests)||interests.length>5||interests.some(i=>typeof i!=='string'||!allowed.has(i))||new Set(interests).size!==interests.length)throw new SocialError('INVALID_INTERESTS');await db.prepare('UPDATE social_profiles SET interests_json=?,onboarded=?,updated_at=? WHERE id=?').bind(JSON.stringify(interests),input.done===true?1:0,now(),viewer.id).run();return {ok:true};}
+   const profiles=await db.prepare(`WITH viewer AS(SELECT ? id) SELECT p.id,p.name,p.type,p.verified,EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id) following FROM social_profiles p WHERE ${visibleProfile} AND p.id<>(SELECT id FROM viewer) ORDER BY EXISTS(SELECT 1 FROM json_each(p.interests_json) a JOIN json_each(?) b ON a.value=b.value) DESC,p.name,p.id LIMIT 24`).bind(viewer.id,viewer.interests_json).all();return {interests:COMMUNITY_INTERESTS,selected:JSON.parse(viewer.interests_json),profiles:profiles.results??[]};
+  }
+  throw new SocialError('NOT_FOUND',404);
+ });
+}

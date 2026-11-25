@@ -17,6 +17,7 @@ import { persistStreamVideoState } from "../../../../../../../../lib/server/stre
 type RouteContext = { params: Promise<{ slug: string; uploadId: string }> };
 
 type DirectRecord = {
+  trustedMetadataReady: number;
   uploadId: string;
   assetId: string;
   mediaId: string;
@@ -58,7 +59,10 @@ export async function POST(request: Request, context: RouteContext) {
                direct.upload_length AS uploadLength,
                direct.status AS directStatus,
                job.id AS jobId, job.status AS jobStatus,
-               playback.playback_status AS playbackStatus
+               playback.playback_status AS playbackStatus,
+               CASE WHEN EXISTS (SELECT 1 FROM media_asset_video_metadata metadata
+                 WHERE metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id
+                   AND metadata.provider_asset_id=asset.provider_asset_id) THEN 1 ELSE 0 END AS trustedMetadataReady
         FROM media_uploads upload
         JOIN stream_direct_uploads direct
           ON direct.upload_id = upload.id
@@ -116,7 +120,8 @@ export async function POST(request: Request, context: RouteContext) {
     if (
       record.directStatus === "ready" &&
       record.jobStatus === "ready" &&
-      record.playbackStatus === "stream_ready"
+      record.playbackStatus === "stream_ready" &&
+      Number(record.trustedMetadataReady) === 1
     ) {
       return Response.json(
         {

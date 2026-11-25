@@ -154,7 +154,7 @@ test("Version 25 migrations expose 62 curated items and safely recover exact leg
         ('asset_legacy_exact', 'org_tngo', 'video', 'integrity_quarantined', 'r2_owned',
          'private-ingest/org_tngo/asset_legacy_exact/source', 'cloudflare_stream',
          '11111111111111111111111111111111', 'POF-USA Revolution.mp4', 'video/mp4',
-         10754363, 'owner@tngotv.com');
+         10754363, 'owner@tngo.tv');
 
       UPDATE official_channel_media
       SET archive_asset_id = 'asset_legacy_exact'
@@ -169,7 +169,7 @@ test("Version 25 migrations expose 62 curated items and safely recover exact leg
          status, archive_etag, failure_code, archive_verification_status, expires_at)
       VALUES
         ('upload_legacy_exact', 'org_tngo', 'channel_manufacturer_d0cdc8c13252ee71',
-         'official_media_ec3af987a91644f536e934b6', 'asset_legacy_exact', 'owner@tngotv.com',
+         'official_media_ec3af987a91644f536e934b6', 'asset_legacy_exact', 'owner@tngo.tv',
          'owner_assisted', 'legacy-idempotency-key',
          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
          'POF USA', 'POF-USA Revolution', 'product_overview', 'POF USA',
@@ -185,7 +185,7 @@ test("Version 25 migrations expose 62 curated items and safely recover exact leg
          actor_email, reason_code, payload_json)
       VALUES
         ('event_legacy_metadata', 'org_tngo', 'asset_legacy_exact', 'upload_legacy_exact',
-         'uploaded_unverified', 'integrity_quarantined', 'owner@tngotv.com',
+         'uploaded_unverified', 'integrity_quarantined', 'owner@tngo.tv',
          'archive_metadata_mismatch', '{}');
 
       INSERT INTO media_assets
@@ -194,7 +194,7 @@ test("Version 25 migrations expose 62 curated items and safely recover exact leg
       VALUES
         ('asset_legacy_no_etag', 'org_tngo', 'video', 'integrity_quarantined', 'r2_owned',
          'private-ingest/org_tngo/asset_legacy_no_etag/source',
-         'POF-USA Renegade.mp4', 'video/mp4', 14447744, 'owner@tngotv.com');
+         'POF-USA Renegade.mp4', 'video/mp4', 14447744, 'owner@tngo.tv');
 
       UPDATE official_channel_media
       SET archive_asset_id = 'asset_legacy_no_etag'
@@ -209,7 +209,7 @@ test("Version 25 migrations expose 62 curated items and safely recover exact leg
          status, archive_etag, failure_code, archive_verification_status, expires_at)
       VALUES
         ('upload_legacy_no_etag', 'org_tngo', 'channel_manufacturer_d0cdc8c13252ee71',
-         'official_media_6024ac34408be47c4bf9206f', 'asset_legacy_no_etag', 'owner@tngotv.com',
+         'official_media_6024ac34408be47c4bf9206f', 'asset_legacy_no_etag', 'owner@tngo.tv',
          'owner_assisted', 'legacy-no-etag-key',
          'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
          'POF USA', 'POF-USA Renegade', 'product_overview', 'POF USA',
@@ -338,14 +338,15 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
     read("../app/manufacturers/brand-channel-switcher.tsx"),
     read("../app/manufacturers/brand-contact-form.tsx"),
     read("../app/api/v1/channels/[slug]/contact-enquiries/route.ts"),
-    read("../app/manufacturers/[slug]/page.tsx"),
-    read("../app/manufacturers/hardy-rifles/page.tsx"),
+    read("../app/brands/[slug]/page.tsx"),
+    read("../app/brands/[slug]/page.tsx"),
     read("../app/manufacturers/official-media-library.tsx"),
-    read("../app/page.tsx"),
+    Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
   ]);
 
   assert.match(stream, /requireSignedURLs:\s*true/);
-  assert.match(stream, /allowedOrigins:\s*\["tngotv\.com"\]/);
+  assert.match(stream, /allowedOrigins:\s*STREAM_ALLOWED_ORIGINS/);
+  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \["tngo\.tv", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/);
   assert.match(stream, /createStreamPlaybackToken/);
   assert.match(playback, /streamSignedHlsUrl\(token\)/);
   assert.match(playback, /stream_access_policy = 'signed_required'/);
@@ -364,7 +365,7 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
-  assert.match(switcher, /href="\/manufacturers"/);
+  assert.match(switcher, /href="\/brands"/);
   for (const brand of ["Hardy Rifles", "POF USA", "Archon Firearms", "Grayboe Rifle Stocks"]) {
     assert.match(switcher, /channels\.map/);
     assert.ok(brand.length > 0);
@@ -376,11 +377,12 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(contactRoute, /actor_email = \?/);
   assert.match(contactRoute, /created_at >= \?\) < 100/);
   assert.match(contactRoute, /created_at >= \?\) < 30/);
-  assert.match(genericPage, /\.map\(\(\{ id, label \}\) => \(\{ id, label \}\)\)/);
-  assert.match(hardyPage, /\.map\(\(\{ id, label \}\) => \(\{ id, label \}\)\)/);
+  assert.doesNotMatch(genericPage, /contact\.recipients|BrandContactForm/);
+  assert.match(hardyPage, /<BrandPage channel=\{channel\}/);
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);
-  assert.doesNotMatch(`${stream}\n${playback}\n${channelApi}`, /(^|[^a-z0-9])tngo\.tv([^a-z0-9]|$)/i);
-  assert.match(homepage, /fetch\("\/api\/v1\/tngo-socials"/);
+  assert.doesNotMatch(stream, /allowedOrigins:\s*\["\*"\]/);
+  // Home v3.1 has no socials strip; the homepage reads only public, published endpoints.
+  assert.doesNotMatch(homepage, /\/api\/studio\//);
 });

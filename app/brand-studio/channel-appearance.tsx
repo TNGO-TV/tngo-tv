@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CHANNEL_ARTWORK_SPECS,
   channelArtworkTemplatePath,
@@ -95,7 +95,11 @@ function readImageSize(file: File) {
   });
 }
 
-export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { channelSlug: string; canEdit: boolean; isOwner: boolean }) {
+class ArtworkRequestError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
+export default function ChannelAppearance({ channelSlug, canEdit, isOwner, onAccessLost }: { channelSlug: string; canEdit: boolean; isOwner: boolean; onAccessLost?: () => void }) {
   const [specs, setSpecs] = useState<ArtworkSpec[]>(fallbackSpecs);
   const [artwork, setArtwork] = useState<ArtworkRecord[]>([]);
   const [altText, setAltText] = useState<Record<string, string>>({});
@@ -104,43 +108,71 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
+  const requestSequence = useRef(0);
+  const mounted = useRef(true);
+  const dirtySlots = useRef(new Set<string>());
+  const [accessDenied, setAccessDenied] = useState(false);
+
+  const failRequest = useCallback((reason: unknown, fallback: string) => {
+    if (reason instanceof ArtworkRequestError && (reason.status === 401 || reason.status === 403)) {
+      requestSequence.current += 1;
+      dirtySlots.current.clear();
+      setArtwork([]);setAltText({});setSpecs(fallbackSpecs);setNotice("");setBusySlot("");setLoading(false);setAccessDenied(true);
+      onAccessLost?.();
+    }
+    setError(reason instanceof Error ? reason.message : fallback);
+  }, [onAccessLost]);
+
   const load = useCallback(async () => {
-    if (!channelSlug) return;
+    if (!channelSlug) return 0;
+    const sequence = ++requestSequence.current;
+    const current = () => mounted.current && sequence === requestSequence.current;
     setLoading(true);
     setError("");
+    setNotice("");
     try {
       const response = await fetch(`/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/artwork`, {
         cache: "no-store",
         headers: { accept: "application/json" },
       });
-      const payload = (await response.json()) as ArtworkPayload;
-      if (!response.ok) throw new Error(payload.message || payload.error?.message || "Channel artwork could not be loaded.");
+      const payload = await response.json().catch(() => ({})) as ArtworkPayload;
+      if (!response.ok) throw new ArtworkRequestError(payload.message || payload.error?.message || "Channel artwork could not be loaded.", response.status);
+      if (!current()) return 0;
       const records = Array.isArray(payload.artwork) ? payload.artwork : [];
       setArtwork(records);
+      setAccessDenied(false);
       if (Array.isArray(payload.specs) && payload.specs.length) setSpecs(payload.specs);
-      setAltText(Object.fromEntries(records.map((record) => [record.slot, record.altText || ""])));
+      setAltText(previous => ({
+        ...Object.fromEntries(records.map(record => [record.slot, record.altText || ""])),
+        ...Object.fromEntries(Object.entries(previous).filter(([slot]) => dirtySlots.current.has(slot))),
+      }));
+      return sequence;
     } catch (reason) {
-      setArtwork([]);
-      setError(reason instanceof Error ? reason.message : "Channel artwork could not be loaded.");
+      if (current()) failRequest(reason, "Channel artwork could not be loaded.");
+      return 0;
     } finally {
-      setLoading(false);
+      if (current()) setLoading(false);
     }
-  }, [channelSlug]);
+  }, [channelSlug, failRequest]);
 
   useEffect(() => {
-    // The loader owns its request lifecycle and updates after the channel route changes.
+    mounted.current = true;
+    // The loader owns its request lifecycle; cleanup invalidates all late reads and writes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
+    return () => { mounted.current = false;requestSequence.current += 1; };
   }, [load]);
-
   const bySlot = useMemo(() => new Map(artwork.map((record) => [record.slot, record])), [artwork]);
-  const requiredReady = specs.filter((spec) => spec.required && bySlot.has(spec.slot)).length;
+  const requiredReady = specs.filter((spec) => spec.required && bySlot.get(spec.slot)?.status === "approved").length;
   const requiredTotal = specs.filter((spec) => spec.required).length;
 
   const upload = async (spec: ArtworkSpec, event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     const file = input.files?.[0];
-    if (!file || !canEdit) return;
+    if (!file || !canEdit || accessDenied || busySlot) return;
+    const sequence = ++requestSequence.current;
+    const current = () => mounted.current && sequence === requestSequence.current;
+    const submittedDescription = altText[spec.slot] || "";
     setBusySlot(spec.slot);
     setError("");
     setNotice("");
@@ -152,29 +184,40 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
         throw new Error(`${spec.title} must be exactly ${spec.width} × ${spec.height}px. This file is ${dimensions.width} × ${dimensions.height}px.`);
       }
 
+      if (!current()) return;
       const body = new FormData();
       body.set("slot", spec.slot);
+      body.set("expectedVersion", String(bySlot.get(spec.slot)?.version ?? 0));
       body.set("file", file);
-      const description = altText[spec.slot]?.trim();
+      const description = submittedDescription.trim();
       if (description) body.set("altText", description);
       const response = await fetch(`/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/artwork`, {
         method: "POST",
         headers: { accept: "application/json" },
         body,
       });
-      const payload = (await response.json()) as ArtworkUploadPayload;
-      if (!response.ok || !payload.artwork) throw new Error(payload.message || payload.error?.message || "The artwork could not be saved.");
+      const payload = await response.json().catch(() => ({})) as ArtworkUploadPayload;
+      if (!response.ok || !payload.artwork) throw new ArtworkRequestError(payload.message || payload.error?.message || "The artwork could not be saved.", response.status);
+      if (!current()) return;
       setArtwork((current) => [...current.filter((record) => record.slot !== payload.artwork?.slot), payload.artwork as ArtworkRecord]);
+      setAltText(previous => {
+        if ((previous[spec.slot] || "") !== submittedDescription) return previous;
+        dirtySlots.current.delete(spec.slot);
+        return { ...previous, [spec.slot]: payload.artwork?.altText || submittedDescription };
+      });
       setNotice(`${spec.title} was archived privately for channel review.`);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The artwork could not be saved.");
+      if (current()) failRequest(reason, "The artwork could not be saved.");
     } finally {
       input.value = "";
-      setBusySlot("");
+      if (current()) setBusySlot("");
     }
   };
 
   const review = async (record: ArtworkRecord, status: "approved" | "hidden") => {
+    if (!isOwner || accessDenied || busySlot) return;
+    const sequence = ++requestSequence.current;
+    const current = () => mounted.current && sequence === requestSequence.current;
     setBusySlot(`review:${record.slot}`);
     setError("");
     setNotice("");
@@ -184,14 +227,18 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
         headers: { accept: "application/json", "content-type": "application/json" },
         body: JSON.stringify({ status, expectedVersion: record.version }),
       });
-      const payload = (await response.json()) as ArtworkUploadPayload;
-      if (!response.ok) throw new Error(payload.message || payload.error?.message || "The artwork review could not be recorded.");
-      await load();
-      setNotice(status === "approved" ? "The exact artwork version was approved. Publication remains separate." : "The artwork was hidden from channel use.");
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The artwork review could not be recorded.");
-    } finally {
+      const payload = await response.json().catch(() => ({})) as ArtworkUploadPayload;
+      if (!response.ok) throw new ArtworkRequestError(payload.message || payload.error?.message || "The artwork review could not be recorded.", response.status);
+      if (!current()) return;
       setBusySlot("");
+      const loaded = await load();
+      if (loaded && mounted.current && loaded === requestSequence.current) {
+        setNotice(status === "approved" ? "The exact artwork version was approved. Publication remains separate." : "The artwork was hidden from channel use.");
+      }
+    } catch (reason) {
+      if (current()) failRequest(reason, "The artwork review could not be recorded.");
+    } finally {
+      if (current()) setBusySlot("");
     }
   };
 
@@ -199,13 +246,15 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
     <section className="bsPanel bsArtwork" aria-labelledby="channel-artwork-heading">
       <div className="bsPanelHead">
         <div><p>STANDARD CHANNEL KIT</p><h2 id="channel-artwork-heading">Artwork that fits everywhere.</h2></div>
+        <button type="button" disabled={loading || Boolean(busySlot)} onClick={() => void load()}>Refresh artwork</button>
         <span>{loading ? "Checking…" : `${requiredReady}/${requiredTotal} required ready`}</span>
       </div>
       <div className="bsArtworkIntro">
         <p>Use these exact canvases once. TNGO keeps the interface, verified badge and play icon separate from supplied artwork.</p>
+        <a href="/brand-channel-guide">Channel setup guide and specifications</a>
         <a href={channelArtworkTemplatePath("channel_hero")} download>Download safe-zone template</a>
       </div>
-      {error && <div className="bsAlert isError" role="alert"><b>Artwork</b><span>{error}</span></div>}
+      {error && <div className="bsAlert isError" role="alert"><b>{error.includes("must be exactly") ? "Wrong shape rejected" : "Artwork"}</b><span>{error}</span></div>}
       {notice && <div className="bsAlert isSuccess" role="status"><b>Saved</b><span>{notice}</span></div>}
       <div className="bsArtworkGrid">
         {specs.map((spec) => {
@@ -227,10 +276,10 @@ export default function ChannelAppearance({ channelSlug, canEdit, isOwner }: { c
                   <div><dt>File</dt><dd>{spec.formatLabel} · ≤ {readableBytes(spec.maxBytes)}</dd></div>
                 </dl>
                 {record?.filename && <small>{record.filename}</small>}
-                {isOwner && record && <div className="bsArtworkReview"><button type="button" disabled={Boolean(busySlot) || record.status === "approved"} onClick={() => void review(record, "approved")}>{busySlot === `review:${record.slot}` ? "Recording…" : "Approve exact artwork"}</button><button className="isQuiet" type="button" disabled={Boolean(busySlot) || record.status === "hidden"} onClick={() => void review(record, "hidden")}>Hide</button></div>}
-                {canEdit ? (
+                {isOwner && !accessDenied && record && <div className="bsArtworkReview"><button type="button" disabled={Boolean(busySlot) || record.status === "approved"} onClick={() => void review(record, "approved")}>{busySlot === `review:${record.slot}` ? "Recording…" : "Approve exact artwork"}</button><button className="isQuiet" type="button" disabled={Boolean(busySlot) || record.status === "hidden"} onClick={() => void review(record, "hidden")}>Hide</button></div>}
+                {canEdit && !accessDenied ? (
                   <>
-                    <label>Accessible description<input value={altText[spec.slot] || ""} onChange={(event) => setAltText((current) => ({ ...current, [spec.slot]: event.target.value }))} maxLength={240} placeholder={isLogo ? "Official channel logo" : "Describe the photograph"} /></label>
+                    <label>Accessible description<input value={altText[spec.slot] || ""} onChange={(event) => { dirtySlots.current.add(spec.slot);setAltText((current) => ({ ...current, [spec.slot]: event.target.value })); }} maxLength={240} placeholder={isLogo ? "Official channel logo" : "Describe the photograph"} /></label>
                     <label className="bsArtworkUpload"><input type="file" accept={spec.mimeTypes.join(",")} disabled={Boolean(busySlot)} onChange={(event) => void upload(spec, event)} /><span>{busySlot === spec.slot ? "Validating and saving…" : record ? "Replace exact artwork" : "Choose exact artwork"}</span></label>
                   </>
                 ) : <p className="bsFootnote">Viewer access can inspect this artwork but cannot replace it.</p>}

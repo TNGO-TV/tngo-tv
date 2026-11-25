@@ -1,0 +1,5525 @@
+{
+  "file": "OuJqkqHVlyF6IQvoGm5vuC",
+  "document": {
+    "id": "77:457",
+    "name": "Homepage / Desktop 1440 / structure",
+    "absoluteBoundingBox": {
+      "x": 17700,
+      "y": 0,
+      "width": 1440,
+      "height": 8189.279296875
+    },
+    "children": [
+      {
+        "id": "77:458",
+        "name": "Header / Desktop",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 0,
+          "width": 1440,
+          "height": 88
+        }
+      },
+      {
+        "id": "I77:458;61:96",
+        "name": "TNGO wordmark",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 14,
+          "width": 80,
+          "height": 60
+        }
+      },
+      {
+        "id": "I77:458;61:97",
+        "name": "Menu",
+        "absoluteBoundingBox": {
+          "x": 17892,
+          "y": 29.5,
+          "width": 889,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:458;61:98",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 17892,
+          "y": 29.5,
+          "width": 44,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:458;61:98;60:23",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17892,
+          "y": 29.5,
+          "width": 44,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I77:458;61:98;60:24",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 17902,
+          "y": 55.5,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "I77:458;61:101",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 17968,
+          "y": 29.5,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:458;61:101;60:26",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17968,
+          "y": 29.5,
+          "width": 47,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I77:458;61:101;60:27",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 17979.5,
+          "y": 55.5,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "I77:458;61:104",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 18047,
+          "y": 29.5,
+          "width": 52,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:458;61:104;60:26",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18047,
+          "y": 29.5,
+          "width": 52,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I77:458;61:104;60:27",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 18061,
+          "y": 55.5,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "I77:458;61:107",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 18131,
+          "y": 29.5,
+          "width": 70,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:458;61:107;60:26",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18131,
+          "y": 29.5,
+          "width": 70,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I77:458;61:107;60:27",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 18154,
+          "y": 55.5,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "I77:458;61:110",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 18233,
+          "y": 29.5,
+          "width": 41,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:458;61:110;60:26",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18233,
+          "y": 29.5,
+          "width": 41,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I77:458;61:110;60:27",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 18241.5,
+          "y": 55.5,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "I77:458;61:113",
+        "name": "Actions",
+        "absoluteBoundingBox": {
+          "x": 18829,
+          "y": 24.5,
+          "width": 247,
+          "height": 39
+        }
+      },
+      {
+        "id": "I77:458;61:114",
+        "name": "Icon/Search",
+        "absoluteBoundingBox": {
+          "x": 18829,
+          "y": 32,
+          "width": 24,
+          "height": 24
+        }
+      },
+      {
+        "id": "I77:458;61:114;61:81",
+        "name": "Vector",
+        "absoluteBoundingBox": {
+          "x": 18829,
+          "y": 32,
+          "width": 24,
+          "height": 24
+        }
+      },
+      {
+        "id": "I77:458;61:114;61:82",
+        "name": "Vector",
+        "absoluteBoundingBox": {
+          "x": 18833,
+          "y": 36,
+          "width": 14,
+          "height": 14
+        }
+      },
+      {
+        "id": "I77:458;61:114;61:83",
+        "name": "Vector",
+        "absoluteBoundingBox": {
+          "x": 18845.5,
+          "y": 48.5,
+          "width": 3.5,
+          "height": 3.5
+        }
+      },
+      {
+        "id": "I77:458;61:118",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18869,
+          "y": 24.5,
+          "width": 83,
+          "height": 39
+        }
+      },
+      {
+        "id": "I77:458;61:118;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18886.5,
+          "y": 35,
+          "width": 48,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:458;61:120",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18968,
+          "y": 26,
+          "width": 108,
+          "height": 36
+        }
+      },
+      {
+        "id": "I77:458;61:120;60:9",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18984,
+          "y": 35,
+          "width": 76,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:485",
+        "name": "1 · Hero",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 88,
+          "width": 1440,
+          "height": 810
+        }
+      },
+      {
+        "id": "77:486",
+        "name": "16:9 · 2560×1440",
+        "absoluteBoundingBox": {
+          "x": 18363,
+          "y": 483,
+          "width": 114,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:487",
+        "name": "Hero copy",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 644,
+          "width": 820,
+          "height": 190
+        }
+      },
+      {
+        "id": "77:488",
+        "name": "Headline",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 644,
+          "width": 820,
+          "height": 72
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 72,
+          "fontWeight": 800
+        }
+      },
+      {
+        "id": "77:489",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 740,
+          "width": 620,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:490",
+        "name": "Actions",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 788,
+          "width": 232,
+          "height": 46
+        }
+      },
+      {
+        "id": "77:491",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 788,
+          "width": 124,
+          "height": 46
+        }
+      },
+      {
+        "id": "I77:491;60:7",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17788,
+          "y": 802,
+          "width": 76,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:493",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 17900,
+          "y": 788,
+          "width": 96,
+          "height": 46
+        }
+      },
+      {
+        "id": "I77:493;60:11",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17924,
+          "y": 802,
+          "width": 48,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5755",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17712,
+          "y": 100,
+          "width": 80,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5755;80:94",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17722,
+          "y": 105,
+          "width": 60,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:495",
+        "name": "2 · Who TNGO is",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 898,
+          "width": 1440,
+          "height": 556.5
+        }
+      },
+      {
+        "id": "77:496",
+        "name": "Row",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 994,
+          "width": 1312,
+          "height": 364.5
+        }
+      },
+      {
+        "id": "77:497",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1076.75,
+          "width": 600,
+          "height": 199
+        }
+      },
+      {
+        "id": "77:498",
+        "name": "About TNGO",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1076.75,
+          "width": 92,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:499",
+        "name": "Headline",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1112.75,
+          "width": 600,
+          "height": 50
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 48,
+          "fontWeight": 800
+        }
+      },
+      {
+        "id": "77:500",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1182.75,
+          "width": 560,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:501",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1226.75,
+          "width": 144,
+          "height": 49
+        }
+      },
+      {
+        "id": "I77:501;60:15",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17789.5,
+          "y": 1242.25,
+          "width": 93,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:503",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18428,
+          "y": 994,
+          "width": 648,
+          "height": 364.5
+        }
+      },
+      {
+        "id": "77:504",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18696,
+          "y": 1166.25,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5757",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18440,
+          "y": 1006,
+          "width": 80,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5757;80:94",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18450,
+          "y": 1011,
+          "width": 60,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:505",
+        "name": "3 · Channels — introduce each",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 1454.5,
+          "width": 1440,
+          "height": 617.375
+        }
+      },
+      {
+        "id": "77:506",
+        "name": "Channels",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1550.5,
+          "width": 75,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:507",
+        "name": "Headline",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1598.5,
+          "width": 900,
+          "height": 37
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 32,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:508",
+        "name": "Channel cards",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1667.5,
+          "width": 1312,
+          "height": 308.375
+        }
+      },
+      {
+        "id": "77:509",
+        "name": "Brands",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1667.5,
+          "width": 310,
+          "height": 308.375
+        }
+      },
+      {
+        "id": "77:510",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1667.5,
+          "width": 310,
+          "height": 174.375
+        }
+      },
+      {
+        "id": "77:511",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 17863,
+          "y": 1744.6875,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5759",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17776,
+          "y": 1679.5,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5759;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17786,
+          "y": 1684.5,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:512",
+        "name": "Brands",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1855.875,
+          "width": 83,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:513",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1898.875,
+          "width": 310,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:514",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 1936.875,
+          "width": 91,
+          "height": 39
+        }
+      },
+      {
+        "id": "I77:514;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17781.5,
+          "y": 1947.375,
+          "width": 56,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:516",
+        "name": "Creators",
+        "absoluteBoundingBox": {
+          "x": 18098,
+          "y": 1667.5,
+          "width": 310,
+          "height": 308.375
+        }
+      },
+      {
+        "id": "77:517",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18098,
+          "y": 1667.5,
+          "width": 310,
+          "height": 174.375
+        }
+      },
+      {
+        "id": "77:518",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18197,
+          "y": 1744.6875,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5761",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18110,
+          "y": 1679.5,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5761;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18120,
+          "y": 1684.5,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:519",
+        "name": "Creators",
+        "absoluteBoundingBox": {
+          "x": 18098,
+          "y": 1855.875,
+          "width": 103,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:520",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18098,
+          "y": 1898.875,
+          "width": 310,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:521",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18098,
+          "y": 1936.875,
+          "width": 91,
+          "height": 39
+        }
+      },
+      {
+        "id": "I77:521;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18115.5,
+          "y": 1947.375,
+          "width": 56,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:523",
+        "name": "Academy",
+        "absoluteBoundingBox": {
+          "x": 18432,
+          "y": 1667.5,
+          "width": 310,
+          "height": 308.375
+        }
+      },
+      {
+        "id": "77:524",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18432,
+          "y": 1667.5,
+          "width": 310,
+          "height": 174.375
+        }
+      },
+      {
+        "id": "77:525",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18531,
+          "y": 1744.6875,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5763",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18444,
+          "y": 1679.5,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5763;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18454,
+          "y": 1684.5,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:526",
+        "name": "Academy",
+        "absoluteBoundingBox": {
+          "x": 18432,
+          "y": 1855.875,
+          "width": 112,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:527",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18432,
+          "y": 1898.875,
+          "width": 310,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:528",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18432,
+          "y": 1936.875,
+          "width": 91,
+          "height": 39
+        }
+      },
+      {
+        "id": "I77:528;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18449.5,
+          "y": 1947.375,
+          "width": 56,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:530",
+        "name": "News",
+        "absoluteBoundingBox": {
+          "x": 18766,
+          "y": 1667.5,
+          "width": 310,
+          "height": 308.375
+        }
+      },
+      {
+        "id": "77:531",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18766,
+          "y": 1667.5,
+          "width": 310,
+          "height": 174.375
+        }
+      },
+      {
+        "id": "77:532",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18865,
+          "y": 1744.6875,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5765",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18778,
+          "y": 1679.5,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5765;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18788,
+          "y": 1684.5,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:533",
+        "name": "News",
+        "absoluteBoundingBox": {
+          "x": 18766,
+          "y": 1855.875,
+          "width": 66,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:534",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18766,
+          "y": 1898.875,
+          "width": 310,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:535",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18766,
+          "y": 1936.875,
+          "width": 91,
+          "height": 39
+        }
+      },
+      {
+        "id": "I77:535;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18783.5,
+          "y": 1947.375,
+          "width": 56,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:537",
+        "name": "4 · How it works — Films, Stories, Flares",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 2071.875,
+          "width": 1440,
+          "height": 768.75
+        }
+      },
+      {
+        "id": "77:538",
+        "name": "How it works",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 2167.875,
+          "width": 105,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:539",
+        "name": "Headline",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 2215.875,
+          "width": 900,
+          "height": 37
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 32,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:540",
+        "name": "Formats",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 2284.875,
+          "width": 1312,
+          "height": 459.75
+        }
+      },
+      {
+        "id": "77:541",
+        "name": "Films",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 2426.625,
+          "width": 421.3333435058594,
+          "height": 318
+        }
+      },
+      {
+        "id": "77:542",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 2426.625,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "77:543",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 17918.666015625,
+          "y": 2535.125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5767",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17776,
+          "y": 2438.625,
+          "width": 80,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5767;80:94",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17786,
+          "y": 2443.625,
+          "width": 60,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:544",
+        "name": "Films",
+        "absoluteBoundingBox": {
+          "x": 17944.166015625,
+          "y": 2677.625,
+          "width": 61,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:545",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 2720.625,
+          "width": 421.3333435058594,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:546",
+        "name": "Stories",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 2288.513916015625,
+          "width": 421.3333435058594,
+          "height": 456.1111145019531
+        }
+      },
+      {
+        "id": "77:547",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18314.5,
+          "y": 2288.513916015625,
+          "width": 211,
+          "height": 375.1111145019531
+        }
+      },
+      {
+        "id": "77:548",
+        "name": "9:16 · 1080×1920",
+        "absoluteBoundingBox": {
+          "x": 18364,
+          "y": 2466.069580078125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5769",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18326.5,
+          "y": 2300.513916015625,
+          "width": 80,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5769;80:94",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18336.5,
+          "y": 2305.513916015625,
+          "width": 60,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:549",
+        "name": "Stories",
+        "absoluteBoundingBox": {
+          "x": 18378,
+          "y": 2677.625,
+          "width": 84,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:550",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 2720.625,
+          "width": 421.3333435058594,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:551",
+        "name": "Flares",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 2284.875,
+          "width": 421.3333435058594,
+          "height": 459.75
+        }
+      },
+      {
+        "id": "77:552",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18713.83203125,
+          "y": 2284.875,
+          "width": 303,
+          "height": 378.75
+        }
+      },
+      {
+        "id": "77:553",
+        "name": "4:5 · 1080×1350",
+        "absoluteBoundingBox": {
+          "x": 18811.33203125,
+          "y": 2464.25,
+          "width": 108,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5771",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18725.83203125,
+          "y": 2296.875,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5771;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18735.83203125,
+          "y": 2301.875,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:554",
+        "name": "Flares",
+        "absoluteBoundingBox": {
+          "x": 18829.83203125,
+          "y": 2677.625,
+          "width": 71,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:555",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 2720.625,
+          "width": 421.3333435058594,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:556",
+        "name": "5 · Introducing Flares + the app",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 2840.625,
+          "width": 1440,
+          "height": 885
+        }
+      },
+      {
+        "id": "77:557",
+        "name": "Row",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 2936.625,
+          "width": 1312,
+          "height": 693
+        }
+      },
+      {
+        "id": "77:558",
+        "name": "App screen",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 2936.625,
+          "width": 320,
+          "height": 693
+        }
+      },
+      {
+        "id": "77:559",
+        "name": "390×844",
+        "absoluteBoundingBox": {
+          "x": 17892.5,
+          "y": 3273.125,
+          "width": 63,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5773",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17776,
+          "y": 2948.625,
+          "width": 106,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5773;80:100",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17786,
+          "y": 2953.625,
+          "width": 86,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:560",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18180,
+          "y": 3116.625,
+          "width": 640,
+          "height": 333
+        }
+      },
+      {
+        "id": "77:561",
+        "name": "Flares",
+        "absoluteBoundingBox": {
+          "x": 18180,
+          "y": 3116.625,
+          "width": 51,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:562",
+        "name": "Headline",
+        "absoluteBoundingBox": {
+          "x": 18180,
+          "y": 3156.625,
+          "width": 640,
+          "height": 50
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 48,
+          "fontWeight": 800
+        }
+      },
+      {
+        "id": "77:563",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18180,
+          "y": 3230.625,
+          "width": 560,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:564",
+        "name": "Actions explained",
+        "absoluteBoundingBox": {
+          "x": 18180,
+          "y": 3278.625,
+          "width": 608,
+          "height": 83
+        }
+      },
+      {
+        "id": "77:565",
+        "name": "Hit",
+        "absoluteBoundingBox": {
+          "x": 18180,
+          "y": 3278.625,
+          "width": 140,
+          "height": 83
+        }
+      },
+      {
+        "id": "77:566",
+        "name": "Hit",
+        "absoluteBoundingBox": {
+          "x": 18200,
+          "y": 3294.625,
+          "width": 26,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:567",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18200,
+          "y": 3325.625,
+          "width": 100,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:568",
+        "name": "Miss",
+        "absoluteBoundingBox": {
+          "x": 18336,
+          "y": 3278.625,
+          "width": 140,
+          "height": 83
+        }
+      },
+      {
+        "id": "77:569",
+        "name": "Miss",
+        "absoluteBoundingBox": {
+          "x": 18356,
+          "y": 3294.625,
+          "width": 40,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:570",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18356,
+          "y": 3325.625,
+          "width": 100,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:571",
+        "name": "Flip",
+        "absoluteBoundingBox": {
+          "x": 18492,
+          "y": 3278.625,
+          "width": 140,
+          "height": 83
+        }
+      },
+      {
+        "id": "77:572",
+        "name": "Flip",
+        "absoluteBoundingBox": {
+          "x": 18512,
+          "y": 3294.625,
+          "width": 32,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:573",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18512,
+          "y": 3325.625,
+          "width": 100,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:574",
+        "name": "Bunker",
+        "absoluteBoundingBox": {
+          "x": 18648,
+          "y": 3278.625,
+          "width": 140,
+          "height": 83
+        }
+      },
+      {
+        "id": "77:575",
+        "name": "Bunker",
+        "absoluteBoundingBox": {
+          "x": 18668,
+          "y": 3294.625,
+          "width": 62,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:576",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18668,
+          "y": 3325.625,
+          "width": 100,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:577",
+        "name": "App",
+        "absoluteBoundingBox": {
+          "x": 18180,
+          "y": 3385.625,
+          "width": 400,
+          "height": 64
+        }
+      },
+      {
+        "id": "77:578",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18180,
+          "y": 3385.625,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "id": "97:17065",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18181.5,
+          "y": 3394.625,
+          "width": 61,
+          "height": 26
+        }
+      },
+      {
+        "id": "I97:17065;80:98",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18191.5,
+          "y": 3399.625,
+          "width": 41,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:579",
+        "name": "1:1",
+        "absoluteBoundingBox": {
+          "x": 18203.5,
+          "y": 3424.625,
+          "width": 17,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:580",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18256,
+          "y": 3391.625,
+          "width": 156,
+          "height": 52
+        }
+      },
+      {
+        "id": "77:581",
+        "name": "3:1",
+        "absoluteBoundingBox": {
+          "x": 18291.5,
+          "y": 3409.625,
+          "width": 20,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5775",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18315.5,
+          "y": 3404.625,
+          "width": 61,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5775;80:98",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18325.5,
+          "y": 3409.625,
+          "width": 41,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:582",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18424,
+          "y": 3391.625,
+          "width": 156,
+          "height": 52
+        }
+      },
+      {
+        "id": "77:583",
+        "name": "3:1",
+        "absoluteBoundingBox": {
+          "x": 18459.5,
+          "y": 3409.625,
+          "width": 20,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5777",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18483.5,
+          "y": 3404.625,
+          "width": 61,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5777;80:98",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18493.5,
+          "y": 3409.625,
+          "width": 41,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:584",
+        "name": "6 · News",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 3725.625,
+          "width": 1440,
+          "height": 1997.1875
+        }
+      },
+      {
+        "id": "77:585",
+        "name": "Row header",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 3821.625,
+          "width": 1312,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:585;60:51",
+        "name": "Left",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 3821.625,
+          "width": 66,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:585;60:52",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 3821.625,
+          "width": 66,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:585;60:56",
+        "name": "More",
+        "absoluteBoundingBox": {
+          "x": 19038,
+          "y": 3827.125,
+          "width": 38,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "77:592",
+        "name": "Feature + latest",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 3882.625,
+          "width": 1312,
+          "height": 550.1875
+        }
+      },
+      {
+        "id": "77:593",
+        "name": "Feature",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 3882.625,
+          "width": 859,
+          "height": 550.1875
+        }
+      },
+      {
+        "id": "I77:593;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 3882.625,
+          "width": 859,
+          "height": 483.1875305175781
+        }
+      },
+      {
+        "id": "I77:593;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 18137.5,
+          "y": 4114.21875,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:593;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17774,
+          "y": 3892.625,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:593;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17784,
+          "y": 3897.625,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:593;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4377.8125,
+          "width": 859,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:593;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4412.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:598",
+        "name": "Latest · 4",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 3882.625,
+          "width": 429,
+          "height": 550.1875
+        }
+      },
+      {
+        "id": "77:599",
+        "name": "Item",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 3882.625,
+          "width": 429,
+          "height": 99
+        }
+      },
+      {
+        "id": "77:600",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 3882.625,
+          "width": 176,
+          "height": 99
+        }
+      },
+      {
+        "id": "77:601",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18679,
+          "y": 3955.625,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5779",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18655,
+          "y": 3888.625,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5779;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18665,
+          "y": 3893.625,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:602",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 3909.625,
+          "width": 200,
+          "height": 45
+        }
+      },
+      {
+        "id": "77:603",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 3909.625,
+          "width": 42,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:604",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 3931.625,
+          "width": 200,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:605",
+        "name": "Item",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 4033.020751953125,
+          "width": 429,
+          "height": 99
+        }
+      },
+      {
+        "id": "77:606",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 4033.020751953125,
+          "width": 176,
+          "height": 99
+        }
+      },
+      {
+        "id": "77:607",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18679,
+          "y": 4106.0205078125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5781",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18655,
+          "y": 4039.020751953125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5781;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18665,
+          "y": 4044.020751953125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:608",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4060.020751953125,
+          "width": 200,
+          "height": 45
+        }
+      },
+      {
+        "id": "77:609",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4060.020751953125,
+          "width": 42,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:610",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4082.020751953125,
+          "width": 200,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:611",
+        "name": "Item",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 4183.41650390625,
+          "width": 429,
+          "height": 99
+        }
+      },
+      {
+        "id": "77:612",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 4183.41650390625,
+          "width": 176,
+          "height": 99
+        }
+      },
+      {
+        "id": "77:613",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18679,
+          "y": 4256.41650390625,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5783",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18655,
+          "y": 4189.41650390625,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5783;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18665,
+          "y": 4194.41650390625,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:614",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4210.41650390625,
+          "width": 200,
+          "height": 45
+        }
+      },
+      {
+        "id": "77:615",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4210.41650390625,
+          "width": 42,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:616",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4232.41650390625,
+          "width": 200,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:617",
+        "name": "Item",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 4333.8125,
+          "width": 429,
+          "height": 99
+        }
+      },
+      {
+        "id": "77:618",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18647,
+          "y": 4333.8125,
+          "width": 176,
+          "height": 99
+        }
+      },
+      {
+        "id": "77:619",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18679,
+          "y": 4406.8125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5785",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18655,
+          "y": 4339.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5785;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18665,
+          "y": 4344.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:620",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4360.8125,
+          "width": 200,
+          "height": 45
+        }
+      },
+      {
+        "id": "77:621",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4360.8125,
+          "width": 42,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:622",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18839,
+          "y": 4382.8125,
+          "width": 200,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:623",
+        "name": "Row header",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4464.8125,
+          "width": 1312,
+          "height": 32
+        }
+      },
+      {
+        "id": "I77:623;60:51",
+        "name": "Left",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4464.8125,
+          "width": 366,
+          "height": 32
+        }
+      },
+      {
+        "id": "I77:623;60:52",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4466.3125,
+          "width": 67,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:623;60:53",
+        "name": "Sponsor",
+        "absoluteBoundingBox": {
+          "x": 17847,
+          "y": 4470.8125,
+          "width": 171,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:623;60:54",
+        "name": "Sponsor logo",
+        "absoluteBoundingBox": {
+          "x": 18034,
+          "y": 4464.8125,
+          "width": 96,
+          "height": 32
+        }
+      },
+      {
+        "id": "I77:623;92:14300",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18037.5,
+          "y": 4467.8125,
+          "width": 61,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:623;92:14300;80:98",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18047.5,
+          "y": 4472.8125,
+          "width": 41,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:623;60:55",
+        "name": "3:1",
+        "absoluteBoundingBox": {
+          "x": 18106.5,
+          "y": 4472.8125,
+          "width": 20,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:623;60:56",
+        "name": "More",
+        "absoluteBoundingBox": {
+          "x": 19038,
+          "y": 4471.8125,
+          "width": 38,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "77:630",
+        "name": "Sport row",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4528.8125,
+          "width": 1312,
+          "height": 304
+        }
+      },
+      {
+        "id": "77:631",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4528.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:631;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4528.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:631;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 17918.666015625,
+          "y": 4637.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:631;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17774,
+          "y": 4538.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:631;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17784,
+          "y": 4543.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:631;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4777.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:631;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4812.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:636",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 4528.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:636;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 4528.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:636;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 18364,
+          "y": 4637.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:636;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18219.333984375,
+          "y": 4538.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:636;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18229.333984375,
+          "y": 4543.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:636;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 4777.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:636;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 4812.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:641",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 4528.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:641;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 4528.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:641;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 18809.33203125,
+          "y": 4637.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:641;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18664.666015625,
+          "y": 4538.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:641;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18674.666015625,
+          "y": 4543.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:641;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 4777.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:641;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 4812.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:646",
+        "name": "Row header",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4864.8125,
+          "width": 1312,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:646;60:51",
+        "name": "Left",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4864.8125,
+          "width": 183,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:646;60:52",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4864.8125,
+          "width": 183,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:646;60:56",
+        "name": "More",
+        "absoluteBoundingBox": {
+          "x": 19038,
+          "y": 4870.3125,
+          "width": 38,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "77:653",
+        "name": "Brand Spotlight row",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4925.8125,
+          "width": 1312,
+          "height": 304
+        }
+      },
+      {
+        "id": "77:654",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4925.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:654;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 4925.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:654;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 17918.666015625,
+          "y": 5034.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:654;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17774,
+          "y": 4935.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:654;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17784,
+          "y": 4940.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:654;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5174.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:654;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5209.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:659",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 4925.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:659;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 4925.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:659;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 18364,
+          "y": 5034.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:659;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18219.333984375,
+          "y": 4935.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:659;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18229.333984375,
+          "y": 4940.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:659;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 5174.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:659;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 5209.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:664",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 4925.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:664;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 4925.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:664;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 18809.33203125,
+          "y": 5034.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:664;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18664.666015625,
+          "y": 4935.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:664;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18674.666015625,
+          "y": 4940.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:664;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 5174.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:664;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 5209.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:669",
+        "name": "Row header",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5261.8125,
+          "width": 1312,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:669;60:51",
+        "name": "Left",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5261.8125,
+          "width": 177,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:669;60:52",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5261.8125,
+          "width": 177,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:669;60:56",
+        "name": "More",
+        "absoluteBoundingBox": {
+          "x": 19038,
+          "y": 5267.3125,
+          "width": 38,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "77:676",
+        "name": "Industry Watch row",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5322.8125,
+          "width": 1312,
+          "height": 304
+        }
+      },
+      {
+        "id": "77:677",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5322.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:677;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5322.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:677;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 17918.666015625,
+          "y": 5431.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:677;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17774,
+          "y": 5332.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:677;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17784,
+          "y": 5337.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:677;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5571.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:677;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5606.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:682",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 5322.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:682;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 5322.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:682;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 18364,
+          "y": 5431.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:682;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18219.333984375,
+          "y": 5332.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:682;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18229.333984375,
+          "y": 5337.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:682;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 5571.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:682;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 5606.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:687",
+        "name": "Tile",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 5322.8125,
+          "width": 421.3333435058594,
+          "height": 304
+        }
+      },
+      {
+        "id": "I77:687;60:33",
+        "name": "Media",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 5322.8125,
+          "width": 421.3333435058594,
+          "height": 237
+        }
+      },
+      {
+        "id": "I77:687;60:34",
+        "name": "Size label",
+        "absoluteBoundingBox": {
+          "x": 18809.33203125,
+          "y": 5431.3125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "I77:687;80:102",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18664.666015625,
+          "y": 5332.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I77:687;80:102;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18674.666015625,
+          "y": 5337.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:687;60:35",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 5571.8125,
+          "width": 421.3333435058594,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:687;60:36",
+        "name": "Meta",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 5606.8125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5813",
+        "name": "6b · Sporting calendar",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 5722.8125,
+          "width": 1440,
+          "height": 687
+        }
+      },
+      {
+        "id": "80:5814",
+        "name": "Row header",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5722.8125,
+          "width": 1312,
+          "height": 29
+        }
+      },
+      {
+        "id": "I80:5814;60:51",
+        "name": "Left",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5722.8125,
+          "width": 210,
+          "height": 29
+        }
+      },
+      {
+        "id": "I80:5814;60:52",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5722.8125,
+          "width": 210,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I80:5814;60:56",
+        "name": "More",
+        "absoluteBoundingBox": {
+          "x": 19038,
+          "y": 5728.3125,
+          "width": 38,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "80:5821",
+        "name": "Months",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5775.8125,
+          "width": 261,
+          "height": 29
+        }
+      },
+      {
+        "id": "80:5822",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5775.8125,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": "I80:5822;60:23",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5775.8125,
+          "width": 47,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I80:5822;60:24",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 17775.5,
+          "y": 5801.8125,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "80:5825",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 17843,
+          "y": 5775.8125,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": "I80:5825;60:26",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17843,
+          "y": 5775.8125,
+          "width": 47,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I80:5825;60:27",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 17854.5,
+          "y": 5801.8125,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "80:5828",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 17922,
+          "y": 5775.8125,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": "I80:5828;60:26",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17922,
+          "y": 5775.8125,
+          "width": 47,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I80:5828;60:27",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 17933.5,
+          "y": 5801.8125,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "80:5831",
+        "name": "Tab",
+        "absoluteBoundingBox": {
+          "x": 18001,
+          "y": 5775.8125,
+          "width": 24,
+          "height": 29
+        }
+      },
+      {
+        "id": "I80:5831;60:26",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18004,
+          "y": 5775.8125,
+          "width": 18,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "I80:5831;60:27",
+        "name": "Underline",
+        "absoluteBoundingBox": {
+          "x": 18001,
+          "y": 5801.8125,
+          "width": 24,
+          "height": 3
+        }
+      },
+      {
+        "id": "80:5834",
+        "name": "Calendar body",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5828.8125,
+          "width": 1312,
+          "height": 485
+        }
+      },
+      {
+        "id": "80:5835",
+        "name": "Next event",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5828.8125,
+          "width": 520,
+          "height": 399.5
+        }
+      },
+      {
+        "id": "80:5836",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 5828.8125,
+          "width": 520,
+          "height": 292.5
+        }
+      },
+      {
+        "id": "80:5837",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 17968,
+          "y": 5965.0625,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5838",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17776,
+          "y": 5840.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5838;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17786,
+          "y": 5845.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5840",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 6135.3125,
+          "width": 42,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5841",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 6165.3125,
+          "width": 520,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5842",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 6208.3125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5843",
+        "name": "Events",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 5828.8125,
+          "width": 760,
+          "height": 485
+        }
+      },
+      {
+        "id": "80:5844",
+        "name": "Event row",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 5828.8125,
+          "width": 760,
+          "height": 97
+        }
+      },
+      {
+        "id": "80:5845",
+        "name": "Date",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 5844.8125,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "id": "80:5846",
+        "name": "DD",
+        "absoluteBoundingBox": {
+          "x": 18330,
+          "y": 5854.3125,
+          "width": 36,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5847",
+        "name": "MON",
+        "absoluteBoundingBox": {
+          "x": 18331.5,
+          "y": 5883.3125,
+          "width": 33,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5848",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 5853.3125,
+          "width": 570,
+          "height": 47
+        }
+      },
+      {
+        "id": "80:5849",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 5853.3125,
+          "width": 38,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5850",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 5880.3125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5851",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18990,
+          "y": 5857.3125,
+          "width": 86,
+          "height": 39
+        }
+      },
+      {
+        "id": "I80:5851;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 19007.5,
+          "y": 5867.8125,
+          "width": 51,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5853",
+        "name": "Event row",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 5925.8125,
+          "width": 760,
+          "height": 97
+        }
+      },
+      {
+        "id": "80:5854",
+        "name": "Date",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 5941.8125,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "id": "80:5855",
+        "name": "DD",
+        "absoluteBoundingBox": {
+          "x": 18330,
+          "y": 5951.3125,
+          "width": 36,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5856",
+        "name": "MON",
+        "absoluteBoundingBox": {
+          "x": 18331.5,
+          "y": 5980.3125,
+          "width": 33,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5857",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 5950.3125,
+          "width": 570,
+          "height": 47
+        }
+      },
+      {
+        "id": "80:5858",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 5950.3125,
+          "width": 38,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5859",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 5977.3125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5860",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18990,
+          "y": 5954.3125,
+          "width": 86,
+          "height": 39
+        }
+      },
+      {
+        "id": "I80:5860;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 19007.5,
+          "y": 5964.8125,
+          "width": 51,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5862",
+        "name": "Event row",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 6022.8125,
+          "width": 760,
+          "height": 97
+        }
+      },
+      {
+        "id": "80:5863",
+        "name": "Date",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 6038.8125,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "id": "80:5864",
+        "name": "DD",
+        "absoluteBoundingBox": {
+          "x": 18330,
+          "y": 6048.3125,
+          "width": 36,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5865",
+        "name": "MON",
+        "absoluteBoundingBox": {
+          "x": 18331.5,
+          "y": 6077.3125,
+          "width": 33,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5866",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6047.3125,
+          "width": 570,
+          "height": 47
+        }
+      },
+      {
+        "id": "80:5867",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6047.3125,
+          "width": 38,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5868",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6074.3125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5869",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18990,
+          "y": 6051.3125,
+          "width": 86,
+          "height": 39
+        }
+      },
+      {
+        "id": "I80:5869;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 19007.5,
+          "y": 6061.8125,
+          "width": 51,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5871",
+        "name": "Event row",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 6119.8125,
+          "width": 760,
+          "height": 97
+        }
+      },
+      {
+        "id": "80:5872",
+        "name": "Date",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 6135.8125,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "id": "80:5873",
+        "name": "DD",
+        "absoluteBoundingBox": {
+          "x": 18330,
+          "y": 6145.3125,
+          "width": 36,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5874",
+        "name": "MON",
+        "absoluteBoundingBox": {
+          "x": 18331.5,
+          "y": 6174.3125,
+          "width": 33,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5875",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6144.3125,
+          "width": 570,
+          "height": 47
+        }
+      },
+      {
+        "id": "80:5876",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6144.3125,
+          "width": 38,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5877",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6171.3125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5878",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18990,
+          "y": 6148.3125,
+          "width": 86,
+          "height": 39
+        }
+      },
+      {
+        "id": "I80:5878;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 19007.5,
+          "y": 6158.8125,
+          "width": 51,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5880",
+        "name": "Event row",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 6216.8125,
+          "width": 760,
+          "height": 97
+        }
+      },
+      {
+        "id": "80:5881",
+        "name": "Date",
+        "absoluteBoundingBox": {
+          "x": 18316,
+          "y": 6232.8125,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "id": "80:5882",
+        "name": "DD",
+        "absoluteBoundingBox": {
+          "x": 18330,
+          "y": 6242.3125,
+          "width": 36,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5883",
+        "name": "MON",
+        "absoluteBoundingBox": {
+          "x": 18331.5,
+          "y": 6271.3125,
+          "width": 33,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5884",
+        "name": "Text",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6241.3125,
+          "width": 570,
+          "height": 47
+        }
+      },
+      {
+        "id": "80:5885",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6241.3125,
+          "width": 38,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "80:5886",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18400,
+          "y": 6268.3125,
+          "width": 37,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5887",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18990,
+          "y": 6245.3125,
+          "width": 86,
+          "height": 39
+        }
+      },
+      {
+        "id": "I80:5887;60:17",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 19007.5,
+          "y": 6255.8125,
+          "width": 51,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:692",
+        "name": "7 · Opportunities — Brands, Instructors, Creators",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 6409.8125,
+          "width": 1440,
+          "height": 1064.666748046875
+        }
+      },
+      {
+        "id": "77:693",
+        "name": "Work with TNGO",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 6505.8125,
+          "width": 125,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:694",
+        "name": "Headline",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 6553.8125,
+          "width": 900,
+          "height": 37
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 32,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:695",
+        "name": "Cards",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 6622.8125,
+          "width": 1312,
+          "height": 755.6666870117188
+        }
+      },
+      {
+        "id": "77:696",
+        "name": "Brands",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 6622.8125,
+          "width": 421.3333435058594,
+          "height": 755.6666870117188
+        }
+      },
+      {
+        "id": "77:697",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 17789,
+          "y": 6647.8125,
+          "width": 373.3333435058594,
+          "height": 466.66668701171875
+        }
+      },
+      {
+        "id": "77:698",
+        "name": "4:5 · 1080×1350",
+        "absoluteBoundingBox": {
+          "x": 17921.666015625,
+          "y": 6871.14599609375,
+          "width": 108,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5797",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17801,
+          "y": 6659.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5797;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17811,
+          "y": 6664.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:699",
+        "name": "For Brands",
+        "absoluteBoundingBox": {
+          "x": 17789,
+          "y": 7130.47900390625,
+          "width": 125,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:700",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17789,
+          "y": 7175.47900390625,
+          "width": 373.3333435058594,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:701",
+        "name": "Benefits · 3",
+        "absoluteBoundingBox": {
+          "x": 17789,
+          "y": 7215.47900390625,
+          "width": 373.3333435058594,
+          "height": 76
+        }
+      },
+      {
+        "id": "77:702",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17789,
+          "y": 7215.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:703",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17789,
+          "y": 7243.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:704",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17789,
+          "y": 7271.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:705",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 17789,
+          "y": 7307.47900390625,
+          "width": 184,
+          "height": 46
+        }
+      },
+      {
+        "id": "I77:705;60:7",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17813,
+          "y": 7321.47900390625,
+          "width": 136,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:707",
+        "name": "Instructors",
+        "absoluteBoundingBox": {
+          "x": 18209.333984375,
+          "y": 6622.8125,
+          "width": 421.3333435058594,
+          "height": 755.6666870117188
+        }
+      },
+      {
+        "id": "77:708",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18234.333984375,
+          "y": 6647.8125,
+          "width": 373.3333435058594,
+          "height": 466.66668701171875
+        }
+      },
+      {
+        "id": "77:709",
+        "name": "4:5 · 1080×1350",
+        "absoluteBoundingBox": {
+          "x": 18367,
+          "y": 6871.14599609375,
+          "width": 108,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5799",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18246.333984375,
+          "y": 6659.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5799;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18256.333984375,
+          "y": 6664.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:710",
+        "name": "For Instructors",
+        "absoluteBoundingBox": {
+          "x": 18234.333984375,
+          "y": 7130.47900390625,
+          "width": 171,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:711",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18234.333984375,
+          "y": 7175.47900390625,
+          "width": 373.3333435058594,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:712",
+        "name": "Benefits · 3",
+        "absoluteBoundingBox": {
+          "x": 18234.333984375,
+          "y": 7215.47900390625,
+          "width": 373.3333435058594,
+          "height": 76
+        }
+      },
+      {
+        "id": "77:713",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18234.333984375,
+          "y": 7215.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:714",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18234.333984375,
+          "y": 7243.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:715",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18234.333984375,
+          "y": 7271.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:716",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18234.333984375,
+          "y": 7307.47900390625,
+          "width": 160,
+          "height": 46
+        }
+      },
+      {
+        "id": "I77:716;60:7",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18258.333984375,
+          "y": 7321.47900390625,
+          "width": 112,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:718",
+        "name": "Creators",
+        "absoluteBoundingBox": {
+          "x": 18654.666015625,
+          "y": 6622.8125,
+          "width": 421.3333435058594,
+          "height": 755.6666870117188
+        }
+      },
+      {
+        "id": "77:719",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18679.666015625,
+          "y": 6647.8125,
+          "width": 373.3333435058594,
+          "height": 466.66668701171875
+        }
+      },
+      {
+        "id": "77:720",
+        "name": "4:5 · 1080×1350",
+        "absoluteBoundingBox": {
+          "x": 18812.33203125,
+          "y": 6871.14599609375,
+          "width": 108,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5801",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18691.666015625,
+          "y": 6659.8125,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5801;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18701.666015625,
+          "y": 6664.8125,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:721",
+        "name": "For Creators",
+        "absoluteBoundingBox": {
+          "x": 18679.666015625,
+          "y": 7130.47900390625,
+          "width": 146,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:722",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18679.666015625,
+          "y": 7175.47900390625,
+          "width": 373.3333435058594,
+          "height": 24
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 16,
+          "fontWeight": 400
+        }
+      },
+      {
+        "id": "77:723",
+        "name": "Benefits · 3",
+        "absoluteBoundingBox": {
+          "x": 18679.666015625,
+          "y": 7215.47900390625,
+          "width": 373.3333435058594,
+          "height": 76
+        }
+      },
+      {
+        "id": "77:724",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18679.666015625,
+          "y": 7215.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:725",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18679.666015625,
+          "y": 7243.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:726",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18679.666015625,
+          "y": 7271.47900390625,
+          "width": 373.3333435058594,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "77:727",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18679.666015625,
+          "y": 7307.47900390625,
+          "width": 178,
+          "height": 46
+        }
+      },
+      {
+        "id": "I77:727;60:7",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18703.666015625,
+          "y": 7321.47900390625,
+          "width": 130,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:729",
+        "name": "8 · Academy",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 7474.4794921875,
+          "width": 1440,
+          "height": 326.79998779296875
+        }
+      },
+      {
+        "id": "77:730",
+        "name": "Row header",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 7474.4794921875,
+          "width": 1312,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:730;60:51",
+        "name": "Left",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 7474.4794921875,
+          "width": 112,
+          "height": 29
+        }
+      },
+      {
+        "id": "I77:730;60:52",
+        "name": "Title",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 7474.4794921875,
+          "width": 112,
+          "height": 29
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 24,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "I77:730;60:56",
+        "name": "More",
+        "absoluteBoundingBox": {
+          "x": 19038,
+          "y": 7479.9794921875,
+          "width": 38,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 600
+        }
+      },
+      {
+        "id": "77:737",
+        "name": "Academy channels",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 7535.4794921875,
+          "width": 1312,
+          "height": 169.8000030517578
+        }
+      },
+      {
+        "id": "77:738",
+        "name": "Firearms 101",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 169.8000030517578
+        }
+      },
+      {
+        "id": "77:739",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 136.8000030517578
+        }
+      },
+      {
+        "id": "77:740",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 17829.599609375,
+          "y": 7593.87939453125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5803",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 17776,
+          "y": 7547.4794921875,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5803;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 17786,
+          "y": 7552.4794921875,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:741",
+        "name": "Firearms 101",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 7682.279296875,
+          "width": 107,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:742",
+        "name": "Skills and Training",
+        "absoluteBoundingBox": {
+          "x": 18031.19921875,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 169.8000030517578
+        }
+      },
+      {
+        "id": "77:743",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18031.19921875,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 136.8000030517578
+        }
+      },
+      {
+        "id": "77:744",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18096.798828125,
+          "y": 7593.87939453125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5805",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18043.19921875,
+          "y": 7547.4794921875,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5805;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18053.19921875,
+          "y": 7552.4794921875,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:745",
+        "name": "Skills and Training",
+        "absoluteBoundingBox": {
+          "x": 18031.19921875,
+          "y": 7682.279296875,
+          "width": 153,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:746",
+        "name": "Gunsmith",
+        "absoluteBoundingBox": {
+          "x": 18298.400390625,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 169.8000030517578
+        }
+      },
+      {
+        "id": "77:747",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18298.400390625,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 136.8000030517578
+        }
+      },
+      {
+        "id": "77:748",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18364,
+          "y": 7593.87939453125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5807",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18310.400390625,
+          "y": 7547.4794921875,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5807;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18320.400390625,
+          "y": 7552.4794921875,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:749",
+        "name": "Gunsmith",
+        "absoluteBoundingBox": {
+          "x": 18298.400390625,
+          "y": 7682.279296875,
+          "width": 85,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:750",
+        "name": "Sport Shooting",
+        "absoluteBoundingBox": {
+          "x": 18565.599609375,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 169.8000030517578
+        }
+      },
+      {
+        "id": "77:751",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18565.599609375,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 136.8000030517578
+        }
+      },
+      {
+        "id": "77:752",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18631.19921875,
+          "y": 7593.87939453125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5809",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18577.599609375,
+          "y": 7547.4794921875,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5809;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18587.599609375,
+          "y": 7552.4794921875,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:753",
+        "name": "Sport Shooting",
+        "absoluteBoundingBox": {
+          "x": 18565.599609375,
+          "y": 7682.279296875,
+          "width": 134,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:754",
+        "name": "Advanced Skills",
+        "absoluteBoundingBox": {
+          "x": 18832.80078125,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 169.8000030517578
+        }
+      },
+      {
+        "id": "77:755",
+        "name": "Media slot",
+        "absoluteBoundingBox": {
+          "x": 18832.80078125,
+          "y": 7535.4794921875,
+          "width": 243.1999969482422,
+          "height": 136.8000030517578
+        }
+      },
+      {
+        "id": "77:756",
+        "name": "16:9 · 1920×1080",
+        "absoluteBoundingBox": {
+          "x": 18898.400390625,
+          "y": 7593.87939453125,
+          "width": 112,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "80:5811",
+        "name": "Slot type",
+        "absoluteBoundingBox": {
+          "x": 18844.80078125,
+          "y": 7547.4794921875,
+          "width": 64,
+          "height": 26
+        }
+      },
+      {
+        "id": "I80:5811;80:96",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18854.80078125,
+          "y": 7552.4794921875,
+          "width": 44,
+          "height": 16
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 12,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:757",
+        "name": "Advanced Skills",
+        "absoluteBoundingBox": {
+          "x": 18832.80078125,
+          "y": 7682.279296875,
+          "width": 138,
+          "height": 23
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:758",
+        "name": "9 · Join",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 7801.279296875,
+          "width": 1440,
+          "height": 288
+        }
+      },
+      {
+        "id": "77:759",
+        "name": "Headline",
+        "absoluteBoundingBox": {
+          "x": 18321,
+          "y": 7881.279296875,
+          "width": 198,
+          "height": 50
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 48,
+          "fontWeight": 800
+        }
+      },
+      {
+        "id": "77:760",
+        "name": "Button",
+        "absoluteBoundingBox": {
+          "x": 18358,
+          "y": 7963.279296875,
+          "width": 124,
+          "height": 46
+        }
+      },
+      {
+        "id": "I77:760;60:7",
+        "name": "Label",
+        "absoluteBoundingBox": {
+          "x": 18382,
+          "y": 7977.279296875,
+          "width": 76,
+          "height": 18
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 15,
+          "fontWeight": 700
+        }
+      },
+      {
+        "id": "77:762",
+        "name": "Footer",
+        "absoluteBoundingBox": {
+          "x": 17700,
+          "y": 8089.279296875,
+          "width": 1440,
+          "height": 100
+        }
+      },
+      {
+        "id": "77:763",
+        "name": "Terms · Privacy · Contact · © TNGO",
+        "absoluteBoundingBox": {
+          "x": 17764,
+          "y": 8129.279296875,
+          "width": 229,
+          "height": 20
+        },
+        "style": {
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 14,
+          "fontWeight": 500
+        }
+      }
+    ]
+  },
+  "provenance": "connected-figma-export",
+  "sessionId": "20d4b2e0-9fc6-4e80-8b5f-edc4039de738",
+  "exportedAt": "2026-11-02T02:41:07.092Z",
+  "geometrySha256": "1f9687972889568b725860f9ca152be0cc932794188a95e0dc0157d42d7046ad",
+  "pngSha256": "57aa237b594bf18a98e9a50a82dd381c24aa5725108652589921dcad96a64832"
+}

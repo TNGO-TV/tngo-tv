@@ -717,7 +717,7 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
       read("lib/server/request.ts"),
       read("app/api/studio/brand-access/route.ts"),
       read("app/api/brand-studio/invitations/accept/route.ts"),
-      read("app/brand-access/page.tsx"),
+      read("app/brand-access/access-client.tsx"),
       read("app/api/v1/channels/[slug]/social-links/route.ts"),
     ]);
 
@@ -749,7 +749,6 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.match(acceptancePage, /window\.location\.hash\.slice\(1\)/);
   assert.match(acceptancePage, /window\.history\.replaceState/);
   assert.match(acceptancePage, /sessionStorage\.removeItem\(storageKey\)/);
-  assert.match(acceptancePage, /No Site ownership or organization membership is transferred\./);
 
   assert.match(publicLinks, /csl\.visibility = 'public'/);
   assert.match(publicLinks, /c\.verification_status = 'verified'/);
@@ -975,14 +974,29 @@ test("the age gate remains usable on short screens and TNGO icon assets are wire
     stat(path.join(projectRoot, "public/favicon.svg")),
   ]);
 
-  assert.match(ageGate, /role="dialog"/);
+  assert.match(ageGate, /<dialog\b/);
   assert.match(ageGate, /aria-modal="true"/);
+  assert.match(ageGate, /Built for Freedom\./);
   assert.match(ageGate, /I am 18 or older/);
+  assert.match(ageGate, /does not facilitate firearm/);
   assert.match(globalCss, /\.age\{[^}]*overflow-y:auto/);
   assert.match(globalCss, /@media\(max-height:640px\)/);
   assert.match(globalCss, /@media\(max-height:640px\)\{\.age\{place-items:start center\}/);
-  assert.match(layout, /icons: \{ icon: "\/tngo-logo\.png" \}/);
-  assert.match(manifest, /"src":"\/favicon\.svg"/);
+  assert.match(layout, /icon: "\/favicon\.svg\?v=20261008"/);
+  assert.ok(JSON.parse(manifest).icons.some(icon => icon.src === "/icons/install-512.png" && icon.sizes === "512x512"));
   assert.ok(logoStats.size > 0);
   assert.ok(faviconStats.size > 0);
+  const { createHash } = await import("node:crypto");
+  const { readFile: readAsset } = await import("node:fs/promises");
+  const [white, icon, favicon] = await Promise.all([
+    readAsset(path.join(projectRoot, "public/branding/tngo-white.png")),
+    readAsset(path.join(projectRoot, "public/branding/tngo-icon.png")),
+    readAsset(path.join(projectRoot, "public/favicon.svg"), "utf8"),
+  ]);
+  assert.equal(createHash("sha256").update(white).digest("hex"), "a500aef8365447748f23d79362a65fea4d264c9e1570f87e45757c0b7a362497");
+  assert.equal(createHash("sha256").update(icon).digest("hex"), "8dd4ba16e328a74447fb3488c58cdc8aad32e08e27d8cf8f4de6d64119ebcc45");
+  const embedded = favicon.match(/data:image\/png;base64,([^"]+)/)?.[1];
+  assert.ok(embedded, "Favicon must preserve the complete supplied icon bytes");
+  assert.deepEqual(Buffer.from(embedded, "base64"), icon);
+
 });

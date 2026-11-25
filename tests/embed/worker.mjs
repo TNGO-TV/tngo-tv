@@ -2,12 +2,14 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import { unstable_splitSqlQuery } from "wrangler";
 import { Miniflare } from "miniflare";
 
 const store = "https://store.example";
 const host = "https://localhost:14430";
+const brandChannel = "channel_manufacturer_d0cdc8c13252ee71";
 const clients = {
-  first: { channelId: "one", origins: [host], storeOrigin: store, zinzanKeySetting: "ZINZAN_FIRST_KEY" },
+  first: { channelId: brandChannel, origins: [host], storeOrigin: store, zinzanKeySetting: "ZINZAN_FIRST_KEY" },
   second: { channelId: "two", origins: ["https://localhost:14431"] },
 };
 const videos = ["film", "offline", "other-film", "draft"];
@@ -51,7 +53,7 @@ const options = {
     return Response.json({ video_id: video, version: "revision-1", moments: [{
       id: "tripod", start_ms: 12000, end_ms: 18000, product: {
         sku: "CT-01", name: "COMPACT TRIPOD", price: { amount: "120.00", currency: "USD" },
-        delivery: "2–3 business days", image_url: null, detail_url: null,
+        delivery: "2–3 business days", image_url: "https://cdn.store.example/tripod.png", detail_url: null,
       }, add_to_cart_url: store + "/rig/cart/CT-01",
     }] }, { headers: { ETag: '"revision-1"', "Cache-Control": "public, max-age=60" } });
   },
@@ -62,16 +64,18 @@ try {
   const db = await mf.getD1Database("DB");
   for (const file of (await readdir("drizzle")).filter(name => name.endsWith(".sql")).sort()) {
     const sql = await readFile(resolve("drizzle", file), "utf8");
-    const statements = sql.split("--> statement-breakpoint").map(s => s.replace(/^\s*--.*$/gm, "").trim()).filter(Boolean);
-    try { await db.batch(statements.map(s => db.prepare(s))); } catch (error) { throw new Error(file, { cause: error }); }
+    const statements = unstable_splitSqlQuery(sql).filter(s => s.trim());
+    try {
+      await db.batch(statements.map(s => db.prepare(s)));
+      if (file.startsWith("0000_")) {
+        await db.prepare("INSERT INTO organizations (id,slug,name,kind) VALUES ('org_tngo','proof','Proof','platform')").run();
+      }
+    } catch (error) { throw new Error(file, { cause: error }); }
   }
-  await db.prepare("INSERT INTO organizations (id,slug,name,kind) VALUES ('org_tngo','proof','Proof','platform')").run();
-  for (const channel of ["one", "two"]) {
-    await db.prepare(`INSERT INTO channels (id,organization_id,slug,name,channel_type,verification_status,publishing_status)
-      VALUES (?, 'org_tngo', ?, ?, ?, 'verified', 'active')`).bind(channel, channel, channel, channel === "one" ? "manufacturer" : "creator").run();
-  }
+  await db.prepare(`INSERT INTO channels (id,organization_id,slug,name,channel_type,verification_status,publishing_status)
+    VALUES ('two', 'org_tngo', 'two', 'two', 'creator', 'verified', 'active')`).run();
   for (const id of videos) {
-    const channel = id === "other-film" ? "two" : "one";
+    const channel = id === "other-film" ? "two" : brandChannel;
     await db.prepare(`INSERT INTO media_assets
       (id,organization_id,kind,status,video_provider,provider_asset_id,stream_access_policy,filename,mime_type,created_by)
       VALUES (?, 'org_tngo', 'video_master', 'ready', 'cloudflare_stream', ?, 'signed_required','proof.mp4','video/mp4','proof')`)
@@ -91,6 +95,10 @@ try {
       VALUES (?, 'org_tngo', ?, ?, ?, 'proof', ?, 'proof', 'proof','Official film','film','proof',1,'owned',1,
        'proof.mp4','video/mp4',1,'proof',1,1,?,?,'2030-01-01')`).bind(id, channel, id, id, id, id, id).run();
   }
+  await db.prepare(`INSERT INTO official_channel_media_editorial_versions
+    (id,media_id,version,curated_title,display_order,channel_section,card_artwork_path,status,created_by,approved_by,approved_at)
+    VALUES ('review','film',1,'Official film',0,'Official films','/brands/pof/media/pof-rifle-lakeside.webp',
+      'approved','proof','proof','2026-01-01')`).run();
   console.log((await mf.ready).origin);
 } catch (error) {
   await mf.dispose();

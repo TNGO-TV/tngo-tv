@@ -1,0 +1,59 @@
+{
+  "actualRtmpsListener": true,
+  "actualTlsVerifiedPublisher": true,
+  "actualMediaMtxHttpAuthentication": true,
+  "authCallbacks": 6,
+  "invalidPublisherRejected": true,
+  "duplicatePublisherRejected": true,
+  "closedSessionRejected": true,
+  "source": "existing tngo-system-test.mp4 encoded as inert320x180 H264 with one-second keyframes; synthetic3-second capture window after publisher authentication",
+  "originalDefinition": "retained copy-only FLV of authenticated native source; not original MP4 container bytes or RTMP wire bytes",
+  "actualPythonSpool": true,
+  "actualSQLiteCoordinator": true,
+  "everySinkWriteAfterExactDurableReceipt": true,
+  "forwardedBytes": 17984,
+  "sha256": "9ec9b9ca03bc2645f49f3099f9a90fa563e4a2bfdf141cb1be35f6764a3e2be1",
+  "retainedSegments": 3,
+  "decodedVideoFrames": 72,
+  "inputProbe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio"
+      }
+    ]
+  },
+  "receipt": {
+    "sessionId": "63dcf3b3-1d44-4c03-8d61-2f8a8895e168",
+    "eventId": "broadcast_capture_fixture",
+    "version": 14,
+    "status": "source_eof",
+    "eventVersion": 2,
+    "leaseUntil": "2026-10-08T13:47:47.705Z",
+    "receiptIndex": 8,
+    "retainedBytes": 17984,
+    "localSinkAcknowledgedBytes": 17984,
+    "receiptHeadSha256": "c9468c8bee43345e4576dd3aaff05af4ddb49502e18fd39a6a42c77043a47f05",
+    "nextSegment": 4,
+    "broadcastCoverage": "unverified",
+    "providerDeliveryVerified": false,
+    "secondCloudCopyVerified": false,
+    "replayed": false,
+    "forwardingAuthorized": false,
+    "executor": "supervised_private_spool",
+    "sourceEofObserved": true,
+    "verificationScope": "recorded_stream_bytes"
+  },
+  "realProviderDelivery": false,
+  "wholeEventCoverage": false,
+  "noHostPorts": true,
+  "containerNetwork": "none"
+}

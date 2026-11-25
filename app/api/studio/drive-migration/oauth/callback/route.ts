@@ -14,7 +14,7 @@ import {
 import { requestId } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
-const redirectUri = "https://tngotv.com/api/studio/drive-migration/oauth/callback";
+const redirectUri = "https://tngo.tv/api/studio/drive-migration/oauth/callback";
 const clearCookie =
   "__Host-tngo_drive_oauth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 
@@ -28,10 +28,17 @@ export async function GET(request: Request) {
   if (auth.response) return redirect("access_required");
   const url = new URL(request.url);
   const code = url.searchParams.get("code")?.trim() ?? "";
+  const providerError = url.searchParams.get("error")?.trim() ?? "";
   const rawState = url.searchParams.get("state")?.trim() ?? "";
   const cookieValue = readCookie(request, "__Host-tngo_drive_oauth");
   const cookie = cookieValue ? await verifyGoogleDriveOauthCookie(cookieValue) : null;
-  if (!code || !rawState || rawState.length > 256 || !cookie) {
+  if (
+    (!code && !providerError) ||
+    (code && providerError) ||
+    !rawState ||
+    rawState.length > 256 ||
+    !cookie
+  ) {
     return redirect("callback_invalid");
   }
 
@@ -77,6 +84,13 @@ export async function GET(request: Request) {
   if (Number(consumed.meta.changes ?? 0) !== 1) return redirect("state_used");
 
   try {
+    if (providerError) {
+      throw new GoogleDriveTransferError(
+        providerError === "access_denied" ? "DRIVE_OAUTH_DENIED" : "DRIVE_OAUTH_FAILED",
+        "Google did not authorize the read-only Drive connection.",
+        409,
+      );
+    }
     const tokens = await exchangeGoogleDriveCode({
       code,
       redirectUri,
@@ -159,7 +173,7 @@ function readCookie(request: Request, name: string) {
 }
 
 function redirect(status: string) {
-  const target = new URL("https://tngotv.com/studio/migration");
+  const target = new URL("https://tngo.tv/studio/intake");
   target.searchParams.set("drive", status);
   return new Response(null, {
     status: 303,

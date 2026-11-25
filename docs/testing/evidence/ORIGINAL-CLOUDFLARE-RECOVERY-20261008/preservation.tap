@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: heartbeat checks detect stale runs, failures and review stops without exposing job data
+ok 1 - heartbeat checks detect stale runs, failures and review stops without exposing job data
+  ---
+  duration_ms: 15.724235
+  type: 'test'
+  ...
+# Subtest: unreachable or malformed health is never reported healthy
+ok 2 - unreachable or malformed health is never reported healthy
+  ---
+  duration_ms: 0.756863
+  type: 'test'
+  ...
+# Subtest: intake reports the provider receipt rather than inferring readiness from a successful request
+ok 3 - intake reports the provider receipt rather than inferring readiness from a successful request
+  ---
+  duration_ms: 46.737565
+  type: 'test'
+  ...
+# (node:1261068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: offline custody verifier rehashes exact captured source bytes and rejects missing, forged and corrupt evidence
+ok 4 - offline custody verifier rehashes exact captured source bytes and rejects missing, forged and corrupt evidence
+  ---
+  duration_ms: 812.888548
+  type: 'test'
+  ...
+# Subtest: actual read-only exporter, Python capture and encrypted restore preserve independent original custody
+ok 5 - actual read-only exporter, Python capture and encrypted restore preserve independent original custody
+  ---
+  duration_ms: 1865.427242
+  type: 'test'
+  ...
+# Subtest: object replacement during capture fails conditional identity and never produces a success receipt
+ok 6 - object replacement during capture fails conditional identity and never produces a success receipt
+  ---
+  duration_ms: 689.297992
+  type: 'test'
+  ...
+# Subtest: actual recovery capture rejects missing and cross-tenant originals without a success receipt
+ok 7 - actual recovery capture rejects missing and cross-tenant originals without a success receipt
+  ---
+  duration_ms: 1607.400052
+  type: 'test'
+  ...
+# Subtest: legacy independently owned originals are included in byte-verified custody and encrypted restore
+ok 8 - legacy independently owned originals are included in byte-verified custody and encrypted restore
+  ---
+  duration_ms: 2183.214324
+  type: 'test'
+  ...
+# Subtest: legacy custody rejects missing, substituted, cross-tenant and corrupt originals and preserves honest historical gaps
+ok 9 - legacy custody rejects missing, substituted, cross-tenant and corrupt originals and preserves honest historical gaps
+  ---
+  duration_ms: 1235.74916
+  type: 'test'
+  ...
+# Subtest: actual recovery capture fails on missing or replaced verified legacy original before success receipt
+ok 10 - actual recovery capture fails on missing or replaced verified legacy original before success receipt
+  ---
+  duration_ms: 2097.733332
+  type: 'test'
+  ...
+# (node:1261074) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: provider boundary uses real Stream inspection and signing without changing its URL or token policy
+ok 11 - provider boundary uses real Stream inspection and signing without changing its URL or token policy
+  ---
+  duration_ms: 138.99288
+  type: 'test'
+  ...
+# Subtest: unknown providers and unsigned/empty references never reach the provider
+ok 12 - unknown providers and unsigned/empty references never reach the provider
+  ---
+  duration_ms: 38.865247
+  type: 'test'
+  ...
+# Subtest: wrong asset, incomplete encoding and public policy cannot mint a token
+ok 13 - wrong asset, incomplete encoding and public policy cannot mint a token
+  ---
+  duration_ms: 116.918483
+  type: 'test'
+  ...
+# Subtest: the real Stream adapter rejects a mismatched provider ID before signing
+ok 14 - the real Stream adapter rejects a mismatched provider ID before signing
+  ---
+  duration_ms: 16.183127
+  type: 'test'
+  ...
+# Subtest: transport/signing failures are sanitized and never produce a public fallback
+ok 15 - transport/signing failures are sanitized and never produce a public fallback
+  ---
+  duration_ms: 55.872297
+  type: 'test'
+  ...
+# Subtest: Academy response shape and privacy headers remain unchanged through the real provider boundary
+ok 16 - Academy response shape and privacy headers remain unchanged through the real provider boundary
+  ---
+  duration_ms: 22.62651
+  type: 'test'
+  ...
+# Subtest: real Academy SQL denies wrong ownership, review, attachment, state and provider before adapter calls
+ok 17 - real Academy SQL denies wrong ownership, review, attachment, state and provider before adapter calls
+  ---
+  duration_ms: 217.961349
+  type: 'test'
+  ...
+# Subtest: enrollment denial and a guessed lesson do not reach Academy SQL or provider transport
+ok 18 - enrollment denial and a guessed lesson do not reach Academy SQL or provider transport
+  ---
+  duration_ms: 32.644985
+  type: 'test'
+  ...
+# Subtest: Academy masks provider failures without changing its unavailable response
+ok 19 - Academy masks provider failures without changing its unavailable response
+  ---
+  duration_ms: 19.621409
+  type: 'test'
+  ...
+# (node:1261075) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: direct Stream migration replaces the Version 14 portal guard, replays, and preserves both safe intake forms
+ok 20 - direct Stream migration replaces the Version 14 portal guard, replays, and preserves both safe intake forms
+  ---
+  duration_ms: 6.859954
+  type: 'test'
+  ...
+# Subtest: an interrupted completion acknowledgement retains the retry key and the second attempt does not transfer bytes again
+ok 21 - an interrupted completion acknowledgement retains the retry key and the second attempt does not transfer bytes again
+  ---
+  duration_ms: 20.402662
+  type: 'test'
+  ...
+# Subtest: apiError string codes replace stale direct-session keys and retry once
+ok 22 - apiError string codes replace stale direct-session keys and retry once
+  ---
+  duration_ms: 0.785083
+  type: 'test'
+  ...
+# Subtest: a recovered canonical session reports metadata reuse and keeps duration and orientation in the request
+ok 23 - a recovered canonical session reports metadata reuse and keeps duration and orientation in the request
+  ---
+  duration_ms: 0.740423
+  type: 'test'
+  ...
+# Subtest: batch transfers use three workers and preserve successful indexes for retry-only-failed UI
+ok 24 - batch transfers use three workers and preserve successful indexes for retry-only-failed UI
+  ---
+  duration_ms: 21.768117
+  type: 'test'
+  ...
+# Subtest: batch cancellation returns partial successes, waits for workers, and leaves only unfinished files retryable
+ok 25 - batch cancellation returns partial successes, waits for workers, and leaves only unfinished files retryable
+  ---
+  duration_ms: 11.134629
+  type: 'test'
+  ...
+# Subtest: brand upload route keeps Cloudflare processing private and webhook-driven
+ok 26 - brand upload route keeps Cloudflare processing private and webhook-driven
+  ---
+  duration_ms: 1.512196
+  type: 'test'
+  ...
+# Subtest: owner schema maintenance is fixed, same-origin, transactional and replay-safe
+ok 27 - owner schema maintenance is fixed, same-origin, transactional and replay-safe
+  ---
+  duration_ms: 1.251014
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11082.219562

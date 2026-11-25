@@ -1,0 +1,30 @@
+{
+  "scope": "Real Chromium, compiled application, mounted Course Studio UI and API routes, pinned H5P libraries, native D1 authorization and disposable local D1/R2. Trusted-ingress fixture identities; no Clerk or production login acceptance is claimed.",
+  "base": "3075a8779a3c293e06292fc6b8bcba817b3aed04",
+  "releaseId": "06ad025a6c9cb37769f8a73fe30e2d14854202f043622b60135eac1fda86745d",
+  "libraryAssetCount": 2613,
+  "slides": {
+    "saveHttp": 200,
+    "reload": "PASS",
+    "pageErrors": 0
+  },
+  "quiz": {
+    "saveHttp": 200,
+    "pageErrors": [],
+    "questionTypesShown": [
+      "H5P.MultiChoice",
+      "H5P.TrueFalse"
+    ]
+  },
+  "image": {
+    "source": "public/icons/install-192.png",
+    "uploadHttp": 200,
+    "saveHttp": 200,
+    "reload": "PASS",
+    "pageErrors": 0
+  },
+  "staleAndRevocation": "stale-ownership-browser.json",
+  "learnerBrowser": "OPEN",
+  "signedMuxLiveBrowser": "OPEN",
+  "visualAcceptance": "OPEN; no zero-difference result"
+}

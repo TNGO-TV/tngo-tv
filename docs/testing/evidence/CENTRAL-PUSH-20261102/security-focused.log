@@ -1,0 +1,48 @@
+TAP version 13
+# Subtest: analytics stays off until a project key is configured, and the host is the US cloud
+ok 1 - analytics stays off until a project key is configured, and the host is the US cloud
+  ---
+  duration_ms: 1.455767
+  type: 'test'
+  ...
+# Subtest: analytics properties drop names, emails and secrets
+ok 2 - analytics properties drop names, emails and secrets
+  ---
+  duration_ms: 0.533323
+  type: 'test'
+  ...
+# Subtest: the website and the app ask PostHog to mask inputs and stay anonymous
+ok 3 - the website and the app ask PostHog to mask inputs and stay anonymous
+  ---
+  duration_ms: 7.949673
+  type: 'test'
+  ...
+# (node:2495388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: public pages get the security headers and keep stricter policies
+ok 4 - public pages get the security headers and keep stricter policies
+  ---
+  duration_ms: 20.190828
+  type: 'test'
+  ...
+# Subtest: HSTS is only added on the public HTTPS sites
+ok 5 - HSTS is only added on the public HTTPS sites
+  ---
+  duration_ms: 1.74006
+  type: 'test'
+  ...
+# Subtest: the worker applies the headers without dropping the news robots rule
+ok 6 - the worker applies the headers without dropping the news robots rule
+  ---
+  duration_ms: 0.363162
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 547.425065

@@ -60,7 +60,7 @@ export const housePartnerMessages: ReadonlyArray<
     desktopAssetId: null,
     altText: "",
     destinationUrl: "/#tngo-origin",
-    destinationHost: "tngotv.com",
+    destinationHost: "tngo.tv",
     slotKey: "home_after_origin",
     position: 10,
     presentationTheme: "signal",
@@ -80,7 +80,7 @@ export const housePartnerMessages: ReadonlyArray<
     desktopAssetId: null,
     altText: "",
     destinationUrl: "/#shooting-sports",
-    destinationHost: "tngotv.com",
+    destinationHost: "tngo.tv",
     slotKey: "home_after_hunting",
     position: 10,
     presentationTheme: "field",
@@ -100,7 +100,7 @@ export const housePartnerMessages: ReadonlyArray<
     desktopAssetId: null,
     altText: "",
     destinationUrl: "/#brands",
-    destinationHost: "tngotv.com",
+    destinationHost: "tngo.tv",
     slotKey: "home_before_events",
     position: 10,
     presentationTheme: "studio",
@@ -157,11 +157,11 @@ export function normalizePartnerDestination(value: unknown) {
   if (supplied.startsWith("//") || supplied.includes("\\")) return null;
 
   if (supplied.startsWith("/")) {
-    const destination = new URL(supplied, "https://tngotv.com");
-    if (destination.origin !== "https://tngotv.com") return null;
+    const destination = new URL(supplied, "https://tngo.tv");
+    if (destination.origin !== "https://tngo.tv") return null;
     return {
       destinationUrl: `${destination.pathname}${destination.search}${destination.hash}`,
-      destinationHost: "tngotv.com",
+      destinationHost: "tngo.tv",
     };
   }
 
@@ -170,6 +170,9 @@ export function normalizePartnerDestination(value: unknown) {
     destination = new URL(supplied);
   } catch {
     return null;
+  }
+  if (["https://tngo.tv"].includes(destination.origin) && !destination.username && !destination.password) {
+    return { destinationUrl: `${destination.pathname}${destination.search}${destination.hash}`, destinationHost: "tngo.tv" };
   }
   if (
     destination.protocol !== "https:" ||

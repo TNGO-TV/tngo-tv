@@ -1,0 +1,146 @@
+TAP version 13
+# (node:1794021) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Connect transfer uses recorded share and is replay-safe
+ok 1 - Connect transfer uses recorded share and is replay-safe
+  ---
+  duration_ms: 1530.996265
+  type: 'test'
+  ...
+# Subtest: refund before payout denies Stripe transfer; refund racing provider success reverses it
+ok 2 - refund before payout denies Stripe transfer; refund racing provider success reverses it
+  ---
+  duration_ms: 2039.770555
+  type: 'test'
+  ...
+# Subtest: signed transfer reconciliation validates beneficiary and amount and recovers lost response
+ok 3 - signed transfer reconciliation validates beneficiary and amount and recovers lost response
+  ---
+  duration_ms: 587.305104
+  type: 'test'
+  ...
+# Subtest: Stripe wrapper accepts real opaque mixed-case IDs and rejects live responses and foreign paths
+ok 4 - Stripe wrapper accepts real opaque mixed-case IDs and rejects live responses and foreign paths
+  ---
+  duration_ms: 34.843824
+  type: 'test'
+  ...
+# Subtest: creator invoice list preserves recipient isolation and does not invoke owner payout authority
+ok 5 - creator invoice list preserves recipient isolation and does not invoke owner payout authority
+  ---
+  duration_ms: 632.273344
+  type: 'test'
+  ...
+# Subtest: account invoices include the signed-in creator payable records and documents
+ok 6 - account invoices include the signed-in creator payable records and documents
+  ---
+  duration_ms: 559.933913
+  type: 'test'
+  ...
+# Subtest: billing request parsing bounds chunked bodies and rejects malformed input
+ok 7 - billing request parsing bounds chunked bodies and rejects malformed input
+  ---
+  duration_ms: 27.238052
+  type: 'test'
+  ...
+# (node:1794023) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real migrations enforce slots, money, overlap and concurrent reservations
+ok 8 - real migrations enforce slots, money, overlap and concurrent reservations
+  ---
+  duration_ms: 2864.901187
+  type: 'test'
+  ...
+# Subtest: server sets amount, currency and return URLs; foreign accounts cannot pay or cancel
+ok 9 - server sets amount, currency and return URLs; foreign accounts cannot pay or cancel
+  ---
+  duration_ms: 1150.813837
+  type: 'test'
+  ...
+# Subtest: only matching verified payment events mark paid; replay is idempotent and hash conflicts fail
+ok 10 - only matching verified payment events mark paid; replay is idempotent and hash conflicts fail
+  ---
+  duration_ms: 784.717489
+  type: 'test'
+  ...
+# Subtest: refund request awaits webhook, revokes settlement, and late success cannot restore payment
+ok 11 - refund request awaits webhook, revokes settlement, and late success cannot restore payment
+  ---
+  duration_ms: 629.72089
+  type: 'test'
+  ...
+# Subtest: current Stripe refund proof prevents a delayed success from granting payment
+ok 12 - current Stripe refund proof prevents a delayed success from granting payment
+  ---
+  duration_ms: 418.240728
+  type: 'test'
+  ...
+# Subtest: advertising uses owner-recorded amount and a scoped invoice record
+ok 13 - advertising uses owner-recorded amount and a scoped invoice record
+  ---
+  duration_ms: 418.465259
+  type: 'test'
+  ...
+# Subtest: refund and dispute events cannot target an unrelated payment
+ok 14 - refund and dispute events cannot target an unrelated payment
+  ---
+  duration_ms: 479.773979
+  type: 'test'
+  ...
+# Subtest: signed-out routes and non-owner writes deny before account data access
+ok 15 - signed-out routes and non-owner writes deny before account data access
+  ---
+  duration_ms: 511.560135
+  type: 'test'
+  ...
+# Subtest: CSV formula prefixes and invoice text cannot become executable document syntax
+ok 16 - CSV formula prefixes and invoice text cannot become executable document syntax
+  ---
+  duration_ms: 5.718171
+  type: 'test'
+  ...
+# Subtest: checkout expiry retains Stripe minimum headroom after reservation latency
+ok 17 - checkout expiry retains Stripe minimum headroom after reservation latency
+  ---
+  duration_ms: 454.70661
+  type: 'test'
+  ...
+# Subtest: cancelling a creation frees availability and expires a racing provider response instead of returning its URL
+ok 18 - cancelling a creation frees availability and expires a racing provider response instead of returning its URL
+  ---
+  duration_ms: 482.102461
+  type: 'test'
+  ...
+# Subtest: booking cancellation cannot refund a sponsor invoice and sponsor refunds require owner authority
+ok 19 - booking cancellation cannot refund a sponsor invoice and sponsor refunds require owner authority
+  ---
+  duration_ms: 493.337883
+  type: 'test'
+  ...
+# Subtest: terminal provider failure releases unpaid reservations and invoice voids close unpaid records
+ok 20 - terminal provider failure releases unpaid reservations and invoice voids close unpaid records
+  ---
+  duration_ms: 448.521555
+  type: 'test'
+  ...
+# Subtest: new account and booking routes survive sign-in returns without permitting external redirects
+ok 21 - new account and booking routes survive sign-in returns without permitting external redirects
+  ---
+  duration_ms: 3.912322
+  type: 'test'
+  ...
+# Subtest: billing login bridge survives the existing account return policy
+ok 22 - billing login bridge survives the existing account return policy
+  ---
+  duration_ms: 6.258214
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10110.384732

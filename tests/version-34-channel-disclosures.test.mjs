@@ -69,8 +69,9 @@ test("Version 34 keeps every founding brand visible with polished, versioned aut
 
   const [config, hardyPage] = await Promise.all([
     readFile(path.join(projectRoot, "lib/domain/manufacturer-channels.ts"), "utf8"),
-    readFile(path.join(projectRoot, "app/manufacturers/hardy-rifles/page.tsx"), "utf8"),
+    readFile(path.join(projectRoot, "app/brands/[slug]/page.tsx"), "utf8"),
   ]);
   assert.doesNotMatch(config, /(?:Rifles|Firearms|Stocks)\u2019s official channel/);
-  assert.match(hardyPage, /hardyChannel\.officialChannelDisclosure/);
+  // Owner brief, 19 Oct 2026: the rebuilt brand page shows only names, headings, buttons and legal links.
+  assert.match(hardyPage, /<BrandPage /);
 });

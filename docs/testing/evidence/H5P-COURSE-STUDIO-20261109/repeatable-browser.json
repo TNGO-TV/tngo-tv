@@ -1,0 +1,145 @@
+{
+  "releaseId": "06ad025a6c9cb37769f8a73fe30e2d14854202f043622b60135eac1fda86745d",
+  "scope": "Disposable compiled application; trusted-ingress fixture identities; native D1/R2; real H5P libraries",
+  "actions": [
+    {
+      "action": "Save lesson",
+      "status": 200,
+      "body": {
+        "id": "slides",
+        "saved": true
+      }
+    },
+    {
+      "action": "Upload, save and reload project image",
+      "status": "PASS"
+    },
+    {
+      "action": "Save lesson",
+      "status": 200,
+      "body": {
+        "id": "slides",
+        "saved": true
+      }
+    },
+    {
+      "action": "Save lesson",
+      "status": 409,
+      "body": {
+        "error": "ACADEMY_H5P_SAVE_CONFLICT",
+        "message": "The saved lesson changed. Refresh before saving."
+      }
+    },
+    {
+      "action": "Submit for review",
+      "status": 200,
+      "body": {
+        "submitted": true
+      }
+    },
+    {
+      "action": "Save lesson",
+      "status": 200,
+      "body": {
+        "id": "quiz",
+        "saved": true
+      }
+    },
+    {
+      "action": "Submit for review",
+      "status": 200,
+      "body": {
+        "submitted": true
+      }
+    },
+    {
+      "action": "Owner approves Slides",
+      "status": 200
+    },
+    {
+      "action": "Owner approves Quiz",
+      "status": 200
+    },
+    {
+      "action": "Local published-course and enrollment fixture setup; not UI publication acceptance",
+      "status": "SETUP"
+    },
+    {
+      "action": "Real xAPI pass, slide completion, failed attempt and network retry persisted in D1",
+      "status": "PASS",
+      "submissions": [
+        {
+          "publicationId": "01b66aa5c197aa45b5ca116bc8e53ba309758a9630fd170e40a78092ee2358b2",
+          "submissionId": "68029a7a-f777-446c-8cb0-818a67aecfb9",
+          "answers": [
+            {
+              "id": "696e40a3-e562-41ed-9c85-247099cffc9b",
+              "response": "false"
+            }
+          ]
+        },
+        {
+          "publicationId": "01b66aa5c197aa45b5ca116bc8e53ba309758a9630fd170e40a78092ee2358b2",
+          "submissionId": "68029a7a-f777-446c-8cb0-818a67aecfb9",
+          "answers": [
+            {
+              "id": "696e40a3-e562-41ed-9c85-247099cffc9b",
+              "response": "false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "action": "Close editing session",
+      "status": 200,
+      "body": {
+        "closed": true
+      }
+    },
+    {
+      "action": "Save lesson",
+      "status": 403,
+      "body": {
+        "error": "ACADEMY_STUDIO_ACCESS_REQUIRED",
+        "message": "Course access required."
+      }
+    }
+  ],
+  "errors": [],
+  "status": "PASS FOR DECLARED LOCAL SCOPE",
+  "open": [
+    "Live signed-Mux playback",
+    "Exact Figma comparison"
+  ],
+  "attempts": [
+    {
+      "lesson_id": "quiz",
+      "score": 100,
+      "passed": 1,
+      "h5p_submission_id": "e164119e-d63f-4b09-b01e-5d432c4622f6"
+    },
+    {
+      "lesson_id": "slides",
+      "score": 100,
+      "passed": 1,
+      "h5p_submission_id": "00605558-55e3-4de4-adf6-31a624923948"
+    },
+    {
+      "lesson_id": "quiz",
+      "score": 0,
+      "passed": 0,
+      "h5p_submission_id": "68029a7a-f777-446c-8cb0-818a67aecfb9"
+    }
+  ],
+  "progress": [
+    {
+      "lesson_id": "quiz",
+      "percent": 100
+    },
+    {
+      "lesson_id": "slides",
+      "percent": 100
+    }
+  ]
+}

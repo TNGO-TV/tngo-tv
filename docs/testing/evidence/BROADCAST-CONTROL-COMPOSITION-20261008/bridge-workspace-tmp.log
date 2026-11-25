@@ -1,0 +1,48 @@
+TAP version 13
+# (node:1545011) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual protected route retains exact originals before supervised sink writes and source EOF
+ok 1 - actual protected route retains exact originals before supervised sink writes and source EOF
+  ---
+  duration_ms: 397.222086
+  type: 'test'
+  ...
+# Subtest: actual route revoked stops forwarding and retains local originals
+ok 2 - actual route revoked stops forwarding and retains local originals
+  ---
+  duration_ms: 282.88677
+  type: 'test'
+  ...
+# Subtest: actual route changed-event stops forwarding and retains local originals
+ok 3 - actual route changed-event stops forwarding and retains local originals
+  ---
+  duration_ms: 226.947306
+  type: 'test'
+  ...
+# Subtest: actual route storage-failure stops forwarding and retains local originals
+ok 4 - actual route storage-failure stops forwarding and retains local originals
+  ---
+  duration_ms: 134.085757
+  type: 'test'
+  ...
+# Subtest: machine endpoint rejects browser credentials, origin, injected scope, and cross-session writes
+ok 5 - machine endpoint rejects browser credentials, origin, injected scope, and cross-session writes
+  ---
+  duration_ms: 89.162908
+  type: 'test'
+  ...
+# Subtest: immutable remote custody rejects changed replay bytes and lost authority during readback
+ok 6 - immutable remote custody rejects changed replay bytes and lost authority during readback
+  ---
+  duration_ms: 139.197623
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1545.049487

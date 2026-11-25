@@ -1,0 +1,28 @@
+appId: tv.tngo.app
+# Supply a published brand and film from the test site's real catalogue.
+# Missing content fails this flow; it must never turn into a skipped success.
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tngo-mark
+    timeout: 20000
+- tapOn: Brands
+- extendedWaitUntil:
+    visible: "${TNGO_BRAND_NAME}"
+    timeout: 20000
+- tapOn: "${TNGO_BRAND_NAME}"
+- scrollUntilVisible:
+    element:
+      id: films-rail
+    direction: DOWN
+- assertVisible: Films
+- tapOn: "${TNGO_FILM_TITLE}"
+- extendedWaitUntil:
+    visible: Film player
+    timeout: 20000
+- tapOn: Play
+- extendedWaitUntil:
+    visible: Pause
+    timeout: 20000
+- takeScreenshot: brand-film-playing

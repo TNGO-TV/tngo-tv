@@ -1,0 +1,40 @@
+{
+  "inspected_at_utc": "2026-10-08T07:20:00Z",
+  "method": "Read-only HTTPS requests from existing VPS route; live homepage HTML and asset byte hashes",
+  "approval_status": "Disputed by owner. Historical documentation claiming approved logo is not accepted as proof.",
+  "owner_supplied_source_folder": "https://drive.google.com/drive/folders/1fwo7_VAkh7Wshx_61C4UXJSwQoi3MvJx",
+  "assets": [
+    {
+      "role": "favicon",
+      "html_url": "https://tngo.tv/favicon.svg?v=20261007",
+      "verified_asset_url": "https://tngo.tv/favicon.svg",
+      "source": "public/favicon.svg",
+      "component": "app/layout.tsx:18",
+      "bytes": 123449,
+      "sha256": "eae8a2a8e55f95eb79a909ead659cdca2ed080c4922b0986bc461872c509dbf4",
+      "source_commit": "3b64a69d376d983d44501af063f5611f9410a70f",
+      "construction": "SVG clips embedded PNG to TN symbol; clipping is a derivative modification"
+    },
+    {
+      "role": "header/page/age gate logo",
+      "url": "https://tngo.tv/tngo-logo.png",
+      "source": "public/tngo-logo.png",
+      "component": "app/site-header.tsx:30; homepage HTML ageLogo and additional page images",
+      "bytes": 92311,
+      "sha256": "af45526af233aebd29e1307b9e6131ae50c7bee5407776b15bbb9445551cae3c",
+      "source_commit": "37fb9b1fc9b495f343fe9b149b046c9d9c0e55dd"
+    },
+    {
+      "role": "apple touch icon",
+      "url": "https://tngo.tv/icons/apple-touch-icon.png",
+      "source": "public/icons/apple-touch-icon.png",
+      "component": "app/layout.tsx:18",
+      "bytes": 4639,
+      "sha256": "1036060972be0369f641fd928228d11d879f0c4240b5ba09bcdae67d02d69074",
+      "source_commit": "1e2fc4c83cdd1a8b5bb2178ca52053b9929bf67d"
+    }
+  ],
+  "confirmed": "Live bytes match current repository assets; component and Git history references above are verified.",
+  "missing": "No byte-for-byte match to a directly supplied owner asset has yet been established. A commit title saying official or a historical handoff saying approved does not establish approval. Exact Drive file/variant identification is pending with coordinator.",
+  "changes": "No artwork, deployment, credential, settings, or access change."
+}

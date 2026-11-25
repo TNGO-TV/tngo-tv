@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {insert,load,studiosFixture} from "./helpers/studios-fixture.mjs";
+test("Creator channel follows use existing social privacy, blocks and rate limits",async t=>{
+  const f=await studiosFixture();t.after(()=>f.close());
+  const channel=f.raw.prepare("SELECT id,slug FROM channels WHERE slug='pof-usa'").get();f.raw.prepare("UPDATE channels SET channel_type='creator' WHERE id=?").run(channel.id);
+  insert(f.raw,"social_profiles",{id:"viewer",account_user_id:"viewer_account",name:"Viewer",type:"viewer"});
+  insert(f.raw,"social_profiles",{id:"creator",account_user_id:"creator_account",name:"Creator",type:"creator",channel_id:channel.id});
+  let signedIn=true;
+  const domain=await load("lib/domain/social.ts");
+  const social=await load("lib/server/social.ts",{...domain,getD1:()=>f.db,getCustomerContext:()=>signedIn?{user:{accountUserId:"viewer_account"}}:null,requireSameOrigin:f.deps.requireSameOrigin});
+  const route=await f.route("app/api/account/creators/[slug]/follow/route.ts",{...social,getPublishedCreatorProfile:async()=>({slug:channel.slug})});
+  const context={params:Promise.resolve({slug:channel.slug})};
+  const request=(method,origin="https://fixture.test")=>new Request("https://fixture.test/follow",{method,headers:{origin}});
+  assert.equal((await route.PUT(request("PUT","https://attacker.test"),context)).status,403);
+  assert.equal((await (await route.GET(request("GET"),context)).json()).following,false);
+  const followed=await route.PUT(request("PUT"),context);assert.equal(followed.status,200,await followed.clone().text());assert.equal((await followed.json()).following,true);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM social_follows WHERE follower_id='viewer' AND following_id='creator'").get().n,1);
+  await social.blockProfile("creator","viewer",true);
+  assert.equal((await route.PUT(request("PUT"),context)).status,404);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM social_follows").get().n,0);
+  signedIn=false;assert.equal((await route.GET(request("GET"),context)).status,401);
+});

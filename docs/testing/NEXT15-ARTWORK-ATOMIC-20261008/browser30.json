@@ -1,0 +1,2618 @@
+{
+  "provenance": "Actual complete Channel Studio page and actual channel/legacy server-layout functions, actual membership/session/channel/artwork/social handlers on migrated SQLite. Only identity/provider capability ingress synthetic. Native HTTP and native-anchor Next Link shim replace hosted Next/RSC runtime. Public Creator/Business page functions and reviewed social component are actual; unrelated Creator film projection is an empty synthetic fixture. Approved artwork metadata and verified identity ingress are synthetic. All external requests blocked; no provider or live mutations.",
+  "results": [
+    {
+      "width": 390,
+      "name": "Actual server layouts reject signed-out/member and preserve owner/editor/viewer scoping",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Full shell edits save to real SQLite, preserve 503/409 drafts, and reload pending review",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Late channel response cannot replace the newly selected authorized channel",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Persisted revoked mutation clears whole shell and protected draft controls",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Late successful mutation cannot restore authority after account sign-out",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Actual background poll clears revoked channel and rejects an older authorized response",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Full-shell transient refresh preserves loaded private workspace and recovers",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Authoritative refreshed viewer role disables parent shell edit controls",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "creator social editor submission, owner conflict/review, actual public page, keyboard and withdrawal",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "business social editor submission, owner conflict/review, actual public page, keyboard and withdrawal",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Artwork refresh preserves unsaved accessible descriptions and transient loaded state",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Artwork late read cannot overwrite a newly selected channel",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Artwork actual revocation clears private child fields and full parent authority",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Artwork real PNG upload retains a newer description and validates local dimensions",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Artwork owner review survives post-save read outage without a false success and reloads current revision",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Actual server layouts reject signed-out/member and preserve owner/editor/viewer scoping",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Full shell edits save to real SQLite, preserve 503/409 drafts, and reload pending review",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Late channel response cannot replace the newly selected authorized channel",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Persisted revoked mutation clears whole shell and protected draft controls",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Late successful mutation cannot restore authority after account sign-out",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Actual background poll clears revoked channel and rejects an older authorized response",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Full-shell transient refresh preserves loaded private workspace and recovers",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Authoritative refreshed viewer role disables parent shell edit controls",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "creator social editor submission, owner conflict/review, actual public page, keyboard and withdrawal",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "business social editor submission, owner conflict/review, actual public page, keyboard and withdrawal",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Artwork refresh preserves unsaved accessible descriptions and transient loaded state",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Artwork late read cannot overwrite a newly selected channel",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Artwork actual revocation clears private child fields and full parent authority",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Artwork real PNG upload retains a newer description and validates local dimensions",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Artwork owner review survives post-save read outage without a false success and reloads current revision",
+      "passed": true
+    }
+  ],
+  "browserErrors": [],
+  "telemetry": [
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/channel_hero_mobile",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-creator/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/social-links/channel_social_a0f85d4d-e3e7-44df-87f0-41cdfe112712",
+      "method": "PATCH",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/social-links/channel_social_a0f85d4d-e3e7-44df-87f0-41cdfe112712",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/channel_hero_mobile",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-creator/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/social-links/channel_social_a0f85d4d-e3e7-44df-87f0-41cdfe112712",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/channel_hero_mobile",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-creator/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/channel_hero_mobile",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-business/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links/channel_social_5f235298-0e49-460b-bce0-3d18c0ab52ee",
+      "method": "PATCH",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links/channel_social_5f235298-0e49-460b-bce0-3d18c0ab52ee",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/channel_hero_mobile",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-business/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links/channel_social_5f235298-0e49-460b-bce0-3d18c0ab52ee",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/channel_hero_mobile",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-business/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "PATCH",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/stream-uploads",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/channel_hero",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-creator/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/social-links/channel_social_a3450f00-8f50-4484-9d0c-5acd5ccd65cf",
+      "method": "PATCH",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/social-links/channel_social_a3450f00-8f50-4484-9d0c-5acd5ccd65cf",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/channel_hero",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-creator/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/social-links/channel_social_a3450f00-8f50-4484-9d0c-5acd5ccd65cf",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/creator-artwork/template-creator/channel_hero",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-creator/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/channel_hero",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-business/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links/channel_social_5920ec19-a204-41df-a841-c10872c3d8b6",
+      "method": "PATCH",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links/channel_social_5920ec19-a204-41df-a841-c10872c3d8b6",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/channel_hero",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-business/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/social-links/channel_social_5920ec19-a204-41df-a841-c10872c3d8b6",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/logo_on_light",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/business-artwork/template-business/channel_hero",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/channels/template-business/social-links",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_light",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/channel_hero_mobile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork/logo_on_dark",
+      "method": "PATCH",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/artwork",
+      "method": "GET",
+      "status": 200
+    }
+  ]
+}

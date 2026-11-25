@@ -1,0 +1,295 @@
+# Releases every push to the integration branch to tngo.tv, the only TNGO site (owner, 27 Oct 2026).
+#
+#  1. Refuses unless the same commit passed the full verify suite.
+#  2. Waits for Dot's approval on the "production" environment.
+#  3. Checks tngo.tv as it is now (baseline).
+#  4. Backs up the production database to the Boston VPS (owner requirement: VPS backup),
+#     proves the backup restores, and records a Time Travel bookmark for instant restore.
+#  5. Applies the pending database migrations.
+#  6. Uploads the new code as a new Worker version and switches tngo.tv to it. Routes,
+#     custom domains and secrets of tngo.tv are not touched.
+#  7. Checks tngo.tv again in a real browser. If anything that worked before now fails,
+#     tngo.tv is switched straight back to the previous version.
+name: Release TNGO to tngo.tv
+
+on:
+  push:
+    branches:
+      - claude/integrate-lanes-20261009
+
+concurrency:
+  group: tngo-production-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: read
+
+env:
+  BOSTON_HOST: 2.25.250.28
+  BOSTON_KNOWN_HOSTS: |
+    2.25.250.28 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPQ1+jEERUfhJC534znFkrnMBkdeviM7yf7G6o5gNgPkWssjeq+EmmGFBwAh3cPl3ahHHOxYYV4mu6QpkkgK+50=
+    2.25.250.28 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFEOIBmpqdPkp0oqyM9wOcPcUVgWp+ePcsMUO74uGr5X
+
+jobs:
+  release:
+    # Every push to the integration branch is a release candidate (owner, 27 Oct 2026).
+    # Approval gate: Dot (and the owner) are required reviewers on the "production"
+    # environment in GitHub Settings → Environments, so nothing goes live without that click.
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+
+      - name: 1. Require a passing verify for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            r=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs" --jq '.check_runs[] | select(.name=="verify") | "\(.status)/\(.conclusion)"')
+            case "$r" in completed/success) echo "verify passed"; exit 0;; completed/*) echo "::error title=Release refused::verify did not pass ($r)"; exit 1;; esac
+            sleep 30
+          done
+          echo "::error title=Release refused::verify did not finish"; exit 1
+
+      - name: Install browser checks (outside the app lockfile)
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1 >/dev/null
+          npx playwright install --with-deps chrome chromium >/dev/null
+          cp "$GITHUB_WORKSPACE"/scripts/acceptance/{public-pages-check,founding-brands-site-check,news-check}.mjs .
+
+      - name: 2. Baseline check of tngo.tv as it is now
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          node public-pages-check.mjs https://tngo.tv > before-pages.log 2>&1 || true
+          grep '^PUBLIC_PAGES ' before-pages.log | cut -c14- > before-pages.json
+          node founding-brands-site-check.mjs https://tngo.tv > before-brands.log 2>&1 && echo pass > before-brands.txt || echo fail > before-brands.txt
+          echo "::notice title=Before release::pages $(node -e 'const r=require("./before-pages.json");console.log(r.result, JSON.stringify(Object.fromEntries(Object.entries(r.pages).map(([k,v])=>[k,v.status]))))') brands=$(cat before-brands.txt)"
+
+      - name: Install and build
+        run: |
+          sudo apt-get install -y -qq sqlite3 >/dev/null 2>&1 || true
+          npm run install:ci
+          npm run build
+          cfg=$(node scripts/cloudflare-production-config.mjs dist)
+          echo "CFG=$cfg" >> "$GITHUB_ENV"
+          echo "::notice title=Production config::$(node -e 'const c=require(process.argv[1]);console.log(JSON.stringify({name:c.name,db:c.d1_databases,bucket:c.r2_buckets,images:c.images,assets:!!c.assets,vars:Object.keys(c.vars||{}),flags:c.compatibility_flags}))' "$PWD/$cfg")"
+
+      - name: Security checks (dependencies and response headers)
+        run: |
+          npm audit --omit=dev --json > audit.json 2>/dev/null || true
+          a=$(node -e 'const r=require("./audit.json").metadata?.vulnerabilities||{};console.log(JSON.stringify(r))')
+          h=$(curl -sSI https://tngo.tv/ | grep -iE '^(strict-transport-security|x-content-type-options|x-frame-options|content-security-policy|referrer-policy):' | cut -c1-80 | tr '\r\n' '  ')
+          d=$(node -e 'const v=require("./audit.json").vulnerabilities||{};console.log(Object.values(v).filter(x=>["critical","high"].includes(x.severity)).map(x=>x.name+"@"+x.range+" "+x.severity+" fix:"+(typeof x.fixAvailable==="object"?x.fixAvailable.name+"@"+x.fixAvailable.version:x.fixAvailable)+" via:"+x.via.map(y=>typeof y==="string"?y:y.title).join("|").slice(0,120)).join(" ;; "))')
+          echo "::notice title=Security checks::production dependencies $a; $d; tngo.tv headers: $h"
+          node -e 'const v=require("./audit.json").metadata?.vulnerabilities||{};if((v.critical||0)>0){console.log("critical vulnerabilities");process.exit(1)}' || { echo "::error title=Release refused::critical dependency vulnerability"; exit 1; }
+
+      - name: 3. Back up the production database to Boston and prove it restores
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BOSTON_SSH_KEY: ${{ secrets.BOSTON_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ); echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p backup
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          bookmark=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/d1/database/1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5/time_travel/bookmark" | jq -r '.result.bookmark')
+          prev=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/deployments" | jq -r '.result.deployments[0].versions[0].version_id')
+          echo "PREVIOUS_VERSION=$prev" >> "$GITHUB_ENV"; echo "BOOKMARK=$bookmark" >> "$GITHUB_ENV"
+          npx wrangler d1 export tngo-tv --remote --output "backup/tngo-tv-d1-$stamp.sql" --config deploy/cloudflare-production/wrangler.migrations.json
+          git archive --format=tar.gz -o "backup/tngo-tv-source-$stamp.tar.gz" HEAD
+          # Restore proof: load the export into an empty database and compare with production.
+          sqlite3 restore.db < "backup/tngo-tv-d1-$stamp.sql"
+          live=$(npx wrangler d1 execute tngo-tv --remote --json --config deploy/cloudflare-production/wrangler.migrations.json --command "SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%') t, (SELECT count(*) FROM channels) c, (SELECT count(*) FROM official_channel_media) m, (SELECT count(*) FROM media_assets) a, (SELECT count(*) FROM d1_migrations) g" | jq -c '.[0].results[0]')
+          restored=$(sqlite3 -json restore.db "SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%') t, (SELECT count(*) FROM channels) c, (SELECT count(*) FROM official_channel_media) m, (SELECT count(*) FROM media_assets) a, (SELECT count(*) FROM d1_migrations) g" | jq -c '.[0]')
+          echo "live=$live restored=$restored"
+          [ "$live" = "$restored" ] || { echo "::error title=Backup restore check failed::live=$live restored=$restored"; exit 1; }
+          ( cd backup && sha256sum * > SHA256SUMS && printf 'release %s\nprevious_worker_version %s\ntime_travel_bookmark %s\nrestore_check live=%s restored=%s\n' "$GITHUB_SHA" "$prev" "$bookmark" "$live" "$restored" > MANIFEST.txt )
+          install -d -m 700 ~/.ssh; printf '%s\n' "$BOSTON_SSH_KEY" > ~/.ssh/boston; chmod 600 ~/.ssh/boston
+          printf '%s\n' "$BOSTON_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh_b() { ssh -i ~/.ssh/boston -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes tngo@"$BOSTON_HOST" "$@"; }
+          ssh_b "install -d -m 700 /srv/tngo/backups/release-$stamp"
+          scp -i ~/.ssh/boston -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes backup/* tngo@"$BOSTON_HOST":/srv/tngo/backups/release-$stamp/
+          ssh_b "cd /srv/tngo/backups/release-$stamp && sha256sum -c SHA256SUMS"
+          echo "::notice title=Backup saved on Boston::/srv/tngo/backups/release-$stamp (database export, source, checksums verified on Boston). Restore check: live=$live restored=$restored. Time Travel bookmark $bookmark. Previous Worker version $prev."
+
+      - name: 4. Apply pending database migrations (additive)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npx wrangler d1 migrations apply tngo-tv --remote --config deploy/cloudflare-production/wrangler.migrations.json 2>&1 | tail -n 40 | tee migrate.log
+          echo "::notice title=Migrations::$(grep -cE '0(05|06|07)[0-9]_' migrate.log) migration lines; $(tail -n 3 migrate.log | tr '\n' ' ' | cut -c1-300)"
+
+      - name: 5. Upload the new version and switch tngo.tv to it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          npx wrangler versions upload --config "$CFG" --message "TNGO release ${GITHUB_SHA::12}" 2>&1 | tee upload.log
+          ver=$(grep -oE 'Worker Version ID: [0-9a-f-]{36}' upload.log | tail -n1 | awk '{print $4}')
+          [ -n "$ver" ] || { echo "::error title=Upload failed::$(tail -n 15 upload.log | tr '\n' ' ' | cut -c1-600)"; exit 1; }
+          echo "NEW_VERSION=$ver" >> "$GITHUB_ENV"
+          npx wrangler versions deploy "$ver@100%" --name tngo-tv --message "TNGO release ${GITHUB_SHA::12}" --yes 2>&1 | tail -n 15
+          sleep 20
+
+      - name: 6. Check tngo.tv again; switch back automatically if anything regressed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/e2e"
+          fail=""
+          node public-pages-check.mjs https://tngo.tv before-pages.json > after-pages.log 2>&1 || fail="$fail pages"
+          node founding-brands-site-check.mjs https://tngo.tv > after-brands.log 2>&1 || { [ "$(cat before-brands.txt)" = pass ] && fail="$fail brands"; }
+          node news-check.mjs https://tngo.tv > after-news.log 2>&1 || fail="$fail news"
+          echo "::notice title=After release - news::$(grep '^NEWS_CHECK_EVIDENCE ' after-news.log | cut -c21- | cut -c1-1200 | sed 's/%/%25/g')"
+          pages=$(grep '^PUBLIC_PAGES ' after-pages.log | cut -c14- | sed 's/%/%25/g')
+          brands=$(grep '^SITE_CHECK_EVIDENCE ' after-brands.log | cut -c21- | cut -c1-1500 | sed 's/%/%25/g')
+          echo "::notice title=After release - pages::$pages"
+          echo "::notice title=After release - brands::$brands"
+          if ls player-*.png >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/shots" && cp player-*.png "$RUNNER_TEMP/shots/" && cd "$RUNNER_TEMP/shots"
+            git init -q && git checkout -q -b review-site && git config user.name "tngo-review-bot" && git config user.email "actions@users.noreply.github.com"
+            git add . && git commit -qm "Player screenshots ($GITHUB_SHA)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" review-site
+            cd "$RUNNER_TEMP/e2e"
+          fi
+          if [ -n "$fail" ]; then
+            cd "$GITHUB_WORKSPACE"
+            npx wrangler versions deploy "$PREVIOUS_VERSION@100%" --name tngo-tv --message "Automatic rollback:$fail" --yes 2>&1 | tail -n 5
+            echo "::error title=Release rolled back::Regressed:$fail. tngo.tv is back on version $PREVIOUS_VERSION. Database migrations are additive and stay applied; backup /srv/tngo/backups/release-$STAMP."
+            exit 1
+          fi
+          echo "::notice title=Release complete::tngo.tv now runs ${GITHUB_SHA::12} (version $NEW_VERSION). Previous version $PREVIOUS_VERSION. Backup /srv/tngo/backups/release-$STAMP."
+
+      - name: 7. TNGO News settings (Notion connection and Monday-morning import schedule)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          set -o pipefail
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          api="https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv"
+          # Monday 04:00-10:00 UTC (06:00-12:00 SAST), every 30 minutes. Existing schedules are kept.
+          current=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/schedules" | jq -c '[.result.schedules[]? | {cron}]')
+          wanted=$(jq -cn --argjson cur "$current" '$cur + [{cron:"*/30 4-9 * * 1"},{cron:"0 10 * * 1"}] | unique_by(.cron)')
+          curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" "$api/schedules" --data "$wanted" | jq -r '"::notice title=News schedule::" + ([.result.schedules[].cron] | join(", "))'
+          if [ -n "$NOTION_TOKEN" ]; then
+            # The token goes straight from the GitHub secret into the Worker's hosted secret; it is never printed.
+            jq -n --arg t "$NOTION_TOKEN" '{name:"NOTION_TOKEN",text:$t,type:"secret_text"}' \
+              | curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" "$api/secrets" --data @- >/dev/null
+            echo "::notice title=News::Notion connection saved on tngo.tv. Approved articles import on Monday mornings, on visits to /news, and with Import now in Studio."
+          else
+            echo "::warning title=News::NOTION_TOKEN is not set in GitHub secrets yet, so tngo.tv cannot read the TNGO Newsroom. Pages and feeds are live and will fill once it is added."
+          fi
+
+      - name: 8. Product analytics (PostHog, US, anonymous)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          POSTHOG_PROJECT_KEY: ${{ secrets.POSTHOG_PROJECT_KEY }}
+        run: |
+          set -o pipefail
+          if [ -z "$POSTHOG_PROJECT_KEY" ]; then
+            echo "::notice title=PostHog::The project key is not in GitHub secrets yet. Analytics stays off until the owner adds it."
+            exit 0
+          fi
+          case "$POSTHOG_PROJECT_KEY" in
+            phc_*) ;;
+            *) echo "::warning title=PostHog::The GitHub secret is not a project key, so it was not saved."; exit 0 ;;
+          esac
+          # The key goes straight from the GitHub secret into the Worker's hosted secret. It is never printed.
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          jq -n --arg t "$POSTHOG_PROJECT_KEY" '{name:"POSTHOG_PROJECT_KEY",text:$t,type:"secret_text"}' \
+            | curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" \
+              "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/secrets" --data @- >/dev/null
+          echo "::notice title=PostHog::Anonymous US analytics saved on tngo.tv. Names and emails are not sent."
+
+  # Connect TNGO News to Notion on tngo.tv without a full release (commit message contains "[news-connect]").
+  # Saves NOTION_TOKEN as the Worker's hosted secret, checks Notion access read-only, then
+  # triggers one background import and reports its result. Code and routes are unchanged.
+  news-connect:
+    if: contains(github.event.head_commit.message, '[news-connect]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Save the Notion connection on tngo.tv and test it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          set -o pipefail
+          if [ -z "$NOTION_TOKEN" ]; then echo "::error title=News::NOTION_TOKEN is not in this project's GitHub secrets yet."; exit 1; fi
+          # 1. Can the key see the Syndication list and the Newsroom? (read-only; counts only)
+          q=$(curl -sS -X POST https://api.notion.com/v1/data_sources/3f025575-9254-4084-ba96-81353f9b8b39/query \
+            -H "Authorization: Bearer $NOTION_TOKEN" -H "Notion-Version: 2025-09-03" -H "content-type: application/json" --data '{"page_size":50}')
+          if echo "$q" | jq -e '.object=="error"' >/dev/null; then
+            echo "::error title=Notion access::The key cannot read the Monday MUSE Syndication list: $(echo "$q" | jq -r '.code + " — " + .message' | cut -c1-200). Connect the integration to the page that contains that list."; exit 1
+          fi
+          counts=$(echo "$q" | jq -c '[.results[].properties.Status.select.name] | group_by(.) | map({(.[0]):length}) | add')
+          page=$(curl -sS -o /dev/null -w '%{http_code}' https://api.notion.com/v1/blocks/ac54a8ebc25647d09ae0b4fb03b2b13f/children?page_size=1 -H "Authorization: Bearer $NOTION_TOKEN" -H "Notion-Version: 2025-09-03")
+          echo "::notice title=Notion access::Syndication list readable. Rows by status: $counts. 12 October edition page readable: $([ "$page" = 200 ] && echo yes || echo "no (HTTP $page)")"
+          # 2. Save it as tngo.tv's hosted secret (never printed).
+          acct=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          jq -n --arg t "$NOTION_TOKEN" '{name:"NOTION_TOKEN",text:$t,type:"secret_text"}' \
+            | curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/tngo-tv/secrets" --data @- >/dev/null
+          echo "::notice title=News::Notion connection saved on tngo.tv."
+          # 3. Trigger a background import by visiting the news feed, then read the import record.
+          sleep 15
+          curl -fsS -o /dev/null https://tngo.tv/api/v1/news?limit=1
+          sleep 25
+          rec=$(curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" \
+            "https://api.cloudflare.com/client/v4/accounts/$acct/d1/database/1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5/query" \
+            --data '{"sql":"SELECT last_attempt_at, last_success_at, last_error, last_imported, (SELECT COUNT(*) FROM news_articles) AS articles FROM news_sync_state"}' | jq -c '.result[0].results')
+          echo "::notice title=First import on tngo.tv::$rec"
+
+  # Switch the approved founding-brand films on tngo.tv to Mux (commit message contains "[mux-switch]").
+  # Time Travel bookmark first; any film that does not play from Mux is put back automatically.
+  mux-switch:
+    if: contains(github.event.head_commit.message, '[mux-switch]') || contains(github.event.head_commit.message, '[players-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Switch approved films to Mux and check each one plays
+        if: contains(github.event.head_commit.message, '[mux-switch]')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MUX_TOKEN_ID: ${{ secrets.MUX_TOKEN_ID }}
+          MUX_TOKEN_SECRET: ${{ secrets.MUX_TOKEN_SECRET }}
+        run: |
+          set +e
+          node scripts/acceptance/production-mux-switch.mjs 2>&1 | tee switch.log
+          status=${PIPESTATUS[0]}
+          ev=$(grep '^MUX_SWITCH ' switch.log | tail -n 1 | cut -c12- | cut -c1-1800 | sed 's/%/%25/g')
+          [ -n "$ev" ] || ev=$(tail -n 15 switch.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+          if [ "$status" -eq 0 ]; then echo "::notice title=Mux switch::$ev"; else echo "::error title=Mux switch::$ev"; fi
+          exit "$status"
+      - name: Press Play on every brand page on tngo.tv (real Chrome)
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
+          npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1 >/dev/null
+          npx playwright install --with-deps chrome chromium >/dev/null
+          cp "$GITHUB_WORKSPACE/scripts/acceptance/founding-brands-site-check.mjs" .
+          s=0; node founding-brands-site-check.mjs https://tngo.tv > brands.log 2>&1 || s=$?
+          echo "::notice title=Brand players on tngo.tv::$(grep '^SITE_CHECK_EVIDENCE ' brands.log | cut -c21- | cut -c1-1800 | sed 's/%/%25/g')"
+          echo "::notice title=Player diagnostics::$(grep '^SITE_CHECK_EVIDENCE ' brands.log | cut -c21- | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const e=JSON.parse(s);console.log(JSON.stringify({errors:e.pageErrors,net:e.videoNetwork}).slice(0,3000))}catch{console.log("none")}})' | sed 's/%/%25/g')"
+          [ -n "$(grep '^SITE_CHECK_EVIDENCE ' brands.log)" ] || echo "::warning title=Brand check output::$(tail -n 12 brands.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')"
+          if ls player-*.png brand-*.png >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/shots" && cp player-*.png brand-*.png "$RUNNER_TEMP/shots/" 2>/dev/null; cd "$RUNNER_TEMP/shots"
+            git init -q && git checkout -q -b review-site && git config user.name "tngo-review-bot" && git config user.email "actions@users.noreply.github.com"
+            git add . && git commit -qm "Player screenshots ($GITHUB_SHA)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" review-site
+          fi
+          exit 0

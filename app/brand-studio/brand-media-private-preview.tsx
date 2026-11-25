@@ -12,10 +12,13 @@ type Props = {
   disclosure: string;
 };
 
-function safeManifestUrl(value: unknown) {
+export function safeManifestUrl(value: unknown) {
   if (typeof value !== "string") return null;
   try {
     const parsed = new URL(value);
+    if(parsed.protocol==="https:"&&parsed.hostname==="stream.mux.com"&&!parsed.username&&!parsed.password&&!parsed.port&&!parsed.hash
+      &&/^\/[A-Za-z0-9]{10,80}\.m3u8$/.test(parsed.pathname)&&[...parsed.searchParams.keys()].length===1
+      &&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(parsed.searchParams.get("token")??""))return parsed.toString();
     const parts = parsed.pathname.split("/").filter(Boolean);
     if (
       parsed.protocol !== "https:" ||

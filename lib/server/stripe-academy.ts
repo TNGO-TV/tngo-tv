@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { applyStripeAdaptivePricing } from "./commerce-currency";
 
 const STRIPE_API_ORIGIN = "https://api.stripe.com";
 const STRIPE_REQUEST_TIMEOUT_MS = 15_000;
@@ -53,6 +54,11 @@ type StripeCheckoutSessionEnvelope = {
   payment_intent?: unknown;
 };
 
+/** Customer-facing site origin for provider return links: tngo.tv, the only TNGO site. */
+export function accountSiteOrigin() {
+  return "https://tngo.tv";
+}
+
 function configuredStripeApiKey() {
   return env.STRIPE_TEST_SECRET_KEY?.trim() ?? "";
 }
@@ -98,7 +104,7 @@ export function requireStripeTestApiKey() {
   if (!isStripeTestApiKey(apiKey)) {
     throw new StripeAcademyError(
       "STRIPE_TEST_API_KEY_NOT_CONFIGURED",
-      "Stripe test checkout is not configured.",
+      "Checkout is not configured yet.",
       503,
     );
   }
@@ -110,7 +116,7 @@ export function requireStripeTestWebhookSecret() {
   if (!isStripeWebhookSecret(secret)) {
     throw new StripeAcademyError(
       "STRIPE_TEST_WEBHOOK_NOT_CONFIGURED",
-      "Stripe test webhook verification is not configured.",
+      "Payment confirmation is not configured yet.",
       503,
     );
   }
@@ -198,8 +204,8 @@ function stripeRequestError(responseStatus: number) {
   return new StripeAcademyError(
     "STRIPE_TEST_REQUEST_FAILED",
     responseStatus === 401 || responseStatus === 403
-      ? "Stripe test credentials were rejected."
-      : "Stripe test checkout is temporarily unavailable.",
+      ? "Checkout is temporarily unavailable."
+      : "Checkout is temporarily unavailable.",
     responseStatus === 401 || responseStatus === 403 ? 503 : 502,
   );
 }
@@ -222,7 +228,7 @@ async function stripeRequest<T>(path: string, init?: RequestInit) {
     if (reason instanceof StripeAcademyError) throw reason;
     throw new StripeAcademyError(
       "STRIPE_TEST_REQUEST_FAILED",
-      "Stripe test checkout is temporarily unavailable.",
+      "Checkout is temporarily unavailable.",
       503,
     );
   }
@@ -263,10 +269,10 @@ export async function createStripeTestCheckoutSession(
   }
 
   const successUrl =
-    `https://tngotv.com/academy/checkout/${encodeURIComponent(orderId)}` +
+    `https://tngo.tv/academy/checkout/${encodeURIComponent(orderId)}` +
     "?session_id={CHECKOUT_SESSION_ID}";
   const cancelUrl =
-    `https://tngotv.com/academy/courses/${encodeURIComponent(courseSlug)}`;
+    `https://tngo.tv/academy/courses/${encodeURIComponent(courseSlug)}`;
   const body = new URLSearchParams({
     mode: "payment",
     success_url: successUrl,
@@ -284,6 +290,7 @@ export async function createStripeTestCheckoutSession(
     "payment_intent_data[metadata][academy_course_id]": courseId,
     "payment_intent_data[metadata][academy_account_user_id]": accountUserId,
   });
+  applyStripeAdaptivePricing(body);
 
   const result = await stripeRequest<StripeCheckoutSessionEnvelope>(
     "/v1/checkout/sessions",
@@ -312,7 +319,7 @@ export async function createStripeTestCheckoutSession(
   ) {
     throw new StripeAcademyError(
       "STRIPE_TEST_RESPONSE_INVALID",
-      "Stripe returned an invalid test Checkout Session.",
+      "Checkout returned an invalid session.",
       502,
     );
   }

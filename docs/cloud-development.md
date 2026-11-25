@@ -4,7 +4,7 @@
 
 The live application, database, object storage, and video encoding already run
 in the cloud. This setup concerns the development agent and validation jobs.
-Adding a remote checkout does not create another Site or change `tngotv.com`.
+Adding a remote checkout does not create another Site or change `tngo.tv`.
 
 The existing Sites source repository remains the release repository. The private
 GitHub development mirror must preserve its history and hosting identity.
@@ -13,7 +13,7 @@ automatic production deployment merely to enable cloud development.
 
 ## Environment configuration
 
-- Linux, Node.js 22 (minimum 22.13), with Bash, curl, flock, GNU timeout, and sha256sum.
+- Linux, Node.js 22 (minimum 22.23.4), with Bash, curl, flock, GNU timeout, and sha256sum.
 - Repository root as the working directory; no laptop or OneDrive paths.
 - Setup command: `npm run install:ci` (the existing bounded lockfile install).
 - Agent validation command: `node scripts/cloud-verify.mjs`.
@@ -37,7 +37,7 @@ The dedicated private GitHub repository is `zenascapetown-code/tngo-tv`.
 It is included in the OpenAI GitHub app's selected-repository installation.
 The saved Codex Cloud environment is `TNGO TV`, ID
 `6a9bf5eb4c8081918b1a85aee22f0f86`, connected to that repository.
-The environment selects Node.js 22 and requires at least version 22.13.
+The environment selects Node.js 22 and requires at least version 22.23.4.
 Agent-phase internet is off; no production secrets have been added.
 
 Source transfer and remote validation remain pending. Creating the environment

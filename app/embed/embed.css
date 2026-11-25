@@ -1,5 +1,5 @@
 .tngoEmbed { height: 100dvh; }
-.tngoEmbed .homePlayer { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.tngoEmbed .homePlayer { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .tngoEmbed .homePlayerStage { aspect-ratio: auto; min-height: 0; }
 .tngoEmbed .playerMeta strong, .tngoEmbed .homePlayerPosterCopy strong {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

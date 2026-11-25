@@ -1,0 +1,63 @@
+import { GET as officialMedia } from "../../app/api/v1/channels/[slug]/official-media/route";
+import { getD1 } from "../../db";
+import { listPublicFlares } from "./brand-flares";
+import { getVerifiedBrandChannel, type VerifiedFoundingBrandChannel } from "./founding-brand-channels";
+import { brandStillPath, brandStillSet, exactMediaShape, realBrandText, type BrandMediaTile } from "../domain/brand-presentation";
+
+type Item = { id: string; title: string; shortForm: boolean; showOnChannel: boolean; playbackStatus: string; watchPagePath?: string; playbackEndpoint?: string; cardArtworkPath?: string | null };
+export type BrandStill = { id: string; playbackId: string; width: number; height: number; version: string; time: number; shortForm: boolean };
+
+/** Same rights/review/release authority as playback; a poster never widens access. */
+export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTile[]; stills: BrandStill[] }> {
+  const response = await officialMedia(new Request(`https://tngo.local/api/v1/channels/${encodeURIComponent(slug)}/official-media`), { params: Promise.resolve({ slug }) });
+  if (!response.ok) return { tiles: [], stills: [] };
+  const body = await response.json() as { items: Item[] };
+  const approved = body.items.filter(item => item.showOnChannel && item.playbackStatus === "ready" && item.watchPagePath && realBrandText(item.title));
+  if (!approved.length) return { tiles: [], stills: [] };
+  const rows = await getD1().prepare(`SELECT o.id, mux.playback_id AS playbackId,
+    dims.width, dims.height, mux.updated_at AS version, mux.duration_ms AS durationMs
+    FROM official_channel_media o
+    JOIN channels c ON c.id=o.channel_id AND c.organization_id=o.organization_id
+    JOIN media_assets a ON a.id=o.archive_asset_id AND a.organization_id=o.organization_id
+    JOIN media_asset_mux_playback mux ON mux.asset_id=a.id AND mux.organization_id=a.organization_id
+      AND mux.mux_asset_id=a.provider_asset_id AND mux.status='ready' AND mux.playback_policy='signed'
+    JOIN media_asset_video_metadata dims ON dims.asset_id=a.id AND dims.organization_id=a.organization_id
+      AND dims.provider_asset_id=a.provider_asset_id
+    WHERE c.slug=? AND c.organization_id='org_tngo' AND a.video_provider='mux'`).bind(slug)
+    .all<{ id: string; playbackId: string; width: number; height: number; version: string; durationMs: number }>();
+  const metadata = new Map(rows.results.map(row => [row.id, row]));
+  const stills: BrandStill[] = [], tiles: BrandMediaTile[] = [];
+  for (const item of approved) {
+    const row = metadata.get(item.id);
+    if (!row || !exactMediaShape(row.width, row.height, item.shortForm ? "story" : "film")) continue;
+    // Deterministic first-second still, bounded by duration. Never crop or pad.
+    const time = Math.min(1, Math.max(0, (row.durationMs || 1000) / 2000));
+    const version = `${row.version}-${row.playbackId}-${time}`;
+    stills.push({ ...row, time, version, shortForm: item.shortForm });
+    // The reviewed card artwork chosen for the film, else the film's own still.
+    const artwork = !item.shortForm && item.cardArtworkPath?.startsWith("/") ? item.cardArtworkPath : undefined;
+    tiles.push({ id: item.id, title: item.title, image: artwork ?? brandStillPath(slug, item.id, version),
+      srcSet: artwork ? undefined : brandStillSet(slug, item.id, version), width: row.width, height: row.height,
+      href: item.watchPagePath!, playbackEndpoint: item.playbackEndpoint, captionsEndpoint: `/api/v1/watch/${encodeURIComponent(item.id)}/captions` });
+  }
+  return { tiles, stills };
+}
+
+export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel) {
+  const [media, board] = await Promise.all([getBrandMedia(channel.slug), listPublicFlares(channel.slug)]);
+  const storyIds = new Set(media.stills.filter(item => item.shortForm).map(item => item.id));
+  const films = media.tiles.filter(item => !storyIds.has(item.id));
+  const stories = media.tiles.filter(item => storyIds.has(item.id));
+  const flares = board.filter(item => exactMediaShape(item.width, item.height, "flare") && realBrandText(item.body));
+  const selection=await getD1().prepare("SELECT featured_media_id AS id FROM channels WHERE id=? AND organization_id='org_tngo'").bind(channel.id).first<{id:string|null}>();
+  const featured=selection?.id?films.find(item=>item.id===selection.id):undefined;
+  return { channel, films, stories, flares, banner: featured??films[0], phoneBanner: stories[0],
+    // Only the reviewed published profile can supply About. Legacy editorial summaries are not brand copy.
+    about: channel.hero.image.startsWith("/api/v1/brand-artwork/") ? realBrandText(channel.description) : "" };
+}
+
+export async function resolveBrandStill(slug: string, itemId?: string | null, portrait = false) {
+  if (!await getVerifiedBrandChannel(slug)) return null;
+  const { stills } = await getBrandMedia(slug);
+  return itemId ? stills.find(item => item.id === itemId) ?? null : stills.find(item => item.shortForm === portrait) ?? null;
+}

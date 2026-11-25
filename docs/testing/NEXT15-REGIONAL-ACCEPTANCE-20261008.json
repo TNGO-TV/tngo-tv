@@ -1,0 +1,185 @@
+{
+  "recordedAt": "2026-10-08",
+  "purpose": "Finite private video infrastructure acceptance; no live results are claimed.",
+  "priorities": [
+    "north_america",
+    "asia_early",
+    "other_owner_selected"
+  ],
+  "sourceAuthority": "TNGo independently retained original receipt and exact object identity",
+  "locations": [
+    {
+      "id": "us_east",
+      "city": "New York",
+      "country": "US",
+      "priority": "north_america"
+    },
+    {
+      "id": "us_west",
+      "city": "Los Angeles",
+      "country": "US",
+      "priority": "north_america"
+    },
+    {
+      "id": "asia_southeast",
+      "city": "Singapore",
+      "country": "SG",
+      "priority": "asia_early"
+    },
+    {
+      "id": "asia_northeast",
+      "city": "Tokyo",
+      "country": "JP",
+      "priority": "asia_early"
+    }
+  ],
+  "locationNote": "Initial probe targets for this acceptance plan, not a claim that a probe runner exists there or a final business-market selection. A VPS in South Africa is not evidence for these locations.",
+  "devices": [
+    {
+      "id": "desktop_chromium",
+      "requirements": "Actual named Chromium version and desktop OS recorded."
+    },
+    {
+      "id": "mobile_safari",
+      "requirements": "Actual iPhone/Safari version or clearly labelled WebKit simulation; simulated clients cannot claim real mobile acceptance."
+    }
+  ],
+  "networkProfiles": [
+    {
+      "id": "observed_connection",
+      "requirements": "Record actual access type, measured RTT, throughput and loss; no invented geography."
+    },
+    {
+      "id": "controlled_mobile_shape",
+      "requirements": "Record explicitly simulated bandwidth, RTT and loss in result. Do not relabel simulation as an observed mobile network."
+    }
+  ],
+  "repetitions": 5,
+  "samplesPerActivatedProvider": 80,
+  "maximumComparisonProviders": 4,
+  "providerRequirements": {
+    "cloudflare_stream": {
+      "status": "existing_adapter_mock_verified_private_live_acceptance_not_run",
+      "requires": [
+        "Root-approved private testing deployment with migration 0050 registered.",
+        "Existing Stream/R2 bindings and source-signing configuration verified without copying secret values.",
+        "Synthetic valid video only, original receipt before processing, current signed playback and webhook/reconciliation."
+      ]
+    },
+    "mux": {
+      "status": "pure_request_contract_only",
+      "requires": [
+        "Configured project/token/signing/webhook secrets; no account credentials were created.",
+        "Executable server adapter and transactional ambiguous-request reconciliation.",
+        "Authenticated webhook and signed private playback integration behind existing TNGo entitlements."
+      ]
+    },
+    "bunny_stream": {
+      "status": "planning_contract_only",
+      "requires": [
+        "Approved existing library and signing credentials.",
+        "Ingest mechanism compatible with Bunny restrictions; existing time-limited HMAC URL is not assumed supported.",
+        "No unsigned/public playback; originals remain independent of KeepOriginalFiles."
+      ]
+    },
+    "aws_mediaconvert": {
+      "status": "planning_contract_only",
+      "requires": [
+        "Approved region, IAM role, private S3 input and output, CloudFront signing.",
+        "Original-to-S3 private replica verified against full retained part manifest before job allocation.",
+        "Idempotent MediaConvert execution and progress reconciliation; HTTP query-string source not used."
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "id": "landscape_short",
+      "spec": "Synthetic generated 1920x1080 video with timestamp, tone, captions and documented codec; 10 seconds."
+    },
+    {
+      "id": "portrait_short",
+      "spec": "Synthetic generated 1080x1920 video with timestamp and tone; 10 seconds."
+    },
+    {
+      "id": "resumable_long",
+      "spec": "Synthetic valid video spanning at least four 8 MiB parts; documented length and codec. Interrupt after first accepted part and during verification."
+    }
+  ],
+  "fixtureLimit": "Current bounded source evidence now includes actual FFmpeg/MediaMTX TLS native capture in the existing pinned isolated image, protected Worker/SQLite routes, immutable simulated-R2 custody and outbound dispatcher. It is local loopback evidence, not real provider storage or geography. Existing Playwright was located; Chromium with sandbox enabled fails No usable sandbox. No host security setting, live provider or regional runner was changed.",
+  "cases": [
+    {
+      "id": "retention_gate",
+      "pass": "No processing request before independently owned original, verified complete part manifest and matching current object."
+    },
+    {
+      "id": "resume_abort",
+      "pass": "Lost acknowledgement and cancellation resume accepted parts, retain one receipt and do not duplicate processing reservation."
+    },
+    {
+      "id": "source_restore",
+      "pass": "Exact source and ranged bytes restore after encoding is unavailable; full recorded manifest matches."
+    },
+    {
+      "id": "privacy_scope",
+      "pass": "Anonymous, expired, wrong-tenant/destination and revoked-actor attempts fail; no automatic publication."
+    },
+    {
+      "id": "provider_identity",
+      "pass": "Mismatched creator/asset/attempt or unsigned playback cannot be accepted."
+    },
+    {
+      "id": "playback",
+      "pass": "Valid entitlement can play, seek, switch rendition and resume; denied entitlement cannot obtain a playable token."
+    },
+    {
+      "id": "captions_audio",
+      "pass": "Captions, audio and orientation match the fixture on each actual recorded device."
+    },
+    {
+      "id": "recovery",
+      "pass": "Provider timeout never triggers blind duplicate job; webhook/reconcile and confirmed failure retry are independently verified."
+    }
+  ],
+  "measuredFields": [
+    "provider",
+    "providerRegion",
+    "probeCity",
+    "probeMethod",
+    "deviceOS",
+    "browserVersion",
+    "fixtureOriginalId",
+    "fixtureManifestSHA256",
+    "attemptId",
+    "networkProfile",
+    "observedRTTms",
+    "observedThroughputMbps",
+    "startupMs",
+    "rebufferSeconds",
+    "watchSeconds",
+    "startupError",
+    "seekResumeResult",
+    "captionAudioResult",
+    "tokenRefusalResult",
+    "observedProviderInputUsage",
+    "observedProviderDeliveryBytes"
+  ],
+  "acceptance": "Correctness/privacy failures must be zero. Report median/p95 startup and buffering with sample counts; performance target and provider selection require observed evidence. Do not manufacture pass/fail latency thresholds or customer tariffs.",
+  "executionStatus": "not_run",
+  "regionalResults": [],
+  "providerUploadsPerformed": false,
+  "realContentUsed": false,
+  "originalFixtureLimitAtInitialCheckpoint": "Current local original tests use inert byte arrays and real HTTP/crypto/SQL logic. They are not decodable playback fixtures. This VPS checkout has neither ffmpeg/ffprobe nor a configured Playwright/Puppeteer package; no dependencies were installed.",
+  "captureContinuation": {
+    "sourceBase": "2942b97e2cabd9b828b5c09a5fa95f144eed68cc",
+    "evidence": "docs/testing/evidence/BROADCAST-DISPATCH-20261008",
+    "affectedBroadcastTestsPassed": 158,
+    "nativeDispatcherScenarios": [
+      "source_eof_and_verified_owned_stop",
+      "current_owner_revocation",
+      "actual_owner_stop_route"
+    ],
+    "realRegionalMeasurements": false,
+    "realRemoteDurability": false,
+    "rolloutContext": "Retain US -> Europe -> Asia rollout context alongside the original North America plus early Asia measurement criterion. Local loopback cannot satisfy either geography."
+  }
+}

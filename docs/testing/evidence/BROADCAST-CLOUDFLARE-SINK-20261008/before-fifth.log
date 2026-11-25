@@ -1,0 +1,11 @@
+{"reader":{"success":false,"bytes":0},"diagnostics":"[in#0 @ 0x7f97a0a0a340] method DESCRIBE failed: 404 (Not Found)\n[in#0 @ 0x7f979ab31b00] Error opening input: Server returned 404 Not Found\nError opening input file rtsp://capture:[redacted]@127.0.0.1:18554/65f176be-ca52-4eda-8cdb-4c042bd7d1c9.\nError opening input files: Server returned 404 Not Found\n"}
+file:///app/scripts/lib/broadcast-capture-executor.mjs:174
+  throw Error("CAPTURE_EXECUTOR_INTERRUPTED");
+        ^
+
+Error: CAPTURE_EXECUTOR_INTERRUPTED
+    at executeSupervisedBroadcastCapture (file:///app/scripts/lib/broadcast-capture-executor.mjs:174:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///app/scripts/acceptance/broadcast-native-ingress.mjs:148:13
+
+Node.js v24.18.1

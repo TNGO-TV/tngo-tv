@@ -155,7 +155,7 @@ test("Version 11 migrations are additive and idempotent", async () => {
 
 test("Version 11 homepage implements the supplied brief and recorded adjustments", async () => {
   const [homepage, siteHeader, styles, player, placements, manufacturerConfig, apiContract] = await Promise.all([
-    read("../app/page.tsx"),
+    Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
     read("../app/site-header.tsx"),
     read("../app/v11.css"),
     read("../app/home-media-player.tsx"),
@@ -164,60 +164,34 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
     read("../contracts/tngo-platform.openapi.yaml"),
   ]);
 
-  const expectedNavigation = ["Watch", "Academy", "Creators", "Brands", "Shooting Sports", "Events"];
+  const expectedNavigation = ["Watch", "Academy", "Community", "Creators", "Brands", "Shooting Sports", "Events"];
   let previous = -1;
   for (const label of expectedNavigation) {
     const position = siteHeader.indexOf(`>${label}<`);
     assert.ok(position > previous, `${label} must appear in the required navigation order`);
     previous = position;
   }
-  assert.match(homepage, /<SiteHeader home \/>/);
-  assert.match(siteHeader, /<summary>Academy<\/summary>/);
-  assert.match(siteHeader, /href="\/academy"[\s\S]*href="\/academy\/firearms-101"[\s\S]*href="\/academy\/library"/);
-  assert.match(homepage, /Independent by design\. Fair in coverage\. Truthful in reporting\./);
-  assert.match(homepage, /The network[\s\S]*for shooters\./);
-  assert.match(homepage, /Official channel films now\. Originals, Academy and live events next\./);
-  assert.match(homepage, /Watch Carbon Hunter/);
-  assert.match(homepage, /Brand-supplied channel film/);
-  assert.match(homepage, /watchFeaturedFilm/);
-  assert.match(homepage, /playButton\.click\(\)/);
-  assert.match(homepage, /heroMediaWall/);
-  assert.match(homepage, /NOW ON TNGO/);
-  assert.match(homepage, /carbon-hunter-hero\.webp/);
-  assert.doesNotMatch(homepage.slice(homepage.indexOf('className="hero"'), homepage.indexOf('className="playerSection"')), /<video|autoPlay|autoplay/);
-  assert.match(homepage, /Built for Freedom\.[\s\S]*Built for Independence\.[\s\S]*Built for Shooters\./);
-  assert.match(homepage, /Embed the TNGO player into your own website/);
-  assert.match(homepage, /No tiers\. No artificial milestones\. No pay-to-reach gates\./);
-  assert.match(homepage, /Your channel is yours\./);
-  assert.match(homepage, /WHY BRANDS JOIN/);
-  assert.match(homepage, /ILLUSTRATIVE OPEN SCORECARD/);
+  assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
+  assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
+  assert.doesNotMatch(homepage, /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/);
   assert.match(styles, /\.playerSection/);
   assert.match(styles, /\.brandBenefits/);
-  assert.match(homepage, /TNGO ORIGIN/);
-  assert.match(homepage, /Our exclusive TNGO produced original programming\. More information coming soon\./);
-  assert.match(homepage, /Trailers coming soon/);
-  assert.match(player, /poster = "\/tngo-logo\.png"/);
+  assert.doesNotMatch(homepage, /coming soon|in development|IN PREPARATION/i);
+  assert.match(player, /poster = "\/branding\/tngo-white\.png"/);
   assert.match(player, /poster=\{poster\}/);
   assert.match(player, /homePlayerPosterArtwork/);
   assert.match(player, /source && artwork/);
-  assert.match(homepage, /artwork="\/hardy\/carbon-hunter-hero\.webp"/);
-  assert.match(homepage, /captions="\/hardy\/carbon-hunter\.vtt"/);
   assert.match(player, /homePlayerPlayCue/);
   assert.match(player, /role="group" aria-label="TNGO player controls"/);
   assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
-  assert.match(homepage, /While traditional media frown on your freedom/);
-  assert.match(homepage, /hell bent on keeping citizens across the world responsibly armed and ready/);
-  const sportsPosition = homepage.indexOf('id="shooting-sports"');
-  const huntingPosition = homepage.indexOf('id="hunting-the-world"');
-  assert.ok(sportsPosition > -1 && huntingPosition > sportsPosition, "Hunting the World must immediately follow Shooting Sports");
-  assert.match(homepage.slice(sportsPosition, huntingPosition), /Expert voices/);
-  assert.doesNotMatch(homepage.slice(sportsPosition, huntingPosition), /Outdoor life/);
-  assert.match(homepage, /A dedicated channel exploring the world of hunting, including magazine shows, real live hunts, original programming, advice and everything in between\./);
-  for (const slot of ["home_after_origin", "home_after_hunting", "home_before_events"]) {
-    assert.match(homepage, new RegExp(`slot="${slot}"`));
-  }
+  // Home v3.1 (thread 1) supersedes the v11 single-film frame: the featured film leads Stories, Features follow the owner order.
+  assert.match(homepage, /<EditorialHeader active="Home"/);
+  assert.doesNotMatch(homepage, /<CardWheel /);
+  assert.doesNotMatch(homepage, /carbon-hunter|HomepagePartnerSlot/);
+  assert.match(homepage, /visibleHomeMedia/);
+  assert.match(homepage, /<HomeNewsSection /);
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);
   assert.match(placements, /1_000/);
@@ -232,16 +206,15 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 4);
   assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 4);
   assert.doesNotMatch(manufacturerConfig, /(?:Rifles|Firearms|Stocks)\u2019s official channel/);
-  assert.match(apiContract, /https:\/\/tngotv\.com\/api/);
-  assert.doesNotMatch(apiContract, /tngo\.tv/);
+  assert.match(apiContract, /https:\/\/tngo\.tv\/api/);
 });
 
 test("all four brand suites inherit the same responsive primary navigation", async () => {
   const [siteHeader, manufacturerLayout, genericPage, hardyPage, globals, styles, genericStyles, hardyStyles, libraryStyles] = await Promise.all([
     read("../app/site-header.tsx"),
     read("../app/manufacturers/layout.tsx"),
-    read("../app/manufacturers/[slug]/page.tsx"),
-    read("../app/manufacturers/hardy-rifles/page.tsx"),
+    read("../app/brands/[slug]/page.tsx"),
+    read("../app/brands/[slug]/page.tsx"),
     read("../app/globals.css"),
     read("../app/v11.css"),
     read("../app/manufacturers/[slug]/official-channel.css"),
@@ -249,17 +222,19 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     read("../app/manufacturers/official-media-library.css"),
   ]);
 
-  for (const target of ["watch", "creators", "shooting-sports", "events"]) {
-    assert.ok(siteHeader.includes(`destination("${target}")`), `${target} must use the route-safe destination helper`);
+  assert.match(siteHeader, /href="\/watch"/);
+  for (const target of ["creators", "shooting-sports"]) {
+    assert.ok(siteHeader.includes(`href="/${target}"`), `${target} must have a dedicated public destination`);
   }
+  assert.ok(siteHeader.includes('destination("events")'));
   assert.match(siteHeader, /home \? "" : "\/"/);
-  assert.match(siteHeader, /const brandsDestination = home \? "#brands" : "\/manufacturers"/);
-  assert.match(siteHeader, /href=\{brandsDestination\}>Brands/);
+  assert.match(siteHeader, /const brandsDestination = "\/brands"/);
+  assert.match(siteHeader, /href=\{brandsDestination\}[^>]*>Brands/);
   assert.match(manufacturerLayout, /<SiteHeader \/>/);
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
-  assert.match(genericPage, /recipients=\{channel\.contact\.recipients\.map/);
-  assert.match(hardyPage, /recipients=\{hardyChannel\.contact\.recipients\.map/);
+  assert.doesNotMatch(genericPage, /contact\.recipients/);
+  assert.match(hardyPage, /<BrandPage channel=\{channel\}/);
   assert.doesNotMatch(genericPage, /officialTopbar|Official channel navigation/);
   assert.doesNotMatch(hardyPage, /hardyTopbar|Hardy official channel navigation/);
   assert.doesNotMatch(`${genericStyles}\n${hardyStyles}`, /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/);
@@ -270,7 +245,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(globals, /min-height:44px/);
   assert.match(libraryStyles, /\.officialFilmSectionHead[\s\S]*?position:\s*static/);
   assert.match(libraryStyles, /\.officialPlayerHead[\s\S]*?position:\s*static/);
-  assert.match(hardyPage, /Contact Hardy/);
+  assert.match(genericPage, /<BrandPage /);
   assert.match(hardyStyles, /grid-template-columns:repeat\(4,1fr\)/);
 });
 
@@ -334,7 +309,7 @@ test("source imports stay private while approved brand libraries are public and 
     read("../app/manufacturers/official-media-library.css"),
     read("../app/manufacturers/brand-contact-form.tsx"),
     read("../lib/domain/manufacturer-channels.ts"),
-    read("../app/page.tsx"),
+    Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
   ]);
   const manifest = JSON.parse(manifestText);
 
@@ -391,7 +366,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(sourceRoute, /SOURCE_ROUTE_RETIRED/);
   assert.match(sourceRoute, /\n\s*410,/);
   assert.doesNotMatch(sourceRoute, /drive\.google\.com|Location|redirect/);
-  assert.match(library, /Films worth watching\. Stories worth keeping\./);
+  assert.match(library, />Videos<\/h2>/);
   assert.match(library, /Brand-supplied channel artwork/);
   assert.doesNotMatch(library, /Owner provenance note|source records|private R2 hashing|syndicated automatically/);
   assert.doesNotMatch(library, /The master remains safely archived/);
@@ -401,25 +376,25 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(library, /officialPlayCue/);
   assert.match(library, /officialPlayerControls/);
   assert.doesNotMatch(library, /officialMediaType|>Photo<|>PHOTO|\.toUpperCase\(\)\} VIDEO/);
-  assert.match(library, /Coming soon/);
+  assert.match(library, /Processing/);
   assert.match(library, /officialMediaVisualPending/);
   assert.match(library, /if \(!isPlaybackReady\(item\)\) return/);
   assert.match(library, /onError=/);
   assert.doesNotMatch(library, /Private archive intake pending/);
   assert.match(library, /<video/);
   assert.doesNotMatch(library, /<video[\s\S]{0,500}\n\s+controls(?:\s|>)/);
-  assert.doesNotMatch(library, /sourceUrl|target="_blank"|Open official source/);
+  assert.doesNotMatch(library, /sourceUrl|Open official source/);
+  // Full-size photographs may open separately; imported source URLs stay private.
+  const newTabLinks = [...library.matchAll(/<a\b[^>]*\btarget="_blank"[^>]*>/g)];
+  assert.equal(newTabLinks.length, 1);
+  assert.match(newTabLinks[0][0], /href=\{item\.localPreviewPath!\}/);
+  assert.match(newTabLinks[0][0], /rel="noopener noreferrer"/);
   assert.match(libraryStyles, /\.officialPlayCue i[\s\S]*?height:\s*25px/);
   assert.match(libraryStyles, /\.officialPendingCue i[\s\S]*?height:\s*25px/);
   assert.match(libraryStyles, /\.officialPlayerError/);
   assert.match(libraryStyles, /\.officialPlayerControls[\s\S]*?bottom:\s*0/);
   assert.doesNotMatch(library, /officialMediaLogo/);
-  let priorHardySection = -1;
-  for (const section of ["Meet the line up", "How it’s made", "Class Hardy"]) {
-    const position = library.indexOf(`"${section}"`);
-    assert.ok(position > priorHardySection, `${section} must appear in Hardy's requested display order`);
-    priorHardySection = position;
-  }
+  assert.doesNotMatch(library, /showHardyJourney|preferredOrder/);
   assert.match(bootstrap, /INSERT INTO official_channel_media_presentation/);
   assert.match(bootstrap, /INSERT INTO official_channel_media_playback/);
   assert.match(bootstrap, /ON CONFLICT\(media_id\) DO UPDATE/);
@@ -432,7 +407,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(contactForm, /name="enquiryRoute"/);
   assert.match(contactForm, /name="consentConfirmed"/);
   assert.match(contactForm, /aria-live="polite"/);
-  assert.match(contactForm, /TNGO does not publish your message or add you to a marketing list/);
+  assert.match(contactForm, /Allow TNGO to store this enquiry and pass it to/);
   assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
 });
 

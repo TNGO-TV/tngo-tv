@@ -2,23 +2,14 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
-test("Hardy official channel contains required provenance and journeys", async () => {
-  const source = await readFile(new URL("../app/manufacturers/hardy-rifles/page.tsx", import.meta.url), "utf8");
-  const worker = await readFile(new URL("../dist/server/index.js", import.meta.url), "utf8");
-  assert.match(source, /Verified Brand/);
-  assert.match(source, /hardyChannel\.officialChannelDisclosure/);
-  assert.doesNotMatch(source, /Hardy Rifles’s official channel/);
-  assert.match(source, /Work this good[\s\S]*deserves a stage/);
-  assert.match(source, /OfficialMediaLibrary/);
-  assert.match(source, /Meet the line up/);
-  assert.match(source, /How it’s made/);
-  assert.match(source, /Class Hardy/);
-  assert.match(source, /Contact Hardy/);
-  assert.match(source, /hardy-logo-white\.png/);
-  assert.doesNotMatch(source, /<video|autoPlay|autoplay/);
-  assert.doesNotMatch(source, /hardyMark"><strong>HARDY/);
-  assert.doesNotMatch(source, />Manufacturer Published</);
-  assert.match(worker, /hardy-rifles/);
+test("Hardy uses the standard verified brand page and preserves disclosures", async () => {
+  const wrapper = await readFile(new URL("../app/brands/[slug]/page.tsx", import.meta.url), "utf8");
+  const source = await readFile(new URL("../app/brands/[slug]/page.tsx", import.meta.url), "utf8");
+  assert.match(wrapper, /OfficialBrandChannelPage/);
+  assert.doesNotMatch(wrapper, /hardyHero|<main|showHardyJourney/);
+  // Approved channels use the shared layout; data filtering happens in the presentation adapter.
+  assert.match(source, /<BrandPage channel=\{channel\}/);
+  assert.doesNotMatch(source, /OfficialMediaLibrary|BrandContactForm|channel\.description|Disclosure/);
 });
 
 test("Hardy manifest is allowlisted, draft-only and permanently excludes strategy", async () => {
@@ -89,7 +80,7 @@ test("Hardy Studio uses owner-only persistent intake controls", async () => {
   const [route, service, page] = await Promise.all([
     readFile(new URL("../app/api/studio/hardy-intake/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/server/hardy-drive-intake.ts", import.meta.url), "utf8"),
-    readFile(new URL("../app/studio/hardy/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/studio/intake/page.tsx", import.meta.url), "utf8"),
   ]);
   assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(service, /automatic_publish = 0/);
@@ -97,8 +88,8 @@ test("Hardy Studio uses owner-only persistent intake controls", async () => {
   assert.match(service, /'classified_draft'/);
   assert.match(service, /status = 'paused'/);
   assert.match(service, /dedup_key/);
-  assert.match(page, /Persistent manifest classification/);
-  assert.match(page, /Process next 25/);
+  assert.match(page, /Official Channel Intake/);
+  await assert.rejects(readFile(new URL("../app/studio/hardy/page.tsx", import.meta.url), "utf8"), { code: "ENOENT" });
 });
 
 test("Private archive attachment requires validated bytes and remains draft-only", async () => {

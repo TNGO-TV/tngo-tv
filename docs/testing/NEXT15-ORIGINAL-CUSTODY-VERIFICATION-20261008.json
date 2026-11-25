@@ -1,0 +1,142 @@
+{
+  "format": "tngo-next15-original-custody-verification-v1",
+  "recorded_at": "2026-10-08T08:20:41.808808+00:00",
+  "base_commit": "5b2c3dc9fcf13fb4f8cb9e86ae96a1fd8b62ab6a",
+  "execution": "Isolated VPS fixtures only; actual preserved read-only owner exporter, migrated SQLite, Miniflare R2, Python capture and GPG encryption/decryption. Loopback HTTP only.",
+  "source_hashes": {
+    "scripts/capture-owner-recovery.py": "174154a20b8d9988f73695098fc0e19d18fb6eae52c05fbb888c4cd1dc672dd6",
+    "tests/original-custody-recovery.test.mjs": "712c2e1d40d880275d3732de8f855ea00357f2f1f7d169ef00f1ab63ccfc9ce2"
+  },
+  "checks": [
+    {
+      "check": "original-custody-python",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "-c",
+        "import ast;from pathlib import Path;ast.parse(Path(\"scripts/capture-owner-recovery.py\").read_text())"
+      ]
+    },
+    {
+      "check": "original-custody-regression",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "--test",
+        "tests/original-custody-recovery.test.mjs",
+        "tests/owner-backup.test.mjs",
+        "tests/media-originals.integration.test.mjs",
+        "tests/media-recovery.integration.test.mjs",
+        "tests/media-recovery-health.test.mjs",
+        "tests/broadcast-studio.test.mjs",
+        "tests/broadcast-routes.integration.test.mjs"
+      ]
+    },
+    {
+      "check": "original-custody-lint",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "node_modules/eslint/bin/eslint.js",
+        ".",
+        "--ignore-pattern",
+        "dist",
+        "--ignore-pattern",
+        ".next",
+        "--ignore-pattern",
+        ".sites-runtime",
+        "--ignore-pattern",
+        ".wrangler"
+      ]
+    }
+  ],
+  "tests": {
+    "total": 73,
+    "passed": 73,
+    "failed": 0,
+    "skipped": 0
+  },
+  "canonical_lint": {
+    "errors": 0,
+    "warnings": 64,
+    "warnings_are_preexisting": true
+  },
+  "custody_fixture": {
+    "originals": 1,
+    "bytes": 8388631,
+    "parts": 2,
+    "part_size": 8388608,
+    "checksum_algorithm": "sha256_part_manifest_v1",
+    "full_file_sha256_separate": true,
+    "immutable_receipt_fields": [
+      "original_id",
+      "organization_id",
+      "scope_kind",
+      "scope_id",
+      "actor",
+      "storage_key",
+      "object_etag",
+      "byte_size",
+      "filename",
+      "mime_type",
+      "checksum",
+      "verified_at",
+      "provenance"
+    ],
+    "adversarial_receipt_object_and_byte_cases": 22,
+    "misleading_provider_or_actor_bindings_remain_gaps": 3,
+    "actual_capture_failures": [
+      "missing_original",
+      "cross_tenant_object_metadata",
+      "object_replaced_during_conditional_read"
+    ],
+    "encrypted_restore_rehashes_original_parts": true,
+    "failing_captures_produce_no_success_receipt_or_encrypted_archive": true,
+    "historical_provider_only_or_wrongly_linked_assets_reported": true,
+    "uncaptured_live_broadcasts_reported": true
+  },
+  "logs": [
+    {
+      "path": "docs/testing/evidence/NEXT15-ORIGINAL-CUSTODY-20261008/python.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-ORIGINAL-CUSTODY-20261008/regression.log",
+      "sha256": "496fe9d27513b4c6e67f4f947cddec47b2611e2d164e7f56affdcf7aed284531"
+    },
+    {
+      "path": "docs/testing/evidence/NEXT15-ORIGINAL-CUSTODY-20261008/lint.log",
+      "sha256": "382c37973797bb3c5d4e55b1b6595cab272a48ff1338ea3c3faa8854afa5e36c"
+    }
+  ],
+  "task14_closed_in_this_increment": [
+    "Backup verification includes every immutable original receipt rather than only older media_assets storage keys.",
+    "Exact captured object metadata, tenant, scope, uploader, bytes, ETag and immutable part manifest are checked before sealing.",
+    "Decrypted captured originals are independently rehashed and matched to the restored database.",
+    "Missing, changed, corrupt and cross-tenant evidence fails closed with bounded error codes.",
+    "Historical source and independent live-capture gaps remain explicit in recovery evidence."
+  ],
+  "remaining_not_executed": [
+    "Actual provider acceptance or re-ingest from retained source.",
+    "Recovery of already missing legacy originals.",
+    "Independent original capture for live encoder broadcasts.",
+    "Second-cloud media replication and verified restore transport.",
+    "Measured North America and early Asia acceptance matrix.",
+    "Owner-selected provider/runtime/tariff activation."
+  ],
+  "task15_contracts_only": [
+    "Cloudflare Stream/R2",
+    "Mux",
+    "Bunny",
+    "AWS"
+  ],
+  "production_changes": false,
+  "real_media_capture": false,
+  "provider_uploads": false,
+  "new_credentials": false,
+  "new_accounts": false,
+  "migration_changes": false,
+  "full_task14_complete": false,
+  "full_task15_complete": false,
+  "log_normalization": "Trailing blank lines removed for repository whitespace checks; substantive output unchanged."
+}

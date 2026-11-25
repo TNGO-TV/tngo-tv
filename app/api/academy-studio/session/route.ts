@@ -35,8 +35,11 @@ type CourseRow = {
   outcomesJson: string;
   audience: string;
   prerequisites: string;
+  essentials: string;
+  recommendedTools: string;
   level: string;
   accessModel: string;
+  paywallEnabled: number;
   priceMinor: number;
   currency: string;
   durationSeconds: number;
@@ -207,7 +210,7 @@ export async function GET(request: Request) {
         FROM channels
         WHERE organization_id = 'org_tngo'
           AND channel_type = 'platform'
-          AND slug IN ('academy', 'firearms-101')
+          AND slug IN ('firearms-101', 'skills-and-training', 'gunsmith', 'sport-shooting', 'advanced-skills')
           AND publishing_status = 'active'
         ORDER BY CASE slug WHEN 'academy' THEN 0 ELSE 1 END, name ASC
       `)
@@ -229,9 +232,9 @@ export async function GET(request: Request) {
                course.description,
                course.outcomes_json AS outcomesJson,
                course.audience,
-               course.prerequisites,
+               course.prerequisites, course.essentials, course.recommended_tools AS recommendedTools,
                course.level,
-               course.access_model AS accessModel,
+               course.access_model AS accessModel, course.paywall_enabled AS paywallEnabled,
                course.price_minor AS priceMinor,
                course.currency,
                course.duration_seconds AS durationSeconds,
@@ -429,8 +432,10 @@ export async function GET(request: Request) {
       outcomes: parseOutcomes(row.outcomesJson),
       audience: row.audience,
       prerequisites: row.prerequisites,
+          essentials: row.essentials, recommendedTools: row.recommendedTools,
       level: row.level,
       accessModel: row.accessModel === "paid" ? ("paid" as const) : ("free" as const),
+      paywallEnabled: Boolean(row.paywallEnabled),
       priceMinor: row.accessModel === "paid" ? row.priceMinor : null,
       currency: row.accessModel === "paid" ? row.currency : null,
       estimatedDurationMinutes:

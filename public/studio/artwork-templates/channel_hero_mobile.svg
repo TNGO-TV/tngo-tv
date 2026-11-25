@@ -1,10 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
-  <rect width="1080" height="1920" fill="#111612"/>
-  <rect x="1" y="1" width="1078" height="1918" fill="none" stroke="#f04a32" stroke-width="3"/>
-  <rect x="108" y="288" width="864" height="1344" fill="none" stroke="#d8ff55" stroke-width="6" stroke-dasharray="28 18"/>
-  <rect x="108" y="1320" width="864" height="312" fill="#080b09" opacity="0.32"/>
-  <text x="54" y="90" fill="#f5f3ec" font-family="Arial, sans-serif" font-size="30" font-weight="700">MOBILE CHANNEL HERO • 1080 × 1920</text>
-  <text x="540" y="940" fill="#d8ff55" font-family="Arial, sans-serif" font-size="34" font-weight="700" text-anchor="middle">864 × 1344 SAFE ZONE</text>
-  <text x="540" y="1510" fill="#c9d0c9" font-family="Arial, sans-serif" font-size="24" text-anchor="middle">Keep lower area calm for channel copy</text>
-  <text x="540" y="1838" fill="#aeb6af" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">Remove template before export • No baked interface labels or badges</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" role="img" aria-labelledby="template-title template-description">
+  <title id="template-title">Mobile brand banner upload and display crop</title>
+  <desc id="template-description">Upload canvas: 1080 by 1920 pixels. The unchanged 864 by 1344 composition guide is not a guarantee of visible content. At viewport widths of 600 CSS pixels or below, the public banner uses a centred 4:3 cover crop: the central 1080 by 810 pixels of this portrait upload. The top and bottom are cropped. Channel identity appears below the photograph. Review the actual page before publication. Remove this entire template layer before export.</desc>
+  <rect width="1080" height="1920" fill="#0B0D0C"/>
+  <rect x="0" y="555" width="1080" height="810" fill="#1E221F"/>
+  <rect id="composition-guide" x="108" y="288" width="864" height="1344" fill="none" stroke="#A5ADA5" stroke-width="6" stroke-dasharray="28 18"/>
+  <rect id="display-crop-mobile" data-ratio="4/3" x="0" y="555" width="1080" height="810" fill="none" stroke="#C5DA20" stroke-width="8"/>
+  <rect x="1" y="1" width="1078" height="1918" fill="none" stroke="#303630" stroke-width="3"/>
+  <text x="54" y="90" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700">MOBILE BANNER UPLOAD • 1080 × 1920</text>
+  <text x="540" y="150" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="26" text-anchor="middle">Portrait file • public display is a centred 4:3 crop</text>
+  <text x="540" y="368" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="28" text-anchor="middle">864 × 1344 COMPOSITION GUIDE</text>
+  <text x="540" y="420" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="25" text-anchor="middle">The dashed outline is not a display safe area.</text>
+  <text x="540" y="760" fill="#C5DA20" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle">PUBLIC BANNER • 4:3</text>
+  <text x="540" y="824" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="32" text-anchor="middle">1080 × 810 PX VISIBLE SOURCE AREA</text>
+  <text x="540" y="1010" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="28" text-anchor="middle">Keep the main subject near the centre.</text>
+  <text x="540" y="1064" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="26" text-anchor="middle">Review the actual mobile page before publication.</text>
+  <text x="540" y="1468" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="28" text-anchor="middle">The top and bottom of this upload are cropped.</text>
+  <text x="540" y="1524" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="25" text-anchor="middle">The logo, brand name and links sit below the image.</text>
+  <text x="540" y="1700" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="27" text-anchor="middle">Upload the full 1080 × 1920 canvas</text>
+  <text x="540" y="1750" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="25" text-anchor="middle">JPG, WebP or PNG • Up to 8 MiB</text>
+  <text x="540" y="1830" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="24" text-anchor="middle">Remove this entire template layer before export.</text>
+  <text x="540" y="1876" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="24" text-anchor="middle">No baked text, logos, icons or badges.</text>
 </svg>

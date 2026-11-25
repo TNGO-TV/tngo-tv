@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-10-27T23:07:46.618Z",
+  "scope": "read-only public HTTP probes; source release and authenticated journeys not verified",
+  "pages": [
+    {
+      "route": "/shop",
+      "status": 404,
+      "location": null,
+      "title": null,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+      "sourceVerified": false
+    },
+    {
+      "route": "/shop/product",
+      "status": 404,
+      "location": null,
+      "title": null,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+      "sourceVerified": false
+    },
+    {
+      "route": "/shop/cart",
+      "status": 404,
+      "location": null,
+      "title": null,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+      "sourceVerified": false
+    },
+    {
+      "route": "/shop/orders",
+      "status": 404,
+      "location": null,
+      "title": null,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+      "sourceVerified": false
+    },
+    {
+      "route": "/shop/orders/order",
+      "status": 404,
+      "location": null,
+      "title": null,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+      "sourceVerified": false
+    },
+    {
+      "route": "/studio/merchandise",
+      "status": 404,
+      "location": null,
+      "title": null,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+      "sourceVerified": false
+    },
+    {
+      "route": "/account/orders",
+      "status": 404,
+      "location": null,
+      "title": null,
+      "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+      "sourceVerified": false
+    }
+  ]
+}

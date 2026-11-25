@@ -1,10 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440">
-  <rect width="2560" height="1440" fill="#111612"/>
-  <rect x="1" y="1" width="2558" height="1438" fill="none" stroke="#f04a32" stroke-width="3"/>
-  <rect x="128" y="144" width="2304" height="1152" fill="none" stroke="#d8ff55" stroke-width="8" stroke-dasharray="34 22"/>
-  <rect x="128" y="144" width="1080" height="1152" fill="#080b09" opacity="0.3"/>
-  <text x="128" y="98" fill="#f5f3ec" font-family="Arial, sans-serif" font-size="38" font-weight="700">DESKTOP CHANNEL HERO • 2560 × 1440</text>
-  <text x="1280" y="735" fill="#d8ff55" font-family="Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle">2304 × 1152 SAFE ZONE</text>
-  <text x="668" y="1245" fill="#c9d0c9" font-family="Arial, sans-serif" font-size="26" text-anchor="middle">Keep this side calm for TNGO-rendered channel copy</text>
-  <text x="1280" y="1380" fill="#aeb6af" font-family="Arial, sans-serif" font-size="28" text-anchor="middle">Remove this template layer before export • Do not bake interface icons, labels or badges into the image</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440" role="img" aria-labelledby="template-title template-description">
+  <title id="template-title">Desktop brand banner upload and display crops</title>
+  <desc id="template-description">Upload canvas: 2560 by 1440 pixels. The unchanged 2304 by 1152 composition guide is not a guarantee of visible content. With a centred cover crop, desktop viewports above 900 CSS pixels show a 24:7 frame; widths above 600 through 900 show 16:7. If no mobile file is available, widths of 600 or below use a 4:3 crop of this file. Channel identity appears below the photograph. Review each actual page before publication. Remove this entire template layer before export.</desc>
+  <rect width="2560" height="1440" fill="#0B0D0C"/>
+  <rect x="0" y="346.666667" width="2560" height="746.666667" fill="#1E221F"/>
+  <rect id="composition-guide" x="128" y="144" width="2304" height="1152" fill="none" stroke="#A5ADA5" stroke-width="6" stroke-dasharray="34 22"/>
+  <rect id="display-crop-tablet" data-ratio="16/7" x="0" y="160" width="2560" height="1120" fill="none" stroke="#F4F5EF" stroke-width="6" stroke-dasharray="42 16"/>
+  <rect id="display-crop-mobile-fallback" data-ratio="4/3" x="320" y="0" width="1920" height="1440" fill="none" stroke="#A5ADA5" stroke-width="6" stroke-dasharray="8 14"/>
+  <rect id="display-crop-desktop" data-ratio="24/7" x="0" y="346.666667" width="2560" height="746.666667" fill="none" stroke="#C5DA20" stroke-width="10"/>
+  <rect x="1" y="1" width="2558" height="1438" fill="none" stroke="#303630" stroke-width="3"/>
+  <text x="128" y="92" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="700">DESKTOP BANNER UPLOAD • 2560 × 1440</text>
+  <text x="1280" y="560" fill="#C5DA20" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle">24:7 DESKTOP • CENTRED 2560 × 746.67 PX CROP</text>
+  <text x="1280" y="638" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="32" text-anchor="middle">16:7 TABLET • CENTRED 2560 × 1120 PX CROP</text>
+  <text x="1280" y="710" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="32" text-anchor="middle">4:3 MOBILE FALLBACK • CENTRED 1920 × 1440 PX CROP</text>
+  <text x="1280" y="804" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="30" text-anchor="middle">2304 × 1152 COMPOSITION GUIDE • NOT A DISPLAY SAFE AREA</text>
+  <text x="1280" y="928" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="30" text-anchor="middle">Keep the main subject central. Review desktop, tablet and mobile crops.</text>
+  <text x="1280" y="986" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="28" text-anchor="middle">The logo, brand name and links sit below the photograph.</text>
+  <text x="1280" y="1194" fill="#F4F5EF" font-family="Inter, Arial, sans-serif" font-size="28" text-anchor="middle">Upload the full 2560 × 1440 canvas • JPG, WebP or PNG • Up to 10 MiB</text>
+  <text x="1280" y="1250" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="26" text-anchor="middle">The portrait mobile file is used at mobile widths when available.</text>
+  <text x="1280" y="1380" fill="#A5ADA5" font-family="Inter, Arial, sans-serif" font-size="28" text-anchor="middle">Remove this entire template layer before export • No baked text, logos, icons or badges</text>
 </svg>

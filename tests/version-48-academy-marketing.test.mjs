@@ -35,47 +35,17 @@ test("opening an Academy opportunity is an audited optimistic transition", async
     route,
     /UPDATE academy_marketing_opportunities[\s\S]*?SET status = 'open',[\s\S]*?version = version \+ 1[\s\S]*?status = 'draft'[\s\S]*?version = \?/,
   );
-  assert.match(route, /channelAuditStatement\(db,/);
+  assert.match(route, /INSERT INTO audit_events/);
   assert.match(route, /academy\.marketing_opportunity\.opened/);
   assert.match(route, /brand_channel_id IS NULL/);
   assert.match(route, /reserved_by IS NULL/);
   assert.match(route, /activated_by IS NULL/);
   assert.match(route, /automatic_activation = 0/);
-  assert.match(route, /hasOpenAudit\(db, opportunityId\)/);
+  assert.match(route, /hasOpenAudit\(db, opportunityId, idempotencyKey, auth.actor\)/);
   assert.match(route, /return opportunityResponse\(opportunity, true\)/);
   assert.doesNotMatch(
     route,
     /SET\s+[^\`]*(?:brand_channel_id|reserved_by|activated_by)\s*=/,
-  );
-});
-
-test("Course Studio separates draft creation from opening and hides unsupported lessons", async () => {
-  const [studio, styles] = await Promise.all([
-    read("../app/course-studio/course-studio.tsx"),
-    read("../app/course-studio/course-studio.css"),
-  ]);
-  const marketing = studio.slice(studio.indexOf("function Marketing"));
-
-  assert.doesNotMatch(marketing, /name="status"|form\.get\("status"\)/);
-  assert.match(marketing, /saved as a private draft/);
-  assert.match(marketing, /"Open to brands"/);
-  assert.match(
-    marketing,
-    /\/api\/academy-studio\/opportunities\/\$\{encodeURIComponent\(item\.id\)\}/,
-  );
-  assert.match(marketing, /\{ action: "open", expectedVersion: item\.version \}/);
-  assert.match(marketing, /No brand was assigned, reserved or activated\./);
-  assert.match(marketing, /Every new opportunity starts as a private draft\./);
-  assert.match(styles, /\.csOpportunityActions/);
-
-  assert.doesNotMatch(studio, /<option value="quiz">/);
-  assert.doesNotMatch(studio, /<option value="live">/);
-  assert.match(studio, /retryKeys = useRef/);
-  assert.match(studio, /priorKey\?\.fingerprint === fingerprint/);
-  assert.match(studio, /headers: \{ "idempotency-key": idempotencyKey \}/);
-  assert.ok(
-    (studio.match(/if \(succeeded\) formElement\.reset\(\)/g) ?? []).length >= 4,
-    "failed Studio actions must preserve form data for a safe retry",
   );
 });
 

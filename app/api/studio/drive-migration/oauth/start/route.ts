@@ -12,7 +12,7 @@ import {
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
-const redirectUri = "https://tngotv.com/api/studio/drive-migration/oauth/callback";
+const redirectUri = "https://tngo.tv/api/studio/drive-migration/oauth/callback";
 
 export async function POST(request: Request) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });

@@ -1,0 +1,31 @@
+@font-face{font-family:"Plus Jakarta Sans";src:url('/fonts/PlusJakartaSans-Variable.woff2') format('woff2');font-weight:200 800;font-display:swap}
+:root{--shop-light-page:#F5F6F1;--shop-light-deep:#FFFFFF;--shop-light-raised:#ECEEE7;--shop-light-border:#D8DCD2;--shop-light-text:#0B0D0C;--shop-light-muted:#4B534C;--accent:#C5DA20;--body:"Plus Jakarta Sans",Arial,sans-serif}
+html,body{margin:0;background:var(--shop-light-page);color:var(--shop-light-text);font-family:var(--body)}
+body,input,select,textarea,button,.h5p-editor,.h5peditor,.h5p-content,.h5p-question{font-family:var(--body)!important}
+*,*::before,*::after{box-sizing:border-box}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+a{color:var(--shop-light-text)}
+input,textarea,select,.h5peditor-fieldset{border-color:var(--shop-light-border)!important;border-radius:8px;background:var(--shop-light-deep);color:var(--shop-light-text)}
+button,.h5p-joubelui-button{border:1px solid var(--shop-light-border);border-radius:8px;background:var(--accent);color:var(--shop-light-text);padding:12px 20px;box-shadow:none;text-shadow:none}
+:focus-visible{outline:2px solid var(--shop-light-text);outline-offset:3px}
+.h5p-actions,.h5p-logo,.h5peditor-hub,.h5peditor-copyright-button,.h5peditor-metadata-button,.h5p-embed,.h5p-export,.h5p-copyrights,.h5peditor-iframe .h5p-logo{display:none!important}
+.h5peditor-form,.h5peditor-form fieldset,.h5p-content{background:var(--shop-light-page);color:var(--shop-light-text);border-color:var(--shop-light-border)}
+.h5peditor-form .h5peditor-fieldset-importance-high>.h5peditor-legend{background:var(--shop-light-raised);color:var(--shop-light-text)}
+.tngo-toolbar{display:flex;flex-wrap:wrap;gap:12px;padding:20px;border-top:1px solid var(--shop-light-border)}
+#lesson-editor{min-height:440px}#lesson-status{flex-basis:100%;margin:0;color:var(--shop-light-muted)}
+@media(max-width:700px){.tngo-toolbar{padding:16px}.tngo-toolbar button{width:100%}}
+/* Functional vendor layout remains intact; TNGO supplies its visual tokens. */
+.h5peditor-form *,.h5peditor *,.h5p-content *{font-family:var(--body)!important}
+.h5peditor-form,.h5peditor-form>.h5peditor-library{background:var(--shop-light-page)!important;color:var(--shop-light-text)!important}
+.h5peditor-form input,.h5peditor-form textarea,.h5peditor-form select{box-shadow:none!important;border:1px solid var(--shop-light-border)!important;background:var(--shop-light-deep)!important;color:var(--shop-light-text)!important}
+.h5peditor-form button,.h5peditor-form .h5peditor-button,.h5p-content .h5p-joubelui-button{background:var(--accent)!important;color:var(--shop-light-text)!important;border-color:var(--shop-light-border)!important;box-shadow:none!important;text-shadow:none!important}
+.h5p-course-presentation .h5p-progressbar .h5p-progressbar-part,.h5p-course-presentation .h5p-progressbar .h5p-progressbar-part-show,.h5p-coursepresentation-editor .h5p-progressbar{background:var(--accent)!important;background-image:none!important}
+.h5peditor-form .h5peditor-legend,.h5peditor-form .h5peditor-label{color:var(--shop-light-text)!important;background-color:var(--shop-light-raised)!important}
+.h5p-copyright-button,.h5peditor-copy-button,.h5peditor-paste-button{display:none!important}
+.h5peditor-form a.h5peditor-button,.h5peditor-form a.h5peditor-button:visited,.h5peditor-form .h5peditor-tab-li a{color:var(--shop-light-text)!important;background:var(--shop-light-raised)!important;border-color:var(--shop-light-border)!important;text-shadow:none!important;box-shadow:none!important}
+.h5peditor-form .h5peditor-tab-li.current a,.h5peditor-form .h5peditor-tab-li.active a{background:var(--accent)!important}
+.h5peditor-form .h5peditor-label-wrapper,.h5peditor-form .h5peditor-group{color:var(--shop-light-text);border-color:var(--shop-light-border)!important}
+.tngo-toolbar button,#lesson-status+button,#lesson>button,main+button{font-size:15px;font-weight:700;border-radius:999px}
+.tngo-video-source{padding:16px;background:var(--shop-light-raised);border:1px solid var(--shop-light-border);border-radius:8px}
+/* Closed vendor panels otherwise extend the iframe's horizontal scroll area. */
+.form-manager-hidden,.h5p-settings-wrapper.hidden{display:none!important}

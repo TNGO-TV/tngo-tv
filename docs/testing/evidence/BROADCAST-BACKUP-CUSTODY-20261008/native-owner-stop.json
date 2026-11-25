@@ -1,0 +1,80 @@
+{
+  "backupCustody": {
+    "format": "tngo-original-custody-v1",
+    "checked_at": "2026-10-08T19:19:45.464772+00:00",
+    "broadcast_verified_sessions": 1,
+    "broadcast_verified_bytes": 14011,
+    "broadcast_receipts": [
+      {
+        "session_id": "2d828125-b2a8-4d3d-ab98-b27e553c1ebd",
+        "event_id": "broadcast_capture_fixture",
+        "organization_id": "org_tngo",
+        "actor": "capture-owner@fixture.test",
+        "byte_size": 14011,
+        "segments": 1,
+        "restored_file_sha256": "e450fca2e3cffd12904ad95cd32cc46274822802903e579b299d0c5bbf60d779",
+        "receipt_head_sha256": "7a6715e333f57e391620c01f9b617291f340d980efdd51ccb2cec6c01d143939",
+        "source_eof_observed": false,
+        "verification_scope": "committed_prefix_only",
+        "source": "owner_captured_private_objects",
+        "provider_delivery_verified": false,
+        "whole_event_coverage": false
+      }
+    ],
+    "verified_originals": 0,
+    "verified_bytes": 0,
+    "receipts": [],
+    "legacy_verified_originals": 0,
+    "legacy_verified_bytes": 0,
+    "legacy_receipts": [],
+    "pending_originals": 0,
+    "historical_gaps": [],
+    "live_capture_gaps": [
+      {
+        "event_id": "broadcast_capture_fixture",
+        "organization_id": "org_tngo",
+        "status": "stopped",
+        "reason": "whole_event_capture_coverage_unverified"
+      }
+    ],
+    "full_original_coverage": false,
+    "second_cloud_replication_verified": false,
+    "scope": "Offline owner-captured objects verified against the same captured database; not live provider or regional acceptance."
+  },
+  "outboundPendingDispatcher": true,
+  "protectedWorkerRoute": true,
+  "simulatedR2": true,
+  "actualNativeRtmpsFixture": true,
+  "currentDatabaseOwnerRevoked": false,
+  "actualOwnerStopRoute": true,
+  "nativeListenerAndReaderStopped": true,
+  "executorRejected": true,
+  "noSinkWritesAfterRevocation": true,
+  "forwardedAtRevocation": 14011,
+  "recovery": {
+    "sessionId": "2d828125-b2a8-4d3d-ab98-b27e553c1ebd",
+    "eventId": "broadcast_capture_fixture",
+    "version": 9,
+    "status": "interrupted",
+    "eventVersion": 3,
+    "leaseUntil": "2026-10-08T19:20:45.368Z",
+    "receiptIndex": 3,
+    "retainedBytes": 14011,
+    "localSinkAcknowledgedBytes": 14011,
+    "receiptHeadSha256": "7a6715e333f57e391620c01f9b617291f340d980efdd51ccb2cec6c01d143939",
+    "nextSegment": 2,
+    "broadcastCoverage": "unverified",
+    "providerDeliveryVerified": false,
+    "secondCloudCopyVerified": false,
+    "replayed": false,
+    "forwardingAuthorized": false,
+    "completeReceipts": 3,
+    "uncommittedJournalTail": false,
+    "verificationScope": "committed_prefix_only"
+  },
+  "currentOwnerRecoveryOnly": true,
+  "realProviderDelivery": false,
+  "wholeEventCoverage": false,
+  "containerNetwork": "none",
+  "noHostPorts": true
+}

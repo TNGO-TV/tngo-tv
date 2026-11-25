@@ -1,0 +1,70 @@
+{
+  "sourceSha": "d53954725245469610dd42971581c51498fa5c84",
+  "status": "FAILED FIGMA CHECK",
+  "rules": {
+    "geometryGrid": "1/64px; round Figma values, exact actual equality",
+    "pixelThreshold": 0,
+    "includeAA": false
+  },
+  "pages": [
+    {
+      "route": "/activate",
+      "frame": {
+        "file": "OuJqkqHVlyF6IQvoGm5vuC",
+        "node": "355:160",
+        "width": 390
+      },
+      "geometryDifferences": 59,
+      "pixels": 359134,
+      "dimensionsDiffer": true,
+      "expectedSize": [
+        390,
+        870
+      ],
+      "actualSize": [
+        390,
+        1163
+      ]
+    },
+    {
+      "route": "/activate",
+      "frame": {
+        "file": "OuJqkqHVlyF6IQvoGm5vuC",
+        "node": "355:219",
+        "width": 1440
+      },
+      "geometryDifferences": 44,
+      "pixels": 1018651,
+      "dimensionsDiffer": true,
+      "expectedSize": [
+        1440,
+        770
+      ],
+      "actualSize": [
+        1440,
+        1051
+      ]
+    },
+    {
+      "route": "/activate",
+      "frame": {
+        "file": "OuJqkqHVlyF6IQvoGm5vuC",
+        "node": "355:263",
+        "width": 1920
+      },
+      "geometryDifferences": 44,
+      "pixels": 1153531,
+      "dimensionsDiffer": true,
+      "expectedSize": [
+        1920,
+        770
+      ],
+      "actualSize": [
+        1920,
+        1051
+      ]
+    }
+  ],
+  "errors": [],
+  "acceptance": "OPEN: page structures and geometry still differ from the route frames."
+}

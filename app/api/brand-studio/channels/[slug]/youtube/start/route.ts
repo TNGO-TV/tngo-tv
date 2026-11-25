@@ -41,7 +41,7 @@ export async function POST(request: Request, context: RouteContext) {
     const rawState = randomToken(32);
     const stateSha256 = await sha256Hex(rawState);
     const pkce = await createPkcePair();
-    const redirectUri = "https://tngotv.com/api/brand-studio/oauth/youtube/callback";
+    const redirectUri = "https://tngo.tv/api/brand-studio/oauth/youtube/callback";
     const returnTo = `/channel-studio?channel=${encodeURIComponent(slug)}`;
     const authorizationUrl = youtubeAuthorizationUrl({
       state: rawState,

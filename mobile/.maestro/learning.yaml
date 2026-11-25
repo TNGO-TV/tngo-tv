@@ -1,0 +1,42 @@
+appId: tv.tngo.app
+# Requires a real enrolled learner and a valid email code supplied at execution.
+# Requires the shared Academy PR APIs, compatible native authentication and installed APK.
+# The native route exists; real device execution is still unverified. No conditional skips.
+---
+- launchApp
+- tapOn: Account
+- tapOn: Sign in
+- tapOn: Email address
+- inputText: "${TNGO_TEST_EMAIL}"
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Verification code
+    timeout: 20000
+- tapOn: Verification code
+- inputText: "${TNGO_TEST_EMAIL_CODE}"
+- tapOn: Verify
+- extendedWaitUntil:
+    notVisible:
+      id: email-verification-screen
+    timeout: 20000
+- tapOn: Account
+- extendedWaitUntil:
+    visible:
+      id: account-profile
+    timeout: 20000
+- tapOn: My learning
+- extendedWaitUntil:
+    visible:
+      id: my-learning-screen
+    timeout: 20000
+- tapOn: "${TNGO_COURSE_TITLE}"
+- tapOn: "${TNGO_LESSON_TITLE}"
+- extendedWaitUntil:
+    visible:
+      id: lesson-player
+    timeout: 20000
+- tapOn: Play
+- extendedWaitUntil:
+    visible: Pause
+    timeout: 20000
+- takeScreenshot: owned-lesson-playing

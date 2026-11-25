@@ -12,6 +12,12 @@
 
 # testing
 /coverage
+/soak-output/
+/soak-reports/
+/playwright-report/
+/test-results/
+/artifacts/figma-check/
+e2e/customer-journeys/.soak/
 
 # next.js
 /.next/
@@ -29,6 +35,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -40,3 +47,13 @@ next-env.d.ts
 /.sites-runtime/
 /outputs/
 /work/
+
+# Local Cloudflare authentication settings; never commit credentials.
+.dev.vars
+.dev.vars.*
+
+mobile/node_modules/
+mobile/dist/
+mobile/.expo/
+mobile/ios/
+mobile/android/

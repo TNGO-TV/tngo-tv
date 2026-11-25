@@ -1,0 +1,150 @@
+{
+  "source": "dc24d077",
+  "scope": "CSS-only browser harness: read-only existing live DOM with candidate home-approved.css injected. Confirms scoped paint and spacing rules, not compiled or hosted candidate acceptance or full Figma equality.",
+  "results": [
+    {
+      "width": 390,
+      "cards": [
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "16px",
+          "padding": "20px",
+          "gap": "12px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "16px",
+          "padding": "20px",
+          "gap": "12px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "16px",
+          "padding": "20px",
+          "gap": "12px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "cards": [
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "18px",
+          "padding": "24px",
+          "gap": "16px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "18px",
+          "padding": "24px",
+          "gap": "16px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "18px",
+          "padding": "24px",
+          "gap": "16px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "width": 1920,
+      "cards": [
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "18px",
+          "padding": "24px",
+          "gap": "16px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "18px",
+          "padding": "24px",
+          "gap": "16px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "radius": "18px",
+          "padding": "24px",
+          "gap": "16px",
+          "media": {
+            "background": "rgb(226, 229, 221)",
+            "border": "0px",
+            "radius": "14px",
+            "aspect": "4 / 5"
+          },
+          "benefitGap": "8px",
+          "benefitMargin": "0px"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "status": "BLOCKED",
+  "sourceSha": "dc24d077af4cf86e3ec0a1893cb53af3ffe04cf7",
+  "pages": [],
+  "errors": [
+    "FIGMA_TOKEN is required; no visual judgment was made"
+  ]
+}

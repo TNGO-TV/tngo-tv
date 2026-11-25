@@ -1,0 +1,30 @@
+[
+  {
+    "action": "first tab saves changed title",
+    "status": 200,
+    "body": {
+      "id": "slides",
+      "saved": true
+    }
+  },
+  {
+    "action": "stale tab rejects overwrite",
+    "status": 409,
+    "body": {
+      "error": "ACADEMY_H5P_SAVE_CONFLICT",
+      "message": "The saved lesson changed. Refresh before saving."
+    }
+  },
+  {
+    "action": "reload reads the new saved title",
+    "status": "PASS"
+  },
+  {
+    "action": "ownership revoked during edit",
+    "status": 403,
+    "body": {
+      "error": "ACADEMY_STUDIO_ACCESS_REQUIRED",
+      "message": "Course access required."
+    }
+  }
+]

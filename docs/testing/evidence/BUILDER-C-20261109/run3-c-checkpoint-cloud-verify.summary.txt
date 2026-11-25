@@ -1,0 +1,21 @@
+[TNGO] Site identity verified. Runtime: v24.19.0 linux.
+[TNGO] Type-check
+[TNGO] Lint
+[TNGO] Production build
+[TNGO] Tests
+[TNGO] Type-check
+[TNGO] Type-check
+[TNGO] Type-check
+[TNGO] Type-check
+[TNGO] Lint
+[TNGO] Production build
+[TNGO] Tests
+ℹ tests 1869
+ℹ suites 0
+ℹ pass 1869
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 305363.484579
+[TNGO] All checks passed. No deployment or production data changes were performed.

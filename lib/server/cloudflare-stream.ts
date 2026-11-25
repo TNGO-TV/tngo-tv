@@ -1,12 +1,17 @@
 import { env } from "cloudflare:workers";
 
 const encoder = new TextEncoder();
+export const STREAM_ALLOWED_ORIGINS = ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"] as const;
 
 export type StreamVideo = {
   uid: string;
   creator?: string | null;
   readyToStream?: boolean;
   modified?: string;
+  uploadExpiry?: string;
+  size?: number;
+  duration?: number;
+  input?: { width?: number; height?: number };
   status?: {
     state?: string;
     pctComplete?: string | number;
@@ -51,9 +56,12 @@ export function assertStreamProviderConfigured() {
   }
 }
 
+/** Signed playback is configured: Cloudflare Stream, or Mux signing (see mux-playback.ts). */
 export function streamPlaybackConfigured() {
   const customerCode = env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "";
-  return /^[a-z0-9]{6,64}$/.test(customerCode);
+  const muxSigningKeyId = env.MUX_SIGNING_KEY_ID?.trim() ?? "";
+  return /^[a-z0-9]{6,64}$/.test(customerCode)
+    || (/^[A-Za-z0-9]{10,80}$/.test(muxSigningKeyId) && (env.MUX_SIGNING_PRIVATE_KEY?.trim().length ?? 0) > 100);
 }
 
 function streamRequestFailureCode(operation: StreamOperation, providerCode: unknown) {
@@ -118,7 +126,7 @@ export async function createDisabledStreamLiveInput(name: string, operationKey: 
       meta: { name: name.slice(0, 120), system: "tngo-broadcast-studio", operationKey },
       defaultCreator: "tngo-org_tngo",
       enabled: false,
-      recording: { mode: "automatic", timeoutSeconds: 0, requireSignedURLs: true, allowedOrigins: ["tngotv.com"] },
+      recording: { mode: "automatic", timeoutSeconds: 0, requireSignedURLs: true, allowedOrigins: STREAM_ALLOWED_ORIGINS },
     }),
   });
   if (input.enabled !== false) throw new Error("STREAM_LIVE_INPUT_NOT_DISABLED");
@@ -200,12 +208,14 @@ function safeDirectUploadUrl(value: string | null, endpoint: string) {
   const hostname = parsed.hostname.toLowerCase();
   const trustedHost =
     hostname === "api.cloudflare.com" ||
+    hostname === "upload.cloudflarestream.com" ||
     hostname === "upload.videodelivery.net" ||
     hostname.endsWith(".videodelivery.net");
   if (
     parsed.protocol !== "https:" ||
     parsed.username ||
     parsed.password ||
+    parsed.port ||
     !trustedHost
   ) {
     throw new Error("STREAM_DIRECT_INVALID_LOCATION");
@@ -242,7 +252,7 @@ export async function createDirectStreamUpload(input: {
     ["name", streamAssetName(input.assetId, 1)],
     ["filetype", input.mimeType],
     ["requiresignedurls", null],
-    ["allowedorigins", JSON.stringify(["tngotv.com"])],
+    ["allowedorigins", JSON.stringify(STREAM_ALLOWED_ORIGINS)],
     ["maxDurationSeconds", String(maximumDuration)],
     ["expiry", expiry.toISOString()],
     ["tngoAssetId", input.assetId],
@@ -272,6 +282,13 @@ export async function createDirectStreamUpload(input: {
   const uid = response.headers.get("stream-media-id")?.trim().toLowerCase() ?? "";
   if (!validStreamUid(uid)) throw new Error("STREAM_DIRECT_INVALID_ASSET");
   const uploadUrl = safeDirectUploadUrl(response.headers.get("location"), endpoint);
+  // Verify the provider's actual policy before handing a direct address to a creator.
+  // TUS metadata alone is not proof that Stream applied the intended restrictions.
+  const video = await getStreamVideo(uid);
+  if (video.meta?.tngoAssetId !== input.assetId || video.creator !== "tngo-org_tngo") {
+    throw new Error("STREAM_DIRECT_INVALID_ASSET");
+  }
+  await secureStreamVideo(video);
   return { uid, uploadUrl, expiresAt: expiry.toISOString() } satisfies DirectStreamUpload;
 }
 
@@ -320,7 +337,7 @@ export function streamVideoPlaybackPolicyValid(video: StreamVideo) {
   return (
     video.requireSignedURLs === true &&
     Array.isArray(video.allowedOrigins) &&
-    video.allowedOrigins.includes("tngotv.com")
+    STREAM_ALLOWED_ORIGINS.every(origin => video.allowedOrigins!.includes(origin))
   );
 }
 
@@ -343,15 +360,42 @@ export async function findExistingStreamVideo(assetId: string, attempt = 1) {
   );
 }
 
-export async function copyAssetToStream(assetId: string, sourceUrl: string, attempt = 1) {
+export type StreamOriginalDelivery = {deliveryId:string;originalId:string;checksum:string;byteSize:number};
+function originalDeliveryMetadata(original:StreamOriginalDelivery) {
+  if(!/^delivery_[a-f0-9-]{36}$/.test(original.deliveryId)||!/^original_[a-f0-9-]{36}$/.test(original.originalId)
+    ||!/^[a-f0-9]{64}$/.test(original.checksum)||!Number.isSafeInteger(original.byteSize)||original.byteSize<1||original.byteSize>21474836480)
+    throw new Error("STREAM_ORIGINAL_IDENTITY_INVALID");
+  return {tngoDeliveryId:original.deliveryId,tngoOriginalId:original.originalId,
+    tngoOriginalChecksum:original.checksum,tngoOriginalByteSize:String(original.byteSize)};
+}
+
+/** A lost acknowledgement can only adopt one exact retained-original job.
+ * No match is ambiguous, not permission to send another copy request. */
+export async function findOriginalStreamVideo(assetId:string,original:StreamOriginalDelivery) {
+  const metadata=originalDeliveryMetadata(original),name=streamAssetName(assetId,1);
+  const query=new URLSearchParams({video_name:name,creator:"tngo-org_tngo"});
+  const videos=await streamRequest<StreamVideo[]>("LIST",`?${query.toString()}`);
+  if(!Array.isArray(videos))throw new Error("STREAM_ORIGINAL_LOOKUP_INVALID");
+  const candidates=videos.filter(video=>video&&video.creator==="tngo-org_tngo"&&video.meta?.tngoAssetId===assetId);
+  if(candidates.length>1)throw new Error("STREAM_ORIGINAL_LOOKUP_AMBIGUOUS");
+  const video=candidates[0];
+  if(!video)return null;
+  if(!validStreamUid(video.uid)||video.meta?.name!==name||video.meta?.tngoAttempt!=="1"
+    ||Object.entries(metadata).some(([key,value])=>video.meta?.[key]!==value))
+    throw new Error("STREAM_ORIGINAL_IDENTITY_MISMATCH");
+  return video;
+}
+
+export async function copyAssetToStream(assetId: string, sourceUrl: string, attempt = 1, original?:StreamOriginalDelivery) {
   const name = streamAssetName(assetId, attempt);
   const video = await streamRequest<StreamVideo>("COPY", "/copy", {
     method: "POST",
     body: JSON.stringify({
       input: sourceUrl,
       creator: "tngo-org_tngo",
-      meta: { name, tngoAssetId: assetId, tngoAttempt: String(attempt), system: "tngo-tv" },
-      allowedOrigins: ["tngotv.com"],
+      meta: { name, tngoAssetId: assetId, tngoAttempt: String(attempt), system: "tngo-tv",
+        ...(original?originalDeliveryMetadata(original):{}) },
+      allowedOrigins: STREAM_ALLOWED_ORIGINS,
       requireSignedURLs: true,
     }),
   });
@@ -375,7 +419,7 @@ export async function secureStreamVideo(video: StreamVideo) {
     method: "POST",
     body: JSON.stringify({
       uid: video.uid,
-      allowedOrigins: ["tngotv.com"],
+      allowedOrigins: STREAM_ALLOWED_ORIGINS,
       requireSignedURLs: true,
     }),
   });

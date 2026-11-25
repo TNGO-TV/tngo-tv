@@ -51,17 +51,23 @@ fi
 
 # Catch an installer started outside this helper. Linux exposes both its command
 # line and working directory through /proc, so avoid broad process-name matches.
-for process in /proc/[0-9]*; do
-  pid="${process##*/}"
-  [[ "${pid}" != "$$" && "${pid}" != "${PPID}" ]] || continue
-  process_cwd="$(readlink -f "${process}/cwd" || true)"
-  [[ "${process_cwd}" == "${SITES_PROJECT_ROOT}" ]] || continue
-  process_command="$(tr '\0' ' ' <"${process}/cmdline" || true)"
-  if [[ "${process_command}" == *"npm ci"* ]]; then
-    echo "Another npm ci is visible in ${SITES_PROJECT_ROOT}; refusing to overlap installs." >&2
-    exit 75
-  fi
-done
+# Use one process: shared VPS hosts can have tens of thousands of /proc entries.
+# Spawning readlink/subshells per entry makes the guard itself take minutes.
+node --input-type=module - "${SITES_PROJECT_ROOT}" "$$" "${PPID}" <<'NODE'
+import { readdirSync, readlinkSync, readFileSync } from 'node:fs';
+const [root, shell, parent] = process.argv.slice(2);
+for (const pid of readdirSync('/proc')) {
+  if (!/^\d+$/.test(pid) || [shell, parent, String(process.pid)].includes(pid)) continue;
+  try {
+    if (readlinkSync(`/proc/${pid}/cwd`) !== root) continue;
+    const command = readFileSync(`/proc/${pid}/cmdline`, 'utf8').replaceAll('\0', ' ');
+    if (command.includes('npm ci')) {
+      console.error(`Another npm ci is visible in ${root}; refusing to overlap installs.`);
+      process.exit(75);
+    }
+  } catch { /* A process may exit or be inaccessible during enumeration. */ }
+}
+NODE
 
 lockfile_sha256="$(sha256sum "${SITES_PROJECT_ROOT}/package-lock.json" | awk '{print $1}')"
 use_seeded_cache=0

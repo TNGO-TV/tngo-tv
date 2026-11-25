@@ -1,0 +1,48 @@
+TAP version 13
+# (node:1536308) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: released initializer failure is reproduced through migration 0024 with the real audit statement
+ok 1 - released initializer failure is reproduced through migration 0024 with the real audit statement
+  ---
+  duration_ms: 195.137289
+  type: 'test'
+  ...
+# Subtest: canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+ok 2 - canonical profile initializer writes audited profiles, preserves edits on retry, and projects publicly
+  ---
+  duration_ms: 164.150451
+  type: 'test'
+  ...
+# Subtest: canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+ok 3 - canonical audit exception stays owner-only and initializer batches roll back when audit authorization fails
+  ---
+  duration_ms: 114.183862
+  type: 'test'
+  ...
+# Subtest: audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+ok 4 - audit exception is limited to listed Broadcast actions and leaves generic workspace enforcement intact
+  ---
+  duration_ms: 83.583495
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 1-destination lifecycle against isolated SQLite with provider and secret fakes
+ok 5 - owner broadcast routes execute 1-destination lifecycle against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 158.572513
+  type: 'test'
+  ...
+# Subtest: owner broadcast routes execute 2-destination lifecycle against isolated SQLite with provider and secret fakes
+ok 6 - owner broadcast routes execute 2-destination lifecycle against isolated SQLite with provider and secret fakes
+  ---
+  duration_ms: 137.327106
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1328.859647

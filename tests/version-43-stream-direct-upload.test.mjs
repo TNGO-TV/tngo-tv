@@ -7,6 +7,7 @@ import ts from "typescript";
 const read = (relative) => readFile(new URL(`../${relative}`, import.meta.url), "utf8");
 const streamPipelineSource = await read("lib/client/stream-upload-pipeline.ts");
 const runnableStreamPipeline = streamPipelineSource
+  .replace('import { retainOriginal } from "./original-upload-pipeline";', 'const retainOriginal = async () => ({originalId:"original_00000000-0000-0000-0000-000000000001",clientFingerprintSha256:"d".repeat(64)});')
   .replace(
     'import { Upload } from "tus-js-client";',
     "class Upload { constructor() { throw new Error('TUS should be injected in this test'); } }",
@@ -430,15 +431,17 @@ test("batch cancellation returns partial successes, waits for workers, and leave
 });
 
 test("brand upload route keeps Cloudflare processing private and webhook-driven", async () => {
-  const [route, complete, uploader, webhook, stream] = await Promise.all([
+  const [route, complete, uploader, webhook, stream, streamState] = await Promise.all([
     read("app/api/brand-studio/channels/[slug]/stream-uploads/route.ts"),
     read("app/api/brand-studio/channels/[slug]/stream-uploads/[uploadId]/complete/route.ts"),
     read("app/brand-studio/brand-media-uploader.tsx"),
     read("app/api/webhooks/cloudflare-stream/route.ts"),
     read("lib/server/cloudflare-stream.ts"),
+    read("lib/server/stream-state.ts"),
   ]);
   assert.match(route, /requireBrandChannel\(request, slug, "brand_editor", \{ sameOrigin: true \}\)/);
-  assert.match(route, /createDirectStreamUpload/);
+  assert.match(route, /requireOriginalReceipt/);
+  assert.match(route, /submitOriginalToStream/);
   assert.match(route, /'included_private', 'draft_only', 0, 0/);
   assert.match(route, /automaticPublish: false/);
   assert.match(route, /automaticSyndication: false/);
@@ -446,7 +449,8 @@ test("brand upload route keeps Cloudflare processing private and webhook-driven"
   assert.match(uploader, /uploadDirectStreamQueue/);
   assert.match(uploader, /Studio may be closed/);
   assert.doesNotMatch(uploader, /uploadPrivateMediaQueue/);
-  assert.match(webhook, /stream_direct_uploads/);
+  assert.match(webhook, /STREAM_WEBHOOK_TARGET_SQL/);
+  assert.match(streamState, /stream_direct_uploads/);
   assert.match(stream, /\?direct_user=true/);
   assert.match(stream, /"Tus-Resumable": "1\.0\.0"/);
   assert.match(stream, /"Upload-Creator": "tngo-org_tngo"/);
@@ -455,7 +459,7 @@ test("brand upload route keeps Cloudflare processing private and webhook-driven"
 test("owner schema maintenance is fixed, same-origin, transactional and replay-safe", async () => {
   const [route, page, control] = await Promise.all([
     read("app/api/studio/schema/direct-stream/route.ts"),
-    read("app/studio/schema/direct-stream/page.tsx"),
+    read("app/studio/schema/direct-stream/schema-control.tsx"),
     read("app/studio/schema/direct-stream/schema-control.tsx"),
   ]);
 

@@ -1,0 +1,520 @@
+/* Watch, film, and television frames. Phone, laptop, and television sizes. */
+.framePage {
+  background: var(--page);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.frameHeader {
+  align-items: center;
+  background: var(--deep);
+  display: flex;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 16px 48px;
+  position: relative;
+}
+
+.frameBrand,
+.framePage .tvBrand {
+  align-items: center;
+  display: flex;
+  text-decoration: none;
+}
+
+.frameWordmark {
+  display: block;
+  height: 44px;
+  object-fit: contain;
+  width: 156px;
+}
+
+.frameMark {
+  display: none;
+  height: 30px;
+  object-fit: contain;
+  width: 40px;
+}
+
+.frameNav {
+  align-items: center;
+  display: flex;
+  gap: 22px;
+}
+
+.frameNav a {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.frameNav a[aria-current="page"] {
+  color: var(--text);
+}
+
+.frameMenu {
+  display: none;
+}
+
+.frameMenu summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  list-style: none;
+  min-height: 44px;
+  padding: 12px 0;
+}
+
+.frameMenu summary::-webkit-details-marker {
+  display: none;
+}
+
+.frameAccent {
+  background: var(--accent);
+  height: 2px;
+}
+
+.frameBody,
+.framePage .watchPage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  max-width: none;
+  padding: 32px 48px 40px;
+}
+
+.frameKicker {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.framePage h1,
+.framePage .watchPage h1 {
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.04;
+  margin: 0;
+  text-transform: none;
+}
+
+.frameLead,
+.frameDisclosure,
+.frameStatus {
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.frameLead a,
+.frameStatus a,
+.framePair a {
+  color: var(--text);
+}
+
+.frameRows,
+.frameGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.frameRow {
+  align-items: center;
+  background: var(--panel);
+  border-radius: 8px;
+  color: var(--text);
+  display: flex;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 12px;
+  line-height: 1.3;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+.frameRow i {
+  background: var(--accent);
+  border-radius: 4px;
+  flex: none;
+  height: 8px;
+  width: 8px;
+}
+
+.frameFilms {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.frameFilms h2,
+.framePage h2 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.12;
+  margin: 0;
+}
+
+.frameCards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.frameCard {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+  padding: 12px 12px 14px;
+  text-align: left;
+  text-decoration: none;
+  width: 440px;
+}
+
+button.frameCard {
+  cursor: pointer;
+  font: inherit;
+}
+
+.frameCard strong,
+.frameCard h3 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.frameCard small,
+.frameMeta {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.frameArtwork,
+.frameStage {
+  align-items: center;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 8px;
+  justify-content: center;
+  line-height: 1.3;
+  overflow: hidden;
+  position: relative;
+  text-align: center;
+}
+
+.frameArtwork {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.frameStage {
+  aspect-ratio: 16 / 9;
+  min-height: 197px;
+  width: 100%;
+}
+
+.frameStage p,
+.frameArtwork span {
+  margin: 0;
+  padding: 0 10px;
+}
+
+.frameArtworkPlayer {
+  aspect-ratio: auto;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.frameArtworkPlayer .homePlayer {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.frameArtworkPlayer .playerChrome,
+.frameArtworkPlayer .playerMeta,
+.frameArtworkPlayer .homePlayerPosterIdentity,
+.frameArtworkPlayer .homePlayerPosterCopy,
+.frameArtworkPlayer .homePlayerGrid,
+.frameArtworkPlayer .homePlayerPosterArtwork,
+.frameArtworkPlayer .homePlayerPoster::after {
+  display: none;
+}
+
+.frameArtworkPlayer .homePlayerStage {
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.frameArtworkPlayer .homePlayerPoster {
+  align-items: center;
+  background: transparent;
+  justify-content: center;
+  padding: 0;
+}
+
+.frameArtworkPlayer .homePlayerPlayCue {
+  align-self: center;
+  background: transparent;
+  border: 0;
+  bottom: auto;
+  position: relative;
+  right: auto;
+}
+
+.frameArtworkPlayer .homePlayerPlayCue span {
+  display: none;
+}
+
+.frameArtworkPlayer .homePlayerPlayCue i {
+  font-size: 18px;
+  height: 48px;
+  width: 48px;
+}
+
+.frameArtworkLabel {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: calc(50% + 40px);
+  z-index: 3;
+}
+
+.frameArtworkPlayer:has(.started) .frameArtworkLabel {
+  display: none;
+}
+
+.frameStage .academyCourseVideo,
+.frameStage video {
+  background: var(--deep);
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.frameStagePortrait {
+  aspect-ratio: auto;
+  background: transparent;
+  border: 0;
+}
+
+.frameNote {
+  align-items: center;
+  background: var(--panel);
+  border-radius: 8px;
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.frameNote > i {
+  background: var(--accent);
+  border-radius: 2px;
+  flex: none;
+  height: 28px;
+  width: 4px;
+}
+
+.frameNote p {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.framePair {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.framePair img {
+  background: #fff;
+  border-radius: 8px;
+  height: 160px;
+  padding: 8px;
+  width: 160px;
+}
+
+.framePair small {
+  color: var(--muted);
+  flex-basis: 100%;
+  line-height: 1.4;
+}
+
+.framePage .tvCard:focus,
+.framePage button.frameCard:focus-visible,
+.framePage .playerBack:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.framePage .cardMark {
+  height: 48px;
+  object-fit: contain;
+  width: 48px;
+}
+
+.framePage .cardArtLabel {
+  font-style: normal;
+}
+
+.playerBack {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+
+footer.frameFoot {
+  align-items: flex-start;
+  background: var(--deep);
+  border-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px 48px 32px;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+footer.frameFoot p {
+  margin: 0;
+}
+
+footer.frameFoot p:first-child {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+footer.frameFoot p:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+@media (max-width: 760px) {
+  .frameHeader {
+    min-height: 62px;
+    padding: 16px 20px;
+  }
+
+  .frameWordmark {
+    display: none;
+  }
+
+  .frameMark {
+    display: block;
+  }
+
+  .frameHeader > .frameNav {
+    display: none;
+  }
+
+  .frameMenu {
+    display: block;
+    margin-left: auto;
+  }
+
+  .frameMenu .frameNav {
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px;
+    position: absolute;
+    right: 20px;
+    top: 58px;
+    z-index: 2;
+  }
+
+  .frameMenu[open] .frameNav {
+    display: flex;
+  }
+
+  .frameMenu .frameNav a {
+    min-height: 44px;
+    padding: 12px;
+  }
+
+  .frameBody,
+  .framePage .watchPage,
+  footer.frameFoot {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .framePage h1,
+  .framePage .watchPage h1 {
+    font-size: 36px;
+  }
+
+  .frameLead,
+  .frameDisclosure,
+  .frameStatus {
+    font-size: 16px;
+  }
+
+  .frameCard {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1600px) {
+  .frameHeader,
+  .frameBody,
+  .framePage .watchPage,
+  footer.frameFoot {
+    padding-left: 80px;
+    padding-right: 80px;
+  }
+
+  .frameCard {
+    width: calc((100% - 24px) / 3);
+  }
+}

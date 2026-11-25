@@ -1,0 +1,26 @@
+[
+  {
+    "screen": "home",
+    "width": 390,
+    "sha256": "61f791d97c17169bed824f13fbbde20ff3a70d7220426858321d0b76a36309ae",
+    "sameAsRetainedCapture": true
+  },
+  {
+    "screen": "home",
+    "width": 1440,
+    "sha256": "52b6136076abb0cc55bc2925aa10041034092fa44e290dcddce5a6d7ad75bca9",
+    "sameAsRetainedCapture": true
+  },
+  {
+    "screen": "academy",
+    "width": 390,
+    "sha256": "9f49821d549fa9f555af08b39787e0cfc32575cd6d82716756de22479e13e94d",
+    "sameAsRetainedCapture": true
+  },
+  {
+    "screen": "academy",
+    "width": 1440,
+    "sha256": "75ebb84a5bdf1f12b677cd60f787d02837af2b94cb90bd93e3f3b8a8857e0cc8",
+    "sameAsRetainedCapture": true
+  }
+]

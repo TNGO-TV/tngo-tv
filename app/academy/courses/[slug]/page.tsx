@@ -1,158 +1,95 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
-import { chatGPTSignInPath, getChatGPTUser } from "../../../chatgpt-auth";
-import {
-  AcademyFooter,
-  accessLabel,
-  formatCourseDuration,
-  formatLessonDuration,
-  humanize,
-} from "../../academy-components";
-import { AcademyEnrollmentAction } from "../../enrollment-action";
+import { academyChannelBySlug, academyChannelPath } from "../../../../lib/domain/academy-layout";
+import { getPublishedAcademyCourse, listPublishedAcademyCourses } from "../../../../lib/server/academy-source";
+import { getAcademyCourseAccess } from "../../../../lib/server/academy-course-access";
+import { getCustomerUser } from "../../../customer-auth";
+import { formatCourseDuration, formatLessonDuration, humanize } from "../../academy-components";
+import { CourseVideo } from "../../course-video";
+import { AcademyCoursePaywall } from "../../course-paywall";
+import { CourseCard } from "../../_ui/course-card";
+
+
+export const dynamic = "force-dynamic";
 
 type CoursePageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
   const { slug } = await params;
   const course = await getPublishedAcademyCourse(slug);
-  if (!course) return { title: "Course unavailable | TNGO Academy" };
-  return {
-    title: course.title + " | TNGO Academy",
-    description: course.shortDescription || course.description,
-  };
+  if (!course) return { title: "Academy | TNGO TV" };
+  return { title: course.title + " | TNGO Academy", description: course.shortDescription || undefined };
 }
 
 export default async function AcademyCoursePage({ params }: CoursePageProps) {
   const { slug } = await params;
-  const [course, user] = await Promise.all([
-    getPublishedAcademyCourse(slug),
-    getChatGPTUser(),
-  ]);
+  const [course, user] = await Promise.all([getPublishedAcademyCourse(slug), getCustomerUser()]);
   if (!course) notFound();
-
+  const access = user ? await getAcademyCourseAccess(course.id, user.accountUserId, user.email) : null;
   const duration = formatCourseDuration(course.estimatedDurationMinutes);
   const description = course.description.trim() || course.shortDescription.trim();
   const modules = [...course.modules].sort((a, b) => a.position - b.position);
-  const channelPath = course.academyChannelSlug === "firearms-101"
-    ? "/academy/firearms-101"
-    : "/academy";
+  const channelPath = academyChannelBySlug(course.academyChannelSlug) ? academyChannelPath(course.academyChannelSlug) : "/academy";
+  const facts = [course.level ? humanize(course.level) : null, course.lessonCount > 0 ? `${course.lessonCount} lesson${course.lessonCount === 1 ? "" : "s"}` : null, duration].filter(Boolean);
+  const allLessons = modules.flatMap((module) => module.lessons);
+  const intro = allLessons.find((lesson) => lesson.isIntro);
+  const firstLesson = allLessons.find((lesson) => !lesson.isIntro);
+  const previewHref = (lessonId: string) => `/academy/courses/${encodeURIComponent(course.slug)}/preview/${encodeURIComponent(lessonId)}`;
+  const lessonHref = (lessonId: string) => access ? `/academy/learn/${encodeURIComponent(course.id)}?lesson=${encodeURIComponent(lessonId)}` : allLessons.find((lesson) => lesson.id === lessonId)?.previewAvailable ? previewHref(lessonId) : "#course-access";
+  const related = (await listPublishedAcademyCourses(course.academyChannelSlug)).filter((item) => item.id !== course.id);
 
   return (
-    <main className="academyPage">
-      <section className="academyCourseHero">
-        <div className="academyBreadcrumbs">
-          <Link href="/academy">Academy</Link><span>→</span>
-          <Link href={channelPath}>{course.academyChannelName}</Link><span>→</span>
-          <b>{course.title}</b>
-        </div>
-        <div className="academyCourseHeroGrid">
-          <div className="academyCourseHeroArt">
-            {course.coverUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={course.coverUrl} alt="" />
-            ) : (
-              <div aria-hidden="true"><span>{course.academyChannelName}</span><strong>ACADEMY COURSE</strong></div>
-            )}
-          </div>
-          <div className="academyCourseHeroCopy">
-            <p className="eyebrow red">{course.academyChannelName}</p>
-            <h1>{course.title}</h1>
-            {course.shortDescription && <p className="academyCourseDek">{course.shortDescription}</p>}
-            <div className="academyCourseMeta">
-              {course.level && <span><small>Level</small>{humanize(course.level)}</span>}
-              {course.lessonCount > 0 && <span><small>Lessons</small>{course.lessonCount}</span>}
-              {duration && <span><small>Estimated time</small>{duration}</span>}
-              <span><small>Access</small>{accessLabel(course)}</span>
-            </div>
-            {course.instructorName && <p className="academyCourseInstructor"><small>Instructor</small>{course.instructorName}</p>}
-            <AcademyEnrollmentAction
-              accessModel={course.accessModel}
-              courseId={course.id}
-              signedIn={Boolean(user)}
-              testCheckoutAvailable={course.testCheckoutAvailable}
-              signInHref={chatGPTSignInPath(`/academy/courses/${encodeURIComponent(slug)}`)}
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="academyCourseContent">
-        <article className="academyCourseOverview">
-          <p className="eyebrow red">ABOUT THIS COURSE</p>
-          <h2>Course overview.</h2>
-          {description
-            ? <p>{description}</p>
-            : <p>Additional course information has not been published.</p>}
-          {course.outcomes.length > 0 && (
-            <div className="academyDetailBlock">
-              <h3>What the course covers</h3>
-              <ul>{course.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
-            </div>
-          )}
-          {course.audience && <div className="academyDetailBlock"><h3>Who it is for</h3><p>{course.audience}</p></div>}
-          {course.prerequisites && <div className="academyDetailBlock"><h3>Prerequisites</h3><p>{course.prerequisites}</p></div>}
-        </article>
-
-        <aside className="academyAccessPanel">
-          <span>COURSE ACCESS</span>
-          <strong>{accessLabel(course)}</strong>
-          <p>{course.accessModel === "free"
-            ? "Join with a signed-in account to begin and keep verified lesson progress."
-            : course.testCheckoutAvailable
-              ? "Stripe test checkout is available for validation. It cannot make a real charge. Access is granted only after a verified test payment event."
-              : "Test checkout has not been activated for this course. Real payments remain disabled."}</p>
-          <Link href="/academy/library">Check my access <b>→</b></Link>
-        </aside>
-      </section>
-
-      <section className="academyCurriculum" aria-labelledby="academy-curriculum-heading">
-        <div className="academySectionHead">
-          <div><p className="eyebrow red">COURSE OUTLINE</p><h2 id="academy-curriculum-heading">Published lessons.</h2></div>
-          <p>{course.lessonCount > 0
-            ? course.lessonCount + " lesson" + (course.lessonCount === 1 ? "" : "s") + " in this course"
-            : "No lesson count is published"}</p>
-        </div>
-        {modules.length === 0 ? (
-          <div className="academyEmpty academyCurriculumEmpty">
-            <span className="academyEmptyMark" aria-hidden="true"><i /><i /><i /></span>
-            <div><p>COURSE OUTLINE</p><h3>The lesson outline is not published yet.</h3><div>Return when the course record includes an approved module and lesson structure.</div></div>
-          </div>
-        ) : (
-          <div className="academyModuleList">
-            {modules.map((module, moduleIndex) => {
-              const lessons = [...module.lessons].sort((a, b) => a.position - b.position);
-              return (
-                <article className="academyModule" key={module.id}>
-                  <header>
-                    <span>{String(moduleIndex + 1).padStart(2, "0")}</span>
-                    <div><small>MODULE</small><h3>{module.title}</h3>{module.summary && <p>{module.summary}</p>}</div>
-                  </header>
-                  {lessons.length > 0 ? (
-                    <ol>
-                      {lessons.map((lesson, lessonIndex) => {
-                        const lessonDuration = formatLessonDuration(lesson.durationMs);
-                        return (
-                          <li key={lesson.id}>
-                            <span>{String(lessonIndex + 1).padStart(2, "0")}</span>
-                            <div><small>{humanize(lesson.lessonType)}</small><h4>{lesson.title}</h4>{lesson.description && <p>{lesson.description}</p>}</div>
-                            {lessonDuration && <time>{lessonDuration}</time>}
-                            <b className={lesson.previewAvailable ? "isPreview" : "isLocked"}>
-                              {lesson.previewAvailable ? "Preview available" : <><i aria-hidden="true">▣</i> Course access</>}
-                            </b>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  ) : <p className="academyModuleEmpty">No lessons are published in this module.</p>}
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
-      <AcademyFooter />
+    <main className="taPage acLight" data-academy="course">
+      <div className="acSales">
+      <div className="acSalesMain">
+        <header className="acSalesTitle">
+          {course.academyChannelName && <Link className="taMore" href={channelPath}>{course.academyChannelName}</Link>}
+          <h1>{course.title}</h1>
+          {course.shortDescription && <p>{course.shortDescription}</p>}
+          {facts.length > 0 && <p className="taMeta">{facts.join(" · ")}</p>}
+          {course.instructorName && <p className="taMeta">{course.instructorPath ? <Link href={course.instructorPath}>{course.instructorName}</Link> : course.instructorName}</p>}
+        </header>
+      {course.outcomes.length > 0 && <section className="taSection taProse"><h2>What you’ll learn</h2><ul>{course.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul></section>}
+      {modules.length > 0 && (
+        <section className="taSection" aria-labelledby="course-outline">
+          <header className="taHead"><h2 id="course-outline">Course outline</h2></header>
+          <ol className="taOutline">
+            {modules.map((module) => (
+              <li key={module.id}>
+                <h3>{module.title}</h3>
+                <ol>
+                  {[...module.lessons].sort((a, b) => a.position - b.position).map((lesson) => {
+                    const lessonDuration = formatLessonDuration(lesson.durationMs);
+                    return (
+                      <li key={lesson.id}>
+                        <span className="taTitle">{lesson.title}</span>
+                        {lessonDuration && <time className="taMeta">{lessonDuration}</time>}
+                        <Link className="taMore" href={lessonHref(lesson.id)}>{lesson.previewAvailable ? "Free" : access ? "Open" : course.accessModel === "free" ? "Join" : "Unlock"}</Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {course.prerequisites && <section className="taSection taProse"><h2>Requirements</h2><p>{course.prerequisites}</p></section>}
+      {description && <section className="taSection taProse"><h2>About the course</h2><p>{description}</p></section>}
+      {course.instructorName && <section className="taSection"><h2>Instructor</h2>{course.instructorPath ? <Link href={course.instructorPath}>{course.instructorName}</Link> : <h3>{course.instructorName}</h3>}</section>}
+      {course.reviews && course.reviews.length > 0 && <section className="taSection"><h2>Reviews</h2>{course.reviews.map((review) => <article key={review.id}><strong>{review.rating} / 5</strong>{review.author && <h3>{review.author}</h3>}{review.feedback && <p>{review.feedback}</p>}</article>)}</section>}
+      {course.faq && course.faq.length > 0 && <section className="taSection"><h2>FAQ</h2>{course.faq.map((item) => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</section>}
+      </div>
+      <aside className="acBuyCard" aria-label="Buy course">
+        {intro && <section aria-label="Watch intro · free"><CourseVideo title={intro.title} viewEndpoint={`/api/academy/courses/${encodeURIComponent(course.id)}/preview/${encodeURIComponent(intro.id)}/view`} endpoint={`/api/academy/courses/${encodeURIComponent(course.id)}/preview/${encodeURIComponent(intro.id)}`} /><span className="taMeta">Watch intro · free</span></section>}
+        {!intro && course.hasTrailer && <CourseVideo title={course.title} endpoint={`/api/academy/trailers/${encodeURIComponent(course.slug)}`} />}
+        {firstLesson?.previewAvailable && <Link className="taBtn isGhost" href={previewHref(firstLesson.id)}>Watch lesson 1 free</Link>}
+        <AcademyCoursePaywall course={course} signedIn={Boolean(user)} hasAccess={Boolean(access)} />
+      </aside>
+      </div>
+      {related.length > 0 && <section className="taSection"><h2>More courses</h2><div className="acCourseRow" tabIndex={0} style={{ "--ac-cards": related.length } as React.CSSProperties}>{related.map((item) => <CourseCard key={item.id} course={item} />)}</div></section>}
+      <div className="acMobileBuy"><AcademyCoursePaywall course={course} signedIn={Boolean(user)} hasAccess={Boolean(access)} anchorId="course-access-mobile" /></div>
     </main>
   );
 }

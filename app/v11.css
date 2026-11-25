@@ -5,7 +5,7 @@
 
 .sitePrimaryNav > a,
 .academyNav > summary {
-  color: #a8aea8;
+  color: var(--muted);
   font-size: 15px;
   font-weight: 800;
   text-decoration: none;
@@ -15,7 +15,7 @@
 .sitePrimaryNav > a:hover,
 .academyNav > summary:hover,
 .academyNav[open] > summary {
-  color: white;
+  color: var(--text);
 }
 
 .academyNav {
@@ -32,13 +32,13 @@
 }
 
 .academyNav > summary::after {
-  color: var(--red);
+  color: var(--accent);
   content: " ▾";
 }
 
 .academyNav > div {
-  background: #0d110e;
-  border: 1px solid #3b453c;
+  background: var(--panel);
+  border: 1px solid var(--border);
   display: grid;
   gap: 2px;
   left: -15px;
@@ -50,7 +50,7 @@
 }
 
 .academyNav a {
-  color: white;
+  color: var(--text);
   display: block;
   font-size: 13px;
   font-weight: 800;
@@ -59,8 +59,8 @@
 }
 
 .academyNav a:hover {
-  background: #1b221c;
-  color: var(--lime);
+  background: var(--raised);
+  color: var(--accent);
 }
 
 .headActions .join,
@@ -72,8 +72,8 @@
 }
 
 .heroPromise {
-  border-left: 3px solid var(--red);
-  color: #fff;
+  border-left: 3px solid var(--accent);
+  color: var(--text);
   font-size: clamp(17px, 1.6vw, 23px);
   font-weight: 800;
   line-height: 1.35;
@@ -85,9 +85,9 @@
 .hero {
   align-items: center;
   background:
-    radial-gradient(circle at 77% 22%, rgba(216, 255, 85, 0.1), transparent 25%),
-    radial-gradient(circle at 15% 82%, rgba(240, 74, 50, 0.12), transparent 28%),
-    #070908;
+    radial-gradient(circle at 77% 22%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 25%),
+    radial-gradient(circle at 15% 82%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 28%),
+    var(--page);
   display: grid;
   gap: clamp(38px, 4.6vw, 82px);
   grid-template-columns: minmax(390px, 0.82fr) minmax(560px, 1.18fr);
@@ -108,7 +108,7 @@
 }
 
 .hero::after {
-  background: linear-gradient(90deg, rgba(240, 74, 50, 0.8), transparent 42%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, transparent), transparent 42%);
   bottom: 73px;
   height: 1px;
   inset-inline: 4vw;
@@ -117,7 +117,7 @@
 }
 
 .hero .signal {
-  color: #aeb5ae;
+  color: var(--muted);
   right: 4vw;
   top: 27px;
   z-index: 4;
@@ -128,7 +128,7 @@
 }
 
 .hero .series {
-  color: var(--lime);
+  color: var(--accent);
   margin: 0;
 }
 
@@ -140,12 +140,12 @@
 }
 
 .hero h1 em {
-  color: var(--red);
+  color: var(--accent);
   font-style: normal;
 }
 
 .hero .lead {
-  color: #bfc5bf;
+  color: var(--muted);
   font-size: clamp(15px, 1.2vw, 18px);
   line-height: 1.65;
   margin: 0;
@@ -153,7 +153,7 @@
 }
 
 .heroEditorialStandard {
-  color: #f4f3ed;
+  color: var(--text);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.105em;
@@ -175,9 +175,9 @@
 
 .heroFeature,
 .heroChannelRail > a {
-  background: #141814;
-  border: 1px solid #384139;
-  color: white;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
   isolation: isolate;
   overflow: hidden;
   position: relative;
@@ -212,7 +212,7 @@
 
 .heroFeature:focus-visible,
 .heroChannelRail > a:focus-visible {
-  outline: 3px solid var(--lime);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -226,8 +226,8 @@
 }
 
 .heroMediaSignal {
-  background: var(--red);
-  color: #070908;
+  background: var(--accent);
+  color: var(--deep);
   font-size: 10px;
   font-weight: 900;
   left: 18px;
@@ -265,7 +265,7 @@
 
 .heroMediaCopy small,
 .heroChannelRail small {
-  color: var(--lime);
+  color: var(--accent);
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0.14em;
@@ -273,15 +273,16 @@
 
 .heroMediaCopy strong {
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(28px, 3.2vw, 50px);
-  letter-spacing: -0.055em;
-  line-height: 0.92;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin-top: 10px;
   text-transform: uppercase;
 }
 
 .heroMediaCopy em {
-  color: #d7ddd7;
+  color: var(--muted);
   font-size: 11px;
   font-style: normal;
   font-weight: 800;
@@ -328,9 +329,10 @@
 
 .heroChannelRail strong {
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(17px, 1.65vw, 26px);
-  letter-spacing: -0.04em;
-  line-height: 0.95;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin-top: 6px;
   text-transform: uppercase;
 }
@@ -342,7 +344,7 @@
 
 .heroFoot {
   bottom: 24px;
-  color: #d6dbd5;
+  color: var(--muted);
   grid-template-columns: repeat(3, auto);
   justify-content: space-between;
   left: 4vw;
@@ -352,8 +354,8 @@
 
 .playerSection {
   align-items: center;
-  background: #e5e2da;
-  color: #111;
+  background: var(--panel);
+  color: var(--text);
   display: grid;
   gap: 6vw;
   grid-template-columns: 0.78fr 1.22fr;
@@ -367,42 +369,42 @@
 .huntingSection h2 {
   font-family: var(--display);
   font-size: clamp(38px, 5vw, 67px);
-  font-weight: 900;
-  letter-spacing: -0.055em;
-  line-height: 0.94;
+  font-weight: 400;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin: 14px 0 25px;
   text-transform: uppercase;
 }
 
 .playerIntro > p:not(.eyebrow) {
-  color: #555b56;
+  color: var(--muted);
   line-height: 1.75;
 }
 
 .playerFacts {
-  border-top: 1px solid #aeb2ac;
+  border-top: 1px solid var(--border);
   display: grid;
   margin-top: 28px;
 }
 
 .playerFacts span {
-  border-bottom: 1px solid #b9bcb7;
+  border-bottom: 1px solid var(--border);
   font-size: 11px;
   font-weight: 800;
   padding: 13px 0;
 }
 
 .playerFacts span::before {
-  color: var(--red);
+  color: var(--accent);
   content: "✓";
   margin-right: 10px;
 }
 
 .homePlayer {
-  background: #080a09;
-  border: 1px solid #3e4740;
+  background: var(--deep);
+  border: 1px solid var(--border);
   box-shadow: 0 35px 80px rgba(12, 15, 13, 0.25);
-  color: white;
+  color: var(--text);
   padding: 12px;
   min-width: 0;
 }
@@ -415,14 +417,14 @@
 }
 
 .playerChrome {
-  color: #b2b8b2;
+  color: var(--muted);
   font-size: 9px;
   letter-spacing: 0.13em;
   padding: 2px 3px 12px;
 }
 
 .playerChrome i {
-  background: var(--red);
+  background: var(--accent);
   border-radius: 50%;
   display: inline-block;
   height: 7px;
@@ -431,14 +433,12 @@
 }
 
 .playerChrome b {
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .homePlayerStage {
   aspect-ratio: 16 / 9;
-  background:
-    radial-gradient(circle at 82% 28%, rgba(216, 255, 85, 0.24), transparent 24%),
-    linear-gradient(125deg, #596758, #252d26 62%, #171b18);
+  background:radial-gradient(circle at 82% 28%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 24%), linear-gradient(125deg, var(--raised), var(--panel) 62%, var(--deep));
   display: block;
   isolation: isolate;
   overflow: hidden;
@@ -463,7 +463,7 @@
 .homePlayerPoster {
   background:
     linear-gradient(90deg, rgba(10, 14, 11, 0.14), rgba(9, 12, 10, 0.64)),
-    radial-gradient(circle at 19% 38%, rgba(240, 74, 50, 0.52), transparent 24%);
+    radial-gradient(circle at 19% 38%, color-mix(in srgb, var(--accent) 52%, transparent), transparent 24%);
   display: flex;
   flex-direction: column;
   inset: 0;
@@ -531,7 +531,7 @@
 }
 
 .homePlayerPosterIdentity span {
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .homePlayerPosterCopy {
@@ -539,22 +539,23 @@
 }
 
 .homePlayerPosterCopy small {
-  color: #ffd4cc;
+  color: var(--accent);
   display: block;
 }
 
 .homePlayerPosterCopy strong {
   display: block;
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(24px, 3.2vw, 45px);
-  letter-spacing: -0.05em;
-  line-height: 0.95;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin-top: 10px;
   text-transform: uppercase;
 }
 
 .homePlayerPosterCopy p {
-  color: #d9ddd8;
+  color: var(--muted);
   font-size: 11px;
   margin: 10px 0 0;
 }
@@ -565,7 +566,7 @@
   background: rgba(8, 11, 9, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.58);
   bottom: clamp(18px, 3vw, 36px);
-  color: white;
+  color: var(--text);
   display: flex;
   gap: 9px;
   min-height: 46px;
@@ -576,7 +577,7 @@
 
 .homePlayerPlayCue i {
   align-items: center;
-  background: var(--red);
+  background: var(--accent);
   border-radius: 50%;
   display: flex;
   font-size: 10px;
@@ -584,6 +585,7 @@
   justify-content: center;
   padding-left: 2px;
   width: 26px;
+  color: var(--deep);
 }
 
 .homePlayerPlayCue span {
@@ -595,18 +597,18 @@
 
 .homePlayerPlayCue:disabled {
   border-color: rgba(255, 255, 255, 0.24);
-  color: #b7bdb7;
+  color: var(--muted);
   cursor: default;
 }
 
 .homePlayerPlayCue:disabled i {
-  background: #657064;
+  background:var(--subdued);
 }
 
 .homePlayerPlayCue:focus-visible,
 .homePlayerControls button:focus-visible,
 .homePlayerControls input:focus-visible {
-  outline: 3px solid var(--lime);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -626,26 +628,26 @@
 
 .homePlayerControls button {
   background: rgba(8, 11, 9, 0.86);
-  border: 1px solid #5a645b;
-  color: white;
+  border: 1px solid var(--border);
+  color: var(--text);
   min-height: 38px;
   min-width: 44px;
   padding: 7px 10px;
 }
 
 .homePlayerControls button:first-child i {
-  color: var(--red);
+  color: var(--accent);
   font-style: normal;
 }
 
 .homePlayerControls time {
-  color: #d3d8d3;
+  color: var(--muted);
   font-size: 9px;
   white-space: nowrap;
 }
 
 .homePlayerControls input {
-  accent-color: var(--red);
+  accent-color: var(--accent);
   min-width: 0;
   width: 100%;
 }
@@ -661,7 +663,7 @@
 }
 
 .playerMeta small {
-  color: var(--red);
+  color: var(--accent);
   font-size: 8px;
   letter-spacing: 0.13em;
 }
@@ -672,13 +674,13 @@
 }
 
 .playerMeta > span {
-  color: #949b94;
+  color: var(--muted);
   font-size: 9px;
 }
 
 .embedProposition {
-  background: var(--red);
-  color: #100b0a;
+  background: var(--accent);
+  color: var(--deep);
   display: grid;
   gap: 7vw;
   grid-template-columns: 0.9fr 1.1fr;
@@ -687,9 +689,10 @@
 
 .embedProposition h2 {
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(42px, 6vw, 78px);
-  letter-spacing: -0.06em;
-  line-height: 0.9;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin: 15px 0 0;
   text-transform: uppercase;
 }
@@ -716,8 +719,8 @@
 .originSection {
   align-items: center;
   background:
-    radial-gradient(circle at 16% 18%, rgba(240, 74, 50, 0.19), transparent 24%),
-    #0d120e;
+    radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--accent) 19%, transparent), transparent 24%),
+    var(--page);
   display: grid;
   gap: 7vw;
   grid-template-columns: 0.78fr 1.22fr;
@@ -725,15 +728,15 @@
 }
 
 .originIntro > p:not(.eyebrow) {
-  color: #bac1ba;
+  color: var(--muted);
   font-size: 16px;
   line-height: 1.75;
   max-width: 540px;
 }
 
 .originIntro > span {
-  border-top: 1px solid #3a443b;
-  color: #7f8a80;
+  border-top: 1px solid var(--border);
+  color: var(--subdued);
   display: block;
   font-size: 9px;
   font-weight: 900;
@@ -743,8 +746,8 @@
 }
 
 .channelStatus {
-  border: 1px solid #455047;
-  color: #bdc4bd;
+  border: 1px solid var(--border);
+  color: var(--muted);
   padding: 22px;
 }
 
@@ -820,9 +823,9 @@
 }
 
 .channelIdentity .verified b {
-  background: var(--lime);
+  background: var(--accent);
   border-radius: 50%;
-  color: #101410;
+  color: var(--deep);
   display: inline-grid;
   height: 17px;
   place-items: center;
@@ -831,15 +834,16 @@
 
 .channelIdentity h3 {
   font-family: var(--display);
+  font-weight: 400;
   font-size: 25px;
-  letter-spacing: -0.035em;
+  letter-spacing: .01em;
   line-height: 1;
   margin: 15px 0 8px;
   text-transform: uppercase;
 }
 
 .channelIdentity p {
-  color: #f0f0e9;
+  color: var(--text);
   font-weight: 800;
   line-height: 1.5;
 }
@@ -850,7 +854,7 @@
 }
 
 .brandBenefits {
-  border-top: 1px solid #3b453c;
+  border-top: 1px solid var(--border);
   display: grid;
   gap: 5vw;
   grid-template-columns: 0.8fr 1.2fr;
@@ -864,14 +868,14 @@
 }
 
 .brandBenefitsGrid article {
-  border-left: 1px solid #3c463d;
-  border-top: 1px solid #3c463d;
+  border-left: 1px solid var(--border);
+  border-top: 1px solid var(--border);
   padding: 25px;
 }
 
 .brandBenefitsGrid b,
 .sportsGrid b {
-  color: var(--red);
+  color: var(--accent);
   font-size: 10px;
 }
 
@@ -881,13 +885,13 @@
 }
 
 .brandBenefitsGrid p {
-  color: #929a93;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.65;
 }
 
 .brandBenefitsLead > p:not(.eyebrow) {
-  color: #9da49e;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
   max-width: 520px;
@@ -895,8 +899,8 @@
 
 .equalityPromise {
   align-items: center;
-  background: var(--lime);
-  color: #101310;
+  background: var(--accent);
+  color: var(--deep);
   display: grid;
   gap: 30px;
   grid-template-columns: auto 1fr;
@@ -915,8 +919,8 @@
 }
 
 .sports {
-  background: #e6e3dc;
-  color: #151617;
+  background: var(--panel);
+  color: var(--text);
   padding: 100px 7vw;
 }
 
@@ -925,40 +929,39 @@
 }
 
 .sportsLead {
-  color: #5b605b;
+  color: var(--muted);
   font-size: 16px;
   line-height: 1.7;
   max-width: 760px;
 }
 
 .sportsGrid {
-  border-block: 1px solid #aeb1ac;
+  border-block: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 45px;
 }
 
 .sportsGrid article {
-  border-right: 1px solid #aeb1ac;
+  border-right: 1px solid var(--border);
   min-height: 230px;
   padding: 30px;
 }
 
 .sportsGrid h3 {
   font-family: var(--display);
+  font-weight: 400;
   font-size: 28px;
   text-transform: uppercase;
 }
 
 .sportsGrid p {
-  color: #606560;
+  color: var(--muted);
   line-height: 1.7;
 }
 
 .huntingSection {
-  background:
-    radial-gradient(circle at 72% 40%, rgba(111, 132, 105, 0.28), transparent 35%),
-    linear-gradient(135deg, #172019, #0a0e0b 68%);
+  background:radial-gradient(circle at 72% 40%, color-mix(in srgb, var(--subdued) 28%, transparent), transparent 35%), linear-gradient(135deg, var(--panel), var(--page) 68%);
   display: grid;
   gap: 8vw;
   grid-template-columns: 0.86fr 1.14fr;
@@ -974,22 +977,22 @@
 }
 
 .huntingSection > div:last-child > p {
-  color: #c2c9c2;
+  color: var(--muted);
   font-size: 18px;
   line-height: 1.8;
   max-width: 720px;
 }
 
 .huntingSignal {
-  border-block: 1px solid #3a463b;
+  border-block: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 34px;
 }
 
 .huntingSignal span {
-  border-bottom: 1px solid #303a31;
-  color: var(--lime);
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -997,21 +1000,21 @@
 }
 
 .homepagePartnerPlacement {
-  background: #101411;
+  background: var(--panel);
   padding: 30px 7vw;
 }
 
 .partnerPlacementLoading > span {
-  background: linear-gradient(105deg, #151b16, #202820 45%, #151b16 72%);
-  border: 1px solid #303a32;
+  background:linear-gradient(105deg, var(--panel), var(--raised) 45%, var(--panel) 72%);
+  border: 1px solid var(--border);
   display: block;
   min-height: 180px;
 }
 
 .partnerCreative {
-  background: #151b16;
-  border: 1px solid #465047;
-  color: white;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
   display: grid;
   grid-template-columns: minmax(210px, 0.55fr) 1.45fr;
   margin: 0 auto;
@@ -1022,7 +1025,7 @@
 }
 
 .partnerCreative:hover {
-  border-color: #7e8c7f;
+  border-color: var(--muted);
 }
 
 .partnerCreativeVisual {
@@ -1039,9 +1042,7 @@
 
 .partnerCreativeHouseArt {
   align-items: center;
-  background:
-    radial-gradient(circle at 23% 55%, rgba(240, 74, 50, 0.76), transparent 28%),
-    linear-gradient(125deg, #4d5d4d, #161b17);
+  background:radial-gradient(circle at 23% 55%, color-mix(in srgb, var(--accent) 76%, transparent), transparent 28%), linear-gradient(125deg, var(--raised), var(--panel));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1066,8 +1067,14 @@
   z-index: 1;
 }
 
+.partnerCreativeHouseArt img.partnerHouseMark {
+  height: 72px;
+  object-fit: contain;
+  width: 72px;
+}
+
 .partnerCreativeHouseArt span {
-  color: var(--lime);
+  color: var(--accent);
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0.17em;
@@ -1081,7 +1088,7 @@
 }
 
 .partnerDisclosure {
-  color: var(--red);
+  color: var(--accent);
   display: block;
   font-size: 9px;
   font-weight: 900;
@@ -1092,22 +1099,23 @@
 .partnerCreativeCopy > strong {
   display: block;
   font-family: var(--display);
+  font-weight: 400;
   font-size: clamp(25px, 3.2vw, 46px);
-  letter-spacing: -0.05em;
-  line-height: 0.96;
+  letter-spacing: .01em;
+  line-height: 1.05;
   margin-top: 13px;
   text-transform: uppercase;
 }
 
 .partnerCreativeCopy p {
-  color: #aeb6af;
+  color: var(--muted);
   line-height: 1.65;
   margin: 13px 0 0;
   max-width: 680px;
 }
 
 .partnerCreativeCopy b {
-  color: var(--lime);
+  color: var(--accent);
   display: block;
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -1116,25 +1124,23 @@
 }
 
 .partnerCreativeCopy b i {
-  color: var(--red);
+  color: var(--accent);
   font-style: normal;
   margin-left: 5px;
 }
 
 .partnerCreative-field .partnerCreativeHouseArt {
-  background:
-    radial-gradient(circle at 70% 25%, rgba(216, 255, 85, 0.2), transparent 26%),
-    linear-gradient(135deg, #5f6e56, #263126 70%);
+  background:radial-gradient(circle at 70% 25%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 26%), linear-gradient(135deg, var(--raised), var(--panel) 70%);
 }
 
 .partnerCreative-studio .partnerCreativeHouseArt {
   background:
-    linear-gradient(145deg, rgba(240, 74, 50, 0.34), transparent 55%),
-    #1b211c;
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 34%, transparent), transparent 55%),
+    var(--panel);
 }
 
 .partnerPlacementPair {
-  background: #0b0f0c;
+  background: var(--page);
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1159,7 +1165,7 @@
 }
 
 .cta > p:not(.eyebrow) {
-  color: #aeb5ae;
+  color: var(--muted);
   line-height: 1.7;
   margin: 0 auto;
   max-width: 700px;
@@ -1170,8 +1176,8 @@
 }
 
 .officialAliasNote {
-  border: 1px solid #c3c1bb;
-  color: #646964;
+  border: 1px solid var(--border);
+  color: var(--muted);
   font-size: 10px;
   line-height: 1.6;
   margin: 20px 0 0;
@@ -1260,7 +1266,7 @@
   }
 
   .academyNav > div {
-    background: #161c17;
+    background: var(--panel);
     border: 0;
     display: flex;
     min-width: max-content;
@@ -1408,7 +1414,7 @@
   }
 
   .heroFoot {
-    border-top: 1px solid #455046;
+    border-top: 1px solid var(--border);
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -1471,7 +1477,7 @@
   }
 
   .sportsGrid article {
-    border-bottom: 1px solid #aeb1ac;
+    border-bottom: 1px solid var(--border);
     border-right: 0;
   }
 
@@ -1482,4 +1488,56 @@
   .channelRule p {
     grid-column: auto;
   }
+}
+
+/* Product navigation and touch controls, September 2026. */
+.mobileNavToggle { display: none; }
+.sitePrimaryNav a[aria-current="page"], .watchChannels a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
+.discoveryFilter { margin: 24px 0; }
+.discoveryFilter label { display: block; margin: 12px 0; font-size: 16px; }
+.discoveryFilter input, .discoveryFilter select { display: block; width: 100%; max-width: 640px; min-height: 44px; margin-top: 8px; padding: 10px 14px; background: var(--panel); color: var(--text); border: 1px solid var(--subdued); border-radius: 4px; font: inherit; }
+.discoveryFilter button, .discoveryEmpty button { min-height: 44px; padding: 10px 16px; }
+.watchPage { max-width: 1400px; margin: auto; padding: 32px clamp(16px, 4vw, 60px); }
+.watchPage h1 { font-size: clamp(32px, 5vw, 64px); }
+.watchChannels, .watchReturn { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.watchChannels a, .watchReturn a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border); }
+.homePlayerControls button, .officialPlayerControls button, .officialPlayerHead button { min-width: 44px; min-height: 44px; }
+.homePlayerStage:fullscreen { background: black; }
+.homePlayerStage:fullscreen video { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 900px) {
+  .siteHeader { min-height: 80px; padding: 10px 16px; gap: 10px; }
+  .mobileNavToggle { display: block; min-width: 64px; min-height: 44px; margin-left: auto; padding: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+  .siteHeader .headActions { margin-left: 0; }
+  .sitePrimaryNav { display: none; height: auto; overflow: visible; }
+  .sitePrimaryNav.isOpen { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 12px; }
+  .sitePrimaryNav > a, .academyNav > summary { min-height: 44px; padding: 8px 12px; }
+  .academyNav[open] { display: block; }
+  .academyNav > div { min-width: 0; flex-direction: column; }
+}
+@media (max-width: 650px) {
+  .homePlayerPosterCopy p { display: block; font-size: 14px; }
+  .homePlayerControls { grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 6px; padding: 8px; }
+  .homePlayerControls input { min-width: 0; width: 100%; }
+  .homePlayerControls button:nth-last-child(-n+2) { display: block; }
+  .homePlayerControls time { display: block; grid-row: 2; grid-column: 1 / -1; text-align: center; font-size: 12px; }
+  .homePlayerPlayCue { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 650px) {
+  .academySubnav, .academySubnav > div { flex-wrap: wrap; height: auto; }
+  .academySubnav a, .academyTextLink, .academyHeroActions a { min-height: 44px; display: inline-flex; align-items: center; }
+  .watchChannels a, .watchReturn a { max-width: 100%; overflow-wrap: anywhere; }
+}
+@media (max-width: 650px) {
+  .sectionHead { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .sectionHead > *, .review > *, .charter > *, .principles article > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .review, .charter { grid-template-columns: minmax(0, 1fr); }
+  .score { min-width: 0; }
+}
+.homePlayerControls button{font-size:14px}
+
+/* Compact icon control with a clear touch target. */
+@media(max-width:900px) {
+  .siteHeader .mobileNavToggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--panel); padding: 10px; }
+  .siteHeader .mobileNavToggle:hover { background: var(--raised); }
+  .siteHeader .mobileNavToggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 }

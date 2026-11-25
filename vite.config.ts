@@ -2,6 +2,7 @@ import vinext from "vinext";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
+import { h5pWorkerCompatibility } from "./build/h5p-worker-compat.mjs";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
   "00000000-0000-4000-8000-000000000000";
@@ -12,6 +13,7 @@ const { d1, r2 } = hostingConfig;
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 
 const localBindingConfig = {
+  images: { binding: "IMAGES" },
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
@@ -44,6 +46,31 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    // Preserve the existing RSC layout boundaries in the server bundle. Otherwise
+    // the CSS resource manifest assigns every route's styles to the same index
+    // chunk, making the Brands opening load unrelated Academy/Studio/Social CSS.
+    // Vite still emits, orders and serves all styles through its normal pipeline.
+    environments: {
+      rsc: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  { name: "site-layout", test: /[/\\]app[/\\]layout\.tsx$/, priority: 2 },
+                  { name: "brands-layout", test: /[/\\]app[/\\]brands[/\\]layout\.tsx$/, priority: 1 },
+                  // Shared channel CSS must follow detail pages, not the index chunk.
+                  { name: "channel-page", test: /[/\\]app[/\\]channels[/\\]channel-page\.tsx$/, priority: 1 },
+                  // React preloads rendered fallback resources even before an error.
+                  { name: "brand-recovery", test: /[/\\]app[/\\]manufacturers[/\\]not-found\.tsx$/, priority: 1 },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    define: { __TNGO_BRANDS_BUILD__: JSON.stringify(String(Date.now())) },
     server: {
       host: "0.0.0.0",
       allowedHosts: ["terminal.local"],
@@ -52,6 +79,7 @@ export default defineConfig(async () => {
         : {}),
     },
     plugins: [
+      h5pWorkerCompatibility(),
       vinext(),
       sites(),
       cloudflare({

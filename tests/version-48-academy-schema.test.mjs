@@ -1,3 +1,4 @@
+import {assertNightMigrationOrder} from './helpers/migration-order.mjs';
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -45,12 +46,9 @@ async function openMigratedDatabase() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   const files = await migrationFiles();
-  assert.deepEqual(
-    files.map((name) => Number(name.slice(0, 4))),
-    Array.from({ length: 26 }, (_, index) => index),
-    "Academy expects one contiguous 0000-0025 migration chain",
-  );
-  assert.equal(files.at(-1), "0025_tngo_originals_broadcast_audit.sql");
+  assertNightMigrationOrder(files);
+  assert.ok(files.includes("0022_academy_learning_foundation.sql"));
+  assert.ok(files.includes("0025_tngo_originals_broadcast_audit.sql"));
   for (const name of files) await applyMigration(db, name);
   return db;
 }
@@ -73,7 +71,7 @@ function seedCourseShell(db, { assignInstructor = true } = {}) {
     INSERT INTO channels
       (id, organization_id, slug, name, channel_type, verification_status, publishing_status)
     VALUES
-      ('channel_academy_test', 'org_academy_test', 'academy', 'Academy', 'academy', 'verified', 'active'),
+      ('channel_academy_test', 'org_academy_test', 'firearms-101', 'Firearms 101', 'platform', 'verified', 'active'),
       ('channel_instructor_test', 'org_academy_test', 'instructor-test', 'Test Instructor',
        'instructor', 'verified', 'active');
     INSERT INTO channel_studio_workspaces

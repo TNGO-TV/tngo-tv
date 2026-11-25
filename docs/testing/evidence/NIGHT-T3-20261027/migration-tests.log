@@ -1,0 +1,66 @@
+(node:13) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: migration order allows assigned lane gaps while preserving uniqueness and the complete legacy prefix
+ok 1 - migration order allows assigned lane gaps while preserving uniqueness and the complete legacy prefix
+  ---
+  duration_ms: 4.014381
+  type: 'test'
+  ...
+# Subtest: Version 42 applies the complete chain, seeds the four verified brands, and replays safely
+ok 2 - Version 42 applies the complete chain, seeds the four verified brands, and replays safely
+  ---
+  duration_ms: 454.463829
+  type: 'test'
+  ...
+# Subtest: an explicitly provisioned creator can join while unprovisioned and suspended creators are denied
+ok 3 - an explicitly provisioned creator can join while unprovisioned and suspended creators are denied
+  ---
+  duration_ms: 3534.568459
+  type: 'test'
+  ...
+# Subtest: channel artwork enforces exact canvases, active tenancy, private R2 assets, and review history
+ok 4 - channel artwork enforces exact canvases, active tenancy, private R2 assets, and review history
+  ---
+  duration_ms: 1218.947652
+  type: 'test'
+  ...
+# Subtest: the canonical Channel Studio route exposes one template, exact artwork specs, and no automatic release
+ok 5 - the canonical Channel Studio route exposes one template, exact artwork specs, and no automatic release
+  ---
+  duration_ms: 13.6958
+  type: 'test'
+  ...
+# Subtest: Version 48 applies and replays idempotently without seeding Academy actors or content
+ok 6 - Version 48 applies and replays idempotently without seeding Academy actors or content
+  ---
+  duration_ms: 467.288946
+  type: 'test'
+  ...
+# Subtest: Version 48 supports draft shells, review reset, and the owner-approved publish order
+ok 7 - Version 48 supports draft shells, review reset, and the owner-approved publish order
+  ---
+  duration_ms: 332.26082
+  type: 'test'
+  ...
+# Subtest: Version 48 guards learner identity, monotonic progress, and owner marketing control
+ok 8 - Version 48 guards learner identity, monotonic progress, and owner marketing control
+  ---
+  duration_ms: 301.968903
+  type: 'test'
+  ...
+# Subtest: Version 48 database publication guard rejects paid access and a missing instructor
+ok 9 - Version 48 database publication guard rejects paid access and a missing instructor
+  ---
+  duration_ms: 610.404531
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6959.086355

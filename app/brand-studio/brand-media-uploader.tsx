@@ -3,10 +3,12 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   titleFromVideoFilename,
-  uploadDirectStreamQueue,
   type DirectStreamQueueResult,
 } from "../../lib/client/stream-upload-pipeline";
+import {uploadStudioMuxQueue as uploadDirectStreamQueue} from "../../lib/client/studio-mux-upload-pipeline";
+import {MuxUploadStatus} from "./mux-upload-status";
 import type { UploadProgress } from "../../lib/client/media-upload-pipeline";
+import { uploadStandardProblem } from "../../lib/domain/upload-standard";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
@@ -14,6 +16,7 @@ type SelectedVideo = {
   key: string;
   file: File;
   title: string;
+  label: string;
   durationSeconds: number | null;
   width: number | null;
   height: number | null;
@@ -108,6 +111,7 @@ function inspectVideoMetadata(file: File) {
 export default function ChannelMediaUploader({ channel, disclosure, isOwner, onComplete }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const uploadControllerRef = useRef<AbortController | null>(null);
+  const [shortFormUpload, setShortFormUpload] = useState(false);
   const [videos, setVideos] = useState<SelectedVideo[]>([]);
   const [category, setCategory] = useState("product_overview");
   const [synopsis, setSynopsis] = useState("");
@@ -187,6 +191,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
           key: `${file.name}:${file.size}:${file.lastModified}:${index}`,
           file,
           title: titleFromVideoFilename(file.name),
+          label: "",
           durationSeconds: metadata?.durationSeconds ?? null,
           width: metadata?.width ?? null,
           height: metadata?.height ?? null,
@@ -242,6 +247,11 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       setError("Confirm a title, runtime and landscape, portrait or square format for every film.");
       return;
     }
+    const formatProblem = videos.map((video) => uploadStandardProblem(shortFormUpload ? "story" : "film", video.width, video.height, video.durationSeconds)).find(Boolean);
+    if (formatProblem) {
+      setError(formatProblem);
+      return;
+    }
     setWorking(true);
     setError("");
     setResults([]);
@@ -256,10 +266,11 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         return {
           file: video.file,
           metadata: {
+          format: shortFormUpload ? "story" as const : "film" as const,
           channelId: channel.id,
           channelSlug: channel.slug,
           title: video.title,
-          synopsis,
+          synopsis: video.label.trim() || synopsis,
           contentCategory: category,
           modelNames: modelNames.split(",").map((value) => value.trim()).filter(Boolean),
           rightsOwner,
@@ -317,15 +328,9 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
   return (
     <form className="bsPanel bsUploader" id="upload" onSubmit={submit}>
       <div className="bsPanelHead">
-        <div><p>PRIVATE MEDIA INTAKE</p><h2>Upload one film—or a complete batch.</h2></div>
-        <span>Cloudflare Stream · Resumable</span>
+        <div><p>PRIVATE MEDIA INTAKE</p><h2>Upload</h2></div>
       </div>
-      <p className="bsUploaderIntro">
-        Files transfer once, directly to private Cloudflare Stream. Keep Studio open only until a
-        transfer reaches 100%; encoding then continues in the background. Nothing is published,
-        scheduled or syndicated automatically. Retain the source master in your approved archive;
-        Stream provides private playback custody, not a downloadable exact-original archive.
-      </p>
+      <MuxUploadStatus key={`${channel.slug}:${working}:${results.length}`} slug={channel.slug}/>
 
       {activeUploads.length > 0 && (
         <div className="bsActiveUploads" role="status">
@@ -343,6 +348,8 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         <div className="bsEmpty"><b>Viewer access is read-only.</b><span>A channel editor, channel administrator or TNGO owner can add original media.</span></div>
       ) : (
         <>
+          <label className="bsUploadFormat">Upload format<select value={shortFormUpload ? "story" : "film"} disabled={working || inspectingFiles} onChange={event => setShortFormUpload(event.target.value === "story")}><option value="film">Film · 16:9, at least 1920×1080</option><option value="story">Story · 9:16, at least 1080×1920, up to 3 minutes</option></select></label>
+          <div className="bsUploaderNotice"><b>{shortFormUpload ? "Stories are portrait." : "Films are landscape."}</b><span>{shortFormUpload ? "Export 9:16, at least 1080×1920, and keep it to 3 minutes. Anything else is refused with the size you exported." : "Export 16:9, at least 1920×1080. Anything else is refused with the size you exported."}</span></div>
           <label className="bsUploadDrop">
             <input
               ref={inputRef}
@@ -364,6 +371,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
                   <article key={video.key}>
                     <div><b>{index + 1}</b><span>{video.file.name}<small>{formatBytes(video.file.size)}</small></span></div>
                     <label>Viewer title<input value={video.title} maxLength={160} required disabled={working} onChange={(event) => setVideos((current) => current.map((item) => item.key === video.key ? { ...item, title: event.target.value } : item))} /></label>
+                    <label>Label<input value={video.label} maxLength={160} disabled={working} onChange={(event) => setVideos((current) => current.map((item) => item.key === video.key ? { ...item, label: event.target.value.replace(/[\r\n]/g, " ") } : item))} /></label>
                     <label>Runtime (minutes)<input type="number" min="0.02" max="240" step="0.01" required disabled={working} placeholder="Required" value={video.durationSeconds ? Math.round((video.durationSeconds / 60) * 100) / 100 : ""} onChange={(event) => { const minutes = Number(event.target.value); setVideos((current) => current.map((item) => item.key === video.key ? { ...item, durationSeconds: Number.isFinite(minutes) && minutes > 0 ? minutes * 60 : null } : item)); }} /></label>
                     <label>Format<select required disabled={working} value={video.orientation ?? ""} onChange={(event) => { const orientation = event.target.value as SelectedVideo["orientation"]; setVideos((current) => current.map((item) => item.key === video.key ? { ...item, orientation } : item)); }}><option value="">Choose format</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option><option value="square">Square</option></select></label>
                     {state && <div className="bsUploadProgress"><i style={{ width: `${state.percent}%` }} /><span>{state.message}</span></div>}
@@ -391,14 +399,14 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
             <div className="bsUploaderNotice"><b>Rights review remains separate.</b><span>Your files are prepared privately in Stream. A channel administrator or TNGO owner must record the legal declarations before distribution planning.</span></div>
           )}
 
-          <div className="bsUploaderSafety"><b>No automatic publication</b><span>{isOwner ? "Cloudflare prepares a private stream after transfer. Public release still requires a separate owner decision." : "Cloudflare prepares each film privately. TNGO review and every publishing decision remain separate."}</span></div>
-          <button className="bsUploadStart" type="submit" disabled={working || inspectingFiles || videos.length === 0 || videos.some((video) => !video.title.trim() || !video.durationSeconds || video.durationSeconds > 14_400 || !video.orientation) || !rightsOwner.trim()}>{working ? "Transferring securely to Cloudflare…" : videos.length === 1 ? "Upload one private film" : `Upload ${videos.length} private films`}</button>
+          <div className="bsUploaderSafety"><b>Vetted businesses publish here</b><span>Tick the rights box. When playback is ready, Publish now puts the film live. TNGO can still take it down. Academy course videos stay on TNGO review. Nothing is syndicated automatically.</span></div>
+          <button className="bsUploadStart" type="submit" disabled={working || inspectingFiles || videos.length === 0 || videos.some((video) => !video.title.trim() || !video.durationSeconds || video.durationSeconds > 14_400 || !video.orientation) || !rightsOwner.trim()}>{working ? "Uploading…" : videos.length === 1 ? "Upload one private film" : `Upload ${videos.length} private films`}</button>
           {working && <button className="bsUploadCancel" type="button" onClick={() => uploadControllerRef.current?.abort()}>Cancel active transfers</button>}
         </>
       )}
 
       {selectionNotice && <div className="bsUploaderNotice" role="status"><b>Selection note</b><span>{selectionNotice}</span></div>}
-      {error && <div className="bsAlert isError" role="alert"><b>Upload stopped</b><span>{error}</span></div>}
+      {error && <div className="bsAlert isError" role="alert"><b>{error.includes("must be") ? "Wrong shape rejected" : "Upload stopped"}</b><span>{error}</span></div>}
       {results.length > 0 && (
         <div className="bsUploadResults" role="status">
           {results.map((result) => <p className={result.ok ? "isSuccess" : "isError"} key={`${result.index}:${result.fileName}`}><b>{result.ok ? "✓" : "!"} {result.fileName}</b><span>{result.ok ? result.result.metadataNotice ?? "Cloudflare accepted the film. Private encoding continues; Studio may be closed." : result.error}</span></p>)}

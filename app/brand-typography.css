@@ -1,0 +1,28 @@
+/* Shared type system for brand discovery, channels, viewing and management. */
+:root{--brand-font:var(--body)}
+body :is(.brandSetupGuide,.brandDirectory,.officialChannelPage,.officialLibrary,.watchPage,.brandChannelSwitcher){--official-display:var(--display);--official-body:var(--body);font-family:var(--body);font-size:16px;line-height:1.6}
+body .bsShell{--official-display:var(--display);--official-body:var(--body);font-family:var(--body);font-size:16px;line-height:1.6}
+body :is(.brandSetupGuide,.brandDirectory,.officialChannelPage,.officialLibrary,.watchPage) :is(h1,h2,h3,h4,p,a,span,small,strong,b,label,input,select,textarea,button,summary,li,dt,dd){font-family:var(--body)}
+body :is(.brandSetupGuide,.brandDirectory,.officialChannelPage,.officialLibrary,.watchPage) :is(h1,h2){font-family:var(--display)}
+body .bsShell :is(label,input,select,textarea,button,summary){font-family:var(--body)}
+body .bsShell h1{font-family:var(--display)}
+body :is(.brandSetupGuide,.brandDirectory,.officialChannelPage,.officialLibrary,.watchPage,.bsShell) :is(h1,h2) :is(a,span,strong,b,em){font-family:inherit}
+body .brandDirectory.brandDirectory h1,body .officialChannelPage.officialChannelPage h1,body .watchPage.watchPage h1{font-size:clamp(40px,4.5vw,64px);font-weight:400;line-height:1.12;letter-spacing:-.025em;text-transform:none;font-style:normal}
+body .brandDirectory.brandDirectory h2,body .officialChannelPage.officialChannelPage h2,body .officialLibrary.officialLibrary h2,body .watchPage.watchPage h2{font-size:clamp(28px,2.5vw,36px);font-weight:400;line-height:1.2;letter-spacing:-.02em;text-transform:none;font-style:normal}
+body .brandSetupGuide h3,body .brandDirectory.brandDirectory h3,body .officialChannelPage.officialChannelPage h3,body .officialLibrary.officialLibrary h3,body .watchPage.watchPage h3{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:0;text-transform:none;font-style:normal}
+body .bsShell h1{font-size:32px;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+body .bsShell h2{font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.02em;text-transform:none}
+body .bsShell h3{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:0;text-transform:none}
+body .bsShell :is(input,select,textarea){font-size:14px}
+body .bsShell :is(label,button,summary){font-size:12px;line-height:1.5}
+body .brandSetupGuide .setupEyebrow{font-size:11px;letter-spacing:1.2px;font-weight:600}
+body .brandSetupGuide .setupLead{font-size:17px;line-height:1.65}
+body .officialChannelPage .officialAuthorship{font-size:12px;letter-spacing:0}
+body .officialChannelPage .officialActions a{font-size:13px;font-weight:600;text-transform:none}
+body .officialLibrary .officialMediaBody p{font-size:14px;line-height:1.6}
+body .officialLibrary .officialLibraryHead>div>p,body .officialLibrary .officialFilmSectionHead p{font-size:12px;line-height:1.5}
+body .brandDirectory .brandDirectoryBody h2{font-size:28px}
+@media(max-width:600px){body .bsShell h1{font-size:28px}body .brandDirectory.brandDirectory h1,body .officialChannelPage.officialChannelPage h1,body .watchPage.watchPage h1{font-size:36px}body .officialChannelPage.officialChannelPage h2,body .officialLibrary.officialLibrary h2{font-size:26px}}
+
+body .legalFooter a,body .brandChannelSwitcher :is(a,label,select){font-family:var(--body)}
+body .siteHeader :is(a,button,span,summary){font-family:var(--body)}

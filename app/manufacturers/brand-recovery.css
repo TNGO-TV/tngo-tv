@@ -1,0 +1,31 @@
+.brandRecovery {
+  box-sizing: border-box;
+  min-height: 60vh;
+  padding: 6rem max(1.25rem, 6vw) 4rem;
+  color: var(--text);
+  background: var(--page);
+}
+.brandRecoveryKicker { color: var(--accent); font-size: .875rem; font-weight: 700; letter-spacing: .12em; }
+.brandRecovery h1 { max-width: 20ch; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; }
+.brandRecovery > p:not(.brandRecoveryKicker) { max-width: 50ch; font-size: 1rem; line-height: 1.6; }
+.brandRecoveryActions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+.brandRecoveryActions a, .brandRecoveryActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .75rem 1rem;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.brandRecoveryActions button { background: var(--accent); color: var(--deep); }
+.brandRecoveryActions a:focus-visible, .brandRecoveryActions button:focus-visible { outline: 3px solid white; outline-offset: 4px; }

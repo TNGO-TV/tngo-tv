@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
 import { SiteHeader } from "../site-header";
-import { AcademySubnav } from "./academy-components";
+import { AcademyNav } from "./_ui/academy-nav";
 import "./academy.css";
+import "./_ui/academy-ui.css";
+import "./_ui/course-style.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Academy | TNGO TV",
-  description:
-    "TNGO Academy is the learning channel for responsible firearms knowledge and owner education.",
-};
+export const metadata: Metadata = { title: "Academy | TNGO TV" };
 
 export default function AcademyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
+      <link rel="preload" href="/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       <AgeGateBoundary />
-      <SiteHeader />
-      <AcademySubnav />
+      <SiteHeader foundations />
+      <AcademyNav />
       {children}
     </>
   );

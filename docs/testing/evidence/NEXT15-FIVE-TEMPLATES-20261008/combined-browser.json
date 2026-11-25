@@ -1,0 +1,1008 @@
+{
+  "provenance": "VPS Chromium. Actual server hub JSX, shared profile editor, CourseStudio and Personal form; actual API handlers/guards on one fully migrated SQLite. Verified identity/provider/artwork prerequisites are synthetic. Native HTTP fixture replaces Next hosting; SiteHeader omitted; Next Link uses native anchors. All external network blocked. No live data or provider changes.",
+  "results": [
+    {
+      "width": 390,
+      "name": "Actual hub renders all five structures with persisted role actions and keyboard navigation",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "brand actual editor loading, transport retry, keyboard save, reload and conflict recovery",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "brand revoked membership clears loaded private form on save",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "brand viewer read-only, member denied and signed-out direct API rejection",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "creator actual editor loading, transport retry, keyboard save, reload and conflict recovery",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "creator revoked membership clears loaded private form on save",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "creator viewer read-only, member denied and signed-out direct API rejection",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "business actual editor loading, transport retry, keyboard save, reload and conflict recovery",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "business revoked membership clears loaded private form on save",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "business viewer read-only, member denied and signed-out direct API rejection",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Personal saves and reloads privately with error, CAS, account-change and keyboard recovery",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Instructor actual course save, stale write and session failure recovery",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Instructor denied mutation clears loaded private course fields",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Instructor initial loading, outage retry, viewer and signed-out refresh",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "Instructor actual server page preserves explicit unknown deep-link boundary",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Actual hub renders all five structures with persisted role actions and keyboard navigation",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "brand actual editor loading, transport retry, keyboard save, reload and conflict recovery",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "brand revoked membership clears loaded private form on save",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "brand viewer read-only, member denied and signed-out direct API rejection",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "creator actual editor loading, transport retry, keyboard save, reload and conflict recovery",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "creator revoked membership clears loaded private form on save",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "creator viewer read-only, member denied and signed-out direct API rejection",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "business actual editor loading, transport retry, keyboard save, reload and conflict recovery",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "business revoked membership clears loaded private form on save",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "business viewer read-only, member denied and signed-out direct API rejection",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Personal saves and reloads privately with error, CAS, account-change and keyboard recovery",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Instructor actual course save, stale write and session failure recovery",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Instructor denied mutation clears loaded private course fields",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Instructor initial loading, outage retry, viewer and signed-out refresh",
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "name": "Instructor actual server page preserves explicit unknown deep-link boundary",
+      "passed": true
+    }
+  ],
+  "browserErrors": [],
+  "telemetry": [
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "PUT",
+      "status": 409
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "PUT",
+      "status": 409
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_875b722d-3693-4cde-8267-bfc53c860bb0",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_875b722d-3693-4cde-8267-bfc53c860bb0",
+      "method": "PATCH",
+      "status": 409
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_875b722d-3693-4cde-8267-bfc53c860bb0",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_875b722d-3693-4cde-8267-bfc53c860bb0",
+      "method": "PATCH",
+      "status": 403
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/v1/channels/new-manufacturer/official-media",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/brand-studio/channels/new-manufacturer/public-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-creator/creator-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "POST",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 403
+    },
+    {
+      "path": "/api/brand-studio/channels/template-business/business-profile",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "PUT",
+      "status": 409
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "PUT",
+      "status": 409
+    },
+    {
+      "path": "/api/account/community-profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_a9c2bdbe-497b-4b1e-bb5f-6c14334061a0",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_a9c2bdbe-497b-4b1e-bb5f-6c14334061a0",
+      "method": "PATCH",
+      "status": 409
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_a9c2bdbe-497b-4b1e-bb5f-6c14334061a0",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/courses/programme_academy_a9c2bdbe-497b-4b1e-bb5f-6c14334061a0",
+      "method": "PATCH",
+      "status": 403
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/academy-studio/session",
+      "method": "GET",
+      "status": 200
+    }
+  ]
+}

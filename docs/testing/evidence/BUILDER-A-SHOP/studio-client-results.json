@@ -1,0 +1,17 @@
+{
+  "source": "isolated actual merchandise client; intercepted HTTP, no deployed data or provider writes",
+  "productStatuses": [
+    "draft",
+    "published",
+    "archived"
+  ],
+  "priceMinor": 2500,
+  "stock": 2,
+  "image": {
+    "bytes": 3172,
+    "type": "image/webp",
+    "version": 1
+  },
+  "refundMinor": 1000,
+  "pageErrors": []
+}

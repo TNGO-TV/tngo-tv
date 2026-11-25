@@ -1,0 +1,14 @@
+{
+  "beforeAfterExact": true,
+  "tables": [
+    "broadcast_events",
+    "broadcast_operation_claims",
+    "channel_secret_versions",
+    "channels",
+    "organization_memberships"
+  ],
+  "rows": 15,
+  "foreignKeyViolations": 0,
+  "integrity": "ok",
+  "liveMigrationApplied": false
+}

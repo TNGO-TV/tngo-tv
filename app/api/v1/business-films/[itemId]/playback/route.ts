@@ -1,0 +1,13 @@
+import {getD1} from "../../../../../../db";
+import {getPublicBusinessPlayback} from "../../../../../../lib/server/public-business-film";
+import {issueMuxPlayback} from "../../../../../../lib/server/mux-playback";
+import {createStreamPlaybackToken,streamSignedHlsUrl} from "../../../../../../lib/server/cloudflare-stream";
+export async function GET(_request:Request,context:{params:Promise<{itemId:string}>}){
+  const headers={"cache-control":"no-store","referrer-policy":"no-referrer","x-content-type-options":"nosniff"};
+  const row=await getPublicBusinessPlayback((await context.params).itemId);if(!row)return Response.json({error:"FILM_NOT_AVAILABLE"},{status:404,headers});
+  try{
+    const manifestUrl=row.provider==="mux"?await issueMuxPlayback(getD1(),row.assetId):streamSignedHlsUrl(await createStreamPlaybackToken(row.providerId));
+    if(!manifestUrl)throw Error("PLAYBACK_UNAVAILABLE");
+    return Response.json({kind:"stream_hls",manifestUrl,mediaRevision:row.version},{headers});
+  }catch{return Response.json({error:"PLAYBACK_UNAVAILABLE"},{status:503,headers});}
+}

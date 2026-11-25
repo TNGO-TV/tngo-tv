@@ -70,19 +70,12 @@ export function BrandContactForm({
   return (
     <section className="brandContact" aria-labelledby={`${id}-heading`}>
       <div className="brandContactIntro">
-        <p>CONTACT THE OFFICIAL CHANNEL</p>
-        <h2 id={`${id}-heading`}>Interested in {brandName}?</h2>
-        <p className="brandContactLead">
-          Send a secure enquiry from this channel. TNGO records the message for accountable routing to the official brand team.
-        </p>
-        <div className="brandContactRoute">
-          <span>SECURE TNGO ENQUIRY</span>
-          <strong>One form. One receipt. The correct official channel.</strong>
-          <small>Your contact details are visible only inside TNGO Operations and are never published.</small>
-        </div>
-        <a href={officialContactUrl} target="_blank" rel="noreferrer">Open {brandName}’s official contact page ↗</a>
+        <h2 id={`${id}-heading`}>Contact {brandName}</h2>
+        <a href={officialContactUrl} target="_blank" rel="noreferrer">Visit {brandName}’s contact page</a>
       </div>
 
+      <details className="brandContactDetails">
+      <summary>Send an enquiry</summary>
       <form className="brandContactForm" onSubmit={submitEnquiry}>
         <div className="brandContactSplit">
           <label>
@@ -120,12 +113,11 @@ export function BrandContactForm({
         </label>
         <label className="brandContactConsent">
           <input name="consentConfirmed" type="checkbox" value="yes" required />
-          <span>I consent to TNGO securely storing and routing this enquiry to {brandName}’s official channel team.</span>
+          <span>Allow TNGO to store this enquiry and pass it to {brandName}.</span>
         </label>
         <button type="submit" disabled={submitting}>
-          {submitting ? "Submitting securely…" : `Submit for routing to ${brandName}`} <b>→</b>
+          {submitting ? "Sending…" : "Send enquiry"} <b>→</b>
         </button>
-        <small>TNGO does not publish your message or add you to a marketing list.</small>
         {error && <small className="brandContactError" role="alert">{error}</small>}
         {reference && (
           <div className="brandContactReceipt" role="status" aria-live="polite">
@@ -134,6 +126,7 @@ export function BrandContactForm({
           </div>
         )}
       </form>
+      </details>
     </section>
   );
 }

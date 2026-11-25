@@ -1,0 +1,14 @@
+Starting tngo-media-recovery-health.service - TNGO TV recovery heartbeat check...
+Starting tngo-media-recovery.service - TNGO TV bounded media recovery...
+{"event":"tngo.media_recovery_health","heartbeat":"stale","processing":0,"stalled":0,"failed":0,"uncertainSubmissions":0,"attention":0,"healthy":false}
+tngo-media-recovery-health.service: Main process exited, code=exited, status=2/INVALIDARGUMENT
+tngo-media-recovery-health.service: Failed with result 'exit-code'.
+Failed to start tngo-media-recovery-health.service - TNGO TV recovery heartbeat check.
+{"event":"tngo.media_recovery","checked":0,"ready":0,"processing":0,"deferred":0,"attention":0,"busy":false}
+Finished tngo-media-recovery.service - TNGO TV bounded media recovery.
+Starting tngo-media-recovery-health.service - TNGO TV recovery heartbeat check...
+Starting tngo-media-recovery.service - TNGO TV bounded media recovery...
+{"event":"tngo.media_recovery_health","heartbeat":"recent","processing":0,"stalled":0,"failed":0,"uncertainSubmissions":0,"attention":0,"healthy":true}
+Finished tngo-media-recovery-health.service - TNGO TV recovery heartbeat check.
+{"event":"tngo.media_recovery","checked":0,"ready":0,"processing":0,"deferred":0,"attention":0,"busy":false}
+Finished tngo-media-recovery.service - TNGO TV bounded media recovery.

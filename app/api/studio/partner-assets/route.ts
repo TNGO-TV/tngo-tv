@@ -1,3 +1,4 @@
+import { retainImage } from "../../../../lib/server/retained-image";
 import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../lib/server/request";
@@ -55,19 +56,9 @@ export async function POST(request: Request) {
     .first<{ id: string; filename: string; mimeType: string; byteSize: number }>();
 
   const bucket = getMediaBucket();
-  if (!(await bucket.head(storageKey))) {
-    await bucket.put(storageKey, bytes, {
-      httpMetadata: {
-        contentType: detected.mimeType,
-        cacheControl: "private, max-age=900",
-      },
-      customMetadata: {
-        organization: auth.organizationId,
-        purpose: "first_party_partner_message",
-        sha256,
-      },
-    });
-  }
+  try { await retainImage(bucket,{key:storageKey,bytes,byteSize:bytes.byteLength,sha256,mimeType:detected.mimeType,
+    metadata:{organization:auth.organizationId,purpose:"first_party_partner_message",sha256}}); }
+  catch { return apiError("PARTNER_ORIGINAL_UNVERIFIED","The retained artwork bytes could not be verified. No placement artwork was accepted.",409); }
 
   if (!existing) {
     const now = new Date().toISOString();

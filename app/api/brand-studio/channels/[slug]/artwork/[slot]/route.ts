@@ -1,3 +1,4 @@
+import { artworkMutationAuthority, artworkMutationAssertion } from "../../../../../../../lib/server/channel-artwork-mutations";
 import { getD1 } from "../../../../../../../db";
 import { isChannelArtworkSlot } from "../../../../../../../lib/domain/channel-studio";
 import {
@@ -7,8 +8,10 @@ import {
   readBoundedJson,
   requireBrandChannel,
 } from "../../../../../../../lib/server/brand-studio";
-import { apiError } from "../../../../../../../lib/server/request";
+import { apiError, actorUserId } from "../../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../../lib/server/storage";
+
+import { readRetainedImage } from "../../../../../../../lib/server/retained-image";
 
 type RouteContext = { params: Promise<{ slug: string; slot: string }> };
 
@@ -43,12 +46,17 @@ export async function GET(request: Request, context: RouteContext) {
     }>();
   if (!asset) return apiError("ARTWORK_NOT_FOUND", "The channel artwork was not found.", 404);
 
-  const object = await getMediaBucket().get(asset.storageKey);
-  if (!object || object.size !== Number(asset.byteSize)) {
+  let object;
+  try {
+    object = await readRetainedImage(getMediaBucket(), {
+      key: asset.storageKey, byteSize: Number(asset.byteSize), sha256: asset.sha256,
+      metadata: { organization: auth.principal.organizationId, channel: auth.channel.id, slot, sha256: asset.sha256 },
+    });
+  } catch {
     return apiError("ARTWORK_ARCHIVE_UNAVAILABLE", "The private artwork archive is unavailable.", 503);
   }
 
-  return new Response(object.body, {
+  return new Response(object.bytes, {
     headers: {
       "cache-control": "private, no-store",
       "content-disposition": `inline; filename="${safeHeaderFilename(asset.filename)}"`,
@@ -65,6 +73,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   const { slug, slot } = await context.params;
   const auth = await requireBrandChannel(request, slug, "owner", { sameOrigin: true });
   if (auth.response) return auth.response;
+  const accountUserId = actorUserId(request);
 
   try {
     if (!isChannelArtworkSlot(slot)) {
@@ -109,11 +118,14 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const now = new Date().toISOString();
     const nextVersion = expectedVersion + 1;
+    const authority = artworkMutationAuthority(auth.channel.id,auth.principal.actor,"owner",accountUserId);
+    const mutationToken = crypto.randomUUID();
+    const action = payload.status === "approved" ? "channel_artwork.owner_approved" : "channel_artwork.owner_hidden";
     const audit = await channelAuditStatement(db, {
       actor: auth.principal.actor,
       actorRole: "owner",
       channelId: auth.channel.id,
-      action: payload.status === "approved" ? "channel_artwork.owner_approved" : "channel_artwork.owner_hidden",
+      action,
       entityType: "channel_artwork_asset",
       entityId: artwork.id,
       request,
@@ -124,9 +136,11 @@ export async function PATCH(request: Request, context: RouteContext) {
         status: payload.status,
         version: nextVersion,
         automaticPublish: false,
+        mutationToken,
+        ...(payload.status === "hidden" ? { revocationScope: "all_approved_slot_revisions" } : {}),
       },
       guard: {
-        clause: `EXISTS (
+        clause: `changes()=1 AND EXISTS (
           SELECT 1 FROM channel_artwork_assets
           WHERE id = ? AND organization_id = ? AND channel_id = ? AND slot = ?
             AND status = ? AND version = ? AND reviewed_by = ? AND reviewed_at = ?
@@ -150,7 +164,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           SET status = ?, reviewed_by = ?, reviewed_at = ?,
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = ? AND channel_id = ? AND slot = ?
-            AND version = ?
+            AND version = ? AND ${authority.clause}
         `)
         .bind(
           payload.status,
@@ -162,8 +176,11 @@ export async function PATCH(request: Request, context: RouteContext) {
           auth.channel.id,
           slot,
           expectedVersion,
+          ...authority.binds,
         ),
       audit,
+      artworkMutationAssertion(db,{id:artwork.id,channelId:auth.channel.id,slot,assetId:artwork.assetId,version:nextVersion,
+        status:payload.status,actor:auth.principal.actor,at:now,action,mutationToken,authority}),
     ]);
     if (
       Number(results[0]?.meta.changes ?? 0) !== 1 ||
@@ -192,6 +209,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
+    if (reason instanceof Error && /malformed JSON|artwork mutation conflict/i.test(reason.message)) {
+      return brandStudioError(new BrandStudioInputError("ARTWORK_VERSION_CONFLICT","Artwork or owner access changed. Refresh before reviewing it.",409));
+    }
     return brandStudioError(reason);
   }
 }

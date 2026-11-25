@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "file": "OuJqkqHVlyF6IQvoGm5vuC",
+  "sessionId": "26f8b1e4-1ab0-48c1-a50a-02181101177f",
+  "approval": "docs/handoff/decisions.md: 3 November 2026; owner-builder-b-2026-11-08.md",
+  "states": [
+    {
+      "state": "studio.slides",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "275:1928",
+          "width": 390
+        },
+        {
+          "node": "275:2674",
+          "width": 1440
+        },
+        {
+          "node": "275:3381",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.quiz",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "275:2301",
+          "width": 390
+        },
+        {
+          "node": "275:3028",
+          "width": 1440
+        },
+        {
+          "node": "275:3737",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.interactiveVideo",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "270:1742",
+          "width": 390
+        },
+        {
+          "node": "138:4347",
+          "width": 1440
+        },
+        {
+          "node": "270:2060",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.video",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "134:4337",
+          "width": 390
+        },
+        {
+          "node": "134:4179",
+          "width": 1440
+        },
+        {
+          "node": "156:10277",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.slides",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "156:12106",
+          "width": 390
+        },
+        {
+          "node": "156:10516",
+          "width": 1440
+        },
+        {
+          "node": "156:12994",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.quiz",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "156:12397",
+          "width": 390
+        },
+        {
+          "node": "156:11041",
+          "width": 1440
+        },
+        {
+          "node": "156:13519",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.quizPassed",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "156:12543",
+          "width": 390
+        },
+        {
+          "node": "156:11304",
+          "width": 1440
+        },
+        {
+          "node": "156:13782",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.quizFailed",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "156:12694",
+          "width": 390
+        },
+        {
+          "node": "156:11572",
+          "width": 1440
+        },
+        {
+          "node": "156:14050",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.imageUpload",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "391:7344",
+          "width": 390
+        },
+        {
+          "node": "391:7553",
+          "width": 1440
+        },
+        {
+          "node": "391:7747",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.saveConflict",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "391:7941",
+          "width": 390
+        },
+        {
+          "node": "391:8143",
+          "width": 1440
+        },
+        {
+          "node": "391:8330",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.ownershipRevoked",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "391:8517",
+          "width": 390
+        },
+        {
+          "node": "391:8719",
+          "width": 1440
+        },
+        {
+          "node": "391:8906",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "studio.sessionClosed",
+      "route": "/course-studio",
+      "frames": [
+        {
+          "node": "391:9093",
+          "width": 390
+        },
+        {
+          "node": "391:9295",
+          "width": 1440
+        },
+        {
+          "node": "391:9482",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.resultSaveRetry",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "391:9669",
+          "width": 390
+        },
+        {
+          "node": "391:9812",
+          "width": 1440
+        },
+        {
+          "node": "391:10009",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "state": "learner.slidesComplete",
+      "route": "/academy/learn/[courseId]",
+      "frames": [
+        {
+          "node": "391:10206",
+          "width": 390
+        },
+        {
+          "node": "391:10360",
+          "width": 1440
+        },
+        {
+          "node": "391:10568",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    }
+  ],
+  "missingStateFrames": []
+}

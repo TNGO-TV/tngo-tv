@@ -3,12 +3,13 @@ export const CHANNEL_STUDIO_TYPES = [
   "creator",
   "range",
   "instructor",
+  "business",
 ] as const;
 
 export type ChannelStudioType = (typeof CHANNEL_STUDIO_TYPES)[number];
 
 export const CHANNEL_STUDIO_TYPE_SQL =
-  "('manufacturer', 'creator', 'range', 'instructor')";
+  "('manufacturer', 'creator', 'range', 'instructor', 'business')";
 
 export function isChannelStudioType(value: string): value is ChannelStudioType {
   return CHANNEL_STUDIO_TYPES.includes(value as ChannelStudioType);
@@ -19,6 +20,7 @@ export function channelTypeLabel(value: string) {
   if (value === "creator") return "Creator";
   if (value === "range") return "Range";
   if (value === "instructor") return "Instructor";
+  if (value === "business") return "Business";
   return "Channel";
 }
 
@@ -82,7 +84,7 @@ export const CHANNEL_ARTWORK_SPECS = [
   {
     slot: "channel_hero_mobile",
     title: "Mobile channel hero photograph",
-    description: "A portrait crop of the channel hero. Keep the lower area quiet for TNGO-rendered channel copy.",
+    description: "A portrait version of the channel photograph. Channel text is displayed separately; keep logos and text out of the image.",
     width: 1080,
     height: 1920,
     safeWidth: 864,

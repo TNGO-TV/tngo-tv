@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { embedClient } from "@/lib/server/embed-client";
 import { publishedFilm } from "@/lib/server/published-film";
 import { createStreamPlaybackToken, streamSignedHlsUrl } from "@/lib/server/cloudflare-stream";
+import { getD1 } from "@/db";
+import { issueMuxPlayback } from "@/lib/server/mux-playback";
 import { confirmedMoments } from "@/lib/server/zinzan-timeline";
 import { EmbedPlayer } from "../../embed-player";
 
@@ -16,6 +18,8 @@ export default async function EmbedPage({ params }: { params: Promise<{ key: str
   const film = await publishedFilm(video, client.channelId);
   if (!film) notFound();
   const moments = confirmedMoments(video, client);
-  const source = await createStreamPlaybackToken(film.providerAssetId).then(streamSignedHlsUrl).catch(() => undefined);
-  return <EmbedPlayer title={film.title} channel={film.channelName} source={source} moments={moments} />;
+  const source = await (film.videoProvider === "mux"
+    ? issueMuxPlayback(getD1(), film.assetId)
+    : createStreamPlaybackToken(film.providerAssetId).then(streamSignedHlsUrl)).catch(() => null);
+  return <EmbedPlayer title={film.title} channel={film.channelName} source={source ?? undefined} moments={moments} />;
 }

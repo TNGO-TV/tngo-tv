@@ -1,0 +1,46 @@
+{
+  "validatedSourceCommit": "1c066849",
+  "integrationBase": "e4f053e87c9b8247113ef4eb7894e3d13a25d6f0",
+  "candidateReplaces": "a720aa3a651404155a80155af7c744d3ffa8b724",
+  "recordedAt": "2026-10-28T00:36:02.704669+00:00",
+  "cloudVerify": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "tests": 1764,
+    "passed": 1764,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "logSha256": "d9380d8baa76c1ce443ec090fce6b6425d35d53ba072a8608988fc8541f3ef3b"
+  },
+  "compiledPublicBrowser": {
+    "cases": 18,
+    "passed": 18,
+    "apiFailures": 0,
+    "applicationConsoleErrors": 0,
+    "environmentErrors": "Canonical tngo.tv favicon CSP failures at loopback origin, recorded separately",
+    "placecard": "rgb(226, 229, 221); border 0px; shadow none; 4:5; radius 10px",
+    "guestHeader": "Sign in at desktop and TV"
+  },
+  "strictPixels": {
+    "threshold": 0,
+    "includeAA": true,
+    "cases": 18,
+    "passed": 0,
+    "failed": 18,
+    "dimensionMatches": 18,
+    "differentPixels": 213983,
+    "acceptance": "FAILED: remaining text, icon and edge raster differences are retained"
+  },
+  "studio": {
+    "emptyUnauthorizedHarness": "3 widths passed; not production-route authenticated acceptance",
+    "compiledSignedOutPage": 307,
+    "compiledSignedOutApi": 401,
+    "actualAuthenticatedProductionRoute": "UNVERIFIED"
+  },
+  "hostedStripeLifecycle": "UNVERIFIED",
+  "merged": false,
+  "deployed": false
+}

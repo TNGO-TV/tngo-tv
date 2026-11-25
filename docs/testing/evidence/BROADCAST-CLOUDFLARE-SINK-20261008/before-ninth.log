@@ -1,0 +1,11 @@
+{"reader":{"success":false,"bytes":0},"providerListener":"2026/10/08 15:17:59 INF MediaMTX v1.21.1, linux, amd64\n2026/10/08 15:17:59 INF configuration loaded from /work/tngo-capture-coordinator-lAimom/provider.yml\n2026/10/08 15:17:59 DEB [path live/[redacted]] created\n2026/10/08 15:17:59 DEB path manager created\n2026/10/08 15:17:59 INF [RTMPS] started with listener on 127.0.0.1:443 (TCP/RTMPS)\n2026/10/08 15:17:59 INF [RTMPS] [conn 127.0.0.1:48320] opened\n2026/10/08 15:17:59 INF [RTMPS] [conn 127.0.0.1:48320] closed: EOF\n","publisher":"","listener":"","diagnostics":"[in#0 @ 0x75393aa28340] method DESCRIBE failed: 404 (Not Found)\n[in#0 @ 0x753934b4fb00] Error opening input: Server returned 404 Not Found\nError opening input file rtsp://capture:[redacted]@127.0.0.1:18554/da64732a-6502-43c6-88db-cb869877b6a7.\nError opening input files: Server returned 404 Not Found\n"}
+file:///app/scripts/lib/broadcast-capture-executor.mjs:174
+  throw Error("CAPTURE_EXECUTOR_INTERRUPTED");
+        ^
+
+Error: CAPTURE_EXECUTOR_INTERRUPTED
+    at executeSupervisedBroadcastCapture (file:///app/scripts/lib/broadcast-capture-executor.mjs:174:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///app/scripts/acceptance/broadcast-native-ingress.mjs:148:13
+
+Node.js v24.18.1

@@ -1,3 +1,4 @@
+import { ownerIdentityAllowed } from "../../../../lib/server/customer-context";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../db";
 import officialChannelMedia from "../../../../data/official-channel-media.json";
@@ -6,6 +7,13 @@ import { housePartnerMessages } from "../../../../lib/domain/partner-messages";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError, requireActor, requireSameOrigin, requestId } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
+
+const academyChannelSeeds = [
+  { id: "channel_academy_skills_and_training", slug: "skills-and-training", name: "Skills and Training", position: 1 },
+  { id: "channel_academy_gunsmith", slug: "gunsmith", name: "Gunsmith", position: 2 },
+  { id: "channel_academy_sport_shooting", slug: "sport-shooting", name: "Sport Shooting", position: 3 },
+  { id: "channel_academy_advanced_skills", slug: "advanced-skills", name: "Advanced Skills", position: 4 },
+] as const;
 
 const destinations = [
   ["destination_tngo", "TNGO first-party", "tngo", "owned", "ready", "first_party"],
@@ -32,6 +40,7 @@ export async function POST(request: Request) {
   const auth = requireActor(request);
   if (auth.response) return auth.response;
 
+  if (!ownerIdentityAllowed(auth.actor)) return apiError("BOOTSTRAP_OWNER_FORBIDDEN", "An explicitly authorised owner account is required.", 403);
   const db = getD1();
   const ownerCount = await db
     .prepare(`
@@ -112,26 +121,6 @@ export async function POST(request: Request) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .bind(
-        "channel_academy",
-        "org_tngo",
-        "academy",
-        "Academy",
-        "TNGO’s parent learning channel for responsible firearms knowledge and owner education.",
-        "platform",
-        "verified",
-        "active",
-        1,
-        now,
-        now,
-      ),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO channels
-          (id, organization_id, slug, name, description, channel_type,
-           verification_status, publishing_status, version, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
-      .bind(
         "channel_firearms_101",
         "org_tngo",
         "firearms-101",
@@ -144,6 +133,17 @@ export async function POST(request: Request) {
         now,
         now,
       ),
+    // Academy channels (owner, BUILD-PLAN.md 19 Oct 2026). Firearms 101 is seeded above.
+    ...academyChannelSeeds.map((channel) =>
+      db
+        .prepare(`
+          INSERT OR IGNORE INTO channels
+            (id, organization_id, slug, name, description, channel_type,
+             verification_status, publishing_status, version, created_at, updated_at)
+          VALUES (?, 'org_tngo', ?, ?, '', 'platform', 'verified', 'active', 1, ?, ?)
+        `)
+        .bind(channel.id, channel.slug, channel.name, now, now),
+    ),
     ...launchManufacturerChannels.map((channel) =>
       db
         .prepare(`
@@ -194,18 +194,6 @@ export async function POST(request: Request) {
         `)
         .bind(auth.actor, auth.actor, now, now, channel.slug),
     ),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO channel_hierarchy
-          (id, organization_id, parent_channel_id, child_channel_id,
-           position, status, version, created_at, updated_at)
-        SELECT 'hierarchy_academy_firearms_101', 'org_tngo', parent.id, child.id,
-               0, 'active', 1, ?, ?
-        FROM channels parent, channels child
-        WHERE parent.organization_id = 'org_tngo' AND parent.slug = 'academy'
-          AND child.organization_id = 'org_tngo' AND child.slug = 'firearms-101'
-      `)
-      .bind(now, now),
     ...launchManufacturerChannels.map((channel) =>
       db
         .prepare(`
@@ -267,7 +255,7 @@ export async function POST(request: Request) {
              create_idempotency_key, create_request_sha256, version,
              created_by, updated_by, created_at, updated_at, archived_at, deleted_at)
           VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                  1, 'system@tngotv.com', 'system@tngotv.com', ?, ?, NULL, NULL)
+                  1, 'system@tngo.tv', 'system@tngo.tv', ?, ?, NULL, NULL)
         `)
         .bind(
           message.id,
@@ -311,7 +299,7 @@ export async function POST(request: Request) {
         JSON.stringify({
           destinations: destinations.length,
           channels: 3 + launchManufacturerChannels.length,
-          hierarchy: "Academy > Firearms 101",
+          platform: "Academy", channel: "Firearms 101",
           officialChannelMedia: officialChannelMedia.summary,
           partnerMessages: partnerSeeds.length,
         }),
@@ -357,7 +345,7 @@ export async function POST(request: Request) {
         publicLaunch ? "public_preview" : "draft_only",
         item.sortOrder,
         publicLaunch ? now : null,
-        publicLaunch ? "system@tngotv.com" : null,
+        publicLaunch ? "system@tngo.tv" : null,
         now,
         now,
       );

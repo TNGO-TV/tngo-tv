@@ -1,8 +1,4 @@
 import { getD1 } from "../../../../../db";
-import {
-  isAllowedFoundingBrandArtwork,
-  isAllowedFoundingBrandSection,
-} from "../../../../../lib/domain/founding-brand-media-review";
 import { loadMediaReviewPayload } from "../../../../../lib/server/media-review";
 import { apiError, requestId } from "../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
@@ -53,7 +49,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const currentPayload = await loadMediaReviewPayload(auth.organizationId, mediaId);
   const current = currentPayload.items[0];
-  if (!current) {
+  const channelChoices = current && currentPayload.channels.find(channel => channel.slug === current.channel.slug);
+  if (!current || !channelChoices) {
     return apiError("OFFICIAL_MEDIA_NOT_FOUND", "The canonical official film was not found.", 404);
   }
   if (current.release.automaticPublish || current.release.automaticSyndication) {
@@ -87,7 +84,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     payload.channelSection === undefined ? current.editorial.channelSection : payload.channelSection,
     80,
   );
-  if (!channelSection || !isAllowedFoundingBrandSection(current.channel.slug, channelSection)) {
+  if (!channelSection || !channelChoices.sectionOptions.includes(channelSection)) {
     return apiError("EDITORIAL_SECTION_INVALID", "Choose a section configured for this brand channel.");
   }
   const displayOrder = Number(
@@ -103,7 +100,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   ) === "string"
     ? String(payload.cardArtworkPath ?? current.editorial.cardArtworkPath)
     : "";
-  if (!isAllowedFoundingBrandArtwork(current.channel.slug, cardArtworkPath)) {
+  if (!channelChoices.artworkOptions.some(option => option.path === cardArtworkPath)) {
     return apiError("EDITORIAL_ARTWORK_INVALID", "Choose authentic artwork supplied for this brand.");
   }
   if (!Object.prototype.hasOwnProperty.call(payload, "status")) {
@@ -150,7 +147,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           AND media.media_kind = 'video'
           AND media.inclusion_status IN ('included_private', 'included_public')
           AND media.automatic_publish = 0 AND media.automatic_syndication = 0
-          AND channel.slug IN ('pof-usa', 'hardy-rifles', 'archon-firearms', 'grayboe-rifle-stocks')
+          AND channel.slug = ?
           AND channel.channel_type = 'manufacturer'
           AND channel.verification_status = 'verified'
           AND channel.publishing_status = 'active'
@@ -176,6 +173,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         now,
         mediaId,
         auth.organizationId,
+        current.channel.slug,
         expectedVersion,
       ),
     db

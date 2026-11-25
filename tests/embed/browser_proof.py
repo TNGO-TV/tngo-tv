@@ -35,6 +35,8 @@ def exercise(browser, address, directory, width):
         url = urlsplit(request.url)
         if request.url.startswith(address + "/"):
             route.continue_()
+        elif request.url == "https://cdn.store.example/tripod.png":
+            route.fulfill(path="public/branding/tngo-white.png", content_type="image/png")
         elif request.url.startswith(HLS):
             file = directory / Path(url.path).name
             mime = "application/vnd.apple.mpegurl" if file.suffix == ".m3u8" else "video/mp2t"
@@ -91,7 +93,10 @@ def exercise(browser, address, directory, width):
 
     try:
         frame = load()
-        assert loads[-1][1]["content-security-policy"] == "frame-ancestors " + HOST, loads[-1]
+        policy = loads[-1][1]["content-security-policy"].split("; ")
+        assert [rule for rule in policy if rule.startswith("frame-ancestors ")] == ["frame-ancestors " + HOST], policy
+        assert "default-src 'self'" in policy and "object-src 'none'" in policy
+        assert "x-frame-options" not in loads[-1][1]
         assert "no-store" in loads[-1][1]["cache-control"]
         media = play(frame)
         chip = frame.get_by_role("button", name="COMPACT TRIPOD")
@@ -104,6 +109,10 @@ def exercise(browser, address, directory, width):
         dialog = frame.get_by_role("dialog", name="COMPACT TRIPOD")
         expect(dialog).to_be_visible()
         assert media.evaluate("v => v.paused")
+        artwork = dialog.locator("img")
+        expect(artwork).to_be_visible()
+        artwork.evaluate("img => img.decode()")
+        assert artwork.evaluate("img => img.naturalWidth > 0")
         expect(dialog.get_by_text("$120.00")).to_be_visible()
         expect(dialog.get_by_text("2–3 business days")).to_be_visible()
         cart = dialog.get_by_role("link", name="Cart", exact=True)
@@ -145,6 +154,25 @@ def exercise(browser, address, directory, width):
         media.evaluate("v => new Promise(resolve => v.addEventListener('timeupdate',resolve,{once:true}))")
         expect(frame.get_by_role("button", name="COMPACT TRIPOD")).to_have_count(0)
         assert media.evaluate("v => v.currentTime >= 12.5 && !v.paused")
+        assert page.goto(address + "/").status == 200
+        home = page.get_by_role("main", name="TNGO TV")
+        expect(home).to_be_visible()
+        expect(home.locator("a[href]").first).to_be_visible()
+        assert page.goto(address + "/watch/films/film").status == 200
+        gate = page.get_by_role("button", name="I am 18 or older")
+        if gate.is_visible():
+            gate.click()
+        film = page.get_by_role("region", name="Official film")
+        expect(page.get_by_role("heading", name="Official film", exact=True)).to_be_visible()
+        film.get_by_role("button", name="Play", exact=True).click()
+        expect(film).to_have_attribute("data-playing", "true")
+        video = film.locator("video")
+        deadline = time.monotonic() + 10
+        while video.evaluate("v => v.currentTime") <= 0:
+            assert time.monotonic() < deadline, "film clock did not advance after Play"
+            time.sleep(0.1)
+        film.get_by_role("button", name="Pause", exact=True).click()
+        assert film.locator("video").evaluate("v => v.paused")
         assert not page_errors, page_errors
         print(f"{width}px passed", flush=True)
     finally:

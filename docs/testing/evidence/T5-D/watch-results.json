@@ -1,0 +1,20 @@
+{
+  "boundary": "Local page with empty catalogue; progress API intercepted empty",
+  "checks": [
+    {
+      "width": 390,
+      "allFourSections": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "allFourSections": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1920,
+      "allFourSections": true,
+      "noOverflow": true
+    }
+  ]
+}

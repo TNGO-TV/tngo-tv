@@ -1,0 +1,101 @@
+[
+  {
+    "width": 390,
+    "source": "actual MerchandiseView and parent styles in isolated browser harness; unauthorized, empty",
+    "geometry": {
+      "height": 1376,
+      "inputs": [
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        }
+      ],
+      "save": 726,
+      "row": 796
+    },
+    "pageErrors": [],
+    "accountRequests": []
+  },
+  {
+    "width": 1440,
+    "source": "actual MerchandiseView and parent styles in isolated browser harness; unauthorized, empty",
+    "geometry": {
+      "height": 1337,
+      "inputs": [
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        }
+      ],
+      "save": 763,
+      "row": 833
+    },
+    "pageErrors": [],
+    "accountRequests": []
+  },
+  {
+    "width": 1920,
+    "source": "actual MerchandiseView and parent styles in isolated browser harness; unauthorized, empty",
+    "geometry": {
+      "height": 1337,
+      "inputs": [
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        },
+        {
+          "width": 350,
+          "height": 48
+        }
+      ],
+      "save": 763,
+      "row": 833
+    },
+    "pageErrors": [],
+    "accountRequests": []
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "tngo-tv-production-migrations",
+  "compatibility_date": "2026-09-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tngo-tv",
+      "database_id": "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5",
+      "migrations_dir": "../../drizzle"
+    }
+  ]
+}

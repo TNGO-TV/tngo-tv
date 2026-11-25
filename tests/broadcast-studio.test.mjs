@@ -41,10 +41,11 @@ test("state, policy, URL, and prerecorded executor gates fail closed", () => {
   for (const value of ["rtmp://a.rtmps.youtube.com:443/live2", "rtmps://user:key@a.rtmps.youtube.com:443/live2", "rtmps://a.rtmp.youtube.com:443/live2", "rtmps://live-upload.instagram.com:443/live", "rtmps://evil.example:443/live?token=x"]) assert.throws(() => domain.validateBroadcastDestination("youtube", value), /URL_INVALID/);
 });
 
-test("social profile validation is exact and excludes Facebook", () => {
+test("social profile validation is exact and accepts the supplied Facebook profile", () => {
   assert.equal(domain.validateOfficialSocialProfile("youtube", "https://www.youtube.com/@TNGOTV"), "https://www.youtube.com/@TNGOTV");
   assert.equal(domain.validateOfficialSocialProfile("instagram", "https://www.instagram.com/tngo.tv"), "https://www.instagram.com/tngo.tv");
   assert.equal(domain.validateOfficialSocialProfile("x", "https://x.com/officialtngo"), "https://x.com/officialtngo");
+  assert.equal(domain.validateOfficialSocialProfile("facebook", "https://www.facebook.com/tngotv"), "https://www.facebook.com/tngotv");
   assert.match(domain.formatBroadcastSchedule("2026-09-05T12:30:00Z", "en-US"), /Sep 5, 2026/);
   assert.throws(() => domain.validateOfficialSocialProfile("x", "https://x.com/officialtngo?token=x"), /SOCIAL_URL_INVALID/);
   assert.throws(() => domain.validateOfficialSocialProfile("facebook", "https://facebook.com/tngo"), /SOCIAL_URL_INVALID/);
@@ -116,7 +117,7 @@ async function fullDatabase() {
 function seedDestination(db) {
   db.prepare("INSERT OR IGNORE INTO organizations (id,slug,name,kind,status,version,created_at,updated_at) VALUES ('org_tngo','tngo','TNGO','platform','active',1,'now','now')").run();
   db.prepare("INSERT OR IGNORE INTO channels (id,organization_id,slug,name,description,channel_type,verification_status,publishing_status,version,created_at,updated_at) VALUES ('channel_tngo_originals','org_tngo','tngo-originals','TNGO Originals','','platform','verified','active',1,'now','now')").run();
-  db.prepare("INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_email,role,status,created_at) VALUES ('membership_broadcast_owner','org_tngo','broadcast-owner@tngotv.com','platform_owner','active','now')").run();
+  db.prepare("INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_email,role,status,created_at) VALUES ('membership_broadcast_owner','org_tngo','broadcast-owner@tngo.tv','platform_owner','active','now')").run();
   const owner = db.prepare("SELECT user_email AS email FROM organization_memberships WHERE organization_id='org_tngo' AND status='active' AND role IN ('owner','platform_owner') LIMIT 1").get();
   assert.ok(owner);
   const id = "broadcast_destination_00000000-0000-0000-0000-000000000001";

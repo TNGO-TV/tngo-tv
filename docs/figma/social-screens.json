@@ -1,0 +1,1872 @@
+{
+  "file": "GmK6DCo7cOCda91drHKmGT",
+  "sessionId": "9029281b-782a-4e78-b5c3-457a7dda0c8c",
+  "screens": [
+    {
+      "screen": "feed",
+      "route": "/social",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "2:11",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "2:12",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "18:305",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "discover",
+      "route": "/social/discover",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:221",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:373",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "flare",
+      "route": "/social/flares/[flareId]",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:195",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:314",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "storyViewer",
+      "route": "/social/stories/[storyId]",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:907",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:999",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1076",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "storyComposer",
+      "route": "/social/stories/create",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1153",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1234",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1300",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "flareComposer",
+      "route": "/social/create",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:433",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:514",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:580",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "profile",
+      "route": "/social/profiles/[profileId]",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1366",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1476",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "20:1581",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "followers",
+      "route": "/social/followers",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:221",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:373",
+          "width": 1920
+        }
+      ],
+      "state": "Follow & Discover \u00b7 Followers tab",
+      "mappingBasis": "Existing follower list variant of the shared discovery screen",
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "notifications",
+      "route": "/social/notifications",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2302",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2414",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2511",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "comments",
+      "route": "/social/comments/[targetId]",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2608",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2755",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:2887",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "bunker",
+      "route": "/social/bunker",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:3019",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:3136",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "21:3268",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "settings",
+      "route": "/social/settings",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "22:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "22:233",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "22:390",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "onboarding",
+      "route": "/social/onboarding",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "60:13460",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "60:13893",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "60:14314",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    },
+    {
+      "screen": "messages",
+      "route": "/social/messages",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:61",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:189",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:299",
+          "width": 1920
+        }
+      ],
+      "visualResult": "FAIL at 390; 1440/1920 NOT RUN",
+      "visualEvidence": {
+        "390": {
+          "status": "FAIL",
+          "frame": "23:61",
+          "sourceSha": "b45ab10265c7fa6cc2b7fb6674134c0f4acf04c4",
+          "geometryDifferences": 132,
+          "pixels": 4749,
+          "dimensionsDiffer": false,
+          "report": "docs/testing/evidence/BUILDER-C-20261109/visual-messages-phone/report.json"
+        },
+        "1440": {
+          "status": "NOT RUN"
+        },
+        "1920": {
+          "status": "NOT RUN"
+        }
+      }
+    },
+    {
+      "screen": "conversation",
+      "route": "/social/messages/[profileId]",
+      "frames": [
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:408",
+          "width": 390
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:492",
+          "width": 1440
+        },
+        {
+          "file": "GmK6DCo7cOCda91drHKmGT",
+          "node": "23:608",
+          "width": 1920
+        }
+      ],
+      "visualResult": "NOT RUN"
+    }
+  ],
+  "inventory": [
+    {
+      "page": "01 Feed",
+      "frames": [
+        {
+          "id": "2:11",
+          "name": "Feed \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1982.72216796875
+        },
+        {
+          "id": "2:12",
+          "name": "Feed \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 2093.977783203125
+        },
+        {
+          "id": "18:305",
+          "name": "Feed \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 2087.25927734375
+        },
+        {
+          "id": "59:399",
+          "name": "Flip \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "59:510",
+          "name": "Flip \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "59:626",
+          "name": "Flip \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "59:763",
+          "name": "Feed / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "59:869",
+          "name": "Feed / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "59:976",
+          "name": "Feed / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "59:1082",
+          "name": "Feed / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "59:1190",
+          "name": "Feed / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "59:1299",
+          "name": "Feed / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "59:1407",
+          "name": "Feed / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "59:1536",
+          "name": "Feed / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "59:1666",
+          "name": "Feed / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    },
+    {
+      "page": "02 Flares",
+      "frames": [
+        {
+          "id": "20:61",
+          "name": "Flares \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1908.5
+        },
+        {
+          "id": "20:195",
+          "name": "Flares \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1429
+        },
+        {
+          "id": "20:314",
+          "name": "Flares \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1744
+        },
+        {
+          "id": "20:433",
+          "name": "Create Flare \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1564.5
+        },
+        {
+          "id": "20:514",
+          "name": "Create Flare \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1897
+        },
+        {
+          "id": "20:580",
+          "name": "Create Flare \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 2212
+        },
+        {
+          "id": "60:4575",
+          "name": "Report Flare \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:4674",
+          "name": "Reported / Flare \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:4806",
+          "name": "Report Flare \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:4901",
+          "name": "Reported / Flare \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:5026",
+          "name": "Report Flare \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:5121",
+          "name": "Reported / Flare \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:5246",
+          "name": "Flares / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:5350",
+          "name": "Flares / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:5455",
+          "name": "Flares / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:5559",
+          "name": "Flares / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:5656",
+          "name": "Flares / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:5754",
+          "name": "Flares / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:5851",
+          "name": "Flares / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:5948",
+          "name": "Flares / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:6046",
+          "name": "Flares / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:6143",
+          "name": "Create Flare / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:6284",
+          "name": "Create Flare / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:6426",
+          "name": "Create Flare / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:6567",
+          "name": "Create Flare / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:6701",
+          "name": "Create Flare / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:6836",
+          "name": "Create Flare / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:6970",
+          "name": "Create Flare / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:7104",
+          "name": "Create Flare / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:7239",
+          "name": "Create Flare / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    },
+    {
+      "page": "03 Stories",
+      "frames": [
+        {
+          "id": "20:907",
+          "name": "Stories \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1576.22216796875
+        },
+        {
+          "id": "20:999",
+          "name": "Stories \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1237
+        },
+        {
+          "id": "20:1076",
+          "name": "Stories \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1429
+        },
+        {
+          "id": "20:1153",
+          "name": "Create Story \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1677.22216796875
+        },
+        {
+          "id": "20:1234",
+          "name": "Create Story \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1479
+        },
+        {
+          "id": "20:1300",
+          "name": "Create Story \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1671
+        },
+        {
+          "id": "60:7373",
+          "name": "Report Story \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:7453",
+          "name": "Reported / Story \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:7566",
+          "name": "Viewed by \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:7691",
+          "name": "Record Story \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1013.888916015625
+        },
+        {
+          "id": "60:7786",
+          "name": "Report Story \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:7859",
+          "name": "Reported / Story \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:7965",
+          "name": "Viewed by \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:8083",
+          "name": "Record Story \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1348.22216796875
+        },
+        {
+          "id": "60:8171",
+          "name": "Report Story \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:8244",
+          "name": "Reported / Story \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:8350",
+          "name": "Viewed by \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:8468",
+          "name": "Record Story \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1348.22216796875
+        },
+        {
+          "id": "60:8556",
+          "name": "Stories / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:8641",
+          "name": "Stories / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:8727",
+          "name": "Stories / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:8812",
+          "name": "Stories / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:8890",
+          "name": "Stories / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:8969",
+          "name": "Stories / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:9047",
+          "name": "Stories / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:9125",
+          "name": "Stories / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:9204",
+          "name": "Stories / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:9282",
+          "name": "Create Story / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:9364",
+          "name": "Create Story / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:9447",
+          "name": "Create Story / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:9529",
+          "name": "Create Story / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:9604",
+          "name": "Create Story / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:9680",
+          "name": "Create Story / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:9755",
+          "name": "Create Story / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:9830",
+          "name": "Create Story / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:9906",
+          "name": "Create Story / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    },
+    {
+      "page": "04 Profiles",
+      "frames": [
+        {
+          "id": "20:1366",
+          "name": "Viewer profile \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1266.5
+        },
+        {
+          "id": "20:1476",
+          "name": "Viewer profile \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1170.5
+        },
+        {
+          "id": "20:1581",
+          "name": "Viewer profile \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1209
+        },
+        {
+          "id": "20:1691",
+          "name": "Creator profile \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1310.5
+        },
+        {
+          "id": "20:1801",
+          "name": "Creator profile \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1170.5
+        },
+        {
+          "id": "20:1906",
+          "name": "Creator profile \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1209
+        },
+        {
+          "id": "20:2016",
+          "name": "Brand profile \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1310.5
+        },
+        {
+          "id": "20:2126",
+          "name": "Brand profile \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1170.5
+        },
+        {
+          "id": "20:2231",
+          "name": "Brand profile \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1209
+        },
+        {
+          "id": "20:2341",
+          "name": "Instructor profile \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1701
+        },
+        {
+          "id": "20:2451",
+          "name": "Instructor profile \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1605
+        },
+        {
+          "id": "20:2556",
+          "name": "Instructor profile \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1643.5
+        },
+        {
+          "id": "60:22540",
+          "name": "Report Profile \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:22612",
+          "name": "Reported / Profile \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:22717",
+          "name": "Report Profile \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:22788",
+          "name": "Reported / Profile \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:22892",
+          "name": "Report Profile \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:22966",
+          "name": "Reported / Profile \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:23073",
+          "name": "Viewer profile / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:23150",
+          "name": "Viewer profile / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:23228",
+          "name": "Viewer profile / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:23305",
+          "name": "Viewer profile / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:23381",
+          "name": "Viewer profile / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:23458",
+          "name": "Viewer profile / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:23534",
+          "name": "Viewer profile / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:23613",
+          "name": "Viewer profile / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:23693",
+          "name": "Viewer profile / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:23772",
+          "name": "Creator profile / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:23850",
+          "name": "Creator profile / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:23929",
+          "name": "Creator profile / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:24007",
+          "name": "Creator profile / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:24084",
+          "name": "Creator profile / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:24162",
+          "name": "Creator profile / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:24239",
+          "name": "Creator profile / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:24319",
+          "name": "Creator profile / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:24400",
+          "name": "Creator profile / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:24480",
+          "name": "Brand profile / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:24561",
+          "name": "Brand profile / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:24643",
+          "name": "Brand profile / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:24724",
+          "name": "Brand profile / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:24804",
+          "name": "Brand profile / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:24885",
+          "name": "Brand profile / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:24965",
+          "name": "Brand profile / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:25048",
+          "name": "Brand profile / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:25132",
+          "name": "Brand profile / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:25215",
+          "name": "Instructor profile / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:25302",
+          "name": "Instructor profile / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:25390",
+          "name": "Instructor profile / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:25477",
+          "name": "Instructor profile / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:25565",
+          "name": "Instructor profile / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:25654",
+          "name": "Instructor profile / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:25742",
+          "name": "Instructor profile / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:25834",
+          "name": "Instructor profile / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:25927",
+          "name": "Instructor profile / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    },
+    {
+      "page": "05 Follow & Discover",
+      "frames": [
+        {
+          "id": "21:61",
+          "name": "Follow & Discover \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 1810.5
+        },
+        {
+          "id": "21:221",
+          "name": "Follow & Discover \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1381.5
+        },
+        {
+          "id": "21:373",
+          "name": "Follow & Discover \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1309
+        },
+        {
+          "id": "60:13460",
+          "name": "Pick interests \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:13575",
+          "name": "Suggested accounts \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 889
+        },
+        {
+          "id": "60:13690",
+          "name": "Onboarding done \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:13893",
+          "name": "Pick interests \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:14004",
+          "name": "Suggested accounts \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 850
+        },
+        {
+          "id": "60:14115",
+          "name": "Onboarding done \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:14314",
+          "name": "Pick interests \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:14427",
+          "name": "Suggested accounts \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 850
+        },
+        {
+          "id": "60:14540",
+          "name": "Onboarding done \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:14741",
+          "name": "Follow & Discover / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:14861",
+          "name": "Follow & Discover / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:14982",
+          "name": "Follow & Discover / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:15102",
+          "name": "Follow & Discover / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:15218",
+          "name": "Follow & Discover / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:15335",
+          "name": "Follow & Discover / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:15451",
+          "name": "Follow & Discover / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:15569",
+          "name": "Follow & Discover / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:15688",
+          "name": "Follow & Discover / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    },
+    {
+      "page": "06 Notifications",
+      "frames": [
+        {
+          "id": "21:2302",
+          "name": "Notifications \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 970
+        },
+        {
+          "id": "21:2414",
+          "name": "Notifications \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 979
+        },
+        {
+          "id": "21:2511",
+          "name": "Notifications \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 979
+        },
+        {
+          "id": "60:15806",
+          "name": "Notifications / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:15889",
+          "name": "Notifications / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:15973",
+          "name": "Notifications / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:16056",
+          "name": "Notifications / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:16132",
+          "name": "Notifications / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:16209",
+          "name": "Notifications / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:16285",
+          "name": "Notifications / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:16361",
+          "name": "Notifications / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:16438",
+          "name": "Notifications / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    },
+    {
+      "page": "07 Comments",
+      "frames": [
+        {
+          "id": "21:2608",
+          "name": "Comments \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 2137.5
+        },
+        {
+          "id": "21:2755",
+          "name": "Comments \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1233
+        },
+        {
+          "id": "21:2887",
+          "name": "Comments \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1508
+        },
+        {
+          "id": "60:16514",
+          "name": "Report Comment \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:16626",
+          "name": "Reported / Comment \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:16771",
+          "name": "Report Comment \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:16876",
+          "name": "Reported / Comment \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:17014",
+          "name": "Report Comment \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:17119",
+          "name": "Reported / Comment \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:17257",
+          "name": "Comments / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:17374",
+          "name": "Comments / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:17492",
+          "name": "Comments / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:17609",
+          "name": "Comments / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:17719",
+          "name": "Comments / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:17830",
+          "name": "Comments / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:17940",
+          "name": "Comments / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:18050",
+          "name": "Comments / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:18161",
+          "name": "Comments / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    },
+    {
+      "page": "08 Bunker",
+      "frames": [
+        {
+          "id": "21:3019",
+          "name": "Bunker \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 2224.59716796875
+        },
+        {
+          "id": "21:3136",
+          "name": "Bunker \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 2061.263916015625
+        },
+        {
+          "id": "21:3268",
+          "name": "Bunker \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1958.342529296875
+        },
+        {
+          "id": "60:18271",
+          "name": "Bunker / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:18362",
+          "name": "Bunker / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:18454",
+          "name": "Bunker / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:18545",
+          "name": "Bunker / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:18643",
+          "name": "Bunker / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:18742",
+          "name": "Bunker / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:18840",
+          "name": "Bunker / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:18952",
+          "name": "Bunker / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:19065",
+          "name": "Bunker / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    },
+    {
+      "page": "09 Settings",
+      "frames": [
+        {
+          "id": "22:61",
+          "name": "Settings \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 2335
+        },
+        {
+          "id": "22:233",
+          "name": "Settings \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 1342
+        },
+        {
+          "id": "22:390",
+          "name": "Settings \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1342
+        },
+        {
+          "id": "60:19177",
+          "name": "Settings / Empty \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:19294",
+          "name": "Settings / Loading \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:19412",
+          "name": "Settings / Error \u2014 Phone 390",
+          "type": "FRAME",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "id": "60:19529",
+          "name": "Settings / Empty \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:19639",
+          "name": "Settings / Loading \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:19750",
+          "name": "Settings / Error \u2014 Desktop 1440",
+          "type": "FRAME",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "id": "60:19860",
+          "name": "Settings / Empty \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:19970",
+          "name": "Settings / Loading \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        },
+        {
+          "id": "60:20081",
+          "name": "Settings / Error \u2014 TV 1920",
+          "type": "FRAME",
+          "w": 1920,
+          "h": 1080
+        }
+      ]
+    }
+  ]
+}

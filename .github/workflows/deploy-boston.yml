@@ -1,0 +1,108 @@
+# Deploys TNGO to the Boston VPS as a PRIVATE TEST PREVIEW (loopback only).
+# It never deploys to tngo.tv / Cloudflare and never touches other apps on Boston.
+#
+# Needs ONE repository secret: BOSTON_SSH_KEY (see deploy/boston/README.md).
+# Until it exists, every run skips cleanly without doing anything.
+name: Deploy TNGO preview to Boston
+
+on:
+  push:
+    branches:
+      - codex/tngo-next15-integration-20261008
+  workflow_dispatch:
+
+concurrency:
+  group: boston-tngo-preview
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+# Boston's address and SSH host keys are public, so they live here rather than
+# in secrets. Only the private deploy key (BOSTON_SSH_KEY) is a secret.
+env:
+  BOSTON_HOST: 2.25.250.28
+  BOSTON_PORT: "22"
+  BOSTON_KNOWN_HOSTS: |
+    2.25.250.28 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPQ1+jEERUfhJC534znFkrnMBkdeviM7yf7G6o5gNgPkWssjeq+EmmGFBwAh3cPl3ahHHOxYYV4mu6QpkkgK+50=
+    2.25.250.28 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFEOIBmpqdPkp0oqyM9wOcPcUVgWp+ePcsMUO74uGr5X
+    2.25.250.28 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDUbsXV99hTH8t0Y0DTGxtN1eL3EE0yEZ+8hu90PloiuqUGkNWJzl4OTZrXI95KTCb4WNc9ugUMsnNu4xsQ/r068pU4TGJZUPZ3sbmZ7x0GLkqHtNiNriiEQfPULsY3a1OG8xWgIcjWqzbrVD/a7e/0HQZxfpnGBvcWmWwWl1aadUOskUudl2q5ZtbnfzVUTjmWcOn1ZQj24zdsTQIhGGCiaUMAWsQiYpLW4+PXKMdmciGlHqyDm5rNryCGkrc+n+F+BVDO2h0pIJBvFMNJQLRDmU6yXdJFYQ9HX3CPmBRX9MvtEBP9fSx0yZ4WiUbS1lUobKXRMFyo8JV1Bnk2WSb4TXS3ZmOFRVw9UqPa0vSDX/g7nEX0RyL3by+NePYTBNFgzzj5qALsjdql25rnleE2cUOYf9cYv0MvgAAAlRst+PVZIvnsBOd0oBvywdcrtvBKNf0vku87p7qCTYH4t0yRZSdwwVy906Jg1FivUbmA2hDWKlRcYdEla2MMqPBCi7k=
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check Boston secret
+        id: secrets
+        env:
+          BOSTON_SSH_KEY: ${{ secrets.BOSTON_SSH_KEY }}
+        run: |
+          if [ -n "$BOSTON_SSH_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::BOSTON_SSH_KEY is not set yet. Nothing was deployed."
+          fi
+
+      - name: Check out source
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Prepare SSH (strict host checking)
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          BOSTON_SSH_KEY: ${{ secrets.BOSTON_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$BOSTON_SSH_KEY" > ~/.ssh/boston
+          chmod 600 ~/.ssh/boston
+          printf '%s\n' "$BOSTON_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          {
+            echo "Host boston"
+            echo "  HostName $BOSTON_HOST"
+            echo "  Port ${BOSTON_PORT:-22}"
+            echo "  User tngo"
+            echo "  IdentityFile ~/.ssh/boston"
+            echo "  IdentitiesOnly yes"
+            echo "  StrictHostKeyChecking yes"
+            echo "  BatchMode yes"
+            echo "  ConnectTimeout 20"
+          } > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+          ssh boston 'echo "Connected to $(hostname) as $(id -un)"'
+
+      - name: Upload source to /srv/tngo/app
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > RELEASE
+          rsync -az --delete \
+            --exclude .git \
+            --exclude node_modules \
+            --exclude .sites-runtime \
+            --exclude .wrangler \
+            --exclude dist \
+            --exclude docs/testing/evidence \
+            ./ boston:/srv/tngo/app/
+
+      - name: Build and restart preview
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          set +e
+          ssh boston 'bash /srv/tngo/app/deploy/boston/remote-deploy.sh' 2>&1 | tee deploy.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # Surface the last lines as an annotation so they are visible
+            # without opening the full log.
+            tail -n 60 deploy.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt
+            echo "::error title=Boston deploy failed (last 60 lines)::$(cat tail.txt)"
+          else
+            tail -n 6 deploy.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt
+            echo "::notice title=Boston deploy result::$(cat tail.txt)"
+          fi
+          exit "$status"
+
+      - name: Remove SSH key from runner
+        if: always()
+        run: rm -f ~/.ssh/boston

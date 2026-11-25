@@ -4,8 +4,11 @@ import {
   foreignKey,
   index,
   integer,
+  primaryKey,
   sqliteTable,
+  sqliteView,
   text,
+  unique,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
@@ -13,6 +16,18 @@ const createdAt = () =>
   text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`);
 const updatedAt = () =>
   text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`);
+
+export const brandChannelFollows = sqliteTable("brand_channel_follows", {
+  organizationId: text("organization_id").notNull().default("org_tngo"),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "cascade" }),
+  accountUserId: text("account_user_id").notNull(),
+  createdAt: createdAt(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.channelId, table.accountUserId] }),
+  index("brand_channel_follows_account").on(table.accountUserId, table.organizationId),
+  check("brand_channel_follows_org", sql`${table.organizationId} = 'org_tngo'`),
+  check("brand_channel_follows_account", sql`${table.accountUserId} GLOB 'clerk:user_*'`),
+]);
 
 export const organizations = sqliteTable(
   "organizations",
@@ -784,8 +799,11 @@ export const academyCourses = sqliteTable(
     outcomesJson: text("outcomes_json").notNull().default("[]"),
     audience: text("audience").notNull().default(""),
     prerequisites: text("prerequisites").notNull().default(""),
+    essentials: text("essentials").notNull().default(""),
+    recommendedTools: text("recommended_tools").notNull().default(""),
     level: text("level").notNull().default("all_levels"),
     accessModel: text("access_model").notNull().default("free"),
+    paywallEnabled: integer("paywall_enabled", { mode: "boolean" }).notNull().default(true),
     priceMinor: integer("price_minor").notNull().default(0),
     currency: text("currency").notNull().default("ZAR"),
     coverAssetId: text("cover_asset_id").references(() => mediaAssets.id, {
@@ -1496,6 +1514,48 @@ export const academyLessonProgress = sqliteTable(
   ],
 );
 
+export const academyLessonNotes = sqliteTable(
+  "academy_lesson_notes",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    enrollmentId: text("enrollment_id").notNull().references(() => academyEnrollments.id, { onDelete: "cascade" }),
+    lessonEpisodeId: text("lesson_episode_id").notNull().references(() => academyLessons.episodeId, { onDelete: "cascade" }),
+    noteText: text("note_text").notNull().default(""),
+    version: integer("version").notNull().default(1),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_lesson_notes_enrollment_lesson_unique").on(table.enrollmentId, table.lessonEpisodeId),
+    check("academy_lesson_notes_text_check", sql`length(${table.noteText}) <= 10000 AND instr(${table.noteText}, char(0)) = 0`),
+    check("academy_lesson_notes_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+export const academyLessonResume = sqliteTable(
+  "academy_lesson_resume",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    enrollmentId: text("enrollment_id").notNull().references(() => academyEnrollments.id, { onDelete: "cascade" }),
+    lessonEpisodeId: text("lesson_episode_id").notNull().references(() => academyLessons.episodeId, { onDelete: "cascade" }),
+    publishedRevisionId: text("published_revision_id").notNull().references(() => contentRevisions.id, { onDelete: "restrict" }),
+    mediaAssetId: text("media_asset_id").notNull().references(() => mediaAssets.id, { onDelete: "restrict" }),
+    providerAssetId: text("provider_asset_id").notNull(),
+    mediaRevision: text("media_revision").notNull(),
+    positionMs: integer("position_ms").notNull().default(0),
+    version: integer("version").notNull().default(1),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("academy_lesson_resume_enrollment_media_unique").on(table.enrollmentId, table.lessonEpisodeId, table.mediaRevision),
+    uniqueIndex("academy_lesson_resume_enrollment_identity_unique").on(table.enrollmentId, table.lessonEpisodeId, table.publishedRevisionId, table.mediaAssetId, table.providerAssetId),
+    check("academy_lesson_resume_revision_check", sql`length(${table.mediaRevision}) = 64 AND ${table.mediaRevision} NOT GLOB '*[^0-9a-f]*'`),
+    check("academy_lesson_resume_position_check", sql`typeof(${table.positionMs}) = 'integer' AND ${table.positionMs} >= 0 AND ${table.positionMs} <= 9007199254740991`),
+    check("academy_lesson_resume_version_check", sql`typeof(${table.version}) = 'integer' AND ${table.version} >= 1 AND ${table.version} <= 9007199254740991`),
+  ],
+);
+
 export const academyMarketingOpportunities = sqliteTable(
   "academy_marketing_opportunities",
   {
@@ -1877,6 +1937,7 @@ export const officialChannelMedia = sqliteTable(
       table.inclusionStatus,
       table.sortOrder,
     ),
+    index("official_media_public_release_page_idx").on(table.organizationId, table.inclusionStatus, table.releaseStatus, sql`${table.publicApprovedAt} DESC`, sql`${table.id} DESC`),
     index("official_channel_media_archive_asset_idx").on(table.archiveAssetId),
     uniqueIndex("official_channel_media_archive_asset_unique")
       .on(table.archiveAssetId)
@@ -2294,6 +2355,26 @@ export const mediaProcessingJobs = sqliteTable(
     index("media_processing_jobs_status_created_idx").on(table.status, table.createdAt),
   ],
 );
+
+export const mediaRecoveryChecks = sqliteTable("media_recovery_checks", {
+  jobId: text("job_id").primaryKey().references(() => mediaProcessingJobs.id, { onDelete: "cascade" }),
+  providerAssetId: text("provider_asset_id").notNull(),
+  providerAttempt: integer("provider_attempt").notNull(),
+  consecutiveFailures: integer("consecutive_failures").notNull().default(0),
+  outcome: text("outcome").notNull(),
+  errorCode: text("error_code"),
+  checkedAt: text("checked_at").notNull(),
+  nextCheckAt: text("next_check_at").notNull(),
+});
+
+export const mediaRecoveryRuns = sqliteTable("media_recovery_runs", {
+  organizationId: text("organization_id").primaryKey().references(() => organizations.id, { onDelete: "cascade" }),
+  leaseToken: text("lease_token"),
+  leaseUntil: text("lease_until").notNull(),
+  startedAt: text("started_at").notNull(),
+  completedAt: text("completed_at"),
+  resultJson: text("result_json"),
+});
 
 export const mediaBindings = sqliteTable(
   "media_bindings",
@@ -2913,6 +2994,81 @@ export const auditEvents = sqliteTable(
   ],
 );
 
+export const tngoEnquiryRouting = sqliteTable(
+  "tngo_enquiry_routing",
+  {
+    organizationId: text("organization_id").notNull().references(() => organizations.id),
+    enquiryId: text("enquiry_id").notNull().references(() => brandEnquiries.id),
+    enquiryVersion: integer("enquiry_version").notNull(),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    destination: text("destination").notNull(),
+    routeId: text("route_id").notNull(),
+    consentConfirmed: integer("consent_confirmed", { mode: "boolean" }).notNull(),
+    recordedAt: text("recorded_at").notNull(),
+    sourceRequestSha256: text("source_request_sha256").notNull(),
+    auditEventId: text("audit_event_id").notNull().references(() => auditEvents.id),
+  },
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.enquiryId, table.enquiryVersion] }),
+    uniqueIndex("tngo_enquiry_routing_audit_unique").on(table.auditEventId),
+    check("tngo_enquiry_routing_org_check", sql`${table.organizationId} = 'org_tngo'`),
+    check("tngo_enquiry_routing_version_check", sql`typeof(${table.enquiryVersion}) = 'integer' AND ${table.enquiryVersion} > 0`),
+    check("tngo_enquiry_routing_schema_check", sql`${table.schemaVersion} = 1`),
+    check("tngo_enquiry_routing_destination_check", sql`${table.destination} = 'tngo'`),
+    check("tngo_enquiry_routing_route_check", sql`length(${table.routeId}) BETWEEN 1 AND 128`),
+    check("tngo_enquiry_routing_consent_check", sql`${table.consentConfirmed} = 1`),
+    check("tngo_enquiry_routing_hash_check", sql`length(${table.sourceRequestSha256}) = 64 AND ${table.sourceRequestSha256} NOT GLOB '*[^0-9a-f]*'`),
+  ],
+);
+
+export const newsletterPreferences = sqliteTable(
+  "newsletter_preferences",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    externalId: text("external_id").notNull(),
+    status: text("status").notNull(),
+    version: integer("version").notNull().default(1),
+    source: text("source").notNull(),
+    consentTextVersion: text("consent_text_version").notNull(),
+    requestSha256: text("request_sha256").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("newsletter_preferences_org_email_unique").on(table.organizationId, table.email),
+    uniqueIndex("newsletter_preferences_external_id_unique").on(table.externalId),
+    index("newsletter_preferences_status_updated_idx").on(table.organizationId, table.status, table.updatedAt),
+    check("newsletter_preferences_org_check", sql`${table.organizationId} = 'org_tngo'`),
+    check("newsletter_preferences_status_check", sql`${table.status} IN ('subscribed','unsubscribed')`),
+    check("newsletter_preferences_version_check", sql`typeof(${table.version}) = 'integer' AND ${table.version} > 0`),
+    check("newsletter_preferences_hash_check", sql`length(${table.requestSha256}) = 64 AND ${table.requestSha256} NOT GLOB '*[^0-9a-f]*'`),
+  ],
+);
+
+export const newsletterPreferenceReceipts = sqliteTable(
+  "newsletter_preference_receipts",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    accountUserId: text("account_user_id").notNull(),
+    requestKeySha256: text("request_key_sha256").notNull(),
+    requestSha256: text("request_sha256").notNull(),
+    preferenceId: text("preference_id").notNull().references(() => newsletterPreferences.id, { onDelete: "restrict" }),
+    resultJson: text("result_json").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("newsletter_preference_receipts_principal_key_unique").on(table.organizationId, table.accountUserId, table.requestKeySha256),
+    check("newsletter_preference_receipts_org_check", sql`${table.organizationId} = 'org_tngo'`),
+    check("newsletter_preference_receipts_account_check", sql`length(${table.accountUserId}) BETWEEN 1 AND 200`),
+    check("newsletter_preference_receipts_key_check", sql`length(${table.requestKeySha256}) = 64 AND ${table.requestKeySha256} NOT GLOB '*[^0-9a-f]*'`),
+    check("newsletter_preference_receipts_payload_check", sql`length(${table.requestSha256}) = 64 AND ${table.requestSha256} NOT GLOB '*[^0-9a-f]*'`),
+    check("newsletter_preference_receipts_result_check", sql`json_valid(${table.resultJson})`),
+  ],
+);
+
 export const providerWebhookReceipts = sqliteTable(
   "provider_webhook_receipts",
   {
@@ -3418,3 +3574,1290 @@ export const broadcastOperationClaims = sqliteTable(
   },
   (table) => [uniqueIndex("broadcast_operation_retry_unique").on(table.organizationId, table.createdBy, table.idempotencyKey), check("broadcast_operation_version_check", sql`${table.expectedEventVersion} > 0`) ],
 );
+
+export const academyMediaUploads = sqliteTable("academy_media_uploads", {
+  id: text("id").primaryKey(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  courseId: text("course_id").notNull().references(() => academyCourses.programmeId),
+  lessonId: text("lesson_id").references(() => academyLessons.episodeId),
+  purpose: text("purpose").notNull(),
+  assetId: text("asset_id").notNull().references(() => mediaAssets.id),
+  accountUserId: text("account_user_id").notNull(),
+  createdBy: text("created_by").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+  filename: text("filename").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  mimeType: text("mime_type").notNull(),
+  rightsOwner: text("rights_owner").notNull(),
+  musicRights: text("music_rights").notNull(),
+  providerAssetId: text("provider_asset_id"),
+  uploadUrl: text("upload_url"),
+  expiresAt: text("expires_at").notNull(),
+  status: text("status").notNull().default("provisioning"),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: text("reviewed_at"),
+  reviewNotes: text("review_notes"),
+  version: integer("version").notNull().default(1),
+  createdAt: createdAt(), updatedAt: updatedAt(),
+}, (table) => [
+  uniqueIndex("academy_media_creator_request_unique").on(table.organizationId, table.accountUserId, table.idempotencyKey),
+  uniqueIndex("academy_media_asset_unique").on(table.assetId),
+  index("academy_media_course_status_idx").on(table.courseId, table.status),
+  check("academy_media_target_check", sql`(${table.purpose} = 'trailer' AND ${table.lessonId} IS NULL) OR (${table.purpose} = 'lesson' AND ${table.lessonId} IS NOT NULL)`),
+  check("academy_media_status_check", sql`${table.status} IN ('provisioning','uploading','quarantined','approved','rejected','failed')`),
+  check("academy_media_music_check", sql`${table.musicRights} IN ('none','owned','licensed')`),
+  check("academy_media_review_check", sql`${table.status} NOT IN ('approved','rejected') OR (${table.reviewedBy} IS NOT NULL AND ${table.reviewedAt} IS NOT NULL AND length(trim(${table.reviewNotes})) > 0)`),
+]);
+
+export const academyCourseCovers = sqliteTable("academy_course_covers", {
+  assetId: text("asset_id").primaryKey().references(() => mediaAssets.id),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  courseId: text("course_id").notNull().references(() => academyCourses.programmeId),
+  altText: text("alt_text").notNull(),
+  rightsOwner: text("rights_owner").notNull(),
+  accountUserId: text("account_user_id").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const academyMediaScreenings = sqliteTable("academy_media_screenings", {
+  uploadId: text("upload_id").primaryKey().references(() => academyMediaUploads.id),
+  assetId: text("asset_id").notNull().references(() => mediaAssets.id),
+  providerAssetId: text("provider_asset_id").notNull(),
+  mediaVersion: integer("media_version").notNull(),
+  status: text("status").notNull().default("pending"),
+  provider: text("provider").notNull().default("cloudflare_stream_identity"),
+  jobId: text("job_id"),
+  attempts: integer("attempts").notNull().default(0),
+  nextAttemptAt: text("next_attempt_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  leaseUntil: text("lease_until"),
+  findingsJson: text("findings_json").notNull().default("[]"),
+  lastError: text("last_error"),
+  decision: text("decision"),
+  decidedBy: text("decided_by"),
+  decisionNotes: text("decision_notes"),
+  decidedAt: text("decided_at"),
+  revision: integer("revision").notNull().default(1),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  check("academy_screening_status_check", sql`${table.status} IN ('pending','running','retry_wait','manual_required','blocked','failed')`),
+  check("academy_screening_attempts_check", sql`${table.attempts} BETWEEN 0 AND 3`),
+  check("academy_screening_findings_check", sql`json_valid(${table.findingsJson})`),
+  check("academy_screening_decision_check", sql`${table.decision} IS NULL OR (${table.decision} IN ('approve','reject') AND ${table.decidedBy} IS NOT NULL AND ${table.decidedAt} IS NOT NULL AND length(trim(${table.decisionNotes})) >= 10)`),
+]);
+export const academyUploadLimits = sqliteTable("academy_upload_limits", {
+  key: text("key").primaryKey(),
+  hits: integer("hits").notNull(),
+  resetAt: integer("reset_at").notNull(),
+});
+
+export const academyBanners = sqliteTable("academy_banners", {
+ slot:text("slot").primaryKey(),
+ organizationId:text("organization_id").notNull().references(()=>organizations.id),
+ assetId:text("asset_id").notNull().references(()=>mediaAssets.id),
+ headline:text("headline").notNull(),altText:text("alt_text").notNull(),
+ destination:text("destination").notNull().default(""),rightsOwner:text("rights_owner").notNull(),
+ status:text("status").notNull().default("draft"),version:integer("version").notNull().default(1),
+ updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+},table=>[check("academy_banner_status",sql`${table.status} IN ('draft','active','paused')`),check("academy_banner_version",sql`${table.version}>0`)]);
+
+export const homepageDocuments = sqliteTable("homepage_documents", {
+ organizationId:text("organization_id").primaryKey().references(()=>organizations.id),
+ draftJson:text("draft_json").notNull(),publishedJson:text("published_json"),
+ version:integer("version").notNull().default(1),publishedVersion:integer("published_version"),
+ updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
+ publishedBy:text("published_by"),publishedAt:text("published_at"),
+},t=>[check("homepage_draft_json",sql`json_valid(${t.draftJson})`),check("homepage_published_json",sql`${t.publishedJson} IS NULL OR json_valid(${t.publishedJson})`),check("homepage_version",sql`${t.version}>0`)]);
+
+// Central policy persistence. No release, template or active requirement is seeded.
+export const policyReleases = sqliteTable("policy_releases", {
+  id: text("id").primaryKey(),
+  documents: text("documents").notNull(), // immutable exact Markdown + SHA-256 tuples
+  publishedAt: text("published_at"),
+}, t => [check("policy_release_json", sql`json_valid(${t.documents})`)]);
+export const policyTemplates = sqliteTable("policy_templates", {
+  version: text("version").primaryKey(),
+  purpose: text("purpose").notNull(),
+  content: text("content").notNull(), // immutable wording and required document actions
+}, t => [check("policy_template_json", sql`json_valid(${t.content})`)]);
+export const policyRequirements = sqliteTable("policy_requirements", {
+  purpose: text("purpose").primaryKey(),
+  generation: integer("generation").notNull(),
+  releaseId: text("release_id").references(() => policyReleases.id),
+  templateVersion: text("template_version").references(() => policyTemplates.version),
+});
+export const policyPresentations = sqliteTable("policy_presentations", {
+  id: text("id").primaryKey(),
+  actor: text("actor").notNull(),
+  purpose: text("purpose").notNull(),
+  scope: text("scope").notNull(),
+  generation: integer("generation").notNull(),
+  releaseId: text("release_id").notNull().references(() => policyReleases.id),
+  templateVersion: text("template_version").notNull().references(() => policyTemplates.version),
+  snapshot: text("snapshot").notNull(),
+  expiresAt: text("expires_at").notNull(),
+}, t => [index("policy_presentations_actor_expiry").on(t.actor, t.expiresAt)]);
+export const policyReceiptBatches = sqliteTable("policy_receipt_batches", {
+  id: text("id").primaryKey(),
+  presentationId: text("presentation_id").notNull().references(() => policyPresentations.id),
+  actor: text("actor").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestDigest: text("request_digest").notNull(),
+  response: text("response").notNull(),
+  recordedAt: text("recorded_at").notNull(),
+}, t => [uniqueIndex("policy_batch_actor_key").on(t.actor, t.idempotencyKey), uniqueIndex("policy_batch_presentation").on(t.presentationId)]);
+export const policyDocumentReceipts = sqliteTable("policy_document_receipts", {
+  id: text("id").primaryKey(),
+  batchId: text("batch_id").notNull().references(() => policyReceiptBatches.id),
+  documentKey: text("document_key").notNull(),
+  version: text("version").notNull(),
+  sha256: text("sha256").notNull(),
+  action: text("action").notNull(),
+  recordedAt: text("recorded_at").notNull(),
+}, t => [uniqueIndex("policy_receipt_batch_document").on(t.batchId, t.documentKey)]);
+
+export const channelPublicProfiles = sqliteTable("channel_public_profiles", {
+ channelId: text("channel_id").primaryKey().references(() => channels.id, { onDelete: "restrict" }),
+ organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+ draftJson: text("draft_json").notNull(),
+ publishedJson: text("published_json"),
+ status: text("status").notNull().default("draft"),
+ version: integer("version").notNull().default(1),
+ publicationToken: text("publication_token"),
+ updatedBy: text("updated_by").notNull(),
+ publishedBy: text("published_by"),
+ publishedAt: text("published_at"),
+ createdAt: text("created_at").notNull(),
+ updatedAt: text("updated_at").notNull(),
+}, table => [
+ check("channel_public_profiles_draft_json_check", sql`json_valid(${table.draftJson})`),
+ check("channel_public_profiles_published_json_check", sql`${table.publishedJson} IS NULL OR json_valid(${table.publishedJson})`),
+ check("channel_public_profiles_status_check", sql`${table.status} IN ('draft','published','withdrawn')`),
+ check("channel_public_profiles_version_check", sql`${table.version} >= 1`),
+ check("channel_public_profiles_publication_check", sql`${table.status} <> 'published' OR (${table.publishedJson} IS NOT NULL AND ${table.publishedBy} IS NOT NULL AND ${table.publishedAt} IS NOT NULL AND ${table.publicationToken} IS NOT NULL)`),
+]);
+
+
+export const officialChannelVideoDetails = sqliteTable("official_channel_video_details", {
+  mediaId: text("media_id").primaryKey().references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  channelId: text("channel_id").notNull().references(() => channels.id),
+  category: text("category", { enum: ["instructional", "product", "brand_story", "general"] }).notNull(),
+  showOnChannel: integer("show_on_channel", { mode: "boolean" }).notNull().default(false),
+  selectedAt: text("selected_at"),
+  videoFormat: text("video_format", { enum: ["standard", "short_form"] }).notNull().default("standard"),
+  version: integer("version").notNull().default(1),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  index("channel_video_format_idx").on(table.videoFormat, table.mediaId),
+  index("official_channel_video_details_channel_idx").on(table.organizationId, table.channelId),
+  check("official_channel_video_details_format_check", sql`${table.videoFormat} IN ('standard','short_form')`),
+  check("official_channel_video_details_category_check", sql`${table.category} IN ('instructional','product','brand_story','general')`),
+  check("official_channel_video_details_selected_check", sql`${table.showOnChannel} IN (0,1)`),
+  check("official_channel_video_details_version_check", sql`${table.version} >= 1`),
+  check("official_channel_video_details_selected_at_check", sql`(${table.showOnChannel}=0 AND ${table.selectedAt} IS NULL) OR (${table.showOnChannel}=1 AND ${table.selectedAt} IS NOT NULL)`),
+]);
+
+export const communityMemberProfiles = sqliteTable("community_member_profiles", {
+  accountUserId: text("account_user_id").primaryKey().notNull(),
+  displayName: text("display_name").notNull(),
+  bio: text("bio").notNull().default(""),
+  interestsJson: text("interests_json").notNull().default("[]"),
+  version: integer("version").notNull().default(1),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  check("community_member_account_check", sql`length(trim(${table.accountUserId})) > 0`),
+  check("community_member_name_check", sql`length(trim(${table.displayName})) BETWEEN 2 AND 50`),
+  check("community_member_bio_check", sql`length(${table.bio}) <= 300`),
+  check("community_member_interests_check", sql`json_valid(${table.interestsJson}) AND json_type(${table.interestsJson})='array' AND json_array_length(${table.interestsJson})<=5`),
+  check("community_member_version_check", sql`${table.version} >= 1`),
+]);
+
+export const communityVerifications = sqliteTable("community_verifications", {
+  accountUserId: text("account_user_id").primaryKey().notNull().references(() => communityMemberProfiles.accountUserId),
+  status: text("status", { enum: ["pending", "approved", "rejected", "revoked"] }).notNull(),
+  version: integer("version").notNull(),
+  requestedAt: text("requested_at").notNull(),
+  reviewedAt: text("reviewed_at"),
+  reviewerAccountId: text("reviewer_account_id"),
+  method: text("method"),
+  evidenceReference: text("evidence_reference"),
+  expiresAt: text("expires_at"),
+}, table => [
+  index("community_verifications_status").on(table.status, table.requestedAt, table.accountUserId),
+  check("community_verification_status_check", sql`${table.status} IN ('pending','approved','rejected','revoked')`),
+  check("community_verification_version_check", sql`${table.version} >= 1`),
+  check("community_verification_self_review_check", sql`${table.reviewerAccountId} IS NULL OR ${table.reviewerAccountId} <> ${table.accountUserId}`),
+  check("community_verification_approval_check", sql`${table.status} <> 'approved' OR (${table.reviewedAt} IS NOT NULL AND ${table.reviewerAccountId} IS NOT NULL AND ${table.method}='assisted_identity_review' AND ${table.evidenceReference} IS NOT NULL AND ${table.expiresAt} IS NOT NULL)`),
+  check("community_verification_pending_check", sql`${table.status} <> 'pending' OR (${table.reviewedAt} IS NULL AND ${table.reviewerAccountId} IS NULL AND ${table.method} IS NULL AND ${table.evidenceReference} IS NULL AND ${table.expiresAt} IS NULL)`),
+]);
+export const communityVerificationAudit = sqliteTable("community_verification_audit", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  accountUserId: text("account_user_id").notNull(),
+  version: integer("version").notNull(),
+  previousStatus: text("previous_status"),
+  status: text("status").notNull(),
+  actorAccountId: text("actor_account_id").notNull(),
+  occurredAt: text("occurred_at").notNull(),
+  method: text("method"),
+  evidenceReference: text("evidence_reference"),
+  expiresAt: text("expires_at"),
+}, table => [uniqueIndex("community_verification_audit_account_version").on(table.accountUserId, table.version)]);
+
+export const mediaAssetVideoMetadata = sqliteTable("media_asset_video_metadata", {
+  assetId: text("asset_id").primaryKey().notNull().references(() => mediaAssets.id),
+  organizationId: text("organization_id").notNull(),
+  providerAssetId: text("provider_asset_id").notNull(),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  durationMs: integer("duration_ms").notNull(),
+  verifiedAt: text("verified_at").notNull(),
+}, table => [
+  check("media_video_width_check", sql`${table.width} > 0`),
+  check("media_video_height_check", sql`${table.height} > 0`),
+  check("media_video_duration_check", sql`${table.durationMs} > 0`),
+]);
+
+
+// Migrations 0045/0046 own the immutable-history and authorization triggers.
+// These declarations mirror their persisted tables; no public release is implicit.
+export const channelArtworkApprovedVersions = sqliteTable("channel_artwork_approved_versions", {
+  id: text("id").notNull().references(() => channelArtworkAssets.id, { onDelete: "restrict" }),
+  version: integer("version").notNull(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  slot: text("slot").notNull(),
+  assetId: text("asset_id").notNull().references(() => mediaAssets.id, { onDelete: "restrict" }),
+  altText: text("alt_text").notNull(),
+  status: text("status", { enum: ["approved"] }).notNull().default("approved"),
+  reviewedBy: text("reviewed_by").notNull(),
+  reviewedAt: text("reviewed_at").notNull(),
+}, table => [
+  primaryKey({ columns: [table.id, table.version] }),
+  index("channel_artwork_approved_versions_channel_idx").on(table.organizationId, table.channelId, table.slot),
+  index("channel_artwork_approved_versions_asset_idx").on(table.assetId),
+  check("channel_artwork_approved_versions_version_check", sql`${table.version} >= 1`),
+  check("channel_artwork_approved_versions_status_check", sql`${table.status} = 'approved'`),
+]);
+
+export const channelArtworkRevocations = sqliteTable("channel_artwork_revocations", {
+  artworkId: text("artwork_id").notNull(),
+  artworkVersion: integer("artwork_version").notNull(),
+  revokedBy: text("revoked_by").notNull(),
+  revokedAt: text("revoked_at").notNull(),
+}, table => [
+  primaryKey({ columns: [table.artworkId, table.artworkVersion] }),
+  foreignKey({
+    columns: [table.artworkId, table.artworkVersion],
+    foreignColumns: [channelArtworkApprovedVersions.id, channelArtworkApprovedVersions.version],
+  }).onDelete("restrict"),
+]);
+
+// Managed by 0045: SELECT a.* FROM channel_artwork_approved_versions a WHERE
+// NOT EXISTS a matching (artwork_id, artwork_version) in channel_artwork_revocations.
+// Serving still requires the exact published snapshot and ready original media bytes.
+export const channelArtworkPublicVersions = sqliteView("channel_artwork_public_versions", {
+  id: text("id").notNull(),
+  version: integer("version").notNull(),
+  organizationId: text("organization_id").notNull(),
+  channelId: text("channel_id").notNull(),
+  slot: text("slot").notNull(),
+  assetId: text("asset_id").notNull(),
+  altText: text("alt_text").notNull(),
+  status: text("status", { enum: ["approved"] }).notNull(),
+  reviewedBy: text("reviewed_by").notNull(),
+  reviewedAt: text("reviewed_at").notNull(),
+}).existing();
+
+export const creatorSubmissions = sqliteTable("creator_submissions", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  mediaId: text("media_id").notNull().references(() => officialChannelMedia.id, { onDelete: "restrict" }),
+  status: text("status", { enum: ["draft", "submitted", "changes_requested", "approved"] }).notNull().default("draft"),
+  version: integer("version").notNull().default(1),
+  draftRevision: integer("draft_revision").notNull().default(1),
+  submittedRevision: integer("submitted_revision"),
+  submittedMediaFingerprint: text("submitted_media_fingerprint"),
+  submittedAt: text("submitted_at"),
+  reviewedAt: text("reviewed_at"),
+  reviewNote: text("review_note").notNull().default(""),
+  createdBy: text("created_by").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  mutationId: text("mutation_id").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  unique("creator_submissions_org_channel_media_unique").on(table.organizationId, table.channelId, table.mediaId),
+  index("creator_submissions_channel_queue_idx").on(table.organizationId, table.channelId, sql`${table.updatedAt} DESC`, table.id),
+  check("creator_submissions_status_check", sql`${table.status} IN ('draft','submitted','changes_requested','approved')`),
+  check("creator_submissions_version_check", sql`${table.version} > 0`),
+  check("creator_submissions_draft_revision_check", sql`${table.draftRevision} > 0`),
+  check("creator_submissions_submitted_revision_check", sql`${table.submittedRevision} IS NULL OR ${table.submittedRevision} BETWEEN 1 AND ${table.draftRevision}`),
+  check("creator_submissions_submission_check", sql`${table.status} = 'draft' OR (${table.submittedRevision} IS NOT NULL AND ${table.submittedAt} IS NOT NULL AND ${table.submittedMediaFingerprint} IS NOT NULL)`),
+  check("creator_submissions_reviewed_revision_check", sql`${table.status} NOT IN ('submitted','approved') OR ${table.draftRevision} = ${table.submittedRevision}`),
+]);
+
+export const creatorSubmissionRevisions = sqliteTable("creator_submission_revisions", {
+  submissionId: text("submission_id").notNull().references(() => creatorSubmissions.id, { onDelete: "restrict" }),
+  revision: integer("revision").notNull(),
+  title: text("title").notNull(),
+  synopsis: text("synopsis").notNull(),
+  revisionNotes: text("revision_notes").notNull(),
+  captionStatus: text("caption_status", { enum: ["missing", "provided", "not_required"] }).notNull(),
+  captionText: text("caption_text").notNull(),
+  captionReason: text("caption_reason").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: text("created_at").notNull(),
+}, table => [
+  primaryKey({ columns: [table.submissionId, table.revision] }),
+  check("creator_submission_revisions_revision_check", sql`${table.revision} > 0`),
+  check("creator_submission_revisions_title_check", sql`length(trim(${table.title})) BETWEEN 1 AND 200`),
+  check("creator_submission_revisions_synopsis_check", sql`length(${table.synopsis}) <= 4000`),
+  check("creator_submission_revisions_notes_check", sql`length(${table.revisionNotes}) <= 2000`),
+  check("creator_submission_revisions_caption_status_check", sql`${table.captionStatus} IN ('missing','provided','not_required')`),
+  check("creator_submission_revisions_caption_bytes_check", sql`length(CAST(${table.captionText} AS BLOB)) <= 49152`),
+  check("creator_submission_revisions_caption_reason_check", sql`length(${table.captionReason}) <= 1000`),
+  check("creator_submission_revisions_hash_check", sql`length(${table.contentSha256}) = 64`),
+  check("creator_submission_revisions_captions_check", sql`(${table.captionStatus} = 'provided' AND length(${table.captionText}) > 0 AND ${table.captionReason} = '') OR
+    (${table.captionStatus} = 'not_required' AND length(trim(${table.captionReason})) > 0 AND ${table.captionText} = '') OR
+    (${table.captionStatus} = 'missing' AND ${table.captionText} = '' AND ${table.captionReason} = '')`),
+]);
+
+export const creatorSubmissionEvents = sqliteTable("creator_submission_events", {
+  id: text("id").primaryKey().notNull(),
+  submissionId: text("submission_id").notNull(),
+  revision: integer("revision").notNull(),
+  action: text("action", { enum: ["submitted", "changes_requested", "approved"] }).notNull(),
+  actorEmail: text("actor_email").notNull(),
+  reviewNote: text("review_note").notNull().default(""),
+  mediaFingerprint: text("media_fingerprint").notNull(),
+  createdAt: text("created_at").notNull(),
+}, table => [
+  foreignKey({
+    columns: [table.submissionId, table.revision],
+    foreignColumns: [creatorSubmissionRevisions.submissionId, creatorSubmissionRevisions.revision],
+  }).onDelete("restrict"),
+  check("creator_submission_events_action_check", sql`${table.action} IN ('submitted','changes_requested','approved')`),
+]);
+
+// Migrations 0050/0051 own scope and immutable evidence triggers.
+export const mediaOriginalUploads = sqliteTable("media_original_uploads", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  scopeKind: text("scope_kind").notNull(),
+  scopeId: text("scope_id").notNull(),
+  actor: text("actor").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+  filename: text("filename").notNull(),
+  mimeType: text("mime_type").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  clientFingerprintSha256: text("client_fingerprint_sha256").notNull(),
+  storageKey: text("storage_key").notNull(),
+  multipartId: text("multipart_id"),
+  partSize: integer("part_size").notNull(),
+  totalParts: integer("total_parts").notNull(),
+  status: text("status").notNull().default("provisioning"),
+  objectEtag: text("object_etag"),
+  manifestSha256: text("manifest_sha256"),
+  verifiedAt: text("verified_at"),
+  leaseToken: text("lease_token"),
+  leaseUntil: text("lease_until"),
+  expiresAt: text("expires_at").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  unique("media_original_storage_key_unique").on(table.storageKey),
+  unique("media_original_actor_idempotency_unique").on(table.organizationId, table.actor, table.idempotencyKey),
+  index("media_original_scope_idx").on(table.organizationId, table.scopeKind, table.scopeId, table.status),
+  check("media_original_scope_check", sql.raw("scope_kind IN ('channel','course')")),
+  check("media_original_request_hash_check", sql.raw("length(request_sha256)=64")),
+  check("media_original_bytes_check", sql.raw("byte_size BETWEEN 1 AND 21474836480")),
+  check("media_original_fingerprint_check", sql.raw("length(client_fingerprint_sha256)=64")),
+  check("media_original_part_size_check", sql.raw("part_size=8388608")),
+  check("media_original_part_count_check", sql.raw("total_parts BETWEEN 1 AND 2560")),
+  check("media_original_status_check", sql.raw("status IN ('provisioning','uploading','verifying','verified','quarantined')")),
+  check("media_original_verified_check", sql.raw("status <> 'verified' OR (object_etag IS NOT NULL AND length(manifest_sha256)=64 AND verified_at IS NOT NULL)")),
+]);
+export const mediaOriginalParts = sqliteTable("media_original_parts", {
+  originalId: text("original_id").notNull().references(() => mediaOriginalUploads.id),
+  partNumber: integer("part_number").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  etag: text("etag").notNull(),
+  sha256: text("sha256").notNull(),
+  verifiedAt: text("verified_at"),
+}, table => [
+  primaryKey({ columns: [table.originalId, table.partNumber] }),
+  check("media_original_part_number_check", sql.raw("part_number BETWEEN 1 AND 2560")),
+  check("media_original_part_bytes_check", sql.raw("byte_size BETWEEN 1 AND 8388608")),
+  check("media_original_part_hash_check", sql.raw("length(sha256)=64")),
+]);
+export const mediaOriginalReceipts = sqliteTable("media_original_receipts", {
+  originalId: text("original_id").primaryKey().notNull().references(() => mediaOriginalUploads.id),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  scopeKind: text("scope_kind").notNull(),
+  scopeId: text("scope_id").notNull(),
+  actor: text("actor").notNull(),
+  storageKey: text("storage_key").notNull(),
+  objectEtag: text("object_etag").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  filename: text("filename").notNull(),
+  mimeType: text("mime_type").notNull(),
+  checksumAlgorithm: text("checksum_algorithm").notNull(),
+  checksum: text("checksum").notNull(),
+  provenance: text("provenance").notNull(),
+  verifiedAt: text("verified_at").notNull(),
+}, table => [
+  unique("media_original_receipt_storage_key_unique").on(table.storageKey),
+  check("media_original_receipt_algorithm_check", sql.raw("checksum_algorithm='sha256_part_manifest_v1'")),
+  check("media_original_receipt_checksum_check", sql.raw("length(checksum)=64")),
+  check("media_original_receipt_provenance_check", sql.raw("provenance='authenticated_browser_original'")),
+]);
+export const mediaOriginalDeliveries = sqliteTable("media_original_deliveries", {
+  id: text("id").primaryKey().notNull(),
+  originalId: text("original_id").notNull().references(() => mediaOriginalReceipts.originalId),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  assetId: text("asset_id").notNull(),
+  provider: text("provider").notNull(),
+  status: text("status").notNull(),
+  providerAssetId: text("provider_asset_id"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  unique("media_original_delivery_asset_provider_unique").on(table.assetId, table.provider),
+  check("media_original_delivery_provider_check", sql.raw("provider IN ('cloudflare_stream','mux','bunny_stream','aws_mediaconvert')")),
+  check("media_original_delivery_status_check", sql.raw("status IN ('submitting','accepted','unconfirmed')")),
+]);
+export const brandCapabilities = sqliteTable("brand_capabilities", {
+  channelId: text("channel_id").primaryKey().notNull().references(() => channels.id, { onDelete: "restrict" }),
+  organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+  plan: text("plan").notNull(),
+  version: integer("version").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  reason: text("reason").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  check("brand_capabilities_org_check", sql.raw("organization_id='org_tngo'")),
+  check("brand_capabilities_plan_check", sql.raw("plan IN ('standard','premium')")),
+  check("brand_capabilities_version_check", sql.raw("typeof(version)='integer' AND version>0")),
+  check("brand_capabilities_actor_check", sql.raw("length(trim(updated_by))>0")),
+  check("brand_capabilities_reason_check", sql.raw("length(trim(reason)) BETWEEN 8 AND 400")),
+]);
+
+// Exact 0053 table/schema appendix for integration into db/schema.ts.
+// Uses existing sqliteTable/text/integer/check/uniqueIndex/unique/sql imports, organizations and channels.
+// Trigger enforcement remains in 0053_creator_subscription_lifecycle.sql.
+
+export const creatorSubscriptions = sqliteTable("creator_subscriptions", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().default("org_tngo").references(() => organizations.id, { onDelete: "restrict" }),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  accountUserId: text("account_user_id").notNull(),
+  userEmail: text("user_email").notNull(),
+  provider: text("provider").notNull().default("stripe"),
+  mode: text("mode").notNull().default("test"),
+  planId: text("plan_id").notNull().default("creator-usd100-monthly-v1"),
+  priceMinor: integer("price_minor").notNull().default(10000),
+  currency: text("currency").notNull().default("USD"),
+  interval: text("interval").notNull().default("month"),
+  acceptedTermsAt: text("accepted_terms_at").notNull(),
+  createIdempotencyKey: text("create_idempotency_key").notNull(),
+  createRequestSha256: text("create_request_sha256").notNull(),
+  status: text("status").notNull().default("creating"),
+  stripeCheckoutSessionId: text("stripe_checkout_session_id"),
+  checkoutUrl: text("checkout_url"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  stripeCustomerId: text("stripe_customer_id"),
+  latestInvoiceId: text("latest_invoice_id"),
+  currentPeriodStart: integer("current_period_start"),
+  currentPeriodEnd: integer("current_period_end"),
+  cancelAtPeriodEnd: integer("cancel_at_period_end").notNull().default(0),
+  lastEventCreated: integer("last_event_created").notNull().default(0),
+  version: integer("version").notNull().default(1),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  uniqueIndex("creator_subscription_session_unique").on(table.stripeCheckoutSessionId).where(sql.raw("stripe_checkout_session_id IS NOT NULL")),
+  uniqueIndex("creator_subscription_stripe_unique").on(table.stripeSubscriptionId).where(sql.raw("stripe_subscription_id IS NOT NULL")),
+  uniqueIndex("creator_subscription_active_account").on(table.organizationId,table.accountUserId).where(sql.raw("status NOT IN ('canceled','incomplete_expired','checkout_expired')")),
+  uniqueIndex("creator_subscription_request_unique").on(table.organizationId,table.accountUserId,table.createIdempotencyKey),
+  check("creator_subscription_scope", sql.raw("organization_id='org_tngo' AND company_id=1 AND website_id=1")),
+  check("creator_subscription_terms", sql.raw("provider='stripe' AND mode='test' AND plan_id='creator-usd100-monthly-v1' AND price_minor=10000 AND currency='USD' AND interval='month'")),
+  check("creator_subscription_identity", sql.raw("account_user_id GLOB 'clerk:user_*' AND length(account_user_id)<=200 AND user_email=lower(trim(user_email)) AND instr(user_email,'@')>1")),
+  check("creator_subscription_hash", sql.raw("length(create_request_sha256)=64 AND create_request_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("creator_subscription_status", sql.raw("status IN ('creating','checkout_open','checkout_expired','incomplete','active','past_due','unpaid','canceled','incomplete_expired','paused')")),
+  check("creator_subscription_period", sql.raw("(current_period_start IS NULL AND current_period_end IS NULL) OR (typeof(current_period_start)='integer' AND typeof(current_period_end)='integer' AND current_period_start>0 AND current_period_end>current_period_start)")),
+  check("creator_subscription_revision", sql.raw("version>=1 AND typeof(version)='integer' AND cancel_at_period_end IN (0,1) AND last_event_created>=0")),
+  check("creator_subscription_provider_binding", sql.raw("(stripe_subscription_id IS NULL AND stripe_customer_id IS NULL) OR (stripe_subscription_id GLOB 'sub_*' AND stripe_customer_id GLOB 'cus_*' AND stripe_checkout_session_id IS NOT NULL)")),
+  check("creator_subscription_checkout", sql.raw("checkout_url IS NULL OR (stripe_checkout_session_id GLOB 'cs_test_*' AND checkout_url LIKE 'https://checkout.stripe.com/%')")),
+]);
+
+export const creatorSubscriptionInvoices = sqliteTable("creator_subscription_invoices", {
+  id: text("id").primaryKey().notNull(),
+  subscriptionId: text("subscription_id").notNull().references(() => creatorSubscriptions.id, { onDelete: "restrict" }),
+  organizationId: text("organization_id").notNull().default("org_tngo"),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  mode: text("mode").notNull().default("test"),
+  currency: text("currency").notNull().default("USD"),
+  totalMinor: integer("total_minor").notNull().default(10000),
+  paidMinor: integer("paid_minor").notNull().default(0),
+  refundedMinor: integer("refunded_minor").notNull().default(0),
+  disputed: integer("disputed").notNull().default(0),
+  status: text("status").notNull(),
+  periodStart: integer("period_start").notNull(),
+  periodEnd: integer("period_end").notNull(),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  stripeChargeId: text("stripe_charge_id"),
+  sourceSha256: text("source_sha256").notNull(),
+  version: integer("version").notNull().default(1),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  uniqueIndex("creator_invoice_charge_unique").on(table.stripeChargeId).where(sql.raw("stripe_charge_id IS NOT NULL")),
+  uniqueIndex("creator_invoice_payment_unique").on(table.stripePaymentIntentId).where(sql.raw("stripe_payment_intent_id IS NOT NULL")),
+  index("creator_invoice_subscription_idx").on(table.subscriptionId,table.periodEnd),
+  check("creator_invoice_scope", sql.raw("organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'")),
+  check("creator_invoice_money", sql.raw("currency='USD' AND total_minor=10000 AND paid_minor IN (0,10000) AND typeof(refunded_minor)='integer' AND refunded_minor BETWEEN 0 AND paid_minor AND disputed IN (0,1)")),
+  check("creator_invoice_status", sql.raw("status IN ('draft','open','paid','void','uncollectible') AND (status<>'paid' OR (paid_minor=10000 AND stripe_payment_intent_id IS NOT NULL AND stripe_charge_id IS NOT NULL))")),
+  check("creator_invoice_period", sql.raw("typeof(period_start)='integer' AND typeof(period_end)='integer' AND period_start>0 AND period_end>period_start")),
+  check("creator_invoice_hash", sql.raw("length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("creator_invoice_version", sql.raw("typeof(version)='integer' AND version>=1")),
+]);
+
+export const creatorSubscriptionEvents = sqliteTable("creator_subscription_events", {
+  eventId: text("event_id").primaryKey().notNull(),
+  subscriptionId: text("subscription_id").notNull().references(() => creatorSubscriptions.id, { onDelete: "restrict" }),
+  organizationId: text("organization_id").notNull().default("org_tngo"),
+  mode: text("mode").notNull().default("test"),
+  eventType: text("event_type").notNull(),
+  payloadSha256: text("payload_sha256").notNull(),
+  observedSha256: text("observed_sha256").notNull(),
+  outcome: text("outcome").notNull(),
+  providerCreated: integer("provider_created").notNull(),
+  createdAt: text("created_at").notNull(),
+}, (table) => [
+  index("creator_subscription_events_idx").on(table.subscriptionId,table.createdAt),
+  check("creator_subscription_events_organization_id_check", sql.raw("organization_id='org_tngo'")),
+  check("creator_subscription_events_mode_check", sql.raw("mode='test'")),
+  check("creator_subscription_events_payload_sha256_check", sql.raw("length(payload_sha256)=64 AND payload_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("creator_subscription_events_observed_sha256_check", sql.raw("length(observed_sha256)=64 AND observed_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("creator_subscription_events_outcome_check", sql.raw("outcome IN ('applied','observed')")),
+  check("creator_subscription_events_provider_created_check", sql.raw("provider_created>=0")),
+]);
+
+export const creatorSubscriptionCommands = sqliteTable("creator_subscription_commands", {
+  id: text("id").primaryKey().notNull(),
+  subscriptionId: text("subscription_id").notNull().references(() => creatorSubscriptions.id, { onDelete: "restrict" }),
+  accountUserId: text("account_user_id").notNull(),
+  action: text("action").notNull().default("cancel_at_period_end"),
+  status: text("status").notNull().default("pending"),
+  createdAt: text("created_at").notNull(),
+  confirmedAt: text("confirmed_at"),
+}, (table) => [
+  unique("creator_subscription_commands_subscription_id_unique").on(table.subscriptionId),
+  check("creator_subscription_commands_action_check", sql.raw("action='cancel_at_period_end'")),
+  check("creator_subscription_commands_status_check", sql.raw("status IN ('pending','confirmed')")),
+]);
+
+export const creatorMediaPublications = sqliteTable("creator_media_publications", {
+  mediaId: text("media_id").primaryKey().notNull().references(() => officialChannelMedia.id, { onDelete: "restrict" }),
+  organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+  channelId: text("channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  submissionId: text("submission_id").notNull().references(() => creatorSubmissions.id, { onDelete: "restrict" }),
+  submissionRevision: integer("submission_revision").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  mediaFingerprint: text("media_fingerprint").notNull(),
+  mediaReleaseVersion: integer("media_release_version").notNull(),
+  seriesTitle: text("series_title").notNull().default(""),
+  videoFormat: text("video_format", { enum: ["film", "short_form"] }).notNull(),
+  status: text("status", { enum: ["published", "withdrawn"] }).notNull(),
+  version: integer("version").notNull(),
+  publicationToken: text("publication_token").notNull(),
+  publishedBy: text("published_by").notNull(),
+  publishedAt: text("published_at").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  foreignKey({
+    columns: [table.submissionId, table.submissionRevision],
+    foreignColumns: [creatorSubmissionRevisions.submissionId, creatorSubmissionRevisions.revision],
+  }).onDelete("restrict"),
+  index("creator_media_publications_channel_idx").on(table.organizationId, table.channelId, table.status, sql`${table.publishedAt} DESC`, table.mediaId),
+  check("creator_media_publications_org_check", sql`${table.organizationId} = 'org_tngo'`),
+  check("creator_media_publications_revision_check", sql`${table.submissionRevision} > 0`),
+  check("creator_media_publications_hash_check", sql`length(${table.contentSha256}) = 64`),
+  check("creator_media_publications_fingerprint_check", sql`json_valid(${table.mediaFingerprint})`),
+  check("creator_media_publications_release_version_check", sql`${table.mediaReleaseVersion} > 0`),
+  check("creator_media_publications_series_check", sql`length(${table.seriesTitle}) <= 100`),
+  check("creator_media_publications_format_check", sql`${table.videoFormat} IN ('film','short_form')`),
+  check("creator_media_publications_status_check", sql`${table.status} IN ('published','withdrawn')`),
+  check("creator_media_publications_version_check", sql`${table.version} > 0`),
+]);
+
+// Exact 0056 schema appendix; append in root integration only.
+// Reuses existing sqliteTable/text/integer/index/check/unique/sql, organizations and channels.
+// Trigger enforcement stays in 0056_instructor_booking_usage.sql.
+
+export const instructorBookingRecords = sqliteTable("instructor_booking_records", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().default("org_tngo").references(() => organizations.id, { onDelete: "restrict" }),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  nativeEventId: integer("native_event_id").notNull(),
+  nativeTypeId: integer("native_type_id").notNull(),
+  nativePartnerId: integer("native_partner_id").notNull(),
+  customerAccountUserId: text("customer_account_user_id").notNull(),
+  instructorChannelId: text("instructor_channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  mappingRevision: integer("mapping_revision").notNull(),
+  scheduleBasedOn: text("schedule_based_on").notNull(),
+  assignmentId: integer("assignment_id").notNull(),
+  status: text("status").notNull(),
+  wasConfirmed: integer("was_confirmed").notNull().default(0),
+  startsAt: text("starts_at").notNull(),
+  endsAt: text("ends_at").notNull(),
+  sourceUpdatedAt: text("source_updated_at").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  observedAt: text("observed_at").notNull(),
+  paymentStatus: text("payment_status").notNull(),
+  sourceJson: text("source_json").notNull(),
+  version: integer("version").notNull().default(1),
+}, (table) => [
+  unique("instructor_booking_native_event_unique").on(table.nativeEventId),
+  check("instructor_booking_confirmation", sql.raw("was_confirmed IN (0,1)")),
+  check("instructor_booking_scope", sql.raw("organization_id='org_tngo' AND company_id=1 AND website_id=1")),
+  check("instructor_booking_ids", sql.raw("native_event_id>0 AND native_type_id>0 AND native_partner_id>0 AND assignment_id>0 AND mapping_revision>0")),
+  check("instructor_booking_customer", sql.raw("customer_account_user_id GLOB 'clerk:user_*' AND length(customer_account_user_id)<=200")),
+  check("instructor_booking_status", sql.raw("status IN ('request','booked','attended','no_show','cancelled')")),
+  check("instructor_booking_assignment", sql.raw("schedule_based_on IN ('users','resources')")),
+  check("instructor_booking_period", sql.raw("starts_at<ends_at AND julianday(starts_at) IS NOT NULL AND julianday(ends_at) IS NOT NULL")),
+  check("instructor_booking_source", sql.raw("length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*' AND json_valid(source_json) AND version>0")),
+  check("instructor_booking_payment", sql.raw("payment_status IN ('not_required','unverified')")),
+  index("instructor_booking_channel_index").on(table.instructorChannelId,table.startsAt),
+  index("instructor_booking_customer_index").on(table.customerAccountUserId,table.startsAt),
+]);
+
+export const instructorBookingCancellations = sqliteTable("instructor_booking_cancellations", {
+  bookingId: text("booking_id").primaryKey().notNull().references(() => instructorBookingRecords.id, { onDelete: "restrict" }),
+  accountUserId: text("account_user_id").notNull(),
+  requestedAt: text("requested_at").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+}, (table) => [
+  check("instructor_booking_cancel_hash", sql.raw("length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^a-f0-9]*'")),
+]);
+
+export const instructorBookingUsage = sqliteTable("instructor_booking_usage", {
+  id: text("id").primaryKey().notNull(),
+  bookingId: text("booking_id").notNull().references(() => instructorBookingRecords.id, { onDelete: "restrict" }),
+  provider: text("provider").notNull(),
+  measurementId: text("measurement_id").notNull(),
+  sourceVersion: integer("source_version").notNull(),
+  quantityBytes: integer("quantity_bytes").notNull(),
+  periodStart: text("period_start").notNull(),
+  periodEnd: text("period_end").notNull(),
+  observedAt: text("observed_at").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  tariffId: text("tariff_id"),
+  amountMinor: integer("amount_minor"),
+  pricingStatus: text("pricing_status").notNull().default("unpriced"),
+}, (table) => [
+  unique("instructor_booking_usage_identity").on(table.provider,table.measurementId,table.sourceVersion),
+  check("instructor_booking_usage_provider", sql.raw("provider IN ('cloudflare_stream','cloudflare_r2','mux')")),
+  check("instructor_booking_usage_quantity", sql.raw("typeof(quantity_bytes)='integer' AND quantity_bytes>=0 AND quantity_bytes<=9007199254740991 AND source_version>0 AND typeof(source_version)='integer'")),
+  check("instructor_booking_usage_period", sql.raw("period_start<period_end AND julianday(period_start) IS NOT NULL AND julianday(period_end) IS NOT NULL AND period_end<=observed_at")),
+  check("instructor_booking_usage_source", sql.raw("length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("instructor_booking_usage_unpriced", sql.raw("tariff_id IS NULL AND amount_minor IS NULL AND pricing_status='unpriced'")),
+]);
+
+export const merchandiseCarts = sqliteTable("merchandise_carts", {
+ organizationId: text("organization_id").notNull().default("org_tngo"),
+ accountUserId: text("account_user_id").notNull(),
+ version: integer("version").notNull(),
+ linesJson: text("lines_json").notNull(),
+ updatedAt: text("updated_at").notNull(),
+}, table => [
+ primaryKey({columns:[table.organizationId,table.accountUserId]}),
+ check("merchandise_carts_org_check",sql.raw("organization_id='org_tngo'")),
+ check("merchandise_carts_account_check",sql.raw("account_user_id LIKE 'clerk:user_%'")),
+ check("merchandise_carts_version_check",sql.raw("version>0")),
+ check("merchandise_carts_lines_check",sql.raw("json_valid(lines_json)")),
+]);
+
+export const merchandiseOrders = sqliteTable("merchandise_orders", {
+ id: text("id").primaryKey().notNull(),
+ organizationId: text("organization_id").notNull().default("org_tngo"),
+ companyId: integer("company_id").notNull().default(1),
+ websiteId: integer("website_id").notNull().default(1),
+ mode: text("mode").notNull().default("test"),
+ accountUserId: text("account_user_id").notNull(),
+ idempotencyKey: text("idempotency_key").notNull(),
+ requestSha256: text("request_sha256").notNull(),
+ cartVersion: integer("cart_version").notNull(),
+ version: integer("version").notNull().default(1),
+ status: text("status").notNull(),
+ basketJson: text("basket_json").notNull(),
+ nativeJson: text("native_json"),
+ checkoutJson: text("checkout_json"),
+ settlementJson: text("settlement_json"),
+ operationToken: text("operation_token").notNull(),
+ createdAt: text("created_at").notNull(),
+ updatedAt: text("updated_at").notNull(),
+}, table => [
+ unique("merchandise_orders_idempotency_unique").on(table.organizationId,table.accountUserId,table.idempotencyKey),
+ unique("merchandise_orders_cart_unique").on(table.organizationId,table.accountUserId,table.cartVersion),
+ index("merchandise_orders_account").on(table.organizationId,table.accountUserId,sql.raw("created_at DESC")),
+ check("merchandise_orders_org_check",sql.raw("organization_id='org_tngo'")),
+ check("merchandise_orders_company_check",sql.raw("company_id=1")),
+ check("merchandise_orders_website_check",sql.raw("website_id=1")),
+ check("merchandise_orders_mode_check",sql.raw("mode='test'")),
+ check("merchandise_orders_account_check",sql.raw("account_user_id LIKE 'clerk:user_%'")),
+ check("merchandise_orders_hash_check",sql.raw("length(request_sha256)=64")),
+ check("merchandise_orders_cart_version_check",sql.raw("cart_version>0")),
+ check("merchandise_orders_version_check",sql.raw("version>0")),
+ check("merchandise_orders_status_check",sql.raw("status IN ('preparing','outcome_unknown','quoted','checkout_pending','payment_pending','paid','partially_refunded','refunded')")),
+ check("merchandise_orders_basket_check",sql.raw("json_valid(basket_json)")),
+ check("merchandise_orders_native_check",sql.raw("native_json IS NULL OR json_valid(native_json)")),
+ check("merchandise_orders_checkout_check",sql.raw("checkout_json IS NULL OR json_valid(checkout_json)")),
+ check("merchandise_orders_settlement_check",sql.raw("settlement_json IS NULL OR json_valid(settlement_json)")),
+]);
+
+export const merchandiseOrderEvents = sqliteTable("merchandise_order_events", {
+ id: text("id").primaryKey().notNull(),
+ organizationId: text("organization_id").notNull().default("org_tngo"),
+ orderId: text("order_id").notNull().references(()=>merchandiseOrders.id),
+ accountUserId: text("account_user_id").notNull(),
+ action: text("action").notNull(),
+ orderVersion: integer("order_version").notNull(),
+ receiptSha256: text("receipt_sha256").notNull(),
+ payloadJson: text("payload_json").notNull(),
+ createdAt: text("created_at").notNull(),
+}, table => [
+ unique("merchandise_order_events_version_unique").on(table.orderId,table.orderVersion),
+ check("merchandise_order_events_org_check",sql.raw("organization_id='org_tngo'")),
+ check("merchandise_order_events_version_check",sql.raw("order_version>0")),
+ check("merchandise_order_events_hash_check",sql.raw("length(receipt_sha256)=64")),
+ check("merchandise_order_events_payload_check",sql.raw("json_valid(payload_json)")),
+]);
+
+// Append only after root integrates 0059_merchandise_shipping.sql.
+// Uses the existing sqliteTable/text/integer/check/unique/sql imports.
+export const merchandiseShipping = sqliteTable("merchandise_shipping", {
+ orderId: text("order_id").primaryKey().notNull().references(()=>merchandiseOrders.id),
+ organizationId: text("organization_id").notNull().default("org_tngo"),
+ companyId: integer("company_id").notNull().default(1),
+ websiteId: integer("website_id").notNull().default(1),
+ accountUserId: text("account_user_id").notNull(),
+ version: integer("version").notNull(),
+ state: text("state").notNull(),
+ draftJson: text("draft_json").notNull(),
+ selectionJson: text("selection_json"),
+ operationToken: text("operation_token").notNull(),
+ createdAt: text("created_at").notNull(),
+ updatedAt: text("updated_at").notNull(),
+}, table=>[
+ check("merchandise_shipping_org_check",sql.raw("organization_id='org_tngo'")),
+ check("merchandise_shipping_company_check",sql.raw("company_id=1")),
+ check("merchandise_shipping_website_check",sql.raw("website_id=1")),
+ check("merchandise_shipping_account_check",sql.raw("account_user_id LIKE 'clerk:user_%'")),
+ check("merchandise_shipping_version_check",sql.raw("version>0")),
+ check("merchandise_shipping_state_check",sql.raw("state IN ('awaiting_delivery','rate_pending','rate_ready','confirmation_pending','applied')")),
+ check("merchandise_shipping_draft_check",sql.raw("json_valid(draft_json)")),
+ check("merchandise_shipping_selection_check",sql.raw("selection_json IS NULL OR json_valid(selection_json)")),
+]);
+export const merchandiseShippingEvents = sqliteTable("merchandise_shipping_events", {
+ id: text("id").primaryKey().notNull(),
+ organizationId: text("organization_id").notNull().default("org_tngo"),
+ orderId: text("order_id").notNull().references(()=>merchandiseShipping.orderId),
+ accountUserId: text("account_user_id").notNull(),
+ shippingVersion: integer("shipping_version").notNull(),
+ action: text("action").notNull(),
+ receiptSha256: text("receipt_sha256").notNull(),
+ payloadJson: text("payload_json").notNull(),
+ createdAt: text("created_at").notNull(),
+}, table=>[
+ unique("merchandise_shipping_events_version_unique").on(table.orderId,table.shippingVersion),
+ check("merchandise_shipping_events_org_check",sql.raw("organization_id='org_tngo'")),
+ check("merchandise_shipping_events_version_check",sql.raw("shipping_version>0")),
+ check("merchandise_shipping_events_hash_check",sql.raw("length(receipt_sha256)=64")),
+ check("merchandise_shipping_events_payload_check",sql.raw("json_valid(payload_json)")),
+]);
+// SQL scope triggers are preserved by migration; Drizzle does not model triggers.
+// Journal index 59 / tag 0059_merchandise_shipping; root chooses monotonic time.
+// No existing table data is rebuilt or deleted.
+
+// Append to db/schema.ts after the existing declarations. Existing sql/check/index/integer/text/unique/uniqueIndex imports suffice.
+// SQL-only immutable and monotonic triggers remain authoritative in migration 0060.
+
+export const advertisingAccountingContracts = sqliteTable("advertising_accounting_contracts", {
+  id: text("id").notNull().primaryKey(),
+  organizationId: text("organization_id").notNull().default("org_tngo").references(() => organizations.id, { onDelete: "restrict" }),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  mode: text("mode").notNull().default("test"),
+  messageId: text("message_id").notNull().references(() => partnerMessages.id, { onDelete: "restrict" }),
+  messageVersion: integer("message_version").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  contentJson: text("content_json").notNull(),
+  sponsorAccountUserId: text("sponsor_account_user_id").notNull(),
+  sponsorChannelId: text("sponsor_channel_id").notNull().references(() => channels.id, { onDelete: "restrict" }),
+  nativeOrderId: integer("native_order_id").notNull().unique(),
+  reference: text("reference").notNull().unique(),
+  mappingJson: text("mapping_json").notNull(),
+  mappingSha256: text("mapping_sha256").notNull(),
+  grossMinor: integer("gross_minor").notNull(),
+  currency: text("currency").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: text("created_at").notNull(),
+}, (table) => [
+  check("advertising_contract_scope", sql`organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'`),
+  check("advertising_contract_revision", sql`message_version>0 AND native_order_id>0`),
+  check("advertising_contract_account", sql`sponsor_account_user_id GLOB 'clerk:user_*' AND length(sponsor_account_user_id)<=200`),
+  check("advertising_contract_money", sql`gross_minor>0 AND gross_minor<=9007199254740991 AND length(currency)=3 AND currency=upper(currency)`),
+  check("advertising_contract_hash", sql`length(content_sha256)=64 AND content_sha256 NOT GLOB '*[^a-f0-9]*' AND length(mapping_sha256)=64 AND mapping_sha256 NOT GLOB '*[^a-f0-9]*'`),
+  check("advertising_contract_json", sql`json_valid(content_json) AND json_valid(mapping_json)`),
+  index("advertising_contract_account_index").on(table.sponsorAccountUserId, table.createdAt, table.id),
+  uniqueIndex("advertising_contract_review_unique").on(table.messageId, table.messageVersion),
+]);
+
+export const advertisingAccountingObservations = sqliteTable("advertising_accounting_observations", {
+  id: text("id").notNull().primaryKey(),
+  contractId: text("contract_id").notNull().references(() => advertisingAccountingContracts.id, { onDelete: "restrict" }),
+  sourceSha256: text("source_sha256").notNull(),
+  mappingSha256: text("mapping_sha256").notNull(),
+  sourceUpdatedAt: text("source_updated_at").notNull(),
+  observedAt: text("observed_at").notNull(),
+  sequence: integer("sequence").notNull(),
+  grossMinor: integer("gross_minor").notNull(),
+  paidMinor: integer("paid_minor").notNull(),
+  refundedMinor: integer("refunded_minor").notNull(),
+  disputed: integer("disputed").notNull(),
+  paymentState: text("payment_state").notNull(),
+  observationJson: text("observation_json").notNull(),
+  allocationJson: text("allocation_json").notNull(),
+}, (table) => [
+  check("advertising_observation_hash", sql`length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*' AND length(mapping_sha256)=64 AND mapping_sha256 NOT GLOB '*[^a-f0-9]*'`),
+  check("advertising_observation_money", sql`gross_minor>0 AND gross_minor<=9007199254740991 AND paid_minor IN (0,gross_minor) AND refunded_minor BETWEEN 0 AND paid_minor AND disputed IN (0,1)`),
+  check("advertising_observation_state", sql`payment_state IN ('pending','paid','partially_refunded','refunded','disputed') AND sequence>0`),
+  check("advertising_observation_json", sql`json_valid(observation_json) AND json_valid(allocation_json)`),
+  unique("advertising_observation_sequence_unique").on(table.contractId, table.sequence),
+]);
+
+// Append after instructorBookingRecords in db/schema.ts. Root owns schema and journal.
+// Immutable/current-booking/monotonic triggers remain in 0061_instructor_booking_payments.sql.
+export const instructorBookingPaymentContracts = sqliteTable("instructor_booking_payment_contracts", {
+ id:text("id").notNull().primaryKey(),
+ bookingId:text("booking_id").notNull().unique().references(()=>instructorBookingRecords.id,{onDelete:"restrict"}),
+ organizationId:text("organization_id").notNull().default("org_tngo").references(()=>organizations.id,{onDelete:"restrict"}),
+ companyId:integer("company_id").notNull().default(1),websiteId:integer("website_id").notNull().default(1),mode:text("mode").notNull().default("test"),
+ customerAccountUserId:text("customer_account_user_id").notNull(),
+ instructorChannelId:text("instructor_channel_id").notNull().references(()=>channels.id,{onDelete:"restrict"}),
+ nativeEventId:integer("native_event_id").notNull().unique(),nativeBookingId:integer("native_booking_id").notNull().unique(),
+ nativeOrderId:integer("native_order_id").notNull().unique(),nativeOrderLineId:integer("native_order_line_id").notNull().unique(),
+ nativeInvoiceId:integer("native_invoice_id").notNull().unique(),mappingJson:text("mapping_json").notNull(),mappingSha256:text("mapping_sha256").notNull(),
+ grossMinor:integer("gross_minor").notNull(),currency:text("currency").notNull(),createdAt:text("created_at").notNull(),
+},()=>[
+ check("booking_payment_contract_scope",sql`organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'`),
+ check("booking_payment_contract_ids",sql`native_event_id>0 AND native_booking_id>0 AND native_order_id>0 AND native_order_line_id>0 AND native_invoice_id>0`),
+ check("booking_payment_contract_money",sql`typeof(gross_minor)='integer' AND gross_minor>0 AND gross_minor<=9007199254740991 AND length(currency)=3 AND currency=upper(currency)`),
+ check("booking_payment_contract_hash",sql`length(mapping_sha256)=64 AND mapping_sha256 NOT GLOB '*[^a-f0-9]*' AND json_valid(mapping_json)`),
+]);
+export const instructorBookingPaymentObservations = sqliteTable("instructor_booking_payment_observations",{
+ id:text("id").notNull().primaryKey(),
+ contractId:text("contract_id").notNull().references(()=>instructorBookingPaymentContracts.id,{onDelete:"restrict"}),
+ sequence:integer("sequence").notNull(),bookingVersion:integer("booking_version").notNull(),bookingSourceSha256:text("booking_source_sha256").notNull(),
+ nativeSourceSha256:text("native_source_sha256").notNull(),sourceUpdatedAt:text("source_updated_at").notNull(),observedAt:text("observed_at").notNull(),
+ grossMinor:integer("gross_minor").notNull(),paidMinor:integer("paid_minor").notNull(),refundedMinor:integer("refunded_minor").notNull(),
+ disputed:integer("disputed").notNull(),paymentState:text("payment_state").notNull(),observationJson:text("observation_json").notNull(),allocationJson:text("allocation_json").notNull(),
+},table=>[
+ unique("booking_payment_sequence_unique").on(table.contractId,table.sequence),
+ check("booking_payment_observation_hash",sql`length(booking_source_sha256)=64 AND booking_source_sha256 NOT GLOB '*[^a-f0-9]*' AND length(native_source_sha256)=64 AND native_source_sha256 NOT GLOB '*[^a-f0-9]*'`),
+ check("booking_payment_observation_money",sql`typeof(gross_minor)='integer' AND gross_minor>0 AND gross_minor<=9007199254740991 AND paid_minor IN (0,gross_minor) AND refunded_minor BETWEEN 0 AND paid_minor AND disputed IN (0,1)`),
+ check("booking_payment_observation_state",sql`payment_state IN ('pending','paid','partially_refunded','refunded','disputed') AND sequence>0 AND booking_version>0`),
+ check("booking_payment_observation_json",sql`json_valid(observation_json) AND json_valid(allocation_json)`),
+]);
+
+export const broadcastCaptureSessions = sqliteTable("broadcast_capture_sessions", {
+  id: text("id").notNull().primaryKey(),
+  organizationId: text("organization_id").notNull(),
+  channelId: text("channel_id").notNull(),
+  eventId: text("event_id").notNull().references(() => broadcastEvents.id, { onDelete: "restrict" }),
+  startClaimId: text("start_claim_id").notNull().references(() => broadcastOperationClaims.id, { onDelete: "restrict" }),
+  startClaimKey: text("start_claim_key").notNull(),
+  startClaimSha256: text("start_claim_sha256").notNull(),
+  startClaimEventVersion: integer("start_claim_event_version").notNull(),
+  initiatedBy: text("initiated_by").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+  sourceEventVersion: integer("source_event_version").notNull(),
+  providerInputId: text("provider_input_id").notNull(),
+  ingestSecretId: text("ingest_secret_id").notNull().references(() => channelSecretVersions.id, { onDelete: "restrict" }),
+  ingestSecretVersion: integer("ingest_secret_version").notNull(),
+  container: text("container").notNull(),
+  contextSha256: text("context_sha256").notNull(),
+  status: text("status").notNull().default("reserved"),
+  boundEventVersion: integer("bound_event_version").notNull(),
+  leaseUntil: text("lease_until").notNull(),
+  version: integer("version").notNull().default(1),
+  lastReceiptIndex: integer("last_receipt_index").notNull().default(0),
+  nextSegment: integer("next_segment").notNull().default(1),
+  retainedBytes: integer("retained_bytes").notNull().default(0),
+  acknowledgedBytes: integer("acknowledged_bytes").notNull().default(0),
+  receiptHeadSha256: text("receipt_head_sha256").notNull().default("0000000000000000000000000000000000000000000000000000000000000000"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  unique("broadcast_capture_sessions_organization_id_initiated_by_idempotency_key_unique").on(table.organizationId, table.initiatedBy, table.idempotencyKey),
+  unique("broadcast_capture_sessions_event_id_start_claim_id_unique").on(table.eventId, table.startClaimId),
+  check("broadcast_capture_sessions_check_1", sql.raw("organization_id='org_tngo'")),
+  check("broadcast_capture_sessions_check_2", sql.raw("channel_id='channel_tngo_originals'")),
+  check("broadcast_capture_sessions_check_3", sql.raw("start_claim_event_version>0")),
+  check("broadcast_capture_sessions_check_4", sql.raw("source_event_version>0")),
+  check("broadcast_capture_sessions_check_5", sql.raw("length(provider_input_id)=32")),
+  check("broadcast_capture_sessions_check_6", sql.raw("ingest_secret_version>0")),
+  check("broadcast_capture_sessions_check_7", sql.raw("container IN ('video/x-flv','video/mp2t','video/x-matroska')")),
+  check("broadcast_capture_sessions_check_8", sql.raw("length(context_sha256)=64")),
+  check("broadcast_capture_sessions_check_9", sql.raw("status IN ('reserved','capturing','interrupted','source_eof')")),
+  check("broadcast_capture_sessions_check_10", sql.raw("bound_event_version>0")),
+  check("broadcast_capture_sessions_check_11", sql.raw("version>0")),
+  check("broadcast_capture_sessions_check_12", sql.raw("last_receipt_index>=0")),
+  check("broadcast_capture_sessions_check_13", sql.raw("next_segment>0")),
+  check("broadcast_capture_sessions_check_14", sql.raw("retained_bytes BETWEEN 0 AND 21474836480")),
+  check("broadcast_capture_sessions_check_15", sql.raw("acknowledged_bytes>=0 AND acknowledged_bytes<=retained_bytes")),
+  check("broadcast_capture_sessions_check_16", sql.raw("length(id)=36 AND length(start_claim_sha256)=64 AND length(request_sha256)=64 AND length(receipt_head_sha256)=64")),
+  uniqueIndex("broadcast_capture_event_active_unique").on(table.eventId).where(sql.raw("status IN ('reserved','capturing')"))
+]);
+
+export const broadcastCaptureReceipts = sqliteTable("broadcast_capture_receipts", {
+  sessionId: text("session_id").notNull().references(() => broadcastCaptureSessions.id, { onDelete: "restrict" }),
+  receiptIndex: integer("receipt_index").notNull(),
+  sessionVersion: integer("session_version").notNull(),
+  eventVersion: integer("event_version").notNull(),
+  kind: text("kind").notNull(),
+  mode: text("mode").notNull(),
+  previousSha256: text("previous_sha256").notNull(),
+  receiptSha256: text("receipt_sha256").notNull(),
+  bodyJson: text("body_json").notNull(),
+  resultStatus: text("result_status").notNull(),
+  nextSegment: integer("next_segment").notNull(),
+  retainedBytes: integer("retained_bytes").notNull(),
+  acknowledgedBytes: integer("acknowledged_bytes").notNull(),
+  observedBy: text("observed_by").notNull(),
+  observedAt: text("observed_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.sessionId, table.receiptIndex] }),
+  unique("broadcast_capture_receipts_session_id_receipt_sha256_unique").on(table.sessionId, table.receiptSha256),
+  check("broadcast_capture_receipts_check_1", sql.raw("receipt_index>0")),
+  check("broadcast_capture_receipts_check_2", sql.raw("session_version>0")),
+  check("broadcast_capture_receipts_check_3", sql.raw("event_version>0")),
+  check("broadcast_capture_receipts_check_4", sql.raw("kind IN ('capture_started','original_segment','forward_acknowledged','source_eof','interrupted')")),
+  check("broadcast_capture_receipts_check_5", sql.raw("mode IN ('live','recovery')")),
+  check("broadcast_capture_receipts_check_6", sql.raw("length(previous_sha256)=64")),
+  check("broadcast_capture_receipts_check_7", sql.raw("length(receipt_sha256)=64")),
+  check("broadcast_capture_receipts_check_8", sql.raw("json_valid(body_json) AND length(body_json)<=8192")),
+  check("broadcast_capture_receipts_check_9", sql.raw("result_status IN ('capturing','interrupted','source_eof')")),
+  check("broadcast_capture_receipts_check_10", sql.raw("next_segment>0")),
+  check("broadcast_capture_receipts_check_11", sql.raw("retained_bytes BETWEEN 0 AND 21474836480")),
+  check("broadcast_capture_receipts_check_12", sql.raw("acknowledged_bytes>=0 AND acknowledged_bytes<=retained_bytes")),
+  check("broadcast_capture_receipts_check_13", sql.raw("json_extract(body_json,'$.kind')=kind")),
+  check("broadcast_capture_receipts_check_14", sql.raw("json_extract(body_json,'$.previousReceiptSha256')=previous_sha256")),
+  check("broadcast_capture_receipts_check_15", sql.raw("json_extract(body_json,'$.receiptSha256')=receipt_sha256")),
+  check("broadcast_capture_receipts_check_16", sql.raw("(kind='source_eof' AND result_status='source_eof') OR\n       (kind<>'source_eof' AND result_status=CASE WHEN mode='recovery' OR kind='interrupted' THEN 'interrupted' ELSE 'capturing' END)"))
+]);
+
+export const instructorBookingOperations = sqliteTable("instructor_booking_operations", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().default("org_tngo").references(() => organizations.id, {onDelete:"restrict"}),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  accountUserId: text("account_user_id").notNull(),
+  instructorChannelId: text("instructor_channel_id").notNull().references(() => channels.id, {onDelete:"restrict"}),
+  requestKey: text("request_key").notNull(),
+  operationKind: text("operation_kind").notNull(),
+  bookingId: text("booking_id").references(() => instructorBookingRecords.id, {onDelete:"restrict"}),
+  requestSha256: text("request_sha256").notNull(),
+  requestJson: text("request_json").notNull(),
+  status: text("status").notNull().default("prepared"),
+  claimToken: text("claim_token"),
+  outcomeJson: text("outcome_json"),
+  errorCode: text("error_code"),
+  version: integer("version").notNull().default(1),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  unique("instructor_booking_operation_identity").on(table.accountUserId, table.requestKey),
+  index("instructor_booking_operation_account").on(table.accountUserId, table.createdAt),
+  check("instructor_booking_operation_scope", sql.raw("organization_id='org_tngo' AND company_id=1 AND website_id=1")),
+  check("instructor_booking_operation_subject", sql.raw("account_user_id GLOB 'clerk:user_*' AND length(account_user_id)<=200")),
+  check("instructor_booking_operation_key", sql.raw("length(request_key) BETWEEN 16 AND 100")),
+  check("instructor_booking_operation_kind", sql.raw("operation_kind IN ('reserve','cancel') AND (operation_kind<>'cancel' OR booking_id IS NOT NULL)")),
+  check("instructor_booking_operation_hash", sql.raw("length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^a-f0-9]*' AND json_valid(request_json)")),
+  check("instructor_booking_operation_state", sql.raw("status IN ('prepared','executing','outcome_unknown','confirmed','rejected')")),
+  check("instructor_booking_operation_claim", sql.raw("(status='prepared' AND claim_token IS NULL) OR (status<>'prepared' AND claim_token IS NOT NULL AND length(claim_token)=36)")),
+  check("instructor_booking_operation_outcome", sql.raw("(status='confirmed' AND outcome_json IS NOT NULL AND json_valid(outcome_json)) OR (status<>'confirmed' AND outcome_json IS NULL)")),
+  check("instructor_booking_operation_error", sql.raw("error_code IS NULL OR length(error_code) BETWEEN 3 AND 100")),
+  check("instructor_booking_operation_version", sql.raw("typeof(version)='integer' AND version>0")),
+  check("instructor_booking_operation_dates", sql.raw("julianday(created_at) IS NOT NULL AND julianday(updated_at) IS NOT NULL AND updated_at>=created_at")),
+]);
+
+export const instructorBookingMappings = sqliteTable("instructor_booking_mappings", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().default("org_tngo").references(() => organizations.id, {onDelete:"restrict"}),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  mode: text("mode").notNull().default("test"),
+  accountUserId: text("account_user_id").notNull(),
+  accountEmail: text("account_email").notNull(),
+  instructorChannelId: text("instructor_channel_id").notNull().references(() => channels.id, {onDelete:"restrict"}),
+  nativePartnerId: integer("native_partner_id").notNull(),
+  mappingRevision: integer("mapping_revision").notNull(),
+  mappingJson: text("mapping_json").notNull(),
+  mappingSha256: text("mapping_sha256").notNull(),
+  status: text("status").notNull().default("pending"),
+  nativeEvidenceJson: text("native_evidence_json"),
+  nativeEvidenceSha256: text("native_evidence_sha256"),
+  verifiedAt: text("verified_at"),
+  version: integer("version").notNull().default(1),
+  reviewedBy: text("reviewed_by").notNull(),
+  reviewReason: text("review_reason").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  unique("instructor_booking_mapping_pair").on(table.accountUserId, table.instructorChannelId),
+  index("instructor_booking_mapping_channel").on(table.instructorChannelId, table.status, table.updatedAt),
+  check("instructor_booking_mapping_scope", sql.raw("organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'")),
+  check("instructor_booking_mapping_account", sql.raw("account_user_id GLOB 'clerk:user_*' AND length(account_user_id)<=200\n  AND account_email=lower(trim(account_email)) AND instr(account_email,'@')>1")),
+  check("instructor_booking_mapping_revision", sql.raw("typeof(mapping_revision)='integer' AND mapping_revision>0 AND typeof(version)='integer' AND version>0")),
+  check("instructor_booking_mapping_payload", sql.raw("json_valid(mapping_json) AND length(mapping_json)<=4096\n  AND COALESCE(json_extract(mapping_json,'$.customerAccountUserId')=account_user_id\n  AND json_extract(mapping_json,'$.instructorChannelId')=instructor_channel_id\n  AND json_extract(mapping_json,'$.customerPartnerId')=native_partner_id\n  AND json_extract(mapping_json,'$.mappingRevision')=mapping_revision\n  AND json_extract(mapping_json,'$.organizationId')='org_tngo'\n  AND json_extract(mapping_json,'$.companyId')=1 AND json_extract(mapping_json,'$.websiteId')=1,0)\n  AND typeof(native_partner_id)='integer' AND native_partner_id>0")),
+  check("instructor_booking_mapping_digest", sql.raw("length(mapping_sha256)=64 AND mapping_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("instructor_booking_mapping_state", sql.raw("status IN ('pending','verified','revoked')")),
+  check("instructor_booking_mapping_evidence", sql.raw("\n  (status='verified' AND native_evidence_json IS NOT NULL AND json_valid(native_evidence_json) AND length(native_evidence_json)<=32768\n   AND native_evidence_sha256 IS NOT NULL AND length(native_evidence_sha256)=64 AND native_evidence_sha256 NOT GLOB '*[^a-f0-9]*'\n   AND verified_at IS NOT NULL AND julianday(verified_at) IS NOT NULL\n   AND COALESCE(json_extract(native_evidence_json,'$.mappingSha256')=mapping_sha256 AND json_extract(native_evidence_json,'$.observedAt')=verified_at,0))\n  OR (status<>'verified' AND native_evidence_json IS NULL AND native_evidence_sha256 IS NULL AND verified_at IS NULL)")),
+  check("instructor_booking_mapping_review", sql.raw("length(reviewed_by)>3 AND length(review_reason) BETWEEN 8 AND 400")),
+  check("instructor_booking_mapping_dates", sql.raw("julianday(created_at) IS NOT NULL AND julianday(updated_at) IS NOT NULL AND updated_at>=created_at")),
+]);
+
+export const broadcastCaptureControlAttempts = sqliteTable("broadcast_capture_control_attempts", {
+  sessionId: text("session_id").primaryKey().notNull().references(() => broadcastCaptureSessions.id, {onDelete:"restrict"}),
+  eventId: text("event_id").notNull().references(() => broadcastEvents.id, {onDelete:"restrict"}),
+  startClaimId: text("start_claim_id").notNull().references(() => broadcastOperationClaims.id, {onDelete:"restrict"}),
+  eventVersion: integer("event_version").notNull(),
+  receiptIndex: integer("receipt_index").notNull(),
+  receiptSha256: text("receipt_sha256").notNull(),
+  initiatedBy: text("initiated_by").notNull(),
+  status: text("status").notNull().default("pending"),
+  createdAt: text("created_at").notNull(),
+  completedAt: text("completed_at"),
+}, () => [
+  check("broadcast_capture_control_event_version", sql.raw("event_version>0")),
+  check("broadcast_capture_control_receipt_index", sql.raw("receipt_index>0")),
+  check("broadcast_capture_control_receipt_sha256", sql.raw("length(receipt_sha256)=64")),
+  check("broadcast_capture_control_status", sql.raw("status IN ('pending','completed','uncertain')")),
+  check("broadcast_capture_control_completion", sql.raw("(status='pending' AND completed_at IS NULL) OR (status<>'pending' AND completed_at IS NOT NULL)")),
+]);
+
+export const merchandisePaymentOperations = sqliteTable("merchandise_payment_operations", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().default("org_tngo"),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  mode: text("mode").notNull().default("test"),
+  orderId: text("order_id").notNull().references(() => merchandiseOrders.id),
+  accountUserId: text("account_user_id").notNull(),
+  sourceOrderVersion: integer("source_order_version").notNull(),
+  sourceJson: text("source_json").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  preparationJson: text("preparation_json").notNull(),
+  preparationSha256: text("preparation_sha256").notNull(),
+  bindingJson: text("binding_json").notNull(),
+  bindingSha256: text("binding_sha256").notNull(),
+  version: integer("version").notNull(),
+  phase: text("phase").notNull(),
+  nativeTransactionId: integer("native_transaction_id"),
+  paymentIntentId: text("payment_intent_id"),
+  leaseToken: text("lease_token"),
+  leaseUntil: integer("lease_until"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  unique("merchandise_payment_operations_order").on(table.organizationId,table.orderId),
+  index("merchandise_payment_operations_account").on(table.organizationId,table.accountUserId,table.createdAt),
+  check("merchandise_payment_operations_check_0",sql.raw("organization_id='org_tngo'")),
+  check("merchandise_payment_operations_check_1",sql.raw("company_id=1")),
+  check("merchandise_payment_operations_check_2",sql.raw("website_id=1")),
+  check("merchandise_payment_operations_check_3",sql.raw("mode='test'")),
+  check("merchandise_payment_operations_check_4",sql.raw("account_user_id LIKE 'clerk:user_%'")),
+  check("merchandise_payment_operations_check_5",sql.raw("source_order_version>0")),
+  check("merchandise_payment_operations_check_6",sql.raw("json_valid(source_json) AND length(source_json)<=65536")),
+  check("merchandise_payment_operations_check_7",sql.raw("length(source_sha256)=64")),
+  check("merchandise_payment_operations_check_8",sql.raw("json_valid(preparation_json) AND length(preparation_json)<=24000")),
+  check("merchandise_payment_operations_check_9",sql.raw("length(preparation_sha256)=64 AND json_extract(preparation_json,'$.requestSha256')=preparation_sha256")),
+  check("merchandise_payment_operations_check_10",sql.raw("json_valid(binding_json) AND length(binding_json)<=4096")),
+  check("merchandise_payment_operations_check_11",sql.raw("length(binding_sha256)=64")),
+  check("merchandise_payment_operations_check_12",sql.raw("version>0")),
+  check("merchandise_payment_operations_check_13",sql.raw("phase IN ('accepted','native_prepared','claimed','processed')")),
+  check("merchandise_payment_operations_check_14",sql.raw("native_transaction_id IS NULL OR native_transaction_id>0")),
+  check("merchandise_payment_operations_check_15",sql.raw("payment_intent_id IS NULL OR (payment_intent_id LIKE 'pi_%' AND length(payment_intent_id)<=183)")),
+  check("merchandise_payment_operations_check_16",sql.raw("(phase='accepted' AND native_transaction_id IS NULL AND payment_intent_id IS NULL)\n  OR (phase IN ('native_prepared','claimed') AND native_transaction_id IS NOT NULL AND payment_intent_id IS NULL)\n  OR (phase='processed' AND native_transaction_id IS NOT NULL AND payment_intent_id IS NOT NULL)")),
+  check("merchandise_payment_operations_check_17",sql.raw("(lease_token IS NULL AND lease_until IS NULL) OR (lease_token IS NOT NULL AND lease_until IS NOT NULL AND length(lease_token)=36 AND lease_until>0)")),
+]);
+
+export const merchandiseRefundOperations = sqliteTable("merchandise_refund_operations", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().default("org_tngo"),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  mode: text("mode").notNull().default("test"),
+  orderId: text("order_id").notNull().references(() => merchandiseOrders.id),
+  accountUserId: text("account_user_id").notNull(),
+  sourceOrderVersion: integer("source_order_version").notNull(),
+  reviewJson: text("review_json").notNull(),
+  reviewSha256: text("review_sha256").notNull(),
+  sourceJson: text("source_json").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  bindingJson: text("binding_json").notNull(),
+  bindingSha256: text("binding_sha256").notNull(),
+  requestJson: text("request_json").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+  evidenceJson: text("evidence_json").notNull(),
+  evidenceSha256: text("evidence_sha256").notNull(),
+  reviewedByEmail: text("reviewed_by_email").notNull(),
+  reviewedByAccountUserId: text("reviewed_by_account_user_id").notNull(),
+  updatedByEmail: text("updated_by_email").notNull(),
+  updatedByAccountUserId: text("updated_by_account_user_id").notNull(),
+  version: integer("version").notNull(),
+  phase: text("phase").notNull(),
+  nativeRefundTransactionId: integer("native_refund_transaction_id"),
+  providerRefundId: text("provider_refund_id"),
+  providerStatus: text("provider_status"),
+  observationJson: text("observation_json"),
+  creditRequestJson: text("credit_request_json"),
+  creditRequestSha256: text("credit_request_sha256"),
+  creditNoteId: integer("credit_note_id"),
+  leaseToken: text("lease_token"),
+  leaseUntil: integer("lease_until"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  unique("merchandise_refund_operations_child").on(table.organizationId,table.nativeRefundTransactionId),
+  unique("merchandise_refund_operations_provider").on(table.organizationId,table.providerRefundId),
+  uniqueIndex("merchandise_refund_operations_unresolved").on(table.organizationId,table.orderId).where(sql.raw("phase!=\'accounting_verified\'")),
+  index("merchandise_refund_operations_account").on(table.organizationId,table.accountUserId,table.createdAt),
+  check("merchandise_refund_operations_check_0",sql.raw("organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'")),
+  check("merchandise_refund_operations_check_1",sql.raw("id LIKE 'merch_refund_%' AND length(id)=77")),
+  check("merchandise_refund_operations_check_2",sql.raw("account_user_id LIKE 'clerk:user_%' AND length(account_user_id)<=191")),
+  check("merchandise_refund_operations_check_3",sql.raw("source_order_version>0 AND version>0")),
+  check("merchandise_refund_operations_check_4",sql.raw("json_valid(review_json) AND length(review_json)<=4096")),
+  check("merchandise_refund_operations_check_5",sql.raw("json_valid(source_json) AND length(source_json)<=262144")),
+  check("merchandise_refund_operations_check_6",sql.raw("json_valid(binding_json) AND length(binding_json)<=4096")),
+  check("merchandise_refund_operations_check_7",sql.raw("json_valid(request_json) AND length(request_json)<=24000 AND json_extract(request_json,'$.requestSha256')=request_sha256")),
+  check("merchandise_refund_operations_check_8",sql.raw("json_valid(evidence_json) AND length(evidence_json)<=16384")),
+  check("merchandise_refund_operations_check_9",sql.raw("reviewed_by_account_user_id LIKE 'clerk:user_%' AND updated_by_account_user_id LIKE 'clerk:user_%'")),
+  check("merchandise_refund_operations_check_10",sql.raw("length(reviewed_by_email) BETWEEN 3 AND 254 AND length(updated_by_email) BETWEEN 3 AND 254")),
+  check("merchandise_refund_operations_check_11",sql.raw("phase IN ('reviewed','native_claimed','provider_observed','accounting_verified')")),
+  check("merchandise_refund_operations_check_12",sql.raw("native_refund_transaction_id IS NULL OR native_refund_transaction_id>0")),
+  check("merchandise_refund_operations_check_13",sql.raw("provider_refund_id IS NULL OR (provider_refund_id LIKE 're_%' AND length(provider_refund_id)<=183)")),
+  check("merchandise_refund_operations_check_14",sql.raw("provider_status IS NULL OR provider_status IN ('pending','requires_action','succeeded','failed','canceled')")),
+  check("merchandise_refund_operations_check_15",sql.raw("observation_json IS NULL OR (json_valid(observation_json) AND length(observation_json)<=4096)")),
+  check("merchandise_refund_operations_check_16",sql.raw("(phase='reviewed' AND native_refund_transaction_id IS NULL AND provider_refund_id IS NULL AND provider_status IS NULL AND observation_json IS NULL) OR (phase='native_claimed' AND native_refund_transaction_id IS NOT NULL AND provider_refund_id IS NULL AND provider_status IS NULL AND observation_json IS NULL) OR (phase IN ('provider_observed','accounting_verified') AND native_refund_transaction_id IS NOT NULL AND provider_refund_id IS NOT NULL AND provider_status IS NOT NULL AND observation_json IS NOT NULL)")),
+  check("merchandise_refund_operations_check_17",sql.raw("(credit_request_json IS NULL AND credit_request_sha256 IS NULL) OR (credit_request_json IS NOT NULL AND credit_request_sha256 IS NOT NULL AND json_valid(credit_request_json) AND length(credit_request_json)<=24000 AND length(credit_request_sha256)=64 AND credit_request_sha256 NOT GLOB '*[^a-f0-9]*')")),
+  check("merchandise_refund_operations_check_18",sql.raw("credit_note_id IS NULL OR (credit_note_id>0 AND credit_request_json IS NOT NULL)")),
+  check("merchandise_refund_operations_check_19",sql.raw("phase<>'accounting_verified' OR (credit_request_json IS NOT NULL AND credit_note_id IS NOT NULL)")),
+  check("merchandise_refund_operations_check_20",sql.raw("(lease_token IS NULL AND lease_until IS NULL) OR (lease_token IS NOT NULL AND lease_until IS NOT NULL AND length(lease_token)=36 AND lease_until>0)")),
+  check("merchandise_refund_operations_check_21",sql.raw("julianday(created_at) IS NOT NULL AND julianday(updated_at) IS NOT NULL AND updated_at>=created_at")),
+  check("merchandise_refund_operations_check_22",sql.raw("length(review_sha256)=64 AND review_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("merchandise_refund_operations_check_23",sql.raw("length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("merchandise_refund_operations_check_24",sql.raw("length(binding_sha256)=64 AND binding_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("merchandise_refund_operations_check_25",sql.raw("length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("merchandise_refund_operations_check_26",sql.raw("length(evidence_sha256)=64 AND evidence_sha256 NOT GLOB '*[^a-f0-9]*'")),
+]);
+
+export const merchandiseRefundCreditOperations = sqliteTable("merchandise_refund_credit_operations", {
+  id: text("id").primaryKey().notNull(),
+  organizationId: text("organization_id").notNull().default("org_tngo"),
+  companyId: integer("company_id").notNull().default(1),
+  websiteId: integer("website_id").notNull().default(1),
+  mode: text("mode").notNull().default("test"),
+  refundOperationId: text("refund_operation_id").notNull().references(() => merchandiseRefundOperations.id),
+  orderId: text("order_id").notNull().references(() => merchandiseOrders.id),
+  accountUserId: text("account_user_id").notNull(),
+  sourceRefundVersion: integer("source_refund_version").notNull(),
+  requestReviewJson: text("request_review_json").notNull(),
+  requestReviewSha256: text("request_review_sha256").notNull(),
+  sourceJson: text("source_json").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  requestJson: text("request_json").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+  requestedByEmail: text("requested_by_email").notNull(),
+  requestedByAccountUserId: text("requested_by_account_user_id").notNull(),
+  updatedByEmail: text("updated_by_email").notNull(),
+  updatedByAccountUserId: text("updated_by_account_user_id").notNull(),
+  version: integer("version").notNull(),
+  phase: text("phase").notNull(),
+  nativeCreditId: integer("native_credit_id"),
+  snapshotJson: text("snapshot_json"),
+  snapshotSha256: text("snapshot_sha256"),
+  approvalJson: text("approval_json"),
+  approvalSha256: text("approval_sha256"),
+  approvedByEmail: text("approved_by_email"),
+  approvedByAccountUserId: text("approved_by_account_user_id"),
+  appliedResultJson: text("applied_result_json"),
+  appliedResultSha256: text("applied_result_sha256"),
+  leaseToken: text("lease_token"),
+  leaseUntil: integer("lease_until"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  unique("merchandise_refund_credit_operations_refund").on(table.refundOperationId),
+  unique("merchandise_refund_credit_operations_native").on(table.organizationId,table.nativeCreditId),
+  index("merchandise_refund_credit_operations_account").on(table.organizationId,table.accountUserId,table.createdAt),
+  check("merchandise_refund_credit_operations_check_0",sql.raw("organization_id='org_tngo' AND company_id=1 AND website_id=1 AND mode='test'")),
+  check("merchandise_refund_credit_operations_check_1",sql.raw("id LIKE 'merch_credit_%' AND length(id)=77")),
+  check("merchandise_refund_credit_operations_check_2",sql.raw("account_user_id LIKE 'clerk:user_%' AND length(account_user_id)<=191")),
+  check("merchandise_refund_credit_operations_check_3",sql.raw("source_refund_version>0 AND version>0")),
+  check("merchandise_refund_credit_operations_check_4",sql.raw("json_valid(request_review_json) AND length(request_review_json)<=4096")),
+  check("merchandise_refund_credit_operations_check_5",sql.raw("json_valid(source_json) AND length(source_json)<=262144")),
+  check("merchandise_refund_credit_operations_check_6",sql.raw("json_valid(request_json) AND length(request_json)<=24000 AND json_extract(request_json,'$.requestSha256')=request_sha256")),
+  check("merchandise_refund_credit_operations_check_7",sql.raw("requested_by_account_user_id LIKE 'clerk:user_%' AND updated_by_account_user_id LIKE 'clerk:user_%'")),
+  check("merchandise_refund_credit_operations_check_8",sql.raw("length(requested_by_email) BETWEEN 3 AND 254 AND length(updated_by_email) BETWEEN 3 AND 254")),
+  check("merchandise_refund_credit_operations_check_9",sql.raw("phase IN ('request_retained','draft_claimed','review_approved','applied')")),
+  check("merchandise_refund_credit_operations_check_10",sql.raw("native_credit_id IS NULL OR native_credit_id>0")),
+  check("merchandise_refund_credit_operations_check_11",sql.raw("(phase='request_retained' AND native_credit_id IS NULL AND snapshot_json IS NULL AND approval_json IS NULL AND applied_result_json IS NULL) OR (phase='draft_claimed' AND native_credit_id IS NOT NULL AND snapshot_json IS NOT NULL AND approval_json IS NULL AND applied_result_json IS NULL) OR (phase='review_approved' AND native_credit_id IS NOT NULL AND snapshot_json IS NOT NULL AND approval_json IS NOT NULL AND applied_result_json IS NULL) OR (phase='applied' AND native_credit_id IS NOT NULL AND snapshot_json IS NOT NULL AND approval_json IS NOT NULL AND applied_result_json IS NOT NULL)")),
+  check("merchandise_refund_credit_operations_check_12",sql.raw("(approval_json IS NULL AND approved_by_email IS NULL AND approved_by_account_user_id IS NULL) OR (approval_json IS NOT NULL AND approved_by_email IS NOT NULL AND length(approved_by_email) BETWEEN 3 AND 254 AND approved_by_account_user_id IS NOT NULL AND approved_by_account_user_id LIKE 'clerk:user_%')")),
+  check("merchandise_refund_credit_operations_check_13",sql.raw("(lease_token IS NULL AND lease_until IS NULL) OR (lease_token IS NOT NULL AND lease_until IS NOT NULL AND length(lease_token)=36 AND lease_until>0)")),
+  check("merchandise_refund_credit_operations_check_14",sql.raw("julianday(created_at) IS NOT NULL AND julianday(updated_at) IS NOT NULL AND updated_at>=created_at")),
+  check("merchandise_refund_credit_operations_check_15",sql.raw("(snapshot_json IS NULL AND snapshot_sha256 IS NULL) OR (snapshot_json IS NOT NULL AND snapshot_sha256 IS NOT NULL AND json_valid(snapshot_json) AND length(snapshot_json)<=24000 AND length(snapshot_sha256)=64 AND snapshot_sha256 NOT GLOB '*[^a-f0-9]*')")),
+  check("merchandise_refund_credit_operations_check_16",sql.raw("(approval_json IS NULL AND approval_sha256 IS NULL) OR (approval_json IS NOT NULL AND approval_sha256 IS NOT NULL AND json_valid(approval_json) AND length(approval_json)<=4096 AND length(approval_sha256)=64 AND approval_sha256 NOT GLOB '*[^a-f0-9]*')")),
+  check("merchandise_refund_credit_operations_check_17",sql.raw("(applied_result_json IS NULL AND applied_result_sha256 IS NULL) OR (applied_result_json IS NOT NULL AND applied_result_sha256 IS NOT NULL AND json_valid(applied_result_json) AND length(applied_result_json)<=4096 AND length(applied_result_sha256)=64 AND applied_result_sha256 NOT GLOB '*[^a-f0-9]*')")),
+  check("merchandise_refund_credit_operations_check_18",sql.raw("length(request_review_sha256)=64 AND request_review_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("merchandise_refund_credit_operations_check_19",sql.raw("length(source_sha256)=64 AND source_sha256 NOT GLOB '*[^a-f0-9]*'")),
+  check("merchandise_refund_credit_operations_check_20",sql.raw("length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^a-f0-9]*'")),
+]);
+
+/** Watch film state is distinct from Flare reactions and scoped to a hashed verified viewer. */
+export const watchFilmActions = sqliteTable("watch_film_actions", {
+  filmId: text("film_id").notNull().references(() => officialChannelMedia.id, { onDelete: "cascade" }),
+  viewerHash: text("viewer_hash").notNull(),
+  reaction: text("reaction", { enum: ["hit", "miss"] }),
+  bunker: integer("bunker").notNull().default(0),
+  flipped: integer("flipped").notNull().default(0),
+  updatedAt: text("updated_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.filmId, table.viewerHash] }),
+  index("watch_film_actions_viewer").on(table.viewerHash, table.updatedAt),
+  check("watch_film_actions_reaction", sql`${table.reaction} IS NULL OR ${table.reaction} IN ('hit','miss')`),
+  check("watch_film_actions_bunker", sql`${table.bunker} IN (0,1)`),
+  check("watch_film_actions_flipped", sql`${table.flipped} IN (0,1)`),
+]);
+export const watchPublicRevision = sqliteTable("watch_public_revision", {
+  id: integer("id").primaryKey(),
+  version: integer("version").notNull(),
+}, (table) => [check("watch_public_revision_singleton", sql`${table.id}=1`)]);
+

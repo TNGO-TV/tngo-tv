@@ -1,12 +1,12 @@
 .officialLibrary {
-  background: #0c0f0d;
-  color: #f3f1ea;
+  background: var(--page);
+  color: var(--text);
   padding: 96px 6vw 120px;
 }
 
 .officialLibraryHead {
   align-items: end;
-  border-bottom: 1px solid #343934;
+  border-bottom: 1px solid var(--border);
   display: flex;
   gap: 40px;
   justify-content: space-between;
@@ -21,7 +21,7 @@
 .officialLibraryHead p,
 .officialStillIntro > p,
 .brandContactIntro > p:first-child {
-  color: #e55a3f;
+  color: var(--accent);
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.18em;
@@ -31,7 +31,7 @@
 .officialLibraryHead h2,
 .officialStillIntro h2,
 .brandContactIntro h2 {
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--display);
   font-size: clamp(40px, 5vw, 76px);
   letter-spacing: -0.06em;
   line-height: 0.9;
@@ -47,23 +47,23 @@
 }
 
 .officialLibraryCount strong {
-  color: #d8ff55;
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  color: var(--accent);
+  font-family: var(--display);
   font-size: 34px;
   line-height: 1;
 }
 
 .officialLibraryCount span {
   align-self: center;
-  color: #a8afa8;
+  color: var(--muted);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .officialLibraryState {
-  border: 1px solid #384038;
-  color: #aeb5ae;
+  border: 1px solid var(--border);
+  color: var(--muted);
   padding: 22px;
 }
 
@@ -73,7 +73,7 @@
 }
 
 .officialFilmSection {
-  border-bottom: 1px solid #343934;
+  border-bottom: 1px solid var(--border);
   margin-bottom: 86px;
   padding-bottom: 86px;
   scroll-margin-top: 90px;
@@ -98,13 +98,13 @@
 }
 
 .officialFilmSectionHead span {
-  color: #657067;
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  color: var(--subdued);
+  font-family: var(--display);
   font-size: 20px;
 }
 
 .officialFilmSectionHead h2 {
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--display);
   font-size: clamp(30px, 3.6vw, 54px);
   letter-spacing: -0.055em;
   line-height: 0.9;
@@ -113,7 +113,7 @@
 }
 
 .officialFilmSectionHead p {
-  color: #8e968f;
+  color: var(--muted);
   font-size: 10px;
   margin: 0;
   text-align: right;
@@ -136,9 +136,9 @@
 .officialMediaVisual {
   appearance: none;
   aspect-ratio: 16 / 9;
-  background: #161a17;
+  background: var(--panel);
   border: 0;
-  color: #fff;
+  color: var(--text);
   cursor: pointer;
   display: block;
   font: inherit;
@@ -158,7 +158,7 @@
 }
 
 .officialMediaVisual:focus-visible {
-  box-shadow: 0 0 0 3px #d8ff55;
+  box-shadow: 0 0 0 3px var(--accent);
   outline: 0;
 }
 
@@ -196,9 +196,9 @@
 
 .officialPlayCue i {
   align-items: center;
-  background: #d8ff55;
+  background: var(--accent);
   border-radius: 50%;
-  color: #111;
+  color: var(--deep);
   display: flex;
   font-size: 9px;
   font-style: normal;
@@ -209,7 +209,7 @@
 }
 
 .officialPlayCue em {
-  color: #fff;
+  color: var(--text);
   font-size: 7px;
   font-style: normal;
   font-weight: 900;
@@ -219,7 +219,7 @@
 
 .officialMediaVisual:hover .officialPlayCue,
 .officialMediaVisual:focus-visible .officialPlayCue {
-  background: #111;
+  background: var(--panel);
 }
 
 .officialPendingCue {
@@ -236,9 +236,9 @@
 
 .officialPendingCue i {
   align-items: center;
-  border: 1px solid #aab1aa;
+  border: 1px solid var(--border);
   border-radius: 50%;
-  color: #d8ded8;
+  color: var(--muted);
   display: flex;
   font-size: 12px;
   font-style: normal;
@@ -248,7 +248,7 @@
 }
 
 .officialPendingCue em {
-  color: #d8ded8;
+  color: var(--muted);
   font-size: 7px;
   font-style: normal;
   font-weight: 900;
@@ -258,11 +258,11 @@
 
 .officialMediaVisual:hover .officialPlayCue em,
 .officialMediaVisual:focus-visible .officialPlayCue em {
-  color: #d8ff55;
+  color: var(--accent);
 }
 
 .officialArtworkPending {
-  color: #8f988f;
+  color: var(--muted);
   display: grid;
   font-size: 10px;
   height: 100%;
@@ -276,7 +276,7 @@
 }
 
 .officialMediaBody > span {
-  color: #e55a3f;
+  color: var(--accent);
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -284,7 +284,7 @@
 }
 
 .officialMediaBody h3 {
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--display);
   font-size: clamp(18px, 1.75vw, 27px);
   letter-spacing: -0.04em;
   line-height: 1.02;
@@ -297,15 +297,15 @@
 }
 
 .officialMediaBody p {
-  color: #a7aea7;
+  color: var(--muted);
   font-size: 10px;
   font-weight: 700;
   margin: 0;
 }
 
 .officialPlaybackState {
-  border-left: 2px solid #7b837c;
-  color: #a8afa8;
+  border-left: 2px solid var(--border);
+  color: var(--muted);
   display: block;
   font-size: 8px;
   font-weight: 900;
@@ -316,20 +316,19 @@
 }
 
 .officialPlaybackState.ready {
-  border-left-color: #d8ff55;
-  color: #d8ff55;
+  border-left-color: var(--accent);
+  color: var(--accent);
 }
 
 .officialStillSection {
   display: grid;
-  gap: 5vw;
-  grid-template-columns: minmax(220px, 0.55fr) minmax(0, 1.45fr);
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
   padding-top: 10px;
 }
 
 .officialStillIntro {
-  position: sticky;
-  top: 105px;
+  position: static;
 }
 
 .officialStillIntro h2 {
@@ -337,7 +336,7 @@
 }
 
 .officialStillIntro > span {
-  color: #919991;
+  color: var(--muted);
   display: block;
   font-size: 12px;
   line-height: 1.7;
@@ -347,57 +346,52 @@
 
 .officialStillGrid {
   display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .officialStillGrid article {
   min-width: 0;
 }
 
-.officialStillGrid article.officialStillLead {
-  grid-column: 1 / -1;
-}
-
 .officialStillVisual {
   aspect-ratio: 4 / 3;
-  background: #151916;
+  background: var(--panel);
+  border-radius: 4px;
   display: block;
   overflow: hidden;
   position: relative;
 }
 
-.officialStillGrid article.officialStillLead .officialStillVisual {
-  aspect-ratio: 16 / 8.2;
+.officialStillVisual:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 
-.officialStillVisual::after {
-  background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.78));
-  content: "";
-  inset: 0;
+.officialPhotoOpen {
   position: absolute;
+  inset: auto 0 0;
+  padding: 24px 12px 12px;
+  background: linear-gradient(transparent, #050605e6);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.officialStillVisual:is(:hover, :focus-visible) .officialPhotoOpen {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .officialStillGrid img {
+  display: block;
   height: 100%;
   object-fit: cover;
   width: 100%;
 }
 
-.officialStillVisual > span {
-  bottom: 14px;
-  color: #fff;
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
-  font-size: 15px;
-  left: 15px;
-  letter-spacing: -0.03em;
-  position: absolute;
-  text-transform: uppercase;
-  z-index: 2;
-}
-
 .officialStillGrid article > p {
-  color: #818981;
+  color: var(--subdued);
   font-size: 9px;
   margin: 9px 1px 15px;
 }
@@ -414,18 +408,20 @@
 }
 
 .officialPlayer {
-  background: #0c0f0d;
-  border: 1px solid #3d433e;
+  background: var(--panel);
+  border: 1px solid var(--border);
   box-shadow: 0 30px 100px rgba(0, 0, 0, 0.7);
-  max-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
   max-width: 1120px;
-  overflow: auto;
+  overflow: hidden;
   width: 100%;
 }
 
 .officialPlayerHead {
   align-items: center;
-  border-bottom: 1px solid #303631;
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   min-height: 0;
@@ -442,13 +438,13 @@
 }
 
 .officialPlayerHead b {
-  color: #d8ff55;
+  color: var(--accent);
   font-size: 10px;
   letter-spacing: 0.12em;
 }
 
 .officialPlayerHead span {
-  color: #929a93;
+  color: var(--muted);
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -458,8 +454,8 @@
 .officialPlayerHead button {
   align-items: center;
   background: transparent;
-  border: 1px solid #434a44;
-  color: #fff;
+  border: 1px solid var(--border);
+  color: var(--text);
   cursor: pointer;
   display: flex;
   font-size: 8px;
@@ -473,12 +469,12 @@
 }
 
 .officialPlayerHead button:focus-visible {
-  outline: 2px solid #d8ff55;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .officialPlayerHead button i {
-  color: #d8ff55;
+  color: var(--accent);
   font-size: 17px;
   font-style: normal;
   line-height: 0.7;
@@ -486,7 +482,7 @@
 
 .officialPlayerStage {
   aspect-ratio: 16 / 9;
-  background: #050706;
+  background: var(--deep);
   overflow: hidden;
   position: relative;
 }
@@ -502,7 +498,7 @@
   align-items: center;
   background: rgba(7, 10, 8, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #f4f5f2;
+  color: var(--text);
   display: flex;
   font-size: 8px;
   font-weight: 900;
@@ -518,7 +514,7 @@
 }
 
 .officialPlayerPhase i {
-  background: #d8ff55;
+  background: var(--accent);
   border-radius: 50%;
   display: block;
   height: 7px;
@@ -531,7 +527,7 @@
 }
 
 .officialPlayerPhase.buffering {
-  border-color: rgba(216, 255, 85, 0.52);
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
 }
 
 @keyframes officialPlayerPulse {
@@ -557,7 +553,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #fff;
+  color: var(--text);
   cursor: pointer;
   display: flex;
   font-size: 7px;
@@ -574,11 +570,12 @@
   padding: 8px;
 }
 
-.officialPlayerControls button i {
+.officialPlayerControls button i,
+.officialPlayerControls button svg {
   align-items: center;
-  background: #d8ff55;
+  background: var(--accent);
   border-radius: 50%;
-  color: #111;
+  color: var(--deep);
   display: flex;
   font-size: 9px;
   font-style: normal;
@@ -589,7 +586,7 @@
 }
 
 .officialPlayerControls button:focus-visible {
-  outline: 2px solid #d8ff55;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -600,14 +597,14 @@
 }
 
 .officialPlayerControls time {
-  color: #e6e8e5;
+  color: var(--muted);
   font-size: 8px;
   font-variant-numeric: tabular-nums;
   min-width: 63px;
 }
 
 .officialPlayerControls input[type="range"] {
-  accent-color: #d8ff55;
+  accent-color: var(--accent);
   cursor: pointer;
   margin: 0;
   min-height: 44px;
@@ -632,7 +629,7 @@
 }
 
 .officialPlayerError span {
-  color: #d8ff55;
+  color: var(--accent);
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0.16em;
@@ -641,7 +638,7 @@
 
 .officialPlayerError strong {
   display: block;
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--display);
   font-size: clamp(25px, 4vw, 48px);
   letter-spacing: -0.05em;
   line-height: 0.92;
@@ -650,7 +647,7 @@
 }
 
 .officialPlayerError p {
-  color: #d1d5d1;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.6;
   margin: 0 auto;
@@ -670,7 +667,7 @@
 }
 
 .officialPlayerMeta span {
-  color: #e55a3f;
+  color: var(--accent);
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -678,7 +675,7 @@
 }
 
 .officialPlayerMeta h2 {
-  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--display);
   font-size: clamp(20px, 3vw, 36px);
   letter-spacing: -0.045em;
   line-height: 1;
@@ -687,7 +684,7 @@
 }
 
 .officialPlayerMeta > p {
-  color: #8d958e;
+  color: var(--subdued);
   font-size: 9px;
   line-height: 1.5;
   margin: 0;
@@ -696,8 +693,8 @@
 }
 
 .brandContact {
-  background: #ece9e1;
-  color: #111;
+  background: var(--panel);
+  color: var(--text);
   display: grid;
   gap: clamp(42px, 5vw, 80px);
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
@@ -716,7 +713,7 @@
 }
 
 .brandContactLead {
-  color: #4f554f;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.7;
   margin: 24px 0 0;
@@ -724,7 +721,7 @@
 }
 
 .brandContactRoute {
-  border-left: 3px solid #e6422b;
+  border-left: 3px solid var(--accent);
   display: flex;
   flex-direction: column;
   margin: 34px 0 28px;
@@ -732,7 +729,7 @@
 }
 
 .brandContactRoute span {
-  color: #616761;
+  color: var(--muted);
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -745,12 +742,12 @@
 }
 
 .brandContactRoute small {
-  color: #5f655f;
+  color: var(--muted);
   font-size: 9px;
 }
 
 .brandContactIntro > a {
-  color: #111;
+  color: var(--text);
   font-size: 10px;
   font-weight: 900;
   text-decoration: underline;
@@ -758,8 +755,8 @@
 }
 
 .brandContactForm {
-  background: #fff;
-  border-top: 4px solid #111;
+  background: var(--page);
+  border-top: 2px solid var(--accent);
   box-shadow: 0 20px 50px rgba(20, 22, 20, 0.1);
   display: flex;
   flex-direction: column;
@@ -774,7 +771,7 @@
 }
 
 .brandContactForm label > span {
-  color: #555b55;
+  color: var(--muted);
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -784,10 +781,10 @@
 .brandContactForm input,
 .brandContactForm select,
 .brandContactForm textarea {
-  background: #f3f1eb;
-  border: 1px solid #c9c8c2;
-  border-radius: 0;
-  color: #111;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
   font: inherit;
   font-size: 13px;
   outline: none;
@@ -803,8 +800,8 @@
 .brandContactForm input:focus,
 .brandContactForm select:focus,
 .brandContactForm textarea:focus {
-  border-color: #111;
-  box-shadow: 0 0 0 1px #111;
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .brandContactForm textarea {
@@ -819,9 +816,9 @@
 
 .brandContactForm button {
   align-items: center;
-  background: #111;
+  background: var(--accent);
   border: 0;
-  color: #fff;
+  color: var(--deep);
   cursor: pointer;
   display: flex;
   font-size: 10px;
@@ -834,7 +831,7 @@
 }
 
 .brandContactForm button b {
-  color: #d8ff55;
+  color: var(--deep);
   font-size: 17px;
 }
 
@@ -859,6 +856,9 @@
 }
 
 .brandContactConsent input {
+  appearance: auto;
+  accent-color: var(--text);
+  color-scheme: dark;
   height: 18px;
   margin: 1px 0 0;
   padding: 0;
@@ -866,19 +866,19 @@
 }
 
 .brandContactConsent span {
-  color: #4f554f;
+  color: var(--muted);
   font-size: 10px;
   line-height: 1.5;
 }
 
 .brandContactError {
-  color: #a32c20 !important;
+  color: #ff9e8d !important;
   font-weight: 800;
 }
 
 .brandContactReceipt {
-  background: #e6efc5;
-  border-left: 4px solid #111;
+  background: var(--raised);
+  border-left: 4px solid var(--accent);
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -896,7 +896,7 @@
 }
 
 .brandContactForm > small {
-  color: #5f655f;
+  color: var(--muted);
   font-size: 9px;
   line-height: 1.5;
 }
@@ -934,6 +934,10 @@
   }
 }
 
+@media (min-width: 651px) and (max-width: 900px) {
+  .officialStillGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 650px) {
   .officialLibrary {
     padding: 72px 20px 90px;
@@ -963,13 +967,11 @@
     grid-template-columns: 1fr;
   }
 
-  .officialVideoGrid > article.officialFilmFeatured,
-  .officialStillGrid article.officialStillLead {
+  .officialVideoGrid > article.officialFilmFeatured {
     grid-column: auto;
   }
 
-  .officialMediaVisual,
-  .officialStillGrid article.officialStillLead .officialStillVisual {
+  .officialMediaVisual {
     aspect-ratio: 16 / 10;
   }
 
@@ -1053,4 +1055,155 @@
   .officialPlayerPhase.buffering i {
     animation: none;
   }
+}
+
+@media (max-width: 650px) {
+  .officialPlayerControls { grid-template-columns: 44px minmax(0, 1fr) auto auto; padding: 8px; }
+  .officialPlayerControls button:last-child { display: block; }
+  .officialPlayerControls time { grid-row: 2; grid-column: 1 / -1; font-size: 12px; }
+  .officialPlayerControls input { width: 100%; min-width: 0; }
+  .officialPlayerError button { min-height: 44px; padding: 10px 18px; }
+  .officialPlayer { overflow: hidden; max-height: calc(100dvh - 16px); }
+}
+.officialPlayerControls button{font-size:14px;letter-spacing:0;text-transform:none}
+.officialFilmVersions { margin-top: 12px; }
+.officialFilmVersions summary { cursor: pointer; padding: 8px 0; }
+.officialFilmVersions ul { list-style: none; margin: 4px 0; padding: 0; }
+.officialFilmVersions button { width: 100%; min-height: 44px; padding: 10px; text-align: left; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; margin: 4px 0; cursor: pointer; }
+.officialFilmVersions button:focus-visible, .officialFilmVersions summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.officialFilmVersions button:disabled { opacity: .6; cursor: default; }
+.officialArchiveHeading{padding:24px 0 20px;border-top:1px solid var(--border);margin-top:16px}.officialArchiveHeading h2{font-size:28px;margin:0 0 8px}.officialArchiveHeading p{color:var(--muted);font-size:13px;margin:0}.officialMediaBody .officialVideoCategory{display:inline-block;color:var(--accent);font-size:10px;margin:8px 0;letter-spacing:.3px}.officialLibrary .discoveryFilter>label{min-width:0}.officialLibrary .discoveryFilter>label:has(select){flex:1 1 180px}
+.officialLibraryArchiveLink{display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid var(--border);background:var(--panel);padding:28px;margin-top:24px}.officialLibraryArchiveLink h2{margin:0 0 10px}.officialLibraryArchiveLink p{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.officialLibraryArchiveLink a{display:inline-flex;align-items:center;gap:20px;padding:14px 18px;background:var(--accent);color:var(--deep);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}@media(max-width:700px){.officialLibraryArchiveLink{align-items:flex-start;flex-direction:column;padding:22px}}
+
+/* The whole player (picture, controls, title) fits the screen: the picture never
+   pushes the controls off-screen, landscape films keep 16:9, and portrait reels get
+   a tall stage centred in the player instead of a small letterbox. */
+.officialPlayerStage {
+  max-height: calc(100dvh - 260px);
+  margin-inline: auto;
+}
+.officialPlayerStage.portrait {
+  aspect-ratio: 9 / 16;
+  height: calc(100dvh - 280px);
+  max-width: 100%;
+  width: auto;
+}
+@media (max-width: 700px) {
+  .officialPlayerStage { max-height: calc(100dvh - 220px); }
+  .officialPlayerStage.portrait { height: calc(100dvh - 220px); }
+}
+.officialFormat-films .officialMediaVisual { aspect-ratio: 16 / 9; }
+.officialFormat-stories .officialVideoGrid { display: flex; gap: 16px; overflow-x: auto; }
+.officialFormat-stories .officialVideoGrid article { flex: 0 0 180px; }
+.officialFormat-stories .officialMediaVisual { aspect-ratio: 9 / 16; }
+.flareBoard { margin-top: 28px; }
+.flareBoard h2 { margin: 0 0 8px; }
+.flareGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 220px)); gap: 16px; }
+.flareCard { display: flex; flex-direction: column; gap: 8px; }
+.flareCard img, .flareCard .flareFrame { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; background: var(--deep); }
+.flareActions { display: flex; gap: 8px; }
+.flareActions button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; min-height: 44px; background: transparent; color: inherit; border: 0; cursor: pointer; font-size: 11px; }
+.flareActions svg { width: 18px; height: 18px; }
+
+/* Brand page rows: Films (16:9) → Stories (9:16) → Flares (4:5).
+   Netflix-style horizontal rows from the Figma templates 7:2 (desktop 1440), 23:2 (phone 390) and 23:96 (TV 1920).
+   Placeholder tiles (SHOW_ROW_PLACEHOLDERS) use the same frames with a plain surface fill. */
+.officialChannelPage .brandRow {
+  --brand-row-gutter: 80px;
+  --brand-row-gap: 24px;
+  --brand-row-film: 410px;
+  --brand-row-story: 225px;
+  --brand-row-flare: 318px;
+  margin: 0 calc(-1 * var(--page-gutter)) 56px;
+  padding: 0;
+  border: 0;
+  scroll-margin-top: 90px;
+}
+.officialChannelPage .brandRow:last-child { margin-bottom: 0; }
+.brandRowHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 var(--brand-row-gutter); margin-bottom: 20px; }
+body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.brandRowTrack {
+  display: flex;
+  gap: var(--brand-row-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--brand-row-gutter);
+  padding: 4px var(--brand-row-gutter) 12px;
+  scrollbar-width: none;
+}
+.brandRowTrack::-webkit-scrollbar { display: none; }
+.brandRowTile { flex: 0 0 var(--brand-row-tile); min-width: 0; display: flex; flex-direction: column; gap: 12px; scroll-snap-align: start; }
+.brandRow--films { --brand-row-tile: var(--brand-row-film); --brand-row-ratio: 16 / 9; }
+.brandRow--stories { --brand-row-tile: var(--brand-row-story); --brand-row-ratio: 9 / 16; }
+.brandRow--flares { --brand-row-tile: var(--brand-row-flare); --brand-row-ratio: 4 / 5; }
+.brandRowMedia {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--brand-row-ratio);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+button.brandRowMedia { cursor: pointer; }
+.brandRowMedia > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .25s ease; }
+button.brandRowMedia:hover > img { transform: scale(1.03); }
+.officialChannelPage .brandRowMedia:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.brandRowTile--placeholder .brandRowMedia { background: var(--raised); }
+.brandRowMedia > img[data-fits="false"] { visibility: hidden; }
+.brandRowPlay { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--deep); font-size: 13px; font-style: normal; }
+.brandRowPlay i { font-style: normal; transform: translateX(1px); }
+body .officialChannelPage.officialChannelPage .brandRowTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+.brandRow--flares .flareActions { color: var(--muted); }
+.brandRow--flares small { color: var(--subdued); font-size: 12px; }
+
+@media (max-width: 1199px) {
+  .officialChannelPage .brandRow { --brand-row-gutter: 40px; }
+}
+
+@media (max-width: 600px) {
+  .officialChannelPage .brandRow {
+    --brand-row-gutter: 20px;
+    --brand-row-gap: 12px;
+    --brand-row-film: 300px;
+    --brand-row-story: 150px;
+    --brand-row-flare: 318px;
+    margin-bottom: 40px;
+  }
+  .brandRowHead { margin-bottom: 14px; }
+  body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { font-size: 24px; }
+  body .officialChannelPage.officialChannelPage .brandRowTitle { font-size: 15px; }
+  .brandRowTile { gap: 10px; }
+  .brandRowPlay { width: 30px; height: 30px; left: 10px; bottom: 10px; font-size: 11px; }
+}
+
+/* TV and large screens (template 23:96, 1920 × 1080). */
+@media (min-width: 1680px) {
+  .officialChannelPage .brandRow {
+    --brand-row-film: 420px;
+    --brand-row-story: 236px;
+    --brand-row-flare: 336px;
+    --brand-row-gap: 28px;
+  }
+  body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { font-size: 36px; }
+  body .officialChannelPage.officialChannelPage .brandRowTitle { font-size: 20px; }
+  .officialChannelPage .brandRowMedia:focus-visible { outline-width: 4px; outline-offset: 4px; }
 }

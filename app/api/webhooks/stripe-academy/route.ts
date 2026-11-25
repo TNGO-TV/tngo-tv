@@ -1,3 +1,7 @@
+import { applyBillingEvent } from '../../../../lib/server/native-billing';
+import { applyBillingTransfer, reverseBillingSettlement } from '../../../../lib/server/billing-settlements';
+import { fulfilD1PaymentEvent } from "../../../../lib/server/academy-d1-checkout";
+import { processCreatorSubscriptionWebhook } from "../../../../lib/server/creator-subscriptions";
 import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError } from "../../../../lib/server/request";
@@ -17,6 +21,14 @@ const checkoutEventTypes = new Set([
   "checkout.session.async_payment_succeeded",
   "checkout.session.async_payment_failed",
   "checkout.session.expired",
+]);
+
+// Closed selection excludes preview/upcoming invoices and unrelated billing events.
+const creatorLifecycleEventTypes = new Set([
+  "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted",
+  "customer.subscription.paused", "customer.subscription.resumed",
+  "invoice.paid", "invoice.payment_failed", "invoice.finalized", "invoice.voided", "invoice.marked_uncollectible",
+  "charge.refunded", "charge.dispute.created", "charge.dispute.closed",
 ]);
 
 const refundEventTypes = new Set([
@@ -180,7 +192,7 @@ export async function POST(request: Request) {
   } catch {
     return apiError(
       "STRIPE_TEST_WEBHOOK_NOT_CONFIGURED",
-      "Stripe test webhook verification is not configured.",
+      "Payment confirmation is not configured yet.",
       503,
     );
   }
@@ -219,6 +231,42 @@ export async function POST(request: Request) {
     );
   }
   const event = parsed;
+  try {
+    const shopDatabase = getD1();
+    const shopReader = typeof shopDatabase.withSession === 'function'
+      ? shopDatabase.withSession('first-primary') : shopDatabase;
+    const shopMetadata = event.dataObject.metadata;
+    const shopOrderId = shopMetadata && typeof shopMetadata === 'object'
+      ? (shopMetadata as Record<string, unknown>).shop_order_id : null;
+    const shopReversal = event.type.startsWith('refund.') || event.type.startsWith('charge.');
+    const shopBound = typeof shopOrderId === 'string' || (shopReversal && await shopReader
+      .prepare('SELECT id FROM shop_orders WHERE stripe_charge_id=? OR stripe_intent_id=? LIMIT 1')
+      .bind(typeof event.dataObject.charge === 'string' ? event.dataObject.charge : event.type === 'charge.refunded' ? event.objectId : '',
+        typeof event.dataObject.payment_intent === 'string' ? event.dataObject.payment_intent : '').first());
+    if (shopBound) {
+      const { fulfilShopPaymentEvent } = await import('../../../../lib/server/shop-stripe');
+      const shop = await fulfilShopPaymentEvent(event, await sha256Hex(rawBody), shopReader);
+      if (shop) return Response.json(shop, {headers:{'cache-control':'no-store'}});
+    }
+    const billingMetadata = event.dataObject.metadata as Record<string,unknown> | undefined;
+    if (['transfer.created','transfer.reversed','transfer.updated'].includes(event.type) && typeof billingMetadata?.billing_settlement_id === 'string') {
+      const transfer = await applyBillingTransfer(getD1(),event.dataObject);
+      if (transfer) return Response.json(transfer,{headers:{'cache-control':'no-store'}});
+    }
+    const billingReference = typeof billingMetadata?.billing_order_id === 'string';
+    const billingReversal = ['charge.refunded','charge.dispute.created'].includes(event.type)
+      && typeof event.dataObject.payment_intent === 'string'
+      && await getD1().prepare('SELECT id FROM billing_orders WHERE stripe_payment_intent_id=?').bind(event.dataObject.payment_intent).first();
+    const billing = billingReference || billingReversal
+      ? await applyBillingEvent(getD1(), event, await sha256Hex(rawBody)) : null;
+    if (billing) {
+      const held = await getD1().prepare("SELECT id FROM billing_settlements WHERE status='held' AND stripe_transfer_id IS NOT NULL").all<{id:string}>();
+      for (const row of held.results) await reverseBillingSettlement(getD1(),row.id);
+      return Response.json(billing, {headers:{'cache-control':'no-store'}});
+    }
+    const d1 = await fulfilD1PaymentEvent(event, await sha256Hex(rawBody));
+    if (d1) return Response.json(d1, {headers:{'cache-control':'no-store'}});
+  } catch { return transientResponse(); }
 
   let payloadSha256: string;
   let db: D1Database;
@@ -230,6 +278,13 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Reuse the existing verified webhook endpoint and secret. Subscription
+    // evidence is isolated from Academy course payment/access mutations.
+    if (creatorLifecycleEventTypes.has(event.type)
+      || (checkoutEventTypes.has(event.type) && event.dataObject.mode === "subscription")) {
+      const creator = await processCreatorSubscriptionWebhook(db, event, payloadSha256);
+      if (creator) return Response.json(creator, { headers: { "cache-control": "private, no-store" } });
+    }
     const existing = await loadPaymentEvent(db, event.id);
     const replay = existingEventResponse(existing, payloadSha256, event.id);
     if (replay) return replay;
@@ -715,8 +770,7 @@ async function applyPaidCheckout(
     enrollment &&
     (enrollment.accountUserId !== order.accountUserId ||
       enrollment.userEmail !== order.userEmail ||
-      !enrollment.entitlementId ||
-      (enrollment.entitlementStatus !== "revoked" &&
+      (enrollment.entitlementId !== null && enrollment.entitlementStatus !== "revoked" &&
         enrollment.entitlementStatus !== "expired"))
   ) {
     throw new WebhookTransientError("The existing enrollment cannot be rebound safely.");
@@ -766,15 +820,15 @@ async function applyPaidCheckout(
             updated_by = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND organization_id = ? AND course_id = ?
           AND account_user_id = ? AND user_email = ? AND version = ?
-          AND entitlement_id = ? AND status = ?
+          AND entitlement_id IS ? AND status = ?
           AND completed_at IS ? AND withdrawn_at IS ?
-          AND EXISTS (
+          AND (entitlement_id IS NULL OR EXISTS (
             SELECT 1 FROM academy_entitlements previous
             WHERE previous.id = academy_enrollments.entitlement_id
               AND previous.organization_id = ? AND previous.course_id = ?
               AND previous.account_user_id = ? AND previous.user_email = ?
               AND previous.status IN ('revoked', 'expired')
-          )
+          ))
       `).bind(
         entitlementId,
         STRIPE_ACTOR,
@@ -1207,18 +1261,6 @@ async function handleRefundEvent(
       refundOutcome(refund.status),
     );
   }
-  if (Number(refund.amount) !== Number(order.priceMinor)) {
-    return recordIgnoredEvent(
-      db,
-      event,
-      payloadSha256,
-      eventRefundId,
-      order.id,
-      Number(refund.amount) < Number(order.priceMinor)
-        ? "refund_partial_ignored"
-        : "refund_amount_invalid",
-    );
-  }
   if (order.status === "refunded") {
     return recordIgnoredEvent(
       db,
@@ -1240,14 +1282,85 @@ async function handleRefundEvent(
     );
   }
 
-  return applyFullRefund(
-    db,
-    event,
-    payloadSha256,
-    refund,
-    order,
-    paymentIntentId,
-  );
+  const history=await appliedRefundHistory(db,order);
+  const existingAmount=history.amounts.get(eventRefundId);
+  if(existingAmount!==undefined){
+    if(existingAmount!==Number(refund.amount))throw new WebhookTransientError("Refund identity changed.");
+    return recordIgnoredEvent(db,event,payloadSha256,eventRefundId,order.id,"refund_already_recorded");
+  }
+  if(Number(refund.amount)>Number(order.priceMinor)-history.total){
+    return recordIgnoredEvent(db,event,payloadSha256,eventRefundId,order.id,"refund_amount_invalid");
+  }
+  const total=history.total+Number(refund.amount);
+  if(total<Number(order.priceMinor))return applyPartialRefund(db,event,payloadSha256,refund,order,paymentIntentId,total);
+  return applyFullRefund(db,event,payloadSha256,refund,order,paymentIntentId);
+}
+
+
+type AppliedRefundHistory = { total: number; amounts: Map<string, number> };
+async function appliedRefundHistory(db: D1Database, order: CheckoutOrder): Promise<AppliedRefundHistory> {
+  const result = await db.prepare(`
+    SELECT e.object_id AS refundId, e.payload_sha256 AS payloadSha256, a.payload_json AS payload
+    FROM academy_payment_events e LEFT JOIN audit_events a
+      ON a.id='audit_stripe_'||e.event_id AND a.organization_id=e.organization_id
+      AND a.entity_id=e.checkout_order_id AND a.entity_type='academy_checkout_order'
+      AND a.request_id='stripe:'||e.event_id AND a.actor_email='stripe:test'
+      AND a.action IN ('academy.checkout.partially_refunded','academy.checkout.refunded')
+    WHERE e.organization_id='org_tngo' AND e.checkout_order_id=? AND e.provider='stripe'
+      AND e.mode='test' AND e.livemode=0 AND e.status='applied' AND e.version=2
+      AND e.event_type IN ('refund.created','refund.updated')
+      AND e.outcome_code IN ('partial_refund_recorded','full_refund_revoked')
+    ORDER BY e.event_id LIMIT 1001
+  `).bind(order.id).all<{refundId:string;payloadSha256:string;payload:string|null}>();
+  const rows=result.results??[],amounts=new Map<string,number>();let total=0;
+  if(rows.length>1000)throw new WebhookTransientError("Refund history requires reconciliation.");
+  for(const row of rows){
+    let payload:JsonObject;
+    try{payload=JSON.parse(row.payload??"null");}catch{throw new WebhookTransientError("Refund evidence is unavailable.");}
+    if(!payload||typeof payload!=="object"||Array.isArray(payload)
+      ||payload.refundId!==row.refundId||payload.orderId!==order.id||payload.courseId!==order.courseId
+      ||payload.paymentIntentId!==order.stripePaymentIntentId||payload.currency!==order.currency
+      ||payload.payloadSha256!==row.payloadSha256||!/^[a-f0-9]{64}$/.test(row.payloadSha256)
+      ||!/^re_[A-Za-z0-9]+$/.test(row.refundId)||amounts.has(row.refundId)
+      ||!Number.isSafeInteger(payload.amountMinor)||Number(payload.amountMinor)<=0
+      ||Number(payload.amountMinor)>Number(order.priceMinor)-total)
+      throw new WebhookTransientError("Refund evidence requires reconciliation.");
+    total+=Number(payload.amountMinor);amounts.set(row.refundId,Number(payload.amountMinor));
+  }
+  return {total,amounts};
+}
+
+async function applyPartialRefund(
+  db:D1Database,event:StripeWebhookEvent,payloadSha256:string,refund:StripeRefund,
+  order:CheckoutOrder,paymentIntentId:string,cumulativeRefundedMinor:number,
+):Promise<WebhookDecision>{
+  const now=new Date().toISOString(),auditId=`audit_stripe_${event.id}`,nextVersion=Number(order.version)+1;
+  const payload=JSON.stringify({eventId:event.id,eventType:event.type,refundId:refund.id,orderId:order.id,
+    courseId:order.courseId,paymentIntentId,amountMinor:Number(refund.amount),cumulativeRefundedMinor,
+    currency:order.currency,payloadSha256});
+  await runExactBatch(db,[
+    insertReceivedEvent(db,event,payloadSha256,String(refund.id),order.id,now),
+    db.prepare(`UPDATE academy_checkout_orders SET updated_at=?,version=version+1
+      WHERE id=? AND organization_id='org_tngo' AND version=? AND status=? AND stripe_payment_intent_id=?
+      AND NOT EXISTS(SELECT 1 FROM academy_payment_events WHERE organization_id='org_tngo'
+        AND checkout_order_id=? AND object_id=? AND status='applied'
+        AND outcome_code IN ('partial_refund_recorded','full_refund_revoked'))`)
+      .bind(now,order.id,Number(order.version),order.status,paymentIntentId,order.id,String(refund.id)),
+    db.prepare(`INSERT INTO audit_events
+      (id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json,created_at)
+      SELECT ?,'org_tngo','stripe:test','academy.checkout.partially_refunded','academy_checkout_order',?,?,?,?
+      WHERE changes()=1 AND EXISTS(SELECT 1 FROM academy_checkout_orders WHERE id=? AND organization_id='org_tngo'
+        AND version=? AND status=? AND stripe_payment_intent_id=? AND updated_at=?)`)
+      .bind(auditId,order.id,`stripe:${event.id}`,payload,now,order.id,nextVersion,order.status,paymentIntentId,now),
+    db.prepare(`UPDATE academy_payment_events SET status=CASE WHEN
+      EXISTS(SELECT 1 FROM academy_checkout_orders WHERE id=? AND organization_id='org_tngo'
+        AND version=? AND status=? AND stripe_payment_intent_id=? AND updated_at=?)
+      AND EXISTS(SELECT 1 FROM audit_events WHERE id=? AND organization_id='org_tngo' AND payload_json=?)
+      THEN 'applied' ELSE 'invalid' END,outcome_code='partial_refund_recorded',processed_at=?,version=version+1
+      WHERE event_id=? AND payload_sha256=? AND status='received' AND version=1`)
+      .bind(order.id,nextVersion,order.status,paymentIntentId,now,auditId,payload,now,event.id,payloadSha256),
+  ],[1,1,1,1]);
+  return {status:"applied",outcomeCode:"partial_refund_recorded",orderId:order.id};
 }
 
 async function applyFullRefund(
@@ -1260,7 +1373,7 @@ async function applyFullRefund(
 ): Promise<WebhookDecision> {
   const sourceReference = `academy_checkout:${order.id}`;
   const entitlement = await db.prepare(`
-    SELECT id, status
+    SELECT id, status, revoked_by AS revokedBy
     FROM academy_entitlements
     WHERE organization_id = ? AND course_id = ? AND account_user_id = ?
       AND user_email = ? AND grant_type = 'purchase'
@@ -1272,8 +1385,8 @@ async function applyFullRefund(
     order.accountUserId,
     order.userEmail,
     sourceReference,
-  ).first<EntitlementRow>();
-  if (!entitlement || entitlement.status !== "active") {
+  ).first<EntitlementRow & {revokedBy:string|null}>();
+  if (!entitlement || !["active","revoked"].includes(entitlement.status)) {
     throw new WebhookTransientError("The paid entitlement cannot be revoked safely.");
   }
 
@@ -1286,7 +1399,9 @@ async function applyFullRefund(
   if (!expectedEntitlementVersionRow) {
     throw new WebhookTransientError("The paid entitlement changed during refund handling.");
   }
-  const expectedEntitlementVersion = Number(expectedEntitlementVersionRow.version) + 1;
+  const shouldRevoke=entitlement.status==="active";
+  const expectedRevokedBy=shouldRevoke?STRIPE_ACTOR:entitlement.revokedBy;
+  const expectedEntitlementVersion = Number(expectedEntitlementVersionRow.version) + (shouldRevoke?1:0);
   const auditPayload = JSON.stringify({
     eventId: event.id,
     eventType: event.type,
@@ -1326,11 +1441,11 @@ async function applyFullRefund(
         order.status,
         paymentIntentId,
       ),
-      db.prepare(`
+      ...(shouldRevoke ? [db.prepare(`
         UPDATE academy_entitlements
         SET status = 'revoked', revoked_by = ?, revoked_at = ?, updated_at = ?,
             version = version + 1
-        WHERE id = ? AND organization_id = ? AND status = 'active'
+        WHERE changes()=1 AND id = ? AND organization_id = ? AND status = 'active'
           AND version = ? AND source_reference = ?
       `).bind(
         STRIPE_ACTOR,
@@ -1340,14 +1455,14 @@ async function applyFullRefund(
         ORGANIZATION_ID,
         Number(expectedEntitlementVersionRow.version),
         sourceReference,
-      ),
+      )] : []),
       db.prepare(`
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         SELECT ?, ?, ?, 'academy.checkout.refunded', 'academy_checkout_order', ?,
                ?, ?, ?
-        WHERE EXISTS (
+        WHERE changes()=1 AND EXISTS (
           SELECT 1 FROM academy_checkout_orders orders
           WHERE orders.id = ? AND orders.organization_id = ?
             AND orders.status = 'refunded' AND orders.version = ?
@@ -1356,7 +1471,7 @@ async function applyFullRefund(
           SELECT 1 FROM academy_entitlements entitlement
           WHERE entitlement.id = ? AND entitlement.organization_id = ?
             AND entitlement.status = 'revoked' AND entitlement.version = ?
-            AND entitlement.revoked_by = ?
+            AND entitlement.revoked_by IS ?
         )
       `).bind(
         auditId,
@@ -1373,7 +1488,7 @@ async function applyFullRefund(
         entitlement.id,
         ORGANIZATION_ID,
         expectedEntitlementVersion,
-        STRIPE_ACTOR,
+        expectedRevokedBy,
       ),
       db.prepare(`
         UPDATE academy_payment_events
@@ -1387,7 +1502,7 @@ async function applyFullRefund(
             SELECT 1 FROM academy_entitlements entitlement
             WHERE entitlement.id = ? AND entitlement.organization_id = ?
               AND entitlement.status = 'revoked' AND entitlement.version = ?
-              AND entitlement.revoked_by = ?
+              AND entitlement.revoked_by IS ?
           ) AND EXISTS (
             SELECT 1 FROM audit_events audit WHERE audit.id = ?
           ) THEN 'applied' ELSE 'invalid' END,
@@ -1403,14 +1518,14 @@ async function applyFullRefund(
         entitlement.id,
         ORGANIZATION_ID,
         expectedEntitlementVersion,
-        STRIPE_ACTOR,
+        expectedRevokedBy,
         auditId,
         now,
         event.id,
         payloadSha256,
       ),
     ],
-    [1, 1, 1, 1, 1],
+    [1, 1, ...(shouldRevoke?[1]:[]), 1, 1],
   );
 
   return {

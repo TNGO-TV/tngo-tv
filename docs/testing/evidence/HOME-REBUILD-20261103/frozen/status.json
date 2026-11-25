@@ -1,0 +1,77 @@
+{
+  "status": "NOT READY FOR REVIEW",
+  "baseSha": "fb35e0217e16c611541c79532d799c0817af246b",
+  "push": "None; blocked by nonzero visual differences",
+  "integration": "Isolated working tree; not integrated",
+  "deployment": "None",
+  "cloudVerify": {
+    "status": "PASS",
+    "tests": 1856,
+    "failures": 0,
+    "skipped": 0,
+    "log": "cloud-verify.log",
+    "rawLogSha256": "b63171c16265ef5a2a0832a0aaba51884a9ddc937378a31a90fd6cb3754662ec",
+    "logFormatting": "Trailing whitespace removed; original retained in ignored runtime log"
+  },
+  "homepage": {
+    "route": "/",
+    "frames": [
+      {
+        "file": "OuJqkqHVlyF6IQvoGm5vuC",
+        "node": "78:560",
+        "width": 390
+      },
+      {
+        "file": "OuJqkqHVlyF6IQvoGm5vuC",
+        "node": "77:457",
+        "width": 1440
+      },
+      {
+        "file": "OuJqkqHVlyF6IQvoGm5vuC",
+        "node": "75:4246",
+        "width": 1920
+      }
+    ],
+    "geometry": [
+      5,
+      76,
+      96
+    ],
+    "pixels": [
+      115373,
+      230207,
+      250102
+    ],
+    "ageConfirmation": [
+      "accepted-via-ui",
+      "accepted-via-ui",
+      "accepted-via-ui"
+    ]
+  },
+  "otherPageMapRoutes": "Open; homepage has not met the required first gate",
+  "sourceSha256": {
+    "app/homepage-view.tsx": "b9589ede82cad299e5356dced14216829b9decf76afd82b001a0207299049861",
+    "app/homepage/approved-homepage.css": "70ed487c8c4eef8ecc30f6b0bd423e17c277399aa00783c8bce9df59fcef4df4",
+    "app/editorial/public-shell.tsx": "ee728478ede62a032a4fd9afe7e96e04690cfdf9eb518cfd2f29fd7b7ca9743a",
+    "app/calendar/calendar-ui.tsx": "a6d11c28736658b48953ffc8542421f345c67ee11b5894ea0ebb3e0562c723f6",
+    "app/home-sections/home-news-section.tsx": "90f3d18216ddc76455f3e3982e75baa21f8f1d85a715e314486456718778e095",
+    "scripts/figma-check.mjs": "3c559c808bbbdbe87f9649f2c352ab9caf0bb6caffc3234999e5576b2e691c56",
+    "scripts/figma-local-d1.mjs": "faed617fb75e17d5f4e613971c2f3c415f05bc8928701e9ebbcad310e946ae13",
+    "public/homepage/desktop-imgTngoWordmark.png": "a500aef8365447748f23d79362a65fea4d264c9e1570f87e45757c0b7a362497",
+    "public/homepage/desktop-imgVector.svg": "629c9bc73901a207b56b1cbab1058505e323b7dae46d5c12ac40fea001b73ff4",
+    "public/homepage/phone-imgTngoWordmark.png": "a500aef8365447748f23d79362a65fea4d264c9e1570f87e45757c0b7a362497",
+    "public/homepage/phone-imgVector.svg": "0d5e06868e86c9bf427a7cefd31b16817537122ee30048774453a12f221c54a8",
+    "public/homepage/phone-imgVector1.svg": "bb16390ea6ff4870a568f03575727e0a9b63fa9c1e70a5e3ea1b12f8ef4757cd",
+    "public/homepage/phone-imgVector2.svg": "119f75b615e6c1370d004e08411fd392039d4c63670672e2e389661293e97587",
+    "public/homepage/phone-imgVector3.svg": "5db4a25d713d9b8fc59290070a948208f48e26b97ee726b6403cf905900af940",
+    "public/homepage/phone-imgVector4.svg": "2394f66ec2262b4b79bb3d0b94969e619bbd4f9442c1047879654808865a754c",
+    "public/homepage/phone-imgVector5.svg": "55c1ffc1f2d2c2dfac8a8f66698ed0c028b607cd530dfb16ecb8c9e6ba4f43c7",
+    "public/homepage/phone-imgVector6.svg": "629c9bc73901a207b56b1cbab1058505e323b7dae46d5c12ac40fea001b73ff4",
+    "public/homepage/tv-imgTngoWordmark.png": "a500aef8365447748f23d79362a65fea4d264c9e1570f87e45757c0b7a362497",
+    "public/homepage/tv-imgVector.svg": "629c9bc73901a207b56b1cbab1058505e323b7dae46d5c12ac40fea001b73ff4"
+  },
+  "thresholds": "Unchanged; exact geometry and pixelmatch threshold 0, includeAA true",
+  "existingTests": "Unchanged",
+  "h5pCheckpoint": "4549c9816e6cc828234dd37d908c07d8a8d96d0d",
+  "homepageSourceCheckpoint": "95c788c77df0b74fea27e2be848774356c9170fd"
+}

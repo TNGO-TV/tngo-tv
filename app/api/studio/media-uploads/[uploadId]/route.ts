@@ -164,72 +164,64 @@ export async function DELETE(request: Request, context: RouteContext) {
     );
   }
 
+  // Keep the claim until every guarded write has run in the same transaction.
+  const abortGuard = `EXISTS (
+    SELECT 1 FROM media_uploads
+    WHERE id = ? AND organization_id = ? AND asset_id = ?
+      AND status = 'aborting' AND active_part_number = -1 AND active_part_claim = ?
+  )`;
+  const abortBindings = [uploadId, auth.organizationId, upload.assetId, abortClaim];
   const results = await db.batch([
-    db
-      .prepare(`
-        UPDATE media_uploads
-        SET status = 'aborted', active_part_number = NULL, active_part_claim = NULL,
-            active_part_claimed_at = NULL,
-            failure_code = 'cancelled_by_actor', updated_at = ?, version = version + 1
-        WHERE id = ? AND organization_id = ? AND status = 'aborting'
-          AND active_part_claim = ?
-      `)
-      .bind(now, uploadId, auth.organizationId, abortClaim),
-    db
-      .prepare(`
-        UPDATE media_assets SET status = 'upload_aborted', updated_at = ?
-        WHERE id = ? AND organization_id = ?
-      `)
-      .bind(now, upload.assetId, auth.organizationId),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO media_asset_events
-          (id, organization_id, asset_id, upload_id, from_status, to_status,
-           actor_email, reason_code, payload_json, created_at)
-        VALUES (?, ?, ?, ?, ?, 'upload_aborted', ?, 'cancelled_by_actor', '{}', ?)
-      `)
-      .bind(
-        `asset_event_${upload.assetId}_upload_aborted`,
-        auth.organizationId,
-        upload.assetId,
-        uploadId,
-        upload.status,
-        auth.actor,
-        now,
-      ),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO audit_events
-          (id, organization_id, actor_email, action, entity_type, entity_id,
-           request_id, payload_json, created_at)
-        VALUES (?, ?, ?, 'media.upload.aborted', 'media_upload', ?, ?, '{}', ?)
-      `)
-      .bind(
-        `audit_${uploadId}_aborted`,
-        auth.organizationId,
-        auth.actor,
-        uploadId,
-        requestId(request),
-        now,
-      ),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO outbox_events
-          (id, organization_id, topic, aggregate_type, aggregate_id,
-           payload_json, available_at, attempts, created_at)
-        VALUES (?, ?, 'media.upload.aborted.v1', 'media_asset', ?, ?, ?, 0, ?)
-      `)
-      .bind(
-        `outbox_${upload.assetId}_upload_aborted`,
-        auth.organizationId,
-        upload.assetId,
-        JSON.stringify({ assetId: upload.assetId, uploadId }),
-        now,
-        now,
-      ),
+    db.prepare(`
+      UPDATE media_assets SET status = 'upload_aborted', updated_at = ?
+      WHERE id = ? AND organization_id = ? AND (${abortGuard})
+    `).bind(now, upload.assetId, auth.organizationId, ...abortBindings),
+    db.prepare(`
+      INSERT OR IGNORE INTO media_asset_events
+        (id, organization_id, asset_id, upload_id, from_status, to_status,
+         actor_email, reason_code, payload_json, created_at)
+      SELECT ?, ?, ?, ?, ?, 'upload_aborted', ?, 'cancelled_by_actor', '{}', ?
+      WHERE ${abortGuard}
+    `).bind(
+      `asset_event_${upload.assetId}_upload_aborted`, auth.organizationId,
+      upload.assetId, uploadId, upload.status, auth.actor, now, ...abortBindings,
+    ),
+    db.prepare(`
+      INSERT OR IGNORE INTO audit_events
+        (id, organization_id, actor_email, action, entity_type, entity_id,
+         request_id, payload_json, created_at)
+      SELECT ?, ?, ?, 'media.upload.aborted', 'media_upload', ?, ?, '{}', ?
+      WHERE ${abortGuard}
+    `).bind(
+      `audit_${uploadId}_aborted`, auth.organizationId, auth.actor,
+      uploadId, requestId(request), now, ...abortBindings,
+    ),
+    db.prepare(`
+      INSERT OR IGNORE INTO outbox_events
+        (id, organization_id, topic, aggregate_type, aggregate_id,
+         payload_json, available_at, attempts, created_at)
+      SELECT ?, ?, 'media.upload.aborted.v1', 'media_asset', ?, ?, ?, 0, ?
+      WHERE ${abortGuard}
+    `).bind(
+      `outbox_${upload.assetId}_upload_aborted`, auth.organizationId,
+      upload.assetId, JSON.stringify({ assetId: upload.assetId, uploadId }),
+      now, now, ...abortBindings,
+    ),
+    db.prepare(`
+      UPDATE media_uploads
+      SET status = 'aborted', active_part_number = NULL, active_part_claim = NULL,
+          active_part_claimed_at = NULL,
+          failure_code = 'cancelled_by_actor', updated_at = ?, version = version + 1
+      WHERE id = ? AND organization_id = ? AND asset_id = ? AND status = 'aborting'
+        AND active_part_number = -1 AND active_part_claim = ?
+    `).bind(now, ...abortBindings),
   ]);
-  if (Number(results[0]?.meta.changes ?? 0) !== 1) {
-    throw new Error("The media abort claim was lost before finalisation.");
+  if (Number(results.at(-1)?.meta.changes ?? 0) !== 1) {
+    return apiError(
+      "UPLOAD_ABORT_BUSY",
+      "The cancellation lease changed. Retry cancellation shortly.",
+      409,
+    );
   }
 
   return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });

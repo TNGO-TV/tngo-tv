@@ -1,3 +1,5 @@
+import { env } from "cloudflare:workers";
+import { queueBroadcastCaptureStart, stopQueuedBroadcastCapture } from "../../../../../lib/server/broadcast-capture-control";
 import { getD1 } from "../../../../../db";
 import { assertDestinationPolicy, nextBroadcastStatus, type BroadcastAction, type BroadcastStatus } from "../../../../../lib/domain/broadcast-control";
 import { channelAuditStatement, readBoundedJson } from "../../../../../lib/server/brand-studio";
@@ -25,13 +27,18 @@ export async function POST(request: Request, context: Context) {
     const replay = await operationReplay(auth.actor, key, digest);
     if (replay) return Response.json(replay, { headers: { "cache-control": "private, no-store" } });
     const { event, destinations } = await loadExactEvent(eventId);
+    if (event.activeKey && event.status === "starting" && action === "stop" && env.TNGO_BROADCAST_CAPTURE_ENABLED === "true") {
+      const stopped = await stopQueuedBroadcastCapture({db:getD1(),bucket:env.BUCKET,actor:auth.actor},{eventId:event.id,version:expectedVersion,key,digest});
+      await (await channelAuditStatement(getD1(), {actor:auth.actor,actorRole:"owner",channelId:event.channelId,action:"broadcast.stop",entityType:"broadcast_event",entityId:event.id,request,payload:{operationKey:key,providerVerified:true}})).run();
+      return Response.json(stopped,{headers:{"cache-control":"private, no-store"}});
+    }
     if (event.activeKey) throw new Error("BROADCAST_OPERATION_MANUAL_VERIFICATION_REQUIRED");
     if (event.version !== expectedVersion) throw new Error("BROADCAST_EVENT_STALE");
     validateAction(event, destinations, action);
     await reserveOperation(event, destinations, action, key, digest, auth.actor);
     try {
       if (action === "prepare") await prepare(event, destinations, key, auth.actor);
-      else if (action === "arm") await finish(event.id, key, "armed", auth.actor);
+      else if (action === "arm") await finish(event.id, key, "armed", auth.actor, destinations.length);
       else if (action === "start") await start(event, destinations, key, auth.actor);
       else if (action === "stop") await stop(event, destinations, key, auth.actor);
       else await reconcile(event, destinations, key, auth.actor);
@@ -97,7 +104,7 @@ async function exactSecrets(event: EventRow, rows: DestinationRow[]) {
 }
 
 async function prepare(event: EventRow, rows: DestinationRow[], key: string, actor: string) {
-  if (event.sourceType === "prerecorded_programme") return finish(event.id, key, "awaiting_source", actor);
+  if (event.sourceType === "prerecorded_programme") return finish(event.id, key, "awaiting_source", actor, rows.length);
   const secrets = await exactSecrets(event, rows);
   await provisionBroadcast(event.title, key, secrets, {
     inputCreated: async (uid, ingest) => {
@@ -111,7 +118,7 @@ async function prepare(event: EventRow, rows: DestinationRow[], key: string, act
     },
   });
   await getD1().prepare("UPDATE broadcast_event_destinations SET status='prepared',version=version+1,updated_at=? WHERE event_id=? AND operation_key=? AND status='provisioning'").bind(new Date().toISOString(), event.id, key).run();
-  await finish(event.id, key, "prepared", actor);
+  await finish(event.id, key, "prepared", actor, rows.length);
 }
 
 async function start(event: EventRow, rows: DestinationRow[], key: string, actor: string) {
@@ -120,10 +127,15 @@ async function start(event: EventRow, rows: DestinationRow[], key: string, actor
   if (!current?.uid || !current.ingestSecretId || rows.some((row) => !row.outputUid || row.status !== "prepared")) throw new Error("BROADCAST_NOT_PREPARED");
   const ingest = await readChannelSecret<{ url?: string; streamKey?: string }>({ channelId: event.channelId, secretId: current.ingestSecretId, provider: "cloudflare_stream", expectedSubjectType: "live_event", expectedSubjectId: event.id, expectedPurpose: "live_ingest_key" });
   if (!ingest.url || !ingest.streamKey) throw new Error("CHANNEL_SECRET_UNAVAILABLE");
+  if (env.TNGO_BROADCAST_CAPTURE_ENABLED === "true") {
+    if (!env.TNGO_BROADCAST_CAPTURE_TOKEN || env.TNGO_BROADCAST_CAPTURE_OWNER_EMAIL !== actor) throw new Error("CAPTURE_CONFIGURATION_UNAVAILABLE");
+    await queueBroadcastCaptureStart({db:getD1(),bucket:env.BUCKET,actor},event.id,key);
+    return;
+  }
   await startBroadcast(current.uid, rows.map((row) => row.outputUid!));
   await getD1().prepare("UPDATE broadcast_event_destinations SET status='forwarding',version=version+1,updated_at=? WHERE event_id=? AND status='prepared'").bind(new Date().toISOString(), event.id).run();
   await getD1().prepare("UPDATE broadcast_destinations SET status='forwarding',forwarding_event_id=?,version=version+1,updated_by=?,updated_at=? WHERE active_event_id=? AND active_operation_key=?").bind(event.id, actor, new Date().toISOString(), event.id, key).run();
-  await finish(event.id, key, "forwarding", actor);
+  await finish(event.id, key, "forwarding", actor, rows.length);
 }
 
 async function stop(event: EventRow, rows: DestinationRow[], key: string, actor: string) {
@@ -135,7 +147,7 @@ async function stop(event: EventRow, rows: DestinationRow[], key: string, actor:
   }
   await getD1().prepare("UPDATE broadcast_event_destinations SET status='disabled',version=version+1,updated_at=? WHERE event_id=? AND status<>'revoked'").bind(new Date().toISOString(), event.id).run();
   await getD1().prepare("UPDATE broadcast_destinations SET status='disabled',forwarding_event_id=NULL,version=version+1,updated_by=?,updated_at=? WHERE active_event_id=? AND active_operation_key=? AND forwarding_event_id=?").bind(actor, new Date().toISOString(), event.id, key, event.id).run();
-  await finish(event.id, key, "stopped", actor, true);
+  await finish(event.id, key, "stopped", actor, rows.length, true);
 }
 
 async function reconcile(event: EventRow, rows: DestinationRow[], key: string, actor: string) {
@@ -152,12 +164,12 @@ async function reconcile(event: EventRow, rows: DestinationRow[], key: string, a
     await stopAndVerifyBroadcast(uid, outputs.map((output) => output.uid));
     await getD1().prepare("UPDATE broadcast_event_destinations SET status='disabled',version=version+1,updated_at=? WHERE event_id=? AND status<>'revoked'").bind(new Date().toISOString(), event.id).run();
     await getD1().prepare("UPDATE broadcast_destinations SET status='disabled',forwarding_event_id=NULL,version=version+1,updated_by=?,updated_at=? WHERE active_event_id=? AND active_operation_key=?").bind(actor, new Date().toISOString(), event.id, key).run();
-    return finish(event.id, key, "stopped", actor, true);
+    return finish(event.id, key, "stopped", actor, rows.length, true);
   }
   throw new Error("BROADCAST_RECONCILE_STATE_INVALID");
 }
 
-async function finish(eventId: string, key: string, status: string, actor: string, evidenced = false) {
+async function finish(eventId: string, key: string, status: string, actor: string, destinationCount: number, evidenced = false) {
   const db = getD1(), now = new Date().toISOString();
   const releaseDestination = status === "stopped";
   const results = await db.batch([
@@ -165,7 +177,7 @@ async function finish(eventId: string, key: string, status: string, actor: strin
     db.prepare("UPDATE broadcast_destinations SET active_event_id=CASE WHEN ? THEN NULL ELSE active_event_id END,active_operation_key=NULL,version=version+1,updated_by=?,updated_at=? WHERE active_event_id=? AND active_operation_key=?").bind(releaseDestination ? 1 : 0, actor, now, eventId, key),
     db.prepare("UPDATE broadcast_operation_claims SET outcome_status='completed',completed_at=? WHERE event_id=? AND idempotency_key=?").bind(now, eventId, key),
   ]);
-  if (results.slice(0, 3).some((result) => Number(result.meta.changes) !== 1)) throw new Error("BROADCAST_OPERATION_OWNERSHIP_LOST");
+  if (Number(results[0].meta.changes) !== 1 || Number(results[1].meta.changes) !== destinationCount || Number(results[2].meta.changes) !== 1) throw new Error("BROADCAST_OPERATION_OWNERSHIP_LOST");
 }
 
 async function markFailure(eventId: string, key: string, outcome: "uncertain" | "stop_pending", actor: string) {

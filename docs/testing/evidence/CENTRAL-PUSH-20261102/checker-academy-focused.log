@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: missing and loading course covers retain labeled media slots without playback
+ok 1 - missing and loading course covers retain labeled media slots without playback
+  ---
+  duration_ms: 11.333391
+  type: 'test'
+  ...
+# Subtest: empty and partially populated course rows keep their requested tile count
+ok 2 - empty and partially populated course rows keep their requested tile count
+  ---
+  duration_ms: 3.140977
+  type: 'test'
+  ...
+# Subtest: Academy prices retain the stored currency instead of relabeling amounts
+ok 3 - Academy prices retain the stored currency instead of relabeling amounts
+  ---
+  duration_ms: 12.715338
+  type: 'test'
+  ...
+# Subtest: fractional approved frame heights remain checkable without rounding node geometry
+ok 4 - fractional approved frame heights remain checkable without rounding node geometry
+  ---
+  duration_ms: 12.390716
+  type: 'test'
+  ...
+# Subtest: geometry is frame-relative and preserves fractional coordinates; hidden subtrees are excluded
+ok 5 - geometry is frame-relative and preserves fractional coordinates; hidden subtrees are excluded
+  ---
+  duration_ms: 2.638424
+  type: 'test'
+  ...
+# Subtest: exact geometry passes; a fraction of a pixel fails
+ok 6 - exact geometry passes; a fraction of a pixel fails
+  ---
+  duration_ms: 2.383773
+  type: 'test'
+  ...
+# Subtest: missing, duplicate and unknown annotations fail
+ok 7 - missing, duplicate and unknown annotations fail
+  ---
+  duration_ms: 0.352311
+  type: 'test'
+  ...
+# Subtest: maps require owner approval and all three unique widths
+ok 8 - maps require owner approval and all three unique widths
+  ---
+  duration_ms: 2.878144
+  type: 'test'
+  ...
+# Subtest: pixelmatch threshold zero includes a single-channel one-unit pixel difference
+ok 9 - pixelmatch threshold zero includes a single-channel one-unit pixel difference
+  ---
+  duration_ms: 1.972531
+  type: 'test'
+  ...
+# Subtest: Academy navigation uses durable absolute routes
+ok 10 - Academy navigation uses durable absolute routes
+  ---
+  duration_ms: 25.306865
+  type: 'test'
+  ...
+# Subtest: Academy catalogues use published inventory and the five approved channels
+ok 11 - Academy catalogues use published inventory and the five approved channels
+  ---
+  duration_ms: 17.434462
+  type: 'test'
+  ...
+# Subtest: Academy media tiles use the TNGO sizes and fill their frame
+ok 12 - Academy media tiles use the TNGO sizes and fill their frame
+  ---
+  duration_ms: 3.82052
+  type: 'test'
+  ...
+# Subtest: Academy pages carry no old explanatory or empty-state copy
+ok 13 - Academy pages carry no old explanatory or empty-state copy
+  ---
+  duration_ms: 16.413718
+  type: 'test'
+  ...
+# Subtest: course detail is published-data-driven and exposes locked lesson state honestly
+ok 14 - course detail is published-data-driven and exposes locked lesson state honestly
+  ---
+  duration_ms: 6.749775
+  type: 'test'
+  ...
+# Subtest: learner library requires identity and shows only account-backed enrollment progress
+ok 15 - learner library requires identity and shows only account-backed enrollment progress
+  ---
+  duration_ms: 2.340702
+  type: 'test'
+  ...
+# Subtest: Academy keeps marketing disclosures and imagery provenance explicit
+ok 16 - Academy keeps marketing disclosures and imagery provenance explicit
+  ---
+  duration_ms: 18.359437
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 903.370893

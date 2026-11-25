@@ -10,6 +10,7 @@ import {
   jitteredUploadBackoff,
   retryAfterMilliseconds,
 } from "../../../lib/client/media-upload-pipeline";
+import { mediaProcessingMessage } from "../../../lib/client/media-processing-message";
 
 type UploadSummary = {
   id: string;
@@ -137,16 +138,16 @@ async function fileResumeFingerprint(file: File) {
       new Uint8Array(await file.slice(offset, offset + sampleSize).arrayBuffer())),
   );
   const metadata = new TextEncoder().encode(`${file.size}:${offsets.join(",")}:`);
-  const sample = new Uint8Array(
+  const hashInput = new Uint8Array(
     metadata.byteLength + chunks.reduce((total, chunk) => total + chunk.byteLength, 0),
   );
-  sample.set(metadata, 0);
+  hashInput.set(metadata, 0);
   let cursor = metadata.byteLength;
   for (const chunk of chunks) {
-    sample.set(chunk, cursor);
+    hashInput.set(chunk, cursor);
     cursor += chunk.byteLength;
   }
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", sample));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", hashInput));
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
@@ -701,12 +702,7 @@ export default function MediaIntakePage() {
       if (!response.ok) {
         throw new Error((await errorMessage(response, "Cloudflare Stream status could not be refreshed.")).message);
       }
-      const payload = (await response.json()) as { job?: { status?: string } };
-      setMessage(
-        payload.job?.status === "ready"
-          ? `${upload.title} is ready in the TNGO player.`
-          : `${upload.title} is still being prepared by Cloudflare Stream.`,
-      );
+      setMessage(mediaProcessingMessage(upload.title, await response.json()));
       await loadUploads();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Cloudflare Stream status could not be refreshed.");
@@ -761,7 +757,7 @@ export default function MediaIntakePage() {
       if (!response.ok) {
         throw new Error((await errorMessage(response, "Cloudflare Stream did not accept the master.")).message);
       }
-      setMessage(`${upload.title} was handed to private Cloudflare Stream processing. It remains unpublished and unsyndicated until a later owner approval.`);
+      setMessage(`${mediaProcessingMessage(upload.title, await response.json())} Processing does not publish or syndicate the film.`);
       await loadUploads();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Cloudflare Stream did not accept the master.");
@@ -797,16 +793,15 @@ export default function MediaIntakePage() {
     <main className="intakeShell">
       <aside className="intakeRail">
         <Link className="studioBrand" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" />
+          <img src="/branding/tngo-white.png" alt="TNGO" />
           <span>STUDIO</span>
         </Link>
         <nav className="intakeNav" aria-label="Studio navigation">
           <Link href="/studio">Control room</Link>
-          <Link href="/studio/migration">Cloud migration</Link>
           <Link href="/studio/media-review">Media review</Link>
           <Link className="current" href="/studio/intake">Media intake</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link href="/tv">Living-room test</Link>
+          <Link href="/tv">Television</Link>
         </nav>
         <div className="intakeRailNote">
           <b>OWNER-ASSISTED INTAKE</b>
@@ -1019,15 +1014,15 @@ export default function MediaIntakePage() {
                       )}
                       {canSubmit && (
                         <button className="streamSubmit" type="button" disabled={working} onClick={() => void submitToStream(upload)}>
-                          {upload.processingStatus === "provider_error" ? "Retry private Stream processing" : "Process privately in Stream"}
+                          {["provider_error", "failed"].includes(upload.processingStatus ?? "") ? "Retry private Stream processing" : "Process privately in Stream"}
                         </button>
                       )}
                       {new Set(["submitting", "processing"]).has(upload.processingStatus ?? "") && (
-                        <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission is recovered after 15 minutes." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes about every 90 seconds.</small><button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Refresh Stream status</button></div>
+                        <div className="streamRefresh"><small>{upload.processingStatus === "submitting" ? "The handoff is being confirmed. A stale submission can be checked after 15 minutes; an unconfirmed provider outcome stays on hold." : "Cloudflare Stream is preparing the adaptive TNGO rendition."} Status refreshes about every 90 seconds.</small><button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Refresh Stream status</button></div>
                       )}
                       {upload.processingStatus === "ready" && upload.streamAccessPolicy !== "signed_required" && (
                         <div className="streamRefresh">
-                          <small>The rendition is ready. Confirm signed tngotv.com playback before public use.</small>
+                          <small>The rendition is ready. Confirm signed tngo.tv playback before public use.</small>
                           <button type="button" disabled={working} onClick={() => upload.directStream ? void loadUploads() : void reconcileStream(upload)}>Secure TNGO playback</button>
                         </div>
                       )}

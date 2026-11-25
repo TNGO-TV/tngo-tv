@@ -1,0 +1,227 @@
+TAP version 13
+# (node:1968600) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cover upload stores private immutable artwork and uses a draft version check
+ok 1 - cover upload stores private immutable artwork and uses a draft version check
+  ---
+  duration_ms: 2410.051382
+  type: 'test'
+  ...
+# Subtest: cover validation rejects mismatched dimensions, MIME and missing rights before storage
+ok 2 - cover validation rejects mismatched dimensions, MIME and missing rights before storage
+  ---
+  duration_ms: 2118.30917
+  type: 'test'
+  ...
+# Subtest: cover multipart reader enforces the actual byte limit without Content-Length
+ok 3 - cover multipart reader enforces the actual byte limit without Content-Length
+  ---
+  duration_ms: 615.972784
+  type: 'test'
+  ...
+# Subtest: cover routes check course scope before touching private storage and hide unpublished covers
+ok 4 - cover routes check course scope before touching private storage and hide unpublished covers
+  ---
+  duration_ms: 45.137551
+  type: 'test'
+  ...
+# Subtest: a concurrent draft edit during R2 upload leaves no attached cover or orphan object
+ok 5 - a concurrent draft edit during R2 upload leaves no attached cover or orphan object
+  ---
+  duration_ms: 103.250587
+  type: 'test'
+  ...
+# Subtest: cover cannot attach unverified stored original: missing
+ok 6 - cover cannot attach unverified stored original: missing
+  ---
+  duration_ms: 200.885406
+  type: 'test'
+  ...
+# Subtest: cover cannot attach unverified stored original: corrupt
+ok 7 - cover cannot attach unverified stored original: corrupt
+  ---
+  duration_ms: 86.950643
+  type: 'test'
+  ...
+# Subtest: cover cannot attach unverified stored original: cross-course
+ok 8 - cover cannot attach unverified stored original: cross-course
+  ---
+  duration_ms: 78.736435
+  type: 'test'
+  ...
+# Subtest: lost cover write response resolves only from exact retained bytes; corruption later cannot be delivered
+ok 9 - lost cover write response resolves only from exact retained bytes; corruption later cannot be delivered
+  ---
+  duration_ms: 77.891202
+  type: 'test'
+  ...
+# (node:1968601) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: supervised actual Python spool verifies and commits each exact segment before any sink byte
+ok 10 - supervised actual Python spool verifies and commits each exact segment before any sink byte
+  ---
+  duration_ms: 2213.56381
+  type: 'test'
+  ...
+# Subtest: executor rejects owner revoked before spawning/forwarding
+ok 11 - executor rejects owner revoked before spawning/forwarding
+  ---
+  duration_ms: 184.302401
+  type: 'test'
+  ...
+# Subtest: executor rejects event stopped before spawning/forwarding
+ok 12 - executor rejects event stopped before spawning/forwarding
+  ---
+  duration_ms: 235.527903
+  type: 'test'
+  ...
+# Subtest: executor rejects secret destroyed before spawning/forwarding
+ok 13 - executor rejects secret destroyed before spawning/forwarding
+  ---
+  duration_ms: 271.479004
+  type: 'test'
+  ...
+# Subtest: executor rejects expired lease before spawning/forwarding
+ok 14 - executor rejects expired lease before spawning/forwarding
+  ---
+  duration_ms: 119.463152
+  type: 'test'
+  ...
+# Subtest: executor rejects changed principal before spawning/forwarding
+ok 15 - executor rejects changed principal before spawning/forwarding
+  ---
+  duration_ms: 138.834637
+  type: 'test'
+  ...
+# Subtest: native sink opening race rechecks current owner and emits no bytes
+ok 16 - native sink opening race rechecks current owner and emits no bytes
+  ---
+  duration_ms: 161.669764
+  type: 'test'
+  ...
+# Subtest: revocation between segments ends the child and retains the exact prefix without replay
+ok 17 - revocation between segments ends the child and retains the exact prefix without replay
+  ---
+  duration_ms: 198.800619
+  type: 'test'
+  ...
+# Subtest: missing durable original is rejected before sink creation
+ok 18 - missing durable original is rejected before sink creation
+  ---
+  duration_ms: 164.898495
+  type: 'test'
+  ...
+# Subtest: lost database acknowledgement never forwards or retries the original
+ok 19 - lost database acknowledgement never forwards or retries the original
+  ---
+  duration_ms: 311.873139
+  type: 'test'
+  ...
+# Subtest: partial sink failure preserves ambiguity and aborts without another write
+ok 20 - partial sink failure preserves ambiguity and aborts without another write
+  ---
+  duration_ms: 531.470548
+  type: 'test'
+  ...
+# Subtest: external abort stops idle ingress and closes its child without sink activation
+ok 21 - external abort stops idle ingress and closes its child without sink activation
+  ---
+  duration_ms: 203.000883
+  type: 'test'
+  ...
+# Subtest: idle ingress detects current owner revocation through its heartbeat
+ok 22 - idle ingress detects current owner revocation through its heartbeat
+  ---
+  duration_ms: 209.452635
+  type: 'test'
+  ...
+# Subtest: replayed and foreign claimed contexts cannot open a recorder
+ok 23 - replayed and foreign claimed contexts cannot open a recorder
+  ---
+  duration_ms: 90.998427
+  type: 'test'
+  ...
+# Subtest: simultaneous duplicate executor cannot replay a reserved stream
+ok 24 - simultaneous duplicate executor cannot replay a reserved stream
+  ---
+  duration_ms: 577.535164
+  type: 'test'
+  ...
+# Subtest: sink timeout aborts and leaves unacknowledged retained bytes
+ok 25 - sink timeout aborts and leaves unacknowledged retained bytes
+  ---
+  duration_ms: 270.610841
+  type: 'test'
+  ...
+# Subtest: substituted segment after ledger commit is never sent
+ok 26 - substituted segment after ledger commit is never sent
+  ---
+  duration_ms: 144.166015
+  type: 'test'
+  ...
+# (node:1968601) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: late transport open after timeout is aborted and writes no bytes
+ok 27 - late transport open after timeout is aborted and writes no bytes
+  ---
+  duration_ms: 144.676007
+  type: 'test'
+  ...
+# Subtest: empty input produces verified EOF without opening downstream transport
+ok 28 - empty input produces verified EOF without opening downstream transport
+  ---
+  duration_ms: 169.23177
+  type: 'test'
+  ...
+# Subtest: source error tears down idle recorder and leaves recoverable prefix
+ok 29 - source error tears down idle recorder and leaves recoverable prefix
+  ---
+  duration_ms: 156.899488
+  type: 'test'
+  ...
+# Subtest: actual loopback TCP sink receives the exact retained stream through supervised writes
+ok 30 - actual loopback TCP sink receives the exact retained stream through supervised writes
+  ---
+  duration_ms: 224.784757
+  type: 'test'
+  ...
+# Subtest: low-bitrate live input is retained and forwarded before source EOF
+ok 31 - low-bitrate live input is retained and forwarded before source EOF
+  ---
+  duration_ms: 785.255183
+  type: 'test'
+  ...
+# (node:1968607) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: partner upload refuses unverified stored image: missing
+ok 32 - partner upload refuses unverified stored image: missing
+  ---
+  duration_ms: 1003.866259
+  type: 'test'
+  ...
+# Subtest: partner upload refuses unverified stored image: corrupt
+ok 33 - partner upload refuses unverified stored image: corrupt
+  ---
+  duration_ms: 620.494698
+  type: 'test'
+  ...
+# Subtest: partner upload refuses unverified stored image: foreign
+ok 34 - partner upload refuses unverified stored image: foreign
+  ---
+  duration_ms: 658.339936
+  type: 'test'
+  ...
+# Subtest: partner lost reply and duplicate upload retain one exact object; replay and delivery reject corrupted custody
+ok 35 - partner lost reply and duplicate upload retain one exact object; replay and delivery reject corrupted custody
+  ---
+  duration_ms: 560.368076
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9383.094493

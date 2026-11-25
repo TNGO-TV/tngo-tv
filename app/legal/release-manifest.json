@@ -1,0 +1,60 @@
+{
+  "reviewRevision": "review-20261027-v2",
+  "activePublishedRevision": null,
+  "releases": [
+    {
+      "version": "review-20261027-v2",
+      "status": "candidate",
+      "publishedAt": null,
+      "documents": [
+        {
+          "documentKey": "terms",
+          "sha256": "84ce06ab1bba57e65c73292bd6f5abdadaa55dfde3f91e86a7fe218bb9ac12fa"
+        },
+        {
+          "documentKey": "privacy",
+          "sha256": "bb5e73a78864816faada0be76d46b0a539d76a3051a7a9889381f6f95a061852"
+        },
+        {
+          "documentKey": "community",
+          "sha256": "38475130ae8e6d840919f4062560f885c3132685023c2b9c42a248ed0da38d6b"
+        },
+        {
+          "documentKey": "copyright",
+          "sha256": "61a7ce33c5da32708d472d5bebeadcb5801a7d580cfd0cd8032e4fa13e7d221e"
+        },
+        {
+          "documentKey": "creators",
+          "sha256": "6aa4be44c7a35b889e41541a5176b4f6c8965969806be831cc1e772648ce0e51"
+        }
+      ]
+    },
+    {
+      "version": "review-20260914-v1",
+      "status": "candidate",
+      "publishedAt": null,
+      "documents": [
+        {
+          "documentKey": "terms",
+          "sha256": "066faf25dced26e7c916f3f3a0adf8873667abc5495efc1921e1d0f5eb656cce"
+        },
+        {
+          "documentKey": "privacy",
+          "sha256": "54062024abc8d1feed479ad5a4b05b187b194c9a387a182b33f088196aba68b4"
+        },
+        {
+          "documentKey": "community",
+          "sha256": "c4747ab153fd6441e005362eca79a4d57471ab8b5fe4169f864ef4b0eb4e3e58"
+        },
+        {
+          "documentKey": "copyright",
+          "sha256": "88c6eb16fd56f5f1d9703f5d967a4d3788d0dedc5d4bd8308dc1902b1087cbd5"
+        },
+        {
+          "documentKey": "creators",
+          "sha256": "730f37ada68727fd51710fd7af0c36930940a090000300c5cb9d4c6a12454738"
+        }
+      ]
+    }
+  ]
+}

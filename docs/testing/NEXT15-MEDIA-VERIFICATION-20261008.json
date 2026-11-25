@@ -1,0 +1,49 @@
+{
+  "recordedAt": "2026-10-08T03:37:36.376684+00:00",
+  "branch": "codex/tngo-next15-media-20261008",
+  "baseline": "40c7e76",
+  "typecheck": "pass",
+  "lint": "pass",
+  "focusedTests": {
+    "tests": 134,
+    "passed": 134,
+    "failed": 0
+  },
+  "earlierFullVerification": {
+    "productionBuild": "pass before final fixture, guard and pure Mux-plan additions",
+    "tests": 1239,
+    "passed": 1219,
+    "failed": 10,
+    "skipped": 10,
+    "resolution": "Nine fixture failures fixed and verified in final focused suite; migration journal registration remains centrally owned and pending."
+  },
+  "migration": {
+    "sql": "drizzle/0050_media_original_receipts.sql",
+    "journal": "Intentionally unchanged; parent to append index 50 before integration verification."
+  },
+  "productionChanged": false,
+  "providerUploadsPerformed": false,
+  "alternateProvidersProvisioned": false,
+  "logs": {
+    "original-typecheck-final.log": {
+      "path": "/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/evidence/original-typecheck-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "original-lint-final.log": {
+      "path": "/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/evidence/original-lint-final.log",
+      "sha256": "46e7b380bee4e671337d7451138ac5e2d0e003970da63cd13b0739664e5c9cfd",
+      "bytes": 23236
+    },
+    "original-focused-final.log": {
+      "path": "/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/evidence/original-focused-final.log",
+      "sha256": "bd19208096be5794d3f4dcb0a25597a2900342d23ed4ed49090e4838ee995aa3",
+      "bytes": 33362
+    },
+    "original-cloud-verify.log": {
+      "path": "/srv/ammosync/workspaces/tngo-next15-media-20261008/.sites-runtime/evidence/original-cloud-verify.log",
+      "sha256": "56450ddedeef38791b3f8fed9a441aa5aec620e070ab42b65f5bfba8b6d28ce1",
+      "bytes": 590479
+    }
+  }
+}

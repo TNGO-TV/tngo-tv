@@ -15,6 +15,7 @@ export type PublicPartnerMessage = {
   assetUrl: string | null;
   altText: string;
   clickUrl: string | null;
+  trackingUrl?: string | null;
 };
 
 export function HomepagePartnerSlot({
@@ -100,7 +101,7 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
           <img src={message.assetUrl} alt={message.altText} onError={() => setFailedAssetUrl(message.assetUrl)} />
         ) : (
           <div className="partnerCreativeHouseArt" aria-hidden="true">
-            <img src="/tngo-logo.png" alt="" />
+            <img className="partnerHouseMark" src="/branding/tngo-icon.png" alt="" />
             <span>OWNED SIGNAL</span>
           </div>
         )}
@@ -118,6 +119,7 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
     <a
       className={`partnerCreative partnerCreative-${message.presentationTheme}`}
       href={message.clickUrl}
+      onClick={() => { if(message.trackingUrl)void fetch(message.trackingUrl,{cache:"no-store",keepalive:true}).catch(()=>{}); }}
       referrerPolicy="no-referrer"
     >
       {content}

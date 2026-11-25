@@ -1,6 +1,6 @@
+import { retainOriginal } from "./original-upload-pipeline";
 import { Upload } from "tus-js-client";
 import {
-  fileResumeFingerprint,
   inferredVideoMimeType,
   isUploadAbortError,
   titleFromVideoFilename,
@@ -12,6 +12,7 @@ import {
 export { titleFromVideoFilename };
 
 export type DirectStreamMetadata = PrivateMediaMetadata & {
+  format?: "film" | "story";
   channelSlug: string;
   durationSeconds: number;
   width: number | null;
@@ -209,8 +210,13 @@ export async function uploadOneDirectStreamMedia(
   const progress = (value: UploadProgress) => options.onProgress?.(value);
   throwIfAborted(options.signal);
   progress({ stage: "fingerprint", percent: 0, message: "Matching this original to a resumable session…" });
-  const clientFingerprintSha256 = await fileResumeFingerprint(file, options.signal);
+  const retained = await retainOriginal(file, {kind:"channel",id:metadata.channelId}, {
+    fetcher, storage:options.storage, signal:options.signal,
+    onProgress:value=>progress(value.stage==="complete" ? {...value,stage:"verifying",percent:95} : value),
+  });
+  const clientFingerprintSha256 = retained.clientFingerprintSha256;
   const requestBody = JSON.stringify({
+    originalId: retained.originalId,
     channelId: metadata.channelId,
     title: metadata.title.trim(),
     synopsis: metadata.synopsis?.trim() ?? "",
@@ -228,6 +234,7 @@ export async function uploadOneDirectStreamMedia(
     byteSize: file.size,
     clientFingerprintSha256,
     durationSeconds: metadata.durationSeconds,
+    format: metadata.format,
     width: metadata.width,
     height: metadata.height,
     orientation: metadata.orientation,
@@ -239,7 +246,7 @@ export async function uploadOneDirectStreamMedia(
     safeStorageSet(options.storage, storageKey, idempotencyKey);
   }
 
-  progress({ stage: "session", percent: 0, message: "Opening a private Cloudflare transfer…" });
+  progress({ stage: "session", percent: 95, message: "Preparing private playback from the retained original…" });
   const openSession = (key: string) => fetcher(
     `/api/brand-studio/channels/${encodeURIComponent(metadata.channelSlug)}/stream-uploads`,
     {
@@ -372,7 +379,7 @@ export async function uploadOneDirectStreamMedia(
   progress({
     stage: "complete",
     percent: 100,
-    message: "Accepted by Cloudflare. Private encoding continues in the background.",
+    message: "Original retained. Private encoding continues in the background.",
   });
   return {
     uploadId: session.id,

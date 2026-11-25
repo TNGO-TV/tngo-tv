@@ -186,13 +186,13 @@ export default function StudioPage() {
         message?: string;
         archive?: { byteSize: number; sha256: string };
       };
-      if (!response.ok) throw new Error(payload.message ?? "The playback test could not be installed.");
+      if (!response.ok) throw new Error(payload.message ?? "The playback check could not be installed.");
       await loadOverview();
       setNotice(
-        `Owned playback test archived and published. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
+        `Owned playback check archived and published. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The playback test could not be installed.");
+      setError(reason instanceof Error ? reason.message : "The playback check could not be installed.");
     } finally {
       setWorking(false);
     }
@@ -202,7 +202,7 @@ export default function StudioPage() {
     () => [
       ["Tenant boundary", overview.initialized ? "Active" : "Waiting"],
       ["Editorial audit", overview.initialized ? "Append-only" : "Waiting"],
-      ["Owned media test", overview.stats.systemTestReady ? "Ready in R2" : "Not installed"],
+      ["Owned media check", overview.stats.systemTestReady ? "Ready in R2" : "Not installed"],
       ["Manufacturer intake", "Resumable R2 active"],
       ["Production video engine", "Provider contract pending"],
       ["Native clients", "Shared API active"],
@@ -212,44 +212,14 @@ export default function StudioPage() {
 
   return (
     <main className="studioShell">
-      <aside className="studioRail">
-        <Link className="studioBrand" href="/" aria-label="Return to TNGO TV">
-          <img src="/tngo-logo.png" alt="TNGO" />
-          <span>STUDIO</span>
-        </Link>
-        <nav className="studioNav" aria-label="Studio navigation">
-          <a className="current" href="#overview">Overview</a>
-          <Link href="/studio/hardy">Hardy Studio</Link>
-          <a href="#pipeline">Content pipeline</a>
-          <Link href="/studio/migration">Cloud migration</Link>
-          <Link href="/studio/media-review">Media review</Link>
-          <Link href="/studio/broadcasts">Broadcast Studio</Link>
-          <Link href="/studio/intake">Media intake</Link>
-          <Link href="/studio/partners">Partner messages</Link>
-          <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link href="/studio/channel-access">Channel access</Link>
-          <Link href="/channel-studio">Channel Studio</Link>
-          <a href="#channels">Channels</a>
-          <a href="#distribution">Distribution</a>
-          <a href="#audit">Audit journal</a>
-        </nav>
-        <div className="studioRailFoot">
-          <span className="statusDot" /> Private build
-          <small>Owner access only</small>
-        </div>
-      </aside>
-
       <div className="studioMain">
         <header className="studioHeader">
           <div>
-            <p>PRODUCTION FOUNDATION · CHECKPOINT 01</p>
-            <h1>TNGO Control Room</h1>
+            <p>PLATFORM OVERVIEW</p>
+            <h1>Operations overview</h1>
           </div>
           <div className="studioHeaderActions">
-            <Link href="/">Viewer experience</Link>
-            <Link className="livingRoomLink" href="/tv">Living-room test</Link>
             <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
-            <Link className="livingRoomLink" href="/studio/migration">Cloud migration</Link>
             <Link className="livingRoomLink" href="/studio/media-review">Review media</Link>
             <Link className="livingRoomLink" href="/studio/partners">Manage placements</Link>
             {overview.initialized && (
@@ -262,6 +232,11 @@ export default function StudioPage() {
             </button>
           </div>
         </header>
+
+        <nav className="operationsOverviewLinks" aria-label="Overview sections">
+          <a href="#overview">Platform totals</a><a href="#pipeline">Content pipeline</a>
+          <a href="#channels">Channels</a><a href="#distribution">Distribution</a><a href="#audit">Audit journal</a>
+        </nav>
 
         {error && <div className="studioAlert error" role="alert">{error}</div>}
         {notice && <div className="studioAlert success" role="status">{notice}</div>}
@@ -436,8 +411,8 @@ export default function StudioPage() {
                   {working
                     ? "Installing…"
                     : overview.stats.systemTestReady
-                      ? "Re-verify owned playback test"
-                      : "Install owned playback test"}
+                      ? "Re-verify owned playback check"
+                      : "Install owned playback check"}
                 </button>
                 <p className="panelFoot">
                   Copies the TNGO-owned H.264/AAC test master into the private R2 archive, records its SHA-256 digest and publishes one auditable catalogue item.

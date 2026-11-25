@@ -1,0 +1,11 @@
+{
+  "scope": "Real editor initialization through mounted native-authorized routes with trusted-ingress test identities and actual pinned assets; no Clerk login or strict Figma pass claimed.",
+  "reports": [
+    {
+      "kind": "video",
+      "errors": [],
+      "text": "-\nInteractive Video\nCopyPaste & Replace\nVideo\nTitle\nMetadata\nUsed for searching, reports and copyright information\nTour\nStep 1\nUpload/embed video\n\t\nStep 2\nAdd interactions\n\t\nStep 3\nSummary task\nAdd a video\nClick below to add a video you wish to use in your interactive video. You can add a video link or upload video files. It is possible to add several versions of the video with different qualities. To ensure maximum support in browsers at least add a version in webm and mp4 formats.\nInteractive Video\nText tracks (unsupported for YouTube videos)\nNext Step\nAdd interactions\n\t\nBehavioural settings\nExpand all content\nCollapse all content\n✕\n\nThis tour guides you through the most important features of the Interactive Video editor.\n\nStart this tour at any time by pressing the Tour button in the top right corner.\n\nPress EXIT to skip this tour or press NEXT to continue.\n\nEXITNEXT",
+      "saveEnabled": true
+    }
+  ]
+}

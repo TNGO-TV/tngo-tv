@@ -1,0 +1,26 @@
+#home-exact{position:relative;margin:0;padding:0;letter-spacing:0;background:var(--shop-light-page);isolation:isolate}
+#home-exact *{text-decoration:none;min-width:0}
+#home-exact .homeExactAsset{position:absolute;inset:0;object-fit:contain;pointer-events:none}
+#home-exact a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body:has(#home-exact)>.legalFooter,body:has(#home-exact) .legalFooter{display:none}
+
+body:has(#home-exact) .siteFooterHelp{display:none}
+#home-exact .homePublishedMedia,#home-exact .homePublishedMedia>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#home-exact{font-synthesis:none;-webkit-font-smoothing:antialiased}
+#home-exact .homeExactAsset[alt="TNGO"]{width:100%;height:100%}
+#home-exact .edTextPlaceholder{font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;margin:0;padding:0}
+
+/* The approved composition supplies its own media labels and chips. */
+#home-exact [data-placeholder-kind]::before,#home-exact [data-placeholder-kind]::after{content:none}
+
+/* Same bundled Plus Jakarta Sans outlines, with a zero-height CSS line box.
+   The source composition positions each baseline using the font's metrics. */
+@font-face{font-family:"TNGO Homepage Metrics";src:url("/fonts/PlusJakartaSans-Latin.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap;ascent-override:0%;descent-override:0%;line-gap-override:0%}
+#home-exact .homeExactText{position:absolute;left:0;width:100%;font-family:"TNGO Homepage Metrics",sans-serif;line-height:0}
+#home-exact .homeExactText *{font-family:inherit;line-height:0}
+#home-exact{filter:opacity(1);text-rendering:geometricPrecision}
+
+#home-exact .homeExactGlyphText{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:"Plus Jakarta Sans",sans-serif}
+
+/* Footer anchors retain normal font metrics for pointer and keyboard targets. */
+#home-exact .homeExactFooterText{position:absolute;inset:0;font:inherit}

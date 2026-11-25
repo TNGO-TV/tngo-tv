@@ -1,0 +1,17 @@
+# Supervised broadcast original executor — 8 October 2026
+
+This connects the existing durable Python spool to the current-event capture coordinator through private inherited pipes. The Node VPS executor verifies each actual receipt and stored segment, commits the immutable database receipt, checks current owner/event/secret/lease authority, then permits the exact bytes to reach a trusted downstream sink. It introduces no new schema or existing broadcast-route changes.
+
+The child blocks after every durable receipt until its supervisor acknowledges the exact monotonic notification. It cannot advance to forwarding on a missing/failed database acknowledgement. The parent reopens and hashes the retained segment before every sink write. Opening a sink is followed by another authority check; idle recording is supervised by a 15-second heartbeat. Context and capture directories are exclusive and private. Original source bytes never appear in protocol messages, stdout or diagnostics.
+
+The source stream, coordinator, spool root, Python executable and openSink adapter are server-owned composition inputs. The sink receives a cancellation signal and must implement write/close/abort. A write acknowledgement proves only that local adapter completion, never remote provider delivery. Timeouts and partial sink failures stop the child, abort the sink, preserve stored bytes and return a fixed redacted failure. Automatic delivery replay is prohibited; current-owner prefix recovery remains available through the existing coordinator.
+
+Two development regressions were reproduced and fixed: a losing duplicate executor must not interrupt the winner's session; and a supervisor acknowledgement failure after durable journal commit must preserve matching retained/forwarded footer counters. A lost terminal acknowledgement must not append another footer after source EOF.
+
+Validation: 68 focused canonical Node tests pass, including 21 new executor cases, 29 coordinator cases and existing broadcast/spool/backup/original-custody checks. The Python suite contains 23 passing cases. Type-check and scoped ESLint pass. The actual roundtrip evidence records Python subprocess, private durable filesystem and migrated SQLite receipt verification before every sink write. Another test sends 1.7MB of inert bytes over a real loopback TCP sink and verifies exact output. The input identity/encoder source and downstream provider remain synthetic.
+
+New tests cover current owner/identity/event/secret/lease rejection, revocation during sink opening and between segments, idle revocation, external abort, source error, missing/substituted originals, lost database acknowledgement, partial sink failure, timeout/late transport cleanup, empty EOF, foreign/replayed claims and concurrent duplicate execution. Prefix recovery never grants forwarding.
+
+Files: scripts/lib/broadcast-capture-executor.mjs; additive supervised mode and receipt acknowledgement bookkeeping in scripts/capture-broadcast-original.py; actual executor/Python regressions. Evidence is evidence/BROADCAST-CAPTURE-EXECUTOR-20261008.
+
+Still open under unchanged Task14: trusted RTMPS listener/encoder authentication, protected Worker/VPS control transport, current event-transition/start/stop composition, fixed provider executor and coverage/second-copy/restore acceptance. This executor does not infer new event versions or renew expired leases. Existing direct provider RTMPS behavior is intact. Nothing live was deployed, no provider contacted, no real content copied and no credential changed.

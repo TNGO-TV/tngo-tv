@@ -1,0 +1,20 @@
+{
+  "sourceSha": "e58352cb3e1eb30f53b1e4abc5c4a3a22d14dc9f",
+  "typecheck": "PASS",
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "fullTests": {
+    "pass": 1817,
+    "fail": 0,
+    "skip": 0,
+    "todo": 0
+  },
+  "focusedTests": 8,
+  "capability": "Private temporary R2 uploads with upstream H5P manager compatibility and current D1 draft authorization",
+  "limitations": [
+    "No editor endpoint or UI exposed",
+    "No content libraries or editor assets deployed",
+    "No production migration, deployment or data mutation"
+  ],
+  "phaseB": "INCOMPLETE"
+}

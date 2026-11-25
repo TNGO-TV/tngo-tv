@@ -1,0 +1,49 @@
+{
+  "sourceSha": "d53954725245469610dd42971581c51498fa5c84",
+  "routes": 99,
+  "mappedFrames": 297,
+  "newFrames": 163,
+  "newlyCoveredRoutes": 55,
+  "requiredWidths": [
+    390,
+    1440,
+    1920
+  ],
+  "retiredRoutes": 9,
+  "designCoverage": "COMPLETE",
+  "implementation": "Responsive Foundation theme, type, controls and frame binding applied to 55 existing route implementations. Existing handlers, forms and access controls retained. Full structural alignment remains open.",
+  "sourceVerification": {
+    "typecheck": "PASS",
+    "lint": "PASS (existing warnings)",
+    "productionBuild": "PASS",
+    "tests": 1863,
+    "pass": 1863,
+    "fail": 0,
+    "skipped": 0,
+    "note": "Backup tests require writable /var/tmp; full verification passed with that temporary-directory grant."
+  },
+  "browser": {
+    "checks": 132,
+    "errors": 0,
+    "horizontalOverflow": 0,
+    "directLoads": 42,
+    "signInRedirects": 87,
+    "dynamicRoutesRequiringRecord": [
+      "/brands/[slug]/library",
+      "/instructors/[slug]",
+      "/legal/[policy]",
+      "/news/[slug]",
+      "/social/[[...path]]",
+      "/viewers/[slug]",
+      "/watch/films/[itemId]",
+      "/academy/certificates/[certificateId]",
+      "/academy/courses/[slug]/preview/[lessonId]",
+      "/academy/teach/onboarding/[step]",
+      "/academy/upcoming/[slug]"
+    ],
+    "authenticatedPrivateVisualAcceptance": "OPEN"
+  },
+  "visualAcceptance": "OPEN; unchanged checker reports differences for /activate at all three widths",
+  "productionDeployment": "NOT PERFORMED",
+  "checkpointShipping": "Feature branch pushed at 10-route intervals and final remainder"
+}

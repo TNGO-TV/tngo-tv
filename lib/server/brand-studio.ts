@@ -1,3 +1,4 @@
+import { ownerIdentityAllowed } from "./customer-context";
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 import { apiError, actorEmail, actorUserId, requireSameOrigin, requestId } from "./request";
@@ -11,6 +12,7 @@ export type BrandStudioChannel = {
   channelType: string;
   verificationStatus: string;
   publishingStatus: string;
+  trustedPublisher?: number;
   role: BrandStudioRole;
 };
 
@@ -89,7 +91,7 @@ export async function brandStudioAccessForEmail(
   if (!actor) return null;
 
   const db = getD1();
-  const owner = await db
+  const owner = ownerIdentityAllowed(actor, accountUserId) ? await db
     .prepare(`
       SELECT 1 AS allowed
       FROM organization_memberships
@@ -98,7 +100,7 @@ export async function brandStudioAccessForEmail(
       LIMIT 1
     `)
     .bind(actor)
-    .first<{ allowed: number }>();
+    .first<{ allowed: number }>() : null;
 
   let channels: BrandStudioChannel[];
   if (owner) {
@@ -106,7 +108,7 @@ export async function brandStudioAccessForEmail(
       .prepare(`
           SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
                  c.verification_status AS verificationStatus,
-                 c.publishing_status AS publishingStatus
+                 c.publishing_status AS publishingStatus, c.trusted_publisher AS trustedPublisher
           FROM channels c
           JOIN channel_studio_workspaces workspace
             ON workspace.channel_id = c.id
@@ -129,7 +131,7 @@ export async function brandStudioAccessForEmail(
       .prepare(`
           SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
                  c.verification_status AS verificationStatus,
-                 c.publishing_status AS publishingStatus, cm.role
+                 c.publishing_status AS publishingStatus, c.trusted_publisher AS trustedPublisher, cm.role
           FROM channel_memberships cm
           JOIN channels c
             ON c.id = cm.channel_id

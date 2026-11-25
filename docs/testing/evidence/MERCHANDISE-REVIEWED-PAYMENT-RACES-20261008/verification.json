@@ -1,0 +1,31 @@
+{
+  "reviewedIntegration": "55048050d4c7baae49fe5db67e48fb2d7a4519c5",
+  "newTests": 8,
+  "combinedTests": 35,
+  "pass": 35,
+  "fail": 0,
+  "lint": "pass",
+  "regressionsFound": [],
+  "verified": [
+    "Mapping revoke/replace at final paid batch rejects atomically",
+    "Unchanged mapping recovers exact paid receipt after lost acknowledgement",
+    "Mapping revoked after committed paid write suppresses response with/without lost acknowledgement",
+    "Mapping revoked after accepted journal commit blocks response and native dispatch with/without lost acknowledgement",
+    "Mapping revoked after synthetic processing blocks final receipt and secret release"
+  ],
+  "actualComponents": [
+    "Reviewed runtime wrapper",
+    "Owner mapping registry",
+    "Payment operation journal",
+    "Merchandise commerce and payment composition",
+    "Atomic SQLite transactions"
+  ],
+  "injectedBoundary": "Protected native/provider runtime composition; native provider effects are synthetic",
+  "notClaimed": [
+    "Full fixed-native HTTP journey",
+    "Actual native tenant/provider acceptance",
+    "Browser acceptance",
+    "Deployment"
+  ],
+  "sharedSourceEdits": false
+}

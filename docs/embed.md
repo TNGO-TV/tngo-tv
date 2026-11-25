@@ -4,16 +4,16 @@ Paste the following at the player position. Replace the two placeholders with th
 
 ```html
 <div style="width:100%;aspect-ratio:16/9;min-height:270px">
-  <script async src="https://tngotv.com/embed.js"
+  <script async src="https://tngo.tv/embed.js"
     data-key="CLIENT_PUBLISHABLE_KEY" data-video="TNGO_VIDEO_ID"></script>
 </div>
 ```
 
-The client site's content security policy must permit scripts and frames from `https://tngotv.com`. The script requests the frame when its slot becomes visible. The iframe sends the embedding origin as its referrer. A missing referrer, an unapproved origin or an unknown key is refused. TNGO also sends a per-response `frame-ancestors` policy for the verified origin. The publishable key identifies the client and can appear in the client's HTML.
+The client site's content security policy must permit scripts and frames from `https://tngo.tv`. The script requests the frame when its slot becomes visible. The iframe sends the embedding origin as its referrer. A missing referrer, an unapproved origin or an unknown key is refused. TNGO also sends a per-response `frame-ancestors` policy for the verified origin. The publishable key identifies the client and can appear in the client's HTML.
 
 ## Channel and store configuration
 
-Use the existing Channel Studio upload and public-release workflow for each client's own verified, active channel. Use the official-channel media ID for both the snippet and the Zin.Zan timeline. The same public release and Stream readiness checks govern the channel player and its embeds. The embed checks channel ownership before requesting a signed manifest.
+Use the existing Channel Studio upload and public-release workflow for each client's own verified, active channel. Use the official-channel media ID for both the snippet and the Zin.Zan timeline. The same public release and signed playback readiness checks govern the channel player and its embeds. The embed checks channel ownership before requesting a signed manifest.
 
 Configure these hosted settings separately from the repository.
 

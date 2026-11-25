@@ -1,14 +1,28 @@
+import { env } from "cloudflare:workers";
+import { clerkConfiguration, type ClerkEnvironment } from "../lib/server/clerk-configuration";
+import { CustomerSession } from "./account/account-panel";
 import type { Metadata, Viewport } from "next";
+import { SiteAnalytics } from "./analytics/site-analytics";
+import { PolicyFooter } from "./legal/policy-footer";
+import { AppLifecycle } from "./install/app-lifecycle";
+import { FigmaPageFrame } from "./figma-page-frame";
+import { EmbedLayout } from "./embed/embed-layout";
+import { headers } from "next/headers";
+import { DeviceHintProvider } from "./device-hint";
+import { deviceFromRequest } from "./viewport";
 import "./globals.css";
 import "./v11.css";
+import "./broadcast.css";
+import "./brand-typography.css";
+import "./figma-page-frame.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tngotv.com"),
+  metadataBase: new URL("https://tngo.tv"),
   title: "TNGO TV — Independent Firearms Media",
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/tngo-logo.png" },
+  icons: { icon: "/favicon.svg?v=20261008", apple: "/icons/apple-touch-icon.png?v=20261008" },
   robots: {
     index: false,
     follow: false,
@@ -22,14 +36,20 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0c0d",
+  themeColor: "#0B0D0C",
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const config = clerkConfiguration(env as ClerkEnvironment);
+  // Phones get the phone frame in the first HTML; the browser corrects any wrong guess.
+  const device = deviceFromRequest(await headers());
+  const content = <DeviceHintProvider device={device}><FigmaPageFrame>{children}<PolicyFooter /></FigmaPageFrame><AppLifecycle /><SiteAnalytics /></DeviceHintProvider>;
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <EmbedLayout site={config.enabled ? <CustomerSession publishableKey={config.publishableKey}>{content}</CustomerSession> : content}>{children}</EmbedLayout>
+      </body>
     </html>
   );
 }

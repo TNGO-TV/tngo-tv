@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "TNGO",
+    "slug": "tngo-mobile",
+    "version": "0.1.0",
+    "scheme": "tngo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "tv.tngo.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "tv.tngo.app",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#0b0c0d"
+      },
+      "softwareKeyboardLayoutMode": "resize",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "tngo.tv",
+              "pathPrefix": "/invite"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "plugins": [
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": false,
+          "supportsPictureInPicture": false
+        }
+      ],
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow TNGO to select photos and videos.",
+          "cameraPermission": "Allow TNGO to record a Story.",
+          "microphonePermission": "Allow TNGO to record Story audio."
+        }
+      ]
+    ],
+    "extra": {
+      "releaseReady": false
+    }
+  }
+}

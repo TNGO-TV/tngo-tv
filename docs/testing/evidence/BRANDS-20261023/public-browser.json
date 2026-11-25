@@ -1,0 +1,399 @@
+{
+  "runtime": "Node 22.23.4; local built Worker; Chromium",
+  "origin": "http://127.0.0.1:5197",
+  "source": "Repository migrations and existing official logos. No media/rights records added.",
+  "checks": [
+    {
+      "screen": "brands",
+      "width": 360,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "brands",
+      "width": 390,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "brands",
+      "width": 430,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "brands",
+      "width": 768,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "brands",
+      "width": 1024,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "brands",
+      "width": 1440,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "brands",
+      "width": 1920,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "pof-usa",
+      "width": 360,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "pof-usa",
+      "width": 390,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "pof-usa",
+      "width": 430,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "pof-usa",
+      "width": 768,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "pof-usa",
+      "width": 1024,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "pof-usa",
+      "width": 1440,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "pof-usa",
+      "width": 1920,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "hardy-rifles",
+      "width": 360,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "hardy-rifles",
+      "width": 390,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "hardy-rifles",
+      "width": 430,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "hardy-rifles",
+      "width": 768,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "hardy-rifles",
+      "width": 1024,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "hardy-rifles",
+      "width": 1440,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "hardy-rifles",
+      "width": 1920,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "archon-firearms",
+      "width": 360,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "archon-firearms",
+      "width": 390,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "archon-firearms",
+      "width": 430,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "archon-firearms",
+      "width": 768,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "archon-firearms",
+      "width": 1024,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "archon-firearms",
+      "width": 1440,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "archon-firearms",
+      "width": 1920,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "grayboe",
+      "width": 360,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "grayboe",
+      "width": 390,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "grayboe",
+      "width": 430,
+      "headerHeight": 64,
+      "gutters": {
+        "left": 20,
+        "right": 20
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "grayboe",
+      "width": 768,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "grayboe",
+      "width": 1024,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 40,
+        "right": 40
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "grayboe",
+      "width": 1440,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    },
+    {
+      "screen": "grayboe",
+      "width": 1920,
+      "headerHeight": 88,
+      "gutters": {
+        "left": 80,
+        "right": 80
+      },
+      "overflow": false,
+      "emptyRowsHidden": true
+    }
+  ],
+  "carousel": {
+    "keyboardFocus": true,
+    "enterNavigation": true,
+    "touchSwipe": true,
+    "allBrandLinks": true
+  },
+  "pageErrors": []
+}

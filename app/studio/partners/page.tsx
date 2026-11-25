@@ -82,6 +82,9 @@ export default function PartnerMessagesStudio() {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [publicationConfirmed, setPublicationConfirmed] = useState(false);
+
+  function editForm(next: MessageForm) { setForm(next); setPublicationConfirmed(false); }
 
   const loadMessages = useCallback(async () => {
     const response = await fetch("/api/studio/partner-messages", { cache: "no-store" });
@@ -91,6 +94,14 @@ export default function PartnerMessagesStudio() {
     }
     setMessages(payload.messages);
   }, []);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try { await loadMessages(); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Partner messages could not be loaded."); }
+    finally { setLoading(false); }
+  }, [loadMessages]);
 
   useEffect(() => {
     // Data arrives asynchronously after the page is mounted.
@@ -123,6 +134,7 @@ export default function PartnerMessagesStudio() {
   }, [selectedFilePreview]);
 
   function editMessage(message: OwnerMessage) {
+    setPublicationConfirmed(false);
     setEditingId(message.id);
     setFile(null);
     setForm({
@@ -150,6 +162,7 @@ export default function PartnerMessagesStudio() {
   }
 
   function startNew() {
+    setPublicationConfirmed(false);
     setEditingId("");
     setForm(emptyForm());
     setFile(null);
@@ -185,6 +198,7 @@ export default function PartnerMessagesStudio() {
       }
 
       const requestBody = {
+        publicationConfirmed,
         internalName: form.internalName,
         partnerName: form.partnerName,
         disclosureLabel: form.disclosureLabel,
@@ -220,7 +234,6 @@ export default function PartnerMessagesStudio() {
         const problem = payload as unknown as { message?: string };
         throw new Error(problem.message ?? "The partner message could not be saved.");
       }
-      await loadMessages();
       setForm((current) => ({
         ...current,
         desktopAssetId: desktopAssetId ?? "",
@@ -229,7 +242,10 @@ export default function PartnerMessagesStudio() {
       }));
       if (!editingId && payload.message?.id) setEditingId(payload.message.id);
       setFile(null);
+      setPublicationConfirmed(false);
       setNotice("Partner message saved. Its lifecycle, placement and artwork are now controlled here.");
+      try { await loadMessages(); }
+      catch { setError("Your change was saved, but the list could not refresh. Use Refresh messages to reload it."); }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The partner message could not be saved.");
     } finally {
@@ -307,7 +323,7 @@ export default function PartnerMessagesStudio() {
     <main className="partnerStudioShell">
       <aside className="partnerStudioRail">
         <Link className="studioBrand" href="/" aria-label="TNGO TV home">
-          <img src="/tngo-logo.png" alt="TNGO" /><span>STUDIO</span>
+          <img src="/branding/tngo-white.png" alt="TNGO" /><span>STUDIO</span>
         </Link>
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>
@@ -322,7 +338,7 @@ export default function PartnerMessagesStudio() {
       <div className="partnerStudioMain">
         <header className="partnerStudioHeader">
           <div><p>OPERATIONS ROOM · NATIVE PLACEMENTS</p><h1>Partner messages</h1></div>
-          <div><Link href="/">View homepage</Link><button type="button" onClick={startNew}>New message</button></div>
+          <div><Link href="/">View homepage</Link><button type="button" disabled={loading || working} onClick={() => void refresh()}>Refresh messages</button><button type="button" disabled={working} onClick={startNew}>New message</button></div>
         </header>
 
         {error && <div className="partnerStudioAlert error" role="alert">{error}</div>}
@@ -337,44 +353,50 @@ export default function PartnerMessagesStudio() {
 
         <section className="partnerStudioWorkspace">
           <form className="partnerStudioPanel partnerMessageForm" onSubmit={saveMessage}>
+            <fieldset className="partnerDraftFields" disabled={working}>
             <div className="partnerStudioPanelHead">
               <div><p>STRUCTURED MESSAGE</p><h2>{editingId ? "Edit placement" : "Create placement"}</h2></div>
               <span>{editingId ? `Version ${form.version}` : "Draft first"}</span>
             </div>
 
             <div className="partnerFieldPair">
-              <label>Internal name<input value={form.internalName} onChange={(event) => setForm({ ...form, internalName: event.target.value })} maxLength={120} required /></label>
-              <label>Partner name<input value={form.partnerName} onChange={(event) => setForm({ ...form, partnerName: event.target.value })} maxLength={100} required /></label>
+              <label>Internal name<input value={form.internalName} onChange={(event) => editForm({ ...form, internalName: event.target.value })} maxLength={120} required /></label>
+              <label>Partner name<input value={form.partnerName} onChange={(event) => editForm({ ...form, partnerName: event.target.value })} maxLength={100} required /></label>
             </div>
             <div className="partnerFieldPair three">
-              <label>Disclosure<select value={form.disclosureLabel} onChange={(event) => setForm({ ...form, disclosureLabel: event.target.value as MessageForm["disclosureLabel"] })}><option value="partner_message">Partner message</option><option value="presented_by">Presented by</option><option value="tngo_house_message">TNGO house message</option></select></label>
-              <label>Placement<select value={form.slotKey} onChange={(event) => setForm({ ...form, slotKey: event.target.value as MessageForm["slotKey"] })}>{Object.entries(slotLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-              <label>Theme<select value={form.presentationTheme} onChange={(event) => setForm({ ...form, presentationTheme: event.target.value as MessageForm["presentationTheme"] })}><option value="signal">Signal</option><option value="field">Field</option><option value="studio">Studio</option></select></label>
+              <label>Disclosure<select value={form.disclosureLabel} onChange={(event) => editForm({ ...form, disclosureLabel: event.target.value as MessageForm["disclosureLabel"] })}><option value="partner_message">Partner message</option><option value="presented_by">Presented by</option><option value="tngo_house_message">TNGO house message</option></select></label>
+              <label>Placement<select value={form.slotKey} onChange={(event) => editForm({ ...form, slotKey: event.target.value as MessageForm["slotKey"] })}>{Object.entries(slotLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+              <label>Theme<select value={form.presentationTheme} onChange={(event) => editForm({ ...form, presentationTheme: event.target.value as MessageForm["presentationTheme"] })}><option value="signal">Signal</option><option value="field">Field</option><option value="studio">Studio</option></select></label>
             </div>
-            <label>Headline<input value={form.headline} onChange={(event) => setForm({ ...form, headline: event.target.value })} maxLength={140} required /></label>
-            <label>Supporting copy<textarea value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} maxLength={320} rows={3} /></label>
+            <label>Headline<input value={form.headline} onChange={(event) => editForm({ ...form, headline: event.target.value })} maxLength={140} required /></label>
+            <label>Supporting copy<textarea value={form.body} onChange={(event) => editForm({ ...form, body: event.target.value })} maxLength={320} rows={3} /></label>
             <div className="partnerFieldPair">
-              <label>CTA text<input value={form.ctaLabel} onChange={(event) => setForm({ ...form, ctaLabel: event.target.value })} maxLength={60} /></label>
-              <label>HTTPS or TNGO path<input value={form.destinationUrl} onChange={(event) => setForm({ ...form, destinationUrl: event.target.value })} placeholder="https://partner.example or /#section" /></label>
+              <label>CTA text<input value={form.ctaLabel} onChange={(event) => editForm({ ...form, ctaLabel: event.target.value })} maxLength={60} /></label>
+              <label>HTTPS or TNGO path<input value={form.destinationUrl} onChange={(event) => editForm({ ...form, destinationUrl: event.target.value })} placeholder="https://partner.example or /#section" /></label>
             </div>
 
             <label className="partnerArtworkDrop">
-              <input type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+              <input type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setPublicationConfirmed(false); }} />
               <b>{file?.name || (form.desktopAssetId ? "Replace owned artwork" : "Add owned banner artwork")}</b>
               <span>PNG · JPEG · WEBP · 8 MiB maximum · stored in private TNGO media storage</span>
             </label>
-            <label>Artwork alternative text<input value={form.altText} onChange={(event) => setForm({ ...form, altText: event.target.value })} maxLength={240} required={Boolean(file || form.desktopAssetId)} /></label>
+            <label>Artwork alternative text<input value={form.altText} onChange={(event) => editForm({ ...form, altText: event.target.value })} maxLength={240} required={Boolean(file || form.desktopAssetId)} /></label>
 
             <div className="partnerFieldPair three">
-              <label>Status<select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as MessageForm["status"] })}><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="active">Active</option><option value="paused">Paused</option><option value="archived">Archived</option></select></label>
-              <label>Order<input type="number" min={0} max={10000} step={1} value={form.position} onChange={(event) => setForm({ ...form, position: Number(event.target.value) })} /></label>
+              <label>Status<select value={form.status} onChange={(event) => editForm({ ...form, status: event.target.value as MessageForm["status"] })}><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="active">Active</option><option value="paused">Paused</option><option value="archived">Archived</option></select></label>
+              <label>Order<input type="number" min={0} max={10000} step={1} value={form.position} onChange={(event) => editForm({ ...form, position: Number(event.target.value) })} /></label>
               <span className="partnerFormRule">Lowest order appears first. Only the first eligible message fills each slot.</span>
             </div>
             <div className="partnerFieldPair">
-              <label>Starts<input type="datetime-local" value={form.startsAt} onChange={(event) => setForm({ ...form, startsAt: event.target.value })} /></label>
-              <label>Ends<input type="datetime-local" value={form.endsAt} onChange={(event) => setForm({ ...form, endsAt: event.target.value })} /></label>
+              <label>Starts<input type="datetime-local" value={form.startsAt} onChange={(event) => editForm({ ...form, startsAt: event.target.value })} /></label>
+              <label>Ends<input type="datetime-local" value={form.endsAt} onChange={(event) => editForm({ ...form, endsAt: event.target.value })} /></label>
             </div>
-            <button className="partnerSave" type="submit" disabled={working}>{working ? "Saving…" : editingId ? "Save audited change" : "Create controlled message"}</button>
+            {(form.status === "active" || form.status === "scheduled") && <label className="partnerPublicationReview">
+              <input type="checkbox" checked={publicationConfirmed} onChange={(event) => setPublicationConfirmed(event.target.checked)} />
+              <span>I have reviewed this exact copy, artwork, destination and disclosure, and confirm the rights to publish it.</span>
+            </label>}
+            <button className="partnerSave" type="submit" disabled={working || ((form.status === "active" || form.status === "scheduled") && !publicationConfirmed)}>{working ? "Saving…" : editingId ? "Save audited change" : "Create controlled message"}</button>
+            </fieldset>
           </form>
 
           <div className="partnerStudioSide">
@@ -403,7 +425,7 @@ export default function PartnerMessagesStudio() {
                   <div className="partnerRegistryNumbers"><span><b>{message.impressions}</b> impressions</span><span><b>{message.clicks}</b> clicks</span></div>
                   <div className="partnerRegistryActions">
                     <button type="button" onClick={() => editMessage(message)} disabled={working}>Edit</button>
-                    {message.status === "active" ? <button type="button" onClick={() => void setLifecycle(message, "paused")} disabled={working}>Pause</button> : <button type="button" onClick={() => void setLifecycle(message, "active")} disabled={working}>Activate</button>}
+                    {message.status === "active" ? <button type="button" onClick={() => void setLifecycle(message, "paused")} disabled={working}>Pause</button> : <button type="button" onClick={() => { editMessage({ ...message, status: "active" }); setNotice("Review this placement and confirm its publication rights before activating it."); }} disabled={working}>Review &amp; activate</button>}
                     <button type="button" onClick={() => void setLifecycle(message, "archived")} disabled={working}>Archive</button>
                     <button className="danger" type="button" onClick={() => void deleteMessage(message)} disabled={working}>Delete</button>
                   </div>

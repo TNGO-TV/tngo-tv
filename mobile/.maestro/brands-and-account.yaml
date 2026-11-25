@@ -1,0 +1,11 @@
+appId: tv.tngo.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tngo-mark
+    timeout: 20000
+- tapOn: Account
+- assertVisible: Account
+- tapOn: Brands
+- assertVisible: Brands

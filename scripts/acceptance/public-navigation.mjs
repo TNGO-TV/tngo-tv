@@ -1,0 +1,36 @@
+const { chromium } = await import(process.env.TNGO_PLAYWRIGHT_MODULE || 'playwright');
+const origin=process.argv[2] || 'https://tngo.tv';
+if(origin!=='https://tngo.tv' && !['localhost','127.0.0.1'].includes(new URL(origin).hostname))throw Error('Use TNGO live or an isolated loopback preview.');
+const output=process.argv[3] || '/tmp/tngo-public-navigation.json';
+import {writeFile} from 'node:fs/promises';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const context=await browser.newContext();
+await context.route('**/*',route=>['GET','HEAD'].includes(route.request().method())?route.continue():route.abort());
+const page=await context.newPage();const results=[];
+try{
+ await page.goto(origin+'/manufacturers/hardy-rifles');
+ await page.getByRole('button',{name:'I am 18 or older'}).click();
+ await page.waitForTimeout(5000);
+ results.push({check:'Hardy hydrated anchor destinations',anchors:await page.evaluate(()=>['meet-the-line-up','how-it-s-made','class-hardy'].map(id=>({id,exists:!!document.getElementById(id)})))});
+ await page.goto(origin+'/academy?subject=precision-rifle');
+ await page.getByRole('dialog').waitFor({state:'hidden'});
+ await page.waitForTimeout(1200);
+ await page.getByRole('searchbox').fill('zzcp2nomatches');
+ await page.getByRole('heading',{name:'No courses match these filters.'}).waitFor();
+ results.push({check:'Academy no-match state',passed:true});
+ await page.getByRole('button',{name:'Show all courses'}).click();
+ await page.getByRole('heading',{name:'COMING SOON',exact:true}).waitFor();
+ results.push({check:'Academy reset restores courses',passed:true});
+ await page.goto(origin+'/watch?channel=cp2-missing');
+ await page.getByText('This channel is unavailable.').waitFor();
+ results.push({check:'Unknown Watch channel has recovery link',passed:await page.getByRole('link',{name:'Choose another film'}).getAttribute('href')==='/watch'});
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'Menu',exact:true}).click();
+ const nav=page.getByRole('navigation',{name:'Primary navigation',exact:true});
+ await nav.getByRole('link',{name:'Academy',exact:true}).click();
+ await page.waitForURL('**/academy');
+ results.push({check:'Mobile menu navigates and closes',passed:await page.getByRole('button',{name:'Menu',exact:true}).getAttribute('aria-expanded')==='false'});
+ await page.goto(origin+'/academy/upcoming/firearms-101#topic-2');
+ results.push({check:'Course topic deep link',passed:await page.locator('#topic-2').count()===1});
+ if(results.some(r=>r.passed===false || r.anchors?.some(a=>!a.exists)))throw Error('One or more navigation assertions failed');
+}catch(e){results.push({error:e.message});process.exitCode=1;}finally{await browser.close();await writeFile(output,JSON.stringify({observedAt:new Date().toISOString(),origin,provenance:'Chromium anonymous navigation; non-GET requests blocked; no playback or provider acceptance claimed',results},null,2)+'\n');console.log(JSON.stringify(results,null,2));}

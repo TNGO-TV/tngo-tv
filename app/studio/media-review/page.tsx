@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicFilmRelease } from "./public-film-release";
+import { UploadReviews } from "./upload-reviews";
+import {CreatorUploadReviews} from "./creator-upload-reviews";
 import "./media-review.css";
 
 type ArtworkOption = {
@@ -455,15 +457,13 @@ export default function MediaReviewPage() {
     <main className="studioShell mediaReviewShell">
       <aside className="studioRail">
         <Link className="studioBrand" href="/" aria-label="Return to TNGO TV">
-          <img src="/tngo-logo.png" alt="TNGO" />
+          <img src="/branding/tngo-white.png" alt="TNGO" />
           <span>STUDIO</span>
         </Link>
         <nav className="studioNav" aria-label="Studio navigation">
           <Link href="/studio">Control room</Link>
-          <Link href="/studio/migration">Cloud migration</Link>
           <Link className="current" href="/studio/media-review" aria-current="page">Media review</Link>
           <Link href="/studio/intake">Media intake</Link>
-          <Link href="/studio/hardy">Hardy Studio</Link>
           <Link href="/studio/partners">Partner messages</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
           <Link href="/studio/channel-access">Channel access</Link>
@@ -484,10 +484,13 @@ export default function MediaReviewPage() {
           </div>
           <div className="studioHeaderActions">
             <Link href="/studio/intake">Media intake</Link>
-            <Link href="/manufacturers">View brand suites</Link>
+            <Link href="/brands">View brand suites</Link>
           </div>
         </header>
 
+        <UploadReviews />
+        <UploadReviews endpoint="/api/studio/flare-upload-reviews" label="Uploaded Flares" />
+        <CreatorUploadReviews/>
         <p className="mediaReviewAssurance">
           Shape how each official film is presented. Drafts never affect viewers. Approval never releases a private film, sends media to another platform or enables syndication.
         </p>

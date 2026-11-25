@@ -1,16 +1,20 @@
 import { CHANNEL_STUDIO_TYPE_SQL } from "../domain/channel-studio";
 import { publicMediaTitle, publicText } from "../domain/public-media-title";
+import { getVerifiedBrandChannel } from "./founding-brand-channels";
+import { isExcludedMarketingVideo } from "../domain/original-video-selection";
 import { getD1 } from "../../db";
 
 export async function publishedFilm(itemId: string, channelId: string | null) {
   const film = await getD1()
     .prepare(`
       SELECT ma.provider_asset_id AS providerAssetId, c.name AS channelName,
-             ocm.title AS sourceTitle, (
+             ma.video_provider AS videoProvider, ma.id AS assetId, c.channel_type AS channelType, c.slug AS channelSlug,
+             ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename,
+             ma.filename AS archiveFilename, ma.sha256 AS archiveSha256, COALESCE(ocm.studio_title, (
                SELECT curated_title FROM official_channel_media_editorial_versions
                WHERE media_id = ocm.id AND status = 'approved'
                ORDER BY version DESC LIMIT 1
-             ) AS curatedTitle
+             )) AS curatedTitle
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
@@ -19,10 +23,10 @@ export async function publishedFilm(itemId: string, channelId: string | null) {
       JOIN official_channel_media_playback playback
        ON playback.media_id = ocm.id
        AND playback.playback_status = 'stream_ready'
-       AND playback.source_kind = 'cloudflare_stream'
+       AND playback.source_kind IN ('cloudflare_stream', 'mux')
       JOIN media_assets ma
        ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
-       AND ma.status = 'ready' AND ma.video_provider = 'cloudflare_stream'
+       AND ma.status = 'ready' AND ma.video_provider = playback.source_kind
        AND ma.stream_access_policy = 'signed_required'
        AND ma.provider_asset_id IS NOT NULL
       JOIN media_uploads upload
@@ -44,8 +48,13 @@ export async function publishedFilm(itemId: string, channelId: string | null) {
       LIMIT 1
     `)
     .bind(itemId, channelId, channelId)
-    .first<{ providerAssetId: string; sourceTitle: string; curatedTitle: string | null; channelName: string }>();
-  if (!film) return null;
-  const title = film.curatedTitle ? publicText(film.curatedTitle, "Official film", 160) : publicMediaTitle(film.sourceTitle);
-  return { providerAssetId: film.providerAssetId, channelName: film.channelName, title };
+    .first<{
+      providerAssetId: string; videoProvider: string; assetId: string; channelType: string; channelSlug: string;
+      id: string; sourcePath: string; sourceFilename: string; archiveFilename: string | null; archiveSha256: string | null;
+      curatedTitle: string | null; channelName: string;
+    }>();
+  if (!film?.providerAssetId || isExcludedMarketingVideo(film)) return null;
+  if ((channelId === null || film.channelType === "manufacturer") && !await getVerifiedBrandChannel(film.channelSlug)) return null;
+  const title = film.curatedTitle ? publicText(film.curatedTitle, "Official film", 160) : publicMediaTitle(film.sourceFilename);
+  return { assetId: film.assetId, videoProvider: film.videoProvider, providerAssetId: film.providerAssetId, channelName: film.channelName, title };
 }

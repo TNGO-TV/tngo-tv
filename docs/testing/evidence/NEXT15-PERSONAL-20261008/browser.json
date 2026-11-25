@@ -1,0 +1,387 @@
+{
+  "scope": "Actual Personal page/form/verification panel, global styles, bundled fonts and policy footer; actual current request/session boundary and service handlers with migrated isolated SQLite. Clerk provider responses and header/Link rendering are injected. Every request is intercepted; only synthetic loopback fixture traffic allowed. No live identities, database, credentials, provider calls or production deployment.",
+  "results": [
+    {
+      "width": 390,
+      "passed": true,
+      "saveReload": true,
+      "privateDefaultNoConsentOrGrants": true,
+      "interestLimit": true,
+      "staleWriteAndReload": true,
+      "failedWriteDraftRecovery": true,
+      "lostReplyRecovery": true,
+      "failedReadRecovery": true,
+      "accountSwitchDraftAndReviewRejected": true,
+      "otherAccountIsolated": true,
+      "explicitVerificationRevocation": true,
+      "revokedSessionWriteRejected": true,
+      "signedOutNoDisclosure": true,
+      "unknownPersonalPublicRoute404": true,
+      "approvedFontsLoaded": true,
+      "noOverflow": true,
+      "requests": [
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 409
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 503
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 409
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 503
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "POST",
+          "status": 409
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 409
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 401
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/viewers/unknown-personal",
+          "method": "GET",
+          "status": 404
+        },
+        {
+          "path": "/viewers/Current%20saved%20name",
+          "method": "GET",
+          "status": 404
+        },
+        {
+          "path": "/viewers/clerk%3Auser_personalA",
+          "method": "GET",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "passed": true,
+      "saveReload": true,
+      "privateDefaultNoConsentOrGrants": true,
+      "interestLimit": true,
+      "staleWriteAndReload": true,
+      "failedWriteDraftRecovery": true,
+      "lostReplyRecovery": true,
+      "failedReadRecovery": true,
+      "accountSwitchDraftAndReviewRejected": true,
+      "otherAccountIsolated": true,
+      "explicitVerificationRevocation": true,
+      "revokedSessionWriteRejected": true,
+      "signedOutNoDisclosure": true,
+      "unknownPersonalPublicRoute404": true,
+      "approvedFontsLoaded": true,
+      "noOverflow": true,
+      "requests": [
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 409
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 503
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 409
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 503
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "POST",
+          "status": 409
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 409
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "PUT",
+          "status": 401
+        },
+        {
+          "path": "/api/account/community-profile",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/api/account/community-verification",
+          "method": "GET",
+          "status": 401
+        },
+        {
+          "path": "/viewers/unknown-personal",
+          "method": "GET",
+          "status": 404
+        },
+        {
+          "path": "/viewers/Current%20saved%20name",
+          "method": "GET",
+          "status": 404
+        },
+        {
+          "path": "/viewers/clerk%3Auser_personalA",
+          "method": "GET",
+          "status": 404
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {readFile} from "node:fs/promises";
+import ts from "typescript";
+import {load,insert} from "./helpers/studios-fixture.mjs";
+import {releasedFixture} from "./helpers/creator-release-fixture.mjs";
+test("a reviewed retained Mux original can pass Creator review and gets Mux-only signed playback",async t=>{
+  const f=await releasedFixture(t);
+  const muxId="MuxAsset123456";
+  f.raw.prepare("UPDATE media_assets SET video_provider='mux',provider_asset_id=? WHERE id='film_asset'").run(muxId);
+  f.raw.exec("UPDATE official_channel_media_playback SET source_kind='mux' WHERE media_id='film'");
+  insert(f.raw,"media_asset_mux_playback",{asset_id:"film_asset",organization_id:"org_tngo",mux_asset_id:muxId,playback_id:"SignedPlayback123",playback_policy:"signed",status:"ready",duration_ms:10000,aspect_ratio:"16:9"});
+  insert(f.raw,"media_asset_video_metadata",{asset_id:"film_asset",organization_id:"org_tngo",provider_asset_id:muxId,width:1920,height:1080,duration_ms:10000,verified_at:new Date().toISOString()});
+  let item=await f.save(f.item,{title:"Reviewed Mux film",synopsis:"Reviewed label"});
+  let response=await f.patch(item,"submit");assert.equal(response.response.status,200,JSON.stringify(response.data));item=response.data.item;
+  response=await f.patch(item,"approve",{reviewNote:"Approved"},{role:"owner"});assert.equal(response.response.status,200,JSON.stringify(response.data));
+  const published=await f.call();assert.equal(published.status,"published");
+  const service=await load("lib/server/public-creator-film.ts",{...f.deps,...f.creators,...f.short,streamPlaybackConfigured:()=>true});
+  const media=await service.getPublicCreatorPlayback("film");assert.equal(media.videoProvider,"mux");
+  let signed=0;
+  const signing={getD1:()=>f.db,issueMuxPlayback:async(_db,assetId)=>{assert.equal(assetId,"film_asset");signed++;return "https://stream.mux.com/SignedPlayback123.m3u8?token=header.payload.signature";},createStreamPlaybackToken:()=>{throw Error("Stream signing is forbidden for a Mux asset");}};
+  const route=await load("app/api/v1/creator-films/[itemId]/playback/route.ts",{...service,...signing});
+  const playback=await route.GET(new Request("https://fixture.test/play"),{params:Promise.resolve({itemId:"film"})});
+  assert.equal(playback.status,200);assert.match((await playback.json()).manifestUrl,/stream\.mux\.com/);assert.equal(signed,1);
+  f.raw.exec("UPDATE media_asset_mux_playback SET status='errored' WHERE asset_id='film_asset'");
+  assert.equal((await route.GET(new Request("https://fixture.test/play"),{params:Promise.resolve({itemId:"film"})})).status,404);
+  assert.equal(signed,1,"a revoked readiness receipt cannot reach signing");
+});
+test("private preview accepts only the explicit signed Mux host and token shape",async()=>{
+  const source=await readFile(new URL("../app/brand-studio/brand-media-private-preview.tsx",import.meta.url),"utf8");
+  const ast=ts.createSourceFile("preview.tsx",source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+  const fn=ast.statements.find(node=>ts.isFunctionDeclaration(node)&&node.name?.text==="safeManifestUrl");
+  const js=ts.transpileModule(fn.getText(ast),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+  const {safeManifestUrl}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
+  assert.ok(safeManifestUrl("https://stream.mux.com/SignedPlayback123.m3u8?token=header.payload.signature"));
+  for(const url of ["https://stream.mux.com/SignedPlayback123.m3u8","https://evil.invalid/SignedPlayback123.m3u8?token=h.p.s","https://stream.mux.com/SignedPlayback123.m3u8?token=h.p.s&other=1","https://user@stream.mux.com/SignedPlayback123.m3u8?token=h.p.s"])assert.equal(safeManifestUrl(url),null);
+});

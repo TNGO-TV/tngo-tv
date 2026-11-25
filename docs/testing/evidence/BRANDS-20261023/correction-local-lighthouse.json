@@ -1,0 +1,67 @@
+[
+  {
+    "screen": "brands",
+    "path": "/brands",
+    "lighthouseVersion": "12.8.2",
+    "fetchTime": "2026-10-23T23:57:26.505Z",
+    "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+    "score": 93,
+    "lcpMs": 2816.0108749999995,
+    "cls": 0,
+    "scriptTransferBytes": 105187,
+    "scriptResourceBytes": 316362,
+    "warnings": []
+  },
+  {
+    "screen": "pof-usa",
+    "path": "/brands/pof-usa",
+    "lighthouseVersion": "12.8.2",
+    "fetchTime": "2026-10-23T23:57:33.480Z",
+    "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+    "score": 93,
+    "lcpMs": 2750.0392500000003,
+    "cls": 0,
+    "scriptTransferBytes": 104677,
+    "scriptResourceBytes": 314758,
+    "warnings": []
+  },
+  {
+    "screen": "hardy-rifles",
+    "path": "/brands/hardy-rifles",
+    "lighthouseVersion": "12.8.2",
+    "fetchTime": "2026-10-23T23:57:40.099Z",
+    "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+    "score": 94,
+    "lcpMs": 2664.967625,
+    "cls": 0,
+    "scriptTransferBytes": 104638,
+    "scriptResourceBytes": 314758,
+    "warnings": []
+  },
+  {
+    "screen": "archon-firearms",
+    "path": "/brands/archon-firearms",
+    "lighthouseVersion": "12.8.2",
+    "fetchTime": "2026-10-23T23:57:46.600Z",
+    "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+    "score": 93,
+    "lcpMs": 2753.24955,
+    "cls": 0,
+    "scriptTransferBytes": 104658,
+    "scriptResourceBytes": 314758,
+    "warnings": []
+  },
+  {
+    "screen": "grayboe",
+    "path": "/brands/grayboe-rifle-stocks",
+    "lighthouseVersion": "12.8.2",
+    "fetchTime": "2026-10-23T23:57:53.028Z",
+    "scope": "Cold first visit, including existing age gate; local built Worker; mobile simulated 4G; repository logos; no published media",
+    "score": 93,
+    "lcpMs": 2739.251999999998,
+    "cls": 0,
+    "scriptTransferBytes": 104682,
+    "scriptResourceBytes": 314758,
+    "warnings": []
+  }
+]

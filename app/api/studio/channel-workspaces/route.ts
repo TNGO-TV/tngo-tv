@@ -76,6 +76,10 @@ export async function POST(request: Request) {
     return inputError("CHANNEL_WORKSPACE_JSON_INVALID", "Send valid channel details.");
   }
 
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return inputError("CHANNEL_WORKSPACE_JSON_INVALID", "Send channel details as a JSON object.");
+  }
+
   const name = typeof payload.name === "string" ? payload.name.trim().replace(/\s+/g, " ") : "";
   const slug = normalizeSlug(payload.slug || name);
   const description = typeof payload.description === "string" ? payload.description.trim() : "";
@@ -91,7 +95,7 @@ export async function POST(request: Request) {
     return inputError("CHANNEL_DESCRIPTION_INVALID", "Keep the channel description under 600 characters.");
   }
   if (!channelTypes.has(channelType)) {
-    return inputError("CHANNEL_TYPE_INVALID", "Choose Brand, Creator, Range or Instructor.");
+    return inputError("CHANNEL_TYPE_INVALID", "Choose Brand, Creator, Range, Instructor or Business.");
   }
 
   const db = getD1();

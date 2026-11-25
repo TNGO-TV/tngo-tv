@@ -1,0 +1,68 @@
+/* One public brand layout. Frame ratios are shared with the setup guide. */
+.officialChannelPage { background: var(--page); color: var(--text); }
+.brandChannelMasthead { background: var(--panel); border-bottom: 1px solid var(--border); }
+.brandChannelArtwork { background: var(--deep); }
+.brandChannelIdentity { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px var(--page-gutter); }
+.brandChannelLogo { grid-row: 1 / 3; display: flex; align-items: center; width: 160px; height: 72px; padding: 12px; border-radius: 4px; }
+.brandChannelLogo--light { background: var(--text); }
+.brandChannelLogo--dark { background: var(--deep); border: 1px solid var(--border); }
+.brandChannelLogo img { width: 100%; height: 100%; object-fit: contain; }
+/* Brand page (brand-page.tsx): no photos or videos, so the hero and logo keep their frames as plain surfaces. */
+.brandChannelArtwork[data-empty="true"] { background: var(--raised); }
+.brandChannelLogo--empty { background: var(--raised); border: 1px solid var(--border); }
+.brandPageRows { padding: 48px var(--page-gutter) 72px; }
+.brandChannelName { display: flex; align-items: center; gap: 12px; min-width: 0; }
+body .officialChannelPage.officialChannelPage h1.brandChannelTitle { font-size: clamp(28px, 2.8vw, 40px); margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.brandVerifiedBullet { flex: 0 0 12px; }
+.brandChannelLinks { grid-column: 2; min-width: 0; }
+.brandWebsite { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--muted); font-size: 14px; text-decoration: none; overflow-wrap: anywhere; }
+.brandWebsite:hover { color: var(--text); text-decoration: underline; }
+.brandChannelActions { display: flex; flex-wrap: wrap; gap: 12px; padding: 20px var(--page-gutter); background: var(--panel); }
+.brandChannelActions a { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; min-width: 118px; border: 1px solid var(--border); border-radius: 4px; padding: 10px 22px; color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; text-align: center; }
+.brandChannelActions a:first-child { background: var(--accent); border-color: var(--accent); color: var(--deep); }
+.brandChannelActions a:hover { border-color: var(--accent); }
+.brandChannelActions a:not(:first-child):hover { background: var(--raised); }
+.officialChannelPage :is(a, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.officialChannelPage .officialLibrary { padding: 40px var(--page-gutter); background: var(--page); }
+.officialChannelPage .officialFilmSection { margin-bottom: 36px; padding-bottom: 28px; border-color: var(--border); }
+.officialChannelPage .officialVideoGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.officialChannelPage .officialVideoGrid > article { min-width: 0; border-radius: 4px; background: var(--panel); }
+.officialChannelPage .officialMediaVisual { aspect-ratio: 16 / 9; border-radius: 4px 4px 0 0; }
+.officialChannelPage .officialMediaVisual img { object-fit: contain; }
+.officialChannelPage .officialMediaBody { padding: 18px; }
+.officialChannelPage .officialLibrary .officialPlayCue i { background: var(--accent); color: var(--deep); }
+.officialChannelPage .officialPlaybackState, .officialChannelPage .officialVideoCategory { display: none; }
+.officialChannelPage .officialLibraryArchiveLink { padding: 0; border: 0; background: none; margin: 0 0 32px; }
+.officialChannelPage .officialLibraryArchiveLink a { background: none; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 12px 20px; font-size: 14px; white-space: normal; }
+body .officialChannelPage .officialEditorialSeparation { padding: 32px var(--page-gutter); background: var(--panel); border-color: var(--border); }
+body .officialChannelPage.officialChannelPage .officialEditorialSeparation h2 { font-size: 30px; margin: 0 0 16px; }
+body .officialChannelPage .officialEditorialSeparation p { font-size: 15px; color: var(--muted); line-height: 1.75; max-width: 80ch; }
+.brandUpdates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 24px var(--page-gutter); }
+.brandUpdates > a { display: block; min-width: 0; padding: 24px; border: 1px solid var(--border); border-radius: 4px; color: var(--text); text-decoration: none; background: var(--panel); }
+.brandUpdates > a:hover { border-color: var(--accent); }
+.brandUpdates p { font-size: 15px; color: var(--muted); }
+.brandUpdates b { font-size: 14px; }
+.brandContactDetails { align-self: start; }
+.brandContactDetails summary { cursor: pointer; padding: 14px 20px; border: 1px solid var(--border); border-radius: 4px; font-weight: 600; font-size: 15px; }
+.brandContactDetails .brandContactForm { margin-top: 20px; }
+.officialChannelPage .brandContact { padding: 36px var(--page-gutter); }
+.officialChannelPage .brandContactForm label > span,
+.officialChannelPage .brandContactForm button,
+.officialChannelPage .brandContactIntro > a { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.officialChannelPage .brandContactForm :is(input, select, textarea) { font-size: 16px; }
+.officialChannelPage .brandContactForm small { font-size: 12px; }
+
+@media (max-width: 900px) {
+  .officialChannelPage .officialVideoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .brandChannelIdentity { grid-template-columns: 96px minmax(0, 1fr); gap: 12px 16px; padding: 20px var(--page-gutter); }
+  .brandChannelLogo { grid-row: auto; width: 96px; height: 60px; padding: 8px; }
+  .brandChannelLinks { grid-column: 1 / -1; }
+  body .officialChannelPage.officialChannelPage h1.brandChannelTitle { font-size: 28px; }
+  .brandChannelActions { display: grid; grid-template-columns: 1fr 1fr; padding: 0 var(--page-gutter) 24px; gap: 10px; }
+  .brandChannelActions a { min-width: 0; padding: 12px; }
+  .officialChannelPage .officialLibrary { padding: 28px var(--page-gutter); }
+  .officialChannelPage .officialVideoGrid, .brandUpdates { grid-template-columns: minmax(0, 1fr); }
+}

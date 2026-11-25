@@ -1,0 +1,22 @@
+{
+  "route": "/shop/[product]",
+  "cloudVerify": {
+    "tests": 1755,
+    "pass": 1755,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "finalFrontendChecks": "passed",
+  "browser": "compiled Worker and migrated local D1; unchanged assertions",
+  "widths": [
+    390,
+    1440,
+    1920
+  ],
+  "pageErrors": 0,
+  "signedOutAccountRequests": 0,
+  "liveStripeJourney": false,
+  "builderDeployed": false
+}
