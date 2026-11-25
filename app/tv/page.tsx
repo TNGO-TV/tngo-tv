@@ -1,9 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import QRCode from "qrcode";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
-import "../watch/frame.css";
+import { FigmaLayoutView, type LayoutNode, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import { bindDevices } from "../figma-layouts/bind";
+import { bindFooter } from "../figma-layouts/footer";
+import layouts from "../figma-layouts/data/tv.json";
+
+const frames = layouts as unknown as RouteLayouts;
 
 type Activation = {
   deviceCode: string;
@@ -60,10 +64,8 @@ function wait(milliseconds: number, signal: AbortSignal) {
   });
 }
 
-function label(value: string) {
-  if (value === "manufacturer_published") return "official brand channel";
-  return value.replaceAll("_", " ");
-}
+/** Focusable frame controls (film tiles and Connect television) for remote arrow keys. */
+const CARD = ".figmaBoundButton, .figmaExact a[data-figma-node]";
 
 function duration(value: number) {
   const minutes = Math.floor(value / 60);
@@ -74,7 +76,6 @@ function duration(value: number) {
 export default function TelevisionPage() {
   const tokenRef = useRef("");
   const startedRef = useRef(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const lastProgressRef = useRef(0);
   const [phase, setPhase] = useState<"starting" | "waiting" | "ready" | "error" | "expired">("starting");
   const [activation, setActivation] = useState<Activation | null>(null);
@@ -103,7 +104,7 @@ export default function TelevisionPage() {
     setPhase("ready");
     setMessage("Television approved. Private catalogue loaded.");
     window.setTimeout(() => {
-      document.querySelector<HTMLElement>("[data-tv-card]")?.focus();
+      document.querySelector<HTMLElement>(CARD)?.focus();
     }, 80);
   };
 
@@ -123,7 +124,7 @@ export default function TelevisionPage() {
         body: JSON.stringify({
           deviceId,
           platform: "web_tv",
-          deviceName: "TNGO Living-room Test",
+          deviceName: "TNGO television",
           deviceTokenHash: await sha256(bearer),
         }),
         signal: controller.signal,
@@ -200,7 +201,7 @@ export default function TelevisionPage() {
   };
 
   const sendProgress = async (completed = false) => {
-    const video = videoRef.current;
+    const video = document.querySelector<HTMLVideoElement>(".tvStage video");
     if (!video || !nowPlaying) return;
     const positionSeconds = completed ? video.duration || video.currentTime : video.currentTime;
     if (!completed && Math.abs(positionSeconds - lastProgressRef.current) < 4) return;
@@ -238,8 +239,8 @@ export default function TelevisionPage() {
     }
     if (!event.key.startsWith("Arrow")) return;
     const current = document.activeElement as HTMLElement | null;
-    if (!current?.matches("[data-tv-card]")) return;
-    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-tv-card]"));
+    if (!current?.matches(CARD)) return;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(CARD));
     const currentRect = current.getBoundingClientRect();
     const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
     const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
@@ -263,118 +264,45 @@ export default function TelevisionPage() {
     }
   };
 
-  const frameLinks = [
-    ["/watch", "Watch"],
-    ["/academy", "Academy"],
-    ["/news", "News"],
-  ] as const;
+  const items = catalog?.rails.flatMap(rail => rail.items) ?? [];
+  // The bindings only build event handlers; the credential and progress refs are read when a handler runs.
+  // eslint-disable-next-line react-hooks/refs
+  const bindings = bindDevices(frames, (tree, set) => {
+    const connect = tree.section("Connect your television");
+    if (connect) {
+      set(tree.children(connect).find((node: LayoutNode) => node.text?.startsWith("QR code")), { grow: true, element: <div className="tvPairing">
+        {phase === "waiting" && activation ? <>
+          <img src={activation.qrDataUrl} alt="QR code to approve this television" width={180} height={180} />
+          <p><strong>{activation.userCode}</strong> · {activation.verificationUri.replace(/^https?:\/\//, "")}</p>
+        </> : null}
+        <p role="status" aria-live="polite">{message}</p>
+      </div> });
+      const button = tree.find(connect, "Button")[0];
+      if (phase === "waiting" && activation) set(button, { href: activation.verificationUriComplete, label: "Connect television: open the approval page" });
+      else if (phase === "expired" || phase === "error") set(button, { onClick: () => window.location.reload(), label: "Connect television: create a new code" });
+      else if (phase === "ready") set(button, { onClick: () => document.querySelector<HTMLElement>(CARD)?.focus(), label: "Connect television: choose a film" });
+      else set(button, { disabled: true, onClick: () => undefined, label: "Connect television" });
+    }
+    const stage = tree.section("Now playing");
+    const slot = stage && tree.children(stage).find((node: LayoutNode) => node.text === null);
+    if (slot && nowPlaying) set(slot, { element: <div className="tvStage">
+      <video src={nowPlaying.session.manifestUrl} controls autoPlay playsInline aria-label={`Playing ${nowPlaying.item.title}`}
+        onLoadedMetadata={(event) => { if (nowPlaying.item.resumePositionSeconds > 0) event.currentTarget.currentTime = nowPlaying.item.resumePositionSeconds; }}
+        onTimeUpdate={() => void sendProgress(false)} onPause={() => void sendProgress(false)} onEnded={() => void sendProgress(true)}>
+        {nowPlaying.session.captions.map((caption) => <track key={caption.url} kind="captions" src={caption.url} srcLang={caption.language} label={caption.label} default />)}
+      </video>
+      <button type="button" className="tvBack" onClick={() => void closePlayer()} autoFocus>Back to films</button>
+    </div> });
+    const films = tree.section("Films");
+    if (films) tree.find(films, "Tile").forEach((tile: LayoutNode, index) => {
+      const item = items[index];
+      if (!item) return;
+      set(tile, { onClick: () => void play(item), label: `Play ${item.title}` });
+      set(tree.textNamed(tile, "Title"), { text: item.title });
+      set(tree.textNamed(tile, "Meta"), { text: `${item.channelName} · ${duration(item.durationSeconds)}` });
+    });
+    bindFooter(tree, set);
+  });
 
-  return (
-    <main className="tvShell framePage" onKeyDownCapture={handleKeys}>
-      <header className="frameHeader">
-        <Link href="/" className="tvBrand" aria-label="TNGO TV home">
-          <img className="frameWordmark" src="/branding/tngo-white.png" alt="TNGO" />
-          <img className="frameMark" src="/branding/tngo-icon.png" alt="" />
-        </Link>
-        <details className="frameMenu">
-          <summary>Menu</summary>
-          <nav className="frameNav" aria-label="Primary">
-            {frameLinks.map(([href, name]) => <Link key={href} href={href}>{name}</Link>)}
-          </nav>
-        </details>
-        <nav className="frameNav" aria-label="Primary">
-          {frameLinks.map(([href, name]) => <Link key={href} href={href}>{name}</Link>)}
-        </nav>
-      </header>
-      <div className="frameAccent" aria-hidden="true" />
-      <div className="frameBody">
-        <p className="frameKicker">TNGO ON TELEVISION</p>
-        <h1>Scan. Approve. Watch.</h1>
-        <p className="frameLead">Built for shooters.</p>
-        <div className="frameNote">
-          <i aria-hidden="true" />
-          <p>{activation ? activation.userCode : "Pairing code appears here."}</p>
-        </div>
-        <p className="frameStatus" role="status" aria-live="polite">{message}</p>
-        {phase === "waiting" && activation && (
-          <div className="framePair">
-            <img src={activation.qrDataUrl} alt="QR code to approve this television" />
-            <a href={activation.verificationUriComplete} target="_blank" rel="noreferrer">Open approval page</a>
-            <small>{activation.verificationUri.replace(/^https?:\/\//, "")}. The device credential stays in this television&apos;s memory and is never shown in the QR code.</small>
-          </div>
-        )}
-        {(phase === "expired" || phase === "error") && <p><button type="button" className="playerBack" onClick={() => window.location.reload()}>Create a new code</button></p>}
-
-        {nowPlaying ? (
-          <section className="frameFilms" aria-label={`Playing ${nowPlaying.item.title}`}>
-            <button className="playerBack" type="button" onClick={() => void closePlayer()} autoFocus>Back to browse</button>
-            <h2>Now playing</h2>
-            <div className="frameStage">
-              <video
-                ref={videoRef}
-                src={nowPlaying.session.manifestUrl}
-                controls
-                autoPlay
-                playsInline
-                onLoadedMetadata={(event) => {
-                  if (nowPlaying.item.resumePositionSeconds > 0) {
-                    event.currentTarget.currentTime = nowPlaying.item.resumePositionSeconds;
-                  }
-                }}
-                onTimeUpdate={() => void sendProgress(false)}
-                onPause={() => void sendProgress(false)}
-                onEnded={() => void sendProgress(true)}
-              >
-                {nowPlaying.session.captions.map((caption) => (
-                  <track
-                    key={caption.url}
-                    kind="captions"
-                    src={caption.url}
-                    srcLang={caption.language}
-                    label={caption.label}
-                    default
-                  />
-                ))}
-              </video>
-            </div>
-            <p className="frameMeta">{label(nowPlaying.item.classification)} · {nowPlaying.item.title}</p>
-            <p className="frameDisclosure">{nowPlaying.item.disclosure}</p>
-          </section>
-        ) : (
-          <section className="frameFilms">
-            <h2>Now playing</h2>
-            <p className="frameLead">{phase === "ready" ? "Choose a published film." : "A published film plays after this television is approved."}</p>
-            {phase === "ready" && catalog && catalog.rails.length > 0 ? catalog.rails.map((rail) => (
-              <div key={rail.id}>
-                <h2>{rail.title}</h2>
-                <div className="frameCards">
-                  {rail.items.map((item) => (
-                    <button data-tv-card type="button" className="frameCard tvCard" key={`${rail.id}-${item.id}`} onClick={() => void play(item)}>
-                      <span className="frameArtwork"><img className="cardMark" src="/branding/tngo-icon.png" alt="" /><span className="cardArtLabel">{label(item.classification)}</span></span>
-                      <strong>{item.title}</strong>
-                      <small>{item.channelName} · {duration(item.durationSeconds)}</small>
-                      {item.resumePositionSeconds > 0 && !item.completed && (
-                        <span className="progressBar" aria-hidden="true"><i style={{ width: `${Math.min(100, item.resumePositionSeconds / Math.max(1, item.durationSeconds) * 100)}%` }} /></span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )) : phase === "ready" && catalog ? (
-              <p className="frameLead">No playable title yet. New TNGO programmes will appear here as they become available.</p>
-            ) : (
-              <div className="frameStage" aria-hidden="true">
-                <img src="/branding/frame-play.svg" alt="" />
-                <p>Published film · 16:9</p>
-              </div>
-            )}
-          </section>
-        )}
-      </div>
-      <footer className="frameFoot">
-        <p>Built for Freedom. Built for Independence. Built for Shooters.</p>
-        <p>© 2026 TNGO TV · 18+</p>
-      </footer>
-    </main>
-  );
+  return <div onKeyDownCapture={handleKeys}><FigmaLayoutView layouts={frames} bindings={bindings} /></div>;
 }

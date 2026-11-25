@@ -801,7 +801,7 @@ export default function MediaIntakePage() {
           <Link href="/studio/media-review">Media review</Link>
           <Link className="current" href="/studio/intake">Media intake</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link href="/tv">Living-room test</Link>
+          <Link href="/tv">Television</Link>
         </nav>
         <div className="intakeRailNote">
           <b>OWNER-ASSISTED INTAKE</b>

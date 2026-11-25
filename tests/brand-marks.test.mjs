@@ -17,8 +17,8 @@ test("small spaces use the G mark and wide headers keep the wordmark", async () 
   assert.match(broadcast, /max-width:900px\)\{\s*\.siteHeader \.siteBrand\{width:40px/);
   assert.match(broadcast, /\.siteBrandWordmark\{display:none\}/);
   assert.match(broadcast, /\.siteBrandMark\{display:block/);
-  assert.match(tv, /className="tvBrand"[\s\S]*src="\/branding\/tngo-white\.png"/);
-  assert.match(tv, /className="cardMark" src="\/branding\/tngo-icon\.png"/);
+  // /tv draws its approved frame (360:2356 family), whose header carries the wordmark.
+  assert.match(tv, /figma-layouts\/data\/tv\.json/);
   assert.match(footer, /className="edWordmark"[\s\S]*src="\/branding\/tngo-white\.png"/);
   assert.match(partner, /className="partnerHouseMark" src="\/branding\/tngo-icon\.png"/);
 });
