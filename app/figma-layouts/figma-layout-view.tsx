@@ -223,7 +223,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
           return <div className="figmaBoundMeter" role="progressbar" aria-label={binding.meter.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}
             style={{ width: `${value}%`, background: fill ? paint(layout.styles[fill.style]?.fills[0]) : undefined, borderRadius: fill ? layout.styles[fill.style]?.cornerRadius : undefined }} />;
         })() : null}
-        {binding.element ? <div className="figmaBoundElement">{binding.element}</div> : null}
+        {binding.element ? <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>{binding.element}</div> : null}
         {binding.list ? (() => {
           const rows = (children.get(node.id) ?? []).filter(child => child.visible && child.box);
           const direction = binding.listLayout?.direction ?? "column";

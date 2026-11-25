@@ -37,7 +37,7 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
     const rows: Array<[string, Array<{ href: string; image: string; title: string; label?: string }>]> = [
       ["Films row", data.films.map(item => ({ href: item.href, image: item.image, title: item.title, label: item.label }))],
       ["Stories row", data.stories.map(item => ({ href: item.href, image: item.image, title: item.title, label: item.label }))],
-      ["Flares row", data.flares.map(item => ({ href: item.href, image: item.imagePath, title: item.body || item.alt }))],
+      ["Flares row", data.flares.map(item => ({ href: item.href, image: item.imagePath, title: item.body || item.alt, label: data.name }))],
     ];
     for (const [name, items] of rows) {
       const row = tree.section(name);
