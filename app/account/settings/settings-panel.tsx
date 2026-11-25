@@ -12,7 +12,8 @@ const notificationLabels=[['follow','Follows'],['comment','Comments'],['reply','
 function Choices({label,value,options,onChange,disabled=false}:{label:string;value:string;options:readonly (readonly [string,string])[];onChange?:(value:string)=>void;disabled?:boolean}){
  return <fieldset className="settingsChoice" disabled={disabled}><legend>{label}</legend><div>{options.map(([key,text])=><button data-tv-focus="" type="button" aria-pressed={value===key} key={key} onClick={()=>onChange?.(key)}>{text}</button>)}</div></fieldset>;
 }
-export function SettingsPanel(){
+/** Account settings state and actions (preferences, profile bio, blocks, deletion). */
+export function useAccountSettings(){
  const {user,isLoaded,isSignedIn}=useUser(),{openUserProfile,signOut}=useClerk();
  const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[notice,setNotice]=useState<{userId:string;text:string}|null>(null),[operation,setOperation]=useState<Operation|null>(null),[confirmation,setConfirmation]=useState<{userId:string;value:string}|null>(null),[showBlocks,setShowBlocks]=useState(false),[refresh,setRefresh]=useState(0);
  const deletionDialog=useRef<HTMLDialogElement>(null),userId=user?.id??'',current=snapshot?.userId===userId?snapshot:null,data=current?.preferences??null,busy=operation?.userId===userId,confirm=confirmation?.userId===userId?confirmation.value:'';
@@ -36,8 +37,8 @@ export function SettingsPanel(){
  function begin(){const token={userId,id:crypto.randomUUID()};setOperation(token);setNotice(null);return token;}
  function finish(token:Operation){setOperation(value=>value===token?null:value);}
  function headers(){return {'content-type':'application/json','x-tngo-account-scope':data?.scope??''};}
- async function save(event:FormEvent){
-  event.preventDefault();if(!current||!data||busy)return;const token=begin();
+ async function save(event?:FormEvent){
+  event?.preventDefault();if(!current||!data||busy)return;const token=begin();
   try{
    const response=await fetch('/api/account/preferences',{method:'PATCH',headers:headers(),body:JSON.stringify(data)});if(!response.ok)throw Error(response.status===409?'Reload your account.':'Settings unavailable.');
    let profile=current.profile;
@@ -57,23 +58,31 @@ export function SettingsPanel(){
   const response=await fetch('/api/account/delete',{method:'POST',headers:headers(),body:JSON.stringify({confirm})});if(!response.ok)throw Error(response.status===409?'Reload your account.':'Account deletion unavailable.');const result=await response.json() as {deleted?:boolean};
   if(result.deleted){try{await signOut({redirectUrl:'/'});}catch{window.location.assign('/');}}else setNotice({userId:token.userId,text:'Account disabled. Deletion pending.'});
  }catch(error){setNotice({userId:token.userId,text:error instanceof Error?error.message:'Account deletion unavailable.'});}finally{finish(token);}}
- if(!isLoaded)return <p role="status">Loading settings…</p>;
- if(!isSignedIn)return <a href="/sign-in?return_to=%2Faccount%2Fsettings">Sign in</a>;
- return <>
-  <form className="accountSettingsForm" onSubmit={save}>
-   <fieldset className="settingsColumns" disabled={busy}>
+ function cancel(){setSnapshot(value=>value?.userId===userId?{...value,preferences:value.saved,bio:value.savedBio}:value);}
+ function signOutNow(){void signOut({redirectUrl:'/sign-in'}).catch(()=>setNotice({userId,text:'Sign out unavailable.'}));}
+ function setBio(bio:string){setSnapshot(value=>value?.userId===userId?{...value,bio}:value);}
+ function openDeletion(){setConfirmation({userId,value:''});deletionDialog.current?.showModal();}
+ return {user,isLoaded,isSignedIn,userId,current,data,busy,confirm,notice:notice?.userId===userId?notice.text:'',showBlocks,setShowBlocks,deletionDialog,setConfirmation,
+  preferences,manageProfile,save,unblock,remove,cancel,signOutNow,setBio,openDeletion,retry:()=>setRefresh(value=>value+1)};
+}
+export type AccountSettings=ReturnType<typeof useAccountSettings>;
+
+/** The settings the approved frame has no layer for: profile, two-step sign-in, privacy detail,
+ * each notification, blocked accounts, data download and account deletion. */
+export function SettingsExtras({settings}:{settings:AccountSettings}){
+ const {user,current,data,busy,confirm,notice,showBlocks,setShowBlocks,deletionDialog,setConfirmation,userId,preferences,manageProfile,unblock,remove,setBio,openDeletion}=settings;
+ if(!user)return null;
+ return <div className="settingsExtras">
+  <fieldset className="settingsColumns" disabled={busy}>
     <section className="settingsSection ph-mask" aria-labelledby="settings-account"><h2 id="settings-account">Account</h2>
      <div className="settingsIdentity"><span className="invitationIcon" style={{maskImage:'url(/branding/foundations/account.png)'}} aria-hidden="true"/><div><strong>{user.fullName??user.username??'TNGO member'}</strong><span>{user.primaryEmailAddress?.emailAddress}</span></div></div>
-     <button data-tv-focus="" type="button" className="settingsSecondary" onClick={manageProfile}>Upload photo</button>
-     {(['Name','Username','Email'] as const).map(label=><label className="settingsField" key={label}>{label}<button data-tv-focus="" className="settingsProviderField" type="button" onClick={manageProfile}>{label==='Name'?user.fullName??label:label==='Username'?user.username??label:user.primaryEmailAddress?.emailAddress??label}</button></label>)}
-     <label className="settingsField">Bio<textarea data-tv-focus="" rows={2} maxLength={500} value={current?.bio??''} disabled={!current?.socialAvailable} onChange={event=>setSnapshot(value=>value?.userId===userId?{...value,bio:event.target.value}:value)}/></label>
-     <button data-tv-focus="" type="button" className="settingsSecondary" onClick={manageProfile}>Change password</button>
+     <button data-tv-focus="" type="button" className="settingsSecondary" onClick={manageProfile}>Name, username and photo</button>
+     <label className="settingsField">Bio<textarea data-tv-focus="" rows={2} maxLength={500} value={current?.bio??''} disabled={!current?.socialAvailable} onChange={event=>setBio(event.target.value)}/></label>
      <h3>Two-step sign-in</h3><label className="settingsField">Authenticator<input readOnly value={user.totpEnabled?'Enabled':'Not enabled'}/></label>
      <button data-tv-focus="" type="button" className="settingsSecondary" onClick={manageProfile}>{user.totpEnabled?'Manage two-step sign-in':'Enable two-step sign-in'}</button>
-     <button data-tv-focus="" type="button" className="settingsOutline" disabled={!data} onClick={()=>{setConfirmation({userId,value:''});deletionDialog.current?.showModal();}}>Delete account</button>
+     <button data-tv-focus="" type="button" className="settingsOutline" disabled={!data} onClick={openDeletion}>Delete account</button>
     </section>
     <section className="settingsSection" aria-labelledby="settings-privacy"><h2 id="settings-privacy">Privacy</h2>
-     <Choices label="Profile" value={data?.privacy??''} options={[["public","Public"],["private","Private"]]} disabled={!data} onChange={privacy=>preferences(value=>({...value,privacy}))}/>{data?.privacy==='followers'&&<span>Followers</span>}
      <Choices label="Comments" value={data?.comments??''} options={[["everyone","Everyone"],["followers","Followers"]]} disabled={!data} onChange={comments=>preferences(value=>({...value,comments}))}/>
      <Choices label="Messages" value="everyone" options={[["everyone","Everyone"],["following","Following"]]} disabled/>
      <button data-tv-focus="" type="button" className="settingsSecondary" disabled={!data} aria-expanded={showBlocks} onClick={()=>setShowBlocks(value=>!value)}>Blocked accounts</button>
@@ -81,14 +90,10 @@ export function SettingsPanel(){
      <a data-tv-focus="" className="settingsSecondary" href="/api/account/export">Download data</a>
     </section>
     <section className="settingsSection" aria-labelledby="settings-notifications"><h2 id="settings-notifications">Notifications</h2>
-     {notificationLabels.map(([key,label])=><Choices key={key} label={label} value={data?String(data.notifications[key]===true):''} options={[["true","On"],["false","Off"]]} disabled={!data} onChange={enabled=>preferences(value=>({...value,notifications:{...value.notifications,[key]:enabled==='true'}}))}/>)}
+     {notificationLabels.filter(([key])=>key!=='email').map(([key,label])=><Choices key={key} label={label} value={data?String(data.notifications[key]===true):''} options={[["true","On"],["false","Off"]]} disabled={!data} onChange={enabled=>preferences(value=>({...value,notifications:{...value.notifications,[key]:enabled==='true'}}))}/>)}
      <Choices label="Messages" value="true" options={[["true","On"],["false","Off"]]} disabled/>
     </section>
-   </fieldset>
-   {notice?.userId===userId&&<p role="status">{notice.text}</p>}
-   {!data&&<button type="button" className="settingsSecondary" onClick={()=>setRefresh(value=>value+1)}>Retry</button>}
-   <div className="settingsActions"><button data-tv-focus="" type="button" className="settingsSecondary" disabled={!current||busy} onClick={()=>setSnapshot(value=>value?.userId===userId?{...value,preferences:value.saved,bio:value.savedBio}:value)}>Cancel</button><button data-tv-focus="" disabled={!data||busy}>Save changes</button><button data-tv-focus="" type="button" className="settingsOutline" onClick={()=>void signOut({redirectUrl:'/sign-in'}).catch(()=>setNotice({userId,text:'Sign out unavailable.'}))}>Sign out</button></div>
-  </form>
-  <dialog ref={deletionDialog} className="settingsDelete" aria-labelledby="delete-account-heading"><form onSubmit={remove}><h2 id="delete-account-heading">Delete account</h2><label className="settingsField">Type DELETE<input data-tv-focus="" autoComplete="off" value={confirm} onChange={event=>setConfirmation({userId,value:event.target.value})} maxLength={6}/></label><div className="settingsActions"><button data-tv-focus="" disabled={busy||confirm!=='DELETE'||!data}>Delete account</button><button data-tv-focus="" type="button" onClick={()=>deletionDialog.current?.close()}>Cancel</button></div>{notice?.userId===userId&&<p role="status">{notice.text}</p>}</form></dialog>
- </>;
+  </fieldset>
+  <dialog ref={deletionDialog} className="settingsDelete" aria-labelledby="delete-account-heading"><form onSubmit={remove}><h2 id="delete-account-heading">Delete account</h2><label className="settingsField">Type DELETE<input data-tv-focus="" autoComplete="off" value={confirm} onChange={event=>setConfirmation({userId,value:event.target.value})} maxLength={6}/></label><div className="settingsActions"><button data-tv-focus="" disabled={busy||confirm!=='DELETE'||!data}>Delete account</button><button data-tv-focus="" type="button" onClick={()=>deletionDialog.current?.close()}>Cancel</button></div>{notice&&<p role="status">{notice}</p>}</form></dialog>
+ </div>;
 }
