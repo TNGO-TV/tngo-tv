@@ -3,10 +3,11 @@ import html
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, expect, sync_playwright
 
 HOST = "https://localhost:14430"
 STORE = "https://store.example"
@@ -71,9 +72,15 @@ def exercise(browser, address, directory, width):
         gate = frame.get_by_role("button", name="I am 18 or older")
         # Each page may restore the age confirmation from partitioned session storage.
         button = frame.get_by_role("button", name="Play Official film")
-        gate.or_(button).first.wait_for()
-        if gate.is_visible():
-            gate.click()
+        # The server renders the gate; hydration may then restore an earlier confirmation and remove it.
+        deadline = time.monotonic() + 15
+        while not button.is_visible():
+            if time.monotonic() > deadline:
+                raise AssertionError("neither the age gate nor the player became usable")
+            try:
+                gate.click(timeout=1000)
+            except PlaywrightTimeoutError:
+                pass
         expect(button).to_be_enabled(timeout=15000)
         button.focus()
         button.press("Enter")
