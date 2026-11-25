@@ -30,6 +30,6 @@ Provision shopping for a store's confirmed merchandise catalog consistent with T
 
 From the repository root, run `node scripts/cloud-verify.mjs`, then `python tests/embed/browser_proof.py`. The browser proof uses Python Playwright, Chromium and FFmpeg. It runs the production Worker with local Miniflare, repository D1 migrations, two channel fixtures, a fake Stream service and a fake Zin.Zan API. All media segments come from the repository's system-test clip.
 
-## Founder wording
+## Player wording
 
-The cart action uses an icon with an accessible product-specific name. A visible cart label would need approved copy. Denied embeds have an empty response. A client-facing explanation for refusal would also need approved copy.
+The product dialog shows “Cart” for the store cart action. A refused embed shows “This video isn't available here.” for a wrong site, wrong key, private video, or another channel's video.

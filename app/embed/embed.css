@@ -18,7 +18,7 @@
 .embedProduct button { justify-self: end; }
 .embedProduct img { object-fit: contain; }
 .embedProduct a { color: inherit; }
-.embedCart { display: inline-grid; place-items: center; justify-self: start; }
+.embedCart { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
 .tngoEmbed :focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
 @media (max-width: 650px) {
   .tngoEmbed .homePlayerControls { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px; padding: 8px; }

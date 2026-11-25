@@ -31,11 +31,12 @@ export function ProductMoments({ timeline, seconds, pause }: {
           : product.name}</strong>
         <span>{Intl.NumberFormat("en-US", { style: "currency", currency: product.price.currency }).format(Number(product.price.amount))}</span>
         <span>{product.delivery}</span>
-        <a className="embedCart" aria-label={`Add ${product.name} to cart`} href={opened.add_to_cart_url}
+        <a className="embedCart" aria-describedby="embed-product-name" href={opened.add_to_cart_url}
           target="_blank" rel="noopener noreferrer">
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M2 3h3l3 12h11l3-9H6M9 19h1m7 0h1" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
+          Cart
         </a>
       </>}
     </dialog>

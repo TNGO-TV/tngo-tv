@@ -99,7 +99,10 @@ def exercise(browser, address, directory, width):
         assert media.evaluate("v => v.paused")
         expect(dialog.get_by_text("$120.00")).to_be_visible()
         expect(dialog.get_by_text("2–3 business days")).to_be_visible()
-        cart = dialog.get_by_role("link", name="Add COMPACT TRIPOD to cart")
+        cart = dialog.get_by_role("link", name="Cart", exact=True)
+        expect(cart).to_have_text("Cart", use_inner_text=True)
+        expect(cart).to_be_visible()
+        expect(cart).to_have_accessible_description("COMPACT TRIPOD")
         cart.focus()
         with context.expect_page() as popup:
             cart.press("Enter")
@@ -116,11 +119,15 @@ def exercise(browser, address, directory, width):
         for origin, video, key, status in [
             ("https://localhost:14431", "film", "first", 403),
             (HOST, "film", "unknown", 403),
+            (HOST, "film", "invalid.key", 403),
             (HOST, "other-film", "first", 404),
             (HOST, "draft", "first", 404),
         ]:
             frame = load(origin, video, key)
             assert loads[-1][0] == status, (video, key, loads[-1][0])
+            notice = frame.get_by_role("status")
+            expect(notice).to_have_text("This video isn't available here.")
+            expect(notice).to_be_visible()
             expect(frame.locator("video")).to_have_count(0)
         # The same released film works with its own creator channel's key and origin.
         frame = load("https://localhost:14431", "other-film", "second")

@@ -2,7 +2,8 @@
   const script = document.currentScript;
   const slot = script?.parentElement;
   const { key, video } = script?.dataset || {};
-  if (!slot || !/^[\w-]+$/.test(key || "") || !/^[\w-]+$/.test(video || "")) return;
+  if (!slot) return;
+  const validIds = /^[\w-]+$/.test(key || "") && /^[\w-]+$/.test(video || "");
 
   function load() {
     const frame = document.createElement("iframe");
@@ -10,7 +11,7 @@
     frame.allowFullscreen = true;
     frame.referrerPolicy = "origin";
     frame.style.cssText = "display:block;width:100%;height:100%;border:0";
-    frame.src = new URL(`/embed/${key}/${video}`, script.src).href;
+    frame.src = new URL(validIds ? `/embed/${key}/${video}` : "/embed/", script.src).href;
     slot.insertBefore(frame, script);
   }
 

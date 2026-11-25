@@ -2,7 +2,7 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
-import { embedClient } from "../lib/server/embed-client";
+import { embedClient, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client";
 
 interface Env {
   TNGO_EMBED_CLIENTS?: string;
@@ -58,9 +58,19 @@ const worker = {
       const match = /^\/embed\/([\w-]+)\/([\w-]+)\/?$/.exec(url.pathname);
       const client = match && embedClient(env.TNGO_EMBED_CLIENTS, match[1], request.headers);
       if (!client || request.method !== "GET") {
-        return new Response(null, { status: 403, headers: {
-          "content-security-policy": "frame-ancestors 'none'", "cache-control": "private, no-store",
-        } });
+        // Only this inert refusal can be framed by an unapproved site.
+        return new Response(
+          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>TNGO PLAYER</title><p role="status">${EMBED_REFUSAL_MESSAGE}</p></html>`,
+          {
+            status: 403,
+            headers: {
+              "content-type": "text/html; charset=utf-8",
+              "content-security-policy": "default-src 'none'; sandbox",
+              "cache-control": "private, no-store",
+              "x-robots-tag": "noindex, nofollow, noarchive",
+            },
+          },
+        );
       }
       framePolicy = `frame-ancestors ${client.origin}`;
     }

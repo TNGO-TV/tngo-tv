@@ -1,3 +1,5 @@
+export const EMBED_REFUSAL_MESSAGE = "This video isn't available here.";
+
 export type EmbedClient = {
   channelId: string;
   origin: string;
