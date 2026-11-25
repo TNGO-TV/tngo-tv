@@ -1,3 +1,4 @@
+import { inlineBrandStyles } from "./brand-first-paint";
 import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
 import { cachedPublicPage } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
@@ -88,8 +89,11 @@ const worker = {
     }
 
     const cache = typeof caches === "undefined" ? undefined : (caches as CacheStorage & { default?: Cache }).default;
-    const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
     const build = typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development";
+    const render = async () => {
+      const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
+      return inlineBrandStyles(request, response, env.ASSETS, build);
+    };
     const response = await withBrandPageCache(request, env.DB, cache, build,
       // Signed-out first visits use the brand publication cache (invalidated by revision); visitors
       // with cookies and in-site navigation use the public edge copy (refreshed every minute).

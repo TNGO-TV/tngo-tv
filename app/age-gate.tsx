@@ -81,10 +81,10 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
         <p>TNGO TV contains firearms-related media and is intended for viewers aged 18 and older. It does not facilitate firearm or ammunition sales.</p>
         <button type="button" disabled={!interactive} onClick={enter}>I am 18 or older <b aria-hidden="true">→</b></button>
         <nav className="agePolicies" aria-label="Policies before entry">
-          <Link href="/legal/terms">Terms of Use</Link>
-          <Link href="/legal/privacy">Privacy &amp; Cookies</Link>
-          <Link href="/legal/community">Community &amp; Content</Link>
-          <Link href="/legal">All policies</Link>
+          <Link prefetch={false} href="/legal/terms">Terms of Use</Link>
+          <Link prefetch={false} href="/legal/privacy">Privacy &amp; Cookies</Link>
+          <Link prefetch={false} href="/legal/community">Community &amp; Content</Link>
+          <Link prefetch={false} href="/legal">All policies</Link>
         </nav>
       </div>
     </dialog>

@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { BRAND_LOGO_WIDTHS } from "../../../../../../lib/domain/brand-presentation";
+import { BRAND_IMAGE_WIDTHS, BRAND_LOGO_WIDTHS } from "../../../../../../lib/domain/brand-presentation";
 import { getPublishedBrandArtwork } from "../../../../../../lib/server/brand-public-profiles";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 import { readRetainedImage } from "../../../../../../lib/server/retained-image";
@@ -14,8 +14,10 @@ export async function GET(request: Request, context: Context) {
   const { slug, slot } = await context.params;
   const query = new URL(request.url).searchParams;
   const width = query.has("w") ? Number(query.get("w")) : undefined;
-  if (width !== undefined && (!BRAND_LOGO_WIDTHS.includes(width as typeof BRAND_LOGO_WIDTHS[number]) || !["logo_on_dark", "logo_on_light", "compact_mark"].includes(slot))) {
-    return new Response(null, { status: 400, headers: { "cache-control": "no-store" } });
+  if (width !== undefined) {
+    const widths: readonly number[] = slot === "channel_hero_mobile" ? BRAND_IMAGE_WIDTHS
+      : ["logo_on_dark", "logo_on_light", "compact_mark"].includes(slot) ? BRAND_LOGO_WIDTHS : [];
+    if (!widths.includes(width)) return new Response(null, { status: 400, headers: { "cache-control": "no-store" } });
   }
   const asset = await getPublishedBrandArtwork(slug, slot);
   if (!asset || (query.has("v") && query.get("v") !== asset.version))

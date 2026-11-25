@@ -1,4 +1,5 @@
 import vinext from "vinext";
+import { brandsFirstPaint } from "./build/brands-first-paint";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
@@ -13,6 +14,7 @@ const { d1, r2 } = hostingConfig;
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 
 const localBindingConfig = {
+  assets: { binding: "ASSETS" },
   images: { binding: "IMAGES" },
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
@@ -45,6 +47,7 @@ export default defineConfig(async () => {
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
+  const build = String(Date.now());
   return {
     // Preserve the existing RSC layout boundaries in the server bundle. Otherwise
     // the CSS resource manifest assigns every route's styles to the same index
@@ -70,7 +73,7 @@ export default defineConfig(async () => {
         },
       },
     },
-    define: { __TNGO_BRANDS_BUILD__: JSON.stringify(String(Date.now())) },
+    define: { __TNGO_BRANDS_BUILD__: JSON.stringify(build) },
     server: {
       host: "0.0.0.0",
       allowedHosts: ["terminal.local"],
@@ -82,6 +85,7 @@ export default defineConfig(async () => {
       h5pWorkerCompatibility(),
       vinext(),
       sites(),
+      brandsFirstPaint(build),
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
+import { brandPhoneBannerSet, type BrandMediaTile } from "../../lib/domain/brand-presentation";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
 
@@ -15,7 +15,13 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
   return bindDevices(layouts, (tree, set, device) => {
     const banner = tree.section("Channel banner");
     const bannerImage = device === "phone" ? data.phoneBanner ?? data.banner : data.banner;
-    if (banner && bannerImage) set(banner, { image: { src: bannerImage.image, alt: "", behind: true, fit: "cover", priority: true } });
+    if (banner && bannerImage) {
+      const source = bannerImage.image;
+      const srcSet = device === "phone" && layouts.route === "/brands/[slug]"
+        ? brandPhoneBannerSet(source) ?? bannerImage.srcSet
+        : bannerImage.srcSet;
+      set(banner, { image: { src: source, srcSet, sizes: srcSet ? "100vw" : undefined, alt: "", behind: true, fit: "cover", priority: true } });
+    }
     const info = tree.section("Channel info");
     if (info) {
       const name = tree.textNamed(info, "Name");

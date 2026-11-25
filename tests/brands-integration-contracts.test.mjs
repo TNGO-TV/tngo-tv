@@ -4,7 +4,7 @@ import { load } from './helpers/studios-fixture.mjs';
 
 test('Worker preserves both publication caches and the authentication/recovery renderer', async () => {
   const watch = await load('worker/watch-cache.ts');
-  const brand = await load('worker/brand-page-cache.ts');
+  const brand = await load('worker/brand-page-cache.ts', await load('app/viewport.ts'));
   const publicPages = await load('worker/public-page-cache.ts', await load('app/viewport.ts'));
   const entries = new Map(), pending = [], rendered = [], authenticated = [], recovered = [];
   let revision = 1;
@@ -14,7 +14,7 @@ test('Worker preserves both publication caches and the authentication/recovery r
   Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: cache } });
   try {
     const { default: worker } = await load('worker/index.ts', {
-      ...watch, ...brand, ...publicPages,
+      ...watch, ...brand, ...publicPages, ...await load('worker/brand-first-paint.ts'),
       applySecurityHeaders: headers => headers.set('x-fixture-security', 'applied'),
       serviceEntryRedirect: () => null, legacyWebsiteRedirect: () => null,
  ownerBackup: async () => null,

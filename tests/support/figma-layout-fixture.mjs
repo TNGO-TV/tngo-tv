@@ -15,7 +15,7 @@ async function load(file, deps = {}) {
 }
 // Static rendering draws the desktop frame, as the server does for a computer.
 export const useViewport = () => ({ device: 'desktop', width: 1440 });
-export const { FigmaLayoutView } = await load('app/figma-layouts/figma-layout-view.tsx', { Link, useViewport });
+export const { FigmaLayoutView } = await load('app/figma-layouts/figma-layout-view.tsx', { Link, useViewport, Suspense: React.Suspense, use: React.use, useSyncExternalStore: React.useSyncExternalStore });
 export const bind = await load('app/figma-layouts/bind.ts');
 export const layout = async slug => JSON.parse(await readFile(new URL(`../../app/figma-layouts/data/${slug}.json`, import.meta.url), 'utf8'));
 export async function academyBindings(extra = {}) {
@@ -37,7 +37,8 @@ export async function creatorsPageDeps() {
   return { FigmaLayoutView, layouts: await layout('creators'), ...(await creatorsBindings()) };
 }
 export async function brandPageDeps() {
-  return { FigmaLayoutView, layouts: await layout('brands--_slug'), ...(await load('app/channels/channel-frame-bindings.tsx', { ...bind })), BrandFollow: () => React.createElement('button', { type: 'button' }, 'Follow') };
+  const layouts = await layout('brands--_slug');
+  return { ...await load('app/manufacturers/brand-channel-frame.tsx', { FigmaLayoutView, layouts }), layouts, ...(await load('app/channels/channel-frame-bindings.tsx', { ...bind, ...await load('lib/domain/brand-presentation.ts') })), BrandFollow: () => React.createElement('button', { type: 'button' }, 'Follow') };
 }
 export async function learnerFrames() {
   return load('app/academy/learn/[courseId]/learner-frames.ts', { ...bind });
@@ -45,4 +46,9 @@ export async function learnerFrames() {
 export async function studioFrames() {
   const footer = await load('app/figma-layouts/footer.ts', { ...bind });
   return load('app/course-studio/studio-frames.ts', { ...bind, footerRoutes: footer.footerRoutes });
+}
+
+export async function brandsPageDeps() {
+  const layouts = await layout('brands');
+  return { ...await load('app/brands/brand-directory-frame.tsx', { FigmaLayoutView, layouts }), layouts, ...await brandsBindings() };
 }

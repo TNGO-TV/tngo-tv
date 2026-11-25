@@ -1,11 +1,14 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { lazy, type ReactNode } from "react";
 import { useViewport } from "./device-hint";
 import { usePathname } from "next/navigation";
 import { pageFrameForPath } from "./figma-page-registry";
-import { SiteHeader } from "./site-header";
 import { exactRoutes } from "./figma-layouts/exact-routes";
+
+// Exact routes supply their own header. Load the generic header and its
+// account controls only when this frame actually renders them.
+const SiteHeader = lazy(() => import("./site-header").then(module => ({ default: module.SiteHeader })));
 
 /** Apply the responsive Foundations surface around the existing route and its controls. */
 export function FigmaPageFrame({ children }: { children: ReactNode }) {

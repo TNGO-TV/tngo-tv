@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
 import { getBrandMedia } from "../../lib/server/brand-presentation";
 import { optimizedBrandLogo, realBrandText } from "../../lib/domain/brand-presentation";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import { BrandDirectoryFrame } from "./brand-directory-frame";
+import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/brands.json";
 import { brandsDirectoryBindings } from "./brands-exact-bindings";
 
@@ -14,5 +15,5 @@ export default async function BrandDirectoryPage(){
     return {slug:channel.slug,name:channel.slug==="grayboe-rifle-stocks"?"Grayboe":channel.name,href:channel.channelPath,logo:optimizedBrandLogo(channel.logo.hero).src,still:media.tiles.find(item=>item.id===film?.id)?.image};
   }));
   const frames=layouts as unknown as RouteLayouts;
-  return <FigmaLayoutView layouts={frames} bindings={brandsDirectoryBindings(frames,brands)}/>;
+  return <BrandDirectoryFrame bindings={brandsDirectoryBindings(frames,brands)}/>;
 }

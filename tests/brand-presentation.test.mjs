@@ -33,19 +33,23 @@ test("thumbnail route rejects withdrawn/stale assets and missing signing configu
  const unavailable=await get("?v=current");assert.equal(unavailable.status,503);assert.equal(unavailable.headers.get("cache-control"),"no-store");
 });
 test("edge cache changes on publication withdrawal and never shares account/RSC HTML",async()=>{
- const {withBrandPageCache,isCacheableBrandRequest}=await load("worker/brand-page-cache.ts");
+ const {withBrandPageCache,isCacheableBrandRequest}=await load("worker/brand-page-cache.ts",await load("app/viewport.ts"));
  const request=new Request("https://tngo.local/brands",{headers:{accept:"text/html"}});
  for(const headers of [{cookie:"session=x"},{authorization:"Bearer x"},{rsc:"1"},{"next-router-state-tree":"x"}])assert.equal(Boolean(isCacheableBrandRequest(new Request(request,{headers:{accept:"text/html",...headers}}))),false);
  let revision="published",renders=0;const entries=new Map(),pending=[];
  const db={prepare:sql=>sql,batch:async()=>[{success:true,results:[{revision}]}]};
  const cache={match:async key=>entries.get(key.url)?.clone(),put:async(key,value)=>{entries.set(key.url,value);}};
  const render=async()=>new Response("render "+ ++renders,{headers:{"content-type":"text/html"}});
- const run=async()=>{const response=await withBrandPageCache(request,db,cache,"build",render,p=>pending.push(p));await Promise.all(pending);assert.equal(response.headers.get("cache-control"),"public, max-age=0, must-revalidate");return response.text();};
+ const run=async(visitor=request)=>{const response=await withBrandPageCache(visitor,db,cache,"build",render,p=>pending.push(p));await Promise.all(pending);assert.equal(response.headers.get("cache-control"),"public, max-age=0, must-revalidate");return response.text();};
  assert.equal(await run(),"render 1");assert.equal(await run(),"render 1");
  revision="withdrawn";assert.equal(await run(),"render 2");
  await withBrandPageCache(new Request(request,{headers:{accept:"text/html",cookie:"account"}}),db,cache,"build",render,()=>{});assert.equal(renders,3);
  const personalized=await withBrandPageCache(new Request("https://tngo.local/brands/hardy-rifles",{headers:{accept:"text/html"}}),db,cache,"build",async()=>new Response("personal",{headers:{"content-type":"text/html","set-cookie":"session=x"}}),()=>{throw Error("must not cache");});
  assert.equal(await personalized.text(),"personal");
+ const phone=new Request(request,{headers:{accept:"text/html","sec-ch-ua-mobile":"?1"}});
+ assert.equal(await run(phone),"render 4");
+ assert.equal(await run(),"render 2");
+ assert.equal(await run(phone),"render 4");
 });
 test("revision queries execute against migrated schema and include withdrawal state",async()=>{
  const f=await studiosFixture();
@@ -104,6 +108,11 @@ test("Flare derivatives keep the whole source and recheck takedowns before readi
   }
   assert.equal(domain.optimizedBrandLogo("https://outside.invalid/logo.png").srcSet,undefined);
  });
+test("mobile banner candidates preserve the approved version and static phone crops", () => {
+  const path = "/api/v1/brand-artwork/new-signed-brand/channel_hero_mobile?v=approved%3A7";
+  assert.deepEqual(domain.brandPhoneBannerSet(path).split(", "), [320,640,960,1280,1920,2560].map(width => `${path}&w=${width} ${width}w`));
+  assert.equal(domain.brandPhoneBannerSet("/brands/archon/media/archon-type-b-handling-phone.webp"), undefined);
+});
  test("logo derivatives recheck approval, version and retained bytes before using the existing image binding",async()=>{
   const bytes=await (await import("node:fs/promises")).readFile("public/brands/logos/pof-240.webp");
   let asset={channelId:"owned",storageKey:"private/logo",mimeType:"image/png",byteSize:bytes.length,sha256:"a".repeat(64),version:"approved:7"};
@@ -134,3 +143,26 @@ test("Flare derivatives keep the whole source and recheck takedowns before readi
   assert.equal((await get()).status,404);const replacement=await get("?v=approved%3A8&w=240");assert.equal(replacement.status,200);assert.notEqual(replacement.headers.get("etag"),response.headers.get("etag"));
   const before=reads;asset=null;assert.equal((await get("?w=240")).status,404);assert.equal(reads,before);
  });
+
+test("only published mobile hero widths reach the verified R2 image transform", async () => {
+  let published = true;
+  const widths = [];
+  const bytes = new Uint8Array([1,2,3]);
+  const { GET } = await load("app/api/v1/brand-artwork/[slug]/[slot]/route.ts", {
+    ...domain,
+    getPublishedBrandArtwork: async () => published ? {channelId:"owned", mimeType:"image/webp", version:"v1"} : null,
+    getMediaBucket: () => ({}),
+    readRetainedImage: async () => ({ bytes }),
+    env: { IMAGES: { input: () => ({ transform: options => {
+      assert.equal(options.fit,"scale-down");
+      widths.push(options.width);
+      return { output: async () => ({ response: () => new Response(bytes,{headers:{"content-type":"image/webp"}}) }) };
+    } }) } },
+  });
+  const get = width => GET(new Request(`https://tngo.local/banner?v=v1&w=${width}`),{params:Promise.resolve({slug:"owned",slot:"channel_hero_mobile"})});
+  assert.equal((await get(640)).status,200);
+  assert.equal((await get(641)).status,400);
+  published=false;
+  assert.equal((await get(960)).status,404);
+  assert.deepEqual(widths,[640]);
+});

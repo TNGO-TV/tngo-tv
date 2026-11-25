@@ -36,7 +36,7 @@ const {selectPublicGalleryImages}=await load('lib/domain/public-image-gallery.ts
 const {ShortFormRail}=await load('app/manufacturers/short-form-rail.tsx');
 const brandPresentation=await load('lib/domain/brand-presentation.ts');
 const figma=await import('./support/figma-layout-fixture.mjs');
-const brandsFrame={FigmaLayoutView:figma.FigmaLayoutView,layouts:await figma.layout('brands'),...(await figma.brandsBindings())};
+const brandsFrame=await figma.brandsPageDeps();
 const {ChannelPage}=await load('app/channels/channel-page.tsx',{ChannelRow:()=>null,ChannelFlares:()=>null,ChannelPlay:()=>null,BrandFollow:()=>React.createElement('button',null,'Follow')});
 const {BrandPage}=await load('app/manufacturers/brand-page.tsx',{...brandPresentation,ChannelPage,...(await (await import('./support/figma-layout-fixture.mjs')).brandPageDeps()),getBrandPresentation:async()=>({films:[],stories:[],flares:[]})});
 const {OfficialMediaLibrary}=await load('app/manufacturers/official-media-library.tsx',{...hooks,ShortFormRail,BrandFlares:()=>null,groupBrandFilms,selectPublicGalleryImages,...videoLibrary});

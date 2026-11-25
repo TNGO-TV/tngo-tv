@@ -5,7 +5,15 @@
 @font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-700-Latin.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-800.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
 @font-face{font-family:"Plus Jakarta Sans Brands";src:url("/fonts/PlusJakartaSans-Brands-800-Latin.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+FEFF,U+FFFD}
+/* The channel link arrow is outside the Latin face. Keep its original variable glyph. */
+@font-face{font-family:"Plus Jakarta Sans";src:url("./PlusJakartaSans-ChannelArrow.woff2?inline") format("woff2");font-weight:200 800;font-style:normal;font-display:swap;unicode-range:U+2197}
+@font-face{font-family:"TNGO Brands Entry";src:url("/fonts/PlusJakartaSans-Brands-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"TNGO Brands Entry";src:url("/fonts/PlusJakartaSans-Brands-700-Latin.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+FEFF,U+FFFD}
+/* Inline the entry text glyphs from those same licensed fonts; other glyphs keep the full face. */
+@font-face{font-family:"TNGO Brands Entry";src:url("./PlusJakartaSans-Entry-400.woff2?inline") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+20,U+26,U+2D,U+2E,U+31,U+38,U+41,U+42,U+43,U+44,U+45,U+46,U+47,U+48,U+49,U+4C,U+4D,U+4E,U+4F,U+50,U+52,U+53,U+54,U+55,U+56,U+61,U+63,U+64,U+65,U+66,U+67,U+69,U+6B,U+6C,U+6D,U+6E,U+6F,U+70,U+72,U+73,U+74,U+75,U+76,U+77,U+79}
+@font-face{font-family:"TNGO Brands Entry";src:url("./PlusJakartaSans-Entry-800.woff2?inline") format("woff2");font-weight:800;font-style:normal;font-display:swap;unicode-range:U+20,U+26,U+31,U+38,U+41,U+43,U+44,U+45,U+46,U+49,U+4D,U+4E,U+50,U+52,U+53,U+54,U+55,U+61,U+63,U+64,U+65,U+66,U+69,U+6B,U+6C,U+6D,U+6E,U+6F,U+70,U+72,U+73,U+74,U+75,U+76,U+79,U+2192}
 body:has(.brandsSpace){--body:"Plus Jakarta Sans Brands",Arial,sans-serif;--display:var(--body);font-synthesis:none}
+.brandsSpace .age{--body:"TNGO Brands Entry","Plus Jakarta Sans Brands",Arial,sans-serif;--display:var(--body);font-family:var(--body)}
 .brandsSpace{background:var(--page);color:var(--text);min-height:100vh;font-family:var(--body)}
 .brandsSpace :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .brandsSpace h1,.brandsSpace h2,.brandsSpace p{margin:0}
@@ -90,3 +98,12 @@ body:has(.brandsSpace){--body:"Plus Jakarta Sans Brands",Arial,sans-serif;--disp
 
 /* Exact native Foundations icon silhouettes; colour comes from existing tokens. */
 .foundationsIcon{display:block;width:24px;height:24px;flex:none;background:currentColor;mask-size:contain;mask-repeat:no-repeat;mask-position:center}
+
+/* At and above the approved phone frame width the viewport is already known
+   to CSS. Apply the final scale while the server-rendered banner paints. */
+@media (min-width:390px) and (max-width:700px) {
+  .brandsSpace .figmaExact[data-figma-device="phone"] { zoom: calc(100vw / 390px); }
+}
+
+/* Shared geometry is parsed once for the frame, including repeated unpublished slots. */
+.brandsSpace [data-brand-layer]{position:absolute;left:0;top:0;margin:0;padding:0;border:0;box-sizing:border-box}

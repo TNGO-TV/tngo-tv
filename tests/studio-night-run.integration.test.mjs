@@ -28,7 +28,7 @@ test('retained Mux original → review → publish → channel visibility → wi
  const rejected=await review.POST(decision({mediaId:uploaded.mediaId,status:'changes_requested',note:'Review the label.',version:0}));assert.equal(rejected.status,200,await rejected.text());
  assert.ok(!(await publicItems()).some(item=>item.id===uploaded.mediaId));
  const approved=await review.POST(decision({mediaId:uploaded.mediaId,status:'approved',version:1}));assert.equal(approved.status,200,await approved.text());
- const {withBrandPageCache}=await load('worker/brand-page-cache.ts');const entries=new Map(),keys=[],pending=[];let renders=0;
+ const {withBrandPageCache}=await load('worker/brand-page-cache.ts',await load('app/viewport.ts'));const entries=new Map(),keys=[],pending=[];let renders=0;
  const cache={match:async key=>{keys.push(key.url);return entries.get(key.url)?.clone();},put:async(key,value)=>entries.set(key.url,value)};
  const revisionDb={prepare:sql=>sql,batch:async statements=>statements.map(sql=>({success:true,results:f.raw.prepare(sql).all()}))};
  const html=async()=>{const result=await withBrandPageCache(new Request('https://tngo.local/brands/pof-usa',{headers:{accept:'text/html'}}),revisionDb,cache,'night',async()=>new Response('render '+ ++renders,{headers:{'content-type':'text/html'}}),promise=>pending.push(promise));await Promise.all(pending);return result.text();};

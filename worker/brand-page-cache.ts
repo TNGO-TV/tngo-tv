@@ -1,3 +1,5 @@
+import { deviceFromRequest } from "../app/viewport";
+
 /** Only anonymous HTML is cached. RSC, personalized requests and errors always bypass. */
 export function isCacheableBrandRequest(request: Request) {
   const url = new URL(request.url);
@@ -39,6 +41,7 @@ export async function withBrandPageCache(request:Request,db:D1Database,cache:Cac
   let revision:string;
   try{revision=await brandPublicationRevision(db);}catch{return render();}
   const key=new URL(request.url);key.searchParams.set("__brand_revision",revision);key.searchParams.set("__build",build);
+  key.searchParams.set("__brand_device", deviceFromRequest(request.headers));
   const cacheRequest=new Request(key);
   const stored=await cache.match(cacheRequest).catch(()=>undefined);
   if(stored){const headers=new Headers(stored.headers);headers.set("cache-control","public, max-age=0, must-revalidate");return new Response(stored.body,{status:stored.status,headers});}

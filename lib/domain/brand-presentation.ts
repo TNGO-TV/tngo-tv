@@ -1,6 +1,16 @@
 /** Public presentation accepts real, correctly shaped assets only. */
 export const BRAND_IMAGE_WIDTHS = [320, 640, 960, 1280, 1920, 2560] as const;
 export const BRAND_LOGO_WIDTHS = [96, 160, 240, 480, 720] as const;
+/** Keep the publication version on every width of the approved R2 phone artwork. */
+export function brandPhoneBannerSet(source: string) {
+  if (!/^\/api\/v1\/brand-artwork\/[^/?]+\/channel_hero_mobile(?:\?|$)/.test(source)) return undefined;
+  const url = new URL(source, "https://tngo.local");
+  return BRAND_IMAGE_WIDTHS.map(width => {
+    url.searchParams.set("w", String(width));
+    return `${url.pathname}${url.search} ${width}w`;
+  }).join(", ");
+}
+
 /** Published artwork uses the same reviewed-asset route for every signed brand. */
 export function optimizedBrandLogo(source: string) {
   if (/^\/api\/v1\/brand-artwork\/[^/?]+\/(logo_on_dark|logo_on_light|compact_mark)(?:\?|$)/.test(source)) {

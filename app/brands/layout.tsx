@@ -7,11 +7,16 @@ import { BrandsNavigation } from "./brands-navigation";
 import "./brands.css";
 export default function BrandsLayout({children}:Readonly<{children:React.ReactNode}>){
   return <div id="brands-root" className="brandsSpace">
-    <link rel="preconnect" href="https://stream.mux.com" crossOrigin="anonymous"/>
-    {[400,700,800].map(weight=><link key={weight} rel="preload" as="font" href={`/fonts/PlusJakartaSans-Brands-${weight}-Latin.woff2`} type="font/woff2" crossOrigin="anonymous"/> )}
     <AgeGateBoundary/>
-    {/* Upgrade the server-rendered gate before hydration; avoid repainting its heading after JS loads. */}
-    <script dangerouslySetInnerHTML={{__html:"(()=>{const d=document.querySelector('#brands-root dialog.age');if(d instanceof HTMLDialogElement&&!d.matches(':modal')){d.close();d.showModal();}})();"}}/>
+    {/* Native modality protects the first HTML, including while hydration is loading. */}
+    <script dangerouslySetInnerHTML={{__html:`{
+      const gate = document.querySelector('#brands-root dialog.age');
+      if (gate instanceof HTMLDialogElement && !gate.matches(':modal')) {
+        gate.addEventListener('cancel', event => event.preventDefault());
+        gate.close();
+        gate.showModal();
+      }
+    }`}}/>
     <BrandsNavigation accountNavigation={clerkConfiguration(env as ClerkEnvironment).enabled ? <AccountNavigation/> : undefined}/>{children}<TvFocus rootId="brands-root"/>
   </div>;
 }

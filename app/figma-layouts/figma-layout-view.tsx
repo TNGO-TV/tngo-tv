@@ -1,6 +1,6 @@
 "use client";
 import { useViewport } from "../device-hint";
-import React, { type CSSProperties, type ReactNode } from "react";
+import React, { Suspense, use, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import "./figma-layout.css";
 
@@ -24,7 +24,7 @@ export type NodeBinding = {
   href?: string;
   /** `behind`: the image fills the node under its own layers (a banner holding the channel
    * name); only the frame's size label is hidden. Otherwise the image replaces the node's layers. */
-  image?: { src: string; alt: string; fit?: "cover" | "contain"; behind?: boolean; priority?: boolean };
+  image?: { src: string; srcSet?: string; sizes?: string; alt: string; fit?: "cover" | "contain"; behind?: boolean; priority?: boolean };
   /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
   input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string; form?: string; required?: boolean; multiline?: boolean };
   /** A submit button for a page-level form (by id). */
@@ -102,7 +102,7 @@ function lineHeightPx(style: FrameStyle) {
   return size * 1.26;
 }
 
-function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: FrameStyle): CSSProperties {
+function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: FrameStyle, brandFrame: boolean): CSSProperties {
   const [x, y, w, h] = node.box!.map(grid);
   const text = style.type === "TEXT";
   const fill = style.fills[0];
@@ -123,9 +123,9 @@ function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: Fram
   const radius = style.cornerRadius ?? undefined;
   const background = text ? undefined : paint(fill);
   return {
-    position: parent ? "absolute" : "relative", left: parent ? 0 : undefined, top: parent ? 0 : undefined,
+    position: parent ? (brandFrame ? undefined : "absolute") : "relative", left: parent && !brandFrame ? 0 : undefined, top: parent && !brandFrame ? 0 : undefined,
     transform: parent ? `translate(${x - grid(parent.box![0])}px, ${y - grid(parent.box![1])}px)` : undefined,
-    width: w, height: h, margin: 0, padding: 0, border: 0, boxSizing: "border-box",
+    width: w, height: h, ...(brandFrame ? {} : { margin: 0, padding: 0, border: 0, boxSizing: "border-box" }),
     background, color: text ? paint(fill) : undefined,
     borderRadius: radius ?? (style.topLeftRadius !== undefined ? `${style.topLeftRadius}px ${style.topRightRadius}px ${style.bottomRightRadius}px ${style.bottomLeftRadius}px` : undefined),
     opacity: style.opacity === 1 ? undefined : style.opacity,
@@ -140,7 +140,36 @@ function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: Fram
   };
 }
 
-function FrameView({ layout, selected, bindings }: { layout: FrameLayout; selected: Device; bindings: Record<string, NodeBinding> }) {
+const subscribeToEntry = () => () => {};
+const serverFrame = () => true;
+const clientFrame = () => false;
+const pendingEntry = new WeakMap<HTMLDialogElement, Promise<void>>();
+
+function FrameSection({ draw }: { draw: () => ReactNode }) {
+  const hydrating = useSyncExternalStore(subscribeToEntry, clientFrame, serverFrame);
+  if (hydrating && typeof document !== "undefined") {
+    const dialog = document.querySelector<HTMLDialogElement>("#brands-root dialog.age[open]");
+    if (dialog) {
+      let pending = pendingEntry.get(dialog);
+      if (!pending) {
+        pending = new Promise<void>(resolve => {
+          const observer = new MutationObserver(() => {
+            if (dialog.open && dialog.isConnected) return;
+            observer.disconnect();
+            resolve();
+          });
+          observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+          if (dialog.parentNode) observer.observe(dialog.parentNode, { childList: true });
+        });
+        pendingEntry.set(dialog, pending);
+      }
+      use(pending);
+    }
+  }
+  return draw();
+}
+
+const FrameView = React.memo(function FrameView({ layout, selected, bindings, brandFrame }: { layout: FrameLayout; selected: Device; bindings: Record<string, NodeBinding>; brandFrame: boolean }) {
   const byId = new Map(layout.nodes.map(node => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
   for (const node of layout.nodes) if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
@@ -158,12 +187,17 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
   };
   const label = (node: LayoutNode): string | undefined => node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
   function render(node: LayoutNode, insideLink: boolean, concealed = false, copy?: Record<string, NodeBinding>, copyRoot: false | "offset" | "flow" = false, copyTop = 0): ReactNode {
-    if (!node.visible || !node.box) return null;
+    // Replaced artwork and controls completely cover these absolutely positioned
+    // template layers. Their parent already reserves the exact frame geometry.
+    if (!node.visible || !node.box || (brandFrame && concealed)) return null;
     const style = layout.styles[node.style];
     const parent = node.parent && !copyRoot ? byId.get(node.parent) : undefined;
     const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
-    const css = nodeStyle(node, parent, style);
+    const css = nodeStyle(node, parent, style, brandFrame);
+    // These sections have explicit frame dimensions. Leave offscreen tile
+    // layout to the browser until it approaches the viewport.
+    if (brandFrame && node.name === "Horizontal media row" && style.clipsContent) css.contentVisibility = "auto";
     if (copyRoot) Object.assign(css, { flex: "none", marginTop: copyTop || undefined, marginLeft: copyRoot === "offset" ? grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) : 0 });
     // Placeholder chips under published media keep their frame geometry but are not shown.
     if (concealed) css.visibility = "hidden";
@@ -213,10 +247,18 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
         : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
     } else {
       content = <>
-        {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
-        {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
-        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} loading={binding.image.priority ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined} decoding={binding.image.priority ? "sync" : "async"} style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}
-        {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || (Boolean(binding.image) && (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy))}
+        {node.vector && <img className="figmaExactVector" loading={brandFrame ? "lazy" : undefined} src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
+        {node.name === "TNGO wordmark" && <img className="figmaExactAsset" fetchPriority={brandFrame ? "low" : undefined} src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
+        {binding.image && <img className="figmaBoundImage" src={binding.image.src} srcSet={binding.image.srcSet} sizes={binding.image.sizes} alt={binding.image.alt} loading={binding.image.priority ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined} decoding={binding.image.priority ? "sync" : "async"} style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}
+        {(children.get(node.id) ?? []).map(child => {
+          const draw = () => render(child, insideLink || Boolean(href), concealed || (Boolean(binding.image) && (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy);
+          // These independently sized sections are inert behind the native gate.
+          // Keep their server markup while React hydrates the hero, header and controls.
+          if (brandFrame && (child.name === "Channel content" || child.name === "Brands list" || child.name.startsWith("Curved carousel"))) {
+            return <Suspense key={child.id} fallback={null}><FrameSection draw={draw} /></Suspense>;
+          }
+          return draw();
+        })}
         {binding.meter ? (() => {
           const fill = (children.get(node.id) ?? []).find(child => child.visible && child.box);
           const value = Math.max(0, Math.min(100, binding.meter.value));
@@ -286,7 +328,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       </>;
     }
     const props = {
-      id: binding.anchor, style: css, "data-figma-node": copy ? undefined : node.id, "aria-pressed": binding.pressed,
+      id: binding.anchor, style: css, "data-brand-layer": brandFrame ? "" : undefined, "data-figma-node": copy ? undefined : node.id, "aria-pressed": binding.pressed,
       className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined, "data-pin": binding.pin, "data-on": binding.switch === undefined ? undefined : String(binding.switch),
       "data-grow": binding.grow ? "true" : undefined,
       "data-placecard": isMedia && !binding.image ? "true" : undefined,
@@ -371,7 +413,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     return () => observer.disconnect();
   });
   return <div ref={root} className="figmaFrameHost">{render(layout.nodes[0], false)}</div>;
-}
+});
 
 /** Renders the approved frame for the current device (phone ≤700px, TV ≥1920px, desktop
  * otherwise). At widths other than the frame's own, the composition is scaled to fit. */
@@ -383,7 +425,7 @@ export function FigmaLayoutView({ layouts, bindings = {}, overlay }: { layouts: 
   const frameWidth = layout.nodes[0].box![2];
   const zoom = viewport === frameWidth ? undefined : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
   return <main className="figmaExact" data-figma-route={layouts.route} data-figma-device={selected} style={{ zoom }}>
-    <FrameView key={selected} layout={layout} selected={selected} bindings={bindings[selected] ?? {}} />
+    <FrameView key={selected} brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"} layout={layout} selected={selected} bindings={bindings[selected] ?? {}} />
     {overlay ? (() => {
       const anchor = layout.nodes.find(node => node.id === overlay.nodes[selected])?.box?.map(grid);
       // "below": the empty frame space under the named node, down to the bottom of its parent.
