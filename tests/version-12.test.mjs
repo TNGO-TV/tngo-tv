@@ -77,7 +77,10 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
     read("../app/api/studio/official-channel-media/[mediaId]/attach-upload/route.ts"),
     read("../app/api/studio/media-processing/[jobId]/submit/route.ts"),
     read("../app/api/webhooks/cloudflare-stream/route.ts"),
-    read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
+    Promise.all([
+      read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
+      read("../lib/server/published-film.ts"),
+    ]).then((sources) => sources.join("\n")),
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
   ]);
 

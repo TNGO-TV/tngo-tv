@@ -1,0 +1,29 @@
+.tngoEmbed { height: 100dvh; }
+.tngoEmbed .homePlayer { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.tngoEmbed .homePlayerStage { aspect-ratio: auto; min-height: 0; }
+.tngoEmbed .playerMeta strong, .tngoEmbed .homePlayerPosterCopy strong {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tngoEmbed .playerMeta > div { min-width: 0; }
+.tngoEmbed .homePlayerStage:fullscreen { height: 100%; }
+.tngoEmbed .ageCard { max-width: 100%; }
+.embedMoments { display: flex; flex-wrap: wrap; gap: 6px; position: absolute; top: 8px; left: 8px;
+  right: 8px; max-height: calc(100% - 80px); overflow: auto; z-index: 3; }
+.embedMoments button, .embedProduct button, .embedCart { background: #080a09; color: white;
+  border: 1px solid #5a645b; min-height: 44px; padding: 7px 12px; }
+.embedProduct { margin: auto; max-width: calc(100% - 24px); max-height: calc(100% - 16px);
+  background: #080a09; color: white; border: 1px solid #5a645b; padding: 12px; }
+.embedProduct[open] { display: grid; gap: 6px; }
+.embedProduct::backdrop { background: rgb(4 6 5 / 75%); }
+.embedProduct button { justify-self: end; }
+.embedProduct img { object-fit: contain; }
+.embedProduct a { color: inherit; }
+.embedCart { display: inline-grid; place-items: center; justify-self: start; }
+.tngoEmbed :focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
+@media (max-width: 650px) {
+  .tngoEmbed .homePlayerControls { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px; padding: 8px; }
+  .tngoEmbed .homePlayerControls time { display: none; }
+  .tngoEmbed .homePlayerControls button:nth-last-child(-n+2) { display: block; }
+  .tngoEmbed .homePlayerPosterIdentity img { width: 90px; }
+  .tngoEmbed .homePlayerPosterCopy { max-width: calc(100% - 54px); }
+}

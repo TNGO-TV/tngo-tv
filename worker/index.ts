@@ -2,7 +2,10 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
+import { embedClient } from "../lib/server/embed-client";
+
 interface Env {
+  TNGO_EMBED_CLIENTS?: string;
   ASSETS: Fetcher;
   DB: D1Database;
   BUCKET: R2Bucket;
@@ -50,8 +53,25 @@ const worker = {
       }, allowedWidths);
     }
 
+    let framePolicy: string | undefined;
+    if (url.pathname.startsWith("/embed/")) {
+      const match = /^\/embed\/([\w-]+)\/([\w-]+)\/?$/.exec(url.pathname);
+      const client = match && embedClient(env.TNGO_EMBED_CLIENTS, match[1], request.headers);
+      if (!client || request.method !== "GET") {
+        return new Response(null, { status: 403, headers: {
+          "content-security-policy": "frame-ancestors 'none'", "cache-control": "private, no-store",
+        } });
+      }
+      framePolicy = `frame-ancestors ${client.origin}`;
+    }
+
     const response = await handler.fetch(request, env, ctx);
     const headers = new Headers(response.headers);
+    if (framePolicy) {
+      headers.set("content-security-policy", framePolicy);
+      headers.set("cache-control", "private, no-store");
+      headers.set("referrer-policy", "strict-origin-when-cross-origin");
+    }
     headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     return new Response(response.body, {
       status: response.status,

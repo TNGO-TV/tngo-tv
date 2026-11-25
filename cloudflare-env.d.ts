@@ -4,6 +4,9 @@ declare global {
       ASSETS: Fetcher;
       DB: D1Database;
       BUCKET: R2Bucket;
+      TNGO_EMBED_CLIENTS?: string;
+      TNGO_ZINZAN_ENABLED?: string;
+      ZINZAN_TIMELINE_URL?: string;
       TNGO_BOOTSTRAP_OWNER_EMAIL?: string;
       TNGO_MEDIA_SOURCE_SIGNING_SECRET?: string;
       CLOUDFLARE_ACCOUNT_ID?: string;

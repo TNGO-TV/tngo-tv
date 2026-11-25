@@ -1,3 +1,4 @@
+import { publicMediaTitle, publicText } from "../../../../../../lib/domain/public-media-title";
 import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
 import { launchManufacturerChannels } from "../../../../../../lib/domain/manufacturer-channels";
@@ -141,22 +142,6 @@ export async function GET(_request: Request, context: RouteContext) {
     },
     { headers: { "cache-control": "no-store" } },
   );
-}
-
-function publicMediaTitle(value: unknown) {
-  const title = publicText(value)
-    .replace(/\.(?:mp4|mov|m4v|webm|mkv|avif|jpe?g|png|webp)$/i, "")
-    .replace(/(?:^|\s)(?:reel spec|final|draft \d+|v\d+)(?:\s|$)/gi, " ")
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return title || "Official film";
-}
-
-function publicText(value: unknown, fallback = "", maximum = 500) {
-  if (typeof value !== "string") return fallback;
-  const normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
-  return normalized.slice(0, maximum) || fallback;
 }
 
 function publicOrientation(value: unknown) {

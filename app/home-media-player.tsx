@@ -1,11 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import Image from "next/image";
+import type Hls from "hls.js";
+import type { ProductMoment } from "../lib/domain/product-moment";
+import { ProductMoments } from "./embed/product-moments";
+import { Suspense, useEffect, useRef, useState } from "react";
 
 type HomeMediaPlayerProps = {
   eyebrow: string;
   title: string;
   source?: string;
+  hls?: boolean;
+  moments?: Promise<ProductMoment[]>;
   captions?: string;
   poster?: string;
   artwork?: string;
@@ -17,6 +23,8 @@ export function HomeMediaPlayer({
   eyebrow,
   title,
   source,
+  hls = false,
+  moments,
   captions,
   poster = "/tngo-logo.png",
   artwork,
@@ -32,6 +40,52 @@ export function HomeMediaPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
+  const [canPlayHls, setCanPlayHls] = useState(false);
+  const playControl = useRef<HTMLButtonElement>(null);
+  const focusOnStart = useRef(false);
+
+  useEffect(() => {
+    if (started && focusOnStart.current) {
+      playControl.current?.focus();
+      focusOnStart.current = false;
+    }
+  }, [started]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !source || !hls) return;
+    let disposed = false;
+    let stream: Hls | undefined;
+    const fail = () => {
+      if (disposed) return;
+      setFailed(true);
+      setStarted(false);
+      setPlaying(false);
+    };
+    void import("hls.js").then(({ default: Hls }) => {
+      if (disposed) return;
+      if (!Hls.isSupported()) {
+        if (!video.canPlayType("application/vnd.apple.mpegurl")) return fail();
+        video.src = source;
+        setCanPlayHls(true);
+        return;
+      }
+      stream = new Hls();
+      stream.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) fail();
+      });
+      stream.on(Hls.Events.MANIFEST_PARSED, () => setCanPlayHls(true));
+      stream.on(Hls.Events.MEDIA_ATTACHED, () => stream?.loadSource(source));
+      stream.attachMedia(video);
+    }).catch(fail);
+    return () => {
+      disposed = true;
+      stream?.destroy();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [source, hls]);
+
   async function togglePlayback() {
     const video = videoRef.current;
     if (!source || !video || failed) return;
@@ -40,6 +94,7 @@ export function HomeMediaPlayer({
       return;
     }
     try {
+      focusOnStart.current = document.activeElement?.classList.contains("homePlayerPlayCue") === true;
       await video.play();
       setStarted(true);
       setPlaying(true);
@@ -83,7 +138,7 @@ export function HomeMediaPlayer({
         {source && (
           <video
             ref={videoRef}
-            src={source}
+            src={hls ? undefined : source}
             poster={poster}
             muted={muted}
             playsInline
@@ -113,15 +168,11 @@ export function HomeMediaPlayer({
         {!started && (
           <div className="homePlayerPoster">
             {source && artwork && (
-              <>
-                {/* Keep the authentic programme still visible before playback. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="homePlayerPosterArtwork" src={artwork} alt="" />
-              </>
+              <Image unoptimized fill className="homePlayerPosterArtwork" src={artwork} alt="" />
             )}
             <span className="homePlayerGrid" aria-hidden="true" />
             <div className="homePlayerPosterIdentity">
-              <img src="/tngo-logo.png" alt="" />
+              <Image unoptimized width={2047} height={628} src="/tngo-logo.png" alt="" />
               <span>INDEPENDENT SIGNAL</span>
             </div>
             <div className="homePlayerPosterCopy">
@@ -133,7 +184,7 @@ export function HomeMediaPlayer({
               className="homePlayerPlayCue"
               type="button"
               onClick={togglePlayback}
-              disabled={!source || failed}
+              disabled={!source || failed || (hls && !canPlayHls)}
               aria-label={source ? `Play ${title}` : `${title}: ${pendingLabel}`}
             >
               <i aria-hidden="true">▶</i><span>{source ? "Play" : "Soon"}</span>
@@ -141,9 +192,15 @@ export function HomeMediaPlayer({
           </div>
         )}
 
+        {started && moments && (
+          <Suspense fallback={null}>
+            <ProductMoments timeline={moments} seconds={currentTime} pause={() => videoRef.current?.pause()} />
+          </Suspense>
+        )}
+
         {source && started && (
           <div className="homePlayerControls" role="group" aria-label="TNGO player controls">
-            <button type="button" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>
+            <button ref={playControl} type="button" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>
               <i>{playing ? "Ⅱ" : "▶"}</i>
             </button>
             <time>{formatTime(currentTime)} / {formatTime(duration)}</time>

@@ -1,4 +1,4 @@
-import { getD1 } from "../../../../../../db";
+import { publishedFilm } from "../../../../../../lib/server/published-film";
 import {
   createStreamPlaybackToken,
   streamSignedHlsUrl,
@@ -9,42 +9,7 @@ type RouteContext = { params: Promise<{ itemId: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {
   const { itemId } = await context.params;
-  const media = await getD1()
-    .prepare(`
-      SELECT ma.provider_asset_id AS providerAssetId
-      FROM official_channel_media ocm
-      JOIN channels c
-        ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
-       AND c.channel_type = 'manufacturer'
-       AND c.verification_status = 'verified'
-       AND c.publishing_status = 'active'
-      JOIN official_channel_media_playback playback
-       ON playback.media_id = ocm.id
-       AND playback.playback_status = 'stream_ready'
-       AND playback.source_kind = 'cloudflare_stream'
-      JOIN media_assets ma
-       ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
-       AND ma.status = 'ready' AND ma.video_provider = 'cloudflare_stream'
-       AND ma.stream_access_policy = 'signed_required'
-       AND ma.provider_asset_id IS NOT NULL
-      JOIN media_uploads upload
-       ON upload.organization_id = ocm.organization_id
-       AND upload.channel_id = ocm.channel_id
-       AND upload.target_media_id = ocm.id
-       AND upload.asset_id = ocm.archive_asset_id
-       AND upload.rights_confirmed = 1
-       AND upload.public_release_confirmed = 1
-       AND upload.music_rights_status IN ('none', 'owned', 'licensed')
-      WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo'
-        AND ocm.media_kind = 'video'
-        AND ocm.inclusion_status = 'included_public'
-        AND ocm.release_status = 'public_preview'
-        AND ocm.public_approved_at IS NOT NULL
-        AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
-      LIMIT 1
-    `)
-    .bind(itemId)
-    .first<{ providerAssetId: string }>();
+  const media = await publishedFilm(itemId, null);
   if (!media?.providerAssetId) {
     return apiError("OFFICIAL_MEDIA_NOT_PLAYABLE", "This official-channel film is still being prepared.", 404);
   }
