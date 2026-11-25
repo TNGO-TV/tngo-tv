@@ -23,9 +23,17 @@ test('phones get the phone frame first; tablets and computers the desktop frame'
 });
 
 test('only same-for-everyone public pages use the edge copy', () => {
-  for (const path of ['/', '/news', '/calendar', '/creators', '/legal']) assert.equal(publicPageCacheEligible(request(path)), true, path);
+  for (const path of ['/', '/news', '/calendar', '/creators', '/legal', '/brands', '/brands/archon-firearms', '/academy', '/shop']) assert.equal(publicPageCacheEligible(request(path)), true, path);
   assert.equal(publicPageCacheEligible(request('/', { cookie: 'ph_posthog=1' })), true);
-  for (const path of ['/account', '/academy', '/shop', '/?x=1', '/news/some-article']) assert.equal(publicPageCacheEligible(request(path)), false, path);
+  for (const path of ['/account', '/academy/library', '/brands/archon-firearms/library', '/shop/cart', '/?x=1', '/news/some-article', '/brands/Archon']) assert.equal(publicPageCacheEligible(request(path)), false, path);
+  // In-site navigation payloads: the _rsc hash covers the headers they vary by.
+  const rsc = (path, headers = {}) => new Request('https://tngo.tv' + path, { headers: { accept: 'text/x-component', rsc: '1', 'user-agent': DESKTOP, ...headers } });
+  for (const path of ['/.rsc?_rsc=abc', '/news.rsc?_rsc=abc', '/brands/hardy-rifles.rsc?_rsc=abc', '/academy.rsc?_rsc']) assert.equal(publicPageCacheEligible(rsc(path)), true, path);
+  for (const path of ['/account.rsc?_rsc=abc', '/news.rsc?_rsc=abc&x=1', '/news.rsc']) assert.equal(publicPageCacheEligible(rsc(path)), false, path);
+  assert.equal(publicPageCacheEligible(rsc('/news.rsc?_rsc=abc', { authorization: 'Bearer a' })), false);
+  assert.equal(publicPageCacheEligible(rsc('/news.rsc?_rsc=abc', { 'next-action': 'x' })), false);
+  assert.notEqual(publicPageKey(rsc('/news.rsc?_rsc=a'), 'b1').url, publicPageKey(rsc('/news.rsc?_rsc=b'), 'b1').url);
+  assert.notEqual(publicPageKey(rsc('/news.rsc?_rsc=a'), 'b1').url, publicPageKey(request('/news'), 'b1').url);
   for (const headers of [{ authorization: 'Bearer a' }, { rsc: '1' }, { 'next-router-prefetch': '1' }, { 'oai-authenticated-user-email': 'a@tngo.test' }, { accept: 'text/x-component' }])
     assert.equal(publicPageCacheEligible(request('/', headers)), false, JSON.stringify(headers));
   assert.equal(publicPageCacheEligible(new Request('https://tngo.tv/', { method: 'POST', headers: { accept: 'text/html' } })), false);
@@ -49,7 +57,7 @@ test('a fresh copy is served at once; an old copy is served and refreshed in the
   assert.equal(await stale.text(), '<main>1</main>'); assert.equal(stale.headers.get('x-tngo-edge'), 'stale');
   await Promise.all(pending.splice(0)); assert.equal(renders, 2);
   assert.equal(await (await cachedPublicPage(request(), cache, 'b1', render, wait)).text(), '<main>2</main>');
-  const expired = await cachedPublicPage(request(), cache, 'b1', render, wait, Date.now() + 3_700_000);
+  const expired = await cachedPublicPage(request(), cache, 'b1', render, wait, Date.now() + 86_500_000);
   assert.equal(await expired.text(), '<main>3</main>');
 });
 
@@ -61,4 +69,10 @@ test('errors, cookies being set and other content are never stored', async () =>
     await Promise.all(pending.splice(0));
     assert.equal(entries.size, 0);
   }
+  // A navigation payload is stored only as a navigation payload, never an HTML page in its place.
+  const rsc = new Request('https://tngo.tv/news.rsc?_rsc=abc', { headers: { accept: 'text/x-component', rsc: '1' } });
+  await cachedPublicPage(rsc, cache, 'b1', async () => new Response('<html>', { headers: { 'content-type': 'text/html' } }), promise => pending.push(promise));
+  await Promise.all(pending.splice(0)); assert.equal(entries.size, 0);
+  await cachedPublicPage(rsc, cache, 'b1', async () => new Response('0:[]', { headers: { 'content-type': 'text/x-component; charset=utf-8' } }), promise => pending.push(promise));
+  await Promise.all(pending.splice(0)); assert.equal(entries.size, 1);
 });

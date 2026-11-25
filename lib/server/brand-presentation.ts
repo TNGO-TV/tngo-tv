@@ -9,12 +9,10 @@ export type BrandStill = { id: string; playbackId: string; width: number; height
 
 /** Same rights/review/release authority as playback; a poster never widens access. */
 export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTile[]; stills: BrandStill[] }> {
-  const response = await officialMedia(new Request(`https://tngo.local/api/v1/channels/${encodeURIComponent(slug)}/official-media`), { params: Promise.resolve({ slug }) });
-  if (!response.ok) return { tiles: [], stills: [] };
-  const body = await response.json() as { items: Item[] };
-  const approved = body.items.filter(item => item.showOnChannel && item.playbackStatus === "ready" && item.watchPagePath && realBrandText(item.title));
-  if (!approved.length) return { tiles: [], stills: [] };
-  const rows = await getD1().prepare(`SELECT o.id, mux.playback_id AS playbackId,
+  // The release authority and the stream dimensions load together (one round trip, not two).
+  const [response, rows] = await Promise.all([
+    officialMedia(new Request(`https://tngo.local/api/v1/channels/${encodeURIComponent(slug)}/official-media`), { params: Promise.resolve({ slug }) }),
+    getD1().prepare(`SELECT o.id, mux.playback_id AS playbackId,
     dims.width, dims.height, mux.updated_at AS version, mux.duration_ms AS durationMs
     FROM official_channel_media o
     JOIN channels c ON c.id=o.channel_id AND c.organization_id=o.organization_id
@@ -24,7 +22,12 @@ export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTi
     JOIN media_asset_video_metadata dims ON dims.asset_id=a.id AND dims.organization_id=a.organization_id
       AND dims.provider_asset_id=a.provider_asset_id
     WHERE c.slug=? AND c.organization_id='org_tngo' AND a.video_provider='mux'`).bind(slug)
-    .all<{ id: string; playbackId: string; width: number; height: number; version: string; durationMs: number }>();
+    .all<{ id: string; playbackId: string; width: number; height: number; version: string; durationMs: number }>(),
+  ]);
+  if (!response.ok) return { tiles: [], stills: [] };
+  const body = await response.json() as { items: Item[] };
+  const approved = body.items.filter(item => item.showOnChannel && item.playbackStatus === "ready" && item.watchPagePath && realBrandText(item.title));
+  if (!approved.length) return { tiles: [], stills: [] };
   const metadata = new Map(rows.results.map(row => [row.id, row]));
   const stills: BrandStill[] = [], tiles: BrandMediaTile[] = [];
   for (const item of approved) {
@@ -44,12 +47,12 @@ export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTi
 }
 
 export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel) {
-  const [media, board] = await Promise.all([getBrandMedia(channel.slug), listPublicFlares(channel.slug)]);
+  const [media, board, selection] = await Promise.all([getBrandMedia(channel.slug), listPublicFlares(channel.slug),
+    getD1().prepare("SELECT featured_media_id AS id FROM channels WHERE id=? AND organization_id='org_tngo'").bind(channel.id).first<{id:string|null}>()]);
   const storyIds = new Set(media.stills.filter(item => item.shortForm).map(item => item.id));
   const films = media.tiles.filter(item => !storyIds.has(item.id));
   const stories = media.tiles.filter(item => storyIds.has(item.id));
   const flares = board.filter(item => exactMediaShape(item.width, item.height, "flare") && realBrandText(item.body));
-  const selection=await getD1().prepare("SELECT featured_media_id AS id FROM channels WHERE id=? AND organization_id='org_tngo'").bind(channel.id).first<{id:string|null}>();
   const featured=selection?.id?films.find(item=>item.id===selection.id):undefined;
   return { channel, films, stories, flares, banner: featured??films[0], phoneBanner: stories[0],
     // Only the reviewed published profile can supply About. Legacy editorial summaries are not brand copy.
