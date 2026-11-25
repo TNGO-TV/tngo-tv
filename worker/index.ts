@@ -4,7 +4,7 @@ import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
-import { withBrandPageCache } from "./brand-page-cache";
+import { isCacheableBrandRequest, withBrandPageCache } from "./brand-page-cache";
 declare const __TNGO_BRANDS_BUILD__: string;
 import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
@@ -91,7 +91,9 @@ const worker = {
     const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
     const build = typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development";
     const response = await withBrandPageCache(request, env.DB, cache, build,
-      () => cache ? cachedWatch(request, env.DB, cache, () => cachedPublicPage(request, cache, build, render, promise => ctx.waitUntil(promise))) : render(),
+      // Signed-out first visits use the brand publication cache (invalidated by revision); visitors
+      // with cookies and in-site navigation use the public edge copy (refreshed every minute).
+      () => cache ? cachedWatch(request, env.DB, cache, () => isCacheableBrandRequest(request) ? render() : cachedPublicPage(request, cache, build, render, promise => ctx.waitUntil(promise))) : render(),
       promise => ctx.waitUntil(promise));
     const headers = new Headers(response.headers);
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.

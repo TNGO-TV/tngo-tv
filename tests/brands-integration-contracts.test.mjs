@@ -39,7 +39,9 @@ test('Worker preserves both publication caches and the authentication/recovery r
       for (const headers of [{ cookie: 'fixture' }, { authorization: 'Bearer fixture' }, { rsc: '1' }]) {
         const count = rendered.length;
         await run(path, headers); await run(path, headers);
-        assert.equal(rendered.length, count + 2, `${path} bypasses personalized/RSC HTML`);
+        // Brand pages read no cookies on the server, so a visitor with cookies gets the public edge copy.
+        const shared = path !== '/watch' && headers.cookie;
+        assert.equal(rendered.length, count + (shared ? 1 : 2), `${path} ${shared ? 'shares the public copy with cookie visitors' : 'bypasses personalized/RSC HTML'}`);
       }
     }
     const home = rendered.length;
