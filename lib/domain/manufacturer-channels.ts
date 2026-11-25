@@ -83,8 +83,8 @@ export const launchManufacturerChannels = [
     pilotLabel: "Verified Brand",
     channelPath: "/brands/archon-firearms",
     hero: {
-      image: "/brands/archon/media/archon-pistol-lineup-red.webp",
-      mobileImage: "/brands/archon/media/archon-pistol-lineup-red-phone.webp",
+      image: "/brands/archon/media/archon-pistol-lineup-red-wide.webp",
+      mobileImage: "/brands/archon/media/archon-type-b-handling-phone.webp",
       alt: "Archon Firearms pistol lineup on a deep red background",
       position: "center",
     },
