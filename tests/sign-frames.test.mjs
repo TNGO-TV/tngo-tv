@@ -36,3 +36,11 @@ test('sign in frame: the sign-in card holds the account provider sign-in; unavai
   const off = renderToStaticMarkup(React.createElement(SignInFrame, { returnTo: '/academy', enabled: false }));
   assert.match(off, /Account access is unavailable\./);
 });
+
+test('sign up frame never calls the account provider when account access is not configured', async () => {
+  const boom = () => { throw new Error('no provider'); };
+  const { SignUpFrame } = await load('app/account/sign-up-frame.tsx', { ...await base('sign-up'), useState: React.useState, useSignUp: boom, useClerk: boom, useUser: boom, safeAccountReturnTo: value => value || '/account' });
+  const html = renderToStaticMarkup(React.createElement(SignUpFrame, { returnTo: '/academy', enabled: false }));
+  assert.match(html, /Account access is unavailable\./);
+  assert.match(html, /<button type="submit" form="tngo-sign-up"[^>]*disabled/);
+});

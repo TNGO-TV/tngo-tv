@@ -15,7 +15,13 @@ const FORM_ID = 'tngo-sign-up';
  * verification; the frame's fields are its form. After Create account, Email address takes
  * the emailed code and Create account becomes Verify email. */
 export function SignUpFrame({ returnTo, enabled }: { returnTo: string; enabled: boolean }) {
+  // The account provider's hooks exist only when account access is configured.
+  return enabled ? <LiveSignUpFrame returnTo={returnTo} /> : <SignUpFrameView returnTo={returnTo} enabled={false} />;
+}
+
+function LiveSignUpFrame({ returnTo }: { returnTo: string }) {
   const { isLoaded, signUp } = useSignUp(), { setActive } = useClerk(), { isSignedIn } = useUser();
+  const enabled = true;
   const [busy, setBusy] = useState(false), [verify, setVerify] = useState(false), [error, setError] = useState('');
   const destination = safeAccountReturnTo(returnTo);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -34,6 +40,12 @@ export function SignUpFrame({ returnTo, enabled }: { returnTo: string; enabled: 
       }
     } catch (reason) { setError(reason instanceof Error && reason.message === 'Passwords must match.' ? reason.message : verify ? 'Check your verification code.' : 'Check your account details.'); } finally { setBusy(false); }
   }
+  return <SignUpFrameView returnTo={returnTo} enabled={enabled} isLoaded={isLoaded} isSignedIn={Boolean(isSignedIn)} busy={busy} verify={verify} error={error} submit={submit} />;
+}
+
+type ViewProps = { returnTo: string; enabled: boolean; isLoaded?: boolean; isSignedIn?: boolean; busy?: boolean; verify?: boolean; error?: string; submit?: (event: FormEvent<HTMLFormElement>) => void };
+function SignUpFrameView({ returnTo, enabled, isLoaded = false, isSignedIn = false, busy = false, verify = false, error = '', submit = event => event.preventDefault() }: ViewProps) {
+  const destination = safeAccountReturnTo(returnTo);
   const signIn = `/sign-in?return_to=${encodeURIComponent(destination)}`;
   const bindings = bindDevices(frames, (tree, set) => {
     const group = (name: string) => tree.descendants(tree.root).find((node: LayoutNode) => node.text === null && node.name === name);
