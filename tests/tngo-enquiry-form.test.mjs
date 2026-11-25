@@ -151,14 +151,11 @@ test('an in-flight enquiry prevents duplicate submissions and intent changes', a
 });
 
 test('enquiry page validates initial intent and public CTAs preserve invited Studio entry', async () => {
-  const { default: Enquire } = await load('app/enquire/page.tsx', { ...domain, Link, SiteHeader: () => null,
-    AgeGateBoundary: () => null, TngoEnquiryForm: props => React.createElement('section', { 'data-intent': props.initialIntent, 'data-selector': props.allowIntentSelection }) });
+  const { default: Enquire } = await load('app/enquire/page.tsx', { ...domain, AgeGateBoundary: () => null, layouts: {},
+    EnquireFrame: props => React.createElement('section', { 'data-intent': props.initialIntent }) });
   for (const intent of ['creator', 'teaching', 'advertising', 'brand', 'untrusted', ['brand'], undefined]) {
     const html = renderToStaticMarkup(await Enquire({ searchParams: Promise.resolve({ intent }) }));
-    const expected = domain.resolveTngoEnquiryRoute(intent)?.intent ?? 'advertising';
-    assert.ok(html.includes(`data-intent="${expected}"`));
-    assert.match(html, /data-selector="true"/);
-    assert.match(html, /To contact a manufacturer about its products/);
+    assert.ok(html.includes(`data-intent="${domain.resolveTngoEnquiryRoute(intent)?.intent ?? 'advertising'}"`));
   }
   const { default: Creators } = await load('app/creators/page.tsx', { Link, CreatorBottomNav: () => null, SiteHeader: () => null, AgeGateBoundary: () => null, FrameFooter: () => null,
     CREATOR_SIGN_UP_PATH: '/creators/sign-up', ...await load('app/creators/creator-rows.tsx', {}),
@@ -176,4 +173,20 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
   assert.doesNotMatch(brands, /href="\/enquire|No published/);
   const guide=await readFile(new URL("../app/brand-channel-guide/page.tsx",import.meta.url),"utf8");
   assert.match(guide,/brand-channel-guide|BrandChannelGuide|Brand channel/);
+});
+
+test('the Enquire frame is the live form: five fields, the team consent and Send enquiry', async () => {
+  const figma = await import('./support/figma-layout-fixture.mjs');
+  const footer = { bindFooter: () => {} };
+  const { EnquireFrame } = await load('app/enquire/enquire-frame.tsx', { ...domain, ...figma.bind, ...footer, FigmaLayoutView: figma.FigmaLayoutView,
+    useState: React.useState, useRef: React.useRef, useEffect: () => {} });
+  const html = renderToStaticMarkup(React.createElement(EnquireFrame, { layouts: await figma.layout('enquire'), initialIntent: 'brand' }));
+  for (const name of ['name', 'replyEmail', 'message', 'link']) assert.match(html, new RegExp(`form="tngo-enquiry"[^>]*name="${name}"`), name);
+  assert.match(html, /<select[^>]*form="tngo-enquiry"[^>]*name="intent"/);
+  assert.ok(html.includes(domain.resolveTngoEnquiryRoute('brand').consent.replaceAll('&', '&amp;')), 'the team consent is shown');
+  assert.match(html, /<input type="checkbox" form="tngo-enquiry" required="" name="consentConfirmed"/);
+  assert.match(html, /<button type="submit" form="tngo-enquiry"[^>]*>Send enquiry<\/button>/);
+  assert.match(html, /Keep your reference/);
+  assert.doesNotMatch(html, /Process copy|3 numbered steps/);
+  assert.match(html, /name="website"/);
 });
