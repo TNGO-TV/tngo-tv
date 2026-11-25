@@ -14,6 +14,7 @@ export const launchManufacturerChannels = [
     channelPath: "/brands/pof-usa",
     hero: {
       image: "/brands/pof/media/pof-rifle-mountain-rock.webp",
+      mobileImage: "/brands/pof/media/pof-rifle-mountain-rock-phone.webp",
       alt: "POF USA rifle displayed on mountain rock",
       position: "center 58%",
     },
@@ -48,6 +49,7 @@ export const launchManufacturerChannels = [
     channelPath: "/brands/hardy-rifles",
     hero: {
       image: "/hardy/carbon-hunter-hero.webp",
+      mobileImage: "/hardy/carbon-hunter-hero-phone.webp",
       alt: "Hardy Carbon Hunter rifle in a dark studio setting",
       position: "center 52%",
     },
@@ -82,6 +84,7 @@ export const launchManufacturerChannels = [
     channelPath: "/brands/archon-firearms",
     hero: {
       image: "/brands/archon/media/archon-pistol-lineup-red.webp",
+      mobileImage: "/brands/archon/media/archon-pistol-lineup-red-phone.webp",
       alt: "Archon Firearms pistol lineup on a deep red background",
       position: "center",
     },
@@ -114,6 +117,7 @@ export const launchManufacturerChannels = [
     channelPath: "/brands/grayboe-rifle-stocks",
     hero: {
       image: "/brands/grayboe/media/grayboe-phoenix-2-mountains.webp",
+      mobileImage: "/brands/grayboe/media/grayboe-phoenix-2-mountains-phone.webp",
       alt: "Grayboe rifle stock and rifle overlooking mountain country",
       position: "center 54%",
     },

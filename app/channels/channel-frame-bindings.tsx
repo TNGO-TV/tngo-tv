@@ -15,7 +15,7 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
   return bindDevices(layouts, (tree, set, device) => {
     const banner = tree.section("Channel banner");
     const bannerImage = device === "phone" ? data.phoneBanner ?? data.banner : data.banner;
-    if (banner && bannerImage) set(banner, { image: { src: bannerImage.image, alt: "", behind: true, fit: "cover" } });
+    if (banner && bannerImage) set(banner, { image: { src: bannerImage.image, alt: "", behind: true, fit: "cover", priority: true } });
     const info = tree.section("Channel info");
     if (info) {
       const name = tree.textNamed(info, "Name");

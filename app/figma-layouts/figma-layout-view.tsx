@@ -24,7 +24,7 @@ export type NodeBinding = {
   href?: string;
   /** `behind`: the image fills the node under its own layers (a banner holding the channel
    * name); only the frame's size label is hidden. Otherwise the image replaces the node's layers. */
-  image?: { src: string; alt: string; fit?: "cover" | "contain"; behind?: boolean };
+  image?: { src: string; alt: string; fit?: "cover" | "contain"; behind?: boolean; priority?: boolean };
   /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
   input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string; form?: string; required?: boolean; multiline?: boolean };
   /** A submit button for a page-level form (by id). */
@@ -215,7 +215,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
       content = <>
         {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
         {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
-        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} loading="lazy" decoding="async" style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}
+        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} loading={binding.image.priority ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined} decoding={binding.image.priority ? "sync" : "async"} style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}
         {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || (Boolean(binding.image) && (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy))}
         {binding.meter ? (() => {
           const fill = (children.get(node.id) ?? []).find(child => child.visible && child.box);
