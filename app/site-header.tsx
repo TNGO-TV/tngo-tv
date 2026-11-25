@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FoundationsHeader } from "./foundations-header";
-import { AccountNavigation } from "./account/account-panel";
+import { AccountNavigation } from "./account/account-navigation";
 import { pageFrameForPath } from "./figma-page-registry";
 
 type SiteHeaderProps = { home?: boolean; eventsAvailable?: boolean; foundations?: boolean };

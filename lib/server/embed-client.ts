@@ -1,3 +1,8 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
+// Set only while the Worker renders an authorized iframe document.
+export const embedRequest = new AsyncLocalStorage<true>();
+
 export const EMBED_REFUSAL_MESSAGE = "This video isn't available here.";
 
 export type EmbedClient = {

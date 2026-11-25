@@ -4,7 +4,8 @@
 // Keep browser components on Clerk's framework-independent React SDK.
 import { FeedbackButton } from '../feedback/feedback-button';
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from "@clerk/react";
-import { createContext, useContext, useEffect, useState } from "react";
+import { CustomerNavigation } from "./account-navigation";
+import { useContext, useEffect, useState } from "react";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 import { captureProductEvent } from "../../lib/client/product-analytics";
 import { NewsletterPreferences } from "./newsletter-preferences";
@@ -91,14 +92,12 @@ function SignedInAccount({ returnTo }: { returnTo: string }) {
   </div>;
 }
 
-const CustomerSessionEnabled = createContext(false);
-
 export function useCustomerSessionEnabled() {
-  return useContext(CustomerSessionEnabled);
+  return useContext(CustomerNavigation) !== null;
 }
 
 export function CustomerSession({ publishableKey, children }: { publishableKey: string; children: React.ReactNode }) {
-  return <CustomerSessionEnabled.Provider value={Boolean(publishableKey)}>{publishableKey ? <ClerkProvider publishableKey={publishableKey} signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/sign-in" appearance={{ variables: { colorPrimary: "#C5DA20", colorPrimaryForeground: "#050605", colorBackground: "#151816", colorInput: "#0B0D0C", colorInputForeground: "#F4F5EF", colorForeground: "#F4F5EF", colorMutedForeground: "#A5ADA5", colorNeutral: "#F4F5EF", borderRadius: "0.5rem", fontFamily: '"Plus Jakarta Sans", Arial, sans-serif' } }}>{children}<FeedbackButton/></ClerkProvider> : children}</CustomerSessionEnabled.Provider>;
+  return <CustomerNavigation.Provider value={publishableKey ? <SignedAccountNavigation /> : null}>{publishableKey ? <ClerkProvider publishableKey={publishableKey} signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/sign-in" appearance={{ variables: { colorPrimary: "#C5DA20", colorPrimaryForeground: "#050605", colorBackground: "#151816", colorInput: "#0B0D0C", colorInputForeground: "#F4F5EF", colorForeground: "#F4F5EF", colorMutedForeground: "#A5ADA5", colorNeutral: "#F4F5EF", borderRadius: "0.5rem", fontFamily: '"Plus Jakarta Sans", Arial, sans-serif' } }}>{children}<FeedbackButton/></ClerkProvider> : children}</CustomerNavigation.Provider>;
 }
 
 function SignedAccountNavigation() {
@@ -120,13 +119,8 @@ function ClerkSwitchAccount({ className, returnTo }: { className: string; return
 }
 
 export function SwitchAccountLink({ className, returnTo }: { className: string; returnTo: string }) {
-  const enabled = useContext(CustomerSessionEnabled);
+  const enabled = useCustomerSessionEnabled();
   return enabled ? <ClerkSwitchAccount className={className} returnTo={returnTo} /> : <a className={className} href={`/signout-with-chatgpt?return_to=${encodeURIComponent(safeAccountReturnTo(returnTo))}`}>Switch account <b>→</b></a>;
-}
-
-export function AccountNavigation() {
-  const enabled = useContext(CustomerSessionEnabled);
-  return enabled ? <SignedAccountNavigation /> : <><a href="/account">My account</a><a className="join" href="/sign-up">Join TNGO</a></>;
 }
 
 let signUpEventSent = false;

@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import {FoundationsHeader} from '../foundations-header';
-import {AccountNavigation,useCustomerSessionEnabled} from '../account/account-panel';
+import {AccountNavigation} from '../account/account-navigation';
+import {useCustomerSessionEnabled} from '../account/account-panel';
 
 export function ShopHeader(){
  const enabled=useCustomerSessionEnabled();

@@ -11,7 +11,7 @@ import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
-import { embedClient, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client";
+import { embedClient, embedRequest, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client";
 
 import { handleCustomerAuthentication } from "../lib/server/clerk-customer";
 import { syncNewsFromNotion, triggersNewsSync } from "../lib/server/news-sync";
@@ -115,7 +115,7 @@ const worker = {
     const cache = typeof caches === "undefined" ? undefined : (caches as CacheStorage & { default?: Cache }).default;
     const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
     const build = typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development";
-    const response = embedOrigin ? await render() : await withBrandPageCache(request, env.DB, cache, build,
+    const response = embedOrigin ? await embedRequest.run(true, render) : await withBrandPageCache(request, env.DB, cache, build,
       () => cache ? cachedWatch(request, env.DB, cache, () => cachedPublicPage(request, cache, build, render, promise => ctx.waitUntil(promise))) : render(),
       promise => ctx.waitUntil(promise));
     const headers = new Headers(response.headers);

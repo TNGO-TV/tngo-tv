@@ -17,11 +17,10 @@ async function load(file,deps={}) {
 }
 const hooks={useEffect:React.useEffect,useState:React.useState,useRef:React.useRef,useCallback:React.useCallback,useMemo:React.useMemo};
 test('public shell omits disabled account runtime and keeps configured children inside its provider',async()=>{
- const Enabled=React.createContext(false);let enabled=false,calls=0,pathname='/';
- const {EmbedLayout}=await load('app/embed/embed-layout.tsx',{usePathname:()=>pathname});
+ const Enabled=React.createContext(false);let enabled=false,calls=0,embedded=false;
  const Probe=({label})=>React.createElement('span',null,`${label}:${React.useContext(Enabled)}`);
  const {default:Root}=await load('app/layout.tsx',{
-  EmbedLayout,env:{},clerkConfiguration:()=>({enabled,publishableKey:'pk_test_fixture'}),
+  embedRequest:{getStore:()=>embedded},env:{},clerkConfiguration:()=>({enabled,publishableKey:'pk_test_fixture'}),
   CustomerSession:({publishableKey,children})=>{calls++;assert.equal(publishableKey,'pk_test_fixture');return React.createElement(Enabled.Provider,{value:true},children);},
   PolicyFooter:()=>React.createElement(Probe,{label:'footer'}),AppLifecycle:()=>null,SiteAnalytics:()=>null,
   headers:async()=>new Headers({'user-agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148'}),deviceFromRequest:()=>'phone',
@@ -30,8 +29,23 @@ test('public shell omits disabled account runtime and keeps configured children 
  const render=async()=>renderToStaticMarkup(await Root({children:React.createElement(Probe,{label:'page'})}));
  assert.match(await render(),/page:false.*footer:false/);assert.equal(calls,0);
  enabled=true;assert.match(await render(),/page:true.*footer:true/);assert.equal(calls,1);
- pathname='/embed/first/film';const embed=await render();
+ embedded=true;const embed=await render();
  assert.match(embed,/page:false/);assert.doesNotMatch(embed,/footer:/);assert.equal(calls,1);
+});
+
+test('account navigation renders the public links until a configured session supplies its account controls',async()=>{
+ const {AccountNavigation,CustomerNavigation}=await load('app/account/account-navigation.tsx',{createContext:React.createContext,useContext:React.useContext});
+ let signedIn=false;
+ const {CustomerSession}=await load('app/account/account-panel.tsx',{
+  CustomerNavigation,ClerkProvider:({children})=>children,FeedbackButton:()=>null,
+  useUser:()=>({isLoaded:true,isSignedIn:signedIn,user:{firstName:'Viewer'}}),
+ });
+ const nav=React.createElement(AccountNavigation);
+ const publicHtml=renderToStaticMarkup(nav);
+ assert.match(publicHtml,/My account/);assert.match(publicHtml,/Join TNGO/);
+ const session=React.createElement(CustomerSession,{publishableKey:'CLERK_PUBLISHABLE_KEY'},nav);
+ assert.match(renderToStaticMarkup(session),/href="\/sign-in">Sign in/);
+ signedIn=true;assert.match(renderToStaticMarkup(session),/aria-label="Your TNGO account".*Viewer/);
 });
 const {HomeMediaPlayer}=await load('app/home-media-player.tsx',{...hooks,Image:NextImage.default});
 const {groupBrandFilms}=await load('lib/domain/brand-film-groups.ts');

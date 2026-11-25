@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { clerkConfiguration, type ClerkEnvironment } from "../../lib/server/clerk-configuration";
-import { AccountNavigation } from "../account/account-panel";
+import { AccountNavigation } from "../account/account-navigation";
 import { AgeGateBoundary } from "../age-gate";
 import { TvFocus } from "../watch/tv-focus";
 import { BrandsNavigation } from "./brands-navigation";
