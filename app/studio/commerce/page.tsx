@@ -94,7 +94,7 @@ function CommerceWorkspace() {
       <section className="studioPanel commerceOrders" aria-labelledby="commerce-orders">
         <div className="studioPanelHead"><div><p className="studioKicker">PAYMENTS</p><h2 id="commerce-orders">Course orders</h2></div><span>{data.orders.length} verified records</span></div>
         <p>Allocations use confirmed payment evidence. Refunded orders reconcile to zero; disputed amounts remain held. These records do not release payouts or post invoices.</p>
-        {!data.orders.length ? <p className="studioEmpty">No confirmed test orders are available for reconciliation.</p>
+        {!data.orders.length ? <p className="studioEmpty">No confirmed orders are available for reconciliation.</p>
           : <div className="commerceTableWrap"><table><caption className="commerceSrOnly">Course orders and gross revenue allocation in US dollars</caption>
             <thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Gross</th><th scope="col">Refunded</th><th scope="col">TNGo share</th><th scope="col">Participant share</th><th scope="col">Reconciliation</th></tr></thead>
             <tbody>{data.orders.map(order => <tr key={order.orderId}>

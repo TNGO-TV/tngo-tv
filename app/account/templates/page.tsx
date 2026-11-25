@@ -1,26 +1,43 @@
-import Link from "next/link";
-import { SiteHeader } from "../../site-header";
 import { requireCustomerUser } from "../../customer-auth";
 import { getPageTemplateWorkspaces } from "../../../lib/server/page-template-workspaces";
+import { FigmaLayoutView, type LayoutNode, type RouteLayouts } from "../../figma-layouts/figma-layout-view";
+import { bindDevices } from "../../figma-layouts/bind";
+import { bindFooter } from "../../figma-layouts/footer";
+import layouts from "../../figma-layouts/data/account--templates.json";
 import "./templates.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My pages & templates | TNGO", robots: { index: false, follow: false } };
+type Row = { key: string; text: string; href?: string; label: string };
+
+/** The approved Your pages & workspaces frame (360:5112 family): one record per page template
+ * (and per channel the account works in), Open workspace, and Manage my private profile. */
 export default async function PageTemplatesPage() {
   const user = await requireCustomerUser("/account/templates");
   const workspaces = await getPageTemplateWorkspaces(user);
-  return <><SiteHeader /><main className="pageTemplates">
-    <Link className="pageTemplatesBack" href="/account">← My TNGO</Link>
-    <header className="pageTemplatesHeading"><p className="pageTemplatesEyebrow">YOUR PAGES & WORKSPACES</p><h1>One home.<br /><em>Your own identity.</em></h1><p>Choose the page structure for your work, then continue in the workspace connected to your account.</p></header>
-    <nav className="pageTemplateJump" aria-label="Page templates">{workspaces.map(({template}) => <a key={template.kind} href={`#template-${template.kind}`}>{template.label}</a>)}</nav>
-    <div className="pageTemplateGrid">{workspaces.map(({template, channels, actions, note}) => <section className="pageTemplateCard" id={`template-${template.kind}`} key={template.kind} aria-labelledby={`title-${template.kind}`}>
-      <div className="pageTemplateCardTop"><p className="pageTemplatesEyebrow">{template.visibility === "private" ? "PRIVATE TO YOU" : "SHARED PAGE STRUCTURE"}</p><span aria-hidden="true">{String(workspaces.findIndex(item => item.template.kind === template.kind) + 1).padStart(2, "0")}</span></div>
-      <h2 id={`title-${template.kind}`}>{template.label}</h2><p>{template.summary}</p>
-      <details className="pageTemplateOutline"><summary>Explore this page structure</summary><ul>{template.sections.map(section => <li key={section.id}><strong>{section.title}</strong><span>{section.description}</span></li>)}</ul></details>
-      {channels.length > 0 && <ul className="pageTemplateChannels">{channels.map(channel => <li key={channel.id}><h3>{channel.name}<span>{channel.role}</span></h3><div className="pageTemplateActions">{channel.actions.map(action => <Link href={action.href} key={action.href}>{action.label}<span aria-hidden="true"> →</span></Link>)}</div></li>)}</ul>}
-      {actions.length > 0 && <div className="pageTemplateActions">{actions.map(action => <Link href={action.href} key={action.href}>{action.label}<span aria-hidden="true"> →</span></Link>)}</div>}
-      <p className="pageTemplateNote">{note}</p>
-    </section>)}</div>
-    <footer className="pageTemplatesFooter"><p>Your assigned workspaces control what you can edit. Draft content stays private until its existing review process is complete.</p><Link href="/account/community">Manage my private profile →</Link></footer>
-  </main></>;
+  const rows: Row[] = workspaces.flatMap(({ template, channels, actions }) => {
+    const visibility = template.visibility === "private" ? "Private to you" : "Shared page structure";
+    if (channels.length) return channels.map(channel => ({ key: `${template.kind}-${channel.id}`, text: [template.label, visibility, `${channel.name} (${channel.role})`].join("  ·  "),
+      href: channel.actions[0]?.href, label: `${channel.actions[0]?.label ?? template.label}: ${channel.name}` }));
+    return [{ key: template.kind, text: [template.label, visibility, actions[0]?.label ?? "No workspace yet"].join("  ·  "), href: actions[0]?.href, label: actions[0]?.label ?? template.label }];
+  });
+  const workspace = workspaces.flatMap(item => item.channels.flatMap(channel => channel.actions)).find(action => action.mode === "read");
+  const frames = layouts as unknown as RouteLayouts;
+  const bindings = bindDevices(frames, (tree, set) => {
+    const table = tree.descendants(tree.root).find((node: LayoutNode) => node.name === "Data table");
+    const header = table && tree.children(table).find(node => node.text !== null);
+    const record = table && tree.children(table).find(node => node.name.startsWith("Record placeholder"));
+    const line = record && tree.children(record).find(node => node.text !== null);
+    if (table && header && record && line) set(table, { listLayout: { grow: true }, list: [
+      { key: "header", template: header.id },
+      ...rows.map(row => ({ key: row.key, template: record.id, bindings: { [record.id]: row.href ? { href: row.href, label: row.label } : {}, [line.id]: { text: row.text } } })),
+    ] });
+    for (const button of tree.find(tree.root, "Button")) {
+      const label = tree.textIn(button)?.text;
+      if (label === "Open workspace") set(button, workspace ? { href: workspace.href, label: workspace.label } : { href: "/enquire?intent=creator", label: "Open workspace: ask TNGO for a workspace" });
+      if (label === "Manage my private profile") set(button, { href: "/account/community", label });
+    }
+    bindFooter(tree, set);
+  });
+  return <FigmaLayoutView layouts={frames} bindings={bindings} />;
 }

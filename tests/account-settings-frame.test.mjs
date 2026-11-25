@@ -56,3 +56,35 @@ test('community frame: display name, chosen interests, the choices above Save pr
   const signedOut = renderToStaticMarkup(React.createElement(out.CommunityFrame));
   assert.equal((signedOut.match(/href="\/sign-in\?return_to=%2Faccount%2Fcommunity"/g) ?? []).length, 2);
 });
+
+test('billing frame: one record per order (the record layer repeats), Your account and the creator subscription', async () => {
+  const orders = Array.from({ length: 4 }, (_, i) => ({ orderId: `o${i}`, title: `Course ${i}`, status: 'paid', createdAt: '2026-11-0' + (i + 1) + 'T10:00:00Z', amountMinor: 4900, refundedMinor: i === 1 ? 1000 : null, statusHref: `/academy/orders/o${i}` }));
+  const page = async billing => load('app/account/billing/page.tsx', { ...figma.bind, FigmaLayoutView: figma.FigmaLayoutView, layouts: await figma.layout('account--billing'), bindFooter: () => {},
+    CreatorSubscriptionPanel: () => React.createElement('section', { 'data-subscription': 'true' }), requireCustomerUser: async () => ({ accountUserId: 'u1' }),
+    getD1: () => ({ withSession: () => ({}) }), getCustomerBillingHistory: billing });
+  const html = renderToStaticMarkup(await (await page(async () => ({ orders, hasMore: false }))).default());
+  for (const order of orders) assert.ok(html.includes(`href="${order.statusHref}"`), order.orderId);
+  assert.match(html, /Course 1  ·  Payment confirmed  ·  2 Nov 2026  ·  \$49\.00 \(\$10\.00 refunded\)/);
+  assert.match(html, /Course  ·  Status  ·  Date  ·  Amount/);
+  assert.doesNotMatch(html, /[Tt]est order/);
+  assert.match(html, /data-subscription="true"/);
+  assert.match(html, /href="\/account"[^>]*>Your account</);
+  const empty = renderToStaticMarkup(await (await page(async () => ({ orders: [], hasMore: false }))).default());
+  assert.match(empty, /You have no course orders yet\./);
+  const failed = renderToStaticMarkup(await (await page(async () => { throw new Error('down'); })).default());
+  assert.match(failed, /Your billing history could not load\./);
+});
+
+test('templates frame: one record per template or channel, Open workspace and Manage my private profile', async () => {
+  const workspaces = [
+    { template: { kind: 'personal', label: 'Personal profile', visibility: 'private' }, channels: [], actions: [{ label: 'Edit my private profile', href: '/account/community', mode: 'edit' }] },
+    { template: { kind: 'brand', label: 'Brand channel', visibility: 'shared' }, channels: [{ id: 'c1', name: 'Archon Firearms', role: 'Owner', actions: [{ label: 'Open Channel Studio', href: '/channel-studio?channel=archon', mode: 'read' }] }], actions: [] },
+  ];
+  const { default: Page } = await load('app/account/templates/page.tsx', { ...figma.bind, FigmaLayoutView: figma.FigmaLayoutView, layouts: await figma.layout('account--templates'), bindFooter: () => {},
+    requireCustomerUser: async () => ({ email: 'a@tngo.test', accountUserId: 'u1' }), getPageTemplateWorkspaces: async () => workspaces });
+  const html = renderToStaticMarkup(await Page());
+  assert.match(html, /Personal profile  ·  Private to you  ·  Edit my private profile/);
+  assert.match(html, /Brand channel  ·  Shared page structure  ·  Archon Firearms \(Owner\)/);
+  assert.match(html, /href="\/channel-studio\?channel=archon"[^>]*aria-label="Open Channel Studio"/);
+  assert.match(html, /href="\/account\/community"[^>]*aria-label="Manage my private profile"/);
+});

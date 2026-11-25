@@ -8,3 +8,9 @@
 .creatorBillingRecord h3{margin:0;font-size:21px}.creatorBillingRecord p{line-height:1.6;color:var(--muted,#a5ada5)}.creatorBillingActions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
 .creatorBillingRecord li{padding:16px 0}.creatorBillingRecord h4{margin-top:30px}
 @media(max-width:600px){.creatorBillingRecord{padding:20px 14px}.creatorBillingActions button{width:100%}}
+
+/* Billing history frame (360:4777 family, light): Your account, then the creator subscription. */
+.figmaExact .figmaBoundElement>.billingFrameActions{position:relative;height:auto;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:32px;width:100%;color:#0b0d0c}
+.billingFrameButton{display:inline-flex;align-items:center;min-height:46px;padding:0 24px;border-radius:999px;background:#c5da20;color:#0b0d0c;font:700 15px/18px "Plus Jakarta Sans",sans-serif;text-decoration:none}
+.billingFrameButton:focus-visible{outline:2px solid #0b0d0c;outline-offset:2px}
+.billingFrameActions .creatorBilling{width:100%;box-sizing:border-box}
