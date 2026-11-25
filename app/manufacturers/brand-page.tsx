@@ -13,10 +13,13 @@ import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-bra
  * released films, stories and flares, About and links. Slots with no approved media keep the
  * frame's placeholders; nothing is filled in on a brand's behalf.
  */
+// Square marks cut from a brand's own logo artwork, for brands whose wordmark is too wide for the frame's square mark slot.
+const SQUARE_MARKS: Record<string, string> = { "archon-firearms": "/brands/logos/archon-mark-480.webp" };
+
 export async function BrandPage({channel}:{channel:VerifiedFoundingBrandChannel}){
   const name=channel.slug==="grayboe-rifle-stocks"?"Grayboe":channel.name;
   const data=await getBrandPresentation(channel);
-  const logo=channel.logo.hero?optimizedBrandLogo(channel.logo.hero).src:undefined;
+  const logo=SQUARE_MARKS[channel.slug]??(channel.logo.hero?optimizedBrandLogo(channel.logo.hero).src:undefined);
   const links=[...(channel.websiteUrl?[{label:"Website",href:channel.websiteUrl}]:[]),
     ...(channel.contact.officialUrl?[{label:"Contact",href:channel.contact.officialUrl}]:[]),
     ...(channel.socialLinks||[]).map(link=>({label:link.label,href:link.profileUrl}))];
