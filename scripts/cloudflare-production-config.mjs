@@ -11,6 +11,8 @@ export const PRODUCTION = Object.freeze({
   d1: { binding: "DB", database_name: "tngo-tv", database_id: "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5" },
   r2: { binding: "BUCKET", bucket_name: "tngo-tv" },
   compatibility_date: "2026-09-26",
+  // Owner, 25 Nov 2026: run near D1 (WEUR). Set here because each deploy replaces dashboard settings.
+  placement: { mode: "smart" },
 });
 
 export function toProductionConfig(config) {
@@ -21,6 +23,7 @@ export function toProductionConfig(config) {
   out.workers_dev = false;
   out.preview_urls = false;
   out.compatibility_date = PRODUCTION.compatibility_date;
+  out.placement = { ...PRODUCTION.placement };
   out.d1_databases = (out.d1_databases ?? []).map(db => { if (db.binding !== "DB") return db; const { migrations_dir: _m, ...rest } = db; return { ...rest, ...PRODUCTION.d1 }; });
   if (!out.d1_databases.some(db => db.binding === "DB")) out.d1_databases.push({ ...PRODUCTION.d1 });
   out.r2_buckets = (out.r2_buckets ?? []).map(b => b.binding === "BUCKET" ? { ...b, ...PRODUCTION.r2 } : b);
@@ -36,6 +39,7 @@ export function toProductionConfig(config) {
 export function assertProduction(config) {
   if (config.name !== PRODUCTION.name) throw new Error("Production Worker must be named " + PRODUCTION.name);
   if (!config.main) throw new Error("Worker entry point missing");
+  if (config.placement?.mode !== "smart") throw new Error("Production Worker must use Smart Placement");
   if (config.images?.binding !== "IMAGES") throw new Error("IMAGES binding missing");
   if (config.routes || config.route || config.custom_domains) throw new Error("Refusing: routes are managed on tngo.tv, not by this upload");
   const db = (config.d1_databases ?? []).find(d => d.binding === "DB");
