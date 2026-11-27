@@ -3,9 +3,9 @@ import test from 'node:test';
 import { d1Fixture, loadD1Module } from './support/academy-d1-fixture.mjs';
 import { insert } from './helpers/studios-fixture.mjs';
 
-const titles = ['TNGO Test — Range Day', 'Demo course', 'Example course', 'Sample course', 'Fixture course', '   ', 'Firearms 101'];
+const titles = ['Ballistics test day', 'Demo course', 'Example course', 'Sample course', 'Fixture course', 'Lorem course', 'Dummy course', 'Fake course', '   ', 'Firearms 101'];
 
-test('D1 catalogue, instructor listing, sitemap and learner library exclude technical records', async t => {
+test('D1 catalogue, instructor listing, sitemap and learner library include published courses regardless of title', async t => {
   const { raw, db, core, deps } = await d1Fixture(t);
   raw.exec("DELETE FROM lessons; DELETE FROM courses");
   insert(raw, 'channels', { id: 'instructor', organization_id: 'org_tngo', slug: 'instructor', name: 'Instructor', channel_type: 'instructor', verification_status: 'verified', publishing_status: 'active' });
@@ -26,9 +26,9 @@ test('D1 catalogue, instructor listing, sitemap and learner library exclude tech
     await api.listPublishedAcademyCourses(),
     await api.listPublishedAcademyCoursesByInstructor('instructor'),
     await api.getLearnerAcademyLibrary('account', 'account@fixture.invalid'),
-  ]) assert.deepEqual(result.map(row => row.title), ['Firearms 101']);
-  assert.deepEqual(await api.listPublishedAcademyCourseSlugs(), [{ slug: 'course-6' }]);
-  for (let index = 0; index < titles.length - 1; index++)
-    assert.equal(await api.getPublishedAcademyCourse(`course-${index}`), null);
-  assert.equal((await api.getPublishedAcademyCourse('course-6'))?.title, 'Firearms 101');
+  ]) assert.deepEqual(result.map(row => row.title).sort(), [...titles].sort());
+  const slugs = titles.map((_, index) => `course-${index}`);
+  assert.deepEqual((await api.listPublishedAcademyCourseSlugs()).map(row => row.slug).sort(), [...slugs].sort());
+  for (const [index, title] of titles.entries())
+    assert.equal((await api.getPublishedAcademyCourse(slugs[index]))?.title, title);
 });

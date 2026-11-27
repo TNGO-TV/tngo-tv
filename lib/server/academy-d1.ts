@@ -6,7 +6,6 @@ export const academyFailure = (message = 'Course access required.', status = 404
 export type D1Lesson = { id: string; course_id: string; section_id: string | null; title: string; description: string; kind: string; is_free: number; is_intro: number; sequence: number; duration_seconds: number; mux_playback_id: string | null; mux_asset_id: string | null; file_key: string | null; body: string; status: string; h5p_enabled?: number; h5p_publication_id?: string | null };
 export type D1Course = { id: string; organization_id: string; channel_id: string; instructor_user_id: string; instructor_name: string; slug: string; title: string; summary: string; description: string; level: string; price_minor: number; currency: string; status: string; first_lesson_free: number; free_requires_signin: number; cover_key: string | null; version: number };
 export type D1Enrolment = { id: string; course_id: string; account_user_id: string; status: 'active'|'completed'|'revoked'; enrolled_at: string; completed_at: string|null };
-const realTitle = (title: string) => Boolean(title.trim()) && !/\b(test|demo|example|sample|fixture|lorem|dummy|fake)\b/i.test(title);
 export async function rawCourse(id: string) {
  return getD1().prepare("SELECT * FROM courses WHERE id=? AND organization_id='org_tngo' AND status='published'").bind(id).first<D1Course>();
 }
@@ -32,12 +31,12 @@ export async function listD1PublishedCourses(channelSlug?: string): Promise<Publ
  const filter = channelSlug === undefined ? "" : " AND course.channel_id = ?";
  const rows = await getD1().prepare(`${courseCardSelect}${filter} GROUP BY course.id ORDER BY course.title, course.id`)
    .bind(...(channelSlug === undefined ? [] : [channelSlug])).all<CourseCardRow>();
- return rows.results.filter(row => realTitle(row.title)).map(card);
+ return rows.results.map(card);
 }
 export async function getD1PublishedCourse(value: string, lookup: 'slug'|'id'='slug'): Promise<PublishedAcademyCourseDetail|null> {
  const column = lookup === 'id' ? 'course.id' : 'course.slug';
  const row = await getD1().prepare(`${courseCardSelect} AND ${column} = ? GROUP BY course.id`).bind(value).first<CourseCardRow>();
- if(!row||!realTitle(row.title)) return null;
+ if(!row) return null;
  const [lessons,sections,reviews]=await Promise.all([rawLessons(row.id),getD1().prepare('SELECT * FROM course_sections WHERE course_id=? ORDER BY sequence,id').bind(row.id).all<{id:string;title:string;sequence:number}>(),
  getD1().prepare("SELECT r.id,r.rating,r.body AS feedback,'' AS author FROM course_reviews r JOIN enrolments e ON e.id=r.enrolment_id WHERE e.course_id=? AND e.status='completed' ORDER BY r.created_at DESC LIMIT 30").bind(row.id).all<{id:string;rating:number;feedback:string;author:string}>()]);
  const first=lessons.find(l=>!l.is_intro);
