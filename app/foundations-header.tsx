@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 export function FoundationsHeader({accountNavigation}:{accountNavigation?:ReactNode}) {
   const pathname=usePathname();
   return <header className="siteHeader foundationsHeader">
-    <Link prefetch={false} className="siteBrand" href="/" aria-label="TNGO TV home" data-tv-focus=""><img src="/branding/tngo-white-160.webp" alt="TNGO" width="80" height="60"/></Link>
+    <Link prefetch={false} className="siteBrand" href="/" aria-label="TNGO TV home" data-tv-focus=""><img src="/branding/tngo-white-160.webp" srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w" sizes="80px" alt="TNGO" width="80" height="60"/></Link>
     <nav aria-label="Primary navigation" className="foundationsMenu">
       {[["/","Home"],["/watch","Watch"],["/brands","Brands"],["/academy","Academy"],["/news","News"]].map(([href,label])=><a href={href} key={href} data-tv-focus="" aria-current={(href==="/"?pathname===href:pathname.startsWith(href))?"page":undefined}>{label}</a>)}
     </nav>

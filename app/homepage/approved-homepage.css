@@ -15,7 +15,7 @@ body:has(#home-exact) .siteFooterHelp{display:none}
 
 /* Same bundled Plus Jakarta Sans outlines, with a zero-height CSS line box.
    The source composition positions each baseline using the font's metrics. */
-@font-face{font-family:"TNGO Homepage Metrics";src:url("/fonts/PlusJakartaSans-Latin.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap;ascent-override:0%;descent-override:0%;line-gap-override:0%}
+@font-face{font-family:"TNGO Homepage Metrics";src:url("/fonts/PlusJakartaSans-Variable.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap;ascent-override:0%;descent-override:0%;line-gap-override:0%}
 #home-exact .homeExactText{position:absolute;left:0;width:100%;font-family:"TNGO Homepage Metrics",sans-serif;line-height:0}
 #home-exact .homeExactText *{font-family:inherit;line-height:0}
 #home-exact{filter:opacity(1);text-rendering:geometricPrecision}

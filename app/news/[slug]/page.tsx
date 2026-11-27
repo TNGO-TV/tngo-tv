@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import React from "react";
 import { notFound } from "next/navigation";
 import { spotlightMedia } from "../../../lib/server/news-spotlight";
 import { publicNewsArticle } from "../../../lib/server/home-news";
@@ -25,11 +26,12 @@ import layouts from "../../figma-layouts/data/news--_slug.json";
 import { articleBindings } from "../article-exact-bindings";
 
 export const dynamic = "force-dynamic";
+const readArticle = React.cache(getNewsArticle);
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getNewsArticle(slug).catch(() => null);
+  const article = await readArticle(slug).catch(() => null);
   if (!article || !publicNewsArticle(article))
     return { title: "News | TNGO TV", robots: { index: false, follow: false } };
   const host = (await headers()).get("host") ?? "";
@@ -77,12 +79,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NewsArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = await getNewsArticle(slug);
+  const article = await readArticle(slug);
   if (!article || !publicNewsArticle(article)) notFound();
-  const spotlight = await spotlightMedia(article).catch(() => undefined);
-  const related = (
-    await listNewsArticles({ limit: NEWS_MORE_CARDS + 1 }).catch(() => [])
-  )
+  const [spotlight, articles] = await Promise.all([
+    spotlightMedia(article).catch(() => undefined),
+    listNewsArticles({ limit: NEWS_MORE_CARDS + 1 }).catch(() => []),
+  ]);
+  const related = articles
     .filter((other) => other.slug !== article.slug && publicNewsArticle(other))
     .slice(0, NEWS_MORE_CARDS);
   const blocks = parseBody(article.bodyJson);

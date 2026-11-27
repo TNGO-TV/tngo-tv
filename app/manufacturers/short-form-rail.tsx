@@ -17,7 +17,7 @@ export function ShortFormRail({ items, brandName, title = "Short-form videos" }:
       {unique.map(item => <a className="shortFormCard" key={item.id} href={item.watchPagePath!}>
         <div className="shortFormCardVisual">
           {/* Existing approved artwork is contained, never cropped into a fabricated portrait. */}
-          {item.cardArtworkPath ? <img src={item.cardArtworkPath} alt="" loading="lazy" /> : <div className="shortFormTitleCanvas" aria-hidden="true"><small>{brandName}</small><strong>{item.title}</strong><em>Watch video</em></div>}
+          {item.cardArtworkPath ? <img src={item.cardArtworkPath} srcSet={`${item.cardArtworkPath} 1x`} width={1080} height={1920} alt="" loading="lazy" /> : <div className="shortFormTitleCanvas" aria-hidden="true"><small>{brandName}</small><strong>{item.title}</strong><em>Watch video</em></div>}
           <span className="shortFormPlayCue" aria-hidden="true">▶</span>
         </div>
         <h3>{item.title}</h3>

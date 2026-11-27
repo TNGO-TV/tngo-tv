@@ -122,7 +122,7 @@ export function BrandFlares({
       <div className={embedded ? "flareGrid" : "brandRowTrack"}>
         {visible.map((item) => (
           <article className={embedded ? "flareCard" : "flareCard brandRowTile"} id={`flare-${item.id}`} key={item.id}>
-            {embedded ? <img src={item.imagePath} alt={item.alt} /> : <div className="brandRowMedia"><img src={item.imagePath} alt={item.alt} loading="lazy" /></div>}
+            {embedded ? <img src={item.imagePath} srcSet={`${item.imagePath} 1x`} width={item.width} height={item.height} alt={item.alt} loading="lazy" /> : <div className="brandRowMedia"><img src={item.imagePath} srcSet={`${item.imagePath} 1x`} width={item.width} height={item.height} alt={item.alt} loading="lazy" /></div>}
             <p className={embedded ? undefined : "brandRowTitle"}>{item.body}</p>
             <div className="flareActions" role="group" aria-label={`Reactions for ${item.body}`}>
               <button type="button" aria-pressed={mine[item.id]?.includes("hit") || false} onClick={() => void react(item.id, "hit")}><FlareIcon name="hit" />Hit</button>

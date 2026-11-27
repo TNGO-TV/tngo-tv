@@ -2,17 +2,21 @@
 export function watchCacheEligible(request: Request) {
   const url = new URL(request.url);
   return request.method === "GET" && url.pathname === "/watch" && request.headers.get("accept")?.includes("text/html")
+    && !request.headers.has("cf-access-jwt-assertion") && !request.headers.has("cf-access-authenticated-user-email")
+    && !request.headers.has("next-action") && !request.headers.has("next-router-state-tree")
     && !request.headers.has("cookie") && !request.headers.has("authorization") && !request.headers.has("rsc")
     && !request.headers.has("oai-authenticated-user-id") && !request.headers.has("oai-authenticated-user-email")
     && [...url.searchParams.keys()].every(key => ["channel", "tab", "page", "tv"].includes(key));
 }
-export async function cachedWatch(request: Request, db: D1Database, cache: Cache, load: () => Promise<Response>) {
+export async function cachedWatch(request: Request, db: D1Database, cache: Cache, load: () => Promise<Response>, build = "development") {
   if (!watchCacheEligible(request)) return load();
   let revision: number | undefined;
-  try { revision = (await db.prepare("SELECT version FROM watch_public_revision WHERE id=1").first<{ version: number }>())?.version; }
+  try { revision = (await (db.withSession?.("first-primary") ?? db).prepare("SELECT version FROM watch_public_revision WHERE id=1").first<{ version: number }>())?.version; }
   catch { return load(); }
   if (!Number.isSafeInteger(revision)) return load();
-  const url = new URL(request.url); url.searchParams.sort(); url.searchParams.set("__watch_revision", String(revision)); url.searchParams.set("__watch_build", "20261023-2");
+  const url = new URL(request.url); url.searchParams.sort(); url.searchParams.set("__watch_revision", String(revision)); url.searchParams.set("__watch_build", build);
+  url.searchParams.set("__watch_device", request.headers.get("sec-ch-ua-mobile") ?? "");
+  url.searchParams.set("__watch_agent", request.headers.get("user-agent") ?? "");
   const key = new Request(url, { headers: { accept: "text/html" } });
   const deliver = (response: Response) => {
     const headers = new Headers(response.headers); headers.set("cache-control", "private, no-store");

@@ -13,8 +13,31 @@ export async function GET(_request: Request, context: RouteContext) {
   const configured = await getVerifiedBrandChannel(slug);
   if (!configured) return Response.json({ error: "CHANNEL_NOT_FOUND" }, { status: 404 });
 
-  const capabilities = await getBrandCapabilities(configured.id);
-  const result = await getD1()
+  const [capabilities, result] = await Promise.all([getBrandCapabilities(configured.id), publicMediaRows([slug])]);
+  const items = channelItems(slug, configured, result.results);
+  return Response.json(
+    {
+      channel: {
+        name: configured.name,
+        disclosure: configured.officialChannelDisclosure,
+      },
+      capabilities: { plan: capabilities.plan, featuredLimit: capabilities.featuredLimit, productLimit: capabilities.productLimit },
+      counts: {
+        videos: items.filter((item) => item.mediaKind === "video").length,
+        playableVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus === "ready").length,
+        pendingVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus !== "ready").length,
+        images: items.filter((item) => item.mediaKind === "image").length,
+      },
+      items,
+    },
+    { headers: { "cache-control": "no-store" } },
+  );
+}
+
+type Channel = NonNullable<Awaited<ReturnType<typeof getVerifiedBrandChannel>>>;
+
+async function publicMediaRows(slugs: readonly string[]) {
+  return getD1()
     .prepare(`
       WITH approved_editorial AS (
         SELECT editorial.*
@@ -27,7 +50,7 @@ export async function GET(_request: Request, context: RouteContext) {
         ) approved
           ON approved.media_id = editorial.media_id AND approved.version = editorial.version
       )
-      SELECT ocm.id, ocm.title AS sourceFilename, ocm.source_path AS sourcePath, ma.sha256 AS archiveSha256,
+      SELECT c.slug AS channelSlug, ocm.id, ocm.title AS sourceFilename, ocm.source_path AS sourcePath, ma.sha256 AS archiveSha256,
              COALESCE(ocm.studio_title, editorial.curated_title, ocm.title) AS publicTitle,
              COALESCE(ocm.studio_label, editorial.curated_synopsis, ocm.description) AS publicDescription,
              editorial.version AS editorialVersion,
@@ -89,7 +112,7 @@ export async function GET(_request: Request, context: RouteContext) {
         ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
       WHERE c.organization_id = 'org_tngo'
         AND ocm.organization_id = 'org_tngo'
-        AND c.slug = ?
+        AND c.slug IN (SELECT value FROM json_each(?))
         AND c.channel_type = 'manufacturer'
         AND c.verification_status = 'verified'
         AND c.publishing_status = 'active'
@@ -99,14 +122,16 @@ export async function GET(_request: Request, context: RouteContext) {
         AND ocm.automatic_syndication = 0
       ORDER BY ocm.media_kind DESC, displayOrder ASC, publicTitle ASC
     `)
-    .bind(slug)
+    .bind(JSON.stringify(slugs))
     .all<Record<string, unknown>>();
+}
 
+function channelItems(slug: string, configured: Channel, rows: Record<string, unknown>[]) {
   // Signed playback is available when Cloudflare Stream or Mux signing is configured.
   const streamPlaybackAvailable = streamPlaybackConfigured();
   const approvedProfileHero = configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
     ? configured.hero.image : null;
-  const items = result.results.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
+  const items = rows.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
     const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
     const staticReady =
       item.mediaKind === "video" &&
@@ -130,6 +155,7 @@ export async function GET(_request: Request, context: RouteContext) {
       ? item.presentationArtworkPath
       : null;
     return {
+      channelSlug: slug,
       id: String(item.id),
       title: Number(item.editorialVersion) > 0
         ? publicText(item.publicTitle, "Official film", 160)
@@ -157,23 +183,21 @@ export async function GET(_request: Request, context: RouteContext) {
     };
   });
 
-  return Response.json(
-    {
-      channel: {
-        name: configured.name,
-        disclosure: configured.officialChannelDisclosure,
-      },
-      capabilities: { plan: capabilities.plan, featuredLimit: capabilities.featuredLimit, productLimit: capabilities.productLimit },
-      counts: {
-        videos: items.filter((item) => item.mediaKind === "video").length,
-        playableVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus === "ready").length,
-        pendingVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus !== "ready").length,
-        images: items.filter((item) => item.mediaKind === "image").length,
-      },
-      items,
-    },
-    { headers: { "cache-control": "no-store" } },
-  );
+  return items;
+}
+
+/** Directory and single-channel reads use the same rights, approval and artwork checks. */
+export async function officialMediaForChannels(channels: readonly Channel[]) {
+  if (!channels.length) return [];
+  const { results } = await publicMediaRows(channels.map(channel => channel.slug));
+  const byChannel = new Map<string, Record<string, unknown>[]>();
+  for (const row of results) {
+    const slug = String(row.channelSlug);
+    const group = byChannel.get(slug);
+    if (group) group.push(row);
+    else byChannel.set(slug, [row]);
+  }
+  return channels.flatMap(channel => channelItems(channel.slug, channel, byChannel.get(channel.slug) ?? []));
 }
 
 function publicMediaTitle(value: unknown) {

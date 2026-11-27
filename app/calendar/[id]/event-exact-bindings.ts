@@ -18,7 +18,7 @@ export function eventBindings(layouts: RouteLayouts, event: CalendarEvent, relat
     set(direct.find(node => node.text !== null && tree.base(node) === "Headline"), { text: event.name, heading: "h1", grow: true });
     set(direct.find(node => node.text !== null && tree.base(node) === "Label"), { text: longDate(event.date) });
     const tile = direct.find(node => tree.base(node) === "Tile");
-    if (tile && eventHasImage(event)) set(tree.find(tile, "Media")[0] ?? tile, { image: { src: event.image, alt: event.name } });
+    if (tile && eventHasImage(event)) set(tree.find(tile, "Media")[0] ?? tile, { image: { src: event.image, alt: event.name, priority: true } });
     const details = direct.find(node => tree.base(node) === "Event details");
     const value = (name: string, text: string) => { const row = details && tree.children(details).find(node => tree.base(node) === name); if (row) set(tree.textNamed(row, "Label"), { text }); };
     value("Date", longDate(event.date));

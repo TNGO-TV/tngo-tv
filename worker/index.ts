@@ -1,10 +1,10 @@
+import { inlineBrandStyles } from "./brand-first-paint";
 import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
 import { cachedPublicPage, publicPageCacheEligible, publicPageKey } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
-import { withBrandPageCache } from "./brand-page-cache";
 declare const __TNGO_BRANDS_BUILD__: string;
 import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
@@ -88,20 +88,16 @@ const worker = {
     }
 
     const cache = typeof caches === "undefined" ? undefined : (caches as CacheStorage & { default?: Cache }).default;
-    const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
     const build = typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development";
+    const render = async () => {
+      const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
+      return env.ASSETS ? inlineBrandStyles(request, response, env.ASSETS, build) : response;
+    };
     const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
-    const brandRoute = /^\/brands(?:\/[a-z0-9-]+)?(?:\.rsc)?$/.test(url.pathname);
-    let response: Response;
-    if (!cache) {
-      response = await render();
-    } else if (brandRoute) {
-      response = publicPageCacheEligible(request)
-        ? await withBrandPageCache(request, env.DB, cache, build, render, waitUntil, publicPageKey(request, build))
-        : await render();
-    } else {
-      response = await cachedWatch(request, env.DB, cache, () => cachedPublicPage(request, cache, build, render, waitUntil));
-    }
+    // Filtered Watch queries retain their existing separate cache policy.
+    const response = cache && url.pathname === "/watch" && url.search
+      ? await cachedWatch(request, env.DB, cache, render, build)
+      : await cachedPublicPage(request, cache, build, render, waitUntil, Date.now(), env.DB);
     const headers = new Headers(response.headers);
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");

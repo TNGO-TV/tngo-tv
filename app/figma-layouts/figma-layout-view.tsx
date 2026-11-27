@@ -24,7 +24,7 @@ export type NodeBinding = {
   href?: string;
   /** `behind`: the image fills the node under its own layers (a banner holding the channel
    * name); only the frame's size label is hidden. Otherwise the image replaces the node's layers. */
-  image?: { src: string; alt: string; fit?: "cover" | "contain"; behind?: boolean; priority?: boolean };
+  image?: { src: string; srcSet?: string; alt: string; fit?: "cover" | "contain"; behind?: boolean; priority?: boolean };
   /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
   input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string; form?: string; required?: boolean; multiline?: boolean };
   /** A submit button for a page-level form (by id). */
@@ -140,7 +140,36 @@ function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: Fram
   };
 }
 
-function FrameView({ layout, selected, bindings }: { layout: FrameLayout; selected: Device; bindings: Record<string, NodeBinding> }) {
+const subscribeToEntry = () => () => {};
+const serverFrame = () => true;
+const clientFrame = () => false;
+const pendingEntry = new WeakMap<HTMLDialogElement, Promise<void>>();
+
+function FrameSection({ draw }: { draw: () => ReactNode }) {
+  const hydrating = React.useSyncExternalStore(subscribeToEntry, clientFrame, serverFrame);
+  if (hydrating && typeof document !== "undefined") {
+    const dialog = document.querySelector<HTMLDialogElement>("#brands-root dialog.age[open]");
+    if (dialog) {
+      let pending = pendingEntry.get(dialog);
+      if (!pending) {
+        pending = new Promise<void>(resolve => {
+          const observer = new MutationObserver(() => {
+            if (dialog.open && dialog.isConnected) return;
+            observer.disconnect();
+            resolve();
+          });
+          observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+          if (dialog.parentNode) observer.observe(dialog.parentNode, { childList: true });
+        });
+        pendingEntry.set(dialog, pending);
+      }
+      React.use(pending);
+    }
+  }
+  return draw();
+}
+
+const FrameView = React.memo(function FrameView({ layout, selected, bindings, brandFrame }: { layout: FrameLayout; selected: Device; bindings: Record<string, NodeBinding>; brandFrame: boolean }) {
   const byId = new Map(layout.nodes.map(node => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
   for (const node of layout.nodes) if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
@@ -213,10 +242,25 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
         : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
     } else {
       content = <>
-        {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} alt="" style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
-        {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`} alt="TNGO" />}
-        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt} loading={binding.image.priority ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined} decoding={binding.image.priority ? "sync" : "async"} style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}
-        {(children.get(node.id) ?? []).map(child => render(child, insideLink || Boolean(href), concealed || (Boolean(binding.image) && (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy))}
+        {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} srcSet={`/figma-assets/${node.vector[0]}.svg 1x`}
+          fetchPriority="low" width={Math.ceil(node.vector[3])} height={Math.ceil(node.vector[4])} loading="lazy" decoding="async" alt=""
+          style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
+        {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`}
+          srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading="lazy" alt="TNGO" />}
+        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt}
+          srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`} sizes={binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined}
+          width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])}
+          loading={binding.image.priority ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined}
+          decoding={binding.image.priority ? "sync" : "async"} style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}
+        {(children.get(node.id) ?? []).map(child => {
+          const draw = () => render(child, insideLink || Boolean(href), concealed || (Boolean(binding.image) && (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy);
+          // These independently sized sections are inert behind the native gate.
+          // Keep their server markup while React hydrates the hero, header and controls.
+          if (brandFrame && (child.name === "Channel content" || child.name === "Brands list" || child.name.startsWith("Curved carousel"))) {
+            return <React.Suspense key={child.id} fallback={null}><FrameSection draw={draw} /></React.Suspense>;
+          }
+          return draw();
+        })}
         {binding.meter ? (() => {
           const fill = (children.get(node.id) ?? []).find(child => child.visible && child.box);
           const value = Math.max(0, Math.min(100, binding.meter.value));
@@ -371,7 +415,7 @@ function FrameView({ layout, selected, bindings }: { layout: FrameLayout; select
     return () => observer.disconnect();
   });
   return <div ref={root} className="figmaFrameHost">{render(layout.nodes[0], false)}</div>;
-}
+});
 
 /** Renders the approved frame for the current device (phone ≤700px, TV ≥1920px, desktop
  * otherwise). At widths other than the frame's own, the composition is scaled to fit. */
@@ -383,7 +427,7 @@ export function FigmaLayoutView({ layouts, bindings = {}, overlay }: { layouts: 
   const frameWidth = layout.nodes[0].box![2];
   const zoom = viewport === frameWidth ? undefined : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
   return <main className="figmaExact" data-figma-route={layouts.route} data-figma-device={selected} style={{ zoom }}>
-    <FrameView key={selected} layout={layout} selected={selected} bindings={bindings[selected] ?? {}} />
+    <FrameView key={selected} brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"} layout={layout} selected={selected} bindings={bindings[selected] ?? {}} />
     {overlay ? (() => {
       const anchor = layout.nodes.find(node => node.id === overlay.nodes[selected])?.box?.map(grid);
       // "below": the empty frame space under the named node, down to the bottom of its parent.

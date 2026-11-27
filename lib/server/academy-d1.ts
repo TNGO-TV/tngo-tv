@@ -13,26 +13,36 @@ export async function rawCourse(id: string) {
 export async function rawLessons(courseId: string) {
  return (await getD1().prepare("SELECT * FROM lessons WHERE course_id=? AND status='published' ORDER BY sequence,id").bind(courseId).all<D1Lesson>()).results;
 }
-async function card(row: D1Course): Promise<PublishedAcademyCourse> {
- const counts = await getD1().prepare("SELECT COUNT(*) n,COALESCE(SUM(duration_seconds),0) duration FROM lessons WHERE course_id=? AND status='published'").bind(row.id).first<{n:number;duration:number}>();
- const channel = await getD1().prepare('SELECT name FROM course_channels WHERE id=?').bind(row.channel_id).first<{name:string}>();
+type CourseCardRow = D1Course & { lessonCount: number; duration: number; channelName: string | null };
+
+const courseCardSelect = `SELECT course.*, channel.name AS channelName,
+  COUNT(lesson.id) AS lessonCount, COALESCE(SUM(lesson.duration_seconds), 0) AS duration
+  FROM courses course
+  LEFT JOIN course_channels channel ON channel.id = course.channel_id
+  LEFT JOIN lessons lesson ON lesson.course_id = course.id AND lesson.status = 'published'
+  WHERE course.organization_id = 'org_tngo' AND course.status = 'published'`;
+
+function card(row: CourseCardRow): PublishedAcademyCourse {
  return { id:row.id,slug:row.slug,title:row.title,shortDescription:row.summary,description:row.description,level:row.level,
- accessModel:row.price_minor>0?'paid':'free',priceMinor:row.price_minor,currency:'USD',estimatedDurationMinutes:counts?.duration?Math.ceil(counts.duration/60):null,
- lessonCount:counts?.n??0,instructorName:row.instructor_name||null,academyChannelName:channel?.name??'',academyChannelSlug:row.channel_id,
+ accessModel:row.price_minor>0?'paid':'free',priceMinor:row.price_minor,currency:'USD',estimatedDurationMinutes:row.duration ? Math.ceil(row.duration / 60) : null,
+ lessonCount:row.lessonCount,instructorName:row.instructor_name||null,academyChannelName:row.channelName ?? '',academyChannelSlug:row.channel_id,
  coverUrl:row.cover_key?`/api/academy/covers/${encodeURIComponent(row.slug)}`:null,testCheckoutAvailable:row.price_minor>0 };
 }
 export async function listD1PublishedCourses(channelSlug?: string): Promise<PublishedAcademyCourse[]> {
- const rows=(await getD1().prepare("SELECT * FROM courses WHERE organization_id='org_tngo' AND status='published' AND (? IS NULL OR channel_id=?) ORDER BY title,id").bind(channelSlug??null,channelSlug??null).all<D1Course>()).results;
- return Promise.all(rows.filter(row=>realTitle(row.title)).map(card));
+ const filter = channelSlug === undefined ? "" : " AND course.channel_id = ?";
+ const rows = await getD1().prepare(`${courseCardSelect}${filter} GROUP BY course.id ORDER BY course.title, course.id`)
+   .bind(...(channelSlug === undefined ? [] : [channelSlug])).all<CourseCardRow>();
+ return rows.results.filter(row => realTitle(row.title)).map(card);
 }
 export async function getD1PublishedCourse(value: string, lookup: 'slug'|'id'='slug'): Promise<PublishedAcademyCourseDetail|null> {
- const row=await getD1().prepare(`SELECT * FROM courses WHERE ${lookup==='id'?'id':'slug'}=? AND organization_id='org_tngo' AND status='published'`).bind(value).first<D1Course>();
+ const column = lookup === 'id' ? 'course.id' : 'course.slug';
+ const row = await getD1().prepare(`${courseCardSelect} AND ${column} = ? GROUP BY course.id`).bind(value).first<CourseCardRow>();
  if(!row||!realTitle(row.title)) return null;
  const [lessons,sections,reviews]=await Promise.all([rawLessons(row.id),getD1().prepare('SELECT * FROM course_sections WHERE course_id=? ORDER BY sequence,id').bind(row.id).all<{id:string;title:string;sequence:number}>(),
  getD1().prepare("SELECT r.id,r.rating,r.body AS feedback,'' AS author FROM course_reviews r JOIN enrolments e ON e.id=r.enrolment_id WHERE e.course_id=? AND e.status='completed' ORDER BY r.created_at DESC LIMIT 30").bind(row.id).all<{id:string;rating:number;feedback:string;author:string}>()]);
  const first=lessons.find(l=>!l.is_intro);
  const groups=[{id:'',title:'Course content',sequence:-1},...sections.results];
- return {...await card(row),outcomes:[],audience:'',prerequisites:'',essentials:'',recommendedTools:'',hasTrailer:lessons.some(l=>Boolean(l.is_intro)),reviews:reviews.results,faq:[],modules:groups.map(section=>({
+ return {...card(row),outcomes:[],audience:'',prerequisites:'',essentials:'',recommendedTools:'',hasTrailer:lessons.some(l=>Boolean(l.is_intro)),reviews:reviews.results,faq:[],modules:groups.map(section=>({
  id:section.id||`outline_${row.id}`,title:section.title,summary:'',position:section.sequence,
  lessons:lessons.filter(l=>(l.section_id??'')===section.id).map(l=>({id:l.id,slug:l.id,title:l.title,description:l.description,lessonType:l.kind,h5p:Boolean(l.h5p_enabled),durationMs:l.duration_seconds*1000,
  previewAvailable:Boolean(l.is_free||l.is_intro||(row.first_lesson_free&&first?.id===l.id)),isIntro:Boolean(l.is_intro),requiresSignIn:!l.is_intro&&Boolean(row.free_requires_signin),position:l.sequence}))

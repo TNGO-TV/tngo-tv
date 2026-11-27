@@ -13,7 +13,6 @@ export const metadata: Metadata = { title: "Academy | TNGO TV" };
 export default function AcademyLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <link rel="preload" href="/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       <AgeGateBoundary />
       <SiteHeader foundations />
       <AcademyNav />

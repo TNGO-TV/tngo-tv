@@ -1,17 +1,24 @@
-import { GET as officialMedia } from "../../app/api/v1/channels/[slug]/official-media/route";
+import { GET as officialMedia, officialMediaForChannels } from "../../app/api/v1/channels/[slug]/official-media/route";
 import { getD1 } from "../../db";
 import { listPublicFlares } from "./brand-flares";
 import { getVerifiedBrandChannel, type VerifiedFoundingBrandChannel } from "./founding-brand-channels";
 import { brandStillPath, brandStillSet, exactMediaShape, realBrandText, type BrandMediaTile } from "../domain/brand-presentation";
 
-type Item = { id: string; title: string; shortForm: boolean; showOnChannel: boolean; playbackStatus: string; watchPagePath?: string; playbackEndpoint?: string; cardArtworkPath?: string | null };
-export type BrandStill = { id: string; playbackId: string; width: number; height: number; version: string; time: number; shortForm: boolean };
+type Item = { id: string; title: string; shortForm: boolean; showOnChannel: boolean; playbackStatus: string; channelSlug?: string; watchPagePath?: string | null; playbackEndpoint?: string | null; cardArtworkPath?: string | null };
+export type BrandStill = { id: string; channelSlug: string; playbackId: string; width: number; height: number; version: string; time: number; shortForm: boolean };
 
 /** Same rights/review/release authority as playback; a poster never widens access. */
-export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTile[]; stills: BrandStill[] }> {
-  // The release authority and the stream dimensions load together (one round trip, not two).
-  const [response, rows] = await Promise.all([
-    officialMedia(new Request(`https://tngo.local/api/v1/channels/${encodeURIComponent(slug)}/official-media`), { params: Promise.resolve({ slug }) }),
+async function singleChannelItems(slug: string): Promise<Item[]> {
+  const response = await officialMedia(new Request(`https://tngo.tv/api/v1/channels/${encodeURIComponent(slug)}/official-media`), { params: Promise.resolve({ slug }) });
+  if (!response.ok) return [];
+  return ((await response.json()) as { items: Item[] }).items;
+}
+
+export async function getBrandMedia(source: string | readonly VerifiedFoundingBrandChannel[]): Promise<{ tiles: BrandMediaTile[]; stills: BrandStill[] }> {
+  const slugs = typeof source === "string" ? [source] : source.map(channel => channel.slug);
+  if (!slugs.length) return { tiles: [], stills: [] };
+  const [items, rows] = await Promise.all([
+    typeof source === "string" ? singleChannelItems(source) : officialMediaForChannels(source),
     getD1().prepare(`SELECT o.id, mux.playback_id AS playbackId,
     dims.width, dims.height, mux.updated_at AS version, mux.duration_ms AS durationMs
     FROM official_channel_media o
@@ -21,27 +28,27 @@ export async function getBrandMedia(slug: string): Promise<{ tiles: BrandMediaTi
       AND mux.mux_asset_id=a.provider_asset_id AND mux.status='ready' AND mux.playback_policy='signed'
     JOIN media_asset_video_metadata dims ON dims.asset_id=a.id AND dims.organization_id=a.organization_id
       AND dims.provider_asset_id=a.provider_asset_id
-    WHERE c.slug=? AND c.organization_id='org_tngo' AND a.video_provider='mux'`).bind(slug)
+    WHERE c.slug IN (SELECT value FROM json_each(?)) AND c.organization_id='org_tngo' AND a.video_provider='mux'`).bind(JSON.stringify(slugs))
     .all<{ id: string; playbackId: string; width: number; height: number; version: string; durationMs: number }>(),
   ]);
-  if (!response.ok) return { tiles: [], stills: [] };
-  const body = await response.json() as { items: Item[] };
-  const approved = body.items.filter(item => item.showOnChannel && item.playbackStatus === "ready" && item.watchPagePath && realBrandText(item.title));
+  const approved = items.filter(item => item.showOnChannel && item.playbackStatus === "ready" && item.watchPagePath && realBrandText(item.title));
   if (!approved.length) return { tiles: [], stills: [] };
   const metadata = new Map(rows.results.map(row => [row.id, row]));
   const stills: BrandStill[] = [], tiles: BrandMediaTile[] = [];
   for (const item of approved) {
+    const slug = typeof source === "string" ? source : item.channelSlug;
+    if (!slug) continue;
     const row = metadata.get(item.id);
     if (!row || !exactMediaShape(row.width, row.height, item.shortForm ? "story" : "film")) continue;
     // Deterministic first-second still, bounded by duration. Never crop or pad.
     const time = Math.min(1, Math.max(0, (row.durationMs || 1000) / 2000));
     const version = `${row.version}-${row.playbackId}-${time}`;
-    stills.push({ ...row, time, version, shortForm: item.shortForm });
+    stills.push({ ...row, channelSlug: slug, time, version, shortForm: item.shortForm });
     // The reviewed card artwork chosen for the film, else the film's own still.
     const artwork = !item.shortForm && item.cardArtworkPath?.startsWith("/") ? item.cardArtworkPath : undefined;
     tiles.push({ id: item.id, title: item.title, image: artwork ?? brandStillPath(slug, item.id, version),
       srcSet: artwork ? undefined : brandStillSet(slug, item.id, version), width: row.width, height: row.height,
-      href: item.watchPagePath!, playbackEndpoint: item.playbackEndpoint, captionsEndpoint: `/api/v1/watch/${encodeURIComponent(item.id)}/captions` });
+      href: item.watchPagePath!, playbackEndpoint: item.playbackEndpoint ?? undefined, captionsEndpoint: `/api/v1/watch/${encodeURIComponent(item.id)}/captions` });
   }
   return { tiles, stills };
 }

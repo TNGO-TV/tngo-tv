@@ -7,13 +7,11 @@ const links = [["/", "Home", "M4 11 12 4l8 7v9h-5v-6H9v6H4z"], ["/watch", "Watch
 /** Foundations geometry scoped to Watch; existing local brand and navigation assets. */
 export function WatchShell({ children, tv = false }: { children: ReactNode; tv?: boolean; current?: string }) {
   return <div id="watch-root" className={`wx${tv ? " wxTv" : ""}`}>
-    <link rel="preload" href="/fonts/PlusJakartaSans-Variable.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-    <link rel="preconnect" href="https://stream.mux.com" />
     <link rel="preconnect" href="https://image.mux.com" />
     <header className="wxHeader">
       <Link prefetch={false} className="wxLogo siteBrand" href="/" aria-label="TNGO TV home" data-tv-focus="">
-        <img className="wxWordmark" src="/branding/tngo-white.png" alt="TNGO" width="80" height="60" />
-        <img className="wxIcon" src="/branding/tngo-icon.png" alt="TNGO" width="40" height="40" />
+        <img className="wxWordmark" src="/branding/tngo-white.png" srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w" sizes="116px" alt="TNGO" width="80" height="60" />
+        <img className="wxIcon" src="/branding/tngo-icon.png" srcSet="/branding/tngo-icon.png 1x" alt="TNGO" width="40" height="40" />
       </Link>
       <nav className="wxNavigation" aria-label="Primary navigation">{links.slice(0, 5).map(([href, label]) => <Link key={href} href={href} prefetch={false} aria-current={href === "/watch" ? "page" : undefined} data-tv-focus="">{label}</Link>)}</nav>
       <div className="wxHeaderActions">
