@@ -55,6 +55,34 @@ TNGO membership is paid, and every member is verified. Verification is there to 
 - Never say: "free", "join free", "no card needed".
 - Never imply verification is censorship. It is about who is posting, not what they think.
 
+### Visitors and members
+
+Visitors see the shop window; members get in. Visitors can't post, comment, message or click out to other sites.
+
+| Area | Visitor (free) | Member (paid, verified) |
+| --- | --- | --- |
+| Homepage | Yes | Yes |
+| News, articles and sporting calendar | Yes | Yes |
+| Brand pages | Yes. Website and Contact show as text, not links. Play, Follow and tiles open the join prompt. | Everything |
+| Academy home | Yes | Courses, lessons, certificates |
+| Creators home | Yes | Creator channels and becoming a creator |
+| Watch, films, Stories, Flares | Join prompt | Yes |
+| Social: Flares, comments, messages, follows, Bunker | No | Yes, once verified |
+| Shop | Join prompt | Yes |
+| Legal, sign in, join, install, advertise, enquire | Yes | Yes |
+
+### Paywall copy
+
+| Slot | Copy |
+| --- | --- |
+| Join prompt heading | Members only. |
+| Join prompt line | Films, Stories, Flares and the Academy are for verified TNGO members. |
+| Join prompt buttons | Join TNGO · Sign in |
+| Locked link (brand Website, Contact) | Members can visit [Brand]'s website. |
+| Locked action (Follow, Hit, Bunker, comment) | Join TNGO to follow [Brand]. |
+| Visitor banner (top of public pages) | You're looking through the window. **Join TNGO** to step inside. |
+| Member, not yet verified | Verify your membership to post Flares and comment. |
+
 ## Homepage
 
 The homepage sells one idea in the first screen: the firearms world, filmed properly, in one place. Sections follow the approved frame order.
