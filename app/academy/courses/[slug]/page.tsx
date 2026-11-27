@@ -1,9 +1,9 @@
-import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { academyChannelBySlug, academyChannelPath } from "../../../../lib/domain/academy-layout";
-import { getPublishedAcademyCourse, listPublishedAcademyCourses } from "../../../../lib/server/academy-source";
+import { getPublishedAcademyCourse } from "../published-course";
+import { listPublishedAcademyCourses } from "../../../../lib/server/academy-source";
 import { getAcademyCourseAccess } from "../../../../lib/server/academy-course-access";
 import { getCustomerUser } from "../../../customer-auth";
 import { formatCourseDuration, formatLessonDuration, humanize } from "../../academy-components";
@@ -14,19 +14,18 @@ import { CourseCard } from "../../_ui/course-card";
 
 export const dynamic = "force-dynamic";
 
-const readCourse = React.cache((slug: string) => getPublishedAcademyCourse(slug));
 type CoursePageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const course = await readCourse(slug);
+  const course = await getPublishedAcademyCourse(slug);
   if (!course) return { title: "Academy | TNGO TV" };
   return { title: course.title + " | TNGO Academy", description: course.shortDescription || undefined };
 }
 
 export default async function AcademyCoursePage({ params }: CoursePageProps) {
   const { slug } = await params;
-  const [course, user] = await Promise.all([readCourse(slug), getCustomerUser()]);
+  const [course, user] = await Promise.all([getPublishedAcademyCourse(slug), getCustomerUser()]);
   if (!course) notFound();
   const [access, channelCourses] = await Promise.all([
     user ? getAcademyCourseAccess(course.id, user.accountUserId, user.email) : null,

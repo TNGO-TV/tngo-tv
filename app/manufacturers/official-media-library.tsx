@@ -464,7 +464,7 @@ export function OfficialMediaLibrary({
             {images.map((item) => (
               <article key={item.id}>
                 <a className="officialStillVisual" href={item.localPreviewPath!} target="_blank" rel="noopener noreferrer" aria-label={`Open full photograph: ${item.description || cleanTitle(item.title)} (new tab)`}>
-                  <img src={item.localPreviewPath!} srcSet={`${item.localPreviewPath} 1x`} width={1080} height={1350} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" />
+                  <img src={item.localPreviewPath!} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" width={1080} height={1350} srcSet={`${item.localPreviewPath} 1x`} />
                 </a>
               </article>
             ))}
