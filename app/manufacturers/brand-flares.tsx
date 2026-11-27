@@ -65,12 +65,13 @@ export function BrandFlares({
   useEffect(() => {
     if (rollout === false) return;
     let active = true;
-    fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares`, { cache: "no-store", credentials: "same-origin" })
+    const query = selectedId ? `?id=${encodeURIComponent(selectedId)}` : "";
+    fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares${query}`, { cache: "no-store", credentials: "same-origin" })
       .then(async (response) => response.ok ? response.json() as Promise<{ items?: Flare[] }> : { items: [] })
       .then((payload) => { if (active) setItems(payload.items ?? []); })
       .catch(() => { if (active) setItems([]); });
     return () => { active = false; };
-  }, [slug, rollout]);
+  }, [slug, rollout, selectedId]);
 
   const visible = rollout === false ? [] : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) })).filter(item => !selectedId || item.id === selectedId) ?? []);
 

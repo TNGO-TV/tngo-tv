@@ -24,7 +24,7 @@ export type NodeBinding = {
   href?: string;
   /** `behind`: the image fills the node under its own layers (a banner holding the channel
    * name); only the frame's size label is hidden. Otherwise the image replaces the node's layers. */
-  image?: { src: string; srcSet?: string; sizes?: string; alt: string; fit?: "cover" | "contain"; behind?: boolean; priority?: boolean };
+  image?: { src: string; srcSet?: string; sizes?: string; alt: string; fit?: "cover" | "contain"; padding?: number; behind?: boolean; eager?: boolean; priority?: boolean };
   /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
   input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string; form?: string; required?: boolean; multiline?: boolean };
   /** A submit button for a page-level form (by id). */
@@ -196,7 +196,8 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
     if (copyRoot) Object.assign(css, { flex: "none", marginTop: copyTop || undefined, marginLeft: copyRoot === "offset" ? grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) : 0 });
     // Placeholder chips under published media keep their frame geometry but are not shown.
     if (concealed) css.visibility = "hidden";
-    if (binding.widen && binding.widen > node.box[2]) css.width = binding.widen;
+    // Longer channel names can use the empty banner space without resizing the approved frame nodes.
+    if (binding.widen) css.overflow = "visible";
     // A vector's own paint is drawn by its exported SVG.
     if (node.vector || ["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "STAR", "LINE", "POLYGON"].includes(style.type)) { css.background = undefined; css.boxShadow = undefined; }
     const isText = style.type === "TEXT";
@@ -228,7 +229,7 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
         if (anchoredRight) return x + w - Math.max(parent.box[0], ...beside.filter(other => other.box![0] + other.box![2] <= x).map(other => other.box![0] + other.box![2] + 8));
         return Math.min(parent.box[0] + parent.box[2], ...beside.filter(other => other.box![0] >= x + w).map(other => other.box![0] - 8)) - x;
       })();
-      if (!hugging && (binding.text !== undefined || style.textTruncation === "ENDING")) { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
+      if (!binding.widen && !hugging && (binding.text !== undefined || style.textTruncation === "ENDING")) { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
       css.whiteSpace = singleLine ? "pre" : "pre-wrap";
       // A record longer than its line ends in "…" rather than being cut through a letter.
       const ellipsis: CSSProperties = { overflowX: "clip", overflowY: "visible", textOverflow: "ellipsis" };
@@ -239,7 +240,7 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
         : value;
       content = binding.element ? <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>{binding.element}</div>
         : binding.grow ? <span className="figmaGrowContent" data-grow-content="true">{parts}</span>
-        : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
+        : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, width: binding.widen, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
     } else {
       content = <>
         {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} srcSet={`/figma-assets/${node.vector[0]}.svg 1x`}
@@ -250,8 +251,8 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
         {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt}
           srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`} sizes={binding.image.sizes ?? (binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined)}
           width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])}
-          loading={binding.image.priority ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined}
-          decoding={binding.image.priority ? "sync" : "async"} style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}
+          loading={binding.image.priority || binding.image.eager ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined}
+          decoding={binding.image.priority ? "sync" : "async"} style={{ objectFit: binding.image.fit, padding: binding.image.padding, boxSizing: "border-box" }} />}
         {(children.get(node.id) ?? []).map(child => {
           const draw = () => render(child, insideLink || Boolean(href), concealed || (Boolean(binding.image) && (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy);
           // These independently sized sections are inert behind the native gate.
@@ -342,6 +343,12 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
     const textTag = binding.heading ?? (copy ? "p" : node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p");
     const Tag: React.ElementType = isText ? (textTag === "p" && (binding.element || binding.grow) ? "div" : textTag)
       : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
+    if (isText && binding.heading && binding.widen) {
+      const Heading = binding.heading;
+      return <div key={node.id} {...props}>
+        <Heading style={{ position: "relative", width: binding.widen, height: "100%", margin: 0, font: "inherit", color: "inherit" }}>{content}</Heading>
+      </div>;
+    }
     if (binding.submit) return <button key={node.id} type="submit" form={binding.submit} {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled}>{content}</button>;
     if (binding.onClick) {
       const action = binding.onClick;
@@ -357,6 +364,7 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
         scroller.scrollTo({ left: next < -1 ? end : next > end + 1 ? 0 : next, behavior: "smooth" });
       }}>{content}</button>;
     }
+    if (href?.startsWith("#")) return <a key={node.id} {...props} href={href}>{content}</a>;
     if (href) return <Link key={node.id} {...props} prefetch={false} href={href} aria-label={props["aria-label"] ?? (node.name === "Icon/Search" ? "Search" : undefined)}>{content}</Link>;
     return <Tag key={node.id} {...props}>{content}</Tag>;
   }

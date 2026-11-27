@@ -16,7 +16,7 @@ async function permittedResult(candidate:Candidate,viewer:string|null):Promise<S
     if(prefix==='brand'){
         const row=await getD1().prepare("SELECT slug FROM channels WHERE id=? AND organization_id='org_tngo' AND channel_type='manufacturer'").bind(target).first<{slug:string}>();
         const brand=row?await getVerifiedBrandChannel(row.slug):null;if(!brand)return null;
-        return {id,kind,title:brand.name,href:'/brands/'+encodeURIComponent(brand.slug),image:brand.hero?.image||undefined};
+        return {id,kind,title:brand.name,href:'/brands/'+encodeURIComponent(brand.slug),image:brand.logo?.hero||undefined};
     }
     if(prefix==='news'){const article=await getNewsArticle(target);return article?{id,kind,title:article.headline,href:'/news/'+encodeURIComponent(article.slug)}:null;}
     if(prefix==='course'||prefix==='d1-course'){const course=await publicSearchCourse(target,prefix==='d1-course');return course&&course.title.trim()&&!/\b(test|demo|example|sample|fixture)\b/i.test(course.title)?{id,kind,title:course.title,href:'/academy/courses/'+encodeURIComponent(course.slug)}:null;}
