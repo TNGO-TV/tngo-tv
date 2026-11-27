@@ -49,8 +49,8 @@ export const launchManufacturerChannels = [
     channelPath: "/brands/hardy-rifles",
     hero: {
       image: "/brands/hardy/media/carbon-hunter-hero-wide.webp",
-      mobileImage: "/brands/hardy/media/carbon-hunter-hero-portrait.webp",
-      alt: "Hardy Carbon Hunter rifle in a dark studio setting",
+      mobileImage: "/brands/hardy/media/hardy-founders-dan-kaytie-portrait.webp",
+      alt: "Hardy Rifles: the Carbon Hunter rifle, and the Hardy team in the workshop",
       position: "center 52%",
     },
     contact: {
@@ -116,9 +116,9 @@ export const launchManufacturerChannels = [
     pilotLabel: "Verified Brand",
     channelPath: "/brands/grayboe-rifle-stocks",
     hero: {
-      image: "/brands/grayboe/media/grayboe-phoenix-2-mountains-wide.webp",
-      mobileImage: "/brands/grayboe/media/grayboe-phoenix-2-mountains-portrait.webp",
-      alt: "Grayboe rifle stock and rifle overlooking mountain country",
+      image: "/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp",
+      mobileImage: "/brands/grayboe/media/grayboe-flagstaff-mountain-binos-portrait.webp",
+      alt: "Grayboe composite rifle stocks in the field",
       position: "center 54%",
     },
     contact: {
