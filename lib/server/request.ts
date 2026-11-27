@@ -1,16 +1,18 @@
-import { getCustomerContext } from "./customer-context";
+import { getCustomerContext, isHttpLoopback } from "./customer-context";
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 
 export function actorEmail(request: Request) {
   const context = getCustomerContext();
   if (context) return context.user?.email ?? "";
+  if (!isHttpLoopback(request)) return "";
   return request.headers.get("oai-authenticated-user-email")?.trim().toLowerCase() ?? "";
 }
 
 export function actorUserId(request: Request) {
   const context = getCustomerContext();
   if (context) return context.user?.accountUserId ?? "";
+  if (!isHttpLoopback(request)) return "";
   const value = request.headers.get("oai-authenticated-user-id")?.trim() ?? "";
   return value.length > 0 && value.length <= 200 ? value : "";
 }

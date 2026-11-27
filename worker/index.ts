@@ -2,7 +2,7 @@ import { inlineBrandStyles } from "./brand-first-paint";
 import { publishScheduledNews } from "../lib/server/news-schedule";
 import { prepareNewsPhoto, backfillNewsPhoto, prepareLaunchDraftPhotos } from "../lib/server/news-photo";
 import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
-import { cachedPublicPage, publicPageCacheEligible, publicPageKey } from "./public-page-cache";
+import { cachedPublicPage, isPublicPageRequest } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
@@ -16,14 +16,11 @@ import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
-import { handleCustomerAuthentication } from "../lib/server/clerk-customer";
+import { handleCustomerAuthentication } from "../lib/server/access";
 import { syncNewsFromNotion, triggersNewsSync } from "../lib/server/news-sync";
 import { isIndexableNewsPath } from "../lib/domain/news";
 
 interface Env extends OwnerBackupEnv {
-  CLERK_PUBLISHABLE_KEY?: string;
-  CLERK_SECRET_KEY?: string;
-  TNGO_CLERK_ENABLED?: string;
   ASSETS: Fetcher;
   DB: D1Database;
   BUCKET: R2Bucket;
@@ -70,40 +67,46 @@ function syncNews(env: Env, minIntervalSeconds: number) {
   });
 }
 
+export function stripIdentityHeaders(request: Request) {
+  const names = [...request.headers.keys()].filter(name => name.startsWith("oai-authenticated-"));
+  if (!names.length) return request;
+  const clean = new Request(request);
+  for (const name of names) clean.headers.delete(name);
+  return clean;
+}
+
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const secure = (response: Response) => {
-      const headers = new Headers(response.headers);
-      applySecurityHeaders(headers, request);
-      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
-    };
-    const serviceEntry = serviceEntryRedirect(request);
-    if (serviceEntry) return secure(serviceEntry);
-    const backup = await ownerBackup(request, env);
-    if (backup) return secure(backup);
+    request = stripIdentityHeaders(request);
     const url = new URL(request.url);
-    if (request.method === "GET" && triggersNewsSync(url.pathname)) ctx.waitUntil(syncNews(env, 15 * 60));
-
-    if (url.pathname === "/_vinext/image") {
-      const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
-      return secure(await handleImageOptimization(request, {
-        fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
-        transformImage: async (body, { width, format, quality }) => {
-          const result = await env.IMAGES.input(body).transform(width > 0 ? { width } : {}).output({ format, quality });
-          return result.response();
-        },
-      }, allowedWidths));
-    }
-
+    const publicPage = isPublicPageRequest(request);
+    if (publicPage && request.method === "GET" && triggersNewsSync(url.pathname)) ctx.waitUntil(syncNews(env, 15 * 60));
     const cache = typeof caches === "undefined" ? undefined : (caches as CacheStorage & { default?: Cache }).default;
     const build = typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development";
-    const render = async () => {
-      const response = await withPageRecovery(request, () => handleCustomerAuthentication(request, env, () => handler.fetch(request, env, ctx)));
+    const render = () => withPageRecovery(request, () => handleCustomerAuthentication(request, publicPage, async () => {
+      const serviceEntry = serviceEntryRedirect(request);
+      if (serviceEntry) return serviceEntry;
+      const backup = await ownerBackup(request, env);
+      if (backup) return backup;
+
+      if (url.pathname === "/_vinext/image") {
+        const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
+        return handleImageOptimization(request, {
+          fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
+          transformImage: async (body, { width, format, quality }) => {
+            const result = await env.IMAGES.input(body).transform(width > 0 ? { width } : {}).output({ format, quality });
+            return result.response();
+          },
+        }, allowedWidths);
+      }
+
+      const response = await handler.fetch(request, env, ctx);
       return env.ASSETS ? inlineBrandStyles(request, response, env.ASSETS, build) : response;
-    };
+    }));
     const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
     // Filtered Watch queries retain their existing separate cache policy.
-    const response = cache && url.pathname === "/watch" && url.search
+    const response = !publicPage ? await render()
+      : cache && url.pathname === "/watch" && url.search
       ? await cachedWatch(request, env.DB, cache, render, build)
       : await cachedPublicPage(request, cache, build, render, waitUntil, Date.now(), env.DB, typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function" ? PUBLIC_REVISION_TTL_MS : 0);
     const headers = new Headers(response.headers);

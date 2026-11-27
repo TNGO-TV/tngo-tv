@@ -1,3 +1,4 @@
+import {asCustomer} from "./helpers/customer-context.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {insert,load,studiosFixture} from "./helpers/studios-fixture.mjs";
@@ -7,11 +8,11 @@ test("only an owner can grant explicit publisher trust",async t=>{
   const auth=await load("lib/server/brand-studio.ts",{...f.deps,getCustomerContext:()=>null,ownerIdentityAllowed:actor=>actor==="owner@fixture.test"});
   const route=await f.route("app/api/brand-studio/channels/[slug]/trust/route.ts",auth);
   const context={params:Promise.resolve({slug:"pof-usa"})};
-  const request=(email,origin="https://fixture.test")=>new Request("https://fixture.test/api/trust",{method:"PATCH",headers:{origin,"content-type":"application/json","oai-authenticated-user-email":email,"oai-authenticated-user-id":"account_owner"},body:JSON.stringify({trusted:true})});
-  assert.equal((await route.PATCH(request("visitor@fixture.test"),context)).status,403);
-  assert.equal((await route.PATCH(request("owner@fixture.test","https://attacker.test"),context)).status,403);
+  const patch=(email,origin="https://fixture.test")=>asCustomer(email,"account_owner",()=>route.PATCH(new Request("https://fixture.test/api/trust",{method:"PATCH",headers:{origin,"content-type":"application/json"},body:JSON.stringify({trusted:true})}),context),email==="owner@fixture.test");
+  assert.equal((await patch("visitor@fixture.test")).status,403);
+  assert.equal((await patch("owner@fixture.test","https://attacker.test")).status,403);
   assert.equal(f.raw.prepare("SELECT trusted_publisher FROM channels WHERE slug='pof-usa'").get().trusted_publisher,0);
-  const result=await route.PATCH(request("owner@fixture.test"),context);
+  const result=await patch("owner@fixture.test");
   assert.equal(result.status,200,await result.text());
   assert.equal(f.raw.prepare("SELECT trusted_publisher FROM channels WHERE slug='pof-usa'").get().trusted_publisher,1);
   assert.equal(f.raw.prepare("SELECT count(*) n FROM channel_audit_events WHERE action='channel.publisher_trust_changed'").get().n,1);

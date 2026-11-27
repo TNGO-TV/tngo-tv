@@ -1,3 +1,4 @@
+import {getCustomerContext,isHttpLoopback} from './customer-context.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile,readdir} from 'node:fs/promises';
 import ts from 'typescript';
@@ -21,7 +22,7 @@ export async function studiosFixture(){
  const auth={actor:'owner@fixture.test',organizationId:'org_tngo',role:'owner'};
  insert(raw,'organization_memberships',{id:'studio-fixture-owner',organization_id:auth.organizationId,user_email:auth.actor,role:'owner',status:'active'});
 
- const cryptoHelpers=await load('lib/server/crypto.ts');const requests=await load('lib/server/request.ts',{getD1:()=>db,getCustomerContext:()=>null,...cryptoHelpers});
+ const cryptoHelpers=await load('lib/server/crypto.ts');const requests=await load('lib/server/request.ts',{getD1:()=>db,getCustomerContext,isHttpLoopback,...cryptoHelpers});
  const deps={getD1:()=>db,...cryptoHelpers,...requests,requireStudioOwner:async(request,options)=>{
  if(auth.role!=='owner')return {response:requests.apiError('FORBIDDEN','Owner access required.',403)};
  const denied=options?.sameOrigin&&requests.requireSameOrigin(request);return denied?{response:denied}:auth;

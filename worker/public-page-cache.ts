@@ -29,6 +29,20 @@ function revisionedPath(path: string) {
     || /^\/academy\/courses\/[a-zA-Z0-9_-]+\/preview\/[a-zA-Z0-9_-]+$/.test(path);
 }
 
+// Public page routes that do not currently use a cached page shell.
+const uncachedPublicPages = new Set(["/advertise", "/brand-channel-guide", "/enquire", "/install",
+  "/search", "/shooting-sports", "/sign-in", "/sign-up", "/tv", "/watch/short-form", "/academy/teach/onboarding"]);
+
+export function isPublicPageRequest(request: Request) {
+  if (request.method !== "GET" && request.method !== "HEAD") return false;
+  const path = new URL(request.url).pathname.replace(/\/$/, "").replace(/\.rsc$/, "") || "/";
+  // /news/latest is a redirect handler and /instructors/book is the private booking workspace.
+  if (path === "/news/latest" || path === "/instructors/book") return false;
+  return revisionedPath(path) || uncachedPublicPages.has(path)
+    || /^\/(?:businesses|instructors|legal)\/[a-zA-Z0-9_-]+$/.test(path)
+    || /^\/brands\/[a-z0-9-]+\/library$/.test(path);
+}
+
 export function anonymousPageRequest(request: Request) {
   const identityHeaders = ["authorization", "oai-authenticated-user-id", "oai-authenticated-user-email",
     "cf-access-jwt-assertion", "cf-access-authenticated-user-email"];

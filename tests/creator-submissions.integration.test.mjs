@@ -1,3 +1,4 @@
+import { asCustomer, getCustomerContext, isHttpLoopback } from "./helpers/customer-context.mjs";
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
@@ -36,7 +37,7 @@ async function fixture(t, { channelType = 'manufacturer', paid = true } = {}) {
   }
   let tail=Promise.resolve();
   const db={prepare:sql=>{queryCount++;return new Statement(sql);},batch(statements){const task=tail.then(async()=>{if(beforeBatch){const hook=beforeBatch;beforeBatch=null;hook();}raw.exec('BEGIN IMMEDIATE');try{const results=[];for(const statement of statements)results.push(await statement.run());raw.exec('COMMIT');return results;}catch(e){raw.exec('ROLLBACK');throw e;}});tail=task.catch(()=>{});return task;}};
-  const deps={getD1:()=>db,getCustomerContext:()=>null,ownerIdentityAllowed:actor=>actor==='owner@fixture.test'};
+  const deps={getD1:()=>db,getCustomerContext,isHttpLoopback,ownerIdentityAllowed:actor=>actor==='owner@fixture.test'};
   Object.assign(deps,await load('lib/server/crypto.ts',deps),await load('lib/server/request.ts',deps));
   Object.assign(deps,await load('lib/server/brand-studio.ts',deps));
   Object.assign(deps,await load('lib/server/creator-entitlement.ts',deps));
@@ -46,9 +47,11 @@ async function fixture(t, { channelType = 'manufacturer', paid = true } = {}) {
   const send=async(method,payload={},options={})=>{
     const role=options.role??'brand_editor',slug=options.slug??channel.slug;
     const headers={'content-type':'application/json',origin:options.origin??'https://fixture.test'};
-    if(role!=='anonymous'){headers['oai-authenticated-user-email']=`${role}@fixture.test`;headers['oai-authenticated-user-id']=options.accountUserId??`account_${role}`;}
     const request=new Request(`https://fixture.test/api/brand-studio/channels/${slug}/submissions`,{method,headers,...(method==='GET'?{}:{body:JSON.stringify(payload)})});
-    const response=method==='PATCH'?await detail.PATCH(request,{params:Promise.resolve({slug,submissionId:options.id})}):await collection[method](request,{params:Promise.resolve({slug})});
+    const response = await asCustomer(role === 'anonymous' ? null : role + '@fixture.test',
+      options.accountUserId ?? 'account_' + role, () => method === 'PATCH'
+        ? detail.PATCH(request, {params: Promise.resolve({slug, submissionId: options.id})})
+        : collection[method](request, {params: Promise.resolve({slug})}), role === 'owner');
     return {response,data:await response.json()};
   };
   function media(id='film',target=channel,{ready=true,rights=true,live=false}={}) {
@@ -219,27 +222,28 @@ test('actual creator member uploads private media, creates a draft and completes
     async requireOriginalReceipt(id,scope){assert.equal(id,'original_fixture');assert.equal(scope.id,f.channel.id);assert.equal(scope.actor,'brand_admin@fixture.test');return {original_id:id,checksum:'a'.repeat(64),checksum_algorithm:'sha256_part_manifest_v1'};},
     async submitOriginalToStream({assetId,originalId}){assert.equal(originalId,'original_fixture');provisioned++;return {uid,assetId};},
   });
-  const uploadRequest=role=>new Request(`https://fixture.test/api/brand-studio/channels/${f.channel.slug}/stream-uploads`,{
-    method:'POST',headers:{origin:'https://fixture.test','content-type':'application/json','idempotency-key':'creator-acceptance-upload-1',
-      'oai-authenticated-user-email':`${role}@fixture.test`,'oai-authenticated-user-id':`account_${role}`},
+  const uploadRequest=()=>new Request(`https://fixture.test/api/brand-studio/channels/${f.channel.slug}/stream-uploads`,{
+    method:'POST',headers:{origin:'https://fixture.test','content-type':'application/json','idempotency-key':'creator-acceptance-upload-1'},
     body:JSON.stringify({originalId:'original_fixture',channelId:f.channel.id,title:'Creator original film',synopsis:'A private creator submission.',
       contentCategory:'behind_the_scenes',rightsOwner:'Creator account',rightsConfirmed:true,publicReleaseConfirmed:true,
       musicRightsStatus:'owned',filename:'creator-original.mp4',mimeType:'video/mp4',byteSize:1024,
       durationSeconds:20,width:1920,height:1080,orientation:'landscape',clientFingerprintSha256:'a'.repeat(64)}),
   });
-  assert.equal((await uploadRoute.POST(uploadRequest('brand_viewer'),{params:Promise.resolve({slug:f.channel.slug})})).status,403);
+  const upload = (role, request = uploadRequest()) => asCustomer(role+'@fixture.test', 'account_'+role,
+    () => uploadRoute.POST(request, {params: Promise.resolve({slug:f.channel.slug})}));
+  assert.equal((await upload('brand_viewer')).status,403);
   assert.equal(provisioned,0,'viewer denial occurs before local provider stub');
-  const mismatched = uploadRequest('brand_admin');
+  const mismatched = uploadRequest();
   const mismatchBody = await mismatched.json();
-  const mismatchResponse = await uploadRoute.POST(new Request(mismatched.url, {
+  const mismatchResponse = await upload('brand_admin', new Request(mismatched.url, {
     method: 'POST', headers: mismatched.headers,
     body: JSON.stringify({...mismatchBody, format: 'story'}),
-  }), {params: Promise.resolve({slug: f.channel.slug})});
+  }));
   assert.equal(mismatchResponse.status, 400);
   assert.match(JSON.stringify(await mismatchResponse.json()), /Stories must be 9:16/);
   assert.equal(provisioned, 0, 'a Film submitted into the Story slot cannot reserve provider capacity');
   // A creator-channel administrator may declare rights; a creator editor handles revisions.
-  const response=await uploadRoute.POST(uploadRequest('brand_admin'),{params:Promise.resolve({slug:f.channel.slug})});
+  const response=await upload('brand_admin');
   const uploaded=await response.json();assert.equal(response.status,201,JSON.stringify(uploaded));assert.equal(provisioned,1);
   const {mediaId,assetId,id:uploadId}=uploaded.upload;
   const mediaBefore=f.raw.prepare('SELECT * FROM official_channel_media WHERE id=?').get(mediaId);
@@ -250,9 +254,9 @@ test('actual creator member uploads private media, creates a draft and completes
     ...f.deps,...await load('lib/server/distribution-readiness.ts'),
     ...await load('lib/server/short-form-video.ts'),...await load('lib/server/brand-video-library.ts',f.deps),
   });
-  const libraryResponse=await libraryRoute.GET(new Request(`https://fixture.test/api/brand-studio/channels/${f.channel.slug}`,{
-    headers:{'oai-authenticated-user-email':'brand_editor@fixture.test','oai-authenticated-user-id':'account_brand_editor'},
-  }),{params:Promise.resolve({slug:f.channel.slug})});
+  const libraryResponse = await asCustomer('brand_editor@fixture.test','account_brand_editor', () =>
+    libraryRoute.GET(new Request(`https://fixture.test/api/brand-studio/channels/${f.channel.slug}`),
+      {params:Promise.resolve({slug:f.channel.slug})}));
   assert.equal(libraryResponse.status,200);
   const library=await libraryResponse.json();
   assert.equal(library.channel.channelType,'creator');

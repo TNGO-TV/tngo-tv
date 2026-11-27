@@ -10,7 +10,7 @@ import yauzl from 'yauzl-promise';
 import { compileH5pValidators, transformH5pWorkerSource, h5pCrc32Source } from '../../build/h5p-worker-compat.mjs';
 
 /** Real mounted route exports and native authorization. Only the disposable
- * D1/R2 bindings and trusted-ingress identity headers differ from deployment.
+ * D1/R2 bindings and fixture customer contexts differ from deployment.
  * No editor factory, semantics, permission or authorization function is replaced.
  */
 export async function mountedH5pRuntime(t) {
@@ -20,13 +20,21 @@ export async function mountedH5pRuntime(t) {
   const output = await build({ stdin: { resolveDir: process.cwd(), contents: `
     import * as studio from './app/api/academy-studio/h5p/[...path]/route';
     import * as learner from './app/api/academy/learner/courses/[courseId]/lessons/[lessonId]/h5p/[...path]/route';
-    export default {async fetch(request) {
+    import { asCustomer } from './tests/helpers/customer-context.mjs';
+    export default {async fetch(incoming) {
+      const input=new URL(incoming.url);
+      const actor=input.searchParams.get('fixture_actor');
+      input.searchParams.delete('fixture_actor');
+      const request=new Request(input,incoming);
+      return asCustomer(actor+'@tngo.test',actor,()=>dispatch(request),actor==='owner');
+    }};
+    async function dispatch(request) {
       const url=new URL(request.url),path=url.pathname;
       const selected=/^\\/api\\/academy\\/learner\\/courses\\/([^/]+)\\/lessons\\/([^/]+)\\/h5p\\/(.+)$/.exec(path);
       if(selected) return learner[request.method](request,{params:Promise.resolve({courseId:selected[1],lessonId:selected[2],path:selected[3].split('/')})});
       if(path.startsWith('/api/academy-studio/h5p/'))return studio[request.method](request,{params:Promise.resolve({path:path.slice('/api/academy-studio/h5p/'.length).split('/')})});
       return new Response(null,{status:404});
-    }};` }, bundle: true, platform: 'node', format: 'esm', write: false,
+    }` }, bundle: true, platform: 'node', format: 'esm', write: false,
     external: ['cloudflare:workers'], banner: { js: 'import {createRequire} from "node:module"; const require=createRequire("file:///h5p.js");' },
     plugins: [{ name: 'native-h5p-worker', setup(bundle) {
       bundle.onResolve({ filter: /^@node-rs\/crc32$/ }, () => ({ path: 'crc', namespace: 'h5p-crc' }));
@@ -80,8 +88,10 @@ export async function mountedH5pRuntime(t) {
   const fetch = async (path, options = {}, actor = 'instructor') => {
     // Encode multipart once with the platform Request before crossing the
     // Node-to-workerd proxy, retaining its exact boundary header and body.
-    const request = new Request('https://tngo.tv' + path, { ...options, headers: {
-      origin: 'https://tngo.tv', 'oai-authenticated-user-email': actor + '@tngo.test', 'oai-authenticated-user-id': actor, ...options.headers,
+    const target = new URL(path, 'https://tngo.tv');
+    target.searchParams.set('fixture_actor', actor);
+    const request = new Request(target, { ...options, headers: {
+      origin: 'https://tngo.tv', ...options.headers,
     } });
     return runtime.dispatchFetch(request.url, { method: request.method, headers: request.headers,
       ...(['GET','HEAD'].includes(request.method) ? {} : { body: await request.arrayBuffer() }) });
