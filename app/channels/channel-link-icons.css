@@ -1,0 +1,31 @@
+.channelLinkIcons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  max-width: 100%;
+}
+
+.channelLinkIcons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--tngo-text, #f4f5f0);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.channelLinkIcons a:hover,
+.channelLinkIcons a:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.channelLinkIcons a:focus-visible {
+  outline: 2px solid var(--tngo-accent, #c8e63c);
+  outline-offset: 2px;
+}

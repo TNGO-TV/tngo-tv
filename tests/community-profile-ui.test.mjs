@@ -27,7 +27,8 @@ async function load(path, dependencies = {}) {
 async function fixture() {
   const states = [], effects = [], requests = [];
   let cursor = 0, mounted = false, tree;
-  const domain = await load('lib/domain/community-profile.ts');
+  const limits = await load('lib/domain/content-limits.ts');
+  const domain = await load('lib/domain/community-profile.ts', limits);
   const component = await load('app/account/community/profile-form.tsx', {
     ...domain, h, Link: 'a', AbortController,
     useState(initial) {

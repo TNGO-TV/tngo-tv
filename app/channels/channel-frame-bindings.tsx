@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
 import type { LayoutNode, NodeBinding, RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
+import { ChannelLinkIcons } from "./channel-link-icons";
 
 export type ChannelFrameData = {
   name: string; logo?: string; logoPadding?: number; banner?: BrandMediaTile; phoneBanner?: BrandMediaTile;
@@ -65,11 +66,9 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
     }
     const about = tree.section("About");
     if (about && data.about) set(tree.textIn(about), { text: data.about });
+    // Every link shows as an icon with its address behind it, so a long name or URL never stops the page.
     const actions = tree.section("Contact actions");
-    if (actions) tree.children(actions).forEach((action, index) => {
-      const link = data.links[index];
-      if (link) set(tree.find(action, "Button")[0] ?? action, { href: link.href, label: link.label });
-    });
+    if (actions && data.links.length) set(actions, { grow: true, element: <ChannelLinkIcons links={data.links} owner={data.name} /> });
     for (const footer of tree.sections("Footer")) {
       const line = tree.textIn(footer);
       if (line?.text) set(line, { links: line.text.split(/(\s*·\s*)/).map(part => ({ text: part, href: ({ Terms: "/legal/terms", Privacy: "/legal/privacy", Community: "/legal/community", Copyright: "/legal/copyright" } as Record<string, string>)[part.trim()] })) });
