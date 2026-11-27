@@ -332,6 +332,7 @@ export function NewsDesk({
               " · Scheduled " + new Date(current.scheduledAt).toLocaleString()}
           </p>
         )}
+        {current?.editorNote && <p><strong>Editorial note</strong> {current.editorNote}</p>}
         {current?.source !== "notion" && (
           <form key={session} onSubmit={save} onChange={() => setDirty(true)}>
             <fieldset disabled={!editable || busy}>

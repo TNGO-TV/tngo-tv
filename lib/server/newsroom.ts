@@ -44,11 +44,12 @@ export type StudioArticle = NewsArticleRecord & {
   source: string;
   version: number;
   scheduledAt: string | null;
+  editorNote: string;
   tagsJson: string;
 };
 const columns =
   NEWS_COLUMNS +
-  ", state, source, version, scheduled_at AS scheduledAt, tags_json AS tagsJson";
+  ", state, source, version, scheduled_at AS scheduledAt, tags_json AS tagsJson, editor_note AS editorNote";
 export async function studioArticle(slug: string) {
   return getD1()
     .prepare(

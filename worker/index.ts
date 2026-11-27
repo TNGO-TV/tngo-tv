@@ -1,6 +1,6 @@
 import { inlineBrandStyles } from "./brand-first-paint";
 import { publishScheduledNews } from "../lib/server/news-schedule";
-import { prepareNewsPhoto, backfillNewsPhoto } from "../lib/server/news-photo";
+import { prepareNewsPhoto, backfillNewsPhoto, prepareLaunchDraftPhotos } from "../lib/server/news-photo";
 import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
 import { cachedPublicPage, publicPageCacheEligible, publicPageKey } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
@@ -62,7 +62,9 @@ function syncNews(env: Env, minIntervalSeconds: number) {
     mode: "live",
     preparePhoto: (slug, bytes, focal) => prepareNewsPhoto(env, slug, bytes, focal),
     storeImage: async (key, bytes, contentType) => { await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } }); },
-  }).then(async result => { if (result.ran) await backfillNewsPhoto(env); });
+  }).then(async result => {
+    if (result.ran) await Promise.all([backfillNewsPhoto(env), prepareLaunchDraftPhotos(env)]);
+  });
 }
 
 const worker = {

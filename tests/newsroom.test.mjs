@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { studiosFixture, load } from "./helpers/studios-fixture.mjs";
 
@@ -128,6 +129,45 @@ const pixels = (width, height) =>
   sharp({ create: { width, height, channels: 3, background: "#456789" } })
     .png()
     .toBuffer();
+
+test("the approved copy deck opens as four private Studio drafts with only the eligible brand photos", async (t) => {
+  const f = await setup(t);
+  const deck = await readFile(new URL("../docs/copy/tngo-copy-deck.md", import.meta.url), "utf8");
+  assert.match(deck, /^Status: Approved\b/);
+  const drafts = await f.studio.studioArticles();
+  assert.deepEqual(drafts.map(d => d.brandSlug).sort(), [
+    "archon-firearms", "grayboe-rifle-stocks", "hardy-rifles", "pof-usa",
+  ]);
+  for (const draft of drafts) {
+    const article = await f.studio.studioArticle(draft.slug);
+    assert.equal(article.state, "Draft");
+    assert.equal(article.source, "studio");
+    assert.equal(article.series, "brand-spotlight");
+    assert.ok(deck.includes(article.headline) && deck.includes(article.blurb));
+    for (const block of JSON.parse(article.bodyJson)) {
+      assert.ok(deck.includes(block.spans[0].t));
+      assert.doesNotMatch(block.spans[0].t, /\[owner|Lead photo:/i);
+    }
+    assert.match(article.editorNote, /Lead photo:/);
+    assert.equal(await f.reads.getNewsArticle(article.slug), null);
+  }
+  const storage = imageStorage();
+  const requested = [];
+  const env = { ...storage, DB: f.db, ASSETS: { fetch: async request => {
+    const path = new URL(request.url).pathname;
+    requested.push(path);
+    return new Response(await readFile(new URL("../public" + path, import.meta.url)));
+  } } };
+  await photo.prepareLaunchDraftPhotos(env);
+  await photo.prepareLaunchDraftPhotos(env);
+  assert.deepEqual(requested, ["/hardy/carbon-hunter-hero.webp", "/brands/archon/media/archon-pistol-lineup-red-wide.webp"]);
+  for (const article of await f.studio.studioArticles()) {
+    const eligible = ["hardy-rifles", "archon-firearms"].includes(article.brandSlug);
+    assert.equal(!!article.heroImageKey, eligible);
+    assert.equal(article.state, "Draft");
+  }
+  assert.deepEqual(await f.reads.listNewsSlugs(), []);
+});
 
 test("Notion imports a 3:2 original and three 16:9 WebPs, logs portrait rejection, and repairs stored originals", async (t) => {
   const f = await setup(t),

@@ -127,3 +127,25 @@ export async function storeBodyPhoto(
   });
   return `/news/body-images/${slug}/${name}`;
 }
+
+/** The copy deck identifies these two approved banners, both available at newsroom resolution. */
+export async function prepareLaunchDraftPhotos(
+  env: NewsPhotoEnv & { DB: D1Database; ASSETS: Fetcher },
+) {
+  const banners = [
+    ["hardy-rifles", "/hardy/carbon-hunter-hero.webp"],
+    ["archon-firearms", "/brands/archon/media/archon-pistol-lineup-red-wide.webp"],
+  ] as const;
+  for (const [brand, path] of banners) {
+    const row = await env.DB.prepare(
+      "SELECT slug, version FROM news_articles WHERE source_row_id=? AND source='studio' AND state='Draft' AND hero_image_key IS NULL",
+    ).bind("studio:launch:" + brand).first<{ slug: string; version: number }>();
+    if (!row) continue;
+    const source = await env.ASSETS.fetch(new Request(new URL(path, "https://tngo.tv")));
+    if (!source.ok) throw new Error("The approved draft photo is unavailable for " + brand);
+    const photo = await prepareNewsPhoto(env, row.slug, new Uint8Array(await source.arrayBuffer()));
+    await env.DB.prepare(
+      "UPDATE news_articles SET hero_image_key=?, hero_width=?, hero_height=?, version=version+1 WHERE slug=? AND version=? AND state='Draft' AND hero_image_key IS NULL",
+    ).bind(photo.key, photo.width, photo.height, row.slug, row.version).run();
+  }
+}
