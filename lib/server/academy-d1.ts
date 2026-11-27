@@ -63,10 +63,12 @@ export async function courseProgress(enrolmentId:string,courseId:string) {
 export async function d1LearnerCourse(courseId:string,userId:string) {
  const access=await d1CourseAccess(courseId,userId);if(!access)return null;
  const course=await getD1PublishedCourse(courseId,'id');if(!course)return null;
- const enrol=await getD1().prepare('SELECT * FROM enrolments WHERE id=?').bind(access.enrollmentId).first<D1Enrolment>();if(!enrol)return null;
+ const enrol=await getD1().prepare(`SELECT e.*, cert.id AS certificateId FROM enrolments e
+   LEFT JOIN certificates cert ON cert.enrolment_id=e.id AND e.status='completed'
+   WHERE e.id=?`).bind(access.enrollmentId).first<D1Enrolment & { certificateId: string | null }>();if(!enrol)return null;
  const progress=(await getD1().prepare('SELECT lesson_id,percent,version,completed_at FROM lesson_progress WHERE enrolment_id=?').bind(enrol.id).all<{lesson_id:string;percent:number;version:number;completed_at:string|null}>()).results;
  return {course:{...course,modules:course.modules.map(m=>({...m,lessons:m.lessons.map(l=>{const p=progress.find(p=>p.lesson_id===l.id);return {...l,articleBody:null,playback:l.lessonType==='video'?{status:'request_required' as const}:null,progress:{status:p?.percent===100?'completed' as const:p?'in_progress' as const:'not_started' as const,percent:p?.percent??0,version:p?.version??0,startedAt:null,completedAt:p?.completed_at??null}};})}))},
- enrollment:{id:enrol.id,status:access.status,progressPercent:await courseProgress(enrol.id,courseId),enrolledAt:enrol.enrolled_at,completedAt:enrol.completed_at,version:1},commerce:{configured:true,mode:'test',paidAccessAvailable:true}};
+ enrollment:{id:enrol.id,certificateId:enrol.certificateId,status:access.status,progressPercent:await courseProgress(enrol.id,courseId),enrolledAt:enrol.enrolled_at,completedAt:enrol.completed_at,version:1},commerce:{configured:true,mode:'test',paidAccessAvailable:true}};
 }
 export async function authorizeD1Lesson(courseId:string,lessonId:string,userId:string) {
  const access=await d1CourseAccess(courseId,userId);if(!access)academyFailure();
