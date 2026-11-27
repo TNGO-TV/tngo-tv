@@ -13,6 +13,8 @@
     "test": "npm run build && node --test tests/*.test.mjs",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate",
+    "format": "prettier --write",
+    "format:check": "prettier --check .",
     "figma:check": "node scripts/figma-check.mjs"
   },
   "dependencies": {
@@ -50,6 +52,7 @@
     "playwright": "1.56.1",
     "pngjs": "7.0.0",
     "postcss": "8.5.23",
+    "prettier": "3.10.1",
     "react-server-dom-webpack": "19.2.6",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
