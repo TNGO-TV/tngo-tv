@@ -13,7 +13,6 @@ const quote = (identifier:string) => '"'+identifier.replaceAll('"','""')+'"';
 const SCHEMA_SQL = 'SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name';
 type SchemaEntry = {type:string;name:string;tbl_name:string;sql:string|null};
 type ColumnInfo = {name:string;type:string;pk:number;hidden:number};
-const CONFIGURATION_KEYS = new Set(['CLERK_PUBLISHABLE_KEY','CLERK_SECRET_KEY','CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_STREAM_API_TOKEN','CLOUDFLARE_STREAM_CUSTOMER_CODE','CLOUDFLARE_STREAM_WEBHOOK_SECRET','GOOGLE_DRIVE_OAUTH_CLIENT_ID','GOOGLE_DRIVE_OAUTH_CLIENT_SECRET','SOCIAL_DISPATCH_ENABLED','STRIPE_TEST_CHECKOUT_ENABLED','STRIPE_TEST_SECRET_KEY','STRIPE_TEST_WEBHOOK_SECRET','TNGO_BOOTSTRAP_OWNER_EMAIL','TNGO_CLERK_ENABLED','TNGO_CLERK_OWNER_USER_ID','TNGO_MEDIA_RECOVERY_TOKEN','TNGO_MEDIA_SOURCE_SIGNING_SECRET','TNGO_SOCIAL_TOKEN_KEK_V1']);
 
 const FTS5_SHADOWS=['_data','_idx','_docsize','_config'];
 /**
@@ -96,11 +95,6 @@ export async function ownerBackup(request:Request,env:OwnerBackupEnv):Promise<Re
     const input=JSON.parse(body) as {action?:string;cursor?:string;key?:string;etag?:string;version?:string;offset?:number;length?:number};
     switch(input.action) {
       case 'health':return reply({ok:true,read_only:true,expires_at:until});
-      case 'runtime': {
-        const values:Record<string,unknown>={};
-        for(const [name,value] of Object.entries(env))if(CONFIGURATION_KEYS.has(name)&&(value===null||['string','number','boolean'].includes(typeof value)))values[name]=value;
-        return reply({values,captured_at:new Date().toISOString()});
-      }
       case 'database':return await databaseSnapshot(env.DB);
       case 'objects': {
         const options:R2ListOptions & {include:('httpMetadata'|'customMetadata')[]}={limit:500,include:['httpMetadata','customMetadata']};
