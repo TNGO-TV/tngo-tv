@@ -6,6 +6,7 @@ import { bindFooter } from "../../figma-layouts/footer";
 import { COMMUNITY_INTERESTS, useCommunityProfile } from "./profile-form";
 import { useCommunityVerification } from "./verification-panel";
 import layouts from "../../figma-layouts/data/account--community.json";
+import { CONTENT_LIMITS, limitCounter } from "../../../lib/domain/content-limits";
 
 const frames = layouts as unknown as RouteLayouts;
 const SIGN_IN = "/sign-in?return_to=%2Faccount%2Fcommunity";
@@ -22,7 +23,7 @@ export function CommunityFrame() {
     const card = tree.section("Community profile");
     if (card) {
       const [name, interests] = tree.children(card).filter((node: LayoutNode) => tree.base(node) === "Input");
-      set(name, { element: <input className="figmaBoundInput" aria-label="Display name" maxLength={60} autoComplete="nickname" value={profile?.displayName ?? ""} disabled={!profile || member.busy}
+      set(name, { element: <input className="figmaBoundInput" aria-label="Display name" maxLength={CONTENT_LIMITS.displayName.max} autoComplete="nickname" value={profile?.displayName ?? ""} disabled={!profile || member.busy}
         onChange={event => profile && setProfile({ ...profile, displayName: event.target.value })} /> });
       set(interests, { element: <span className="communityFrameSummary">{profile?.interests.length ? profile.interests.map(id => labels.get(id) ?? id).join(" · ") : "Choose up to five below"}</span> });
       const save = tree.find(card, "Button").find(node => tree.textIn(node)?.text === "Save profile");
@@ -32,7 +33,7 @@ export function CommunityFrame() {
           <fieldset disabled={member.busy}><legend>Your interests <span>Choose up to five</span></legend><div className="communityInterests">{COMMUNITY_INTERESTS.map(interest => <label key={interest.id}>
             <input type="checkbox" checked={profile.interests.includes(interest.id)} disabled={!profile.interests.includes(interest.id) && profile.interests.length >= 5}
               onChange={event => setProfile({ ...profile, interests: event.target.checked ? [...profile.interests, interest.id] : profile.interests.filter(id => id !== interest.id) })} /><span>{interest.label}</span></label>)}</div></fieldset>
-          <label className="communityFrameBio">A little about you <span>(optional)</span><textarea rows={3} maxLength={500} value={profile.bio} disabled={member.busy} onChange={event => setProfile({ ...profile, bio: event.target.value })} /></label>
+          <label className="communityFrameBio">Bio <span>(optional)</span><textarea rows={3} maxLength={CONTENT_LIMITS.bio.max} value={profile.bio} disabled={member.busy} onChange={event => setProfile({ ...profile, bio: event.target.value })} /><span className="communityFrameCount" aria-live="polite">{limitCounter("bio", profile.bio)}</span></label>
           <p className="communityFramePrivacy">Private to you. Your profile is not listed in a member directory or visible to other members. <Link href="/legal/privacy">How we handle your information</Link></p>
           <button type="button" className="communityFrameButton" disabled={member.busy || member.conflict} onClick={() => void member.save()}>{member.busy ? "Saving…" : "Save profile"}</button>
           {member.conflict ? <button type="button" className="communityFrameButton isQuiet" onClick={() => void member.reloadProfile()}>Reload saved profile</button> : null}

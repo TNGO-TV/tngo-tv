@@ -10,7 +10,8 @@ async function load(file, deps = {}) {
   const media = { getPublicCreatorFilms: async () => [], listPublicFlares: async () => [], ...await load("lib/domain/brand-presentation.ts") };
   const { getCreatorChannelPresentation } = await load("lib/server/creator-channel-presentation.ts", { ...media, getPublishedCreatorProfile: deps.getPublishedCreatorProfile });
   const figma = await import("./support/figma-layout-fixture.mjs");
-  const { channelFrameBindings } = await load("app/channels/channel-frame-bindings.tsx", { bindDevices: figma.bind.bindDevices });
+  const { ChannelLinkIcons } = await load("app/channels/channel-link-icons.tsx");
+  const { channelFrameBindings } = await load("app/channels/channel-frame-bindings.tsx", { bindDevices: figma.bind.bindDevices, ChannelLinkIcons });
   const layouts = JSON.parse(await readFile("app/figma-layouts/data/creators--_slug.json", "utf8"));
   deps = { FigmaLayoutView: figma.FigmaLayoutView, layouts, channelFrameBindings, ChannelPlay: () => null, BrandFollow: () => React.createElement("button", null, "Follow"), getCreatorChannelPresentation, ...deps };
  }

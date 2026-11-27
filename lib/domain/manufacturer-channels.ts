@@ -13,8 +13,8 @@ export const launchManufacturerChannels = [
     pilotLabel: "Verified Brand",
     channelPath: "/brands/pof-usa",
     hero: {
-      image: "/brands/pof/media/pof-rifle-mountain-rock.webp",
-      mobileImage: "/brands/pof/media/pof-rifle-mountain-rock-phone.webp",
+      image: "/brands/pof/media/pof-rifle-mountain-rock-wide.webp",
+      mobileImage: "/brands/pof/media/pof-rifle-mountain-rock-portrait.webp",
       alt: "POF USA rifle displayed on mountain rock",
       position: "center 58%",
     },
@@ -48,9 +48,9 @@ export const launchManufacturerChannels = [
     pilotLabel: "Verified Brand",
     channelPath: "/brands/hardy-rifles",
     hero: {
-      image: "/hardy/carbon-hunter-hero.webp",
-      mobileImage: "/hardy/carbon-hunter-hero-phone.webp",
-      alt: "Hardy Carbon Hunter rifle in a dark studio setting",
+      image: "/brands/hardy/media/carbon-hunter-hero-wide.webp",
+      mobileImage: "/brands/hardy/media/hardy-founders-dan-kaytie-portrait.webp",
+      alt: "Hardy Rifles: the Carbon Hunter rifle, and the Hardy team in the workshop",
       position: "center 52%",
     },
     contact: {
@@ -116,9 +116,9 @@ export const launchManufacturerChannels = [
     pilotLabel: "Verified Brand",
     channelPath: "/brands/grayboe-rifle-stocks",
     hero: {
-      image: "/brands/grayboe/media/grayboe-phoenix-2-mountains.webp",
-      mobileImage: "/brands/grayboe/media/grayboe-phoenix-2-mountains-phone.webp",
-      alt: "Grayboe rifle stock and rifle overlooking mountain country",
+      image: "/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp",
+      mobileImage: "/brands/grayboe/media/grayboe-flagstaff-mountain-binos-portrait.webp",
+      alt: "Grayboe composite rifle stocks in the field",
       position: "center 54%",
     },
     contact: {

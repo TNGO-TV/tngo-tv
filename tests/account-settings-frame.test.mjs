@@ -37,13 +37,14 @@ test('settings frame: email, password, the two checkboxes, Save changes, Sign ou
 });
 
 test('community frame: display name, chosen interests, the choices above Save profile and the review status', async () => {
-  const domain = await load('lib/domain/community-profile.ts');
+  const limits = await load('lib/domain/content-limits.ts');
+  const domain = await load('lib/domain/community-profile.ts', limits);
   const deps = (member, review) => ({ ...figma.bind, FigmaLayoutView: figma.FigmaLayoutView, bindFooter: () => {}, Link: ({ href, children }) => React.createElement('a', { href }, children),
     COMMUNITY_INTERESTS: domain.COMMUNITY_INTERESTS, useCommunityProfile: () => member, useCommunityVerification: () => review });
   const layouts = await figma.layout('account--community');
   const member = { profile: { displayName: 'Pat', bio: '', interests: ['hunting'], version: 1 }, setProfile() {}, message: '', busy: false, signedOut: false, conflict: false, reloadProfile() {}, save() {} };
   const review = { verification: { status: 'pending' }, copy: { title: 'Your request is with TNGO.', detail: 'Your identity review is pending.' }, canRequest: false, busy: false, signedOut: false, message: '', load() {}, requestReview() {} };
-  const { CommunityFrame } = await load('app/account/community/community-frame.tsx', { ...deps(member, review), layouts });
+  const { CommunityFrame } = await load('app/account/community/community-frame.tsx', { ...limits, ...deps(member, review), layouts });
   const html = renderToStaticMarkup(React.createElement(CommunityFrame));
   assert.match(html, /aria-label="Display name"[^>]*value="Pat"/);
   assert.match(html, /class="communityFrameSummary">[^<]*[Hh]unting/);
@@ -52,7 +53,7 @@ test('community frame: display name, chosen interests, the choices above Save pr
   assert.match(html, /Your request is with TNGO\. Your identity review is pending\./);
   assert.match(html, /<button[^>]*aria-label="Request verification"[^>]*disabled/);
   assert.doesNotMatch(html, /Verification status · 2 lines/);
-  const out = await load('app/account/community/community-frame.tsx', { ...deps({ ...member, profile: null, signedOut: true }, { ...review, signedOut: true, copy: null }), layouts });
+  const out = await load('app/account/community/community-frame.tsx', { ...limits, ...deps({ ...member, profile: null, signedOut: true }, { ...review, signedOut: true, copy: null }), layouts });
   const signedOut = renderToStaticMarkup(React.createElement(out.CommunityFrame));
   assert.equal((signedOut.match(/href="\/sign-in\?return_to=%2Faccount%2Fcommunity"/g) ?? []).length, 2);
 });

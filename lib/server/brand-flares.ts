@@ -70,7 +70,8 @@ export function flareImagePath(slug: string, id: string) {
   return `/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/image`;
 }
 
-export async function listPublicFlares(slug: string): Promise<PublicFlare[]> {
+export async function listPublicFlares(slug: string, options: { all?: boolean; id?: string } = {}): Promise<PublicFlare[]> {
+  const parameters = options.id ? [slug, options.id] : [slug];
   const rows = await getD1().prepare(`
     SELECT flare.id, flare.body, flare.image_alt AS alt, flare.image_width AS width, flare.image_height AS height,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'hit') AS hit,
@@ -82,9 +83,10 @@ export async function listPublicFlares(slug: string): Promise<PublicFlare[]> {
     WHERE channel.organization_id = 'org_tngo' AND channel.slug = ?
       AND channel.verification_status = 'verified' AND channel.publishing_status = 'active'
       AND flare.status = 'live'
-    ORDER BY flare.sort_order ASC, flare.created_at DESC, flare.id DESC
-    LIMIT 24
-  `).bind(slug).all<FlareRow>();
+      ${options.id ? "AND flare.id = ?" : ""}
+    ORDER BY ${options.all ? "" : "flare.sort_order ASC,"} flare.created_at DESC, flare.id DESC
+    ${options.all ? "" : "LIMIT 24"}
+  `).bind(...parameters).all<FlareRow>();
   return (rows.results ?? []).map((row) => ({
     id: row.id,
     body: row.body,

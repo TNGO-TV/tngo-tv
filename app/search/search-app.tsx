@@ -28,7 +28,7 @@ export function SearchApp(){
         <nav className="searchTabs" aria-label="Search results">{SEARCH_TABS.map(value=><button key={value} type="button" aria-pressed={tab===value} onClick={()=>{setTab(value);setItems([]);}} data-tv-focus="">{value[0].toUpperCase()+value.slice(1)}</button>)}</nav>
         {loading&&<progress aria-label="Search"/>}
         {error&&<p role="alert">{error==='Sign in'?<Link href="/sign-in?return_to=%2Fsearch" data-tv-focus="">Sign in to search</Link>:<button onClick={()=>setRetry(value=>value+1)} data-tv-focus="">Retry</button>}</p>}
-        <div className="searchResults" aria-live="polite">{items.map(item=><Link key={item.id} href={item.href} className="searchResult" data-tv-focus="">{item.image&&<img src={item.image} srcSet={`${item.image} 1x`} alt="" loading="lazy" width="160" height="90"/>}<span><strong>{item.title}</strong><small>{item.kind[0].toUpperCase()+item.kind.slice(1)}</small></span></Link>)}</div>
+        <div className="searchResults" aria-live="polite">{items.map(item=><Link key={item.id} href={item.href} className="searchResult" data-kind={item.kind} data-tv-focus="">{item.image&&<img src={item.image} srcSet={`${item.image} 1x`} alt="" loading="lazy" width="160" height="90"/>}<span><strong>{item.title}</strong><small>{item.kind[0].toUpperCase()+item.kind.slice(1)}</small></span></Link>)}</div>
     </div>;
     return <FigmaLayoutView layouts={frames} bindings={bindings} overlay={{nodes:boxes,element:results,label:'Search results',place:'below'}}/>;
 }

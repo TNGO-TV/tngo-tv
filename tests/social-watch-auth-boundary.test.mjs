@@ -64,7 +64,7 @@ async function fixture({ invalid = null } = {}) {
   const social = await load('lib/server/social.ts', { ...context, ...requests, ...domain, getD1: () => db });
   const http = await load('lib/server/social-http.ts', domain);
   const studio = await load('lib/server/studio.ts', { ...context, ...requests, getD1: () => db });
-  const interests = await load('lib/domain/community-profile.ts');
+  const interests = await load('lib/domain/community-profile.ts', await load('lib/domain/content-limits.ts'));
   const providerBoundary = { env: {}, getD1: () => db, getMediaBucket: () => { throw new Error('No provider storage allowed'); },
     fetch: () => { throw new Error('No provider requests allowed'); } };
   const stories = await load('lib/server/social-stories.ts', {...storyEditDeps, ...social, ...domain, ...providerBoundary });
