@@ -23,7 +23,7 @@ export async function pageTemplateAcceptanceFixture(){
   memberships(channels[kind]);
  }
  insert(f.raw,'academy_instructor_profiles',{channel_id:channels.instructor,organization_id:'org_tngo',display_name:'Synthetic instructor',headline:'Synthetic teaching profile for private acceptance only.',verification_status:'pending',status:'draft',created_by:'owner@fixture.test',updated_by:'owner@fixture.test'});
- for(const file of ['lib/server/creator-public-profiles.ts','lib/server/business-public-profiles.ts','lib/server/academy-studio.ts','lib/domain/academy.ts','lib/domain/page-templates.ts','lib/server/page-template-workspaces.ts','lib/domain/community-profile.ts','lib/server/community-profile.ts','lib/auth/customer.ts'])Object.assign(deps,await load(file,deps));
+ for(const file of ['lib/server/creator-public-profiles.ts','lib/server/business-public-profiles.ts','lib/server/academy-studio.ts','lib/domain/academy.ts','lib/domain/page-templates.ts','lib/server/page-template-workspaces.ts','lib/domain/content-limits.ts','lib/domain/community-profile.ts','lib/server/community-profile.ts','lib/auth/customer.ts'])Object.assign(deps,await load(file,deps));
  Object.assign(deps,{AcademyStudioInputError:deps.BrandStudioInputError,readAcademyStudioJson:deps.readBoundedJson,createStudioTemplateDraft,listStudioTemplates,stripeTestConfigurationStatus:()=>({apiKeyConfigured:false,webhookConfigured:false,enabled:false,checkoutConfigured:false})});
  Object.assign(deps,await load('app/customer-auth.ts',{...deps,getChatGPTUser:()=>null,redirect:location=>{throw Object.assign(Error('Sign in required'),{status:302,location});}}));
  const routes={};

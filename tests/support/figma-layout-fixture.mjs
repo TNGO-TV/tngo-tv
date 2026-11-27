@@ -37,7 +37,7 @@ export async function creatorsPageDeps() {
   return { FigmaLayoutView, layouts: await layout('creators'), ...(await creatorsBindings()) };
 }
 export async function brandPageDeps() {
-  return { FigmaLayoutView, layouts: await layout('brands--_slug'), ...(await load('app/channels/channel-frame-bindings.tsx', { ...bind })), BrandFollow: () => React.createElement('button', { type: 'button' }, 'Follow') };
+  return { FigmaLayoutView, layouts: await layout('brands--_slug'), ...(await load('app/channels/channel-frame-bindings.tsx', { ...bind, ...(await load('app/channels/channel-link-icons.tsx')) })), BrandFollow: () => React.createElement('button', { type: 'button' }, 'Follow') };
 }
 export async function learnerFrames() {
   return load('app/academy/learn/[courseId]/learner-frames.ts', { ...bind });
