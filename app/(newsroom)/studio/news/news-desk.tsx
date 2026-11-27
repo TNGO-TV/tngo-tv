@@ -182,7 +182,6 @@ export function NewsDesk({
         header = tree.children(table!)[0];
       if (label)
         set(table, {
-          listLayout: { direction: "column", grow: true },
           list: [
             { key: "columns", template: header.id },
             ...articles.map((a) => ({
@@ -204,6 +203,10 @@ export function NewsDesk({
                     .join(" · "),
                 },
               },
+            })),
+            ...items.slice(articles.length).map((slot) => ({
+              key: slot.id,
+              template: slot.id,
             })),
           ],
         });
