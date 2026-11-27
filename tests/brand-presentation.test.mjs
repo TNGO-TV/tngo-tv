@@ -2,20 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {load,studiosFixture} from "./helpers/studios-fixture.mjs";
 const domain=await load("lib/domain/brand-presentation.ts");
-test("only exact media shapes and non-demo titles reach public presentation",()=>{
+test("only exact media shapes reach public presentation",()=>{
  for(const [w,h,shape] of [[1920,1080,"film"],[1080,1920,"story"],[1080,1350,"flare"]])assert.equal(domain.exactMediaShape(w,h,shape),true);
  for(const [w,h,shape] of [[676,1280,"story"],[1080,1080,"flare"],[0,0,"film"],[NaN,1080,"film"]])assert.equal(domain.exactMediaShape(w,h,shape),false);
- for(const text of ["TNGO Test","Demo","Example asset","Sample","fixture title","placeholder"])assert.equal(domain.realBrandText(text),"");
- assert.equal(domain.realBrandText("  Carbon Hunter  "),"Carbon Hunter");
 });
 test("presentation intersects publication authority with owned, ready metadata",async()=>{
  const item=id=>({id,title:"Carbon Hunter",showOnChannel:true,shortForm:false,playbackStatus:"ready",watchPagePath:"/watch/"+id,playbackEndpoint:"/play/"+id});
- const metadata=[{id:"approved",playbackId:"valid",width:1920,height:1080,durationMs:180000,version:"1"},{id:"wrong-shape",playbackId:"bad",width:1080,height:1080},{id:"hidden",width:1920,height:1080},{id:"demo",width:1920,height:1080}];
- const deps={...domain,officialMedia:async()=>Response.json({items:[item("approved"),item("wrong-shape"),{...item("hidden"),showOnChannel:false},{...item("demo"),title:"TNGO Test"},item("missing")]}),
+ const metadata=[{id:"approved",playbackId:"valid",width:1920,height:1080,durationMs:180000,version:"1"},{id:"wrong-shape",playbackId:"bad",width:1080,height:1080},{id:"hidden",width:1920,height:1080},{id:"accuracy",width:1920,height:1080}];
+ const deps={...domain,officialMedia:async()=>Response.json({items:[item("approved"),item("wrong-shape"),{...item("hidden"),showOnChannel:false},{...item("accuracy"),title:"Accuracy test: Type B"},item("missing")]}),
  getD1:()=>({prepare:sql=>{assert.match(sql,/mux_asset_id=a.provider_asset_id/);assert.match(sql,/dims.provider_asset_id=a.provider_asset_id/);return{bind:()=>({all:async()=>({results:metadata})})};}})};
  const {getBrandMedia}=await load("lib/server/brand-presentation.ts",deps);
  const result=await getBrandMedia("hardy-rifles");
- assert.deepEqual(result.tiles.map(x=>x.id),["approved"]);assert.equal(result.stills[0].time,1);
+ assert.deepEqual(result.tiles.map(x=>x.id),["approved","accuracy"]);assert.equal(result.tiles[1].title,"Accuracy test: Type B");assert.equal(result.stills[0].time,1);
  assert.match(result.tiles[0].srcSet,/2560w/);
  // A film's reviewed card artwork, when chosen, is its tile image instead of the opening still.
  const withArt={...deps,officialMedia:async()=>Response.json({items:[{...item("approved"),cardArtworkPath:"/brands/hardy/media/card.webp"}]})};

@@ -2,7 +2,7 @@ import { GET as officialMedia, officialMediaForChannels } from "../../app/api/v1
 import { getD1 } from "../../db";
 import { listPublicFlares } from "./brand-flares";
 import { getVerifiedBrandChannel, type VerifiedFoundingBrandChannel } from "./founding-brand-channels";
-import { brandStillPath, brandStillSet, exactMediaShape, realBrandText, type BrandMediaTile } from "../domain/brand-presentation";
+import { brandStillPath, brandStillSet, exactMediaShape, type BrandMediaTile } from "../domain/brand-presentation";
 
 type Item = { id: string; title: string; shortForm: boolean; showOnChannel: boolean; playbackStatus: string; channelSlug?: string; watchPagePath?: string | null; playbackEndpoint?: string | null; cardArtworkPath?: string | null };
 export type BrandStill = { id: string; channelSlug: string; playbackId: string; width: number; height: number; version: string; time: number; shortForm: boolean };
@@ -32,7 +32,7 @@ export async function getBrandMedia(source: string | readonly VerifiedFoundingBr
     ORDER BY o.public_approved_at DESC, o.id DESC`).bind(JSON.stringify(slugs))
     .all<{ id: string; playbackId: string; width: number; height: number; version: string; durationMs: number }>(),
   ]);
-  const approved = items.filter(item => item.showOnChannel && item.playbackStatus === "ready" && item.watchPagePath && realBrandText(item.title));
+  const approved = items.filter(item => item.showOnChannel && item.playbackStatus === "ready" && item.watchPagePath);
   if (!approved.length) return { tiles: [], stills: [] };
   const stills: BrandStill[] = [], tiles: BrandMediaTile[] = [];
   const itemsById = new Map(approved.map(item => [item.id, item]));
@@ -60,11 +60,11 @@ export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel
   const storyIds = new Set(media.stills.filter(item => item.shortForm).map(item => item.id));
   const films = media.tiles.filter(item => !storyIds.has(item.id));
   const stories = media.tiles.filter(item => storyIds.has(item.id));
-  const flares = board.filter(item => exactMediaShape(item.width, item.height, "flare") && realBrandText(item.body));
+  const flares = board.filter(item => exactMediaShape(item.width, item.height, "flare"));
   const featured=selection?.id?films.find(item=>item.id===selection.id):undefined;
   return { channel, films, stories, flares, banner: featured??films[0], phoneBanner: stories[0],
     // Only the reviewed published profile can supply About. Legacy editorial summaries are not brand copy.
-    about: channel.hero.image.startsWith("/api/v1/brand-artwork/") ? realBrandText(channel.description) : "" };
+    about: channel.hero.image.startsWith("/api/v1/brand-artwork/") ? channel.description.trim() : "" };
 }
 
 export async function resolveBrandStill(slug: string, itemId?: string | null, portrait = false) {

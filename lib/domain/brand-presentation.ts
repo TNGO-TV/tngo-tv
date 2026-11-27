@@ -19,11 +19,6 @@ export function optimizedBrandLogo(source: string) {
   const name=names[source];
   return name ? {src:`/brands/logos/${name}-240.webp`,srcSet:`/brands/logos/${name}-240.webp 240w, /brands/logos/${name}-720.webp ${name==="hardy"?494:720}w`} : {src:source,srcSet:undefined};
 }
-export function realBrandText(value: unknown): string {
-  if (typeof value !== "string") return "";
-  const text = value.trim();
-  return /\b(test|demo|example|sample|fixture|placeholder|lorem)\b/i.test(text) ? "" : text;
-}
 export function exactMediaShape(width: number, height: number, shape: "film" | "story" | "flare") {
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) return false;
   return shape === "film" ? width * 9 === height * 16 : shape === "story" ? width * 16 === height * 9 : width * 5 === height * 4;
