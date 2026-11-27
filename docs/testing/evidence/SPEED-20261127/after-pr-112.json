@@ -1,0 +1,216 @@
+{
+  "capturedAt": "2026-11-27T16:27:08Z",
+  "site": "https://tngo.tv",
+  "speedMerge": "3c4f4fd61692f10b38296bc9e62e13d420aaed62",
+  "productionBase": "898ca59fc7652e6cfb8e1ed4b264cd702449f5c4",
+  "workersBuild": "https://github.com/TNGO-TV/tngo-tv/runs/140613031358",
+  "location": {
+    "requestCountry": "ZA",
+    "CloudflareColo": "SJC",
+    "source": "/cdn-cgi/trace in the same browser environment"
+  },
+  "method": "scripts/acceptance/public-speed.mjs, fresh Pixel 7 browser per route, two ordinary navigations. Timings in milliseconds.",
+  "mobile": [
+    {
+      "path": "/",
+      "visit": 1,
+      "status": 200,
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 1392,
+        "lcp": 2340
+      }
+    },
+    {
+      "path": "/",
+      "visit": 2,
+      "status": 200,
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 1233,
+        "lcp": 1776
+      }
+    },
+    {
+      "path": "/brands",
+      "visit": 1,
+      "status": 200,
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 1254,
+        "lcp": 1496
+      }
+    },
+    {
+      "path": "/brands",
+      "visit": 2,
+      "status": 200,
+      "edge": "hit",
+      "metrics": {
+        "ttfb": 1120,
+        "lcp": 1248
+      }
+    },
+    {
+      "path": "/brands/archon-firearms",
+      "visit": 1,
+      "status": 200,
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 1922,
+        "lcp": 2156
+      }
+    },
+    {
+      "path": "/brands/archon-firearms",
+      "visit": 2,
+      "status": 200,
+      "edge": "hit",
+      "metrics": {
+        "ttfb": 258,
+        "lcp": 736
+      }
+    },
+    {
+      "path": "/news",
+      "visit": 1,
+      "status": 200,
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 1325,
+        "lcp": 3380
+      }
+    },
+    {
+      "path": "/news",
+      "visit": 2,
+      "status": 200,
+      "edge": "hit",
+      "metrics": {
+        "ttfb": 216,
+        "lcp": 896
+      }
+    },
+    {
+      "path": "/news/monday-muse-2026-10-12",
+      "visit": 1,
+      "status": 200,
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 1152,
+        "lcp": 1972
+      }
+    },
+    {
+      "path": "/news/monday-muse-2026-10-12",
+      "visit": 2,
+      "status": 200,
+      "edge": "hit",
+      "metrics": {
+        "ttfb": 263,
+        "lcp": 1440
+      }
+    },
+    {
+      "path": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+      "visit": 1,
+      "status": 200,
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 1461,
+        "lcp": 3192
+      }
+    },
+    {
+      "path": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+      "visit": 2,
+      "status": 200,
+      "edge": "hit",
+      "metrics": {
+        "ttfb": 260,
+        "lcp": 640
+      }
+    }
+  ],
+  "browser": {
+    "viewports": [
+      390,
+      1440,
+      1920
+    ],
+    "paths": [
+      "/",
+      "/academy",
+      "/academy/advanced-skills",
+      "/academy/firearms-101",
+      "/academy/gunsmith",
+      "/academy/skills-and-training",
+      "/academy/sport-shooting",
+      "/academy/teach",
+      "/academy/teach/onboarding/account",
+      "/academy/teach/onboarding/channel",
+      "/academy/teach/onboarding/payouts",
+      "/academy/teach/onboarding/profile",
+      "/academy/teach/onboarding/review",
+      "/advertise",
+      "/brand-channel-guide",
+      "/brands",
+      "/brands/archon-firearms",
+      "/brands/archon-firearms/library",
+      "/brands/grayboe-rifle-stocks",
+      "/brands/grayboe-rifle-stocks/library",
+      "/brands/hardy-rifles",
+      "/brands/hardy-rifles/library",
+      "/brands/pof-usa",
+      "/brands/pof-usa/library",
+      "/calendar",
+      "/creators",
+      "/enquire",
+      "/install",
+      "/legal",
+      "/legal/community",
+      "/legal/copyright",
+      "/legal/creators",
+      "/legal/privacy",
+      "/legal/terms",
+      "/news",
+      "/news/latest",
+      "/news/monday-muse-2026-10-12",
+      "/search",
+      "/shooting-sports",
+      "/shop",
+      "/watch",
+      "/watch/films/official_media_091803bdc965588b82f4c84e",
+      "/watch/films/official_media_676bc2ec5992524f3fafcd9c",
+      "/watch/films/official_media_93be5815878deaf09e3eb97a",
+      "/watch/films/official_media_a986adfae8063612b406d420",
+      "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+      "/watch/short-form"
+    ],
+    "documentVisits": 141,
+    "http200": 141,
+    "horizontalOverflows": 0,
+    "subresource404s": 0,
+    "consoleErrors": 18,
+    "unauthorizedRequestsByPath": {
+      "/api/v1/watch/progress?film=official_media_b7051ff07af1b6cf4afeb860": 3,
+      "/api/v1/watch/official_media_b7051ff07af1b6cf4afeb860/actions": 3,
+      "/api/v1/watch/official_media_676bc2ec5992524f3fafcd9c/actions": 3,
+      "/api/v1/watch/progress?film=official_media_676bc2ec5992524f3fafcd9c": 3,
+      "/api/v1/watch/official_media_091803bdc965588b82f4c84e/actions": 3,
+      "/api/v1/watch/progress?film=official_media_091803bdc965588b82f4c84e": 3
+    },
+    "documentsWithThirdPartyScripts": 141,
+    "thirdPartyHosts": [
+      "static.cloudflareinsights.com"
+    ],
+    "fontFiles": [
+      "/fonts/PlusJakartaSans-Variable.woff2"
+    ]
+  },
+  "hostedVerify": {
+    "run": "https://github.com/TNGO-TV/tngo-tv/actions/runs/46033212237",
+    "conclusion": "startup_failure",
+    "jobs": 0
+  }
+}

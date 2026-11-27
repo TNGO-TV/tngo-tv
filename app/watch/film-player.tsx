@@ -1,4 +1,5 @@
 "use client";
+import { FilmViewer } from "./film-viewer";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 /**
@@ -77,7 +78,14 @@ function Icon({ name }: { name: "play" | "pause" | "sound" | "muted" | "captions
   return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export function FilmPlayer({ title, endpoint, src, poster, priorityPoster = false, captionsEndpoint, progressEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
+export function FilmPlayer(props: FilmPlayerProps) {
+  if (!props.progressEndpoint) return <Player {...props} />;
+  return <FilmViewer.Consumer>{signedIn =>
+    <Player {...props} progressEndpoint={signedIn ? props.progressEndpoint : undefined} />
+  }</FilmViewer.Consumer>;
+}
+
+function Player({ title, endpoint, src, poster, priorityPoster = false, captionsEndpoint, progressEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);
