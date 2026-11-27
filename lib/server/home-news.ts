@@ -4,7 +4,7 @@ import {
   articleImage,
   hasNewsPhoto,
   articlePath,
-  NEWS_SECTIONS,
+  NEWS_SERIES,
   type NewsArticleRecord,
 } from "../domain/news";
 import {
@@ -19,8 +19,7 @@ export function publicNewsArticle(a: NewsArticleRecord) {
 export function homeNewsStory(a: NewsArticleRecord): HomeNewsStory {
   return {
     slug: a.slug,
-    series:
-      a.section === "feature" ? "monday-muse" : (a.section ?? "monday-muse"),
+    series: a.series,
     headline: a.headline,
     date: a.editionDate,
     href: articlePath(a.slug),
@@ -31,26 +30,13 @@ export function homeNewsStory(a: NewsArticleRecord): HomeNewsStory {
 }
 export async function homepageNewsFeed(full = false) {
   try {
-    const articles = await listHomeNewsArticles();
-    const latest = articles.slice(0, 50);
-    const sections = NEWS_SECTIONS.map(section => articles.filter(article => article.section === section.id));
-    const valid = latest.filter(publicNewsArticle),
-      features = sections[0].filter(publicNewsArticle),
-      stories = sections.flat().filter(publicNewsArticle).map(homeNewsStory);
-    const feed = groupHomeNews(
-      stories,
-      features[0]
-        ? homeNewsStory(features[0])
-        : valid[0]
-          ? homeNewsStory(valid[0])
-          : null,
-      valid.map(homeNewsStory),
-    );
-    if (full)
-      for (const section of NEWS_SECTIONS.filter((s) => s.id !== "feature"))
-        feed.categories[section.id] = sections[NEWS_SECTIONS.indexOf(section)]
-          .filter(publicNewsArticle)
-          .map(homeNewsStory);
+    const articles = (await listHomeNewsArticles()).filter(publicNewsArticle);
+    const stories = articles.slice(0, 50).map(homeNewsStory);
+    const groups = NEWS_SERIES.map(series => articles.filter(article => article.series === series.id).slice(0, full ? 50 : 5).map(homeNewsStory));
+    const muse = groups[NEWS_SERIES.findIndex(series => series.id === "monday-muse")];
+    const feed = groupHomeNews(groups.flat(), (full ? muse[0] : stories[0]) ?? stories[0] ?? null, stories);
+    if (full) for (const [i, group] of groups.entries())
+      feed.categories[NEWS_SERIES[i].id as keyof typeof feed.categories] = group;
     return feed;
   } catch {
     return emptyHomeNewsFeed();

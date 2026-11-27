@@ -12,6 +12,8 @@ export type ArticleFrameInput = {
   body: ReactNode;
   review?: { node: ReactNode; title: string } | null;
   related: NewsArticleRecord[];
+  previewImage?: string;
+  share: ReactNode;
 };
 
 /** /news/[slug] (page 05 News · Article): headline, byline and picture (or the brand's review
@@ -19,13 +21,14 @@ export type ArticleFrameInput = {
  * news lists the related articles with the frame's tile. */
 export function articleBindings(layouts: RouteLayouts, input: ArticleFrameInput) {
   const { article, related } = input;
-  const picture = (record: NewsArticleRecord) => hasNewsPhoto(record) ? { src: articleImage(record, 1280), srcSet: record.heroImageKey ? heroSrcSet(record.heroImageKey) : undefined, alt: record.imageAlt || record.headline } : undefined;
+  const picture = (record: NewsArticleRecord) => hasNewsPhoto(record) ? { src: record === article && input.previewImage || articleImage(record, 1280), srcSet: record === article && input.previewImage ? undefined : heroSrcSet(record.heroImageKey!), sizes: "(max-width: 640px) 100vw, 70vw", alt: record.imageAlt || record.headline } : undefined;
   return bindDevices(layouts, (tree, set) => {
     bindFooter(tree, set);
     const headline = tree.descendants(tree.root).find(node => node.text !== null && tree.base(node) === "Article headline");
     set(headline, { text: article.headline, heading: "h1", grow: true });
     const card = tree.section("Article");
     if (card) {
+      if (article.blurb) set(tree.textNamed(card,"Article"),{text:article.blurb,grow:true});
       set(tree.textNamed(card, "Byline"), { text: `${seriesMasthead(article.series)} · ${displayEditionDate(article.editionDate)}`, grow: true });
       const tile = tree.find(card, "Tile")[0];
       if (tile) {
@@ -37,7 +40,12 @@ export function articleBindings(layouts: RouteLayouts, input: ArticleFrameInput)
       }
     }
     const body = tree.section("Article body");
-    if (body) set(tree.textNamed(body, "Editorial body"), { element: input.body, grow: true });
+    if (body) {
+      set(tree.textNamed(body, "Article body"), {
+        element: <div className="newsBodyHeading"><span>Article body</span>{input.share}</div>,
+      });
+      set(tree.textNamed(body, "Editorial body"), { element: input.body, grow: true });
+    }
     const more = tree.section("More news");
     const tile = more && tree.find(more, "Tile")[0];
     const holder = tile && tree.byId.get(tile.parent ?? "");

@@ -8,7 +8,7 @@
 //    The test site imports read-only and never changes Notion, so it cannot consume an
 //    approval meant for the live site.
 // The Notion token comes from the hosted secret NOTION_TOKEN and is never logged.
-import { HERO_RULES, heroProblem, readImageInfo } from "../domain/news-image";
+import { HERO_RULES, heroProblem, originalPhotoProblem, readImageInfo } from "../domain/news-image";
 import {
   NEWS_SERIES, canonicalArticleUrl, notionBlocksToArticle, parseNewsRow, rowInSource,
   type NewsRowFields, type NewsSource, type NotionBlock, type NotionRow,
@@ -28,6 +28,7 @@ export type NewsSyncOptions = {
   fetchImpl?: typeof fetch;
   now?: () => Date;
   /** Saves a checked headline photo in TNGO's own storage (R2). */
+  preparePhoto?: (slug: string, bytes: Uint8Array, focal?: number) => Promise<Hero>;
   storeImage: (key: string, bytes: Uint8Array, contentType: string) => Promise<void>;
 };
 
@@ -126,7 +127,7 @@ type Hero = { key: string; width: number; height: number };
 /** Downloads the headline photo, checks it against the photo standard and stores it. */
 async function importHero(f: NewsRowFields, options: NewsSyncOptions, fetchImpl: typeof fetch): Promise<{ hero: Hero } | { problem: string }> {
   const source = f.heroFileUrl ?? f.heroImageUrl;
-  if (!source) return { problem: "Add the headline photo in Hero image (16:9 landscape, at least 1600×900, ideally 1920×1080)." };
+  if (!source) return { problem: "Add the headline photo in Hero image (4:3 to 16:9 landscape, at least 1920 pixels wide)." };
   let response: Response;
   try { response = await fetchImpl(source, { redirect: "follow", signal: AbortSignal.timeout(20000) }); }
   catch { return { problem: "The headline photo could not be downloaded. Upload it again in Hero image." }; }
@@ -135,8 +136,11 @@ async function importHero(f: NewsRowFields, options: NewsSyncOptions, fetchImpl:
   if (declared > HERO_RULES.maxBytes) return { problem: heroProblem({ type: "image/jpeg", width: 1920, height: 1080 }, declared) ?? "The headline photo is too large." };
   const bytes = new Uint8Array(await response.arrayBuffer());
   const info = readImageInfo(bytes);
-  const problem = heroProblem(info, bytes.length);
+  const problem = options.preparePhoto ? originalPhotoProblem(info, bytes.length) : heroProblem(info, bytes.length);
   if (problem || !info) return { problem: problem ?? "The headline photo could not be read." };
+  if (options.preparePhoto) return { hero: await options.preparePhoto(f.slug, bytes, f.focalY) };
+  // Older storage adapters can retain an already correctly framed original.
+  if (info.width * 9 !== info.height * 16) throw new Error("Photo processing is unavailable.");
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   const hash = [...digest.slice(0, 8)].map(b => b.toString(16).padStart(2, "0")).join("");
   const key = `${f.slug}/${hash}.${info.type.split("/")[1].replace("jpeg", "jpg")}`;
@@ -145,14 +149,13 @@ async function importHero(f: NewsRowFields, options: NewsSyncOptions, fetchImpl:
 }
 
 async function saveArticle(db: D1Like, f: NewsRowFields, bodyJson: string, now: string, hero: Hero) {
-  // A renamed slug moves the article rather than leaving a second copy behind.
-  await db.prepare("DELETE FROM news_articles WHERE source_row_id = ? AND slug <> ?").bind(f.rowId, f.slug).run();
   await db.prepare(`
     INSERT INTO news_articles (slug, series, source_row_id, headline, blurb, lead_story, edition_date, hero_image_url,
       image_alt, image_credit, body_json, source_edited_at, published_at, updated_at, hero_image_key, hero_width, hero_height, section, sub_category, review_film_id, brand_slug, story_ids_json, flare_ids_json)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(slug) DO UPDATE SET
-      series = excluded.series, source_row_id = excluded.source_row_id, headline = excluded.headline,
+    ON CONFLICT(source_row_id) DO UPDATE SET
+      slug = excluded.slug,
+      series = excluded.series, headline = excluded.headline,
       blurb = excluded.blurb, lead_story = excluded.lead_story, edition_date = excluded.edition_date,
       hero_image_url = excluded.hero_image_url, image_alt = excluded.image_alt, image_credit = excluded.image_credit,
       body_json = excluded.body_json, source_edited_at = excluded.source_edited_at, updated_at = excluded.updated_at,
@@ -191,6 +194,7 @@ export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<News
         };
         if (!parsed.ok) { await hold(String(row.id).slice(0, 8), parsed.reason); continue; }
         const f = parsed.fields;
+        if (f.rowId.startsWith("studio:")) { await hold(f.headline, "That article belongs to Studio."); continue; }
         if (!statuses.includes(f.status)) continue; // defence in depth: the query filter is the gate, this re-checks it
         if (!f.imageAlt) f.imageAlt = f.headline; // optional: the headline describes the photo when no alt text is given
         const photo = await importHero(f, options, fetchImpl);
@@ -198,7 +202,13 @@ export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<News
         client.requests = 0;
         const body = notionBlocksToArticle(await client.blocks(f.editionPageId), { masthead: series.masthead });
         if (!body.length) { await hold(f.headline, f.bodyFromRow ? "Add the article to this row's page, or link it in Edition page." : "The edition page has no publishable content."); continue; }
-        await saveArticle(options.db, f, JSON.stringify(body), now.toISOString(), photo.hero);
+        try {
+          await saveArticle(options.db, f, JSON.stringify(body), now.toISOString(), photo.hero);
+        } catch (error) {
+          if (!String(error).includes("UNIQUE constraint failed: news_articles.slug")) throw error;
+          await hold(f.headline, "That slug belongs to another article.");
+          continue;
+        }
         result.imported.push(f.slug);
         if (options.mode === "live" && f.status === "Approved") {
           try { await client.markPublished(f.rowId, canonicalArticleUrl(f.slug), `Published on tngo.tv ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`); }
@@ -210,7 +220,7 @@ export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<News
     result.error = error instanceof Error ? error.message.slice(0, 300) : "Import failed.";
   }
   await options.db.prepare("UPDATE news_sync_state SET last_success_at = CASE WHEN ? IS NULL THEN ? ELSE last_success_at END, last_error = ?, last_imported = ? WHERE source = ?")
-    .bind(result.error ?? null, now.toISOString(), result.error ?? (result.writeBackFailed.length ? `Published on TNGO but could not update Notion for: ${result.writeBackFailed.join(", ")}` : null), result.imported.length, SOURCE).run();
+    .bind(result.error ?? null, now.toISOString(), result.error ?? (result.skipped.length ? result.skipped.map(item => item.headline + ": " + item.reason).join(" · ").slice(0, 1800) : result.writeBackFailed.length ? `Published on TNGO but could not update Notion for: ${result.writeBackFailed.join(", ")}` : null), result.imported.length, SOURCE).run();
   return result;
 }
 

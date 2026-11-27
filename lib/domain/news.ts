@@ -55,6 +55,8 @@ export type NewsSpan = { t: string; b?: 1; i?: 1; c?: 1; href?: string };
 export type NewsBlock =
   | { type: "h2" | "h3" | "h4" | "p" | "quote"; spans: NewsSpan[] }
   | { type: "ul" | "ol"; items: NewsSpan[][] }
+  | { type: "image"; src: string; alt: string; credit: string }
+  | { type: "film"; id: string }
   | { type: "hr" };
 
 type NotionRichText = { plain_text?: string; href?: string | null; text?: { content?: string; link?: { url?: string } | null }; annotations?: { bold?: boolean; italic?: boolean; code?: boolean } };
@@ -158,7 +160,7 @@ export function notionBlocksToArticle(blocks: NotionBlock[], options: { masthead
 
 // ---------- Notion row → article ----------
 type NotionFile = { type?: string; file?: { url?: string }; external?: { url?: string } };
-type NotionProperty = { type?: string; title?: unknown; rich_text?: unknown; url?: string | null; date?: { start?: string } | null; select?: { name?: string } | null; files?: NotionFile[] };
+type NotionProperty = { number?: number | null; type?: string; title?: unknown; rich_text?: unknown; url?: string | null; date?: { start?: string } | null; select?: { name?: string } | null; files?: NotionFile[] };
 export type NotionRow = { id: string; last_edited_time?: string; properties: Record<string, NotionProperty> };
 
 const text = (p?: NotionProperty) => plainText(spansFrom(p?.title ?? p?.rich_text));
@@ -178,7 +180,7 @@ export function newsSection(value: unknown): NewsSection {
 
 export type NewsRowFields = {
   section: NewsSection; subCategory: string; reviewFilmId: string | null; brandSlug: string | null; storyIds: string[]; flareIds: string[];
-  rowId: string; series: string; slug: string; headline: string; blurb: string; leadStory: string;
+  focalY?: number; rowId: string; series: string; slug: string; headline: string; blurb: string; leadStory: string;
   editionDate: string; editionPageId: string; bodyFromRow: boolean; heroImageUrl: string | null; heroFileUrl: string | null; imageAlt: string; imageCredit: string;
   status: string; sourceEditedAt: string | null;
 };
@@ -219,7 +221,7 @@ export function parseNewsRow(row: NotionRow, series: string): { ok: true; fields
   return {
     ok: true,
     fields: {
-      rowId: row.id, series, slug, headline, editionDate, editionPageId, bodyFromRow: !linkedPage,
+      rowId: row.id, focalY: p["Focal Y"]?.number ?? undefined, series, slug, headline, editionDate, editionPageId, bodyFromRow: !linkedPage,
       storyIds: text(p["Story IDs"]).split(/[,\s]+/).filter(id=>/^[a-zA-Z0-9_-]{1,160}$/.test(id)).slice(0,20),
       flareIds: text(p["Flare IDs"]).split(/[,\s]+/).filter(id=>/^[a-zA-Z0-9_-]{1,160}$/.test(id)).slice(0,20),
       section: newsSection(p["Section"]?.select?.name), subCategory: text(p["Sub-category"]).slice(0,100),
@@ -263,7 +265,7 @@ export function toFeedItem(a: NewsArticleRecord): NewsFeedItem {
   return {
     slug: a.slug, series: a.series, section: newsSection(a.section), subCategory: typeof a.subCategory === "string" ? a.subCategory : "", headline: a.headline, blurb: a.blurb, leadStory: a.leadStory,
     editionDate: a.editionDate, url: canonicalArticleUrl(a.slug),
-    image: a.heroImageKey ? { src: `${CANONICAL_ORIGIN}${heroImagePath(a.heroImageKey, 1920)}`, alt: a.imageAlt || a.headline, credit: a.imageCredit } : null,
+    image: a.heroImageKey && hasNewsPhoto(a) ? { src: `${CANONICAL_ORIGIN}${heroImagePath(a.heroImageKey, 1920)}`, alt: a.imageAlt || a.headline, credit: a.imageCredit } : null,
     publishedAt: a.publishedAt,
   };
 }
@@ -302,7 +304,7 @@ const listJoin = (items: string[]) => items.length < 2 ? items.join("") : `${ite
 /** Names every series, so the feed description stays right when a series is added. */
 export const NEWS_RSS_DESCRIPTION = `${listJoin(NEWS_SERIES.map(s => seriesTitle(s.id)))}: shooting sports, hunting and the firearms industry.`;
 
-export function buildNewsRss(items: NewsFeedItem[]): string {
+export function buildNewsRss(items: NewsFeedItem[], enclosures = new Map<string, {type:string; length:number}>()): string {
   const entries = items.map(item => [
     "<item>",
     `<title>${xml(item.headline)}</title>`,
@@ -311,11 +313,12 @@ export function buildNewsRss(items: NewsFeedItem[]): string {
     `<pubDate>${new Date(item.publishedAt).toUTCString()}</pubDate>`,
     `<description>${xml(item.blurb)}</description>`,
     `<category>${xml(seriesTitle(item.series))}</category>`,
-    item.image ? `<enclosure url="${xml(item.image.src)}" type="image/jpeg" length="0"/>` : "",
+    item.image && enclosures.has(item.slug) ? `<enclosure url="${xml(item.image.src)}" type="${xml(enclosures.get(item.slug)!.type)}" length="${enclosures.get(item.slug)!.length}"/>` : "",
+    item.image ? `<media:content url="${xml(item.image.src)}" medium="image"${item.image.src.includes("/1920.webp") ? ' type="image/webp" width="1920" height="1080"' : ''}><media:description>${xml(item.image.alt)}</media:description><media:credit>${xml(item.image.credit)}</media:credit></media:content>` : "",
     "</item>",
   ].join("")).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
 <channel>
 <title>TNGO News</title>
 <link>${CANONICAL_ORIGIN}/news</link>

@@ -5,7 +5,7 @@ import { bindDevices, frameTree } from "../figma-layouts/bind";
 
 type Tree = ReturnType<typeof frameTree>;
 type Set = (node: LayoutNode | undefined, binding: NodeBinding) => void;
-const anchors: Record<string, string> = { News: "feature", Feature: "feature", Sport: "sport", "Brand Spotlight": "brand-spotlight", "Industry Watch": "industry-watch", "Sporting calendar": "sporting-calendar" };
+const anchors: Record<string, string> = { News: "feature", Feature: "feature", Sport: "sport", "Monday MUSE":"monday-muse", "Brand Spotlight": "brand-spotlight", "Industry Watch": "industry-watch", "Sporting calendar": "sporting-calendar" };
 const rows: Array<[string, keyof HomeNewsFeed["categories"]]> = [["Sport row", "sport"], ["Brand Spotlight row", "brand-spotlight"], ["Industry Watch row", "industry-watch"]];
 
 function bindStory(tree: Tree, set: Set, card: LayoutNode | undefined, story: HomeNewsStory | null | undefined, priority = false) {
@@ -18,10 +18,15 @@ function bindStory(tree: Tree, set: Set, card: LayoutNode | undefined, story: Ho
   if (story.date) set(date, { text: story.date });
 }
 
-/** News frames (page 05 News): Feature, the four latest stories, the three series rows and the
+/** News frames (page 05 News): Feature, the four latest stories, the four series rows and the
  * Sporting calendar bind to published stories and events; unfilled slots keep their placeholders. */
 export function newsBindings(layouts: RouteLayouts, feed: HomeNewsFeed, events: readonly CalendarEvent[]) {
-  return bindDevices(layouts, (tree, set) => {
+  return bindDevices(layouts, (tree, bind) => {
+    const values: Record<string, NodeBinding> = {};
+    const set: Set = (node, binding) => {
+      if (node) values[node.id] = {...values[node.id], ...binding};
+      bind(node,binding);
+    };
     const menu = tree.section("Section menu");
     if (menu) for (const tab of tree.find(menu, "Tab")) {
       const anchor = anchors[tree.textIn(tab)?.text ?? ""];
@@ -43,6 +48,28 @@ export function newsBindings(layouts: RouteLayouts, feed: HomeNewsFeed, events: 
     for (const [name, category] of rows) {
       const row = tree.section(name) ?? tree.section(name.replace(/ row$/, ""));
       if (row) tree.find(row, "Tile").forEach((tile, index) => bindStory(tree, set, tile, feed.categories[category]?.[index]));
+    }
+    // Repeat the approved editorial row for the fourth series. Keep the lead, Sport
+    // sponsorship and the frame's mobile swipe behavior on their own templates.
+    const children = tree.children(news);
+    const template = tree.section("Brand Spotlight row") ?? tree.section("Brand Spotlight");
+    const templateIndex = template ? children.indexOf(template) : -1;
+    const header = children[templateIndex - 1];
+    if (template && header && templateIndex > 0) {
+      const list: NonNullable<NodeBinding["list"]> = children.slice(0, templateIndex - 1).map(node =>
+        ({key:node.id,template:node.id,bindings:values}));
+      for (const [category, title] of [["monday-muse","Monday MUSE"],["industry-watch","Industry Watch"],["brand-spotlight","Brand Spotlight"]] as const) {
+        const seriesBindings: Record<string,NodeBinding> = {};
+        const put: Set = (node,binding) => { if (node) seriesBindings[node.id] = binding; };
+        put(header,{anchor:category});
+        put(tree.textNamed(header,"Title"),{text:title});
+        put(tree.find(header,"More")[0],{href:feed.categories[category]?.[0]?.href ?? "/news/latest"});
+        tree.find(template,"Tile").forEach((tile,i)=>bindStory(tree,put,tile,feed.categories[category]?.[i]));
+        list.push({key:category+"-header",template:header.id,bindings:seriesBindings},
+          {key:category,template:template.id,bindings:seriesBindings});
+      }
+      // Keep the Sporting calendar outside the growing list.
+      bind(news,{listLayout:{direction:"column",grow:true},list});
     }
     bindCalendar(tree, set, events, "Months");
   });

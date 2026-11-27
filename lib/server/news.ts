@@ -1,20 +1,22 @@
 import { getD1 } from "../../db";
 import { HEADLINE_SERIES, NEWS_SERIES, type NewsArticleRecord, type NewsSeries } from "../domain/news";
 
-const COLUMNS = `slug, series, headline, blurb, lead_story AS leadStory, edition_date AS editionDate,
+export const NEWS_COLUMNS = `slug, series, headline, blurb, lead_story AS leadStory, edition_date AS editionDate,
   hero_image_url AS heroImageUrl, hero_image_key AS heroImageKey, hero_width AS heroWidth, hero_height AS heroHeight,
   image_alt AS imageAlt, image_credit AS imageCredit,
   story_ids_json AS storyIdsJson, flare_ids_json AS flareIdsJson, section, sub_category AS subCategory, review_film_id AS reviewFilmId, brand_slug AS brandSlug,
   published_at AS publishedAt, updated_at AS updatedAt`;
 
-export async function listNewsArticles(options: { limit?: number; series?: string; section?: string } = {}): Promise<NewsArticleRecord[]> {
+export async function listNewsArticles(options: { limit?: number; brandSlug?: string; series?: string; section?: string } = {}): Promise<NewsArticleRecord[]> {
   const limit = Math.min(Math.max(Math.trunc(options.limit ?? 20) || 20, 1), 50);
   const db = getD1();
-  const statement = options.section
-    ? db.prepare(`SELECT ${COLUMNS} FROM news_articles WHERE section = ? ORDER BY edition_date DESC, published_at DESC LIMIT ?`).bind(options.section, limit)
+  const statement = options.brandSlug
+    ? db.prepare(`SELECT ${NEWS_COLUMNS} FROM published_news WHERE brand_slug=? ORDER BY published_at DESC, slug LIMIT ?`).bind(options.brandSlug, limit)
+    : options.section
+    ? db.prepare(`SELECT ${NEWS_COLUMNS} FROM published_news WHERE section = ? ORDER BY published_at DESC, slug LIMIT ?`).bind(options.section, limit)
     : options.series
-    ? db.prepare(`SELECT ${COLUMNS} FROM news_articles WHERE series = ? ORDER BY edition_date DESC, published_at DESC LIMIT ?`).bind(options.series, limit)
-    : db.prepare(`SELECT ${COLUMNS} FROM news_articles ORDER BY edition_date DESC, published_at DESC LIMIT ?`).bind(limit);
+    ? db.prepare(`SELECT ${NEWS_COLUMNS} FROM published_news WHERE series = ? ORDER BY published_at DESC, slug LIMIT ?`).bind(options.series, limit)
+    : db.prepare(`SELECT ${NEWS_COLUMNS} FROM published_news ORDER BY published_at DESC, slug LIMIT ?`).bind(limit);
   return ((await statement.all()).results ?? []) as NewsArticleRecord[];
 }
 
@@ -29,7 +31,7 @@ export async function listHomeNewsArticles(): Promise<NewsArticleRecord[]> {
 }
 
 export async function getNewsArticle(slug: string): Promise<NewsArticleRecord | null> {
-  return (await getD1().prepare(`SELECT ${COLUMNS}, body_json AS bodyJson FROM news_articles WHERE slug = ?`).bind(slug).first()) as NewsArticleRecord | null;
+  return (await getD1().prepare(`SELECT ${NEWS_COLUMNS}, body_json AS bodyJson FROM published_news WHERE slug = ?`).bind(slug).first()) as NewsArticleRecord | null;
 }
 
 /** The Monday headline article: the newest Monday MUSE edition. */
@@ -38,7 +40,7 @@ export async function getLatestHeadlineArticle(): Promise<NewsArticleRecord | nu
 }
 
 export async function listNewsSlugs(): Promise<string[]> {
-  const rows = (await getD1().prepare("SELECT slug FROM news_articles ORDER BY edition_date DESC LIMIT 500").all()).results ?? [];
+  const rows = (await getD1().prepare("SELECT slug FROM published_news ORDER BY edition_date DESC LIMIT 500").all()).results ?? [];
   return rows.map(row => String((row as { slug: string }).slug));
 }
 
@@ -51,4 +53,11 @@ export async function listNewsBySeries(perSeries = 4, exclude: readonly string[]
     articles: (await listNewsArticles({ series: series.id, limit: perSeries + exclude.length }))
       .filter(article => !exclude.includes(article.slug)).slice(0, perSeries),
   })));
+}
+
+export async function relatedNews(article: NewsArticleRecord, limit: number) {
+  const query = getD1().prepare(`SELECT ${NEWS_COLUMNS} FROM published_news WHERE slug <> ?
+    AND (series = ? OR brand_slug = ?) ORDER BY (series = ?) DESC, published_at DESC, slug LIMIT ?`);
+  return (await query.bind(article.slug, article.series, article.brandSlug ?? null, article.series, limit)
+    .all<NewsArticleRecord>()).results;
 }

@@ -229,8 +229,8 @@ export async function rehearseCombinedInvitationMigrations() {
   const numbered = (await readdir(new URL('drizzle/', root))).filter(name => /^\d+.*\.sql$/.test(name)).sort();
   assertNightMigrationOrder(numbered);
   const historical=numbered.filter(name=>Number(name.slice(0,4))<100),night=numbered.filter(name=>Number(name.slice(0,4))>=100);
-  // Assigned: night runs 0100–0159; Run 3 Builder C 0164 (messages) and 0165 (story requests), 0166 (story edit); stage two 0167 (editorial trigger depth); 0168 (brand artwork revision).
-  for(const name of night)assert.ok(/^\d{4}_/.test(name)&&(Number(name.slice(0,4))<=159||[164,165,166,167,168].includes(Number(name.slice(0,4)))),'Night-run migrations must use assigned ranges 0100–0159, 0164–0168');
+  // Assigned: night runs 0100–0159; Run 3 Builder C 0164 (messages) and 0165 (story requests), 0166 (story edit); stage two 0167 (editorial trigger depth); 0168 (brand artwork revision); 0169 (newsroom).
+  for(const name of night)assert.ok(/^\d{4}_/.test(name)&&(Number(name.slice(0,4))<=159||[164,165,166,167,168,169].includes(Number(name.slice(0,4)))),'Night-run migrations must use assigned ranges 0100–0159, 0164–0169');
   assert.deepEqual(journal.entries.map(entry => entry.idx), journal.entries.map((_, index) => index), 'Migration indexes must be unique and contiguous');
   const journalFiles = journal.entries.map(entry => `${entry.tag}.sql`);
   assert.deepEqual(journalFiles.filter(name => Number(name.slice(0, 4)) < 100), historical, 'Journal must list every historical migration in order');

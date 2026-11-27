@@ -2,6 +2,7 @@
 export type HomeMediaRecord = {
   slot: string;
   muxPlaybackId: string | null;
+  srcSet?: string;
   image: string | null;
   width: number;
   height: number;

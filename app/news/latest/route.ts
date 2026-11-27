@@ -7,5 +7,5 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const latest = await getLatestHeadlineArticle().catch(() => null);
   const location = new URL(latest ? articlePath(latest.slug) : "/news", request.url);
-  return new Response(null, { status: 302, headers: { location: location.toString(), "cache-control": "public, max-age=300" } });
+  return new Response(null, { status: 302, headers: { location: location.toString(), "cache-control": "public, max-age=0, must-revalidate" } });
 }

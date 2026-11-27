@@ -1,4 +1,6 @@
 import { inlineBrandStyles } from "./brand-first-paint";
+import { publishScheduledNews } from "../lib/server/news-schedule";
+import { prepareNewsPhoto, backfillNewsPhoto } from "../lib/server/news-photo";
 import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
 import { cachedPublicPage, publicPageCacheEligible, publicPageKey } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
@@ -58,8 +60,9 @@ function syncNews(env: Env, minIntervalSeconds: number) {
   return syncNewsFromNotion({
     db: env.DB, token: env.NOTION_TOKEN, minIntervalSeconds,
     mode: "live",
+    preparePhoto: (slug, bytes, focal) => prepareNewsPhoto(env, slug, bytes, focal),
     storeImage: async (key, bytes, contentType) => { await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } }); },
-  }).catch(() => undefined);
+  }).then(async result => { if (result.ran) await backfillNewsPhoto(env); });
 }
 
 const worker = {
@@ -112,6 +115,7 @@ const worker = {
   /** Monday-morning cron (configured on the live Worker): import newly approved articles. */
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(syncNews(env, 10 * 60));
+    ctx.waitUntil(publishScheduledNews(env.DB));
     ctx.waitUntil(collectH5pDrafts(env.DB, env.BUCKET));
   },
 };

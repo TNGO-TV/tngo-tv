@@ -24,7 +24,7 @@ export type NodeBinding = {
   href?: string;
   /** `behind`: the image fills the node under its own layers (a banner holding the channel
    * name); only the frame's size label is hidden. Otherwise the image replaces the node's layers. */
-  image?: { src: string; srcSet?: string; alt: string; fit?: "cover" | "contain"; behind?: boolean; priority?: boolean };
+  image?: { src: string; srcSet?: string; sizes?: string; alt: string; fit?: "cover" | "contain"; behind?: boolean; priority?: boolean };
   /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
   input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string; form?: string; required?: boolean; multiline?: boolean };
   /** A submit button for a page-level form (by id). */
@@ -248,7 +248,7 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
         {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`}
           srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading="lazy" alt="TNGO" />}
         {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt}
-          srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`} sizes={binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined}
+          srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`} sizes={binding.image.sizes ?? (binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined)}
           width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])}
           loading={binding.image.priority ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined}
           decoding={binding.image.priority ? "sync" : "async"} style={binding.image.fit ? { objectFit: binding.image.fit } : undefined} />}

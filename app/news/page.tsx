@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "News | TNGO TV",
     alternates: {
       canonical: "https://tngo.tv/news",
-      types: { "application/rss+xml": "https://tngo.tv/news/rss.xml" },
+      types: { "application/rss+xml": "https://tngo.tv/news/rss.xml", "application/xml": "https://tngo.tv/news/sitemap.xml" },
     },
     openGraph: {
       title: "TNGO News",
