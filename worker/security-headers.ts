@@ -1,3 +1,5 @@
+import { applyPublicHtmlHeaders } from "./public-document";
+
 /**
  * Security headers for TNGO pages. Existing stricter policies are left in place
  * (private downloads and the recovery page already set their own).
@@ -45,6 +47,9 @@ export function applySecurityHeaders(headers: Headers, request: Request): void {
   if (!headers.has("x-frame-options")) headers.set("x-frame-options", "SAMEORIGIN");
   if (!headers.has("content-security-policy")) headers.set("content-security-policy", CONTENT_SECURITY_POLICY);
   const url = new URL(request.url);
+  if (headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "text/html") {
+    applyPublicHtmlHeaders(headers, request);
+  }
   if (url.protocol === "https:" && HSTS_HOSTS.has(url.hostname) && !headers.has("strict-transport-security")) {
     headers.set("strict-transport-security", "max-age=31536000");
   }
