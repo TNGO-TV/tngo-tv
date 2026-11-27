@@ -118,7 +118,7 @@ export function CalendarSection({
           >
             <span className="edMedia">
               <img
-                src={feature.image}
+                src={feature.image} srcSet={`${feature.image} 1x`}
                 alt={feature.name}
                 width="1920"
                 height="1080"

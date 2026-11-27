@@ -15,7 +15,7 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
   return bindDevices(layouts, (tree, set, device) => {
     const banner = tree.section("Channel banner");
     const bannerImage = device === "phone" ? data.phoneBanner ?? data.banner : data.banner;
-    if (banner && bannerImage) set(banner, { image: { src: bannerImage.image, alt: "", behind: true, fit: "cover", priority: true } });
+    if (banner && bannerImage) set(banner, { image: { src: bannerImage.image, srcSet: bannerImage.srcSet, alt: "", behind: true, fit: "cover", priority: true } });
     const info = tree.section("Channel info");
     if (info) {
       const name = tree.textNamed(info, "Name");
@@ -34,9 +34,9 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
         if (label === "Play" && data.play) set(button, { element: data.play });
       }
     }
-    const rows: Array<[string, Array<{ href: string; image: string; title: string; label?: string }>]> = [
-      ["Films row", data.films.map(item => ({ href: item.href, image: item.image, title: item.title, label: item.label }))],
-      ["Stories row", data.stories.map(item => ({ href: item.href, image: item.image, title: item.title, label: item.label }))],
+    const rows: Array<[string, Array<{ href: string; image: string; srcSet?: string; title: string; label?: string }>]> = [
+      ["Films row", data.films.map(item => ({ href: item.href, image: item.image, srcSet: item.srcSet, title: item.title, label: item.label }))],
+      ["Stories row", data.stories.map(item => ({ href: item.href, image: item.image, srcSet: item.srcSet, title: item.title, label: item.label }))],
       ["Flares row", data.flares.map(item => ({ href: item.href, image: item.imagePath, title: item.body || item.alt, label: data.name }))],
     ];
     for (const [name, items] of rows) {
@@ -46,7 +46,7 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
         const item = items[index];
         if (!item) return;
         set(tile, { href: item.href, label: item.title });
-        set(tree.find(tile, "Media")[0], { image: { src: item.image, alt: "", fit: "cover" } });
+        set(tree.find(tile, "Media")[0], { image: { src: item.image, srcSet: item.srcSet, alt: "", fit: "cover" } });
         set(tree.textNamed(tile, "Title"), { text: item.title });
         if (item.label) set(tree.textNamed(tile, "Meta"), { text: item.label });
       });

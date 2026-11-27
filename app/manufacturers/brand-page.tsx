@@ -1,4 +1,5 @@
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import { BrandFrame as FigmaLayoutView } from "../brands/brand-frame";
+import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/brands--_slug.json";
 import { channelFrameBindings } from "../channels/channel-frame-bindings";
 import { ChannelPlay } from "../channels/channel-media";

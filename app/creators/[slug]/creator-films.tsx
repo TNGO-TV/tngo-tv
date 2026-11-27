@@ -17,7 +17,7 @@ function FilmCard({ film, story = false }: { film: Film; story?: boolean }) {
       <Link href={film.watchPagePath}>
         <span className="creatorFilmArt">
           {story ? <span className="creatorStoryBar" aria-hidden="true" /> : null}
-          <img src={film.artworkPath} alt="" />
+          <img src={film.artworkPath} srcSet={`${film.artworkPath} 1x`} width={film.width} height={film.height} loading="lazy" alt="" />
           <span className="creatorPlay"><PlayIcon /></span>
         </span>
         <h3><span className="creatorPlayLabel">Play</span> {film.title}</h3>

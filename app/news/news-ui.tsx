@@ -83,6 +83,8 @@ export function SponsorLockup({
       <a href={sponsor.url} rel="sponsored noopener" target="_blank">
         <img
           src={sponsor.logo}
+          srcSet={`${sponsor.logo} 1x`}
+          loading="lazy"
           width={sponsor.logoWidth}
           height={sponsor.logoHeight}
           alt="ShotBonus"
@@ -283,6 +285,7 @@ export function NewsArticleView({
                 <span className="edMedia">
                   <img
                     src={f.imagePath}
+                    srcSet={`${f.imagePath} 1x`}
                     alt={f.alt}
                     width={f.width}
                     height={f.height}

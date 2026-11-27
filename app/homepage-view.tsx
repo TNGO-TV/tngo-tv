@@ -217,8 +217,8 @@ function HomeFrame({ layout, media, news, events, viewport }: { layout: Layout; 
     const baseline = Math.round(lineHeight / 2 + fontSize * (1.038 - 0.222) / 2);
     const text = style.type === 'TEXT' ? footer ? <div className="homeExactFooterText">{textContent}</div> : node.text?.includes('▶') ? <svg className="homeExactGlyphText" role="img" aria-label="Video"><text x="0" y={baseline} fill="currentColor">{textContent}</text></svg> : <span className="homeExactText" style={{ top: baseline }}>{textContent}</span> : textContent;
     const content = <>
-      {source && <img className="homeExactAsset" src={source} alt={node.name === 'TNGO wordmark' ? 'TNGO' : ''} />}
-      {published ? <div className="homePublishedMedia">{published.muxPlaybackId ? <FilmPlayer title={published.title || 'TNGO'} src={`https://stream.mux.com/${published.muxPlaybackId}.m3u8`} poster={published.image || undefined} /> : <img src={published.image!} alt={published.alt} />}</div> : text}
+      {source && <img className="homeExactAsset" src={source} srcSet={`${source} 1x`} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading="lazy" alt={node.name === 'TNGO wordmark' ? 'TNGO' : ''} />}
+      {published ? <div className="homePublishedMedia">{published.muxPlaybackId ? <FilmPlayer title={published.title || 'TNGO'} src={`https://stream.mux.com/${published.muxPlaybackId}.m3u8`} poster={published.image || undefined} priorityPoster={hero} /> : <img src={published.image!} srcSet={`${published.image} 1x`} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading={hero ? "eager" : "lazy"} fetchPriority={hero ? "high" : undefined} alt={published.alt} />}</div> : text}
       {(!published || hero) && (node.id === layout.id ? <HomeComposition /> : (children.get(node.id) ?? []).filter(child => !published || child.name === 'Hero copy').map(child => render(child, inheritedAsset || Boolean(source))))}
     </>;
     const css = nodeStyle(node, node.parent ? byId.get(node.parent) : undefined, style);

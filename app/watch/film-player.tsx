@@ -12,6 +12,7 @@ export type FilmPlayerProps = {
   endpoint?: string;
   src?: string;
   poster?: string;
+  priorityPoster?: boolean;
   captionsEndpoint?: string;
   progressEndpoint?: string;
   className?: string;
@@ -76,7 +77,7 @@ function Icon({ name }: { name: "play" | "pause" | "sound" | "muted" | "captions
   return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, progressEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
+export function FilmPlayer({ title, endpoint, src, poster, priorityPoster = false, captionsEndpoint, progressEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);
@@ -246,10 +247,10 @@ export function FilmPlayer({ title, endpoint, src, poster, captionsEndpoint, pro
   }, [playing]);
 
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
-  return <><div ref={root} className={`filmPlayer${className ? ` ${className}` : ""}`} data-phase={phase} data-playing={playing ? "true" : "false"} data-fullscreen={fullscreen ? "true" : "false"}
+  return <>{priorityPoster && poster && <link rel="preload" as="image" href={poster} fetchPriority="high" />}<div ref={root} className={`filmPlayer${className ? ` ${className}` : ""}`} data-phase={phase} data-playing={playing ? "true" : "false"} data-fullscreen={fullscreen ? "true" : "false"}
     role="region" aria-label={title} tabIndex={-1} onKeyDown={onKeyDown}>
     <span className="filmPlayerBadge" aria-hidden="true">▶ VIDEO</span>
-    {!poster ? <img className="filmPlayerEmptyMark" src="/branding/tngo-icon.png" alt="" width="32" height="32"/> : null}
+    {!poster ? <img className="filmPlayerEmptyMark" src="/branding/tngo-icon.png" srcSet="/branding/tngo-icon.png 1x" loading="lazy" alt="" width="32" height="32"/> : null}
     <video ref={video} className="filmPlayerVideo" poster={poster} playsInline preload="none" crossOrigin={captionsEndpoint ? "anonymous" : undefined}
       onClick={phase === "ready" ? toggle : undefined}
       onLoadedMetadata={() => {

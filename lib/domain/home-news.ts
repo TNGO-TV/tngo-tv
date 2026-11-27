@@ -52,6 +52,7 @@ export type HomeNewsStory = {
   date: string;
   href: string;
   image: string | null;
+  srcSet?: string;
   alt: string;
 };
 

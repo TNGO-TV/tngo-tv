@@ -1,3 +1,4 @@
+import React from "react";
 import {FigmaLayoutView,type RouteLayouts} from "../../figma-layouts/figma-layout-view";
 import layouts from "../../figma-layouts/data/creators--_slug.json";
 import {channelFrameBindings} from "../../channels/channel-frame-bindings";
@@ -8,11 +9,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedCreatorProfile } from "../../../lib/server/creator-public-profiles";
 export const dynamic = "force-dynamic";
+const readProfile = React.cache(getPublishedCreatorProfile);
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   if (slug === "example") return {};
-  const profile = await getPublishedCreatorProfile(slug);
+  const profile = await readProfile(slug);
   if (!profile) return {};
   return {
     title: `${profile.name} | Creator | TNGO TV`, description: profile.description,
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CreatorPage({params}:Props){
   const { slug } = await params;
   if (slug === "example") notFound();
-  const data=await getCreatorChannelPresentation(slug);
+  const data=await getCreatorChannelPresentation(slug, readProfile(slug));
   if(!data)notFound();
   const {profile,films,stories,flares}=data;
   const banner={id:"channel-banner",title:profile.name,image:profile.hero.image,href:profile.channelPath,width:2560,height:1440};

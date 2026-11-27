@@ -33,7 +33,7 @@ export function FilmFrame({ film, more }: { film: FilmFrameFilm; more: WatchTile
     bindFooter(tree, set);
     const slot = playerSlot(tree);
     slots[device] = slot?.id;
-    set(slot, { element: <FilmPlayer title={film.title} endpoint={film.endpoint} captionsEndpoint={film.captionsEndpoint} poster={film.poster} progressEndpoint={`/api/v1/watch/progress?film=${encodeURIComponent(film.id)}`} /> });
+    set(slot, { element: <FilmPlayer priorityPoster title={film.title} endpoint={film.endpoint} captionsEndpoint={film.captionsEndpoint} poster={film.poster} progressEndpoint={`/api/v1/watch/progress?film=${encodeURIComponent(film.id)}`} /> });
     const content = tree.section("Content") ?? tree.root;
     const tile = tree.children(content).find(node => tree.base(node) === "Tile");
     if (tile) {

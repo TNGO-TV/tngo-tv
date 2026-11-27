@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import AcademyCoursePage, { generateMetadata as publishedMetadata } from "../../courses/[slug]/page";
-import { getPublishedAcademyCourse } from "../../../../lib/server/academy-public";
+import { getPublishedAcademyCourse } from "../../courses/published-course";
 import { plannedAcademyCourses } from "../../../../lib/domain/academy-planned";
 import { Media, TeachBand } from "../../_ui/media";
 

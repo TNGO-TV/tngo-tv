@@ -8,11 +8,11 @@ type Set = (node: LayoutNode | undefined, binding: NodeBinding) => void;
 const anchors: Record<string, string> = { News: "feature", Feature: "feature", Sport: "sport", "Brand Spotlight": "brand-spotlight", "Industry Watch": "industry-watch", "Sporting calendar": "sporting-calendar" };
 const rows: Array<[string, keyof HomeNewsFeed["categories"]]> = [["Sport row", "sport"], ["Brand Spotlight row", "brand-spotlight"], ["Industry Watch row", "industry-watch"]];
 
-function bindStory(tree: Tree, set: Set, card: LayoutNode | undefined, story: HomeNewsStory | null | undefined) {
+function bindStory(tree: Tree, set: Set, card: LayoutNode | undefined, story: HomeNewsStory | null | undefined, priority = false) {
   if (!story || !card) return;
   set(card, { href: story.href, label: story.headline });
   const media = tree.descendants(card).find(node => ["Media", "Media slot"].includes(tree.base(node)));
-  if (story.image) set(media, { image: { src: story.image, alt: story.alt } });
+  if (story.image) set(media, { image: { src: story.image, srcSet: story.srcSet, alt: story.alt, priority } });
   set(tree.textNamed(card, "Title"), { text: story.headline });
   const date = tree.textNamed(card, "Meta") ?? tree.textNamed(card, "Label");
   if (story.date) set(date, { text: story.date });
@@ -37,7 +37,7 @@ export function newsBindings(layouts: RouteLayouts, feed: HomeNewsFeed, events: 
     // frame lists the lead Tile and the Items directly in the News section.
     const news = tree.section("6") ?? tree.root;
     const direct = (name: string) => tree.children(news).filter(node => tree.base(node) === name);
-    bindStory(tree, set, tree.section("Feature") ?? direct("Tile")[0], feed.lead);
+    bindStory(tree, set, tree.section("Feature") ?? direct("Tile")[0], feed.lead, true);
     const latest = tree.section("Latest");
     (latest ? tree.find(latest, "Item") : direct("Item")).forEach((item, index) => bindStory(tree, set, item, feed.side[index]));
     for (const [name, category] of rows) {

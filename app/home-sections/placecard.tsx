@@ -56,12 +56,12 @@ function PublishedMedia({
         <FilmPlayer
           title={item.title || "TNGO"}
           src={`https://stream.mux.com/${item.muxPlaybackId}.m3u8`}
-          poster={item.image || undefined}
+          poster={item.image || undefined} priorityPoster={item.slot === "hero"}
         />
       ) : (
         item.image && (
           <img
-            src={item.image}
+            src={item.image} srcSet={`${item.image} 1x`}
             alt={item.alt}
             width={item.width}
             height={item.height}

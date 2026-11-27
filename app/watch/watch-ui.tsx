@@ -20,7 +20,8 @@ export function Tile({ item, priority = false }: { item: WatchTile; priority?: b
   return <Link prefetch={false} className={`wxTile wxTile-${item.kind}`} href={item.href} aria-label={`${item.title}, ${item.channelName}`} data-tv-focus="">
     <span className={`wxMedia wxMedia-${item.kind}`}>
       <span className={`wxBadge wxBadge-${item.kind === "flare" ? "image" : "video"}`} aria-hidden="true">{item.kind === "flare" ? "IMAGE" : "▶ VIDEO"}</span>
-      <img src={item.image} srcSet={item.responsive ? [400, 800, 1280].map(width => `${item.image}&width=${width} ${width}w`).join(", ") : undefined}
+      <img src={item.image} srcSet={item.responsive ? [400, 800, 1280].map(width => `${item.image}&width=${width} ${width}w`).join(", ") : `${item.image} 1x`}
+        width={item.kind === "film" ? 1920 : 1080} height={item.kind === "film" ? 1080 : item.kind === "story" ? 1920 : 1350}
         sizes={item.responsive ? sizes : undefined} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />
     </span>
     <strong className="wxTitle">{item.title}</strong><span className="wxMeta">{item.channelName}</span>

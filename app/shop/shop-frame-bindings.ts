@@ -71,7 +71,7 @@ export function shopProductBindings(layouts: RouteLayouts, product: ProductView 
     if (product) {
       set(direct.find(node => node.text !== null && tree.base(node) === "Title"), { text: product.title, heading: "h1" });
       if (tile) {
-        if (product.image) set(tree.find(tile, "Media")[0], { image: { src: product.image, alt: product.title } });
+        if (product.image) set(tree.find(tile, "Media")[0], { image: { src: product.image, alt: product.title, priority: true } });
         set(tree.textNamed(tile, "Title"), { text: product.title });
         set(tree.textNamed(tile, "Meta"), { text: product.stock < 1 ? `${shopMoney(product.price_minor, product.currency)} · Sold out` : shopMoney(product.price_minor, product.currency) });
       }

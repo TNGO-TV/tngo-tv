@@ -11,19 +11,12 @@ export const PUBLIC_NAV = [
 ] as const;
 /** Device-native Foundations Header. */
 export function EditorialHeader({ active = "News", figma, frame }: { active?: string; figma?: FigmaNodeIds; frame?: React.ReactNode }) {
-  if (frame !== undefined) return <><link rel="preload" href="/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" /><AgeGateBoundary />{frame}</>;
+  if (frame !== undefined) return <><AgeGateBoundary />{frame}</>;
   const node = (phone: string, desktop: string, tv: string) => figma ? {
     'data-figma-phone': phone, 'data-figma-desktop': desktop, 'data-figma-tv': tv,
   } : {};
   return (
     <>
-      <link
-        rel="preload"
-        href="/fonts/PlusJakartaSans-Variable.woff2"
-        as="font"
-        type="font/woff2"
-        crossOrigin="anonymous"
-      />
       <AgeGateBoundary />
       <header className="edHeader" data-figma-phone={figma?.[0]} data-figma-desktop={figma?.[1]} data-figma-tv={figma?.[2]}>
         <Link
@@ -35,6 +28,8 @@ export function EditorialHeader({ active = "News", figma, frame }: { active?: st
         >
           <img
             src="/branding/tngo-white.png"
+            srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
+            sizes="80px"
             alt="TNGO"
             width="80"
             height="60"
