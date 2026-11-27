@@ -14,8 +14,8 @@ export async function readPublishedNews<T>(read: (table: string) => Promise<T>):
     return await read("published_news");
   } catch (error) {
     if (!(error instanceof Error) || !/no such table: (?:main\.)?published_news\b/i.test(error.message)) throw error;
-    return read(`(SELECT * FROM news_articles WHERE source_row_id NOT LIKE 'studio:%'
-      AND NOT EXISTS (SELECT 1 FROM pragma_table_info('news_articles') WHERE name='state'))`);
+    return read(`(SELECT * FROM news_articles WHERE NOT EXISTS
+      (SELECT 1 FROM pragma_table_info('news_articles') WHERE name IN ('source','state')))`);
   }
 }
 
@@ -30,13 +30,14 @@ export async function listNewsArticles(options: { limit?: number; brandSlug?: st
   });
 }
 
-/** Up to fifty per section also contains the newest fifty overall. Keep the
- * same ordering in both lists, including a deterministic tie-breaker. */
+/** Fetch the latest stories and up to fifty per section and series in one read. */
 export async function listHomeNewsArticles(): Promise<NewsArticleRecord[]> {
-  const rows = await getD1().prepare(`SELECT ${COLUMNS} FROM (
-    SELECT *, row_number() OVER (PARTITION BY section ORDER BY edition_date DESC, published_at DESC, slug) AS position
-    FROM news_articles
-  ) WHERE position <= 50 ORDER BY edition_date DESC, published_at DESC, slug`).all<NewsArticleRecord>();
+  const order = "published_at DESC, edition_date DESC, slug";
+  const rows = await readPublishedNews(table => getD1().prepare(`SELECT ${NEWS_COLUMNS} FROM (
+    SELECT *, row_number() OVER (PARTITION BY section ORDER BY ${order}) AS section_position,
+      row_number() OVER (PARTITION BY series ORDER BY ${order}) AS series_position
+    FROM ${table}
+  ) WHERE section_position <= 50 OR series_position <= 50 ORDER BY ${order}`).all<NewsArticleRecord>());
   return rows.results;
 }
 

@@ -16,15 +16,7 @@ CREATE TABLE newsroom_roles (
  role TEXT NOT NULL CHECK(role IN ('writer','editor'))
 );
 
--- Cache generations cover HTML and navigation payloads in every edge location.
-CREATE TABLE news_publication_revision (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL);
-INSERT INTO news_publication_revision VALUES (1,0);
-CREATE TRIGGER news_insert_public AFTER INSERT ON news_articles WHEN NEW.state='Published'
-BEGIN UPDATE news_publication_revision SET revision=revision+1 WHERE id=1; END;
-CREATE TRIGGER news_update_public AFTER UPDATE ON news_articles WHEN OLD.state='Published' OR NEW.state='Published' OR OLD.scheduled_at IS NOT NULL OR NEW.scheduled_at IS NOT NULL
-BEGIN UPDATE news_publication_revision SET revision=revision+1 WHERE id=1; END;
-CREATE TRIGGER news_delete_public AFTER DELETE ON news_articles WHEN OLD.state='Published'
-BEGIN UPDATE news_publication_revision SET revision=revision+1 WHERE id=1; END;
+-- The 0155 insert, update and delete triggers stay attached to news_articles.
 
 -- Owner-approved Brand Spotlight launch copy from docs/copy/tngo-copy-deck.md (27 November 2026).
 -- Editorial requests and photo directions stay private. An existing source keeps its slug.

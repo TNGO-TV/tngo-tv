@@ -439,3 +439,31 @@ test("body images use site storage and follow the article's publication state", 
   await f.studio.transitionArticle(a.slug, a.version, "Unpublished", "editor");
   assert.equal((await get()).status, 404);
 });
+
+test("the newsroom keeps the shared revision triggers and scheduled publication changes cache keys at its due time", async (t) => {
+  const f = await setup(t);
+  const triggers = f.raw.prepare("SELECT name FROM sqlite_schema WHERE type='trigger' AND tbl_name='news_articles' AND name LIKE 'public_page_news_articles_%' ORDER BY name").all();
+  assert.deepEqual(triggers.map(row => row.name), ["public_page_news_articles_delete", "public_page_news_articles_insert", "public_page_news_articles_update"]);
+  const generation = () => f.raw.prepare("SELECT news FROM public_page_revisions WHERE id=1").get().news;
+  const start = generation();
+  const draft = await f.studio.saveStudioDraft(input, hero);
+  assert.equal(generation(), start + 1);
+  const due = "2030-01-02T00:00:00.000Z";
+  let now = "2030-01-01T00:00:00.000Z";
+  f.raw.function("strftime", { varargs: true }, () => now);
+  f.raw.prepare("UPDATE news_articles SET state='Approved', scheduled_at=? WHERE slug=?").run(due, draft.slug);
+  assert.equal(generation(), start + 2);
+  const revisions = () => Promise.all(["/", "/news", "/news/latest", "/news/" + draft.slug, "/brands/pof-usa"].map(
+    path => cache.publicPageRevision(new Request("https://tngo.tv" + path), f.db),
+  ));
+  const before = await revisions();
+  assert.deepEqual(await f.reads.listHomeNewsArticles(), []);
+  now = due;
+  const after = await revisions();
+  assert.ok(after.every((revision, i) => revision !== before[i]));
+  assert.equal(generation(), start + 2);
+  assert.deepEqual((await f.reads.listHomeNewsArticles()).map(row => row.slug), [draft.slug]);
+  f.raw.prepare("DELETE FROM news_articles WHERE slug=?").run(draft.slug);
+  assert.equal(generation(), start + 3);
+  assert.deepEqual(await f.reads.listHomeNewsArticles(), []);
+});

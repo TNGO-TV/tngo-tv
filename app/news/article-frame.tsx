@@ -25,10 +25,11 @@ export async function ArticleFrame({
   article: NewsArticleRecord;
   preview?: boolean;
 }) {
-  const spotlight = await spotlightMedia(article).catch(() => undefined);
-  const related = (await relatedNews(article, NEWS_MORE_CARDS)).filter(
-    publicNewsArticle,
-  );
+  const [spotlight, articles] = await Promise.all([
+    spotlightMedia(article).catch(() => undefined),
+    relatedNews(article, NEWS_MORE_CARDS).catch(() => []),
+  ]);
+  const related = articles.filter(publicNewsArticle);
   const blocks = parseBody(article.bodyJson).map((block) => {
     if (
       preview &&
