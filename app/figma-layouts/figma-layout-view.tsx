@@ -343,6 +343,12 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
     const textTag = binding.heading ?? (copy ? "p" : node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p");
     const Tag: React.ElementType = isText ? (textTag === "p" && (binding.element || binding.grow) ? "div" : textTag)
       : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
+    if (isText && binding.heading && binding.widen) {
+      const Heading = binding.heading;
+      return <div key={node.id} {...props}>
+        <Heading style={{ position: "relative", width: binding.widen, height: "100%", margin: 0, font: "inherit", color: "inherit" }}>{content}</Heading>
+      </div>;
+    }
     if (binding.submit) return <button key={node.id} type="submit" form={binding.submit} {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled}>{content}</button>;
     if (binding.onClick) {
       const action = binding.onClick;
