@@ -35,9 +35,8 @@ type MediaItem = {
   channelSection: string | null;
   artworkDisclosure: string | null;
   playbackStatus: "ready" | "preparing";
-  playbackKind: "static_mp4" | "stream_hls" | null;
+  playbackKind: "stream_hls" | null;
   playbackEndpoint: string | null;
-  previewPlaybackPath: string | null;
   watchPagePath?: string | null;
   shortForm?: boolean;
   videoCategory?: string;
@@ -202,58 +201,50 @@ export function OfficialMediaLibrary({
     playerPlayIntentRef.current = true;
 
     const attachSource = async () => {
-      let source = activeVideo.item.previewPlaybackPath;
-      if (activeVideo.item.playbackKind === "stream_hls") {
-        if (!activeVideo.item.playbackEndpoint) throw new Error("missing playback endpoint");
-        const response = await fetch(activeVideo.item.playbackEndpoint, {
-          cache: "no-store",
-          signal: controller.signal,
-          headers: { accept: "application/json" },
-        });
-        if (!response.ok) throw new Error("playback unavailable");
-        const descriptor = (await response.json()) as { kind?: string; manifestUrl?: string };
-        if (descriptor.kind !== "stream_hls" || !(descriptor.manifestUrl?.startsWith("https://customer-") || descriptor.manifestUrl?.startsWith("https://stream.mux.com/"))) {
-          throw new Error("invalid playback descriptor");
-        }
-        source = descriptor.manifestUrl;
+      if (!activeVideo.item.playbackEndpoint) throw new Error("missing playback endpoint");
+      const response = await fetch(activeVideo.item.playbackEndpoint, {
+        cache: "no-store",
+        signal: controller.signal,
+        headers: { accept: "application/json" },
+      });
+      if (!response.ok) throw new Error("playback unavailable");
+      const descriptor = (await response.json()) as { kind?: string; manifestUrl?: string };
+      if (descriptor.kind !== "stream_hls" || !(descriptor.manifestUrl?.startsWith("https://customer-") || descriptor.manifestUrl?.startsWith("https://stream.mux.com/"))) {
+        throw new Error("invalid playback descriptor");
       }
+      const source = descriptor.manifestUrl;
       if (disposed) return;
-      if (!source) throw new Error("missing playback source");
 
       // Chrome can report that it "maybe" plays a playlist and then reject the
       // file. Use hls.js whenever it can manage the stream. Native playback is
       // only for browsers that actually play HLS themselves, such as Safari.
-      if (activeVideo.item.playbackKind === "stream_hls") {
-        const Hls = (await import("hls.js")).default;
-        if (activeVideo.item.playbackKind === "stream_hls" && Hls.isSupported()) {
-          const hls = new Hls({ enableWorker: true });
-          hlsRef.current = hls;
-          let mediaRecovered = false;
-          hls.on(Hls.Events.ERROR, (_event, data) => {
-            if (data.fatal && !disposed) {
-              if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
-                mediaRecovered = true;
-                hls.recoverMediaError();
-                return;
-              }
-              failPlayer();
+      const Hls = (await import("hls.js")).default;
+      if (disposed) return;
+      if (Hls.isSupported()) {
+        const hls = new Hls({ enableWorker: true });
+        hlsRef.current = hls;
+        let mediaRecovered = false;
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal && !disposed) {
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+              mediaRecovered = true;
+              hls.recoverMediaError();
+              return;
             }
-          });
-          hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source as string));
-          hls.attachMedia(video);
-          return;
-        }
+            failPlayer();
+          }
+        });
+        hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source));
+        hls.attachMedia(video);
+        return;
       }
 
-      if (activeVideo.item.playbackKind === "stream_hls" && video.canPlayType("application/vnd.apple.mpegurl")) {
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = source;
         video.load();
         return;
       }
-      if (activeVideo.item.playbackKind === "stream_hls") throw new Error("hls unsupported");
-
-      video.src = source;
-      video.load();
+      throw new Error("hls unsupported");
     };
 
     void attachSource().catch((reason: unknown) => {
@@ -684,19 +675,8 @@ export function fitsRowRatio(width: number, height: number, ratio: number) {
   return Math.abs(width / height - ratio) / ratio <= ROW_RATIO_TOLERANCE;
 }
 
-/** The poster stored beside a site-hosted film, e.g. /hardy/carbon-hunter.mp4 → /hardy/carbon-hunter-poster.jpg. */
-export function filmPosterPath(item: Pick<MediaItem, "playbackKind" | "previewPlaybackPath">) {
-  if (item.playbackKind !== "static_mp4" || !item.previewPlaybackPath?.startsWith("/")) return null;
-  return /\.(mp4|m4v|mov|webm)$/i.test(item.previewPlaybackPath) ? item.previewPlaybackPath.replace(/\.(mp4|m4v|mov|webm)$/i, "-poster.jpg") : null;
-}
-
-/**
- * Shows the first source that already has the tile's shape: the API poster, the poster stored beside
- * the film, then the card artwork. A source of another shape is skipped rather than cropped into the
- * tile; when nothing fits, the tile keeps its plain surface.
- */
 function RowArtwork({ item, ratio, alt }: { item: MediaItem; ratio: number; alt: string }) {
-  const sources = [item.posterPath, filmPosterPath(item), item.cardArtworkPath].filter((path, index, all): path is string => Boolean(path) && all.indexOf(path) === index);
+  const sources = [item.posterPath, item.cardArtworkPath].filter((path, index, all): path is string => Boolean(path) && all.indexOf(path) === index);
   const [attempt, setAttempt] = useState(0);
   const [fits, setFits] = useState(false);
   if (attempt >= sources.length) return null;
@@ -742,7 +722,6 @@ function sectionId(section: string) {
 function isPlaybackReady(item: MediaItem) {
   if (item.playbackStatus !== "ready") return false;
   if (item.playbackKind === "stream_hls") return Boolean(item.playbackEndpoint);
-  if (item.playbackKind === "static_mp4") return Boolean(item.previewPlaybackPath);
   return false;
 }
 

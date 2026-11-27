@@ -319,7 +319,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.equal(manifest.summary.publicMedia, 62);
   assert.equal(manifest.summary.publicVideos, 39);
   assert.equal(manifest.summary.canonicalDraftVideos, 1);
-  assert.equal(manifest.summary.publicPreviewVideos, 4);
+  assert.equal(manifest.summary.publicPreviewVideos, 0);
   assert.equal(manifest.items.length, 76);
   assert.equal(manifest.items.filter((item) => item.mediaKind === "video").length, 53);
   assert.equal(manifest.policy.driveAccess, "read_only");
@@ -336,10 +336,8 @@ test("source imports stay private while approved brand libraries are public and 
   assert.ok(manifest.items.filter((item) => item.mediaKind === "image").every((item) => item.localPreviewPath?.startsWith("/brands/") && !item.localPreviewPath.includes("/public/")));
   assert.ok(manifest.items.filter((item) => item.mediaKind === "video").every((item) => item.cardArtworkPath?.startsWith("/brands/") && item.artworkDisclosure === "Brand-supplied channel artwork"));
   assert.ok(manifest.items.filter((item) => item.mediaKind === "video").every((item) => item.channelSection));
-  assert.equal(manifest.items.filter((item) => item.playbackStatus === "private_preview_ready").length, 4);
-  assert.equal(manifest.items.filter((item) => item.channelSlug === "pof-usa" && item.playbackStatus === "private_preview_ready").length, 3);
-  assert.equal(manifest.items.filter((item) => item.channelSlug === "hardy-rifles" && item.playbackStatus === "private_preview_ready").length, 1);
-  assert.ok(manifest.items.filter((item) => item.playbackStatus === "private_preview_ready").every((item) => /^\/.+\.mp4$/.test(item.previewPlaybackPath)));
+  assert.ok(manifest.items.every(item => item.previewPlaybackPath === null));
+  assert.ok(manifest.items.every(item => item.playbackStatus !== "private_preview_ready"));
   assert.deepEqual(
     Object.fromEntries(["Meet the line up", "How it’s made", "Class Hardy"].map((section) => [section, manifest.items.filter((item) => item.channelSlug === "hardy-rifles" && item.mediaKind === "video" && item.channelSection === section).length])),
     { "Meet the line up": 7, "How it’s made": 7, "Class Hardy": 7 },
@@ -348,13 +346,13 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(api, /FROM official_channel_media/);
   assert.match(api, /LEFT JOIN official_channel_media_presentation/);
   assert.match(api, /LEFT JOIN official_channel_media_playback/);
-  assert.match(api, /safePrivatePreviewPath/);
+  assert.doesNotMatch(api, /previewPlaybackPath|public_site_asset/);
   assert.match(api, /safeImageAssetPath/);
   assert.match(api, /hasConsistentDeclaredMediaType/);
   assert.doesNotMatch(api, /\.\.\.item/);
   assert.match(api, /title:\s*Number\(item\.editorialVersion\) > 0/);
   assert.match(api, /:\s*publicMediaTitle\(item\.publicTitle\)/);
-  assert.match(api, /playbackStatus:\s*playbackReady \? "ready" : "preparing"/);
+  assert.match(api, /playbackStatus:\s*streamReady \? "ready" : "preparing"/);
   assert.match(api, /playableVideos/);
   assert.match(api, /pendingVideos/);
   assert.doesNotMatch(api, /rejectedTypeMismatches|sourceRecords|videoSourceRecords|aliases/);

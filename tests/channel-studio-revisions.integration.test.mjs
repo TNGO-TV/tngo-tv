@@ -141,3 +141,21 @@ test('channel authorization denies before any media queries', async () => {
   });
   assert.equal((await route.GET(new Request('https://fixture.test/api'), { params: Promise.resolve({ slug: 'unavailable' }) })).status, 403);
 });
+
+test('legacy site previews have no public playback endpoint', async t => {
+  const f = await fixture(t);
+  const id = 'legacy_site_preview';
+  f.addMedia(id, f.channel, {
+    inclusion_status: 'included_public', release_status: 'public_preview',
+    public_approved_at: '2026-10-07T00:00:00Z',
+  });
+  insert(f.raw, 'official_channel_media_playback', {
+    media_id: id, source_kind: 'public_site_asset', playback_status: 'public_preview_ready',
+    preview_path: '/retired/film.mp4',
+  });
+  const film = (await f.publicMedia()).find(item => item.id === id);
+  assert.equal(film.playbackStatus, 'preparing');
+  assert.equal(film.playbackKind, null);
+  assert.equal(film.playbackEndpoint, null);
+  assert.equal(film.previewPlaybackPath, undefined);
+});

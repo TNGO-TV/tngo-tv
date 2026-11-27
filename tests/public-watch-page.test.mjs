@@ -75,7 +75,12 @@ test('catalogue only emits permanent page links for signed-ready approved editor
  for(const [changes,expected] of [[{},'/watch/films/film'],[{editorialVersion:null},null],[{officialDisclosure:null},null],[{officialDisclosure:'\n '},null],[{approvedTitle:''},null],[{streamAssetReady:0},null],[{playbackStatus:'public_preview_ready',playbackSourceKind:'public_site_asset',previewPlaybackPath:'/film.mp4'},null]]){
   row={...ready,...changes};const before=queries;
   const result=await route.GET(new Request('https://tngo.tv'),{params:Promise.resolve({slug:'verified-brand'})});
-  assert.equal((await result.json()).items[0].watchPagePath,expected);assert.equal(queries-before,1,'no per-film lookup query');
+  const item=(await result.json()).items[0];
+  if(row.playbackSourceKind==="public_site_asset"){
+   assert.equal(item.playbackStatus,"preparing");assert.equal(item.playbackEndpoint,null);
+   assert.equal(item.playbackKind,null);assert.equal(item.previewPlaybackPath,undefined);
+  }
+  assert.equal(item.watchPagePath,expected);assert.equal(queries-before,1,'no per-film lookup query');
  }
 });
 
@@ -144,7 +149,7 @@ test('an empty channel gallery disappears when every available photograph is its
 });
 
 test('brand channel shows Films and Stories and placecards for empty rows',async()=>{
- const item=(id,extra)=>({id,title:id,description:'',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'static_mp4',previewPlaybackPath:'/fixture.mp4',cardArtworkPath:null,showOnChannel:true,selectionVersion:1,videoCategory:'general',...extra});
+ const item=(id,extra)=>({id,title:id,description:'',mediaKind:'video',orientation:'landscape',collection:'Films',channelSection:'Films',playbackStatus:'ready',playbackKind:'stream_hls',playbackEndpoint:'/api/v1/official-channel-media/'+id+'/playback',cardArtworkPath:null,showOnChannel:true,selectionVersion:1,videoCategory:'general',...extra});
  const html=await renderGallery([
   item('wide-film'),
   item('phone-story',{orientation:'portrait',shortForm:true}),

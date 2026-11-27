@@ -36,7 +36,7 @@ test("vetted businesses can publish and academy review is unchanged", async () =
 
 test("the site player uses hls.js before trusting the browser playlist claim", async () => {
   const library = await readFile(new URL("../app/manufacturers/official-media-library.tsx", import.meta.url), "utf8");
-  const gate = library.indexOf('playbackKind === "stream_hls" && Hls.isSupported()');
+  const gate = library.indexOf('if (Hls.isSupported())');
   const native = library.indexOf('video.canPlayType("application/vnd.apple.mpegurl")');
   assert.ok(gate > 0 && native > gate);
   assert.match(library, /media\.error\?\.code === 4/);

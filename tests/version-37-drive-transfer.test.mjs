@@ -344,7 +344,8 @@ test("the set-based ledger initializer rolls back every row on canonical-scope f
 
 test("the pinned canonical manifest is exact and the pending transfer is the non-POF 37", async () => {
   const bytes = await readFile(path.join(projectRoot, "data/official-channel-media.json"));
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), "578979dac311364adb2ba322292270aded39dbe8200adfdb9246fae922d0af2c");
+  // This digest pins the sanitized catalogue. Existing transfer runs retain their original identity.
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), "c41fcdd35942377e6b3b342245ae7404f7dac64d676d64bde06218a31859a3a8");
   const manifest = JSON.parse(bytes.toString("utf8"));
   const canonical = manifest.items.filter((item) => item.mediaKind === "video" && ["included_private", "included_public"].includes(item.inclusionStatus));
   assert.equal(canonical.length, 40);

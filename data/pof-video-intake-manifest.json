@@ -37,8 +37,7 @@
       "canDownload": true,
       "reviewStatus": "unreviewed",
       "publicationStatus": "draft_only",
-      "storageStatus": "owner_only_site_preview_ingested",
-      "previewPath": "/brands/pof/videos/pof-usa-renegade.mp4",
+      "storageStatus": "awaiting_private_archive",
       "sha256": "cd15ffcb9d2572c342fbadc1c2cc36749eb43b8ea35f5617445c60e0b93ad92c"
     },
     {
@@ -56,8 +55,7 @@
       "canDownload": true,
       "reviewStatus": "unreviewed",
       "publicationStatus": "draft_only",
-      "storageStatus": "owner_only_site_preview_ingested",
-      "previewPath": "/brands/pof/videos/pof-usa-revolution-di.mp4",
+      "storageStatus": "awaiting_private_archive",
       "sha256": "74138d9bca4b86e270b03018f4bead2b89bb554ea57f126d45a222da18bcd41d"
     },
     {
@@ -75,8 +73,7 @@
       "canDownload": true,
       "reviewStatus": "unreviewed",
       "publicationStatus": "draft_only",
-      "storageStatus": "owner_only_site_preview_ingested",
-      "previewPath": "/brands/pof/videos/pof-usa-revolution.mp4",
+      "storageStatus": "awaiting_private_archive",
       "sha256": "4847f4833f7592ab1ac45aaf2b8f36e895851e87d70c258545aaec029ccd24a7"
     }
   ]

@@ -1,5 +1,4 @@
 import type { HomeMediaRecord } from "../../lib/domain/home-editorial";
-import { FilmPlayer } from "../watch/film-player";
 import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
 import type { FigmaNodeIds } from "./figma-node";
 
@@ -52,23 +51,15 @@ function PublishedMedia({
 }) {
   return (
     <div className={`edMedia ${className}`.trim()}>
-      {item.muxPlaybackId ? (
-        <FilmPlayer
-          title={item.title || "TNGO"}
-          src={`https://stream.mux.com/${item.muxPlaybackId}.m3u8`}
-          poster={item.image || undefined} priorityPoster={item.slot === "hero"}
+      {item.image && (
+        <img
+          src={item.image} srcSet={`${item.image} 1x`}
+          alt={item.alt}
+          width={item.width}
+          height={item.height}
+          loading={item.slot === "hero" ? "eager" : "lazy"}
+          fetchPriority={item.slot === "hero" ? "high" : undefined}
         />
-      ) : (
-        item.image && (
-          <img
-            src={item.image} srcSet={`${item.image} 1x`}
-            alt={item.alt}
-            width={item.width}
-            height={item.height}
-            loading={item.slot === "hero" ? "eager" : "lazy"}
-            fetchPriority={item.slot === "hero" ? "high" : undefined}
-          />
-        )
       )}
     </div>
   );
@@ -86,7 +77,7 @@ export function SlotMedia({
   className?: string;
   figma?: PlaceholderNodes;
 }) {
-  if (item) return <PublishedMedia item={item} className={className} />;
+  if (item && !item.muxPlaybackId) return <PublishedMedia item={item} className={className} />;
   return <Placecard kind={kind} className={className} figma={figma} />;
 }
 
