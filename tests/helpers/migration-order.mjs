@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-/** Assigned numbers: night runs 0100–0159; Run 3 Builder C (Nov 2026) 0164 messages, 0165 story requests, 0166 story edit; stage two (24 Nov 2026) 0167 editorial trigger depth. */
-export const assignedMigration=number=>(number>=100&&number<=159)||(number>=164&&number<=167);
+/** Assigned numbers: night runs 0100–0159; Run 3 Builder C (Nov 2026) 0164 messages, 0165 story requests, 0166 story edit; stage two (24 Nov 2026) 0167 editorial trigger depth; 0168 brand presentation revision. */
+export const assignedMigration=number=>(number>=100&&number<=159)||(number>=164&&number<=168);
 /** Historical ordinals remain contiguous; night-run threads own separate numeric ranges. */
 export function assertNightMigrationOrder(files){
  const numbers=files.map(name=>{assert.match(name,/^\d{4}_.+\.sql$/);return Number(name.slice(0,4));});
@@ -8,7 +8,7 @@ export function assertNightMigrationOrder(files){
  assert.deepEqual(numbers,[...numbers].sort((a,b)=>a-b),'Migrations must stay ordered');
  const historical=numbers.filter(number=>number<100);
  assert.deepEqual(historical,Array.from({length:historical.length},(_,index)=>index),'Historical migration chain must remain contiguous');
- for(const number of numbers.filter(number=>number>=100))assert.ok(assignedMigration(number),'Night-run migration is outside assigned ranges 0100–0159 and 0164–0167');
+ for(const number of numbers.filter(number=>number>=100))assert.ok(assignedMigration(number),'Night-run migration is outside assigned ranges 0100–0159 and 0164–0168');
 }
 /** Preserve the historical contiguous chain; night-run filenames use reserved, deliberately gapped ranges. */
 export function assertMigrationOrder(files){
@@ -16,6 +16,6 @@ export function assertMigrationOrder(files){
     assert.ok(historical.length>=84,'Historical migrations 0000–0083 must all remain');
     assert.deepEqual(historical,Array.from({length:historical.length},(_,index)=>index),'Historical migration numbers remain contiguous');
     assert.equal(new Set(numbers).size,numbers.length,'Migration numbers must be unique');
-    assert.ok(numbers.filter(number=>number>=100).every(assignedMigration),'Night-run migrations stay in assigned 0100–0159 and 0164–0167 ranges');
+    assert.ok(numbers.filter(number=>number>=100).every(assignedMigration),'Night-run migrations stay in assigned 0100–0159 and 0164–0168 ranges');
     assert.deepEqual(numbers,[...numbers].sort((a,b)=>a-b),'Migrations remain in numeric order');
 }
