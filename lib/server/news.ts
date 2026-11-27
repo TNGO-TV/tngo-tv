@@ -7,17 +7,27 @@ export const NEWS_COLUMNS = `slug, series, headline, blurb, lead_story AS leadSt
   story_ids_json AS storyIdsJson, flare_ids_json AS flareIdsJson, section, sub_category AS subCategory, review_film_id AS reviewFilmId, brand_slug AS brandSlug,
   published_at AS publishedAt, updated_at AS updatedAt`;
 
+/** Older installations contained approved Notion rows only. Once a workflow column exists,
+ * private rows must remain hidden even if the publication view is temporarily unavailable. */
+export async function readPublishedNews<T>(read: (table: string) => Promise<T>): Promise<T> {
+  try {
+    return await read("published_news");
+  } catch (error) {
+    if (!(error instanceof Error) || !/no such table: (?:main\.)?published_news\b/i.test(error.message)) throw error;
+    return read(`(SELECT * FROM news_articles WHERE source_row_id NOT LIKE 'studio:%'
+      AND NOT EXISTS (SELECT 1 FROM pragma_table_info('news_articles') WHERE name='state'))`);
+  }
+}
+
 export async function listNewsArticles(options: { limit?: number; brandSlug?: string; series?: string; section?: string } = {}): Promise<NewsArticleRecord[]> {
   const limit = Math.min(Math.max(Math.trunc(options.limit ?? 20) || 20, 1), 50);
-  const db = getD1();
-  const statement = options.brandSlug
-    ? db.prepare(`SELECT ${NEWS_COLUMNS} FROM published_news WHERE brand_slug=? ORDER BY published_at DESC, slug LIMIT ?`).bind(options.brandSlug, limit)
-    : options.section
-    ? db.prepare(`SELECT ${NEWS_COLUMNS} FROM published_news WHERE section = ? ORDER BY published_at DESC, slug LIMIT ?`).bind(options.section, limit)
-    : options.series
-    ? db.prepare(`SELECT ${NEWS_COLUMNS} FROM published_news WHERE series = ? ORDER BY published_at DESC, slug LIMIT ?`).bind(options.series, limit)
-    : db.prepare(`SELECT ${NEWS_COLUMNS} FROM published_news ORDER BY published_at DESC, slug LIMIT ?`).bind(limit);
-  return ((await statement.all()).results ?? []) as NewsArticleRecord[];
+  const filter = options.brandSlug ? ["brand_slug", options.brandSlug] : options.section ? ["section", options.section] : options.series ? ["series", options.series] : null;
+  const where = filter ? `WHERE ${filter[0]}=?` : "";
+  return readPublishedNews(async table => {
+    const query = getD1().prepare(`SELECT ${NEWS_COLUMNS} FROM ${table} ${where} ORDER BY published_at DESC, slug LIMIT ?`);
+    const statement = filter ? query.bind(filter[1], limit) : query.bind(limit);
+    return (await statement.all<NewsArticleRecord>()).results ?? [];
+  });
 }
 
 /** Up to fifty per section also contains the newest fifty overall. Keep the
@@ -31,7 +41,8 @@ export async function listHomeNewsArticles(): Promise<NewsArticleRecord[]> {
 }
 
 export async function getNewsArticle(slug: string): Promise<NewsArticleRecord | null> {
-  return (await getD1().prepare(`SELECT ${NEWS_COLUMNS}, body_json AS bodyJson FROM published_news WHERE slug = ?`).bind(slug).first()) as NewsArticleRecord | null;
+  return readPublishedNews(table => getD1().prepare(`SELECT ${NEWS_COLUMNS}, body_json AS bodyJson FROM ${table} WHERE slug=?`)
+    .bind(slug).first<NewsArticleRecord>());
 }
 
 /** The Monday headline article: the newest Monday MUSE edition. */
@@ -40,8 +51,8 @@ export async function getLatestHeadlineArticle(): Promise<NewsArticleRecord | nu
 }
 
 export async function listNewsSlugs(): Promise<string[]> {
-  const rows = (await getD1().prepare("SELECT slug FROM published_news ORDER BY edition_date DESC LIMIT 500").all()).results ?? [];
-  return rows.map(row => String((row as { slug: string }).slug));
+  const result = await readPublishedNews(table => getD1().prepare(`SELECT slug FROM ${table} ORDER BY edition_date DESC LIMIT 500`).all<{ slug: string }>());
+  return result.results.map(row => row.slug);
 }
 
 export type NewsSeriesRow = { series: NewsSeries; articles: NewsArticleRecord[] };
@@ -56,8 +67,8 @@ export async function listNewsBySeries(perSeries = 4, exclude: readonly string[]
 }
 
 export async function relatedNews(article: NewsArticleRecord, limit: number) {
-  const query = getD1().prepare(`SELECT ${NEWS_COLUMNS} FROM published_news WHERE slug <> ?
-    AND (series = ? OR brand_slug = ?) ORDER BY (series = ?) DESC, published_at DESC, slug LIMIT ?`);
-  return (await query.bind(article.slug, article.series, article.brandSlug ?? null, article.series, limit)
-    .all<NewsArticleRecord>()).results;
+  const result = await readPublishedNews(table => getD1().prepare(`SELECT ${NEWS_COLUMNS} FROM ${table} WHERE slug <> ?
+    AND (series = ? OR brand_slug = ?) ORDER BY (series = ?) DESC, published_at DESC, slug LIMIT ?`)
+    .bind(article.slug, article.series, article.brandSlug ?? null, article.series, limit).all<NewsArticleRecord>());
+  return result.results;
 }

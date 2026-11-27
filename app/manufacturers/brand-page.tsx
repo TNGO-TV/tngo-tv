@@ -32,7 +32,7 @@ export async function BrandPage({channel}:{channel:VerifiedFoundingBrandChannel}
   const label=(tile:typeof data.films[number])=>({...tile,label:tile.label??name});
   const frames=layouts as unknown as RouteLayouts;
   const hasNewsRow = [frames.phone, frames.desktop, frames.tv].some(frame =>
-    frame.nodes.some(node => node.visible && node.text === null && /^(News|News row)( ·|$)/.test(node.name)));
+    frame?.nodes?.some(node => node.visible && node.text === null && /^(News|News row)( ·|$)/.test(node.name)));
   const articles = hasNewsRow ? await listNewsArticles({brandSlug:channel.slug,limit:4}) : [];
   const news = articles.map(article => {
     const story = homeNewsStory(article);

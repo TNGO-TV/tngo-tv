@@ -130,6 +130,15 @@ const pixels = (width, height) =>
     .png()
     .toBuffer();
 
+test("an incomplete workflow migration never exposes Studio drafts through a legacy read", async (t) => {
+  const f = await setup(t);
+  f.raw.exec("DROP VIEW published_news");
+  const [draft] = await f.studio.studioArticles();
+  assert.equal(await f.reads.getNewsArticle(draft.slug), null);
+  assert.deepEqual(await f.reads.listNewsSlugs(), []);
+  assert.deepEqual(await f.reads.listNewsArticles(), []);
+});
+
 test("the approved copy deck opens as four private Studio drafts with only the eligible brand photos", async (t) => {
   const f = await setup(t);
   const deck = await readFile(new URL("../docs/copy/tngo-copy-deck.md", import.meta.url), "utf8");
