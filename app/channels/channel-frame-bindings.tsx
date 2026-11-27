@@ -6,6 +6,7 @@ import { bindDevices } from "../figma-layouts/bind";
 export type ChannelFrameData = {
   name: string; logo?: string; banner?: BrandMediaTile; phoneBanner?: BrandMediaTile;
   films: BrandMediaTile[]; stories: BrandMediaTile[]; flares: Array<{ id: string; alt: string; imagePath: string; href: string; body: string }>;
+  news?: Array<{href:string; image:string; title:string; label?:string; srcSet?:string}>;
   about?: string; links: { label: string; href: string }[]; follow?: ReactNode; play?: ReactNode;
 };
 
@@ -35,18 +36,19 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
       }
     }
     const rows: Array<[string, Array<{ href: string; image: string; srcSet?: string; title: string; label?: string }>]> = [
+      ["News row", data.news ?? []],
       ["Films row", data.films.map(item => ({ href: item.href, image: item.image, srcSet: item.srcSet, title: item.title, label: item.label }))],
       ["Stories row", data.stories.map(item => ({ href: item.href, image: item.image, srcSet: item.srcSet, title: item.title, label: item.label }))],
       ["Flares row", data.flares.map(item => ({ href: item.href, image: item.imagePath, title: item.body || item.alt, label: data.name }))],
     ];
     for (const [name, items] of rows) {
-      const row = tree.section(name);
+      const row = tree.section(name) ?? (name === "News row" ? tree.section("News") : undefined);
       if (!row) continue;
       tree.find(row, "Tile").forEach((tile, index) => {
         const item = items[index];
         if (!item) return;
         set(tile, { href: item.href, label: item.title });
-        set(tree.find(tile, "Media")[0], { image: { src: item.image, srcSet: item.srcSet, alt: "", fit: "cover" } });
+        if (item.image) set(tree.find(tile, "Media")[0], { image: { src: item.image, srcSet: item.srcSet, alt: "", fit: "cover" } });
         set(tree.textNamed(tile, "Title"), { text: item.title });
         if (item.label) set(tree.textNamed(tile, "Meta"), { text: item.label });
       });

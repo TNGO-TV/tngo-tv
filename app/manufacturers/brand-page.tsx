@@ -1,5 +1,7 @@
 import { BrandFrame as FigmaLayoutView } from "../brands/brand-frame";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
+import { listNewsArticles } from "../../lib/server/news";
+import { homeNewsStory } from "../../lib/server/home-news";
 import layouts from "../figma-layouts/data/brands--_slug.json";
 import { channelFrameBindings } from "../channels/channel-frame-bindings";
 import { ChannelPlay } from "../channels/channel-media";
@@ -29,7 +31,14 @@ export async function BrandPage({channel}:{channel:VerifiedFoundingBrandChannel}
   const hero=channel.hero.image?{id:"channel-banner",title:name,image:channel.hero.image,href:channel.channelPath,width:2560,height:1440}:undefined;
   const label=(tile:typeof data.films[number])=>({...tile,label:tile.label??name});
   const frames=layouts as unknown as RouteLayouts;
-  return <FigmaLayoutView layouts={frames} bindings={channelFrameBindings(frames,{name,logo,banner:hero??data.banner,
+  const hasNewsRow = [frames.phone, frames.desktop, frames.tv].some(frame =>
+    frame?.nodes?.some(node => node.visible && node.text === null && /^(News|News row)( ·|$)/.test(node.name)));
+  const articles = hasNewsRow ? await listNewsArticles({brandSlug:channel.slug,limit:4}) : [];
+  const news = articles.map(article => {
+    const story = homeNewsStory(article);
+    return {href:story.href,title:story.headline,image:story.image ?? "",srcSet:story.srcSet,label:story.date};
+  });
+  return <FigmaLayoutView layouts={frames} bindings={channelFrameBindings(frames,{name,logo,news,banner:hero??data.banner,
     phoneBanner:hero&&channel.hero.mobileImage?{...hero,image:channel.hero.mobileImage}:data.phoneBanner??hero,
     films:data.films.map(label),stories:data.stories.map(label),flares:data.flares.map(flare=>({...flare,href:"/watch?tab=flares#watch-flares"})),about:data.about,links,
     follow:<BrandFollow slug={channel.slug}/>,play:first?<ChannelPlay item={first} stories={data.stories}/>:undefined})}/>;

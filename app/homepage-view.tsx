@@ -73,7 +73,7 @@ export function homeBindings(nodes: HomeContentNode[], media: readonly HomeMedia
     result.set(node.id, { href: story.href });
     for (const child of descendants(node)) {
       if (child.name === 'Media' || child.name === 'Media slot') {
-        if (story.image) result.set(child.id, { media: { slot: 'news', image: story.image, muxPlaybackId: null, width: 1920, height: 1080, title: story.headline, alt: story.alt, href: story.href, published: 1 } });
+        if (story.image) result.set(child.id, { media: { slot: 'news', image: story.image, srcSet: story.srcSet, muxPlaybackId: null, width: 1920, height: 1080, title: story.headline, alt: story.alt, href: story.href, published: 1 } });
       } else if (child.text === 'Title') result.set(child.id, { text: story.headline });
       else if (child.text === 'Label') result.set(child.id, { text: story.date });
     }
@@ -218,7 +218,7 @@ function HomeFrame({ layout, media, news, events, viewport }: { layout: Layout; 
     const text = style.type === 'TEXT' ? footer ? <div className="homeExactFooterText">{textContent}</div> : node.text?.includes('▶') ? <svg className="homeExactGlyphText" role="img" aria-label="Video"><text x="0" y={baseline} fill="currentColor">{textContent}</text></svg> : <span className="homeExactText" style={{ top: baseline }}>{textContent}</span> : textContent;
     const content = <>
       {source && <img className="homeExactAsset" src={source} srcSet={`${source} 1x`} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading="lazy" alt={node.name === 'TNGO wordmark' ? 'TNGO' : ''} />}
-      {published ? <div className="homePublishedMedia">{published.muxPlaybackId ? <FilmPlayer title={published.title || 'TNGO'} src={`https://stream.mux.com/${published.muxPlaybackId}.m3u8`} poster={published.image || undefined} priorityPoster={hero} /> : <img src={published.image!} srcSet={`${published.image} 1x`} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading={hero ? "eager" : "lazy"} fetchPriority={hero ? "high" : undefined} alt={published.alt} />}</div> : text}
+      {published ? <div className="homePublishedMedia">{published.muxPlaybackId ? <FilmPlayer title={published.title || 'TNGO'} src={`https://stream.mux.com/${published.muxPlaybackId}.m3u8`} poster={published.image || undefined} priorityPoster={hero} /> : <img src={published.image!} srcSet={published.srcSet ?? `${published.image} 1x`} sizes={published.srcSet ? `${Math.ceil(node.box[2])}px` : undefined} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading={hero ? "eager" : "lazy"} fetchPriority={hero ? "high" : undefined} alt={published.alt} />}</div> : text}
       {(!published || hero) && (node.id === layout.id ? <HomeComposition /> : (children.get(node.id) ?? []).filter(child => !published || child.name === 'Hero copy').map(child => render(child, inheritedAsset || Boolean(source))))}
     </>;
     const css = nodeStyle(node, node.parent ? byId.get(node.parent) : undefined, style);

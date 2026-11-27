@@ -1,3 +1,4 @@
+import { prepareNewsPhoto, type NewsPhotoEnv } from "../../../../../lib/server/news-photo";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../../db";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
@@ -5,7 +6,7 @@ import { newsSyncStatus, syncNewsFromNotion } from "../../../../../lib/server/ne
 import { listNewsArticles } from "../../../../../lib/server/news";
 
 export const dynamic = "force-dynamic";
-type NewsEnv = { NOTION_TOKEN?: string; BUCKET: R2Bucket };
+type NewsEnv = NewsPhotoEnv & { NOTION_TOKEN?: string };
 
 export async function GET(request: Request) {
   const auth = await requireStudioOwner(request);
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
   const result = await syncNewsFromNotion({
     db: getD1(), token: settings.NOTION_TOKEN, minIntervalSeconds: 20,
     mode: "live",
+    preparePhoto: (slug, bytes, focal) => prepareNewsPhoto(settings, slug, bytes, focal),
     storeImage: async (key, bytes, contentType) => { await settings.BUCKET.put(key, bytes, { httpMetadata: { contentType } }); },
   });
   if (!result.ran) return Response.json({ error: "BUSY", message: "An import started moments ago. Try again in a few seconds." }, { status: 409 });

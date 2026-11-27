@@ -150,7 +150,7 @@ export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
   return roles;
 }
 
-export function NewsStoryBody({ blocks }: { blocks: NewsBlock[] }) {
+export function NewsStoryBody({ blocks, films = {} }: { blocks: NewsBlock[]; films?: Record<string, React.ReactNode> }) {
   const roles = paragraphRoles(blocks);
   return (
     <div className="edBody nwBody">
@@ -182,6 +182,8 @@ export function NewsStoryBody({ blocks }: { blocks: NewsBlock[] }) {
               <Spans spans={block.spans} />
             </blockquote>
           );
+        if (block.type === "image") return <figure key={index}><img src={block.src} alt={block.alt} loading="lazy" style={{maxWidth:"100%",height:"auto"}} />{block.credit && <figcaption>{block.credit}</figcaption>}</figure>;
+        if (block.type === "film") return <div key={index}>{films[block.id] ?? <Placecard kind="film" />}</div>;
         if (block.type !== "ul" && block.type !== "ol")
           return <hr key={index} />;
         const List = block.type;

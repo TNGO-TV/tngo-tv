@@ -1,4 +1,6 @@
 import { env } from "cloudflare:workers";
+import { getNewsArticle } from "../../../../lib/server/news";
+import { variantKey } from "../../../../lib/server/news-photo";
 import { HERO_WIDTHS } from "../../../../lib/domain/news-image";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +14,18 @@ const CACHE = "public, max-age=31536000, immutable"; // the file name contains t
 export async function GET(request: Request, { params }: Props) {
   const { key } = await params;
   const path = key.join("/");
-  if (!/^[a-z0-9-]+\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(path)) return new Response("Not found", { status: 404 });
+  const derivative = /^[a-z0-9-]+\/[0-9a-f]{32}\/1920\.webp$/.test(path);
+  if (!derivative && !/^[a-z0-9-]+\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(path)) return new Response("Not found", { status: 404 });
+  const article = await getNewsArticle(key[0]);
+  if (!article || article.heroImageKey !== path) return new Response("Not found", { status: 404 });
   const settings = env as unknown as ImageEnv;
+  if (derivative) {
+    const width = Number(new URL(request.url).searchParams.get("w") ?? 1920);
+    if (!(HERO_WIDTHS as readonly number[]).includes(width)) return new Response("Invalid width", {status: 400});
+    const stored = await settings.BUCKET.get("news/hero/" + variantKey(path, width));
+    if (!stored) return new Response("Not found", {status: 404});
+    return new Response(stored.body, {headers: {"content-type": "image/webp", "cache-control": "private, no-cache"}});
+  }
   const object = await settings.BUCKET.get(`news/hero/${path}`);
   if (!object) return new Response("Not found", { status: 404 });
   const width = Number(new URL(request.url).searchParams.get("w") ?? "0");

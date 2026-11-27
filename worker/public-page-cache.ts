@@ -73,8 +73,14 @@ export async function publicPageRevision(request: Request, db: D1Database) {
   const columns = !group ? "p.home,p.news,p.calendar" : group === "news"
     ? "p.news,p.calendar,p.media,w.version" : group === "calendar" ? "p.calendar"
     : group === "academy" ? "p.academy" : group === "shop" ? "p.shop" : "p.media,w.version";
+  // The published view exposes a scheduled approval at its due time, between writes.
+  // Include that boundary in the same primary read as the shared generation.
+  const newsClock = !group || group === "news" || group === "brands"
+    ? `,(SELECT count(*) FROM news_articles WHERE state='Approved'
+         AND scheduled_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now')) AS due` : "";
+  const brandNews = group === "brands" ? ",p.news" : "";
   const primary = db.withSession?.("first-primary") ?? db;
-  const row = await primary.prepare(`SELECT ${columns} FROM public_page_revisions p
+  const row = await primary.prepare(`SELECT ${columns}${brandNews}${newsClock} FROM public_page_revisions p
     JOIN watch_public_revision w ON w.id=p.id WHERE p.id=1`).first<Record<string, number>>();
   if (!row || !Object.values(row).every(Number.isSafeInteger)) throw new Error("Publication revision unavailable");
   return Object.values(row).join(".");
@@ -103,7 +109,14 @@ export function publicPageKey(request: Request, build: string, revision?: string
 function storable(response: Response, request: Request) {
   const type = response.headers.get("content-type") ?? "";
   const expected = rscPage(new URL(request.url)) === null ? "text/html" : RSC_TYPE;
-  return response.status === 200 && !response.headers.has("set-cookie") && type.includes(expected);
+  if (response.headers.has("set-cookie")) return false;
+  if (new URL(request.url).pathname === "/news/latest" && response.status === 302) {
+    const location = response.headers.get("location");
+    if (!location || !URL.canParse(location, request.url)) return false;
+    const target = new URL(location, request.url);
+    return target.origin === new URL(request.url).origin && /^\/news(?:\/[a-z0-9-]+)?$/.test(target.pathname);
+  }
+  return response.status === 200 && type.includes(expected);
 }
 
 function deliver(response: Response, state: string) {
@@ -137,7 +150,7 @@ export async function cachedPublicPage(request: Request, cache: Cache | undefine
     const headers = new Headers(response.headers);
     headers.set("cache-control", `public, max-age=${KEEP_MS / 1000}`);
     headers.set(STORED_AT, String(Date.now()));
-    await cache.put(key, new Response(response.body, { status: 200, headers }));
+    await cache.put(key, new Response(response.body, { status: response.status, headers }));
     return true;
   };
   const hit = await cache.match(key).catch(() => undefined);

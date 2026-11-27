@@ -3873,7 +3873,9 @@
     },
     "/studio/news": {
       "route": "/studio/news",
-      "source": "app/studio/news/page.tsx",
+      "source": "app/(newsroom)/studio/news/page.tsx",
+      "fixture": "docs/figma/fixtures/newsroom.sql",
+      "identity": { "email": "newsroom@tngo.test", "id": "figma-newsroom" },
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
