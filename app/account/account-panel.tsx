@@ -2,9 +2,12 @@
 
 // Vinext's browser runtime cannot load Next SDK server-action dependencies.
 // Keep browser components on Clerk's framework-independent React SDK.
-import { FeedbackButton } from '../feedback/feedback-button';
+import { usePathname } from 'next/navigation';
+import { publicBrowsingPage } from '../../lib/domain/public-browsing';
+import { PublicFeedback, FeedbackButton } from '../feedback/feedback-button';
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from "@clerk/react";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { hasCustomerSession, subscribeCustomerSession } from "../../lib/client/customer-session";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 import { captureProductEvent } from "../../lib/client/product-analytics";
 import { NewsletterPreferences } from "./newsletter-preferences";
@@ -92,12 +95,21 @@ function SignedInAccount({ returnTo }: { returnTo: string }) {
 }
 
 const CustomerSessionEnabled = createContext(false);
+const PublicAccountNavigationEnabled = createContext(false);
 
 export function useCustomerSessionEnabled() {
   return useContext(CustomerSessionEnabled);
 }
 
+export function useAccountNavigationEnabled() {
+  const privateSession = useContext(CustomerSessionEnabled);
+  const publicNavigation = useContext(PublicAccountNavigationEnabled);
+  return publicNavigation || privateSession;
+}
+
 export function CustomerSession({ publishableKey, children }: { publishableKey: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (publicBrowsingPage(pathname ?? "")) return <PublicAccountNavigationEnabled.Provider value={Boolean(publishableKey)}>{children}<PublicFeedback /></PublicAccountNavigationEnabled.Provider>;
   return <CustomerSessionEnabled.Provider value={Boolean(publishableKey)}>{publishableKey ? <ClerkProvider publishableKey={publishableKey} signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/sign-in" appearance={{ variables: { colorPrimary: "#C5DA20", colorPrimaryForeground: "#050605", colorBackground: "#151816", colorInput: "#0B0D0C", colorInputForeground: "#F4F5EF", colorForeground: "#F4F5EF", colorMutedForeground: "#A5ADA5", colorNeutral: "#F4F5EF", borderRadius: "0.5rem", fontFamily: '"Plus Jakarta Sans", Arial, sans-serif' } }}>{children}<FeedbackButton/></ClerkProvider> : children}</CustomerSessionEnabled.Provider>;
 }
 
@@ -124,8 +136,15 @@ export function SwitchAccountLink({ className, returnTo }: { className: string; 
   return enabled ? <ClerkSwitchAccount className={className} returnTo={returnTo} /> : <a className={className} href={`/signout-with-chatgpt?return_to=${encodeURIComponent(safeAccountReturnTo(returnTo))}`}>Switch account <b>→</b></a>;
 }
 
+function PublicAccountNavigation() {
+  const signedIn = useSyncExternalStore(subscribeCustomerSession, hasCustomerSession, () => false);
+  return signedIn ? <a href="/account">My account</a> : <><a href="/sign-in">Sign in</a><a className="join" href="/sign-up">Join TNGO</a></>;
+}
+
 export function AccountNavigation() {
   const enabled = useContext(CustomerSessionEnabled);
+  const publicNavigation = useContext(PublicAccountNavigationEnabled);
+  if (publicNavigation) return <PublicAccountNavigation />;
   return enabled ? <SignedAccountNavigation /> : <><a href="/account">My account</a><a className="join" href="/sign-up">Join TNGO</a></>;
 }
 

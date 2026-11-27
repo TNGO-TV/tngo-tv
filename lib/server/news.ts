@@ -18,6 +18,16 @@ export async function listNewsArticles(options: { limit?: number; series?: strin
   return ((await statement.all()).results ?? []) as NewsArticleRecord[];
 }
 
+/** Up to fifty per section also contains the newest fifty overall. Keep the
+ * same ordering in both lists, including a deterministic tie-breaker. */
+export async function listHomeNewsArticles(): Promise<NewsArticleRecord[]> {
+  const rows = await getD1().prepare(`SELECT ${COLUMNS} FROM (
+    SELECT *, row_number() OVER (PARTITION BY section ORDER BY edition_date DESC, published_at DESC, slug) AS position
+    FROM news_articles
+  ) WHERE position <= 50 ORDER BY edition_date DESC, published_at DESC, slug`).all<NewsArticleRecord>();
+  return rows.results;
+}
+
 export async function getNewsArticle(slug: string): Promise<NewsArticleRecord | null> {
   return (await getD1().prepare(`SELECT ${COLUMNS}, body_json AS bodyJson FROM news_articles WHERE slug = ?`).bind(slug).first()) as NewsArticleRecord | null;
 }

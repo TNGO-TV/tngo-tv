@@ -31,8 +31,8 @@ export function SiteHeader({ home = false, eventsAvailable = false, foundations 
         }
       }}>
       <a className="siteBrand" href={home ? "#top" : "/"} aria-label="TNGO TV home">
-        <img className="siteBrandWordmark" src="/branding/tngo-white.png" alt="TNGO" width="1264" height="494" />
-        <img className="siteBrandMark" src="/branding/tngo-icon.png" alt="" width="493" height="493" />
+        <img className="siteBrandWordmark" src="/branding/tngo-white.png" srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w" sizes="116px" alt="TNGO" width="1264" height="494" />
+        <img className="siteBrandMark" src="/branding/tngo-icon.png" srcSet="/branding/tngo-icon.png 1x" alt="" width="493" height="493" />
       </a>
       {home && <nav className="homeFrameNav" aria-label="Home"><a href="/watch">Watch</a><a href="/academy">Academy</a><Link prefetch={false} href="/news">News</Link></nav>}
       <button ref={menuToggle} className="mobileNavToggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Menu"}>

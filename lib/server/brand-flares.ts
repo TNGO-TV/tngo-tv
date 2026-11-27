@@ -96,6 +96,17 @@ export async function listPublicFlares(slug: string): Promise<PublicFlare[]> {
   }));
 }
 
+export async function creatorDirectoryFlares(slugs: string[]) {
+  if (!slugs.length) return [];
+  const rows = await getD1().prepare(`SELECT f.id, c.slug, f.image_alt AS alt FROM brand_flares f JOIN channels c
+    ON c.id=f.channel_id AND c.organization_id=f.organization_id
+    WHERE c.organization_id='org_tngo' AND c.channel_type='creator' AND c.verification_status='verified'
+    AND c.publishing_status='active' AND f.status='live' AND c.slug IN (SELECT value FROM json_each(?))
+    AND f.image_width >= 1080 AND f.image_height >= 1350 AND abs(1.0 * f.image_width / f.image_height - 0.8) < 0.02
+    ORDER BY f.sort_order, f.created_at DESC, f.id DESC LIMIT 12`).bind(JSON.stringify(slugs)).all<{ id: string; slug: string; alt: string }>();
+  return rows.results.map(row => ({ ...row, imagePath: flareImagePath(row.slug, row.id) }));
+}
+
 export async function flareImage(slug: string, id: string) {
   return getD1().prepare(`
     SELECT flare.image_key AS imageKey

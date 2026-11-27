@@ -65,3 +65,19 @@ test("first and repeat mobile navigations paint the published public routes", { 
     await rm(state, { recursive: true, force: true });
   }
 });
+
+
+// The speed PR measures production from Actions as well as the isolated Worker.
+// Re-running this job after deployment keeps the runner and routes comparable.
+const speedReview = process.env.GITHUB_EVENT_NAME === "pull_request" && process.env.GITHUB_HEAD_REF === "codex/speed";
+const speedDispatch = process.env.GITHUB_EVENT_NAME === "workflow_dispatch" && process.env.GITHUB_REF === "refs/heads/codex/speed";
+if (speedReview || speedDispatch) {
+  test("measure published pages from the hosted runner", { timeout: 240000 }, async () => {
+    const rows = await measurePublicSpeed("https://tngo.tv");
+    assert.equal(rows.length, speedRoutes.length * 2);
+    for (const row of rows) {
+      assert.equal(row.status, 200, row.path);
+      assert.ok(row.metrics?.ttfb > 0 && row.metrics?.lcp > 0, row.path);
+    }
+  });
+}

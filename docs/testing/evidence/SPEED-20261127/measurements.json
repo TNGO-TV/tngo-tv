@@ -1,0 +1,389 @@
+{
+  "date": "2026-11-27",
+  "baseCommit": "60a7437b65cfcf1552731c73440f7a383b586687",
+  "method": "Real Chromium navigations with a Pixel 7 viewport and user agent. Each route starts with a fresh browser and the same context revisits it. Record navigation responseStart and buffered largest-contentful-paint four seconds after load, in milliseconds. Error responses have no timing.",
+  "publicArticle": "/news/monday-muse-2026-10-12",
+  "publicFilm": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+  "localWorker": {
+    "data": "Isolated D1 with release migrations, no production secrets. No published article or playable film.",
+    "before": [
+      {
+        "path": "/",
+        "visit": 1,
+        "status": 200,
+        "edge": "miss",
+        "metrics": {
+          "ttfb": 438,
+          "lcp": 1012
+        }
+      },
+      {
+        "path": "/",
+        "visit": 2,
+        "status": 200,
+        "edge": "hit",
+        "metrics": {
+          "ttfb": 21,
+          "lcp": 376
+        }
+      },
+      {
+        "path": "/brands",
+        "visit": 1,
+        "status": 200,
+        "edge": null,
+        "metrics": {
+          "ttfb": 381,
+          "lcp": 828
+        }
+      },
+      {
+        "path": "/brands",
+        "visit": 2,
+        "status": 200,
+        "edge": null,
+        "metrics": {
+          "ttfb": 32,
+          "lcp": 312
+        }
+      },
+      {
+        "path": "/brands/archon-firearms",
+        "visit": 1,
+        "status": 200,
+        "edge": null,
+        "metrics": {
+          "ttfb": 129,
+          "lcp": 536
+        }
+      },
+      {
+        "path": "/brands/archon-firearms",
+        "visit": 2,
+        "status": 200,
+        "edge": null,
+        "metrics": {
+          "ttfb": 30,
+          "lcp": 308
+        }
+      },
+      {
+        "path": "/news",
+        "visit": 1,
+        "status": 200,
+        "edge": "miss",
+        "metrics": {
+          "ttfb": 191,
+          "lcp": 500
+        }
+      },
+      {
+        "path": "/news",
+        "visit": 2,
+        "status": 200,
+        "edge": "hit",
+        "metrics": {
+          "ttfb": 19,
+          "lcp": 312
+        }
+      },
+      {
+        "path": "/news/monday-muse-2026-10-12",
+        "visit": 1,
+        "status": 404,
+        "edge": null,
+        "metrics": null
+      },
+      {
+        "path": "/news/monday-muse-2026-10-12",
+        "visit": 2,
+        "status": 404,
+        "edge": null,
+        "metrics": null
+      },
+      {
+        "path": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+        "visit": 1,
+        "status": 404,
+        "edge": null,
+        "metrics": null
+      },
+      {
+        "path": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+        "visit": 2,
+        "status": 404,
+        "edge": null,
+        "metrics": null
+      }
+    ],
+    "after": [
+      {
+        "path": "/",
+        "visit": 1,
+        "status": 200,
+        "edge": "miss",
+        "metrics": {
+          "ttfb": 414,
+          "lcp": 1164
+        }
+      },
+      {
+        "path": "/",
+        "visit": 2,
+        "status": 200,
+        "edge": "hit",
+        "metrics": {
+          "ttfb": 22,
+          "lcp": 480
+        }
+      },
+      {
+        "path": "/brands",
+        "visit": 1,
+        "status": 200,
+        "edge": "miss",
+        "metrics": {
+          "ttfb": 129,
+          "lcp": 480
+        }
+      },
+      {
+        "path": "/brands",
+        "visit": 2,
+        "status": 200,
+        "edge": "hit",
+        "metrics": {
+          "ttfb": 9,
+          "lcp": 124
+        }
+      },
+      {
+        "path": "/brands/archon-firearms",
+        "visit": 1,
+        "status": 200,
+        "edge": "miss",
+        "metrics": {
+          "ttfb": 99,
+          "lcp": 344
+        }
+      },
+      {
+        "path": "/brands/archon-firearms",
+        "visit": 2,
+        "status": 200,
+        "edge": "hit",
+        "metrics": {
+          "ttfb": 24,
+          "lcp": 128
+        }
+      },
+      {
+        "path": "/news",
+        "visit": 1,
+        "status": 200,
+        "edge": "miss",
+        "metrics": {
+          "ttfb": 243,
+          "lcp": 736
+        }
+      },
+      {
+        "path": "/news",
+        "visit": 2,
+        "status": 200,
+        "edge": "hit",
+        "metrics": {
+          "ttfb": 16,
+          "lcp": 236
+        }
+      },
+      {
+        "path": "/news/monday-muse-2026-10-12",
+        "visit": 1,
+        "status": 404,
+        "edge": null,
+        "metrics": null
+      },
+      {
+        "path": "/news/monday-muse-2026-10-12",
+        "visit": 2,
+        "status": 404,
+        "edge": null,
+        "metrics": null
+      },
+      {
+        "path": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+        "visit": 1,
+        "status": 404,
+        "edge": null,
+        "metrics": null
+      },
+      {
+        "path": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+        "visit": 2,
+        "status": 404,
+        "edge": null,
+        "metrics": null
+      }
+    ]
+  },
+  "productionBefore": [
+    {
+      "path": "/",
+      "visit": 1,
+      "status": 200,
+      "colo": "SJC",
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 540,
+        "lcp": 1272
+      }
+    },
+    {
+      "path": "/",
+      "visit": 2,
+      "status": 200,
+      "colo": "SJC",
+      "edge": "hit",
+      "metrics": {
+        "ttfb": 47,
+        "lcp": 468
+      }
+    },
+    {
+      "path": "/brands",
+      "visit": 1,
+      "status": 200,
+      "colo": "SJC",
+      "edge": null,
+      "metrics": {
+        "ttfb": 285,
+        "lcp": 640
+      }
+    },
+    {
+      "path": "/brands",
+      "visit": 2,
+      "status": 200,
+      "colo": "SJC",
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 2607,
+        "lcp": 2736
+      }
+    },
+    {
+      "path": "/brands/archon-firearms",
+      "visit": 1,
+      "status": 200,
+      "colo": "SJC",
+      "edge": null,
+      "metrics": {
+        "ttfb": 272,
+        "lcp": 1096
+      }
+    },
+    {
+      "path": "/brands/archon-firearms",
+      "visit": 2,
+      "status": 200,
+      "colo": "SJC",
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 1745,
+        "lcp": 1944
+      }
+    },
+    {
+      "path": "/news",
+      "visit": 1,
+      "status": 200,
+      "colo": "SJC",
+      "edge": "miss",
+      "metrics": {
+        "ttfb": 563,
+        "lcp": 1084
+      }
+    },
+    {
+      "path": "/news",
+      "visit": 2,
+      "status": 200,
+      "colo": "SJC",
+      "edge": "hit",
+      "metrics": {
+        "ttfb": 71,
+        "lcp": 636
+      }
+    },
+    {
+      "path": "/news/monday-muse-2026-10-12",
+      "visit": 1,
+      "status": 200,
+      "colo": "SJC",
+      "edge": null,
+      "metrics": {
+        "ttfb": 1017,
+        "lcp": 1388
+      }
+    },
+    {
+      "path": "/news/monday-muse-2026-10-12",
+      "visit": 2,
+      "status": 200,
+      "colo": "SJC",
+      "edge": null,
+      "metrics": {
+        "ttfb": 975,
+        "lcp": 1256
+      }
+    },
+    {
+      "path": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+      "visit": 1,
+      "status": 200,
+      "colo": "SJC",
+      "edge": null,
+      "metrics": {
+        "ttfb": 1702,
+        "lcp": 3784
+      }
+    },
+    {
+      "path": "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
+      "visit": 2,
+      "status": 200,
+      "colo": "SJC",
+      "edge": null,
+      "metrics": {
+        "ttfb": 1662,
+        "lcp": 2100
+      }
+    }
+  ],
+  "mobileLighthouse": {
+    "method": "Unmodified repository gate, mobile simulated 4G. Local runs used the pinned Lighthouse and Puppeteer versions with system Chromium.",
+    "localBefore": {
+      "/brands": 77,
+      "/brands/pof-usa": 79,
+      "/brands/hardy-rifles": 75,
+      "/brands/archon-firearms": 76,
+      "/brands/grayboe-rifle-stocks": 81
+    },
+    "localAfter": {
+      "/brands": 98,
+      "/brands/pof-usa": 98,
+      "/brands/hardy-rifles": 99,
+      "/brands/archon-firearms": 99,
+      "/brands/grayboe-rifle-stocks": 98
+    },
+    "previousGitHubRunnerBefore": {
+      "/brands": 92,
+      "/brands/pof-usa": 86,
+      "/brands/hardy-rifles": 84,
+      "/brands/archon-firearms": 80,
+      "/brands/grayboe-rifle-stocks": 85
+    },
+    "previousGitHubRunnerRun": "https://github.com/TNGO-TV/tngo-tv/actions/runs/45617886797/job/139218143587"
+  }
+}

@@ -45,9 +45,9 @@ function StoryOrPlacecard({
         {story.image ? (
           <span className="edMedia">
             <img
-              src={story.image}
+              src={story.image} srcSet={story.srcSet ?? `${story.image} 1x`} sizes="(max-width: 700px) 100vw, 50vw"
               alt={story.alt}
-              loading={size === "lead" ? "eager" : "lazy"}
+              loading={size === "lead" ? "eager" : "lazy"} fetchPriority={size === "lead" ? "high" : undefined}
               width="1920"
               height="1080"
             />
@@ -101,7 +101,7 @@ export function NewsIndexSection({ feed }: { feed: HomeNewsFeed }) {
                   target="_blank"
                 >
                   <img
-                    src={c.sponsor.logo.src}
+                    src={c.sponsor.logo.src} srcSet={`${c.sponsor.logo.src} 1x`} loading="lazy"
                     width={c.sponsor.logo.width}
                     height={c.sponsor.logo.height}
                     alt="ShotBonus"

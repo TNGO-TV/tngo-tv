@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { NewsArticleRecord, NewsBlock } from "../../lib/domain/news";
+import { heroSrcSet } from "../../lib/domain/news-image";
 import { articleImage, articlePath, displayEditionDate, hasNewsPhoto, seriesMasthead } from "../../lib/domain/news";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
@@ -18,7 +19,7 @@ export type ArticleFrameInput = {
  * news lists the related articles with the frame's tile. */
 export function articleBindings(layouts: RouteLayouts, input: ArticleFrameInput) {
   const { article, related } = input;
-  const picture = (record: NewsArticleRecord) => hasNewsPhoto(record) ? { src: articleImage(record, 1280), alt: record.imageAlt || record.headline } : undefined;
+  const picture = (record: NewsArticleRecord) => hasNewsPhoto(record) ? { src: articleImage(record, 1280), srcSet: record.heroImageKey ? heroSrcSet(record.heroImageKey) : undefined, alt: record.imageAlt || record.headline } : undefined;
   return bindDevices(layouts, (tree, set) => {
     bindFooter(tree, set);
     const headline = tree.descendants(tree.root).find(node => node.text !== null && tree.base(node) === "Article headline");
@@ -30,7 +31,7 @@ export function articleBindings(layouts: RouteLayouts, input: ArticleFrameInput)
       if (tile) {
         const media = tree.find(tile, "Media")[0];
         if (input.review) set(media, { element: input.review.node });
-        else { const image = picture(article); if (image) set(media, { image }); }
+        else { const image = picture(article); if (image) set(media, { image: { ...image, priority: true } }); }
         set(tree.textNamed(tile, "Title"), { text: input.review?.title ?? (article.imageAlt || article.headline) });
         set(tree.textNamed(tile, "Meta"), { text: input.review ? seriesMasthead(article.series) : article.imageCredit || seriesMasthead(article.series) });
       }

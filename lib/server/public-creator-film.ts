@@ -47,12 +47,28 @@ async function resolve(id:string) {
 export async function getPublicCreatorFilm(id:string) {
  const resolved=await resolve(id);return resolved?project(resolved.row,resolved.profile):null;
 }
-export async function getPublicCreatorFilms(slug:string) {
+export async function getPublicCreatorFilms(slug:string, published?: NonNullable<Awaited<ReturnType<typeof getPublishedCreatorProfile>>>) {
  if(!streamPlaybackConfigured())return [];
- const profile=await getPublishedCreatorProfile(slug);if(!profile)return [];
+ const profile=published ?? await getPublishedCreatorProfile(slug);if(!profile || profile.slug !== slug)return [];
  const rows=await getD1().prepare(select+" AND c.slug=? ORDER BY publication.published_at DESC,media.id DESC LIMIT 200").bind(slug).all<Row>();
  return rows.results.map(row=>project(row,profile));
 }
+/** Read the directory tiles in one statement. The input profiles have already
+ * passed publication checks; the media query still enforces rights and release. */
+export async function creatorDirectoryFilms(profiles: Awaited<ReturnType<typeof getPublishedCreatorProfiles>>) {
+  if (!profiles.length || !streamPlaybackConfigured()) return [];
+  const bySlug = new Map(profiles.map(profile => [profile.slug, profile]));
+  const rows = await getD1().prepare(`WITH media_rows AS (${select}
+    AND c.slug IN (SELECT value FROM json_each(?))
+  ), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY channelSlug ORDER BY publishedAt DESC,id DESC) AS position FROM media_rows)
+    SELECT * FROM ranked WHERE position <= 200 ORDER BY publishedAt DESC,id DESC`)
+    .bind(JSON.stringify([...bySlug.keys()])).all<Row>();
+  return rows.results.flatMap(row => {
+    const profile = bySlug.get(row.channelSlug);
+    return profile ? [project(row, profile)] : [];
+  });
+}
+
 /** These private values are consumed only by the signed player and caption HTTP handlers. */
 export async function getPublicCreatorPlayback(id:string) {
  const resolved=await resolve(id);return resolved?{providerAssetId:resolved.row.providerAssetId,videoProvider:resolved.row.videoProvider,assetId:resolved.row.assetId,mediaRevision:String(resolved.row.version)}:null;

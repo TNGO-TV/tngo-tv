@@ -1,3 +1,4 @@
+import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -12,12 +13,14 @@ import { listPublicCreatorWatchFilms } from "../../../../lib/server/public-creat
 import { WatchShell } from "../../watch-shell";
 import "../../watch.css";
 
+const readFilm = React.cache(getPublicWatchFilm);
+
 export const dynamic = "force-dynamic";
 type FilmPageProps = { params: Promise<{ itemId: string }>; searchParams?: Promise<{ tv?: string }> };
 
 export async function generateMetadata({ params }: FilmPageProps): Promise<Metadata> {
   const { itemId } = await params;
-  const film = await getPublicWatchFilm(itemId);
+  const film = await readFilm(itemId);
   if (!film) return {};
   const title = `${film.title} | ${film.channelName} | TNGO TV`;
   const description = film.description || undefined;
@@ -39,7 +42,7 @@ async function moreFilms(id: string, channelSlug: string, creator: boolean) {
 export default async function PublicFilmPage({ params, searchParams }: FilmPageProps) {
   const { itemId } = await params;
   const tv = (await searchParams)?.tv === "1";
-  const film = await getPublicWatchFilm(itemId);
+  const film = await readFilm(itemId);
   if (!film) notFound();
   const channelHref = film.channelPath ?? `/brands/${encodeURIComponent(film.channelSlug)}`;
   const path = `/watch/films/${encodeURIComponent(film.id)}`;

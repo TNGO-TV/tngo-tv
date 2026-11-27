@@ -15,7 +15,7 @@ export function MediaRow({ id, title, kind, tiles, slots }: { id: string; title:
 
 function MediaTile({ tile, kind }: { tile: HomeTile; kind: string }) {
   const body = <>
-    <span className="homeTileMedia">{tile.image && <img src={tile.image} alt="" loading="lazy" decoding="async" />}</span>
+    <span className="homeTileMedia">{tile.image && <img src={tile.image} srcSet={`${tile.image} 1x`} width={kind === "film" ? 1920 : 1080} height={kind === "film" ? 1080 : kind === "story" ? 1920 : 1350} alt="" loading="lazy" decoding="async" />}</span>
     <span className="homeTileTitle">{tile.title}</span>
     {tile.brand && <span className="homeTileMeta">{tile.brand}</span>}
   </>;

@@ -46,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const content = <DeviceHintProvider device={device}><FigmaPageFrame>{children}<PolicyFooter /></FigmaPageFrame><AppLifecycle /><SiteAnalytics /></DeviceHintProvider>;
   return (
     <html lang="en">
+      <head><link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/PlusJakartaSans-Variable.woff2" /></head>
       <body>
         {config.enabled ? <CustomerSession publishableKey={config.publishableKey}>{content}</CustomerSession> : content}
       </body>

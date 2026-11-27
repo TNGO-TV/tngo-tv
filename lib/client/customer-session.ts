@@ -9,3 +9,9 @@ export function hasCustomerSession() {
     return false;
   }
 }
+
+export function subscribeCustomerSession(update: () => void) {
+  window.addEventListener("focus", update);
+  window.addEventListener("pageshow", update);
+  return () => { window.removeEventListener("focus", update); window.removeEventListener("pageshow", update); };
+}

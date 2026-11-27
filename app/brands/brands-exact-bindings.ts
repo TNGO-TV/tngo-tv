@@ -2,7 +2,7 @@ import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
 import { bindFooter } from "../academy/academy-exact-bindings";
 
-export type DirectoryBrand = { slug: string; name: string; href: string; logo: string; still?: string };
+export type DirectoryBrand = { slug: string; name: string; href: string; logo: string; logoSet?: string; still?: string; stillSet?: string };
 const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** Brands opening frames: each carousel slide and list row belongs to one signed brand,
@@ -23,8 +23,8 @@ export function brandsDirectoryBindings(layouts: RouteLayouts, brands: Directory
         for (const arrow of tree.find(slide, "Icon/ChevronRight")) set(arrow, { scroll: { target: carousel.id, direction: 1 }, label: "Next brand" });
         if (!brand) return;
         set(tree.textNamed(slide, "Name"), { text: brand.name });
-        for (const hero of tree.find(slide, "Brand hero")) set(hero, { href: brand.href, label: brand.name, ...(brand.still ? { image: { src: brand.still, alt: "" } } : {}) });
-        for (const logo of tree.find(slide, "Carousel logo")) set(logo, { image: { src: brand.logo, alt: brand.name } });
+        for (const hero of tree.find(slide, "Brand hero")) set(hero, { href: brand.href, label: brand.name, ...(brand.still ? { image: { src: brand.still, srcSet: brand.stillSet, alt: "", priority: index === 0 } } : {}) });
+        for (const logo of tree.find(slide, "Carousel logo")) set(logo, { image: { src: brand.logo, srcSet: brand.logoSet, alt: brand.name } });
       });
     }
     const list = tree.section("Brands list");
@@ -35,7 +35,7 @@ export function brandsDirectoryBindings(layouts: RouteLayouts, brands: Directory
       if (!brand) return;
       set(row, { href: brand.href, label: brand.name });
       set(tree.textNamed(row, "Name"), { text: brand.name });
-      if (logos[index]) set(logos[index], { image: { src: brand.logo, alt: "" } });
+      if (logos[index]) set(logos[index], { image: { src: brand.logo, srcSet: brand.logoSet, alt: "" } });
     });
     bindFooter(tree, set);
   });

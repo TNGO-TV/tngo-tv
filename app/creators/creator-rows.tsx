@@ -22,7 +22,7 @@ export function CreatorRow({ id, title, children, panel = false }: { id: string;
 export function CreatorHero({ id, title, image = null, alt = "", children }: { id: string; title: string; image?: string | null; alt?: string; children?: ReactNode }) {
   return (
     <section className="creatorHero" aria-labelledby={id}>
-      {image ? <div className="creatorHeroMedia" data-slot="creator_hero"><img src={image} alt={alt} /></div> : <div className="creatorHeroMedia" data-slot="creator_hero" data-placeholder-kind="banner"></div>}
+      {image ? <div className="creatorHeroMedia" data-slot="creator_hero"><img src={image} srcSet={`${image} 1x`} width={2560} height={1440} fetchPriority="high" alt={alt} /></div> : <div className="creatorHeroMedia" data-slot="creator_hero" data-placeholder-kind="banner"></div>}
       <h1 className="creatorSrOnly" id={id}>{title}</h1>
       {children ? <div className="creatorHeroCopy">{children}</div> : null}
     </section>
@@ -45,7 +45,7 @@ export function CreatorTiles({ kind, items }: { kind: CreatorTileKind; items: Cr
       {items.map(item => (
         <li className="creatorTile" key={item.id}>
           <a href={item.href}>
-            <span className="creatorTileArt" data-slot={kind}>{item.image ? <img src={item.image} alt={item.alt ?? ""} loading="lazy" /> : null}</span>
+            <span className="creatorTileArt" data-slot={kind}>{item.image ? <img src={item.image} srcSet={`${item.image} 1x`} width={kind === "film" ? 1920 : 1080} height={kind === "film" ? 1080 : kind === "story" ? 1920 : 1350} alt={item.alt ?? ""} loading="lazy" /> : null}</span>
             <span className="creatorTileTitle">{item.title}</span>
           </a>
         </li>

@@ -1,4 +1,5 @@
-import { listNewsArticles } from "./news";
+import { heroSrcSet } from "../domain/news-image";
+import { listHomeNewsArticles } from "./news";
 import {
   articleImage,
   hasNewsPhoto,
@@ -24,17 +25,15 @@ export function homeNewsStory(a: NewsArticleRecord): HomeNewsStory {
     date: a.editionDate,
     href: articlePath(a.slug),
     image: hasNewsPhoto(a) ? articleImage(a, 1280) : null,
+    srcSet: a.heroImageKey && hasNewsPhoto(a) ? heroSrcSet(a.heroImageKey) : undefined,
     alt: a.imageAlt || a.headline,
   };
 }
 export async function homepageNewsFeed(full = false) {
   try {
-    const [latest, ...sections] = await Promise.all([
-      listNewsArticles({ limit: 50 }),
-      ...NEWS_SECTIONS.map((s) =>
-        listNewsArticles({ section: s.id, limit: 50 }),
-      ),
-    ]);
+    const articles = await listHomeNewsArticles();
+    const latest = articles.slice(0, 50);
+    const sections = NEWS_SECTIONS.map(section => articles.filter(article => article.section === section.id));
     const valid = latest.filter(publicNewsArticle),
       features = sections[0].filter(publicNewsArticle),
       stories = sections.flat().filter(publicNewsArticle).map(homeNewsStory);

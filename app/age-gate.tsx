@@ -7,6 +7,8 @@ const subscribeToHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
+declare global { interface Window { tngoAgeConfirmed?: boolean } }
+
 const AGE_STORAGE_KEY = "tngo-age-confirmed";
 
 export function useTngoAgeGate() {
@@ -14,7 +16,7 @@ export function useTngoAgeGate() {
   useEffect(() => {
     let frame: number | null = null;
     try {
-      if (window.sessionStorage.getItem(AGE_STORAGE_KEY) === "yes") {
+      if (window.tngoAgeConfirmed || window.sessionStorage.getItem(AGE_STORAGE_KEY) === "yes") {
         frame = window.requestAnimationFrame(() => setAccepted(true));
       }
     } catch {
@@ -26,6 +28,7 @@ export function useTngoAgeGate() {
   }, []);
 
   const accept = () => {
+    window.tngoAgeConfirmed = true;
     try {
       window.sessionStorage.setItem(AGE_STORAGE_KEY, "yes");
     } catch {
@@ -43,7 +46,7 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (accepted || !interactive || !dialog) return;
+    if (accepted || !interactive || !dialog || window.tngoAgeConfirmed) return;
     // The server renders a visible, non-interactive entry surface. Upgrade it
     // to a native modal after hydration so the rest of the document is inert.
     if (!dialog.matches(":modal")) { dialog.close(); dialog.showModal(); }
@@ -62,7 +65,7 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
     });
   }
   return (
-    <dialog ref={dialogRef} open className="age" aria-modal="true" aria-labelledby="tngo-age-heading"
+    <dialog ref={dialogRef} open suppressHydrationWarning className="age" aria-modal="true" aria-labelledby="tngo-age-heading"
       onCancel={event => event.preventDefault()}
       onKeyDown={event => {
         if (event.key !== "Tab") return;
@@ -75,16 +78,16 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
         }
       }}>
       <div className="ageCard">
-        <img className="ageLogo" src="/branding/tngo-white-380.webp" width={380} height={149} alt="TNGO" />
+        <img className="ageLogo" src="/branding/tngo-white-380.webp" srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w" sizes="190px" width={380} height={149} alt="TNGO" />
         <p className="eyebrow">INDEPENDENT FIREARMS MEDIA</p>
         <h1 ref={headingRef} tabIndex={-1} id="tngo-age-heading">Built for Freedom.<br />Built for Independence.<br />Built for Shooters.</h1>
         <p>TNGO TV contains firearms-related media and is intended for viewers aged 18 and older. It does not facilitate firearm or ammunition sales.</p>
-        <button type="button" disabled={!interactive} onClick={enter}>I am 18 or older <b aria-hidden="true">→</b></button>
+        <button type="button" suppressHydrationWarning disabled={!interactive} onClick={enter}>I am 18 or older <b aria-hidden="true">→</b></button>
         <nav className="agePolicies" aria-label="Policies before entry">
-          <Link href="/legal/terms">Terms of Use</Link>
-          <Link href="/legal/privacy">Privacy &amp; Cookies</Link>
-          <Link href="/legal/community">Community &amp; Content</Link>
-          <Link href="/legal">All policies</Link>
+          <Link prefetch={false} href="/legal/terms">Terms of Use</Link>
+          <Link prefetch={false} href="/legal/privacy">Privacy &amp; Cookies</Link>
+          <Link prefetch={false} href="/legal/community">Community &amp; Content</Link>
+          <Link prefetch={false} href="/legal">All policies</Link>
         </nav>
       </div>
     </dialog>

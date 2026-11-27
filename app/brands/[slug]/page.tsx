@@ -1,12 +1,13 @@
+import React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../../lib/server/founding-brand-channels";
 import { BrandPage } from "../../manufacturers/brand-page";
 
-async function findChannel(slug: string) {
+const findChannel = React.cache(async (slug: string) => {
   const channels = await getVerifiedFoundingBrandChannels();
   return channels.find((candidate) => candidate.slug === slug);
-}
+});
 
 export async function generateMetadata({
   params,

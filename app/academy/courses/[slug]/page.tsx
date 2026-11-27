@@ -1,3 +1,4 @@
+import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,20 +14,24 @@ import { CourseCard } from "../../_ui/course-card";
 
 export const dynamic = "force-dynamic";
 
+const readCourse = React.cache((slug: string) => getPublishedAcademyCourse(slug));
 type CoursePageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const course = await getPublishedAcademyCourse(slug);
+  const course = await readCourse(slug);
   if (!course) return { title: "Academy | TNGO TV" };
   return { title: course.title + " | TNGO Academy", description: course.shortDescription || undefined };
 }
 
 export default async function AcademyCoursePage({ params }: CoursePageProps) {
   const { slug } = await params;
-  const [course, user] = await Promise.all([getPublishedAcademyCourse(slug), getCustomerUser()]);
+  const [course, user] = await Promise.all([readCourse(slug), getCustomerUser()]);
   if (!course) notFound();
-  const access = user ? await getAcademyCourseAccess(course.id, user.accountUserId, user.email) : null;
+  const [access, channelCourses] = await Promise.all([
+    user ? getAcademyCourseAccess(course.id, user.accountUserId, user.email) : null,
+    listPublishedAcademyCourses(course.academyChannelSlug),
+  ]);
   const duration = formatCourseDuration(course.estimatedDurationMinutes);
   const description = course.description.trim() || course.shortDescription.trim();
   const modules = [...course.modules].sort((a, b) => a.position - b.position);
@@ -37,7 +42,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
   const firstLesson = allLessons.find((lesson) => !lesson.isIntro);
   const previewHref = (lessonId: string) => `/academy/courses/${encodeURIComponent(course.slug)}/preview/${encodeURIComponent(lessonId)}`;
   const lessonHref = (lessonId: string) => access ? `/academy/learn/${encodeURIComponent(course.id)}?lesson=${encodeURIComponent(lessonId)}` : allLessons.find((lesson) => lesson.id === lessonId)?.previewAvailable ? previewHref(lessonId) : "#course-access";
-  const related = (await listPublishedAcademyCourses(course.academyChannelSlug)).filter((item) => item.id !== course.id);
+  const related = channelCourses.filter((item) => item.id !== course.id);
 
   return (
     <main className="taPage acLight" data-academy="course">
