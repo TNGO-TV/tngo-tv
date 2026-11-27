@@ -28,18 +28,19 @@ export async function getBrandMedia(source: string | readonly VerifiedFoundingBr
       AND mux.mux_asset_id=a.provider_asset_id AND mux.status='ready' AND mux.playback_policy='signed'
     JOIN media_asset_video_metadata dims ON dims.asset_id=a.id AND dims.organization_id=a.organization_id
       AND dims.provider_asset_id=a.provider_asset_id
-    WHERE c.slug IN (SELECT value FROM json_each(?)) AND c.organization_id='org_tngo' AND a.video_provider='mux'`).bind(JSON.stringify(slugs))
+    WHERE c.slug IN (SELECT value FROM json_each(?)) AND c.organization_id='org_tngo' AND a.video_provider='mux'
+    ORDER BY o.public_approved_at DESC, o.id DESC`).bind(JSON.stringify(slugs))
     .all<{ id: string; playbackId: string; width: number; height: number; version: string; durationMs: number }>(),
   ]);
   const approved = items.filter(item => item.showOnChannel && item.playbackStatus === "ready" && item.watchPagePath && realBrandText(item.title));
   if (!approved.length) return { tiles: [], stills: [] };
-  const metadata = new Map(rows.results.map(row => [row.id, row]));
   const stills: BrandStill[] = [], tiles: BrandMediaTile[] = [];
-  for (const item of approved) {
+  const itemsById = new Map(approved.map(item => [item.id, item]));
+  for (const row of rows.results) {
+    const item = itemsById.get(row.id);
+    if (!item || !exactMediaShape(row.width, row.height, item.shortForm ? "story" : "film")) continue;
     const slug = typeof source === "string" ? source : item.channelSlug;
     if (!slug) continue;
-    const row = metadata.get(item.id);
-    if (!row || !exactMediaShape(row.width, row.height, item.shortForm ? "story" : "film")) continue;
     // Deterministic first-second still, bounded by duration. Never crop or pad.
     const time = Math.min(1, Math.max(0, (row.durationMs || 1000) / 2000));
     const version = `${row.version}-${row.playbackId}-${time}`;
@@ -54,7 +55,7 @@ export async function getBrandMedia(source: string | readonly VerifiedFoundingBr
 }
 
 export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel) {
-  const [media, board, selection] = await Promise.all([getBrandMedia(channel.slug), listPublicFlares(channel.slug),
+  const [media, board, selection] = await Promise.all([getBrandMedia(channel.slug), listPublicFlares(channel.slug, { all: true }),
     getD1().prepare("SELECT featured_media_id AS id FROM channels WHERE id=? AND organization_id='org_tngo'").bind(channel.id).first<{id:string|null}>()]);
   const storyIds = new Set(media.stills.filter(item => item.shortForm).map(item => item.id));
   const films = media.tiles.filter(item => !storyIds.has(item.id));

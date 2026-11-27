@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
-import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
+import type { LayoutNode, NodeBinding, RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
 
 export type ChannelFrameData = {
-  name: string; logo?: string; banner?: BrandMediaTile; phoneBanner?: BrandMediaTile;
+  name: string; logo?: string; logoPadding?: number; banner?: BrandMediaTile; phoneBanner?: BrandMediaTile;
   films: BrandMediaTile[]; stories: BrandMediaTile[]; flares: Array<{ id: string; alt: string; imagePath: string; href: string; body: string }>;
   news?: Array<{href:string; image:string; title:string; label?:string; srcSet?:string}>;
   about?: string; links: { label: string; href: string }[]; follow?: ReactNode; play?: ReactNode;
@@ -28,7 +28,7 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
       set(info, { widen: widen(info) });
       set(identity, { widen: widen(identity) });
       set(name, { text: data.name, heading: "h1", widen: widen(name) });
-      set(tree.find(info, "Mark slot")[0], data.logo ? { image: { src: data.logo, alt: "" } } : { placeholder: "mark" });
+      set(tree.find(info, "Mark slot")[0], data.logo ? { image: { src: data.logo, alt: "", padding: data.logoPadding } } : { placeholder: "mark" });
       for (const button of tree.find(info, "Button")) {
         const label = tree.textIn(button)?.text;
         if (label === "Follow" && data.follow) set(button, { element: data.follow });
@@ -44,14 +44,25 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
     for (const [name, items] of rows) {
       const row = tree.section(name) ?? (name === "News row" ? tree.section("News") : undefined);
       if (!row) continue;
-      tree.find(row, "Tile").forEach((tile, index) => {
-        const item = items[index];
-        if (!item) return;
-        set(tile, { href: item.href, label: item.title });
-        if (item.image) set(tree.find(tile, "Media")[0], { image: { src: item.image, srcSet: item.srcSet, alt: "", fit: "cover" } });
-        set(tree.textNamed(tile, "Title"), { text: item.title });
-        if (item.label) set(tree.textNamed(tile, "Meta"), { text: item.label });
-      });
+      const tiles = tree.find(row, "Tile");
+      const track = tree.find(row, "Horizontal media row")[0];
+      const bindItem = (tile: LayoutNode, item: typeof items[number], put: typeof set) => {
+        put(tile, { href: item.href, label: item.title, snap: true });
+        if (item.image) put(tree.find(tile, "Media")[0], { image: { src: item.image, srcSet: item.srcSet, alt: "", fit: name === "News row" ? "cover" : "contain" } });
+        put(tree.textNamed(tile, "Title"), { text: item.title });
+        if (item.label) put(tree.textNamed(tile, "Meta"), { text: item.label });
+      };
+      if (track && tiles.length && items.length > tiles.length) {
+        const template = tiles[0];
+        set(track, { listLayout: { direction: "row" }, list: items.map(item => {
+          const bindings: Record<string, NodeBinding> = {};
+          bindItem(template, item, (node, binding) => { if (node) bindings[node.id] = binding; });
+          return { key: item.href, template: template.id, bindings };
+        }) });
+      } else {
+        if (track) set(track, { scroller: true });
+        tiles.forEach((tile, index) => { if (items[index]) bindItem(tile, items[index], set); });
+      }
     }
     const about = tree.section("About");
     if (about && data.about) set(tree.textIn(about), { text: data.about });

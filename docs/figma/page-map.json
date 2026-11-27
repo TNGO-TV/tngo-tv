@@ -1233,6 +1233,8 @@
     "/brand-studio": {
       "route": "/brand-studio",
       "source": "app/brand-studio/page.tsx",
+      "fixture": "docs/figma/fixtures/brand-studio.sql",
+      "identity": { "email": "viewer@tngo.test", "id": "figma_brand_viewer" },
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {

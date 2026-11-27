@@ -6,7 +6,8 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
     return Response.json({ message: "Choose a valid channel." }, { status: 400, headers: { "cache-control": "no-store" } });
   }
   try {
-    const items = await listPublicFlares(slug);
+    const id = new URL(request.url).searchParams.get("id") ?? undefined;
+    const items = await listPublicFlares(slug, { id });
     const headers = new Headers({ "cache-control": "no-store" });
     const visitor = await issueFlareVisitor(request);
     if (visitor.setCookie) headers.append("set-cookie", visitor.setCookie);

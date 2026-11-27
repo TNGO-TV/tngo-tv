@@ -11,7 +11,7 @@ import { exactRoutes } from "./figma-layouts/exact-routes";
 const SiteHeader = lazy(() => import("./site-header").then(module => ({ default: module.SiteHeader })));
 
 /** Apply the responsive Foundations surface around the existing route and its controls. */
-export function FigmaPageFrame({ children }: { children: ReactNode }) {
+export function FigmaPageFrame({ children, legacyBrandStudio = false }: { children: ReactNode; legacyBrandStudio?: boolean }) {
   const pathname = usePathname();
   const viewport = useViewport().width;
   const width = viewport <= 900 ? 390 : viewport >= 1680 ? 1920 : 1440;
@@ -19,7 +19,8 @@ export function FigmaPageFrame({ children }: { children: ReactNode }) {
   // Social supplies its own Foundations layout and responsive navigation.
   // The generic page form rules otherwise override its 20px gutter and 36px buttons.
   if (pathname === '/social' || pathname?.startsWith('/social/')) return children;
-  if (!frame || exactRoutes.has(frame.route) || exactRoutes.has(pathname ?? "")) return children;
+  if (legacyBrandStudio && pathname !== "/brand-studio") return children;
+  if (!frame || (!legacyBrandStudio && (exactRoutes.has(frame.route) || exactRoutes.has(pathname ?? "")))) return children;
   const suppliedHeader = frame.route.startsWith("/academy") || ["/brand-channel-guide", "/brands/[slug]/library", "/creators/onboarding", "/enquire", "/invite", "/invite/accept", "/news/[slug]", "/social/[[...path]]", "/watch/films/[itemId]", "/watch/short-form", "/account/billing", "/account/community", "/account/templates"].includes(frame.route);
   const suppliedBottom = ["/brands/[slug]/library", "/creators/onboarding", "/invite", "/invite/accept", "/news/[slug]", "/social/[[...path]]", "/watch/films/[itemId]", "/watch/short-form"].includes(frame.route);
   return <div className="figmaPageFrame" data-frame-route={frame.route}

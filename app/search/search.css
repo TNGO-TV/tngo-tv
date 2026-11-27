@@ -14,3 +14,5 @@
 .figmaExact .figmaSearchResults .searchResult img{width:120px;height:68px;object-fit:cover;border-radius:6px;flex:none}
 .figmaExact .figmaSearchResults .searchResult small{display:block;opacity:.7}
 .figmaExact .figmaSearchResults p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+.figmaExact .figmaSearchResults [data-kind="brands"] img{object-fit:contain;padding:4px}

@@ -109,3 +109,19 @@
 .bsVideoShelfGuide{padding:20px;border-bottom:1px solid var(--border)}.bsVideoShelfGuide h2{font-size:20px;margin:0 0 10px}.bsVideoShelfGuide p{font-size:13px;color:var(--muted);max-width:700px;line-height:1.6}.bsVideoCategory{padding:16px;border-top:1px solid var(--border)}.bsVideoCategory label{display:block;font-size:12px;color:var(--muted)}.bsVideoCategory select{display:block;background:var(--deep);color:var(--text);border:1px solid var(--border);width:100%;padding:10px;margin-top:8px}.bsVideoCategory button{background:var(--accent);color:var(--deep);border:0;padding:10px 14px;margin-top:12px;font-size:12px;font-weight:bold}.bsVideoCategory p{font-size:12px;line-height:1.5;color:var(--muted)}.bsVideoCategory .bsVideoCategorySelection{display:flex;align-items:flex-start;gap:10px;line-height:1.5;margin-top:14px}.bsVideoCategorySelection input{width:18px;height:18px;min-width:18px;margin:0;accent-color:var(--accent)}
 
 .bsUploadFormat{display:grid;gap:8px;max-width:420px;margin:20px 0;font-size:14px}.bsUploadFormat select{background:var(--deep);color:var(--text);border:1px solid var(--border);padding:12px;font:inherit}
+
+.figmaExact[data-figma-route="/brand-studio"] .figmaBoundElement :is(select,input,span) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.figmaExact[data-figma-route="/brand-studio"] .figmaBoundElement span {
+  overflow: auto;
+  align-content: center;
+}

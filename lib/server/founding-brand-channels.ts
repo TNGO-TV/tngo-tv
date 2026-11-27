@@ -115,7 +115,12 @@ export async function getVerifiedFoundingBrandChannels(): Promise<VerifiedFoundi
   const [legacy, published] = await Promise.all([getLegacyBrandChannels(), getPublishedBrandProfiles()]);
   const profiles = new Map<string, VerifiedFoundingBrandChannel>(legacy.map(channel => [channel.slug, channel]));
   for (const channel of published) profiles.set(channel.slug, channel);
-  return [...profiles.values()];
+  const founding = launchManufacturerChannels.flatMap(({ slug }) => {
+    const channel = profiles.get(slug);
+    profiles.delete(slug);
+    return channel ? [channel] : [];
+  });
+  return [...founding, ...profiles.values()];
 }
 
 /** Server-only: recipient addresses must be projected to labels before client rendering. */
