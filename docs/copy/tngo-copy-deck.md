@@ -46,6 +46,15 @@ TNGO is independent firearms media: films, stories, news and training from the b
 - Brand disclosure under brand media: "From [Brand]'s official channel."
 - Sponsor line on Sport: "Sponsored by ShotBonus.com"
 
+### Membership (owner, 27 Nov 2026)
+
+TNGO membership is paid, and every member is verified. Verification is there to keep out bots and faceless accounts, not to police opinions. TNGO is built on the quality of its members, not the number of them.
+
+- Headline line for membership: **Real shooters. Verified.**
+- How we say it: "Every member is verified. No bots, no faceless accounts."
+- Never say: "free", "join free", "no card needed".
+- Never imply verification is censorship. It is about who is posting, not what they think.
+
 ## Homepage
 
 The homepage sells one idea in the first screen: the firearms world, filmed properly, in one place. Sections follow the approved frame order.
@@ -57,7 +66,7 @@ The homepage sells one idea in the first screen: the firearms world, filmed prop
 | Hero subline | Films, stories and news from the brands, shooters and instructors who know the craft. | — |
 | Hero buttons | Join TNGO · Watch now | — |
 | About TNGO heading | The range, the workshop, the field. On screen. | Image 16:9: a gunsmith's bench under a single lamp, tools laid out |
-| About TNGO body | TNGO is where firearms media lives. Brands show their work on their own channels. Creators film what happens at the range and in the field. Instructors teach courses you can take at your own pace. Everything is made for adults who shoot, and nothing here is for sale but the knowledge. | — |
+| About TNGO body | TNGO is where firearms media lives. Brands show their work on their own channels. Creators film what happens at the range and in the field. Instructors teach courses you can take at your own pace. Everything is made for adults who shoot, and every member is verified: no bots, no faceless accounts. | — |
 | Channels heading | Four ways in | — |
 | Channel card: Brands | **Brands** · The makers, on their own channels. Rifles, pistols and stocks, shown by the people who build them. | Brand's own 16:9 banner |
 | Channel card: Creators | **Creators** · Range days, hunts and builds, filmed by shooters. | Image 16:9: a creator filming a rifle on a bench rest |
@@ -80,9 +89,9 @@ The homepage sells one idea in the first screen: the firearms world, filmed prop
 | For Creators | **For Creators** · Film what you love. Build a following that follows you. · Button: Become a creator | Image 16:9: camera on a tripod at a range |
 | For Instructors | **For Instructors** · Teach on TNGO. Build a course once, teach shooters everywhere. · Button: Teach on TNGO | Image 16:9: instructor at a whiteboard in a range classroom |
 | Calendar heading | Sporting calendar | — |
-| Join band | **Your seat at the range.** Join TNGO free. Follow brands, Bunker films and post your Flares. · Button: Join TNGO | — |
+| Join band | **Your seat at the range.** Every TNGO member is verified. No bots, no faceless accounts, just shooters. Follow brands, Bunker films and post your Flares. · Button: Join TNGO | — |
 
-**[owner]** "Join TNGO free": confirm joining costs nothing. If it does, the line becomes "Join TNGO."
+**[owner]** Membership price and billing period (monthly or yearly) go on the sign-up page once set.
 
 ## Watch, films, short-form and TV
 
@@ -338,7 +347,7 @@ These are the words people read when something happens: joining, signing in, sav
 | Slot | Copy |
 | --- | --- |
 | Sign-up headline | Join TNGO |
-| Sign-up subline | Follow brands, Bunker films and post your Flares. |
+| Sign-up subline | A paid membership for verified shooters. Follow brands, Bunker films and post your Flares. |
 | Sign-up button | Create account |
 | Terms line | I agree to the Terms and Privacy Policy. |
 | Age line | I am 18 or older. |
@@ -347,6 +356,20 @@ These are the words people read when something happens: joining, signing in, sav
 | Forgot password | Forgot your password? |
 | Switch links | New to TNGO? Join TNGO · Already a member? Sign in |
 | Follow while signed out | Sign in to follow [Brand]. |
+
+### Verification
+
+| Slot | Copy |
+| --- | --- |
+| Step heading | Verify your membership |
+| Step line | Every TNGO member is verified. It keeps out bots and faceless accounts. |
+| Button | Start verification |
+| In review | Thanks. We're checking your details. You can watch while we finish. |
+| Verified | You're verified. Welcome to TNGO. |
+| Not verified | We couldn't verify your details. Check them and try again, or contact us. |
+| Posting before verified | Verify your membership to post Flares and comment. |
+
+**[owner]** Membership price and billing period. **[owner]** What a member must provide to be verified (for example an ID check), so the step line can say it.
 
 ### Account
 
