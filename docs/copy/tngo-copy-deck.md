@@ -1,4 +1,6 @@
-Status: Approved (owner, 27 Nov 2026)
+Status: Approved
+
+Approved by the owner on 27 Nov 2026.
 
 # TNGO Copy Deck
 
