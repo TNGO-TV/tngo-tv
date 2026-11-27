@@ -11,8 +11,8 @@ export const CONTENT_LIMITS = {
   displayName: { min: 2, max: 30 },
   /** A member's @handle. */
   handle: { min: 2, max: 30 },
-  /** A member bio, like an Instagram bio. */
-  bio: { min: 0, max: 150 },
+  /** A member bio (owner, 27 Nov 2026: 300). */
+  bio: { min: 0, max: 300 },
   /** Brand, creator or business channel name. Company names can be long. */
   channelName: { min: 2, max: 100 },
   /** Channel About text. */
@@ -27,7 +27,7 @@ export const CONTENT_LIMITS = {
 
 export type ContentLimitField = keyof typeof CONTENT_LIMITS;
 
-/** "12/150": the counter shown under a limited field. */
+/** "12/300": the counter shown under a limited field. */
 export function limitCounter(field: ContentLimitField, value: string) {
   return `${[...value].length}/${CONTENT_LIMITS[field].max}`;
 }
