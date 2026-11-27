@@ -1,6 +1,7 @@
 import { getD1 } from "../../db";
 import { NEWS_COLUMNS } from "./news";
 import {
+  CANONICAL_ORIGIN,
   findSeries,
   NEWS_SECTIONS,
   SLUG_PATTERN,
@@ -96,9 +97,17 @@ export function studioBody(value: unknown): NewsBlock[] {
       const src = stringField(block.src, 2000),
         alt = stringField(block.alt, 300),
         credit = stringField(block.credit, 300);
-      if (!URL.canParse(src) || new URL(src).protocol !== "https:" || !alt)
-        throw new NewsInputError("Enter an HTTPS image URL and alt text.");
-      return { type: "image", src, alt, credit };
+      if (!src || !URL.canParse(src, CANONICAL_ORIGIN) || !alt)
+        throw new NewsInputError("Add a body image and its alt text.");
+      const url = new URL(src, CANONICAL_ORIGIN);
+      if (
+        url.origin !== CANONICAL_ORIGIN ||
+        (!src.startsWith("/") && !src.startsWith(CANONICAL_ORIGIN + "/"))
+      )
+        throw new NewsInputError(
+          "Upload the image or use an image URL on tngo.tv.",
+        );
+      return { type: "image", src: url.pathname + url.search, alt, credit };
     }
     if (
       block.type === "film" &&

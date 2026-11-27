@@ -106,3 +106,24 @@ export async function backfillNewsPhoto(
     .bind(photo.key, photo.width, photo.height, row.slug, row.key)
     .run();
 }
+
+export async function storeBodyPhoto(
+  env: NewsPhotoEnv,
+  slug: string,
+  file: File,
+) {
+  const response = (
+    await env.IMAGES.input(file.stream())
+      .transform({ width: 1920, fit: "scale-down" })
+      .output({ format: "image/webp", quality: 85 })
+  ).response();
+  if (!response.ok) throw new Error("The body image could not be processed.");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (readImageInfo(bytes)?.type !== "image/webp")
+    throw new Error("The body image could not be processed.");
+  const name = (await fingerprint(bytes)) + ".webp";
+  await env.BUCKET.put(`news/body/${slug}/${name}`, bytes, {
+    httpMetadata: { contentType: "image/webp" },
+  });
+  return `/news/body-images/${slug}/${name}`;
+}

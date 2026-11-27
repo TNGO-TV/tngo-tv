@@ -1,3 +1,4 @@
+import { articleBodyImageKey } from "../../../../../lib/domain/news";
 import { env } from "cloudflare:workers";
 import {
   newsroomRole,
@@ -11,9 +12,13 @@ export async function GET(request: Request) {
   const article = await studioArticle(
     new URL(request.url).searchParams.get("slug") ?? "",
   );
-  const photo =
-    article?.heroImageKey &&
-    (await env.BUCKET.get("news/hero/" + article.heroImageKey));
+  const bodyFile = new URL(request.url).searchParams.get("body");
+  const key =
+    article &&
+    (bodyFile
+      ? articleBodyImageKey(article, bodyFile)
+      : article.heroImageKey && "news/hero/" + article.heroImageKey);
+  const photo = key && (await env.BUCKET.get(key));
   if (!photo) return new Response(null, { status: 404 });
   return new Response(photo.body, {
     headers: {

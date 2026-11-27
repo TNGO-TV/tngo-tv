@@ -14,6 +14,7 @@ import {
 } from "../../../../lib/server/newsroom";
 import {
   prepareNewsPhoto,
+  storeBodyPhoto,
   type NewsPhotoEnv,
 } from "../../../../lib/server/news-photo";
 import {
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
     }
     if (
       Number(request.headers.get("content-length")) >
-      HERO_RULES.maxBytes + 2 * 1024 * 1024
+      2 * HERO_RULES.maxBytes + 2 * 1024 * 1024
     )
       return json({ message: "The upload is too large." }, 413);
     const form = await request.formData();
@@ -73,6 +74,27 @@ export async function POST(request: Request) {
       slug.length > 100
     )
       throw new NewsInputError("Enter a valid slug.");
+    if (!Array.isArray(input.body) || input.body.length > 300)
+      throw new NewsInputError("Use up to 300 body blocks.");
+    for (const [index, block] of input.body.entries()) {
+      const file = form.get("bodyPhoto-" + index);
+      if (!(file instanceof File) || !file.size) continue;
+      if (
+        block?.type !== "image" ||
+        file.size > HERO_RULES.maxBytes ||
+        !readImageInfo(
+          new Uint8Array(await file.slice(0, 1024 * 1024).arrayBuffer()),
+        )
+      )
+        throw new NewsInputError(
+          "Use a JPG, PNG or WebP body image under 25 MB.",
+        );
+      block.src = await storeBodyPhoto(
+        env as unknown as NewsPhotoEnv,
+        slug,
+        file,
+      );
+    }
     const file = form.get("photo");
     let photo;
     if (file instanceof File && file.size) {

@@ -345,3 +345,48 @@ test("brand rows are isolated and related news prefers series before brand", asy
     [],
   );
 });
+
+test("body images use site storage and follow the article's publication state", async (t) => {
+  const f = await setup(t);
+  const name = "abcdef0123456789abcdef0123456789.webp";
+  const src = "/news/body-images/" + input.slug + "/" + name;
+  const block = { type: "image", src, alt: "Colour field", credit: "Local" };
+  assert.throws(
+    () =>
+      f.studio.studioBody([
+        { ...block, src: "https://example.org/photo.webp" },
+      ]),
+    /upload|tngo.tv/i,
+  );
+  const article = await f.studio.saveStudioDraft(
+    { ...input, body: [block] },
+    hero,
+  );
+  const route = await load("app/news/body-images/[slug]/[file]/route.ts", {
+    ...news,
+    ...f.reads,
+    env: {
+      BUCKET: {
+        get: async (key) => {
+          assert.equal(key, "news/body/" + article.slug + "/" + name);
+          return new Response(await pixels(16, 9));
+        },
+      },
+    },
+  });
+  const get = (file = name) =>
+    route.GET(new Request("https://tngo.tv" + src), {
+      params: Promise.resolve({ slug: article.slug, file }),
+    });
+  assert.equal((await get()).status, 404);
+  let a = article;
+  for (const state of ["In review", "Approved", "Published"])
+    a = await f.studio.transitionArticle(a.slug, a.version, state, "editor");
+  assert.equal((await get()).status, 200);
+  assert.equal(
+    (await get("11111111111111111111111111111111.webp")).status,
+    404,
+  );
+  await f.studio.transitionArticle(a.slug, a.version, "Unpublished", "editor");
+  assert.equal((await get()).status, 404);
+});

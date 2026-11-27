@@ -29,7 +29,23 @@ export async function ArticleFrame({
   const related = (await relatedNews(article, NEWS_MORE_CARDS)).filter(
     publicNewsArticle,
   );
-  const blocks = parseBody(article.bodyJson);
+  const blocks = parseBody(article.bodyJson).map((block) => {
+    if (
+      preview &&
+      block.type === "image" &&
+      block.src.startsWith("/news/body-images/" + article.slug + "/")
+    ) {
+      return {
+        ...block,
+        src:
+          "/api/studio/news/photo?slug=" +
+          encodeURIComponent(article.slug) +
+          "&body=" +
+          encodeURIComponent(block.src.split("/").at(-1)!),
+      };
+    }
+    return block;
+  });
   const films = Object.fromEntries(
     await Promise.all(
       [

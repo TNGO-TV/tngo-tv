@@ -330,3 +330,11 @@ ${entries}
 </rss>
 `;
 }
+
+/** An image is readable only while the article actually references it. */
+export function articleBodyImageKey(article: NewsArticleRecord, file: string) {
+  if (!/^[a-f0-9]{32}\.webp$/.test(file)) return null;
+  const suffix = article.slug + "/" + file;
+  return parseBody(article.bodyJson).some(b => b.type === "image" && b.src === "/news/body-images/" + suffix)
+    ? "news/body/" + suffix : null;
+}

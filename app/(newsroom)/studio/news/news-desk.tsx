@@ -16,6 +16,7 @@ import type { StudioArticle, NewsRole } from "../../../../lib/server/newsroom";
 import "./newsroom.css";
 
 type Block = {
+  file?: File;
   type: string;
   text?: string;
   src?: string;
@@ -121,9 +122,13 @@ export function NewsDesk({
     const form = new FormData(e.currentTarget);
     const { photo, focalY, ...fields } = Object.fromEntries(form);
     const upload = new FormData();
+    const body = blocks.map(({ file, ...block }, i) => {
+      if (file) upload.set("bodyPhoto-" + i, file);
+      return block;
+    });
     upload.set(
       "article",
-      JSON.stringify({ ...fields, version: current?.version, body: blocks }),
+      JSON.stringify({ ...fields, version: current?.version, body }),
     );
     if (photo instanceof File) upload.set("photo", photo);
     upload.set("focalY", String(focalY));
@@ -399,17 +404,29 @@ export function NewsDesk({
                       />
                     </label>
                   ) : b.type === "image" ? (
-                    (["src", "alt", "credit"] as const).map((field, j) => (
-                      <label key={field}>
-                        {["Image URL", "Alt text", "Credit"][j]}
+                    <>
+                      <label>
+                        Upload body image
                         <input
-                          value={b[field]}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
                           onChange={(e) =>
-                            changeBlock(i, { [field]: e.target.value })
+                            changeBlock(i, { file: e.target.files?.[0] })
                           }
                         />
                       </label>
-                    ))
+                      {(["src", "alt", "credit"] as const).map((field, j) => (
+                        <label key={field}>
+                          {["TNGO image URL", "Alt text", "Credit"][j]}
+                          <input
+                            value={b[field]}
+                            onChange={(e) =>
+                              changeBlock(i, { [field]: e.target.value })
+                            }
+                          />
+                        </label>
+                      ))}
+                    </>
                   ) : (
                     <textarea
                       aria-label={blockTypes[b.type as keyof typeof blockTypes]}
