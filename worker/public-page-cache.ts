@@ -130,7 +130,44 @@ function deliver(response: Response, state: string) {
   return new Response(response.body, { status: response.status, headers });
 }
 
-export async function cachedPublicPage(request: Request, cache: Cache | undefined, build: string, render: () => Promise<Response>, waitUntil: (promise: Promise<unknown>) => void, now = Date.now(), db?: D1Database) {
+/** Revisions this isolate read recently, by page group. */
+const recentRevisions = new Map<string, { value: string; at: number }>();
+
+function revisionGroup(request: Request) {
+  const url = new URL(request.url);
+  const path = rscPage(url) ?? url.pathname;
+  return path === "/legal" ? "legal" : path.split("/")[1] || "home";
+}
+
+/**
+ * The publication revision, remembered in this data centre for `ttlMs`.
+ * Reading the D1 primary on every request costs a round trip to Western Europe,
+ * even when the page itself is already at the edge. With a short window, a
+ * cached page is served from the nearest data centre; a publish or withdrawal
+ * still reaches every data centre within `ttlMs`. A ttl of 0 reads every time.
+ */
+export async function rememberedRevision(request: Request, db: D1Database, cache: Cache, ttlMs: number, now = Date.now()) {
+  if (ttlMs <= 0) return publicPageRevision(request, db);
+  const group = revisionGroup(request);
+  const local = recentRevisions.get(group);
+  if (local && now - local.at >= 0 && now - local.at < ttlMs) return local.value;
+  const key = new Request(`https://tngo.tv/__tngo_revision/${group}`);
+  const shared = await cache.match(key).catch(() => undefined);
+  if (shared) {
+    const at = Number(shared.headers.get(STORED_AT) ?? 0);
+    const value = await shared.text();
+    if (value && Number.isFinite(at) && now - at >= 0 && now - at < ttlMs) {
+      recentRevisions.set(group, { value, at });
+      return value;
+    }
+  }
+  const value = await publicPageRevision(request, db);
+  recentRevisions.set(group, { value, at: now });
+  await cache.put(key, new Response(value, { headers: { "cache-control": `public, max-age=${Math.ceil(ttlMs / 1000)}`, [STORED_AT]: String(now) } })).catch(() => undefined);
+  return value;
+}
+
+export async function cachedPublicPage(request: Request, cache: Cache | undefined, build: string, render: () => Promise<Response>, waitUntil: (promise: Promise<unknown>) => void, now = Date.now(), db?: D1Database, revisionTtlMs = 0) {
   if (!cache || !publicPageCacheEligible(request, Boolean(db))) {
     const response = await render();
     const url = new URL(request.url);
@@ -141,7 +178,7 @@ export async function cachedPublicPage(request: Request, cache: Cache | undefine
   }
   let revision: string | undefined;
   if (db) {
-    try { revision = await publicPageRevision(request, db); }
+    try { revision = await rememberedRevision(request, db, cache, revisionTtlMs, now); }
     catch { return render(); }
   }
   const key = publicPageKey(request, build, revision);

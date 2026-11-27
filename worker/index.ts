@@ -8,6 +8,9 @@ import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
 import { withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
+/** How long each data centre trusts the publication revision before asking the remote D1 primary again.
+ * Without a remote primary (local runs) there is no round trip to save, so every request reads it. */
+const PUBLIC_REVISION_TTL_MS = 10_000;
 import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
@@ -102,7 +105,7 @@ const worker = {
     // Filtered Watch queries retain their existing separate cache policy.
     const response = cache && url.pathname === "/watch" && url.search
       ? await cachedWatch(request, env.DB, cache, render, build)
-      : await cachedPublicPage(request, cache, build, render, waitUntil, Date.now(), env.DB);
+      : await cachedPublicPage(request, cache, build, render, waitUntil, Date.now(), env.DB, typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function" ? PUBLIC_REVISION_TTL_MS : 0);
     const headers = new Headers(response.headers);
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
