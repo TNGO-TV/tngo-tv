@@ -196,7 +196,8 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
     if (copyRoot) Object.assign(css, { flex: "none", marginTop: copyTop || undefined, marginLeft: copyRoot === "offset" ? grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) : 0 });
     // Placeholder chips under published media keep their frame geometry but are not shown.
     if (concealed) css.visibility = "hidden";
-    if (binding.widen && binding.widen > node.box[2]) css.width = binding.widen;
+    // Longer channel names can use the empty banner space without resizing the approved frame nodes.
+    if (binding.widen) css.overflow = "visible";
     // A vector's own paint is drawn by its exported SVG.
     if (node.vector || ["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "STAR", "LINE", "POLYGON"].includes(style.type)) { css.background = undefined; css.boxShadow = undefined; }
     const isText = style.type === "TEXT";
@@ -228,7 +229,7 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
         if (anchoredRight) return x + w - Math.max(parent.box[0], ...beside.filter(other => other.box![0] + other.box![2] <= x).map(other => other.box![0] + other.box![2] + 8));
         return Math.min(parent.box[0] + parent.box[2], ...beside.filter(other => other.box![0] >= x + w).map(other => other.box![0] - 8)) - x;
       })();
-      if (!hugging && (binding.text !== undefined || style.textTruncation === "ENDING")) { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
+      if (!binding.widen && !hugging && (binding.text !== undefined || style.textTruncation === "ENDING")) { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
       css.whiteSpace = singleLine ? "pre" : "pre-wrap";
       // A record longer than its line ends in "…" rather than being cut through a letter.
       const ellipsis: CSSProperties = { overflowX: "clip", overflowY: "visible", textOverflow: "ellipsis" };
@@ -239,7 +240,7 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
         : value;
       content = binding.element ? <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>{binding.element}</div>
         : binding.grow ? <span className="figmaGrowContent" data-grow-content="true">{parts}</span>
-        : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
+        : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, width: binding.widen, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
     } else {
       content = <>
         {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} srcSet={`/figma-assets/${node.vector[0]}.svg 1x`}

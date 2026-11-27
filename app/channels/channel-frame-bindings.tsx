@@ -20,8 +20,7 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
     const info = tree.section("Channel info");
     if (info) {
       const name = tree.textNamed(info, "Name");
-      // A longer name than the frame's sample may run to the banner's inner edge before "…";
-      // the clipping Identity row and Channel info widen with it.
+      // A longer title can draw into unused space up to the inner banner edge.
       const room = banner?.box && info.box && name?.box && data.name.length > (name.text ?? "").length ? banner.box[0] + banner.box[2] - (info.box[0] - banner.box[0]) - name.box[0] - name.box[2] : 0;
       const identity = name?.parent ? tree.byId.get(name.parent) : undefined;
       const widen = (node?: { box?: number[] | null }) => room > 0 && node?.box ? node.box[2] + room : undefined;
