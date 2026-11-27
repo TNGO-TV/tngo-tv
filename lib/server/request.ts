@@ -1,23 +1,13 @@
-import { getCustomerContext, isHttpLoopback } from "./customer-context";
+import { getCustomerContext } from "./customer-context";
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 
-function loopbackHeader(request: Request, name: string) {
-  const value = request.headers.get(name);
-  return value && isHttpLoopback(request) ? value.trim() : "";
+export function actorEmail(_request: Request) {
+  return getCustomerContext()?.user?.email ?? "";
 }
 
-export function actorEmail(request: Request) {
-  const context = getCustomerContext();
-  if (context) return context.user?.email ?? "";
-  return loopbackHeader(request, "oai-authenticated-user-email").toLowerCase();
-}
-
-export function actorUserId(request: Request) {
-  const context = getCustomerContext();
-  if (context) return context.user?.accountUserId ?? "";
-  const value = loopbackHeader(request, "oai-authenticated-user-id");
-  return value.length > 0 && value.length <= 200 ? value : "";
+export function actorUserId(_request: Request) {
+  return getCustomerContext()?.user?.accountUserId ?? "";
 }
 
 export type ViewerPrincipal = {

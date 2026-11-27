@@ -1,4 +1,4 @@
-import {asCustomer, getCustomerContext, isHttpLoopback} from "./helpers/customer-context.mjs";
+import {asCustomer, getCustomerContext} from "./helpers/customer-context.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -126,11 +126,11 @@ test("Teach on TNGO routes require same-origin posts and a signed-in account for
   );
 
   // Behaviour: real same-origin / sign-in guards run before the service is touched.
-  const requests = await load("lib/server/request.ts", { getCustomerContext, isHttpLoopback, getD1: () => { throw new Error("no db"); }, sha256Hex: async () => "" });
+  const requests = await load("lib/server/request.ts", { getCustomerContext, getD1: () => { throw new Error("no db"); }, sha256Hex: async () => "" });
   class InstructorApplicationError extends Error { constructor(field, message) { super(message); this.field = field; } }
   let created = 0, submitted = 0;
   const signupRoute = await load("app/api/academy/instructor-applications/route.ts", {
-    ...requests, getCustomerContext, isHttpLoopback, InstructorApplicationError,
+    ...requests, getCustomerContext, InstructorApplicationError,
     readInstructorApplicationRequest: async (request) => ({ fields: await request.json(), files: [] }),
     createInstructorApplication: async () => { created++; return { id: "lead_x", status: "submitted" }; },
   });
@@ -141,7 +141,7 @@ test("Teach on TNGO routes require same-origin posts and a signed-in account for
   assert.equal((await signupRoute.POST(post("https://tngo.tv"))).status, 201);
   assert.equal(created, 1);
 
-  const learner = await load("lib/server/academy-learner.ts", { ...requests, getCustomerContext, isHttpLoopback, BrandStudioInputError: Error, readBoundedJson: async () => ({}) });
+  const learner = await load("lib/server/academy-learner.ts", { ...requests, getCustomerContext, BrandStudioInputError: Error, readBoundedJson: async () => ({}) });
   const onboardingRoute = await load("app/api/academy/instructor-onboarding/route.ts", {
     requireAcademyLearner: learner.requireAcademyLearner, apiError: requests.apiError, InstructorApplicationError,
     findInstructorApplication: async () => null,

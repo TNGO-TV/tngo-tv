@@ -1,4 +1,4 @@
-import { asCustomer, getCustomerContext, isHttpLoopback } from "./helpers/customer-context.mjs";
+import { asCustomer, getCustomerContext } from "./helpers/customer-context.mjs";
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
@@ -37,7 +37,7 @@ async function fixture(t, { channelType = 'manufacturer', paid = true } = {}) {
   }
   let tail=Promise.resolve();
   const db={prepare:sql=>{queryCount++;return new Statement(sql);},batch(statements){const task=tail.then(async()=>{if(beforeBatch){const hook=beforeBatch;beforeBatch=null;hook();}raw.exec('BEGIN IMMEDIATE');try{const results=[];for(const statement of statements)results.push(await statement.run());raw.exec('COMMIT');return results;}catch(e){raw.exec('ROLLBACK');throw e;}});tail=task.catch(()=>{});return task;}};
-  const deps={getD1:()=>db,getCustomerContext,isHttpLoopback,ownerIdentityAllowed:actor=>actor==='owner@fixture.test'};
+  const deps={getD1:()=>db,getCustomerContext,ownerIdentityAllowed:actor=>actor==='owner@fixture.test'};
   Object.assign(deps,await load('lib/server/crypto.ts',deps),await load('lib/server/request.ts',deps));
   Object.assign(deps,await load('lib/server/brand-studio.ts',deps));
   Object.assign(deps,await load('lib/server/creator-entitlement.ts',deps));

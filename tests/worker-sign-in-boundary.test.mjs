@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
 import { Miniflare } from "miniflare";
-import { getCustomerContext, isHttpLoopback, ownerIdentityAllowed, withCustomerContext } from "../lib/server/customer-context.ts";
+import { getCustomerContext, ownerIdentityAllowed, withCustomerContext } from "../lib/server/customer-context.ts";
 
 test("ingress removes every identity header and preserves the request body", async () => {
   const { stripIdentityHeaders } = await load("worker/index.ts");
@@ -28,25 +28,23 @@ test("owner access requires a context or an explicit http loopback request", () 
   assert.equal(ownerIdentityAllowed("owner@example.invalid", "", new Request("http://127.0.0.1")), true);
 });
 
-test("identity headers are available only to context-free HTTP loopback callers", async () => {
-  const helpers = await load("lib/server/request.ts", { getCustomerContext, isHttpLoopback });
-  const { getCustomerUser } = await load("app/customer-auth.ts", { getCustomerContext, ...helpers });
+test("only the sign-in context supplies customer identity, including on loopback", async () => {
+  const helpers = await load("lib/server/request.ts", { getCustomerContext });
+  const { getCustomerUser } = await load("app/customer-auth.ts", { getCustomerContext });
   const headers = { host: "localhost", "x-forwarded-host": "localhost", "x-forwarded-proto": "http",
     "oai-authenticated-user-email": "owner@example.invalid", "oai-authenticated-user-id": "fixture_owner" };
-  for (const url of ["https://example.invalid", "https://localhost", "http://localhost.example"]) {
+  for (const url of ["https://example.invalid", "http://localhost:3000", "https://localhost"]) {
     const request = new Request(url, {headers});
     assert.equal(helpers.actorEmail(request), "");
     assert.equal(helpers.actorUserId(request), "");
-    assert.equal(await getCustomerUser(request), null);
+    assert.equal(await getCustomerUser(), null);
+    const user = { email: "member@example.invalid", accountUserId: "fixture_member" };
+    await withCustomerContext({user}, async () => {
+      assert.equal(helpers.actorEmail(request), user.email);
+      assert.equal(helpers.actorUserId(request), user.accountUserId);
+      assert.equal(await getCustomerUser(), user);
+    });
   }
-  const local = new Request("http://localhost:3000", {headers});
-  assert.equal(helpers.actorEmail(local), "owner@example.invalid");
-  assert.equal((await getCustomerUser(local)).accountUserId, "fixture_owner");
-  await withCustomerContext({user: null}, async () => {
-    assert.equal(helpers.actorEmail(local), "");
-    assert.equal(helpers.actorUserId(local), "");
-    assert.equal(await getCustomerUser(local), null);
-  });
 });
 
 test("the built Worker ignores client identity on every API and page", { timeout: 180000 }, async t => {
