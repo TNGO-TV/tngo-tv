@@ -8,6 +8,10 @@ test("the built browser bundle contains no server-only async-hooks dependency", 
   assert.ok(scripts.length > 0, "Run the production build before checking browser dependencies.");
   for (const file of scripts) {
     const code = await readFile(new URL(file, root), "utf8");
-    assert.doesNotMatch(code, /node:async_hooks|\bAsyncLocalStorage\b/, `${file} would load server-only context code in the browser`);
+    assert.doesNotMatch(
+      code,
+      /node:async_hooks|\bAsyncLocalStorage\b/,
+      `${file} would load server-only context code in the browser`,
+    );
   }
 });

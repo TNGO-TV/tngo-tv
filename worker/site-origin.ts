@@ -24,4 +24,3 @@ export function serviceEntryRedirect(request: Request): Response | null {
     headers: { location: url.toString(), "cache-control": "no-store" },
   });
 }
-

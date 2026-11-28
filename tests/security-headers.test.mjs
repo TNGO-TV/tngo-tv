@@ -39,15 +39,17 @@ test("public pages get the security headers and keep stricter policies", () => {
   assert.match(csp, /font-src 'self'/);
   assert.doesNotMatch(csp, /unsafe-eval/);
   for (const host of requiredHosts) assert.ok(csp.includes(host), host);
-  const directives = new Map(csp.split('; ').map(value => {
-    const [name, ...sources] = value.split(' ');
-    return [name, sources];
-  }));
-  assert.ok(directives.get('script-src').includes('https://us-assets.i.posthog.com'));
-  assert.ok(directives.get('script-src').includes('https://static.cloudflareinsights.com'));
-  assert.ok(directives.get('connect-src').includes('https://us-assets.i.posthog.com'));
-  assert.deepEqual(directives.get('default-src'), ["'self'"]);
-  assert.ok(!directives.get('script-src').includes('https://*.posthog.com'));
+  const directives = new Map(
+    csp.split("; ").map((value) => {
+      const [name, ...sources] = value.split(" ");
+      return [name, sources];
+    }),
+  );
+  assert.ok(directives.get("script-src").includes("https://us-assets.i.posthog.com"));
+  assert.ok(directives.get("script-src").includes("https://static.cloudflareinsights.com"));
+  assert.ok(directives.get("connect-src").includes("https://us-assets.i.posthog.com"));
+  assert.deepEqual(directives.get("default-src"), ["'self'"]);
+  assert.ok(!directives.get("script-src").includes("https://*.posthog.com"));
 
   const locked = new Headers({
     "content-security-policy": "default-src 'none'; sandbox",
@@ -62,12 +64,21 @@ test("public pages get the security headers and keep stricter policies", () => {
 });
 
 test("HSTS is only added on the public HTTPS sites", () => {
-  for (const url of ["https://tngo.tv/", "https://www.tngo.tv/", "https://tngo.tv/news", "https://www.tngo.tv/"]) {
+  for (const url of [
+    "https://tngo.tv/",
+    "https://www.tngo.tv/",
+    "https://tngo.tv/news",
+    "https://www.tngo.tv/",
+  ]) {
     const headers = new Headers();
     applySecurityHeaders(headers, new Request(url));
     assert.equal(headers.get("strict-transport-security"), "max-age=31536000", url);
   }
-  for (const url of ["http://tngo.tv/", "http://127.0.0.1:5173/", "https://preview.example.workers.dev/"]) {
+  for (const url of [
+    "http://tngo.tv/",
+    "http://127.0.0.1:5173/",
+    "https://preview.example.workers.dev/",
+  ]) {
     const headers = new Headers();
     applySecurityHeaders(headers, new Request(url));
     assert.equal(headers.get("strict-transport-security"), null, url);
@@ -76,6 +87,9 @@ test("HSTS is only added on the public HTTPS sites", () => {
 
 test("the worker applies the headers without dropping the news robots rule", () => {
   assert.match(worker, /applySecurityHeaders\(headers, request\)/);
-  assert.match(worker, /if \(!isIndexableNewsPath\(url\.hostname, url\.pathname\)\) headers\.set\("x-robots-tag", "noindex, nofollow, noarchive, noimageindex"\)/);
+  assert.match(
+    worker,
+    /if \(!isIndexableNewsPath\(url\.hostname, url\.pathname\)\) headers\.set\("x-robots-tag", "noindex, nofollow, noarchive, noimageindex"\)/,
+  );
   assert.doesNotMatch(worker, /sk_live_|pk_live_|MUX_SIGNING_PRIVATE_KEY\s*=\s*["'][^"']+/);
 });
