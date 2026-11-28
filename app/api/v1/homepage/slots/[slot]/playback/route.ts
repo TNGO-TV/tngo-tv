@@ -1,9 +1,14 @@
+import { PAYWALL_ENFORCED } from "../../../../../../../lib/domain/access";
+import { getAccess } from "../../../../../../../lib/server/access";
 import { publishedHomePlayback } from "../../../../../../../lib/server/home-editorial";
 
-export async function GET(_request: Request, context: { params: Promise<{ slot: string }> }) {
-  const { slot } = await context.params;
+export async function GET(request: Request, context: { params: Promise<{ slot: string }> }) {
   const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
   try {
+    if (PAYWALL_ENFORCED && (await getAccess(request)).level === "visitor") {
+      return Response.json({ error: "MEMBERSHIP_REQUIRED" }, { status: 403, headers });
+    }
+    const { slot } = await context.params;
     const manifestUrl = await publishedHomePlayback(slot);
     if (!manifestUrl) return Response.json({ error: "FILM_UNAVAILABLE" }, { status: 404, headers });
     return Response.json({ kind: "stream_hls", manifestUrl }, { headers });

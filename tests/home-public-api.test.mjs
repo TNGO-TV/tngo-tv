@@ -191,8 +191,17 @@ test("homepage film slots expose only a signed endpoint and recheck publication 
       muxPlaybackConfigured: () => true,
       muxSigningKey: () => ({ keyId: "homepageKey123", privateKeyPkcs8Base64: encoded }),
     });
-    const route = await load("app/api/v1/homepage/slots/[slot]/playback/route.ts", service);
+    let level = "visitor";
+    const route = await load("app/api/v1/homepage/slots/[slot]/playback/route.ts", {
+      ...service,
+      PAYWALL_ENFORCED: true,
+      getAccess: async () => ({ level }),
+    });
     const play = () => route.GET(request(endpoint), { params: Promise.resolve({ slot: "hero" }) });
+    const denied = await play();
+    assert.equal(denied.status, 403);
+    assert.deepEqual(await denied.json(), { error: "MEMBERSHIP_REQUIRED" });
+    level = "member_unverified";
     const response = await play();
     assert.equal(response.status, 200);
     assert.match(response.headers.get("cache-control"), /no-store/);
