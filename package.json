@@ -26,40 +26,49 @@
     "drizzle-orm": "0.45.2",
     "h5p-standalone": "3.8.2",
     "hls.js": "1.7.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "pdfjs-dist": "6.4.299",
     "posthog-js": "^1.438.9",
     "qrcode": "^1.5.4",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tus-js-client": "4.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
-    "@cloudflare/workers-types": "^4.20260702.1",
+    "@cloudflare/vite-plugin": "1.70.2",
+    "@cloudflare/workers-types": "5.20261128.1",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/qrcode": "^1.5.5",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
+    "@vitejs/plugin-rsc": "0.5.39",
     "buffer-crc32": "1.0.0",
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.4.6",
+    "miniflare": "4.20260730.0",
     "pixelmatch": "7.1.0",
     "playwright": "1.56.1",
     "pngjs": "7.0.0",
     "postcss": "8.5.23",
     "prettier": "3.10.1",
-    "react-server-dom-webpack": "19.2.6",
+    "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vinext": "0.0.50",
-    "vite": "8.0.13",
-    "wrangler": "4.92.0"
+    "vite": "8.4.0",
+    "wrangler": "4.169.0"
   },
   "type": "module",
-  "displayName": "TNGO TV"
+  "displayName": "TNGO TV",
+  "overrides": {
+    "jsonpath": {
+      "underscore": "1.13.8"
+    },
+    "@lumieducation/h5p-server": {
+      "image-size": "2.2.0"
+    }
+  }
 }
