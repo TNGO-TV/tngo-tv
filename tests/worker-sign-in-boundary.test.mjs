@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
-import { Miniflare } from "miniflare";
+import { createWorker, textBindings, workerOptions } from "./support/miniflare.mjs";
 import {
   getCustomerContext,
   ownerIdentityAllowed,
@@ -149,35 +149,43 @@ test(
     t.after(() => rm(state, { recursive: true, force: true }));
     const config = JSON.parse(await readFile("dist/server/wrangler.json", "utf8"));
     const files = await readdir("dist/server", { recursive: true });
-    const modules = await Promise.all(
-      [config.main, ...files.filter((file) => file.endsWith(".js") && file !== config.main)].map(
-        async (file) => ({
-          type: "ESModule",
-          path: file,
-          contents: await readFile(join("dist/server", file), "utf8"),
-        }),
+    const modules = Object.fromEntries(
+      await Promise.all(
+        [config.main, ...files.filter((file) => file.endsWith(".js") && file !== config.main)].map(
+          async (file) => [
+            file,
+            { type: "esm", contents: await readFile(join("dist/server", file), "utf8") },
+          ],
+        ),
       ),
     );
     const email = "owner@example.invalid";
-    const options = {
-      modules,
+    const bindings = {
+      TNGO_BOOTSTRAP_OWNER_EMAIL: email,
+      TNGO_CLERK_OWNER_USER_ID: "user_fixtureOwner",
+      TNGO_CLERK_ENABLED: "false",
+      CLERK_PUBLISHABLE_KEY:
+        "pk_test_" + Buffer.from("fixture.example.invalid$").toString("base64"),
+      CLERK_SECRET_KEY: "sk_test_fixture",
+    };
+    const fixtureConfig = (values) => ({
       compatibilityDate: config.compatibility_date,
       compatibilityFlags: config.compatibility_flags,
-      d1Databases: ["DB"],
-      r2Buckets: ["BUCKET"],
-      d1Persist: state,
+      manifest: { mainModule: config.main, modules },
+      env: {
+        DB: { type: "d1", id: "DB" },
+        BUCKET: { type: "r2", name: "BUCKET" },
+        ...textBindings(values),
+      },
+    });
+    const options = {
+      resourcePersistencePath: state,
       cf: false,
-      outboundService: () => new Response(null, { status: 503 }),
-      bindings: {
-        TNGO_BOOTSTRAP_OWNER_EMAIL: email,
-        TNGO_CLERK_OWNER_USER_ID: "user_fixtureOwner",
-        TNGO_CLERK_ENABLED: "false",
-        CLERK_PUBLISHABLE_KEY:
-          "pk_test_" + Buffer.from("fixture.example.invalid$").toString("base64"),
-        CLERK_SECRET_KEY: "sk_test_fixture",
+      dev: {
+        outboundService: { type: "fetcher", handler: () => new Response(null, { status: 503 }) },
       },
     };
-    const runtime = new Miniflare(options);
+    const runtime = createWorker(fixtureConfig(bindings), options);
     t.after(() => runtime.dispose());
     const binding = await runtime.getD1Database("DB");
     await binding.prepare("SELECT 1").first();
@@ -231,10 +239,9 @@ test(
     assert.equal(await status("/legal", "GET", { cookie: "__session=expired" }), 200);
     assert.equal(await status("/legal", "POST", {}), 503);
 
-    await runtime.setOptions({
-      ...options,
-      bindings: { ...options.bindings, TNGO_CLERK_ENABLED: "true" },
-    });
+    await runtime.setOptions(
+      workerOptions(fixtureConfig({ ...bindings, TNGO_CLERK_ENABLED: "true" }), options),
+    );
     for (const headers of [{}, identity]) {
       assert.equal(await status("/api/v1/watch/progress", "GET", headers), 401);
       assert.equal(await status("/api/studio/overview", "GET", headers), 401);
@@ -271,10 +278,12 @@ test(
         assert.equal(await status(path, method, identity), anonymous, method + " " + path);
       }
     }
-    await runtime.setOptions({
-      ...options,
-      bindings: { ...options.bindings, TNGO_CLERK_ENABLED: "true", CLERK_SECRET_KEY: "" },
-    });
+    await runtime.setOptions(
+      workerOptions(
+        fixtureConfig({ ...bindings, TNGO_CLERK_ENABLED: "true", CLERK_SECRET_KEY: "" }),
+        options,
+      ),
+    );
     assert.equal(await status("/api/studio/overview", "GET", identity), 503);
   },
 );

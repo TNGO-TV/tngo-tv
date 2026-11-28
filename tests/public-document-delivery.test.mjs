@@ -87,7 +87,7 @@ test("public HTML selects a supported encoding for the visitor and preserves exi
 
 test("the Workers HTTP response sends decodable compressed HTML with no-transform", async (t) => {
   const { build } = await import("esbuild");
-  const { Miniflare } = await import("miniflare");
+  const { createWorker, scriptManifest } = await import("./support/miniflare.mjs");
   const { get } = await import("node:http");
   const { gunzipSync, brotliDecompressSync } = await import("node:zlib");
   const html = "<main>" + "Public film listing. ".repeat(750) + "</main>";
@@ -107,13 +107,10 @@ test("the Workers HTTP response sends decodable compressed HTML with no-transfor
     format: "esm",
     write: false,
   });
-  const runtime = new Miniflare({
-    modules: true,
-    compatibilityDate: "2026-05-22",
-    script: bundle.outputFiles[0].text,
-    cf: false,
-    unsafeDirectSockets: [{ host: "127.0.0.1", port: 0 }],
-  });
+  const runtime = createWorker(
+    { manifest: scriptManifest(bundle.outputFiles[0].text), compatibilityDate: "2026-05-22" },
+    { cf: false, dev: { unsafeDirectSockets: [{ host: "127.0.0.1", port: 0 }] } },
+  );
   t.after(() => runtime.dispose());
   const url = new URL("/brands", await runtime.unsafeGetDirectURL());
   for (const [encoding, decode] of [

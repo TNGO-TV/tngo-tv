@@ -3,7 +3,7 @@ import test from "node:test";
 import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
-import { Miniflare } from "miniflare";
+import { createWorker, scriptManifest } from "./support/miniflare.mjs";
 import InstalledModule from "@lumieducation/h5p-server/build/src/InstalledLibrary.js";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 
@@ -56,10 +56,11 @@ const release = {
   },
 };
 async function fixture(t) {
-  const runtime = new Miniflare({
-    modules: true,
-    script: 'export default { fetch() { return new Response("library asset fixture"); } };',
-    r2Buckets: ["BUCKET"],
+  const runtime = createWorker({
+    manifest: scriptManifest(
+      'export default { fetch() { return new Response("library asset fixture"); } };',
+    ),
+    env: { BUCKET: { type: "r2", name: "BUCKET" } },
   });
   t.after(() => runtime.dispose());
   const bucket = await runtime.getR2Bucket("BUCKET"),
@@ -192,12 +193,11 @@ test("library and temporary adapters execute in workerd with real R2 bindings an
     target: "es2022",
     external: ["node:*"],
   });
-  const runtime = new Miniflare({
-    modules: true,
-    script: result.outputFiles[0].text,
-    r2Buckets: ["BUCKET"],
+  const runtime = createWorker({
+    manifest: scriptManifest(result.outputFiles[0].text),
     compatibilityDate: "2026-05-22",
     compatibilityFlags: ["nodejs_compat"],
+    env: { BUCKET: { type: "r2", name: "BUCKET" } },
   });
   t.after(() => runtime.dispose());
   const bucket = await runtime.getR2Bucket("BUCKET");

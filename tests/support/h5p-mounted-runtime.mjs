@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { builtinModules } from "node:module";
 import { build } from "esbuild";
-import { Miniflare } from "miniflare";
+import { createWorker, scriptManifest } from "./miniflare.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import yauzl from "yauzl-promise";
@@ -88,16 +88,15 @@ export async function mountedH5pRuntime(t) {
       },
     ],
   });
-  const runtime = new Miniflare({
-    modules: true,
-    script: output.outputFiles[0].text,
-    d1Databases: ["DB"],
-    r2Buckets: ["BUCKET"],
-    d1Persist: join(state, "d1"),
-    r2Persist: join(state, "r2"),
-    compatibilityDate: "2026-05-22",
-    compatibilityFlags: ["nodejs_compat"],
-  });
+  const runtime = createWorker(
+    {
+      manifest: scriptManifest(output.outputFiles[0].text),
+      compatibilityDate: "2026-05-22",
+      compatibilityFlags: ["nodejs_compat"],
+      env: { DB: { type: "d1", id: "DB" }, BUCKET: { type: "r2", name: "BUCKET" } },
+    },
+    { resourcePersistencePath: state },
+  );
   t.after(() => runtime.dispose());
   const db = await runtime.getD1Database("DB");
   await db.prepare("CREATE TABLE local_h5p_acceptance_identity(id INTEGER)").run();

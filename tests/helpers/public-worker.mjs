@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
-import { Miniflare } from "miniflare";
+import { createWorker } from "../support/miniflare.mjs";
 
 // Mount the production bundle with its static assets and a disposable migrated D1.
 export async function publicWorker(t) {
@@ -10,32 +10,33 @@ export async function publicWorker(t) {
   const dir = resolve("dist/server");
   const config = JSON.parse(await readFile(join(dir, "wrangler.json"), "utf8"));
   const files = await readdir(dir, { recursive: true });
-  const modules = await Promise.all(
-    [config.main, ...files.filter((f) => f !== config.main && f.endsWith(".js"))].map(
-      async (file) => ({
-        type: "ESModule",
-        path: join(dir, file),
-        contents: await readFile(join(dir, file), "utf8"),
-      }),
+  const modules = Object.fromEntries(
+    await Promise.all(
+      [config.main, ...files.filter((file) => file !== config.main && file.endsWith(".js"))].map(
+        async (file) => [file, { type: "esm", contents: await readFile(join(dir, file), "utf8") }],
+      ),
     ),
   );
-  const runtime = new Miniflare({
-    modulesRoot: dir,
-    modules,
-    compatibilityDate: config.compatibility_date,
-    compatibilityFlags: config.compatibility_flags,
-    cf: false,
-    d1Databases: ["DB"],
-    d1Persist: state,
-    r2Buckets: ["BUCKET"],
-    outboundService: () => new Response(null, { status: 503 }),
-    assets: {
-      directory: resolve("dist/client"),
-      binding: "ASSETS",
-      routerConfig: { has_user_worker: true },
-      assetConfig: { compatibility_date: config.compatibility_date },
+  const runtime = createWorker(
+    {
+      manifest: { mainModule: config.main, modulesRoot: dir, modules },
+      compatibilityDate: config.compatibility_date,
+      compatibilityFlags: config.compatibility_flags,
+      env: {
+        DB: { type: "d1", id: "DB" },
+        BUCKET: { type: "r2", name: "BUCKET" },
+        ASSETS: { type: "assets" },
+      },
+      assets: { directory: resolve("dist/client"), hasUserWorker: true },
     },
-  });
+    {
+      cf: false,
+      resourcePersistencePath: state,
+      dev: {
+        outboundService: { type: "fetcher", handler: () => new Response(null, { status: 503 }) },
+      },
+    },
+  );
   t.after(async () => {
     try {
       await runtime.dispose();
