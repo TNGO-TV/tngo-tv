@@ -1,3 +1,4 @@
+import { fixtureLoggerPlugin } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -75,6 +76,7 @@ test(
         js: 'import {createRequire} from "node:module"; const require=createRequire("file:///h5p.js");',
       },
       plugins: [
+        fixtureLoggerPlugin,
         {
           name: "actual-h5p-worker-test",
           setup(bundle) {

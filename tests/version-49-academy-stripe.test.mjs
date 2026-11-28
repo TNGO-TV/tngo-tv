@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHmac } from "node:crypto";
@@ -35,7 +36,7 @@ const testableStripeHelper = stripeHelperSource
     'import { applyStripeAdaptivePricing } from "./commerce-currency";',
     'const applyStripeAdaptivePricing = (body) => { body.set("adaptive_pricing[enabled]", "false"); return body; };',
   );
-const compiledStripeHelper = ts.transpileModule(testableStripeHelper, {
+const compiledStripeHelper = transpileFixture(testableStripeHelper, {
   compilerOptions: {
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ES2022,

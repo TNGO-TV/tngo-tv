@@ -1,3 +1,4 @@
+import { fixtureLoggerPlugin } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
@@ -31,6 +32,7 @@ test("billing scope access matrix uses the signed-in account, role and origin", 
     format: "esm",
     platform: "node",
     plugins: [
+      fixtureLoggerPlugin,
       {
         name: "bindings",
         setup(b) {

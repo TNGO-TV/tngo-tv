@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -113,7 +114,7 @@ async function loadRoute(name, dependencies) {
   const key = `__tngoRouteDeps_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = dependencies;
   const injected = `const { env = {}, queueBroadcastCaptureStart, stopQueuedBroadcastCapture, getD1, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, listStreamLiveInputs, listStreamLiveOutputs, deleteStreamLiveOutput, setStreamLiveOutputEnabled } = globalThis[${JSON.stringify(key)}];\n`;
-  const code = ts.transpileModule(injected + source, {
+  const code = transpileFixture(injected + source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   return import(
@@ -136,7 +137,7 @@ async function loadRealChannelAudit(database) {
     requestId: (request) => request.headers.get("x-request-id") ?? "test-request-id",
   };
   const injected = `const { getD1, sha256Hex, apiError, actorEmail, actorUserId, requireSameOrigin, requestId, ownerIdentityAllowed } = globalThis[${JSON.stringify(key)}];\n`;
-  const code = ts.transpileModule(injected + source, {
+  const code = transpileFixture(injected + source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const loaded = await import(
@@ -150,7 +151,7 @@ async function socialRouteDependencies(db) {
     new URL("../lib/domain/broadcast-control.ts", import.meta.url),
     "utf8",
   );
-  const code = ts.transpileModule(source, {
+  const code = transpileFixture(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const domain = await import(
@@ -508,7 +509,7 @@ for (const captureEnabled of [false, true])
           new URL("../lib/domain/broadcast-control.ts", import.meta.url),
           "utf8",
         );
-        const code = ts.transpileModule(source, {
+        const code = transpileFixture(source, {
           compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
         }).outputText;
         return import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);

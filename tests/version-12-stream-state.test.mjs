@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { DatabaseSync } from "node:sqlite";
@@ -32,7 +33,7 @@ assert.notEqual(
   "the runtime harness must replace only the Worker import",
 );
 
-const compiledStreamState = ts.transpileModule(runnableStreamState, {
+const compiledStreamState = transpileFixture(runnableStreamState, {
   compilerOptions: {
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ES2022,

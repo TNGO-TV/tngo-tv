@@ -1,3 +1,4 @@
+import { logError, logEvent } from "./support/log-stub.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -38,6 +39,8 @@ test("Social requests the private profile only after Clerk has a signed-in user"
     const calls = [];
     const exports = {};
     const dependencies = {
+      logError,
+      logEvent,
       React,
       useCustomerSessionEnabled: () => enabled,
       useAuth: () => ({ isLoaded: loaded, userId: id }),

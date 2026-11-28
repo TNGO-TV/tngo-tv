@@ -1,3 +1,4 @@
+import { fixtureRequire } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -14,7 +15,10 @@ async function loadComponent(file, imports, globals = {}) {
   const compiled = { exports: {} };
   compileFunction(code, ["module", "require", ...Object.keys(globals)])(
     compiled,
-    (name) => imports[name] ?? require(name),
+    fixtureRequire(
+      (name) => imports[name] ?? require(name),
+      new URL("../app/watch/" + file, import.meta.url).pathname,
+    ),
     ...Object.values(globals),
   );
   return compiled.exports;

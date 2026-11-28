@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -16,7 +17,7 @@ async function load(file, deps = {}) {
     return await import(
       "data:text/javascript;base64," +
         Buffer.from(
-          ts.transpileModule(
+          transpileFixture(
             `const {${Object.keys(deps).join(",")}}=globalThis['${key}'];\n${body}`,
             { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } },
           ).outputText,

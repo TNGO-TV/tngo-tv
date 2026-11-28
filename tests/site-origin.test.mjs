@@ -1,9 +1,10 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
 const source = await readFile(new URL("../worker/site-origin.ts", import.meta.url), "utf8");
-const code = ts.transpileModule(source, {
+const code = transpileFixture(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const { serviceEntryRedirect } = await import(

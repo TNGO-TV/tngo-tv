@@ -1,3 +1,4 @@
+import { transpileFixture } from "../support/fixture-logger.mjs";
 import { getCustomerContext } from "./customer-context.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readFile, readdir } from "node:fs/promises";
@@ -11,7 +12,7 @@ export async function load(relative, dependencies = {}) {
     .join("\n");
   const key = "__studios_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = dependencies;
-  const js = ts.transpileModule(
+  const js = transpileFixture(
     `const {${Object.keys(dependencies).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,
     {
       fileName: relative,

@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -13,7 +14,7 @@ async function load(file, deps = {}) {
     .join("\n");
   const key = `__aa2_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = deps;
-  const code = ts.transpileModule(
+  const code = transpileFixture(
     `const {${Object.keys(deps).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,
     { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } },
   ).outputText;

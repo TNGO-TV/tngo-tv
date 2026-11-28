@@ -1,3 +1,4 @@
+import { fixtureLoggerPlugin } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -11,6 +12,7 @@ const helper = await build({
   format: "esm",
   write: false,
   plugins: [
+    fixtureLoggerPlugin,
     {
       name: "watch-fixture",
       setup(b) {

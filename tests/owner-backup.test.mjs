@@ -1,9 +1,11 @@
+import { fixtureLoggerPlugin } from "./support/fixture-logger.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { build } from "esbuild";
 const output = await build({
+  plugins: [fixtureLoggerPlugin],
   entryPoints: ["worker/owner-backup.ts"],
   bundle: true,
   format: "esm",

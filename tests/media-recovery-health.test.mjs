@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -46,7 +47,7 @@ test("intake reports the provider receipt rather than inferring readiness from a
     new URL("../lib/client/media-processing-message.ts", import.meta.url),
     "utf8",
   );
-  const js = ts.transpileModule(source, {
+  const js = transpileFixture(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
   const { mediaProcessingMessage } = await import(

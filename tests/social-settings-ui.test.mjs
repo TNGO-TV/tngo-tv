@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -48,7 +49,7 @@ async function settingsHarness() {
   };
   const key = "__settings_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = deps;
-  const output = ts.transpileModule(
+  const output = transpileFixture(
     `const {${Object.keys(deps).join(",")}}=globalThis[${JSON.stringify(key)}];\nexport ${component.getText(ast)}`,
     {
       fileName: filename,

@@ -1,3 +1,4 @@
+import { fixtureLoggerPlugin } from "./support/fixture-logger.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
@@ -41,6 +42,7 @@ test("actual signed shared webhook dispatches shop payments, rejects live/invali
     outfile,
     logLevel: "silent",
     plugins: [
+      fixtureLoggerPlugin,
       {
         name: "private-fixture-bindings",
         setup(builder) {

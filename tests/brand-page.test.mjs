@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -16,7 +17,7 @@ async function load(file, deps = {}) {
     .join("\n");
   const key = "__brand_page_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = { React, ...deps };
-  const js = ts.transpileModule(
+  const js = transpileFixture(
     `const {${Object.keys(globalThis[key]).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,
     {
       fileName: file,

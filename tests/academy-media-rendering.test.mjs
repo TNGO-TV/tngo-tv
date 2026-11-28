@@ -1,3 +1,4 @@
+import { fixtureRequire } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -48,7 +49,11 @@ function load(relative) {
       esModuleInterop: true,
     },
   }).outputText;
-  new Function("require", "module", "exports", code)(require, loadedModule, loadedModule.exports);
+  new Function("require", "module", "exports", code)(
+    fixtureRequire(require, filename),
+    loadedModule,
+    loadedModule.exports,
+  );
   return loadedModule.exports;
 }
 const media = load("app/academy/_ui/media.tsx");
