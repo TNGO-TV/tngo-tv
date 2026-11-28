@@ -107,8 +107,8 @@ try {
   for (const name of await storage.getInstalledLibraryNames())
     for (const file of await storage.listFiles(name)) {
       // Every byte, not just preloaded entrypoints, is checked against its hash.
-      for await (const _ of await storage.getFileStream(name, file)) {
-        /* drain verified asset */
+      for await (const chunk of await storage.getFileStream(name, file)) {
+        assert.ok(chunk instanceof Uint8Array, "Expected streamed asset bytes");
       }
     }
   const principal = {
