@@ -449,10 +449,10 @@ export async function POST(request: Request) {
             preview_path = excluded.preview_path,
             source_kind = excluded.source_kind,
             updated_at = excluded.updated_at
-          WHERE official_channel_media_playback.source_kind IN ('none', 'owner_only_site_asset') OR official_channel_media_playback.source_kind = ?
+          WHERE official_channel_media_playback.source_kind IN ('none', 'owner_only_site_asset')
         `,
         )
-        .bind(item.id, now, now, "public_site_asset");
+        .bind(item.id, now, now);
     });
 
   for (let index = 0; index < playbackStatements.length; index += 40) {

@@ -4,14 +4,11 @@ import { apiError, requestId } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { getMediaBucket } from "../../../../lib/server/storage";
 
-import { getCustomerContext } from "../../../../lib/server/customer-context";
 import master from "../../../../lib/server/studio-playback-master.json";
 const TEST_STORAGE_KEY = "tngo/private-checks/owner/playback-v2.mp4";
 const assetId = "asset_owner_playback_check";
 
 export async function POST(request: Request) {
-  if (!getCustomerContext()?.user)
-    return apiError("AUTHENTICATION_REQUIRED", "Sign in required.", 401);
   const auth = await requireStudioOwner(request, { sameOrigin: true });
   if (auth.response) return auth.response;
 
@@ -21,7 +18,8 @@ export async function POST(request: Request) {
   const sha256 = await sha256Hex(bytes.buffer);
   const now = new Date().toISOString();
 
-  await getMediaBucket().put(TEST_STORAGE_KEY, bytes, {
+  const bucket = getMediaBucket();
+  await bucket.put(TEST_STORAGE_KEY, bytes, {
     httpMetadata: {
       contentType: "video/mp4",
       cacheControl: "private, no-store",
@@ -32,6 +30,8 @@ export async function POST(request: Request) {
       sha256,
     },
   });
+
+  await bucket.delete("tngo/system-tests/v1/tngo-system-test.mp4");
 
   await db.batch([
     db
@@ -76,8 +76,6 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  if (!getCustomerContext()?.user)
-    return apiError("AUTHENTICATION_REQUIRED", "Sign in required.", 401);
   const auth = await requireStudioOwner(request);
   if (auth.response) return auth.response;
   const object = await getMediaBucket().get(TEST_STORAGE_KEY);
