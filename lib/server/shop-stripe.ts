@@ -114,6 +114,7 @@ export async function startShopCheckout(
   const sessionId = providerId(session.id, "cs_test");
   if (
     !sessionId ||
+    (order.stripe_session_id !== null && sessionId !== order.stripe_session_id) ||
     session.client_reference_id !== order.id ||
     metadata(session).shop_order_id !== order.id ||
     metadata(session).shop_account_user_id !== account ||
