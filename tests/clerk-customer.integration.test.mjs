@@ -447,6 +447,59 @@ test("only an explicitly configured verified Clerk subject can use owner members
   );
 });
 
+test("each configured owner needs their own active owner membership", async (t) => {
+  const { studiosFixture, insert } = await import("./helpers/studios-fixture.mjs");
+  const fixture = await studiosFixture();
+  t.after(() => fixture.close());
+  const helpers = await load("lib/server/request.ts", { ...context, getD1: () => fixture.db });
+  const studio = await load("lib/server/studio.ts", {
+    ...context,
+    ...helpers,
+    getD1: () => fixture.db,
+  });
+  const settings = { ...env, TNGO_CLERK_OWNER_USER_ID: "user_first, user_second,,user_first" };
+  for (const [id, email] of [
+    ["user_first", fixture.auth.actor],
+    ["user_second", "second@example.test"],
+    ["user_firstExtra", fixture.auth.actor],
+  ]) {
+    const handler = await mockHandler(
+      {
+        toAuth: () => ({
+          userId: id,
+          sessionStatus: "active",
+          sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" },
+        }),
+      },
+      { ...profile, id, emailAddresses: [{ ...profile.emailAddresses[0], emailAddress: email }] },
+    );
+    const req = request("/api/studio/overview", { cookie: "__session=fixture" });
+    const status = async () =>
+      (
+        await handler.handleCustomerAuthentication(
+          req,
+          settings,
+          async () => (await studio.requireStudioOwner(req)).response ?? new Response(null),
+        )
+      ).status;
+    if (id === "user_second") {
+      assert.equal(await status(), 403);
+      insert(fixture.raw, "organization_memberships", {
+        id: "second-owner",
+        organization_id: fixture.auth.organizationId,
+        user_email: email,
+        role: "platform_owner",
+        status: "active",
+      });
+      assert.equal(await status(), 200);
+      fixture.raw
+        .prepare("UPDATE organization_memberships SET status=? WHERE id=?")
+        .run("revoked", "second-owner");
+    }
+    assert.equal(await status(), id === "user_first" ? 200 : 403);
+  }
+});
+
 test("workspace roles enforce exact identities, channel scope and revocation using actual SQL", async () => {
   const { DatabaseSync } = await import("node:sqlite");
   const { readdir } = await import("node:fs/promises");

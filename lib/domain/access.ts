@@ -229,6 +229,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/originals/[originalId]": "studio",
   "/api/studio/originals/[originalId]/parts/[partNumber]": "studio",
   "/api/studio/overview": "studio",
+  "/api/studio/owners": "studio",
   "/api/studio/partner-assets": "studio",
   "/api/studio/partner-assets/[assetId]": "studio",
   "/api/studio/partner-messages": "studio",
