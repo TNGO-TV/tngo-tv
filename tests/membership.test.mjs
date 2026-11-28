@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { resolve, dirname } from "node:path";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { d1Fixture } from "./support/academy-d1-fixture.mjs";
 
-async function fixture(t) {
+async function fixture(t, { priceConfigured = false } = {}) {
   const f = await d1Fixture(t);
   f.db.withSession = () => f.db;
   const key = crypto.randomUUID();
@@ -32,6 +33,18 @@ async function fixture(t) {
       {
         name: "bindings",
         setup(builder) {
+          if (priceConfigured) {
+            builder.onLoad({ filter: /[\/]membership\.ts$/ }, async ({ path }) => {
+              const source = await readFile(path, "utf8");
+              return {
+                loader: "ts",
+                contents: source.replace(
+                  "MEMBERSHIP_PRICE_PENDING = true",
+                  "MEMBERSHIP_PRICE_PENDING = false",
+                ),
+              };
+            });
+          }
           builder.onResolve({ filter: /^cloudflare:workers$/ }, () => ({
             path: "env",
             namespace: "bindings",
@@ -144,14 +157,14 @@ async function fixture(t) {
   return { ...f, api, account, sub, event, deliver, checkout, fetch, verify, end };
 }
 
-test("membership requires a signed payment and current verification; replay leaves the same receipt and version", async (t) => {
+test("signed payment activates unverified membership and replay preserves the receipt and version", async (t) => {
   const f = await fixture(t);
   const status = () => f.api.getMembership(f.account);
   assert.equal((await f.deliver(f.event, false)).status, 401);
   assert.equal(f.fetch.mock.callCount(), 0);
   assert.equal((await status()).active, false);
   assert.equal((await f.deliver()).status, 200);
-  assert.equal((await status()).active, false);
+  assert.equal((await status()).active, true);
   f.verify();
   assert.deepEqual(await status(), {
     active: true,
@@ -163,6 +176,8 @@ test("membership requires a signed payment and current verification; replay leav
   assert.equal(f.raw.prepare("SELECT count(*) AS n FROM membership_events").get().n, 1);
   assert.equal(f.fetch.mock.callCount(), 1);
   f.raw.exec("UPDATE community_verifications SET status='revoked'");
+  assert.equal((await status()).active, true);
+  f.raw.exec("UPDATE memberships SET current_period_end='2000-01-01T00:00:00.000Z'");
   assert.equal((await status()).active, false);
 });
 
@@ -183,4 +198,25 @@ test("checkout enforces account and origin and refuses pending pricing even if t
   assert.equal(f.fetch.mock.callCount(), 0);
   for (const table of ["memberships", "membership_events"])
     assert.equal(f.raw.prepare("SELECT count(*) AS n FROM " + table).get().n, 0);
+});
+
+test("a signed-in unverified account can start Checkout once the owner configures pricing", async (t) => {
+  const f = await fixture(t, { priceConfigured: true });
+  const checkoutUrl = "https://checkout.stripe.com/c/pay/cs_test_fixture";
+  f.fetch.mock.mockImplementation(async (url, init) => {
+    const target = new URL(url);
+    if (target.pathname === "/v1/prices") {
+      assert.equal(target.searchParams.get("lookup_keys[]"), "tngo_membership");
+      return Response.json({ data: [f.sub.items.data[0].price], has_more: false });
+    }
+    assert.equal(target.pathname, "/v1/checkout/sessions");
+    assert.equal(init.body.get("line_items[0][price]"), f.sub.items.data[0].price.id);
+    assert.equal(init.body.get("client_reference_id"), f.account);
+    return Response.json({ id: "cs_test_fixture", livemode: false, url: checkoutUrl });
+  });
+  const response = await f.checkout({});
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { url: checkoutUrl });
+  assert.equal(f.fetch.mock.callCount(), 2);
+  assert.equal((await f.api.getMembership(f.account)).active, false);
 });

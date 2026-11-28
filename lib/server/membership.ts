@@ -1,5 +1,4 @@
 import { getD1 } from "../../db";
-import { getCommunityVerification } from "./community-verification";
 import {
   accountSiteOrigin,
   isStripeCheckoutUrl,
@@ -43,27 +42,17 @@ export async function getMembership(
     .withSession("first-primary")
     .prepare(
       `
-    SELECT m.status, m.current_period_end AS periodEnd, m.cancel_at_period_end AS cancelAtPeriodEnd,
-      v.status AS verification, v.expires_at AS verificationExpires
-    FROM memberships m LEFT JOIN community_verifications v USING(account_user_id)
-    WHERE m.account_user_id=?`,
+    SELECT status, current_period_end AS periodEnd, cancel_at_period_end AS cancelAtPeriodEnd
+    FROM memberships WHERE account_user_id=?`,
     )
     .bind(accountUserId)
     .first<{
       status: string;
       periodEnd: string | null;
       cancelAtPeriodEnd: number;
-      verification: string | null;
-      verificationExpires: string | null;
     }>();
   return {
-    active: Boolean(
-      row &&
-      row.verification === "approved" &&
-      Date.parse(row.verificationExpires ?? "") > Date.now() &&
-      row.status === "active" &&
-      Date.parse(row.periodEnd ?? "") > Date.now(),
-    ),
+    active: Boolean(row && row.status === "active" && Date.parse(row.periodEnd ?? "") > Date.now()),
     periodEnd: row?.periodEnd ?? null,
     cancelAtPeriodEnd: Boolean(row?.cancelAtPeriodEnd),
   };
@@ -71,8 +60,6 @@ export async function getMembership(
 
 export async function membershipCheckout(accountUserId: string) {
   if (MEMBERSHIP_PRICE_PENDING) return { status: 503, body: { message: "Membership opens soon." } };
-  if (!(await getCommunityVerification(accountUserId)).verified)
-    return { status: 403, body: { code: "VERIFICATION_REQUIRED" } };
   if (!stripeTestConfigurationStatus().checkoutConfigured)
     throw new Error("Membership checkout unavailable");
   const row = await getD1()
