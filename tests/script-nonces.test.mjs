@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { launchBrowser } from "./support/browser.mjs";
 import { readdir } from "node:fs/promises";
 import test from "node:test";
 import { Parser } from "htmlparser2";
@@ -130,12 +130,7 @@ test(
         assert.equal(script.nonce, nonce(response), path);
       }
     }
-    const browser = await chromium.launch({
-      executablePath:
-        process.env.CHROMIUM_PATH ||
-        (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
-      args: ["--no-sandbox"],
-    });
+    const browser = await launchBrowser(chromium, { args: ["--no-sandbox"] });
     t.after(() => browser.close());
     const context = await browser.newContext();
     await context.addInitScript(() => {
