@@ -9,6 +9,7 @@ import {
 } from "../../../../lib/server/brand-studio";
 import { env } from "cloudflare:workers";
 import { sesConfigured, type SesEnvironment } from "../../../../lib/server/email/ses";
+import { queueInvitationResend } from "../../../../lib/server/invitation-delivery";
 export async function GET(request: Request) {
   const auth = await requireStudioOwner(request);
   if (auth.response) return auth.response;
@@ -32,7 +33,9 @@ export async function GET(request: Request) {
       .all(),
   ]);
   const delivery = await db
-    .prepare("SELECT state,count(*) total FROM invitation_delivery_queue GROUP BY state")
+    .prepare(
+      "SELECT state,count(*) total FROM invitation_delivery_queue WHERE superseded_at IS NULL GROUP BY state",
+    )
     .all<{ state: string; total: number }>();
   return Response.json(
     {
@@ -52,6 +55,7 @@ export async function POST(request: Request) {
     const input = await readBoundedJson<{
         action?: string;
         id?: string;
+        confirm?: boolean;
         email?: unknown;
         role?: unknown;
         brand?: unknown;
@@ -64,12 +68,13 @@ export async function POST(request: Request) {
     }
     if (!["send", "resend"].includes(input.action ?? ""))
       throw new BrandStudioInputError("ACTION_INVALID", "Choose an action.");
-    if (input.action === "resend")
-      throw new BrandStudioInputError(
-        "ALREADY_QUEUED",
-        "This recipient already has a delivery record.",
-        409,
+    if (input.action === "resend") {
+      await queueInvitationResend(db, input.id ?? "", auth.actor, input.confirm === true);
+      return Response.json(
+        { queued: true },
+        { status: 202, headers: { "cache-control": "private, no-store" } },
       );
+    }
     const email = invitationEmail(input.email),
       role = invitationRole(input.role);
     if (!email || !role)

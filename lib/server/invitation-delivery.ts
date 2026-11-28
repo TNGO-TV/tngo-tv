@@ -74,6 +74,49 @@ export async function importInvitationInvites(
   }
   return rows;
 }
+export async function queueInvitationResend(
+  db: D1Database,
+  id: string,
+  actor: string,
+  confirm: boolean,
+) {
+  const now = new Date().toISOString();
+  const delivery = `delivery_${crypto.randomUUID()}`;
+  const eligible = `SELECT b.id FROM invitations b WHERE b.id=? AND
+    (b.status IN ('expired','failed') OR (b.status='invited' AND (b.expires_at<=? OR ?=1)))`;
+  const args = [id, now, Number(confirm)];
+  // D1 runs the replacement and token revocation in one transaction. A concurrent
+  // acceptance or second resend can only win before or after the whole batch.
+  const result = await db.batch([
+    db
+      .prepare(
+        `UPDATE invitation_delivery_queue SET state='failed',failure='Superseded',superseded_at=?,updated_at=?
+      WHERE invite_id IN (${eligible}) AND superseded_at IS NULL AND state IN ('sent','failed')`,
+      )
+      .bind(now, now, ...args),
+    db
+      .prepare(
+        `INSERT INTO invitation_delivery_queue(id,email,role,brand,actor,created_at,updated_at)
+      SELECT ?,b.email,b.role,ci.channel_id,?,?,? FROM invitations b
+      LEFT JOIN channel_invitations ci ON ci.id=b.channel_invitation_id
+      WHERE b.id IN (${eligible}) AND NOT EXISTS (SELECT 1 FROM invitation_delivery_queue q
+        WHERE lower(q.email)=lower(b.email) AND q.superseded_at IS NULL)`,
+      )
+      .bind(delivery, actor, now, now, ...args),
+    db
+      .prepare(
+        `UPDATE invitations SET status='revoked',updated_at=? WHERE id=? AND EXISTS
+      (SELECT 1 FROM invitation_delivery_queue WHERE id=?)`,
+      )
+      .bind(now, id, delivery),
+  ]);
+  if (!result[1].meta.changes)
+    throw new BrandStudioInputError(
+      "INVITATION_UNAVAILABLE",
+      "This invitation cannot be resent without an eligible delivery and confirmation for a live invitation.",
+      409,
+    );
+}
 /** One provider call per dispatch; the global D1 reservation serializes all browser tabs. */
 export async function dispatchInvitationInvite(
   db: D1Database,
@@ -99,13 +142,8 @@ export async function dispatchInvitationInvite(
   await db
     .prepare(
       `
-    UPDATE invitation_delivery_queue AS q SET state='failed',updated_at=?,
-      failure=CASE WHEN state='sending' THEN 'Delivery acknowledgement unavailable' ELSE 'Recipient already queued' END
-    WHERE (state='sending' AND lease_until<=?)
-       OR (state='queued' AND EXISTS (
-         SELECT 1 FROM invitation_delivery_queue previous
-         WHERE lower(previous.email)=lower(q.email) AND previous.state!='queued'
-       ))
+    UPDATE invitation_delivery_queue SET state='failed',updated_at=?,failure='Delivery acknowledgement unavailable'
+    WHERE state='sending' AND lease_until<=?
   `,
     )
     .bind(at, at)
@@ -197,7 +235,7 @@ export async function failInvitationDelivery(
       .bind(at, messageId),
     db
       .prepare(
-        "UPDATE invitation_delivery_queue SET state='failed',failure=?,updated_at=? WHERE message_id=?",
+        "UPDATE invitation_delivery_queue SET state='failed',failure=?,updated_at=? WHERE message_id=? AND failure IS NOT 'Superseded'",
       )
       .bind(kind, at, messageId),
   ]);
