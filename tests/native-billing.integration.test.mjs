@@ -1,3 +1,4 @@
+import { loadSplitRoute } from "./support/split-route-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { d1Fixture, loadD1Module } from "./support/academy-d1-fixture.mjs";
@@ -244,7 +245,11 @@ test("signed-out routes and non-owner writes deny before account data access", a
       denied++;
     },
   };
-  const route = await loadD1Module("app/api/billing/[scope]/route.ts", deps);
+  const route = await loadSplitRoute(
+    "app/api/billing/[scope]/route.ts",
+    "lib/server/billing",
+    deps,
+  );
   for (const scope of [
     "bookings",
     "instructor",
@@ -370,7 +375,7 @@ test("booking cancellation cannot refund a sponsor invoice and sponsor refunds r
       "UPDATE billing_orders SET status='paid',stripe_payment_intent_id='pi_Advertising' WHERE id=?",
     )
     .run(invoice.id);
-  const route = await loadD1Module("app/api/billing/[scope]/route.ts", {
+  const route = await loadSplitRoute("app/api/billing/[scope]/route.ts", "lib/server/billing", {
     ...policy,
     ...service,
     ...reader,

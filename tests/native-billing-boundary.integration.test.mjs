@@ -1,3 +1,4 @@
+import { loadSplitRoute } from "./support/split-route-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -56,7 +57,7 @@ test("Worker billing paths authenticate before actual migrated-D1 route dispatch
     context.getCustomerContext()?.user
       ? { principal: {} }
       : { response: new Response(null, { status: 403 }) };
-  const route = await loadD1Module("app/api/billing/[scope]/route.ts", {
+  const route = await loadSplitRoute("app/api/billing/[scope]/route.ts", "lib/server/billing", {
     ...core,
     ...settlements,
     ...readInput,
