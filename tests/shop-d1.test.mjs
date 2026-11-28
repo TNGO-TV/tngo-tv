@@ -139,6 +139,7 @@ test("Stripe checkout uses immutable D1 lines and only canonical return addresse
   const result = await f.stripe.startShopCheckout("a", "a@fixture.test", "checkout-key");
   const b = f.calls[0].body;
   assert.equal(b.get("line_items[0][price_data][unit_amount]"), "2500");
+  assert.equal(b.get("line_items[0][price_data][currency]"), "usd");
   assert.equal(b.get("line_items[0][quantity]"), "2");
   assert.equal(b.get("success_url"), `https://tngo.tv/shop/orders/${result.orderId}`);
   assert.equal(b.get("cancel_url"), "https://tngo.tv/shop/cart");

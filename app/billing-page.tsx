@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef, useCallback, type FormEvent } from "react";
 import { useCustomerSessionEnabled } from "./account/account-panel";
 import { useAuth, useClerk } from "@clerk/react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { FoundationsHeader } from "./foundations-header";
 import { HomeBottomNav } from "./editorial/home-bottom-nav";
 import { TvFocus } from "./watch/tv-focus";
@@ -89,6 +89,7 @@ function BillingSessionPage(
       hasCustomerSession(),
     [p.identity, p.live],
   );
+  const router = useRouter();
   const pathname = usePathname() || "/account";
   const [rows, setRows] = useState<Row[]>([]),
     [busy, setBusy] = useState(false),
@@ -133,7 +134,7 @@ function BillingSessionPage(
   }, [p.scope, current]);
   async function mutate(input: Record<string, unknown>) {
     if (!current()) {
-      window.location.assign(
+      router.push(
         "/sign-in?return_to=" +
           encodeURIComponent(billingSignInDestination(window.location.pathname)),
       );
@@ -197,7 +198,11 @@ function BillingSessionPage(
     });
   }
   function csv() {
-    if (current()) window.location.assign("/api/billing/enquiries?format=csv");
+    if (!current()) return;
+    const link = document.createElement("a");
+    link.href = "/api/billing/enquiries?format=csv";
+    link.download = "";
+    link.click();
   }
   function rowClick(row: Row) {
     if (p.scope !== "availability" && !current()) return;

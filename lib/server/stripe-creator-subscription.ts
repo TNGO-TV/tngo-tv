@@ -30,17 +30,21 @@ export function creatorCheckoutUrl(value: unknown): string {
     throw new CommerceError("CREATOR_PROVIDER_INVALID", 502);
   return url.toString();
 }
+const providerPaths = [
+  /^\/v1\/checkout\/sessions(?:\/cs_test_[A-Za-z0-9_]+)?$/,
+  /^\/v1\/subscriptions\/sub_[A-Za-z0-9_]+$/,
+  /^\/v1\/invoices\/in_[A-Za-z0-9_]+$/,
+  /^\/v1\/payment_intents\/pi_[A-Za-z0-9_]+$/,
+  /^\/v1\/charges\/ch_[A-Za-z0-9_]+$/,
+  /^\/v1\/disputes\/dp_[A-Za-z0-9_]+$/,
+  /^\/v1\/invoice_payments\?invoice=in_[A-Za-z0-9_]+&limit=10&status=paid$/,
+];
 async function request(
   path: string,
   body?: URLSearchParams,
   idempotency?: string,
 ): Promise<ObjectValue> {
-  // Only fixed Stripe endpoints assembled from validated opaque IDs are allowed.
-  if (
-    !/^\/v1\/(?:checkout\/sessions(?:\/cs_test_[A-Za-z0-9_]+)?|subscriptions\/sub_[A-Za-z0-9_]+|invoices\/in_[A-Za-z0-9_]+|payment_intents\/pi_[A-Za-z0-9_]+|charges\/ch_[A-Za-z0-9_]+|disputes\/dp_[A-Za-z0-9_]+|invoice_payments\?invoice=in_[A-Za-z0-9_]+&limit=10&status=paid)$/.test(
-      path,
-    )
-  )
+  if (!providerPaths.some((pattern) => pattern.test(path)))
     throw new CommerceError("CREATOR_PROVIDER_PATH_INVALID", 500);
   const key = requireStripeTestApiKey();
   let response: Response;
