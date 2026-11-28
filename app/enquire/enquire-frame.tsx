@@ -1,4 +1,5 @@
 "use client";
+import { useTurnstile, TurnstileField } from "../turnstile-field";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -27,13 +28,25 @@ function fields(value: unknown): Record<string, unknown> | null {
 /** /enquire (frames 356:1302 family). The frame's five fields are the live form; the enquiry
  * type is its subject and a viewing link joins the message. The consent the team handling the
  * enquiry needs (required by law) sits above Send enquiry; layers below move down by its height. */
-export function EnquireFrame({
+type EnquireProps = { layouts: RouteLayouts; initialIntent: TngoEnquiryIntent };
+export function EnquireFrame(props: EnquireProps) {
+  return process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+    <VerifiedEnquiry {...props} />
+  ) : (
+    <EnquiryForm {...props} />
+  );
+}
+
+function VerifiedEnquiry(props: EnquireProps) {
+  const verification = useTurnstile();
+  return <EnquiryForm {...props} verification={verification} />;
+}
+
+function EnquiryForm({
   layouts,
   initialIntent,
-}: {
-  layouts: RouteLayouts;
-  initialIntent: TngoEnquiryIntent;
-}) {
+  verification,
+}: EnquireProps & { verification?: ReturnType<typeof useTurnstile> }) {
   const [intent, setIntent] = useState<TngoEnquiryIntent>(initialIntent);
   const [availability, setAvailability] = useState<Partial<
     Record<TngoEnquiryIntent, boolean>
@@ -96,7 +109,11 @@ export function EnquireFrame({
     try {
       const response = await fetch("/api/v1/tngo-enquiries", {
         method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": key },
+        headers: {
+          ...verification?.headers(),
+          "content-type": "application/json",
+          "idempotency-key": key,
+        },
         body: fingerprint,
       });
       const body = fields(await response.json());
@@ -123,6 +140,7 @@ export function EnquireFrame({
           : "Your enquiry could not be saved. Your entries are still here; please try again.",
       );
     } finally {
+      verification?.reset();
       setBusy(false);
     }
   }
@@ -244,6 +262,7 @@ export function EnquireFrame({
       <form id={FORM_ID} onSubmit={submit} hidden>
         <input name="website" tabIndex={-1} autoComplete="off" />
       </form>
+      {verification && <TurnstileField action="enquire" widget={verification.widget} />}
       {status ? (
         <div className="figmaExactStatus" role={reference ? "status" : "alert"}>
           {status}

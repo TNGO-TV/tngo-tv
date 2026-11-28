@@ -1,4 +1,5 @@
 "use client";
+import { useTurnstile, TurnstileField } from "../../turnstile-field";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import {
@@ -12,6 +13,7 @@ import {
 } from "../../../lib/domain/creator-onboarding";
 const labels = { profile: "Profile", channel: "Channel", payouts: "Payouts", review: "Review" };
 export function CreatorOnboarding({ initialStep }: { initialStep: CreatorStep }) {
+  const verification = useTurnstile();
   const [step, setStep] = useState(initialStep);
   const [values, setValues] = useState<CreatorApplication>({ ...EMPTY_CREATOR_APPLICATION });
   const [errors, setErrors] = useState<CreatorApplicationErrors>({});
@@ -94,7 +96,11 @@ export function CreatorOnboarding({ initialStep }: { initialStep: CreatorStep })
     try {
       const response = await fetch("/api/v1/creator-onboarding", {
         method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": key.current },
+        headers: {
+          ...verification.headers(),
+          "content-type": "application/json",
+          "idempotency-key": key.current,
+        },
         body: JSON.stringify({ ...value, consentConfirmed: true }),
       });
       const body = (await response.json()) as {
@@ -114,6 +120,7 @@ export function CreatorOnboarding({ initialStep }: { initialStep: CreatorStep })
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "Try again");
     } finally {
+      verification.reset();
       setBusy(false);
     }
   }
@@ -220,6 +227,9 @@ export function CreatorOnboarding({ initialStep }: { initialStep: CreatorStep })
             </p>
           )}
           {signIn && <Link href="/creators/sign-up">Sign in</Link>}
+          {step === "review" && (
+            <TurnstileField action="creator_application" widget={verification.widget} />
+          )}
           <div className="creatorActions">
             <button className="creatorPrimary" type="submit" disabled={busy}>
               {step === "review" ? "Submit" : "Continue"}
