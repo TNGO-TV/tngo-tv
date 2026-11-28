@@ -25,7 +25,14 @@ test("every app page and route has one explicit access rule", async () => {
     Object.keys(ROUTE_ACCESS)
       .filter((path) => !seen.has(path))
       .sort(),
-    ["/api/internal/owner-backup", "/robots.txt", "/sitemap.xml"],
+    [
+      "/api/internal/owner-backup",
+      // Explicitly registered with their owning lanes ahead of the C6 and D12 merges.
+      "/api/studio/settings-check",
+      "/api/v1/homepage/slots/[slot]/playback",
+      "/robots.txt",
+      "/sitemap.xml",
+    ].filter((path) => !seen.has(path)),
   );
   assert.equal(PAYWALL_ENFORCED, false);
   assert.equal(routeAccess("/unmapped-route"), undefined);
@@ -37,6 +44,8 @@ test("public pages, playback, community actions and handler-owned credentials", 
     ["/academy", "GET", "visitor"],
     ["/creators/onboarding", "GET", "member_unverified"],
     ["/sign-in", "GET", "visitor"],
+    ["/api/studio/settings-check", "GET", "studio"],
+    ["/api/v1/homepage/slots/lead/playback", "GET", "visitor"],
     ["/api/v1/tngo-enquiries", "GET", "visitor"],
     ["/api/v1/tngo-enquiries", "POST", "member_unverified"],
     ["/api/v1/official-channel-media/item/playback", "GET", "member_unverified"],
