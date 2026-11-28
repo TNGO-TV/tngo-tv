@@ -1,3 +1,4 @@
+import { loadSplitRoute } from "./support/split-route-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { d1Fixture, loadD1Module } from "./support/academy-d1-fixture.mjs";
@@ -144,7 +145,7 @@ test("creator invoice list preserves recipient isolation and does not invoke own
   assert.equal((await f.core.listBillingSettlements(f.db, "clerk:user_Other")).length, 0);
   const docs = await loadD1Module("lib/server/billing-documents.ts");
   let user = { accountUserId: "clerk:user_Creator", email: "creator@example.invalid" };
-  const route = await loadD1Module("app/api/billing/[scope]/route.ts", {
+  const route = await loadSplitRoute("app/api/billing/[scope]/route.ts", "lib/server/billing", {
     ...f.core,
     ...docs,
     getD1: () => ({ ...f.db, withSession: () => f.db }),
@@ -182,7 +183,7 @@ test("account invoices include the signed-in creator payable records and documen
   const docs = await loadD1Module("lib/server/billing-documents.ts");
   const policy = await loadD1Module("lib/domain/commerce-policy.ts");
   const native = await loadD1Module("lib/server/native-billing.ts", policy);
-  const route = await loadD1Module("app/api/billing/[scope]/route.ts", {
+  const route = await loadSplitRoute("app/api/billing/[scope]/route.ts", "lib/server/billing", {
     ...f.core,
     ...docs,
     ...native,
