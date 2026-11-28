@@ -14,7 +14,7 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'self'",
   "form-action 'self'",
   // App Router and Clerk inject inline scripts and styles. External scripts stay limited.
-  "script-src 'self' 'unsafe-inline' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com",
+  "script-src 'self' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com",
@@ -40,7 +40,10 @@ const PERMISSIONS_POLICY = [
 
 const HSTS_HOSTS = new Set(["tngo.tv", "www.tngo.tv"]);
 
-export function applySecurityHeaders(headers: Headers, request: Request): void {
+export function applySecurityHeaders(headers: Headers, request: Request) {
+  const storedNonce = headers.get("x-tngo-render-nonce");
+  headers.delete("x-tngo-render-nonce");
+  const ownPolicy = !headers.has("content-security-policy");
   headers.set("x-content-type-options", "nosniff");
   if (!headers.has("referrer-policy"))
     headers.set("referrer-policy", "strict-origin-when-cross-origin");
@@ -59,4 +62,27 @@ export function applySecurityHeaders(headers: Headers, request: Request): void {
   ) {
     headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   }
+  if (
+    headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "text/html" ||
+    !ownPolicy ||
+    !storedNonce ||
+    !/^[A-Za-z0-9+/]{24}$/.test(storedNonce)
+  )
+    return;
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
+  headers.set(
+    "content-security-policy",
+    CONTENT_SECURITY_POLICY.replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'"),
+  );
+  // The Cache API retains the render copy; downstream caches must not replay a delivered nonce.
+  headers.set("cache-control", "private, no-store, no-transform");
+  for (const name of ["content-length", "etag", "last-modified"]) headers.delete(name);
+  return (response: Response) =>
+    new HTMLRewriter()
+      .on("script[nonce]", {
+        element(script) {
+          if (script.getAttribute("nonce") === storedNonce) script.setAttribute("nonce", nonce);
+        },
+      })
+      .transform(response);
 }

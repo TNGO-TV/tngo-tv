@@ -121,19 +121,33 @@ const worker = {
         ? undefined
         : (caches as CacheStorage & { default?: Cache }).default;
     const build = typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development";
-    const render = () =>
-      withPageRecovery(request, () =>
+    const cacheBuild = build + "-nonce-v1";
+    const render = async () => {
+      // Only the renderer receives this nonce. Replace client CSP and nonce headers before vinext reads them.
+      const page = !url.pathname.startsWith("/api/") && !url.pathname.startsWith("/_");
+      const nonce = page
+        ? btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))))
+        : "";
+      let renderRequest = request;
+      if (nonce) {
+        const incoming = new Headers(request.headers);
+        incoming.set("content-security-policy", "script-src 'nonce-" + nonce + "'");
+        incoming.delete("content-security-policy-report-only");
+        incoming.set("x-tngo-render-nonce", nonce);
+        renderRequest = new Request(request, { headers: incoming });
+      }
+      const response = await withPageRecovery(renderRequest, () =>
         handleCustomerAuthentication(
-          request,
+          renderRequest,
           env,
           async () => {
-            const backup = await ownerBackup(request, env);
+            const backup = await ownerBackup(renderRequest, env);
             if (backup) return backup;
 
             if (url.pathname === "/_vinext/image") {
               const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
               return handleImageOptimization(
-                request,
+                renderRequest,
                 {
                   fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
                   transformImage: async (body, { width, format, quality }) => {
@@ -147,23 +161,39 @@ const worker = {
               );
             }
 
-            const response = await handler.fetch(request, env, ctx);
-            return env.ASSETS ? inlineBrandStyles(request, response, env.ASSETS, build) : response;
+            const response = await handler.fetch(renderRequest, env, ctx);
+            return env.ASSETS
+              ? inlineBrandStyles(renderRequest, response, env.ASSETS, build)
+              : response;
           },
           { serviceEntry: serviceEntryRedirect(request) },
         ),
       );
+      const stamp =
+        nonce &&
+        !response.headers.has("content-security-policy") &&
+        response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "text/html";
+      if (!stamp && !response.headers.has("x-tngo-render-nonce")) return response;
+      const headers = new Headers(response.headers);
+      if (stamp) headers.set("x-tngo-render-nonce", nonce);
+      else headers.delete("x-tngo-render-nonce");
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    };
     const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
     const response = !publicPage
       ? await render()
       : cache && url.pathname === "/watch" && url.search
-        ? await cachedWatch(request, env.DB, cache, render, build, timing?.measure)
+        ? await cachedWatch(request, env.DB, cache, render, cacheBuild, timing?.measure)
         : await cachedPublicPage(
             request,
             cache,
-            build,
+            cacheBuild,
             render,
             waitUntil,
             Date.now(),
@@ -178,12 +208,13 @@ const worker = {
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     // prettier-ignore
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
-    applySecurityHeaders(headers, request);
-    return new Response(response.body, {
+    const personalize = applySecurityHeaders(headers, request);
+    const delivery = new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers,
     });
+    return personalize ? personalize(delivery) : delivery;
   },
 
   /** Monday-morning cron (configured on the live Worker): import newly approved articles. */
