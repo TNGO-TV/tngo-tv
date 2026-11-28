@@ -10,11 +10,26 @@ const compiled = new Map();
 
 function moduleCode(file) {
   if (!compiled.has(file)) {
-    const { outputText } = ts.transpileModule(readFileSync(file, "utf8"), {
+    const source = readFileSync(file, "utf8");
+    const syntax = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+    const aliases = new Map();
+    for (const statement of syntax.statements) {
+      if (!ts.isImportDeclaration(statement) || !statement.importClause) continue;
+      const { name, namedBindings } = statement.importClause;
+      const names = new Map();
+      if (name) names.set("default", name.text);
+      if (namedBindings && ts.isNamedImports(namedBindings)) {
+        for (const binding of namedBindings.elements) {
+          names.set((binding.propertyName ?? binding.name).text, binding.name.text);
+        }
+      }
+      aliases.set(statement.moduleSpecifier.text, names);
+    }
+    const { outputText } = ts.transpileModule(source, {
       fileName: file,
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
     });
-    compiled.set(file, outputText);
+    compiled.set(file, { code: outputText, aliases });
   }
   return compiled.get(file);
 }
@@ -28,6 +43,7 @@ export async function loadD1Module(file, deps = {}) {
     if (evaluated.has(filename)) return evaluated.get(filename).exports;
     const instance = { exports: {} };
     evaluated.set(filename, instance);
+    const { code, aliases } = moduleCode(filename);
     const resolveImport = (specifier) => {
       let imported;
       function target() {
@@ -51,7 +67,8 @@ export async function loadD1Module(file, deps = {}) {
         {
           get(_target, name) {
             if (name === "__esModule") return true;
-            return Object.hasOwn(deps, name) ? deps[name] : target()[name];
+            const localName = aliases.get(specifier)?.get(name) ?? name;
+            return Object.hasOwn(deps, localName) ? deps[localName] : target()[name];
           },
           ownKeys() {
             return Reflect.ownKeys(target());
@@ -67,7 +84,7 @@ export async function loadD1Module(file, deps = {}) {
     // module declarations independent of those dependency names.
     const run = new Function(
       ...Object.keys(deps),
-      "return function(require, module, exports) {\n" + moduleCode(filename) + "\n};",
+      "return function(require, module, exports) {\n" + code + "\n};",
     )(...Object.values(deps));
     run(fixtureRequire(resolveImport, filename), instance, instance.exports);
     return instance.exports;
