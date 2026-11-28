@@ -71,8 +71,9 @@ async function fixture(t) {
   const setUser = (id) => {
     user = id ? { accountUserId: `clerk:user_${id}`, email: `${id}@fixture.test` } : null;
   };
+  const handlers = await loadD1Module("app/api/shop/[...path]/route.ts", http);
   const dispatch = async (path, method = "GET", data, headers = {}) =>
-    http.shopRoute(
+    handlers[method](
       new Request(`https://tngo.tv/api/shop/${path}`, {
         method,
         headers: {
@@ -91,7 +92,7 @@ async function fixture(t) {
                   : JSON.stringify(data),
             }),
       }),
-      path.split("/"),
+      { params: Promise.resolve({ path: path.split("/") }) },
     );
   return { ...f, shop, dispatch, setUser, stored, providerCalls: () => providerCalls };
 }
