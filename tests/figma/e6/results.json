@@ -1,0 +1,622 @@
+[
+  {
+    "route": "/account",
+    "state": null,
+    "source": "5553113407d0ea9005c231f0c09c36ee2112bedb",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "193:650",
+        "geometry": 0,
+        "pixels": 17027,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      },
+      {
+        "width": 1440,
+        "frame": "82:13878",
+        "geometry": 0,
+        "pixels": 5550,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      },
+      {
+        "width": 1920,
+        "frame": "82:14020",
+        "geometry": 0,
+        "pixels": 5550,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "route": "/account/community",
+    "state": null,
+    "source": "5553113407d0ea9005c231f0c09c36ee2112bedb",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:4932",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "page.goto: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "360:4997",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "page.goto: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "360:5047",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "page.goto: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/account/templates",
+    "state": null,
+    "source": "5553113407d0ea9005c231f0c09c36ee2112bedb",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:5098",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /account/templates failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:5164",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /account/templates failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:5215",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /account/templates failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/social/[[...path]]",
+    "state": null,
+    "source": "5553113407d0ea9005c231f0c09c36ee2112bedb",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:2086",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "/social/[[...path]]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+      },
+      {
+        "width": 1440,
+        "frame": "360:2167",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "/social/[[...path]]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+      },
+      {
+        "width": 1920,
+        "frame": "360:2261",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "/social/[[...path]]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+      }
+    ]
+  },
+  {
+    "route": "/account/settings",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "193:873",
+        "geometry": 0,
+        "pixels": 26930,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      },
+      {
+        "width": 1440,
+        "frame": "193:769",
+        "geometry": 0,
+        "pixels": 16671,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      },
+      {
+        "width": 1920,
+        "frame": "193:977",
+        "geometry": 0,
+        "pixels": 16671,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "route": "/social",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "2:11",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "2:12",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "18:305",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/discover",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "21:61",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "21:221",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "21:373",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/flares/[flareId]",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "20:61",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "page.goto: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "20:195",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "page.goto: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "20:314",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "page.goto: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/stories/[storyId]",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "20:907",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "20:999",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "20:1076",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/stories/create",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "20:1153",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "20:1234",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "20:1300",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/create",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "20:433",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "20:514",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "20:580",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/profiles/[profileId]",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "20:1366",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "20:1476",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "20:1581",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/followers",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "21:61",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "21:221",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "21:373",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/notifications",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "21:2302",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "21:2414",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "21:2511",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/comments/[targetId]",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "21:2608",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "21:2755",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "21:2887",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/bunker",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "21:3019",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "21:3136",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "21:3268",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/settings",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "22:61",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "22:233",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "22:390",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/onboarding",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "60:13460",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "60:13893",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "60:14314",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/messages",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "23:61",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "23:189",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "23:299",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  },
+  {
+    "route": "/social/messages/[profileId]",
+    "state": null,
+    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "23:408",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1440,
+        "frame": "23:492",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 1920,
+        "frame": "23:608",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
+      }
+    ]
+  }
+]
