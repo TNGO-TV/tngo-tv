@@ -209,7 +209,7 @@ function stripeRequestError(responseStatus: number) {
   );
 }
 
-async function stripeRequest<T>(path: string, init?: RequestInit) {
+export async function stripeRequest<T>(path: string, init?: RequestInit) {
   const apiKey = requireStripeTestApiKey();
   let response: Response;
   try {
@@ -327,7 +327,7 @@ export async function createStripeTestCheckoutSession(
   };
 }
 
-function isStripeCheckoutUrl(value: string) {
+export function isStripeCheckoutUrl(value: string) {
   let url: URL;
   try {
     url = new URL(value);
