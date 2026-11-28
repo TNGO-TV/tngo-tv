@@ -15,5 +15,16 @@ CREATE TABLE membership_events (
   stripe_subscription_id TEXT NOT NULL,
   payload_sha256 TEXT NOT NULL,
   event_type TEXT NOT NULL,
-  created INTEGER NOT NULL
+  created INTEGER NOT NULL,
+  duplicate_action TEXT CHECK (duplicate_action IN ('pending','done'))
+);
+
+--> statement-breakpoint
+CREATE INDEX membership_duplicate_subscription ON membership_events(stripe_subscription_id) WHERE duplicate_action IS NOT NULL;
+--> statement-breakpoint
+CREATE TABLE membership_checkout_attempts (
+  account_user_id TEXT PRIMARY KEY NOT NULL,
+  attempt_id TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  stripe_session_id TEXT UNIQUE
 );

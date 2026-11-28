@@ -212,11 +212,156 @@ test("a signed-in unverified account can start Checkout once the owner configure
     assert.equal(target.pathname, "/v1/checkout/sessions");
     assert.equal(init.body.get("line_items[0][price]"), f.sub.items.data[0].price.id);
     assert.equal(init.body.get("client_reference_id"), f.account);
-    return Response.json({ id: "cs_test_fixture", livemode: false, url: checkoutUrl });
+    return Response.json({
+      id: "cs_test_fixture",
+      object: "checkout.session",
+      mode: "subscription",
+      client_reference_id: f.account,
+      status: "open",
+      livemode: false,
+      url: checkoutUrl,
+    });
   });
   const response = await f.checkout({});
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { url: checkoutUrl });
   assert.equal(f.fetch.mock.callCount(), 2);
   assert.equal((await f.api.getMembership(f.account)).active, false);
+});
+
+test("renewal follows the activated subscription through draft, failure and payment", async (t) => {
+  const f = await fixture(t);
+  const send = async (id, type = "customer.subscription.updated") => {
+    const object =
+      type === "invoice.paid"
+        ? {
+            ...f.sub.latest_invoice,
+            parent: { subscription_details: { subscription: f.sub.id, metadata: f.sub.metadata } },
+          }
+        : f.sub;
+    assert.equal((await f.deliver({ ...f.event, id, type, data: { object } })).status, 200);
+  };
+  f.sub.latest_invoice.status = "draft";
+  await send("evt_FirstDraft");
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM memberships").get().n, 0);
+  f.sub.latest_invoice.status = "paid";
+  await send("evt_FirstPaid");
+  f.sub.items.data[0].current_period_end += 86400;
+  f.sub.latest_invoice.status = "draft";
+  await send("evt_Rollover");
+  assert.deepEqual(await f.api.getMembership(f.account), {
+    active: true,
+    periodEnd: new Date((f.end + 86400) * 1000).toISOString(),
+    cancelAtPeriodEnd: false,
+  });
+  f.sub.status = "past_due";
+  await send("evt_Failed");
+  assert.equal((await f.api.getMembership(f.account)).active, false);
+  f.sub.status = "active";
+  f.sub.latest_invoice.status = "paid";
+  f.sub.latest_invoice.lines.data[0].period.end += 86400;
+  await send("evt_Renewed", "invoice.paid");
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+});
+
+test("abandoned checkout can be retried without creating two live subscriptions", async (t) => {
+  const f = await fixture(t, { priceConfigured: true });
+  const sessions = new Map(),
+    subscriptions = new Map();
+  const idem = new Map();
+  const price = f.sub.items.data[0].price;
+  f.fetch.mock.mockImplementation(async (url, init) => {
+    const path = new URL(url).pathname;
+    if (path === "/v1/prices") return Response.json({ data: [price], has_more: false });
+    if (path === "/v1/checkout/sessions") {
+      const key = init.headers["idempotency-key"];
+      if (!idem.has(key)) {
+        const id = "cs_test_" + (sessions.size + 1);
+        const session = {
+          id,
+          object: "checkout.session",
+          mode: "subscription",
+          client_reference_id: f.account,
+          livemode: false,
+          status: "open",
+          subscription: null,
+          url: "https://checkout.stripe.com/c/pay/" + id,
+        };
+        sessions.set(id, session);
+        idem.set(key, id);
+      }
+      return Response.json(sessions.get(idem.get(key)));
+    }
+    const id = path.split("/").at(-1);
+    if (sessions.has(id)) return Response.json(sessions.get(id));
+    const sub = subscriptions.get(id);
+    assert.ok(sub);
+    if (init.method === "DELETE") sub.status = "canceled";
+    return Response.json(sub);
+  });
+  const first = await Promise.all([f.checkout({}), f.checkout({})]);
+  assert.deepEqual(
+    first.map((r) => r.status),
+    [200, 200],
+  );
+  assert.deepEqual(await first[0].json(), await first[1].json());
+  assert.equal(sessions.size, 1);
+  const abandoned = structuredClone(f.sub);
+  abandoned.status = "incomplete";
+  abandoned.id = "sub_abandoned";
+  abandoned.latest_invoice = null;
+  subscriptions.set(abandoned.id, abandoned);
+  Object.assign(sessions.get("cs_test_1"), {
+    status: "complete",
+    subscription: abandoned,
+    url: null,
+  });
+  assert.equal(
+    (await f.deliver({ ...f.event, id: "evt_Abandoned", data: { object: abandoned } })).status,
+    200,
+  );
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM memberships").get().n, 0);
+  assert.equal((await f.checkout({})).status, 200);
+  assert.equal(abandoned.status, "canceled");
+  assert.equal(sessions.size, 2);
+  subscriptions.set(f.sub.id, f.sub);
+  Object.assign(sessions.get("cs_test_2"), { status: "complete", subscription: f.sub, url: null });
+  assert.equal((await f.checkout({})).status, 409);
+  assert.equal((await f.deliver()).status, 200);
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+  f.sub.status = "unpaid";
+  assert.equal((await f.deliver({ ...f.event, id: "evt_Unpaid" })).status, 200);
+  assert.equal((await f.checkout({})).status, 409);
+  assert.equal(sessions.size, 2);
+});
+
+test("a competing paid subscription is canceled and a failed cancellation is retried on replay", async (t) => {
+  const f = await fixture(t);
+  assert.equal((await f.deliver()).status, 200);
+  const other = structuredClone(f.sub);
+  other.id = "sub_duplicate";
+  other.latest_invoice.subscription = other.id;
+  let cancellations = 0;
+  f.fetch.mock.mockImplementation(async (url, init) => {
+    assert.equal(new URL(url).pathname, "/v1/subscriptions/" + other.id);
+    if (init.method === "DELETE") {
+      cancellations++;
+      if (cancellations === 1) return new Response(null, { status: 503 });
+      other.status = "canceled";
+    }
+    return Response.json(other);
+  });
+  const event = { ...f.event, id: "evt_Duplicate", data: { object: structuredClone(other) } };
+  assert.ok((await f.deliver(event)).status >= 500);
+  assert.equal((await f.deliver(event)).status, 200);
+  assert.equal((await f.deliver(event)).status, 200);
+  assert.equal(other.status, "canceled");
+  assert.equal(cancellations, 2);
+  assert.deepEqual(
+    f.raw
+      .prepare("SELECT stripe_subscription_id FROM memberships")
+      .all()
+      .map((r) => r.stripe_subscription_id),
+    [f.sub.id],
+  );
 });

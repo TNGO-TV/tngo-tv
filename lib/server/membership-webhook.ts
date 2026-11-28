@@ -1,4 +1,4 @@
-import { membershipPlan, isMembershipPrice } from "./membership";
+import { membershipPlan, isMembershipPrice, cancelMembershipSubscription } from "./membership";
 import { retrieveStripeTestObject } from "./stripe-academy";
 
 type Event = { id: string; type: string; created: number; dataObject: Record<string, unknown> };
@@ -63,13 +63,15 @@ export async function applyMembershipEvent(
   subscriptionId: string,
   hash: string,
 ) {
-  const replay = await db
-    .prepare("SELECT payload_sha256 AS hash FROM membership_events WHERE stripe_event_id=?")
-    .bind(event.id)
-    .first<{ hash: string }>();
+  const receipt = db
+    .prepare(
+      "SELECT payload_sha256 AS hash, duplicate_action AS action FROM membership_events WHERE stripe_event_id=?",
+    )
+    .bind(event.id);
+  const replay = await receipt.first<{ hash: string; action: string | null }>();
   if (replay) {
     if (replay.hash !== hash) throw new Error("Conflicting membership event");
-    return;
+    if (replay.action !== "pending") return;
   }
   const sub = await retrieveStripeTestObject<Subscription>(
     `/v1/subscriptions/${subscriptionId}?expand[]=latest_invoice`,
@@ -91,6 +93,20 @@ export async function applyMembershipEvent(
     typeof sub.cancel_at_period_end !== "boolean"
   )
     throw new Error("Invalid membership evidence");
+  async function finishDuplicate() {
+    if (!["canceled", "incomplete_expired"].includes(sub.status))
+      await cancelMembershipSubscription(sub.id);
+    await db
+      .prepare(
+        "UPDATE membership_events SET duplicate_action='done' WHERE stripe_event_id=? AND payload_sha256=? AND duplicate_action='pending'",
+      )
+      .bind(event.id, hash)
+      .run();
+  }
+  if (replay) {
+    await finishDuplicate();
+    return;
+  }
   const invoice = sub.latest_invoice;
   const end = item.current_period_end ?? sub.current_period_end;
   const paid =
@@ -108,7 +124,7 @@ export async function applyMembershipEvent(
     );
   const periodEnd = end && Number.isSafeInteger(end) ? new Date(end * 1000).toISOString() : null;
   const status =
-    sub.status === "active" && paid && periodEnd
+    sub.status === "active" && periodEnd
       ? "active"
       : ["unpaid", "canceled", "past_due"].includes(sub.status)
         ? sub.status
@@ -119,12 +135,14 @@ export async function applyMembershipEvent(
       .prepare(
         `INSERT INTO memberships(account_user_id,status,current_period_end,cancel_at_period_end,stripe_customer_id,stripe_subscription_id,stripe_event_created,version)
       SELECT ?,?,?,?,?,?,?,1 WHERE NOT EXISTS(SELECT 1 FROM membership_events WHERE stripe_event_id=?)
+        AND NOT EXISTS(SELECT 1 FROM membership_events WHERE stripe_subscription_id=? AND duplicate_action IS NOT NULL)
+        AND (? OR EXISTS(SELECT 1 FROM memberships WHERE account_user_id=? AND stripe_subscription_id=? AND stripe_customer_id=?))
       ON CONFLICT(account_user_id) DO UPDATE SET status=excluded.status,current_period_end=excluded.current_period_end,
         cancel_at_period_end=excluded.cancel_at_period_end,stripe_customer_id=excluded.stripe_customer_id,
         stripe_subscription_id=excluded.stripe_subscription_id,stripe_event_created=excluded.stripe_event_created,version=memberships.version+1
       WHERE excluded.stripe_event_created>=memberships.stripe_event_created AND
         ((memberships.stripe_subscription_id=excluded.stripe_subscription_id AND memberships.stripe_customer_id=excluded.stripe_customer_id)
-         OR (memberships.status IN ('unpaid','canceled') AND excluded.stripe_event_created>memberships.stripe_event_created AND excluded.status='active'))`,
+         OR (memberships.status='canceled' AND ? AND excluded.status='active'))`,
       )
       .bind(
         account,
@@ -135,12 +153,24 @@ export async function applyMembershipEvent(
         sub.id,
         event.created,
         event.id,
+        sub.id,
+        paid && status === "active" ? 1 : 0,
+        account,
+        sub.id,
+        sub.customer,
+        paid ? 1 : 0,
       ),
     db
       .prepare(
-        `INSERT INTO membership_events(stripe_event_id,account_user_id,stripe_subscription_id,payload_sha256,event_type,created)
-      VALUES(?,?,?,?,?,?) ON CONFLICT(stripe_event_id) DO NOTHING`,
+        `INSERT INTO membership_events(stripe_event_id,account_user_id,stripe_subscription_id,payload_sha256,event_type,created,duplicate_action)
+      VALUES(?,?,?,?,?,?,CASE WHEN EXISTS(SELECT 1 FROM memberships WHERE account_user_id=?
+        AND stripe_subscription_id<>? AND status<>'canceled') THEN 'pending' END) ON CONFLICT(stripe_event_id) DO NOTHING`,
       )
-      .bind(event.id, account, sub.id, hash, event.type, event.created),
+      .bind(event.id, account, sub.id, hash, event.type, event.created, account, sub.id),
   ]);
+  // The losing subscription and its pending cancellation are recorded in the same D1 transaction.
+  // A failed provider request is retried before acknowledging the signed event.
+  const committed = await receipt.first<{ hash: string; action: string | null }>();
+  if (committed?.hash !== hash) throw new Error("Conflicting membership event");
+  if (committed.action === "pending") await finishDuplicate();
 }
