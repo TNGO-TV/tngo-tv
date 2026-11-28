@@ -220,8 +220,10 @@ export async function handleCustomerAuthentication(
     }
     const canUseOwnerMembership = Boolean(
       user &&
-      /^user_[A-Za-z0-9]+$/.test(env.TNGO_CLERK_OWNER_USER_ID ?? "") &&
-      user.accountUserId === `clerk:${env.TNGO_CLERK_OWNER_USER_ID}`,
+      env.TNGO_CLERK_OWNER_USER_ID?.split(",").some((entry) => {
+        const id = entry.trim();
+        return /^user_[A-Za-z0-9]+$/.test(id) && user.accountUserId === `clerk:${id}`;
+      }),
     );
     const response = await withCustomerContext(
       { user, clerkSessionPresent, canUseOwnerMembership },
