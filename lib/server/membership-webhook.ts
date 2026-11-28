@@ -1,3 +1,4 @@
+import { finishMembershipReversal } from "./membership-payments";
 import { refundDuplicatePayment } from "./membership-refunds";
 import { membershipCharge } from "./membership-charge";
 import { membershipPlan, isMembershipPrice, cancelMembershipSubscription } from "./membership";
@@ -68,12 +69,13 @@ export async function applyMembershipEvent(
 ) {
   const receipt = db
     .prepare(
-      "SELECT payload_sha256 AS hash, duplicate_action AS action FROM membership_events WHERE stripe_event_id=?",
+      "SELECT payload_sha256 AS hash, duplicate_action AS action, EXISTS(SELECT 1 FROM membership_reversals WHERE event_id=stripe_event_id AND finished=0) AS reversal FROM membership_events WHERE stripe_event_id=?",
     )
     .bind(event.id);
-  const replay = await receipt.first<{ hash: string; action: string | null }>();
+  const replay = await receipt.first<{ hash: string; action: string | null; reversal: number }>();
   if (replay) {
     if (replay.hash !== hash) throw new Error("Conflicting membership event");
+    if (replay.reversal) await finishMembershipReversal(db, event.id);
     if (replay.action !== "pending") return;
   }
   const sub = await retrieveStripeTestObject<Subscription>(
@@ -164,7 +166,7 @@ export async function applyMembershipEvent(
   const charge = paid && invoice ? await membershipCharge(invoice, sub.customer) : null;
   const status = charge?.disputed
     ? "disputed"
-    : charge?.refunded
+    : charge && charge.amountRefunded === invoice?.amount_paid
       ? "refunded"
       : sub.status === "active" && periodEnd
         ? "active"
@@ -178,6 +180,7 @@ export async function applyMembershipEvent(
         `INSERT INTO memberships(account_user_id,status,current_period_end,cancel_at_period_end,stripe_customer_id,stripe_subscription_id,stripe_event_created,version)
       SELECT ?,?,?,?,?,?,?,1 WHERE NOT EXISTS(SELECT 1 FROM membership_events WHERE stripe_event_id=?)
         AND NOT EXISTS(SELECT 1 FROM membership_events WHERE stripe_subscription_id=? AND duplicate_action IS NOT NULL)
+        AND NOT EXISTS(SELECT 1 FROM membership_reversals WHERE subscription_id=?)
         AND (? OR EXISTS(SELECT 1 FROM memberships WHERE account_user_id=? AND stripe_subscription_id=? AND stripe_customer_id=?))
       ON CONFLICT(account_user_id) DO UPDATE SET status=CASE WHEN excluded.status='past_due' AND memberships.status NOT IN ('active','past_due') THEN 'inactive' ELSE excluded.status END,
         current_period_end=CASE WHEN excluded.status='past_due' THEN memberships.current_period_end ELSE excluded.current_period_end END,
@@ -197,7 +200,8 @@ export async function applyMembershipEvent(
         event.created,
         event.id,
         sub.id,
-        paid && status === "active" ? 1 : 0,
+        sub.id,
+        paid && ["active", "disputed", "refunded"].includes(status) ? 1 : 0,
         account,
         sub.id,
         sub.customer,
@@ -207,22 +211,46 @@ export async function applyMembershipEvent(
       ? [
           db
             .prepare(
-              "INSERT INTO membership_payments(charge_id,payment_intent_id,invoice_id,stripe_subscription_id,account_user_id) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM memberships WHERE account_user_id=? AND stripe_subscription_id=?) ON CONFLICT(charge_id) DO NOTHING",
+              "INSERT INTO membership_payments(charge_id,payment_intent_id,invoice_id,stripe_subscription_id,account_user_id,period_end,amount) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM memberships WHERE account_user_id=? AND stripe_subscription_id=?) ON CONFLICT(charge_id) DO NOTHING",
             )
-            .bind(charge.id, charge.intent, invoice.id, sub.id, account, account, sub.id),
+            .bind(
+              charge.id,
+              charge.intent,
+              invoice.id,
+              sub.id,
+              account,
+              periodEnd,
+              invoice.amount_paid,
+              account,
+              sub.id,
+            ),
+        ]
+      : []),
+    ...(charge && (status === "refunded" || status === "disputed")
+      ? [
+          db
+            .prepare(
+              "INSERT INTO membership_reversals(event_id,subscription_id,charge_id,reason) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM memberships WHERE account_user_id=? AND stripe_subscription_id=? AND status=?) ON CONFLICT DO NOTHING",
+            )
+            .bind(event.id, sub.id, charge.id, status, account, sub.id, status),
         ]
       : []),
     db
       .prepare(
         `INSERT INTO membership_events(stripe_event_id,account_user_id,stripe_subscription_id,payload_sha256,event_type,created,duplicate_action)
       VALUES(?,?,?,?,?,?,CASE WHEN EXISTS(SELECT 1 FROM memberships WHERE account_user_id=?
-        AND stripe_subscription_id<>? AND status<>'canceled') THEN 'pending' END) ON CONFLICT(stripe_event_id) DO NOTHING`,
+        AND stripe_subscription_id<>? AND status<>'canceled') AND NOT EXISTS(SELECT 1 FROM membership_reversals WHERE subscription_id=?) THEN 'pending' END) ON CONFLICT(stripe_event_id) DO NOTHING`,
       )
-      .bind(event.id, account, sub.id, hash, event.type, event.created, account, sub.id),
+      .bind(event.id, account, sub.id, hash, event.type, event.created, account, sub.id, sub.id),
   ]);
   // The losing subscription and its pending cancellation are recorded in the same D1 transaction.
   // A failed provider request is retried before acknowledging the signed event.
-  const committed = await receipt.first<{ hash: string; action: string | null }>();
+  const committed = await receipt.first<{
+    hash: string;
+    action: string | null;
+    reversal: number;
+  }>();
   if (committed?.hash !== hash) throw new Error("Conflicting membership event");
+  if (committed.reversal) await finishMembershipReversal(db, event.id);
   if (committed.action === "pending") await finishDuplicate();
 }
