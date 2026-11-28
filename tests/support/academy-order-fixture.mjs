@@ -1,3 +1,4 @@
+import { loadSplitRoute } from "./split-route-fixture.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFile, readdir } from "node:fs/promises";
@@ -77,17 +78,21 @@ export async function createNativeOrderFixture(t) {
     accountSiteOrigin: () => "https://tngo.tv",
     retrieveStripeTestObject,
   });
-  const webhook = await load("app/api/webhooks/stripe-academy/route.ts", {
-    ...cryptoHelpers,
-    getD1: () => db,
-    fulfilD1PaymentEvent: academyD1Checkout.fulfilD1PaymentEvent,
-    processCreatorSubscriptionWebhook: async () => null,
-    apiError: (code, message, status) => Response.json({ error: { code, message } }, { status }),
-    requireStripeTestWebhookSecret: () => "local-only",
-    verifyStripeTestWebhook: async () => true,
-    retrieveStripeTestObject,
-    StripeAcademyError: class StripeAcademyError extends Error {},
-  });
+  const webhook = await loadSplitRoute(
+    "app/api/webhooks/stripe-academy/route.ts",
+    "lib/server/stripe-webhook",
+    {
+      ...cryptoHelpers,
+      getD1: () => db,
+      fulfilD1PaymentEvent: academyD1Checkout.fulfilD1PaymentEvent,
+      processCreatorSubscriptionWebhook: async () => null,
+      apiError: (code, message, status) => Response.json({ error: { code, message } }, { status }),
+      requireStripeTestWebhookSecret: () => "local-only",
+      verifyStripeTestWebhook: async () => true,
+      retrieveStripeTestObject,
+      StripeAcademyError: class StripeAcademyError extends Error {},
+    },
+  );
   const order = (id) => raw.prepare("SELECT * FROM academy_checkout_orders WHERE id = ?").get(id);
   async function createOrder(options = {}) {
     const suffix = String(++sequence);

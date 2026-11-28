@@ -1,3 +1,4 @@
+import { loadSplitRoute } from "./support/split-route-fixture.mjs";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
@@ -81,13 +82,17 @@ test("signed Stripe test webhook is the only paid enrolment authority", async (t
   const signature = createHmac("sha256", env.STRIPE_TEST_WEBHOOK_SECRET)
     .update(`${timestamp}.${body}`)
     .digest("hex");
-  const route = await loadD1Module("app/api/webhooks/stripe-academy/route.ts", {
-    ...stripe,
-    getD1: () => f.db,
-    sha256Hex: f.sha256Hex,
-    fulfilD1PaymentEvent: service.fulfilD1PaymentEvent,
-    apiError: (code, message, status) => Response.json({ code, message }, { status }),
-  });
+  const route = await loadSplitRoute(
+    "app/api/webhooks/stripe-academy/route.ts",
+    "lib/server/stripe-webhook",
+    {
+      ...stripe,
+      getD1: () => f.db,
+      sha256Hex: f.sha256Hex,
+      fulfilD1PaymentEvent: service.fulfilD1PaymentEvent,
+      apiError: (code, message, status) => Response.json({ code, message }, { status }),
+    },
+  );
   const request = (sig) =>
     new Request("https://tngo.test/api/webhooks/stripe-academy", {
       method: "POST",
