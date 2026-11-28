@@ -63,14 +63,17 @@ export async function membershipAccount(account: string) {
           invoices.some((i) => i.id === invoice.id)
         )
           throw new Error("Invalid membership invoice");
-        const url = invoice.hosted_invoice_url ? new URL(invoice.hosted_invoice_url) : null;
+        const url = invoice.hosted_invoice_url ? URL.parse(invoice.hosted_invoice_url) : null;
         invoices.push({
           id: invoice.id,
           number: invoice.number ?? invoice.id,
           date: new Date(invoice.created * 1000).toISOString(),
           status: invoice.status,
           url:
-            url?.origin === "https://invoice.stripe.com" && !url.username && !url.password
+            url?.protocol === "https:" &&
+            url.origin === "https://invoice.stripe.com" &&
+            !url.username &&
+            !url.password
               ? url.href
               : null,
         });

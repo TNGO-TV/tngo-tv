@@ -26,6 +26,7 @@ test("membership management scopes invoices, cancellation and resumption to the 
     status: "paid",
     hosted_invoice_url: "https://invoice.stripe.com/i/private",
   };
+  const invoicePage = [invoice];
   const service = await loadD1Module("lib/server/membership-account.ts", {
     getD1: () => db,
     getMembership: async () => ({
@@ -49,7 +50,7 @@ test("membership management scopes invoices, cancellation and resumption to the 
       }
       if (!init) {
         assert.match(path, /customer=cus_A&subscription=sub_A/);
-        return { data: [invoice], has_more: false };
+        return { data: invoicePage, has_more: false };
       }
       assert.equal(path, "/v1/subscriptions/sub_A");
       return {
@@ -78,6 +79,25 @@ test("membership management scopes invoices, cancellation and resumption to the 
   assert.deepEqual(
     (await (await route.GET()).json()).invoices.map((i) => i.id),
     ["in_A"],
+  );
+  const invalidLinks = [
+    "not an absolute URL",
+    "/relative",
+    "https://other.invalid/i/private",
+    "https://user@invoice.stripe.com/i/private",
+    "blob:https://invoice.stripe.com/opaque",
+  ];
+  for (const [index, link] of invalidLinks.entries()) {
+    invoicePage.push({ ...invoice, id: `in_B${index}`, hosted_invoice_url: link });
+  }
+  const response = await route.GET();
+  assert.equal(response.status, 200);
+  const model = await response.json();
+  assert.equal(model.active, true);
+  assert.equal(model.status, "active");
+  assert.deepEqual(
+    model.invoices.map(({ id, url }) => [id, url]),
+    invoicePage.map((item, index) => [item.id, index === 0 ? invoice.hosted_invoice_url : null]),
   );
   accountUserId = "account-b";
   assert.deepEqual((await (await route.GET()).json()).invoices, []);
