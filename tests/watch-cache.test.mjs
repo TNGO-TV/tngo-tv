@@ -3,7 +3,10 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { load } from "./helpers/studios-fixture.mjs";
-const { cachedWatch, watchCacheEligible } = await load("worker/watch-cache.ts");
+const { cachedWatch, watchCacheEligible } = await load(
+  "worker/watch-cache.ts",
+  await load("app/viewport.ts"),
+);
 const request = (headers = {}) =>
   new Request("https://tngo.tv/watch", { headers: { accept: "text/html", ...headers } });
 test("edge cache excludes authenticated, RSC and non-Watch traffic", () => {
