@@ -6,7 +6,10 @@ import {
 } from "../../../../lib/server/cloudflare-stream";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError } from "../../../../lib/server/request";
-import { persistStreamVideoState, STREAM_WEBHOOK_TARGET_SQL } from "../../../../lib/server/stream-state";
+import {
+  persistStreamVideoState,
+  STREAM_WEBHOOK_TARGET_SQL,
+} from "../../../../lib/server/stream-state";
 
 type StreamWebhookPayload = StreamVideo & {
   uid: string;
@@ -67,7 +70,8 @@ export async function POST(request: Request) {
   } catch {
     return apiError("STREAM_WEBHOOK_NOT_CONFIGURED", "The Stream webhook cannot be verified.", 503);
   }
-  if (!verified) return apiError("STREAM_WEBHOOK_UNAUTHORIZED", "The Stream webhook signature is invalid.", 401);
+  if (!verified)
+    return apiError("STREAM_WEBHOOK_UNAUTHORIZED", "The Stream webhook signature is invalid.", 401);
 
   let payload: StreamWebhookPayload;
   try {
@@ -79,9 +83,13 @@ export async function POST(request: Request) {
     return Response.json({ accepted: true, ignored: true }, { status: 202 });
   }
   if (!streamVideoPlaybackPolicyValid(payload)) {
-    return Response.json({ accepted: true, ignored: true, reason: "signed_playback_required" }, { status: 202 });
+    return Response.json(
+      { accepted: true, ignored: true, reason: "signed_playback_required" },
+      { status: 202 },
+    );
   }
-  const metadataAssetId = typeof payload.meta?.tngoAssetId === "string" ? payload.meta.tngoAssetId : "";
+  const metadataAssetId =
+    typeof payload.meta?.tngoAssetId === "string" ? payload.meta.tngoAssetId : "";
   const metadataName = typeof payload.meta?.name === "string" ? payload.meta.name : "";
   const metadataAttempt = Number(payload.meta?.tngoAttempt);
   if (metadataAssetId && !/^asset_[a-f0-9-]{20,80}$/i.test(metadataAssetId)) {
@@ -118,20 +126,24 @@ export async function POST(request: Request) {
   const receiptId = `stream_webhook_${providerEventId.slice(0, 32)}`;
   const receivedAt = new Date().toISOString();
   const receipt = await db
-    .prepare(`
+    .prepare(
+      `
       INSERT OR IGNORE INTO provider_webhook_receipts
         (id, provider, provider_event_id, payload_sha256, status, created_at, processed_at)
       VALUES (?, 'cloudflare_stream', ?, ?, 'received', ?, NULL)
-    `)
+    `,
+    )
     .bind(receiptId, providerEventId, payloadSha256, receivedAt)
     .run();
   if (Number(receipt.meta.changes ?? 0) === 0) {
     const priorReceipt = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT status FROM provider_webhook_receipts
         WHERE id = ? AND provider = 'cloudflare_stream' AND provider_event_id = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(receiptId, providerEventId)
       .first<{ status: string }>();
     if (priorReceipt?.status === "processed") {
@@ -141,31 +153,37 @@ export async function POST(request: Request) {
   const claimTime = new Date().toISOString();
   const staleClaimTime = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE provider_webhook_receipts
       SET status = 'received', processed_at = NULL
       WHERE id = ? AND provider = 'cloudflare_stream'
         AND provider_event_id = ? AND status = 'processing'
         AND processed_at IS NOT NULL AND processed_at < ?
-    `)
+    `,
+    )
     .bind(receiptId, providerEventId, staleClaimTime)
     .run();
   const receiptClaim = await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE provider_webhook_receipts
       SET status = 'processing', processed_at = ?
       WHERE id = ? AND provider = 'cloudflare_stream'
         AND provider_event_id = ? AND status = 'received'
-    `)
+    `,
+    )
     .bind(claimTime, receiptId, providerEventId)
     .run();
   if (Number(receiptClaim.meta.changes ?? 0) !== 1) {
     const current = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT status FROM provider_webhook_receipts
         WHERE id = ? AND provider = 'cloudflare_stream' AND provider_event_id = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(receiptId, providerEventId)
       .first<{ status: string }>();
     if (current?.status === "processed") {
@@ -190,8 +208,14 @@ export async function POST(request: Request) {
         mediaId: target.mediaId,
         organizationId: target.organizationId,
         previousProviderAssetId: target.providerAssetId,
-        webhook: { snapshot: target.snapshot, attempt: metadataAttempt, receiptId,
-          providerEventId, payloadSha256, claimedAt: claimTime },
+        webhook: {
+          snapshot: target.snapshot,
+          attempt: metadataAttempt,
+          receiptId,
+          providerEventId,
+          payloadSha256,
+          claimedAt: claimTime,
+        },
       },
       payload,
       "cloudflare-stream@system.tngo.tv",
@@ -200,12 +224,14 @@ export async function POST(request: Request) {
     );
   } catch {
     await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE provider_webhook_receipts
         SET status = 'received', processed_at = NULL
         WHERE id = ? AND provider = 'cloudflare_stream' AND provider_event_id = ?
           AND payload_sha256 = ? AND status = 'processing' AND processed_at = ?
-      `)
+      `,
+      )
       .bind(receiptId, providerEventId, payloadSha256, claimTime)
       .run();
     return apiError(

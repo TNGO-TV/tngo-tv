@@ -1,7 +1,7 @@
 import { sha256Hex } from "./crypto";
 
 export type NativeAcademyPaymentStatus =
-  | "creating" | "open" | "processing" | "paid" | "expired" | "failed" | "refunded" | "disputed";
+  "creating" | "open" | "processing" | "paid" | "expired" | "failed" | "refunded" | "disputed";
 
 export type NativeAcademyOrderSource = {
   schemaVersion: 1;
@@ -52,7 +52,9 @@ export function canonicalNativeAcademyOrderSource(source: NativeSourceFields): s
     disputedAt: source.disputedAt,
     createdAt: source.createdAt,
     updatedAt: source.updatedAt,
-    ...(source.refundedMinor===undefined?{}:{refundedMinor:source.refundedMinor,refundEvidenceSha256:source.refundEvidenceSha256}),
+    ...(source.refundedMinor === undefined
+      ? {}
+      : { refundedMinor: source.refundedMinor, refundEvidenceSha256: source.refundEvidenceSha256 }),
   });
 }
 
@@ -69,7 +71,6 @@ const appliedProof = `
   AND length(e.payload_sha256) = 64 AND e.payload_sha256 NOT GLOB '*[^0-9a-f]*'
   AND julianday(e.received_at) IS NOT NULL
   AND julianday(e.processed_at) >= julianday(e.received_at)`;
-
 
 const academyRefundEvidenceQuery = `SELECT e.object_id AS refundId,e.payload_sha256 AS payloadSha256,a.payload_json AS payload
  FROM academy_payment_events e LEFT JOIN audit_events a
@@ -116,68 +117,154 @@ WHERE o.organization_id = 'org_tngo' AND o.id = ?
 LIMIT 1`;
 
 function identity(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= 200 &&
-    value === value.trim() && !/[\u0000-\u0020\u007f]/.test(value);
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= 200 &&
+    value === value.trim() &&
+    !/[\u0000-\u0020\u007f]/.test(value)
+  );
 }
 
 function timestamp(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z?$/.test(value)) return false;
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z?$/.test(value)
+  )
+    return false;
   const iso = value.replace(" ", "T").replace(/Z?$/, "Z");
   const millis = Date.parse(iso);
-  return Number.isFinite(millis) && new Date(millis).toISOString() ===
-    (iso.length === 20 ? iso.slice(0, -1) + ".000Z" : iso);
+  return (
+    Number.isFinite(millis) &&
+    new Date(millis).toISOString() === (iso.length === 20 ? iso.slice(0, -1) + ".000Z" : iso)
+  );
 }
 
 function millis(value: string): number {
   return Date.parse(value.replace(" ", "T").replace(/Z?$/, "Z"));
 }
 
-
-async function refundSourceFields(row:Record<string,unknown>):Promise<{refundedMinor?:number;refundEvidenceSha256?:string}|null>{
-  if(row.partialRefundCount===0)return {};
-  if(!Number.isSafeInteger(row.partialRefundCount)||Number(row.partialRefundCount)<1
-    ||typeof row.refundEvidence!=="string"||row.refundEvidence.length>1048576)return null;
-  let records:unknown;
-  try{records=JSON.parse(row.refundEvidence);}catch{return null;}
-  if(!Array.isArray(records)||records.length>1000||records.length<Number(row.partialRefundCount))return null;
-  const seen=new Set<string>();let refundedMinor=0;
-  for(const item of records){
-    if(!item||typeof item!=="object"||typeof item.payload!=="string"
-      ||typeof item.refundId!=="string"||!/^re_[A-Za-z0-9]+$/.test(item.refundId)||seen.has(item.refundId)
-      ||typeof item.payloadSha256!=="string"||!/^[a-f0-9]{64}$/.test(item.payloadSha256))return null;
-    let p;
-    try{p=JSON.parse(item.payload);}catch{return null;}
-    if(!p||typeof p!=="object"||Array.isArray(p)||p.refundId!==item.refundId
-      ||p.orderId!==row.orderId||p.courseId!==row.courseId||p.paymentIntentId!==row.paymentIntentId
-      ||p.currency!==row.currency||p.payloadSha256!==item.payloadSha256
-      ||!Number.isSafeInteger(p.amountMinor)||p.amountMinor<=0||p.amountMinor>Number(row.amountMinor)-refundedMinor)return null;
-    refundedMinor+=p.amountMinor;seen.add(item.refundId);
+async function refundSourceFields(
+  row: Record<string, unknown>,
+): Promise<{ refundedMinor?: number; refundEvidenceSha256?: string } | null> {
+  if (row.partialRefundCount === 0) return {};
+  if (
+    !Number.isSafeInteger(row.partialRefundCount) ||
+    Number(row.partialRefundCount) < 1 ||
+    typeof row.refundEvidence !== "string" ||
+    row.refundEvidence.length > 1048576
+  )
+    return null;
+  let records: unknown;
+  try {
+    records = JSON.parse(row.refundEvidence);
+  } catch {
+    return null;
   }
-  if(refundedMinor<=0||(row.nativePaymentStatus==="refunded"?refundedMinor!==row.amountMinor:refundedMinor>=Number(row.amountMinor)))return null;
-  return {refundedMinor,refundEvidenceSha256:await sha256Hex(row.refundEvidence)};
+  if (
+    !Array.isArray(records) ||
+    records.length > 1000 ||
+    records.length < Number(row.partialRefundCount)
+  )
+    return null;
+  const seen = new Set<string>();
+  let refundedMinor = 0;
+  for (const item of records) {
+    if (
+      !item ||
+      typeof item !== "object" ||
+      typeof item.payload !== "string" ||
+      typeof item.refundId !== "string" ||
+      !/^re_[A-Za-z0-9]+$/.test(item.refundId) ||
+      seen.has(item.refundId) ||
+      typeof item.payloadSha256 !== "string" ||
+      !/^[a-f0-9]{64}$/.test(item.payloadSha256)
+    )
+      return null;
+    let p;
+    try {
+      p = JSON.parse(item.payload);
+    } catch {
+      return null;
+    }
+    if (
+      !p ||
+      typeof p !== "object" ||
+      Array.isArray(p) ||
+      p.refundId !== item.refundId ||
+      p.orderId !== row.orderId ||
+      p.courseId !== row.courseId ||
+      p.paymentIntentId !== row.paymentIntentId ||
+      p.currency !== row.currency ||
+      p.payloadSha256 !== item.payloadSha256 ||
+      !Number.isSafeInteger(p.amountMinor) ||
+      p.amountMinor <= 0 ||
+      p.amountMinor > Number(row.amountMinor) - refundedMinor
+    )
+      return null;
+    refundedMinor += p.amountMinor;
+    seen.add(item.refundId);
+  }
+  if (
+    refundedMinor <= 0 ||
+    (row.nativePaymentStatus === "refunded"
+      ? refundedMinor !== row.amountMinor
+      : refundedMinor >= Number(row.amountMinor))
+  )
+    return null;
+  return { refundedMinor, refundEvidenceSha256: await sha256Hex(row.refundEvidence) };
 }
 
 function validRow(row: Record<string, unknown>, orderId: string): boolean {
-  if (row.orderId !== orderId || row.organizationId !== "org_tngo" ||
-      !identity(row.courseId) || !identity(row.accountUserId) ||
-      row.provider !== "stripe" || row.mode !== "test" || row.currency !== "USD" ||
-      !Number.isSafeInteger(row.sourceVersion) || Number(row.sourceVersion) < 3 ||
-      !Number.isSafeInteger(row.amountMinor) || Number(row.amountMinor) <= 0 ||
-      typeof row.createRequestSha256 !== "string" || !/^[0-9a-f]{64}$/.test(row.createRequestSha256) ||
-      typeof row.sessionId !== "string" || !/^cs_test_[A-Za-z0-9_]+$/.test(row.sessionId) ||
-      typeof row.paymentIntentId !== "string" || !/^pi_[A-Za-z0-9_]+$/.test(row.paymentIntentId) ||
-      row.paidProof !== 1 || !timestamp(row.paidAt) ||
-      !timestamp(row.createdAt) || !timestamp(row.updatedAt) ||
-      millis(row.createdAt) > millis(row.paidAt) || millis(row.paidAt) > millis(row.updatedAt)) return false;
-  for (const [field, proof] of [["refundedAt", "refundProof"], ["disputedAt", "disputeProof"]]) {
+  if (
+    row.orderId !== orderId ||
+    row.organizationId !== "org_tngo" ||
+    !identity(row.courseId) ||
+    !identity(row.accountUserId) ||
+    row.provider !== "stripe" ||
+    row.mode !== "test" ||
+    row.currency !== "USD" ||
+    !Number.isSafeInteger(row.sourceVersion) ||
+    Number(row.sourceVersion) < 3 ||
+    !Number.isSafeInteger(row.amountMinor) ||
+    Number(row.amountMinor) <= 0 ||
+    typeof row.createRequestSha256 !== "string" ||
+    !/^[0-9a-f]{64}$/.test(row.createRequestSha256) ||
+    typeof row.sessionId !== "string" ||
+    !/^cs_test_[A-Za-z0-9_]+$/.test(row.sessionId) ||
+    typeof row.paymentIntentId !== "string" ||
+    !/^pi_[A-Za-z0-9_]+$/.test(row.paymentIntentId) ||
+    row.paidProof !== 1 ||
+    !timestamp(row.paidAt) ||
+    !timestamp(row.createdAt) ||
+    !timestamp(row.updatedAt) ||
+    millis(row.createdAt) > millis(row.paidAt) ||
+    millis(row.paidAt) > millis(row.updatedAt)
+  )
+    return false;
+  for (const [field, proof] of [
+    ["refundedAt", "refundProof"],
+    ["disputedAt", "disputeProof"],
+  ]) {
     const value = row[field];
-    if (value !== null && (!timestamp(value) || row[proof] !== 1 ||
-        millis(value) < millis(row.paidAt) || millis(value) > millis(row.updatedAt))) return false;
+    if (
+      value !== null &&
+      (!timestamp(value) ||
+        row[proof] !== 1 ||
+        millis(value) < millis(row.paidAt) ||
+        millis(value) > millis(row.updatedAt))
+    )
+      return false;
   }
   if (row.nativePaymentStatus === "paid") return row.refundedAt === null && row.disputedAt === null;
-  if (row.nativePaymentStatus === "disputed") return row.refundedAt === null && row.disputedAt !== null;
-  return row.nativePaymentStatus === "refunded" && row.refundedAt !== null &&
-    (row.disputedAt === null || millis(row.disputedAt as string) <= millis(row.refundedAt as string));
+  if (row.nativePaymentStatus === "disputed")
+    return row.refundedAt === null && row.disputedAt !== null;
+  return (
+    row.nativePaymentStatus === "refunded" &&
+    row.refundedAt !== null &&
+    (row.disputedAt === null ||
+      millis(row.disputedAt as string) <= millis(row.refundedAt as string))
+  );
 }
 
 /**
@@ -189,7 +276,11 @@ function validRow(row: Record<string, unknown>, orderId: string): boolean {
  */
 export function createCommittedAcademyOrderSource(options: { db: Pick<D1Database, "prepare"> }) {
   if (typeof window !== "undefined") throw new Error("SERVER_ONLY");
-  if (!options || Object.keys(options).some(key => key !== "db") || typeof options.db?.prepare !== "function") {
+  if (
+    !options ||
+    Object.keys(options).some((key) => key !== "db") ||
+    typeof options.db?.prepare !== "function"
+  ) {
     throw new Error("CONFIGURATION_ERROR");
   }
   const db = options.db;
@@ -198,18 +289,38 @@ export function createCommittedAcademyOrderSource(options: { db: Pick<D1Database
       if (typeof window !== "undefined") throw new Error("SERVER_ONLY");
       if (!identity(orderId)) throw new Error("INVALID_ARGUMENT");
       try {
-        const row = await db.prepare(NATIVE_ACADEMY_ORDER_SOURCE_QUERY).bind(orderId).first<Record<string, unknown>>();
+        const row = await db
+          .prepare(NATIVE_ACADEMY_ORDER_SOURCE_QUERY)
+          .bind(orderId)
+          .first<Record<string, unknown>>();
         if (!row || !validRow(row, orderId)) return null;
-        const refunds=await refundSourceFields(row);if(refunds===null)return null;
+        const refunds = await refundSourceFields(row);
+        if (refunds === null) return null;
         const fields: NativeSourceFields = {
-          schemaVersion: 1, organizationId: "org_tngo", companyId: 1, websiteId: 1,
-          orderId, courseId: row.courseId as string, accountUserId: row.accountUserId as string,
-          sourceVersion: row.sourceVersion as number, createRequestSha256: row.createRequestSha256 as string,
-          ...refunds,amountMinor: row.amountMinor as number, currency: "USD", provider: "stripe", mode: "test",
+          schemaVersion: 1,
+          organizationId: "org_tngo",
+          companyId: 1,
+          websiteId: 1,
+          orderId,
+          courseId: row.courseId as string,
+          accountUserId: row.accountUserId as string,
+          sourceVersion: row.sourceVersion as number,
+          createRequestSha256: row.createRequestSha256 as string,
+          ...refunds,
+          amountMinor: row.amountMinor as number,
+          currency: "USD",
+          provider: "stripe",
+          mode: "test",
           nativePaymentStatus: row.nativePaymentStatus as NativeAcademyPaymentStatus,
           paidAt: new Date(millis(row.paidAt as string)).toISOString(),
-          refundedAt: row.refundedAt === null ? null : new Date(millis(row.refundedAt as string)).toISOString(),
-          disputedAt: row.disputedAt === null ? null : new Date(millis(row.disputedAt as string)).toISOString(),
+          refundedAt:
+            row.refundedAt === null
+              ? null
+              : new Date(millis(row.refundedAt as string)).toISOString(),
+          disputedAt:
+            row.disputedAt === null
+              ? null
+              : new Date(millis(row.disputedAt as string)).toISOString(),
           createdAt: new Date(millis(row.createdAt as string)).toISOString(),
           updatedAt: new Date(millis(row.updatedAt as string)).toISOString(),
         };

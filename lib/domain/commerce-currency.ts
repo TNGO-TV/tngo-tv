@@ -89,7 +89,9 @@ export function resolveVisitorCurrency(
   return LAUNCH_CURRENCY;
 }
 
-export function isAdaptivePricingEnabled(flags: CommerceCurrencyFlags = LAUNCH_CURRENCY_FLAGS): boolean {
+export function isAdaptivePricingEnabled(
+  flags: CommerceCurrencyFlags = LAUNCH_CURRENCY_FLAGS,
+): boolean {
   if (flags.adaptivePricing === true) return true;
   if (flags.adaptivePricing === false) return false;
   return flags.geoEnabled;
@@ -102,7 +104,9 @@ export function formatMoneyMinor(
 ): string {
   const code = normalizeCurrency(currency) || LAUNCH_CURRENCY;
   try {
-    return new Intl.NumberFormat(locale, { style: "currency", currency: code }).format(amountMinor / 100);
+    return new Intl.NumberFormat(locale, { style: "currency", currency: code }).format(
+      amountMinor / 100,
+    );
   } catch {
     return `${code} ${(amountMinor / 100).toFixed(2)}`;
   }

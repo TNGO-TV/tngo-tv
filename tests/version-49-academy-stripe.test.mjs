@@ -51,7 +51,7 @@ async function openMigratedDatabase(maximumPrefix = "9999") {
     .sort();
   assert.ok(migrations.includes("0023_academy_stripe_test_commerce.sql"));
   assert.ok(migrations.includes("0025_tngo_originals_broadcast_audit.sql"));
-  for (const name of migrations.filter(name => name.slice(0, 4) <= maximumPrefix)) {
+  for (const name of migrations.filter((name) => name.slice(0, 4) <= maximumPrefix)) {
     const source = await readFile(path.join(migrationRoot, name), "utf8");
     const statements = source
       .split("--> statement-breakpoint")
@@ -117,9 +117,7 @@ test("Stripe signatures bind the exact raw body and expire after five minutes", 
   const secret = "whsec_raw_body_fixture";
   const timestamp = 1_800_000_000;
   const rawBody = '{"id":"evt_fixture","object":"event","livemode":false}';
-  const signature = createHmac("sha256", secret)
-    .update(`${timestamp}.${rawBody}`)
-    .digest("hex");
+  const signature = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
   setStripeTestEnv({ STRIPE_TEST_WEBHOOK_SECRET: secret });
 
   assert.equal(
@@ -161,9 +159,15 @@ test("the webhook verifies before parsing and applies each entitlement intent ex
   assert.match(stripeWebhookSource, /existing\.payloadSha256 !== payloadSha256/);
   assert.match(stripeWebhookSource, /STRIPE_EVENT_PAYLOAD_CONFLICT/);
   assert.match(stripeWebhookSource, /INSERT INTO academy_payment_events/);
-  assert.match(stripeWebhookSource, /VALUES \(\?, \?, \?, 'stripe', 'test',[\s\S]*?, 0, 'received'/);
+  assert.match(
+    stripeWebhookSource,
+    /VALUES \(\?, \?, \?, 'stripe', 'test',[\s\S]*?, 0, 'received'/,
+  );
   assert.match(stripeWebhookSource, /retrieveStripeTestObject<CheckoutSession>/);
-  assert.match(stripeWebhookSource, /Number\(session\.amount_total\) !== Number\(order\.priceMinor\)/);
+  assert.match(
+    stripeWebhookSource,
+    /Number\(session\.amount_total\) !== Number\(order\.priceMinor\)/,
+  );
   assert.match(stripeWebhookSource, /SET status = 'paid'/);
   assert.match(stripeWebhookSource, /INSERT INTO academy_entitlements/);
   assert.match(stripeWebhookSource, /'purchase', \?, 'active'/);
@@ -178,7 +182,8 @@ test("the commerce migration installs guarded test ledgers and idempotency marke
   const db = await openMigratedDatabase("0033");
   try {
     const tables = new Set(
-      db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
         .all()
         .map((row) => row.name),
     );
@@ -189,17 +194,22 @@ test("the commerce migration installs guarded test ledgers and idempotency marke
     ]) {
       assert.ok(tables.has(table), `missing ${table}`);
       assert.ok(
-        db.prepare(
-          "SELECT count(*) AS count FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?",
-        ).get(table).count >= 3,
+        db
+          .prepare(
+            "SELECT count(*) AS count FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?",
+          )
+          .get(table).count >= 3,
         `${table} must have insert/lifecycle/delete guards`,
       );
     }
 
     const indexes = new Map(
-      db.prepare(
-        "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'academy_checkout_orders'",
-      ).all().map((row) => [row.name, row.sql]),
+      db
+        .prepare(
+          "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'academy_checkout_orders'",
+        )
+        .all()
+        .map((row) => [row.name, row.sql]),
     );
     assert.match(
       indexes.get("academy_checkout_orders_user_idempotency_unique"),
@@ -217,14 +227,14 @@ test("the commerce migration installs guarded test ledgers and idempotency marke
       indexes.get("academy_checkout_orders_charge_unique"),
       /UNIQUE INDEX[\s\S]*stripe_charge_id/i,
     );
-    const paymentEventColumns = db
-      .prepare("PRAGMA table_info('academy_payment_events')")
-      .all();
+    const paymentEventColumns = db.prepare("PRAGMA table_info('academy_payment_events')").all();
     assert.equal(paymentEventColumns.find((column) => column.name === "event_id")?.pk, 1);
     assert.ok(paymentEventColumns.some((column) => column.name === "payload_sha256"));
 
     const schemaBeforeReplay = db
-      .prepare("SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name")
+      .prepare(
+        "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+      )
       .all();
     for (const statement of migrationSource
       .split("--> statement-breakpoint")
@@ -233,14 +243,19 @@ test("the commerce migration installs guarded test ledgers and idempotency marke
       db.exec(statement);
     }
     const schemaAfterReplay = db
-      .prepare("SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name")
+      .prepare(
+        "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+      )
       .all();
     assert.deepEqual(schemaAfterReplay, schemaBeforeReplay, "migration 0023 must be replay-safe");
   } finally {
     db.close();
   }
 
-  assert.match(migrationSource, /academy_course_commerce_manual_check[\s\S]*automatic_activation` = 0/);
+  assert.match(
+    migrationSource,
+    /academy_course_commerce_manual_check[\s\S]*automatic_activation` = 0/,
+  );
   assert.match(migrationSource, /academy_payment_events_livemode_check[\s\S]*livemode` = 0/);
   assert.match(migrationSource, /academy_checkout_orders_hash_check/);
   assert.match(migrationSource, /academy_payment_events_hash_check/);

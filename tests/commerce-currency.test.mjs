@@ -37,7 +37,10 @@ test("adaptive pricing flag can be forced off while geo is on", () => {
 test("applyStripeAdaptivePricing writes explicit enabled flag", () => {
   const off = applyStripeAdaptivePricing(new URLSearchParams(), LAUNCH_CURRENCY_FLAGS);
   assert.equal(off.get("adaptive_pricing[enabled]"), "false");
-  const on = applyStripeAdaptivePricing(new URLSearchParams(), { geoEnabled: true, adaptivePricing: null });
+  const on = applyStripeAdaptivePricing(new URLSearchParams(), {
+    geoEnabled: true,
+    adaptivePricing: null,
+  });
   assert.equal(on.get("adaptive_pricing[enabled]"), "true");
 });
 
