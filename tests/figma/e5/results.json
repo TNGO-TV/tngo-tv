@@ -2,7 +2,7 @@
   {
     "route": "/academy",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -33,7 +33,7 @@
   {
     "route": "/academy/advanced-skills",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -64,7 +64,7 @@
   {
     "route": "/academy/certificates/[certificateId]",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -95,7 +95,7 @@
   {
     "route": "/academy/courses/[slug]",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -126,7 +126,7 @@
   {
     "route": "/academy/courses/[slug]/preview/[lessonId]",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -157,7 +157,7 @@
   {
     "route": "/academy/firearms-101",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -188,7 +188,7 @@
   {
     "route": "/academy/gunsmith",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -219,7 +219,7 @@
   {
     "route": "/academy/learn/[courseId]",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -250,7 +250,7 @@
   {
     "route": "/academy/learn/[courseId]",
     "state": "learner.video",
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -281,7 +281,7 @@
   {
     "route": "/academy/learn/[courseId]",
     "state": "learner.slides",
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -312,7 +312,7 @@
   {
     "route": "/academy/learn/[courseId]",
     "state": "learner.quiz",
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -343,7 +343,7 @@
   {
     "route": "/academy/learn/[courseId]",
     "state": "learner.quizPassed",
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -374,7 +374,7 @@
   {
     "route": "/academy/learn/[courseId]",
     "state": "learner.quizFailed",
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -405,7 +405,7 @@
   {
     "route": "/academy/learn/[courseId]",
     "state": "learner.resultSaveRetry",
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -436,7 +436,7 @@
   {
     "route": "/academy/learn/[courseId]",
     "state": "learner.slidesComplete",
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -467,7 +467,7 @@
   {
     "route": "/academy/library",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -498,7 +498,7 @@
   {
     "route": "/academy/purchase/[courseId]",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -529,7 +529,7 @@
   {
     "route": "/academy/skills-and-training",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -560,7 +560,7 @@
   {
     "route": "/academy/sport-shooting",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -591,7 +591,7 @@
   {
     "route": "/academy/teach",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -622,7 +622,7 @@
   {
     "route": "/academy/teach/onboarding",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -653,7 +653,7 @@
   {
     "route": "/academy/teach/onboarding/[step]",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
@@ -684,7 +684,7 @@
   {
     "route": "/academy/upcoming/[slug]",
     "state": null,
-    "source": "150b29f88d1ccf94c2af600d2f37f5bb9a2a5974",
+    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
     "frames": [
       {
         "width": 390,
