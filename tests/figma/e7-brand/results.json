@@ -1,0 +1,33 @@
+[
+  {
+    "route": "/brand-studio",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:5267",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /brand-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:5360",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /brand-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:5452",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /brand-studio failed or redirected"
+      }
+    ]
+  }
+]
