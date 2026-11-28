@@ -3,6 +3,6 @@ import { redirect } from "next/navigation";
 import { visitorViewRequired } from "../../lib/server/public-visitor";
 
 export default async function MemberDestination({ children }: { children: ReactNode }) {
-  if (await visitorViewRequired(new Request("https://tngo.tv/"))) redirect("/#visitor-join");
+  if (await visitorViewRequired()) redirect("/#visitor-join");
   return children;
 }
