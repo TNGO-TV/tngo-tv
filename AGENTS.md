@@ -78,3 +78,13 @@ continue in a new task. Do not carry the entire testing plan through one long ta
 ## Three-owner assignment — owner instruction, 13 September 2026
 
 The owner has split TNGO into three implementation tasks and designated `01a09bd1-d0db-75d2-9653-94ce20b75be0` as Central Command. Read `/srv/ammosync/workspaces/ammosync-housekeeping-v51/docs/coordination/tngo-owners/OWNERSHIP.md` before work. It defines Public Experience, Academy & Accounts, and Studios & Operations ownership and supersedes the former single broad implementation mandate. Use only the workspace assigned to your owner. Preserve existing histories and completed work. Central Command integrates shared files/migrations and owns production publication; implementation owners prepare local commits, evidence and handovers. Keep existing private imports, test-only Stripe and provider boundaries.
+
+## Server logging
+
+Use `logError(scope, error, context)` when an operation fails.
+Pass the caught exception so the logger can classify it and its cause.
+Use `logEvent(scope, context)` for normal operational events.
+Choose a fixed scope such as `page.render` at the call site.
+Pass the current Request as `context.request` for correlation.
+Supply an HTTP status as `context.status` when available.
+Keep credentials, message bodies, personal data and raw error text out of logs.
