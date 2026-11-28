@@ -102,6 +102,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/account/profile": "signed_in",
   "/api/account/subscription": "signed_in",
   "/api/account/subscription/membership": "signed_in",
+  "/api/account/subscription/membership/manage": "signed_in",
   "/api/billing/[scope]": (path) =>
     [
       "/api/billing/instructor",
