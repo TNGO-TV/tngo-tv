@@ -269,12 +269,10 @@ export function mediaReviewItemIsPlayable(
   item: NonNullable<ReturnType<typeof mediaReviewItemFromRow>>,
 ) {
   return (
-    (item.playback.status === "stream_ready" &&
-      item.playback.sourceKind === "cloudflare_stream" &&
-      item.stream.assetStatus === "ready" &&
-      item.stream.accessPolicy === "signed_required") ||
-    (item.playback.status === "public_preview_ready" &&
-      item.playback.sourceKind === "public_site_asset")
+    item.playback.status === "stream_ready" &&
+    item.playback.sourceKind === "cloudflare_stream" &&
+    item.stream.assetStatus === "ready" &&
+    item.stream.accessPolicy === "signed_required"
   );
 }
 
