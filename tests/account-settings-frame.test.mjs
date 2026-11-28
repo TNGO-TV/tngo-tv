@@ -115,6 +115,20 @@ test("settings frame: email, password, the two checkboxes, Save changes, Sign ou
   assert.doesNotMatch(signedOut, /pat@tngo/);
 });
 
+test("settings keep the approved frame and disable writes when sign-in is unavailable", async () => {
+  const { SettingsFrame } = await load("app/account/settings/settings-frame.tsx", {
+    ...figma.bind,
+    FigmaLayoutView: figma.FigmaLayoutView,
+    layouts: await figma.layout("account--settings"),
+    bindFooter: () => {},
+    useAccountSettings: () => assert.fail("Mounted a provider-dependent hook"),
+  });
+  const html = renderToStaticMarkup(React.createElement(SettingsFrame, { enabled: false }));
+  assert.match(html, /Account access is unavailable/);
+  assert.match(html, /aria-label="Save changes"[^>]*disabled/);
+  assert.match(html, /href="\/sign-in\?return_to=%2Faccount%2Fsettings"/);
+});
+
 test("community frame: display name, chosen interests, the choices above Save profile and the review status", async () => {
   const limits = await load("lib/domain/content-limits.ts");
   const domain = await load("lib/domain/community-profile.ts", limits);
