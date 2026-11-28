@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Readable } from "node:stream";
-import { Miniflare } from "miniflare";
+import { createWorker, scriptManifest } from "./support/miniflare.mjs";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 
 const { H5pR2ContentStorage, h5pFilePath } = await loadD1Module(
@@ -17,10 +17,11 @@ const scope = {
   userId: user.id,
 };
 async function fixture(t) {
-  const runtime = new Miniflare({
-    modules: true,
-    script: 'export default { fetch() { return new Response("local storage fixture"); } };',
-    r2Buckets: ["BUCKET"],
+  const runtime = createWorker({
+    manifest: scriptManifest(
+      'export default { fetch() { return new Response("local storage fixture"); } };',
+    ),
+    env: { BUCKET: { type: "r2", name: "BUCKET" } },
   });
   t.after(() => runtime.dispose());
   const bucket = await runtime.getR2Bucket("BUCKET");

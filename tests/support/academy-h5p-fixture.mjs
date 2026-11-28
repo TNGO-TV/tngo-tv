@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
-import { Miniflare } from "miniflare";
+import { createWorker, scriptManifest } from "./miniflare.mjs";
 import H5PEditorModule from "@lumieducation/h5p-server/build/src/H5PEditor.js";
 import H5PAjaxEndpointModule from "@lumieducation/h5p-server/build/src/H5PAjaxEndpoint.js";
 import H5PConfigModule from "@lumieducation/h5p-server/build/src/implementation/H5PConfig.js";
@@ -103,10 +103,9 @@ export async function fixture(t) {
   });
   f.raw.exec("UPDATE lessons SET kind='quiz' WHERE id='lesson'");
   const draft = await drafts.createH5pDraft(principal, "course", "lesson", release.id);
-  const runtime = new Miniflare({
-    modules: true,
-    script: 'export default {fetch(){return new Response("fixture");}}',
-    r2Buckets: ["BUCKET"],
+  const runtime = createWorker({
+    manifest: scriptManifest('export default {fetch(){return new Response("fixture");}}'),
+    env: { BUCKET: { type: "r2", name: "BUCKET" } },
   });
   t.after(() => runtime.dispose());
   const bucket = await runtime.getR2Bucket("BUCKET");

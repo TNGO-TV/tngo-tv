@@ -1,4 +1,4 @@
-import { LocalMiniflare } from "./local-miniflare.mjs";
+import { createWorker, scriptManifest, textBindings } from "../tests/support/miniflare.mjs";
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -17,16 +17,17 @@ const compilation = await build({
   write: false,
 });
 const token = "4".repeat(64);
-const runtime = new LocalMiniflare({
-  modules: true,
-  script: compilation.outputFiles[0].text,
+const runtime = createWorker({
+  manifest: scriptManifest(compilation.outputFiles[0].text),
   compatibilityDate: "2026-05-22",
-  d1Databases: ["DB"],
-  r2Buckets: ["BUCKET"],
-  bindings: {
-    TNGO_BACKUP_ENABLED: "true",
-    TNGO_BACKUP_SHA256: createHash("sha256").update(token).digest("hex"),
-    TNGO_BACKUP_UNTIL: String(Date.now() + 600000),
+  env: {
+    DB: { type: "d1", id: "DB" },
+    BUCKET: { type: "r2", name: "BUCKET" },
+    ...textBindings({
+      TNGO_BACKUP_ENABLED: "true",
+      TNGO_BACKUP_SHA256: createHash("sha256").update(token).digest("hex"),
+      TNGO_BACKUP_UNTIL: String(Date.now() + 600000),
+    }),
   },
 });
 try {

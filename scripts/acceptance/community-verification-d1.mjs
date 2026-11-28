@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
-import { LocalMiniflare } from "../local-miniflare.mjs";
+import { createWorker, scriptManifest } from "../../tests/support/miniflare.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { load } from "../../tests/helpers/studios-fixture.mjs";
 
 const evidence = resolve("docs/testing/evidence/COMMUNITY-VERIFICATION");
-const runtime = new LocalMiniflare({
-  modules: true,
-  script: 'export default {fetch(){return new Response("local verification fixture")}}',
+const runtime = createWorker({
+  manifest: scriptManifest(
+    'export default {fetch(){return new Response("local verification fixture")}}',
+  ),
   compatibilityDate: "2026-05-22",
-  d1Databases: { DB: "local-community-verification" },
+  env: { DB: { type: "d1", id: "local-community-verification" } },
 });
 const checks = [];
 try {

@@ -11,7 +11,7 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { Miniflare } from "miniflare";
+import { createWorker, scriptManifest } from "./support/miniflare.mjs";
 import { insert } from "./helpers/studios-fixture.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -82,11 +82,10 @@ async function fixture({ legacy = false } = {}) {
     .sort())
     raw.exec(await readFile(new URL("../drizzle/" + file, import.meta.url), "utf8"));
   insert(raw, "organizations", { id: "org_tngo", slug: "tngo", name: "TNGO", kind: "platform" });
-  const runtime = new Miniflare({
-    modules: true,
-    script: 'export default {fetch(){return new Response("fixture only")}}',
+  const runtime = createWorker({
+    manifest: scriptManifest('export default {fetch(){return new Response("fixture only")}}'),
     compatibilityDate: "2026-05-22",
-    r2Buckets: ["BUCKET"],
+    env: { BUCKET: { type: "r2", name: "BUCKET" } },
   });
   const bucket = await runtime.getR2Bucket("BUCKET");
   const originalId = "original_" + crypto.randomUUID(),

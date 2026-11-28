@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
-import { LocalMiniflare } from "../local-miniflare.mjs";
+import { createWorker, scriptManifest } from "../../tests/support/miniflare.mjs";
 import EditorModule from "@lumieducation/h5p-server/build/src/H5PEditor.js";
 import ConfigModule from "@lumieducation/h5p-server/build/src/implementation/H5PConfig.js";
 import InstalledModule from "@lumieducation/h5p-server/build/src/InstalledLibrary.js";
@@ -73,10 +73,11 @@ try {
     ...drafts,
   });
   // An isolated local R2 binding only. No production identity or credentials.
-  const runtime = new LocalMiniflare({
-    modules: true,
-    script: 'export default {fetch(){return new Response("asset verification");}}',
-    r2Buckets: ["BUCKET"],
+  const runtime = createWorker({
+    manifest: scriptManifest(
+      'export default {fetch(){return new Response("asset verification");}}',
+    ),
+    env: { BUCKET: { type: "r2", name: "BUCKET" } },
   });
   lifecycle.after(() => runtime.dispose());
   const bucket = await runtime.getR2Bucket("BUCKET");

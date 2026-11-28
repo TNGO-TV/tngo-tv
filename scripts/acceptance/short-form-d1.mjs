@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
-import { LocalMiniflare } from "../local-miniflare.mjs";
+import { createWorker, scriptManifest } from "../../tests/support/miniflare.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { load } from "../../tests/helpers/studios-fixture.mjs";
 const evidence = "docs/testing/evidence/SHORT-FORM";
 await mkdir(evidence, { recursive: true });
-const mf = new LocalMiniflare({
-  modules: true,
-  script: 'export default {fetch(){return new Response("Local test")}}',
+const mf = createWorker({
+  manifest: scriptManifest('export default {fetch(){return new Response("Local test")}}'),
   compatibilityDate: "2026-05-22",
-  d1Databases: { DB: "short-form-fixture" },
+  env: { DB: { type: "d1", id: "short-form-fixture" } },
 });
 const checks = [];
 try {

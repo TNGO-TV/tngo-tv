@@ -8,7 +8,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { Miniflare } from "miniflare";
+import { createWorker, textBindings } from "../support/miniflare.mjs";
 import { fromBuffer } from "yauzl-promise";
 
 const roles = ["instructor", "owner", "learner"];
@@ -144,101 +144,111 @@ export async function startAcademyWorker() {
     const files = (await readdir(root, { recursive: true })).filter(
       (f) => f.endsWith(".js") && f !== "index.js",
     );
-    worker = new Miniflare({
-      host: "127.0.0.1",
-      port: 4177,
-      compatibilityDate: config.compatibility_date,
-      compatibilityFlags: config.compatibility_flags,
-      modulesRoot: root,
-      modules: await Promise.all(
-        ["index.js", ...files].map(async (f) => ({
-          type: "ESModule",
-          path: join(root, f),
-          contents: await readFile(join(root, f), "utf8"),
-        })),
-      ),
-      d1Databases: { DB: config.d1_databases[0].database_id },
-      d1Persist: join(directory, "d1"),
-      r2Buckets: { BUCKET: "local-academy" },
-      r2Persist: join(directory, "r2"),
-      assets: {
-        directory: resolve("dist/client"),
-        binding: "ASSETS",
-        routerConfig: { has_user_worker: true },
-        assetConfig: { compatibility_date: config.compatibility_date },
+    worker = createWorker(
+      {
+        compatibilityDate: config.compatibility_date,
+        compatibilityFlags: config.compatibility_flags,
+        manifest: {
+          mainModule: "index.js",
+          modulesRoot: root,
+          modules: Object.fromEntries(
+            await Promise.all(
+              ["index.js", ...files].map(async (f) => [
+                f,
+                { type: "esm", contents: await readFile(join(root, f), "utf8") },
+              ]),
+            ),
+          ),
+        },
+        assets: { directory: resolve("dist/client"), hasUserWorker: true },
+        env: {
+          DB: { type: "d1", id: config.d1_databases[0].database_id },
+          BUCKET: { type: "r2", name: "local-academy" },
+          ASSETS: { type: "assets" },
+          ...textBindings({
+            ...stripe,
+            STRIPE_TEST_CHECKOUT_ENABLED: "true",
+            MUX_TOKEN_ID: "local",
+            MUX_TOKEN_SECRET: "local",
+            MUX_SIGNING_KEY_ID: keyId,
+            MUX_SIGNING_PRIVATE_KEY: privateKey
+              .export({ type: "pkcs8", format: "der" })
+              .toString("base64"),
+            TNGO_CLERK_ENABLED: "true",
+            TNGO_CLERK_OWNER_USER_ID: "user_owner",
+            CLERK_PUBLISHABLE_KEY: "pk_test_" + Buffer.from(issuer + "$").toString("base64"),
+            CLERK_SECRET_KEY: "sk_test_" + randomBytes(24).toString("hex"),
+          }),
+        },
       },
-      bindings: {
-        ...stripe,
-        STRIPE_TEST_CHECKOUT_ENABLED: "true",
-        MUX_TOKEN_ID: "local",
-        MUX_TOKEN_SECRET: "local",
-        MUX_SIGNING_KEY_ID: keyId,
-        MUX_SIGNING_PRIVATE_KEY: privateKey
-          .export({ type: "pkcs8", format: "der" })
-          .toString("base64"),
-        TNGO_CLERK_ENABLED: "true",
-        TNGO_CLERK_OWNER_USER_ID: "user_owner",
-        CLERK_PUBLISHABLE_KEY: "pk_test_" + Buffer.from(issuer + "$").toString("base64"),
-        CLERK_SECRET_KEY: "sk_test_" + randomBytes(24).toString("hex"),
+      {
+        host: "127.0.0.1",
+        port: 4177,
+        resourcePersistencePath: directory,
+        dev: {
+          outboundService: {
+            type: "fetcher",
+            handler: async (req) => {
+              const url = new URL(req.url);
+              if (url.origin === "https://api.stripe.com" && STRIPE_TEST_SECRET_KEY) {
+                return fetch(url, {
+                  method: req.method,
+                  headers: req.headers,
+                  redirect: "error",
+                  body: req.body ? await req.arrayBuffer() : undefined,
+                });
+              }
+              if (url.origin === "https://api.clerk.com") {
+                if (url.pathname === "/v1/jwks") return Response.json({ keys: [jwk] });
+                const role = roles.find((r) => url.pathname === "/v1/users/user_" + r);
+                if (role)
+                  return Response.json({
+                    object: "user",
+                    id: "user_" + role,
+                    first_name: role,
+                    primary_email_address_id: "email",
+                    email_addresses: [
+                      {
+                        id: "email",
+                        linked_to: [],
+                        email_address: role + "@tngo.test",
+                        verification: { status: "verified" },
+                      },
+                    ],
+                  });
+              }
+              if (url.origin === "https://api.mux.com") {
+                if (req.method === "POST" && url.pathname === "/video/v1/uploads") {
+                  const settings = (await req.json()).new_asset_settings;
+                  assert.deepEqual(settings.playback_policies, ["signed"]);
+                  const id = randomBytes(16).toString("hex");
+                  uploads.set(id, { received: false, passthrough: settings.passthrough });
+                  return Response.json({ data: { id, url: origin + "/local-video-upload/" + id } });
+                }
+                const id = url.pathname.split("/").at(-1);
+                const upload = uploads.get(id);
+                if (upload && req.method === "GET" && url.pathname === "/video/v1/uploads/" + id) {
+                  return Response.json({ data: { id, asset_id: upload.received ? id : null } });
+                }
+                if (upload?.received && url.pathname === "/video/v1/assets/" + id) {
+                  return Response.json({
+                    data: {
+                      id,
+                      status: "ready",
+                      passthrough: upload.passthrough,
+                      duration: 8,
+                      aspect_ratio: "16:9",
+                      playback_ids: [{ id, policy: "signed" }],
+                    },
+                  });
+                }
+              }
+              return new Response(null, { status: 404 });
+            },
+          },
+        },
       },
-      outboundService: async (req) => {
-        const url = new URL(req.url);
-        if (url.origin === "https://api.stripe.com" && STRIPE_TEST_SECRET_KEY) {
-          return fetch(url, {
-            method: req.method,
-            headers: req.headers,
-            redirect: "error",
-            body: req.body ? await req.arrayBuffer() : undefined,
-          });
-        }
-        if (url.origin === "https://api.clerk.com") {
-          if (url.pathname === "/v1/jwks") return Response.json({ keys: [jwk] });
-          const role = roles.find((r) => url.pathname === "/v1/users/user_" + r);
-          if (role)
-            return Response.json({
-              object: "user",
-              id: "user_" + role,
-              first_name: role,
-              primary_email_address_id: "email",
-              email_addresses: [
-                {
-                  id: "email",
-                  linked_to: [],
-                  email_address: role + "@tngo.test",
-                  verification: { status: "verified" },
-                },
-              ],
-            });
-        }
-        if (url.origin === "https://api.mux.com") {
-          if (req.method === "POST" && url.pathname === "/video/v1/uploads") {
-            const settings = (await req.json()).new_asset_settings;
-            assert.deepEqual(settings.playback_policies, ["signed"]);
-            const id = randomBytes(16).toString("hex");
-            uploads.set(id, { received: false, passthrough: settings.passthrough });
-            return Response.json({ data: { id, url: origin + "/local-video-upload/" + id } });
-          }
-          const id = url.pathname.split("/").at(-1);
-          const upload = uploads.get(id);
-          if (upload && req.method === "GET" && url.pathname === "/video/v1/uploads/" + id) {
-            return Response.json({ data: { id, asset_id: upload.received ? id : null } });
-          }
-          if (upload?.received && url.pathname === "/video/v1/assets/" + id) {
-            return Response.json({
-              data: {
-                id,
-                status: "ready",
-                passthrough: upload.passthrough,
-                duration: 8,
-                aspect_ratio: "16:9",
-                playback_ids: [{ id, policy: "signed" }],
-              },
-            });
-          }
-        }
-        return new Response(null, { status: 404 });
-      },
-    });
+    );
     await worker.ready;
     await (
       await worker.getD1Database("DB")

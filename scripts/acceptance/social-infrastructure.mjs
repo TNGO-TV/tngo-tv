@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
-import { LocalMiniflare } from "../local-miniflare.mjs";
+import { createWorker, scriptManifest, textBindings } from "../../tests/support/miniflare.mjs";
 import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -19,17 +19,22 @@ const bundle = await build({
   external: ["cloudflare:workers"],
   write: false,
 });
-const options = {
-  modules: true,
-  script: bundle.outputFiles[0].text,
+const config = {
+  manifest: scriptManifest(bundle.outputFiles[0].text),
   compatibilityDate: "2026-05-22",
-  durableObjects: { ROOMS: { className: "PrototypeRoom", useSQLite: true } },
-  durableObjectsPersist: resolve(scratch, "rooms"),
-  bindings: { LOCAL_PROTOTYPE_ONLY: "true", PROTOTYPE_KEY: key, PROTOTYPE_PUBLISH_KEY: publishKey },
-  d1Databases: { DB: "prototype-social" },
-  d1Persist: resolve(scratch, "db"),
+  exports: { PrototypeRoom: { type: "durable-object", storage: "sqlite" } },
+  env: {
+    ROOMS: { type: "durable-object", worker: "", exportName: "PrototypeRoom" },
+    DB: { type: "d1", id: "prototype-social" },
+    ...textBindings({
+      LOCAL_PROTOTYPE_ONLY: "true",
+      PROTOTYPE_KEY: key,
+      PROTOTYPE_PUBLISH_KEY: publishKey,
+    }),
+  },
 };
-let mf = new LocalMiniflare(options);
+const options = { resourcePersistencePath: scratch };
+let mf = createWorker(config, options);
 const sockets = [],
   checks = [],
   latency = [];
@@ -121,7 +126,7 @@ try {
   checks.push("removal reaches clients and redacts reconnect history");
   for (const ws of sockets) ws.close();
   await mf.dispose();
-  mf = new LocalMiniflare(options);
+  mf = createWorker(config, options);
   assert.equal((await history("a")).events.length, 2);
   assert.equal((await history("a")).events[0].body, null);
   checks.push("durable history survives runtime restart");

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { builtinModules } from "node:module";
 import { build } from "esbuild";
-import { Miniflare } from "miniflare";
+import { createWorker, scriptManifest } from "./support/miniflare.mjs";
 import sharp from "sharp";
 import {
   compileH5pValidators,
@@ -122,12 +122,11 @@ test(
     });
     // This is the newest date supported by the installed local runtime, not a
     // change to the application's production compatibility settings.
-    const runtime = new Miniflare({
-      modules: true,
-      script: result.outputFiles[0].text,
-      r2Buckets: ["BUCKET"],
+    const runtime = createWorker({
+      manifest: scriptManifest(result.outputFiles[0].text),
       compatibilityDate: "2026-05-22",
       compatibilityFlags: ["nodejs_compat"],
+      env: { BUCKET: { type: "r2", name: "BUCKET" } },
     });
     try {
       const response = await runtime.dispatchFetch("http://localhost/");
