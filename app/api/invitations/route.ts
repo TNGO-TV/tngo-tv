@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       return apiError("INVITATION_UNAVAILABLE", "This invitation is unavailable.", 410);
     return Response.json(
       {
-        next: getCustomerContext()?.user ? "/invite/accept" : "/sign-up?return_to=%2Fbeta%2Faccept",
+        next: getCustomerContext()?.user ? "/invite/accept" : "/sign-up?return_to=%2Finvite%2Faccept",
       },
       {
         headers: {

@@ -54,7 +54,7 @@ export function AcceptClient() {
       </button>
       {error && <p role="alert">{error}</p>}
       <p>
-        <a data-tv-focus="" href="/sign-in?return_to=%2Fbeta%2Faccept">
+        <a data-tv-focus="" href="/sign-in?return_to=%2Finvite%2Faccept">
           Sign in
         </a>
       </p>

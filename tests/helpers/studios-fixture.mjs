@@ -13,7 +13,14 @@ export async function load(relative, dependencies = {}) {
   globalThis[key] = dependencies;
   const js = ts.transpileModule(
     `const {${Object.keys(dependencies).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,
-    { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } },
+    {
+      fileName: relative,
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        jsx: ts.JsxEmit.React,
+      },
+    },
   ).outputText;
   try {
     return await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));

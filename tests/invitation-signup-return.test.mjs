@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import React from "react";
+import { insert, load, studiosFixture } from "./helpers/studios-fixture.mjs";
+
+test("a signed-out invite survives sign-up and email verification and returns to its acceptance page", async (t) => {
+  const fixture = await studiosFixture();
+  t.after(fixture.close);
+  const crypto = await load("lib/server/crypto.ts");
+  const brand = await load("lib/server/brand-studio.ts");
+  const invitation = await load("lib/server/invitations.ts", {
+    ...crypto,
+    ...brand,
+    ...(await load("lib/domain/invitations.ts")),
+  });
+  const api = await load("app/api/invitations/route.ts", {
+    ...crypto,
+    ...brand,
+    ...invitation,
+    ...(await load("lib/server/request.ts")),
+    getCustomerContext: () => ({ user: null }),
+    getD1: () => fixture.db,
+  });
+  const token = "v".repeat(43);
+  insert(fixture.raw, "invitations", {
+    id: "signup-invite",
+    email: "invitee@example.test",
+    role: "viewer",
+    token_hash: await crypto.sha256Hex(token),
+    status: "invited",
+    expires_at: "2099-01-01",
+  });
+  const origin = "https://tngo.tv";
+  const navigation = Promise.withResolvers();
+  const { InviteClient } = await load("app/invite/invite-client.tsx", {
+    React,
+    useState: () => ["", navigation.reject],
+    useEffect: (run) => run(),
+    window: {
+      location: { hash: "#invite=" + token, replace: navigation.resolve },
+      history: { replaceState() {} },
+    },
+    fetch: (path, init) =>
+      api.POST(
+        new Request(new URL(path, origin), { ...init, headers: { ...init.headers, origin } }),
+      ),
+  });
+  InviteClient();
+  const signupUrl = new URL(await navigation.promise, origin);
+  assert.equal(signupUrl.pathname, "/sign-up");
+  assert.equal(signupUrl.searchParams.get("return_to"), "/invite/accept");
+  const { safeAccountReturnTo } = await load("lib/auth/customer.ts");
+  const activated = t.mock.fn(),
+    assigned = t.mock.fn(),
+    prepare = t.mock.fn();
+  const states = [];
+  let cursor = 0;
+  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+    React,
+    layouts: {},
+    safeAccountReturnTo,
+    useSignUp: () => ({
+      isLoaded: true,
+      signUp: {
+        create: async () => {},
+        prepareEmailAddressVerification: prepare,
+        attemptEmailAddressVerification: async () => ({
+          status: "complete",
+          createdSessionId: "session_fixture",
+        }),
+      },
+    }),
+    useClerk: () => ({ setActive: activated }),
+    useUser: () => ({ isSignedIn: false }),
+    useState(initial) {
+      const index = cursor++;
+      if (index === states.length) states.push(initial);
+      return [
+        states[index],
+        (value) => {
+          states[index] = value;
+        },
+      ];
+    },
+    sessionStorage: { setItem() {} },
+    window: { location: { assign: assigned } },
+    FormData: URLSearchParams,
+  });
+  const { AccountScreen } = await load("app/account/account-screen.tsx", {
+    React,
+    SignUpFrame,
+    safeAccountReturnTo,
+    env: {},
+    clerkConfiguration: () => ({ enabled: true }),
+  });
+  const { default: SignUpPage } = await load("app/sign-up/page.tsx", { React, AccountScreen });
+  const page = await SignUpPage({
+    searchParams: Promise.resolve(Object.fromEntries(signupUrl.searchParams)),
+  });
+  const screen = page.type(page.props);
+  const frame = screen.type(screen.props);
+  function render() {
+    cursor = 0;
+    return frame.type(frame.props).props;
+  }
+  await render().submit({
+    preventDefault() {},
+    currentTarget: { email: "invitee@example.test", password: "fixture", confirm: "fixture" },
+  });
+  assert.equal(prepare.mock.callCount(), 1);
+  assert.equal(render().verify, true);
+  await render().submit({ preventDefault() {}, currentTarget: { code: "123456" } });
+  assert.deepEqual(
+    activated.mock.calls.map((call) => call.arguments),
+    [[{ session: "session_fixture" }]],
+  );
+  assert.deepEqual(
+    assigned.mock.calls.map((call) => call.arguments),
+    [["/invite/accept"]],
+  );
+});
