@@ -70,7 +70,6 @@ test("public pages, playback, community actions and handler-owned credentials", 
 });
 
 test("access derives from the current customer, paid membership and unexpired approval", async () => {
-  const request = new Request("https://tngo.tv/watch");
   const customer = { accountUserId: "clerk:user_fixture" };
   let user = null,
     verified = false,
@@ -83,9 +82,9 @@ test("access derives from the current customer, paid membership and unexpired ap
       return { verified };
     },
   });
-  assert.deepEqual(await getAccess(request), { level: "visitor", user: null });
+  assert.deepEqual(await getAccess(), { level: "visitor", user: null });
   user = customer;
-  assert.deepEqual(await getAccess(request), { level: "visitor", user: customer });
+  assert.deepEqual(await getAccess(), { level: "visitor", user: customer });
   assert.equal(verificationReads, 0);
   const paid = async (id) => id === customer.accountUserId;
   assert.equal((await customerAccess(user, paid)).level, "member_unverified");

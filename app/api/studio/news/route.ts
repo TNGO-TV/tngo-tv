@@ -23,7 +23,7 @@ const json = (value: unknown, status = 200) =>
     headers: { "cache-control": "private, no-store" },
   });
 export async function GET(request: Request) {
-  if (!(await newsroomRole(actorEmail(request), actorUserId(request))))
+  if (!(await newsroomRole(actorEmail(), actorUserId())))
     return json({ message: "Studio access required." }, 403);
   const slug = new URL(request.url).searchParams.get("slug");
   if (!slug) return json(await studioArticles());
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const denied = requireSameOrigin(request);
   if (denied) return denied;
-  const role = await newsroomRole(actorEmail(request), actorUserId(request));
+  const role = await newsroomRole(actorEmail(), actorUserId());
   if (!role) return json({ message: "Studio access required." }, 403);
   try {
     if (request.headers.get("content-type")?.startsWith("application/json")) {

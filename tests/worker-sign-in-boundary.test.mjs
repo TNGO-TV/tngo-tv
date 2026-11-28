@@ -56,13 +56,14 @@ test("only the sign-in context supplies customer identity, including on loopback
   };
   for (const url of ["https://example.invalid", "http://localhost:3000", "https://localhost"]) {
     const request = new Request(url, { headers });
-    assert.equal(helpers.actorEmail(request), "");
-    assert.equal(helpers.actorUserId(request), "");
+    assert.equal(await helpers.resolveViewer(request), null);
+    assert.equal(helpers.actorEmail(), "");
+    assert.equal(helpers.actorUserId(), "");
     assert.equal(await getCustomerUser(), null);
     const user = { email: "member@example.invalid", accountUserId: "fixture_member" };
     await withCustomerContext({ user }, async () => {
-      assert.equal(helpers.actorEmail(request), user.email);
-      assert.equal(helpers.actorUserId(request), user.accountUserId);
+      assert.equal(helpers.actorEmail(), user.email);
+      assert.equal(helpers.actorUserId(), user.accountUserId);
       assert.equal(await getCustomerUser(), user);
     });
   }

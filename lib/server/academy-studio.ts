@@ -185,7 +185,7 @@ export async function requireAcademyStudio(
     if (originError) return { principal: null, response: originError };
   }
 
-  const actor = actorEmail(request);
+  const actor = actorEmail();
   if (!actor) {
     return {
       principal: null,
@@ -197,7 +197,7 @@ export async function requireAcademyStudio(
     };
   }
 
-  const accountUserId = actorUserId(request);
+  const accountUserId = actorUserId();
   if (!accountUserId) {
     return {
       principal: null,

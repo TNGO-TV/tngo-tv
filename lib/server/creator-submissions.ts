@@ -348,7 +348,7 @@ function validateFields(payload: CreatorSubmissionInput, allowed: string[]) {
 }
 // Authorization can be revoked between route authentication and the D1 batch.
 // Bind the original authenticated account, role and workspace inside the write itself.
-function mutationAuthority(scope: Scope, request: Request) {
+function mutationAuthority(scope: Scope) {
   const workspace = `EXISTS (SELECT 1 FROM channel_studio_workspaces workspace
     WHERE workspace.organization_id='org_tngo' AND workspace.channel_id=? AND workspace.status='active')`;
   if (scope.principal.isOwner && scope.channel.role === "owner") {
@@ -368,7 +368,7 @@ function mutationAuthority(scope: Scope, request: Request) {
       scope.channel.id,
       scope.channel.id,
       scope.principal.actor,
-      actorUserId(request),
+      actorUserId(),
       scope.channel.role,
     ],
   };
@@ -464,7 +464,7 @@ export async function createCreatorSubmission(
     id = `submission_${crypto.randomUUID()}`,
     mutationId = crypto.randomUUID();
   const hash = await sha256Hex(JSON.stringify(data));
-  const authority = mutationAuthority(scope, request);
+  const authority = mutationAuthority(scope);
   const audit = await channelAuditStatement(db, {
     actor: scope.principal.actor,
     actorRole: scope.channel.role,
@@ -589,7 +589,7 @@ export async function mutateCreatorSubmission(
   const now = new Date().toISOString(),
     mutationId = crypto.randomUUID();
   const statements: D1PreparedStatement[] = [];
-  const authority = mutationAuthority(scope, request);
+  const authority = mutationAuthority(scope);
   let nextRevision = row.draftRevision,
     hash = row.contentSha256;
   const reviewNote = review ? text(payload.reviewNote, "Review note", 2000) : row.reviewNote;

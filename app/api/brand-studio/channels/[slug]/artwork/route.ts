@@ -94,7 +94,7 @@ export async function POST(request: Request, context: RouteContext) {
   const { slug } = await context.params;
   const auth = await requireBrandChannel(request, slug, "brand_editor", { sameOrigin: true });
   if (auth.response) return auth.response;
-  const accountUserId = actorUserId(request);
+  const accountUserId = actorUserId();
 
   try {
     const contentLength = Number(request.headers.get("content-length") ?? "0");

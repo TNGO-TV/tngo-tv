@@ -89,7 +89,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   const { slug, slot } = await context.params;
   const auth = await requireBrandChannel(request, slug, "owner", { sameOrigin: true });
   if (auth.response) return auth.response;
-  const accountUserId = actorUserId(request);
+  const accountUserId = actorUserId();
 
   try {
     if (!isChannelArtworkSlot(slot)) {

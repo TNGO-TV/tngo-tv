@@ -419,10 +419,11 @@ test("Clerk-enabled signed-out requests cannot reuse old hosted identity headers
     "oai-authenticated-user-email": "owner@example.com",
     "oai-authenticated-user-id": "old_owner",
   });
-  context.withCustomerContext({ user: null, clerkSessionPresent: false }, () => {
-    assert.equal(helpers.actorEmail(req), "");
-    assert.equal(helpers.actorUserId(req), "");
-    assert.equal(helpers.requireActor(req).response.status, 401);
+  await context.withCustomerContext({ user: null, clerkSessionPresent: false }, async () => {
+    assert.equal(await helpers.resolveViewer(req), null);
+    assert.equal(helpers.actorEmail(), "");
+    assert.equal(helpers.actorUserId(), "");
+    assert.equal(helpers.requireActor().response.status, 401);
   });
 });
 
