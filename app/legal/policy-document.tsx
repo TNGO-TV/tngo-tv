@@ -1,3 +1,4 @@
+import { PublicAnchor } from "../figma-layouts/visitor-navigation";
 import { Fragment, type ReactNode } from "react";
 
 // Only the reviewed, bundled policy copy is rendered. Text remains React-escaped.
@@ -8,9 +9,9 @@ function inline(text: string): ReactNode[] {
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
     if (link && /^(\/legal\/|mailto:)/.test(link[2]))
       return (
-        <a key={i} href={link[2]}>
+        <PublicAnchor key={i} href={link[2]}>
           {link[1]}
-        </a>
+        </PublicAnchor>
       );
     return <Fragment key={i}>{part}</Fragment>;
   });

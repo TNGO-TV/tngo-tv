@@ -6,7 +6,7 @@ import layouts from "../figma-layouts/data/brands--_slug.json";
 import { channelFrameBindings } from "../channels/channel-frame-bindings";
 import { BrandFlareDialog } from "./brand-flare-dialog";
 import { ChannelPlay } from "../channels/channel-media";
-import { BrandFollow } from "../brands/brand-follow";
+import { BrandFollow } from "../brands/visitor-brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
 import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
 import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-brand-channels";
@@ -85,7 +85,7 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     flares: data.flares.map((flare) => ({ ...flare, href: `#flare-${flare.id}` })),
     about: data.about,
     links,
-    follow: <BrandFollow slug={channel.slug} />,
+    follow: <BrandFollow slug={channel.slug} name={name} />,
     play,
   });
   const page = <FigmaLayoutView layouts={frames} bindings={bindings} />;

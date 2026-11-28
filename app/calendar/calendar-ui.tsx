@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "../figma-layouts/visitor-navigation";
 import { CalendarMonthFocus } from "./month-focus";
 import { eventHasImage, type CalendarEvent } from "../../lib/domain/calendar";
 import { RowHeading } from "../editorial/public-shell";

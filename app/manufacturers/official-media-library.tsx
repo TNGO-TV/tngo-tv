@@ -413,7 +413,7 @@ export function OfficialMediaLibrary({
                     <button
                       className="officialMediaVisual"
                       type="button"
-                      onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)}
+                      data-member-action="play" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)}
                       aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}
                     >
                       {visual}
@@ -431,7 +431,7 @@ export function OfficialMediaLibrary({
                     {group && group.variants.length > 1 && <details className="officialFilmVersions">
                       <summary>{group.variants.length} versions</summary>
                       <ul>{group.variants.map(variant => <li key={variant.id}>
-                        <button type="button" disabled={!isPlaybackReady(variant)} onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}{!isPlaybackReady(variant) ? " — unavailable" : ""}</button>
+                        <button type="button" disabled={!isPlaybackReady(variant)} data-member-action="play" onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}{!isPlaybackReady(variant) ? " — unavailable" : ""}</button>
                       </li>)}</ul>
                     </details>}
                     <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Processing"}</small>
@@ -656,7 +656,7 @@ function FormatRow({
           const artwork = item.cardArtworkPath;
           return (
             <article className="brandRowTile" key={item.id}>
-              <button className="brandRowMedia" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
+              <button className="brandRowMedia" type="button" data-member-action="play" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
                 <RowArtwork item={item} ratio={kind === "films" ? 16 / 9 : 9 / 16} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} />
                 <span className="brandRowPlay" aria-hidden="true"><i>▶</i></span>
               </button>

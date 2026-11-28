@@ -1,10 +1,15 @@
+import { visitorPlaybackResponse } from "../../../../lib/server/public-visitor";
 import { getD1 } from "../../../../db";
 import { randomToken, sha256Hex } from "../../../../lib/server/crypto";
-import { apiError, requireViewer } from "../../../../lib/server/request";
+import { apiError, requireSameOrigin, requireViewer } from "../../../../lib/server/request";
 
 type PlaybackRequest = { episodeId?: string };
 
 export async function POST(request: Request) {
+  const originFailure = requireSameOrigin(request);
+  if (originFailure) return originFailure;
+  const denied = await visitorPlaybackResponse(request);
+  if (denied) return denied;
   const auth = await requireViewer(request);
   if (auth.response) return auth.response;
 

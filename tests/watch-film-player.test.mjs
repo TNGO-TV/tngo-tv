@@ -33,6 +33,7 @@ async function load(file, deps = {}) {
   }
 }
 const hooks = {
+  useOpenJoin: () => null,
   useCallback: React.useCallback,
   useEffect: React.useEffect,
   useRef: React.useRef,
@@ -234,4 +235,33 @@ test("shared player retains Watch details/lower controls and Brands gesture-only
     if (previousCancel) globalThis.cancelAnimationFrame = previousCancel;
     else delete globalThis.cancelAnimationFrame;
   }
+});
+
+test("visitor play controls and automatic start open the context prompt without a playback request", async () => {
+  let opened = 0;
+  let start;
+  let toggle;
+  const { FilmPlayer } = await load("app/watch/film-player.tsx", {
+    ...hooks,
+    useOpenJoin: () => () => {
+      opened++;
+    },
+    useCallback(fn, dependencies) {
+      if (fn.constructor.name === "AsyncFunction") start = fn;
+      return React.useCallback(fn, dependencies);
+    },
+    React: {
+      ...React,
+      createElement(type, props, ...children) {
+        if (type === "button" && props?.["data-member-action"] === "play") toggle = props.onClick;
+        return React.createElement(type, props, ...children);
+      },
+    },
+  });
+  renderToStaticMarkup(React.createElement(FilmPlayer, { title: "Film", endpoint: "/unused" }));
+  assert.equal(typeof toggle, "function");
+  assert.equal(typeof start, "function");
+  toggle();
+  await start();
+  assert.equal(opened, 2);
 });

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "../figma-layouts/visitor-navigation";
 import { AgeGateBoundary } from "../age-gate";
 import type { FigmaNodeIds } from "../home-sections/figma-node";
 import "./editorial.css";

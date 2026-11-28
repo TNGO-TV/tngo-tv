@@ -37,6 +37,7 @@ export async function load(file, deps = {}) {
 export const useViewport = () => ({ device: "desktop", width: 1440 });
 export const { FigmaLayoutView } = await load("app/figma-layouts/figma-layout-view.tsx", {
   Link,
+  PublicAnchor: Link,
   useViewport,
 });
 export const bind = await load("app/figma-layouts/bind.ts");

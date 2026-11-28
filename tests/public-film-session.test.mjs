@@ -65,6 +65,7 @@ test("film layouts give progress and reactions only to authenticated viewers, in
     const player = await loadComponent(
       "film-player.tsx",
       {
+        "../figma-layouts/visitor-navigation": { useOpenJoin: () => null },
         "./film-viewer": viewer,
         react: hooks,
         "react/jsx-runtime": {

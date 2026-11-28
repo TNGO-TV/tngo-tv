@@ -1,3 +1,4 @@
+import { PublicAnchor } from "../figma-layouts/visitor-navigation";
 import { spotlightMedia } from "../../lib/server/news-spotlight";
 import { getPublicWatchFilm } from "../../lib/server/public-watch-film";
 import { publicNewsArticle } from "../../lib/server/home-news";
@@ -75,8 +76,12 @@ export async function ArticleFrame({
 
       {spotlight?.brandHref && (
         <p className="figmaProseLinks">
-          {review && <a href={`/watch/films/${encodeURIComponent(review.id)}`}>Review film</a>}
-          <a href={spotlight.brandHref}>Brand channel</a>
+          {review && (
+            <PublicAnchor href={`/watch/films/${encodeURIComponent(review.id)}`}>
+              Review film
+            </PublicAnchor>
+          )}
+          <PublicAnchor href={spotlight.brandHref}>Brand channel</PublicAnchor>
         </p>
       )}
     </div>

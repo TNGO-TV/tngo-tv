@@ -1,7 +1,7 @@
 "use client";
 import { useViewport } from "../device-hint";
 import React, { type CSSProperties, type ReactNode } from "react";
-import Link from "next/link";
+import Link, { PublicAnchor } from "./visitor-navigation";
 import "./figma-layout.css";
 
 /** Approved Figma frame data (scripts/figma-layouts.mjs). Each element keeps its Figma node
@@ -79,6 +79,7 @@ export type RouteLayouts = {
 export type NodeBinding = {
   text?: string;
   href?: string;
+  memberAction?: boolean;
   /** `behind`: the image fills the node under its own layers (a banner holding the channel
    * name); only the frame's size label is hidden. Otherwise the image replaces the node's layers. */
   image?: {
@@ -1020,9 +1021,9 @@ const FrameView = React.memo(function FrameView({
     }
     if (href?.startsWith("#"))
       return (
-        <a key={node.id} {...props} href={href}>
+        <PublicAnchor key={node.id} {...props} href={href} forceJoin={binding.memberAction}>
           {content}
-        </a>
+        </PublicAnchor>
       );
     if (href)
       return (
@@ -1031,6 +1032,7 @@ const FrameView = React.memo(function FrameView({
           {...props}
           prefetch={false}
           href={href}
+          forceJoin={binding.memberAction}
           aria-label={props["aria-label"] ?? (node.name === "Icon/Search" ? "Search" : undefined)}
         >
           {content}

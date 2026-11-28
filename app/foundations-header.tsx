@@ -1,7 +1,8 @@
 "use client";
 
+import { PublicAnchor } from "./figma-layouts/visitor-navigation";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "./figma-layouts/visitor-navigation";
 import { usePathname } from "next/navigation";
 
 /** Native Foundations header; the server supplies configured account navigation. */
@@ -33,7 +34,7 @@ export function FoundationsHeader({ accountNavigation }: { accountNavigation?: R
           ["/academy", "Academy"],
           ["/news", "News"],
         ].map(([href, label]) => (
-          <a
+          <PublicAnchor
             href={href}
             key={href}
             data-tv-focus=""
@@ -42,7 +43,7 @@ export function FoundationsHeader({ accountNavigation }: { accountNavigation?: R
             }
           >
             {label}
-          </a>
+          </PublicAnchor>
         ))}
       </nav>
       <div className="foundationsActions">
@@ -62,10 +63,10 @@ export function FoundationsHeader({ accountNavigation }: { accountNavigation?: R
         <div className="foundationsAccount">
           {accountNavigation ?? (
             <>
-              <a href="/account">My account</a>
-              <a className="join" href="/sign-up">
+              <PublicAnchor href="/account">My account</PublicAnchor>
+              <PublicAnchor className="join" href="/sign-up">
                 Join TNGO
-              </a>
+              </PublicAnchor>
             </>
           )}
         </div>

@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useVisitor } from "../figma-layouts/visitor-navigation";
 
 const Board = lazy(() =>
   import("./brand-flares").then((module) => ({ default: module.BrandFlares })),
@@ -25,7 +26,8 @@ export function BrandFlareDialog({
     () => window.location.hash,
     () => "",
   );
-  const selected = ids.find((id) => hash === "#flare-" + id);
+  const visitor = useVisitor();
+  const selected = !visitor && ids.find((id) => hash === "#flare-" + id);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!selected) return;

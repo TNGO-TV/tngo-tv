@@ -1,3 +1,4 @@
+import { visitorPlaybackResponse } from "../../../../../../lib/server/public-visitor";
 import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
 import {
@@ -10,7 +11,9 @@ import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-b
 
 type RouteContext = { params: Promise<{ itemId: string }> };
 
-export async function GET(_request: Request, context: RouteContext) {
+export async function GET(request: Request, context: RouteContext) {
+  const denied = await visitorPlaybackResponse(request);
+  if (denied) return denied;
   const { itemId } = await context.params;
   const media = await getD1()
     .prepare(

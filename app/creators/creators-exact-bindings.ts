@@ -20,7 +20,7 @@ export function creatorHomeBindings(layouts: RouteLayouts, signUpPath: string, f
       const tile = tree.find(format, "Tile")[0];
       if (tile) set(tree.find(tile, "Media")[0], { placeholder: { Films: "film", Stories: "story", Flares: "flare" }[tree.base(format)] });
       if (!item || !tile) continue;
-      set(tile, { href: item.href, label: item.title });
+      set(tile, { href: item.href, label: item.title, memberAction: true });
       if (item.image) set(tree.find(tile, "Media")[0], { image: { src: item.image, alt: item.alt || item.title } });
     }
     bindFooter(tree, set);
