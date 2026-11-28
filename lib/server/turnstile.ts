@@ -1,3 +1,4 @@
+import { logError } from "./log";
 export async function verifyTurnstile(request: Request, action: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return null;
@@ -25,12 +26,13 @@ export async function verifyTurnstile(request: Request, action: string) {
       action?: string;
     };
     if (
-      result.success &&
+      result.success === true &&
       result.hostname === new URL(request.url).hostname &&
       result.action === action
     )
       return null;
-  } catch {
+  } catch (error) {
+    logError("turnstile.verify", error, { request, status: 403 });
     return denied();
   }
   return denied();
