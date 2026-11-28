@@ -73,3 +73,63 @@ test("device requests count across device IDs, cap streamed bytes, expire after 
     f.raw.close();
   }
 });
+
+test("the shared field loads only with a site key, returns the widget token and resets it between attempts", async (t) => {
+  const { build } = await import("esbuild");
+  const { chromium } = await import("playwright");
+  const { existsSync } = await import("node:fs");
+  const executablePath =
+    process.env.TNGO_CHROMIUM_PATH ||
+    ["/usr/bin/chromium", "/opt/google/chrome/chrome", "/usr/bin/google-chrome"].find(existsSync);
+  const browser = await chromium.launch({ executablePath });
+  t.after(() => browser.close());
+  for (const enabled of [false, true]) {
+    const page = await browser.newPage();
+    const bundle = await build({
+      stdin: {
+        contents: `
+   import {createRoot} from "react-dom/client";
+   import {TurnstileField,useTurnstile} from "./app/turnstile-field";
+   const root=createRoot(document.querySelector("main"));
+   function Form(){const verification=useTurnstile();return <><TurnstileField action="enquire" widget={verification.widget}/><button onClick={()=>{window.verificationHeaders=verification.headers();verification.reset();}}>Submit</button></>;}
+   root.render(<Form/>);window.unmount=()=>root.unmount();
+  `,
+        loader: "tsx",
+        resolveDir: process.cwd(),
+      },
+      jsx: "automatic",
+      bundle: true,
+      write: false,
+      define: {
+        "process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY": JSON.stringify(enabled ? "fixture-key" : ""),
+        "process.env.NODE_ENV": '"production"',
+      },
+    });
+    let loads = 0;
+    await page.route("https://challenges.cloudflare.com/**", (r) => {
+      loads++;
+      return r.fulfill({
+        contentType: "application/javascript",
+        body: `
+   window.turnstile={render(node,options){node.dataset.action=options.action;return "widget";},getResponse(){return "response";},reset(id){window.resetId=id;},remove(id){window.removedId=id;}};
+  `,
+      });
+    });
+    await page.setContent("<main></main>");
+    await page.addScriptTag({ content: bundle.outputFiles[0].text });
+    if (enabled) await page.waitForSelector('[data-action="enquire"]', { state: "attached" });
+    await page.getByRole("button", { name: "Submit" }).click();
+    assert.deepEqual(
+      await page.evaluate(() => window.verificationHeaders),
+      enabled ? { "cf-turnstile-response": "response" } : {},
+    );
+    await page.evaluate(() => window.unmount());
+    if (enabled)
+      assert.deepEqual(await page.evaluate(() => [window.resetId, window.removedId]), [
+        "widget",
+        "widget",
+      ]);
+    assert.equal(loads, enabled ? 1 : 0);
+    await page.close();
+  }
+});
