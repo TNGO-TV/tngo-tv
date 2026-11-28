@@ -1,4 +1,5 @@
 "use client";
+import { useOpenJoin } from "../figma-layouts/visitor-navigation";
 import { FilmViewer } from "./film-viewer";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
@@ -96,6 +97,7 @@ function Player({
   controlsBelow = false,
   startOnMount = false,
 }: FilmPlayerProps) {
+  const openJoin = useOpenJoin();
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);
@@ -137,7 +139,8 @@ function Player({
 
   const start = useCallback(async () => {
     const element = video.current;
-    if (!element || root.current?.closest(".visitorSurface")) return;
+    if (openJoin) { openJoin(); return; }
+    if (!element) return;
     teardown();
     const abort = new AbortController();
     controller.current = abort;
@@ -168,7 +171,7 @@ function Player({
     } catch {
       if (!abort.signal.aborted) setPhase("error");
     }
-  }, [endpoint, teardown]);
+  }, [endpoint, teardown, openJoin]);
 
   useEffect(() => {
     if (!startOnMount) return;
@@ -193,8 +196,7 @@ function Player({
   }, []);
 
   const toggle = () => {
-    const join = root.current?.closest(".visitorSurface")?.querySelector<HTMLDialogElement>("#visitor-join");
-    if (join) { join.showModal(); return; }
+    if (openJoin) { openJoin(); return; }
     const element = video.current;
     if (!element) return;
     if (phase === "idle" || phase === "error") { void start(); return; }

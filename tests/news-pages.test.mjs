@@ -49,6 +49,7 @@ const placecard = await load("app/home-sections/placecard.tsx", {
   ...(await loadTs("lib/domain/media-placeholders.ts")),
 });
 const ui = await load("app/news/news-ui.tsx", {
+  PublicAnchor: ({ children, ...props }) => React.createElement("a", props, children),
   ...placecard,
   ...news,
   ...images,

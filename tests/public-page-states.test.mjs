@@ -39,6 +39,7 @@ async function load(file, deps = {}) {
   }
 }
 const hooks = {
+  useOpenJoin: () => null,
   useEffect: React.useEffect,
   useState: React.useState,
   useRef: React.useRef,

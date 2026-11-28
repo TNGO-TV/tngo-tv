@@ -1,7 +1,7 @@
 "use client";
 import { useViewport } from "../device-hint";
 import React, { type CSSProperties, type ReactNode } from "react";
-import Link from "./visitor-navigation";
+import Link, { PublicAnchor } from "./visitor-navigation";
 import "./figma-layout.css";
 
 /** Approved Figma frame data (scripts/figma-layouts.mjs). Each element keeps its Figma node
@@ -1021,15 +1021,9 @@ const FrameView = React.memo(function FrameView({
     }
     if (href?.startsWith("#"))
       return (
-        <Link
-          key={node.id}
-          {...props}
-          prefetch={false}
-          href={href}
-          forceJoin={binding.memberAction}
-        >
+        <PublicAnchor key={node.id} {...props} href={href} forceJoin={binding.memberAction}>
           {content}
-        </Link>
+        </PublicAnchor>
       );
     if (href)
       return (

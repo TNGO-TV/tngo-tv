@@ -1,11 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import Link from "next/link";
 import { routeAccess } from "../../lib/domain/access";
 
-const Visitor = createContext(false);
-export const useVisitor = () => useContext(Visitor);
+const Visitor = createContext<(() => void) | null>(null);
+export const useOpenJoin = () => useContext(Visitor);
+export const useVisitor = () => useOpenJoin() !== null;
 const origin = "https://tngo.tv";
 // Native dialog commands are usable before hydration. The capture handler supports older browsers.
 export const joinCommand = { commandfor: "visitor-join", command: "show-modal" } as const;
@@ -78,6 +79,7 @@ function NavigationControl({
 
 export function VisitorView({ children }: { children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const openJoin = useCallback(() => dialog.current?.showModal(), []);
   useEffect(() => {
     const openFragment = () => {
       if (location.hash === "#visitor-join" || location.hash.startsWith("#flare-"))
@@ -88,7 +90,7 @@ export function VisitorView({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("hashchange", openFragment);
   }, []);
   return (
-    <Visitor.Provider value={true}>
+    <Visitor.Provider value={openJoin}>
       <div
         className="visitorSurface"
         onClickCapture={(event) => {

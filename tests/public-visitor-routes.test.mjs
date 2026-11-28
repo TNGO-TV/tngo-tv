@@ -119,3 +119,71 @@ test(
     assert.deepEqual(playbackRequests, []);
   },
 );
+
+test(
+  "paywall-off Home, News and brand pages keep the base anchors",
+  { timeout: 300000 },
+  async (t) => {
+    const origin = await startVisitorWorker(t, false);
+    const executablePath =
+      process.env.CHROMIUM_PATH ||
+      (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
+    const browser = await chromium.launch({ executablePath });
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    // Server-rendered navigation attributes recorded on the integration base with these fixtures.
+    const anchors = [
+      ["/", 'a[data-home-layer="Tab"][href="/news"]', { href: "/news", "data-home-layer": "Tab" }],
+      [
+        "/",
+        'a[data-home-layer="More"][href="/news#feature"]',
+        { href: "/news#feature", "data-home-layer": "More" },
+      ],
+      [
+        "/news",
+        'a.edSearch[href="/search"]',
+        { href: "/search", class: "edSearch", "aria-label": "Search" },
+      ],
+      [
+        "/news",
+        'a[href="/news/figma-check-article"]',
+        { href: "/news/figma-check-article", "aria-label": "Range day notes" },
+      ],
+      [
+        "/brands/pof-usa",
+        'a[title="Contact"]',
+        {
+          href: "https://www.pof-usa.com/contact/",
+          title: "Contact",
+          "aria-label": "POF USA: Contact",
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+      ],
+    ];
+    for (const path of new Set(anchors.map(([path]) => path))) {
+      const response = await page.request.get(origin + path);
+      assert.equal(response.status(), 200);
+      const html = await response.text();
+      for (const [, selector, expected] of anchors.filter(([route]) => route === path)) {
+        const attrs = await page.evaluate(
+          ({ html, selector }) => {
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const el = doc.querySelector(selector);
+            return (
+              el &&
+              Object.fromEntries(
+                [...el.attributes]
+                  .filter((a) => !["style", "data-figma-node"].includes(a.name))
+                  .map((a) => [a.name, a.value]),
+              )
+            );
+          },
+          { html, selector },
+        );
+        assert.deepEqual(attrs, expected, path + " " + selector);
+      }
+      assert.doesNotMatch(html, /<dialog[^>]*id="visitor-join"/);
+    }
+  },
+);

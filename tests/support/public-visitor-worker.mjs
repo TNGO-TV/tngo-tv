@@ -19,7 +19,7 @@ import { promisify } from "node:util";
 const exec = promisify(execFile);
 
 // Build a separate local Worker so the release flag and shared build outputs are untouched.
-export async function startVisitorWorker(t) {
+export async function startVisitorWorker(t, enforced = true) {
   const root = await mkdtemp(join(tmpdir(), "public-visitor-"));
   let proc;
   t.after(async () => {
@@ -85,7 +85,7 @@ export async function startVisitorWorker(t) {
   };
   const build = `import {createBuilder} from "vite";
  const builder=await createBuilder({plugins:[{name:"visitor-fixture",enforce:"pre",transform(source,id){
- if(id.endsWith("/lib/domain/access.ts")) return source.replace(/export const PAYWALL_ENFORCED = (?:false|true);/,"export const PAYWALL_ENFORCED = true;");
+ if(id.endsWith("/lib/domain/access.ts")) return source.replace(/export const PAYWALL_ENFORCED = (?:false|true);/,"export const PAYWALL_ENFORCED = ${enforced};");
  }}]});await builder.buildApp();`;
   await exec(process.execPath, ["--input-type=module", "-e", build], options);
   const config = join(root, "dist/server/wrangler.json");

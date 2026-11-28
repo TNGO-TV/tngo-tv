@@ -1,6 +1,6 @@
 // TNGO News: index and article building blocks (Figma "TNGO TV", page 05 News).
 // Published editorial content; absent or incompatible media keeps its Figma slot.
-import Link from "../figma-layouts/visitor-navigation";
+import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
 import "../watch/watch.css";
 import "./news-placecards.css";
 import { FilmPlayer } from "../watch/film-player";
@@ -57,20 +57,20 @@ export function NewsTile({
 }
 export function NewsCard({ article, sizes }: { article: NewsArticleRecord; sizes: string }) {
   return (
-    <Link prefetch={false} className="edCard" href={articlePath(article.slug)}>
+    <PublicAnchor className="edCard" href={articlePath(article.slug)}>
       <NewsTile article={article} sizes={sizes} />
       <h3>{article.headline}</h3>
       <time className="edMeta" dateTime={article.editionDate}>
         {displayEditionDate(article.editionDate)}
       </time>
-    </Link>
+    </PublicAnchor>
   );
 }
 export function SponsorLockup({ sponsor }: { sponsor: NewsSponsor; className?: string }) {
   return (
     <span className="edSponsor">
       <span>Sponsored by</span>
-      <Link prefetch={false} href={sponsor.url} rel="sponsored noopener" target="_blank">
+      <PublicAnchor href={sponsor.url} rel="sponsored noopener" target="_blank">
         <img
           src={sponsor.logo}
           srcSet={`${sponsor.logo} 1x`}
@@ -79,7 +79,7 @@ export function SponsorLockup({ sponsor }: { sponsor: NewsSponsor; className?: s
           height={sponsor.logoHeight}
           alt="ShotBonus"
         />
-      </Link>
+      </PublicAnchor>
     </span>
   );
 }
@@ -94,9 +94,9 @@ function Spans({ spans }: { spans: NewsSpan[] }) {
         if (span.b) node = <strong>{node}</strong>;
         if (span.href)
           node = (
-            <Link prefetch={false} href={span.href} rel="noopener" target="_blank">
+            <PublicAnchor href={span.href} rel="noopener" target="_blank">
               {node}
-            </Link>
+            </PublicAnchor>
           );
         return <span key={index}>{node}</span>;
       })}
@@ -250,23 +250,17 @@ export function NewsArticleView({
         {spotlight?.brandHref && (
           <nav className="edArticleLinks" aria-label="Brand Spotlight">
             {review && (
-              <Link prefetch={false} href={`/watch/films/${encodeURIComponent(review.id)}`}>
+              <PublicAnchor href={`/watch/films/${encodeURIComponent(review.id)}`}>
                 Review film
-              </Link>
+              </PublicAnchor>
             )}
             {spotlight.stories.length > 0 && (
-              <Link prefetch={false} href="#spotlight-stories">
-                Stories
-              </Link>
+              <PublicAnchor href="#spotlight-stories">Stories</PublicAnchor>
             )}
             {spotlight.flares.length > 0 && (
-              <Link prefetch={false} href="#spotlight-flares">
-                Flares
-              </Link>
+              <PublicAnchor href="#spotlight-flares">Flares</PublicAnchor>
             )}
-            <Link prefetch={false} href={spotlight.brandHref}>
-              Brand channel
-            </Link>
+            <PublicAnchor href={spotlight.brandHref}>Brand channel</PublicAnchor>
           </nav>
         )}
       </article>
@@ -275,15 +269,14 @@ export function NewsArticleView({
           <h2>Stories</h2>
           <div className="edGrid">
             {spotlight.stories.map((s) => (
-              <Link
-                prefetch={false}
+              <PublicAnchor
                 className="edCard"
                 href={`/watch/films/${encodeURIComponent(s.id)}`}
                 key={s.id}
               >
                 {/* The public reader can return a 16:9 channel hero, not a verified 9:16 Story poster. */}
                 <h3>{s.title}</h3>
-              </Link>
+              </PublicAnchor>
             ))}
           </div>
         </section>
@@ -293,12 +286,7 @@ export function NewsArticleView({
           <h2>Flares</h2>
           <div className="edGrid">
             {spotlight.flares.map((f) => (
-              <Link
-                prefetch={false}
-                className="edCard"
-                href={`${spotlight.brandHref}#flares`}
-                key={f.id}
-              >
+              <PublicAnchor className="edCard" href={`${spotlight.brandHref}#flares`} key={f.id}>
                 <span className="edMedia">
                   <img
                     src={f.imagePath}
@@ -310,7 +298,7 @@ export function NewsArticleView({
                   />
                 </span>
                 {f.body && <h3>{f.body}</h3>}
-              </Link>
+              </PublicAnchor>
             ))}
           </div>
         </section>
