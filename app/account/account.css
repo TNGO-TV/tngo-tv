@@ -442,3 +442,8 @@
   transform: translateX(-50%);
   z-index: 30;
 }
+
+/* The phone Account frame uses the vertical TNGO mark. */
+[data-figma-route="/account"][data-figma-device="phone"] .figmaExactAsset {
+  content: url("/branding/tngo-icon.png");
+}
