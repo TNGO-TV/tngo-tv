@@ -53,16 +53,33 @@ function StoryOrPlacecard({
       <a href={story.href}>
         {story.image ? (
           <span className="edMedia">
-            <img
-              src={story.image}
-              srcSet={story.srcSet ?? `${story.image} 1x`}
-              sizes="(max-width: 700px) 100vw, 50vw"
-              alt={story.alt}
-              loading={size === "lead" ? "eager" : "lazy"}
-              fetchPriority={size === "lead" ? "high" : undefined}
-              width="1920"
-              height="1080"
-            />
+            <>
+              {size === "lead" && (
+                <link
+                  rel="preload"
+                  as="image"
+                  href={story.image}
+                  imageSrcSet={story.srcSet}
+                  imageSizes="(max-width: 700px) 100vw, 50vw"
+                  fetchPriority="high"
+                />
+              )}
+              <picture>
+                {story.srcSet && (
+                  <source srcSet={story.srcSet} sizes="(max-width: 700px) 100vw, 50vw" />
+                )}
+                <img
+                  src={story.image}
+                  srcSet={story.srcSet ?? `${story.image} 1x`}
+                  sizes="(max-width: 700px) 100vw, 50vw"
+                  alt={story.alt}
+                  loading={size === "lead" ? "eager" : "lazy"}
+                  fetchPriority={size === "lead" ? "high" : undefined}
+                  width="1920"
+                  height="1080"
+                />
+              </picture>
+            </>
           </span>
         ) : (
           <MediaPlacecard />
@@ -108,14 +125,16 @@ export function NewsIndexSection({ feed }: { feed: HomeNewsFeed }) {
               <span className="edSponsor">
                 <span>Sponsored by</span>
                 <a href={c.sponsor.href} rel="sponsored noopener" target="_blank">
-                  <img
-                    src={c.sponsor.logo.src}
-                    srcSet={`${c.sponsor.logo.src} 1x`}
-                    loading="lazy"
-                    width={c.sponsor.logo.width}
-                    height={c.sponsor.logo.height}
-                    alt="ShotBonus"
-                  />
+                  <picture>
+                    <img
+                      src={c.sponsor.logo.src}
+                      srcSet={`${c.sponsor.logo.src} 1x`}
+                      loading="lazy"
+                      width={c.sponsor.logo.width}
+                      height={c.sponsor.logo.height}
+                      alt="ShotBonus"
+                    />
+                  </picture>
                 </a>
               </span>
             )}

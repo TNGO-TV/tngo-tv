@@ -1,4 +1,5 @@
 "use client";
+import { PublicImage } from "../editorial/public-image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SEARCH_TABS, type SearchTab, type SearchResult } from "../../lib/domain/search";
@@ -125,7 +126,7 @@ export function SearchApp() {
             data-tv-focus=""
           >
             {item.image && (
-              <img
+              <PublicImage
                 src={item.image}
                 srcSet={`${item.image} 1x`}
                 alt=""

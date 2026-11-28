@@ -39,7 +39,7 @@ export function brandsDirectoryBindings(layouts: RouteLayouts, brands: Directory
                     srcSet: brand.stillSet,
                     alt: "",
                     priority: index === 0,
-                    eager: true,
+                    eager: index === 0,
                     behind: true,
                   },
                 }
@@ -47,7 +47,7 @@ export function brandsDirectoryBindings(layouts: RouteLayouts, brands: Directory
           });
         for (const logo of tree.find(slide, "Carousel logo"))
           set(logo, {
-            image: { src: brand.logo, srcSet: brand.logoSet, alt: brand.name, eager: true },
+            image: { src: brand.logo, srcSet: brand.logoSet, alt: brand.name, eager: index === 0 },
           });
       });
     }

@@ -1,4 +1,5 @@
 "use client";
+import { waitForAgeDialog } from "./figma-layouts/age-dialog";
 import { useViewport } from "./device-hint";
 import React, { type CSSProperties } from "react";
 import Link from "./figma-layouts/visitor-navigation";
@@ -356,10 +357,11 @@ function useHomeFrame(selected: Device, initial: HomeFrames) {
   // While another screen size's frame downloads, the frame already here stays (scaled to fit).
   return (loaded[selected] ?? Object.values(loaded)[0]) as Layout | undefined;
 }
+const emptyRecords: readonly never[] = [];
 function ApprovedHomepage({
-  media = [],
+  media = emptyRecords,
   news,
-  events = [],
+  events = emptyRecords,
   frames = {},
 }: {
   media?: readonly HomeMediaRecord[];
@@ -369,33 +371,86 @@ function ApprovedHomepage({
 }) {
   const { device: wanted, width: viewport } = useViewport();
   const layout = useHomeFrame(wanted, frames);
-  if (!layout) return <main id="home-exact" aria-label="TNGO TV" aria-busy="true" />;
-  return (
-    <HomeFrame layout={layout} media={media} news={news} events={events} viewport={viewport} />
+  const frameWidth = layout?.nodes[0].box?.[2] ?? viewport;
+  const selected: Device = frameWidth <= 700 ? "phone" : frameWidth >= 1920 ? "tv" : "desktop";
+  const composition = React.useMemo(
+    () =>
+      layout ? (
+        <HomeFrame layout={layout} selected={selected} media={media} news={news} events={events} />
+      ) : null,
+    [layout, selected, media, news, events],
   );
-}
-function HomeFrame({
-  layout,
-  media,
-  news,
-  events,
-  viewport,
-}: {
-  layout: Layout;
-  media: readonly HomeMediaRecord[];
-  news?: HomeNewsFeed;
-  events: readonly CalendarEvent[];
-  viewport: number;
-}) {
-  const frameWidth0 = layout.nodes[0].box![2];
-  const selected: Device = frameWidth0 <= 700 ? "phone" : frameWidth0 >= 1920 ? "tv" : "desktop";
-  // Phones narrower or wider than the 390px frame (and desktops between frames) see it scaled to fit.
-  const frameWidth = layout.nodes[0].box![2];
+  if (!layout) return <main id="home-exact" aria-label="TNGO TV" aria-busy="true" />;
   const zoom =
     viewport === frameWidth
       ? undefined
       : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
+  return (
+    <main id="home-exact" aria-label="TNGO TV" data-figma-device={selected} style={{ zoom }}>
+      {composition}
+    </main>
+  );
+}
+
+type DrawSection = (
+  node: LayoutNode,
+  inheritedAsset: boolean,
+  id?: string,
+  className?: string,
+) => React.ReactNode;
+function HomeSection({
+  draw,
+  node,
+  id,
+  className,
+}: {
+  draw: DrawSection;
+  node: LayoutNode;
+  id?: string;
+  className?: string;
+}) {
+  return draw(node, false, id, className);
+}
+
+const subscribeToHydration = () => () => {};
+const clientSnapshot = () => false;
+const serverSnapshot = () => true;
+
+function HomeSectionsBehindEntry({ draw }: { draw: () => React.ReactNode }) {
+  const hydrating = React.useSyncExternalStore(
+    subscribeToHydration,
+    clientSnapshot,
+    serverSnapshot,
+  );
+  if (hydrating && typeof document !== "undefined") {
+    const dialog = document.querySelector<HTMLDialogElement>("#home-exact dialog.age[open]");
+    if (dialog) React.use(waitForAgeDialog(dialog));
+  }
+  return draw();
+}
+
+// Resizing within a device frame only changes its scale.
+function HomeFrame({
+  layout,
+  selected,
+  media,
+  news,
+  events,
+}: {
+  layout: Layout;
+  selected: Device;
+  media: readonly HomeMediaRecord[];
+  news?: HomeNewsFeed;
+  events: readonly CalendarEvent[];
+}) {
   const bindings = homeBindings(layout.nodes, media, news, events);
+  const hasHeroImage = layout.nodes.some(
+    (node) =>
+      node.visible && node.name.startsWith("1 · Hero") && bindings.get(node.id)?.media?.image,
+  );
+  const leadWordmark = hasHeroImage
+    ? undefined
+    : layout.nodes.find((node) => node.visible && node.name === "TNGO wordmark");
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
   for (const node of layout.nodes)
@@ -511,15 +566,37 @@ function HomeFrame({
     const content = (
       <>
         {source && (
-          <img
-            className="homeExactAsset"
-            src={source}
-            srcSet={`${source} 1x`}
-            width={Math.ceil(node.box[2])}
-            height={Math.ceil(node.box[3])}
-            loading="lazy"
-            alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
-          />
+          <>
+            {node === leadWordmark && (
+              <link
+                rel="preload"
+                as="image"
+                type="image/webp"
+                href={source}
+                imageSrcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
+                imageSizes={Math.ceil(node.box[2]) + "px"}
+                fetchPriority="high"
+              />
+            )}
+            <picture>
+              {node.name === "TNGO wordmark" && (
+                <source
+                  type="image/webp"
+                  srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
+                  sizes={Math.ceil(node.box[2]) + "px"}
+                />
+              )}
+              <img
+                className="homeExactAsset"
+                src={source}
+                srcSet={`${source} 1x`}
+                width={Math.ceil(node.box[2])}
+                height={Math.ceil(node.box[3])}
+                loading={node === leadWordmark ? "eager" : "lazy"}
+                alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
+              />
+            </picture>
+          </>
         )}
         {published ? (
           <div className="homePublishedMedia">
@@ -531,30 +608,45 @@ function HomeFrame({
                 priorityPoster={hero}
               />
             ) : (
-              <img
-                data-figma-bound-media={isMedia ? "true" : undefined}
-                src={published.image!}
-                srcSet={published.srcSet ?? `${published.image} 1x`}
-                sizes={published.srcSet ? `${Math.ceil(node.box[2])}px` : undefined}
-                width={Math.ceil(node.box[2])}
-                height={Math.ceil(node.box[3])}
-                loading={hero ? "eager" : "lazy"}
-                fetchPriority={hero ? "high" : undefined}
-                alt={published.alt}
-              />
+              <>
+                {hero && (
+                  <link
+                    rel="preload"
+                    as="image"
+                    href={published.image!}
+                    imageSrcSet={published.srcSet}
+                    imageSizes={published.srcSet ? Math.ceil(node.box[2]) + "px" : undefined}
+                    fetchPriority="high"
+                  />
+                )}
+                <picture>
+                  {published.srcSet && (
+                    <source srcSet={published.srcSet} sizes={Math.ceil(node.box[2]) + "px"} />
+                  )}
+                  <img
+                    data-figma-bound-media={isMedia ? "true" : undefined}
+                    src={published.image!}
+                    srcSet={published.srcSet ?? `${published.image} 1x`}
+                    sizes={published.srcSet ? `${Math.ceil(node.box[2])}px` : undefined}
+                    width={Math.ceil(node.box[2])}
+                    height={Math.ceil(node.box[3])}
+                    loading={hero ? "eager" : "lazy"}
+                    fetchPriority={hero ? "high" : undefined}
+                    alt={published.alt}
+                  />
+                </picture>
+              </>
             )}
           </div>
         ) : (
           text
         )}
         {(!published || hero) &&
-          (node.id === layout.id ? (
-            <HomeComposition />
-          ) : (
-            (children.get(node.id) ?? [])
-              .filter((child) => !published || child.name === "Hero copy")
-              .map((child) => render(child, inheritedAsset || Boolean(source)))
-          ))}
+          (node.id === layout.id
+            ? renderComposition()
+            : (children.get(node.id) ?? [])
+                .filter((child) => !published || child.name === "Hero copy")
+                .map((child) => render(child, inheritedAsset || Boolean(source))))}
       </>
     );
     const css = nodeStyle(node, node.parent ? byId.get(node.parent) : undefined, style);
@@ -644,42 +736,35 @@ function HomeFrame({
       </Tag>
     );
   }
-  function HomeSection({
-    node,
-    id,
-    className,
-  }: {
-    node: LayoutNode;
-    id?: string;
-    className?: string;
-  }) {
-    return render(node, false, id, className);
-  }
-  function HomeComposition() {
+  function renderComposition() {
     const sections = children.get(layout.id)!;
     return (
       <>
         <EditorialHeader active="Home" frame={render(sections[0])} />
-        <HomeSection node={sections[1]} className="edHomeHero" />
-        <HomeSection node={sections[2]} id="about" />
-        <HomeSection node={sections[3]} id="channels" />
-        <HomeSection node={sections[4]} id="how-it-works" />
-        <HomeSection node={sections[5]} id="flares-app" />
-        <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} frame={render(sections[6])} />
-        <CalendarSection events={events} frame={render(sections[7])} />
-        <HomeSection node={sections[8]} id="opportunities" />
-        <HomeSection node={sections[9]} id="academy" />
-        <HomeSection node={sections[10]} className="edJoin" />
+        <HomeSection draw={render} node={sections[1]} className="edHomeHero" />
+        <React.Suspense fallback={null}>
+          <HomeSectionsBehindEntry
+            draw={() => (
+              <>
+                <HomeSection draw={render} node={sections[2]} id="about" />
+                <HomeSection draw={render} node={sections[3]} id="channels" />
+                <HomeSection draw={render} node={sections[4]} id="how-it-works" />
+                <HomeSection draw={render} node={sections[5]} id="flares-app" />
+                <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} frame={render(sections[6])} />
+                <CalendarSection events={events} frame={render(sections[7])} />
+                <HomeSection draw={render} node={sections[8]} id="opportunities" />
+                <HomeSection draw={render} node={sections[9]} id="academy" />
+                <HomeSection draw={render} node={sections[10]} className="edJoin" />
+              </>
+            )}
+          />
+        </React.Suspense>
         <EditorialFooter home frame={render(sections[11])} />
         {sections[12] && render(sections[12])}
       </>
     );
   }
-  return (
-    <main id="home-exact" aria-label="TNGO TV" data-figma-device={selected} style={{ zoom }}>
-      {render(layout.nodes[0])}
-    </main>
-  );
+  return render(layout.nodes[0]);
 }
 
 export function HomepageView(props: {

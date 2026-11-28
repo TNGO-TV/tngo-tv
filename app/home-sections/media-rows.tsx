@@ -1,3 +1,4 @@
+import { PublicImage } from "../editorial/public-image";
 import type { HomeTile, HomeTileKind } from "../../lib/domain/home-media";
 
 /** One Netflix-style row. Every slot keeps its exact ratio; empty slots are plain panels. */
@@ -43,7 +44,7 @@ function MediaTile({ tile, kind }: { tile: HomeTile; kind: string }) {
     <>
       <span className="homeTileMedia">
         {tile.image && (
-          <img
+          <PublicImage
             src={tile.image}
             srcSet={`${tile.image} 1x`}
             width={kind === "film" ? 1920 : 1080}

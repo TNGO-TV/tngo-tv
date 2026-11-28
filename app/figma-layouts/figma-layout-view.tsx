@@ -1,4 +1,5 @@
 "use client";
+import { waitForAgeDialog } from "./age-dialog";
 import { useViewport } from "../device-hint";
 import React, { type CSSProperties, type ReactNode } from "react";
 import Link, { PublicAnchor } from "./visitor-navigation";
@@ -302,28 +303,12 @@ function nodeStyle(
 const subscribeToEntry = () => () => {};
 const serverFrame = () => true;
 const clientFrame = () => false;
-const pendingEntry = new WeakMap<HTMLDialogElement, Promise<void>>();
 
 function FrameSection({ draw }: { draw: () => ReactNode }) {
   const hydrating = React.useSyncExternalStore(subscribeToEntry, clientFrame, serverFrame);
   if (hydrating && typeof document !== "undefined") {
-    const dialog = document.querySelector<HTMLDialogElement>("#brands-root dialog.age[open]");
-    if (dialog) {
-      let pending = pendingEntry.get(dialog);
-      if (!pending) {
-        pending = new Promise<void>((resolve) => {
-          const observer = new MutationObserver(() => {
-            if (dialog.open && dialog.isConnected) return;
-            observer.disconnect();
-            resolve();
-          });
-          observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
-          if (dialog.parentNode) observer.observe(dialog.parentNode, { childList: true });
-        });
-        pendingEntry.set(dialog, pending);
-      }
-      React.use(pending);
-    }
+    const dialog = document.querySelector<HTMLDialogElement>("dialog.age[open]");
+    if (dialog && !dialog.closest(".figmaExact")) React.use(waitForAgeDialog(dialog));
   }
   return draw();
 }
@@ -341,8 +326,33 @@ const FrameView = React.memo(function FrameView({
 }) {
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
-  for (const node of layout.nodes)
-    if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
+  for (const node of layout.nodes) {
+    if (!node.parent) continue;
+    const siblings = children.get(node.parent);
+    if (siblings) siblings.push(node);
+    else children.set(node.parent, [node]);
+  }
+  // Compare visible image areas in the approved viewport, including partially visible cards.
+  const frameWidth = layout.nodes[0].box![2];
+  const fold = { phone: 844, desktop: 900, tv: 1080 }[selected];
+  let leadImage: LayoutNode | undefined;
+  let largestArea = 0;
+  for (const candidate of layout.nodes) {
+    if (
+      !candidate.visible ||
+      !candidate.box ||
+      (!bindings[candidate.id]?.image && candidate.name !== "TNGO wordmark")
+    )
+      continue;
+    const [x, y, width, height] = candidate.box;
+    const visibleWidth = Math.max(0, Math.min(x + width, frameWidth) - Math.max(x, 0));
+    const visibleHeight = Math.max(0, Math.min(y + height, fold) - Math.max(y, 0));
+    const area = visibleWidth * visibleHeight;
+    if (area > largestArea) {
+      largestArea = area;
+      leadImage = candidate;
+    }
+  }
   const firstHeading = layout.nodes
     .filter((node) => node.text !== null && node.visible)
     .sort(
@@ -565,57 +575,107 @@ const FrameView = React.memo(function FrameView({
       content = (
         <>
           {node.vector && (
-            <img
-              className="figmaExactVector"
-              src={`/figma-assets/${node.vector[0]}.svg`}
-              srcSet={`/figma-assets/${node.vector[0]}.svg 1x`}
-              fetchPriority="low"
-              width={Math.ceil(node.vector[3])}
-              height={Math.ceil(node.vector[4])}
-              loading="lazy"
-              decoding="async"
-              alt=""
-              style={{
-                left: node.vector[1],
-                top: node.vector[2],
-                width: node.vector[3],
-                height: node.vector[4],
-              }}
-            />
+            <picture>
+              <source type="image/svg+xml" srcSet={`/figma-assets/${node.vector[0]}.svg`} />
+              <img
+                className="figmaExactVector"
+                src={`/figma-assets/${node.vector[0]}.svg`}
+                srcSet={`/figma-assets/${node.vector[0]}.svg 1x`}
+                fetchPriority="low"
+                width={Math.ceil(node.vector[3])}
+                height={Math.ceil(node.vector[4])}
+                loading="lazy"
+                decoding="async"
+                alt=""
+                style={{
+                  left: node.vector[1],
+                  top: node.vector[2],
+                  width: node.vector[3],
+                  height: node.vector[4],
+                }}
+              />
+            </picture>
           )}
           {node.name === "TNGO wordmark" && (
-            <img
-              className="figmaExactAsset"
-              src={`/homepage/${selected}-imgTngoWordmark.png`}
-              srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`}
-              width={Math.ceil(node.box[2])}
-              height={Math.ceil(node.box[3])}
-              loading="lazy"
-              alt="TNGO"
-            />
+            <>
+              {node === leadImage && (
+                <link
+                  rel="preload"
+                  as="image"
+                  href={`/homepage/${selected}-imgTngoWordmark.png`}
+                  imageSrcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
+                  imageSizes={Math.ceil(node.box[2]) + "px"}
+                  type="image/webp"
+                  fetchPriority="high"
+                />
+              )}
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
+                  sizes={`${Math.ceil(node.box[2])}px`}
+                />
+                <img
+                  className="figmaExactAsset"
+                  src={`/homepage/${selected}-imgTngoWordmark.png`}
+                  srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`}
+                  width={Math.ceil(node.box[2])}
+                  height={Math.ceil(node.box[3])}
+                  loading={node.box[1] < fold ? "eager" : "lazy"}
+                  alt="TNGO"
+                />
+              </picture>
+            </>
           )}
           {binding.image && (
-            <img
-              className="figmaBoundImage"
-              data-figma-bound-media="true"
-              src={binding.image.src}
-              alt={binding.image.alt}
-              srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`}
-              sizes={
-                binding.image.sizes ??
-                (binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined)
-              }
-              width={Math.ceil(node.box[2])}
-              height={Math.ceil(node.box[3])}
-              loading={binding.image.priority || binding.image.eager ? "eager" : "lazy"}
-              fetchPriority={binding.image.priority ? "high" : undefined}
-              decoding={binding.image.priority ? "sync" : "async"}
-              style={{
-                objectFit: binding.image.fit,
-                padding: binding.image.padding,
-                boxSizing: "border-box",
-              }}
-            />
+            <>
+              {node === leadImage && (
+                <link
+                  rel="preload"
+                  as="image"
+                  href={binding.image.src}
+                  imageSrcSet={binding.image.srcSet}
+                  imageSizes={
+                    binding.image.sizes ??
+                    (binding.image.srcSet ? Math.ceil(node.box[2]) + "px" : undefined)
+                  }
+                  fetchPriority="high"
+                />
+              )}
+              <picture>
+                {binding.image.srcSet && (
+                  <source
+                    srcSet={binding.image.srcSet}
+                    sizes={binding.image.sizes ?? Math.ceil(node.box[2]) + "px"}
+                  />
+                )}
+                <img
+                    data-figma-bound-media="true"
+                  className="figmaBoundImage"
+                  src={binding.image.src}
+                  alt={binding.image.alt}
+                  srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`}
+                  sizes={
+                    binding.image.sizes ??
+                    (binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined)
+                  }
+                  width={Math.ceil(node.box[2])}
+                  height={Math.ceil(node.box[3])}
+                  loading={
+                    node === leadImage || (node.box[1] < fold && binding.image.eager)
+                      ? "eager"
+                      : "lazy"
+                  }
+                  fetchPriority={node === leadImage ? "high" : undefined}
+                  decoding="async"
+                  style={{
+                    objectFit: binding.image.fit,
+                    padding: binding.image.padding,
+                    boxSizing: "border-box",
+                  }}
+                />
+              </picture>
+            </>
           )}
           {(children.get(node.id) ?? []).map((child) => {
             const draw = () =>
@@ -1183,6 +1243,18 @@ export function FigmaLayoutView({
     viewport === frameWidth
       ? undefined
       : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
+  // These routes render a separate native age dialog. Their HTML stays visible behind it,
+  // and the interactive frame can hydrate as soon as the visitor dismisses the dialog.
+  const deferUntilEntry = ["/watch", "/search", "/news", "/news/[slug]"].includes(layouts.route);
+  const frame = (
+    <FrameView
+      key={selected}
+      brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}
+      layout={layout}
+      selected={selected}
+      bindings={bindings[selected] ?? {}}
+    />
+  );
   return (
     <main
       className="figmaExact"
@@ -1190,13 +1262,13 @@ export function FigmaLayoutView({
       data-figma-device={selected}
       style={{ zoom }}
     >
-      <FrameView
-        key={selected}
-        brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}
-        layout={layout}
-        selected={selected}
-        bindings={bindings[selected] ?? {}}
-      />
+      {deferUntilEntry ? (
+        <React.Suspense fallback={null}>
+          <FrameSection draw={() => frame} />
+        </React.Suspense>
+      ) : (
+        frame
+      )}
       {overlay
         ? (() => {
             const anchor = layout.nodes

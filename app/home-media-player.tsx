@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./home-media-player.css";
+import { publicImageVariants } from "../lib/domain/brand-presentation";
 
 type HomeMediaPlayerProps = {
   eyebrow: string;
@@ -159,13 +160,38 @@ export function HomeMediaPlayer({
             {source && artwork && (
               <>
                 {/* Keep the authentic programme still visible before playback. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="homePlayerPosterArtwork" src={artwork} srcSet={`${artwork} 1x`} width={1920} height={1080} loading="lazy" alt="" />
+                <picture>
+                  <source srcSet={publicImageVariants(artwork, 1920) ?? artwork} sizes="100vw" />
+                  <img
+                    className="homePlayerPosterArtwork"
+                    src={artwork}
+                    srcSet={`${artwork} 1x`}
+                    width={1920}
+                    height={1080}
+                    loading="lazy"
+                    alt=""
+                  />
+                </picture>
               </>
             )}
             <span className="homePlayerGrid" aria-hidden="true" />
             <div className="homePlayerPosterIdentity">
-              <img src="/branding/tngo-white.png" srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w" sizes="160px" width={380} height={149} loading="lazy" alt="" />
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
+                  sizes="160px"
+                />
+                <img
+                  src="/branding/tngo-white.png"
+                  srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
+                  sizes="160px"
+                  width={380}
+                  height={149}
+                  loading="lazy"
+                  alt=""
+                />
+              </picture>
             </div>
             <div className="homePlayerPosterCopy">
               <small>{eyebrow}</small>

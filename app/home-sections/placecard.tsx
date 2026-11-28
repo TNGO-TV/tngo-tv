@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { FilmPlayer } from "../watch/film-player";
 import type { HomeMediaRecord } from "../../lib/domain/home-editorial";
 import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
@@ -79,9 +80,11 @@ function PublishedMedia({ item, className = "" }: { item: HomeMediaRecord; class
         />
       ) : (
         item.image && (
-          <img
+          <Image
+            unoptimized
+            priority={item.slot === "hero"}
             src={item.image}
-            srcSet={`${item.image} 1x`}
+            {...{ srcSet: `${item.image} 1x` }}
             alt={item.alt}
             width={item.width}
             height={item.height}

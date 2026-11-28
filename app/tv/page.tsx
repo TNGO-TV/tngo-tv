@@ -1,5 +1,6 @@
 "use client";
 
+import { PublicImage } from "../editorial/public-image";
 import QRCode from "qrcode";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import {
@@ -305,9 +306,10 @@ export default function TelevisionPage() {
             <div className="tvPairing">
               {phase === "waiting" && activation ? (
                 <>
-                  <img
+                  <PublicImage
                     src={activation.qrDataUrl}
                     alt="QR code to approve this television"
+                    loading="eager"
                     width={180}
                     height={180}
                   />

@@ -1,4 +1,5 @@
 import Link from "../figma-layouts/visitor-navigation";
+import { PublicImage } from "../editorial/public-image";
 import { CalendarMonthFocus } from "./month-focus";
 import { eventHasImage, type CalendarEvent } from "../../lib/domain/calendar";
 import { RowHeading } from "../editorial/public-shell";
@@ -126,7 +127,7 @@ export function CalendarSection({
             href={`/calendar/${feature.id}`}
           >
             <span className="edMedia">
-              <img
+              <PublicImage
                 src={feature.image}
                 srcSet={`${feature.image} 1x`}
                 alt={feature.name}

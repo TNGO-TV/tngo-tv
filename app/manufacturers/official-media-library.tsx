@@ -1,4 +1,5 @@
 "use client";
+import { publicImageVariants } from "../../lib/domain/brand-presentation";
 
 import { ShortFormRail } from "./short-form-rail";
 import { BrandFlares } from "./brand-flares";
@@ -32,6 +33,7 @@ type MediaItem = {
   cardArtworkPath: string | null;
   /** A poster cut at the film's own frame, when the API provides one (e.g. a Mux thumbnail). */
   posterPath?: string | null;
+  artworkSets?: Record<string, string>;
   channelSection: string | null;
   artworkDisclosure: string | null;
   playbackStatus: "ready" | "preparing";
@@ -146,7 +148,18 @@ export function OfficialMediaLibrary({
         if (!response.ok) throw new Error("official media unavailable");
         return response.json() as Promise<LibraryResponse>;
       })
-      .then((result) => active && setLibrary(result))
+      .then((result) => {
+        if (!active) return;
+        for (const item of result.items) {
+          const artworkSets: Record<string, string> = {};
+          for (const path of [item.cardArtworkPath, item.localPreviewPath, item.posterPath]) {
+            const variants = path && publicImageVariants(path, 960);
+            if (path && variants) artworkSets[path] = variants;
+          }
+          item.artworkSets = artworkSets;
+        }
+        setLibrary(result);
+      })
       .catch(() => active && setFailed(true));
     return () => {
       active = false;
@@ -401,7 +414,7 @@ export function OfficialMediaLibrary({
               const playbackReady = isPlaybackReady(item);
               const visual = (
                 <>
-                  {artwork ? <img src={artwork} srcSet={`${artwork} 1x`} width={1920} height={1080} loading="lazy" alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
+                  {artwork ? <picture>{item.artworkSets?.[artwork] && <source srcSet={item.artworkSets[artwork]} sizes="(max-width: 600px) 90vw, 410px" />}<img src={artwork} srcSet={`${artwork} 1x`} width={1920} height={1080} loading="lazy" alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /></picture> : <span className="officialArtworkPending">Official channel artwork pending</span>}
                   {playbackReady
                     ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
                     : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Processing</em></span>}
@@ -455,7 +468,7 @@ export function OfficialMediaLibrary({
             {images.map((item) => (
               <article key={item.id}>
                 <a className="officialStillVisual" href={item.localPreviewPath!} target="_blank" rel="noopener noreferrer" aria-label={`Open full photograph: ${item.description || cleanTitle(item.title)} (new tab)`}>
-                  <img src={item.localPreviewPath!} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" width={1080} height={1350} srcSet={`${item.localPreviewPath} 1x`} />
+                  <picture>{item.artworkSets?.[item.localPreviewPath!] && <source srcSet={item.artworkSets[item.localPreviewPath!]} sizes="(max-width: 600px) 90vw, 410px" />}<img src={item.localPreviewPath!} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" width={1080} height={1350} srcSet={`${item.localPreviewPath} 1x`} /></picture>
                 </a>
               </article>
             ))}
@@ -596,7 +609,7 @@ export function OfficialMediaLibrary({
                 </>
               ) : (
                 <>
-                  {activeVideo.artwork && <img src={activeVideo.artwork} srcSet={`${activeVideo.artwork} 1x`} width={1920} height={1080} alt="" />}
+                  {activeVideo.artwork && <picture>{activeVideo.item.artworkSets?.[activeVideo.artwork] && <source srcSet={activeVideo.item.artworkSets[activeVideo.artwork]} sizes="100vw" />}<img src={activeVideo.artwork} srcSet={`${activeVideo.artwork} 1x`} width={1920} height={1080} alt="" /></picture>}
                   <div className="officialPlayerError" role="status">
                     <span>Playback unavailable</span>
                     <strong>This film could not be loaded</strong>
@@ -691,7 +704,7 @@ function RowArtwork({ item, ratio, alt }: { item: MediaItem; ratio: number; alt:
   };
   // Hidden until its shape is confirmed, so a wrong-shaped source never shows cropped.
   // An image already in the cache can finish before hydration, so the ref checks it as well as onLoad.
-  return <img key={sources[attempt]} ref={check} src={sources[attempt]} srcSet={`${sources[attempt]} 1x`} width={Math.round(1080 * ratio)} height={1080} alt={alt} loading="lazy" data-fits={fits ? "true" : "false"} onLoad={(event) => check(event.currentTarget)} onError={next} />;
+  return <picture>{item.artworkSets?.[sources[attempt]] && <source srcSet={item.artworkSets[sources[attempt]]} sizes="(max-width: 600px) 90vw, 410px" />}<img key={sources[attempt]} ref={check} src={sources[attempt]} srcSet={`${sources[attempt]} 1x`} width={Math.round(1080 * ratio)} height={1080} alt={alt} loading="lazy" data-fits={fits ? "true" : "false"} onLoad={(event) => check(event.currentTarget)} onError={next} /></picture>;
 }
 
 /** A tile at the row's Figma shape with its Figma label. It stands in for media that has not arrived. */

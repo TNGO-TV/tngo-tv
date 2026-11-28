@@ -111,7 +111,7 @@ export type NewsSpan = { t: string; b?: 1; i?: 1; c?: 1; href?: string };
 export type NewsBlock =
   | { type: "h2" | "h3" | "h4" | "p" | "quote"; spans: NewsSpan[] }
   | { type: "ul" | "ol"; items: NewsSpan[][] }
-  | { type: "image"; src: string; alt: string; credit: string }
+  | { type: "image"; src: string; alt: string; credit: string; width?: number; height?: number }
   | { type: "film"; id: string }
   | { type: "hr" };
 

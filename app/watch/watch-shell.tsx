@@ -31,23 +31,21 @@ export function WatchShell({
           aria-label="TNGO TV home"
           data-tv-focus=""
         >
-          <img
-            className="wxWordmark"
-            src="/branding/tngo-white.png"
-            srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
-            sizes="116px"
-            alt="TNGO"
-            width="80"
-            height="60"
-          />
-          <img
-            className="wxIcon"
-            src="/branding/tngo-icon.png"
-            srcSet="/branding/tngo-icon.png 1x"
-            alt="TNGO"
-            width="40"
-            height="40"
-          />
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/branding/tngo-icon.png" />
+            <source
+              type="image/webp"
+              srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
+              sizes="80px"
+            />
+            <img
+              src="/branding/tngo-white.png"
+              srcSet="/branding/tngo-white.png 1x"
+              alt="TNGO"
+              width={80}
+              height={60}
+            />
+          </picture>
         </Link>
         <nav className="wxNavigation" aria-label="Primary navigation">
           {links.slice(0, 5).map(([href, label]) => (

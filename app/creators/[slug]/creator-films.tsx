@@ -17,14 +17,16 @@ function FilmCard({ film, story = false }: { film: Film; story?: boolean }) {
       <Link href={film.watchPagePath}>
         <span className="creatorFilmArt">
           {story ? <span className="creatorStoryBar" aria-hidden="true" /> : null}
-          <img
-            src={film.artworkPath}
-            srcSet={`${film.artworkPath} 1x`}
-            width={film.width}
-            height={film.height}
-            loading="lazy"
-            alt=""
-          />
+          <picture>
+            <img
+              src={film.artworkPath}
+              srcSet={`${film.artworkPath} 1x`}
+              width={film.width || (story ? 1080 : 1920)}
+              height={film.height || (story ? 1920 : 1080)}
+              loading="lazy"
+              alt=""
+            />
+          </picture>
           <span className="creatorPlay">
             <PlayIcon />
           </span>

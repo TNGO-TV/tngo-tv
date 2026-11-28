@@ -1,4 +1,5 @@
 "use client";
+import { PublicImage } from "../../../editorial/public-image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { FigmaLayoutView, type RouteLayouts } from "../../../figma-layouts/figma-layout-view";
 import frames from "../../../figma-layouts/data/studio--news.json";
@@ -421,7 +422,10 @@ export function NewsDesk({
               )}
               <h2>Lead photo</h2>
               {current?.heroImageKey && (
-                <img
+                <PublicImage
+                  width={current.heroWidth || 1920}
+                  height={current.heroHeight || 1080}
+                  loading="lazy"
                   className="deskPhoto"
                   src={"/api/studio/news/photo?slug=" + current.slug + "&v=" + current.version}
                   alt={current.imageAlt}

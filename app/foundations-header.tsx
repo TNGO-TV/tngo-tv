@@ -1,6 +1,7 @@
 "use client";
 
 import { PublicAnchor } from "./figma-layouts/visitor-navigation";
+import { PublicImage } from "./editorial/public-image";
 import type { ReactNode } from "react";
 import Link from "./figma-layouts/visitor-navigation";
 import { usePathname } from "next/navigation";
@@ -17,7 +18,7 @@ export function FoundationsHeader({ accountNavigation }: { accountNavigation?: R
         aria-label="TNGO TV home"
         data-tv-focus=""
       >
-        <img
+        <PublicImage
           src="/branding/tngo-white-160.webp"
           srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
           sizes="80px"

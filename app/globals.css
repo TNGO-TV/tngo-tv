@@ -6,9 +6,9 @@
 /* Approved TNGo design: Figma 14:7688, 7 October 2026. Shared integration surface. */
 /* Plus Jakarta Sans is bundled on this site. No remote font requests. */
 @font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-Variable.woff2") format("woff2"),url("/fonts/PlusJakartaSans-Variable.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}
-/* Printed articles retain the typeset italic and Latin faces. */
+/* The browser selects the smaller variable font when its character range covers the text. */
+@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-Latin.woff2?v=2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+2197,U+25B6,U+25CF,U+FEFF,U+FFFD}
 @media print {
-@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-Latin.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-Italic-Variable.woff2") format("woff2"),url("/fonts/PlusJakartaSans-Italic-Variable.ttf") format("truetype");font-weight:200 800;font-style:italic;font-display:swap}
 }
 :root{--accent:#C5DA20;--page:#0B0D0C;--deep:#050605;--panel:#151816;--raised:#1E221F;--border:#303630;--text:#F4F5EF;--muted:#A5ADA5;--subdued:#707A72;--ink:var(--page);--paper:var(--text);--brand:var(--raised);--brand-light:var(--panel);--red:#f04a32;--lime:var(--accent);--display:"Plus Jakarta Sans",Arial,sans-serif;--body:"Plus Jakarta Sans",Arial,sans-serif;--site-header-height:88px;--page-gutter:clamp(24px,4.445vw,80px)}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--site-header-height) + 18px)}body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);font-size:15px;letter-spacing:.005em}button,a{font:inherit}input,select,textarea{font-family:var(--body)}h1{font-family:var(--display)}button{cursor:pointer}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:800}.red{color:var(--accent)}

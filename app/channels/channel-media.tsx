@@ -1,4 +1,5 @@
 "use client";
+import { PublicImage } from "../editorial/public-image";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
@@ -180,7 +181,7 @@ export function ChannelRow({
             }}
           >
             {item.image ? (
-              <img
+              <PublicImage
                 src={item.image}
                 srcSet={item.srcSet}
                 sizes={
@@ -196,7 +197,7 @@ export function ChannelRow({
               />
             ) : (
               <div className="channelTileMedia">
-                <img
+                <PublicImage
                   className="channelEmptyMark"
                   src="/branding/tngo-icon.png"
                   srcSet="/branding/tngo-icon.png 1x"
@@ -298,7 +299,7 @@ function ChannelFlaresContent({
             onClick={() => setSelected(item.id)}
             data-tv-focus=""
           >
-            <img
+            <PublicImage
               src={item.imagePath}
               srcSet={BRAND_IMAGE_WIDTHS.filter((width) => width <= item.width)
                 .map((width) => `${item.imagePath}?w=${width} ${width}w`)

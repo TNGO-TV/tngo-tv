@@ -8,12 +8,14 @@ export type PublicFlare = {
   body: string;
   alt: string;
   imagePath: string;
+  hasImageRenditions: boolean;
   width: number;
   height: number;
   counts: FlareCounts;
 };
 
 type FlareRow = {
+  hasImageRenditions: number;
   id: string;
   body: string;
   alt: string;
@@ -106,6 +108,7 @@ export async function listPublicFlares(
     .prepare(
       `
     SELECT flare.id, flare.body, flare.image_alt AS alt, flare.image_width AS width, flare.image_height AS height,
+      (flare.image_key NOT LIKE 'static:%') AS hasImageRenditions,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'hit') AS hit,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'miss') AS miss,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'bunker') AS bunker,
@@ -129,6 +132,7 @@ export async function listPublicFlares(
     width: row.width,
     height: row.height,
     imagePath: flareImagePath(slug, row.id),
+    hasImageRenditions: Boolean(row.hasImageRenditions),
     counts: {
       hit: Number(row.hit),
       miss: Number(row.miss),

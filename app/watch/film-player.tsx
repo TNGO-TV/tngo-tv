@@ -272,7 +272,7 @@ function Player({
   return <>{priorityPoster && poster && <link rel="preload" as="image" href={poster} fetchPriority="high" />}<div ref={root} className={`filmPlayer${className ? ` ${className}` : ""}`} data-phase={phase} data-playing={playing ? "true" : "false"} data-fullscreen={fullscreen ? "true" : "false"}
     role="region" aria-label={title} tabIndex={-1} onKeyDown={onKeyDown}>
     <span className="filmPlayerBadge" aria-hidden="true">▶ VIDEO</span>
-    {!poster ? <img className="filmPlayerEmptyMark" src="/branding/tngo-icon.png" srcSet="/branding/tngo-icon.png 1x" loading="lazy" alt="" width="32" height="32"/> : null}
+    {!poster ? <picture><source srcSet="/_vinext/image?url=%2Fbranding%2Ftngo-icon.png&w=64&q=80 64w, /_vinext/image?url=%2Fbranding%2Ftngo-icon.png&w=128&q=80 128w" sizes="32px" /><img className="filmPlayerEmptyMark" src="/branding/tngo-icon.png" srcSet="/branding/tngo-icon.png 1x" loading="lazy" alt="" width="32" height="32"/></picture> : null}
     <video ref={video} className="filmPlayerVideo" poster={poster} playsInline preload="none" crossOrigin={captionsEndpoint ? "anonymous" : undefined}
       onClick={phase === "ready" ? toggle : undefined}
       onLoadedMetadata={() => {

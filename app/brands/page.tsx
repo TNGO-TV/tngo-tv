@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
-import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
+import { optimizedBrandLogo, publicImageVariants } from "../../lib/domain/brand-presentation";
 import { BrandFrame as FigmaLayoutView } from "./brand-frame";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/brands.json";
@@ -21,6 +21,7 @@ export default async function BrandDirectoryPage() {
       logo: logo.src,
       logoSet: logo.srcSet,
       still: channel.hero.image,
+      stillSet: channel.hero.image ? publicImageVariants(channel.hero.image, 960) : undefined,
     };
   });
   const frames = layouts as unknown as RouteLayouts;

@@ -330,6 +330,7 @@
   max-width: 500px;
   margin: auto;
 }
+.channelFlareDialog .flareCard > picture > img,
 .channelFlareDialog .flareCard > img {
   width: 100%;
   height: auto;

@@ -1,3 +1,4 @@
+import { PublicImage } from "../editorial/public-image";
 import "./short-form.css";
 
 type ShortFormCard = {
@@ -56,7 +57,7 @@ export function ShortFormRail({
             <div className="shortFormCardVisual">
               {/* Existing approved artwork is contained, never cropped into a fabricated portrait. */}
               {item.cardArtworkPath ? (
-                <img
+                <PublicImage
                   src={item.cardArtworkPath}
                   srcSet={`${item.cardArtworkPath} 1x`}
                   width={1080}

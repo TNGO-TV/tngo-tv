@@ -98,10 +98,10 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
     <>
       <div className="partnerCreativeVisual">
         {message.assetUrl && failedAssetUrl !== message.assetUrl ? (
-          <img src={message.assetUrl} srcSet={`${message.assetUrl} 1x`} width={1600} height={900} loading="lazy" alt={message.altText} onError={() => setFailedAssetUrl(message.assetUrl)} />
+          <picture><img src={message.assetUrl} srcSet={`${message.assetUrl} 1x`} width={1600} height={900} loading="lazy" alt={message.altText} onError={() => setFailedAssetUrl(message.assetUrl)} /></picture>
         ) : (
           <div className="partnerCreativeHouseArt" aria-hidden="true">
-            <img className="partnerHouseMark" src="/branding/tngo-icon.png" srcSet="/branding/tngo-icon.png 1x" width={64} height={64} loading="lazy" alt="" />
+            <picture><source srcSet="/_vinext/image?url=%2Fbranding%2Ftngo-icon.png&w=64&q=80 64w, /_vinext/image?url=%2Fbranding%2Ftngo-icon.png&w=128&q=80 128w" sizes="64px" /><img className="partnerHouseMark" src="/branding/tngo-icon.png" srcSet="/branding/tngo-icon.png 1x" width={64} height={64} loading="lazy" alt="" /></picture>
             <span>OWNED SIGNAL</span>
           </div>
         )}

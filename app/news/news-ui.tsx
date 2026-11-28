@@ -42,16 +42,31 @@ export function NewsTile({
     return <Placecard kind="image" className={className} />;
   return (
     <span className={className ? `edMedia ${className}` : "edMedia"}>
-      <img
-        src={articleImage(article, 1280)}
-        srcSet={heroSrcSet(article.heroImageKey)}
-        sizes={sizes}
-        alt={article.imageAlt || article.headline}
-        width={article.heroWidth || 1920}
-        height={article.heroHeight || 1080}
-        loading={eager ? "eager" : "lazy"}
-        fetchPriority={eager ? "high" : undefined}
-      />
+      <>
+        {eager && (
+          <link
+            rel="preload"
+            as="image"
+            href={articleImage(article, 1280)}
+            imageSrcSet={heroSrcSet(article.heroImageKey)}
+            imageSizes={sizes}
+            fetchPriority="high"
+          />
+        )}
+        <picture>
+          <source srcSet={heroSrcSet(article.heroImageKey)} sizes={sizes} />
+          <img
+            src={articleImage(article, 1280)}
+            srcSet={heroSrcSet(article.heroImageKey)}
+            sizes={sizes}
+            alt={article.imageAlt || article.headline}
+            width={article.heroWidth || 1920}
+            height={article.heroHeight || 1080}
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : undefined}
+          />
+        </picture>
+      </>
     </span>
   );
 }
@@ -71,14 +86,16 @@ export function SponsorLockup({ sponsor }: { sponsor: NewsSponsor; className?: s
     <span className="edSponsor">
       <span>Sponsored by</span>
       <PublicAnchor href={sponsor.url} rel="sponsored noopener" target="_blank">
-        <img
-          src={sponsor.logo}
-          srcSet={`${sponsor.logo} 1x`}
-          loading="lazy"
-          width={sponsor.logoWidth}
-          height={sponsor.logoHeight}
-          alt="ShotBonus"
-        />
+        <picture>
+          <img
+            src={sponsor.logo}
+            srcSet={`${sponsor.logo} 1x`}
+            loading="lazy"
+            width={sponsor.logoWidth}
+            height={sponsor.logoHeight}
+            alt="ShotBonus"
+          />
+        </picture>
       </PublicAnchor>
     </span>
   );
@@ -180,12 +197,18 @@ export function NewsStoryBody({
         if (block.type === "image")
           return (
             <figure key={index}>
-              <img
-                src={block.src}
-                alt={block.alt}
-                loading="lazy"
-                style={{ maxWidth: "100%", height: "auto" }}
-              />
+              <picture>
+                <img
+                  src={block.src}
+                  srcSet={`${block.src} 1x`}
+                  alt={block.alt}
+                  width={block.width ?? 960}
+                  height={block.height ?? 540}
+                  sizes="(max-width: 960px) 100vw, 960px"
+                  loading="lazy"
+                  style={{ maxWidth: "100%", height: "auto" }}
+                />
+              </picture>
               {block.credit && <figcaption>{block.credit}</figcaption>}
             </figure>
           );
@@ -288,14 +311,16 @@ export function NewsArticleView({
             {spotlight.flares.map((f) => (
               <PublicAnchor className="edCard" href={`${spotlight.brandHref}#flares`} key={f.id}>
                 <span className="edMedia">
-                  <img
-                    src={f.imagePath}
-                    srcSet={`${f.imagePath} 1x`}
-                    alt={f.alt}
-                    width={f.width}
-                    height={f.height}
-                    loading="lazy"
-                  />
+                  <picture>
+                    <img
+                      src={f.imagePath}
+                      srcSet={`${f.imagePath} 1x`}
+                      alt={f.alt}
+                      width={f.width}
+                      height={f.height}
+                      loading="lazy"
+                    />
+                  </picture>
                 </span>
                 {f.body && <h3>{f.body}</h3>}
               </PublicAnchor>

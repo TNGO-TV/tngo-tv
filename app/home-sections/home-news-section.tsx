@@ -21,16 +21,20 @@ function StoryTile({
       <a href={story.href}>
         {story.image ? (
           <span className="edMedia">
-            <img
-              src={story.image}
-              srcSet={story.srcSet ?? `${story.image} 1x`}
-              sizes="(max-width: 700px) 100vw, 50vw"
-              alt={story.alt}
-              loading={size === "lead" ? "eager" : "lazy"}
-              fetchPriority={size === "lead" ? "high" : undefined}
-              width="1920"
-              height="1080"
-            />
+            <picture>
+              {story.srcSet && (
+                <source srcSet={story.srcSet} sizes="(max-width: 700px) 100vw, 50vw" />
+              )}
+              <img
+                src={story.image}
+                srcSet={story.srcSet ?? `${story.image} 1x`}
+                sizes="(max-width: 700px) 100vw, 50vw"
+                alt={story.alt}
+                loading="lazy"
+                width="1920"
+                height="1080"
+              />
+            </picture>
           </span>
         ) : (
           <Placecard kind="image" />
@@ -143,14 +147,16 @@ export function HomeNewsSection({
               <span className="edSponsor">
                 <span>Sponsored by</span>
                 <a href={c.sponsor.href} rel="sponsored noopener" target="_blank">
-                  <img
-                    src={c.sponsor.logo.src}
-                    srcSet={`${c.sponsor.logo.src} 1x`}
-                    loading="lazy"
-                    width={c.sponsor.logo.width}
-                    height={c.sponsor.logo.height}
-                    alt="ShotBonus"
-                  />
+                  <picture>
+                    <img
+                      src={c.sponsor.logo.src}
+                      srcSet={`${c.sponsor.logo.src} 1x`}
+                      loading="lazy"
+                      width={c.sponsor.logo.width}
+                      height={c.sponsor.logo.height}
+                      alt="ShotBonus"
+                    />
+                  </picture>
                 </a>
               </span>
             )}

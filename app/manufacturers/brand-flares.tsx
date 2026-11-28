@@ -1,5 +1,7 @@
 "use client";
 
+import { PublicImage } from "../editorial/public-image";
+import { BRAND_IMAGE_WIDTHS } from "../../lib/domain/brand-presentation";
 import { useEffect, useState } from "react";
 import { captureProductEvent } from "../../lib/client/product-analytics";
 import { isFourByFive } from "../../lib/domain/mobile-catalogue";
@@ -10,10 +12,40 @@ type Flare = {
   body: string;
   alt: string;
   imagePath: string;
+  hasImageRenditions?: boolean;
   width?: number;
   height?: number;
   counts: { hit: number; miss: number; bunker: number; flip: number };
 };
+
+function FlareArtwork({ item, embedded }: { item: Flare; embedded: boolean }) {
+  const width = item.width ?? 1080;
+  // Only the published Flare endpoint accepts width parameters and rechecks approval on each request.
+  const published = /^\/api\/v1\/channels\/[a-z0-9-]+\/flares\/flare_[a-f0-9]{32}\/image$/.test(
+    item.imagePath,
+  );
+  const Image = published ? PublicImage : "img";
+  const resizable = published && item.hasImageRenditions;
+  const srcSet = resizable
+    ? [
+        ...BRAND_IMAGE_WIDTHS.filter((size) => size < width).map(
+          (size) => `${item.imagePath}?w=${size} ${size}w`,
+        ),
+        `${item.imagePath} ${width}w`,
+      ].join(", ")
+    : `${item.imagePath} 1x`;
+  return (
+    <Image
+      src={item.imagePath}
+      srcSet={srcSet}
+      width={width}
+      height={item.height ?? 1350}
+      alt={item.alt}
+      loading="lazy"
+      sizes={resizable ? (embedded ? "220px" : "(min-width: 1680px) 336px, 318px") : undefined}
+    />
+  );
+}
 
 function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2 };
@@ -125,7 +157,7 @@ export function BrandFlares({
       <div className={embedded ? "flareGrid" : "brandRowTrack"}>
         {visible.map((item) => (
           <article data-member-action="flare" className={embedded ? "flareCard" : "flareCard brandRowTile"} id={`flare-${item.id}`} key={item.id}>
-            {embedded ? <img src={item.imagePath} srcSet={`${item.imagePath} 1x`} width={item.width} height={item.height} alt={item.alt} loading="lazy" /> : <div className="brandRowMedia"><img src={item.imagePath} srcSet={`${item.imagePath} 1x`} width={item.width} height={item.height} alt={item.alt} loading="lazy" /></div>}
+            {embedded ? <picture><FlareArtwork item={item} embedded /></picture> : <div className="brandRowMedia"><FlareArtwork item={item} embedded={false} /></div>}
             <p className={embedded ? undefined : "brandRowTitle"}>{item.body}</p>
             <div className="flareActions" role="group" aria-label={`Reactions for ${item.body}`}>
               <button type="button" aria-pressed={mine[item.id]?.includes("hit") || false} onClick={() => void react(item.id, "hit")}><FlareIcon name="hit" />Hit</button>

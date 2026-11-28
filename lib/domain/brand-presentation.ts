@@ -63,3 +63,33 @@ export type BrandMediaTile = {
   playbackEndpoint?: string;
   captionsEndpoint?: string;
 };
+
+const packagedCarouselImages = new Set([
+  "/brands/pof/media/pof-rifle-mountain-rock-wide.webp",
+  "/brands/hardy/media/carbon-hunter-hero-wide.webp",
+  "/brands/archon/media/archon-pistol-lineup-red-wide.webp",
+  "/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp",
+]);
+
+/** Static artwork is served by the Worker's ASSETS binding. API and signed provider
+ * URLs have their own delivery policy and must never pass through the asset optimizer. */
+export function publicImageVariants(src: string, width: number, authored?: string) {
+  if (authored && authored !== `${src} 1x`) return authored;
+  if (packagedCarouselImages.has(src)) {
+    const prefix = src.slice(0, -".webp".length);
+    return [384, 640, 1080]
+      .map((size) => `${prefix}-${size}.webp ${size}w`)
+      .concat(`${src} 1920w`)
+      .join(", ");
+  }
+  if (
+    !/^\/(?:branding|brands|hardy|homepage)\/[\w./-]+\.(?:png|jpe?g|webp)$/i.test(src) ||
+    src.includes("..")
+  )
+    return undefined;
+  const widths = [64, 128, 256, 384, 640, 750, 1080, 1920].filter((size) => size <= width * 2);
+  if (!widths.length) return undefined;
+  return widths
+    .map((size) => `/_vinext/image?url=${encodeURIComponent(src)}&w=${size}&q=80 ${size}w`)
+    .join(", ");
+}

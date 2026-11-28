@@ -146,15 +146,19 @@ export function ChannelPage({
         <div className="channelIdentity">
           <div className="channelIdentityName">
             {logo ? (
-              <img
-                className="channelMark"
-                src={logo}
-                srcSet={logoSrcSet}
-                sizes="(max-width:767px) 48px, 72px"
-                alt=""
-                width="72"
-                height="72"
-              />
+              <picture>
+                {logoSrcSet && <source srcSet={logoSrcSet} sizes="(max-width:767px) 48px, 72px" />}
+                <img
+                  className="channelMark"
+                  src={logo}
+                  srcSet={logoSrcSet ?? `${logo} 1x`}
+                  loading="eager"
+                  sizes="(max-width:767px) 48px, 72px"
+                  alt=""
+                  width="72"
+                  height="72"
+                />
+              </picture>
             ) : (
               <span className="channelMark" data-placeholder-kind="mark"></span>
             )}

@@ -1,4 +1,5 @@
 import Link from "../figma-layouts/visitor-navigation";
+import { PublicImage } from "./public-image";
 import { AgeGateBoundary } from "../age-gate";
 import type { FigmaNodeIds } from "../home-sections/figma-node";
 import "./editorial.css";
@@ -50,7 +51,7 @@ export function EditorialHeader({
           aria-label="TNGO home"
           {...node("I78:561;61:126", "I77:458;61:96", "I116:11872;73:3943")}
         >
-          <img
+          <PublicImage
             src="/branding/tngo-white.png"
             srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
             sizes="80px"

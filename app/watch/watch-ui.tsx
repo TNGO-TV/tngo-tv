@@ -1,3 +1,4 @@
+import { PublicImage } from "../editorial/public-image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PublicWatchFilm } from "../../lib/server/public-watch-film";
@@ -43,7 +44,7 @@ export function Tile({ item, priority = false }: { item: WatchTile; priority?: b
         >
           {item.kind === "flare" ? "IMAGE" : "▶ VIDEO"}
         </span>
-        <img
+        <PublicImage
           src={item.image}
           srcSet={
             item.responsive

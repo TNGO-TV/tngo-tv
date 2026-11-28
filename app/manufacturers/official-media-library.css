@@ -162,6 +162,7 @@
   outline: 0;
 }
 
+.officialMediaVisual > picture > img,
 .officialMediaVisual > img {
   height: 100%;
   object-fit: cover;
@@ -169,6 +170,7 @@
   width: 100%;
 }
 
+.officialFilmReady .officialMediaVisual:hover > picture > img,
 .officialFilmReady .officialMediaVisual:hover > img {
   transform: scale(1.035);
 }
@@ -177,6 +179,7 @@
   cursor: default;
 }
 
+.officialFilmPending .officialMediaVisual > picture > img,
 .officialFilmPending .officialMediaVisual > img {
   filter: saturate(0.84) brightness(0.82);
 }
@@ -488,6 +491,7 @@
 }
 
 .officialPlayerStage video,
+.officialPlayerStage > picture > img,
 .officialPlayerStage > img {
   height: 100%;
   object-fit: contain;
@@ -612,6 +616,7 @@
   width: 100%;
 }
 
+.officialPlayerStage.error > picture > img,
 .officialPlayerStage.error > img {
   filter: brightness(0.42);
   object-fit: cover;
@@ -1151,10 +1156,13 @@ body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { margi
   color: var(--text);
 }
 button.brandRowMedia { cursor: pointer; }
+.brandRowMedia > picture > img,
 .brandRowMedia > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .25s ease; }
+button.brandRowMedia:hover > picture > img,
 button.brandRowMedia:hover > img { transform: scale(1.03); }
 .officialChannelPage .brandRowMedia:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .brandRowTile--placeholder .brandRowMedia { background: var(--raised); }
+.brandRowMedia > picture > img[data-fits="false"],
 .brandRowMedia > img[data-fits="false"] { visibility: hidden; }
 .brandRowPlay { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--deep); font-size: 13px; font-style: normal; }
 .brandRowPlay i { font-style: normal; transform: translateX(1px); }
@@ -1207,3 +1215,5 @@ body .officialChannelPage.officialChannelPage .brandRowTitle {
   body .officialChannelPage.officialChannelPage .brandRowTitle { font-size: 20px; }
   .officialChannelPage .brandRowMedia:focus-visible { outline-width: 4px; outline-offset: 4px; }
 }
+
+.officialMediaVisual > picture, .brandRowMedia > picture, .officialPlayerStage > picture { display: contents; }

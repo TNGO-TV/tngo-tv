@@ -1,3 +1,4 @@
+import { PublicImage } from "../editorial/public-image";
 import type { ReactNode } from "react";
 
 /**
@@ -63,7 +64,7 @@ export function CreatorHero({
     <section className="creatorHero" aria-labelledby={id}>
       {image ? (
         <div className="creatorHeroMedia" data-slot="creator_hero">
-          <img
+          <PublicImage
             src={image}
             srcSet={`${image} 1x`}
             width={2560}
@@ -115,7 +116,7 @@ export function CreatorTiles({ kind, items }: { kind: CreatorTileKind; items: Cr
           <a href={item.href}>
             <span className="creatorTileArt" data-slot={kind}>
               {item.image ? (
-                <img
+                <PublicImage
                   src={item.image}
                   srcSet={`${item.image} 1x`}
                   width={kind === "film" ? 1920 : 1080}
