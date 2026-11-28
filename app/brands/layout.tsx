@@ -11,7 +11,7 @@ export default function BrandsLayout({ children }: Readonly<{ children: React.Re
     <div id="brands-root" className="brandsSpace">
       <AgeGateBoundary />
       {/* Native modality protects the first HTML, including while hydration is loading. */}
-      <script src={ageDialogUrl} />
+      <script async src={ageDialogUrl} />
       <BrandsNavigation
         accountNavigation={
           clerkConfiguration(env as ClerkEnvironment).enabled ? <AccountNavigation /> : undefined
