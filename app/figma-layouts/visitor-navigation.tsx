@@ -64,7 +64,7 @@ function NavigationControl({
       </a>
     );
   }
-  if (native || href.startsWith("#"))
+  if (native)
     return (
       <a {...props} href={href}>
         {children}
