@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import type { ShortFormCursor } from "../../../../lib/server/public-watch-film";
 import { getPublicFlaresPage } from "../../../../lib/server/public-flares";
 const headers = { "cache-control": "no-store" };
@@ -71,7 +72,16 @@ export async function GET(request: Request) {
       },
       { headers },
     );
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.stories.list", error, { request, status: 503 });
+    }
+
     return Response.json(
       { message: "Videos could not be loaded. Please try again." },
       { status: 503, headers },

@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { getPublicBusinessPlayback } from "../../../../../../lib/server/public-business-film";
 import {
@@ -38,7 +39,16 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
     return new Response(response.body, {
       headers: { ...headers, "content-type": response.headers.get("content-type")! },
     });
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.business.thumbnail", error, { request, status: 503 });
+    }
+
     return new Response(null, { status: 503, headers });
   }
 }

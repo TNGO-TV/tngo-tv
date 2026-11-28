@@ -1,8 +1,13 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { publicHomepage } from "../../../../../../lib/server/homepage";
 import { homepageAssetIds } from "../../../../../../lib/domain/homepage-validation";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
-async function serve(context: { params: Promise<{ assetId: string }> }, body: boolean) {
+async function serve(
+  request: Request,
+  context: { params: Promise<{ assetId: string }> },
+  body: boolean,
+) {
   const { assetId } = await context.params;
   try {
     const content = await publicHomepage();
@@ -31,13 +36,22 @@ async function serve(context: { params: Promise<{ assetId: string }> }, body: bo
         "referrer-policy": "no-referrer",
       },
     });
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.home.asset", error, { request, status: 503 });
+    }
+
     return new Response(null, { status: 503, headers: { "cache-control": "no-store" } });
   }
 }
-export function GET(_request: Request, context: { params: Promise<{ assetId: string }> }) {
-  return serve(context, true);
+export function GET(request: Request, context: { params: Promise<{ assetId: string }> }) {
+  return serve(request, context, true);
 }
-export function HEAD(_request: Request, context: { params: Promise<{ assetId: string }> }) {
-  return serve(context, false);
+export function HEAD(request: Request, context: { params: Promise<{ assetId: string }> }) {
+  return serve(request, context, false);
 }

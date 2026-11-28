@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import type { CustomerUser } from "../auth/customer";
 import {
@@ -257,7 +258,7 @@ export async function saveNewsletterPreference(
     const results = await database.batch(statements);
     if (!results.every((item) => item.success)) throw new Error("batch failed");
     return { ...result, replayed: false };
-  } catch {
+  } catch (error) {
     // Reconcile a concurrent exact retry or a committed-but-lost response.
     const concurrent = await receipt();
     if (concurrent) return concurrent;
@@ -271,6 +272,13 @@ export async function saveNewsletterPreference(
       const committed = await receipt();
       if (committed) return committed;
       throw new NewsletterPreferenceError("PREFERENCE_VERSION_CHANGED", 409);
+    }
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.newsletter.save", error, { status: 503 });
     }
     throw new NewsletterPreferenceError("SAVE_FAILED", 503);
   }

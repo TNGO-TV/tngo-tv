@@ -1,4 +1,5 @@
 import { PublicAnchor } from "../figma-layouts/visitor-navigation";
+import { logError } from "../../lib/server/log";
 import { spotlightMedia } from "../../lib/server/news-spotlight";
 import { getPublicWatchFilm } from "../../lib/server/public-watch-film";
 import { publicNewsArticle } from "../../lib/server/home-news";
@@ -24,8 +25,26 @@ export async function ArticleFrame({
   preview?: boolean;
 }) {
   const [spotlight, articles] = await Promise.all([
-    spotlightMedia(article).catch(() => undefined),
-    relatedNews(article, NEWS_MORE_CARDS).catch(() => []),
+    spotlightMedia(article).catch((error) => {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.news.spotlight", error);
+      }
+      return undefined;
+    }),
+    relatedNews(article, NEWS_MORE_CARDS).catch((error) => {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.news.related", error);
+      }
+      return [];
+    }),
   ]);
   const related = articles.filter(publicNewsArticle);
   const blocks = parseBody(article.bodyJson).map((block) => {

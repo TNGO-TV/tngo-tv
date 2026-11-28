@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../lib/server/log";
 import { watchImageResponse } from "../../../../../../../../lib/server/watch-image";
 import { flareImage } from "../../../../../../../../lib/server/brand-flares";
 import { getMediaBucket } from "../../../../../../../../lib/server/storage";
@@ -54,7 +55,16 @@ export async function GET(
           "x-content-type-options": "nosniff",
         },
       });
-    } catch {
+    } catch (error) {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        !request?.signal?.aborted &&
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.flares.image", error, { request, status: 503 });
+      }
+
       return new Response(null, { status: 503, headers: { "cache-control": "no-store" } });
     }
   }

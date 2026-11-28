@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { heroSrcSet } from "../domain/news-image";
 import { listHomeNewsArticles } from "./news";
 import {
@@ -44,7 +45,15 @@ export async function homepageNewsFeed(full = false) {
       for (const [i, group] of groups.entries())
         feed.categories[NEWS_SERIES[i].id as keyof typeof feed.categories] = group;
     return feed;
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.home.news", error);
+    }
+
     return emptyHomeNewsFeed();
   }
 }

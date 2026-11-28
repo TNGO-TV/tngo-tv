@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import { listPublicWatchFilms } from "./public-watch-film";
 import { listPublicCreatorWatchFilms } from "./public-creator-film";
@@ -18,6 +19,18 @@ export async function watchCatalogue(
     listPublicCreatorWatchFilms(slug),
     getPublicFlaresPage(slug, null),
   ]);
+  const scopes = ["public.watch.brand-films", "public.watch.creator-films", "public.watch.stories"];
+  results.forEach((result, index) => {
+    if (result.status !== "rejected") return;
+    const error = result.reason;
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError(scopes[index], error);
+    }
+  });
   const films = [
     ...(results[0].status === "fulfilled" ? results[0].value : []),
     ...(results[1].status === "fulfilled" ? results[1].value : []),
@@ -36,7 +49,15 @@ export async function watchCatalogue(
   let failed = results.some((result) => result.status === "rejected");
   const flares = deferFlares
     ? []
-    : await watchFlares(slug).catch(() => {
+    : await watchFlares(slug).catch((error) => {
+        const failure = error as { name?: string; status?: number } | null;
+        if (
+          failure?.name !== "AbortError" &&
+          !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+        ) {
+          logError("public.watch.flares", error);
+        }
+
         failed = true;
         return [];
       });

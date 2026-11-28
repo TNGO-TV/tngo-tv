@@ -1,3 +1,4 @@
+import { logError } from "../../../lib/server/log";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import React from "react";
@@ -21,7 +22,16 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await readArticle(slug).catch(() => null);
+  const article = await readArticle(slug).catch((error) => {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.news.metadata", error);
+    }
+    return null;
+  });
   if (!article || !publicNewsArticle(article))
     return { title: "News | TNGO TV", robots: { index: false, follow: false } };
   const host = (await headers()).get("host") ?? "";

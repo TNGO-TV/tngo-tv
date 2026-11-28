@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { CHANNEL_ARTWORK_SPECS } from "../domain/channel-studio";
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement, type BrandStudioRole } from "./brand-studio";
@@ -654,7 +655,15 @@ function resolveSnapshot(
       channel,
       snapshot,
     };
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.brands.profile", error);
+    }
+
     return null;
   }
 }

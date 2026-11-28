@@ -1,4 +1,5 @@
 import { visitorPlaybackResponse } from "../../../../../../lib/server/public-visitor";
+import { logError } from "../../../../../../lib/server/log";
 import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
 import {
@@ -95,7 +96,16 @@ export async function GET(request: Request, context: RouteContext) {
         },
       },
     );
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.brands.playback", error, { request, status: 503 });
+    }
+
     return apiError(
       "OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE",
       "This official-channel film is temporarily unavailable.",

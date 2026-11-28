@@ -1,3 +1,4 @@
+import { logError } from "../../lib/server/log";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { homepageNewsFeed } from "../../lib/server/home-news";
@@ -35,7 +36,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewsIndexPage() {
   const [feed, events] = await Promise.all([
     homepageNewsFeed(true),
-    listCalendarEvents({ upcoming: true, limit: 5 }).catch(() => []),
+    listCalendarEvents({ upcoming: true, limit: 5 }).catch((error) => {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.news.index", error);
+      }
+      return [];
+    }),
   ]);
   const frames = layouts as unknown as RouteLayouts;
   return <FigmaLayoutView layouts={frames} bindings={newsBindings(frames, feed, events)} />;

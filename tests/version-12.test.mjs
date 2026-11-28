@@ -154,7 +154,7 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(playback, /stream_access_policy = 'signed_required'/);
   assert.match(playback, /public_release_confirmed = 1/);
   assert.doesNotMatch(playback, /\bstreamHlsUrl\b/);
-  assert.match(playback, /try \{[\s\S]*?createStreamPlaybackToken[\s\S]*?catch \{[\s\S]*?OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE[\s\S]*?503/);
+  assert.match(playback, /try \{[\s\S]*?createStreamPlaybackToken[\s\S]*?catch \(error\) \{[\s\S]*?logError\("public\.brands\.playback", error[\s\S]*?OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE[\s\S]*?503/);
   assert.match(playback, /cache-control": "no-store/);
   assert.doesNotMatch(playback, /Cloudflare Stream playback is not configured/);
   assert.match(channelApi, /playbackKind/);

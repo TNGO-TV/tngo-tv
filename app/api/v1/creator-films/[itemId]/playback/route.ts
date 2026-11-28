@@ -1,4 +1,5 @@
 import { getPublicCreatorPlayback } from "./eligible";
+import { logError } from "../../../../../../lib/server/log";
 import {
   createStreamPlaybackToken,
   streamSignedHlsUrl,
@@ -44,7 +45,16 @@ export async function GET(request: Request, context: Context) {
         },
       },
     );
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.creators.playback", error, { request, status: 503 });
+    }
+
     return Response.json(
       { error: "CREATOR_PLAYBACK_UNAVAILABLE" },
       { status: 503, headers: { "cache-control": "no-store" } },
