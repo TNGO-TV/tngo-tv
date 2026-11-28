@@ -102,6 +102,20 @@ async function fixture(t, { priceConfigured = false } = {}) {
       subscription: "sub_fixture",
       status: "paid",
       amount_paid: 1234,
+      currency: "usd",
+      charge: {
+        id: "ch_fixture",
+        object: "charge",
+        customer: "cus_fixture",
+        payment_intent: "pi_fixture",
+        livemode: false,
+        paid: true,
+        captured: true,
+        amount_captured: 1234,
+        currency: "usd",
+        amount_refunded: 0,
+        disputed: false,
+      },
       lines: { data: [{ amount: 1234, period: { end }, price: { id: "price_fixture" } }] },
     },
   };
@@ -258,6 +272,9 @@ test("renewal follows the activated subscription through draft, failure and paym
   });
   f.sub.status = "past_due";
   await send("evt_Failed");
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+  f.sub.status = "unpaid";
+  await send("evt_Unpaid");
   assert.equal((await f.api.getMembership(f.account)).active, false);
   f.sub.status = "active";
   f.sub.latest_invoice.status = "paid";
@@ -429,7 +446,7 @@ test("a competing paid subscription is canceled and a failed cancellation is ret
   );
 });
 
-test("active renewal tolerates one day of webhook delay while a past-due membership ends immediately", async (t) => {
+test("active renewal tolerates one day of webhook delay while an unpaid membership ends immediately", async (t) => {
   const f = await fixture(t);
   assert.equal((await f.deliver()).status, 200);
   const now = t.mock.method(Date, "now", () => (f.end + 1) * 1000);
@@ -437,8 +454,98 @@ test("active renewal tolerates one day of webhook delay while a past-due members
   now.mock.mockImplementation(() => (f.end + 86400 + 1) * 1000);
   assert.equal((await f.api.getMembership(f.account)).active, false);
   now.mock.restore();
-  f.sub.status = "past_due";
-  assert.equal((await f.deliver({ ...f.event, id: "evt_PastDue" })).status, 200);
+  f.sub.status = "unpaid";
+  assert.equal((await f.deliver({ ...f.event, id: "evt_Unpaid" })).status, 200);
   t.mock.method(Date, "now", () => (f.end + 1) * 1000);
   assert.equal((await f.api.getMembership(f.account)).active, false);
 });
+
+for (const [type, object] of [
+  [
+    "refund.created",
+    {
+      id: "re_fixture",
+      object: "refund",
+      charge: "ch_fixture",
+      payment_intent: "pi_fixture",
+      status: "succeeded",
+      amount: 1,
+    },
+  ],
+  [
+    "charge.dispute.created",
+    { id: "dp_fixture", object: "dispute", charge: "ch_fixture", payment_intent: "pi_fixture" },
+  ],
+]) {
+  test(type + " ends membership immediately and later delivery cannot reactivate it", async (t) => {
+    const f = await fixture(t);
+    f.verify();
+    assert.equal((await f.deliver()).status, 200);
+    const reversal = {
+      ...f.event,
+      id: "evt_Reversal",
+      type,
+      data: { object: { ...object, livemode: false } },
+    };
+    assert.equal((await f.deliver(reversal, false)).status, 401);
+    assert.equal((await f.api.getMembership(f.account)).active, true);
+    assert.equal((await f.deliver(reversal)).status, 200);
+    assert.equal((await f.api.getMembership(f.account)).active, false);
+    assert.equal((await f.deliver(reversal)).status, 200);
+    assert.equal(
+      (await f.deliver({ ...f.event, id: "evt_Late", created: f.event.created + 1 })).status,
+      200,
+    );
+    assert.equal((await f.api.getMembership(f.account)).active, false);
+  });
+}
+test("signed cancellation keeps verified access through the exact period end", async (t) => {
+  const f = await fixture(t);
+  f.verify();
+  f.sub.cancel_at_period_end = true;
+  assert.equal((await f.deliver()).status, 200);
+  f.raw.exec("UPDATE community_verifications SET expires_at='2100-01-01'");
+  assert.equal((await f.api.getMembership(f.account)).cancelAtPeriodEnd, true);
+  const clock = t.mock.method(Date, "now", () => f.end * 1000 - 1);
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+  clock.mock.mockImplementation(() => f.end * 1000);
+  assert.equal((await f.api.getMembership(f.account)).active, false);
+});
+for (const finalStatus of ["unpaid", "canceled"]) {
+  test(
+    "failed renewal retains paid access until Stripe marks the subscription " + finalStatus,
+    async (t) => {
+      const f = await fixture(t);
+      f.verify();
+      assert.equal((await f.deliver()).status, 200);
+      f.sub.status = "past_due";
+      f.sub.latest_invoice.status = "open";
+      f.sub.latest_invoice.amount_paid = 0;
+      const invoice = {
+        ...f.sub.latest_invoice,
+        parent: { subscription_details: { metadata: f.sub.metadata, subscription: f.sub.id } },
+      };
+      assert.equal(
+        (
+          await f.deliver({
+            ...f.event,
+            id: "evt_Failed",
+            type: "invoice.payment_failed",
+            data: { object: invoice },
+          })
+        ).status,
+        200,
+      );
+      f.raw.exec("UPDATE community_verifications SET expires_at='2100-01-01'");
+      const clock = t.mock.method(Date, "now", () => f.end * 1000 + 1);
+      assert.equal((await f.api.getMembership(f.account)).active, true);
+      clock.mock.restore();
+      f.sub.status = finalStatus;
+      assert.equal(
+        (await f.deliver({ ...f.event, id: "evt_End", created: f.event.created + 1 })).status,
+        200,
+      );
+      assert.equal((await f.api.getMembership(f.account)).active, false);
+    },
+  );
+}

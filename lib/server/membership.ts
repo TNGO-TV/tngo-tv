@@ -55,9 +55,12 @@ export async function getMembership(
   return {
     active: Boolean(
       row &&
-      row.status === "active" &&
-      Date.now() <
-        Date.parse(row.periodEnd ?? "") + (row.cancelAtPeriodEnd ? 0 : MEMBERSHIP_RENEWAL_GRACE_MS),
+      ((row.status === "active" &&
+        Date.now() <
+          Date.parse(row.periodEnd ?? "") +
+            (row.cancelAtPeriodEnd ? 0 : MEMBERSHIP_RENEWAL_GRACE_MS)) ||
+        (row.status === "past_due" &&
+          (!row.cancelAtPeriodEnd || Date.parse(row.periodEnd ?? "") > Date.now()))),
     ),
     periodEnd: row?.periodEnd ?? null,
     cancelAtPeriodEnd: Boolean(row?.cancelAtPeriodEnd),
