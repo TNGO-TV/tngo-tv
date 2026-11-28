@@ -7,6 +7,7 @@ import {
 } from "./stripe-academy";
 
 export const MEMBERSHIP_PRICE_PENDING = true;
+const MEMBERSHIP_RENEWAL_GRACE_MS = 24 * 60 * 60 * 1000;
 export const membershipPlan = "tngo_membership";
 
 type MembershipPrice = { id: string; lookup_key: string; type: string; livemode: boolean };
@@ -52,7 +53,12 @@ export async function getMembership(
       cancelAtPeriodEnd: number;
     }>();
   return {
-    active: Boolean(row && row.status === "active" && Date.parse(row.periodEnd ?? "") > Date.now()),
+    active: Boolean(
+      row &&
+      row.status === "active" &&
+      Date.now() <
+        Date.parse(row.periodEnd ?? "") + (row.cancelAtPeriodEnd ? 0 : MEMBERSHIP_RENEWAL_GRACE_MS),
+    ),
     periodEnd: row?.periodEnd ?? null,
     cancelAtPeriodEnd: Boolean(row?.cancelAtPeriodEnd),
   };

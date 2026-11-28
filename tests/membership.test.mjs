@@ -341,22 +341,83 @@ test("a competing paid subscription is canceled and a failed cancellation is ret
   const other = structuredClone(f.sub);
   other.id = "sub_duplicate";
   other.latest_invoice.subscription = other.id;
-  let cancellations = 0;
+  const invoice = other.latest_invoice;
+  invoice.currency = "usd";
+  invoice.charge = {
+    id: "ch_duplicate",
+    object: "charge",
+    customer: other.customer,
+    payment_intent: "pi_duplicate",
+    livemode: false,
+    paid: true,
+    captured: true,
+    amount_captured: invoice.amount_paid,
+    currency: "usd",
+    amount_refunded: 0,
+    disputed: false,
+  };
+  const refund = {
+    id: "re_duplicate",
+    object: "refund",
+    status: "succeeded",
+    charge: invoice.charge.id,
+    amount: invoice.amount_paid,
+    currency: "usd",
+  };
+  let cancellations = 0,
+    refundAttempts = 0,
+    issued = 0;
   f.fetch.mock.mockImplementation(async (url, init) => {
-    assert.equal(new URL(url).pathname, "/v1/subscriptions/" + other.id);
+    const path = new URL(url).pathname;
+    if (path === "/v1/invoices/" + invoice.id) return Response.json(invoice);
+    if (path === "/v1/refunds") {
+      if (init?.method !== "POST") return Response.json({ data: [refund], has_more: false });
+      assert.equal(init.headers["idempotency-key"], "membership-duplicate-refund:" + other.id);
+      assert.equal(init.body.get("charge"), invoice.charge.id);
+      assert.equal(Number(init.body.get("amount")), invoice.amount_paid);
+      refundAttempts++;
+      if (refundAttempts === 1) return new Response(null, { status: 503 });
+      issued++;
+      invoice.charge.amount_refunded = invoice.amount_paid;
+      // Lost acknowledgement after Stripe accepted the refund.
+      return new Response(null, { status: 503 });
+    }
+    assert.equal(path, "/v1/subscriptions/" + other.id);
     if (init.method === "DELETE") {
       cancellations++;
       if (cancellations === 1) return new Response(null, { status: 503 });
       other.status = "canceled";
+      other.latest_invoice = null;
     }
     return Response.json(other);
   });
   const event = { ...f.event, id: "evt_Duplicate", data: { object: structuredClone(other) } };
-  assert.ok((await f.deliver(event)).status >= 500);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    assert.ok((await f.deliver(event)).status >= 500);
+    assert.equal(
+      f.raw
+        .prepare(
+          "SELECT count(*) n FROM audit_events WHERE action='membership.duplicate_cancelled'",
+        )
+        .get().n,
+      0,
+    );
+  }
   assert.equal((await f.deliver(event)).status, 200);
   assert.equal((await f.deliver(event)).status, 200);
   assert.equal(other.status, "canceled");
   assert.equal(cancellations, 2);
+  assert.equal(refundAttempts, 2);
+  assert.equal(issued, 1);
+  assert.deepEqual(
+    f.raw
+      .prepare(
+        "SELECT entity_id,payload_json FROM audit_events WHERE action='membership.duplicate_cancelled'",
+      )
+      .all()
+      .map((r) => [r.entity_id, JSON.parse(r.payload_json)]),
+    [[other.id, { refundedAmount: invoice.amount_paid }]],
+  );
   assert.deepEqual(
     f.raw
       .prepare("SELECT stripe_subscription_id FROM memberships")
@@ -364,4 +425,18 @@ test("a competing paid subscription is canceled and a failed cancellation is ret
       .map((r) => r.stripe_subscription_id),
     [f.sub.id],
   );
+});
+
+test("active renewal tolerates one day of webhook delay while a past-due membership ends immediately", async (t) => {
+  const f = await fixture(t);
+  assert.equal((await f.deliver()).status, 200);
+  const now = t.mock.method(Date, "now", () => (f.end + 1) * 1000);
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+  now.mock.mockImplementation(() => (f.end + 86400 + 1) * 1000);
+  assert.equal((await f.api.getMembership(f.account)).active, false);
+  now.mock.restore();
+  f.sub.status = "past_due";
+  assert.equal((await f.deliver({ ...f.event, id: "evt_PastDue" })).status, 200);
+  t.mock.method(Date, "now", () => (f.end + 1) * 1000);
+  assert.equal((await f.api.getMembership(f.account)).active, false);
 });

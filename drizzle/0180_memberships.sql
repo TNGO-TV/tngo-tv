@@ -28,3 +28,10 @@ CREATE TABLE membership_checkout_attempts (
   expires_at INTEGER NOT NULL,
   stripe_session_id TEXT UNIQUE
 );
+
+--> statement-breakpoint
+CREATE TABLE membership_duplicate_resolutions (
+  stripe_subscription_id TEXT PRIMARY KEY NOT NULL,
+  stripe_invoice_id TEXT,
+  amount_paid INTEGER NOT NULL CHECK (amount_paid >= 0)
+);

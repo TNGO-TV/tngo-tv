@@ -1,3 +1,4 @@
+import { refundDuplicatePayment } from "./membership-refunds";
 import { membershipPlan, isMembershipPrice, cancelMembershipSubscription } from "./membership";
 import { retrieveStripeTestObject } from "./stripe-academy";
 
@@ -94,14 +95,49 @@ export async function applyMembershipEvent(
   )
     throw new Error("Invalid membership evidence");
   async function finishDuplicate() {
-    if (!["canceled", "incomplete_expired"].includes(sub.status))
-      await cancelMembershipSubscription(sub.id);
+    const invoice = sub.latest_invoice;
+    const paid = invoice?.status === "paid" && invoice.amount_paid > 0;
+    if (
+      paid &&
+      (invoice.object !== "invoice" ||
+        invoice.livemode !== false ||
+        invoice.customer !== sub.customer ||
+        (invoice.parent?.subscription_details?.subscription ?? invoice.subscription) !== sub.id ||
+        !Number.isSafeInteger(invoice.amount_paid))
+    )
+      throw new Error("Invalid duplicate invoice");
+    // Pin the paid invoice before cancellation can change latest_invoice.
     await db
       .prepare(
-        "UPDATE membership_events SET duplicate_action='done' WHERE stripe_event_id=? AND payload_sha256=? AND duplicate_action='pending'",
+        "INSERT INTO membership_duplicate_resolutions(stripe_subscription_id,stripe_invoice_id,amount_paid) VALUES(?,?,?) ON CONFLICT DO NOTHING",
       )
-      .bind(event.id, hash)
+      .bind(sub.id, paid ? invoice.id : null, paid ? invoice.amount_paid : 0)
       .run();
+    const resolution = await db
+      .prepare(
+        "SELECT stripe_invoice_id AS invoice,amount_paid AS amount FROM membership_duplicate_resolutions WHERE stripe_subscription_id=?",
+      )
+      .bind(sub.id)
+      .first<{ invoice: string | null; amount: number }>();
+    if (!resolution) throw new Error("Missing duplicate resolution");
+    if (!["canceled", "incomplete_expired"].includes(sub.status))
+      await cancelMembershipSubscription(sub.id);
+    if (resolution.invoice)
+      await refundDuplicatePayment(sub.id, sub.customer, resolution.invoice, resolution.amount);
+    const auditId = "membership.duplicate_cancelled:" + sub.id;
+    await db.batch([
+      db
+        .prepare(
+          `INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json)
+        VALUES(?,'org_tngo','stripe','membership.duplicate_cancelled','membership_subscription',?,?,?) ON CONFLICT(id) DO NOTHING`,
+        )
+        .bind(auditId, sub.id, event.id, JSON.stringify({ refundedAmount: resolution.amount })),
+      db
+        .prepare(
+          "UPDATE membership_events SET duplicate_action='done' WHERE stripe_event_id=? AND payload_sha256=? AND duplicate_action='pending'",
+        )
+        .bind(event.id, hash),
+    ]);
   }
   if (replay) {
     await finishDuplicate();
