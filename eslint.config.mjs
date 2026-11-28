@@ -7,6 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     rules: {
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
       "max-len": [
         "warn",
         { code: 160, ignoreStrings: true, ignoreUrls: true, ignoreTemplateLiterals: true },
