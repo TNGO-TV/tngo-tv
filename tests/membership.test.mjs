@@ -36,7 +36,7 @@ async function fixture(t, { priceConfigured = false, pastDueGrace = 0 } = {}) {
         name: "bindings",
         setup(builder) {
           if (priceConfigured || pastDueGrace) {
-            builder.onLoad({ filter: /[\/]membership\.ts$/ }, async ({ path }) => {
+            builder.onLoad({ filter: /[\/]membership(?:-state)?\.ts$/ }, async ({ path }) => {
               const source = await readFile(path, "utf8");
               return {
                 loader: "ts",

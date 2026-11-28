@@ -71,31 +71,28 @@ test("public pages, playback, community actions and handler-owned credentials", 
 });
 
 test("access derives from the current customer, paid membership and unexpired approval", async (t) => {
-  const { raw, db, close } = await studiosFixture();
+  const { raw, db: database, close } = await studiosFixture();
   t.after(close);
   const account = "clerk:user_fixture";
   const customer = { accountUserId: account };
   let user = null,
     membershipReads = 0,
     verificationReads = 0;
-  const { getMembership } = await load("lib/server/membership.ts", {
-    getD1: () => {
+  const db = {
+    withSession(hint) {
       membershipReads++;
-      return db;
+      return database.withSession(hint);
     },
-  });
-  const { getCommunityVerification } = await load("lib/server/community-verification.ts", {
-    getD1: () => {
+    prepare(query) {
       verificationReads++;
-      return db;
+      return database.prepare(query);
     },
-  });
+  };
   const { getAccess } = await load("lib/server/access.ts", {
-    getCustomerContext: () => ({ user }),
-    getMembership,
-    getCommunityVerification,
+    getCustomerContext: () => ({ user, db }),
+    ...(await load("lib/server/membership-state.ts")),
+    ...(await load("lib/server/community-verification-state.ts")),
   });
-
   assert.deepEqual(await getAccess(), { level: "visitor", user: null });
   assert.equal(membershipReads, 0);
   user = customer;

@@ -56,6 +56,7 @@ async function fixture() {
     }),
   });
   const service = await load("lib/server/community-verification.ts", {
+    ...(await load("lib/server/community-verification-state.ts")),
     getD1: () => db,
     ...domain,
   });

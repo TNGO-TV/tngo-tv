@@ -1,13 +1,16 @@
 import type { CustomerUser } from "../auth/customer";
-import { getCommunityVerification } from "./community-verification";
+import { readCommunityVerification } from "./community-verification-state";
 import { getCustomerContext } from "./customer-context";
-import { getMembership } from "./membership";
+import { getMembership } from "./membership-state";
 
 type Access = { level: "visitor" | "member_unverified" | "member"; user: CustomerUser | null };
 
 export async function getAccess(): Promise<Access> {
-  const user = getCustomerContext()?.user ?? null;
-  if (!user || !(await getMembership(user.accountUserId)).active) return { level: "visitor", user };
-  const verification = await getCommunityVerification(user.accountUserId);
+  const context = getCustomerContext();
+  if (!context?.user) return { level: "visitor", user: null };
+  const { user, db } = context;
+  if (!db) throw new Error("Account access database unavailable");
+  if (!(await getMembership(db, user.accountUserId)).active) return { level: "visitor", user };
+  const verification = await readCommunityVerification(db, user.accountUserId);
   return { level: verification.verified ? "member" : "member_unverified", user };
 }
