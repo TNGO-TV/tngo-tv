@@ -423,7 +423,8 @@ export async function rehearseCombinedInvitationMigrations() {
   assertNightMigrationOrder(numbered);
   const historical = numbered.filter((name) => Number(name.slice(0, 4)) < 100),
     night = numbered.filter((name) => Number(name.slice(0, 4)) >= 100);
-  // Assigned: night runs 0100–0159; Run 3 Builder C 0164 (messages) and 0165 (story requests), 0166 (story edit); stage two 0167 (editorial trigger depth); 0168 (brand artwork revision); 0169 (newsroom).
+  // Night runs use 0100–0159. Builder C used 0164–0166 for messages, story requests and story edits.
+  // Migrations 0167–0169 cover editorial trigger depth, brand artwork revision and the newsroom.
   for (const name of night)
     assert.ok(
       /^\d{4}_/.test(name) &&
