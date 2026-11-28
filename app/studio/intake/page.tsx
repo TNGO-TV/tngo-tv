@@ -23,6 +23,7 @@ export default function MediaIntakePage() {
     loadUploads,
     reconcileStream,
     reverifyArchive,
+    approvePublicPreview,
     rightsDrafts,
   } = state;
   const submitToStream = async (upload: UploadSummary) => {
@@ -61,6 +62,28 @@ export default function MediaIntakePage() {
       publicReleaseConfirmed: Boolean(upload.publicReleaseConfirmed),
       commercialDisclosure: upload.commercialDisclosure ?? "",
     };
+
+  const renderPreviewApproval = (upload: UploadSummary) => {
+    const canApprovePublic =
+      Boolean(upload.attachedMediaId) &&
+      ((upload.attachedInclusionStatus === "included_private" &&
+        upload.attachedReleaseStatus === "draft_only") ||
+        (upload.attachedInclusionStatus === "included_public" &&
+          upload.attachedReleaseStatus === "public_preview")) &&
+      upload.processingStatus === "ready" &&
+      upload.streamAccessPolicy === "signed_required";
+
+    return canApprovePublic ? (
+      <button
+        className="streamSubmit"
+        type="button"
+        disabled={working}
+        onClick={() => void approvePublicPreview(upload)}
+      >
+        Approve public preview
+      </button>
+    ) : null;
+  };
 
   const renderPlayback = (upload: UploadSummary) => (
     <>
@@ -134,6 +157,7 @@ export default function MediaIntakePage() {
             {...state}
             rightsDraftFor={rightsDraftFor}
             submitToStream={submitToStream}
+            renderPreviewApproval={renderPreviewApproval}
             renderPlayback={renderPlayback}
             renderRecovery={renderRecovery}
           />

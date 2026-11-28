@@ -12,7 +12,7 @@ export function IntakeUploadQueue({
   saveRightsRevision,
   attachUpload,
   validateArchiveFromQueue,
-  approvePublicPreview,
+  renderPreviewApproval,
   submitToStream,
   loadUploads,
   reconcileStream,
@@ -30,12 +30,12 @@ export function IntakeUploadQueue({
   | "saveRightsRevision"
   | "attachUpload"
   | "validateArchiveFromQueue"
-  | "approvePublicPreview"
   | "loadUploads"
   | "reconcileStream"
   | "resumeFromRow"
   | "abortUpload"
 > & {
+  renderPreviewApproval: (upload: UploadSummary) => ReactNode;
   renderPlayback: (upload: UploadSummary) => ReactNode;
   renderRecovery: (upload: UploadSummary) => ReactNode;
   submitToStream: (upload: UploadSummary) => Promise<void>;
@@ -77,14 +77,6 @@ export function IntakeUploadQueue({
                 "provider_error",
                 "failed",
               ]).has(upload.processingStatus ?? "");
-            const canApprovePublic =
-              Boolean(upload.attachedMediaId) &&
-              ((upload.attachedInclusionStatus === "included_private" &&
-                upload.attachedReleaseStatus === "draft_only") ||
-                (upload.attachedInclusionStatus === "included_public" &&
-                  upload.attachedReleaseStatus === "public_preview")) &&
-              upload.processingStatus === "ready" &&
-              upload.streamAccessPolicy === "signed_required";
             const rightsDraft = rightsDraftFor(upload);
             const rightsDraftValid =
               new Set(["unconfirmed", "none", "owned", "licensed"]).has(
@@ -242,16 +234,7 @@ export function IntakeUploadQueue({
                     Validate archived parts
                   </button>
                 )}
-                {canApprovePublic && (
-                  <button
-                    className="streamSubmit"
-                    type="button"
-                    disabled={working}
-                    onClick={() => void approvePublicPreview(upload)}
-                  >
-                    Approve public preview
-                  </button>
-                )}
+                {renderPreviewApproval(upload)}
                 {canSubmit && (
                   <button
                     className="streamSubmit"
