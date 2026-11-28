@@ -71,61 +71,71 @@ export function BrandContactForm({
     <section className="brandContact" aria-labelledby={`${id}-heading`}>
       <div className="brandContactIntro">
         <h2 id={`${id}-heading`}>Contact {brandName}</h2>
-        <a href={officialContactUrl} target="_blank" rel="noreferrer">Visit {brandName}’s contact page</a>
+        <a href={officialContactUrl} target="_blank" rel="noreferrer">
+          Visit {brandName}’s contact page
+        </a>
       </div>
 
       <details className="brandContactDetails">
-      <summary>Send an enquiry</summary>
-      <form className="brandContactForm" onSubmit={submitEnquiry}>
-        <div className="brandContactSplit">
-          <label>
-            <span>Your name</span>
-            <input name="name" autoComplete="name" maxLength={120} required />
-          </label>
-          <label>
-            <span>Your email</span>
-            <input name="replyEmail" type="email" autoComplete="email" maxLength={254} required />
-          </label>
-        </div>
-        <div className="brandContactSplit">
-          <label>
-            <span>Enquiry type</span>
-            <select name="enquiryRoute" defaultValue={recipients[0]?.id ?? ""} required>
-              {recipients.map((recipient) => <option value={recipient.id} key={recipient.id}>{recipient.label}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>Country or region</span>
-            <input name="country" autoComplete="country-name" maxLength={100} />
-          </label>
-        </div>
-        <label>
-          <span>Subject</span>
-          <input name="subject" maxLength={160} required />
-        </label>
-        <label>
-          <span>Message</span>
-          <textarea name="message" rows={7} minLength={10} maxLength={2000} required />
-        </label>
-        <label className="brandContactHoneypot" aria-hidden="true">
-          <span>Website</span>
-          <input name="website" tabIndex={-1} autoComplete="off" />
-        </label>
-        <label className="brandContactConsent">
-          <input name="consentConfirmed" type="checkbox" value="yes" required />
-          <span>Allow TNGO to store this enquiry and pass it to {brandName}.</span>
-        </label>
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Sending…" : "Send enquiry"} <b>→</b>
-        </button>
-        {error && <small className="brandContactError" role="alert">{error}</small>}
-        {reference && (
-          <div className="brandContactReceipt" role="status" aria-live="polite">
-            <b>Enquiry received</b>
-            <span>Keep this reference: {reference}</span>
+        <summary>Send an enquiry</summary>
+        <form className="brandContactForm" onSubmit={submitEnquiry}>
+          <div className="brandContactSplit">
+            <label>
+              <span>Your name</span>
+              <input name="name" autoComplete="name" maxLength={120} required />
+            </label>
+            <label>
+              <span>Your email</span>
+              <input name="replyEmail" type="email" autoComplete="email" maxLength={254} required />
+            </label>
           </div>
-        )}
-      </form>
+          <div className="brandContactSplit">
+            <label>
+              <span>Enquiry type</span>
+              <select name="enquiryRoute" defaultValue={recipients[0]?.id ?? ""} required>
+                {recipients.map((recipient) => (
+                  <option value={recipient.id} key={recipient.id}>
+                    {recipient.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Country or region</span>
+              <input name="country" autoComplete="country-name" maxLength={100} />
+            </label>
+          </div>
+          <label>
+            <span>Subject</span>
+            <input name="subject" maxLength={160} required />
+          </label>
+          <label>
+            <span>Message</span>
+            <textarea name="message" rows={7} minLength={10} maxLength={2000} required />
+          </label>
+          <label className="brandContactHoneypot" aria-hidden="true">
+            <span>Website</span>
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+          <label className="brandContactConsent">
+            <input name="consentConfirmed" type="checkbox" value="yes" required />
+            <span>Allow TNGO to store this enquiry and pass it to {brandName}.</span>
+          </label>
+          <button type="submit" disabled={submitting}>
+            {submitting ? "Sending…" : "Send enquiry"} <b>→</b>
+          </button>
+          {error && (
+            <small className="brandContactError" role="alert">
+              {error}
+            </small>
+          )}
+          {reference && (
+            <div className="brandContactReceipt" role="status" aria-live="polite">
+              <b>Enquiry received</b>
+              <span>Keep this reference: {reference}</span>
+            </div>
+          )}
+        </form>
       </details>
     </section>
   );

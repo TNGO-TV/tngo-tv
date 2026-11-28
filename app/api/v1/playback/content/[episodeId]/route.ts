@@ -47,7 +47,8 @@ async function serveMedia(request: Request, context: RouteContext, includeBody: 
   const tokenHash = await sha256Hex(sessionToken);
   const now = new Date().toISOString();
   const media = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT ma.storage_key AS storageKey, ma.mime_type AS mimeType
       FROM playback_sessions ps
       JOIN episodes e ON e.id = ps.episode_id AND e.status = 'published'
@@ -70,7 +71,8 @@ async function serveMedia(request: Request, context: RouteContext, includeBody: 
       WHERE ps.token_hash = ? AND ps.episode_id = ?
         AND ps.expires_at > ? AND ps.revoked_at IS NULL
       LIMIT 1
-    `)
+    `,
+    )
     .bind(tokenHash, episodeId, now)
     .first<{ storageKey: string | null; mimeType: string }>();
 

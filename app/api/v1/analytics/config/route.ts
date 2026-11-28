@@ -3,5 +3,7 @@ import { publicAnalyticsConfig } from "../../../../../lib/domain/product-analyti
 
 export async function GET() {
   const config = publicAnalyticsConfig(env as { POSTHOG_PROJECT_KEY?: string });
-  return Response.json(config, { headers: { "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+  return Response.json(config, {
+    headers: { "cache-control": "no-store", "referrer-policy": "no-referrer" },
+  });
 }

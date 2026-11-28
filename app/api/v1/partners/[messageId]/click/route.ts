@@ -25,7 +25,8 @@ export async function GET(request: Request, context: RouteContext) {
   const now = new Date().toISOString();
   const db = getD1();
   const live = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT destination_url AS destinationUrl
       FROM partner_messages
       WHERE id = ? AND organization_id = 'org_tngo'
@@ -34,7 +35,8 @@ export async function GET(request: Request, context: RouteContext) {
         AND (starts_at IS NULL OR starts_at <= ?)
         AND (ends_at IS NULL OR ends_at > ?)
       LIMIT 1
-    `)
+    `,
+    )
     .bind(messageId, slotKey, messageVersion, now, now)
     .first<{ destinationUrl: string }>();
   const destination = normalizePartnerDestination(live?.destinationUrl);
@@ -45,12 +47,14 @@ export async function GET(request: Request, context: RouteContext) {
   const rid = requestId(request);
   const dedupeKey = await sha256Hex(`partner-click:${messageId}:${messageVersion}:${rid}`);
   await db
-    .prepare(`
+    .prepare(
+      `
       INSERT OR IGNORE INTO partner_events
         (id, organization_id, message_id, message_version, slot_key,
          event_type, page_path, request_id, dedupe_key, created_at)
       VALUES (?, 'org_tngo', ?, ?, ?, 'click', '/', ?, ?, ?)
-    `)
+    `,
+    )
     .bind(
       `partner_event_${crypto.randomUUID()}`,
       messageId,
@@ -62,11 +66,14 @@ export async function GET(request: Request, context: RouteContext) {
     )
     .run();
 
-  return Response.json({ destinationUrl: destination.destinationUrl }, {
-    headers: {
-      "cache-control": "no-store",
-      "referrer-policy": "no-referrer",
-      "x-content-type-options": "nosniff",
+  return Response.json(
+    { destinationUrl: destination.destinationUrl },
+    {
+      headers: {
+        "cache-control": "no-store",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff",
+      },
     },
-  });
+  );
 }

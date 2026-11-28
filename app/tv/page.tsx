@@ -2,7 +2,11 @@
 
 import QRCode from "qrcode";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
-import { FigmaLayoutView, type LayoutNode, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import {
+  FigmaLayoutView,
+  type LayoutNode,
+  type RouteLayouts,
+} from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
 import { bindFooter } from "../figma-layouts/footer";
 import layouts from "../figma-layouts/data/tv.json";
@@ -57,10 +61,14 @@ async function sha256(value: string) {
 function wait(milliseconds: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const timer = window.setTimeout(resolve, milliseconds);
-    signal.addEventListener("abort", () => {
-      window.clearTimeout(timer);
-      reject(new DOMException("Activation cancelled", "AbortError"));
-    }, { once: true });
+    signal.addEventListener(
+      "abort",
+      () => {
+        window.clearTimeout(timer);
+        reject(new DOMException("Activation cancelled", "AbortError"));
+      },
+      { once: true },
+    );
   });
 }
 
@@ -77,10 +85,15 @@ export default function TelevisionPage() {
   const tokenRef = useRef("");
   const startedRef = useRef(false);
   const lastProgressRef = useRef(0);
-  const [phase, setPhase] = useState<"starting" | "waiting" | "ready" | "error" | "expired">("starting");
+  const [phase, setPhase] = useState<"starting" | "waiting" | "ready" | "error" | "expired">(
+    "starting",
+  );
   const [activation, setActivation] = useState<Activation | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [nowPlaying, setNowPlaying] = useState<{ item: CatalogItem; session: PlaybackSession } | null>(null);
+  const [nowPlaying, setNowPlaying] = useState<{
+    item: CatalogItem;
+    session: PlaybackSession;
+  } | null>(null);
   const [message, setMessage] = useState("Creating a private television credential…");
 
   const viewerFetch = async (path: string, init: RequestInit = {}) => {
@@ -129,8 +142,11 @@ export default function TelevisionPage() {
         }),
         signal: controller.signal,
       });
-      const payload = (await response.json()) as Omit<Activation, "qrDataUrl"> & { message?: string };
-      if (!response.ok) throw new Error(payload.message ?? "Television activation could not start.");
+      const payload = (await response.json()) as Omit<Activation, "qrDataUrl"> & {
+        message?: string;
+      };
+      if (!response.ok)
+        throw new Error(payload.message ?? "Television activation could not start.");
       const qrDataUrl = await QRCode.toDataURL(payload.verificationUriComplete, {
         width: 360,
         margin: 2,
@@ -167,7 +183,8 @@ export default function TelevisionPage() {
           setMessage("The television code expired. Reload to create another.");
           return;
         }
-        if (!pollResponse.ok) throw new Error(poll.message ?? "Television approval could not be checked.");
+        if (!pollResponse.ok)
+          throw new Error(poll.message ?? "Television approval could not be checked.");
         intervalSeconds = poll.interval ?? intervalSeconds;
       }
     };
@@ -214,7 +231,9 @@ export default function TelevisionPage() {
           eventId: crypto.randomUUID(),
           episodeId: nowPlaying.item.id,
           positionSeconds,
-          durationSeconds: Number.isFinite(video.duration) ? video.duration : nowPlaying.item.durationSeconds,
+          durationSeconds: Number.isFinite(video.duration)
+            ? video.duration
+            : nowPlaying.item.durationSeconds,
           completed,
           occurredAt: new Date().toISOString(),
         }),
@@ -252,10 +271,18 @@ export default function TelevisionPage() {
         return Math.sign(delta) === direction;
       })
       .sort((a, b) => {
-        const aPrimary = horizontal ? Math.abs(a.rect.left - currentRect.left) : Math.abs(a.rect.top - currentRect.top);
-        const bPrimary = horizontal ? Math.abs(b.rect.left - currentRect.left) : Math.abs(b.rect.top - currentRect.top);
-        const aSecondary = horizontal ? Math.abs(a.rect.top - currentRect.top) : Math.abs(a.rect.left - currentRect.left);
-        const bSecondary = horizontal ? Math.abs(b.rect.top - currentRect.top) : Math.abs(b.rect.left - currentRect.left);
+        const aPrimary = horizontal
+          ? Math.abs(a.rect.left - currentRect.left)
+          : Math.abs(a.rect.top - currentRect.top);
+        const bPrimary = horizontal
+          ? Math.abs(b.rect.left - currentRect.left)
+          : Math.abs(b.rect.top - currentRect.top);
+        const aSecondary = horizontal
+          ? Math.abs(a.rect.top - currentRect.top)
+          : Math.abs(a.rect.left - currentRect.left);
+        const bSecondary = horizontal
+          ? Math.abs(b.rect.top - currentRect.top)
+          : Math.abs(b.rect.left - currentRect.left);
         return aPrimary * 10 + aSecondary - (bPrimary * 10 + bSecondary);
       });
     if (candidates[0]) {
@@ -264,45 +291,111 @@ export default function TelevisionPage() {
     }
   };
 
-  const items = catalog?.rails.flatMap(rail => rail.items) ?? [];
+  const items = catalog?.rails.flatMap((rail) => rail.items) ?? [];
   // The bindings only build event handlers; the credential and progress refs are read when a handler runs.
   // eslint-disable-next-line react-hooks/refs
   const bindings = bindDevices(frames, (tree, set) => {
     const connect = tree.section("Connect your television");
     if (connect) {
-      set(tree.children(connect).find((node: LayoutNode) => node.text?.startsWith("QR code")), { grow: true, element: <div className="tvPairing">
-        {phase === "waiting" && activation ? <>
-          <img src={activation.qrDataUrl} alt="QR code to approve this television" width={180} height={180} />
-          <p><strong>{activation.userCode}</strong> · {activation.verificationUri.replace(/^https?:\/\//, "")}</p>
-        </> : null}
-        <p role="status" aria-live="polite">{message}</p>
-      </div> });
+      set(
+        tree.children(connect).find((node: LayoutNode) => node.text?.startsWith("QR code")),
+        {
+          grow: true,
+          element: (
+            <div className="tvPairing">
+              {phase === "waiting" && activation ? (
+                <>
+                  <img
+                    src={activation.qrDataUrl}
+                    alt="QR code to approve this television"
+                    width={180}
+                    height={180}
+                  />
+                  <p>
+                    <strong>{activation.userCode}</strong> ·{" "}
+                    {activation.verificationUri.replace(/^https?:\/\//, "")}
+                  </p>
+                </>
+              ) : null}
+              <p role="status" aria-live="polite">
+                {message}
+              </p>
+            </div>
+          ),
+        },
+      );
       const button = tree.find(connect, "Button")[0];
-      if (phase === "waiting" && activation) set(button, { href: activation.verificationUriComplete, label: "Connect television: open the approval page" });
-      else if (phase === "expired" || phase === "error") set(button, { onClick: () => window.location.reload(), label: "Connect television: create a new code" });
-      else if (phase === "ready") set(button, { onClick: () => document.querySelector<HTMLElement>(CARD)?.focus(), label: "Connect television: choose a film" });
+      if (phase === "waiting" && activation)
+        set(button, {
+          href: activation.verificationUriComplete,
+          label: "Connect television: open the approval page",
+        });
+      else if (phase === "expired" || phase === "error")
+        set(button, {
+          onClick: () => window.location.reload(),
+          label: "Connect television: create a new code",
+        });
+      else if (phase === "ready")
+        set(button, {
+          onClick: () => document.querySelector<HTMLElement>(CARD)?.focus(),
+          label: "Connect television: choose a film",
+        });
       else set(button, { disabled: true, onClick: () => undefined, label: "Connect television" });
     }
     const stage = tree.section("Now playing");
     const slot = stage && tree.children(stage).find((node: LayoutNode) => node.text === null);
-    if (slot && nowPlaying) set(slot, { element: <div className="tvStage">
-      <video src={nowPlaying.session.manifestUrl} controls autoPlay playsInline aria-label={`Playing ${nowPlaying.item.title}`}
-        onLoadedMetadata={(event) => { if (nowPlaying.item.resumePositionSeconds > 0) event.currentTarget.currentTime = nowPlaying.item.resumePositionSeconds; }}
-        onTimeUpdate={() => void sendProgress(false)} onPause={() => void sendProgress(false)} onEnded={() => void sendProgress(true)}>
-        {nowPlaying.session.captions.map((caption) => <track key={caption.url} kind="captions" src={caption.url} srcLang={caption.language} label={caption.label} default />)}
-      </video>
-      <button type="button" className="tvBack" onClick={() => void closePlayer()} autoFocus>Back to films</button>
-    </div> });
+    if (slot && nowPlaying)
+      set(slot, {
+        element: (
+          <div className="tvStage">
+            <video
+              src={nowPlaying.session.manifestUrl}
+              controls
+              autoPlay
+              playsInline
+              aria-label={`Playing ${nowPlaying.item.title}`}
+              onLoadedMetadata={(event) => {
+                if (nowPlaying.item.resumePositionSeconds > 0)
+                  event.currentTarget.currentTime = nowPlaying.item.resumePositionSeconds;
+              }}
+              onTimeUpdate={() => void sendProgress(false)}
+              onPause={() => void sendProgress(false)}
+              onEnded={() => void sendProgress(true)}
+            >
+              {nowPlaying.session.captions.map((caption) => (
+                <track
+                  key={caption.url}
+                  kind="captions"
+                  src={caption.url}
+                  srcLang={caption.language}
+                  label={caption.label}
+                  default
+                />
+              ))}
+            </video>
+            <button type="button" className="tvBack" onClick={() => void closePlayer()} autoFocus>
+              Back to films
+            </button>
+          </div>
+        ),
+      });
     const films = tree.section("Films");
-    if (films) tree.find(films, "Tile").forEach((tile: LayoutNode, index) => {
-      const item = items[index];
-      if (!item) return;
-      set(tile, { onClick: () => void play(item), label: `Play ${item.title}` });
-      set(tree.textNamed(tile, "Title"), { text: item.title });
-      set(tree.textNamed(tile, "Meta"), { text: `${item.channelName} · ${duration(item.durationSeconds)}` });
-    });
+    if (films)
+      tree.find(films, "Tile").forEach((tile: LayoutNode, index) => {
+        const item = items[index];
+        if (!item) return;
+        set(tile, { onClick: () => void play(item), label: `Play ${item.title}` });
+        set(tree.textNamed(tile, "Title"), { text: item.title });
+        set(tree.textNamed(tile, "Meta"), {
+          text: `${item.channelName} · ${duration(item.durationSeconds)}`,
+        });
+      });
     bindFooter(tree, set);
   });
 
-  return <div onKeyDownCapture={handleKeys}><FigmaLayoutView layouts={frames} bindings={bindings} /></div>;
+  return (
+    <div onKeyDownCapture={handleKeys}>
+      <FigmaLayoutView layouts={frames} bindings={bindings} />
+    </div>
+  );
 }

@@ -1,18 +1,314 @@
-.tngoSearch{padding:48px 80px;max-width:2200px;margin:auto;display:flex;flex-direction:column;gap:32px;min-height:80vh}.tngoSearch h1{font:800 48px/1.05 var(--display);margin:0;color:var(--accent)}.tngoSearch form{display:grid;gap:12px}.tngoSearch input{background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--text);font:500 18px/1.4 var(--body);padding:16px;width:100%}.searchTabs{display:flex;gap:24px;overflow-x:auto;padding:8px 4px;scroll-snap-type:x proximity}.searchTabs button{border:0;border-bottom:3px solid transparent;padding:8px 0;background:transparent;color:var(--muted);font:600 15px/1.2 var(--body);flex-shrink:0;scroll-snap-align:start}.searchTabs button[aria-pressed=true]{border-color:var(--accent);color:var(--text)}.searchResults{display:grid;gap:24px}.searchResult{display:flex;align-items:center;gap:24px;color:var(--text);text-decoration:none;min-width:0;padding:16px;background:var(--panel);border-radius:10px}.searchResult>span{min-width:0}.searchResult strong{font:700 18px/1.25 var(--body);display:block;overflow-wrap:anywhere}.searchResult small{color:var(--muted);display:block;margin-top:12px;font:500 14px/1.4 var(--body)}.searchResult>img{object-fit:contain;max-width:30%;height:auto}.searchEmpty{background:var(--panel);aspect-ratio:16/9;width:100%;display:grid;place-items:center;border-radius:10px}.tngoSearch :is(input,button,a):focus-visible{outline:4px solid var(--accent);outline-offset:4px}@media(max-width:767px){.tngoSearch{padding:24px 20px}.tngoSearch h1{font-size:32px;line-height:1.15}.searchResult{gap:16px}.searchTabs{gap:24px}}@media(min-width:1920px){.tngoSearch :is(input,button,a):focus-visible{outline-width:5px;outline-offset:6px}}
+.tngoSearch {
+  padding: 48px 80px;
+  max-width: 2200px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-height: 80vh;
+}
+.tngoSearch h1 {
+  font: 800 48px/1.05 var(--display);
+  margin: 0;
+  color: var(--accent);
+}
+.tngoSearch form {
+  display: grid;
+  gap: 12px;
+}
+.tngoSearch input {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font: 500 18px/1.4 var(--body);
+  padding: 16px;
+  width: 100%;
+}
+.searchTabs {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  padding: 8px 4px;
+  scroll-snap-type: x proximity;
+}
+.searchTabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 8px 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 15px/1.2 var(--body);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+.searchTabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.searchResults {
+  display: grid;
+  gap: 24px;
+}
+.searchResult {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+  padding: 16px;
+  background: var(--panel);
+  border-radius: 10px;
+}
+.searchResult > span {
+  min-width: 0;
+}
+.searchResult strong {
+  font: 700 18px/1.25 var(--body);
+  display: block;
+  overflow-wrap: anywhere;
+}
+.searchResult small {
+  color: var(--muted);
+  display: block;
+  margin-top: 12px;
+  font: 500 14px/1.4 var(--body);
+}
+.searchResult > img {
+  object-fit: contain;
+  max-width: 30%;
+  height: auto;
+}
+.searchEmpty {
+  background: var(--panel);
+  aspect-ratio: 16/9;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.tngoSearch :is(input, button, a):focus-visible {
+  outline: 4px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (max-width: 767px) {
+  .tngoSearch {
+    padding: 24px 20px;
+  }
+  .tngoSearch h1 {
+    font-size: 32px;
+    line-height: 1.15;
+  }
+  .searchResult {
+    gap: 16px;
+  }
+  .searchTabs {
+    gap: 24px;
+  }
+}
+@media (min-width: 1920px) {
+  .tngoSearch :is(input, button, a):focus-visible {
+    outline-width: 5px;
+    outline-offset: 6px;
+  }
+}
 /* Reuse the Foundations header geometry locally; its original styles are scoped to Brands. */
-#search-root .siteHeader.foundationsHeader{height:88px;min-height:88px;flex-wrap:nowrap;padding:0 64px;gap:48px;background:var(--deep);border:0;backdrop-filter:none}#search-root .foundationsHeader .siteBrand{min-width:0;width:80px;flex:none}#search-root .foundationsHeader .siteBrand img{width:80px;height:60px;min-width:0;object-fit:contain}#search-root .foundationsMenu{display:flex;align-items:center;gap:32px;flex:1}#search-root .foundationsMenu a{color:var(--muted);font-size:15px;font-weight:700;line-height:18px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;gap:8px;align-items:center}#search-root .foundationsMenu a:after{content:"";display:block;width:24px;height:3px;border-radius:2px}#search-root .foundationsActions,#search-root .foundationsAccount{display:flex;align-items:center;gap:16px}#search-root .foundationsSearch{color:var(--text);display:flex;align-items:center;justify-content:center}#search-root .foundationsIcon{display:block;width:24px;height:24px;background:currentColor;mask-size:contain;mask-repeat:no-repeat;mask-position:center}#search-root .foundationsAccount a{border:1.5px solid var(--border);border-radius:999px;padding:9px 16px;background:transparent;color:var(--text);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}#search-root .foundationsAccount a:last-child{background:var(--accent);color:var(--page)}#search-root header :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:4px}@media(min-width:768px) and (max-width:1199px){#search-root .siteHeader.foundationsHeader{padding-inline:24px;gap:24px}#search-root .foundationsMenu{gap:20px}#search-root .foundationsAccount{display:none}}@media(max-width:767px){#search-root .siteHeader.foundationsHeader{height:64px;min-height:64px;padding:0 20px;gap:0;justify-content:space-between}#search-root .foundationsHeader .siteBrand{width:53px}#search-root .foundationsHeader .siteBrand img{width:53px;height:40px}#search-root .foundationsMenu,#search-root .foundationsAccount{display:none}}
-.searchEmpty img{width:32px;height:32px;object-fit:contain}
+#search-root .siteHeader.foundationsHeader {
+  height: 88px;
+  min-height: 88px;
+  flex-wrap: nowrap;
+  padding: 0 64px;
+  gap: 48px;
+  background: var(--deep);
+  border: 0;
+  backdrop-filter: none;
+}
+#search-root .foundationsHeader .siteBrand {
+  min-width: 0;
+  width: 80px;
+  flex: none;
+}
+#search-root .foundationsHeader .siteBrand img {
+  width: 80px;
+  height: 60px;
+  min-width: 0;
+  object-fit: contain;
+}
+#search-root .foundationsMenu {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex: 1;
+}
+#search-root .foundationsMenu a {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  align-items: center;
+}
+#search-root .foundationsMenu a:after {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+}
+#search-root .foundationsActions,
+#search-root .foundationsAccount {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#search-root .foundationsSearch {
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#search-root .foundationsIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+#search-root .foundationsAccount a {
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#search-root .foundationsAccount a:last-child {
+  background: var(--accent);
+  color: var(--page);
+}
+#search-root header :is(a, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  #search-root .siteHeader.foundationsHeader {
+    padding-inline: 24px;
+    gap: 24px;
+  }
+  #search-root .foundationsMenu {
+    gap: 20px;
+  }
+  #search-root .foundationsAccount {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  #search-root .siteHeader.foundationsHeader {
+    height: 64px;
+    min-height: 64px;
+    padding: 0 20px;
+    gap: 0;
+    justify-content: space-between;
+  }
+  #search-root .foundationsHeader .siteBrand {
+    width: 53px;
+  }
+  #search-root .foundationsHeader .siteBrand img {
+    width: 53px;
+    height: 40px;
+  }
+  #search-root .foundationsMenu,
+  #search-root .foundationsAccount {
+    display: none;
+  }
+}
+.searchEmpty img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
 /* Search frame: the live field sits in the frame's box; tabs and results use the frame's type. */
-.figmaExact .figmaSearchField{background:transparent;border:0;outline:0;color:inherit;font:500 16px/1.4 "Plus Jakarta Sans",sans-serif;padding:0 17px;width:100%;height:100%}
-.figmaExact .figmaSearchField:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.figmaExact .figmaSearchResults{display:flex;flex-direction:column;gap:16px;font-family:"Plus Jakarta Sans",sans-serif;color:inherit}
-.figmaExact .figmaSearchResults .searchTabs{display:flex;gap:24px;flex-wrap:wrap}
-.figmaExact .figmaSearchResults .searchTabs button{background:none;border:0;border-bottom:3px solid transparent;color:inherit;font:600 14px/1.3 inherit;padding:4px 0 8px;cursor:pointer;min-height:44px}
-.figmaExact .figmaSearchResults .searchTabs button[aria-pressed=true]{border-bottom-color:var(--accent)}
-.figmaExact .figmaSearchResults .searchResults{display:flex;flex-direction:column;gap:12px}
-.figmaExact .figmaSearchResults .searchResult{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}
-.figmaExact .figmaSearchResults .searchResult img{width:120px;height:68px;object-fit:cover;border-radius:6px;flex:none}
-.figmaExact .figmaSearchResults .searchResult small{display:block;opacity:.7}
-.figmaExact .figmaSearchResults p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.figmaExact .figmaSearchField {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  font:
+    500 16px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  padding: 0 17px;
+  width: 100%;
+  height: 100%;
+}
+.figmaExact .figmaSearchField:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.figmaExact .figmaSearchResults {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: inherit;
+}
+.figmaExact .figmaSearchResults .searchTabs {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.figmaExact .figmaSearchResults .searchTabs button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: inherit;
+  font: 600 14px/1.3 inherit;
+  padding: 4px 0 8px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.figmaExact .figmaSearchResults .searchTabs button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+}
+.figmaExact .figmaSearchResults .searchResults {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.figmaExact .figmaSearchResults .searchResult {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.figmaExact .figmaSearchResults .searchResult img {
+  width: 120px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex: none;
+}
+.figmaExact .figmaSearchResults .searchResult small {
+  display: block;
+  opacity: 0.7;
+}
+.figmaExact .figmaSearchResults p a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
-.figmaExact .figmaSearchResults [data-kind="brands"] img{object-fit:contain;padding:4px}
+.figmaExact .figmaSearchResults [data-kind="brands"] img {
+  object-fit: contain;
+  padding: 4px;
+}

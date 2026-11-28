@@ -1,32 +1,76 @@
-import { getNewsletterPreference, saveNewsletterPreference, NewsletterPreferenceError } from "../../../../lib/server/newsletter-preferences";
+import {
+  getNewsletterPreference,
+  saveNewsletterPreference,
+  NewsletterPreferenceError,
+} from "../../../../lib/server/newsletter-preferences";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { JsonBodyError, readJsonBody } from "../../../../lib/server/json-body";
 import { apiError, requireSameOrigin } from "../../../../lib/server/request";
 
 export async function GET() {
   const user = getCustomerContext()?.user;
-  if (!user) return apiError("AUTHENTICATION_REQUIRED", "Sign in with a verified email to manage newsletter preferences.", 401);
+  if (!user)
+    return apiError(
+      "AUTHENTICATION_REQUIRED",
+      "Sign in with a verified email to manage newsletter preferences.",
+      401,
+    );
   try {
-    return Response.json(await getNewsletterPreference(user), { headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" } });
+    return Response.json(await getNewsletterPreference(user), {
+      headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" },
+    });
   } catch (reason) {
-    if (reason instanceof NewsletterPreferenceError) return apiError(reason.code, "Your newsletter preference is unavailable.", reason.status);
-    return apiError("PREFERENCE_UNAVAILABLE", "Your newsletter preference is temporarily unavailable.", 503);
+    if (reason instanceof NewsletterPreferenceError)
+      return apiError(reason.code, "Your newsletter preference is unavailable.", reason.status);
+    return apiError(
+      "PREFERENCE_UNAVAILABLE",
+      "Your newsletter preference is temporarily unavailable.",
+      503,
+    );
   }
 }
 
 export async function POST(request: Request) {
   const user = getCustomerContext()?.user;
-  if (!user) return apiError("AUTHENTICATION_REQUIRED", "Sign in with a verified email to manage newsletter preferences.", 401);
+  if (!user)
+    return apiError(
+      "AUTHENTICATION_REQUIRED",
+      "Sign in with a verified email to manage newsletter preferences.",
+      401,
+    );
   const denied = requireSameOrigin(request);
   if (denied) return denied;
-  if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") return apiError("INVALID_REQUEST", "Send the preference as JSON.", 415);
+  if (
+    request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !==
+    "application/json"
+  )
+    return apiError("INVALID_REQUEST", "Send the preference as JSON.", 415);
   try {
     const body = await readJsonBody(request, 2048);
-    const result = await saveNewsletterPreference(body, request.headers.get("idempotency-key"), user);
-    return Response.json(result, { status: result.replayed ? 200 : 201, headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" } });
+    const result = await saveNewsletterPreference(
+      body,
+      request.headers.get("idempotency-key"),
+      user,
+    );
+    return Response.json(result, {
+      status: result.replayed ? 200 : 201,
+      headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" },
+    });
   } catch (reason) {
-    if (reason instanceof JsonBodyError) return apiError(reason.code, "Invalid newsletter preference request.", reason.code === "PAYLOAD_TOO_LARGE" ? 413 : 400);
-    if (reason instanceof NewsletterPreferenceError) return apiError(reason.code, reason.code === "CONSENT_REQUIRED" ? "Confirm newsletter consent before subscribing." : "The newsletter preference could not be saved.", reason.status);
+    if (reason instanceof JsonBodyError)
+      return apiError(
+        reason.code,
+        "Invalid newsletter preference request.",
+        reason.code === "PAYLOAD_TOO_LARGE" ? 413 : 400,
+      );
+    if (reason instanceof NewsletterPreferenceError)
+      return apiError(
+        reason.code,
+        reason.code === "CONSENT_REQUIRED"
+          ? "Confirm newsletter consent before subscribing."
+          : "The newsletter preference could not be saved.",
+        reason.status,
+      );
     return apiError("SAVE_FAILED", "The newsletter preference could not be saved.", 503);
   }
 }

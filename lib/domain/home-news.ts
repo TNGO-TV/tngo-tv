@@ -32,12 +32,25 @@ export const SHOTBONUS_SPONSOR: HomeNewsSponsor = Object.freeze({
 /** Owner order (19 Oct 2026): lead story, then these rows and pills top to bottom; matches the News index. */
 export const HOME_NEWS_CATEGORIES: readonly HomeNewsCategory[] = Object.freeze([
   {
-    id: "sport", series: "sport", pill: "Sport", title: "Sport",
+    id: "sport",
+    series: "sport",
+    pill: "Sport",
+    title: "Sport",
     sponsor: SHOTBONUS_SPONSOR,
   },
   { id: "monday-muse", series: "monday-muse", pill: "Monday MUSE", title: "Monday MUSE" },
-  { id: "brand-spotlight", series: "brand-spotlight", pill: "Brand Spotlight", title: "Brand Spotlight" },
-  { id: "industry-watch", series: "industry-watch", pill: "Industry Watch", title: "Industry Watch" },
+  {
+    id: "brand-spotlight",
+    series: "brand-spotlight",
+    pill: "Brand Spotlight",
+    title: "Brand Spotlight",
+  },
+  {
+    id: "industry-watch",
+    series: "industry-watch",
+    pill: "Industry Watch",
+    title: "Industry Watch",
+  },
 ]);
 
 /** Published stories per homepage section. */
@@ -65,25 +78,33 @@ export type HomeNewsFeed = {
 };
 
 export const emptyHomeNewsFeed = (): HomeNewsFeed => ({
-  lead: null, side: [],
+  lead: null,
+  side: [],
   categories: { "monday-muse": [], "industry-watch": [], "brand-spotlight": [], sport: [] },
 });
 
 export function homeNewsCategoryFor(series: string): HomeNewsCategory | undefined {
-  return HOME_NEWS_CATEGORIES.find(category => category.series === series);
+  return HOME_NEWS_CATEGORIES.find((category) => category.series === series);
 }
 
 /** Groups published stories (newest first) into the homepage News sections. */
-export function groupHomeNews(stories: HomeNewsStory[], headline: HomeNewsStory | null, latest?: HomeNewsStory[]): HomeNewsFeed {
+export function groupHomeNews(
+  stories: HomeNewsStory[],
+  headline: HomeNewsStory | null,
+  latest?: HomeNewsStory[],
+): HomeNewsFeed {
   const feed = emptyHomeNewsFeed();
   const seen = new Set<string>();
-  const unique = stories.filter(story => !seen.has(story.slug) && seen.add(story.slug));
+  const unique = stories.filter((story) => !seen.has(story.slug) && seen.add(story.slug));
   feed.lead = headline ?? unique[0] ?? null;
   for (const story of unique) {
     const category = homeNewsCategoryFor(story.series);
-    if (category && feed.categories[category.id].length < HOME_NEWS_ROW_SIZE) feed.categories[category.id].push(story);
+    if (category && feed.categories[category.id].length < HOME_NEWS_ROW_SIZE)
+      feed.categories[category.id].push(story);
   }
-  feed.side = (latest ?? unique).filter(story => story.slug !== feed.lead?.slug).slice(0, HOME_NEWS_SIDE_COUNT);
+  feed.side = (latest ?? unique)
+    .filter((story) => story.slug !== feed.lead?.slug)
+    .slice(0, HOME_NEWS_SIDE_COUNT);
   return feed;
 }
 

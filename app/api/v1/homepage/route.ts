@@ -10,8 +10,18 @@ export async function GET() {
       publishedHomeMedia(),
       listCalendarEvents({ upcoming: true, limit: 5 }),
     ]);
-    return Response.json({ content, media: publicHomeMedia(media), events: events.map(publicCalendarEvent).filter(event => event !== null) }, { headers: { "cache-control": "no-store" } });
+    return Response.json(
+      {
+        content,
+        media: publicHomeMedia(media),
+        events: events.map(publicCalendarEvent).filter((event) => event !== null),
+      },
+      { headers: { "cache-control": "no-store" } },
+    );
   } catch {
-    return Response.json({ error: "HOMEPAGE_UNAVAILABLE" }, { status: 503, headers: { "cache-control": "no-store" } });
+    return Response.json(
+      { error: "HOMEPAGE_UNAVAILABLE" },
+      { status: 503, headers: { "cache-control": "no-store" } },
+    );
   }
 }

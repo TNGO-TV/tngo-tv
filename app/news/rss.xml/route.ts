@@ -1,10 +1,6 @@
 import { env } from "cloudflare:workers";
 import { listNewsArticles } from "../../../lib/server/news";
-import {
-  buildNewsRss,
-  newsCorsHeaders,
-  toFeedItem,
-} from "../../../lib/domain/news";
+import { buildNewsRss, newsCorsHeaders, toFeedItem } from "../../../lib/domain/news";
 
 export const dynamic = "force-dynamic";
 

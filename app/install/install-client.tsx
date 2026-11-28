@@ -12,10 +12,7 @@ export function InstallControls() {
     const display = matchMedia("(display-mode: standalone)");
     const update = () =>
       setInstalled(
-        display.matches ||
-          Boolean(
-            (navigator as Navigator & { standalone?: boolean }).standalone,
-          ),
+        display.matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone),
       );
     const capture = (event: Event) => {
       event.preventDefault();
@@ -54,9 +51,7 @@ export function InstallControls() {
                   : "Installation cancelled. You can continue in your browser.",
               );
             } catch {
-              setMessage(
-                "Use your browser menu to install, or continue in your browser.",
-              );
+              setMessage("Use your browser menu to install, or continue in your browser.");
             }
           }}
         >

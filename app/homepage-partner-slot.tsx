@@ -44,7 +44,13 @@ export function HomepagePartnerSlot({
   }, [slot]);
 
   useEffect(() => {
-    if (!enabled || !message || !containerRef.current || typeof IntersectionObserver === "undefined") return;
+    if (
+      !enabled ||
+      !message ||
+      !containerRef.current ||
+      typeof IntersectionObserver === "undefined"
+    )
+      return;
     const impressionKey = `${message.id}:${message.version}:${message.slotKey}`;
     if (recordedRef.current === impressionKey) return;
     let timer = 0;
@@ -52,7 +58,9 @@ export function HomepagePartnerSlot({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5);
+        const visible = entries.some(
+          (entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5,
+        );
         window.clearTimeout(timer);
         if (!visible) return;
         timer = window.setTimeout(() => {
@@ -81,11 +89,19 @@ export function HomepagePartnerSlot({
   }, [enabled, message]);
 
   if (message === undefined) {
-    return <aside className="homepagePartnerPlacement partnerPlacementLoading" aria-hidden="true"><span /></aside>;
+    return (
+      <aside className="homepagePartnerPlacement partnerPlacementLoading" aria-hidden="true">
+        <span />
+      </aside>
+    );
   }
   if (!message) return null;
   return (
-    <aside ref={containerRef} className="homepagePartnerPlacement" aria-label={disclosureText(message)}>
+    <aside
+      ref={containerRef}
+      className="homepagePartnerPlacement"
+      aria-label={disclosureText(message)}
+    >
       <PartnerMessageCreative message={message} />
     </aside>
   );
@@ -98,10 +114,26 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
     <>
       <div className="partnerCreativeVisual">
         {message.assetUrl && failedAssetUrl !== message.assetUrl ? (
-          <img src={message.assetUrl} srcSet={`${message.assetUrl} 1x`} width={1600} height={900} loading="lazy" alt={message.altText} onError={() => setFailedAssetUrl(message.assetUrl)} />
+          <img
+            src={message.assetUrl}
+            srcSet={`${message.assetUrl} 1x`}
+            width={1600}
+            height={900}
+            loading="lazy"
+            alt={message.altText}
+            onError={() => setFailedAssetUrl(message.assetUrl)}
+          />
         ) : (
           <div className="partnerCreativeHouseArt" aria-hidden="true">
-            <img className="partnerHouseMark" src="/branding/tngo-icon.png" srcSet="/branding/tngo-icon.png 1x" width={64} height={64} loading="lazy" alt="" />
+            <img
+              className="partnerHouseMark"
+              src="/branding/tngo-icon.png"
+              srcSet="/branding/tngo-icon.png 1x"
+              width={64}
+              height={64}
+              loading="lazy"
+              alt=""
+            />
             <span>OWNED SIGNAL</span>
           </div>
         )}
@@ -110,7 +142,11 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
         <span className="partnerDisclosure">{disclosureText(message)}</span>
         <strong>{message.headline}</strong>
         {message.body && <p>{message.body}</p>}
-        {message.ctaLabel && <b>{message.ctaLabel} <i aria-hidden="true">→</i></b>}
+        {message.ctaLabel && (
+          <b>
+            {message.ctaLabel} <i aria-hidden="true">→</i>
+          </b>
+        )}
       </div>
     </>
   );
@@ -119,7 +155,10 @@ export function PartnerMessageCreative({ message }: { message: PublicPartnerMess
     <a
       className={`partnerCreative partnerCreative-${message.presentationTheme}`}
       href={message.clickUrl}
-      onClick={() => { if(message.trackingUrl)void fetch(message.trackingUrl,{cache:"no-store",keepalive:true}).catch(()=>{}); }}
+      onClick={() => {
+        if (message.trackingUrl)
+          void fetch(message.trackingUrl, { cache: "no-store", keepalive: true }).catch(() => {});
+      }}
       referrerPolicy="no-referrer"
     >
       {content}

@@ -55,14 +55,8 @@ export function validateCalendarEvent(
     location = text("location", 200),
     image = text("image", 2000),
     link = text("link", 2000);
-  if (
-    !/^[a-z0-9][a-z0-9-]{0,99}$/.test(id) ||
-    !validDate(date) ||
-    !publicTitle(name)
-  )
-    throw new CalendarInputError(
-      "Enter an event ID, date and real event name.",
-    );
+  if (!/^[a-z0-9][a-z0-9-]{0,99}$/.test(id) || !validDate(date) || !publicTitle(name))
+    throw new CalendarInputError("Enter an event ID, date and real event name.");
   if ((image && !localOrHttps(image)) || (link && !localOrHttps(link)))
     throw new CalendarInputError("Use a site path or HTTPS URL.");
   if (

@@ -7,11 +7,7 @@ import {
   NEWS_SERIES,
   type NewsArticleRecord,
 } from "../domain/news";
-import {
-  emptyHomeNewsFeed,
-  groupHomeNews,
-  type HomeNewsStory,
-} from "../domain/home-news";
+import { emptyHomeNewsFeed, groupHomeNews, type HomeNewsStory } from "../domain/home-news";
 import { publicTitle } from "../domain/home-editorial";
 export function publicNewsArticle(a: NewsArticleRecord) {
   return publicTitle(a.headline);
@@ -32,11 +28,21 @@ export async function homepageNewsFeed(full = false) {
   try {
     const articles = (await listHomeNewsArticles()).filter(publicNewsArticle);
     const stories = articles.slice(0, 50).map(homeNewsStory);
-    const groups = NEWS_SERIES.map(series => articles.filter(article => article.series === series.id).slice(0, full ? 50 : 5).map(homeNewsStory));
-    const muse = groups[NEWS_SERIES.findIndex(series => series.id === "monday-muse")];
-    const feed = groupHomeNews(groups.flat(), (full ? muse[0] : stories[0]) ?? stories[0] ?? null, stories);
-    if (full) for (const [i, group] of groups.entries())
-      feed.categories[NEWS_SERIES[i].id as keyof typeof feed.categories] = group;
+    const groups = NEWS_SERIES.map((series) =>
+      articles
+        .filter((article) => article.series === series.id)
+        .slice(0, full ? 50 : 5)
+        .map(homeNewsStory),
+    );
+    const muse = groups[NEWS_SERIES.findIndex((series) => series.id === "monday-muse")];
+    const feed = groupHomeNews(
+      groups.flat(),
+      (full ? muse[0] : stories[0]) ?? stories[0] ?? null,
+      stories,
+    );
+    if (full)
+      for (const [i, group] of groups.entries())
+        feed.categories[NEWS_SERIES[i].id as keyof typeof feed.categories] = group;
     return feed;
   } catch {
     return emptyHomeNewsFeed();

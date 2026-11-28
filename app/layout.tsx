@@ -43,12 +43,33 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const config = clerkConfiguration(env as ClerkEnvironment);
   // Phones get the phone frame in the first HTML; the browser corrects any wrong guess.
   const device = deviceFromRequest(await headers());
-  const content = <DeviceHintProvider device={device}><FigmaPageFrame>{children}<PolicyFooter /></FigmaPageFrame><AppLifecycle /><SiteAnalytics /></DeviceHintProvider>;
+  const content = (
+    <DeviceHintProvider device={device}>
+      <FigmaPageFrame>
+        {children}
+        <PolicyFooter />
+      </FigmaPageFrame>
+      <AppLifecycle />
+      <SiteAnalytics />
+    </DeviceHintProvider>
+  );
   return (
     <html lang="en">
-      <head><link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/PlusJakartaSans-Variable.woff2" /></head>
+      <head>
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+          href="/fonts/PlusJakartaSans-Variable.woff2"
+        />
+      </head>
       <body>
-        {config.enabled ? <CustomerSession publishableKey={config.publishableKey}>{content}</CustomerSession> : content}
+        {config.enabled ? (
+          <CustomerSession publishableKey={config.publishableKey}>{content}</CustomerSession>
+        ) : (
+          content
+        )}
       </body>
     </html>
   );

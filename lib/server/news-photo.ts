@@ -1,18 +1,11 @@
-import {
-  HERO_WIDTHS,
-  originalPhotoProblem,
-  readImageInfo,
-} from "../domain/news-image";
+import { HERO_WIDTHS, originalPhotoProblem, readImageInfo } from "../domain/news-image";
 
 export type NewsPhotoEnv = {
   BUCKET: R2Bucket;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
-        output(options: {
-          format: string;
-          quality: number;
-        }): Promise<{ response(): Response }>;
+        output(options: { format: string; quality: number }): Promise<{ response(): Response }>;
       };
     };
   };
@@ -24,9 +17,7 @@ export function variantKey(key: string, width: number) {
 
 async function fingerprint(bytes: Uint8Array<ArrayBuffer>) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  return [...digest.slice(0, 16)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  return [...digest.slice(0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function prepareNewsPhoto(
@@ -43,9 +34,7 @@ export async function prepareNewsPhoto(
   const source = new Blob([new Uint8Array(bytes)]);
   const hash = await fingerprint(new Uint8Array(await source.arrayBuffer()));
   const original = `news/original/${slug}/${hash}.${info.type.split("/")[1]}`;
-  const cut = await fingerprint(
-    new TextEncoder().encode(`v1/${hash}/${focalY}`),
-  );
+  const cut = await fingerprint(new TextEncoder().encode(`v1/${hash}/${focalY}`));
   const key = `${slug}/${cut}/1920.webp`;
   await env.BUCKET.put(original, source.stream(), {
     httpMetadata: { contentType: info.type },
@@ -69,9 +58,7 @@ export async function prepareNewsPhoto(
       dimensions.width !== width ||
       dimensions.height !== height
     )
-      throw new Error(
-        "The headline photo could not be rendered at the required dimensions.",
-      );
+      throw new Error("The headline photo could not be rendered at the required dimensions.");
     await env.BUCKET.put("news/hero/" + variantKey(key, width), output, {
       httpMetadata: { contentType: "image/webp" },
       customMetadata: { original },
@@ -81,9 +68,7 @@ export async function prepareNewsPhoto(
 }
 
 /** The previous import already retained the original in R2. Commit the switch only after every size exists. */
-export async function backfillNewsPhoto(
-  env: NewsPhotoEnv & { DB: D1Database },
-) {
+export async function backfillNewsPhoto(env: NewsPhotoEnv & { DB: D1Database }) {
   const row = await env.DB.prepare(
     `SELECT slug, hero_image_key AS key FROM published_news
     WHERE hero_image_key IS NOT NULL AND hero_image_key NOT LIKE '%/1920.webp'
@@ -92,13 +77,8 @@ export async function backfillNewsPhoto(
   ).first<{ slug: string; key: string }>();
   if (!row) return;
   const object = await env.BUCKET.get("news/hero/" + row.key);
-  if (!object)
-    throw new Error("Stored headline photo is missing for " + row.slug);
-  const photo = await prepareNewsPhoto(
-    env,
-    row.slug,
-    new Uint8Array(await object.arrayBuffer()),
-  );
+  if (!object) throw new Error("Stored headline photo is missing for " + row.slug);
+  const photo = await prepareNewsPhoto(env, row.slug, new Uint8Array(await object.arrayBuffer()));
   await env.DB.prepare(
     `UPDATE news_articles SET hero_image_key=?, hero_width=?, hero_height=?
     WHERE slug=? AND state='Published' AND hero_image_key=?`,
@@ -107,11 +87,7 @@ export async function backfillNewsPhoto(
     .run();
 }
 
-export async function storeBodyPhoto(
-  env: NewsPhotoEnv,
-  slug: string,
-  file: File,
-) {
+export async function storeBodyPhoto(env: NewsPhotoEnv, slug: string, file: File) {
   const response = (
     await env.IMAGES.input(file.stream())
       .transform({ width: 1920, fit: "scale-down" })
@@ -139,13 +115,17 @@ export async function prepareLaunchDraftPhotos(
   for (const [brand, path] of banners) {
     const row = await env.DB.prepare(
       "SELECT slug, version FROM news_articles WHERE source_row_id=? AND source='studio' AND state='Draft' AND hero_image_key IS NULL",
-    ).bind("studio:launch:" + brand).first<{ slug: string; version: number }>();
+    )
+      .bind("studio:launch:" + brand)
+      .first<{ slug: string; version: number }>();
     if (!row) continue;
     const source = await env.ASSETS.fetch(new Request(new URL(path, "https://tngo.tv")));
     if (!source.ok) throw new Error("The approved draft photo is unavailable for " + brand);
     const photo = await prepareNewsPhoto(env, row.slug, new Uint8Array(await source.arrayBuffer()));
     await env.DB.prepare(
       "UPDATE news_articles SET hero_image_key=?, hero_width=?, hero_height=?, version=version+1 WHERE slug=? AND version=? AND state='Draft' AND hero_image_key IS NULL",
-    ).bind(photo.key, photo.width, photo.height, row.slug, row.version).run();
+    )
+      .bind(photo.key, photo.width, photo.height, row.slug, row.version)
+      .run();
   }
 }

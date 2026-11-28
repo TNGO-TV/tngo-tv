@@ -1,8 +1,5 @@
 import { getD1 } from "../../db";
-import {
-  visibleHomeMedia,
-  type HomeMediaRecord,
-} from "../domain/home-editorial";
+import { visibleHomeMedia, type HomeMediaRecord } from "../domain/home-editorial";
 export async function publishedHomeMedia(): Promise<HomeMediaRecord[]> {
   const result = await getD1()
     .prepare(

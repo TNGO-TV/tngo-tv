@@ -7,6 +7,10 @@ export async function GET() {
   try {
     return Response.json(await loadMobileCatalogue(), { headers });
   } catch {
-    return apiError("MOBILE_CATALOGUE_UNAVAILABLE", "The catalogue is temporarily unavailable.", 503);
+    return apiError(
+      "MOBILE_CATALOGUE_UNAVAILABLE",
+      "The catalogue is temporarily unavailable.",
+      503,
+    );
   }
 }

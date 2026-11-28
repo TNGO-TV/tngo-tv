@@ -5,12 +5,14 @@ import { readPublishedNews } from "../../../lib/server/news";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const rows = (
-    await readPublishedNews(table => getD1()
-      .prepare(
-        `SELECT slug, headline, published_at AS publishedAt FROM ${table}
+    await readPublishedNews((table) =>
+      getD1()
+        .prepare(
+          `SELECT slug, headline, published_at AS publishedAt FROM ${table}
     WHERE julianday(published_at) >= julianday('now','-2 days') ORDER BY published_at DESC LIMIT 1000`,
-      )
-      .all<{ slug: string; headline: string; publishedAt: string }>())
+        )
+        .all<{ slug: string; headline: string; publishedAt: string }>(),
+    )
   ).results;
   const escape = (s: string) =>
     s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");

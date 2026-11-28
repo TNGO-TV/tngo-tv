@@ -15,7 +15,10 @@ export async function GET(request: Request) {
     return Response.json({ error: "INVALID_UPCOMING" }, { status: 400, headers });
   try {
     const events = await listCalendarEvents({ month, limit, upcoming: upcoming === "true" });
-    return Response.json({ events: events.map(publicCalendarEvent).filter(event => event !== null) }, { headers });
+    return Response.json(
+      { events: events.map(publicCalendarEvent).filter((event) => event !== null) },
+      { headers },
+    );
   } catch {
     return Response.json({ error: "CALENDAR_UNAVAILABLE" }, { status: 503, headers });
   }

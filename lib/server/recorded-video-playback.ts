@@ -1,8 +1,4 @@
-import {
-  createStreamPlaybackToken,
-  getStreamVideo,
-  streamSignedHlsUrl,
-} from "./cloudflare-stream";
+import { createStreamPlaybackToken, getStreamVideo, streamSignedHlsUrl } from "./cloudflare-stream";
 
 export type RecordedVideoProvider = "cloudflare_stream";
 
@@ -43,17 +39,24 @@ export async function issueRecordedVideoPlayback(
   if (reference.provider !== "cloudflare_stream") {
     throw new RecordedVideoPlaybackError("RECORDED_VIDEO_PROVIDER_UNSUPPORTED");
   }
-  if (reference.accessPolicy !== "signed_required"
-      || typeof reference.assetId !== "string" || !reference.assetId.trim()
-      || typeof reference.providerAssetId !== "string" || !reference.providerAssetId.trim()) {
+  if (
+    reference.accessPolicy !== "signed_required" ||
+    typeof reference.assetId !== "string" ||
+    !reference.assetId.trim() ||
+    typeof reference.providerAssetId !== "string" ||
+    !reference.providerAssetId.trim()
+  ) {
     throw new RecordedVideoPlaybackError("RECORDED_VIDEO_REFERENCE_INVALID");
   }
 
   try {
     const video = await getStreamVideo(reference.providerAssetId);
-    if (video.uid !== reference.providerAssetId
-        || video.meta?.tngoAssetId !== reference.assetId
-        || !video.readyToStream || video.requireSignedURLs !== true) {
+    if (
+      video.uid !== reference.providerAssetId ||
+      video.meta?.tngoAssetId !== reference.assetId ||
+      !video.readyToStream ||
+      video.requireSignedURLs !== true
+    ) {
       throw new RecordedVideoPlaybackError("RECORDED_VIDEO_VERIFICATION_FAILED");
     }
     const token = await createStreamPlaybackToken(reference.providerAssetId);

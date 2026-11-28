@@ -1,16 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  FigmaLayoutView,
-  type RouteLayouts,
-} from "../../../figma-layouts/figma-layout-view";
+import { FigmaLayoutView, type RouteLayouts } from "../../../figma-layouts/figma-layout-view";
 import frames from "../../../figma-layouts/data/studio--news.json";
 import { bindDevices } from "../../../figma-layouts/bind";
-import {
-  NEWS_SERIES,
-  NEWS_SECTIONS,
-  parseBody,
-} from "../../../../lib/domain/news";
+import { NEWS_SERIES, NEWS_SECTIONS, parseBody } from "../../../../lib/domain/news";
 import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import type { StudioArticle, NewsRole } from "../../../../lib/server/newsroom";
 import "./newsroom.css";
@@ -43,8 +36,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const data = await result.json();
   if (!result.ok)
     throw new Error(
-      (data as { message?: string })?.message ??
-        "The request could not be completed.",
+      (data as { message?: string })?.message ?? "The request could not be completed.",
     );
   return data as T;
 }
@@ -72,8 +64,7 @@ export function NewsDesk({
   useEffect(() => {
     if (opened && !dialog.current?.open) dialog.current?.showModal();
   }, [opened]);
-  const editable =
-    !current || (current.source === "studio" && current.state === "Draft");
+  const editable = !current || (current.source === "studio" && current.state === "Draft");
   async function task(fn: () => Promise<void>) {
     setBusy(true);
     setMessage("");
@@ -107,11 +98,7 @@ export function NewsDesk({
   }
   async function open(slug: string) {
     await task(async () =>
-      edit(
-        await request<StudioArticle>(
-          "/api/studio/news?slug=" + encodeURIComponent(slug),
-        ),
-      ),
+      edit(await request<StudioArticle>("/api/studio/news?slug=" + encodeURIComponent(slug))),
     );
   }
   function changeBlock(i: number, patch: Partial<Block>) {
@@ -126,10 +113,7 @@ export function NewsDesk({
       if (file) upload.set("bodyPhoto-" + i, file);
       return block;
     });
-    upload.set(
-      "article",
-      JSON.stringify({ ...fields, version: current?.version, body }),
-    );
+    upload.set("article", JSON.stringify({ ...fields, version: current?.version, body }));
     if (photo instanceof File) upload.set("photo", photo);
     upload.set("focalY", String(focalY));
     await task(async () => {
@@ -154,9 +138,7 @@ export function NewsDesk({
             version: current?.version,
             action,
             schedule:
-              schedule && action === "Published"
-                ? new Date(schedule).toISOString()
-                : undefined,
+              schedule && action === "Published" ? new Date(schedule).toISOString() : undefined,
           }),
         }),
       );
@@ -168,10 +150,7 @@ export function NewsDesk({
     const table = tree.section("Data table"),
       room = tree.section("Newsroom");
     const items =
-      table &&
-      tree
-        .children(table)
-        .filter((n) => n.name.startsWith("Record placeholder"));
+      table && tree.children(table).filter((n) => n.name.startsWith("Record placeholder"));
     const section = tree.section("Published articles");
     if (section && articles.some((article) => article.state !== "Published")) {
       set(tree.textNamed(section, "Published articles"), { text: "Articles" });
@@ -237,11 +216,7 @@ export function NewsDesk({
     <>
       <FigmaLayoutView layouts={layout} bindings={bindings} />
       {message && !opened && <output className="deskNotice">{message}</output>}
-      <dialog
-        className="deskDialog"
-        ref={dialog}
-        onClose={() => setOpened(false)}
-      >
+      <dialog className="deskDialog" ref={dialog} onClose={() => setOpened(false)}>
         <div className="deskActions">
           <h1>{current?.headline || "Write article"}</h1>
           <button onClick={() => dialog.current?.close()}>Close</button>
@@ -277,9 +252,7 @@ export function NewsDesk({
                       [
                         r.imported.length + " published",
                         ...r.skipped.map((s) => s.reason),
-                        ...r.writeBackFailed.map(
-                          (s) => "Notion update failed for " + s,
-                        ),
+                        ...r.writeBackFailed.map((s) => "Notion update failed for " + s),
                         r.error,
                       ]
                         .filter(Boolean)
@@ -293,18 +266,14 @@ export function NewsDesk({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  const fields = Object.fromEntries(
-                    new FormData(e.currentTarget),
-                  );
+                  const fields = Object.fromEntries(new FormData(e.currentTarget));
                   void task(async () => {
                     await request("/api/studio/news/access", {
                       method: "POST",
                       headers: { "content-type": "application/json" },
                       body: JSON.stringify(fields),
                     });
-                    setMessage(
-                      "Newsroom access updated. Reload the desk to use the new role.",
-                    );
+                    setMessage("Newsroom access updated. Reload the desk to use the new role.");
                   });
                 }}
               >
@@ -335,18 +304,17 @@ export function NewsDesk({
               " · Scheduled " + new Date(current.scheduledAt).toLocaleString()}
           </p>
         )}
-        {current?.editorNote && <p><strong>Editorial note</strong> {current.editorNote}</p>}
+        {current?.editorNote && (
+          <p>
+            <strong>Editorial note</strong> {current.editorNote}
+          </p>
+        )}
         {current?.source !== "notion" && (
           <form key={session} onSubmit={save} onChange={() => setDirty(true)}>
             <fieldset disabled={!editable || busy}>
               <label>
                 Headline
-                <input
-                  name="headline"
-                  required
-                  maxLength={200}
-                  defaultValue={current?.headline}
-                />
+                <input name="headline" required maxLength={200} defaultValue={current?.headline} />
               </label>
               <label>
                 Slug
@@ -363,10 +331,7 @@ export function NewsDesk({
               <div className="deskPair">
                 <label>
                   Series
-                  <select
-                    name="series"
-                    defaultValue={current?.series ?? "monday-muse"}
-                  >
+                  <select name="series" defaultValue={current?.series ?? "monday-muse"}>
                     {NEWS_SERIES.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.heading}
@@ -387,11 +352,7 @@ export function NewsDesk({
               </div>
               <label>
                 Standfirst
-                <textarea
-                  name="blurb"
-                  maxLength={600}
-                  defaultValue={current?.blurb}
-                />
+                <textarea name="blurb" maxLength={600} defaultValue={current?.blurb} />
               </label>
               <h2>Body</h2>
               {blocks.map((b, i) => (
@@ -414,9 +375,7 @@ export function NewsDesk({
                         <input
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
-                          onChange={(e) =>
-                            changeBlock(i, { file: e.target.files?.[0] })
-                          }
+                          onChange={(e) => changeBlock(i, { file: e.target.files?.[0] })}
                         />
                       </label>
                       {(["src", "alt", "credit"] as const).map((field, j) => (
@@ -424,9 +383,7 @@ export function NewsDesk({
                           {["TNGO image URL", "Alt text", "Credit"][j]}
                           <input
                             value={b[field]}
-                            onChange={(e) =>
-                              changeBlock(i, { [field]: e.target.value })
-                            }
+                            onChange={(e) => changeBlock(i, { [field]: e.target.value })}
                           />
                         </label>
                       ))}
@@ -452,12 +409,7 @@ export function NewsDesk({
               {editable && (
                 <label>
                   Add block
-                  <select
-                    value=""
-                    onChange={(e) =>
-                      setBlocks([...blocks, blank(e.target.value)])
-                    }
-                  >
+                  <select value="" onChange={(e) => setBlocks([...blocks, blank(e.target.value)])}>
                     <option value="">Choose a block</option>
                     {Object.entries(blockTypes).map(([v, t]) => (
                       <option key={v} value={v}>
@@ -471,65 +423,36 @@ export function NewsDesk({
               {current?.heroImageKey && (
                 <img
                   className="deskPhoto"
-                  src={
-                    "/api/studio/news/photo?slug=" +
-                    current.slug +
-                    "&v=" +
-                    current.version
-                  }
+                  src={"/api/studio/news/photo?slug=" + current.slug + "&v=" + current.version}
                   alt={current.imageAlt}
                 />
               )}
               <label>
                 Landscape original · 1920 px or wider
-                <input
-                  name="photo"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                />
+                <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
               </label>
               <label>
                 Vertical focal point (top to bottom)
-                <input
-                  name="focalY"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step=".01"
-                  defaultValue=".5"
-                />
+                <input name="focalY" type="range" min="0" max="1" step=".01" defaultValue=".5" />
               </label>
               <label>
                 Alt text
-                <input
-                  name="imageAlt"
-                  maxLength={300}
-                  defaultValue={current?.imageAlt}
-                />
+                <input name="imageAlt" maxLength={300} defaultValue={current?.imageAlt} />
               </label>
               <label>
                 Photo credit
-                <input
-                  name="imageCredit"
-                  maxLength={300}
-                  defaultValue={current?.imageCredit}
-                />
+                <input name="imageCredit" maxLength={300} defaultValue={current?.imageCredit} />
               </label>
               <label>
                 Tags, separated by commas
                 <input
                   name="tags"
-                  defaultValue={JSON.parse(current?.tagsJson ?? "[]").join(
-                    ", ",
-                  )}
+                  defaultValue={JSON.parse(current?.tagsJson ?? "[]").join(", ")}
                 />
               </label>
               <label>
                 Related brand
-                <select
-                  name="brandSlug"
-                  defaultValue={current?.brandSlug ?? ""}
-                >
+                <select name="brandSlug" defaultValue={current?.brandSlug ?? ""}>
                   <option value="">None</option>
                   {launchManufacturerChannels.map((b) => (
                     <option key={b.slug} value={b.slug}>
@@ -544,11 +467,7 @@ export function NewsDesk({
         )}
         {current && (
           <div className="deskWorkflow">
-            <a
-              href={"/studio/news?preview=" + current.slug}
-              target="_blank"
-              rel="noopener"
-            >
+            <a href={"/studio/news?preview=" + current.slug} target="_blank" rel="noopener">
               Preview saved article
             </a>
             {current.source === "studio" && (

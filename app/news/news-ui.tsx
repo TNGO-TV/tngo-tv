@@ -38,7 +38,8 @@ export function NewsTile({
   eager?: boolean;
   className?: string;
 }) {
-  if (!article?.heroImageKey || !hasNewsPhoto(article)) return <Placecard kind="image" className={className} />;
+  if (!article?.heroImageKey || !hasNewsPhoto(article))
+    return <Placecard kind="image" className={className} />;
   return (
     <span className={className ? `edMedia ${className}` : "edMedia"}>
       <img
@@ -54,13 +55,7 @@ export function NewsTile({
     </span>
   );
 }
-export function NewsCard({
-  article,
-  sizes,
-}: {
-  article: NewsArticleRecord;
-  sizes: string;
-}) {
+export function NewsCard({ article, sizes }: { article: NewsArticleRecord; sizes: string }) {
   return (
     <a className="edCard" href={articlePath(article.slug)}>
       <NewsTile article={article} sizes={sizes} />
@@ -71,12 +66,7 @@ export function NewsCard({
     </a>
   );
 }
-export function SponsorLockup({
-  sponsor,
-}: {
-  sponsor: NewsSponsor;
-  className?: string;
-}) {
+export function SponsorLockup({ sponsor }: { sponsor: NewsSponsor; className?: string }) {
   return (
     <span className="edSponsor">
       <span>Sponsored by</span>
@@ -140,8 +130,7 @@ export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
             ? "nwDateline"
             : undefined,
       );
-      afterHeading =
-        italic && afterHeading >= 0 && afterHeading < 2 ? afterHeading + 1 : -1;
+      afterHeading = italic && afterHeading >= 0 && afterHeading < 2 ? afterHeading + 1 : -1;
       return;
     }
     afterHeading = -1;
@@ -150,7 +139,13 @@ export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
   return roles;
 }
 
-export function NewsStoryBody({ blocks, films = {} }: { blocks: NewsBlock[]; films?: Record<string, React.ReactNode> }) {
+export function NewsStoryBody({
+  blocks,
+  films = {},
+}: {
+  blocks: NewsBlock[];
+  films?: Record<string, React.ReactNode>;
+}) {
   const roles = paragraphRoles(blocks);
   return (
     <div className="edBody nwBody">
@@ -182,10 +177,21 @@ export function NewsStoryBody({ blocks, films = {} }: { blocks: NewsBlock[]; fil
               <Spans spans={block.spans} />
             </blockquote>
           );
-        if (block.type === "image") return <figure key={index}><img src={block.src} alt={block.alt} loading="lazy" style={{maxWidth:"100%",height:"auto"}} />{block.credit && <figcaption>{block.credit}</figcaption>}</figure>;
-        if (block.type === "film") return <div key={index}>{films[block.id] ?? <Placecard kind="film" />}</div>;
-        if (block.type !== "ul" && block.type !== "ol")
-          return <hr key={index} />;
+        if (block.type === "image")
+          return (
+            <figure key={index}>
+              <img
+                src={block.src}
+                alt={block.alt}
+                loading="lazy"
+                style={{ maxWidth: "100%", height: "auto" }}
+              />
+              {block.credit && <figcaption>{block.credit}</figcaption>}
+            </figure>
+          );
+        if (block.type === "film")
+          return <div key={index}>{films[block.id] ?? <Placecard kind="film" />}</div>;
+        if (block.type !== "ul" && block.type !== "ol") return <hr key={index} />;
         const List = block.type;
         return (
           <List key={index}>
@@ -238,21 +244,15 @@ export function NewsArticleView({
           {displayEditionDate(article.editionDate)}
         </time>
         {!review && <NewsTile article={article} sizes="100vw" eager />}
-        {!review && hasNewsPhoto(article) && article.imageCredit && <p className="edMeta">{article.imageCredit}</p>}
+        {!review && hasNewsPhoto(article) && article.imageCredit && (
+          <p className="edMeta">{article.imageCredit}</p>
+        )}
         <NewsStoryBody blocks={blocks} />
         {spotlight?.brandHref && (
           <nav className="edArticleLinks" aria-label="Brand Spotlight">
-            {review && (
-              <a href={`/watch/films/${encodeURIComponent(review.id)}`}>
-                Review film
-              </a>
-            )}
-            {spotlight.stories.length > 0 && (
-              <a href="#spotlight-stories">Stories</a>
-            )}
-            {spotlight.flares.length > 0 && (
-              <a href="#spotlight-flares">Flares</a>
-            )}
+            {review && <a href={`/watch/films/${encodeURIComponent(review.id)}`}>Review film</a>}
+            {spotlight.stories.length > 0 && <a href="#spotlight-stories">Stories</a>}
+            {spotlight.flares.length > 0 && <a href="#spotlight-flares">Flares</a>}
             <a href={spotlight.brandHref}>Brand channel</a>
           </nav>
         )}
@@ -262,11 +262,7 @@ export function NewsArticleView({
           <h2>Stories</h2>
           <div className="edGrid">
             {spotlight.stories.map((s) => (
-              <a
-                className="edCard"
-                href={`/watch/films/${encodeURIComponent(s.id)}`}
-                key={s.id}
-              >
+              <a className="edCard" href={`/watch/films/${encodeURIComponent(s.id)}`} key={s.id}>
                 {/* The public reader can return a 16:9 channel hero, not a verified 9:16 Story poster. */}
                 <h3>{s.title}</h3>
               </a>
@@ -279,11 +275,7 @@ export function NewsArticleView({
           <h2>Flares</h2>
           <div className="edGrid">
             {spotlight.flares.map((f) => (
-              <a
-                className="edCard"
-                href={`${spotlight.brandHref}#flares`}
-                key={f.id}
-              >
+              <a className="edCard" href={`${spotlight.brandHref}#flares`} key={f.id}>
                 <span className="edMedia">
                   <img
                     src={f.imagePath}
@@ -309,8 +301,15 @@ export function NewsArticleView({
           {Array.from({ length: Math.max(0, 3 - related.length) }, (_, i) => (
             <div key={`related-empty-${i}`} className="edCard edPlacecardCard" aria-hidden="true">
               <span className="edMedia edPlacecard" data-placeholder-kind="image" />
-              <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
-              <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>
+              <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">
+                Title
+              </span>
+              <span
+                className="edTextPlaceholder edPlacecardText edPlacecardMetaText"
+                data-placeholder="text"
+              >
+                Label
+              </span>
             </div>
           ))}
         </div>

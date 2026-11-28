@@ -28,9 +28,7 @@ export function mediaShape(slot: string) {
             ? 3
             : 16 / 9;
 }
-export function visibleHomeMedia(
-  items: readonly HomeMediaRecord[],
-): HomeMediaRecord[] {
+export function visibleHomeMedia(items: readonly HomeMediaRecord[]): HomeMediaRecord[] {
   return items.filter(
     (m) =>
       m.published === 1 &&

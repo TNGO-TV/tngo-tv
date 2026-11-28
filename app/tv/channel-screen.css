@@ -1,10 +1,66 @@
-.tngoNetwork{min-height:100vh;background:var(--page);color:var(--text)}
-.tngoNetworkBar{display:flex;gap:22px;flex-wrap:wrap;padding:18px 6vw;border-bottom:1px solid var(--border)}
-.tngoNetworkBar a{color:var(--text);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
-.tngoNetworkFrame{position:relative;min-height:62vh;margin:24px 6vw;background:var(--panel);border:1px solid var(--border);display:grid;align-items:end}
-.tngoNetworkHero{position:absolute;inset:0;background:linear-gradient(180deg,transparent,var(--page) 88%)}
-.tngoNetworkId{position:relative;padding:6vw;display:grid;gap:10px}
-.tngoNetworkLogo{width:180px;height:60px;display:grid;place-items:center;background:var(--text);color:var(--page);font-size:12px}
-.tngoVerified{justify-self:start;border:1px solid var(--accent);color:var(--accent);padding:4px 8px;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
-.tngoNetworkId h1{margin:0;font-size:clamp(42px,6vw,88px);line-height:.9}
-.tngoNetworkRail{margin:0 6vw 8vh;color:var(--muted)}
+.tngoNetwork {
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+}
+.tngoNetworkBar {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 18px 6vw;
+  border-bottom: 1px solid var(--border);
+}
+.tngoNetworkBar a {
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.tngoNetworkFrame {
+  position: relative;
+  min-height: 62vh;
+  margin: 24px 6vw;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  display: grid;
+  align-items: end;
+}
+.tngoNetworkHero {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, var(--page) 88%);
+}
+.tngoNetworkId {
+  position: relative;
+  padding: 6vw;
+  display: grid;
+  gap: 10px;
+}
+.tngoNetworkLogo {
+  width: 180px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  background: var(--text);
+  color: var(--page);
+  font-size: 12px;
+}
+.tngoVerified {
+  justify-self: start;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 4px 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.tngoNetworkId h1 {
+  margin: 0;
+  font-size: clamp(42px, 6vw, 88px);
+  line-height: 0.9;
+}
+.tngoNetworkRail {
+  margin: 0 6vw 8vh;
+  color: var(--muted);
+}

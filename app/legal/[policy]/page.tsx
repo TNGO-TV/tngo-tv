@@ -20,11 +20,31 @@ export default async function PolicyPage({ params, searchParams }: Props) {
   // and version layers; the rest is the policy text.
   const blocks = document.markdown.trim().split(/\n\s*\n/);
   const heading = blocks[0]?.startsWith("# ") ? blocks.shift()!.slice(2) : document.title;
-  const versionLine = blocks[0]?.startsWith("Version ") ? blocks.shift()! : `Version ${document.version}`;
-  const version = (document.status === "candidate" ? "Review copy, not yet effective. " : "") + versionLine.replace(" | ", " · ");
+  const versionLine = blocks[0]?.startsWith("Version ")
+    ? blocks.shift()!
+    : `Version ${document.version}`;
+  const version =
+    (document.status === "candidate" ? "Review copy, not yet effective. " : "") +
+    versionLine.replace(" | ", " · ");
   const frames = layouts as unknown as RouteLayouts;
-  return <div data-policy-version={document.version} data-policy-status={document.status} data-policy-sha256={document.sha256}>
-    <FigmaLayoutView layouts={frames} bindings={policyBindings(frames, { title: heading, version,
-      document: <div className="figmaProse"><PolicyDocument markdown={blocks.join("\n\n")} /></div> })} />
-  </div>;
+  return (
+    <div
+      data-policy-version={document.version}
+      data-policy-status={document.status}
+      data-policy-sha256={document.sha256}
+    >
+      <FigmaLayoutView
+        layouts={frames}
+        bindings={policyBindings(frames, {
+          title: heading,
+          version,
+          document: (
+            <div className="figmaProse">
+              <PolicyDocument markdown={blocks.join("\n\n")} />
+            </div>
+          ),
+        })}
+      />
+    </div>
+  );
 }

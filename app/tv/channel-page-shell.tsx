@@ -17,24 +17,47 @@ export default function ChannelPageShell({ kind, name, description }: ChannelPag
   return (
     <article className="tngoNetwork" data-kind={kind}>
       <nav className="tngoNetworkBar" aria-label="TNGO">
-        <Link prefetch={false} href="/">TNGO</Link>
-        <Link prefetch={false} href="/brands/pof-usa">POF USA</Link>
-        <Link prefetch={false} href="/brands/hardy-rifles">Hardy Rifles</Link>
-        <Link prefetch={false} href="/brands/archon-firearms">Archon Firearms</Link>
-        <Link prefetch={false} href="/brands/grayboe-rifle-stocks">Grayboe Rifle Stocks</Link>
-        <Link prefetch={false} href="/academy">Academy</Link>
-        <Link prefetch={false} href="/creators">Creator</Link>
+        <Link prefetch={false} href="/">
+          TNGO
+        </Link>
+        <Link prefetch={false} href="/brands/pof-usa">
+          POF USA
+        </Link>
+        <Link prefetch={false} href="/brands/hardy-rifles">
+          Hardy Rifles
+        </Link>
+        <Link prefetch={false} href="/brands/archon-firearms">
+          Archon Firearms
+        </Link>
+        <Link prefetch={false} href="/brands/grayboe-rifle-stocks">
+          Grayboe Rifle Stocks
+        </Link>
+        <Link prefetch={false} href="/academy">
+          Academy
+        </Link>
+        <Link prefetch={false} href="/creators">
+          Creator
+        </Link>
       </nav>
       <section className="tngoNetworkFrame" aria-label={name}>
-        <div className="tngoNetworkHero" data-slot="channel_hero">{hero ? `${hero.width} × ${hero.height}` : ""}</div>
+        <div className="tngoNetworkHero" data-slot="channel_hero">
+          {hero ? `${hero.width} × ${hero.height}` : ""}
+        </div>
         <header className="tngoNetworkId">
-          <span className="tngoNetworkLogo" data-slot="logo_on_light">{logo ? `${logo.width} × ${logo.height}` : "Logo"}</span>
+          <span className="tngoNetworkLogo" data-slot="logo_on_light">
+            {logo ? `${logo.width} × ${logo.height}` : "Logo"}
+          </span>
           <h1>{name}</h1>
           {description ? <p>{description}</p> : null}
         </header>
       </section>
       <section className="tngoNetworkRail" aria-label="Artwork">
-        <p>Light logo {logo ? `${logo.width} × ${logo.height}` : ""}. Channel hero {hero ? `${hero.width} × ${hero.height}` : ""}. Mobile hero {mobile ? `${mobile.width} × ${mobile.height}` : ""}. The verified mark is not part of the logo.</p>
+        <p>
+          Light logo {logo ? `${logo.width} × ${logo.height}` : ""}. Channel hero{" "}
+          {hero ? `${hero.width} × ${hero.height}` : ""}. Mobile hero{" "}
+          {mobile ? `${mobile.width} × ${mobile.height}` : ""}. The verified mark is not part of the
+          logo.
+        </p>
       </section>
     </article>
   );
