@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdir } from "node:fs/promises";
 import test from "node:test";
-import { load } from "./helpers/studios-fixture.mjs";
+import { insert, load, studiosFixture } from "./helpers/studios-fixture.mjs";
 const { ROUTE_ACCESS, routeAccess, PAYWALL_ENFORCED } = await load("lib/domain/access.ts");
 
 test("every app page and route has one explicit access rule", async () => {
@@ -70,26 +70,64 @@ test("public pages, playback, community actions and handler-owned credentials", 
     assert.equal(routeAccess(path, method), level, method + " " + path);
 });
 
-test("access derives from the current customer, paid membership and unexpired approval", async () => {
-  const customer = { accountUserId: "clerk:user_fixture" };
+test("access derives from the current customer, paid membership and unexpired approval", async (t) => {
+  const { raw, db, close } = await studiosFixture();
+  t.after(close);
+  const account = "clerk:user_fixture";
+  const customer = { accountUserId: account };
   let user = null,
-    verified = false,
+    membershipReads = 0,
     verificationReads = 0;
-  const { getAccess, customerAccess } = await load("lib/server/access.ts", {
-    getCustomerContext: () => ({ user }),
-    getCommunityVerification: async (id) => {
-      assert.equal(id, customer.accountUserId);
-      verificationReads++;
-      return { verified };
+  const { getMembership } = await load("lib/server/membership.ts", {
+    getD1: () => {
+      membershipReads++;
+      return db;
     },
   });
+  const { getCommunityVerification } = await load("lib/server/community-verification.ts", {
+    getD1: () => {
+      verificationReads++;
+      return db;
+    },
+  });
+  const { getAccess } = await load("lib/server/access.ts", {
+    getCustomerContext: () => ({ user }),
+    getMembership,
+    getCommunityVerification,
+  });
+
   assert.deepEqual(await getAccess(), { level: "visitor", user: null });
+  assert.equal(membershipReads, 0);
   user = customer;
   assert.deepEqual(await getAccess(), { level: "visitor", user: customer });
   assert.equal(verificationReads, 0);
-  const paid = async (id) => id === customer.accountUserId;
-  assert.equal((await customerAccess(user, paid)).level, "member_unverified");
-  verified = true;
-  assert.equal((await customerAccess(user, paid)).level, "member");
-  assert.equal(verificationReads, 2);
+
+  const future = new Date(Date.now() + 86400000).toISOString();
+  insert(raw, "memberships", {
+    account_user_id: account,
+    status: "active",
+    current_period_end: future,
+    cancel_at_period_end: 1,
+    version: 1,
+  });
+  assert.deepEqual(await getAccess(), { level: "member_unverified", user });
+  insert(raw, "community_member_profiles", { account_user_id: account, display_name: "Fixture" });
+  insert(raw, "community_verifications", {
+    account_user_id: account,
+    status: "approved",
+    version: 1,
+    reviewed_at: new Date().toISOString(),
+    reviewer_account_id: "reviewer",
+    method: "assisted_identity_review",
+    evidence_reference: "fixture",
+    expires_at: future,
+  });
+  assert.deepEqual(await getAccess(), { level: "member", user });
+  raw
+    .prepare("UPDATE community_verifications SET expires_at=? WHERE account_user_id=?")
+    .run(new Date(0).toISOString(), account);
+  assert.deepEqual(await getAccess(), { level: "member_unverified", user });
+  raw.prepare("UPDATE memberships SET status='refunded' WHERE account_user_id=?").run(account);
+  assert.deepEqual(await getAccess(), { level: "visitor", user });
+  assert.equal(verificationReads, 3);
 });
