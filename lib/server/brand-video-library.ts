@@ -49,13 +49,12 @@ const selectable = `EXISTS (
     AND media.inclusion_status='included_public' AND media.release_status='public_preview'
     AND media.public_approved_at IS NOT NULL AND media.automatic_publish=0 AND media.automatic_syndication=0
     AND (
-      (playback.playback_status='public_preview_ready' AND playback.source_kind='public_site_asset' AND playback.preview_path LIKE '/%')
-      OR (playback.playback_status='stream_ready' AND playback.source_kind IN ('cloudflare_stream','mux') AND EXISTS (
+      (playback.playback_status='stream_ready' AND playback.source_kind IN ('cloudflare_stream','mux') AND EXISTS (
         SELECT 1 FROM media_assets asset JOIN media_uploads upload
           ON upload.asset_id=asset.id AND upload.organization_id=asset.organization_id
           AND upload.channel_id=media.channel_id AND upload.target_media_id=media.id
         WHERE asset.id=media.archive_asset_id AND asset.organization_id=media.organization_id
-          AND asset.status='ready' AND asset.video_provider IN ('cloudflare_stream','mux')
+          AND asset.status='ready' AND asset.video_provider=playback.source_kind
           AND asset.stream_access_policy='signed_required' AND asset.provider_asset_id IS NOT NULL
           AND upload.rights_confirmed=1 AND upload.public_release_confirmed=1
           AND upload.music_rights_status IN ('none','owned','licensed')

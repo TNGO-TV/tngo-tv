@@ -437,14 +437,13 @@ export async function POST(request: Request) {
   const playbackStatements = officialChannelMedia.items
     .filter((item) => item.mediaKind === "video")
     .map((item) => {
-      const publicPreview = isVersion25PublicMedia(item) && Boolean(item.previewPlaybackPath);
       return db
         .prepare(
           `
           INSERT INTO official_channel_media_playback
             (media_id, playback_status, preview_path, source_kind,
              version, created_at, updated_at)
-          VALUES (?, ?, ?, ?, 1, ?, ?)
+          VALUES (?, 'awaiting_private_archive', NULL, 'none', 1, ?, ?)
           ON CONFLICT(media_id) DO UPDATE SET
             playback_status = excluded.playback_status,
             preview_path = excluded.preview_path,
@@ -453,18 +452,7 @@ export async function POST(request: Request) {
           WHERE official_channel_media_playback.source_kind IN ('none', 'owner_only_site_asset')
         `,
         )
-        .bind(
-          item.id,
-          publicPreview ? "public_preview_ready" : item.playbackStatus,
-          item.previewPlaybackPath,
-          item.previewPlaybackPath
-            ? publicPreview
-              ? "public_site_asset"
-              : "owner_only_site_asset"
-            : "none",
-          now,
-          now,
-        );
+        .bind(item.id, now, now);
     });
 
   for (let index = 0; index < playbackStatements.length; index += 40) {
