@@ -21,17 +21,13 @@ export async function POST(request: Request) {
         : typeof body.paymentIntentId === "string"
           ? body.paymentIntentId
           : null;
+    // prettier-ignore
     const result = confirmId
       ? await confirmD1Checkout(confirmId, auth.principal.accountUserId)
       : typeof body.courseId === "string" &&
           /^[A-Za-z0-9_-]{1,100}$/.test(body.courseId) &&
           /^[A-Za-z0-9-]{16,100}$/.test(request.headers.get("idempotency-key") ?? "")
-        ? await createD1Checkout({
-            courseId: body.courseId,
-            email: auth.principal.actor,
-            accountUserId: auth.principal.accountUserId,
-            requestKey: request.headers.get("idempotency-key")!,
-          })
+        ? await createD1Checkout({ courseId: body.courseId, email: auth.principal.actor, accountUserId: auth.principal.accountUserId, requestKey: request.headers.get("idempotency-key")! })
         : null;
     if (!result)
       throw new AcademyLearnerInputError(

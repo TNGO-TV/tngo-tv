@@ -5,7 +5,8 @@ import {
 } from "../../../../../../lib/server/academy-learner";
 import { createD1Checkout } from "../../../../../../lib/server/academy-d1-checkout";
 export async function POST(request: Request, context: { params: Promise<{ courseId: string }> }) {
-  const auth = await requireAcademyLearner(request, { sameOrigin: true });
+  // prettier-ignore
+  const auth = await requireAcademyLearner(request,{sameOrigin:true});
   if (auth.response) return auth.response;
   try {
     return Response.json(
