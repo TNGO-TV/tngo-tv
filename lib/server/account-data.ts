@@ -134,9 +134,10 @@ export async function remainingAccountData(
     const columns = (info.results ?? []).filter(
       (column) =>
         /^[a-z_][a-z0-9_]*$/.test(column.name) &&
-        /(?:email|user_id|account_id|created_by|updated_by|invited_by|accepted_by|activated_by|revoked_by|actor|declarant|reviewer|_json|snapshot|payload)/.test(
+        (/email|user_id|account_id|(?:created|updated|invited|accepted|activated|revoked)_by/.test(
           column.name,
-        ),
+        ) ||
+          /actor|declarant|reviewer|_json|snapshot|payload/.test(column.name)),
     );
     if (!columns.length) continue;
     const conditions: string[] = [],
