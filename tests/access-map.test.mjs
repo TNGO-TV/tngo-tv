@@ -28,6 +28,7 @@ test("every app page and route has one explicit access rule", async () => {
     [
       "/api/internal/owner-backup",
       // Explicitly registered with their owning lanes ahead of the C6 and D12 merges.
+      "/api/studio/owners",
       "/api/studio/settings-check",
       "/api/v1/homepage/slots/[slot]/playback",
       "/robots.txt",
@@ -45,6 +46,7 @@ test("public pages, playback, community actions and handler-owned credentials", 
     ["/creators/onboarding", "GET", "member_unverified"],
     ["/sign-in", "GET", "visitor"],
     ["/api/studio/settings-check", "GET", "studio"],
+    ...["GET", "POST", "DELETE"].map((method) => ["/api/studio/owners", method, "studio"]),
     ["/api/v1/homepage/slots/lead/playback", "GET", "member_unverified"],
     ["/api/v1/tngo-enquiries", "GET", "visitor"],
     ["/api/v1/tngo-enquiries", "POST", "member_unverified"],
