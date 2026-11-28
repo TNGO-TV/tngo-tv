@@ -20,7 +20,8 @@ type Input = {
 };
 const types = new Set(["sponsorship", "presented_by", "resource_offer"]);
 export async function POST(request: Request) {
-  const auth = await requireAcademyOwner(request, { sameOrigin: true });
+  // prettier-ignore
+  const auth = await requireAcademyOwner(request,{sameOrigin:true});
   if (auth.response) return auth.response;
   const key = request.headers.get("idempotency-key")?.trim() ?? "";
   if (!validAcademyIdempotencyKey(key))
@@ -138,7 +139,8 @@ export async function POST(request: Request) {
       )
       .run();
     return Response.json(
-      { opportunity: { id, title, status: "draft", version: 1 }, activation: { automatic: false } },
+      // prettier-ignore
+      { opportunity: { id, title, status:"draft",version:1 }, activation:{automatic:false} },
       { status: 201, headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {

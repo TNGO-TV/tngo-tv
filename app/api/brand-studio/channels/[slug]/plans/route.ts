@@ -296,8 +296,9 @@ export async function POST(request: Request, context: RouteContext) {
     });
     const planId = `media_distribution_plan_${crypto.randomUUID()}`;
     const planVersionId = `media_distribution_version_${crypto.randomUUID()}`;
-    const liveEventId =
-      distributionKind === "live_simulcast" ? `brand_live_event_${crypto.randomUUID()}` : null;
+    // prettier-ignore
+    const liveEventId = distributionKind === "live_simulcast"
+      ? `brand_live_event_${crypto.randomUUID()}` : null;
     const now = new Date().toISOString();
     const audit = await channelAuditStatement(db, {
       actor: auth.principal.actor,

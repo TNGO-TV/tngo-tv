@@ -108,6 +108,7 @@ export async function POST(request: Request) {
     });
     const auditPayloadSha256 = await sha256Hex(auditPayload);
 
+    const membershipFields = [membershipId, accountUserId, actor, now, now, now];
     let results;
     try {
       results = await db.batch([
@@ -141,12 +142,7 @@ export async function POST(request: Request) {
         `,
           )
           .bind(
-            membershipId,
-            accountUserId,
-            actor,
-            now,
-            now,
-            now,
+            ...membershipFields,
             invitation.id,
             invitation.channelId,
             actor,
