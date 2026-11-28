@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -51,7 +52,15 @@ async function moreFilms(id: string, channelSlug: string, creator: boolean) {
         ? listPublicCreatorWatchFilms(channelSlug)
         : listPublicWatchFilms({ channelSlug }))
     ).filter((film) => film.id !== id && film.channelSlug === channelSlug);
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.watch.related", error);
+    }
+
     return [];
   }
 }

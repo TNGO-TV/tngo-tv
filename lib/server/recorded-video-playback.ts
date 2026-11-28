@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { createStreamPlaybackToken, getStreamVideo, streamSignedHlsUrl } from "./cloudflare-stream";
 
 export type RecordedVideoProvider = "cloudflare_stream";
@@ -63,6 +64,13 @@ export async function issueRecordedVideoPlayback(
     return { manifestUrl: streamSignedHlsUrl(token) };
   } catch (reason) {
     if (reason instanceof RecordedVideoPlaybackError) throw reason;
+    const failure = reason as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.watch.sign", reason);
+    }
     // Provider errors and URLs can contain sensitive values; do not relay them.
     throw new RecordedVideoPlaybackError("RECORDED_VIDEO_PROVIDER_UNAVAILABLE");
   }

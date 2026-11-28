@@ -1,3 +1,4 @@
+import { logError } from "../../lib/server/log";
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
 import { watchCatalogue, watchFlares } from "../../lib/server/watch-catalogue";
@@ -33,7 +34,16 @@ export default async function WatchPage({
   ];
   const query = channel ? `channel=${encodeURIComponent(channel)}&` : "";
   const flares = catalogue.deferFlares
-    ? await watchFlares(catalogue.channelSlug).catch(() => [])
+    ? await watchFlares(catalogue.channelSlug).catch((error) => {
+        const failure = error as { name?: string; status?: number } | null;
+        if (
+          failure?.name !== "AbortError" &&
+          !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+        ) {
+          logError("public.watch.index", error);
+        }
+        return [];
+      })
     : catalogue.flares;
   const all = { films: rows[0].items, stories: rows[1].items, flares };
   const more: Record<string, string> = {};

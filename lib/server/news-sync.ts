@@ -1,3 +1,4 @@
+import { logError } from "./log";
 // Imports approved TNGO News articles from the TNGO Newsroom in Notion.
 //  - Reads only rows whose Status is Approved (the editorial approval gate), and for
 //    series that share a database only rows whose Series matches.
@@ -80,15 +81,11 @@ class NotionClient {
         await new Promise((resolve) => setTimeout(resolve, wait * 1000));
         continue;
       }
-      const body = (await response.json().catch(() => ({}))) as T & {
-        message?: string;
-        code?: string;
-      };
       if (!response.ok)
-        throw new Error(
-          `Notion ${response.status} ${body.code ?? ""}: ${String(body.message ?? "request failed").slice(0, 160)}`,
-        );
-      return body;
+        throw Object.assign(new Error(`Notion request failed (HTTP ${response.status})`), {
+          status: response.status,
+        });
+      return (await response.json()) as T;
     }
     throw new Error("Notion is rate limiting; try again shortly.");
   }
@@ -202,7 +199,15 @@ async function importHero(
   let response: Response;
   try {
     response = await fetchImpl(source, { redirect: "follow", signal: AbortSignal.timeout(20000) });
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.news.download", error);
+    }
+
     return {
       problem: "The headline photo could not be downloaded. Upload it again in Hero image.",
     };
@@ -317,7 +322,15 @@ export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<News
           if (options.mode === "live") {
             try {
               await client.markHold(row.id, `Not published: ${reason}`);
-            } catch {
+            } catch (error) {
+              const failure = error as { name?: string; status?: number } | null;
+              if (
+                failure?.name !== "AbortError" &&
+                !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+              ) {
+                logError("public.news.hold", error);
+              }
+
               result.writeBackFailed.push(headline);
             }
           }
@@ -366,14 +379,30 @@ export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<News
               canonicalArticleUrl(f.slug),
               `Published on tngo.tv ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`,
             );
-          } catch {
+          } catch (error) {
+            const failure = error as { name?: string; status?: number } | null;
+            if (
+              failure?.name !== "AbortError" &&
+              !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+            ) {
+              logError("public.news.writeback", error);
+            }
+
             result.writeBackFailed.push(f.slug);
           }
         }
       }
     }
   } catch (error) {
-    result.error = error instanceof Error ? error.message.slice(0, 300) : "Import failed.";
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.news.sync", error);
+    }
+
+    result.error = "Import failed.";
   }
   await options.db
     .prepare(

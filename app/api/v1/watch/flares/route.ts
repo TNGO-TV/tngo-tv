@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { watchFlares } from "../../../../../lib/server/watch-catalogue";
 
 const headers = { "cache-control": "no-store" };
@@ -29,7 +30,16 @@ export async function GET(request: Request) {
       },
       { headers },
     );
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.watch.flares", error, { request, status: 503 });
+    }
+
     return Response.json({ error: "UNAVAILABLE" }, { status: 503, headers });
   }
 }

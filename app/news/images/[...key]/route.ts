@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import { getNewsArticle } from "../../../../lib/server/news";
 import { variantKey } from "../../../../lib/server/news-photo";
@@ -56,9 +57,18 @@ export async function GET(request: Request, { params }: Props) {
       headers.set("cache-control", CACHE);
       headers.set("vary", "Accept");
       return new Response(resized.body, { status: 200, headers });
-    } catch {
+    } catch (error) {
       const again = await settings.BUCKET.get(`news/hero/${path}`);
       if (!again) return new Response("Not found", { status: 404 });
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        !request?.signal?.aborted &&
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.news.resize", error, { request });
+      }
+
       return new Response(again.body, {
         headers: {
           "content-type": again.httpMetadata?.contentType ?? "image/jpeg",

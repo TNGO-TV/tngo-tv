@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import {
   getNewsletterPreference,
   saveNewsletterPreference,
@@ -7,7 +8,7 @@ import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { JsonBodyError, readJsonBody } from "../../../../lib/server/json-body";
 import { apiError, requireSameOrigin } from "../../../../lib/server/request";
 
-export async function GET() {
+export async function GET(request?: Request) {
   const user = getCustomerContext()?.user;
   if (!user)
     return apiError(
@@ -22,6 +23,14 @@ export async function GET() {
   } catch (reason) {
     if (reason instanceof NewsletterPreferenceError)
       return apiError(reason.code, "Your newsletter preference is unavailable.", reason.status);
+    const failure = reason as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.newsletter.read", reason, { request, status: 503 });
+    }
     return apiError(
       "PREFERENCE_UNAVAILABLE",
       "Your newsletter preference is temporarily unavailable.",
@@ -71,6 +80,14 @@ export async function POST(request: Request) {
           : "The newsletter preference could not be saved.",
         reason.status,
       );
+    const failure = reason as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.newsletter.write", reason, { request, status: 503 });
+    }
     return apiError("SAVE_FAILED", "The newsletter preference could not be saved.", 503);
   }
 }

@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { BRAND_IMAGE_WIDTHS } from "../../../../../lib/domain/brand-presentation";
 import { resolveBrandStill } from "../../../../../lib/server/brand-presentation";
 import { muxSigningKey, signMuxPlaybackToken } from "../../../../../lib/server/mux-playback";
@@ -62,10 +63,28 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
             headers: { ...publicHeaders, "cache-control": "public, max-age=86400" },
           }),
         )
-        .catch(() => {});
+        .catch((error) => {
+          const failure = error as { name?: string; status?: number } | null;
+          if (
+            !request?.signal?.aborted &&
+            failure?.name !== "AbortError" &&
+            !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+          ) {
+            logError("public.brands.cache", error, { request });
+          }
+        });
     }
     return response;
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.brands.still", error, { request, status: 503 });
+    }
+
     return unavailable(503);
   }
 }
