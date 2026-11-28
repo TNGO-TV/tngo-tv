@@ -4,8 +4,8 @@
 /* Builder A: exact TNGO colour variables for light Shop/Account and dark Studio. */
 :root{--shop-light-page:#F5F6F1;--shop-light-deep:#FFFFFF;--shop-light-raised:#ECEEE7;--shop-light-border:#D8DCD2;--shop-light-text:#0B0D0C;--shop-light-muted:#4B534C;--shop-light-subdued:#7A837B;--shop-placeholder:#E2E5DD;--shop-dark-page:#0B0D0C;--shop-dark-deep:#050605;--shop-dark-panel:#151816;--shop-dark-raised:#1E221F;--shop-dark-border:#303630;--shop-dark-text:#F4F5EF;--shop-dark-muted:#A5ADA5;--shop-dark-subdued:#707A72}
 /* Approved TNGo design: Figma 14:7688, 7 October 2026. Shared integration surface. */
-/* Plus Jakarta Sans is bundled on this site. No remote font requests. */
-@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-Variable.woff2") format("woff2"),url("/fonts/PlusJakartaSans-Variable.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}
+/* Cover every bundled upright glyph without fetching the full face for unsupported symbols. */
+@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-Variable.woff2") format("woff2"),url("/fonts/PlusJakartaSans-Variable.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap;unicode-range:U+0000-22FF,U+25A0-2606,U+2B0E-2B10,U+FB01-FB02}
 /* The browser selects the smaller variable font when its character range covers the text. */
 @font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-Latin.woff2?v=2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191-2193,U+2212-2215,U+2197,U+25B6,U+25CF,U+FEFF,U+FFFD}
 @media print {

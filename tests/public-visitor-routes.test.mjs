@@ -157,6 +157,16 @@ test(
     });
     assert.ok(measured.fits, "the policy frame fits its complete document");
     assert.equal(new Set(measured.heights.slice(-4)).size, 1, "the policy frame stops growing");
+    await page.goto(origin + "/brand-channel-guide", { waitUntil: "networkidle" });
+    await page.locator(".setupReviewCard li").first().waitFor({ state: "attached" });
+    await page.evaluate(() => document.fonts.ready);
+    const guideFonts = await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .map((entry) => new URL(entry.name).pathname)
+        .filter((path) => path.endsWith(".woff2")),
+    );
+    assert.deepEqual([...new Set(guideFonts)], ["/fonts/PlusJakartaSans-Latin.woff2"]);
     // Server-rendered navigation attributes recorded on the integration base with these fixtures.
     const anchors = [
       ["/", 'a[data-home-layer="Tab"][href="/news"]', { href: "/news", "data-home-layer": "Tab" }],
