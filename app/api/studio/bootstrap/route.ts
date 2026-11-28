@@ -71,7 +71,7 @@ function isVersion25PublicMedia(item: (typeof officialChannelMedia.items)[number
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
-  const auth = requireActor(request);
+  const auth = requireActor();
   if (auth.response) return auth.response;
 
   if (!ownerIdentityAllowed(auth.actor))

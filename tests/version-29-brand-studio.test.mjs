@@ -948,10 +948,10 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.match(ownerAccess, /\/channel-access#invite=/);
   assert.doesNotMatch(ownerAccess, /organization_memberships\s*\(/);
   assert.match(acceptance, /const tokenSha256 = await sha256Hex\(rawToken\)/);
-  assert.match(acceptance, /const accountUserId = actorUserId\(request\)/);
+  assert.match(acceptance, /const accountUserId = actorUserId\(\)/);
   assert.match(acceptance, /if \(!actor \|\| !accountUserId\)/);
   assert.match(acceptance, /user_email, account_user_id, role, status/);
-  assert.match(acceptance, /membershipId, accountUserId, actor, now/);
+  assert.match(acceptance, /membershipId,\s+accountUserId,\s+actor,\s+now/);
   assert.match(acceptance, /invitation\.invitedEmail !== actor/);
   assert.match(acceptance, /invited_email = \? AND token_sha256 = \?/);
   assert.match(acceptance, /status = 'pending' AND expires_at > \?/);
@@ -961,7 +961,7 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.match(brandStudioServer, /cm\.user_email = \?/);
   assert.match(brandStudioServer, /cm\.account_user_id = \?/);
   assert.match(brandStudioServer, /\.bind\(actor, accountUserId\)/);
-  assert.match(brandStudioServer, /brandStudioAccessForEmail\(actor, actorUserId\(request\)\)/);
+  assert.match(brandStudioServer, /brandStudioAccessForEmail\(actor, actorUserId\(\)\)/);
   assert.match(acceptancePage, /window\.location\.hash\.slice\(1\)/);
   assert.match(acceptancePage, /window\.history\.replaceState/);
   assert.match(acceptancePage, /sessionStorage\.removeItem\(storageKey\)/);

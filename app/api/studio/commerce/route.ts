@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       await getCommerceAccountingDashboard(
         getD1().withSession("first-primary"),
         auth.actor,
-        actorUserId(request),
+        actorUserId(),
       ),
       { headers },
     );
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       getD1().withSession("first-primary"),
       await readJsonBody(request, 2048),
       auth.actor,
-      actorUserId(request),
+      actorUserId(),
     );
     return Response.json(result, { status: result.replayed ? 200 : 201, headers });
   } catch (error) {

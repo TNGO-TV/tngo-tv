@@ -6,7 +6,7 @@ import { publishedHomePlayback } from "../../../../../../../lib/server/home-edit
 export async function GET(request: Request, context: { params: Promise<{ slot: string }> }) {
   const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
   try {
-    if (PAYWALL_ENFORCED && (await getAccess(request)).level === "visitor") {
+    if (PAYWALL_ENFORCED && (await getAccess()).level === "visitor") {
       return Response.json({ error: "MEMBERSHIP_REQUIRED" }, { status: 403, headers });
     }
     const { slot } = await context.params;

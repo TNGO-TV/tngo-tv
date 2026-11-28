@@ -8,7 +8,7 @@ import {
   streamSignedHlsUrl,
 } from "../../../../../../lib/server/cloudflare-stream";
 export async function GET(request: Request, context: { params: Promise<{ itemId: string }> }) {
-  const denied = await visitorPlaybackResponse(request);
+  const denied = await visitorPlaybackResponse();
   if (denied) return denied;
   const headers = {
     "cache-control": "no-store",

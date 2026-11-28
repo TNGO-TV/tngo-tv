@@ -8,7 +8,7 @@ import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
 import { getD1 } from "../../../../../../db";
 type Context = { params: Promise<{ itemId: string }> };
 export async function GET(request: Request, context: Context) {
-  const media = await getPublicCreatorPlayback((await context.params).itemId, request);
+  const media = await getPublicCreatorPlayback((await context.params).itemId);
   if (media instanceof Response) return media;
   if (!media)
     return Response.json(

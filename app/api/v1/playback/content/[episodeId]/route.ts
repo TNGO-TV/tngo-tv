@@ -39,7 +39,7 @@ function parseRange(value: string | null, size: number): ByteRange | null | "inv
 }
 
 async function serveMedia(request: Request, context: RouteContext, includeBody: boolean) {
-  const denied = await visitorPlaybackResponse(request);
+  const denied = await visitorPlaybackResponse();
   if (denied) return denied;
   const { episodeId } = await context.params;
   const sessionToken = new URL(request.url).searchParams.get("session") ?? "";

@@ -2,11 +2,11 @@ import { getCustomerContext } from "./customer-context";
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 
-export function actorEmail(_request: Request) {
+export function actorEmail() {
   return getCustomerContext()?.user?.email ?? "";
 }
 
-export function actorUserId(_request: Request) {
+export function actorUserId() {
   return getCustomerContext()?.user?.accountUserId ?? "";
 }
 
@@ -18,7 +18,7 @@ export type ViewerPrincipal = {
 };
 
 export async function resolveViewer(request: Request): Promise<ViewerPrincipal | null> {
-  const browserEmail = actorEmail(request);
+  const browserEmail = actorEmail();
   const authorization = request.headers.get("authorization");
 
   if (authorization && !/^Bearer\s+\S+$/i.test(authorization.trim())) return null;
@@ -96,8 +96,8 @@ export async function requireViewer(request: Request) {
   return { principal, response: null } as const;
 }
 
-export function requireActor(request: Request) {
-  const actor = actorEmail(request);
+export function requireActor() {
+  const actor = actorEmail();
   if (!actor) {
     return {
       actor: null,

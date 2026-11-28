@@ -16,7 +16,7 @@ test("the visitor restriction follows the server access level and the enforcemen
           return { level };
         },
       });
-      const response = await visitorPlaybackResponse(new Request("https://tngo.tv/"));
+      const response = await visitorPlaybackResponse();
       assert.equal(reads, Number(enforced));
       assert.equal(response?.status ?? null, enforced && level === "visitor" ? 403 : null);
     }

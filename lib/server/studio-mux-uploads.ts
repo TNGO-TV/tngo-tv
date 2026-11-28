@@ -262,7 +262,7 @@ export async function startStudioMuxUpload(
   const authorityValues =
     scope.channel.role === "owner"
       ? [scope.principal.actor]
-      : [scope.channel.id, scope.principal.actor, actorUserId(request), scope.channel.role];
+      : [scope.channel.id, scope.principal.actor, actorUserId(), scope.channel.role];
   const pending = await db
     .prepare(
       "SELECT count(*) AS count FROM studio_mux_uploads WHERE organization_id=? AND actor=? AND status IN ('reserved','processing','uncertain')",

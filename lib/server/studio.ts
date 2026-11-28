@@ -15,7 +15,7 @@ export async function requireStudioOwner(
     if (originError) return { actor: null, organizationId: null, response: originError };
   }
 
-  const auth = requireActor(request);
+  const auth = requireActor();
   if (auth.response) {
     return { actor: null, organizationId: null, response: auth.response };
   }

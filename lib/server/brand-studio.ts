@@ -187,7 +187,7 @@ export async function requireBrandStudio(request: Request, options: { sameOrigin
     if (originError) return { principal: null, response: originError } as const;
   }
 
-  const actor = actorEmail(request);
+  const actor = actorEmail();
   if (!actor) {
     return {
       principal: null,
@@ -199,7 +199,7 @@ export async function requireBrandStudio(request: Request, options: { sameOrigin
     } as const;
   }
 
-  const principal = await brandStudioAccessForEmail(actor, actorUserId(request));
+  const principal = await brandStudioAccessForEmail(actor, actorUserId());
   if (!principal) {
     return {
       principal: null,

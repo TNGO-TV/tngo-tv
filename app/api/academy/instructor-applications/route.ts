@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   try {
     const { fields, files } = await readInstructorApplicationRequest(request);
     const context = getCustomerContext();
-    const account = context?.user?.accountUserId ?? (context ? "" : actorUserId(request));
+    const account = context?.user?.accountUserId ?? (context ? "" : actorUserId());
     const result = await createInstructorApplication(fields, files, account || null);
     return Response.json(result, { status: 201, headers: { "cache-control": "no-store" } });
   } catch (error) {

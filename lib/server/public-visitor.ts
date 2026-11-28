@@ -1,11 +1,11 @@
 import { PAYWALL_ENFORCED } from "../domain/access";
 import { getAccess } from "./access";
 
-export async function visitorViewRequired(request: Request) {
-  return PAYWALL_ENFORCED && (await getAccess(request)).level === "visitor";
+export async function visitorViewRequired() {
+  return PAYWALL_ENFORCED && (await getAccess()).level === "visitor";
 }
-export async function visitorPlaybackResponse(request: Request) {
-  if (!(await visitorViewRequired(request))) return null;
+export async function visitorPlaybackResponse() {
+  if (!(await visitorViewRequired())) return null;
   return Response.json(
     { error: "MEMBERSHIP_REQUIRED" },
     {

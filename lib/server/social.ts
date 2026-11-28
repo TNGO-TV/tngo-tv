@@ -20,8 +20,8 @@ export const id = () => crypto.randomUUID();
 function localUser(request: Request): CustomerUser | null {
   if (getCustomerContext() || !["localhost", "127.0.0.1"].includes(new URL(request.url).hostname))
     return null;
-  const accountUserId = actorUserId(request),
-    email = actorEmail(request);
+  const accountUserId = actorUserId(),
+    email = actorEmail();
   return accountUserId && email
     ? { accountUserId, email, displayName: email, fullName: null, provider: "clerk" }
     : null;

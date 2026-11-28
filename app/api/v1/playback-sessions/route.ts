@@ -8,7 +8,7 @@ type PlaybackRequest = { episodeId?: string };
 export async function POST(request: Request) {
   const originFailure = requireSameOrigin(request);
   if (originFailure) return originFailure;
-  const denied = await visitorPlaybackResponse(request);
+  const denied = await visitorPlaybackResponse();
   if (denied) return denied;
   const auth = await requireViewer(request);
   if (auth.response) return auth.response;
