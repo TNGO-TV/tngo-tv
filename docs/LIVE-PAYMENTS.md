@@ -27,3 +27,7 @@ This checklist is for a future, owner-authorized launch. Today the application a
 4. Issue the authorized real refund for that charge, verify the signed event, receipt, refund amount and currency, resulting access, stock policy and ledger reversal. Where Connect applies, reconcile the transfer reversal and recipient balance. Verify the refund reaches the purchaser and reconcile fees and net settlement to the Stripe balance transaction. Record redacted outcomes only.
 5. Confirm the customer can see their own invoice and refund without access to another account's records. For recurring billing, check cancellation, continued access through period end and resumption against signed provider evidence. Check delivery failures and retries in Workbench before closing acceptance.
 6. If reconciliation fails, the release owner disables new live checkout and retains signed webhook processing for already-created payments, refunds and disputes until receipts and balances agree.
+
+## Membership payment methods
+
+In Stripe Billing Portal settings, configure the default portal for payment-method updates only. Disable subscription changes, cancellations, invoice history and customer profile changes there. Use the Stripe-hosted billing domain and set the return URL to `https://tngo.tv/account/billing`. Configure the test account for the current application and repeat this configuration only for a separately authorized live launch.

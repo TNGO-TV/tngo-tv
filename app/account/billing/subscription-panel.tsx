@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import MembershipPanel from "./membership-panel";
 import { useAuth } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../account-panel";
 import type { CreatorSubscriptionBilling } from "../../../lib/server/creator-subscriptions";
@@ -40,13 +41,21 @@ const labels: Record<string, string> = {
 };
 export default function CreatorSubscriptionPanel() {
   const enabled = useCustomerSessionEnabled();
-  return enabled ? <ClerkSubscriptionPanel /> : <CreatorSubscriptionWorkspace />;
+  return enabled ? <ClerkSubscriptionPanel /> : <AccountSubscriptions />;
 }
 function ClerkSubscriptionPanel() {
   const { isLoaded, isSignedIn, userId, sessionId } = useAuth();
   if (!isLoaded) return <p role="status">Checking your subscription account…</p>;
   if (!isSignedIn || !userId || !sessionId) return <p>Sign in to view your subscription.</p>;
-  return <CreatorSubscriptionWorkspace key={JSON.stringify([userId, sessionId])} />;
+  return <AccountSubscriptions key={JSON.stringify([userId, sessionId])} />;
+}
+function AccountSubscriptions() {
+  return (
+    <>
+      <MembershipPanel />
+      <CreatorSubscriptionWorkspace />
+    </>
+  );
 }
 export function CreatorSubscriptionWorkspace() {
   const [data, setData] = useState<CreatorSubscriptionBilling | null>(null);
