@@ -6,7 +6,7 @@ import {
   prepareLaunchDraftPhotos,
 } from "../lib/server/news-photo";
 import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
-import { cachedPublicPage, isPublicPageRequest } from "./public-page-cache";
+import { type PageMeasure, cachedPublicPage, isPublicPageRequest } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
@@ -89,6 +89,25 @@ export function stripIdentityHeaders(request: Request) {
   return clean;
 }
 
+function publicPageTiming() {
+  const durations = { revision: 0, edge: 0, render: 0 };
+  const measure: PageMeasure = async (stage, run) => {
+    const start = performance.now();
+    try {
+      return await run();
+    } finally {
+      durations[stage] += performance.now() - start;
+    }
+  };
+  return {
+    measure,
+    header: () =>
+      Object.entries(durations)
+        .map(([name, ms]) => name + ";dur=" + ms.toFixed(1))
+        .join(", "),
+  };
+}
+
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     request = stripIdentityHeaders(request);
@@ -136,10 +155,11 @@ const worker = {
       );
     const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
     // Filtered Watch queries retain their existing separate cache policy.
+    const timing = publicPage ? publicPageTiming() : undefined;
     const response = !publicPage
       ? await render()
       : cache && url.pathname === "/watch" && url.search
-        ? await cachedWatch(request, env.DB, cache, render, build)
+        ? await cachedWatch(request, env.DB, cache, render, build, timing?.measure)
         : await cachedPublicPage(
             request,
             cache,
@@ -151,8 +171,10 @@ const worker = {
             typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function"
               ? PUBLIC_REVISION_TTL_MS
               : 0,
+            timing?.measure,
           );
     const headers = new Headers(response.headers);
+    if (timing) headers.set("server-timing", timing.header());
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     // prettier-ignore
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
