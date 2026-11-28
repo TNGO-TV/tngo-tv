@@ -3,7 +3,6 @@ import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import test from "node:test";
 import { Parser } from "htmlparser2";
-import { Response as CacheResponse } from "miniflare";
 import { chromium } from "playwright";
 import { publicWorker } from "./helpers/public-worker.mjs";
 import { load } from "./helpers/studios-fixture.mjs";
@@ -82,7 +81,7 @@ test(
       "</body>",
       '<script data-untagged></script><script nonce="unrelated" data-other></script></body>',
     );
-    await cache.put(key.url, new CacheResponse(cachedHtml, { headers: stored.headers }));
+    await cache.put(key.url, new Response(cachedHtml, { headers: stored.headers }));
     const nonces = new Set([firstNonce]);
     for (let i = 0; i < 2; i++) {
       const hit = await read("/legal");
