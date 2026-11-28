@@ -36,12 +36,13 @@ function ReviewCard({ item, refresh }: { item: Review; refresh: () => void }) {
   const [decision, setDecision] = useState(""),
     [reference, setReference] = useState(""),
     [expiry, setExpiry] = useState(""),
-    [confirmed, setConfirmed] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || !decision) return;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const confirmed = submitter instanceof HTMLButtonElement && submitter.value === "attest";
+    if (busy || !decision || (decision === "approved" && !confirmed)) return;
     setBusy(true);
     setMessage("");
     const action = decision;
@@ -147,31 +148,28 @@ function ReviewCard({ item, refresh }: { item: Review; refresh: () => void }) {
                       disabled={busy}
                     />
                   </label>
-                  <label className="verificationConfirm">
-                    <input
-                      type="checkbox"
-                      required
-                      checked={confirmed}
-                      onChange={(event) => setConfirmed(event.target.checked)}
-                      disabled={busy}
-                    />
-                    <span>
-                      I completed an assisted identity review, checked that this member matches the
-                      person reviewed, and retained the review reference securely.
-                    </span>
-                  </label>
+                  <p
+                    id={`review-attestation-${item.accountUserId}`}
+                    className="verificationConfirm"
+                  >
+                    By confirming approval, I attest that I completed an assisted identity review,
+                    checked that this member matches the person reviewed, and retained the review
+                    reference securely.
+                  </p>
                 </>
               )}
             </>
           )}
           <button
             type="submit"
+            value={decision === "approved" ? "attest" : decision}
+            aria-describedby={
+              decision === "approved" ? `review-attestation-${item.accountUserId}` : undefined
+            }
             disabled={
               busy ||
               !decision ||
-              (item.status === "pending" &&
-                decision === "approved" &&
-                (!confirmed || !reference || !expiry))
+              (item.status === "pending" && decision === "approved" && (!reference || !expiry))
             }
           >
             {busy
