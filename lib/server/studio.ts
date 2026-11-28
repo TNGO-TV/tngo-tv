@@ -20,17 +20,23 @@ export async function requireStudioOwner(
     return { actor: null, organizationId: null, response: auth.response };
   }
 
-  if (!ownerIdentityAllowed(auth.actor)) {
-    return { actor: null, organizationId: null, response: apiError("STUDIO_OWNER_REQUIRED", "This account does not have owner access.", 403) };
+  if (!ownerIdentityAllowed(auth.actor, "", request)) {
+    return {
+      actor: null,
+      organizationId: null,
+      response: apiError("STUDIO_OWNER_REQUIRED", "This account does not have owner access.", 403),
+    };
   }
   const membership = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT organization_id AS organizationId
       FROM organization_memberships
       WHERE organization_id = 'org_tngo' AND user_email = ?
         AND status = 'active' AND role IN ('owner', 'platform_owner')
       LIMIT 1
-    `)
+    `,
+    )
     .bind(auth.actor)
     .first<{ organizationId: string }>();
 
