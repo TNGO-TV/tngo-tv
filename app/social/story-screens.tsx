@@ -1,4 +1,6 @@
 "use client";
+import { socialResponseError } from "./access-prompts";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { SocialProfile } from "../../lib/domain/social";
@@ -25,7 +27,7 @@ async function storyApi<T>(path: string, body: unknown = {}): Promise<T> {
     body: JSON.stringify(body),
   });
   const value = (await r.json()) as T & { error?: string };
-  if (!r.ok) throw new Error(value.error ?? "STORY_UNAVAILABLE");
+  if (!r.ok) throw socialResponseError(r, value.error, "STORY_UNAVAILABLE");
   return value;
 }
 function StoryVideo({
@@ -285,7 +287,7 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                           views: Array<{ id: string; name: string }>;
                           next?: { before: string; beforeId: string } | null;
                         };
-                      if (!r.ok) throw new Error(v.error);
+                      if (!r.ok) throw socialResponseError(r, v.error);
                       setViews(v.views);
                       setViewsNext(v.next ?? null);
                     } catch (e) {
@@ -324,7 +326,7 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                           next: { before: string; beforeId: string } | null;
                           error?: string;
                         };
-                      if (!r.ok) throw new Error(v.error);
+                      if (!r.ok) throw socialResponseError(r, v.error);
                       setViews((old) => [
                         ...(old ?? []),
                         ...v.views.filter(

@@ -1,4 +1,6 @@
 "use client";
+import { socialResponseError } from "./access-prompts";
+
 import type { SocialProfile } from "../../lib/domain/social";
 import { SocialFrame } from "./social-frames";
 import { bindLabels, type Kit } from "./frame-kit";
@@ -200,7 +202,7 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
         body: blob,
       });
       const value = (await response.json()) as { id: string; status: string; error?: string };
-      if (!response.ok) throw new Error(value.error ?? "STORY_UNAVAILABLE");
+      if (!response.ok) throw socialResponseError(response, value.error, "STORY_UNAVAILABLE");
       setDraft(value);
     } catch (e) {
       setError((e as Error).message);
@@ -220,7 +222,7 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
           body: "{}",
         }),
         value = (await r.json()) as { id: string; status: string; error?: string };
-      if (!r.ok) throw new Error(value.error);
+      if (!r.ok) throw socialResponseError(r, value.error);
       setDraft(value);
       if (value.status === "error") setError(value.error ?? "VIDEO_PROCESSING_FAILED");
     } catch (e) {
@@ -239,7 +241,7 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
           body: JSON.stringify({ caption, visibility }),
         }),
         value = (await r.json()) as { id: string; status: string; error?: string };
-      if (!r.ok) throw new Error(value.error);
+      if (!r.ok) throw socialResponseError(r, value.error);
       location.assign("/social/stories/" + draft.id);
     } catch (e) {
       setError((e as Error).message);

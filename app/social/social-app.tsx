@@ -1,4 +1,6 @@
 "use client";
+import { socialResponseError } from "./access-prompts";
+
 import { useAuth } from "@clerk/react";
 import { viewportWidth } from "../viewport";
 import Link from "next/link";
@@ -59,7 +61,7 @@ export async function socialApi(path: string, body?: unknown, signal?: AbortSign
     flare: SocialFlare;
     profile: SocialProfile;
   };
-  if (!response.ok) throw new Error(data.error ?? "SOCIAL_UNAVAILABLE");
+  if (!response.ok) throw socialResponseError(response, data.error, "SOCIAL_UNAVAILABLE");
   return data;
 }
 export function useSocialData(path: string | null) {
@@ -73,11 +75,10 @@ export function useSocialData(path: string | null) {
     fetch("/api/social/" + path, { signal: controller.signal, cache: "no-store" })
       .then(async (r) => {
         const value = (await r.json()) as Record<string, unknown>;
-        if (!r.ok) throw new Error(String(value.error));
-        if (active) {
-          setData(value);
-          setError("");
-        }
+        if (!active) return;
+        if (!r.ok) throw socialResponseError(r, value.error, "SOCIAL_UNAVAILABLE");
+        setData(value);
+        setError("");
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -672,7 +673,7 @@ function ProfileConnections({ id, mode }: { id: string; mode: string }) {
                   next: { name: string; id: string } | null;
                   error?: string;
                 };
-              if (!response.ok) throw new Error(result.error);
+              if (!response.ok) throw socialResponseError(response, result.error);
               setExtra((old) => [
                 ...old,
                 ...result.profiles.filter(
@@ -722,7 +723,7 @@ function ProfileFlares({ id, initial }: { id: string; initial: SocialFlare[] }) 
                   { cache: "no-store" },
                 ),
                 result = (await response.json()) as { items: SocialFlare[]; error?: string };
-              if (!response.ok) throw new Error(result.error);
+              if (!response.ok) throw socialResponseError(response, result.error);
               setExtra((old) => [
                 ...old,
                 ...result.items.filter(
@@ -888,7 +889,7 @@ function Feed({ mode = "discover", bunker = false }: { mode?: string; bunker?: b
         { cache: "no-store" },
       );
       const result = (await response.json()) as { items: SocialFlare[]; error?: string };
-      if (!response.ok) throw new Error(result.error);
+      if (!response.ok) throw socialResponseError(response, result.error);
       setExtra((old) => [
         ...old,
         ...result.items.filter((item) => !old.some((existing) => existing.id === item.id)),
