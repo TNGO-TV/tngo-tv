@@ -29,5 +29,5 @@ export async function nativeSocialCourses(viewer:string,target:string){
     const db=getD1(),native=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='courses'").first();if(!native)return null;
     const rows=await db.prepare(`SELECT c.id,c.slug,c.title,c.cover_key,c.price_minor,c.currency FROM courses c JOIN social_profiles p ON p.account_user_id=c.instructor_user_id
       WHERE p.id=? AND c.organization_id='org_tngo' AND c.status='published' ORDER BY c.title,c.id LIMIT 60`).bind(profile.id).all<{id:string;slug:string;title:string;cover_key:string|null;price_minor:number;currency:string}>();
-    return (rows.results??[]).filter(course=>course.title.trim()&&!/\b(test|demo|example|sample|fixture)\b/i.test(course.title)).map(course=>({id:course.id,slug:course.slug,title:course.title,coverUrl:course.cover_key?'/api/academy/covers/'+encodeURIComponent(course.slug):null,priceMinor:course.price_minor,currency:course.currency,accessModel:course.price_minor>0?'paid':'free'}));
+    return (rows.results??[]).map(course=>({id:course.id,slug:course.slug,title:course.title,coverUrl:course.cover_key?'/api/academy/covers/'+encodeURIComponent(course.slug):null,priceMinor:course.price_minor,currency:course.currency,accessModel:course.price_minor>0?'paid':'free'}));
 }
