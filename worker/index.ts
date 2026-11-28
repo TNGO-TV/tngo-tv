@@ -1,11 +1,4 @@
 import { inlineBrandStyles } from "./brand-first-paint";
-import { publishScheduledNews } from "../lib/server/news-schedule";
-import {
-  prepareNewsPhoto,
-  backfillNewsPhoto,
-  prepareLaunchDraftPhotos,
-} from "../lib/server/news-photo";
-import { collectH5pDrafts } from "../lib/server/academy-h5p-lifecycle";
 import { type PageMeasure, cachedPublicPage, isPublicPageRequest } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
@@ -15,17 +8,9 @@ declare const __TNGO_BRANDS_BUILD__: string;
 /** How long each data centre trusts the publication revision before asking the remote D1 primary again.
  * Without a remote primary (local runs) there is no round trip to save, so every request reads it. */
 const PUBLIC_REVISION_TTL_MS = 10_000;
-import { ownerBackup, type OwnerBackupEnv } from "./owner-backup";
-/** Cloudflare Worker entry point for the vinext-starter template. */
-import {
-  handleImageOptimization,
-  DEFAULT_DEVICE_SIZES,
-  DEFAULT_IMAGE_SIZES,
-} from "vinext/server/image-optimization";
-import handler from "vinext/server/app-router-entry";
-
-import { handleCustomerAuthentication } from "../lib/server/clerk-customer";
-import { syncNewsFromNotion, triggersNewsSync } from "../lib/server/news-sync";
+import type { OwnerBackupEnv } from "./owner-backup";
+import { handler, handleCustomerAuthentication, ownerBackup } from "./render-modules";
+import { triggersNewsSync } from "../lib/server/news-sync";
 import { isIndexableNewsPath } from "../lib/domain/news";
 
 import type { ClerkEnvironment } from "../lib/server/clerk-configuration";
@@ -65,8 +50,12 @@ interface ExecutionContext {
 // const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
 
 /** Imports approved TNGO News from Notion in the background, at most once per interval. */
-function syncNews(env: Env, minIntervalSeconds: number) {
-  if (!env.NOTION_TOKEN) return Promise.resolve();
+async function syncNews(env: Env, minIntervalSeconds: number) {
+  if (!env.NOTION_TOKEN) return;
+  const [
+    { syncNewsFromNotion },
+    { prepareNewsPhoto, backfillNewsPhoto, prepareLaunchDraftPhotos },
+  ] = await Promise.all([import("../lib/server/news-sync"), import("../lib/server/news-photo")]);
   return syncNewsFromNotion({
     db: env.DB,
     token: env.NOTION_TOKEN,
@@ -145,6 +134,8 @@ const worker = {
             if (backup) return backup;
 
             if (url.pathname === "/_vinext/image") {
+              const { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } =
+                await import("vinext/server/image-optimization");
               const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
               return handleImageOptimization(
                 renderRequest,
@@ -220,8 +211,16 @@ const worker = {
   /** Monday-morning cron (configured on the live Worker): import newly approved articles. */
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(syncNews(env, 10 * 60));
-    ctx.waitUntil(publishScheduledNews(env.DB));
-    ctx.waitUntil(collectH5pDrafts(env.DB, env.BUCKET));
+    ctx.waitUntil(
+      import("../lib/server/news-schedule").then(({ publishScheduledNews }) =>
+        publishScheduledNews(env.DB),
+      ),
+    );
+    ctx.waitUntil(
+      import("../lib/server/academy-h5p-lifecycle").then(({ collectH5pDrafts }) =>
+        collectH5pDrafts(env.DB, env.BUCKET),
+      ),
+    );
   },
 };
 
