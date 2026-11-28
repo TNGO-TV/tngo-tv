@@ -47,7 +47,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TNGO_BROADCAST_CAPTURE_OWNER_EMAIL`   | Bind capture to its owner                      | Broadcast capture             | Required              | Secret   |
 | `TNGO_BROADCAST_CAPTURE_TOKEN`         | Authenticate the capture worker                | Broadcast capture             | Required              | Secret   |
 | `TNGO_CLERK_ENABLED`                   | Enable configured Clerk identity               | Customer sign-in              | Required              | Plain    |
-| `TNGO_CLERK_OWNER_USER_ID`             | Bind the owner membership to its Clerk subject | Studio owner access           | Required              | Secret   |
+| `TNGO_CLERK_OWNER_USER_ID`             | List comma-separated Clerk user IDs for owners | Studio owner access           | Required              | Secret   |
 | `TNGO_GEO_CURRENCY_ENABLED`            | Select visitor currency by geography           | Commerce pricing              | Optional              | Plain    |
 | `TNGO_MEDIA_RECOVERY_TOKEN`            | Authenticate recovery jobs                     | Media recovery                | Required              | Secret   |
 | `TNGO_MEDIA_SOURCE_SIGNING_SECRET`     | Sign time-limited source URLs                  | Media ingestion and playback  | Required              | Secret   |
@@ -55,3 +55,5 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED` | Override the geographic pricing default        | Stripe adaptive pricing       | Optional              | Plain    |
 | `YOUTUBE_OAUTH_CLIENT_ID`              | Identify the OAuth client                      | YouTube connection            | Required              | Plain    |
 | `YOUTUBE_OAUTH_CLIENT_SECRET`          | Exchange OAuth authorization codes             | YouTube connection            | Required              | Secret   |
+
+Each Clerk user ID in `TNGO_CLERK_OWNER_USER_ID` also needs an active owner membership in `org_tngo`.
