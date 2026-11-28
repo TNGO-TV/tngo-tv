@@ -2,7 +2,7 @@
   {
     "route": "/course-studio",
     "state": null,
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
@@ -33,7 +33,7 @@
   {
     "route": "/course-studio",
     "state": "studio.slides",
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
@@ -64,7 +64,7 @@
   {
     "route": "/course-studio",
     "state": "studio.quiz",
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
@@ -95,7 +95,7 @@
   {
     "route": "/course-studio",
     "state": "studio.interactiveVideo",
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
@@ -126,7 +126,7 @@
   {
     "route": "/course-studio",
     "state": "studio.imageUpload",
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
@@ -157,7 +157,7 @@
   {
     "route": "/course-studio",
     "state": "studio.saveConflict",
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
@@ -188,7 +188,7 @@
   {
     "route": "/course-studio",
     "state": "studio.ownershipRevoked",
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
@@ -219,7 +219,7 @@
   {
     "route": "/course-studio",
     "state": "studio.sessionClosed",
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
@@ -250,7 +250,7 @@
   {
     "route": "/course-studio/bookings",
     "state": null,
-    "source": "8de273eb6ec6325de77be09eacd7d0dd4856435b",
+    "source": "3ed45f312996a2505b402ba065463d55c114736f",
     "frames": [
       {
         "width": 390,
