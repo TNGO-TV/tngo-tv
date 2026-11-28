@@ -50,7 +50,8 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const db = getD1();
     const record = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT upload.id AS uploadId, upload.asset_id AS assetId,
                upload.target_media_id AS mediaId,
                direct.provider_asset_id AS providerAssetId,
@@ -107,7 +108,8 @@ export async function POST(request: Request, context: RouteContext) {
           AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error')
           AND job.status IN ('processing', 'ready', 'provider_error', 'failed')
         LIMIT 1
-      `)
+      `,
+      )
       .bind(uploadId, auth.channel.id)
       .first<DirectRecord>();
     if (!record || !validStreamUid(record.providerAssetId)) {

@@ -3,7 +3,13 @@ import { apiError, requestId } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
 type RouteContext = { params: Promise<{ mediaId: string }> };
-type ReleaseRequest = { action?: string; expectedVersion?: number; expectedRightsDeclarationVersion?: number; expectedUploadId?: string; expectedAssetId?: string };
+type ReleaseRequest = {
+  action?: string;
+  expectedVersion?: number;
+  expectedRightsDeclarationVersion?: number;
+  expectedUploadId?: string;
+  expectedAssetId?: string;
+};
 
 type ReleaseRecord = {
   mediaId: string;
@@ -49,18 +55,36 @@ export async function POST(request: Request, context: RouteContext) {
     return apiError("INVALID_RELEASE_ACTION", "Choose a supported release action.");
   }
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
-    return apiError("RELEASE_VERSION_REQUIRED", "Refresh this film before changing its public release state.");
+    return apiError(
+      "RELEASE_VERSION_REQUIRED",
+      "Refresh this film before changing its public release state.",
+    );
   }
-  const exactApproval = payload.expectedRightsDeclarationVersion !== undefined || payload.expectedUploadId !== undefined || payload.expectedAssetId !== undefined;
-  if (exactApproval && (!Number.isSafeInteger(payload.expectedRightsDeclarationVersion) || Number(payload.expectedRightsDeclarationVersion) < 1
-    || typeof payload.expectedUploadId !== "string" || !payload.expectedUploadId || payload.expectedUploadId.length > 200
-    || typeof payload.expectedAssetId !== "string" || !payload.expectedAssetId || payload.expectedAssetId.length > 200)) {
-    return apiError("EXACT_RELEASE_SNAPSHOT_REQUIRED", "Supply the complete reviewed film and rights versions.");
+  const exactApproval =
+    payload.expectedRightsDeclarationVersion !== undefined ||
+    payload.expectedUploadId !== undefined ||
+    payload.expectedAssetId !== undefined;
+  if (
+    exactApproval &&
+    (!Number.isSafeInteger(payload.expectedRightsDeclarationVersion) ||
+      Number(payload.expectedRightsDeclarationVersion) < 1 ||
+      typeof payload.expectedUploadId !== "string" ||
+      !payload.expectedUploadId ||
+      payload.expectedUploadId.length > 200 ||
+      typeof payload.expectedAssetId !== "string" ||
+      !payload.expectedAssetId ||
+      payload.expectedAssetId.length > 200)
+  ) {
+    return apiError(
+      "EXACT_RELEASE_SNAPSHOT_REQUIRED",
+      "Supply the complete reviewed film and rights versions.",
+    );
   }
 
   const db = getD1();
   const record = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT ocm.id AS mediaId, ocm.inclusion_status AS inclusionStatus,
              mu.id AS uploadId, ma.id AS assetId,
              COALESCE((SELECT MAX(rights.declaration_version) FROM media_rights_declarations rights
@@ -109,19 +133,37 @@ export async function POST(request: Request, context: RouteContext) {
        AND direct.provider_asset_id = ma.provider_asset_id
       WHERE ocm.id = ? AND ocm.organization_id = ? AND ocm.media_kind = 'video'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(mediaId, auth.organizationId)
     .first<ReleaseRecord>();
-  if (!record) return apiError("OFFICIAL_MEDIA_NOT_FOUND", "The canonical official film was not found.", 404);
+  if (!record)
+    return apiError("OFFICIAL_MEDIA_NOT_FOUND", "The canonical official film was not found.", 404);
   if (record.releaseVersion !== expectedVersion) {
-    return apiError("RELEASE_VERSION_CONFLICT", "This film changed. Refresh before trying again.", 409);
+    return apiError(
+      "RELEASE_VERSION_CONFLICT",
+      "This film changed. Refresh before trying again.",
+      409,
+    );
   }
-  if (exactApproval && (record.uploadId !== payload.expectedUploadId || record.assetId !== payload.expectedAssetId
-    || Number(record.rightsDeclarationVersion) !== payload.expectedRightsDeclarationVersion)) {
-    return apiError("RELEASE_SNAPSHOT_CHANGED", "The reviewed master or rights declaration changed. Refresh before public release.", 409);
+  if (
+    exactApproval &&
+    (record.uploadId !== payload.expectedUploadId ||
+      record.assetId !== payload.expectedAssetId ||
+      Number(record.rightsDeclarationVersion) !== payload.expectedRightsDeclarationVersion)
+  ) {
+    return apiError(
+      "RELEASE_SNAPSHOT_CHANGED",
+      "The reviewed master or rights declaration changed. Refresh before public release.",
+      409,
+    );
   }
   if (record.automaticPublish || record.automaticSyndication) {
-    return apiError("AUTOMATIC_RELEASE_FORBIDDEN", "Automatic publishing and syndication must remain disabled.", 409);
+    return apiError(
+      "AUTOMATIC_RELEASE_FORBIDDEN",
+      "Automatic publishing and syndication must remain disabled.",
+      409,
+    );
   }
 
   if (action === "approve_public") {
@@ -170,7 +212,8 @@ export async function POST(request: Request, context: RouteContext) {
   const nextReleaseStatus = action === "approve_public" ? "public_preview" : "draft_only";
   const changes = await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         UPDATE official_channel_media
         SET inclusion_status = ?, release_status = ?,
             public_approved_at = ?, public_approved_by = ?,
@@ -234,7 +277,8 @@ export async function POST(request: Request, context: RouteContext) {
                 )
             )
           )
-      `)
+      `,
+      )
       .bind(
         nextInclusionStatus,
         nextReleaseStatus,
@@ -246,12 +290,16 @@ export async function POST(request: Request, context: RouteContext) {
         expectedVersion,
         action,
         record.uploadVersion,
-        payload.expectedUploadId ?? null, payload.expectedUploadId ?? null,
-        payload.expectedAssetId ?? null, payload.expectedAssetId ?? null,
-        payload.expectedRightsDeclarationVersion ?? null, payload.expectedRightsDeclarationVersion ?? null,
+        payload.expectedUploadId ?? null,
+        payload.expectedUploadId ?? null,
+        payload.expectedAssetId ?? null,
+        payload.expectedAssetId ?? null,
+        payload.expectedRightsDeclarationVersion ?? null,
+        payload.expectedRightsDeclarationVersion ?? null,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         UPDATE media_processing_jobs
         SET status = 'awaiting_provider', updated_at = ?
         WHERE ? = 'approve_public'
@@ -262,7 +310,8 @@ export async function POST(request: Request, context: RouteContext) {
             WHERE id = ? AND organization_id = ?
               AND release_version = ? AND updated_at = ?
           )
-      `)
+      `,
+      )
       .bind(
         now,
         action,
@@ -273,7 +322,8 @@ export async function POST(request: Request, context: RouteContext) {
         now,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
@@ -283,12 +333,15 @@ export async function POST(request: Request, context: RouteContext) {
           WHERE id = ? AND organization_id = ?
             AND release_version = ? AND updated_at = ?
         )
-      `)
+      `,
+      )
       .bind(
         `audit_${crypto.randomUUID()}`,
         auth.organizationId,
         auth.actor,
-        action === "approve_public" ? "official_media.public_approved" : "official_media.public_revoked",
+        action === "approve_public"
+          ? "official_media.public_approved"
+          : "official_media.public_revoked",
         mediaId,
         requestId(request),
         JSON.stringify({
@@ -305,7 +358,11 @@ export async function POST(request: Request, context: RouteContext) {
       ),
   ]);
   if (Number(changes[0]?.meta.changes ?? 0) !== 1) {
-    return apiError("RELEASE_VERSION_CONFLICT", "This film changed. Refresh before trying again.", 409);
+    return apiError(
+      "RELEASE_VERSION_CONFLICT",
+      "This film changed. Refresh before trying again.",
+      409,
+    );
   }
 
   return Response.json(

@@ -1,7 +1,10 @@
 import { requireOriginalReceipt } from "../../../../../../lib/server/media-originals";
 import { submitOriginalToStream } from "../../../../../../lib/server/video-provider-adapters";
 import { getD1 } from "../../../../../../db";
-import { videoUploadProblem, uploadStandardProblem } from "../../../../../../lib/domain/upload-standard";
+import {
+  videoUploadProblem,
+  uploadStandardProblem,
+} from "../../../../../../lib/domain/upload-standard";
 import {
   MEDIA_UPLOAD_MAX_BYTES,
   MEDIA_UPLOAD_MAX_PARTS,
@@ -18,7 +21,8 @@ import {
   requireBrandChannel,
 } from "../../../../../../lib/server/brand-studio";
 import {
-  assertStreamProviderConfigured, STREAM_ALLOWED_ORIGINS,
+  assertStreamProviderConfigured,
+  STREAM_ALLOWED_ORIGINS,
 } from "../../../../../../lib/server/cloudflare-stream";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
@@ -95,7 +99,8 @@ async function findExisting(
   idempotencyKey: string,
 ) {
   return db
-    .prepare(`
+    .prepare(
+      `
       SELECT mu.id, mu.asset_id AS assetId, mu.target_media_id AS mediaId,
              mu.title, mu.filename, mu.byte_size AS byteSize,
              mu.client_fingerprint_sha256 AS clientFingerprintSha256,
@@ -109,7 +114,8 @@ async function findExisting(
       WHERE mu.organization_id = 'org_tngo' AND mu.initiated_by = ?
         AND mu.channel_id = ? AND mu.idempotency_key = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(actor, channelId, idempotencyKey)
     .first<ExistingDirectUpload>();
 }
@@ -123,7 +129,8 @@ async function findRecoverable(
   byteSize: number,
 ) {
   return db
-    .prepare(`
+    .prepare(
+      `
       SELECT mu.id, mu.asset_id AS assetId, mu.target_media_id AS mediaId,
              mu.title, mu.filename, mu.byte_size AS byteSize,
              mu.client_fingerprint_sha256 AS clientFingerprintSha256,
@@ -141,7 +148,8 @@ async function findRecoverable(
         AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready')
       ORDER BY direct.created_at DESC
       LIMIT 1
-    `)
+    `,
+    )
     .bind(actor, channelId, clientFingerprintSha256, filename, byteSize, new Date().toISOString())
     .first<ExistingDirectUpload>();
 }
@@ -152,7 +160,8 @@ export async function GET(request: Request, context: RouteContext) {
   if (auth.response) return auth.response;
   const channelWide = auth.channel.role === "owner" || auth.channel.role === "brand_admin";
   const result = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT upload.id, upload.title, upload.filename,
              upload.byte_size AS byteSize, upload.initiated_by AS initiatedBy,
              direct.status, direct.created_at AS createdAt,
@@ -179,13 +188,9 @@ export async function GET(request: Request, context: RouteContext) {
         AND (? = 1 OR upload.initiated_by = ?)
       ORDER BY direct.created_at DESC
       LIMIT 50
-    `)
-    .bind(
-      auth.channel.id,
-      new Date().toISOString(),
-      channelWide ? 1 : 0,
-      auth.principal.actor,
+    `,
     )
+    .bind(auth.channel.id, new Date().toISOString(), channelWide ? 1 : 0, auth.principal.actor)
     .all<{
       id: string;
       title: string;
@@ -242,7 +247,8 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const channelRow = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT workspace.terms_version AS termsVersion,
                COALESCE((
                  SELECT disclosure_text
@@ -269,7 +275,8 @@ export async function POST(request: Request, context: RouteContext) {
          AND workspace.status = 'active'
         WHERE channel.organization_id = 'org_tngo' AND channel.id = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(auth.channel.id)
       .first<{
         termsVersion: string;
@@ -392,7 +399,8 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
     if (width !== null && height !== null) {
-      const measuredOrientation = width === height ? "square" : width > height ? "landscape" : "portrait";
+      const measuredOrientation =
+        width === height ? "square" : width > height ? "landscape" : "portrait";
       if (orientation !== measuredOrientation) {
         throw new BrandStudioInputError(
           "VIDEO_ORIENTATION_MISMATCH",
@@ -404,7 +412,12 @@ export async function POST(request: Request, context: RouteContext) {
       throw new BrandStudioInputError("INVALID_UPLOAD_FORMAT", "Choose Film or Story.");
     }
     const standardProblem = payload.format
-      ? uploadStandardProblem(payload.format as "film" | "story", width, height, measuredDurationSeconds)
+      ? uploadStandardProblem(
+          payload.format as "film" | "story",
+          width,
+          height,
+          measuredDurationSeconds,
+        )
       : videoUploadProblem(width, height, measuredDurationSeconds);
     if (standardProblem) {
       throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", standardProblem);
@@ -424,43 +437,59 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    const original = await requireOriginalReceipt(payload.originalId, {organizationId, kind:"channel", id:auth.channel.id, actor}, {filename, byteSize, fingerprint:clientFingerprintSha256});
+    const original = await requireOriginalReceipt(
+      payload.originalId,
+      { organizationId, kind: "channel", id: auth.channel.id, actor },
+      { filename, byteSize, fingerprint: clientFingerprintSha256 },
+    );
 
-    const initiationRequestSha256 = await sha256Hex(JSON.stringify({
-      originalId: original.original_id,
-      uploadTransport: "verified_original_copy",
-      channelId: auth.channel.id,
-      title,
-      synopsis,
-      contentCategory,
-      modelNames,
-      language,
-      rightsOwner,
-      rightsConfirmed,
-      musicRightsStatus,
-      publicReleaseConfirmed,
-      territory,
-      commercialDisclosure,
-      filename,
-      mimeType,
-      byteSize,
-      clientFingerprintSha256,
-      durationSeconds,
-      reservedDurationSeconds,
-      width,
-      height,
-      orientation,
-    }));
+    const initiationRequestSha256 = await sha256Hex(
+      JSON.stringify({
+        originalId: original.original_id,
+        uploadTransport: "verified_original_copy",
+        channelId: auth.channel.id,
+        title,
+        synopsis,
+        contentCategory,
+        modelNames,
+        language,
+        rightsOwner,
+        rightsConfirmed,
+        musicRightsStatus,
+        publicReleaseConfirmed,
+        territory,
+        commercialDisclosure,
+        filename,
+        mimeType,
+        byteSize,
+        clientFingerprintSha256,
+        durationSeconds,
+        reservedDurationSeconds,
+        width,
+        height,
+        orientation,
+      }),
+    );
 
     const retainedChannelId = auth.channel.id;
     async function retainedReplayMatches(assetId: string) {
-      const linked = await db.prepare("SELECT original_id FROM media_original_deliveries WHERE asset_id=? AND organization_id=? AND provider='cloudflare_stream'")
-        .bind(assetId,organizationId).first<{original_id:string}>();
+      const linked = await db
+        .prepare(
+          "SELECT original_id FROM media_original_deliveries WHERE asset_id=? AND organization_id=? AND provider='cloudflare_stream'",
+        )
+        .bind(assetId, organizationId)
+        .first<{ original_id: string }>();
       // Existing legacy TUS sessions remain resumable and are still listed as original-retention gaps.
       if (!linked) return true;
-      const saved = await requireOriginalReceipt(linked.original_id,{organizationId,kind:"channel",id:retainedChannelId,actor},
-        {filename,byteSize,fingerprint:clientFingerprintSha256});
-      return saved.checksum_algorithm===original.checksum_algorithm && saved.checksum===original.checksum;
+      const saved = await requireOriginalReceipt(
+        linked.original_id,
+        { organizationId, kind: "channel", id: retainedChannelId, actor },
+        { filename, byteSize, fingerprint: clientFingerprintSha256 },
+      );
+      return (
+        saved.checksum_algorithm === original.checksum_algorithm &&
+        saved.checksum === original.checksum
+      );
     }
 
     const existing = await findExisting(db, actor, auth.channel.id, idempotencyKey);
@@ -469,7 +498,7 @@ export async function POST(request: Request, context: RouteContext) {
         existing.clientFingerprintSha256 !== clientFingerprintSha256 ||
         existing.filename !== filename ||
         Number(existing.byteSize) !== byteSize ||
-        !await retainedReplayMatches(existing.assetId)
+        !(await retainedReplayMatches(existing.assetId))
       ) {
         throw new BrandStudioInputError(
           "IDEMPOTENCY_CONFLICT",
@@ -479,10 +508,8 @@ export async function POST(request: Request, context: RouteContext) {
       }
       if (
         existing.directStatus === "expired" ||
-        (
-          new Date(existing.expiresAt).getTime() <= Date.now() &&
-          !new Set(["processing", "ready"]).has(existing.directStatus)
-        )
+        (new Date(existing.expiresAt).getTime() <= Date.now() &&
+          !new Set(["processing", "ready"]).has(existing.directStatus))
       ) {
         throw new BrandStudioInputError(
           "DIRECT_UPLOAD_EXPIRED",
@@ -516,7 +543,7 @@ export async function POST(request: Request, context: RouteContext) {
       filename,
       byteSize,
     );
-    if (recoverable && await retainedReplayMatches(recoverable.assetId)) {
+    if (recoverable && (await retainedReplayMatches(recoverable.assetId))) {
       return Response.json(
         {
           upload: publicUpload(
@@ -533,7 +560,8 @@ export async function POST(request: Request, context: RouteContext) {
     const now = new Date();
     const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
     const quota = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT
           SUM(CASE WHEN initiated_by = ? AND status IN ('initiated', 'uploading', 'completing')
                          AND expires_at > ? THEN 1 ELSE 0 END) AS activeUser,
@@ -542,9 +570,14 @@ export async function POST(request: Request, context: RouteContext) {
           SUM(CASE WHEN created_at >= ? THEN byte_size ELSE 0 END) AS dailyBytes
         FROM media_uploads
         WHERE organization_id = 'org_tngo'
-      `)
+      `,
+      )
       .bind(actor, now.toISOString(), now.toISOString(), dayAgo)
-      .first<{ activeUser: number | null; activeOrganization: number | null; dailyBytes: number | null }>();
+      .first<{
+        activeUser: number | null;
+        activeOrganization: number | null;
+        dailyBytes: number | null;
+      }>();
     if (Number(quota?.activeUser ?? 0) >= 3 || Number(quota?.activeOrganization ?? 0) >= 10) {
       throw new BrandStudioInputError(
         "ACTIVE_UPLOAD_LIMIT_REACHED",
@@ -561,7 +594,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const uploadId = `upload_${crypto.randomUUID()}`;
-    let assetId = `asset_${await sha256Hex(JSON.stringify({organizationId,actor,channelId:auth.channel.id,idempotencyKey}))}`;
+    let assetId = `asset_${await sha256Hex(JSON.stringify({ organizationId, actor, channelId: auth.channel.id, idempotencyKey }))}`;
     const mediaId = `official_media_${crypto.randomUUID().replaceAll("-", "")}`;
 
     const directId = `stream_direct_${crypto.randomUUID()}`;
@@ -569,16 +602,29 @@ export async function POST(request: Request, context: RouteContext) {
     let provisioned;
     try {
       const accepted = await submitOriginalToStream({
-        originalId: original.original_id, scope: {organizationId, kind:"channel", id:auth.channel.id, actor},
-        assetId, filename, byteSize, fingerprint:clientFingerprintSha256, sourceOrigin:new URL(request.url).origin,
+        originalId: original.original_id,
+        scope: { organizationId, kind: "channel", id: auth.channel.id, actor },
+        assetId,
+        filename,
+        byteSize,
+        fingerprint: clientFingerprintSha256,
+        sourceOrigin: new URL(request.url).origin,
       });
       assetId = accepted.assetId;
-      provisioned = {uid:accepted.uid, expiresAt, uploadUrl:new URL(`/api/internal/original-source/${original.original_id}`,request.url).toString()};
+      provisioned = {
+        uid: accepted.uid,
+        expiresAt,
+        uploadUrl: new URL(
+          `/api/internal/original-source/${original.original_id}`,
+          request.url,
+        ).toString(),
+      };
     } catch (reason) {
       if (reason instanceof BrandStudioInputError) return brandStudioError(reason);
-      const code = reason instanceof Error && /^STREAM_[A-Z0-9_]{3,80}$/.test(reason.message)
-        ? reason.message
-        : "STREAM_DIRECT_REQUEST_FAILED";
+      const code =
+        reason instanceof Error && /^STREAM_[A-Z0-9_]{3,80}$/.test(reason.message)
+          ? reason.message
+          : "STREAM_DIRECT_REQUEST_FAILED";
       return apiError(
         code,
         "Cloudflare Stream could not open the private resumable transfer. Your original is retained; inspect the saved reservation before retrying.",
@@ -643,14 +689,16 @@ export async function POST(request: Request, context: RouteContext) {
     try {
       await db.batch([
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO media_assets
               (id, organization_id, kind, status, archive_provider, storage_key,
                video_provider, provider_asset_id, stream_access_policy,
                filename, mime_type, byte_size, duration_ms, created_by, created_at, updated_at)
             VALUES (?, 'org_tngo', 'stream_source', 'uploading', 'cloudflare_stream', ?,
                     'cloudflare_stream', ?, 'signed_required', ?, ?, ?, ?, ?, ?, ?)
-          `)
+          `,
+          )
           .bind(
             assetId,
             sourceKey,
@@ -664,7 +712,8 @@ export async function POST(request: Request, context: RouteContext) {
             timestamp,
           ),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO official_channel_media
               (id, organization_id, channel_id, source_provider, source_file_id,
                source_path, title, description, media_kind, mime_type, byte_size,
@@ -677,7 +726,8 @@ export async function POST(request: Request, context: RouteContext) {
                      FROM official_channel_media
                      WHERE organization_id = 'org_tngo' AND channel_id = ?),
                     ?, ?)
-          `)
+          `,
+          )
           .bind(
             mediaId,
             auth.channel.id,
@@ -697,14 +747,17 @@ export async function POST(request: Request, context: RouteContext) {
             timestamp,
           ),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO official_channel_media_playback
               (media_id, playback_status, preview_path, source_kind, version, created_at, updated_at)
             VALUES (?, 'stream_processing', NULL, 'cloudflare_stream', 1, ?, ?)
-          `)
+          `,
+          )
           .bind(mediaId, timestamp, timestamp),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO media_uploads
               (id, organization_id, channel_id, target_media_id, asset_id, initiated_by,
                intake_source, idempotency_key, initiation_request_sha256,
@@ -717,7 +770,8 @@ export async function POST(request: Request, context: RouteContext) {
             VALUES (?, 'org_tngo', ?, ?, ?, ?, 'tngo_portal', ?, ?, ?, ?, ?,
                     'official_channel_submission', ?, ?, ?, ?, ?, ?, ?, ?, ?,
                     ?, ?, ?, ?, ?, ?, 0, ?, ?, 'uploading', 'provider_managed', ?, 1, ?, ?)
-          `)
+          `,
+          )
           .bind(
             uploadId,
             auth.channel.id,
@@ -751,14 +805,16 @@ export async function POST(request: Request, context: RouteContext) {
             timestamp,
           ),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO stream_direct_uploads
               (id, organization_id, channel_id, upload_id, asset_id, media_id,
                provider, provider_asset_id, upload_url, upload_length,
                 reserved_duration_seconds, status, expires_at, version, created_at, updated_at)
             VALUES (?, 'org_tngo', ?, ?, ?, ?, 'cloudflare_stream', ?, ?, ?,
                     ?, 'processing', ?, 1, ?, ?)
-          `)
+          `,
+          )
           .bind(
             directId,
             auth.channel.id,
@@ -774,14 +830,16 @@ export async function POST(request: Request, context: RouteContext) {
             timestamp,
           ),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO media_processing_jobs
               (id, organization_id, asset_id, job_type, provider, status,
                input_storage_key, output_prefix, profile_json, attempts,
                requested_by, created_at, updated_at)
             VALUES (?, 'org_tngo', ?, 'adaptive_package', 'cloudflare_stream', 'processing',
                     ?, ?, ?, 1, ?, ?, ?)
-          `)
+          `,
+          )
           .bind(
             jobId,
             assetId,
@@ -806,12 +864,14 @@ export async function POST(request: Request, context: RouteContext) {
             timestamp,
           ),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO media_rights_declarations
               (id, organization_id, upload_id, declaration_version, terms_version,
                declarant_email, declaration_json, declaration_sha256, created_at)
             VALUES (?, 'org_tngo', ?, 1, ?, ?, ?, ?, ?)
-          `)
+          `,
+          )
           .bind(
             `rights_${crypto.randomUUID()}`,
             uploadId,
@@ -822,13 +882,15 @@ export async function POST(request: Request, context: RouteContext) {
             timestamp,
           ),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO media_asset_events
               (id, organization_id, asset_id, upload_id, from_status, to_status,
                actor_email, reason_code, payload_json, created_at)
             VALUES (?, 'org_tngo', ?, ?, NULL, 'uploading', ?,
                     'stream_tus_provisioned', ?, ?)
-          `)
+          `,
+          )
           .bind(
             `asset_event_${crypto.randomUUID()}`,
             assetId,
@@ -846,13 +908,15 @@ export async function POST(request: Request, context: RouteContext) {
             timestamp,
           ),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO audit_events
               (id, organization_id, actor_email, action, entity_type, entity_id,
                request_id, payload_json, created_at)
             VALUES (?, 'org_tngo', ?, 'media.stream_direct.provisioned',
                     'media_upload', ?, ?, ?, ?)
-          `)
+          `,
+          )
           .bind(
             `audit_${crypto.randomUUID()}`,
             actor,
@@ -877,10 +941,7 @@ export async function POST(request: Request, context: RouteContext) {
       if (raced?.initiationRequestSha256 === initiationRequestSha256) {
         return Response.json(
           {
-            upload: publicUpload(
-              raced,
-              raced.initiationRequestSha256 !== initiationRequestSha256,
-            ),
+            upload: publicUpload(raced, raced.initiationRequestSha256 !== initiationRequestSha256),
             replayed: true,
           },
           { headers: { "cache-control": "private, no-store" } },

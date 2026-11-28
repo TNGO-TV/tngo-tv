@@ -6,16 +6,9 @@ import {
 } from "./channel-secret-envelope";
 
 type SecretSubjectType =
-  | "distribution_connection"
-  | "distribution_destination"
-  | "oauth_state"
-  | "live_event";
+  "distribution_connection" | "distribution_destination" | "oauth_state" | "live_event";
 
-type SecretPurpose =
-  | "oauth_token_bundle"
-  | "pkce_verifier"
-  | "rtmp_stream_key"
-  | "live_ingest_key";
+type SecretPurpose = "oauth_token_bundle" | "pkce_verifier" | "rtmp_stream_key" | "live_ingest_key";
 
 type StoreSecretInput = {
   actor: string;
@@ -31,12 +24,14 @@ type StoreSecretInput = {
 export async function prepareChannelSecret(input: StoreSecretInput) {
   const db = getD1();
   const latest = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT COALESCE(MAX(secret_version), 0) AS latestVersion
       FROM channel_secret_versions
       WHERE organization_id = 'org_tngo' AND channel_id = ?
         AND subject_type = ? AND subject_id = ? AND purpose = ?
-    `)
+    `,
+    )
     .bind(input.channelId, input.subjectType, input.subjectId, input.purpose)
     .first<{ latestVersion: number }>();
   const secretVersion = Number(latest?.latestVersion ?? 0) + 1;
@@ -74,14 +69,16 @@ export function channelSecretInsertStatement(
   secret: Awaited<ReturnType<typeof prepareChannelSecret>>,
 ) {
   return db
-    .prepare(`
+    .prepare(
+      `
       INSERT INTO channel_secret_versions
         (id, organization_id, channel_id, subject_type, subject_id, purpose,
          secret_version, algorithm, kdf, key_version, kdf_salt, iv,
          aad_sha256, ciphertext, expires_at, created_by, created_at)
       VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, 'AES-256-GCM', 'HKDF-SHA-256',
               1, ?, ?, ?, ?, ?, ?, ?)
-    `)
+    `,
+    )
     .bind(
       secret.id,
       secret.channelId,
@@ -114,7 +111,8 @@ export async function readChannelSecret<T extends Record<string, unknown>>(input
   expectedPurpose: SecretPurpose;
 }): Promise<T> {
   const row = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT subject_type AS subjectType, subject_id AS subjectId, purpose,
              secret_version AS secretVersion, algorithm, kdf,
              key_version AS keyVersion, kdf_salt AS salt, iv,
@@ -123,7 +121,8 @@ export async function readChannelSecret<T extends Record<string, unknown>>(input
       WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
         AND destroyed_at IS NULL AND ciphertext IS NOT NULL
       LIMIT 1
-    `)
+    `,
+    )
     .bind(input.secretId, input.channelId)
     .first<{
       subjectType: SecretSubjectType;

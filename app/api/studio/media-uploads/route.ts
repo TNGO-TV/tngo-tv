@@ -47,7 +47,8 @@ export async function GET(request: Request) {
 
   const db = getD1();
   const uploads = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT mu.id, mu.manufacturer_name AS manufacturerName, mu.title,
              mu.channel_id AS channelId, mu.target_media_id AS targetMediaId,
              mu.intake_source AS intakeSource, mu.asset_id AS assetId,
@@ -95,12 +96,14 @@ export async function GET(request: Request) {
       WHERE mu.organization_id = ?
       ORDER BY mu.created_at DESC
       LIMIT 50
-    `)
+    `,
+    )
     .bind(auth.organizationId)
     .all();
 
   const candidates = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT ocm.id, ocm.channel_id AS channelId, ocm.title, ocm.collection,
              ocm.mime_type AS mimeType, ocm.byte_size AS byteSize,
              ocm.archive_asset_id AS archiveAssetId,
@@ -122,7 +125,8 @@ export async function GET(request: Request) {
         )
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       ORDER BY c.name ASC, ocm.sort_order ASC, ocm.title ASC
-    `)
+    `,
+    )
     .bind(auth.organizationId)
     .all();
 
@@ -161,7 +165,8 @@ export async function POST(request: Request) {
     );
   }
   const databaseChannel = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT channel.id, channel.name, channel.channel_type AS channelType,
              workspace.terms_version AS termsVersion,
              COALESCE((
@@ -189,7 +194,8 @@ export async function POST(request: Request) {
        AND workspace.status = 'active'
       WHERE channel.organization_id = ? AND channel.id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(auth.principal.organizationId, requestedChannelId)
     .first<{
       id: string;
@@ -206,17 +212,9 @@ export async function POST(request: Request) {
       409,
     );
   }
-  const channelAccess = brandChannelAccessById(
-    auth.principal,
-    databaseChannel.id,
-    "brand_editor",
-  );
+  const channelAccess = brandChannelAccessById(auth.principal, databaseChannel.id, "brand_editor");
   if (!channelAccess) {
-    return apiError(
-      "CHANNEL_FORBIDDEN",
-      "This channel is outside your upload scope.",
-      403,
-    );
+    return apiError("CHANNEL_FORBIDDEN", "This channel is outside your upload scope.", 403);
   }
   const manufacturerName = databaseChannel.name;
   const termsVersion = databaseChannel.termsVersion;
@@ -230,8 +228,7 @@ export async function POST(request: Request) {
   const rightsOwner = payload.rightsOwner?.trim() ?? "";
   const territory = payload.territory?.trim().toLowerCase() || "worldwide";
   const itemDisclosure =
-    payload.commercialDisclosure?.trim() ||
-    databaseChannel.officialChannelDisclosure;
+    payload.commercialDisclosure?.trim() || databaseChannel.officialChannelDisclosure;
   const commercialDisclosure = [itemDisclosure, databaseChannel.relationshipDisclosure]
     .filter(Boolean)
     .join(" ");
@@ -243,8 +240,7 @@ export async function POST(request: Request) {
   const modelNames = parseModelNames(payload.modelNames);
   const canDeclareRights = channelAccess.role === "owner" || channelAccess.role === "brand_admin";
   const rightsConfirmed = canDeclareRights && Boolean(payload.rightsConfirmed);
-  const publicReleaseConfirmed =
-    canDeclareRights && Boolean(payload.publicReleaseConfirmed);
+  const publicReleaseConfirmed = canDeclareRights && Boolean(payload.publicReleaseConfirmed);
 
   if (!new Set(["create", "existing"]).has(canonicalMode)) {
     return apiError("CANONICAL_MODE_INVALID", "Choose a supported canonical record mode.");
@@ -296,7 +292,10 @@ export async function POST(request: Request) {
     );
   }
   if (!isAcceptedVideo(filename, mimeType)) {
-    return apiError("UNSUPPORTED_VIDEO", "Use an original MP4, MOV, M4V, WebM or MKV video master.");
+    return apiError(
+      "UNSUPPORTED_VIDEO",
+      "Use an original MP4, MOV, M4V, WebM or MKV video master.",
+    );
   }
   if (!/^[a-f0-9]{64}$/.test(clientFingerprintSha256)) {
     return apiError(
@@ -335,7 +334,8 @@ export async function POST(request: Request) {
     }),
   );
   const existing = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, target_media_id AS targetMediaId, intake_source AS intakeSource,
              manufacturer_name AS manufacturerName, title, filename, mime_type AS mimeType,
              byte_size AS byteSize, uploaded_bytes AS uploadedBytes,
@@ -349,7 +349,8 @@ export async function POST(request: Request) {
       FROM media_uploads
       WHERE organization_id = ? AND initiated_by = ? AND idempotency_key = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(organizationId, actor, idempotencyKey)
     .first<Record<string, unknown>>();
   if (existing) {
@@ -370,7 +371,8 @@ export async function POST(request: Request) {
   let canonicalMediaId = targetMediaId;
   if (canonicalMode === "existing") {
     const targetMedia = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT id, mime_type AS mimeType, byte_size AS byteSize,
                archive_asset_id AS archiveAssetId
         FROM official_channel_media
@@ -383,7 +385,8 @@ export async function POST(request: Request) {
           )
           AND automatic_publish = 0 AND automatic_syndication = 0
         LIMIT 1
-      `)
+      `,
+      )
       .bind(targetMediaId, organizationId, databaseChannel.id)
       .first<{
         id: string;
@@ -425,7 +428,8 @@ export async function POST(request: Request) {
   const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const quota = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT
         SUM(CASE WHEN initiated_by = ? AND status IN ('initiated', 'uploading', 'completing')
                        AND expires_at > ? THEN 1 ELSE 0 END) AS activeUser,
@@ -434,9 +438,14 @@ export async function POST(request: Request) {
         SUM(CASE WHEN created_at >= ? THEN byte_size ELSE 0 END) AS dailyBytes
       FROM media_uploads
       WHERE organization_id = ?
-    `)
+    `,
+    )
     .bind(actor, now.toISOString(), now.toISOString(), dayAgo, organizationId)
-    .first<{ activeUser: number | null; activeOrganization: number | null; dailyBytes: number | null }>();
+    .first<{
+      activeUser: number | null;
+      activeOrganization: number | null;
+      dailyBytes: number | null;
+    }>();
   if (Number(quota?.activeUser ?? 0) >= 3 || Number(quota?.activeOrganization ?? 0) >= 10) {
     return apiError(
       "ACTIVE_UPLOAD_LIMIT_REACHED",
@@ -445,7 +454,11 @@ export async function POST(request: Request) {
     );
   }
   if (Number(quota?.dailyBytes ?? 0) + byteSize > 100 * 1024 * 1024 * 1024) {
-    return apiError("DAILY_UPLOAD_LIMIT_REACHED", "The 24-hour organization upload limit is reached.", 429);
+    return apiError(
+      "DAILY_UPLOAD_LIMIT_REACHED",
+      "The 24-hour organization upload limit is reached.",
+      429,
+    );
   }
   const bucket = getMediaBucket();
   const multipart = await bucket.createMultipartUpload(storageKey, {
@@ -504,12 +517,14 @@ export async function POST(request: Request) {
   try {
     await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_assets
             (id, organization_id, kind, status, archive_provider, storage_key,
              filename, mime_type, byte_size, created_by, created_at, updated_at)
           VALUES (?, ?, 'video_master', 'uploading', 'r2_owned', ?, ?, ?, ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           assetId,
           organizationId,
@@ -522,7 +537,8 @@ export async function POST(request: Request) {
           now.toISOString(),
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO official_channel_media
             (id, organization_id, channel_id, source_provider, source_file_id,
              source_path, title, description, media_kind, mime_type, byte_size,
@@ -535,7 +551,8 @@ export async function POST(request: Request) {
                    WHERE organization_id = ? AND channel_id = ?),
                  ?, ?
           WHERE ? = 'create'
-        `)
+        `,
+        )
         .bind(
           canonicalMediaId,
           organizationId,
@@ -553,15 +570,18 @@ export async function POST(request: Request) {
           canonicalMode,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO official_channel_media_playback
             (media_id, playback_status, preview_path, source_kind, version, created_at, updated_at)
           SELECT ?, 'awaiting_private_archive', NULL, 'none', 1, ?, ?
           WHERE ? = 'create'
-        `)
+        `,
+        )
         .bind(canonicalMediaId, now.toISOString(), now.toISOString(), canonicalMode),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_uploads
             (id, organization_id, channel_id, target_media_id, asset_id, initiated_by,
              intake_source, idempotency_key,
@@ -575,7 +595,8 @@ export async function POST(request: Request) {
              status, expires_at, version, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, 'tngo_portal', ?, ?, ?, ?, ?, 'official_channel_submission', ?, ?, ?, ?, ?, ?, ?, ?, ?,
                   ?, ?, ?, ?, ?, ?, 0, ?, ?, 'initiated', ?, 1, ?, ?)
-        `)
+        `,
+        )
         .bind(
           uploadId,
           organizationId,
@@ -610,12 +631,14 @@ export async function POST(request: Request) {
           now.toISOString(),
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_rights_declarations
             (id, organization_id, upload_id, declaration_version, terms_version,
              declarant_email, declaration_json, declaration_sha256, created_at)
           VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           `rights_${crypto.randomUUID()}`,
           organizationId,
@@ -627,12 +650,14 @@ export async function POST(request: Request) {
           now.toISOString(),
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_asset_events
             (id, organization_id, asset_id, upload_id, from_status, to_status,
              actor_email, reason_code, payload_json, created_at)
           VALUES (?, ?, ?, ?, NULL, 'uploading', ?, 'multipart_started', ?, ?)
-        `)
+        `,
+        )
         .bind(
           `asset_event_${crypto.randomUUID()}`,
           organizationId,
@@ -643,12 +668,14 @@ export async function POST(request: Request) {
           now.toISOString(),
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO audit_events
             (id, organization_id, actor_email, action, entity_type, entity_id,
              request_id, payload_json, created_at)
           VALUES (?, ?, ?, 'media.upload.started', 'media_upload', ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           `audit_${crypto.randomUUID()}`,
           organizationId,
@@ -669,14 +696,16 @@ export async function POST(request: Request) {
           now.toISOString(),
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO audit_events
             (id, organization_id, actor_email, action, entity_type, entity_id,
              request_id, payload_json, created_at)
           SELECT ?, ?, ?, 'official_media.private_portal_created',
                  'official_channel_media', ?, ?, ?, ?
           WHERE ? = 'create'
-        `)
+        `,
+        )
         .bind(
           `audit_${canonicalMediaId}_private_created`,
           organizationId,
@@ -697,7 +726,8 @@ export async function POST(request: Request) {
   } catch (reason) {
     await multipart.abort().catch(() => undefined);
     const winner = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT id, target_media_id AS targetMediaId, intake_source AS intakeSource,
                manufacturer_name AS manufacturerName, title, filename,
                mime_type AS mimeType, byte_size AS byteSize,
@@ -712,7 +742,8 @@ export async function POST(request: Request) {
         FROM media_uploads
         WHERE organization_id = ? AND initiated_by = ? AND idempotency_key = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(organizationId, actor, idempotencyKey)
       .first<Record<string, unknown>>();
     if (winner?.initiationRequestSha256 === initiationRequestSha256) {

@@ -10,9 +10,15 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
   const scope = [auth.principal.organizationId, auth.channel.id];
   const [profile, followers, media] = await Promise.all([
     getVerifiedBrandChannel(slug),
-    db.prepare("SELECT COUNT(*) AS count FROM brand_channel_follows WHERE organization_id = ? AND channel_id = ?")
-      .bind(...scope).first<{ count: number }>(),
-    db.prepare(`SELECT id, title, status FROM (SELECT m.id, COALESCE(NULLIF(m.studio_title, ''), m.title) AS title,
+    db
+      .prepare(
+        "SELECT COUNT(*) AS count FROM brand_channel_follows WHERE organization_id = ? AND channel_id = ?",
+      )
+      .bind(...scope)
+      .first<{ count: number }>(),
+    db
+      .prepare(
+        `SELECT id, title, status FROM (SELECT m.id, COALESCE(NULLIF(m.studio_title, ''), m.title) AS title,
         COALESCE((SELECT r.status FROM studio_media_reviews r
           JOIN media_uploads u ON u.organization_id = r.organization_id AND u.channel_id = r.channel_id
             AND u.target_media_id = r.media_id AND u.asset_id = r.asset_id AND u.version = r.upload_version
@@ -25,10 +31,19 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
       UNION ALL
       SELECT f.id, f.body AS title, f.status, COALESCE(f.removed_at, f.created_at) AS updated
       FROM brand_flares f WHERE f.organization_id = ? AND f.channel_id = ?
-    ) ORDER BY updated DESC, id`).bind(...scope, ...scope).all(),
+    ) ORDER BY updated DESC, id`,
+      )
+      .bind(...scope, ...scope)
+      .all(),
   ]);
-  return Response.json({
-    name: auth.channel.name, path: profile?.channelPath ?? null, description: profile?.description ?? "",
-    followers: followers!.count, media: media.results,
-  }, { headers: { "cache-control": "private, no-store" } });
+  return Response.json(
+    {
+      name: auth.channel.name,
+      path: profile?.channelPath ?? null,
+      description: profile?.description ?? "",
+      followers: followers!.count,
+      media: media.results,
+    },
+    { headers: { "cache-control": "private, no-store" } },
+  );
 }

@@ -1,5 +1,13 @@
-import { brandStudioError, readBoundedJson, requireBrandChannel } from "../../../../../../../lib/server/brand-studio";
-import { creatorSubmissionResponse, mutateCreatorSubmission, type CreatorSubmissionInput } from "../../../../../../../lib/server/creator-submissions";
+import {
+  brandStudioError,
+  readBoundedJson,
+  requireBrandChannel,
+} from "../../../../../../../lib/server/brand-studio";
+import {
+  creatorSubmissionResponse,
+  mutateCreatorSubmission,
+  type CreatorSubmissionInput,
+} from "../../../../../../../lib/server/creator-submissions";
 
 type RouteContext = { params: Promise<{ slug: string; submissionId: string }> };
 export async function PATCH(request: Request, context: RouteContext) {
@@ -8,7 +16,12 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (auth.response) return auth.response;
   try {
     const payload = await readBoundedJson<CreatorSubmissionInput>(request, 80 * 1024);
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return creatorSubmissionResponse({ message: "A submission object is required." }, 400);
-    return creatorSubmissionResponse(await mutateCreatorSubmission(auth, request, submissionId, payload));
-  } catch (reason) { return brandStudioError(reason); }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload))
+      return creatorSubmissionResponse({ message: "A submission object is required." }, 400);
+    return creatorSubmissionResponse(
+      await mutateCreatorSubmission(auth, request, submissionId, payload),
+    );
+  } catch (reason) {
+    return brandStudioError(reason);
+  }
 }

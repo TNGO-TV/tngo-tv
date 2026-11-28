@@ -73,14 +73,16 @@ export async function POST(request: Request, context: RouteContext) {
     });
     await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_distribution_connections
             (id, organization_id, channel_id, provider, display_name, auth_mode,
              status, scopes_json, capabilities_json, created_by, updated_by,
              version, created_at, updated_at)
           VALUES (?, 'org_tngo', ?, 'youtube', 'YouTube channel', 'oauth',
                   'authorization_pending', ?, ?, ?, ?, 1, ?, ?)
-        `)
+        `,
+        )
         .bind(
           connectionId,
           auth.channel.id,
@@ -92,13 +94,15 @@ export async function POST(request: Request, context: RouteContext) {
           now,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_oauth_states
             (id, state_sha256, organization_id, channel_id, connection_id,
              provider, initiated_by, return_to, pkce_secret_ref, status,
              expires_at, created_at)
           VALUES (?, ?, 'org_tngo', ?, ?, 'youtube', ?, ?, NULL, 'pending', ?, ?)
-        `)
+        `,
+        )
         .bind(
           oauthStateId,
           stateSha256,
@@ -111,12 +115,14 @@ export async function POST(request: Request, context: RouteContext) {
         ),
       channelSecretInsertStatement(db, secret),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_oauth_states
           SET pkce_secret_ref = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND connection_id = ? AND status = 'pending' AND pkce_secret_ref IS NULL
-        `)
+        `,
+        )
         .bind(secret.id, oauthStateId, auth.channel.id, connectionId),
       audit,
     ]);

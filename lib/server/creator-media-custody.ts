@@ -1,7 +1,8 @@
 import { getD1 } from "../../db";
 import { creatorPublicationMedia } from "./creator-submissions";
 
-const digest = (field: string) => `(length(${field})=64 AND lower(${field}) NOT GLOB '*[^0-9a-f]*')`;
+const digest = (field: string) =>
+  `(length(${field})=64 AND lower(${field}) NOT GLOB '*[^0-9a-f]*')`;
 const retainedReceipt = `FROM media_original_deliveries delivery
  JOIN media_original_receipts receipt ON receipt.original_id=delivery.original_id AND receipt.organization_id=delivery.organization_id
  JOIN media_original_uploads original ON original.id=receipt.original_id AND original.organization_id=receipt.organization_id
@@ -39,8 +40,13 @@ const custodyFingerprint = `CASE WHEN EXISTS(SELECT 1 ${retainedReceipt}) THEN
 export const creatorPublicationFingerprintSql = `json_object('media',json(${creatorPublicationMedia.fingerprintSql}),
  'retainedOriginal',json(${custodyFingerprint}))`;
 export async function getCreatorPublicationCustody(channelId: string, mediaId: string) {
- const row = await getD1().prepare(`SELECT ${creatorPublicationFingerprintSql} AS fingerprint
+  const row = await getD1()
+    .prepare(
+      `SELECT ${creatorPublicationFingerprintSql} AS fingerprint
  ${creatorPublicationMedia.joins} WHERE media.organization_id='org_tngo' AND media.channel_id=? AND media.id=?
- AND ${creatorRetainedOriginalSql} LIMIT 1`).bind(channelId,mediaId).first<{fingerprint:string}>();
- return row?.fingerprint ?? null;
+ AND ${creatorRetainedOriginalSql} LIMIT 1`,
+    )
+    .bind(channelId, mediaId)
+    .first<{ fingerprint: string }>();
+  return row?.fingerprint ?? null;
 }

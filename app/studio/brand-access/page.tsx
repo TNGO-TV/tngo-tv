@@ -35,13 +35,28 @@ type ChannelStudioType = "manufacturer" | "creator" | "range" | "instructor" | "
 type AccessResponse = { channels: Channel[]; invitations: Invitation[]; memberships: Membership[] };
 
 const roleCopy: Record<BrandRole, { label: string; description: string }> = {
-  brand_admin: { label: "Channel administrator", description: "Public-link submissions, secure destination setup, planning and final confirmation." },
-  brand_editor: { label: "Channel editor", description: "Read the verified media library, submit public links and prepare exact distribution plans." },
-  brand_viewer: { label: "Channel viewer", description: "Read-only access to the private official-channel workspace." },
+  brand_admin: {
+    label: "Channel administrator",
+    description:
+      "Public-link submissions, secure destination setup, planning and final confirmation.",
+  },
+  brand_editor: {
+    label: "Channel editor",
+    description:
+      "Read the verified media library, submit public links and prepare exact distribution plans.",
+  },
+  brand_viewer: {
+    label: "Channel viewer",
+    description: "Read-only access to the private official-channel workspace.",
+  },
 };
 
 export default function BrandAccessAdminPage() {
-  const [data, setData] = useState<AccessResponse>({ channels: [], invitations: [], memberships: [] });
+  const [data, setData] = useState<AccessResponse>({
+    channels: [],
+    invitations: [],
+    memberships: [],
+  });
   const [channelId, setChannelId] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<BrandRole>("brand_editor");
@@ -68,7 +83,11 @@ export default function BrandAccessAdminPage() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       void load()
-        .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Channel access could not be loaded."))
+        .catch((reason: unknown) =>
+          setError(
+            reason instanceof Error ? reason.message : "Channel access could not be loaded.",
+          ),
+        )
         .finally(() => setLoading(false));
     });
     return () => window.cancelAnimationFrame(frame);
@@ -104,15 +123,20 @@ export default function BrandAccessAdminPage() {
         message?: string;
         workspace?: { id: string; name: string; slug: string };
       };
-      if (!response.ok || !payload.workspace) throw new Error(payload.message ?? "The channel workspace could not be created.");
+      if (!response.ok || !payload.workspace)
+        throw new Error(payload.message ?? "The channel workspace could not be created.");
       setWorkspaceName("");
       setWorkspaceSlug("");
       setWorkspaceDescription("");
       await load();
       setChannelId(payload.workspace.id);
-      setNotice(`${payload.workspace.name} now has a private Channel Studio workspace. Verification and public release remain separate.`);
+      setNotice(
+        `${payload.workspace.name} now has a private Channel Studio workspace. Verification and public release remain separate.`,
+      );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The channel workspace could not be created.");
+      setError(
+        reason instanceof Error ? reason.message : "The channel workspace could not be created.",
+      );
     } finally {
       setWorking("");
     }
@@ -141,7 +165,9 @@ export default function BrandAccessAdminPage() {
         throw new Error(payload.message ?? "The invitation could not be created.");
       }
       setAcceptanceLink(new URL(payload.acceptancePath, window.location.origin).toString());
-      setNotice(`Invitation created for ${payload.invitation.invitedEmail} · ${payload.invitation.channelName}.`);
+      setNotice(
+        `Invitation created for ${payload.invitation.invitedEmail} · ${payload.invitation.channelName}.`,
+      );
       setEmail("");
       await load();
     } catch (reason) {
@@ -194,9 +220,13 @@ export default function BrandAccessAdminPage() {
           : `Permanently revoke ${membership.userEmail}'s access to ${membership.channelName}?`,
     );
     if (!confirmed) return;
-    const reason = action === "revoke"
-      ? window.prompt("Record a short revocation reason for the audit trail:", "Owner revoked access")
-      : "";
+    const reason =
+      action === "revoke"
+        ? window.prompt(
+            "Record a short revocation reason for the audit trail:",
+            "Owner revoked access",
+          )
+        : "";
     if (action === "revoke" && (!reason || reason.trim().length < 3)) return;
 
     setWorking(membership.id);
@@ -212,10 +242,14 @@ export default function BrandAccessAdminPage() {
       );
       const payload = (await response.json()) as { message?: string };
       if (!response.ok) throw new Error(payload.message ?? "The membership could not be changed.");
-      setNotice(`${membership.userEmail} was ${action === "suspend" ? "suspended" : action === "resume" ? "resumed" : "revoked"}.`);
+      setNotice(
+        `${membership.userEmail} was ${action === "suspend" ? "suspended" : action === "resume" ? "resumed" : "revoked"}.`,
+      );
       await load();
     } catch (reasonValue) {
-      setError(reasonValue instanceof Error ? reasonValue.message : "The membership could not be changed.");
+      setError(
+        reasonValue instanceof Error ? reasonValue.message : "The membership could not be changed.",
+      );
     } finally {
       setWorking("");
     }
@@ -225,103 +259,305 @@ export default function BrandAccessAdminPage() {
     <main className="brandAccessShell">
       <aside className="brandAccessRail">
         <Link className="brandAccessLogo" href="/" aria-label="TNGO TV home">
-          <img src="/branding/tngo-white.png" alt="TNGO" /><span>ACCESS</span>
+          <img src="/branding/tngo-white.png" alt="TNGO" />
+          <span>ACCESS</span>
         </Link>
         <nav aria-label="Operations Room navigation">
           <Link href="/studio">Control room</Link>
           <Link href="/studio/intake">Media intake</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link className="current" href="/studio/channel-access">Channel access</Link>
+          <Link className="current" href="/studio/channel-access">
+            Channel access
+          </Link>
         </nav>
         <div className="brandAccessBoundary">
           <b>OWNER CONTROLLED</b>
-          <span>Channel access never grants TNGO organization membership, Site ownership or newsroom access.</span>
+          <span>
+            Channel access never grants TNGO organization membership, Site ownership or newsroom
+            access.
+          </span>
         </div>
       </aside>
 
       <div className="brandAccessMain">
         <header className="brandAccessHeader">
-          <div><p>OPERATIONS ROOM · IDENTITY</p><h1>Channel access</h1></div>
+          <div>
+            <p>OPERATIONS ROOM · IDENTITY</p>
+            <h1>Channel access</h1>
+          </div>
           <Link href="/channel-studio">Preview Channel Studio ↗</Link>
         </header>
 
-        {error && <div className="brandAccessAlert error" role="alert">{error}</div>}
-        {notice && <div className="brandAccessAlert success" role="status">{notice}</div>}
+        {error && (
+          <div className="brandAccessAlert error" role="alert">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="brandAccessAlert success" role="status">
+            {notice}
+          </div>
+        )}
 
         <section className="brandAccessMetrics" aria-label="Channel-access status">
-          <article><span>Managed channels</span><strong>{data.channels.length || "—"}</strong></article>
-          <article><span>Active members</span><strong>{activeMembers}</strong></article>
-          <article><span>Pending invitations</span><strong>{pendingInvitations}</strong></article>
-          <article><span>Invitation lifetime</span><strong>≤ 7d</strong></article>
+          <article>
+            <span>Managed channels</span>
+            <strong>{data.channels.length || "—"}</strong>
+          </article>
+          <article>
+            <span>Active members</span>
+            <strong>{activeMembers}</strong>
+          </article>
+          <article>
+            <span>Pending invitations</span>
+            <strong>{pendingInvitations}</strong>
+          </article>
+          <article>
+            <span>Invitation lifetime</span>
+            <strong>≤ 7d</strong>
+          </article>
         </section>
 
         <form className="brandAccessPanel workspaceCreatePanel" onSubmit={createWorkspace}>
-          <div className="panelHeading"><div><p>STANDARD CHANNEL TEMPLATE</p><h2>Create a Channel Studio workspace</h2></div><span>Owner only</span></div>
-          <div className="workspaceCreateGrid">
-            <label>Channel name<input value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value)} minLength={2} maxLength={100} placeholder="Channel or creator name" required /></label>
-            <label>Channel type<select value={workspaceType} onChange={(event) => setWorkspaceType(event.target.value as ChannelStudioType)}><option value="manufacturer">Brand</option><option value="creator">Creator</option><option value="range">Range</option><option value="instructor">Instructor</option><option value="business">Business</option></select></label>
-            <label>URL slug <small>Optional — generated from the name</small><input value={workspaceSlug} onChange={(event) => setWorkspaceSlug(event.target.value)} maxLength={80} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="honest-outlaw" /></label>
-            <label className="workspaceDescription">Description <small>Optional · 600 characters</small><textarea value={workspaceDescription} onChange={(event) => setWorkspaceDescription(event.target.value)} maxLength={600} rows={2} placeholder="What viewers should expect from this channel" /></label>
+          <div className="panelHeading">
+            <div>
+              <p>STANDARD CHANNEL TEMPLATE</p>
+              <h2>Create a Channel Studio workspace</h2>
+            </div>
+            <span>Owner only</span>
           </div>
-          <div className="workspaceCreateFoot"><p>Creates the private standard template only. It does not verify, publish or invite anyone automatically.</p><button type="submit" disabled={working === "workspace" || workspaceName.trim().length < 2}>{working === "workspace" ? "Creating workspace…" : "Create private workspace"}</button></div>
+          <div className="workspaceCreateGrid">
+            <label>
+              Channel name
+              <input
+                value={workspaceName}
+                onChange={(event) => setWorkspaceName(event.target.value)}
+                minLength={2}
+                maxLength={100}
+                placeholder="Channel or creator name"
+                required
+              />
+            </label>
+            <label>
+              Channel type
+              <select
+                value={workspaceType}
+                onChange={(event) => setWorkspaceType(event.target.value as ChannelStudioType)}
+              >
+                <option value="manufacturer">Brand</option>
+                <option value="creator">Creator</option>
+                <option value="range">Range</option>
+                <option value="instructor">Instructor</option>
+                <option value="business">Business</option>
+              </select>
+            </label>
+            <label>
+              URL slug <small>Optional — generated from the name</small>
+              <input
+                value={workspaceSlug}
+                onChange={(event) => setWorkspaceSlug(event.target.value)}
+                maxLength={80}
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                placeholder="honest-outlaw"
+              />
+            </label>
+            <label className="workspaceDescription">
+              Description <small>Optional · 600 characters</small>
+              <textarea
+                value={workspaceDescription}
+                onChange={(event) => setWorkspaceDescription(event.target.value)}
+                maxLength={600}
+                rows={2}
+                placeholder="What viewers should expect from this channel"
+              />
+            </label>
+          </div>
+          <div className="workspaceCreateFoot">
+            <p>
+              Creates the private standard template only. It does not verify, publish or invite
+              anyone automatically.
+            </p>
+            <button
+              type="submit"
+              disabled={working === "workspace" || workspaceName.trim().length < 2}
+            >
+              {working === "workspace" ? "Creating workspace…" : "Create private workspace"}
+            </button>
+          </div>
         </form>
 
         <section className="brandAccessGrid">
           <form className="brandAccessPanel invitePanel" onSubmit={invite}>
-            <div className="panelHeading"><div><p>CHANNEL GRANT</p><h2>Create a one-time invitation</h2></div><span>Owner only</span></div>
-            <label>Channel Studio workspace
-              <select value={channelId} onChange={(event) => setChannelId(event.target.value)} required>
-                {data.channels.map((channel) => <option value={channel.id} key={channel.id}>{channel.name}</option>)}
+            <div className="panelHeading">
+              <div>
+                <p>CHANNEL GRANT</p>
+                <h2>Create a one-time invitation</h2>
+              </div>
+              <span>Owner only</span>
+            </div>
+            <label>
+              Channel Studio workspace
+              <select
+                value={channelId}
+                onChange={(event) => setChannelId(event.target.value)}
+                required
+              >
+                {data.channels.map((channel) => (
+                  <option value={channel.id} key={channel.id}>
+                    {channel.name}
+                  </option>
+                ))}
               </select>
             </label>
-            <label>Invited email
-              <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" maxLength={254} placeholder="name@brand.example" required />
+            <label>
+              Invited email
+              <input
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+                placeholder="name@brand.example"
+                required
+              />
             </label>
-            <label>Role
+            <label>
+              Role
               <select value={role} onChange={(event) => setRole(event.target.value as BrandRole)}>
-                {Object.entries(roleCopy).map(([value, copy]) => <option value={value} key={value}>{copy.label}</option>)}
+                {Object.entries(roleCopy).map(([value, copy]) => (
+                  <option value={value} key={value}>
+                    {copy.label}
+                  </option>
+                ))}
               </select>
               <small>{roleCopy[role].description}</small>
             </label>
-            <label>Expires after
-              <select value={expiresInDays} onChange={(event) => setExpiresInDays(Number(event.target.value))}>
-                {[1, 2, 3, 5, 7].map((days) => <option value={days} key={days}>{days} {days === 1 ? "day" : "days"}</option>)}
+            <label>
+              Expires after
+              <select
+                value={expiresInDays}
+                onChange={(event) => setExpiresInDays(Number(event.target.value))}
+              >
+                {[1, 2, 3, 5, 7].map((days) => (
+                  <option value={days} key={days}>
+                    {days} {days === 1 ? "day" : "days"}
+                  </option>
+                ))}
               </select>
             </label>
             <button type="submit" disabled={working === "invite" || !channelId || !email.trim()}>
               {working === "invite" ? "Creating secure invitation…" : "Create invitation"}
             </button>
-            <p className="panelRule">The raw token appears once in a URL fragment. Only its SHA-256 digest is stored.</p>
+            <p className="panelRule">
+              The raw token appears once in a URL fragment. Only its SHA-256 digest is stored.
+            </p>
           </form>
 
           <section className="brandAccessPanel assurancePanel">
-            <div className="panelHeading"><div><p>HARD BOUNDARIES</p><h2>What this grants</h2></div></div>
-            {["One authorised channel", "Private Channel Studio workspace", "Role-limited media and planning tools", "Audited access lifecycle"].map((item) => <div className="assuranceRow" key={item}><span>{item}</span><b>YES</b></div>)}
-            {["TNGO organization ownership", "Newsroom or editorial controls", "Automatic publishing or syndication", "Other channels’ data"].map((item) => <div className="assuranceRow denied" key={item}><span>{item}</span><b>NEVER</b></div>)}
+            <div className="panelHeading">
+              <div>
+                <p>HARD BOUNDARIES</p>
+                <h2>What this grants</h2>
+              </div>
+            </div>
+            {[
+              "One authorised channel",
+              "Private Channel Studio workspace",
+              "Role-limited media and planning tools",
+              "Audited access lifecycle",
+            ].map((item) => (
+              <div className="assuranceRow" key={item}>
+                <span>{item}</span>
+                <b>YES</b>
+              </div>
+            ))}
+            {[
+              "TNGO organization ownership",
+              "Newsroom or editorial controls",
+              "Automatic publishing or syndication",
+              "Other channels’ data",
+            ].map((item) => (
+              <div className="assuranceRow denied" key={item}>
+                <span>{item}</span>
+                <b>NEVER</b>
+              </div>
+            ))}
           </section>
         </section>
 
         {acceptanceLink && (
           <section className="oneTimeLink" aria-live="polite">
-            <div><p>ONE-TIME SECRET</p><h2>Copy this acceptance link now</h2><span>It will not be shown again after this page is refreshed.</span></div>
-            <input value={acceptanceLink} readOnly aria-label="One-time invitation acceptance link" onFocus={(event) => event.currentTarget.select()} />
-            <button type="button" onClick={() => void copyAcceptanceLink()}>{copied ? "Copied" : "Copy secure link"}</button>
+            <div>
+              <p>ONE-TIME SECRET</p>
+              <h2>Copy this acceptance link now</h2>
+              <span>It will not be shown again after this page is refreshed.</span>
+            </div>
+            <input
+              value={acceptanceLink}
+              readOnly
+              aria-label="One-time invitation acceptance link"
+              onFocus={(event) => event.currentTarget.select()}
+            />
+            <button type="button" onClick={() => void copyAcceptanceLink()}>
+              {copied ? "Copied" : "Copy secure link"}
+            </button>
           </section>
         )}
 
         <section className="brandAccessPanel registryPanel">
-          <div className="panelHeading"><div><p>ACTIVE DIRECTORY</p><h2>Channel members</h2></div><span>{data.memberships.length} records</span></div>
-          {loading ? <div className="emptyState">Loading secure access records…</div> : data.memberships.length === 0 ? <div className="emptyState">No channel memberships have been activated.</div> : (
+          <div className="panelHeading">
+            <div>
+              <p>ACTIVE DIRECTORY</p>
+              <h2>Channel members</h2>
+            </div>
+            <span>{data.memberships.length} records</span>
+          </div>
+          {loading ? (
+            <div className="emptyState">Loading secure access records…</div>
+          ) : data.memberships.length === 0 ? (
+            <div className="emptyState">No channel memberships have been activated.</div>
+          ) : (
             <div className="accessTable">
               {data.memberships.map((membership) => (
                 <article key={membership.id}>
-                  <div><b>{membership.userEmail}</b><span>{membership.channelName}</span></div>
-                  <div><b>{roleCopy[membership.role]?.label ?? membership.role}</b><span>Version {membership.version}</span></div>
+                  <div>
+                    <b>{membership.userEmail}</b>
+                    <span>{membership.channelName}</span>
+                  </div>
+                  <div>
+                    <b>{roleCopy[membership.role]?.label ?? membership.role}</b>
+                    <span>Version {membership.version}</span>
+                  </div>
                   <i className={membership.status}>{membership.status}</i>
                   <div className="rowActions">
-                    {membership.status === "active" && <button type="button" disabled={working === membership.id} onClick={() => void changeMembership(membership, "suspend")}>Suspend</button>}
-                    {membership.status === "suspended" && <button type="button" disabled={working === membership.id} onClick={() => void changeMembership(membership, "resume")}>Resume</button>}
-                    {new Set(["active", "suspended"]).has(membership.status) && <button className="danger" type="button" disabled={working === membership.id} onClick={() => void changeMembership(membership, "revoke")}>Revoke</button>}
+                    {membership.status === "active" && (
+                      <button
+                        type="button"
+                        disabled={working === membership.id}
+                        onClick={() => void changeMembership(membership, "suspend")}
+                      >
+                        Suspend
+                      </button>
+                    )}
+                    {membership.status === "suspended" && (
+                      <button
+                        type="button"
+                        disabled={working === membership.id}
+                        onClick={() => void changeMembership(membership, "resume")}
+                      >
+                        Resume
+                      </button>
+                    )}
+                    {new Set(["active", "suspended"]).has(membership.status) && (
+                      <button
+                        className="danger"
+                        type="button"
+                        disabled={working === membership.id}
+                        onClick={() => void changeMembership(membership, "revoke")}
+                      >
+                        Revoke
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}
@@ -330,16 +566,39 @@ export default function BrandAccessAdminPage() {
         </section>
 
         <section className="brandAccessPanel registryPanel">
-          <div className="panelHeading"><div><p>INVITATION JOURNAL</p><h2>Issued invitations</h2></div><span>No token values retained</span></div>
-          {data.invitations.length === 0 ? <div className="emptyState">No invitations have been issued.</div> : (
+          <div className="panelHeading">
+            <div>
+              <p>INVITATION JOURNAL</p>
+              <h2>Issued invitations</h2>
+            </div>
+            <span>No token values retained</span>
+          </div>
+          {data.invitations.length === 0 ? (
+            <div className="emptyState">No invitations have been issued.</div>
+          ) : (
             <div className="accessTable invitationTable">
               {data.invitations.map((invitation) => (
                 <article key={invitation.id}>
-                  <div><b>{invitation.invitedEmail}</b><span>{invitation.channelName}</span></div>
-                  <div><b>{roleCopy[invitation.role]?.label ?? invitation.role}</b><span>Expires {new Date(invitation.expiresAt).toLocaleString()}</span></div>
+                  <div>
+                    <b>{invitation.invitedEmail}</b>
+                    <span>{invitation.channelName}</span>
+                  </div>
+                  <div>
+                    <b>{roleCopy[invitation.role]?.label ?? invitation.role}</b>
+                    <span>Expires {new Date(invitation.expiresAt).toLocaleString()}</span>
+                  </div>
                   <i className={invitation.status}>{invitation.status}</i>
                   <div className="rowActions">
-                    {invitation.status === "pending" && <button className="danger" type="button" disabled={working === invitation.id} onClick={() => void revokeInvitation(invitation)}>Revoke</button>}
+                    {invitation.status === "pending" && (
+                      <button
+                        className="danger"
+                        type="button"
+                        disabled={working === invitation.id}
+                        onClick={() => void revokeInvitation(invitation)}
+                      >
+                        Revoke
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}

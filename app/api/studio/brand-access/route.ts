@@ -48,7 +48,8 @@ export async function GET(request: Request) {
   const now = new Date().toISOString();
   const [channels, invitations, memberships] = await Promise.all([
     db
-      .prepare(`
+      .prepare(
+        `
         SELECT c.id, c.slug, c.name, c.channel_type AS channelType
         FROM channels c
         JOIN channel_studio_workspaces workspace
@@ -57,11 +58,13 @@ export async function GET(request: Request) {
          AND workspace.status = 'active'
         WHERE c.organization_id = ?
         ORDER BY c.name ASC
-      `)
+      `,
+      )
       .bind(auth.organizationId)
       .all(),
     db
-      .prepare(`
+      .prepare(
+        `
         SELECT ci.id, ci.channel_id AS channelId, c.slug AS channelSlug,
                c.name AS channelName, ci.invited_email AS invitedEmail,
                ci.role,
@@ -80,11 +83,13 @@ export async function GET(request: Request) {
         WHERE ci.organization_id = ?
         ORDER BY ci.created_at DESC
         LIMIT 200
-      `)
+      `,
+      )
       .bind(now, auth.organizationId)
       .all(),
     db
-      .prepare(`
+      .prepare(
+        `
         SELECT cm.id, cm.channel_id AS channelId, c.slug AS channelSlug,
                c.name AS channelName, cm.user_email AS userEmail,
                cm.role, cm.status, cm.invitation_id AS invitationId,
@@ -104,7 +109,8 @@ export async function GET(request: Request) {
         ORDER BY CASE cm.status WHEN 'active' THEN 0 WHEN 'suspended' THEN 1 ELSE 2 END,
                  c.name ASC, cm.user_email ASC
         LIMIT 200
-      `)
+      `,
+      )
       .bind(auth.organizationId)
       .all(),
   ]);
@@ -131,10 +137,16 @@ export async function POST(request: Request) {
     const expiresInDays = payload.expiresInDays === undefined ? 7 : Number(payload.expiresInDays);
 
     if (!validEmail(invitedEmail)) {
-      throw new BrandStudioInputError("INVITATION_EMAIL_INVALID", "Enter a valid invitation email address.");
+      throw new BrandStudioInputError(
+        "INVITATION_EMAIL_INVALID",
+        "Enter a valid invitation email address.",
+      );
     }
     if (!invitationRoles.has(role)) {
-      throw new BrandStudioInputError("INVITATION_ROLE_INVALID", "Choose an approved channel role.");
+      throw new BrandStudioInputError(
+        "INVITATION_ROLE_INVALID",
+        "Choose an approved channel role.",
+      );
     }
     if (!Number.isInteger(expiresInDays) || expiresInDays < 1 || expiresInDays > 7) {
       throw new BrandStudioInputError(
@@ -152,7 +164,8 @@ export async function POST(request: Request) {
 
     const db = getD1();
     const channel = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT c.id, c.slug, c.name
         FROM channels c
         JOIN channel_studio_workspaces workspace
@@ -161,7 +174,8 @@ export async function POST(request: Request) {
          AND workspace.status = 'active'
         WHERE c.id = ? AND c.organization_id = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(channelId, auth.organizationId)
       .first<{ id: string; slug: string; name: string }>();
     if (!channel) {
@@ -173,13 +187,15 @@ export async function POST(request: Request) {
     }
 
     const existingMembership = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT status
         FROM channel_memberships
         WHERE organization_id = ? AND channel_id = ? AND user_email = ?
           AND status IN ('invited', 'active', 'suspended')
         LIMIT 1
-      `)
+      `,
+      )
       .bind(auth.organizationId, channel.id, invitedEmail)
       .first<{ status: string }>();
     if (existingMembership) {
@@ -210,22 +226,26 @@ export async function POST(request: Request) {
     try {
       results = await db.batch([
         db
-          .prepare(`
+          .prepare(
+            `
             UPDATE channel_invitations
             SET status = 'expired', version = version + 1, updated_at = ?
             WHERE organization_id = ? AND channel_id = ? AND invited_email = ?
               AND status = 'pending' AND expires_at <= ?
-          `)
+          `,
+          )
           .bind(nowIso, auth.organizationId, channel.id, invitedEmail, nowIso),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO channel_invitations
               (id, organization_id, channel_id, invited_email, role,
                token_sha256, status, expires_at, invited_by,
                accepted_by, accepted_at, revoked_by, revoked_at,
                version, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, NULL, NULL, NULL, NULL, 1, ?, ?)
-          `)
+          `,
+          )
           .bind(
             invitationId,
             auth.organizationId,
@@ -239,7 +259,8 @@ export async function POST(request: Request) {
             nowIso,
           ),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO channel_audit_events
               (id, organization_id, channel_id, actor_email, actor_role,
                action, entity_type, entity_id, request_id,
@@ -251,7 +272,8 @@ export async function POST(request: Request) {
               WHERE id = ? AND organization_id = ? AND channel_id = ?
                 AND token_sha256 = ? AND status = 'pending'
             )
-          `)
+          `,
+          )
           .bind(
             auditId,
             auth.organizationId,

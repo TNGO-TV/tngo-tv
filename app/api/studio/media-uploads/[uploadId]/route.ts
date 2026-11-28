@@ -23,7 +23,8 @@ export async function GET(request: Request, context: RouteContext) {
 
   const db = getD1();
   const upload = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, manufacturer_name AS manufacturerName, title, synopsis,
              channel_id AS channelId, target_media_id AS targetMediaId,
              intake_source AS intakeSource, asset_id AS assetId,
@@ -43,18 +44,21 @@ export async function GET(request: Request, context: RouteContext) {
       FROM media_uploads
       WHERE id = ? AND organization_id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(uploadId, auth.organizationId)
     .first<Record<string, unknown>>();
   if (!upload) return apiError("UPLOAD_NOT_FOUND", "The media upload was not found.", 404);
 
   const parts = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT part_number AS partNumber, byte_size AS byteSize, sha256
       FROM media_upload_parts
       WHERE upload_id = ?
       ORDER BY part_number ASC
-    `)
+    `,
+    )
     .bind(uploadId)
     .all();
 
@@ -84,14 +88,16 @@ export async function DELETE(request: Request, context: RouteContext) {
 
   const db = getD1();
   const upload = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, asset_id AS assetId, storage_key AS storageKey,
              provider_upload_id AS providerUploadId, status,
              active_part_claimed_at AS activePartClaimedAt
       FROM media_uploads
       WHERE id = ? AND organization_id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(uploadId, auth.organizationId)
     .first<{
       id: string;
@@ -110,14 +116,16 @@ export async function DELETE(request: Request, context: RouteContext) {
   const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const abortClaim = crypto.randomUUID();
   const claimed = await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE media_uploads
       SET status = 'aborting', active_part_number = -1, active_part_claim = ?,
           active_part_claimed_at = ?, updated_at = ?
       WHERE id = ? AND organization_id = ?
         AND status IN ('initiated', 'uploading', 'aborting')
         AND (active_part_number IS NULL OR active_part_claimed_at < ?)
-    `)
+    `,
+    )
     .bind(abortClaim, now, now, uploadId, auth.organizationId, staleBefore)
     .run();
   if (Number(claimed.meta.changes ?? 0) !== 1) {
@@ -135,12 +143,14 @@ export async function DELETE(request: Request, context: RouteContext) {
   } catch (reason) {
     if (!isMissingMultipartUpload(reason)) {
       await db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_uploads
           SET status = 'uploading', active_part_number = NULL, active_part_claim = NULL,
               active_part_claimed_at = NULL, failure_code = 'abort_failed', updated_at = ?
           WHERE id = ? AND organization_id = ? AND active_part_claim = ?
-        `)
+        `,
+        )
         .bind(new Date().toISOString(), uploadId, auth.organizationId, abortClaim)
         .run();
       throw reason;
@@ -149,11 +159,13 @@ export async function DELETE(request: Request, context: RouteContext) {
 
   const renewedAt = new Date().toISOString();
   const renewed = await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE media_uploads SET active_part_claimed_at = ?, updated_at = ?
       WHERE id = ? AND organization_id = ? AND status = 'aborting'
         AND active_part_number = -1 AND active_part_claim = ?
-    `)
+    `,
+    )
     .bind(renewedAt, renewedAt, uploadId, auth.organizationId, abortClaim)
     .run();
   if (Number(renewed.meta.changes ?? 0) !== 1) {
@@ -172,49 +184,84 @@ export async function DELETE(request: Request, context: RouteContext) {
   )`;
   const abortBindings = [uploadId, auth.organizationId, upload.assetId, abortClaim];
   const results = await db.batch([
-    db.prepare(`
+    db
+      .prepare(
+        `
       UPDATE media_assets SET status = 'upload_aborted', updated_at = ?
       WHERE id = ? AND organization_id = ? AND (${abortGuard})
-    `).bind(now, upload.assetId, auth.organizationId, ...abortBindings),
-    db.prepare(`
+    `,
+      )
+      .bind(now, upload.assetId, auth.organizationId, ...abortBindings),
+    db
+      .prepare(
+        `
       INSERT OR IGNORE INTO media_asset_events
         (id, organization_id, asset_id, upload_id, from_status, to_status,
          actor_email, reason_code, payload_json, created_at)
       SELECT ?, ?, ?, ?, ?, 'upload_aborted', ?, 'cancelled_by_actor', '{}', ?
       WHERE ${abortGuard}
-    `).bind(
-      `asset_event_${upload.assetId}_upload_aborted`, auth.organizationId,
-      upload.assetId, uploadId, upload.status, auth.actor, now, ...abortBindings,
-    ),
-    db.prepare(`
+    `,
+      )
+      .bind(
+        `asset_event_${upload.assetId}_upload_aborted`,
+        auth.organizationId,
+        upload.assetId,
+        uploadId,
+        upload.status,
+        auth.actor,
+        now,
+        ...abortBindings,
+      ),
+    db
+      .prepare(
+        `
       INSERT OR IGNORE INTO audit_events
         (id, organization_id, actor_email, action, entity_type, entity_id,
          request_id, payload_json, created_at)
       SELECT ?, ?, ?, 'media.upload.aborted', 'media_upload', ?, ?, '{}', ?
       WHERE ${abortGuard}
-    `).bind(
-      `audit_${uploadId}_aborted`, auth.organizationId, auth.actor,
-      uploadId, requestId(request), now, ...abortBindings,
-    ),
-    db.prepare(`
+    `,
+      )
+      .bind(
+        `audit_${uploadId}_aborted`,
+        auth.organizationId,
+        auth.actor,
+        uploadId,
+        requestId(request),
+        now,
+        ...abortBindings,
+      ),
+    db
+      .prepare(
+        `
       INSERT OR IGNORE INTO outbox_events
         (id, organization_id, topic, aggregate_type, aggregate_id,
          payload_json, available_at, attempts, created_at)
       SELECT ?, ?, 'media.upload.aborted.v1', 'media_asset', ?, ?, ?, 0, ?
       WHERE ${abortGuard}
-    `).bind(
-      `outbox_${upload.assetId}_upload_aborted`, auth.organizationId,
-      upload.assetId, JSON.stringify({ assetId: upload.assetId, uploadId }),
-      now, now, ...abortBindings,
-    ),
-    db.prepare(`
+    `,
+      )
+      .bind(
+        `outbox_${upload.assetId}_upload_aborted`,
+        auth.organizationId,
+        upload.assetId,
+        JSON.stringify({ assetId: upload.assetId, uploadId }),
+        now,
+        now,
+        ...abortBindings,
+      ),
+    db
+      .prepare(
+        `
       UPDATE media_uploads
       SET status = 'aborted', active_part_number = NULL, active_part_claim = NULL,
           active_part_claimed_at = NULL,
           failure_code = 'cancelled_by_actor', updated_at = ?, version = version + 1
       WHERE id = ? AND organization_id = ? AND asset_id = ? AND status = 'aborting'
         AND active_part_number = -1 AND active_part_claim = ?
-    `).bind(now, ...abortBindings),
+    `,
+      )
+      .bind(now, ...abortBindings),
   ]);
   if (Number(results.at(-1)?.meta.changes ?? 0) !== 1) {
     return apiError(

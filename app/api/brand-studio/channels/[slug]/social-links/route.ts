@@ -1,5 +1,8 @@
 import { actorUserId } from "../../../../../../lib/server/request";
-import { socialMutationAuthority, socialMutationAssertion } from "../../../../../../lib/server/channel-social-mutations";
+import {
+  socialMutationAuthority,
+  socialMutationAssertion,
+} from "../../../../../../lib/server/channel-social-mutations";
 import { getD1 } from "../../../../../../db";
 import {
   BrandStudioInputError,
@@ -37,10 +40,16 @@ export async function POST(request: Request, context: RouteContext) {
     const handle = payload.handle?.trim() ?? "";
     const profileUrl = normalizeHttpsUrl(payload.profileUrl);
     if (!providers.has(provider)) {
-      throw new BrandStudioInputError("SOCIAL_PROVIDER_INVALID", "Choose a supported public profile provider.");
+      throw new BrandStudioInputError(
+        "SOCIAL_PROVIDER_INVALID",
+        "Choose a supported public profile provider.",
+      );
     }
     if (label.length < 3 || label.length > 80) {
-      throw new BrandStudioInputError("SOCIAL_LABEL_INVALID", "Use a public label between 3 and 80 characters.");
+      throw new BrandStudioInputError(
+        "SOCIAL_LABEL_INVALID",
+        "Use a public label between 3 and 80 characters.",
+      );
     }
     if (handle.length > 100) {
       throw new BrandStudioInputError("SOCIAL_HANDLE_INVALID", "The public handle is too long.");
@@ -50,7 +59,12 @@ export async function POST(request: Request, context: RouteContext) {
     const now = new Date().toISOString();
     const db = getD1();
     const mutationToken = crypto.randomUUID();
-    const authority = socialMutationAuthority(auth.channel.id, auth.principal.actor, auth.channel.role, accountUserId);
+    const authority = socialMutationAuthority(
+      auth.channel.id,
+      auth.principal.actor,
+      auth.channel.role,
+      accountUserId,
+    );
     const action = "channel_social_link.submitted";
     const audit = await channelAuditStatement(db, {
       actor: auth.principal.actor,
@@ -62,34 +76,48 @@ export async function POST(request: Request, context: RouteContext) {
       request,
       payload: { provider, visibility: "pending_review", mutationToken },
       guard: {
-        clause: "changes()=1 AND EXISTS(SELECT 1 FROM channel_social_links WHERE organization_id='org_tngo' AND channel_id=? AND id=? AND version=1 AND visibility='pending_review' AND created_by=? AND created_at=?)",
+        clause:
+          "changes()=1 AND EXISTS(SELECT 1 FROM channel_social_links WHERE organization_id='org_tngo' AND channel_id=? AND id=? AND version=1 AND visibility='pending_review' AND created_by=? AND created_at=?)",
         binds: [auth.channel.id, id, auth.principal.actor, now],
       },
     });
     try {
       await db.batch([
-        db.prepare(`
+        db
+          .prepare(
+            `
           INSERT INTO channel_social_links
             (id, organization_id, channel_id, provider, label, handle,
              profile_url, visibility, sort_order, version, created_by,
              updated_by, created_at, updated_at)
           SELECT ?, 'org_tngo', ?, ?, ?, ?, ?, 'pending_review', 0, 1, ?, ?, ?, ? WHERE ${authority.clause}
-        `)
-        .bind(
-          id,
-          auth.channel.id,
-          provider,
-          label,
-          handle,
-          profileUrl,
-          auth.principal.actor,
-          auth.principal.actor,
-          now,
-          now,
-          ...authority.binds,
-        ),
+        `,
+          )
+          .bind(
+            id,
+            auth.channel.id,
+            provider,
+            label,
+            handle,
+            profileUrl,
+            auth.principal.actor,
+            auth.principal.actor,
+            now,
+            now,
+            ...authority.binds,
+          ),
         audit,
-        socialMutationAssertion(db, { channelId: auth.channel.id, actor: auth.principal.actor, linkId: id, version: 1, visibility: "pending_review", at: now, action, mutationToken, authority }),
+        socialMutationAssertion(db, {
+          channelId: auth.channel.id,
+          actor: auth.principal.actor,
+          linkId: id,
+          version: 1,
+          visibility: "pending_review",
+          at: now,
+          action,
+          mutationToken,
+          authority,
+        }),
       ]);
     } catch (reason) {
       if (String(reason).toLowerCase().includes("unique")) {
@@ -99,13 +127,30 @@ export async function POST(request: Request, context: RouteContext) {
           409,
         );
       }
-      if (reason instanceof Error && /malformed JSON|social mutation conflict/i.test(reason.message)) {
-        throw new BrandStudioInputError("SOCIAL_VERSION_CONFLICT", "Channel access or the saved link changed. Refresh before submitting.", 409);
+      if (
+        reason instanceof Error &&
+        /malformed JSON|social mutation conflict/i.test(reason.message)
+      ) {
+        throw new BrandStudioInputError(
+          "SOCIAL_VERSION_CONFLICT",
+          "Channel access or the saved link changed. Refresh before submitting.",
+          409,
+        );
       }
       throw reason;
     }
     return Response.json(
-      { socialLink: { id, provider, label, handle, profileUrl, visibility: "pending_review", version: 1 } },
+      {
+        socialLink: {
+          id,
+          provider,
+          label,
+          handle,
+          profileUrl,
+          visibility: "pending_review",
+          version: 1,
+        },
+      },
       { status: 201, headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
@@ -116,16 +161,25 @@ export async function POST(request: Request, context: RouteContext) {
 function normalizeHttpsUrl(value: string | undefined) {
   const raw = value?.trim() ?? "";
   if (raw.length < 12 || raw.length > 500) {
-    throw new BrandStudioInputError("SOCIAL_URL_INVALID", "Enter a valid HTTPS public profile URL.");
+    throw new BrandStudioInputError(
+      "SOCIAL_URL_INVALID",
+      "Enter a valid HTTPS public profile URL.",
+    );
   }
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    throw new BrandStudioInputError("SOCIAL_URL_INVALID", "Enter a valid HTTPS public profile URL.");
+    throw new BrandStudioInputError(
+      "SOCIAL_URL_INVALID",
+      "Enter a valid HTTPS public profile URL.",
+    );
   }
   if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes(".")) {
-    throw new BrandStudioInputError("SOCIAL_URL_INVALID", "Enter a public HTTPS profile URL without credentials.");
+    throw new BrandStudioInputError(
+      "SOCIAL_URL_INVALID",
+      "Enter a public HTTPS profile URL without credentials.",
+    );
   }
   url.hash = "";
   return url.toString();

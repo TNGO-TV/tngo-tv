@@ -44,8 +44,7 @@ export class GoogleDriveTransferError extends Error {
 
 export function googleDriveOauthConfigured() {
   return Boolean(
-    env.GOOGLE_DRIVE_OAUTH_CLIENT_ID?.trim() &&
-      env.GOOGLE_DRIVE_OAUTH_CLIENT_SECRET?.trim(),
+    env.GOOGLE_DRIVE_OAUTH_CLIENT_ID?.trim() && env.GOOGLE_DRIVE_OAUTH_CLIENT_SECRET?.trim(),
   );
 }
 
@@ -54,9 +53,7 @@ export function googleDriveScope() {
 }
 
 export async function signGoogleDriveOauthCookie(stateId: string, verifier: string) {
-  const payload = base64UrlEncode(
-    encoder.encode(JSON.stringify({ stateId, verifier })),
-  );
+  const payload = base64UrlEncode(encoder.encode(JSON.stringify({ stateId, verifier })));
   const signature = await oauthCookieSignature(payload);
   return `${payload}.${signature}`;
 }
@@ -69,16 +66,18 @@ export async function verifyGoogleDriveOauthCookie(value: string) {
   const expected = await oauthCookieSignature(payload);
   if (!constantTimeEqual(signature, expected)) return null;
   try {
-    const parsed = JSON.parse(
-      new TextDecoder().decode(base64UrlDecode(payload)),
-    ) as { stateId?: unknown; verifier?: unknown };
+    const parsed = JSON.parse(new TextDecoder().decode(base64UrlDecode(payload))) as {
+      stateId?: unknown;
+      verifier?: unknown;
+    };
     if (
       typeof parsed.stateId !== "string" ||
       !/^drive_oauth_[a-f0-9-]{36}$/i.test(parsed.stateId) ||
       typeof parsed.verifier !== "string" ||
       parsed.verifier.length < 43 ||
       parsed.verifier.length > 128
-    ) return null;
+    )
+      return null;
     return { stateId: parsed.stateId, verifier: parsed.verifier };
   } catch {
     return null;
@@ -157,11 +156,16 @@ export async function refreshGoogleDriveToken(refreshToken: string) {
 }
 
 export async function readGoogleDriveAccountLabel(accessToken: string) {
-  const response = await fetch("https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)", {
-    headers: { authorization: `Bearer ${accessToken}` },
-    signal: AbortSignal.timeout(15_000),
-  });
-  const payload = await boundedJson<{ user?: { displayName?: string; emailAddress?: string } }>(response);
+  const response = await fetch(
+    "https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)",
+    {
+      headers: { authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(15_000),
+    },
+  );
+  const payload = await boundedJson<{ user?: { displayName?: string; emailAddress?: string } }>(
+    response,
+  );
   if (!response.ok) {
     throw driveResponseError(response.status, "DRIVE_ACCOUNT_READ_FAILED");
   }
@@ -283,7 +287,11 @@ export async function readGoogleDriveRange(input: {
   }
   const contentLengthHeader = response.headers.get("content-length");
   const declaredLength = contentLengthHeader === null ? null : Number(contentLengthHeader);
-  if (declaredLength !== null && Number.isFinite(declaredLength) && declaredLength !== input.length) {
+  if (
+    declaredLength !== null &&
+    Number.isFinite(declaredLength) &&
+    declaredLength !== input.length
+  ) {
     response.body?.cancel().catch(() => undefined);
     throw new GoogleDriveTransferError(
       "DRIVE_RANGE_LENGTH_MISMATCH",
@@ -478,7 +486,8 @@ function driveErrorReasons(payload: unknown) {
 function retryAfterMilliseconds(value: string | null | undefined) {
   if (!value) return 5_000;
   const seconds = Number(value);
-  if (Number.isFinite(seconds) && seconds >= 0) return Math.min(300_000, Math.max(1_000, seconds * 1000));
+  if (Number.isFinite(seconds) && seconds >= 0)
+    return Math.min(300_000, Math.max(1_000, seconds * 1000));
   const timestamp = new Date(value).getTime();
   if (Number.isFinite(timestamp)) return Math.min(300_000, Math.max(1_000, timestamp - Date.now()));
   return 5_000;

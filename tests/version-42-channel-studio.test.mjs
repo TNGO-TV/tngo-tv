@@ -1,4 +1,4 @@
-import {assertNightMigrationOrder} from './helpers/migration-order.mjs';
+import { assertNightMigrationOrder } from "./helpers/migration-order.mjs";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -30,9 +30,7 @@ const artworkSpecs = [
 ];
 
 async function migrationFiles() {
-  return (await readdir(migrationRoot))
-    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
-    .sort();
+  return (await readdir(migrationRoot)).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
 }
 
 async function applyMigration(db, name) {
@@ -54,14 +52,24 @@ async function applyMigration(db, name) {
 
 function insertChannel(
   db,
-  { id, slug, name = slug, type, organizationId = "org_tngo", verification = "pending", publishing = "draft" },
+  {
+    id,
+    slug,
+    name = slug,
+    type,
+    organizationId = "org_tngo",
+    verification = "pending",
+    publishing = "draft",
+  },
 ) {
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO channels
       (id, organization_id, slug, name, channel_type,
        verification_status, publishing_status)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).run(id, organizationId, slug, name, type, verification, publishing);
+  `,
+  ).run(id, organizationId, slug, name, type, verification, publishing);
 }
 
 function seedPreStudioFixtures(db) {
@@ -121,51 +129,94 @@ async function openChannelStudioDatabase({ replayStudioMigrations = false } = {}
 }
 
 function insertWorkspace(db, channelId, { status = "active", organizationId = "org_tngo" } = {}) {
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO channel_studio_workspaces
       (channel_id, organization_id, status, template_key, template_version,
        terms_version, created_by, updated_by)
     VALUES (?, ?, ?, 'standard_channel_v1', 1,
             'channel_media_terms_v1', 'owner@tngo.tv', 'owner@tngo.tv')
-  `).run(channelId, organizationId, status);
+  `,
+  ).run(channelId, organizationId, status);
 }
 
 function insertInvitation(db, id, channelId, tokenCharacter) {
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO channel_invitations
       (id, organization_id, channel_id, invited_email, role, token_sha256,
        status, expires_at, invited_by, accepted_by, accepted_at)
     VALUES (?, 'org_tngo', ?, ?, 'brand_editor', ?, 'accepted',
             '2099-01-01T00:00:00.000Z', 'owner@tngo.tv', ?,
             '2026-09-01T00:00:00.000Z')
-  `).run(id, channelId, `${id}@example.com`, tokenCharacter.repeat(64), `${id}@example.com`);
+  `,
+  ).run(id, channelId, `${id}@example.com`, tokenCharacter.repeat(64), `${id}@example.com`);
 }
 
 function insertArtworkAsset(
   db,
   id,
-  { organizationId = "org_tngo", status = "ready", archiveProvider = "r2_owned", storageKey = `${id}.png` } = {},
+  {
+    organizationId = "org_tngo",
+    status = "ready",
+    archiveProvider = "r2_owned",
+    storageKey = `${id}.png`,
+  } = {},
 ) {
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO media_assets
       (id, organization_id, kind, status, archive_provider, storage_key,
        filename, mime_type, byte_size, sha256, created_by)
     VALUES (?, ?, 'channel_artwork', ?, ?, ?, ?, 'image/png', 4096, ?,
             'creator@example.com')
-  `).run(id, organizationId, status, archiveProvider, storageKey, `${id}.png`, id.padEnd(64, "a").slice(0, 64));
+  `,
+  ).run(
+    id,
+    organizationId,
+    status,
+    archiveProvider,
+    storageKey,
+    `${id}.png`,
+    id.padEnd(64, "a").slice(0, 64),
+  );
 }
 
 function insertArtwork(
   db,
-  { id, channelId = "channel_creator_active", assetId, slot = "film_thumbnail", width = 1920, height = 1080, organizationId = "org_tngo", status = "pending_review", reviewedBy = null, reviewedAt = null },
+  {
+    id,
+    channelId = "channel_creator_active",
+    assetId,
+    slot = "film_thumbnail",
+    width = 1920,
+    height = 1080,
+    organizationId = "org_tngo",
+    status = "pending_review",
+    reviewedBy = null,
+    reviewedAt = null,
+  },
 ) {
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO channel_artwork_assets
       (id, organization_id, channel_id, slot, asset_id, width, height,
        alt_text, status, submitted_by, reviewed_by, reviewed_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, 'A private channel artwork preview', ?,
             'creator@example.com', ?, ?)
-  `).run(id, organizationId, channelId, slot, assetId, width, height, status, reviewedBy, reviewedAt);
+  `,
+  ).run(
+    id,
+    organizationId,
+    channelId,
+    slot,
+    assetId,
+    width,
+    height,
+    status,
+    reviewedBy,
+    reviewedAt,
+  );
 }
 
 function expectDatabaseRejection(action, pattern) {
@@ -182,19 +233,26 @@ test("Version 42 applies the complete chain, seeds the four verified brands, and
   ]);
   try {
     const tables = new Set(
-      db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all().map((row) => row.name),
+      db
+        .prepare("SELECT name FROM sqlite_schema WHERE type = 'table'")
+        .all()
+        .map((row) => row.name),
     );
     assert.ok(tables.has("channel_studio_workspaces"));
     assert.ok(tables.has("channel_artwork_assets"));
 
-    const workspaces = db.prepare(`
+    const workspaces = db
+      .prepare(
+        `
       SELECT workspace.channel_id AS channelId, workspace.status,
              workspace.template_key AS templateKey,
              workspace.template_version AS templateVersion,
              workspace.terms_version AS termsVersion
       FROM channel_studio_workspaces workspace
       ORDER BY workspace.channel_id
-    `).all();
+    `,
+      )
+      .all();
     assert.equal(workspaces.length, 4, "only the four eligible founding brands are seeded");
     assert.deepEqual(
       workspaces.map((row) => row.channelId).sort(),
@@ -213,7 +271,10 @@ test("Version 42 applies the complete chain, seeds the four verified brands, and
     );
 
     const triggerNames = new Set(
-      db.prepare("SELECT name FROM sqlite_schema WHERE type = 'trigger'").all().map((row) => row.name),
+      db
+        .prepare("SELECT name FROM sqlite_schema WHERE type = 'trigger'")
+        .all()
+        .map((row) => row.name),
     );
     for (const trigger of [
       "channel_studio_workspaces_tenant_insert",
@@ -240,15 +301,18 @@ test("an explicitly provisioned creator can join while unprovisioned and suspend
   try {
     insertWorkspace(db, "channel_creator_active");
     insertWorkspace(db, "channel_creator_suspended");
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE channel_studio_workspaces
       SET status = 'suspended', version = version + 1,
           updated_by = 'owner@tngo.tv', updated_at = '2026-09-01T00:00:00.000Z'
       WHERE channel_id = 'channel_creator_suspended'
-    `).run();
+    `,
+    ).run();
 
     insertInvitation(db, "creator_invite", "channel_creator_active", "c");
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO channel_memberships
         (id, organization_id, channel_id, user_email, account_user_id, role,
          status, invitation_id, invited_by, invited_at, activated_by, activated_at)
@@ -257,13 +321,24 @@ test("an explicitly provisioned creator can join while unprovisioned and suspend
               'active', 'creator_invite', 'owner@tngo.tv',
               '2026-09-01T00:00:00.000Z', 'creator_invite@example.com',
               '2026-09-01T00:00:00.000Z')
-    `).run();
+    `,
+    ).run();
     assert.deepEqual(
-      { ...db.prepare(`
+      {
+        ...db
+          .prepare(
+            `
         SELECT channel_id AS channelId, account_user_id AS accountUserId, status
         FROM channel_memberships WHERE id = 'creator_membership'
-      `).get() },
-      { channelId: "channel_creator_active", accountUserId: "account_creator_42", status: "active" },
+      `,
+          )
+          .get(),
+      },
+      {
+        channelId: "channel_creator_active",
+        accountUserId: "account_creator_42",
+        status: "active",
+      },
     );
 
     expectDatabaseRejection(
@@ -275,18 +350,27 @@ test("an explicitly provisioned creator can join while unprovisioned and suspend
       /workspace mismatch/i,
     );
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_social_links
           (id, organization_id, channel_id, provider, label, profile_url,
            created_by, updated_by)
         VALUES ('suspended_social', 'org_tngo', 'channel_creator_suspended',
                 'website', 'Official site', 'https://creator.example.com',
                 'owner@tngo.tv', 'owner@tngo.tv')
-      `).run(),
+      `,
+          )
+          .run(),
       /workspace mismatch/i,
     );
     assert.equal(
-      db.prepare("SELECT COUNT(*) AS count FROM channel_memberships WHERE channel_id = 'channel_creator_unprovisioned'").get().count,
+      db
+        .prepare(
+          "SELECT COUNT(*) AS count FROM channel_memberships WHERE channel_id = 'channel_creator_unprovisioned'",
+        )
+        .get().count,
       0,
     );
   } finally {
@@ -299,12 +383,14 @@ test("channel artwork enforces exact canvases, active tenancy, private R2 assets
   try {
     insertWorkspace(db, "channel_creator_active");
     insertWorkspace(db, "channel_creator_suspended");
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE channel_studio_workspaces
       SET status = 'suspended', version = version + 1,
           updated_by = 'owner@tngo.tv', updated_at = '2026-09-01T00:00:00.000Z'
       WHERE channel_id = 'channel_creator_suspended'
-    `).run();
+    `,
+    ).run();
     db.exec(`
       INSERT INTO organizations (id, slug, name, kind)
       VALUES ('org_other', 'other-studio', 'Other Studio', 'platform');
@@ -320,72 +406,89 @@ test("channel artwork enforces exact canvases, active tenancy, private R2 assets
     insertArtworkAsset(db, "asset_artwork_valid");
     insertArtwork(db, { id: "artwork_valid", assetId: "asset_artwork_valid" });
     assert.deepEqual(
-      { ...db.prepare(`
+      {
+        ...db
+          .prepare(
+            `
         SELECT slot, width, height, status, version
         FROM channel_artwork_assets WHERE id = 'artwork_valid'
-      `).get() },
+      `,
+          )
+          .get(),
+      },
       { slot: "film_thumbnail", width: 1920, height: 1080, status: "pending_review", version: 1 },
     );
 
     insertArtworkAsset(db, "asset_artwork_bad_dimensions");
     expectDatabaseRejection(
-      () => insertArtwork(db, {
-        id: "artwork_bad_dimensions",
-        assetId: "asset_artwork_bad_dimensions",
-        slot: "square_social",
-        width: 1920,
-        height: 1080,
-      }),
+      () =>
+        insertArtwork(db, {
+          id: "artwork_bad_dimensions",
+          assetId: "asset_artwork_bad_dimensions",
+          slot: "square_social",
+          width: 1920,
+          height: 1080,
+        }),
       /channel_artwork_assets_dimensions_check|CHECK constraint failed/i,
     );
 
-    insertArtworkAsset(db, "asset_artwork_not_private", { archiveProvider: "unconfigured", storageKey: null });
+    insertArtworkAsset(db, "asset_artwork_not_private", {
+      archiveProvider: "unconfigured",
+      storageKey: null,
+    });
     expectDatabaseRejection(
-      () => insertArtwork(db, {
-        id: "artwork_not_private",
-        assetId: "asset_artwork_not_private",
-        slot: "square_social",
-        width: 1080,
-        height: 1080,
-      }),
+      () =>
+        insertArtwork(db, {
+          id: "artwork_not_private",
+          assetId: "asset_artwork_not_private",
+          slot: "square_social",
+          width: 1080,
+          height: 1080,
+        }),
       /outside an active Studio workspace/i,
     );
 
     insertArtworkAsset(db, "asset_artwork_suspended");
     expectDatabaseRejection(
-      () => insertArtwork(db, {
-        id: "artwork_suspended",
-        channelId: "channel_creator_suspended",
-        assetId: "asset_artwork_suspended",
-      }),
+      () =>
+        insertArtwork(db, {
+          id: "artwork_suspended",
+          channelId: "channel_creator_suspended",
+          assetId: "asset_artwork_suspended",
+        }),
       /outside an active Studio workspace/i,
     );
 
     insertArtworkAsset(db, "asset_artwork_other_tenant", { organizationId: "org_other" });
     expectDatabaseRejection(
-      () => insertArtwork(db, {
-        id: "artwork_cross_tenant",
-        assetId: "asset_artwork_other_tenant",
-        slot: "series_cover",
-      }),
+      () =>
+        insertArtwork(db, {
+          id: "artwork_cross_tenant",
+          assetId: "asset_artwork_other_tenant",
+          slot: "series_cover",
+        }),
       /outside an active Studio workspace/i,
     );
 
     insertArtworkAsset(db, "asset_artwork_unreviewed_approval");
     expectDatabaseRejection(
-      () => insertArtwork(db, {
-        id: "artwork_unreviewed_approval",
-        assetId: "asset_artwork_unreviewed_approval",
-        slot: "portrait_cover",
-        width: 1080,
-        height: 1920,
-        status: "approved",
-      }),
+      () =>
+        insertArtwork(db, {
+          id: "artwork_unreviewed_approval",
+          assetId: "asset_artwork_unreviewed_approval",
+          slot: "portrait_cover",
+          width: 1080,
+          height: 1920,
+          status: "approved",
+        }),
       /channel_artwork_assets_review_check|CHECK constraint failed/i,
     );
 
     expectDatabaseRejection(
-      () => db.exec("UPDATE channel_artwork_assets SET alt_text = 'Changed without a version' WHERE id = 'artwork_valid'"),
+      () =>
+        db.exec(
+          "UPDATE channel_artwork_assets SET alt_text = 'Changed without a version' WHERE id = 'artwork_valid'",
+        ),
       /invalid channel artwork mutation/i,
     );
     db.exec(`
@@ -396,7 +499,8 @@ test("channel artwork enforces exact canvases, active tenancy, private R2 assets
       WHERE id = 'artwork_valid'
     `);
     assert.equal(
-      db.prepare("SELECT status FROM channel_artwork_assets WHERE id = 'artwork_valid'").get().status,
+      db.prepare("SELECT status FROM channel_artwork_assets WHERE id = 'artwork_valid'").get()
+        .status,
       "approved",
     );
     expectDatabaseRejection(
@@ -437,7 +541,10 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   assert.match(canonicalLayout, /Channel Studio \| TNGO TV/);
   assert.match(canonicalLayout, /requireCustomerUser\("\/channel-studio"\)/);
   assert.match(legacyLayout, /Channel Studio \| TNGO TV/);
-  assert.match(studioPage, /type StudioArea = "overview" \| "content" \| "appearance" \| "distribution" \| "team"/);
+  assert.match(
+    studioPage,
+    /type StudioArea = "overview" \| "content" \| "appearance" \| "distribution" \| "team"/,
+  );
   for (const [id, label] of [
     ["overview", "Overview"],
     ["content", "Content"],
@@ -450,7 +557,10 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   assert.match(studioPage, /<ChannelAppearance channelSlug=\{selectedSlug\} canEdit=\{canEdit\}/);
   assert.match(studioPage, /saved as a draft\. Nothing has been sent/);
   assert.match(studioPage, /submitted for screening and TNGO owner review\. Nothing has been sent/);
-  assert.match(appearance, /TNGO keeps the interface, verified badge and play icon separate from supplied artwork/);
+  assert.match(
+    appearance,
+    /TNGO keeps the interface, verified badge and play icon separate from supplied artwork/,
+  );
   assert.match(appearance, /archived privately for channel review/);
 
   for (const type of ["manufacturer", "creator", "range", "instructor"]) {
@@ -462,7 +572,10 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
     );
     assert.match(specs, slotPattern, `${slot} must keep its exact standard canvas`);
     const template = await read(`public/studio/artwork-templates/${slot}.svg`);
-    assert.match(template, new RegExp(`width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"`));
+    assert.match(
+      template,
+      new RegExp(`width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"`),
+    );
   }
   assert.match(specs, /slot: "logo_on_light"[\s\S]{0,800}?mimeTypes: \["image\/png"\]/);
   assert.match(specs, /slot: "logo_on_dark"[\s\S]{0,800}?mimeTypes: \["image\/png"\]/);
@@ -477,9 +590,15 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   assert.match(authorization, /workspace\.status = 'active'/);
   assert.match(authorization, /cm\.user_email = \?[\s\S]*cm\.account_user_id = \?/);
 
-  assert.match(artworkRoute, /requireBrandChannel\(request, slug, "brand_editor", \{ sameOrigin: true \}\)/);
+  assert.match(
+    artworkRoute,
+    /requireBrandChannel\(request, slug, "brand_editor", \{ sameOrigin: true \}\)/,
+  );
   assert.match(artworkRoute, /inspectChannelArtwork\(new Uint8Array\(bytes\)\)/);
-  assert.match(artworkRoute, /inspected\.width !== spec\.width \|\| inspected\.height !== spec\.height/);
+  assert.match(
+    artworkRoute,
+    /inspected\.width !== spec\.width \|\| inspected\.height !== spec\.height/,
+  );
   assert.match(artworkRoute, /TRANSPARENT_LOGO_REQUIRED/);
   assert.match(artworkRoute, /kind, status, archive_provider, storage_key/);
   assert.match(artworkRoute, /'channel_artwork', 'ready', 'r2_owned'/);
@@ -502,7 +621,13 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
     artworkBytesRoute,
   ].join("\n");
   assert.doesNotMatch(protectedStudioSource, /Manufacturer Published/i);
-  assert.doesNotMatch(protectedStudioSource, /automaticPublish\s*:\s*true|automaticSyndication\s*:\s*true/i);
-  assert.doesNotMatch(protectedStudioSource, /automatic_publish\s*=\s*1|automatic_syndication\s*=\s*1/i);
+  assert.doesNotMatch(
+    protectedStudioSource,
+    /automaticPublish\s*:\s*true|automaticSyndication\s*:\s*true/i,
+  );
+  assert.doesNotMatch(
+    protectedStudioSource,
+    /automatic_publish\s*=\s*1|automatic_syndication\s*=\s*1/i,
+  );
   assert.match(studioPage, /<Link href="\/">tngo\.tv<\/Link>/);
 });

@@ -52,7 +52,8 @@ export async function POST(request: Request, context: RouteContext) {
 
   const db = getD1();
   const upload = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, asset_id AS assetId, storage_key AS storageKey,
              provider_upload_id AS providerUploadId, byte_size AS byteSize,
              part_size AS partSize, total_parts AS totalParts, status,
@@ -66,18 +67,21 @@ export async function POST(request: Request, context: RouteContext) {
       FROM media_uploads
       WHERE id = ? AND organization_id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(uploadId, auth.organizationId)
     .first<UploadRecord>();
 
   if (!upload) return apiError("UPLOAD_NOT_FOUND", "The media upload was not found.", 404);
   if (upload.status === "archive_validated") {
     const processing = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT status FROM media_processing_jobs
         WHERE asset_id = ? AND job_type = 'adaptive_package'
         LIMIT 1
-      `)
+      `,
+      )
       .bind(upload.assetId)
       .first<{ status: string }>();
     return Response.json(
@@ -123,12 +127,14 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const partResult = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT part_number AS partNumber, etag, sha256, byte_size AS byteSize
       FROM media_upload_parts
       WHERE upload_id = ?
       ORDER BY part_number ASC
-    `)
+    `,
+    )
     .bind(uploadId)
     .all<PartRecord>();
   const parts = partResult.results;
@@ -144,11 +150,7 @@ export async function POST(request: Request, context: RouteContext) {
   for (let index = 0; index < parts.length; index += 1) {
     const part = parts[index];
     const expectedPartNumber = index + 1;
-    const expectedLength = uploadPartLength(
-      upload.byteSize,
-      upload.partSize,
-      expectedPartNumber,
-    );
+    const expectedLength = uploadPartLength(upload.byteSize, upload.partSize, expectedPartNumber);
     if (part.partNumber !== expectedPartNumber || part.byteSize !== expectedLength) {
       return apiError(
         "UPLOAD_PART_MANIFEST_INVALID",
@@ -159,7 +161,11 @@ export async function POST(request: Request, context: RouteContext) {
     summedBytes += part.byteSize;
   }
   if (summedBytes !== upload.byteSize) {
-    return apiError("UPLOAD_SIZE_MISMATCH", "The accepted upload bytes do not match the master.", 409);
+    return apiError(
+      "UPLOAD_SIZE_MISMATCH",
+      "The accepted upload bytes do not match the master.",
+      409,
+    );
   }
 
   const manifestJson = JSON.stringify(
@@ -170,7 +176,8 @@ export async function POST(request: Request, context: RouteContext) {
   const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const claimedAt = new Date().toISOString();
   const claimed = await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE media_uploads
       SET status = 'completing', active_part_number = 0, active_part_claim = ?,
           active_part_claimed_at = ?, updated_at = ?
@@ -183,15 +190,9 @@ export async function POST(request: Request, context: RouteContext) {
           active_part_number IS NULL OR
           active_part_claimed_at < ?
         )
-    `)
-    .bind(
-      completionClaim,
-      claimedAt,
-      claimedAt,
-      uploadId,
-      auth.organizationId,
-      staleBefore,
+    `,
     )
+    .bind(completionClaim, claimedAt, claimedAt, uploadId, auth.organizationId, staleBefore)
     .run();
   if (Number(claimed.meta.changes ?? 0) === 0) {
     return apiError("UPLOAD_COMPLETION_BUSY", "This upload is already being completed.", 409);
@@ -200,11 +201,13 @@ export async function POST(request: Request, context: RouteContext) {
   const renewCompletionLease = async () => {
     const renewedAt = new Date().toISOString();
     const renewed = await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE media_uploads SET active_part_claimed_at = ?, updated_at = ?
         WHERE id = ? AND organization_id = ? AND status = 'completing'
           AND active_part_number = 0 AND active_part_claim = ?
-      `)
+      `,
+      )
       .bind(renewedAt, renewedAt, uploadId, auth.organizationId, completionClaim)
       .run();
     return Number(renewed.meta.changes ?? 0) === 1;
@@ -228,28 +231,34 @@ export async function POST(request: Request, context: RouteContext) {
       const failedAt = new Date().toISOString();
       const failedResults = await db.batch([
         db
-          .prepare(`
+          .prepare(
+            `
             UPDATE media_uploads
             SET status = 'provider_upload_missing', failure_code = 'provider_upload_missing',
                 active_part_number = NULL, active_part_claim = NULL,
                 active_part_claimed_at = NULL, updated_at = ?, version = version + 1
             WHERE id = ? AND organization_id = ? AND active_part_claim = ?
-          `)
+          `,
+          )
           .bind(failedAt, uploadId, auth.organizationId, completionClaim),
         db
-          .prepare(`
+          .prepare(
+            `
             UPDATE media_assets SET status = 'upload_failed', updated_at = ?
             WHERE id = ? AND organization_id = ?
-          `)
+          `,
+          )
           .bind(failedAt, upload.assetId, auth.organizationId),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT OR IGNORE INTO media_asset_events
               (id, organization_id, asset_id, upload_id, from_status, to_status,
                actor_email, reason_code, payload_json, created_at)
             VALUES (?, ?, ?, ?, 'completing', 'upload_failed', ?,
                     'provider_upload_missing', '{}', ?)
-          `)
+          `,
+          )
           .bind(
             `asset_event_${upload.assetId}_provider_upload_missing`,
             auth.organizationId,
@@ -288,33 +297,33 @@ export async function POST(request: Request, context: RouteContext) {
       const quarantinedAt = new Date().toISOString();
       const quarantineResults = await db.batch([
         db
-          .prepare(`
+          .prepare(
+            `
             UPDATE media_uploads
             SET status = 'integrity_quarantined', failure_code = ?,
                 active_part_number = NULL, active_part_claim = NULL,
                 active_part_claimed_at = NULL, updated_at = ?, version = version + 1
             WHERE id = ? AND organization_id = ? AND active_part_claim = ?
-          `)
-          .bind(
-            archiveFailure,
-            quarantinedAt,
-            uploadId,
-            auth.organizationId,
-            completionClaim,
-          ),
+          `,
+          )
+          .bind(archiveFailure, quarantinedAt, uploadId, auth.organizationId, completionClaim),
         db
-          .prepare(`
+          .prepare(
+            `
             UPDATE media_assets SET status = 'integrity_quarantined', updated_at = ?
             WHERE id = ? AND organization_id = ?
-          `)
+          `,
+          )
           .bind(quarantinedAt, upload.assetId, auth.organizationId),
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT OR IGNORE INTO media_asset_events
               (id, organization_id, asset_id, upload_id, from_status, to_status,
                actor_email, reason_code, payload_json, created_at)
             VALUES (?, ?, ?, ?, 'completing', 'integrity_quarantined', ?, ?, '{}', ?)
-          `)
+          `,
+          )
           .bind(
             `asset_event_${upload.assetId}_integrity_quarantined`,
             auth.organizationId,
@@ -368,7 +377,8 @@ export async function POST(request: Request, context: RouteContext) {
 
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_uploads
           SET status = 'uploaded_unverified', uploaded_bytes = byte_size,
               integrity_manifest_sha256 = ?, archive_etag = ?, completed_at = ?,
@@ -380,7 +390,8 @@ export async function POST(request: Request, context: RouteContext) {
               active_part_claimed_at = NULL,
               failure_code = NULL, updated_at = ?, version = version + 1
           WHERE id = ? AND organization_id = ? AND active_part_claim = ?
-        `)
+        `,
+        )
         .bind(
           integrityManifestSha256,
           archived.etag,
@@ -391,21 +402,25 @@ export async function POST(request: Request, context: RouteContext) {
           completionClaim,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_assets
           SET status = 'uploaded_unverified', updated_at = ?
           WHERE id = ? AND organization_id = ?
-        `)
+        `,
+        )
         .bind(now, upload.assetId, auth.organizationId),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_processing_jobs
             (id, organization_id, asset_id, job_type, provider, status,
              input_storage_key, output_prefix, profile_json, attempts,
              requested_by, created_at, updated_at)
           VALUES (?, ?, ?, 'adaptive_package', 'unconfigured', ?, ?, ?, ?, 0, ?, ?, ?)
           ON CONFLICT(asset_id, job_type) DO NOTHING
-        `)
+        `,
+        )
         .bind(
           processingJobId,
           auth.organizationId,
@@ -419,20 +434,22 @@ export async function POST(request: Request, context: RouteContext) {
           now,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO media_asset_events
             (id, organization_id, asset_id, upload_id, from_status, to_status,
              actor_email, reason_code, payload_json, created_at)
           VALUES (?, ?, ?, ?, ?, 'uploaded_unverified', ?,
                   'multipart_completed', ?, ?)
-        `)
+        `,
+        )
         .bind(
           completionEventId,
           auth.organizationId,
-            upload.assetId,
-            uploadId,
-            completionFromStatus,
-            auth.actor,
+          upload.assetId,
+          uploadId,
+          completionFromStatus,
+          auth.actor,
           JSON.stringify({
             byteSize: archived.size,
             archiveEtag: archived.etag,
@@ -442,12 +459,14 @@ export async function POST(request: Request, context: RouteContext) {
           now,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO outbox_events
             (id, organization_id, topic, aggregate_type, aggregate_id,
              payload_json, available_at, attempts, created_at)
           VALUES (?, ?, ?, 'media_asset', ?, ?, ?, 0, ?)
-        `)
+        `,
+        )
         .bind(
           completionOutboxId,
           auth.organizationId,
@@ -467,12 +486,14 @@ export async function POST(request: Request, context: RouteContext) {
           now,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO audit_events
             (id, organization_id, actor_email, action, entity_type, entity_id,
              request_id, payload_json, created_at)
           VALUES (?, ?, ?, 'media.upload.completed', 'media_upload', ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           completionAuditId,
           auth.organizationId,
@@ -487,7 +508,7 @@ export async function POST(request: Request, context: RouteContext) {
             processingStatus,
           }),
           now,
-      ),
+        ),
     ]);
     if (Number(results[0]?.meta.changes ?? 0) !== 1) {
       throw new Error("The media completion claim was lost before finalisation.");
@@ -507,13 +528,15 @@ export async function POST(request: Request, context: RouteContext) {
     );
   } catch (reason) {
     await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE media_uploads
         SET active_part_number = NULL, active_part_claim = NULL,
             active_part_claimed_at = NULL,
             failure_code = 'completion_failed', updated_at = ?
         WHERE id = ? AND active_part_claim = ?
-      `)
+      `,
+      )
       .bind(new Date().toISOString(), uploadId, completionClaim)
       .run();
     throw reason;

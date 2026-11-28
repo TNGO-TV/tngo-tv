@@ -7,7 +7,10 @@ import ts from "typescript";
 const read = (relative) => readFile(new URL(`../${relative}`, import.meta.url), "utf8");
 const streamPipelineSource = await read("lib/client/stream-upload-pipeline.ts");
 const runnableStreamPipeline = streamPipelineSource
-  .replace('import { retainOriginal } from "./original-upload-pipeline";', 'const retainOriginal = async () => ({originalId:"original_00000000-0000-0000-0000-000000000001",clientFingerprintSha256:"d".repeat(64)});')
+  .replace(
+    'import { retainOriginal } from "./original-upload-pipeline";',
+    'const retainOriginal = async () => ({originalId:"original_00000000-0000-0000-0000-000000000001",clientFingerprintSha256:"d".repeat(64)});',
+  )
   .replace(
     'import { Upload } from "tus-js-client";',
     "class Upload { constructor() { throw new Error('TUS should be injected in this test'); } }",
@@ -22,10 +25,9 @@ const runnableStreamPipeline = streamPipelineSource
 const compiledStreamPipeline = ts.transpileModule(runnableStreamPipeline, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
-const {
-  uploadDirectStreamQueue,
-  uploadOneDirectStreamMedia,
-} = await import(`data:text/javascript;base64,${Buffer.from(compiledStreamPipeline).toString("base64")}`);
+const { uploadDirectStreamQueue, uploadOneDirectStreamMedia } = await import(
+  `data:text/javascript;base64,${Buffer.from(compiledStreamPipeline).toString("base64")}`
+);
 
 function metadata(overrides = {}) {
   return {
@@ -57,9 +59,15 @@ function memoryStorage(entries = []) {
   const values = new Map(entries);
   return {
     values,
-    getItem(key) { return values.get(key) ?? null; },
-    setItem(key, value) { values.set(key, value); },
-    removeItem(key) { values.delete(key); },
+    getItem(key) {
+      return values.get(key) ?? null;
+    },
+    setItem(key, value) {
+      values.set(key, value);
+    },
+    removeItem(key) {
+      values.delete(key);
+    },
   };
 }
 
@@ -121,7 +129,9 @@ test("direct Stream migration replaces the Version 14 portal guard, replays, and
   `);
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM stream_direct_uploads").get().count, 1);
   assert.equal(
-    db.prepare("SELECT COUNT(*) AS count FROM official_channel_media WHERE id = 'media_legacy'").get().count,
+    db
+      .prepare("SELECT COUNT(*) AS count FROM official_channel_media WHERE id = 'media_legacy'")
+      .get().count,
     1,
   );
 
@@ -152,28 +162,44 @@ test("direct Stream migration replaces the Version 14 portal guard, replays, and
     },
   ];
   for (const [index, form] of invalidDirectForms.entries()) {
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO media_assets
         (id, organization_id, kind, status, archive_provider, video_provider,
          provider_asset_id, stream_access_policy)
       VALUES (?, 'org_tngo', ?, 'uploading', 'cloudflare_stream',
               'cloudflare_stream', ?, 'signed_required')
-    `).run(form.asset, form.kind, form.uid);
+    `,
+    ).run(form.asset, form.kind, form.uid);
     assert.throws(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO official_channel_media
           (id, organization_id, channel_id, source_provider, source_file_id, source_path,
            media_kind, archive_asset_id, inclusion_status, release_status,
            automatic_publish, automatic_syndication, public_approved_at, public_approved_by)
         VALUES (?, 'org_tngo', 'channel_test', 'tngo_portal', ?, ?, 'video', ?,
                 'included_private', 'draft_only', ?, 0, NULL, NULL)
-      `).run(`media_invalid_${index}`, form.sourceFileId, form.path, form.asset, form.automaticPublish),
+      `,
+          )
+          .run(
+            `media_invalid_${index}`,
+            form.sourceFileId,
+            form.path,
+            form.asset,
+            form.automaticPublish,
+          ),
       /portal media must begin as a private non-automatic draft/,
     );
   }
 
   assert.throws(
-    () => db.exec("UPDATE stream_direct_uploads SET provider_asset_id = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' WHERE id = 'direct_test'"),
+    () =>
+      db.exec(
+        "UPDATE stream_direct_uploads SET provider_asset_id = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' WHERE id = 'direct_test'",
+      ),
     /identity is immutable/,
   );
   db.close();
@@ -196,21 +222,26 @@ test("an interrupted completion acknowledgement retains the retry key and the se
     });
     if (url.endsWith("/stream-uploads")) {
       const body = JSON.parse(String(init.body));
-      return Response.json({ upload: {
-        id: "upload_00000000-0000-0000-0000-000000000001",
-        assetId: "asset_00000000-0000-0000-0000-000000000001",
-        mediaId: "official_media_00000000000000000000000000000001",
-        title: body.title,
-        filename: body.filename,
-        byteSize: body.byteSize,
-        clientFingerprintSha256: body.clientFingerprintSha256,
-        status: "provisioned",
-        providerAssetId: uid,
-        uploadUrl: `https://upload.videodelivery.net/tus/${uid}`,
-        expiresAt: "2099-01-01T00:00:00.000Z",
-        chunkSize: 52_428_800,
-        transferComplete: serverCompleted,
-      } }, { status: 201 });
+      return Response.json(
+        {
+          upload: {
+            id: "upload_00000000-0000-0000-0000-000000000001",
+            assetId: "asset_00000000-0000-0000-0000-000000000001",
+            mediaId: "official_media_00000000000000000000000000000001",
+            title: body.title,
+            filename: body.filename,
+            byteSize: body.byteSize,
+            clientFingerprintSha256: body.clientFingerprintSha256,
+            status: "provisioned",
+            providerAssetId: uid,
+            uploadUrl: `https://upload.videodelivery.net/tus/${uid}`,
+            expiresAt: "2099-01-01T00:00:00.000Z",
+            chunkSize: 52_428_800,
+            transferComplete: serverCompleted,
+          },
+        },
+        { status: 201 },
+      );
     }
     if (url.endsWith("/complete")) {
       completionCalls += 1;
@@ -218,12 +249,17 @@ test("an interrupted completion acknowledgement retains the retry key and the se
         serverCompleted = true;
         throw new Error("tab connection closed after transfer");
       }
-      return Response.json({ upload: {
-        id: "upload_00000000-0000-0000-0000-000000000001",
-        providerAssetId: uid,
-        status: "processing",
-        safeToClose: true,
-      } }, { status: 202 });
+      return Response.json(
+        {
+          upload: {
+            id: "upload_00000000-0000-0000-0000-000000000001",
+            providerAssetId: uid,
+            status: "processing",
+            safeToClose: true,
+          },
+        },
+        { status: 202 },
+      );
     }
     throw new Error(`unexpected request: ${url}`);
   };
@@ -241,13 +277,21 @@ test("an interrupted completion acknowledgement retains the retry key and the se
     /Cloudflare received the transfer, but TNGO could not confirm it yet/,
   );
   assert.equal(transferCalls, 1);
-  assert.equal(storage.values.size, 1, "the same idempotency key must survive a lost acknowledgement");
+  assert.equal(
+    storage.values.size,
+    1,
+    "the same idempotency key must survive a lost acknowledgement",
+  );
 
   const result = await uploadOneDirectStreamMedia(file, metadata(), options);
   assert.equal(transferCalls, 1, "a provider-confirmed transfer must not resend the file");
   assert.equal(result.status, "processing_private");
   assert.equal(result.providerAssetId, uid);
-  assert.equal(storage.values.size, 0, "the retry key is cleared only after TNGO acknowledges completion");
+  assert.equal(
+    storage.values.size,
+    0,
+    "the retry key is cleared only after TNGO acknowledges completion",
+  );
   assert.equal(calls.filter((call) => call.url.endsWith("/stream-uploads")).length, 2);
   assert.equal(calls.filter((call) => call.url.endsWith("/complete")).length, 2);
   const sessionKeys = calls
@@ -273,7 +317,10 @@ test("apiError string codes replace stale direct-session keys and retry once", a
         seenKeys.push(key);
         if (seenKeys.length === 2) {
           return Response.json(
-            { error: "STREAM_DIRECT_REQUEST_FAILED", message: "A fresh private session could not be opened." },
+            {
+              error: "STREAM_DIRECT_REQUEST_FAILED",
+              message: "A fresh private session could not be opened.",
+            },
             { status: 503 },
           );
         }
@@ -293,7 +340,9 @@ test("apiError string codes replace stale direct-session keys and retry once", a
 
 test("a recovered canonical session reports metadata reuse and keeps duration and orientation in the request", async () => {
   const uid = "e".repeat(32);
-  const file = new File([new Uint8Array([1, 2, 3, 4])], "Portrait.mov", { type: "video/quicktime" });
+  const file = new File([new Uint8Array([1, 2, 3, 4])], "Portrait.mov", {
+    type: "video/quicktime",
+  });
   let requestBody;
   const progress = [];
   const result = await uploadOneDirectStreamMedia(
@@ -312,30 +361,37 @@ test("a recovered canonical session reports metadata reuse and keeps duration an
         const url = String(input);
         if (url.endsWith("/stream-uploads")) {
           requestBody = JSON.parse(String(init.body));
-          return Response.json({ upload: {
-            id: "upload_00000000-0000-0000-0000-000000000002",
-            assetId: "asset_00000000-0000-0000-0000-000000000002",
-            mediaId: "official_media_00000000000000000000000000000002",
-            title: "Saved canonical title",
-            filename: requestBody.filename,
-            byteSize: requestBody.byteSize,
-            clientFingerprintSha256: requestBody.clientFingerprintSha256,
-            status: "processing",
-            providerAssetId: uid,
-            uploadUrl: `https://upload.videodelivery.net/tus/${uid}`,
-            expiresAt: "2099-01-01T00:00:00.000Z",
-            chunkSize: 52_428_800,
-            transferComplete: true,
-            canonicalMetadataReused: true,
-          } });
+          return Response.json({
+            upload: {
+              id: "upload_00000000-0000-0000-0000-000000000002",
+              assetId: "asset_00000000-0000-0000-0000-000000000002",
+              mediaId: "official_media_00000000000000000000000000000002",
+              title: "Saved canonical title",
+              filename: requestBody.filename,
+              byteSize: requestBody.byteSize,
+              clientFingerprintSha256: requestBody.clientFingerprintSha256,
+              status: "processing",
+              providerAssetId: uid,
+              uploadUrl: `https://upload.videodelivery.net/tus/${uid}`,
+              expiresAt: "2099-01-01T00:00:00.000Z",
+              chunkSize: 52_428_800,
+              transferComplete: true,
+              canonicalMetadataReused: true,
+            },
+          });
         }
         if (url.endsWith("/complete")) {
-          return Response.json({ upload: {
-            id: "upload_00000000-0000-0000-0000-000000000002",
-            providerAssetId: uid,
-            status: "processing",
-            safeToClose: true,
-          } }, { status: 202 });
+          return Response.json(
+            {
+              upload: {
+                id: "upload_00000000-0000-0000-0000-000000000002",
+                providerAssetId: uid,
+                status: "processing",
+                safeToClose: true,
+              },
+            },
+            { status: 202 },
+          );
         }
         throw new Error(`unexpected request: ${url}`);
       },
@@ -381,8 +437,14 @@ test("batch transfers use three workers and preserve successful indexes for retr
     },
   );
   assert.equal(maximumActive, 3);
-  assert.deepEqual(results.map((result) => result.index), [0, 1, 2, 3, 4]);
-  assert.deepEqual(results.filter((result) => result.ok).map((result) => result.index), [0, 2, 3, 4]);
+  assert.deepEqual(
+    results.map((result) => result.index),
+    [0, 1, 2, 3, 4],
+  );
+  assert.deepEqual(
+    results.filter((result) => result.ok).map((result) => result.index),
+    [0, 2, 3, 4],
+  );
   assert.equal(results[1].ok, false);
 });
 
@@ -420,13 +482,20 @@ test("batch cancellation returns partial successes, waits for workers, and leave
     },
   );
 
-  assert.equal(activeWorkers, 0, "the queue must not return while a transfer worker is still cleaning up");
+  assert.equal(
+    activeWorkers,
+    0,
+    "the queue must not return while a transfer worker is still cleaning up",
+  );
   assert.deepEqual(started, ["Done.mp4", "Cancel.mp4"]);
   assert.equal(results.length, 3);
   assert.equal(results[0].ok, true, "a completed acknowledgement must survive a later batch abort");
   assert.deepEqual(
     results.filter((result) => !result.ok).map((result) => [result.index, result.cancelled]),
-    [[1, true], [2, true]],
+    [
+      [1, true],
+      [2, true],
+    ],
   );
 });
 
@@ -439,7 +508,10 @@ test("brand upload route keeps Cloudflare processing private and webhook-driven"
     read("lib/server/cloudflare-stream.ts"),
     read("lib/server/stream-state.ts"),
   ]);
-  assert.match(route, /requireBrandChannel\(request, slug, "brand_editor", \{ sameOrigin: true \}\)/);
+  assert.match(
+    route,
+    /requireBrandChannel\(request, slug, "brand_editor", \{ sameOrigin: true \}\)/,
+  );
   assert.match(route, /requireOriginalReceipt/);
   assert.match(route, /submitOriginalToStream/);
   assert.match(route, /'included_private', 'draft_only', 0, 0/);

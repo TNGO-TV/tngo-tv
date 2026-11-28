@@ -32,8 +32,5 @@ export async function POST(request: Request) {
       )
       .bind(input.accountId, input.role)
       .run();
-  return Response.json(
-    { updated: true },
-    { headers: { "cache-control": "private, no-store" } },
-  );
+  return Response.json({ updated: true }, { headers: { "cache-control": "private, no-store" } });
 }

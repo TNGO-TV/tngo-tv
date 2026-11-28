@@ -35,7 +35,8 @@ export async function GET(request: Request) {
   if (auth.response) return auth.response;
 
   const workspaces = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT channel.id, channel.slug, channel.name, channel.description,
              channel.channel_type AS channelType,
              channel.verification_status AS verificationStatus,
@@ -51,7 +52,8 @@ export async function GET(request: Request) {
        AND channel.organization_id = workspace.organization_id
       WHERE workspace.organization_id = ?
       ORDER BY channel.name ASC
-    `)
+    `,
+    )
     .bind(auth.organizationId)
     .all();
 
@@ -92,19 +94,27 @@ export async function POST(request: Request) {
     return inputError("CHANNEL_SLUG_INVALID", "Enter a simple channel URL slug.");
   }
   if (description.length > 600) {
-    return inputError("CHANNEL_DESCRIPTION_INVALID", "Keep the channel description under 600 characters.");
+    return inputError(
+      "CHANNEL_DESCRIPTION_INVALID",
+      "Keep the channel description under 600 characters.",
+    );
   }
   if (!channelTypes.has(channelType)) {
-    return inputError("CHANNEL_TYPE_INVALID", "Choose Brand, Creator, Range, Instructor or Business.");
+    return inputError(
+      "CHANNEL_TYPE_INVALID",
+      "Choose Brand, Creator, Range, Instructor or Business.",
+    );
   }
 
   const db = getD1();
   const existing = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id FROM channels
       WHERE organization_id = ? AND slug = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(auth.organizationId, slug)
     .first();
   if (existing) {
@@ -113,9 +123,8 @@ export async function POST(request: Request) {
 
   const type = channelType as ChannelStudioType;
   const channelId = `channel_${type}_${crypto.randomUUID()}`;
-  const termsVersion = type === "manufacturer"
-    ? "manufacturer_media_terms_v1"
-    : "channel_media_terms_v1";
+  const termsVersion =
+    type === "manufacturer" ? "manufacturer_media_terms_v1" : "channel_media_terms_v1";
   const now = new Date().toISOString();
   const auditPayload = JSON.stringify({
     channelId,
@@ -132,30 +141,36 @@ export async function POST(request: Request) {
   try {
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channels
             (id, organization_id, slug, name, description, channel_type,
              verification_status, publishing_status, version, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, 'pending', 'draft', 1, ?, ?)
-        `)
+        `,
+        )
         .bind(channelId, auth.organizationId, slug, name, description, type, now, now),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_studio_workspaces
             (channel_id, organization_id, status, template_key, template_version,
              terms_version, created_by, updated_by, version, created_at, updated_at)
           VALUES (?, ?, 'active', 'standard_channel_v1', 1, ?, ?, ?, 1, ?, ?)
-        `)
+        `,
+        )
         .bind(channelId, auth.organizationId, termsVersion, auth.actor, auth.actor, now, now),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_audit_events
             (id, organization_id, channel_id, actor_email, actor_role,
              action, entity_type, entity_id, request_id, payload_json,
              payload_sha256, occurred_at, created_at)
           VALUES (?, ?, ?, ?, 'owner', 'channel_studio.workspace_created',
                   'channel_studio_workspace', ?, ?, ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           `channel_audit_${crypto.randomUUID()}`,
           auth.organizationId,

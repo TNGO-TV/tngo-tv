@@ -1,1 +1,121 @@
-.processingPage{font-family:var(--body);max-width:1200px;margin:auto;padding:32px 24px 80px;color:var(--text);background:var(--page);min-height:100vh;font-size:1rem;line-height:1.6}.processingPage a{color:var(--accent);text-underline-offset:4px}.processingPage header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:30px 0}.processingPage header p{color:var(--muted);font-size:.875rem;letter-spacing:.1em}.processingPage h1{font-family:var(--display);font-size:clamp(2rem,5vw,3.25rem);line-height:1.1;margin:8px 0}.processingPage h2{font-size:1.375rem}.processingActions{display:flex;flex-wrap:wrap;gap:12px}.processingActions button{background:var(--accent);color:var(--deep);border:1px solid var(--accent);padding:12px 18px;font:inherit;cursor:pointer}.processingActions button:first-child{background:transparent;color:var(--text);border-color:var(--border)}.processingActions button:disabled{opacity:.5;cursor:wait}.processingMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.processingMetrics article,.processingPanel{border:1px solid var(--border);background:var(--panel);padding:22px}.processingMetrics span{font-size:.875rem;color:var(--muted)}.processingMetrics strong{display:block;font-size:2.5rem;margin-top:12px}.processingPanel{margin-top:16px}.processingPanel p{max-width:80ch;color:var(--muted)}.processingIssues{padding:0;list-style:none}.processingIssues li{padding:18px 0;border-bottom:1px solid var(--border)}.processingIssues small{font-size:.875rem;overflow-wrap:anywhere;color:var(--muted)}.processingError{border-left:3px solid #ff8e7c;padding:12px;color:#ffb4a7}.processingPage :focus-visible{outline:3px solid var(--accent);outline-offset:4px}@media(max-width:760px){.processingPage header{align-items:flex-start;flex-direction:column}.processingMetrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:420px){.processingMetrics{grid-template-columns:1fr}}
+.processingPage {
+  font-family: var(--body);
+  max-width: 1200px;
+  margin: auto;
+  padding: 32px 24px 80px;
+  color: var(--text);
+  background: var(--page);
+  min-height: 100vh;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.processingPage a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+.processingPage header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin: 30px 0;
+}
+.processingPage header p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+}
+.processingPage h1 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+  margin: 8px 0;
+}
+.processingPage h2 {
+  font-size: 1.375rem;
+}
+.processingActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.processingActions button {
+  background: var(--accent);
+  color: var(--deep);
+  border: 1px solid var(--accent);
+  padding: 12px 18px;
+  font: inherit;
+  cursor: pointer;
+}
+.processingActions button:first-child {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+.processingActions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.processingMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.processingMetrics article,
+.processingPanel {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: 22px;
+}
+.processingMetrics span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.processingMetrics strong {
+  display: block;
+  font-size: 2.5rem;
+  margin-top: 12px;
+}
+.processingPanel {
+  margin-top: 16px;
+}
+.processingPanel p {
+  max-width: 80ch;
+  color: var(--muted);
+}
+.processingIssues {
+  padding: 0;
+  list-style: none;
+}
+.processingIssues li {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.processingIssues small {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.processingError {
+  border-left: 3px solid #ff8e7c;
+  padding: 12px;
+  color: #ffb4a7;
+}
+.processingPage :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .processingPage header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .processingMetrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .processingMetrics {
+    grid-template-columns: 1fr;
+  }
+}

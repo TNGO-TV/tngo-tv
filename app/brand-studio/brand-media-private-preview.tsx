@@ -16,9 +16,20 @@ export function safeManifestUrl(value: unknown) {
   if (typeof value !== "string") return null;
   try {
     const parsed = new URL(value);
-    if(parsed.protocol==="https:"&&parsed.hostname==="stream.mux.com"&&!parsed.username&&!parsed.password&&!parsed.port&&!parsed.hash
-      &&/^\/[A-Za-z0-9]{10,80}\.m3u8$/.test(parsed.pathname)&&[...parsed.searchParams.keys()].length===1
-      &&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(parsed.searchParams.get("token")??""))return parsed.toString();
+    if (
+      parsed.protocol === "https:" &&
+      parsed.hostname === "stream.mux.com" &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.port &&
+      !parsed.hash &&
+      /^\/[A-Za-z0-9]{10,80}\.m3u8$/.test(parsed.pathname) &&
+      [...parsed.searchParams.keys()].length === 1 &&
+      /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(
+        parsed.searchParams.get("token") ?? "",
+      )
+    )
+      return parsed.toString();
     const parts = parsed.pathname.split("/").filter(Boolean);
     if (
       parsed.protocol !== "https:" ||
@@ -107,7 +118,8 @@ export default function BrandMediaPrivatePreview({
       );
       if (!response.ok) throw new Error("private playback unavailable");
       const descriptor = (await response.json()) as { kind?: unknown; manifestUrl?: unknown };
-      const source = descriptor.kind === "stream_hls" ? safeManifestUrl(descriptor.manifestUrl) : null;
+      const source =
+        descriptor.kind === "stream_hls" ? safeManifestUrl(descriptor.manifestUrl) : null;
       if (!source) throw new Error("invalid private playback descriptor");
       if (disposed) return;
 
@@ -161,52 +173,138 @@ export default function BrandMediaPrivatePreview({
     setOpen(true);
   }
 
-  const modal = open && typeof document !== "undefined" ? createPortal(
-    <div className="bsPreviewScrim" onMouseDown={(event) => event.target === event.currentTarget && close()}>
-      <section className="bsPreview" role="dialog" aria-modal="true" aria-labelledby={`${mediaId}-preview-title`}>
-        <header>
-          <div><b>PRIVATE TNGO PLAYER</b><span>Channel review · not published</span></div>
-          <button type="button" onClick={close} aria-label="Close private player" autoFocus>Close <i>×</i></button>
-        </header>
-        <div className={`bsPreviewStage ${phase}`} ref={stageRef}>
-          {phase !== "error" ? (
-            <>
-              <video
-                ref={videoRef}
-                poster={artwork ?? undefined}
-                muted={muted}
-                crossOrigin="anonymous"
-                playsInline
-                preload="metadata"
-                onLoadedMetadata={(event) => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
-                onCanPlay={() => setPhase("ready")}
-                onPlaying={() => { setPlaying(true); setPhase("ready"); }}
-                onPause={() => setPlaying(false)}
-                onWaiting={() => setPhase("buffering")}
-                onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
-                onEnded={() => setPlaying(false)}
-                onError={() => setPhase("error")}
-              >Your browser does not support TNGO video playback.</video>
-              {(phase === "loading" || phase === "buffering") && <div className="bsPreviewPhase" role="status">{phase === "loading" ? "Loading private playback…" : "Buffering private playback…"}</div>}
-              <div className="bsPreviewControls" role="group" aria-label="Private TNGO player controls">
-                <button type="button" onClick={togglePlayback} disabled={phase === "loading"}><i>{playing ? "Ⅱ" : "▶"}</i></button>
-                <time>{formatTime(currentTime)} / {formatTime(duration)}</time>
-                <input type="range" min={0} max={Math.max(duration, 0)} step={0.1} value={Math.min(currentTime, duration || 0)} onChange={(event) => { const next = Number(event.target.value); if (videoRef.current && Number.isFinite(next)) videoRef.current.currentTime = next; }} aria-label="Seek through private film" />
-                <button type="button" onClick={() => { const video = videoRef.current; if (!video) return; video.muted = !video.muted; setMuted(video.muted); }}>{muted ? "Muted" : "Sound"}</button>
-                <button type="button" onClick={() => void stageRef.current?.requestFullscreen?.()}>Full</button>
+  const modal =
+    open && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            className="bsPreviewScrim"
+            onMouseDown={(event) => event.target === event.currentTarget && close()}
+          >
+            <section
+              className="bsPreview"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${mediaId}-preview-title`}
+            >
+              <header>
+                <div>
+                  <b>PRIVATE TNGO PLAYER</b>
+                  <span>Channel review · not published</span>
+                </div>
+                <button type="button" onClick={close} aria-label="Close private player" autoFocus>
+                  Close <i>×</i>
+                </button>
+              </header>
+              <div className={`bsPreviewStage ${phase}`} ref={stageRef}>
+                {phase !== "error" ? (
+                  <>
+                    <video
+                      ref={videoRef}
+                      poster={artwork ?? undefined}
+                      muted={muted}
+                      crossOrigin="anonymous"
+                      playsInline
+                      preload="metadata"
+                      onLoadedMetadata={(event) =>
+                        setDuration(
+                          Number.isFinite(event.currentTarget.duration)
+                            ? event.currentTarget.duration
+                            : 0,
+                        )
+                      }
+                      onCanPlay={() => setPhase("ready")}
+                      onPlaying={() => {
+                        setPlaying(true);
+                        setPhase("ready");
+                      }}
+                      onPause={() => setPlaying(false)}
+                      onWaiting={() => setPhase("buffering")}
+                      onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+                      onEnded={() => setPlaying(false)}
+                      onError={() => setPhase("error")}
+                    >
+                      Your browser does not support TNGO video playback.
+                    </video>
+                    {(phase === "loading" || phase === "buffering") && (
+                      <div className="bsPreviewPhase" role="status">
+                        {phase === "loading"
+                          ? "Loading private playback…"
+                          : "Buffering private playback…"}
+                      </div>
+                    )}
+                    <div
+                      className="bsPreviewControls"
+                      role="group"
+                      aria-label="Private TNGO player controls"
+                    >
+                      <button type="button" onClick={togglePlayback} disabled={phase === "loading"}>
+                        <i>{playing ? "Ⅱ" : "▶"}</i>
+                      </button>
+                      <time>
+                        {formatTime(currentTime)} / {formatTime(duration)}
+                      </time>
+                      <input
+                        type="range"
+                        min={0}
+                        max={Math.max(duration, 0)}
+                        step={0.1}
+                        value={Math.min(currentTime, duration || 0)}
+                        onChange={(event) => {
+                          const next = Number(event.target.value);
+                          if (videoRef.current && Number.isFinite(next))
+                            videoRef.current.currentTime = next;
+                        }}
+                        aria-label="Seek through private film"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const video = videoRef.current;
+                          if (!video) return;
+                          video.muted = !video.muted;
+                          setMuted(video.muted);
+                        }}
+                      >
+                        {muted ? "Muted" : "Sound"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void stageRef.current?.requestFullscreen?.()}
+                      >
+                        Full
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="bsPreviewError" role="status">
+                    <b>Playback unavailable</b>
+                    <span>Close the player and refresh the film status before trying again.</span>
+                  </div>
+                )}
               </div>
-            </>
-          ) : <div className="bsPreviewError" role="status"><b>Playback unavailable</b><span>Close the player and refresh the film status before trying again.</span></div>}
-        </div>
-        <footer><div><span>Private official-channel film</span><h2 id={`${mediaId}-preview-title`}>{title}</h2></div><p>{disclosure}</p></footer>
-      </section>
-    </div>,
-    document.body,
-  ) : null;
+              <footer>
+                <div>
+                  <span>Private official-channel film</span>
+                  <h2 id={`${mediaId}-preview-title`}>{title}</h2>
+                </div>
+                <p>{disclosure}</p>
+              </footer>
+            </section>
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <>
-      <button className="bsPrivatePlay" type="button" onClick={openPlayer} aria-label={`Play ${title} privately in TNGO`}><i aria-hidden="true">▶</i></button>
+      <button
+        className="bsPrivatePlay"
+        type="button"
+        onClick={openPlayer}
+        aria-label={`Play ${title} privately in TNGO`}
+      >
+        <i aria-hidden="true">▶</i>
+      </button>
       {modal}
     </>
   );
@@ -215,6 +313,8 @@ export default function BrandMediaPrivatePreview({
 function formatTime(value: number) {
   if (!Number.isFinite(value) || value < 0) return "0:00";
   const minutes = Math.floor(value / 60);
-  const seconds = Math.floor(value % 60).toString().padStart(2, "0");
+  const seconds = Math.floor(value % 60)
+    .toString()
+    .padStart(2, "0");
   return `${minutes}:${seconds}`;
 }

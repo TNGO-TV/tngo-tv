@@ -1,1 +1,248 @@
-.brandInvitePage{min-height:100vh;position:relative;overflow:hidden;background:var(--page);color:var(--text);font-family:var(--body)}.brandInvitePage:before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.025),transparent 34%),repeating-linear-gradient(90deg,transparent 0,transparent calc(20vw - 1px),rgba(255,255,255,.025) 20vw);pointer-events:none}.brandInviteGlow{position:absolute;width:min(65vw,900px);height:min(65vw,900px);right:-20vw;top:-25vw;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb, var(--accent) 20%, transparent),color-mix(in srgb, var(--accent) 4%, transparent) 36%,transparent 67%);filter:blur(10px)}.brandInviteTopbar{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:28px clamp(22px,5vw,70px);border-bottom:1px solid var(--border)}.brandInviteTopbar img{width:126px;height:auto}.brandInviteTopbar span{font-size:9px;font-weight:900;letter-spacing:.17em;color:var(--muted)}.brandInviteCard{position:relative;z-index:1;width:min(760px,calc(100% - 36px));margin:clamp(45px,9vh,105px) auto;padding:clamp(28px,6vw,68px);border:1px solid var(--border);background:linear-gradient(150deg,color-mix(in srgb, var(--panel) 96%, transparent),color-mix(in srgb, var(--page) 98%, transparent));box-shadow:0 30px 90px rgba(0,0,0,.45)}.brandInviteEyebrow{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.16em}.brandInviteEyebrow i{display:block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px color-mix(in srgb, var(--accent) 60%, transparent)}.brandInviteCard h1{max-width:630px;margin:25px 0 18px;font-family:var(--display);font-size:clamp(38px,6vw,70px);line-height:.94;text-transform:uppercase;letter-spacing:-.06em}.brandInviteCard>p{max-width:610px;margin:0;color:var(--muted);font-size:14px;line-height:1.75}.brandInviteCard>p strong{color:var(--text)}.brandInviteBoundaries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:30px 0}.brandInviteBoundaries div{min-height:125px;padding:17px;border:1px solid var(--border);background:var(--page)}.brandInviteBoundaries b{display:block;color:var(--accent);font-size:8px;letter-spacing:.13em}.brandInviteBoundaries span{display:block;margin-top:17px;color:var(--muted);font-size:10px;line-height:1.55}.brandInviteCard button,.brandInviteAction{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:26px;border:1px solid var(--accent);background:var(--accent);color:var(--deep);padding:15px 18px;text-decoration:none;font:inherit;font-size:12px;font-weight:900;cursor:pointer}.brandInviteCard button b,.brandInviteAction b{font-size:18px}.brandInviteSuccess,.brandInviteError{display:inline-flex;margin-top:25px;padding:6px 8px;border:1px solid;font-size:9px;font-weight:900;letter-spacing:.13em}.brandInviteSuccess{border-color:#63732e;color:var(--accent);background:#16200c}.brandInviteError{border-color:#83392e;color:#ff9e90;background:#27130f}.inviteProgress{height:3px;margin-top:35px;overflow:hidden;background:var(--border)}.inviteProgress span{display:block;width:40%;height:100%;background:var(--accent);animation:inviteSweep 1.3s ease-in-out infinite}.brandInviteHelp{margin-top:20px!important;padding:14px;border-left:2px solid #6e3a32;background:#160e0c;color:var(--muted)!important;font-size:11px!important}.brandInviteCard footer{display:flex;justify-content:space-between;gap:18px;margin-top:42px;padding-top:19px;border-top:1px solid var(--border);color:var(--muted);font-size:9px;letter-spacing:.04em}.brandInviteCard footer small{color:var(--subdued)}@keyframes inviteSweep{0%{transform:translateX(-120%)}50%{transform:translateX(130%)}100%{transform:translateX(300%)}}@media(max-width:680px){.brandInviteTopbar{padding:22px}.brandInviteTopbar span{display:none}.brandInviteCard{margin:30px auto;padding:28px 22px;background:linear-gradient(150deg,color-mix(in srgb, var(--panel) 96%, transparent),color-mix(in srgb, var(--page) 98%, transparent))}.brandInviteBoundaries{grid-template-columns:1fr}.brandInviteBoundaries div{min-height:0;background:var(--page)}.brandInviteCard footer{flex-direction:column}.brandInviteCard h1{font-size:42px}}
+.brandInvitePage {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--body);
+}
+.brandInvitePage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.025), transparent 34%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(20vw - 1px),
+      rgba(255, 255, 255, 0.025) 20vw
+    );
+  pointer-events: none;
+}
+.brandInviteGlow {
+  position: absolute;
+  width: min(65vw, 900px);
+  height: min(65vw, 900px);
+  right: -20vw;
+  top: -25vw;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 20%, transparent),
+    color-mix(in srgb, var(--accent) 4%, transparent) 36%,
+    transparent 67%
+  );
+  filter: blur(10px);
+}
+.brandInviteTopbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px clamp(22px, 5vw, 70px);
+  border-bottom: 1px solid var(--border);
+}
+.brandInviteTopbar img {
+  width: 126px;
+  height: auto;
+}
+.brandInviteTopbar span {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.17em;
+  color: var(--muted);
+}
+.brandInviteCard {
+  position: relative;
+  z-index: 1;
+  width: min(760px, calc(100% - 36px));
+  margin: clamp(45px, 9vh, 105px) auto;
+  padding: clamp(28px, 6vw, 68px);
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--panel) 96%, transparent),
+    color-mix(in srgb, var(--page) 98%, transparent)
+  );
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+}
+.brandInviteEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+.brandInviteEyebrow i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.brandInviteCard h1 {
+  max-width: 630px;
+  margin: 25px 0 18px;
+  font-family: var(--display);
+  font-size: clamp(38px, 6vw, 70px);
+  line-height: 0.94;
+  text-transform: uppercase;
+  letter-spacing: -0.06em;
+}
+.brandInviteCard > p {
+  max-width: 610px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.brandInviteCard > p strong {
+  color: var(--text);
+}
+.brandInviteBoundaries {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 30px 0;
+}
+.brandInviteBoundaries div {
+  min-height: 125px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  background: var(--page);
+}
+.brandInviteBoundaries b {
+  display: block;
+  color: var(--accent);
+  font-size: 8px;
+  letter-spacing: 0.13em;
+}
+.brandInviteBoundaries span {
+  display: block;
+  margin-top: 17px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.brandInviteCard button,
+.brandInviteAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 26px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--deep);
+  padding: 15px 18px;
+  text-decoration: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.brandInviteCard button b,
+.brandInviteAction b {
+  font-size: 18px;
+}
+.brandInviteSuccess,
+.brandInviteError {
+  display: inline-flex;
+  margin-top: 25px;
+  padding: 6px 8px;
+  border: 1px solid;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+}
+.brandInviteSuccess {
+  border-color: #63732e;
+  color: var(--accent);
+  background: #16200c;
+}
+.brandInviteError {
+  border-color: #83392e;
+  color: #ff9e90;
+  background: #27130f;
+}
+.inviteProgress {
+  height: 3px;
+  margin-top: 35px;
+  overflow: hidden;
+  background: var(--border);
+}
+.inviteProgress span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+  animation: inviteSweep 1.3s ease-in-out infinite;
+}
+.brandInviteHelp {
+  margin-top: 20px !important;
+  padding: 14px;
+  border-left: 2px solid #6e3a32;
+  background: #160e0c;
+  color: var(--muted) !important;
+  font-size: 11px !important;
+}
+.brandInviteCard footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 42px;
+  padding-top: 19px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+.brandInviteCard footer small {
+  color: var(--subdued);
+}
+@keyframes inviteSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  50% {
+    transform: translateX(130%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+@media (max-width: 680px) {
+  .brandInviteTopbar {
+    padding: 22px;
+  }
+  .brandInviteTopbar span {
+    display: none;
+  }
+  .brandInviteCard {
+    margin: 30px auto;
+    padding: 28px 22px;
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--panel) 96%, transparent),
+      color-mix(in srgb, var(--page) 98%, transparent)
+    );
+  }
+  .brandInviteBoundaries {
+    grid-template-columns: 1fr;
+  }
+  .brandInviteBoundaries div {
+    min-height: 0;
+    background: var(--page);
+  }
+  .brandInviteCard footer {
+    flex-direction: column;
+  }
+  .brandInviteCard h1 {
+    font-size: 42px;
+  }
+}

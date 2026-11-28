@@ -262,7 +262,13 @@ const DIRECT_STREAM_STATEMENTS = DIRECT_STREAM_MIGRATION.split("--> statement-br
   .filter(Boolean);
 
 type NameRow = { name: string };
-type ColumnRow = { name: string; type: string; notnull: number; dflt_value: string | null; pk: number };
+type ColumnRow = {
+  name: string;
+  type: string;
+  notnull: number;
+  dflt_value: string | null;
+  pk: number;
+};
 type SchemaObjectRow = { name: string; type: string; tableName: string; sql: string | null };
 
 function normalizedSql(value: string | null) {
@@ -277,7 +283,9 @@ function normalizedSql(value: string | null) {
 async function schemaState() {
   const d1 = getD1();
   const table = await d1
-    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stream_direct_uploads' LIMIT 1")
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stream_direct_uploads' LIMIT 1",
+    )
     .first<NameRow>();
 
   const columns = table
@@ -294,7 +302,9 @@ async function schemaState() {
           actual.dflt_value,
           Number(actual.pk),
         ];
-        return JSON.stringify(actualShape) === JSON.stringify(expected) ? [] : [`column ${name} has an unexpected shape`];
+        return JSON.stringify(actualShape) === JSON.stringify(expected)
+          ? []
+          : [`column ${name} has an unexpected shape`];
       })
     : [];
   if (table && columns.length !== REQUIRED_COLUMNS.length) {
@@ -304,7 +314,9 @@ async function schemaState() {
   const placeholders = REQUIRED_SCHEMA_OBJECTS.map(() => "?").join(",");
   const objects = (
     await d1
-      .prepare(`SELECT name, type, tbl_name AS tableName, sql FROM sqlite_master WHERE name IN (${placeholders}) ORDER BY name`)
+      .prepare(
+        `SELECT name, type, tbl_name AS tableName, sql FROM sqlite_master WHERE name IN (${placeholders}) ORDER BY name`,
+      )
       .bind(...REQUIRED_SCHEMA_OBJECTS)
       .all<SchemaObjectRow>()
   ).results;
@@ -317,11 +329,21 @@ async function schemaState() {
       return [`schema object ${object.name} has an unexpected type or table`];
     }
     const sql = normalizedSql(object.sql);
-    const missingClauses = expected.sqlIncludes.filter((clause) => !sql.includes(normalizedSql(clause)));
-    return missingClauses.length > 0 ? [`schema object ${object.name} is missing expected safeguards`] : [];
+    const missingClauses = expected.sqlIncludes.filter(
+      (clause) => !sql.includes(normalizedSql(clause)),
+    );
+    return missingClauses.length > 0
+      ? [`schema object ${object.name} is missing expected safeguards`]
+      : [];
   });
 
-  return { tablePresent: Boolean(table), columnConflicts, objects: objectNames, missingObjects, objectConflicts };
+  return {
+    tablePresent: Boolean(table),
+    columnConflicts,
+    objects: objectNames,
+    missingObjects,
+    objectConflicts,
+  };
 }
 
 export async function POST(request: Request) {
@@ -343,12 +365,14 @@ export async function POST(request: Request) {
     const d1 = getD1();
     const now = new Date().toISOString();
     const auditStatement = d1
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         `audit_${crypto.randomUUID()}`,
         auth.organizationId,
@@ -357,7 +381,10 @@ export async function POST(request: Request) {
         "database_schema",
         "stream_direct_uploads",
         requestId(request),
-        JSON.stringify({ migration: "0021_direct_stream_studio", schemaObjects: REQUIRED_SCHEMA_OBJECTS }),
+        JSON.stringify({
+          migration: "0021_direct_stream_studio",
+          schemaObjects: REQUIRED_SCHEMA_OBJECTS,
+        }),
         now,
       );
 

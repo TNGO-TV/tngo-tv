@@ -15,13 +15,15 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
   }
 
   const asset = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT storage_key AS storageKey, mime_type AS mimeType, byte_size AS byteSize, sha256
       FROM media_assets
       WHERE id = ? AND organization_id = ?
         AND kind = 'partner_banner_image' AND status = 'ready'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(assetId, auth.organizationId)
     .first<{ storageKey: string | null; mimeType: string; byteSize: number; sha256: string }>();
   if (!asset?.storageKey) {
@@ -30,9 +32,24 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
 
   const bucket = getMediaBucket();
   let object;
-  try { object=await readRetainedImage(bucket,{key:asset.storageKey,byteSize:asset.byteSize,sha256:asset.sha256,
-    metadata:{organization:auth.organizationId,purpose:"first_party_partner_message",sha256:asset.sha256}}); }
-  catch { return apiError("PARTNER_ASSET_NOT_FOUND","The verified placement artwork was not found.",404); }
+  try {
+    object = await readRetainedImage(bucket, {
+      key: asset.storageKey,
+      byteSize: asset.byteSize,
+      sha256: asset.sha256,
+      metadata: {
+        organization: auth.organizationId,
+        purpose: "first_party_partner_message",
+        sha256: asset.sha256,
+      },
+    });
+  } catch {
+    return apiError(
+      "PARTNER_ASSET_NOT_FOUND",
+      "The verified placement artwork was not found.",
+      404,
+    );
+  }
   const headers = new Headers({
     "cache-control": "private, no-store",
     "content-length": String(object.size),

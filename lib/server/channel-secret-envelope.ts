@@ -82,13 +82,19 @@ export async function openChannelSecret<T extends Record<string, unknown>>(
 
 async function deriveKey(context: ChannelSecretContext, salt: Uint8Array) {
   const master = readMasterKey();
-  const baseKey = await crypto.subtle.importKey("raw", exactBuffer(master), "HKDF", false, ["deriveKey"]);
+  const baseKey = await crypto.subtle.importKey("raw", exactBuffer(master), "HKDF", false, [
+    "deriveKey",
+  ]);
   return crypto.subtle.deriveKey(
     {
       name: "HKDF",
       hash: "SHA-256",
       salt: exactBuffer(salt),
-      info: exactBuffer(encoder.encode(`tngo-channel-secret|${context.provider}|${context.purpose}|v${context.version}`)),
+      info: exactBuffer(
+        encoder.encode(
+          `tngo-channel-secret|${context.provider}|${context.purpose}|v${context.version}`,
+        ),
+      ),
     },
     baseKey,
     { name: "AES-GCM", length: 256 },

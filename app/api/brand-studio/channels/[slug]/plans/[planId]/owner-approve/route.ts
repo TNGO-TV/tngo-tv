@@ -21,12 +21,17 @@ export async function POST(request: Request, context: RouteContext) {
     const payload = await readBoundedJson<{ version?: number }>(request);
     const expectedVersion = Number(payload.version);
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
-      throw new BrandStudioInputError("PLAN_VERSION_REQUIRED", "Refresh this plan before approving it.", 409);
+      throw new BrandStudioInputError(
+        "PLAN_VERSION_REQUIRED",
+        "Refresh this plan before approving it.",
+        409,
+      );
     }
     const db = getD1();
     const selectedDestinationsReady = exactPlanDestinationsReadySql("p");
     const plan = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT p.id, p.status, p.version, pv.id AS planVersionId,
                pv.screening_status AS screeningStatus,
                pv.screening_policy_version AS screeningPolicyVersion,
@@ -43,7 +48,8 @@ export async function POST(request: Request, context: RouteContext) {
         WHERE p.id = ? AND p.organization_id = 'org_tngo' AND p.channel_id = ?
           AND p.automatic_dispatch = 0
         LIMIT 1
-      `)
+      `,
+      )
       .bind(planId, auth.channel.id)
       .first<{
         id: string;
@@ -61,10 +67,18 @@ export async function POST(request: Request, context: RouteContext) {
       throw new BrandStudioInputError("PLAN_NOT_FOUND", "This plan is outside the channel.", 404);
     }
     if (plan.version !== expectedVersion || plan.status !== "pending_review") {
-      throw new BrandStudioInputError("PLAN_VERSION_CONFLICT", "This plan changed. Refresh before approving it.", 409);
+      throw new BrandStudioInputError(
+        "PLAN_VERSION_CONFLICT",
+        "This plan changed. Refresh before approving it.",
+        409,
+      );
     }
     if (!new Set(["passed", "warning"]).has(plan.screeningStatus)) {
-      throw new BrandStudioInputError("PLAN_SCREENING_BLOCKED", "Only a screened exact plan can be approved.", 409);
+      throw new BrandStudioInputError(
+        "PLAN_SCREENING_BLOCKED",
+        "Only a screened exact plan can be approved.",
+        409,
+      );
     }
     if (!plan.destinationsReady) {
       throw new BrandStudioInputError(
@@ -129,7 +143,8 @@ export async function POST(request: Request, context: RouteContext) {
       const atomicDestinationsReady = exactPlanDestinationsReadySql("approval_plan");
       results = await db.batch([
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO media_distribution_approval_events
               (id, organization_id, channel_id, plan_id, plan_version_id,
                event_type, actor_email, actor_role, policy_version,
@@ -148,7 +163,8 @@ export async function POST(request: Request, context: RouteContext) {
               AND approval_plan.status = 'pending_review'
               AND approval_plan.version = ?
               AND approval_plan.automatic_dispatch = 0
-          `)
+          `,
+          )
           .bind(
             approvalId,
             auth.channel.id,
@@ -164,8 +180,9 @@ export async function POST(request: Request, context: RouteContext) {
             auth.channel.id,
             expectedVersion,
           ),
-      db
-        .prepare(`
+        db
+          .prepare(
+            `
           UPDATE media_distribution_plans
           SET status = 'approved', updated_by = ?, updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
@@ -175,18 +192,20 @@ export async function POST(request: Request, context: RouteContext) {
               WHERE id = ? AND plan_id = media_distribution_plans.id
                 AND plan_version_id = ? AND event_type = 'approved'
             )
-        `)
-        .bind(
-          auth.principal.actor,
-          now,
-          plan.id,
-          auth.channel.id,
-          expectedVersion,
-          approvalId,
-          plan.planVersionId,
-        ),
-      db
-        .prepare(`
+        `,
+          )
+          .bind(
+            auth.principal.actor,
+            now,
+            plan.id,
+            auth.channel.id,
+            expectedVersion,
+            approvalId,
+            plan.planVersionId,
+          ),
+        db
+          .prepare(
+            `
           UPDATE media_distribution_plans
           SET status = 'awaiting_final_confirmation', version = version + 1,
               updated_by = ?, updated_at = ?
@@ -197,16 +216,17 @@ export async function POST(request: Request, context: RouteContext) {
               WHERE id = ? AND plan_id = media_distribution_plans.id
                 AND plan_version_id = ? AND event_type = 'approved'
             )
-        `)
-        .bind(
-          auth.principal.actor,
-          now,
-          plan.id,
-          auth.channel.id,
-          expectedVersion,
-          approvalId,
-          plan.planVersionId,
-        ),
+        `,
+          )
+          .bind(
+            auth.principal.actor,
+            now,
+            plan.id,
+            auth.channel.id,
+            expectedVersion,
+            approvalId,
+            plan.planVersionId,
+          ),
         audit,
       ]);
     } catch (reason) {
@@ -225,7 +245,11 @@ export async function POST(request: Request, context: RouteContext) {
       Number(results[2]?.meta.changes ?? 0) !== 1 ||
       Number(results[3]?.meta.changes ?? 0) !== 1
     ) {
-      throw new BrandStudioInputError("PLAN_VERSION_CONFLICT", "This plan changed. Refresh before approving it.", 409);
+      throw new BrandStudioInputError(
+        "PLAN_VERSION_CONFLICT",
+        "This plan changed. Refresh before approving it.",
+        409,
+      );
     }
     return Response.json(
       {

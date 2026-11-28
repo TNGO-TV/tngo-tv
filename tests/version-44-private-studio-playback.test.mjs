@@ -11,7 +11,10 @@ test("private Studio playback is channel-scoped, signed and never releases media
     read("../app/brand-studio/page.tsx"),
   ]);
 
-  assert.match(route, /requireBrandChannel\(request, slug, "brand_viewer", \{ sameOrigin: true \}\)/);
+  assert.match(
+    route,
+    /requireBrandChannel\(request, slug, "brand_viewer", \{ sameOrigin: true \}\)/,
+  );
   assert.match(route, /media\.channel_id = \?/);
   assert.match(route, /media\.inclusion_status = 'included_private'/);
   assert.match(route, /media\.release_status = 'draft_only'/);
