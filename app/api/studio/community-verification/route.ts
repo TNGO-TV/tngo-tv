@@ -4,10 +4,7 @@ import { requireStudioOwner } from "../../../../lib/server/studio";
 import { apiError } from "../../../../lib/server/request";
 import { readBoundedJson, BrandStudioInputError } from "../../../../lib/server/brand-studio";
 import { CommunityVerificationError } from "../../../../lib/domain/community-verification";
-import {
-  listCommunityVerificationRequests,
-  reviewCommunityVerification,
-} from "../../../../lib/server/community-verification";
+import { reviewCommunityVerification } from "../../../../lib/server/community-verification";
 const headers = { "cache-control": "private, no-store" };
 function errorResponse(error: unknown) {
   if (error instanceof CommunityVerificationError || error instanceof BrandStudioInputError)
@@ -28,17 +25,8 @@ export async function GET(request: Request) {
     if (!/^\d+$/.test(rawOffset))
       return apiError("VERIFICATION_INVALID", "Choose a valid review page.", 400);
     const offset = Number(rawOffset);
-    const status = new URL(request.url).searchParams.get("status");
-    if (status !== null) return Response.json(await verificationQueue(status, offset), { headers });
-    const requests = await listCommunityVerificationRequests(offset);
-    return Response.json(
-      {
-        requests,
-        nextOffset: requests.length === 100 && offset + 100 <= 1000000 ? offset + 100 : null,
-        participationOpen: false,
-      },
-      { headers },
-    );
+    const status = new URL(request.url).searchParams.get("status") ?? "pending";
+    return Response.json(await verificationQueue(status, offset), { headers });
   } catch (error) {
     return errorResponse(error);
   }
