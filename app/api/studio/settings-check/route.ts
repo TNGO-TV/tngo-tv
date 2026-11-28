@@ -1,0 +1,77 @@
+import { env } from "cloudflare:workers";
+import { getCustomerContext } from "../../../../lib/server/customer-context";
+import { requireStudioOwner } from "../../../../lib/server/studio";
+
+const names = [
+  "ASSETS",
+  "AWS_ACCESS_KEY_ID",
+  "AWS_REGION",
+  "AWS_SECRET_ACCESS_KEY",
+  "AWS_SESSION_TOKEN",
+  "BUCKET",
+  "CLERK_PUBLISHABLE_KEY",
+  "CLERK_SECRET_KEY",
+  "CLERK_WEBHOOK_SECRET",
+  "CLOUDFLARE_ACCOUNT_ID",
+  "CLOUDFLARE_STREAM_API_TOKEN",
+  "CLOUDFLARE_STREAM_CUSTOMER_CODE",
+  "CLOUDFLARE_STREAM_WEBHOOK_SECRET",
+  "DB",
+  "GOOGLE_DRIVE_OAUTH_CLIENT_ID",
+  "GOOGLE_DRIVE_OAUTH_CLIENT_SECRET",
+  "IMAGES",
+  "MUX_SIGNING_KEY_ID",
+  "MUX_SIGNING_PRIVATE_KEY",
+  "MUX_TOKEN_ID",
+  "MUX_TOKEN_SECRET",
+  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+  "NOTION_TOKEN",
+  "POSTHOG_PERSONAL_API_KEY",
+  "POSTHOG_PROJECT_ID",
+  "POSTHOG_PROJECT_KEY",
+  "SES_CONFIGURATION_SET",
+  "SES_EVENT_TOKEN",
+  "SES_FROM_EMAIL",
+  "SES_OWNER_EMAIL",
+  "SOCIAL_DISPATCH_ENABLED",
+  "STRIPE_TEST_CHECKOUT_ENABLED",
+  "STRIPE_TEST_PUBLISHABLE_KEY",
+  "STRIPE_TEST_SECRET_KEY",
+  "STRIPE_TEST_WEBHOOK_SECRET",
+  "TNGO_BACKUP_ENABLED",
+  "TNGO_BACKUP_SHA256",
+  "TNGO_BACKUP_UNTIL",
+  "TNGO_BOOTSTRAP_OWNER_EMAIL",
+  "TNGO_BROADCAST_CAPTURE_ENABLED",
+  "TNGO_BROADCAST_CAPTURE_OWNER_EMAIL",
+  "TNGO_BROADCAST_CAPTURE_TOKEN",
+  "TNGO_CLERK_ENABLED",
+  "TNGO_CLERK_OWNER_USER_ID",
+  "TNGO_GEO_CURRENCY_ENABLED",
+  "TNGO_MEDIA_RECOVERY_TOKEN",
+  "TNGO_MEDIA_SOURCE_SIGNING_SECRET",
+  "TNGO_SOCIAL_TOKEN_KEK_V1",
+  "TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED",
+  "YOUTUBE_OAUTH_CLIENT_ID",
+  "YOUTUBE_OAUTH_CLIENT_SECRET",
+];
+
+export async function GET(request: Request) {
+  if (!getCustomerContext()?.user) {
+    return Response.json(
+      { error: "AUTHENTICATION_REQUIRED" },
+      { status: 401, headers: { "cache-control": "private, no-store" } },
+    );
+  }
+  const auth = await requireStudioOwner(request);
+  if (auth.response) return auth.response;
+  const bindings = env as unknown as Record<string, unknown>;
+  const settings = names.map((name) => {
+    const value = bindings[name];
+    return {
+      name,
+      configured: typeof value === "string" ? value.trim().length > 0 : value != null,
+    };
+  });
+  return Response.json({ settings }, { headers: { "cache-control": "private, no-store" } });
+}
