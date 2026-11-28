@@ -62,6 +62,12 @@ export function SearchApp() {
     };
   }, [engaged, query, tab, retry]);
   const bindings = bindDevices(frames, (tree, set, device) => {
+    // Only the phone description wraps onto a second line in the approved frame.
+    const description = tree.byId.get("228:230");
+    if (description?.text)
+      set(description, {
+        element: <span className="figmaSearchDescription">{description.text}</span>,
+      });
     const box = boxes[device] ? tree.byId.get(boxes[device]!) : undefined;
     set(box, {
       covered: false,
