@@ -53,27 +53,6 @@ export default defineConfig(async () => {
     // chunk, making the Brands opening load unrelated Academy/Studio/Social CSS.
     // Vite still emits, orders and serves all styles through its normal pipeline.
     environments: {
-      // The Worker uses named, content-hashed styles to inline the Brands first paint.
-      client: {
-        build: {
-          rolldownOptions: {
-            output: {
-              codeSplitting: {
-                groups: [
-                  {
-                    name: "channel-media",
-                    test: /[/\\]app[/\\]channels[/\\](?:channel-media\.tsx|channel-page\.css)(?:\?|$)/,
-                    priority: 2,
-                  },
-                ],
-              },
-              assetFileNames: "assets/[name]-[hash][extname]",
-              chunkFileNames: "assets/[name]-[hash].js",
-              entryFileNames: "assets/[name]-[hash].js",
-            },
-          },
-        },
-      },
       rsc: {
         build: {
           rolldownOptions: {
