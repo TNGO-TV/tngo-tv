@@ -1,4 +1,6 @@
 "use client";
+import { socialResponseError } from "./access-prompts";
+
 import { parseStoryEdit, storyPlacement } from "../../lib/domain/story-edit";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { REPORT_REASONS, type SocialFlare, type SocialProfile } from "../../lib/domain/social";
@@ -391,7 +393,7 @@ function usePaged<T extends { id: string }>(
           })
             .then(async (response) => {
               const result = (await response.json()) as Record<string, unknown>;
-              if (!response.ok) throw new Error(String(result.error));
+              if (!response.ok) throw socialResponseError(response, String(result.error));
               const page = (result[key] ?? []) as T[];
               setPaged({
                 base: data,
@@ -2085,7 +2087,7 @@ async function storyApi<T>(path: string, body: unknown = {}): Promise<T> {
     body: JSON.stringify(body),
   });
   const value = (await r.json()) as T & { error?: string };
-  if (!r.ok) throw new Error(value.error ?? "STORY_UNAVAILABLE");
+  if (!r.ok) throw socialResponseError(r, value.error, "STORY_UNAVAILABLE");
   return value;
 }
 function StoryPlayer({
@@ -2316,7 +2318,7 @@ export function StoryFrame({ me, id }: { me: SocialProfile; id: string }) {
                         views: Array<{ id: string; name: string }>;
                         error?: string;
                       };
-                    if (!r.ok) throw new Error(v.error);
+                    if (!r.ok) throw socialResponseError(r, v.error);
                     setViews(v.views);
                   } catch (e) {
                     setError((e as Error).message);

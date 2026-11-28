@@ -1,4 +1,6 @@
 "use client";
+import { socialResponseError } from "./access-prompts";
+
 import { flareCropRect } from "../../lib/domain/social-crop";
 import { useEffect, useRef, useState } from "react";
 import { socialApi } from "./social-app";
@@ -243,7 +245,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
         id: string;
       };
     };
-    if (!response.ok) throw new Error(result.error);
+    if (!response.ok) throw socialResponseError(response, result.error);
     return result.image.id as string;
   };
   const save = async (status: "draft" | "published") => {
