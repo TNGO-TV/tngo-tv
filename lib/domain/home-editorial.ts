@@ -42,8 +42,8 @@ export function visibleHomeMedia(
       m.height > 0 &&
       Math.abs(m.width / m.height - mediaShape(m.slot)) < 0.002 &&
       (!m.href || localOrHttps(m.href)) &&
-      (Boolean(m.image && localOrHttps(m.image)) ||
-        Boolean(m.muxPlaybackId && /^[a-zA-Z0-9]+$/.test(m.muxPlaybackId))) &&
+      !m.muxPlaybackId &&
+      Boolean(m.image && localOrHttps(m.image)) &&
       (!m.title || publicTitle(m.title)),
   );
 }

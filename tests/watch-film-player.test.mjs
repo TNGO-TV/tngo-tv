@@ -18,19 +18,20 @@ const player=await load('app/watch/film-player.tsx',hooks);
 const focus=await load('app/watch/tv-focus.tsx',{useEffect:React.useEffect});
 const visible=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 
-test('player resolves a signed manifest only from the playback endpoint, or a direct source',async()=>{
+test('player resolves a signed manifest only from the playback endpoint',async()=>{
  const calls=[];const original=globalThis.fetch;
  globalThis.fetch=async(url,init)=>{calls.push([url,init]);return new Response(JSON.stringify({kind:'stream_hls',manifestUrl:'https://stream.mux.com/AbCdEfGhIjKlMn.m3u8?token=t'}),{status:200});};
  try{
   const signal=new AbortController().signal;
-  assert.equal(await player.resolveFilmSource('/api/v1/official-channel-media/f/playback',undefined,signal),'https://stream.mux.com/AbCdEfGhIjKlMn.m3u8?token=t');
+  assert.equal(await player.resolveFilmSource('/api/v1/official-channel-media/f/playback',signal),'https://stream.mux.com/AbCdEfGhIjKlMn.m3u8?token=t');
   assert.equal(calls[0][0],'/api/v1/official-channel-media/f/playback');assert.equal(calls[0][1].cache,'no-store');
-  assert.equal(await player.resolveFilmSource(undefined,'/hardy/carbon-hunter.mp4',signal),'/hardy/carbon-hunter.mp4');assert.equal(calls.length,1);
   globalThis.fetch=async()=>new Response('{"error":"OFFICIAL_MEDIA_NOT_PLAYABLE"}',{status:404});
-  await assert.rejects(player.resolveFilmSource('/x',undefined,signal),/UNAVAILABLE/);
+  await assert.rejects(player.resolveFilmSource('/x',signal),/UNAVAILABLE/);
+  globalThis.fetch=async()=>new Response(JSON.stringify({manifestUrl:"/film.mp4"}));
+  await assert.rejects(player.resolveFilmSource('/x',signal),/UNAVAILABLE/);
   globalThis.fetch=async()=>new Response('{}',{status:200});
-  await assert.rejects(player.resolveFilmSource('/x',undefined,signal),/UNAVAILABLE/);
-  await assert.rejects(player.resolveFilmSource(undefined,undefined,signal),/MISSING/);
+  await assert.rejects(player.resolveFilmSource('/x',signal),/UNAVAILABLE/);
+  await assert.rejects(player.resolveFilmSource(undefined,signal),/MISSING/);
  }finally{globalThis.fetch=original;}
 });
 
@@ -45,7 +46,7 @@ test('idle player renders poster and Play without public size labels or a source
  assert.equal(visible(html),'▶ VIDEO Play');assert.match(html,/data-phase="idle"/);assert.match(html,/poster="\/poster.webp"/);assert.match(html,/preload="none"/);
  assert.match(html,/filmPlayerBadge/);assert.doesNotMatch(html,/filmPlayerPlaceSize|16:9 · 1920×1080/);
  assert.doesNotMatch(html,/ src=|m3u8|token|Loading|Retry/);
- const withCaptions=renderToStaticMarkup(React.createElement(player.FilmPlayer,{title:'Approved film',src:'/a.mp4',captionsEndpoint:'/a.vtt'}));
+ const withCaptions=renderToStaticMarkup(React.createElement(player.FilmPlayer,{title:'Approved film',endpoint:'/api/v1/official-channel-media/f/playback',captionsEndpoint:'/a.vtt'}));
  assert.match(withCaptions,/<track kind="captions" src="\/a.vtt"/);
 });
 

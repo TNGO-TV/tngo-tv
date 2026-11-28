@@ -22,13 +22,11 @@ export async function brandLibraryAcceptanceFixture(){
  function media(id,title,{short=false,privateMedia=false}={}){
   insert(f.raw,'official_channel_media',{id,organization_id:'org_tngo',channel_id:f.channelId,source_file_id:id,title:id+'.mp4',description:'Synthetic acceptance fixture using existing system-test.mp4.',mime_type:'video/mp4',media_kind:'video',orientation:short?'portrait':'landscape',inclusion_status:privateMedia?'included_private':'included_public',release_status:privateMedia?'draft_only':'public_preview',public_approved_at:privateMedia?null:'2026-10-08T01:00:00Z'});
   editorial.push({id,title});
-  insert(f.raw,'official_channel_media_playback',{media_id:id,playback_status:short?'stream_ready':'public_preview_ready',source_kind:short?'cloudflare_stream':'public_site_asset',preview_path:short?null:'/tngo-system-test.mp4'});
-  if(short){
-   insert(f.raw,'media_assets',{id:'asset_'+id,organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'cloudflare_stream',provider_asset_id:'f'.repeat(32),stream_access_policy:'signed_required',filename:id+'.mp4',mime_type:'video/mp4',created_by:'editor@fixture.test'});
-   f.raw.prepare('UPDATE official_channel_media SET archive_asset_id=? WHERE id=?').run('asset_'+id,id);
-   insert(f.raw,'media_asset_video_metadata',{asset_id:'asset_'+id,organization_id:'org_tngo',provider_asset_id:'f'.repeat(32),width:1080,height:1920,duration_ms:10000,verified_at:'synthetic-provider-ingress'});
-   insert(f.raw,'media_uploads',{id:'upload_'+id,organization_id:'org_tngo',channel_id:f.channelId,target_media_id:id,asset_id:'asset_'+id,initiated_by:'editor@fixture.test',rights_confirmed:1,public_release_confirmed:1,music_rights_status:'licensed',idempotency_key:id,storage_key:id,provider_upload_id:id});
-  }
+  insert(f.raw,'official_channel_media_playback',{media_id:id,playback_status:'stream_ready',source_kind:'cloudflare_stream',preview_path:null});
+  insert(f.raw,'media_assets',{id:'asset_'+id,organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'cloudflare_stream',provider_asset_id:'provider_'+id,stream_access_policy:'signed_required',filename:id+'.mp4',mime_type:'video/mp4',created_by:'editor@fixture.test'});
+  f.raw.prepare('UPDATE official_channel_media SET archive_asset_id=? WHERE id=?').run('asset_'+id,id);
+  insert(f.raw,'media_asset_video_metadata',{asset_id:'asset_'+id,organization_id:'org_tngo',provider_asset_id:'provider_'+id,width:short?1080:1920,height:short?1920:1080,duration_ms:10000,verified_at:'synthetic-provider-ingress'});
+  insert(f.raw,'media_uploads',{id:'upload_'+id,organization_id:'org_tngo',channel_id:f.channelId,target_media_id:id,asset_id:'asset_'+id,initiated_by:'editor@fixture.test',rights_confirmed:1,public_release_confirmed:1,music_rights_status:'licensed',idempotency_key:id,storage_key:id,provider_upload_id:id});
  }
  for(const prefix of ['featured','product'])for(let i=1;i<=13;i++){const id=prefix+'_'+String(i).padStart(2,'0');ids[prefix].push(id);media(id,'Synthetic '+prefix+' '+String(i).padStart(2,'0'));}
  media('instruction_01','Synthetic instruction');media('experience_01','Synthetic experience');media('flare_01','Synthetic Flare',{short:true});media('private_01','Synthetic private film',{privateMedia:true});

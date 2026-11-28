@@ -133,17 +133,15 @@ test("new POF videos are authentic owner-only previews and remain private drafts
       (item) =>
         item.reviewStatus === "unreviewed" &&
         item.publicationStatus === "draft_only" &&
-        item.storageStatus === "owner_only_site_preview_ingested" &&
+        item.storageStatus === "awaiting_private_archive" &&
         item.canDownload === true &&
         item.video.orientation === drive.mediaOrientation(item.video.width, item.video.height),
     ),
   );
 
   for (const item of previews.items) {
-    const bytes = await readFile(new URL(`../public${item.path}`, import.meta.url));
-    assert.equal(bytes.byteLength, item.byteSize, item.path);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), item.sha256, item.path);
-    assert.ok(manifest.items.some((candidate) => candidate.sourceFileId === item.sourceFileId && candidate.previewPath === item.path && candidate.sha256 === item.sha256));
+    assert.equal(item.path, undefined);
+    assert.ok(manifest.items.some(candidate => candidate.sourceFileId === item.sourceFileId && candidate.previewPath === undefined && candidate.byteSize === item.byteSize && candidate.sha256 === item.sha256));
   }
 });
 

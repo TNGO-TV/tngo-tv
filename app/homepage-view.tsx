@@ -6,7 +6,6 @@ import { visibleHomeMedia, type HomeMediaRecord } from '../lib/domain/home-edito
 import { emptyHomeNewsFeed, type HomeNewsFeed } from '../lib/domain/home-news';
 import type { CalendarEvent } from '../lib/domain/calendar';
 import type { HomepageContent } from '../lib/domain/homepage';
-import { FilmPlayer } from './watch/film-player';
 import './homepage/approved-homepage.css';
 import { HomeNewsSection } from './home-sections/home-news-section';
 import { CalendarSection } from './calendar/calendar-ui';
@@ -218,7 +217,7 @@ function HomeFrame({ layout, media, news, events, viewport }: { layout: Layout; 
     const text = style.type === 'TEXT' ? footer ? <div className="homeExactFooterText">{textContent}</div> : node.text?.includes('▶') ? <svg className="homeExactGlyphText" role="img" aria-label="Video"><text x="0" y={baseline} fill="currentColor">{textContent}</text></svg> : <span className="homeExactText" style={{ top: baseline }}>{textContent}</span> : textContent;
     const content = <>
       {source && <img className="homeExactAsset" src={source} srcSet={`${source} 1x`} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading="lazy" alt={node.name === 'TNGO wordmark' ? 'TNGO' : ''} />}
-      {published ? <div className="homePublishedMedia">{published.muxPlaybackId ? <FilmPlayer title={published.title || 'TNGO'} src={`https://stream.mux.com/${published.muxPlaybackId}.m3u8`} poster={published.image || undefined} priorityPoster={hero} /> : <img src={published.image!} srcSet={published.srcSet ?? `${published.image} 1x`} sizes={published.srcSet ? `${Math.ceil(node.box[2])}px` : undefined} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading={hero ? "eager" : "lazy"} fetchPriority={hero ? "high" : undefined} alt={published.alt} />}</div> : text}
+      {published ? <div className="homePublishedMedia"><img src={published.image!} srcSet={published.srcSet ?? `${published.image} 1x`} sizes={published.srcSet ? `${Math.ceil(node.box[2])}px` : undefined} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading={hero ? "eager" : "lazy"} fetchPriority={hero ? "high" : undefined} alt={published.alt} /></div> : text}
       {(!published || hero) && (node.id === layout.id ? <HomeComposition /> : (children.get(node.id) ?? []).filter(child => !published || child.name === 'Hero copy').map(child => render(child, inheritedAsset || Boolean(source))))}
     </>;
     const css = nodeStyle(node, node.parent ? byId.get(node.parent) : undefined, style);
@@ -229,7 +228,7 @@ function HomeFrame({ layout, media, news, events, viewport }: { layout: Layout; 
     const moreHref = node.text === 'More' ? section.name.startsWith('6b') ? '/calendar' : section.name.startsWith('6 ·') ? '/news' : section.name.startsWith('8 ·') ? '/academy' : undefined : undefined;
     const academyHref = isCard && sectionId === 'academy' ? `/academy/${node.name.toLowerCase().replaceAll(' ', '-')}` : undefined;
     const formatHref = sectionId === 'how-it-works' && style.type === 'TEXT' ? routes[node.text ?? ''] : undefined;
-    const href = (hero || published?.muxPlaybackId ? undefined : binding?.href) || academyHref || formatHref || moreHref || (node.name === 'Button' || node.name === 'Tab' || node.name === 'Bottom bar item' ? routes[directText ?? ''] : node.name === 'TNGO wordmark' ? '/' : node.name === 'Icon/Search' ? '/search' : undefined);
+    const href = (hero ? undefined : binding?.href) || academyHref || formatHref || moreHref || (node.name === 'Button' || node.name === 'Tab' || node.name === 'Bottom bar item' ? routes[directText ?? ''] : node.name === 'TNGO wordmark' ? '/' : node.name === 'Icon/Search' ? '/search' : undefined);
     const props = { key: node.id, id: identity ?? (node.id === section.id ? sectionId : undefined), 'data-placecard': isMedia && !published ? 'true' : undefined, 'data-placeholder-kind': isMedia && !published ? kind : undefined, 'aria-label': isMedia && !published ? kind === 'film' ? 'Film 16:9 · 1920×1080' : undefined : undefined, style: css, 'data-figma-node': node.id, 'data-home-layer': node.name };
     const Tag = node.name.startsWith('Header /') ? 'header' : node.name === 'Footer' ? 'footer' : node.name === 'Menu' || node.name.startsWith('Bottom bar /') ? 'nav' : /^\d ·/.test(node.name) || node.name.startsWith('6b ·') ? 'section' : isCard || isFormat || isOpportunity ? 'article' : 'div';
     return href ? <Link className={classes || undefined} data-slot={['app-icon', 'app-store', 'google-play'].includes(published?.slot ?? '') ? published?.slot : undefined} {...props} prefetch={false} href={href} aria-current={href === "/" && directText === "Home" ? "page" : undefined}>{content}</Link> : <Tag className={classes || undefined} {...props}>{content}</Tag>;

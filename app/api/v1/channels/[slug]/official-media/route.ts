@@ -74,7 +74,6 @@ async function publicMediaRows(slugs: readonly string[]) {
              COALESCE(editorial.artwork_disclosure, presentation.artwork_disclosure) AS artworkDisclosure,
              CASE WHEN ocm.management_version>1 THEN ocm.sort_order ELSE COALESCE(editorial.display_order, ocm.sort_order) END AS displayOrder,
              playback.playback_status AS playbackStatus,
-             playback.preview_path AS previewPlaybackPath,
              playback.source_kind AS playbackSourceKind,
              ma.filename AS archiveFilename, ma.video_provider AS videoProvider,
              CASE WHEN ma.status = 'ready'
@@ -132,19 +131,12 @@ function channelItems(slug: string, configured: Channel, rows: Record<string, un
   const approvedProfileHero = configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
     ? configured.hero.image : null;
   const items = rows.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
-    const previewPlaybackPath = safePrivatePreviewPath(item.previewPlaybackPath);
-    const staticReady =
-      item.mediaKind === "video" &&
-      item.playbackStatus === "public_preview_ready" &&
-      item.playbackSourceKind === "public_site_asset" &&
-      Boolean(previewPlaybackPath);
     const streamReady =
       item.mediaKind === "video" &&
       item.playbackStatus === "stream_ready" &&
       (item.playbackSourceKind === "cloudflare_stream" || item.playbackSourceKind === "mux") &&
       Number(item.streamAssetReady) === 1 &&
       streamPlaybackAvailable;
-    const playbackReady = staticReady || streamReady;
     const mediaKind = item.mediaKind === "video" ? "video" : "image";
     const editorialArtwork = typeof item.editorialArtworkPath === "string" &&
       (isAllowedFoundingBrandArtwork(slug, item.editorialArtworkPath) || item.editorialArtworkPath === approvedProfileHero)
@@ -165,18 +157,17 @@ function channelItems(slug: string, configured: Channel, rows: Record<string, un
       shortForm: streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)),
       videoCategory: ["instructional", "product", "brand_story"].includes(String(item.videoCategory)) ? String(item.videoCategory) : "general",
       selectionVersion: Number(item.selectionVersion) || 0,
-      showOnChannel: playbackReady && Number(item.showOnChannel) === 1 && (item.videoFormat !== "short_form" || (streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)))),
-      selectedAt: playbackReady && Number(item.showOnChannel) === 1 && typeof item.selectedAt === "string" ? item.selectedAt : null,
+      showOnChannel: streamReady && Number(item.showOnChannel) === 1 && (item.videoFormat !== "short_form" || (streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)))),
+      selectedAt: streamReady && Number(item.showOnChannel) === 1 && typeof item.selectedAt === "string" ? item.selectedAt : null,
       orientation: publicOrientation(item.orientation),
       collection: publicText(item.collection, "Official media"),
       localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
       cardArtworkPath: editorialArtwork ?? presentationArtwork ?? approvedProfileHero,
       channelSection: publicText(item.channelSection, "Official films"),
       artworkDisclosure: publicText(item.artworkDisclosure, "Brand-supplied channel artwork"),
-      playbackStatus: playbackReady ? "ready" : "preparing",
-      playbackKind: streamReady ? "stream_hls" : staticReady ? "static_mp4" : null,
+      playbackStatus: streamReady ? "ready" : "preparing",
+      playbackKind: streamReady ? "stream_hls" : null,
       playbackEndpoint: streamReady ? `/api/v1/official-channel-media/${encodeURIComponent(String(item.id))}/playback` : null,
-      previewPlaybackPath: staticReady ? previewPlaybackPath : null,
       watchPagePath: streamReady && Number(item.editorialVersion) > 0 &&
         publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)
         ? `/watch/films/${encodeURIComponent(String(item.id))}` : null,
@@ -220,12 +211,6 @@ function publicOrientation(value: unknown) {
   return new Set(["portrait", "landscape", "square"]).has(String(value))
     ? String(value) as "portrait" | "landscape" | "square"
     : "unknown" as const;
-}
-
-function safePrivatePreviewPath(value: unknown) {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return null;
-  if (!/^\/[a-zA-Z0-9/_-]+\.(?:mp4|webm)$/.test(value)) return null;
-  return value;
 }
 
 function safeImageAssetPath(value: unknown) {

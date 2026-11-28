@@ -27,13 +27,11 @@ test("Hardy manifest is allowlisted, draft-only and permanently excludes strateg
   assert.ok(manifest.items.every((item) => item.publicationStatus === "draft_only" && item.automaticPublish === false));
 });
 
-test("Hardy playback assets are real, bounded and captioned", async () => {
-  const video = await stat(new URL("../public/hardy/carbon-hunter.mp4", import.meta.url));
+test("Hardy artwork and captions remain available", async () => {
   const hero = await stat(new URL("../public/hardy/carbon-hunter-hero.webp", import.meta.url));
   const logoBlack = await stat(new URL("../public/hardy/hardy-logo-black.png", import.meta.url));
   const logoWhite = await stat(new URL("../public/hardy/hardy-logo-white.png", import.meta.url));
   const captions = await readFile(new URL("../public/hardy/carbon-hunter.vtt", import.meta.url), "utf8");
-  assert.ok(video.size > 1_000_000 && video.size < 10_000_000);
   assert.ok(hero.size > 10_000);
   assert.ok(logoBlack.size > 1_000);
   assert.ok(logoWhite.size > 1_000);

@@ -271,7 +271,7 @@ test("Version 12 Stream bridge migration applies on a fresh chain and safely rep
   );
 });
 
-test("the TNGO player uses hls.js without losing static MP4 support", async () => {
+test("the TNGO player uses hls.js with signed playback", async () => {
   const [library, packageJson, packageLock] = await Promise.all([
     read("../app/manufacturers/official-media-library.tsx"),
     read("../package.json"),
@@ -290,9 +290,8 @@ test("the TNGO player uses hls.js without losing static MP4 support", async () =
   assert.doesNotMatch(library, /autoPlay|autoplay/);
   assert.match(library, /onWaiting=\{\(\) => \{[\s\S]*?setPlayerPhase\("buffering"\)[\s\S]*?\}\}/);
   assert.match(library, /data\.fatal && !disposed[\s\S]*?failPlayer\(\)/);
-  assert.match(library, /activeVideo\.item\.previewPlaybackPath/);
+  assert.doesNotMatch(library, /previewPlaybackPath|static_mp4/);
   assert.match(library, /item\.playbackKind === "stream_hls"[\s\S]*?item\.playbackEndpoint/);
-  assert.match(library, /item\.playbackKind === "static_mp4"[\s\S]*?item\.previewPlaybackPath/);
   assert.match(packageJson, /"hls\.js": "1\.7\.0"/);
   assert.match(packageLock, /"node_modules\/hls\.js"/);
   assert.match(packageLock, /"version": "1\.7\.0"/);

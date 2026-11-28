@@ -48,6 +48,15 @@ test("Homepage retains legacy content and adds only published, shaped media and 
     assert.doesNotMatch(JSON.stringify(body), /private-owner|updated_by|version|published/);
   } finally { f.raw.close(); }
 });
+test("a published homepage film with only a Mux ID leaves its slot empty", async () => {
+  const f = await fixture();
+  try {
+    f.homeMedia("hero");
+    f.raw.prepare("UPDATE home_media SET mux_playback_id=? WHERE slot=?").run("unsignedPlaybackId", "hero");
+    const body = await (await f.home.GET()).json();
+    assert.deepEqual(body.media, []);
+  } finally { f.raw.close(); }
+});
 test("empty public datasets stay empty, without seed or placeholder fallbacks", async () => {
   const f = await fixture(); try {
     const body = await (await f.home.GET()).json(); assert.deepEqual(body, { content: f.content, media: [], events: [] });

@@ -6,12 +6,11 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
  * Shared 16:9 film player for Watch and film pages. The video always fills the frame
  * (the source aspect ratio is preserved), in the page and in fullscreen. Signed HLS manifests come
  * from the playback endpoint only when the viewer presses Play; Safari plays HLS natively and
- * other browsers use hls.js. A direct source (MP4 or HLS) may be given instead of an endpoint.
+ * other browsers use hls.js.
  */
 export type FilmPlayerProps = {
   title: string;
   endpoint?: string;
-  src?: string;
   poster?: string;
   priorityPoster?: boolean;
   captionsEndpoint?: string;
@@ -32,14 +31,13 @@ type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void; webk
 type WebkitDocument = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
 type WebkitElement = HTMLElement & { webkitRequestFullscreen?: () => void };
 
-export async function resolveFilmSource(endpoint: string | undefined, src: string | undefined, signal: AbortSignal) {
-  if (src?.trim()) return src.trim();
+export async function resolveFilmSource(endpoint: string | undefined, signal: AbortSignal) {
   if (!endpoint) throw new Error("FILM_SOURCE_MISSING");
   const response = await fetch(endpoint, { cache: "no-store", credentials: "same-origin", signal });
   if (!response.ok) throw new Error("FILM_PLAYBACK_UNAVAILABLE");
   const body = await response.json().catch(() => null) as { manifestUrl?: unknown } | null;
   const manifestUrl = typeof body?.manifestUrl === "string" ? body.manifestUrl.trim() : "";
-  if (!manifestUrl) throw new Error("FILM_PLAYBACK_UNAVAILABLE");
+  if (!isHlsSource(manifestUrl) || !manifestUrl.startsWith("https://")) throw new Error("FILM_PLAYBACK_UNAVAILABLE");
   return manifestUrl;
 }
 
@@ -85,7 +83,7 @@ export function FilmPlayer(props: FilmPlayerProps) {
   }</FilmViewer.Consumer>;
 }
 
-function Player({ title, endpoint, src, poster, priorityPoster = false, captionsEndpoint, progressEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
+function Player({ title, endpoint, poster, priorityPoster = false, captionsEndpoint, progressEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);
@@ -135,9 +133,9 @@ function Player({ title, endpoint, src, poster, priorityPoster = false, captions
     setPhase("loading");
     if (hadFocus) root.current?.focus({ preventScroll: true });
     try {
-      const source = await resolveFilmSource(endpoint, src, abort.signal);
+      const source = await resolveFilmSource(endpoint, abort.signal);
       if (abort.signal.aborted) return;
-      if (!isHlsSource(source) || prefersNativeHls(element)) {
+      if (prefersNativeHls(element)) {
         element.src = source;
       } else {
         const Hls = (await import("hls.js")).default;
@@ -158,7 +156,7 @@ function Player({ title, endpoint, src, poster, priorityPoster = false, captions
     } catch {
       if (!abort.signal.aborted) setPhase("error");
     }
-  }, [endpoint, src, teardown]);
+  }, [endpoint, teardown]);
 
   useEffect(() => {
     if (!startOnMount) return;

@@ -41,7 +41,7 @@ async function renderChannel(items) {
   return { html, rows };
 }
 
-const video = (id, orientation, extra = {}) => ({ id, title: id, description: "", mediaKind: "video", orientation, collection: "Films", channelSection: null, localPreviewPath: null, cardArtworkPath: `/fixture/${id}.webp`, artworkDisclosure: null, playbackStatus: "ready", playbackKind: "static_mp4", playbackEndpoint: null, previewPlaybackPath: `/fixture/${id}.mp4`, ...extra });
+const video = (id, orientation, extra = {}) => ({ id, title: id, description: "", mediaKind: "video", orientation, collection: "Films", channelSection: null, localPreviewPath: null, cardArtworkPath: `/fixture/${id}.webp`, artworkDisclosure: null, playbackStatus: "ready", playbackKind: "stream_hls", playbackEndpoint: `/api/v1/official-channel-media/${id}/playback`, ...extra });
 
 test("brand pages draw Films, then Stories, then Flares", async () => {
   const { html } = await renderChannel([video("Story one", "portrait"), video("Film one", "landscape")]);
@@ -123,11 +123,9 @@ test("tiles only show a source that already has the tile's shape, so nothing is 
   assert.equal(rows.fitsRowRatio(1920, 1080, 16 / 9), true);
   assert.equal(rows.fitsRowRatio(1280, 542, 16 / 9), false, "2.39:1 is not cropped into a film tile");
   assert.equal(rows.fitsRowRatio(0, 0, 16 / 9), false);
-  assert.equal(rows.filmPosterPath({ playbackKind: "static_mp4", previewPlaybackPath: "/hardy/carbon-hunter.mp4" }), "/hardy/carbon-hunter-poster.jpg");
-  assert.equal(rows.filmPosterPath({ playbackKind: "stream_hls", previewPlaybackPath: null }), null);
   const source = await read("app/manufacturers/official-media-library.tsx");
   const artwork = source.slice(source.indexOf("function RowArtwork"), source.indexOf("/** A neutral tile"));
-  assert.match(artwork, /\[item\.posterPath, filmPosterPath\(item\), item\.cardArtworkPath\]/);
+  assert.match(artwork, /\[item\.posterPath, item\.cardArtworkPath\]/);
   assert.match(artwork, /fitsRowRatio\(image\.naturalWidth, image\.naturalHeight, ratio\)/);
   const css = await read("app/manufacturers/official-media-library.css");
   assert.match(css, /\.brandRowMedia > img\[data-fits="false"\] \{ visibility: hidden; \}/);
