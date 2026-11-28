@@ -7,6 +7,7 @@ import {
 } from "./stripe-academy";
 
 export const MEMBERSHIP_PRICE_PENDING = true;
+const MEMBERSHIP_PAST_DUE_GRACE_MS = 0;
 const MEMBERSHIP_RENEWAL_GRACE_MS = 24 * 60 * 60 * 1000;
 export const membershipPlan = "tngo_membership";
 
@@ -55,9 +56,15 @@ export async function getMembership(
   return {
     active: Boolean(
       row &&
-      row.status === "active" &&
-      Date.now() <
-        Date.parse(row.periodEnd ?? "") + (row.cancelAtPeriodEnd ? 0 : MEMBERSHIP_RENEWAL_GRACE_MS),
+      ((row.status === "active" &&
+        Date.now() <
+          Date.parse(row.periodEnd ?? "") +
+            (row.cancelAtPeriodEnd ? 0 : MEMBERSHIP_RENEWAL_GRACE_MS)) ||
+        (row.status === "past_due" &&
+          MEMBERSHIP_PAST_DUE_GRACE_MS > 0 &&
+          Date.now() <
+            Date.parse(row.periodEnd ?? "") +
+              (row.cancelAtPeriodEnd ? 0 : MEMBERSHIP_PAST_DUE_GRACE_MS))),
     ),
     periodEnd: row?.periodEnd ?? null,
     cancelAtPeriodEnd: Boolean(row?.cancelAtPeriodEnd),
