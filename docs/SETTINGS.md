@@ -61,3 +61,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 Each Clerk user ID in `TNGO_CLERK_OWNER_USER_ID` also needs an active owner membership in `org_tngo`.
 
 Invitation dispatch uses the AWS credential, region, sender and optional configuration-set rows above. SES_EVENT_TOKEN authenticates bounce and complaint notifications. The owner can pass `batchSize` (1–25, default 1) and `perSecond` (0.1–100, default 1) on POST /api/studio/invitations/dispatch. SES can impose a lower rate. Stop between batches and resume against the same queue. A failed or unacknowledged delivery is retained for review.
+
+## Membership payment methods
+
+In Stripe Billing Portal settings, configure the default portal for payment-method updates only. Disable subscription changes, cancellations, invoice history and customer profile changes there. Use the Stripe-hosted billing domain and set the return URL to `https://tngo.tv/account/billing`. Configure the test account for the current application and repeat this configuration only for a separately authorized live launch.

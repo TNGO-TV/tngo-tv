@@ -13,6 +13,8 @@ test("membership management scopes invoices, cancellation and resumption to the 
     .prepare("INSERT INTO memberships VALUES(?,?,?,?,?,?,?,?)")
     .run(accountUserId, "active", "2099-01-01", 0, "cus_A", "sub_A", 1, 1);
   const calls = [];
+  let portalUrl = "https://billing.stripe.com/p/session";
+  let portalCustomer = "cus_A";
   const invoice = {
     object: "invoice",
     id: "in_A",
@@ -34,6 +36,17 @@ test("membership management scopes invoices, cancellation and resumption to the 
     CommerceError,
     stripeRequest: async (path, init) => {
       calls.push(path);
+      if (path === "/v1/billing_portal/sessions") {
+        assert.equal(init.body.get("customer"), "cus_A");
+        assert.equal(init.body.get("flow_data[type]"), "payment_method_update");
+        assert.equal(init.body.get("return_url"), "https://tngo.tv/account/billing");
+        return {
+          object: "billing_portal.session",
+          customer: portalCustomer,
+          livemode: false,
+          url: portalUrl,
+        };
+      }
       if (!init) {
         assert.match(path, /customer=cus_A&subscription=sub_A/);
         return { data: [invoice], has_more: false };
@@ -69,7 +82,17 @@ test("membership management scopes invoices, cancellation and resumption to the 
   accountUserId = "account-b";
   assert.deepEqual((await (await route.GET()).json()).invoices, []);
   assert.equal((await post({ action: "cancel", version: 1 })).status, 409);
+  assert.equal((await post({ action: "payment_method", version: 1 })).status, 409);
+  assert.ok(!calls.includes("/v1/billing_portal/sessions"));
   accountUserId = "account-a";
+  assert.deepEqual(await (await post({ action: "payment_method", version: 1 })).json(), {
+    url: portalUrl,
+  });
+  portalCustomer = "cus_foreign";
+  assert.equal((await post({ action: "payment_method", version: 1 })).status, 503);
+  portalCustomer = "cus_A";
+  portalUrl = "https://other.invalid/session";
+  assert.equal((await post({ action: "payment_method", version: 1 })).status, 503);
   assert.equal(
     (await post({ action: "cancel", version: 1 }, "https://fixture.invalid")).status,
     403,
@@ -161,6 +184,16 @@ test("billing panel shows renewal or access end, the matching action and account
     assert.match(ongoing, /Renewal date/);
     assert.match(ongoing, /Cancel at period end/);
     assert.match(ongoing, /href="https:\/\/invoice\.stripe\.com\/i\/private"/);
+    const open = { ...active.invoices[0], status: "open" };
+    for (const status of ["past_due", "unpaid"]) {
+      assert.match(render({ ...active, status, invoices: [open] }), /Pay outstanding invoice/);
+      assert.doesNotMatch(render({ ...active, status }), /Pay outstanding invoice/);
+      assert.doesNotMatch(
+        render({ ...active, status, invoices: [{ ...open, url: null }] }),
+        /Pay outstanding invoice/,
+      );
+    }
+    assert.doesNotMatch(render({ ...active, invoices: [open] }), /Pay outstanding invoice/);
     const ending = render({ ...active, cancelAtPeriodEnd: true });
     assert.match(ending, /Access ends/);
     assert.match(ending, /Resume membership/);

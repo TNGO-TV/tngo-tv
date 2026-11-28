@@ -46,7 +46,7 @@ export default function MembershipPanel() {
     })();
     return () => controller.abort();
   }, [revision]);
-  async function change() {
+  async function change(action: string) {
     if (!data || busy) return;
     setBusy(true);
     try {
@@ -54,10 +54,15 @@ export default function MembershipPanel() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          action: data.cancelAtPeriodEnd ? "resume" : "cancel",
+          action,
           version: data.version,
         }),
       });
+      if (res.ok && action === "payment_method") {
+        const session = (await res.json()) as { url: string };
+        window.location.assign(session.url);
+        return;
+      }
       setNotice(res.ok ? "Awaiting confirmation." : "Membership could not be updated.");
       refresh((n) => n + 1);
     } catch {
@@ -66,6 +71,8 @@ export default function MembershipPanel() {
       setBusy(false);
     }
   }
+  const overdue = data?.status === "past_due" || data?.status === "unpaid";
+  const outstanding = overdue && data?.invoices.find((i) => i.status === "open" && i.url);
   return (
     <section className="creatorBilling" aria-label="Membership">
       <h2>Membership</h2>
@@ -83,10 +90,19 @@ export default function MembershipPanel() {
             </p>
           )}
           {(data.status === "active" || data.status === "past_due") && (
-            <button disabled={busy} onClick={change}>
+            <button
+              disabled={busy}
+              onClick={() => change(data.cancelAtPeriodEnd ? "resume" : "cancel")}
+            >
               {data.cancelAtPeriodEnd ? "Resume membership" : "Cancel at period end"}
             </button>
           )}
+          {data.status && (
+            <button disabled={busy} onClick={() => change("payment_method")}>
+              Update payment method
+            </button>
+          )}
+          {outstanding && outstanding.url && <a href={outstanding.url}>Pay outstanding invoice</a>}
           <h3>Invoices</h3>
           {data.invoices.length ? (
             <ul>

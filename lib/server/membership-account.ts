@@ -116,3 +116,35 @@ export async function requestMembershipRenewal(account: string, action: unknown,
   )
     throw new Error("Membership update unconfirmed");
 }
+
+export async function membershipPaymentMethod(account: string, version: unknown) {
+  const row = await accountSubscription(account);
+  if (!row || row.version !== version) throw new CommerceError("MEMBERSHIP_CHANGED", 409);
+  const returnUrl = "https://tngo.tv/account/billing";
+  const session = await stripeRequest<{
+    object: string;
+    customer: string;
+    livemode: boolean;
+    url: string;
+  }>("/v1/billing_portal/sessions", {
+    method: "POST",
+    body: new URLSearchParams({
+      customer: row.customer,
+      return_url: returnUrl,
+      "flow_data[type]": "payment_method_update",
+      "flow_data[after_completion][type]": "redirect",
+      "flow_data[after_completion][redirect][return_url]": returnUrl,
+    }),
+  });
+  const url = new URL(session.url);
+  if (
+    session.object !== "billing_portal.session" ||
+    session.customer !== row.customer ||
+    session.livemode !== false ||
+    url.origin !== "https://billing.stripe.com" ||
+    url.username ||
+    url.password
+  )
+    throw new Error("Invalid billing portal session");
+  return { url: url.href };
+}
