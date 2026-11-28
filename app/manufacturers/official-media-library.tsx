@@ -348,7 +348,7 @@ export function OfficialMediaLibrary({
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
     return [...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" as "featured" | "product" | "instructional" | "experiences" | "library" }));
-  }, [videos, filmGroups, query, sectionFilter, categoryFilter, browseAll, view]);
+  }, [videos, filmGroups, query, sectionFilter, categoryFilter, view]);
 
   const channelFilms = view === "channel" ? videos.filter((item) => isPlaybackReady(item) && !item.shortForm && item.orientation !== "portrait") : [];
   const channelStories = view === "channel" ? videos.filter((item) => isPlaybackReady(item) && (item.shortForm || item.orientation === "portrait")) : [];
@@ -495,7 +495,10 @@ export function OfficialMediaLibrary({
                     onLoadStart={() => {
                       if (!playerStoppingRef.current && !playerCanPlay) setPlayerPhase("loading");
                     }}
-                    onLoadedMetadata={(event) => { setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0); setPlayerPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth); }}
+                    onLoadedMetadata={(event) => {
+                      setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0);
+                      setPlayerPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth);
+                    }}
                     onCanPlay={(event) => {
                       if (playerStoppingRef.current) return;
                       setPlayerCanPlay(true);

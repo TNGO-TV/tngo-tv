@@ -27,7 +27,6 @@ export function BrandFlares({
   slug,
   brandName,
   embedded = false,
-  showPlaceholders = false,
   placeholderTiles = 0,
   selectedId,
 }: {
@@ -73,7 +72,10 @@ export function BrandFlares({
     return () => { active = false; };
   }, [slug, rollout, selectedId]);
 
-  const visible = rollout === false ? [] : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) })).filter(item => !selectedId || item.id === selectedId) ?? []);
+  const visible = rollout === false
+    ? []
+    : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) }))
+        .filter((item) => !selectedId || item.id === selectedId) ?? []);
 
   useEffect(() => {
     if (rollout === false || visible.length === 0) return;

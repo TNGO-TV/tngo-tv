@@ -11,5 +11,17 @@ export default async function CreatorsPage(){
   let rows:CreatorHomeRows={films:[],stories:[],flares:[]};
   try{rows=await getCreatorHomeRows();}catch{/* The frame's branded slots remain visible. */}
   const frames=layouts as unknown as RouteLayouts;
-  return <><AgeGateBoundary/><FigmaLayoutView layouts={frames} bindings={creatorHomeBindings(frames,CREATOR_SIGN_UP_PATH,{Films:rows.films[0],Stories:rows.stories[0],Flares:rows.flares[0]})}/></>;
+  return (
+    <>
+      <AgeGateBoundary />
+      <FigmaLayoutView
+        layouts={frames}
+        bindings={creatorHomeBindings(frames,CREATOR_SIGN_UP_PATH, {
+          Films: rows.films[0],
+          Stories: rows.stories[0],
+          Flares: rows.flares[0],
+        })}
+      />
+    </>
+  );
 }

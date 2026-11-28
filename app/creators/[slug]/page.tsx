@@ -17,9 +17,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const profile = await readProfile(slug);
   if (!profile) return {};
   return {
-    title: `${profile.name} | Creator | TNGO TV`, description: profile.description,
+    title: `${profile.name} | Creator | TNGO TV`,
+    description: profile.description,
     alternates: { canonical: profile.channelPath },
-    openGraph: { title: profile.name, description: profile.description, url: profile.channelPath, images: [{ url: profile.hero.image, alt: profile.hero.alt }] },
+    openGraph: {
+      title: profile.name,
+      description: profile.description,
+      url: profile.channelPath,
+      images: [{ url: profile.hero.image, alt: profile.hero.alt }],
+    },
   };
 }
 export default async function CreatorPage({params}:Props){
