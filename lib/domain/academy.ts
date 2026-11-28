@@ -1,11 +1,7 @@
 export const ACADEMY_LEVELS = ["beginner", "intermediate", "advanced", "all_levels"] as const;
 export const ACADEMY_ACCESS_MODELS = ["free", "paid"] as const;
 export const ACADEMY_LESSON_TYPES = ["video", "article"] as const;
-export const ACADEMY_OPPORTUNITY_TYPES = [
-  "sponsorship",
-  "presented_by",
-  "resource_offer",
-] as const;
+export const ACADEMY_OPPORTUNITY_TYPES = ["sponsorship", "presented_by", "resource_offer"] as const;
 
 export function academySlug(value: unknown, maxLength = 90) {
   if (typeof value !== "string") return "";

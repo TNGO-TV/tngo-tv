@@ -1,7 +1,11 @@
-import { Readable } from 'node:stream';
-import { Buffer } from 'node:buffer';
-import type { ITemporaryFileStorage, IUser } from '@lumieducation/h5p-server';
-import { H5pR2ContentStorage, h5pFilePath, type H5pEditingScope } from './academy-h5p-content-storage';
+import { Readable } from "node:stream";
+import { Buffer } from "node:buffer";
+import type { ITemporaryFileStorage, IUser } from "@lumieducation/h5p-server";
+import {
+  H5pR2ContentStorage,
+  h5pFilePath,
+  type H5pEditingScope,
+} from "./academy-h5p-content-storage";
 
 const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_LIFETIME_MS = 120 * 60 * 1000;
@@ -12,41 +16,62 @@ const MAX_LIFETIME_MS = 120 * 60 * 1000;
 export class H5pR2TemporaryStorage implements ITemporaryFileStorage {
   readonly prefix: string;
   private readonly userId: string;
-  constructor(private bucket: R2Bucket, scope: H5pEditingScope, private now: () => number = Date.now, private retainUntilExpiry = false) {
+  constructor(
+    private bucket: R2Bucket,
+    scope: H5pEditingScope,
+    private now: () => number = Date.now,
+    private retainUntilExpiry = false,
+  ) {
     this.prefix = new H5pR2ContentStorage(bucket, scope).prefix + `temporary/${scope.userId}/`;
     this.userId = scope.userId;
   }
   private authorize(userId: string | undefined) {
-    if (userId !== this.userId) throw new Error('Temporary lesson file access required');
+    if (userId !== this.userId) throw new Error("Temporary lesson file access required");
   }
-  sanitizeFilename(filename: string) { return h5pFilePath(filename); }
-  private key(filename: string) { return this.prefix + h5pFilePath(filename); }
+  sanitizeFilename(filename: string) {
+    return h5pFilePath(filename);
+  }
+  private key(filename: string) {
+    return this.prefix + h5pFilePath(filename);
+  }
   private expiration(object: R2Object) {
     const time = Number(object.customMetadata?.expiresAt);
-    if (!Number.isSafeInteger(time) || time <= 0) throw new Error('Temporary lesson file metadata unavailable');
+    if (!Number.isSafeInteger(time) || time <= 0)
+      throw new Error("Temporary lesson file metadata unavailable");
     return time;
   }
   private available(object: R2Object | null) {
-    if (!object || this.expiration(object) <= this.now()) throw new Error('Temporary lesson file unavailable');
+    if (!object || this.expiration(object) <= this.now())
+      throw new Error("Temporary lesson file unavailable");
   }
   async saveFile(filename: string, stream: Readable, user: IUser, expirationTime: Date) {
     this.authorize(user?.id);
-    const key = this.key(filename), expiresAt = expirationTime.getTime(), remaining = expiresAt - this.now();
-    if (!Number.isSafeInteger(expiresAt) || remaining <= 0 || remaining > MAX_LIFETIME_MS) throw new Error('Invalid temporary lesson file expiry');
+    const key = this.key(filename),
+      expiresAt = expirationTime.getTime(),
+      remaining = expiresAt - this.now();
+    if (!Number.isSafeInteger(expiresAt) || remaining <= 0 || remaining > MAX_LIFETIME_MS)
+      throw new Error("Invalid temporary lesson file expiry");
     const chunks: Uint8Array[] = [];
     let size = 0;
     for await (const chunk of stream) {
-      const bytes = typeof chunk === 'string' ? new TextEncoder().encode(chunk) : new Uint8Array(chunk);
+      const bytes =
+        typeof chunk === "string" ? new TextEncoder().encode(chunk) : new Uint8Array(chunk);
       size += bytes.byteLength;
-      if (size > MAX_BYTES) throw new Error('Temporary lesson file exceeds 16 MiB');
+      if (size > MAX_BYTES) throw new Error("Temporary lesson file exceeds 16 MiB");
       chunks.push(bytes);
     }
-    if (expiresAt <= this.now()) throw new Error('Temporary lesson file expired during upload');
+    if (expiresAt <= this.now()) throw new Error("Temporary lesson file expired during upload");
     const body = new Uint8Array(size);
     let offset = 0;
-    for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
-    const saved = await this.bucket.put(key, body, { onlyIf: { etagDoesNotMatch: '*' }, customMetadata: { expiresAt: String(expiresAt) } });
-    if (!saved) throw new Error('Temporary lesson file already exists');
+    for (const chunk of chunks) {
+      body.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const saved = await this.bucket.put(key, body, {
+      onlyIf: { etagDoesNotMatch: "*" },
+      customMetadata: { expiresAt: String(expiresAt) },
+    });
+    if (!saved) throw new Error("Temporary lesson file already exists");
     return { expiresAt: new Date(expiresAt), filename, ownedByUserId: this.userId };
   }
   async deleteFile(filename: string, ownerId: string) {
@@ -71,15 +96,32 @@ export class H5pR2TemporaryStorage implements ITemporaryFileStorage {
   }
   async getFileStream(filename: string, user: IUser, start?: number, end?: number) {
     this.authorize(user?.id);
-    if ((start !== undefined && (!Number.isSafeInteger(start) || start < 0)) || (end !== undefined && (!Number.isSafeInteger(end) || end < (start ?? 0)))) throw new Error('Invalid temporary lesson file range');
-    const range = start !== undefined || end !== undefined ? { offset: start ?? 0, ...(end === undefined ? {} : { length: end - (start ?? 0) + 1 }) } : undefined;
+    if (
+      (start !== undefined && (!Number.isSafeInteger(start) || start < 0)) ||
+      (end !== undefined && (!Number.isSafeInteger(end) || end < (start ?? 0)))
+    )
+      throw new Error("Invalid temporary lesson file range");
+    const range =
+      start !== undefined || end !== undefined
+        ? { offset: start ?? 0, ...(end === undefined ? {} : { length: end - (start ?? 0) + 1 }) }
+        : undefined;
     const object = await this.bucket.get(this.key(filename), range ? { range } : undefined);
     this.available(object);
-    return Readable.from((async function* () {
-      const reader = object!.body.getReader();
-      try { while (true) { const next = await reader.read(); if (next.done) return; yield Buffer.from(next.value); } }
-      finally { await reader.cancel(); reader.releaseLock(); }
-    })());
+    return Readable.from(
+      (async function* () {
+        const reader = object!.body.getReader();
+        try {
+          while (true) {
+            const next = await reader.read();
+            if (next.done) return;
+            yield Buffer.from(next.value);
+          }
+        } finally {
+          await reader.cancel();
+          reader.releaseLock();
+        }
+      })(),
+    );
   }
   async listFiles(user?: IUser) {
     if (user) this.authorize(user.id);
@@ -88,10 +130,19 @@ export class H5pR2TemporaryStorage implements ITemporaryFileStorage {
     do {
       // Documented R2 include option is absent from this repository's older
       // ambient types: developers.cloudflare.com/r2/api/workers/workers-api-reference/#r2listoptions
-      const options: R2ListOptions & { include: 'customMetadata'[] } = { prefix: this.prefix, cursor, include: ['customMetadata'] };
+      const options: R2ListOptions & { include: "customMetadata"[] } = {
+        prefix: this.prefix,
+        cursor,
+        include: ["customMetadata"],
+      };
       const page = await this.bucket.list(options);
-      for (const object of page.objects) files.push({ filename: h5pFilePath(object.key.slice(this.prefix.length)), ownedByUserId: this.userId, expiresAt: new Date(this.expiration(object)) });
-      if (files.length > 5000) throw new Error('Too many temporary lesson files');
+      for (const object of page.objects)
+        files.push({
+          filename: h5pFilePath(object.key.slice(this.prefix.length)),
+          ownedByUserId: this.userId,
+          expiresAt: new Date(this.expiration(object)),
+        });
+      if (files.length > 5000) throw new Error("Too many temporary lesson files");
       cursor = page.truncated ? page.cursor : undefined;
     } while (cursor);
     return files.sort((a, b) => a.filename.localeCompare(b.filename));

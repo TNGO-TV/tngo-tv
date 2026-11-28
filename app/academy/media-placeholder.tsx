@@ -1,4 +1,4 @@
-export function MediaPlaceholder(props:{label:string}) {
+export function MediaPlaceholder(props: { label: string }) {
   void props;
   return null;
 }

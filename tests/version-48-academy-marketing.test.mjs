@@ -18,15 +18,10 @@ test("Academy opportunity creation is owner-only and always starts as a draft", 
 });
 
 test("opening an Academy opportunity is an audited optimistic transition", async () => {
-  const route = await read(
-    "../app/api/academy-studio/opportunities/[opportunityId]/route.ts",
-  );
+  const route = await read("../app/api/academy-studio/opportunities/[opportunityId]/route.ts");
 
   assert.match(route, /export async function PATCH/);
-  assert.match(
-    route,
-    /requireAcademyOwner\(request, \{ sameOrigin: true \}\)/,
-  );
+  assert.match(route, /requireAcademyOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(route, /validAcademyIdempotencyKey\(idempotencyKey\)/);
   assert.match(route, /assertExactKeys\(input, \["action", "expectedVersion"\]\)/);
   assert.match(route, /input\.action !== "open"/);
@@ -43,10 +38,7 @@ test("opening an Academy opportunity is an audited optimistic transition", async
   assert.match(route, /automatic_activation = 0/);
   assert.match(route, /hasOpenAudit\(db, opportunityId, idempotencyKey, auth.actor\)/);
   assert.match(route, /return opportunityResponse\(opportunity, true\)/);
-  assert.doesNotMatch(
-    route,
-    /SET\s+[^\`]*(?:brand_channel_id|reserved_by|activated_by)\s*=/,
-  );
+  assert.doesNotMatch(route, /SET\s+[^\`]*(?:brand_channel_id|reserved_by|activated_by)\s*=/);
 });
 
 test("Course Studio keeps the 659px rail nav scroll local to its zero-minimum track", async () => {
@@ -58,16 +50,10 @@ test("Course Studio keeps the 659px rail nav scroll local to its zero-minimum tr
     styles,
     /@media\(max-width:850px\)\{\.csShell\{grid-template-columns:minmax\(0,1fr\)\}/,
   );
-  assert.match(
-    styles,
-    /@media\(max-width:850px\)[\s\S]*?\.csRail\{[^}]*min-width:0/,
-  );
+  assert.match(styles, /@media\(max-width:850px\)[\s\S]*?\.csRail\{[^}]*min-width:0/);
   assert.match(
     styles,
     /@media\(max-width:850px\)[\s\S]*?\.csRail nav\{[^}]*max-width:100%;[^}]*min-width:0;[^}]*overflow-x:auto;[^}]*width:100%/,
   );
-  assert.doesNotMatch(
-    styles,
-    /@media\(max-width:850px\)\{\.csShell\{grid-template-columns:1fr\}/,
-  );
+  assert.doesNotMatch(styles, /@media\(max-width:850px\)\{\.csShell\{grid-template-columns:1fr\}/);
 });

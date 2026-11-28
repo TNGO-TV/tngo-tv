@@ -22,10 +22,7 @@ test("published course detail offers free enrollment and explicit Stripe test ch
   assert.match(enrollment, /\/academy\/purchase\//);
   assert.match(enrollment, />Sign in</);
   assert.match(enrollment, /Join free/);
-  assert.match(
-    enrollment,
-    /\/api\/academy\/courses\/\$\{encodeURIComponent\(courseId\)\}\/enroll/,
-  );
+  assert.match(enrollment, /\/api\/academy\/courses\/\$\{encodeURIComponent\(courseId\)\}\/enroll/);
   assert.match(
     enrollment,
     /router\.push\(\`\/academy\/learn\/\$\{encodeURIComponent\(courseId\)\}\`\)/,
@@ -53,7 +50,10 @@ test("learner course page is protected and reads only the account-backed learner
   // T3-B: the learner page renders the D1 LessonPlayer from the signed-in account's enrolment.
   assert.match(page, /d1LearnerCourse\(courseId, user\.accountUserId\)/);
   assert.match(page, /<LessonPlayer initial=\{initial\}/);
-  assert.match(player, /\/api\/academy\/learner\/courses\/\$\{encodeURIComponent\(course\.course\.id\)\}/);
+  assert.match(
+    player,
+    /\/api\/academy\/learner\/courses\/\$\{encodeURIComponent\(course\.course\.id\)\}/,
+  );
   assert.match(player, /lesson\.progress\.status !== "completed"/);
   // The player renders the approved learner frames; the course outline is the frame's own list.
   assert.match(player, /<FigmaLayoutView layouts=\{layouts\}/);

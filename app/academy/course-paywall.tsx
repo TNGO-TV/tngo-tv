@@ -4,7 +4,12 @@ import { formatCoursePrice } from "./_ui/media";
 import { AcademyEnrollmentAction } from "./enrollment-action";
 
 /** Price and the join / checkout action for one course. */
-export function AcademyCoursePaywall({ course, signedIn, hasAccess = false, anchorId = "course-access" }: {
+export function AcademyCoursePaywall({
+  course,
+  signedIn,
+  hasAccess = false,
+  anchorId = "course-access",
+}: {
   course: PublishedAcademyCourse;
   signedIn: boolean;
   hasAccess?: boolean;
@@ -20,7 +25,9 @@ export function AcademyCoursePaywall({ course, signedIn, hasAccess = false, anch
         signedIn={signedIn}
         hasAccess={hasAccess}
         testCheckoutAvailable={course.testCheckoutAvailable}
-        signInHref={customerSignInPath(`/academy/courses/${encodeURIComponent(course.slug)}#course-access`)}
+        signInHref={customerSignInPath(
+          `/academy/courses/${encodeURIComponent(course.slug)}#course-access`,
+        )}
       />
     </div>
   );

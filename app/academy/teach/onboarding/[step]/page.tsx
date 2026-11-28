@@ -15,7 +15,10 @@ export default async function TeachOnboardingPage({ params }: Props) {
   return (
     <main className="taPage" data-academy="onboarding">
       <h1>Teach on TNGO</h1>
-      <TeachOnboarding step={step.slug} account={user ? { name: user.displayName, email: user.email } : null} />
+      <TeachOnboarding
+        step={step.slug}
+        account={user ? { name: user.displayName, email: user.email } : null}
+      />
     </main>
   );
 }

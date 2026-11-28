@@ -1,4 +1,4 @@
-import {assertNightMigrationOrder} from './helpers/migration-order.mjs';
+import { assertNightMigrationOrder } from "./helpers/migration-order.mjs";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -20,9 +20,7 @@ const academyTables = [
 ];
 
 async function migrationFiles() {
-  return (await readdir(migrationRoot))
-    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
-    .sort();
+  return (await readdir(migrationRoot)).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
 }
 
 async function applyMigration(db, name) {
@@ -125,55 +123,69 @@ function prepareCourseForPublishGuard(db, owner, { paid = false } = {}) {
   let courseVersion = 1;
   if (paid) {
     courseVersion += 1;
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE academy_courses
       SET access_model = 'paid', price_minor = 1000, updated_by = ?, version = ?
       WHERE programme_id = 'course_shell'
-    `).run(owner, courseVersion);
+    `,
+    ).run(owner, courseVersion);
   }
 
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE academy_lessons
     SET article_body = 'Ready for release', status = 'ready', updated_by = ?, version = 2
     WHERE episode_id = 'lesson_shell'
-  `).run(owner);
+  `,
+  ).run(owner);
   courseVersion += 1;
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE academy_courses
     SET status = 'pending_review', review_snapshot_json = '{}',
         review_snapshot_sha256 = ?, submitted_by = ?, submitted_at = CURRENT_TIMESTAMP,
         updated_by = ?, version = ?
     WHERE programme_id = 'course_shell'
-  `).run("a".repeat(64), owner, owner, courseVersion);
+  `,
+  ).run("a".repeat(64), owner, owner, courseVersion);
   courseVersion += 1;
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE academy_courses
     SET status = 'approved', review_evidence_json = '{}', review_evidence_sha256 = ?,
         reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP, updated_by = ?, version = ?
     WHERE programme_id = 'course_shell'
-  `).run("b".repeat(64), owner, owner, courseVersion);
+  `,
+  ).run("b".repeat(64), owner, owner, courseVersion);
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO content_revisions
       (id, organization_id, subject_type, subject_id, revision_number,
        snapshot_json, snapshot_sha256, status, created_by, submitted_at)
     VALUES
       ('publish_guard_revision', 'org_academy_test', 'episode', 'lesson_shell', 1,
        '{}', ?, 'approved', ?, CURRENT_TIMESTAMP)
-  `).run("c".repeat(64), owner);
+  `,
+  ).run("c".repeat(64), owner);
   db.exec(`
     UPDATE episodes
     SET status = 'published', published_revision_id = 'publish_guard_revision', version = 2
     WHERE id = 'lesson_shell';
   `);
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE academy_lessons SET status = 'published', updated_by = ?, version = 3
     WHERE episode_id = 'lesson_shell'
-  `).run(owner);
-  db.prepare(`
+  `,
+  ).run(owner);
+  db.prepare(
+    `
     UPDATE academy_modules SET status = 'published', updated_by = ?, version = 2
     WHERE id = 'module_shell'
-  `).run(owner);
+  `,
+  ).run(owner);
 
   return courseVersion;
 }
@@ -182,25 +194,31 @@ test("Version 48 applies and replays idempotently without seeding Academy actors
   const db = await openMigratedDatabase();
   try {
     const tables = new Set(
-      db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name),
+      db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .all()
+        .map((row) => row.name),
     );
     for (const table of academyTables) {
       assert.ok(tables.has(table), `missing ${table}`);
       assert.equal(db.prepare(`SELECT count(*) AS count FROM ${table}`).get().count, 0);
       assert.ok(
-        db.prepare("SELECT count(*) AS count FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?")
+        db
+          .prepare(
+            "SELECT count(*) AS count FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?",
+          )
           .get(table).count > 0,
         `${table} must have database guards`,
       );
     }
 
-    const before = db.prepare(
-      "SELECT count(*) AS count FROM sqlite_master WHERE name LIKE 'academy_%'",
-    ).get().count;
+    const before = db
+      .prepare("SELECT count(*) AS count FROM sqlite_master WHERE name LIKE 'academy_%'")
+      .get().count;
     await applyMigration(db, "0022_academy_learning_foundation.sql");
-    const after = db.prepare(
-      "SELECT count(*) AS count FROM sqlite_master WHERE name LIKE 'academy_%'",
-    ).get().count;
+    const after = db
+      .prepare("SELECT count(*) AS count FROM sqlite_master WHERE name LIKE 'academy_%'")
+      .get().count;
     assert.equal(after, before);
   } finally {
     db.close();
@@ -216,46 +234,66 @@ test("Version 48 supports draft shells, review reset, and the owner-approved pub
   try {
     for (const unsupportedType of ["mixed", "quiz", "live"]) {
       expectDatabaseRejection(
-        () => db.prepare(`
+        () =>
+          db
+            .prepare(
+              `
           UPDATE academy_lessons
           SET lesson_type = ?, version = 2, updated_by = ?
           WHERE episode_id = 'lesson_shell'
-        `).run(unsupportedType, owner),
+        `,
+            )
+            .run(unsupportedType, owner),
         /CHECK constraint failed: academy_lessons_type_check/,
       );
     }
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         UPDATE academy_lessons
         SET status = 'ready', version = 2, updated_by = ?
         WHERE episode_id = 'lesson_shell'
-      `).run(owner),
+      `,
+          )
+          .run(owner),
       /CHECK constraint failed: academy_lessons_payload_check/,
     );
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         UPDATE academy_courses
         SET status = 'pending_review', review_snapshot_json = '{}',
             review_snapshot_sha256 = ?, submitted_by = ?, submitted_at = CURRENT_TIMESTAMP,
             updated_by = ?, version = 2
         WHERE programme_id = 'course_shell'
-      `).run(snapshotHash, owner, owner),
+      `,
+          )
+          .run(snapshotHash, owner, owner),
       /complete ready lesson structure/,
     );
 
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE academy_lessons
       SET article_body = 'Reviewed lesson copy', status = 'ready', version = 2, updated_by = ?
       WHERE episode_id = 'lesson_shell'
-    `).run(owner);
-    db.prepare(`
+    `,
+    ).run(owner);
+    db.prepare(
+      `
       UPDATE academy_courses
       SET status = 'pending_review', review_snapshot_json = '{}',
           review_snapshot_sha256 = ?, submitted_by = ?, submitted_at = CURRENT_TIMESTAMP,
           updated_by = ?, version = 2
       WHERE programme_id = 'course_shell'
-    `).run(snapshotHash, owner, owner);
-    db.prepare(`
+    `,
+    ).run(snapshotHash, owner, owner);
+    db.prepare(
+      `
       UPDATE academy_courses
       SET status = 'draft', review_snapshot_json = NULL, review_snapshot_sha256 = NULL,
           review_evidence_json = NULL, review_evidence_sha256 = NULL,
@@ -263,69 +301,94 @@ test("Version 48 supports draft shells, review reset, and the owner-approved pub
           publish_evidence_sha256 = NULL, published_by = NULL, published_at = NULL,
           updated_by = ?, version = 3
       WHERE programme_id = 'course_shell'
-    `).run(owner);
+    `,
+    ).run(owner);
     assert.equal(
-      db.prepare("SELECT status FROM academy_courses WHERE programme_id = 'course_shell'").get().status,
+      db.prepare("SELECT status FROM academy_courses WHERE programme_id = 'course_shell'").get()
+        .status,
       "draft",
     );
 
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE academy_courses
       SET status = 'pending_review', review_snapshot_json = '{}',
           review_snapshot_sha256 = ?, submitted_by = ?, submitted_at = CURRENT_TIMESTAMP,
           updated_by = ?, version = 4
       WHERE programme_id = 'course_shell'
-    `).run(snapshotHash, owner, owner);
-    db.prepare(`
+    `,
+    ).run(snapshotHash, owner, owner);
+    db.prepare(
+      `
       UPDATE academy_courses
       SET status = 'approved', review_evidence_json = '{}', review_evidence_sha256 = ?,
           reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP, updated_by = ?, version = 5
       WHERE programme_id = 'course_shell'
-    `).run(reviewHash, owner, owner);
+    `,
+    ).run(reviewHash, owner, owner);
 
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         UPDATE academy_lessons SET status = 'published', updated_by = ?, version = 3
         WHERE episode_id = 'lesson_shell'
-      `).run(owner),
+      `,
+          )
+          .run(owner),
       /published episode revision/,
     );
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO content_revisions
         (id, organization_id, subject_type, subject_id, revision_number,
          snapshot_json, snapshot_sha256, status, created_by, submitted_at)
       VALUES
         ('lesson_revision_1', 'org_academy_test', 'episode', 'lesson_shell', 1,
          '{}', ?, 'approved', ?, CURRENT_TIMESTAMP)
-    `).run("1".repeat(64), owner);
+    `,
+    ).run("1".repeat(64), owner);
     db.exec(`
       UPDATE episodes
       SET status = 'published', published_revision_id = 'lesson_revision_1', version = 2
       WHERE id = 'lesson_shell';
     `);
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE academy_lessons SET status = 'published', updated_by = ?, version = 3
       WHERE episode_id = 'lesson_shell'
-    `).run(owner);
-    db.prepare(`
+    `,
+    ).run(owner);
+    db.prepare(
+      `
       UPDATE academy_modules SET status = 'published', updated_by = ?, version = 2
       WHERE id = 'module_shell'
-    `).run(owner);
-    db.prepare(`
+    `,
+    ).run(owner);
+    db.prepare(
+      `
       UPDATE academy_courses
       SET status = 'published', publish_evidence_sha256 = ?, published_by = ?,
           published_at = CURRENT_TIMESTAMP, updated_by = ?, version = 6
       WHERE programme_id = 'course_shell'
-    `).run(publishHash, owner, owner);
+    `,
+    ).run(publishHash, owner, owner);
 
     assert.deepEqual(
-      { ...db.prepare(`
+      {
+        ...db
+          .prepare(
+            `
         SELECT c.status AS course, m.status AS module, l.status AS lesson
         FROM academy_courses c
         JOIN academy_modules m ON m.course_id = c.programme_id
         JOIN academy_lessons l ON l.module_id = m.id
         WHERE c.programme_id = 'course_shell'
-      `).get() },
+      `,
+          )
+          .get(),
+      },
       { course: "published", module: "published", lesson: "published" },
     );
   } finally {
@@ -382,7 +445,8 @@ test("Version 48 guards learner identity, monotonic progress, and owner marketin
     `);
 
     expectDatabaseRejection(
-      () => db.exec(`
+      () =>
+        db.exec(`
         UPDATE academy_lesson_progress
         SET progress_percent = 20, last_event_id = 'event_2',
             last_event_sha256 = '${"8".repeat(64)}', occurred_at = CURRENT_TIMESTAMP,
@@ -391,7 +455,8 @@ test("Version 48 guards learner identity, monotonic progress, and owner marketin
       /monotonic lifecycle mutation/,
     );
     expectDatabaseRejection(
-      () => db.exec(`
+      () =>
+        db.exec(`
         UPDATE academy_marketing_opportunities
         SET status = 'open', updated_by = 'outsider@example.test', version = 2
         WHERE id = 'opportunity_1';
@@ -413,16 +478,22 @@ test("Version 48 database publication guard rejects paid access and a missing in
     try {
       const version = prepareCourseForPublishGuard(db, owner, scenario);
       expectDatabaseRejection(
-        () => db.prepare(`
+        () =>
+          db
+            .prepare(
+              `
           UPDATE academy_courses
           SET status = 'published', publish_evidence_sha256 = ?, published_by = ?,
               published_at = CURRENT_TIMESTAMP, updated_by = ?, version = ?
           WHERE programme_id = 'course_shell'
-        `).run("d".repeat(64), owner, owner, version + 1),
+        `,
+            )
+            .run("d".repeat(64), owner, owner, version + 1),
         /academy publication requires exact owner evidence/,
       );
       assert.equal(
-        db.prepare("SELECT status FROM academy_courses WHERE programme_id='course_shell'").get().status,
+        db.prepare("SELECT status FROM academy_courses WHERE programme_id='course_shell'").get()
+          .status,
         "approved",
       );
     } finally {

@@ -308,9 +308,7 @@
         "patchVersion": 25,
         "runnable": 1,
         "machineName": "H5P.Audio",
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "author": "Joubel",
         "coreApi": {
           "majorVersion": 1,
@@ -579,9 +577,7 @@
         "runnable": 1,
         "author": "Joubel",
         "license": "MIT",
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "preloadedCss": [
           {
             "path": "fonts/h5p-audio-recorder-font-open-sans.css"
@@ -823,9 +819,7 @@
         "runnable": 1,
         "license": "MIT",
         "author": "Joubel",
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "coreApi": {
           "majorVersion": 1,
           "minorVersion": 19
@@ -1778,9 +1772,7 @@
         "patchVersion": 3,
         "runnable": 1,
         "fullscreen": 1,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "machineName": "H5P.CoursePresentation",
         "author": "Joubel",
         "license": "MIT",
@@ -2103,9 +2095,7 @@
           "majorVersion": 1,
           "minorVersion": 26
         },
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "preloadedCss": [
           {
             "path": "dist/h5p-dialogcards.css"
@@ -2722,9 +2712,7 @@
         "majorVersion": 1,
         "minorVersion": 14,
         "patchVersion": 23,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "runnable": 1,
         "fullscreen": 0,
         "author": "Joubel",
@@ -3019,9 +3007,7 @@
           "minorVersion": 19
         },
         "runnable": 1,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "author": "Joubel",
         "license": "MIT",
         "machineName": "H5P.DragText",
@@ -3318,9 +3304,7 @@
         "minorVersion": 5,
         "patchVersion": 20,
         "runnable": 1,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "author": "Oliver Tacke",
         "license": "MIT",
         "machineName": "H5P.Essay",
@@ -4526,9 +4510,7 @@
         "patchVersion": 9,
         "machineName": "H5P.InteractiveVideo",
         "author": "Joubel",
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "runnable": 1,
         "fullscreen": 1,
         "coreApi": {
@@ -5570,9 +5552,7 @@
           "minorVersion": 27
         },
         "runnable": 1,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "author": "Joubel",
         "license": "MIT",
         "machineName": "H5P.MarkTheWords",
@@ -5920,9 +5900,7 @@
         "minorVersion": 16,
         "patchVersion": 14,
         "runnable": 1,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "machineName": "H5P.MultiChoice",
         "author": "Joubel",
         "license": "MIT",
@@ -6244,9 +6222,7 @@
           "majorVersion": 1,
           "minorVersion": 27
         },
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "preloadedJs": [
           {
             "path": "dist/h5p-multi-media-choice.js"
@@ -6852,9 +6828,7 @@
         "author": "Joubel",
         "license": "MIT",
         "machineName": "H5P.Questionnaire",
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "preloadedJs": [
           {
             "path": "dist/dist.js"
@@ -7125,9 +7099,7 @@
         "majorVersion": 1,
         "minorVersion": 20,
         "patchVersion": 31,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "runnable": 1,
         "fullscreen": 0,
         "machineName": "H5P.QuestionSet",
@@ -7785,9 +7757,7 @@
         "patchVersion": 44,
         "runnable": 1,
         "fullscreen": 0,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "coreApi": {
           "majorVersion": 1,
           "minorVersion": 19
@@ -8127,9 +8097,7 @@
         "minorVersion": 10,
         "patchVersion": 22,
         "runnable": 1,
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "machineName": "H5P.Summary",
         "license": "MIT",
         "author": "Joubel",
@@ -8936,9 +8904,7 @@
         "runnable": 1,
         "license": "MIT",
         "author": "Joubel",
-        "embedTypes": [
-          "iframe"
-        ],
+        "embedTypes": ["iframe"],
         "coreApi": {
           "majorVersion": 1,
           "minorVersion": 19
