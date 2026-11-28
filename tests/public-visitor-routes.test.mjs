@@ -137,6 +137,26 @@ test(
     const browser = await launchBrowser(chromium);
     t.after(() => browser.close());
     const page = await browser.newPage();
+    await page.setViewportSize({ width: 412, height: 823 });
+    await page.goto(origin + "/legal/privacy", { waitUntil: "networkidle" });
+    await page.locator('[data-figma-device="phone"] .figmaProse').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const measured = await page.evaluate(async () => {
+      const prose = document.querySelector(".figmaProse");
+      const content = prose.closest("[data-grow-content]");
+      const frameBox = content.parentElement;
+      const heights = [];
+      for (let index = 0; index < 8; index++) {
+        await new Promise(requestAnimationFrame);
+        heights.push(frameBox.offsetHeight);
+      }
+      return {
+        heights,
+        fits: frameBox.offsetHeight >= content.offsetTop + prose.offsetHeight - 1,
+      };
+    });
+    assert.ok(measured.fits, "the policy frame fits its complete document");
+    assert.equal(new Set(measured.heights.slice(-4)).size, 1, "the policy frame stops growing");
     // Server-rendered navigation attributes recorded on the integration base with these fixtures.
     const anchors = [
       ["/", 'a[data-home-layer="Tab"][href="/news"]', { href: "/news", "data-home-layer": "Tab" }],

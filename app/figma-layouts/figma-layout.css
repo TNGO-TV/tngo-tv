@@ -652,7 +652,8 @@ body:has(.figmaExact) {
 .figmaExact .figmaBoundElement[data-grow-content] {
   position: relative;
   inset: auto;
-  min-height: 100%;
+  /* The frame supplies the minimum. Measuring its grown height here feeds it back into ResizeObserver. */
+  min-height: 0;
   display: block;
 }
 /* Long-form copy (article bodies, policies) inside a frame text box: the frame's type, real paragraphs. */
