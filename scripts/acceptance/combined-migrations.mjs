@@ -424,19 +424,55 @@ export async function rehearseCombinedInvitationMigrations() {
   const historical = numbered.filter((name) => Number(name.slice(0, 4)) < 100),
     night = numbered.filter((name) => Number(name.slice(0, 4)) >= 100);
   // Assigned: night runs 0100–0159; Run 3 Builder C 0164 (messages) and 0165 (story requests), 0166 (story edit); stage two 0167 (editorial trigger depth); 0168 (brand artwork revision); 0169 (newsroom).
-  for(const name of night)assert.ok(/^\d{4}_/.test(name)&&(Number(name.slice(0,4))<=159||(Number(name.slice(0,4))>=164&&Number(name.slice(0,4))<=229)),'Night-run migrations must use assigned ranges 0100–0159, 0164–0229');
-  assert.deepEqual(journal.entries.map(entry => entry.idx), journal.entries.map((_, index) => index), 'Migration indexes must be unique and contiguous');
-  const journalFiles = journal.entries.map(entry => `${entry.tag}.sql`);
-  assert.deepEqual(journalFiles.filter(name => Number(name.slice(0, 4)) < 100), historical, 'Journal must list every historical migration in order');
-  assert.deepEqual(journalFiles, numbered.filter(name => journalFiles.includes(name)), 'Journal entries must exist and follow file order');
-  assert.equal(new Set(numbered.map(name => name.slice(0, 4))).size, numbered.length, 'Migration numbers must be unique');
-  const journalTags = journal.entries.map(entry => entry.tag);
-  const additions = journalTags.slice(44).filter(tag => Number(tag.slice(0, 4)) < 100);
-  assert.equal(additions.length, additionsCount, 'Applied migrations 0044–0099 are frozen');
-  assert.equal(createHash('sha256').update(additions.join('\n')).digest('hex'), additionsDigest, 'Applied migrations 0044–0099 are frozen');
-  assert.deepEqual(journalTags.filter(tag => Number(tag.slice(0, 4)) >= 100), night.map(name => name.replace(/\.sql$/, '')), 'Journal must list every night-run migration in file order');
-  const files = await Promise.all(numbered.map(async name => ({ path: `drizzle/${name}`, sql: await readFile(new URL(`drizzle/${name}`, root), 'utf8') })));
-  const fresh = new DatabaseSync(':memory:'), upgrade = new DatabaseSync(':memory:');
+  for (const name of night)
+    assert.ok(
+      /^\d{4}_/.test(name) &&
+        (Number(name.slice(0, 4)) <= 159 ||
+          (Number(name.slice(0, 4)) >= 164 && Number(name.slice(0, 4)) <= 229)),
+      "Night-run migrations must use assigned ranges 0100–0159, 0164–0229",
+    );
+  assert.deepEqual(
+    journal.entries.map((entry) => entry.idx),
+    journal.entries.map((_, index) => index),
+    "Migration indexes must be unique and contiguous",
+  );
+  const journalFiles = journal.entries.map((entry) => `${entry.tag}.sql`);
+  assert.deepEqual(
+    journalFiles.filter((name) => Number(name.slice(0, 4)) < 100),
+    historical,
+    "Journal must list every historical migration in order",
+  );
+  assert.deepEqual(
+    journalFiles,
+    numbered.filter((name) => journalFiles.includes(name)),
+    "Journal entries must exist and follow file order",
+  );
+  assert.equal(
+    new Set(numbered.map((name) => name.slice(0, 4))).size,
+    numbered.length,
+    "Migration numbers must be unique",
+  );
+  const journalTags = journal.entries.map((entry) => entry.tag);
+  const additions = journalTags.slice(44).filter((tag) => Number(tag.slice(0, 4)) < 100);
+  assert.equal(additions.length, additionsCount, "Applied migrations 0044–0099 are frozen");
+  assert.equal(
+    createHash("sha256").update(additions.join("\n")).digest("hex"),
+    additionsDigest,
+    "Applied migrations 0044–0099 are frozen",
+  );
+  assert.deepEqual(
+    journalTags.filter((tag) => Number(tag.slice(0, 4)) >= 100),
+    night.map((name) => name.replace(/\.sql$/, "")),
+    "Journal must list every night-run migration in file order",
+  );
+  const files = await Promise.all(
+    numbered.map(async (name) => ({
+      path: `drizzle/${name}`,
+      sql: await readFile(new URL(`drizzle/${name}`, root), "utf8"),
+    })),
+  );
+  const fresh = new DatabaseSync(":memory:"),
+    upgrade = new DatabaseSync(":memory:");
   try {
     for (const db of [fresh, upgrade]) db.exec("PRAGMA foreign_keys=ON");
     // Each numbered SQL is executed once per database; historical evidence copies are never applied.

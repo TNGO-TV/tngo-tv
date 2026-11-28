@@ -31,7 +31,7 @@ A partial final journal line is recoverable only through explicit prefix recover
 
 Actual inert Python spool→private filesystem reader→real migrated SQLite receipt roundtrip and truncated-journal recovery reports are in evidence/BROADCAST-CAPTURE-COORDINATOR-20261008. Tests cover exact starts, stable retry, concurrent claims/receipts, lost acknowledgements, current-owner and account change races, stale event/lease, stopped/replaced input, destroyed/expired secret, altered start claim, missing/substituted originals, symlinks/context mismatch, atomic trigger failure, terminal replay and recovery after a legitimate event-version transition. The0062 upgrade preserves prior broadcast/claim/secret/channel/membership schema and rows; FK check is empty and integrity is ok. Root owns the full combined migration rehearsal.
 
-The exact shared-schema appendix is schema-0062-appendix.txt. Command owns db/schema.ts, migration journal registration and integration. No shared file was edited here.
+The exact shared-schema appendix is schema-0062-appendix.txt. Command owns the SQL migrations, migration journal registration and integration. No shared file was edited here.
 
 ## Runtime state and remaining work
 

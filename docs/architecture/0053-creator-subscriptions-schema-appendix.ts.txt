@@ -1,4 +1,4 @@
-// Exact 0053 table/schema appendix for integration into db/schema.ts.
+// Historical table definitions for the 0053 migration.
 // Uses existing sqliteTable/text/integer/check/uniqueIndex/unique/sql imports, organizations and channels.
 // Trigger enforcement remains in 0053_creator_subscription_lifecycle.sql.
 

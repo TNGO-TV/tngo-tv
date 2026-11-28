@@ -22,7 +22,7 @@ Workspace `/srv/ammosync/workspaces/tngo-next15-media-20261008`, branch `codex/t
 
 ## Integration contract and preserved state
 
-Command owns `db/schema.ts`, the migration journal, complete-chain rehearsal and combined verification. Media owns candidate `drizzle/0065_broadcast_capture_control_attempts.sql`; SHA256 341efcc4cf152eb8a74321f19b21baa857c170e904bbe8b3d1247a6a5cd45df4. The table references capture sessions/events/start claims, binds first accepted segment and current actor, permits one pending-to-terminal transition, and prevents deletion. No live migration was applied.
+Command owns the SQL migrations, the migration journal, complete-chain rehearsal and combined verification. Media owns candidate `drizzle/0065_broadcast_capture_control_attempts.sql`; SHA256 341efcc4cf152eb8a74321f19b21baa857c170e904bbe8b3d1247a6a5cd45df4. The table references capture sessions/events/start claims, binds first accepted segment and current actor, permits one pending-to-terminal transition, and prevents deletion. No live migration was applied.
 
 Shared changes: broadcast collection/event/ingest routes, existing capture coordinator, capture env type fields, and the existing Broadcast Studio page. No Academy media, Brand upload-origin cleanup, root navigation or branding files were edited. Command owns shared integration.
 

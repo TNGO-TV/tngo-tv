@@ -43,8 +43,6 @@
     "@vitejs/plugin-react": "6.0.2",
     "@vitejs/plugin-rsc": "0.5.39",
     "buffer-crc32": "1.0.0",
-    "drizzle-orm": "0.45.2",
-    "esbuild": "0.28.0",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
     "miniflare": "5.20261127.0-beta",
