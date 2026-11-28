@@ -9,3 +9,17 @@ test('Stale private film candidates cannot bypass real public Watch SQL; search 
 test('Native D1 course publish hook is transactional and withdrawal revalidation is fail closed',async()=>{const f=await studiosFixture();try{f.raw.prepare("INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,status,title,summary,slug) VALUES(?,?,'firearms-101','instructor',?,?,?,?)").run('course','org_tngo','draft','Artemis course','','artemis');const domain=await load('lib/domain/social.ts'),courses=await load('lib/server/search-courses.ts',{...domain,getD1:()=>f.db});await f.db.batch(courses.courseSearchStatements('course'));assert.equal(f.raw.prepare("SELECT count(*) n FROM tngo_search_documents WHERE id='d1-course:course'").get().n,0);await f.db.batch([f.db.prepare("UPDATE courses SET status='published' WHERE id='course'"),...courses.courseSearchStatements('course')]);assert.equal(f.raw.prepare("SELECT count(*) n FROM tngo_search_documents WHERE id='d1-course:course'").get().n,1);assert.equal((await courses.publicSearchCourse('course',true)).slug,'artemis');f.raw.prepare("UPDATE courses SET status='archived' WHERE id='course'").run();assert.equal(await courses.publicSearchCourse('course',true),null);await f.db.batch(courses.courseSearchStatements('course'));assert.equal(f.raw.prepare("SELECT count(*) n FROM tngo_search_documents WHERE id='d1-course:course'").get().n,0);}finally{f.close();}});
 
 test('Native Academy authority suppresses all legacy course reads',async()=>{const domain=await load('lib/domain/social.ts'),service=await load('lib/server/search-courses.ts',{...domain,getD1:()=>({prepare(sql){assert.match(sql,/sqlite_master/);return {first:async()=>({exists:1})};}})});assert.equal(await service.publicSearchCourse('legacy-course',false),null);});
+
+test('course search accepts published titles containing test and rechecks withdrawal', async t => {
+  const f = await studiosFixture();
+  t.after(() => f.close());
+  const title = 'Accuracy test: Type B';
+  f.raw.prepare("INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,status,title,slug) VALUES(?,'org_tngo','firearms-101','instructor','published',?,?)").run('accuracy', title, 'accuracy');
+  const courses = await load('lib/server/search-courses.ts', { ...await load('lib/domain/social.ts'), getD1: () => f.db });
+  await f.db.batch(courses.courseSearchStatements('accuracy'));
+  const search = await load('lib/server/search.ts', { ...await load('lib/domain/search.ts'), ...courses, getD1: () => f.db });
+  const results = async () => (await search.searchPublished(title, 'courses', null)).items;
+  assert.deepEqual((await results()).map(course => course.title), [title]);
+  f.raw.prepare("UPDATE courses SET status='archived' WHERE id=?").run('accuracy');
+  assert.deepEqual(await results(), []);
+});

@@ -19,7 +19,7 @@ async function permittedResult(candidate:Candidate,viewer:string|null):Promise<S
         return {id,kind,title:brand.name,href:'/brands/'+encodeURIComponent(brand.slug),image:brand.logo?.hero||undefined};
     }
     if(prefix==='news'){const article=await getNewsArticle(target);return article?{id,kind,title:article.headline,href:'/news/'+encodeURIComponent(article.slug)}:null;}
-    if(prefix==='course'||prefix==='d1-course'){const course=await publicSearchCourse(target,prefix==='d1-course');return course&&course.title.trim()&&!/\b(test|demo|example|sample|fixture)\b/i.test(course.title)?{id,kind,title:course.title,href:'/academy/courses/'+encodeURIComponent(course.slug)}:null;}
+    if(prefix==='course'||prefix==='d1-course'){const course=await publicSearchCourse(target,prefix==='d1-course');return course&&course.title.trim()?{id,kind,title:course.title,href:'/academy/courses/'+encodeURIComponent(course.slug)}:null;}
     if(prefix==='brand-flare'){
         const flare=await getD1().prepare("SELECT f.body,f.image_alt,c.slug,c.channel_type FROM brand_flares f JOIN channels c ON c.id=f.channel_id AND c.organization_id=f.organization_id WHERE f.id=? AND f.organization_id='org_tngo' AND f.status='live' AND c.verification_status='verified' AND c.publishing_status='active' AND c.channel_type IN ('manufacturer','creator') AND f.image_width>0 AND f.image_width*5=f.image_height*4").bind(target).first<{body:string;image_alt:string;slug:string;channel_type:string}>();
         return flare?{id,kind,title:flare.body||flare.image_alt||'Flare',href:'/'+(flare.channel_type==='creator'?'creators':'brands')+'/'+encodeURIComponent(flare.slug)+'#flare-'+encodeURIComponent(target)}:null;

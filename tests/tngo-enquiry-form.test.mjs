@@ -167,7 +167,7 @@ test('enquiry page validates initial intent and public CTAs preserve invited Stu
   assert.equal((creators.match(/href="\/creators\/sign-up"/g) ?? []).length, 2);
   assert.doesNotMatch(creators, /mailto:creators@|href="\/enquire/);
   const figma = await import('./support/figma-layout-fixture.mjs');
-  const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => [], getBrandMedia: async () => ({ tiles: [], stills: [] }), optimizedBrandLogo: () => ({ src: '' }), realBrandText: () => true, FigmaLayoutView: figma.FigmaLayoutView, layouts: await figma.layout('brands'), ...(await figma.brandsBindings()) });
+  const { default: Brands } = await load('app/brands/page.tsx', { Link, DiscoveryFilter: () => null, getVerifiedFoundingBrandChannels: async () => [], getBrandMedia: async () => ({ tiles: [], stills: [] }), optimizedBrandLogo: () => ({ src: '' }), FigmaLayoutView: figma.FigmaLayoutView, layouts: await figma.layout('brands'), ...(await figma.brandsBindings()) });
   const brands = renderToStaticMarkup(await Brands());
   // Approved opening contains signed brands only; onboarding remains on its existing dedicated route.
   assert.doesNotMatch(brands, /href="\/enquire|No published/);

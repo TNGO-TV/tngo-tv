@@ -130,7 +130,7 @@ test("calendar: drafts private; publish, next five, month, edit/unpublish, optim
     raw.close();
   }
 });
-test("calendar: invalid dates, script URLs, wrong media shape, fake names and invalid version are rejected", () => {
+test("calendar: invalid dates, script URLs, wrong media shape, empty names and invalid version are rejected", () => {
   for (const change of [
     { date: "2099-02-30" },
     { link: "javascript:alert(1)" },
@@ -140,7 +140,7 @@ test("calendar: invalid dates, script URLs, wrong media shape, fake names and in
       imageWidth: 1080,
       imageHeight: 1080,
     },
-    { name: "TNGO Test" },
+    { name: "   " },
     { expectedVersion: -1 },
   ])
     assert.throws(
@@ -190,9 +190,9 @@ test("home media publication and exact shapes fail closed for every format", () 
     href: "",
   };
   assert.equal(media.visibleHomeMedia([base]).length, 1);
+  assert.equal(media.visibleHomeMedia([{ ...base, title: "Test: Type B" }]).length, 1);
   for (const m of [
     { ...base, published: 0 },
-    { ...base, title: "Demo" },
     { ...base, href: "javascript:alert(1)" },
     { ...base, slot: "stories" },
     { ...base, image: null },
@@ -292,8 +292,8 @@ test("Spotlight can use explicit approved article links without changing the Not
     ["one"],
   );
 });
-test("fixture title rejection does not hide genuine published product test reviews", () => {
-  assert.equal(media.publicTitle("TNGO Test — Range Day"), false);
-  assert.equal(media.publicTitle("Demo channel"), false);
+test("nonempty public titles accept every word", () => {
+  assert.equal(media.publicTitle("TNGO Test — Range Day"), true);
+  assert.equal(media.publicTitle("Demo channel"), true);
   assert.equal(media.publicTitle("A field test of the new rifle"), true);
 });
