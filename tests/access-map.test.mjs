@@ -63,7 +63,7 @@ test("access derives from the current customer, paid membership and unexpired ap
   let user = null,
     verified = false,
     verificationReads = 0;
-  const { getAccess } = await load("lib/server/access.ts", {
+  const { getAccess, customerAccess } = await load("lib/server/access.ts", {
     getCustomerContext: () => ({ user }),
     getCommunityVerification: async (id) => {
       assert.equal(id, customer.accountUserId);
@@ -76,8 +76,8 @@ test("access derives from the current customer, paid membership and unexpired ap
   assert.deepEqual(await getAccess(request), { level: "visitor", user: customer });
   assert.equal(verificationReads, 0);
   const paid = async (id) => id === customer.accountUserId;
-  assert.equal((await getAccess(request, paid)).level, "member_unverified");
+  assert.equal((await customerAccess(user, paid)).level, "member_unverified");
   verified = true;
-  assert.equal((await getAccess(request, paid)).level, "member");
+  assert.equal((await customerAccess(user, paid)).level, "member");
   assert.equal(verificationReads, 2);
 });
