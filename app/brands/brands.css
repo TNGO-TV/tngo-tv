@@ -4,6 +4,10 @@
   min-height: 100vh;
   font-family: var(--body);
 }
+/* The server frame can be wider than a resized desktop window until entry releases hydration. */
+.brandsSpace:has(dialog.age[open]) {
+  overflow-x: clip;
+}
 .brandsSpace :is(a, button):focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;

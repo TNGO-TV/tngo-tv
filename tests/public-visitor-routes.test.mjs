@@ -87,6 +87,18 @@ test(
       assert.equal(response.status(), 403, path);
       assert.deepEqual(await response.json(), { error: "MEMBERSHIP_REQUIRED" });
     }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(origin + "/brands/hardy-rifles", { waitUntil: "networkidle" });
+    await page.locator("dialog.age[open]").waitFor();
+    const fitsViewport = () => document.documentElement.scrollWidth <= window.innerWidth;
+    assert.equal(
+      await page.evaluate(fitsViewport),
+      true,
+      "brand entry fits a narrow desktop window",
+    );
+    await page.getByRole("button", { name: /^I am 18 or older/i }).click();
+    await page.locator('[data-figma-device="phone"]').waitFor();
+    assert.equal(await page.evaluate(fitsViewport), true, "the hydrated phone frame still fits");
     await page.goto(origin + "/brands/pof-usa", { waitUntil: "networkidle" });
     const age = page.getByRole("button", { name: /^I am 18 or older/i });
     if (await age.isVisible()) await age.click();
