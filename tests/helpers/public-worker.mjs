@@ -2,10 +2,10 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
-import { createWorker } from "../support/miniflare.mjs";
+import { createWorker, textBindings } from "../support/miniflare.mjs";
 
 // Mount the production bundle with its static assets and a disposable migrated D1.
-export async function publicWorker(t) {
+export async function publicWorker(t, bindings = {}) {
   const state = await mkdtemp(join(tmpdir(), "tngo-public-worker-"));
   const dir = resolve("dist/server");
   const config = JSON.parse(await readFile(join(dir, "wrangler.json"), "utf8"));
@@ -23,6 +23,7 @@ export async function publicWorker(t) {
       compatibilityDate: config.compatibility_date,
       compatibilityFlags: config.compatibility_flags,
       env: {
+        ...textBindings(bindings),
         DB: { type: "d1", id: "DB" },
         BUCKET: { type: "r2", name: "BUCKET" },
         ASSETS: { type: "assets" },

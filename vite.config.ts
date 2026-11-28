@@ -1,3 +1,4 @@
+import { vinextPageResources } from "./build/vinext-page-resources";
 import vinext from "vinext";
 import { brandsFirstPaint } from "./build/brands-first-paint";
 import { defineConfig } from "vite";
@@ -53,6 +54,18 @@ export default defineConfig(async () => {
     // chunk, making the Brands opening load unrelated Academy/Studio/Social CSS.
     // Vite still emits, orders and serves all styles through its normal pipeline.
     environments: {
+      // The Worker uses named, content-hashed styles to inline the Brands first paint.
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              assetFileNames: "assets/[name]-[hash][extname]",
+              chunkFileNames: "assets/[hash].js",
+              entryFileNames: "assets/[hash].js",
+            },
+          },
+        },
+      },
       rsc: {
         build: {
           rolldownOptions: {
@@ -77,6 +90,16 @@ export default defineConfig(async () => {
                     test: /[/\\]app[/\\]manufacturers[/\\]not-found\.tsx$/,
                     priority: 1,
                   },
+                  // Keep the root layout, Brands shell and recovery styles in their own groups.
+                  {
+                    name: "index",
+                    test: (id) =>
+                      /[/\\]app[/\\].*\.css$/.test(id) &&
+                      !/[/\\](?:globals|v11|broadcast|brand-typography|figma-page-frame|brands|brand-recovery|channel-page)\.css$/.test(
+                        id,
+                      ),
+                    priority: -1,
+                  },
                 ],
               },
             },
@@ -91,8 +114,10 @@ export default defineConfig(async () => {
       ...(isCodexSeatbeltSandbox ? { watch: { useFsEvents: false, usePolling: true } } : {}),
     },
     plugins: [
+      vinextPageResources(),
       h5pWorkerCompatibility(),
-      vinext(),
+      // Keep route-specific styles with their individual client component entries.
+      vinext({ disableNextLikeChunking: true }),
       sites(),
       brandsFirstPaint(build),
       cloudflare({
