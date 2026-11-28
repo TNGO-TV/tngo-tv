@@ -1,3 +1,4 @@
+import { launchBrowser } from "../support/browser.mjs";
 // After building, run node tests/browser/academy-paid-course.mjs.
 // Supply STRIPE_TEST_SECRET_KEY, STRIPE_TEST_PUBLISHABLE_KEY and the
 // STRIPE_TEST_WEBHOOK_SECRET for a Stripe test listener forwarding events
@@ -83,9 +84,7 @@ async function upload(page, label) {
 }
 
 try {
-  browser = await chromium.launch({
-    executablePath: process.env.TNGO_CHROMIUM_EXECUTABLE || "/usr/bin/chromium",
-  });
+  browser = await launchBrowser(chromium);
   const teacher = await actor("instructor");
   await teacher.goto(origin + "/course-studio");
   const session = await teacher.request.get(origin + "/api/academy-studio/workspace");

@@ -1,3 +1,4 @@
+import { launchBrowser } from "../support/browser.mjs";
 // Actual FilmPlayer component with a repository-owned local media fixture; no provider or production access.
 import { build } from "esbuild";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -93,7 +94,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const origin = "http://127.0.0.1:" + server.address().port,
-  browser = await chromium.launch({
+  browser = await launchBrowser(chromium, {
     args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"],
   }),
   checks = [];

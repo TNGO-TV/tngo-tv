@@ -1,8 +1,8 @@
+import { launchBrowser } from "../support/browser.mjs";
 const { chromium } = await import(process.env.TNGO_PLAYWRIGHT_MODULE ?? "playwright");
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-const browser = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
+const browser = await launchBrowser(chromium, {
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const results = [];

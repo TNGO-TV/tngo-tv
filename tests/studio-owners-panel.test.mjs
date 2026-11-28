@@ -1,5 +1,5 @@
+import { launchBrowser } from "./support/browser.mjs";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import test from "node:test";
 import { build } from "esbuild";
 import { chromium } from "playwright";
@@ -16,13 +16,7 @@ test("Studio owners panel refreshes membership and handles refused or unauthoriz
     jsx: "automatic",
     loader: { ".css": "empty" },
   });
-  const browser = await chromium.launch({
-    executablePath:
-      process.env.TNGO_CHROMIUM_PATH ||
-      [chromium.executablePath(), "/usr/bin/chromium", "/opt/google/chrome/chrome"].find(
-        existsSync,
-      ),
-  });
+  const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const first = "first@example.test",

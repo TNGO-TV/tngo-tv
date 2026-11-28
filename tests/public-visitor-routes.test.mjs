@@ -1,5 +1,5 @@
+import { launchBrowser } from "./support/browser.mjs";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import test from "node:test";
 import { chromium } from "playwright";
 import { startVisitorWorker } from "./support/public-visitor-worker.mjs";
@@ -27,10 +27,7 @@ test(
   { timeout: 300000 },
   async (t) => {
     const origin = await startVisitorWorker(t);
-    const executablePath =
-      process.env.TNGO_CHROMIUM_PATH ||
-      ["/usr/bin/chromium", "/opt/google/chrome/chrome", "/usr/bin/google-chrome"].find(existsSync);
-    const browser = await chromium.launch({ executablePath });
+    const browser = await launchBrowser(chromium);
     t.after(() => browser.close());
     const page = await browser.newPage();
     const brands = ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-stocks"];
@@ -125,10 +122,7 @@ test(
   { timeout: 300000 },
   async (t) => {
     const origin = await startVisitorWorker(t, false);
-    const executablePath =
-      process.env.CHROMIUM_PATH ||
-      (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
-    const browser = await chromium.launch({ executablePath });
+    const browser = await launchBrowser(chromium);
     t.after(() => browser.close());
     const page = await browser.newPage();
     // Server-rendered navigation attributes recorded on the integration base with these fixtures.

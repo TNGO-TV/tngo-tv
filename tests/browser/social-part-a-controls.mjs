@@ -1,9 +1,9 @@
+import { launchBrowser } from "../support/browser.mjs";
 // Run against Part A (SOCIAL_COMMUNITY_ENABLED=false); no live API writes.
 const { chromium } = await import(process.env.TNGO_PLAYWRIGHT_MODULE ?? "playwright");
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
-const browser = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
+const browser = await launchBrowser(chromium, {
   args: ["--no-sandbox"],
 });
 try {
