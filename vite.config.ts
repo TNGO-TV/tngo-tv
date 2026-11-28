@@ -93,7 +93,7 @@ export default defineConfig(async () => {
                   // Keep the root layout, Brands shell and recovery styles in their own groups.
                   {
                     name: "index",
-                    test: (id) =>
+                    test: (id: string) =>
                       /[/\\]app[/\\].*\.css$/.test(id) &&
                       !/[/\\](?:globals|v11|broadcast|brand-typography|figma-page-frame|brands|brand-recovery|channel-page)\.css$/.test(
                         id,
