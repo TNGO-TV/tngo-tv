@@ -2,7 +2,7 @@
   {
     "route": "/account",
     "state": null,
-    "source": "5553113407d0ea9005c231f0c09c36ee2112bedb",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -33,7 +33,7 @@
   {
     "route": "/account/community",
     "state": null,
-    "source": "5553113407d0ea9005c231f0c09c36ee2112bedb",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -62,9 +62,40 @@
     ]
   },
   {
+    "route": "/account/settings",
+    "state": null,
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "193:873",
+        "geometry": 0,
+        "pixels": 26930,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      },
+      {
+        "width": 1440,
+        "frame": "193:769",
+        "geometry": 0,
+        "pixels": 16671,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      },
+      {
+        "width": 1920,
+        "frame": "193:977",
+        "geometry": 0,
+        "pixels": 16671,
+        "status": "FAILED FIGMA CHECK",
+        "reason": null
+      }
+    ]
+  },
+  {
     "route": "/account/templates",
     "state": null,
-    "source": "5553113407d0ea9005c231f0c09c36ee2112bedb",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -95,7 +126,7 @@
   {
     "route": "/social/[[...path]]",
     "state": null,
-    "source": "5553113407d0ea9005c231f0c09c36ee2112bedb",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -124,40 +155,9 @@
     ]
   },
   {
-    "route": "/account/settings",
-    "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "193:873",
-        "geometry": 0,
-        "pixels": 26930,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1440,
-        "frame": "193:769",
-        "geometry": 0,
-        "pixels": 16671,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1920,
-        "frame": "193:977",
-        "geometry": 0,
-        "pixels": 16671,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      }
-    ]
-  },
-  {
     "route": "/social",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -188,7 +188,7 @@
   {
     "route": "/social/discover",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -219,7 +219,7 @@
   {
     "route": "/social/flares/[flareId]",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -227,7 +227,7 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "page.goto: Timeout 30000ms exceeded."
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
       },
       {
         "width": 1440,
@@ -235,7 +235,7 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "page.goto: Timeout 30000ms exceeded."
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
       },
       {
         "width": 1920,
@@ -243,14 +243,14 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "page.goto: Timeout 30000ms exceeded."
+        "reason": "locator.waitFor: Timeout 30000ms exceeded."
       }
     ]
   },
   {
     "route": "/social/stories/[storyId]",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -281,7 +281,7 @@
   {
     "route": "/social/stories/create",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -312,7 +312,7 @@
   {
     "route": "/social/create",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -343,7 +343,7 @@
   {
     "route": "/social/profiles/[profileId]",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -374,7 +374,7 @@
   {
     "route": "/social/followers",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -405,7 +405,7 @@
   {
     "route": "/social/notifications",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -436,7 +436,7 @@
   {
     "route": "/social/comments/[targetId]",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -467,7 +467,7 @@
   {
     "route": "/social/bunker",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -498,7 +498,7 @@
   {
     "route": "/social/settings",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -529,7 +529,7 @@
   {
     "route": "/social/onboarding",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -560,7 +560,7 @@
   {
     "route": "/social/messages",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
@@ -591,7 +591,7 @@
   {
     "route": "/social/messages/[profileId]",
     "state": null,
-    "source": "81a5b195a23782ecbe807bdef7805c4c87b8c754",
+    "source": "91a51d2909ee1d846fc742e0e7f87e0e3735d18a",
     "frames": [
       {
         "width": 390,
