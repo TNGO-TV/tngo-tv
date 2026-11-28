@@ -41,6 +41,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     );
   }
 
+  const logContext: { request: Request; jobId?: string } = { request };
   try {
     const db = getD1();
     const record = await db
@@ -90,6 +91,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       )
       .bind(uploadId, auth.channel.id)
       .first<CancelRecord>();
+    logContext.jobId = record?.uploadId;
 
     if (!record || !validStreamUid(record.providerAssetId)) {
       throw new BrandStudioInputError(
@@ -285,7 +287,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       return new Response(null, { status: 204 });
     } catch (error) {
       if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
-        logError("studio.stream.cleanup", error, { request });
+        logError("studio.stream.cleanup", error, logContext);
 
       return Response.json(
         {
@@ -303,7 +305,10 @@ export async function DELETE(request: Request, context: RouteContext) {
       !request.signal.aborted &&
       !(reason instanceof Error && reason.name === "AbortError")
     )
-      logError("studio.stream-uploads.delete", reason, { request, status: failureResponse.status });
+      logError("studio.stream-uploads.delete", reason, {
+        ...logContext,
+        status: failureResponse.status,
+      });
     return failureResponse;
   }
 }

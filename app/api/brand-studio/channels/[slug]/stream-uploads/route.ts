@@ -219,11 +219,12 @@ export async function POST(request: Request, context: RouteContext) {
   if (auth.response) return auth.response;
   const { actor, organizationId } = auth.principal;
   const db = getD1();
+  const logContext: { request: Request; jobId?: string } = { request };
   try {
     assertStreamProviderConfigured();
   } catch (error) {
     if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
-      logError("studio.stream-uploads.post", error, { request, status: 503 });
+      logError("studio.stream-uploads.post", error, { ...logContext, status: 503 });
     return apiError(
       "STREAM_PROVIDER_NOT_CONFIGURED",
       "Private Cloudflare Stream intake is not fully configured. No transfer was opened.",
@@ -597,6 +598,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const uploadId = `upload_${crypto.randomUUID()}`;
+    logContext.jobId = uploadId;
     let assetId = `asset_${await sha256Hex(JSON.stringify({ organizationId, actor, channelId: auth.channel.id, idempotencyKey }))}`;
     const mediaId = `official_media_${crypto.randomUUID().replaceAll("-", "")}`;
 
@@ -631,7 +633,7 @@ export async function POST(request: Request, context: RouteContext) {
           !(reason instanceof Error && reason.name === "AbortError")
         )
           logError("studio.stream-uploads.post", reason, {
-            request,
+            ...logContext,
             status: failureResponse.status,
           });
         return failureResponse;
@@ -641,7 +643,7 @@ export async function POST(request: Request, context: RouteContext) {
           ? reason.message
           : "STREAM_DIRECT_REQUEST_FAILED";
       if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
-        logError("studio.stream-uploads.post", reason, { request, status: 503 });
+        logError("studio.stream-uploads.post", reason, { ...logContext, status: 503 });
       return apiError(
         code,
         "Cloudflare Stream could not open the private resumable transfer. Your original is retained; inspect the saved reservation before retrying.",
@@ -650,6 +652,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const jobId = `processing_${assetId}_adaptive_package`;
+    logContext.jobId = jobId;
     const timestamp = now.toISOString();
     const sourceKey = `stream-direct/${organizationId}/${assetId}`;
     const rightsDeclaration = JSON.stringify({
@@ -995,7 +998,10 @@ export async function POST(request: Request, context: RouteContext) {
       !request.signal.aborted &&
       !(reason instanceof Error && reason.name === "AbortError")
     )
-      logError("studio.stream-uploads.post", reason, { request, status: failureResponse.status });
+      logError("studio.stream-uploads.post", reason, {
+        ...logContext,
+        status: failureResponse.status,
+      });
     return failureResponse;
   }
 }

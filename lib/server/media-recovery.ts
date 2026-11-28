@@ -158,7 +158,7 @@ export async function recoverMediaJobs(
         outcome = state.ready ? "ready" : state.failed ? "attention" : "processing";
         errorCode = state.failed ? "RECOVERY_PROVIDER_ERROR" : null;
       } catch (reason) {
-        // Never persist or log provider exception text, URLs, payloads or credentials.
+        // Persist only classified codes in recovery records.
         const known = new Set([
           "RECOVERY_IDENTITY_MISMATCH",
           "RECOVERY_PLAYBACK_POLICY_INVALID",

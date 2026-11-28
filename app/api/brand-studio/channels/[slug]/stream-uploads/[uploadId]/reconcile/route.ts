@@ -48,6 +48,7 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
+  const logContext: { request: Request; jobId?: string } = { request };
   try {
     const db = getD1();
     const record = await db
@@ -113,6 +114,7 @@ export async function POST(request: Request, context: RouteContext) {
       )
       .bind(uploadId, auth.channel.id)
       .first<DirectRecord>();
+    logContext.jobId = record?.jobId;
     if (!record || !validStreamUid(record.providerAssetId)) {
       throw new BrandStudioInputError(
         "DIRECT_RECONCILE_NOT_AVAILABLE",
@@ -208,7 +210,7 @@ export async function POST(request: Request, context: RouteContext) {
       !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.stream-uploads.reconcile-post", reason, {
-        request,
+        ...logContext,
         status: failureResponse.status,
       });
     return failureResponse;
