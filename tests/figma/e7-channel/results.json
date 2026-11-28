@@ -2,7 +2,7 @@
   {
     "route": "/channel-studio",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "ba38425e62d2c49eff65fb12e5e75823c5e24a18",
     "frames": [
       {
         "width": 390,
@@ -10,7 +10,7 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "Page /channel-studio failed or redirected"
+        "reason": "Built server did not become ready"
       },
       {
         "width": 1440,
@@ -18,7 +18,7 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "Page /channel-studio failed or redirected"
+        "reason": "Built server did not become ready"
       },
       {
         "width": 1920,
@@ -26,14 +26,14 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "Page /channel-studio failed or redirected"
+        "reason": "Built server did not become ready"
       }
     ]
   },
   {
     "route": "/channel-studio/settlements",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "ba38425e62d2c49eff65fb12e5e75823c5e24a18",
     "frames": [
       {
         "width": 390,
