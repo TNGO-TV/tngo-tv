@@ -1,10 +1,11 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
 
 const source = await readFile(new URL("../lib/client/academy-resume.ts", import.meta.url), "utf8");
-const js = ts.transpileModule(source, {
+const js = transpileFixture(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
 const { createAcademyResume } = await import(

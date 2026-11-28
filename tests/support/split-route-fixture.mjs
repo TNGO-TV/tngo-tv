@@ -1,3 +1,4 @@
+import { fixtureRequire } from "./fixture-logger.mjs";
 import { readFileSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import ts from "typescript";
@@ -20,10 +21,13 @@ export function loadSplitRoute(entry, directory, dependencies) {
     }
     const exports = {};
     modules.set(path, exports);
-    evaluate(exports, (specifier) => {
-      const target = resolve(dirname(path), specifier) + ".ts";
-      return target.startsWith(prefix) ? load(target) : dependencies;
-    });
+    evaluate(
+      exports,
+      fixtureRequire((specifier) => {
+        const target = resolve(dirname(path), specifier) + ".ts";
+        return target.startsWith(prefix) ? load(target) : dependencies;
+      }, path),
+    );
     return exports;
   }
   return load(resolve(entry));

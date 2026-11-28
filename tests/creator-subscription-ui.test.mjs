@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -114,7 +115,7 @@ async function harness(value) {
     .join("\n");
   const key = "__creator_billing_ui_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = hooks;
-  const js = ts.transpileModule(
+  const js = transpileFixture(
     `const {${Object.keys(hooks).join(",")}}=globalThis[${JSON.stringify(key)}];\n${source}`,
     {
       compilerOptions: {

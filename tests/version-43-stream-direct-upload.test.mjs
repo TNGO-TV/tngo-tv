@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -22,7 +23,7 @@ const runnableStreamPipeline = streamPipelineSource
      const isUploadAbortError = (reason) => reason?.name === "AbortError";
      const titleFromVideoFilename = (name) => name.replace(/\\.[^.]+$/, "");`,
   );
-const compiledStreamPipeline = ts.transpileModule(runnableStreamPipeline, {
+const compiledStreamPipeline = transpileFixture(runnableStreamPipeline, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const { uploadDirectStreamQueue, uploadOneDirectStreamMedia } = await import(

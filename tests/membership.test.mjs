@@ -1,3 +1,4 @@
+import { fixtureLoggerPlugin } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { resolve, dirname } from "node:path";
@@ -30,6 +31,7 @@ async function fixture(t, { priceConfigured = false } = {}) {
     platform: "node",
     format: "esm",
     plugins: [
+      fixtureLoggerPlugin,
       {
         name: "bindings",
         setup(builder) {

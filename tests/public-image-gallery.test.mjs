@@ -1,3 +1,4 @@
+import { withFixtureLogger } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { stripTypeScriptTypes } from "node:module";
@@ -8,7 +9,8 @@ const source = await readFile(
   "utf8",
 );
 const moduleUrl =
-  "data:text/javascript;base64," + Buffer.from(stripTypeScriptTypes(source)).toString("base64");
+  "data:text/javascript;base64," +
+  Buffer.from(withFixtureLogger(stripTypeScriptTypes(source))).toString("base64");
 const { selectPublicGalleryImages } = await import(moduleUrl);
 const image = (id, localPreviewPath, extra = {}) => ({
   id,

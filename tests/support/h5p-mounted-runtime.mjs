@@ -1,3 +1,4 @@
+import { fixtureLoggerPlugin } from "./fixture-logger.mjs";
 import { readFile, readdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -52,6 +53,7 @@ export async function mountedH5pRuntime(t) {
       js: 'import {createRequire} from "node:module"; const require=createRequire("file:///h5p.js");',
     },
     plugins: [
+      fixtureLoggerPlugin,
       {
         name: "native-h5p-worker",
         setup(bundle) {

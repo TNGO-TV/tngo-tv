@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -96,7 +97,7 @@ test("private preview accepts only the explicit signed Mux host and token shape"
   const fn = ast.statements.find(
     (node) => ts.isFunctionDeclaration(node) && node.name?.text === "safeManifestUrl",
   );
-  const js = ts.transpileModule(fn.getText(ast), {
+  const js = transpileFixture(fn.getText(ast), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
   const { safeManifestUrl } = await import(

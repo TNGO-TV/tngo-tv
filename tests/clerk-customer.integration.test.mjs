@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { generateKeyPairSync, sign } from "node:crypto";
@@ -15,7 +16,7 @@ async function load(relative, dependencies = {}) {
       body += node.getFullText(file);
   const key = `__clerk_test_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = dependencies;
-  const code = ts.transpileModule(
+  const code = transpileFixture(
     `const { ${Object.keys(dependencies).join(",")} } = globalThis[${JSON.stringify(key)}];\n${body}`,
     { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } },
   ).outputText;

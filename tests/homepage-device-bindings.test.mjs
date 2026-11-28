@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -15,7 +16,7 @@ async function homepageBindings(clock = Date) {
     .join("\n");
   const key = "__home_bindings_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = { ...media, ...news, Date: clock };
-  const js = ts.transpileModule(
+  const js = transpileFixture(
     `const {visibleHomeMedia,emptyHomeNewsFeed,Date}=globalThis[${JSON.stringify(key)}];\n${body}`,
     {
       fileName: "homepage-view.tsx",

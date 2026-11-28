@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readdir, readFile } from "node:fs/promises";
@@ -8,7 +9,7 @@ import ts from "typescript";
 const root = new URL("../", import.meta.url);
 const read = (name) => readFile(new URL(name, root), "utf8");
 async function loadTs(name, transform = (source) => source) {
-  const code = ts.transpileModule(transform(await read(name)), {
+  const code = transpileFixture(transform(await read(name)), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   return import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);

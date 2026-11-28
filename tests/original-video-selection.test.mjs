@@ -1,3 +1,4 @@
+import { fixtureLoggerPlugin } from "./support/fixture-logger.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
@@ -11,6 +12,7 @@ async function route(path) {
     format: "esm",
     write: false,
     plugins: [
+      fixtureLoggerPlugin,
       {
         name: "isolated-media",
         setup(b) {

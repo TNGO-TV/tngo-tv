@@ -1,3 +1,4 @@
+import { withFixtureLogger } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { stripTypeScriptTypes } from "node:module";
@@ -7,7 +8,7 @@ const read = (relative) => readFile(new URL(`../${relative}`, import.meta.url), 
 const domainSource = await read("lib/domain/channel-studio.ts");
 const { CHANNEL_ARTWORK_SPECS, channelArtworkTemplatePath } = await import(
   "data:text/javascript;base64," +
-    Buffer.from(stripTypeScriptTypes(domainSource)).toString("base64")
+    Buffer.from(withFixtureLogger(stripTypeScriptTypes(domainSource))).toString("base64")
 );
 
 function attributes(tag) {
