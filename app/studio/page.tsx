@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { OwnersPanel } from "./owners-panel";
 
 type Channel = {
   id: string;
@@ -248,6 +249,7 @@ export default function StudioPage() {
           <a href="#channels">Channels</a>
           <a href="#distribution">Distribution</a>
           <a href="#audit">Audit journal</a>
+          {overview.initialized && <a href="#settings">Settings</a>}
         </nav>
 
         {error && (
@@ -511,6 +513,7 @@ export default function StudioPage() {
                 </div>
               </div>
             </section>
+            {overview.initialized && <OwnersPanel />}
           </>
         )}
       </div>
