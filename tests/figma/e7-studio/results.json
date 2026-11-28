@@ -2,7 +2,7 @@
   {
     "route": "/studio",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -10,7 +10,7 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "Built server did not become ready"
+        "reason": "Page /studio failed or redirected"
       },
       {
         "width": 1440,
@@ -18,7 +18,7 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "Built server did not become ready"
+        "reason": "Page /studio failed or redirected"
       },
       {
         "width": 1920,
@@ -26,14 +26,14 @@
         "geometry": null,
         "pixels": null,
         "status": "BLOCKED",
-        "reason": "Built server did not become ready"
+        "reason": "Page /studio failed or redirected"
       }
     ]
   },
   {
     "route": "/studio/academy",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -64,7 +64,7 @@
   {
     "route": "/studio/accounts",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -95,7 +95,7 @@
   {
     "route": "/studio/advertising",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -126,7 +126,7 @@
   {
     "route": "/studio/brand-access",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -157,7 +157,7 @@
   {
     "route": "/studio/brands",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -188,7 +188,7 @@
   {
     "route": "/studio/brands/capacity",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -219,7 +219,7 @@
   {
     "route": "/studio/broadcasts",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -250,7 +250,7 @@
   {
     "route": "/studio/calendar",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -281,7 +281,7 @@
   {
     "route": "/studio/channel-access",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -312,7 +312,7 @@
   {
     "route": "/studio/commerce",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -343,7 +343,7 @@
   {
     "route": "/studio/community-verification",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -374,7 +374,7 @@
   {
     "route": "/studio/enquiries",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -405,7 +405,7 @@
   {
     "route": "/studio/feedback",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -436,7 +436,7 @@
   {
     "route": "/studio/homepage",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -467,7 +467,7 @@
   {
     "route": "/studio/intake",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -498,7 +498,7 @@
   {
     "route": "/studio/invitations",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -529,7 +529,7 @@
   {
     "route": "/studio/leads",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -560,7 +560,7 @@
   {
     "route": "/studio/media-review",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -591,7 +591,7 @@
   {
     "route": "/studio/merchandise",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -622,7 +622,7 @@
   {
     "route": "/studio/news",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -653,7 +653,7 @@
   {
     "route": "/studio/partners",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -684,7 +684,7 @@
   {
     "route": "/studio/processing",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -715,7 +715,7 @@
   {
     "route": "/studio/settlements",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -746,7 +746,7 @@
   {
     "route": "/studio/social-moderation",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
@@ -777,7 +777,7 @@
   {
     "route": "/studio/templates",
     "state": null,
-    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "source": "889e94d8d8e39718e614a14f45b3296a098b1098",
     "frames": [
       {
         "width": 390,
