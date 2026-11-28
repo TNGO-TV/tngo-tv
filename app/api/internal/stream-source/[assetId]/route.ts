@@ -22,11 +22,16 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
     return apiError("STREAM_SOURCE_UNAVAILABLE", "The Stream source is not configured.", 503);
   }
   if (!authorized) {
-    return apiError("INVALID_STREAM_SOURCE", "The Stream source request is invalid or expired.", 401);
+    return apiError(
+      "INVALID_STREAM_SOURCE",
+      "The Stream source request is invalid or expired.",
+      401,
+    );
   }
 
   const media = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT ma.storage_key AS storageKey, ma.mime_type AS mimeType,
              mu.archive_etag AS archiveEtag, ma.byte_size AS byteSize
       FROM media_assets ma
@@ -57,19 +62,33 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
       LIMIT 1
-    `)
+    `,
+    )
     .bind(assetId)
     .first<{ storageKey: string; mimeType: string; archiveEtag: string; byteSize: number }>();
   if (!media?.storageKey) {
-    return apiError("STREAM_SOURCE_NOT_AVAILABLE", "The approved private source is unavailable.", 404);
+    return apiError(
+      "STREAM_SOURCE_NOT_AVAILABLE",
+      "The approved private source is unavailable.",
+      404,
+    );
   }
 
   const bucket = getMediaBucket();
   try {
     const original = await bucket.head(media.storageKey);
-    if (!original || original.etag !== media.archiveEtag || original.size !== media.byteSize
-      || original.customMetadata?.organization !== "org_tngo" || original.customMetadata?.asset !== assetId)
-      return apiError("STREAM_ORIGINAL_MISSING_OR_CHANGED", "The independently retained source is missing or changed.", 409);
+    if (
+      !original ||
+      original.etag !== media.archiveEtag ||
+      original.size !== media.byteSize ||
+      original.customMetadata?.organization !== "org_tngo" ||
+      original.customMetadata?.asset !== assetId
+    )
+      return apiError(
+        "STREAM_ORIGINAL_MISSING_OR_CHANGED",
+        "The independently retained source is missing or changed.",
+        409,
+      );
   } catch {
     return apiError("STREAM_SOURCE_UNAVAILABLE", "The retained source could not be checked.", 503);
   }
