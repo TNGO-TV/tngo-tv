@@ -19,11 +19,11 @@ const settings = () => ({
   TNGO_BACKUP_SHA256: createHash("sha256").update(token).digest("hex"),
   TNGO_BACKUP_UNTIL: String(Date.now() + 600000),
 });
-const request = (action, headers = {}) =>
+const request = (action, headers = {}, params = {}) =>
   new Request("https://fixture.invalid/api/internal/owner-backup", {
     method: "POST",
     headers: { "x-owner-backup-token": token, ...headers },
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, ...params }),
   });
 function binding(sqlite) {
   const result = {
@@ -93,22 +93,53 @@ test("TNGO snapshot preserves wide-schema typed values and row identifiers", asy
   assert.equal(edge.rows[0][5][1], "雪!");
   db.close();
 });
-test("TNGO runtime allowlist excludes platform values and object version changes fail", async () => {
+test("TNGO backup rejects runtime and keeps configuration values out of responses", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  const configuration = {
+    CLERK_SECRET_KEY: "canary-clerk-secret",
+    STRIPE_TEST_SECRET_KEY: "canary-stripe-secret",
+    UNRELATED_INTERNAL_SECRET: "canary-unrelated-secret",
+  };
   const env = {
     ...settings(),
-    CLERK_SECRET_KEY: "fixture",
-    UNRELATED_INTERNAL_SECRET: "excluded",
+    ...configuration,
+    DB: binding(db),
+    BUCKET: {
+      list: async () => ({ objects: [], truncated: false }),
+      get: async () => ({ body: "backup", size: 6, version: "v1", etag: "etag" }),
+    },
+  };
+  for (const action of ["runtime", "health", "database", "objects", "object"]) {
+    const response = await ownerBackup(
+      request(action, {}, { key: "fixture", version: "v1", etag: "etag" }),
+      env,
+    );
+    const body = await response.text();
+    assert.equal(response.status, action === "runtime" ? 400 : 200, action);
+    for (const secret of Object.values(configuration)) {
+      assert.ok(!body.includes(secret), action + " response body");
+      assert.ok(
+        !JSON.stringify([...response.headers]).includes(secret),
+        action + " response headers",
+      );
+    }
+    if (action === "runtime") {
+      assert.deepEqual(JSON.parse(body), { error: "Unknown backup action" });
+      assert.match(response.headers.get("cache-control"), /no-store/);
+    }
+  }
+});
+test("TNGO backup rejects changed object versions", async () => {
+  const env = {
+    ...settings(),
     BUCKET: { get: async () => ({ version: "changed", body: new ReadableStream() }) },
   };
-  const response = await ownerBackup(request("runtime"), env);
-  assert.match(response.headers.get("cache-control"), /no-store/);
-  assert.deepEqual((await response.json()).values, { CLERK_SECRET_KEY: "fixture" });
-  const req = new Request("https://fixture.invalid/api/internal/owner-backup", {
-    method: "POST",
-    headers: { "x-owner-backup-token": token },
-    body: JSON.stringify({ action: "object", key: "fixture", etag: "old", version: "old" }),
-  });
-  assert.equal((await ownerBackup(req, env)).status, 412);
+  const response = await ownerBackup(
+    request("object", {}, { key: "fixture", etag: "old", version: "old" }),
+    env,
+  );
+  assert.equal(response.status, 412);
 });
 test("TNGO snapshot captures the Search index as schema only and restore rebuilds it", async () => {
   const { spawnSync } = await import("node:child_process");
