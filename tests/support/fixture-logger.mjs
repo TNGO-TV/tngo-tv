@@ -58,3 +58,11 @@ export function transpileFixture(source, options) {
   output.outputText = withFixtureLogger(output.outputText);
   return output;
 }
+
+export const viteFixtureLogger = {
+  name: "fixture-logger",
+  enforce: "pre",
+  resolveId(specifier, importer) {
+    if (isLogger(specifier, importer)) return fileURLToPath(stub);
+  },
+};
