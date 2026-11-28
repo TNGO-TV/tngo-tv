@@ -253,6 +253,6 @@
 }
 
 /* Keep the tools on the media slot's own frame paint. */
-[data-figma-route="/course-studio"] [data-placecard] .figmaStudioPanel {
+#lesson-media-tools .figmaStudioPanel {
   background: transparent;
 }

@@ -386,7 +386,7 @@ export function studioHomeBindings(
     field("Lesson editor", "Intro · maximum 2 minutes", elements.intro);
     const editor = tree.section("Lesson editor");
     const film = editor && tree.children(editor).find((node) => /^Film/.test(node.name));
-    if (film) set(film, { element: elements.media });
+    if (film) set(film, { anchor: "lesson-media-tools", element: elements.media });
     field("Pricing & sales", "Price", elements.price);
     field("Pricing & sales", "Paywall", elements.paywall);
     const pricing = tree.section("Pricing & sales");
