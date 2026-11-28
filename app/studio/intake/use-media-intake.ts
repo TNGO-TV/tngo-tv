@@ -659,6 +659,11 @@ export function useMediaIntake(
       [upload.id]: { ...fallback, ...current[upload.id], ...change },
     }));
   };
+  function requestPause() {
+    pauseRequested.current = true;
+    setMessage("Pausing after the current verified part…");
+  }
+
   return {
     error,
     message,
@@ -692,7 +697,7 @@ export function useMediaIntake(
     setPublicReleaseConfirmed,
     progress,
     canPause,
-    pauseRequested,
+    requestPause,
     setMessage,
     loading,
     uploads,

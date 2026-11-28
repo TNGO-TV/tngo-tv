@@ -32,8 +32,7 @@ export function IntakeUploadForm({
   setPublicReleaseConfirmed,
   progress,
   canPause,
-  pauseRequested,
-  setMessage,
+  requestPause,
 }: Pick<
   ReturnType<typeof useMediaIntake>,
   | "beginUpload"
@@ -66,8 +65,7 @@ export function IntakeUploadForm({
   | "setPublicReleaseConfirmed"
   | "progress"
   | "canPause"
-  | "pauseRequested"
-  | "setMessage"
+  | "requestPause"
 >) {
   return (
     <form className="intakePanel intakeForm" onSubmit={beginUpload}>
@@ -277,14 +275,7 @@ export function IntakeUploadForm({
           {working ? "Uploading verified parts…" : "Start secure upload"}
         </button>
         {working && canPause && (
-          <button
-            className="pauseButton"
-            type="button"
-            onClick={() => {
-              pauseRequested.current = true;
-              setMessage("Pausing after the current verified part…");
-            }}
-          >
+          <button className="pauseButton" type="button" onClick={requestPause}>
             Pause safely
           </button>
         )}
