@@ -3,17 +3,8 @@ import { mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const siteId = "appgprj_6a8c3d1418188191a3467d4d3b44d2b5";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const runtimeTemporaryDirectory = join(projectRoot, ".sites-runtime", "tmp");
-
-export function assertSiteIdentity(hosting) {
-  if (hosting?.project_id !== siteId || hosting?.d1 !== "DB" || hosting?.r2 !== "BUCKET") {
-    throw new Error(
-      "This check must run against the existing TNGO Site with DB and BUCKET bindings.",
-    );
-  }
-}
 
 // Defaults suit the shared VPS. CI runners may raise them through these variables.
 export function testConcurrency(environment = process.env) {
