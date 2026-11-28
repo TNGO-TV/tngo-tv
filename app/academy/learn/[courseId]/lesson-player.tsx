@@ -168,7 +168,7 @@ export function LessonPlayer({ initial, initialLessonId, initialFrames, initialS
   </div>;
 
   const bindings = useMemo(() => !lesson ? {} : learnerBindings(layouts, {
-    courseTitle: course.course.title, courseHref: `/academy/courses/${encodeURIComponent(course.course.slug)}`, certificateHref: null,
+    courseTitle: course.course.title, courseHref: `/academy/courses/${encodeURIComponent(course.course.slug)}`, certificateHref: course.enrollment.certificateId ? `/academy/certificates/${encodeURIComponent(course.enrollment.certificateId)}` : null,
     progressPercent: course.enrollment.progressPercent, lessonsDone: lessons.filter(item => item.progress.status === "completed").length, lessonsTotal: lessons.length,
     lessonTitle: lesson.title, lessonCompleted: completed, canMarkComplete: !lesson.h5p && lesson.lessonType !== "quiz", time: timeLabel(seconds),
     hasPrevious: Boolean(previous), hasNext: Boolean(next), working,

@@ -1,7 +1,6 @@
 import { env } from "cloudflare:workers";
 import { requireAcademyStudio, academyStudioError, readAcademyStudioJson, AcademyStudioInputError } from "../../../../../lib/server/academy-studio";
-import { studioCourse, mutateStudioCourse } from "../../../../../lib/server/academy-d1-studio";
-import { getD1 } from "../../../../../db";
+import { studioCourse, finishStudioVideoUpload } from "../../../../../lib/server/academy-d1-studio";
 import { sha256Hex } from "../../../../../lib/server/crypto";
 async function mux(path: string, body?: object) {
   if (!env.MUX_TOKEN_ID || !env.MUX_TOKEN_SECRET) throw new AcademyStudioInputError("ACADEMY_UPLOAD_UNAVAILABLE", "Video upload unavailable.", 503);
@@ -35,8 +34,7 @@ export async function POST(request: Request) {
     const duration = asset.data.duration;
     const playback = asset.data.playback_ids?.find((item) => item.policy === "signed");
     if (typeof duration !== "number" || !Number.isFinite(duration) || duration <= 0 || ((asIntro || lesson.tags.includes("intro")) && duration > 120) || asset.data.aspect_ratio !== "16:9" || !playback) throw new AcademyStudioInputError("ACADEMY_INTRO_INVALID", "Use a 16:9 video. Intro limit is 2:00.", 400);
-    await getD1().prepare("UPDATE lessons SET duration_seconds=?,mux_asset_id=?,mux_playback_id=?,status='ready',version=version+1 WHERE id=? AND course_id=?").bind(Math.ceil(duration),asset.data.id,playback.id,lesson.id,channelId).run();
-    if(asIntro) await mutateStudioCourse(auth.principal,channelId,{action:'intro',lessonId:lesson.id});
+    await finishStudioVideoUpload(channelId,course.version,lesson.id,{duration,id:asset.data.id,playbackId:playback.id},asIntro);
     return Response.json({ ready: true }, { headers: { "cache-control": "private, no-store" } });
   } catch (error) { return academyStudioError(error); }
 }

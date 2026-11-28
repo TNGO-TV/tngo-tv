@@ -90,7 +90,7 @@ export default function CourseWorkspace({ initialCourseId, initialLessonId = "",
     if (adding === "course") return create();
     const category = adding === "lesson-kind" ? addKind : adding;
     const result = await mutate(adding === "section" ? { action: "section", name: addName } : { action: "add", name: addName, category });
-    if (result) { setAdding(null); setAddName(""); if (adding !== "section") { const added = result.lessons.at(-1); if (added) choose(added.id); } }
+    if (result) { setAdding(null); setAddName(""); if (adding !== "section") { const added = result.lessons.at(-1); if (added) choose(added.id, result); } }
   };
   const move = (id: string, target: number) => {
     if (!course) return;
@@ -98,7 +98,7 @@ export default function CourseWorkspace({ initialCourseId, initialLessonId = "",
     ids.splice(ids.indexOf(id), 1); ids.splice(Math.max(0, target), 0, id);
     void mutate({ action: "reorder", ids });
   };
-  const choose = (id: string) => { setLessonId(id); setTitle(course?.lessons.find(item => item.id === id)?.name ?? ""); setSession(idle); };
+  const choose = (id: string, source = course) => { setLessonId(id); setTitle(source?.lessons.find(item => item.id === id)?.name ?? ""); setSession(idle); };
   const intro = course?.lessons.find((lesson) => lesson.tags.includes("intro"));
   const lesson = course?.lessons.find((item) => item.id === lessonId);
   const editable = Boolean(lesson && ["slides", "quiz", "video"].includes(lesson.slide_category) && (lesson.slide_category !== "video" || lesson.videoReady) && !lesson.tags.includes("intro"));
@@ -127,7 +127,7 @@ export default function CourseWorkspace({ initialCourseId, initialLessonId = "",
     : tab === "Analytics" ? <div className="figmaPanel figmaStudioPanel"><label>Period<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>{analytics && <><div className="osMetrics">{analytics.currency && <article><h3>Revenue · period</h3><strong>{new Intl.NumberFormat("en", { style: "currency", currency: analytics.currency }).format(analytics.revenue)}</strong></article>}<article><h3>Enrolments · period</h3><strong>{analytics.enrolments}</strong></article><article><h3>Active students</h3><strong>{analytics.activeStudents}</strong></article>{analytics.currency && <article><h3>Refunds · period</h3><strong>{new Intl.NumberFormat("en", { style: "currency", currency: analytics.currency }).format(analytics.refunds)}</strong></article>}{analytics.averageRating !== null && <article><h3>Average rating · period</h3><strong>{analytics.averageRating.toFixed(1)}</strong></article>}</div><section className="osPanel osFunnel"><h2>Funnel · period</h2><div><article><h3>Intro views</h3><strong>{analytics.introViews}</strong></article><article><h3>Free lesson views</h3><strong>{analytics.freeLessonViews}</strong>{analytics.introViews > 0 && <p>{(analytics.freeLessonViews / analytics.introViews * 100).toFixed(1)}% conversion</p>}</article><article><h3>Purchases</h3><strong>{analytics.purchases}</strong>{analytics.freeLessonViews > 0 && <p>{(analytics.purchases / analytics.freeLessonViews * 100).toFixed(1)}% conversion</p>}</article></div></section><div className="osAnalyticsRows"><section className="osPanel"><h2>Drop-off by lesson</h2>{analytics.lessons.map((item) => <div key={item.id} className="osMetricRow"><span>{item.title}</span><progress value={item.completed} max={Math.max(1, item.viewed)} aria-label={item.title} /><span>{item.completed} / {item.viewed}</span></div>)}</section><section className="osPanel"><h2>Quiz pass rate</h2>{analytics.lessons.filter((item) => item.passRate !== null).map((item) => <div className="osMetricRow" key={item.id}><span>{item.title}</span><progress value={item.passRate!} max={100} aria-label={item.title} /><span>{Math.round(item.passRate!)}%</span></div>)}</section></div></>}</div>
     : settings;
   const live = mode === "editor" && lesson ? <div className="figmaStudioLive">
-    {reviews.filter(review => review.title === lesson.name).map(review => <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />)}
+    {reviews.filter(review => review.lessonId === lesson.id).map(review => <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />)}
     <H5pLessonEditor key={lesson.id} courseId={selected} lessonId={lesson.id} onState={(next: { state?: EditorSession["state"]; upload?: EditorSession["upload"]; message?: string }) => setSession(value => ({ state: next.state ?? value.state, upload: next.upload === "started" ? "started" : next.upload ?? value.upload, message: next.message ?? value.message }))} />
   </div> : panel;
   const addDialog = adding && <form className="figmaSheet figmaStudioDialog" role="dialog" aria-label={adding === "course" ? "New course" : `Add ${KINDS[adding] ?? adding}`} onSubmit={event => { event.preventDefault(); void add(); }}>

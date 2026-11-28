@@ -3,3 +3,15 @@
 .osFunnel>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.osFunnel strong{font-size:32px}@media(max-width:600px){.osFunnel>div{grid-template-columns:1fr}}
 
 .osOutline{min-width:0}.osPage input[type=file]{width:100%}.osEditor nav{display:flex;flex-wrap:wrap;gap:12px}
+
+/* Keep the owner's review controls in the flow above the editable draft. */
+.figmaExact .figmaStudioLive > .osPanel {
+  flex: none;
+}
+.figmaExact .figmaStudioLive > .osPanel > iframe.osH5pEditor {
+  height: clamp(240px, 45vh, 560px);
+  min-height: 0;
+}
+.figmaExact .figmaStudioLive > .osPanel ~ .figmaStudioEditor {
+  flex: 0 0 100%;
+}

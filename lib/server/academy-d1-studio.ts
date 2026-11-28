@@ -22,7 +22,7 @@ export async function studioCourse(p:AcademyStudioPrincipal,id:string){
  const c=await studioScope(p,id);const db=getD1();const rows=(await db.prepare('SELECT * FROM lessons WHERE course_id=? ORDER BY sequence,id').bind(id).all<D1Lesson>()).results;
  const sections=(await db.prepare('SELECT id,title,sequence FROM course_sections WHERE course_id=? ORDER BY sequence,id').bind(id).all<{id:string;title:string;sequence:number}>()).results;
  const quizzes=(await Promise.all(rows.filter(l=>l.kind==='quiz').map(async l=>{const quiz=await d1Quiz(l.id,true);return quiz?{lessonId:l.id,...quiz}:null;}))).filter((q):q is NonNullable<typeof q>=>q!==null);
- const pendingH5pReviews=p.isOwner?(await db.prepare(`SELECT d.id,l.title FROM academy_h5p_drafts d JOIN lessons l ON l.id=d.lesson_id AND l.course_id=d.course_id WHERE d.course_id=? AND d.organization_id=? AND d.submitted_etag IS NOT NULL AND d.closed_at IS NULL AND d.expires_at>CURRENT_TIMESTAMP ORDER BY d.submitted_at DESC LIMIT 50`).bind(id,p.organizationId).all<{id:string;title:string}>()).results:[];
+ const pendingH5pReviews=p.isOwner?(await db.prepare(`SELECT d.id,d.lesson_id AS lessonId,l.title FROM academy_h5p_drafts d JOIN lessons l ON l.id=d.lesson_id AND l.course_id=d.course_id WHERE d.course_id=? AND d.organization_id=? AND d.submitted_etag IS NOT NULL AND d.closed_at IS NULL AND d.expires_at>CURRENT_TIMESTAMP ORDER BY d.submitted_at DESC LIMIT 50`).bind(id,p.organizationId).all<{id:string;lessonId:string;title:string}>()).results:[];
  return {pendingH5pReviews,isOwner:p.isOwner,version:c.version,channel:{id:c.id,name:c.title,slug:c.slug,is_published:c.status==='published',first_lesson_free:Boolean(c.first_lesson_free),free_requires_signin:Boolean(c.free_requires_signin)},sections,quizzes,assessmentAvailable:true,
  lessons:rows.map(l=>({id:l.id,name:l.title,slide_category:l.kind,is_category:false,is_preview:Boolean(l.is_free),sequence:l.sequence,completion_time:l.duration_seconds/3600,sectionId:l.section_id,tags:[...(l.is_intro?['intro']:[]),...(c.free_requires_signin?['sign-in-required']:[])],fileReady:Boolean(l.file_key),videoReady:Boolean(l.mux_playback_id)})),
  product:{id:c.id,name:c.title,list_price:c.price_minor/100,currency_id:[0,'USD'] as [number,string]}};
@@ -46,6 +46,20 @@ export async function saveStudioQuiz(lessonId:string,value:unknown){
  const statements=[db.prepare('DELETE FROM quiz_answers WHERE question_id IN (SELECT id FROM quiz_questions WHERE quiz_id=?)').bind(quiz.id),db.prepare('DELETE FROM quiz_questions WHERE quiz_id=?').bind(quiz.id),db.prepare('UPDATE quizzes SET pass_mark=?,max_attempts=?,version=version+1 WHERE id=?').bind(d.policy.passMark,d.policy.maxAttempts,quiz.id)];
  d.questions.forEach((q,index)=>{const qid=`${quiz.id}:q:${index+1}`;statements.push(db.prepare('INSERT INTO quiz_questions(id,quiz_id,prompt,kind,sequence,points) VALUES(?,?,?,?,?,?)').bind(qid,quiz.id,q.title,q.kind==='true_false'?'boolean':q.kind==='ordering'?'order':q.kind,index,q.points));const answers=q.kind==='ordering'?q.correct!.map(id=>q.answers.find(a=>a.id===id)!):q.answers;answers.forEach((a,i)=>statements.push(db.prepare('INSERT INTO quiz_answers(id,question_id,label,is_correct,sequence) VALUES(?,?,?,?,?)').bind(`${qid}:a:${i+1}`,qid,a.title,q.correct!.includes(a.id)?1:0,i)));});
  await db.batch(statements);
+}
+function introWrites(courseId: string, lessonId: string) {
+ const db = getD1();
+ return [
+  db.prepare('UPDATE lessons SET is_intro=0,sequence=sequence+1 WHERE course_id=? AND is_intro=1 AND id<>?').bind(courseId,lessonId),
+  db.prepare('UPDATE lessons SET is_intro=1,is_free=1,h5p_enabled=0,sequence=0,section_id=NULL,version=version+1 WHERE id=? AND course_id=?').bind(lessonId,courseId),
+ ];
+}
+
+// Only the upload endpoint calls this after Mux verifies the asset and its course binding.
+export async function finishStudioVideoUpload(courseId: string, version: number, lessonId: string, asset: { duration: number; id: string; playbackId: string }, asIntro: boolean) {
+ const writes = [getD1().prepare("UPDATE lessons SET duration_seconds=?,mux_asset_id=?,mux_playback_id=?,status='ready',version=version+1 WHERE id=? AND course_id=?").bind(Math.ceil(asset.duration),asset.id,asset.playbackId,lessonId,courseId)];
+ if (asIntro) writes.push(...introWrites(courseId,lessonId));
+ await commitStudioChange(courseId,version,writes);
 }
 export async function mutateStudioCourse(p:AcademyStudioPrincipal,id:string,input:Record<string,unknown>){
  const course=await studioScope(p,id);const current=await studioCourse(p,id),db=getD1(),lesson=current.lessons.find(l=>l.id===input.lessonId);
@@ -77,7 +91,7 @@ export async function mutateStudioCourse(p:AcademyStudioPrincipal,id:string,inpu
   if(typeof input.required!=='boolean')return invalid();writes.push(db.prepare('UPDATE courses SET free_requires_signin=? WHERE id=?').bind(input.required?1:0,id));
  }else if(input.action==='intro'){
   if(!lesson||lesson.slide_category!=='video'||!lesson.videoReady||lesson.completion_time<=0||lesson.completion_time>120/3600)return invalid('Intro must be a video of two minutes or less.');
-  writes.push(db.prepare('UPDATE lessons SET is_intro=0,sequence=sequence+1 WHERE course_id=? AND is_intro=1').bind(id),db.prepare('UPDATE lessons SET is_intro=1,is_free=1,h5p_enabled=0,sequence=0,section_id=NULL,version=version+1 WHERE id=? AND course_id=?').bind(lesson.id,id));
+  writes.push(...introWrites(id,lesson.id));
  }else if(input.action==='pricing'){
   if(typeof input.price!=='number'||!Number.isFinite(input.price)||input.price<0||input.price>1000000)return invalid();writes.push(db.prepare("UPDATE courses SET price_minor=?,currency='USD' WHERE id=?").bind(Math.round(input.price*100),id));
  }else if(input.action==='question'){
