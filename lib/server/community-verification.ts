@@ -127,27 +127,6 @@ export async function requestCommunityVerification(
   }
   return getCommunityVerification(accountUserId);
 }
-// Owner-only route authorization is mandatory before calling either review service.
-export async function listCommunityVerificationRequests(offset = 0) {
-  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1_000_000)
-    throw new CommunityVerificationError("VERIFICATION_INVALID", "Choose a valid review page.");
-  const rows = (
-    await getD1()
-      .prepare(
-        `SELECT v.account_user_id AS accountUserId,p.display_name AS displayName,
-    v.status,v.version,v.method,v.requested_at AS requestedAt,v.reviewed_at AS reviewedAt,v.expires_at AS expiresAt
-    FROM community_verifications v JOIN community_member_profiles p ON p.account_user_id=v.account_user_id
-    ORDER BY CASE WHEN v.status='pending' THEN 0 ELSE 1 END,v.requested_at,v.account_user_id LIMIT 100 OFFSET ?`,
-      )
-      .bind(offset)
-      .all<VerificationRow & { accountUserId: string; displayName: string }>()
-  ).results;
-  return rows.map((row) => ({
-    accountUserId: row.accountUserId,
-    displayName: row.displayName,
-    ...memberView(row),
-  }));
-}
 export async function reviewCommunityVerification(
   accountUserId: string,
   reviewerAccountId: string,

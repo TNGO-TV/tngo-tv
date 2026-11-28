@@ -48,6 +48,13 @@ async function fixture() {
   };
 
   const domain = await load("lib/domain/community-verification.ts");
+  const { verificationQueue } = await load("lib/server/studio-verification-queue.ts", {
+    ...domain,
+    getD1: () => ({
+      ...db,
+      batch: (statements) => Promise.all(statements.map((statement) => statement.all())),
+    }),
+  });
   const service = await load("lib/server/community-verification.ts", {
     getD1: () => db,
     ...domain,
@@ -63,7 +70,7 @@ async function fixture() {
     expiresAt: new Date(Date.now() + 86400000).toISOString(),
     confirmedCheck: true,
   });
-  return { raw, service, domain, approval };
+  return { raw, verificationQueue, service, domain, approval };
 }
 test("profile required; strict request CAS prevents concurrent duplicate records and audits", async () => {
   const f = await fixture();
@@ -120,7 +127,7 @@ test("approval requires explicit check and opaque evidence; members never see ev
     for (const object of [
       result,
       await f.service.getCommunityVerification("member"),
-      await f.service.listCommunityVerificationRequests(),
+      await f.verificationQueue("approved", 0),
     ]) {
       assert.equal(JSON.stringify(object).includes("review_opaque_123"), false);
       assert.equal(JSON.stringify(object).includes("reviewerAccountId"), false);
@@ -220,23 +227,25 @@ test("review pagination reaches approved members beyond 100 pending requests and
         .run(account, "2026-01-01", "2026-01-01");
       await f.service.requestCommunityVerification(account, { version: 0 });
     }
-    const first = await f.service.listCommunityVerificationRequests();
-    const second = await f.service.listCommunityVerificationRequests(100);
-    assert.equal(first.length, 100);
-    assert.equal(second.length, 6);
-    assert.equal(new Set([...first, ...second].map((row) => row.accountUserId)).size, 106);
-    assert.equal(second.at(-1).accountUserId, "member");
+    const rows = [];
+    for (let offset = 0; offset < 106; offset += 25)
+      rows.push(...(await f.verificationQueue("all", offset)).requests);
+    assert.equal(rows.length, 106);
+    assert.equal(new Set(rows.map((row) => row.accountUserId)).size, 106);
+    const approved = (await f.verificationQueue("approved", 0)).requests;
+    assert.equal(approved.length, 1);
+    assert.equal(approved[0].accountUserId, "member");
     const revoked = await f.service.reviewCommunityVerification(
-      second.at(-1).accountUserId,
+      approved[0].accountUserId,
       "owner",
-      { version: second.at(-1).version, decision: "revoked" },
+      { version: approved[0].version, decision: "revoked" },
     );
     assert.equal(revoked.status, "revoked");
     assert.equal(revoked.verified, false);
-    assert.deepEqual(await f.service.listCommunityVerificationRequests(200), []);
+    assert.deepEqual((await f.verificationQueue("all", 200)).requests, []);
     for (const invalid of [-1, 0.5, 1000001, "100", NaN])
       await assert.rejects(
-        f.service.listCommunityVerificationRequests(invalid),
+        f.verificationQueue("all", invalid),
         (e) => e.code === "VERIFICATION_INVALID",
       );
   } finally {
