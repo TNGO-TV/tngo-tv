@@ -48,6 +48,7 @@ const profile = {
 async function mockHandler(state = {}, user = profile) {
   return load("lib/server/clerk-customer.ts", {
     ...configuration,
+    ...(await load("lib/server/crypto.ts")),
     ...context,
     createClerkClient: () => ({
       authenticateRequest: async (_request, options) => {
@@ -98,6 +99,21 @@ test("verified Clerk identity is namespaced and never copied into owner headers"
   assert.equal(result.user.email, "viewer@example.com");
   assert.equal(req.headers.get("oai-authenticated-user-email"), "owner@example.com");
   assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.equal(context.getCustomerContext(), undefined);
+});
+
+test("verified requests bind their Worker database for access reads", async () => {
+  const handler = await mockHandler();
+  const db = { prepare: () => ({ bind: () => ({ first: async () => null }) }) };
+  const response = await handler.handleCustomerAuthentication(
+    request("/watch", { cookie: "__session=test" }),
+    { ...env, DB: db },
+    async () => {
+      assert.equal(context.getCustomerContext().db, db);
+      return new Response(null, { status: 204 });
+    },
+  );
+  assert.equal(response.status, 204);
   assert.equal(context.getCustomerContext(), undefined);
 });
 

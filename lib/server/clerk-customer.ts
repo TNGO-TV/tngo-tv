@@ -117,7 +117,7 @@ export function clerkResponseCookies(headers: Headers): string[] {
 /** Called once at the Worker boundary. No customer-controlled identity headers. */
 export async function handleCustomerAuthentication(
   request: Request,
-  env: ClerkEnvironment,
+  env: ClerkEnvironment & { DB?: D1Database },
   next: () => Promise<Response>,
   options: { serviceEntry?: Response | null } = {},
 ): Promise<Response> {
@@ -216,8 +216,8 @@ export async function handleCustomerAuthentication(
           throw error;
       }
     }
-    if (user && (env as ClerkEnvironment & { DB?: D1Database }).DB) {
-      const deletion = await (env as ClerkEnvironment & { DB: D1Database }).DB.prepare(
+    if (user && env.DB) {
+      const deletion = await env.DB.prepare(
         "SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?)",
       )
         .bind(user.accountUserId, `deleted_${await sha256Hex(user.accountUserId)}`)
@@ -232,7 +232,7 @@ export async function handleCustomerAuthentication(
       user && configuredOwnerSubjects(env.TNGO_CLERK_OWNER_USER_ID).has(auth?.userId ?? ""),
     );
     const response = await withCustomerContext(
-      { user, clerkSessionPresent, canUseOwnerMembership },
+      { user, clerkSessionPresent, canUseOwnerMembership, db: env.DB },
       next,
     );
     const headers = new Headers(response.headers);

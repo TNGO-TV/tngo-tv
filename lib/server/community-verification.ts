@@ -1,3 +1,4 @@
+import { readCommunityVerification } from "./community-verification-state";
 import { getD1 } from "../../db";
 import {
   CommunityVerificationError,
@@ -5,48 +6,12 @@ import {
   type CommunityVerification,
 } from "../domain/community-verification";
 
-type VerificationRow = {
-  status: "pending" | "approved" | "rejected" | "revoked";
-  version: number;
-  requestedAt: string;
-  reviewedAt: string | null;
-  expiresAt: string | null;
-  method: "assisted_identity_review" | null;
-};
-const projection = `status, version, method, requested_at AS requestedAt, reviewed_at AS reviewedAt, expires_at AS expiresAt`;
-function memberView(row: VerificationRow | null): CommunityVerification {
-  if (!row)
-    return {
-      status: "not_requested",
-      version: 0,
-      requestedAt: null,
-      reviewedAt: null,
-      expiresAt: null,
-      method: null,
-      verified: false,
-    };
-  const verified =
-    row.status === "approved" && !!row.expiresAt && Date.parse(row.expiresAt) > Date.now();
-  return {
-    status: row.status === "approved" && !verified ? "expired" : row.status,
-    version: row.version,
-    requestedAt: row.requestedAt,
-    reviewedAt: row.reviewedAt,
-    expiresAt: row.expiresAt,
-    method: row.method,
-    verified,
-  };
-}
 export async function getCommunityVerification(
   accountUserId: string,
 ): Promise<CommunityVerification> {
-  return memberView(
-    await getD1()
-      .prepare(`SELECT ${projection} FROM community_verifications WHERE account_user_id=?`)
-      .bind(accountUserId)
-      .first<VerificationRow>(),
-  );
+  return readCommunityVerification(getD1(), accountUserId);
 }
+
 export async function requestCommunityVerification(
   accountUserId: string,
   input: unknown,
