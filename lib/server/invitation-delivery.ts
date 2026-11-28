@@ -98,7 +98,15 @@ export async function dispatchInvitationInvite(
   // Never auto-retry an ambiguous send: a provider may have accepted before a disconnect.
   await db
     .prepare(
-      "UPDATE invitation_delivery_queue SET state='failed',failure='Delivery acknowledgement unavailable',updated_at=? WHERE state='sending' AND lease_until<=?",
+      `
+    UPDATE invitation_delivery_queue AS q SET state='failed',updated_at=?,
+      failure=CASE WHEN state='sending' THEN 'Delivery acknowledgement unavailable' ELSE 'Recipient already queued' END
+    WHERE (state='sending' AND lease_until<=?)
+       OR (state='queued' AND EXISTS (
+         SELECT 1 FROM invitation_delivery_queue previous
+         WHERE lower(previous.email)=lower(q.email) AND previous.state!='queued'
+       ))
+  `,
     )
     .bind(at, at)
     .run();
@@ -112,7 +120,7 @@ export async function dispatchInvitationInvite(
   if (!reserved) return { waiting: true, retryAfterMs: delay };
   const row = await db
     .prepare(
-      "UPDATE invitation_delivery_queue SET state='sending',lease_until=?,updated_at=? WHERE id=(SELECT id FROM invitation_delivery_queue WHERE state='queued' AND NOT EXISTS (SELECT 1 FROM invitation_delivery_queue previous WHERE lower(previous.email)=lower(invitation_delivery_queue.email) AND previous.state!='queued') ORDER BY created_at,id LIMIT 1) AND state='queued' RETURNING id,email,role,brand,actor",
+      "UPDATE invitation_delivery_queue SET state='sending',lease_until=?,updated_at=? WHERE id=(SELECT id FROM invitation_delivery_queue WHERE state='queued' ORDER BY created_at,id LIMIT 1) AND state='queued' RETURNING id,email,role,brand,actor",
     )
     .bind(new Date(now + 60000).toISOString(), at)
     .first<{ id: string; email: string; role: string; brand: string | null; actor: string }>();
@@ -128,7 +136,7 @@ export async function dispatchInvitationInvite(
     const receipt = await sesTransport(env).send(invitationEmail({ to: row.email, url: link }));
     await db
       .prepare(
-        "UPDATE invitation_delivery_queue SET state='sent',message_id=?,updated_at=? WHERE id=? AND state='sending'",
+        "UPDATE invitation_delivery_queue SET state='sent',failure=NULL,message_id=?,updated_at=? WHERE id=? AND (state='sending' OR (state='failed' AND failure='Delivery acknowledgement unavailable'))",
       )
       .bind(receipt.messageId, new Date().toISOString(), row.id)
       .run();
