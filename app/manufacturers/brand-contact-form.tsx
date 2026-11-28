@@ -1,4 +1,5 @@
 "use client";
+import { useTurnstile, TurnstileField } from "../turnstile-field";
 
 import { FormEvent, useId, useRef, useState } from "react";
 
@@ -18,6 +19,7 @@ export function BrandContactForm({
   recipients: ReadonlyArray<ContactRecipient>;
   officialContactUrl: string;
 }) {
+  const verification = useTurnstile();
   const id = useId();
   const submissionKey = useRef(crypto.randomUUID());
   const [submitting, setSubmitting] = useState(false);
@@ -38,6 +40,7 @@ export function BrandContactForm({
         {
           method: "POST",
           headers: {
+            ...verification.headers(),
             "content-type": "application/json",
             "idempotency-key": submissionKey.current,
           },
@@ -63,6 +66,7 @@ export function BrandContactForm({
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Your enquiry could not be saved.");
     } finally {
+      verification.reset();
       setSubmitting(false);
     }
   }
@@ -135,6 +139,7 @@ export function BrandContactForm({
               <span>Keep this reference: {reference}</span>
             </div>
           )}
+          <TurnstileField action="brand_contact" widget={verification.widget} />
         </form>
       </details>
     </section>

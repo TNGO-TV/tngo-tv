@@ -1,3 +1,4 @@
+import { verifyTurnstile } from "../../../../lib/server/turnstile";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { apiError, actorUserId, requireSameOrigin } from "../../../../lib/server/request";
 import {
@@ -11,6 +12,10 @@ const maxBodyBytes = 55 * 1024 * 1024;
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
+  if (process.env.TURNSTILE_SECRET_KEY) {
+    const denied = await verifyTurnstile(request, "instructor_application");
+    if (denied) return denied;
+  }
   if (Number(request.headers.get("content-length") ?? 0) > maxBodyBytes) {
     return apiError("PAYLOAD_TOO_LARGE", "Files are too large.", 413);
   }

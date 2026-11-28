@@ -57,3 +57,5 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `YOUTUBE_OAUTH_CLIENT_SECRET`          | Exchange OAuth authorization codes             | YouTube connection            | Required              | Secret   |
 
 Each Clerk user ID in `TNGO_CLERK_OWNER_USER_ID` also needs an active owner membership in `org_tngo`.
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time | Public submissions            | Optional              | Plain    |
+| `TURNSTILE_SECRET_KEY`                 | Verify submission tokens with Siteverify             | Public submissions            | Optional              | Secret   |

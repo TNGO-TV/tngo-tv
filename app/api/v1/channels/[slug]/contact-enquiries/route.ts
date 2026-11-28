@@ -1,3 +1,4 @@
+import { verifyTurnstile } from "../../../../../../lib/server/turnstile";
 import { getD1 } from "../../../../../../db";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
@@ -60,6 +61,10 @@ async function readCappedBody(request: Request, maximumBytes: number) {
 export async function POST(request: Request, context: RouteContext) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
+  if (process.env.TURNSTILE_SECRET_KEY) {
+    const denied = await verifyTurnstile(request, "brand_contact");
+    if (denied) return denied;
+  }
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (Number.isFinite(declaredLength) && declaredLength > 12 * 1024) {
     return apiError("ENQUIRY_TOO_LARGE", "The enquiry is too large.", 413);

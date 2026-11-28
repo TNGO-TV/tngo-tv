@@ -1,4 +1,5 @@
 "use client";
+import { useTurnstile, TurnstileField } from "../turnstile-field";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -34,6 +35,7 @@ export function EnquireFrame({
   layouts: RouteLayouts;
   initialIntent: TngoEnquiryIntent;
 }) {
+  const verification = useTurnstile();
   const [intent, setIntent] = useState<TngoEnquiryIntent>(initialIntent);
   const [availability, setAvailability] = useState<Partial<
     Record<TngoEnquiryIntent, boolean>
@@ -96,7 +98,11 @@ export function EnquireFrame({
     try {
       const response = await fetch("/api/v1/tngo-enquiries", {
         method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": key },
+        headers: {
+          ...verification.headers(),
+          "content-type": "application/json",
+          "idempotency-key": key,
+        },
         body: fingerprint,
       });
       const body = fields(await response.json());
@@ -123,6 +129,7 @@ export function EnquireFrame({
           : "Your enquiry could not be saved. Your entries are still here; please try again.",
       );
     } finally {
+      verification.reset();
       setBusy(false);
     }
   }
@@ -244,6 +251,7 @@ export function EnquireFrame({
       <form id={FORM_ID} onSubmit={submit} hidden>
         <input name="website" tabIndex={-1} autoComplete="off" />
       </form>
+      <TurnstileField action="enquire" widget={verification.widget} />
       {status ? (
         <div className="figmaExactStatus" role={reference ? "status" : "alert"}>
           {status}

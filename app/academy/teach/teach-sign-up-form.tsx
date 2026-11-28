@@ -1,4 +1,5 @@
 "use client";
+import { useTurnstile, TurnstileField } from "../../turnstile-field";
 import { useState } from "react";
 import Link from "next/link";
 import { academyChannels } from "../../../lib/domain/academy-layout";
@@ -10,6 +11,7 @@ const leadTokenKey = "tngo.teach.leadToken";
 
 /** Instructor sign-up. Field labels only; the API saves the application privately in D1. */
 export function TeachSignUpForm() {
+  const verification = useTurnstile();
   const [state, setState] = useState<State>({ kind: "idle" });
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -17,6 +19,7 @@ export function TeachSignUpForm() {
     try {
       const response = await fetch("/api/academy/instructor-applications", {
         method: "POST",
+        headers: verification.headers(),
         body: new FormData(event.currentTarget),
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -34,6 +37,8 @@ export function TeachSignUpForm() {
       setState({ kind: "done" });
     } catch {
       setStatusError("Try again.");
+    } finally {
+      verification.reset();
     }
   }
   function setStatusError(message: string) {
@@ -152,6 +157,7 @@ export function TeachSignUpForm() {
           </button>
         </div>
       </fieldset>
+      <TurnstileField action="instructor_application" widget={verification.widget} />
     </form>
   );
 }
