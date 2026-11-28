@@ -2,6 +2,7 @@
 export type HomeMediaRecord = {
   slot: string;
   muxPlaybackId: string | null;
+  playbackEndpoint?: string;
   srcSet?: string;
   image: string | null;
   width: number;
@@ -37,7 +38,10 @@ export function visibleHomeMedia(items: readonly HomeMediaRecord[]): HomeMediaRe
       Math.abs(m.width / m.height - mediaShape(m.slot)) < 0.002 &&
       (!m.href || localOrHttps(m.href)) &&
       !m.muxPlaybackId &&
-      Boolean(m.image && localOrHttps(m.image)) &&
+      (!m.image || localOrHttps(m.image)) &&
+      (m.playbackEndpoint
+        ? m.playbackEndpoint === `/api/v1/homepage/slots/${encodeURIComponent(m.slot)}/playback`
+        : Boolean(m.image)) &&
       (!m.title || publicTitle(m.title)),
   );
 }

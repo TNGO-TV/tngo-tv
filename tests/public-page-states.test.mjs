@@ -54,7 +54,7 @@ const {CalendarSection}=await load('app/calendar/calendar-ui.tsx',{...placecard,
 const {useHomeCatalog}=await load('app/home-sections/use-home-catalog.ts',{...hooks,...homeMedia});
 const academyLayout=await load('lib/domain/academy-layout.ts');
 const homeDesktopFrame=JSON.parse(await readFile(new URL('../app/homepage/frames/desktop.json',import.meta.url),'utf8'));
-const {HomepageView:HomepageFrameView}=await load('app/homepage-view.tsx',{...hooks,useViewport:()=>({device:'desktop',width:1440}),Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:()=>null,emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,MediaRow,HomeNewsSection,useHomeCatalog,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
+const {HomepageView:HomepageFrameView}=await load('app/homepage-view.tsx',{...hooks,useViewport:()=>({device:'desktop',width:1440}),Link:NextLink,...homeMedia,...homeEditorial,...placecard,...academyLayout,RowHeading,EditorialTvNavigation:()=>null,HomeBottomNav:()=>null,EditorialHeader:()=>null,EditorialFooter:()=>React.createElement('footer',null,'© TNGO'),CalendarSection,FilmPlayer:({endpoint})=>React.createElement("button",{"data-playback-endpoint":endpoint},"Play"),emptyHomeNewsFeed:homeNews.emptyHomeNewsFeed,MediaRow,HomeNewsSection,useHomeCatalog,HomepagePartnerSlot:()=>null,SiteHeader:()=>null,TngoAgeGate:()=>null,useTngoAgeGate:()=>({accepted:true,accept(){}})});
 const HomepageView=props=>React.createElement(HomepageFrameView,{frames:{desktop:homeDesktopFrame},...props});
 const homeServer={...homeNews,articleImage:()=>({src:'',alt:''}),articlePath:a=>`/news/${a.slug}`,listNewsArticles:async()=>[],getLatestHeadlineArticle:async()=>null};
 const channel={slug:'hardy-rifles',name:'Hardy Rifles',channelPath:'/brands/hardy-rifles',officialChannelDisclosure:'Official fixture channel',hero:{image:'/hardy/carbon-hunter-hero.webp',position:'center'}};
@@ -142,6 +142,29 @@ test('Homepage renders only explicitly published, correctly shaped D1 slot media
  assert.match(render([{...item,published:0}]),/id="channels"/);
  assert.doesNotMatch(render([{...item,published:0}]),/approved.webp/);
  assert.doesNotMatch(render([{...item,width:1000}]),/approved.webp/);
+});
+test("homepage film markup exposes the local playback endpoint only for a signed slot", () => {
+  const endpoint = "/api/v1/homepage/slots/hero/playback";
+  const slot = {
+    slot: "hero",
+    width: 1920,
+    height: 1080,
+    published: 1,
+    image: null,
+    title: "Film",
+    alt: "",
+    href: "",
+    muxPlaybackId: null,
+  };
+  const render = (item) =>
+    renderToStaticMarkup(
+      React.createElement(HomepageView, { content: domain.defaultHomepage, media: [item] }),
+    );
+  const signed = render({ ...slot, playbackEndpoint: endpoint });
+  assert.ok(signed.includes('data-playback-endpoint="' + endpoint + '"'));
+  assert.doesNotMatch(signed, /stream\.mux\.com/);
+  const legacy = render({ ...slot, muxPlaybackId: "legacyUnsignedPlaybackId" });
+  assert.doesNotMatch(legacy, /data-playback-endpoint|legacyUnsignedPlaybackId|stream\.mux\.com/);
 });
 test('Homepage download slots retain their identity when optional icon or store links are absent',async()=>{
  const media=(slot,extra={})=>({slot,image:'/unit-only-media.png',muxPlaybackId:null,width:slot==='app-screen'?390:slot==='app-icon'?100:300,height:slot==='app-screen'?844:100,title:'',alt:'',href:'/download',published:1,...extra});

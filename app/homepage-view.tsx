@@ -6,6 +6,8 @@ import { visibleHomeMedia, type HomeMediaRecord } from "../lib/domain/home-edito
 import { emptyHomeNewsFeed, type HomeNewsFeed } from "../lib/domain/home-news";
 import type { CalendarEvent } from "../lib/domain/calendar";
 import type { HomepageContent } from "../lib/domain/homepage";
+import { FilmPlayer } from "./watch/film-player";
+import "./watch/watch.css";
 import "./homepage/approved-homepage.css";
 import { HomeNewsSection } from "./home-sections/home-news-section";
 import { CalendarSection } from "./calendar/calendar-ui";
@@ -521,16 +523,25 @@ function HomeFrame({
         )}
         {published ? (
           <div className="homePublishedMedia">
-            <img
-              src={published.image!}
-              srcSet={published.srcSet ?? `${published.image} 1x`}
-              sizes={published.srcSet ? `${Math.ceil(node.box[2])}px` : undefined}
-              width={Math.ceil(node.box[2])}
-              height={Math.ceil(node.box[3])}
-              loading={hero ? "eager" : "lazy"}
-              fetchPriority={hero ? "high" : undefined}
-              alt={published.alt}
-            />
+            {published.playbackEndpoint ? (
+              <FilmPlayer
+                title={published.title || "Film"}
+                endpoint={published.playbackEndpoint}
+                poster={published.image || undefined}
+                priorityPoster={hero}
+              />
+            ) : (
+              <img
+                src={published.image!}
+                srcSet={published.srcSet ?? `${published.image} 1x`}
+                sizes={published.srcSet ? `${Math.ceil(node.box[2])}px` : undefined}
+                width={Math.ceil(node.box[2])}
+                height={Math.ceil(node.box[3])}
+                loading={hero ? "eager" : "lazy"}
+                fetchPriority={hero ? "high" : undefined}
+                alt={published.alt}
+              />
+            )}
           </div>
         ) : (
           text
@@ -573,7 +584,7 @@ function HomeFrame({
     const formatHref =
       sectionId === "how-it-works" && style.type === "TEXT" ? routes[node.text ?? ""] : undefined;
     const href =
-      (hero ? undefined : binding?.href) ||
+      (hero || published?.playbackEndpoint ? undefined : binding?.href) ||
       academyHref ||
       formatHref ||
       moreHref ||

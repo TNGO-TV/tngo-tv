@@ -1,3 +1,4 @@
+import { FilmPlayer } from "../watch/film-player";
 import type { HomeMediaRecord } from "../../lib/domain/home-editorial";
 import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
 import type { FigmaNodeIds } from "./figma-node";
@@ -69,16 +70,25 @@ export function Placecard({
 function PublishedMedia({ item, className = "" }: { item: HomeMediaRecord; className?: string }) {
   return (
     <div className={`edMedia ${className}`.trim()}>
-      {item.image && (
-        <img
-          src={item.image}
-          srcSet={`${item.image} 1x`}
-          alt={item.alt}
-          width={item.width}
-          height={item.height}
-          loading={item.slot === "hero" ? "eager" : "lazy"}
-          fetchPriority={item.slot === "hero" ? "high" : undefined}
+      {item.playbackEndpoint ? (
+        <FilmPlayer
+          title={item.title || "Film"}
+          endpoint={item.playbackEndpoint}
+          poster={item.image || undefined}
+          priorityPoster={item.slot === "hero"}
         />
+      ) : (
+        item.image && (
+          <img
+            src={item.image}
+            srcSet={`${item.image} 1x`}
+            alt={item.alt}
+            width={item.width}
+            height={item.height}
+            loading={item.slot === "hero" ? "eager" : "lazy"}
+            fetchPriority={item.slot === "hero" ? "high" : undefined}
+          />
+        )
       )}
     </div>
   );
