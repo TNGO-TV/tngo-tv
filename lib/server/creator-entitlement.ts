@@ -24,15 +24,26 @@ export const creatorPaidEntitlementSql = `EXISTS (SELECT 1 FROM creator_subscrip
 export const nowSeconds = () => Math.floor(Date.now() / 1000);
 
 export function creatorPaidEntitlementBinds(channelId: string, now = nowSeconds()) {
- return [channelId, now, now] as const;
+  return [channelId, now, now] as const;
 }
 
-export type CreatorEntitlement = { active: true; periodEnd: number } | { active: false; periodEnd: null };
+export type CreatorEntitlement =
+  { active: true; periodEnd: number } | { active: false; periodEnd: null };
 
 /** Read-only check used for friendly errors and UI readiness; writes must also use the SQL guard. */
-export async function getCreatorEntitlement(db: Database, channelId: string, now = nowSeconds()): Promise<CreatorEntitlement> {
- const row = await db.prepare(`SELECT MAX(entitled_sub.current_period_end) AS periodEnd ${creatorPaidEntitlementSql.slice("EXISTS (SELECT 1 ".length, -1)}`)
-  .bind(...creatorPaidEntitlementBinds(channelId, now)).first<{ periodEnd: number | null }>();
- const periodEnd = row?.periodEnd;
- return typeof periodEnd === "number" && Number.isSafeInteger(periodEnd) ? { active: true, periodEnd } : { active: false, periodEnd: null };
+export async function getCreatorEntitlement(
+  db: Database,
+  channelId: string,
+  now = nowSeconds(),
+): Promise<CreatorEntitlement> {
+  const row = await db
+    .prepare(
+      `SELECT MAX(entitled_sub.current_period_end) AS periodEnd ${creatorPaidEntitlementSql.slice("EXISTS (SELECT 1 ".length, -1)}`,
+    )
+    .bind(...creatorPaidEntitlementBinds(channelId, now))
+    .first<{ periodEnd: number | null }>();
+  const periodEnd = row?.periodEnd;
+  return typeof periodEnd === "number" && Number.isSafeInteger(periodEnd)
+    ? { active: true, periodEnd }
+    : { active: false, periodEnd: null };
 }

@@ -80,8 +80,7 @@ function isStripeWebhookSecret(value: string) {
 }
 
 export function stripeTestConfigurationStatus(): StripeTestConfigurationStatus {
-  const enabled =
-    (env.STRIPE_TEST_CHECKOUT_ENABLED?.trim().toLowerCase() ?? "") === "true";
+  const enabled = (env.STRIPE_TEST_CHECKOUT_ENABLED?.trim().toLowerCase() ?? "") === "true";
   const apiKeyConfigured = isStripeTestApiKey(configuredStripeApiKey());
   const webhookConfigured = isStripeWebhookSecret(configuredStripeWebhookSecret());
   return {
@@ -271,8 +270,7 @@ export async function createStripeTestCheckoutSession(
   const successUrl =
     `https://tngo.tv/academy/checkout/${encodeURIComponent(orderId)}` +
     "?session_id={CHECKOUT_SESSION_ID}";
-  const cancelUrl =
-    `https://tngo.tv/academy/courses/${encodeURIComponent(courseSlug)}`;
+  const cancelUrl = `https://tngo.tv/academy/courses/${encodeURIComponent(courseSlug)}`;
   const body = new URLSearchParams({
     mode: "payment",
     success_url: successUrl,
@@ -292,20 +290,16 @@ export async function createStripeTestCheckoutSession(
   });
   applyStripeAdaptivePricing(body);
 
-  const result = await stripeRequest<StripeCheckoutSessionEnvelope>(
-    "/v1/checkout/sessions",
-    {
-      method: "POST",
-      body,
-      headers: {
-        "content-type": "application/x-www-form-urlencoded",
-        "idempotency-key": `tngo-academy-checkout:${orderId}`,
-      },
+  const result = await stripeRequest<StripeCheckoutSessionEnvelope>("/v1/checkout/sessions", {
+    method: "POST",
+    body,
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      "idempotency-key": `tngo-academy-checkout:${orderId}`,
     },
-  );
+  });
 
-  const paymentIntent =
-    typeof result.payment_intent === "string" ? result.payment_intent : null;
+  const paymentIntent = typeof result.payment_intent === "string" ? result.payment_intent : null;
   if (
     result.object !== "checkout.session" ||
     result.livemode !== false ||
@@ -328,8 +322,7 @@ export async function createStripeTestCheckoutSession(
     id: result.id,
     url: result.url,
     status: typeof result.status === "string" ? result.status : null,
-    payment_status:
-      typeof result.payment_status === "string" ? result.payment_status : null,
+    payment_status: typeof result.payment_status === "string" ? result.payment_status : null,
     payment_intent: paymentIntent,
   };
 }
@@ -350,9 +343,7 @@ function isStripeCheckoutUrl(value: string) {
 }
 
 function bytesToHex(value: ArrayBuffer) {
-  return Array.from(new Uint8Array(value), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+  return Array.from(new Uint8Array(value), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 async function stripeHmacHex(secret: string, value: string) {

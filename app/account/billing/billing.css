@@ -1,16 +1,187 @@
-.customerBilling{max-width:1080px;margin:0 auto;padding:110px 24px 70px;color:var(--text,#f4f5ef)}.customerBilling h1{font-size:clamp(32px,5vw,58px);line-height:1.08;margin:12px 0 22px}.customerBilling a{color:inherit;text-underline-offset:4px}.customerBilling a:focus-visible{outline:3px solid var(--accent,#c5da20);outline-offset:5px}.billingEyebrow{margin-top:38px;color:var(--accent,#c5da20);text-transform:uppercase;font-size:13px;letter-spacing:.12em}.customerBilling>p,.customerBilling li p,.customerBilling section>p,.customerBilling small{color:var(--muted,#a5ada5)}.billingNotice{padding:16px 20px;border:1px solid var(--border,#353c36);background:var(--panel,#151816)}.customerBilling section{margin-top:34px}.customerBilling ul{list-style:none;padding:0;margin:0}.customerBilling li{display:flex;justify-content:space-between;gap:28px;border-top:1px solid var(--border,#353c36);padding:24px 0}.customerBilling li>div{min-width:0;overflow-wrap:anywhere}.customerBilling li h3{font-size:19px;margin:0 0 9px}.customerBilling li strong,.customerBilling li span,.customerBilling li a{display:block}.customerBilling li span{margin:8px 0;color:var(--muted,#a5ada5);font-size:13px}@media(max-width:600px){.customerBilling{padding:90px 20px 50px}.customerBilling li{flex-direction:column;gap:16px}}
+.customerBilling {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 110px 24px 70px;
+  color: var(--text, #f4f5ef);
+}
+.customerBilling h1 {
+  font-size: clamp(32px, 5vw, 58px);
+  line-height: 1.08;
+  margin: 12px 0 22px;
+}
+.customerBilling a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.customerBilling a:focus-visible {
+  outline: 3px solid var(--accent, #c5da20);
+  outline-offset: 5px;
+}
+.billingEyebrow {
+  margin-top: 38px;
+  color: var(--accent, #c5da20);
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+.customerBilling > p,
+.customerBilling li p,
+.customerBilling section > p,
+.customerBilling small {
+  color: var(--muted, #a5ada5);
+}
+.billingNotice {
+  padding: 16px 20px;
+  border: 1px solid var(--border, #353c36);
+  background: var(--panel, #151816);
+}
+.customerBilling section {
+  margin-top: 34px;
+}
+.customerBilling ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.customerBilling li {
+  display: flex;
+  justify-content: space-between;
+  gap: 28px;
+  border-top: 1px solid var(--border, #353c36);
+  padding: 24px 0;
+}
+.customerBilling li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.customerBilling li h3 {
+  font-size: 19px;
+  margin: 0 0 9px;
+}
+.customerBilling li strong,
+.customerBilling li span,
+.customerBilling li a {
+  display: block;
+}
+.customerBilling li span {
+  margin: 8px 0;
+  color: var(--muted, #a5ada5);
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .customerBilling {
+    padding: 90px 20px 50px;
+  }
+  .customerBilling li {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
 
-.creatorBillingHeading,.creatorBillingRecord>header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-.creatorBilling button{background:var(--accent,#c5da20);color:#12160a;border:1px solid var(--accent,#c5da20);border-radius:7px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
-.creatorBilling button:disabled{opacity:.5;cursor:default}.creatorBilling button:focus-visible,.creatorBilling input:focus-visible{outline:3px solid var(--accent,#c5da20);outline-offset:5px}
-.creatorBillingConsent{display:flex;align-items:flex-start;gap:12px;margin:24px 0;line-height:1.6}.creatorBillingConsent input{margin-top:6px;accent-color:var(--accent,#c5da20)}
-.creatorBillingRecord{margin-top:24px;padding:24px;border:1px solid var(--border,#353c36);background:var(--panel,#151816);border-radius:12px}
-.creatorBillingRecord h3{margin:0;font-size:21px}.creatorBillingRecord p{line-height:1.6;color:var(--muted,#a5ada5)}.creatorBillingActions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
-.creatorBillingRecord li{padding:16px 0}.creatorBillingRecord h4{margin-top:30px}
-@media(max-width:600px){.creatorBillingRecord{padding:20px 14px}.creatorBillingActions button{width:100%}}
+.creatorBillingHeading,
+.creatorBillingRecord > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.creatorBilling button {
+  background: var(--accent, #c5da20);
+  color: #12160a;
+  border: 1px solid var(--accent, #c5da20);
+  border-radius: 7px;
+  padding: 11px 16px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.creatorBilling button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.creatorBilling button:focus-visible,
+.creatorBilling input:focus-visible {
+  outline: 3px solid var(--accent, #c5da20);
+  outline-offset: 5px;
+}
+.creatorBillingConsent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 24px 0;
+  line-height: 1.6;
+}
+.creatorBillingConsent input {
+  margin-top: 6px;
+  accent-color: var(--accent, #c5da20);
+}
+.creatorBillingRecord {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--border, #353c36);
+  background: var(--panel, #151816);
+  border-radius: 12px;
+}
+.creatorBillingRecord h3 {
+  margin: 0;
+  font-size: 21px;
+}
+.creatorBillingRecord p {
+  line-height: 1.6;
+  color: var(--muted, #a5ada5);
+}
+.creatorBillingActions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.creatorBillingRecord li {
+  padding: 16px 0;
+}
+.creatorBillingRecord h4 {
+  margin-top: 30px;
+}
+@media (max-width: 600px) {
+  .creatorBillingRecord {
+    padding: 20px 14px;
+  }
+  .creatorBillingActions button {
+    width: 100%;
+  }
+}
 
 /* Billing history frame (360:4777 family, light): Your account, then the creator subscription. */
-.figmaExact .figmaBoundElement>.billingFrameActions{position:relative;height:auto;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:32px;width:100%;color:#0b0d0c}
-.billingFrameButton{display:inline-flex;align-items:center;min-height:46px;padding:0 24px;border-radius:999px;background:#c5da20;color:#0b0d0c;font:700 15px/18px "Plus Jakarta Sans",sans-serif;text-decoration:none}
-.billingFrameButton:focus-visible{outline:2px solid #0b0d0c;outline-offset:2px}
-.billingFrameActions .creatorBilling{width:100%;box-sizing:border-box}
+.figmaExact .figmaBoundElement > .billingFrameActions {
+  position: relative;
+  height: auto;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  width: 100%;
+  color: #0b0d0c;
+}
+.billingFrameButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #c5da20;
+  color: #0b0d0c;
+  font:
+    700 15px/18px "Plus Jakarta Sans",
+    sans-serif;
+  text-decoration: none;
+}
+.billingFrameButton:focus-visible {
+  outline: 2px solid #0b0d0c;
+  outline-offset: 2px;
+}
+.billingFrameActions .creatorBilling {
+  width: 100%;
+  box-sizing: border-box;
+}
