@@ -1,4 +1,4 @@
-import { membershipPlan, membershipPriceId } from "./membership";
+import { membershipPlan, isMembershipPrice } from "./membership";
 import { retrieveStripeTestObject } from "./stripe-academy";
 
 type Event = { id: string; type: string; created: number; dataObject: Record<string, unknown> };
@@ -11,7 +11,13 @@ type Subscription = {
   cancel_at_period_end: boolean;
   metadata: { tngo_plan_id?: string; tngo_account_user_id?: string };
   current_period_end?: number;
-  items: { has_more: boolean; data: { price: { id: string }; current_period_end?: number }[] };
+  items: {
+    has_more: boolean;
+    data: {
+      price: { id: string; lookup_key: string; type: string; livemode: boolean };
+      current_period_end?: number;
+    }[];
+  };
   latest_invoice: null | {
     id: string;
     object: string;
@@ -81,7 +87,7 @@ export async function applyMembershipEvent(
     !/^cus_[A-Za-z0-9]+$/.test(sub.customer) ||
     sub.items.has_more ||
     sub.items.data.length !== 1 ||
-    item?.price.id !== membershipPriceId() ||
+    !isMembershipPrice(item?.price) ||
     typeof sub.cancel_at_period_end !== "boolean"
   )
     throw new Error("Invalid membership evidence");

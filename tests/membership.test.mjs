@@ -13,7 +13,6 @@ async function fixture(t) {
     STRIPE_TEST_SECRET_KEY: "sk_test_fixture",
     STRIPE_TEST_WEBHOOK_SECRET: "whsec_fixture",
     STRIPE_TEST_CHECKOUT_ENABLED: "true",
-    STRIPE_TEST_MEMBERSHIP_PRICE_ID: "price_fixture",
   };
   globalThis[key] = { env, db: f.db };
   t.after(() => delete globalThis[key]);
@@ -66,7 +65,20 @@ async function fixture(t) {
     customer: "cus_fixture",
     cancel_at_period_end: false,
     metadata: { tngo_plan_id: "tngo_membership", tngo_account_user_id: account },
-    items: { data: [{ price: { id: "price_fixture" }, current_period_end: end }], has_more: false },
+    items: {
+      data: [
+        {
+          price: {
+            id: "price_fixture",
+            lookup_key: "tngo_membership",
+            type: "recurring",
+            livemode: false,
+          },
+          current_period_end: end,
+        },
+      ],
+      has_more: false,
+    },
     latest_invoice: {
       id: "in_fixture",
       object: "invoice",

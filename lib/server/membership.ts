@@ -1,4 +1,3 @@
-import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
 import { getCommunityVerification } from "./community-verification";
 import {
@@ -11,12 +10,30 @@ import {
 export const MEMBERSHIP_PRICE_PENDING = true;
 export const membershipPlan = "tngo_membership";
 
-export function membershipPriceId() {
-  const price = (env as typeof env & { STRIPE_TEST_MEMBERSHIP_PRICE_ID?: string })
-    .STRIPE_TEST_MEMBERSHIP_PRICE_ID;
-  if (!price || !/^price_[A-Za-z0-9]+$/.test(price))
+type MembershipPrice = { id: string; lookup_key: string; type: string; livemode: boolean };
+
+export function isMembershipPrice(price: MembershipPrice | undefined) {
+  return (
+    price?.lookup_key === membershipPlan &&
+    price.type === "recurring" &&
+    price.livemode === false &&
+    /^price_[A-Za-z0-9]+$/.test(price.id)
+  );
+}
+
+async function membershipPriceId() {
+  const query = new URLSearchParams({
+    "lookup_keys[]": membershipPlan,
+    active: "true",
+    type: "recurring",
+    limit: "2",
+  });
+  const prices = await stripeRequest<{ data: MembershipPrice[]; has_more: boolean }>(
+    "/v1/prices?" + query,
+  );
+  if (prices.has_more || prices.data.length !== 1 || !isMembershipPrice(prices.data[0]))
     throw new Error("Membership price unavailable");
-  return price;
+  return prices.data[0].id;
 }
 
 export async function getMembership(
@@ -70,7 +87,7 @@ export async function membershipCheckout(accountUserId: string) {
     mode: "subscription",
     success_url: returnUrl,
     cancel_url: returnUrl,
-    "line_items[0][price]": membershipPriceId(),
+    "line_items[0][price]": await membershipPriceId(),
     "line_items[0][quantity]": "1",
     "subscription_data[metadata][tngo_plan_id]": membershipPlan,
     "subscription_data[metadata][tngo_account_user_id]": accountUserId,
