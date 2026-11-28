@@ -1,7 +1,0 @@
-# Independent integration review corrections
-
-Explicit identity decisions and public-profile publish/withdraw now require an exact unique audit receipt within the final atomic batch assertion. A database trigger that silently ignores the audit insert no longer allows state to commit before an error is returned. Regression cases verify full rollback for Creator/Business identity verify/revoke and Business publication/withdrawal.
-
-New explicit Creator film publication requires a retained-original receipt and accepted delivery bound to the same channel, actor, file and provider asset, or complete existing verified owned-R2 evidence. The published fingerprint pins both the original receipt/object and the exact approved submission/media/rights fingerprint. Transaction and current public reads recheck it. Legacy provider-only copies cannot satisfy owned-original custody. Private legacy playback and reconciliation remain available; public playback does not gain a new runtime bucket-availability dependency.
-
-192focused tests passed, with no skips/failures; TypeScript and diff checks pass; focused lint has0errors and1pre-existing unused-fixture warning. Tests include ignored audit inserts, receipt/tenant/actor/provider/file substitution, media replacement during preflight, transaction revocation and private legacy compatibility. Full combined verification follows integration of these changes and the independently completed recovery verifier.

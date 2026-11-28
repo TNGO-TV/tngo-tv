@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "certificateTrustedButHostnameWrong": true,
-  "nativeSinkRejected": true,
-  "noRemoteRecording": true,
-  "realProviderDelivery": false,
-  "containerNetwork": "none"
-}
