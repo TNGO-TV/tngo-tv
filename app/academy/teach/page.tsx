@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Media } from "../_ui/media";
 import { TeachSignUpForm } from "./teach-sign-up-form";
 
-export const metadata: Metadata = { title: "Teach on TNGO | TNGO Academy", alternates: { canonical: "/academy/teach" } };
+export const metadata: Metadata = {
+  title: "Teach on TNGO | TNGO Academy",
+  alternates: { canonical: "/academy/teach" },
+};
 
 export default function TeachOnTngoPage() {
   return (

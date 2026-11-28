@@ -3,7 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { academyChannels } from "../../../lib/domain/academy-layout";
 
-type State = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string } | { kind: "done" };
+type State =
+  { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string } | { kind: "done" };
 
 const leadTokenKey = "tngo.teach.leadToken";
 
@@ -18,7 +19,10 @@ export function TeachSignUpForm() {
         method: "POST",
         body: new FormData(event.currentTarget),
       });
-      const data = (await response.json().catch(() => ({}))) as { message?: string; leadToken?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        message?: string;
+        leadToken?: string;
+      };
       if (!response.ok) return setStatusError(data.message ?? "Try again.");
       if (data.leadToken) {
         try {
@@ -48,7 +52,12 @@ export function TeachSignUpForm() {
     );
   }
   return (
-    <form className="taForm" onSubmit={submit} encType="multipart/form-data" aria-labelledby="teach-title">
+    <form
+      className="taForm"
+      onSubmit={submit}
+      encType="multipart/form-data"
+      aria-labelledby="teach-title"
+    >
       <fieldset disabled={state.kind === "busy"}>
         <div className="taPair">
           <label>
@@ -63,11 +72,24 @@ export function TeachSignUpForm() {
         <div className="taPair">
           <label>
             Phone
-            <input name="phone" type="tel" autoComplete="tel" required minLength={5} maxLength={40} />
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              required
+              minLength={5}
+              maxLength={40}
+            />
           </label>
           <label>
             Country / region
-            <input name="country" autoComplete="country-name" required minLength={2} maxLength={120} />
+            <input
+              name="country"
+              autoComplete="country-name"
+              required
+              minLength={2}
+              maxLength={120}
+            />
           </label>
         </div>
         <fieldset className="taChips">
@@ -99,7 +121,12 @@ export function TeachSignUpForm() {
                 accept="application/pdf,image/jpeg,image/png,image/webp"
               />
             </label>
-            <input name="certificationLinks" aria-label="Certification links" inputMode="url" maxLength={4000} />
+            <input
+              name="certificationLinks"
+              aria-label="Certification links"
+              inputMode="url"
+              maxLength={4000}
+            />
           </div>
         </div>
         <label>

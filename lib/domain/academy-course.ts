@@ -29,19 +29,30 @@ export type AcademyCourse = {
   milestones: readonly AcademyMilestone[];
 };
 
-export function academyVisibleUnits(course: AcademyCourse, completedMilestoneIds: readonly string[]) {
-  const open = course.milestones.filter((item, index) => index === 0 || completedMilestoneIds.includes(course.milestones[index - 1].id));
+export function academyVisibleUnits(
+  course: AcademyCourse,
+  completedMilestoneIds: readonly string[],
+) {
+  const open = course.milestones.filter(
+    (item, index) => index === 0 || completedMilestoneIds.includes(course.milestones[index - 1].id),
+  );
   return open.flatMap((item) => item.units);
 }
 
 export function academyUnitAccess(course: AcademyCourse, unit: AcademyUnit): AcademyAccess {
   if (course.access === "free") return "free";
-  if (course.access === "free_until" && course.freeUntilEpisode !== null && unit.index <= course.freeUntilEpisode) return "free";
+  if (
+    course.access === "free_until" &&
+    course.freeUntilEpisode !== null &&
+    unit.index <= course.freeUntilEpisode
+  )
+    return "free";
   return "paywalled";
 }
 
 export function academyRows(units: readonly AcademyUnit[]) {
   const rows: AcademyUnit[][] = [];
-  for (let index = 0; index < units.length; index += ACADEMY_ROW_SIZE) rows.push(units.slice(index, index + ACADEMY_ROW_SIZE));
+  for (let index = 0; index < units.length; index += ACADEMY_ROW_SIZE)
+    rows.push(units.slice(index, index + ACADEMY_ROW_SIZE));
   return rows;
 }

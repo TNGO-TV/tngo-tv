@@ -35,8 +35,7 @@ export type AcademyCourseScope = {
 type AcademyStudioOptions = { sameOrigin?: boolean };
 
 type AcademyStudioResult =
-  | { principal: AcademyStudioPrincipal; response: null }
-  | { principal: null; response: Response };
+  { principal: AcademyStudioPrincipal; response: null } | { principal: null; response: Response };
 
 type AcademyCourseResult =
   | {
@@ -66,12 +65,7 @@ type AcademyOwnerResult =
 function normalizedIdentity(email: string, accountUserId: string) {
   const actor = email.trim().toLowerCase();
   const stableAccountUserId = accountUserId.trim();
-  if (
-    !actor ||
-    actor.length > 320 ||
-    !stableAccountUserId ||
-    stableAccountUserId.length > 200
-  ) {
+  if (!actor || actor.length > 320 || !stableAccountUserId || stableAccountUserId.length > 200) {
     return null;
   }
   return { actor, accountUserId: stableAccountUserId };
@@ -93,8 +87,10 @@ export async function academyStudioAccessForIdentity(
   if (!identity) return null;
 
   const db = getD1();
-  const owner = ownerIdentityAllowed(identity.actor, identity.accountUserId) ? await db
-    .prepare(`
+  const owner = ownerIdentityAllowed(identity.actor, identity.accountUserId)
+    ? await db
+        .prepare(
+          `
       SELECT 1 AS allowed
       FROM organization_memberships
       WHERE organization_id = 'org_tngo'
@@ -102,14 +98,17 @@ export async function academyStudioAccessForIdentity(
         AND status = 'active'
         AND role IN ('owner', 'platform_owner')
       LIMIT 1
-    `)
-    .bind(identity.actor)
-    .first<{ allowed: number }>() : null;
+    `,
+        )
+        .bind(identity.actor)
+        .first<{ allowed: number }>()
+    : null;
 
   let channels: AcademyStudioChannel[];
   if (owner) {
     const rows = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
                c.verification_status AS verificationStatus,
                c.publishing_status AS publishingStatus
@@ -130,12 +129,14 @@ export async function academyStudioAccessForIdentity(
         ORDER BY
           CASE c.slug WHEN 'academy' THEN 0 WHEN 'firearms-101' THEN 1 ELSE 2 END,
           c.name ASC
-      `)
+      `,
+      )
       .all<Omit<AcademyStudioChannel, "role">>();
     channels = rows.results.map((row) => ({ ...row, role: "owner" }));
   } else {
     const rows = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
                c.verification_status AS verificationStatus,
                c.publishing_status AS publishingStatus,
@@ -157,7 +158,8 @@ export async function academyStudioAccessForIdentity(
           AND c.verification_status = 'verified'
           AND c.publishing_status = 'active'
         ORDER BY c.name ASC
-      `)
+      `,
+      )
       .bind(identity.actor, identity.accountUserId)
       .all<AcademyStudioChannel>();
     channels = rows.results;
@@ -249,7 +251,8 @@ export async function requireAcademyCourse(
   }
 
   const course = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT programme_id AS programmeId,
              academy_channel_id AS academyChannelId,
              instructor_channel_id AS instructorChannelId,
@@ -258,7 +261,8 @@ export async function requireAcademyCourse(
       FROM academy_courses
       WHERE organization_id = 'org_tngo' AND programme_id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(normalizedCourseId)
     .first<AcademyCourseScope>();
 
@@ -271,12 +275,9 @@ export async function requireAcademyCourse(
     };
   }
 
-  const scopedChannelId =
-    course.instructorChannelId ?? course.academyChannelId;
+  const scopedChannelId = course.instructorChannelId ?? course.academyChannelId;
   const channel =
-    auth.principal.channels.find(
-      (candidate) => candidate.id === scopedChannelId,
-    ) ?? null;
+    auth.principal.channels.find((candidate) => candidate.id === scopedChannelId) ?? null;
 
   if (auth.principal.isOwner) {
     return { principal: auth.principal, course, channel, response: null };
@@ -291,13 +292,7 @@ export async function requireAcademyCourse(
     };
   }
 
-  if (
-    !academyChannelAccessById(
-      auth.principal,
-      course.instructorChannelId,
-      minimumRole,
-    )
-  ) {
+  if (!academyChannelAccessById(auth.principal, course.instructorChannelId, minimumRole)) {
     return {
       principal: null,
       course: null,
