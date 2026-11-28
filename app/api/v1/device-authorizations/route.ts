@@ -37,26 +37,33 @@ export async function POST(request: Request) {
   const db = getD1();
   const oneMinuteAgo = new Date(Date.now() - 60 * 1000).toISOString();
   const recentAttempts = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT COUNT(*) AS count
       FROM device_authorizations
       WHERE device_identifier = ? AND created_at > ?
-    `)
+    `,
+    )
     .bind(deviceId, oneMinuteAgo)
     .first<{ count: number }>();
   if (Number(recentAttempts?.count ?? 0) >= 5) {
     return Response.json(
-      { error: "ACTIVATION_RATE_LIMITED", message: "Wait before requesting another television code." },
+      {
+        error: "ACTIVATION_RATE_LIMITED",
+        message: "Wait before requesting another television code.",
+      },
       { status: 429, headers: { "cache-control": "no-store", "retry-after": "60" } },
     );
   }
 
   await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE device_authorizations
       SET status = 'expired', updated_at = ?
       WHERE status = 'pending' AND expires_at <= ?
-    `)
+    `,
+    )
     .bind(new Date().toISOString(), new Date().toISOString())
     .run();
 
@@ -72,19 +79,25 @@ export async function POST(request: Request) {
       sha256Hex(userCode.replace("-", "")),
     ]);
     const collision = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT 1
         FROM device_authorizations
         WHERE device_code_hash = ? OR user_code_hash = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(deviceCodeHash, userCodeHash)
       .first();
     if (!collision) break;
     deviceCode = "";
   }
   if (!deviceCode) {
-    return apiError("ACTIVATION_CODE_UNAVAILABLE", "A television code could not be allocated.", 503);
+    return apiError(
+      "ACTIVATION_CODE_UNAVAILABLE",
+      "A television code could not be allocated.",
+      503,
+    );
   }
 
   const id = `activation_${crypto.randomUUID()}`;
@@ -92,13 +105,15 @@ export async function POST(request: Request) {
   const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
 
   await db
-    .prepare(`
+    .prepare(
+      `
       INSERT INTO device_authorizations
         (id, device_code_hash, user_code_hash, device_token_hash,
          device_identifier, platform, device_name, status, expires_at,
          poll_interval_seconds, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, 5, ?, ?)
-    `)
+    `,
+    )
     .bind(
       id,
       deviceCodeHash,

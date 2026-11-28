@@ -1,11 +1,19 @@
 /** Direct callers can cache anonymous HTML. The Worker also supplies validated public navigation keys. */
 export function isCacheableBrandRequest(request: Request) {
   const url = new URL(request.url);
-  return request.method === "GET" && /^\/brands(?:\/[a-z0-9-]+)?$/.test(url.pathname)
-    && !url.search && !request.headers.has("authorization") && !request.headers.has("cookie")
-    && !request.headers.has("oai-authenticated-user-id") && !request.headers.has("oai-authenticated-user-email")
-    && !request.headers.has("next-router-prefetch") && !request.headers.has("rsc") && !request.headers.has("next-router-state-tree")
-    && request.headers.get("accept")?.includes("text/html");
+  return (
+    request.method === "GET" &&
+    /^\/brands(?:\/[a-z0-9-]+)?$/.test(url.pathname) &&
+    !url.search &&
+    !request.headers.has("authorization") &&
+    !request.headers.has("cookie") &&
+    !request.headers.has("oai-authenticated-user-id") &&
+    !request.headers.has("oai-authenticated-user-email") &&
+    !request.headers.has("next-router-prefetch") &&
+    !request.headers.has("rsc") &&
+    !request.headers.has("next-router-state-tree") &&
+    request.headers.get("accept")?.includes("text/html")
+  );
 }
 
 /** The Watch revision advances in the same D1 transaction as publication, rights or artwork changes. */
@@ -19,12 +27,21 @@ export async function brandPublicationRevision(db: D1Database) {
 }
 
 export async function withBrandPageCache(
-  request: Request, db: D1Database, cache: Cache | undefined, build: string,
-  render: () => Promise<Response>, waitUntil: (promise: Promise<unknown>) => void, publicKey?: Request,
+  request: Request,
+  db: D1Database,
+  cache: Cache | undefined,
+  build: string,
+  render: () => Promise<Response>,
+  waitUntil: (promise: Promise<unknown>) => void,
+  publicKey?: Request,
 ) {
   if (!cache || (!publicKey && !isCacheableBrandRequest(request))) return render();
   let revision: string;
-  try { revision = await brandPublicationRevision(db); } catch { return render(); }
+  try {
+    revision = await brandPublicationRevision(db);
+  } catch {
+    return render();
+  }
 
   const key = new URL(publicKey?.url ?? request.url);
   if (request.headers.has("cookie")) key.searchParams.set("__visitor", "1");
@@ -33,14 +50,21 @@ export async function withBrandPageCache(
   const contentType = publicKey?.headers.get("accept") ?? "text/html";
   const cacheRequest = new Request(key, { headers: { accept: contentType } });
   const stored = await cache.match(cacheRequest).catch(() => undefined);
-  const response = stored ?? await render();
-  if (response.status !== 200 || response.headers.has("set-cookie") || !response.headers.get("content-type")?.includes(contentType)) return response;
+  const response = stored ?? (await render());
+  if (
+    response.status !== 200 ||
+    response.headers.has("set-cookie") ||
+    !response.headers.get("content-type")?.includes(contentType)
+  )
+    return response;
 
   if (!stored) {
     const copy = response.clone();
     const headers = new Headers(copy.headers);
     headers.set("cache-control", "public, max-age=3600");
-    waitUntil(cache.put(cacheRequest, new Response(copy.body, { status: 200, headers })).catch(() => {}));
+    waitUntil(
+      cache.put(cacheRequest, new Response(copy.body, { status: 200, headers })).catch(() => {}),
+    );
   }
   const headers = new Headers(response.headers);
   headers.set("cache-control", "public, max-age=0, must-revalidate");
