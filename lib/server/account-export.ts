@@ -1,8 +1,16 @@
 import { socialExport } from "./social-community";
 import { accountTables, ownedAccountScopes } from "./account-data";
 // Internal credentials/payloads and private delivery keys are not account export fields.
-const privateColumn =
-  /(token|secret|credential|signature|password|payload|raw_|object_key|storage_key|screenshot_key|claim_id|file_key|cover_key|(?:provider|native|request|response)_.*json|(?:actor|reviewer)(?:_|$)|(?:invited|activated|approved|reviewed|updated|requested|revoked)_by|evidence_reference)/i;
+function isPrivateColumn(name: string) {
+  return (
+    /token|secret|credential|signature|password|payload|raw_|(?:object|storage|screenshot|file|cover)_key|claim_id|evidence_reference/i.test(
+      name,
+    ) ||
+    /(?:provider|native|request|response)_.*json|(?:actor|reviewer)(?:_|$)|(?:invited|activated|approved|reviewed|updated|requested|revoked)_by/i.test(
+      name,
+    )
+  );
+}
 export async function exportAccountData(
   db: D1Database,
   user: { accountUserId: string; email: string; fullName?: string | null; displayName?: string },
@@ -20,7 +28,7 @@ export async function exportAccountData(
     const columns = await db.prepare(`PRAGMA table_info("${scope.table}")`).all<{ name: string }>(),
       fields = (columns.results ?? [])
         .map((row) => row.name)
-        .filter((name) => /^[a-z_][a-z0-9_]*$/.test(name) && !privateColumn.test(name));
+        .filter((name) => /^[a-z_][a-z0-9_]*$/.test(name) && !isPrivateColumn(name));
     if (!fields.length) continue;
     const result = await db
       .prepare(
