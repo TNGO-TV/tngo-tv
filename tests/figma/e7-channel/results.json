@@ -1,0 +1,64 @@
+[
+  {
+    "route": "/channel-studio",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:5784",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /channel-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:5867",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /channel-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:5949",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /channel-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/channel-studio/settlements",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "242:1629",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /channel-studio/settlements failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "242:1701",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /channel-studio/settlements failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "242:1757",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /channel-studio/settlements failed or redirected"
+      }
+    ]
+  }
+]
