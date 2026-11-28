@@ -1,0 +1,140 @@
+import { membershipPlan, membershipPriceId } from "./membership";
+import { retrieveStripeTestObject } from "./stripe-academy";
+
+type Event = { id: string; type: string; created: number; dataObject: Record<string, unknown> };
+type Subscription = {
+  id: string;
+  object: string;
+  livemode: boolean;
+  customer: string;
+  status: string;
+  cancel_at_period_end: boolean;
+  metadata: { tngo_plan_id?: string; tngo_account_user_id?: string };
+  current_period_end?: number;
+  items: { has_more: boolean; data: { price: { id: string }; current_period_end?: number }[] };
+  latest_invoice: null | {
+    id: string;
+    object: string;
+    livemode: boolean;
+    customer: string;
+    status: string;
+    amount_paid: number;
+    lines: {
+      data: {
+        amount: number;
+        period: { end: number };
+        pricing?: { price_details?: { price: string } };
+        price?: { id: string };
+      }[];
+    };
+    subscription?: string;
+    parent?: { subscription_details?: { subscription: string } };
+  };
+};
+const record = (value: unknown): Record<string, unknown> =>
+  value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+
+export function membershipEventSubscription(event: Event) {
+  const object = event.dataObject;
+  const subscriptionEvent =
+    event.type.startsWith("customer.subscription.") && object.object === "subscription";
+  const details = record(record(object.parent).subscription_details ?? object.subscription_details);
+  const metadata = record(subscriptionEvent ? object.metadata : details.metadata);
+  if (
+    metadata.tngo_plan_id !== membershipPlan ||
+    (!subscriptionEvent && !(event.type.startsWith("invoice.") && object.object === "invoice"))
+  )
+    return null;
+  const id = subscriptionEvent ? object.id : (details.subscription ?? object.subscription);
+  if (typeof id !== "string" || !/^sub_[A-Za-z0-9]+$/.test(id))
+    throw new Error("Invalid membership subscription");
+  return id;
+}
+
+export async function applyMembershipEvent(
+  db: Pick<D1Database, "prepare" | "batch">,
+  event: Event,
+  subscriptionId: string,
+  hash: string,
+) {
+  const replay = await db
+    .prepare("SELECT payload_sha256 AS hash FROM membership_events WHERE stripe_event_id=?")
+    .bind(event.id)
+    .first<{ hash: string }>();
+  if (replay) {
+    if (replay.hash !== hash) throw new Error("Conflicting membership event");
+    return;
+  }
+  const sub = await retrieveStripeTestObject<Subscription>(
+    `/v1/subscriptions/${subscriptionId}?expand[]=latest_invoice`,
+  );
+  const account = sub.metadata?.tngo_account_user_id;
+  const item = sub.items?.data?.[0];
+  if (
+    sub.livemode !== false ||
+    sub.object !== "subscription" ||
+    sub.id !== subscriptionId ||
+    sub.metadata?.tngo_plan_id !== membershipPlan ||
+    typeof account !== "string" ||
+    !account ||
+    typeof sub.customer !== "string" ||
+    !/^cus_[A-Za-z0-9]+$/.test(sub.customer) ||
+    sub.items.has_more ||
+    sub.items.data.length !== 1 ||
+    item?.price.id !== membershipPriceId() ||
+    typeof sub.cancel_at_period_end !== "boolean"
+  )
+    throw new Error("Invalid membership evidence");
+  const invoice = sub.latest_invoice;
+  const end = item.current_period_end ?? sub.current_period_end;
+  const paid =
+    invoice?.object === "invoice" &&
+    invoice.livemode === false &&
+    invoice.customer === sub.customer &&
+    (invoice.parent?.subscription_details?.subscription ?? invoice.subscription) === sub.id &&
+    invoice.status === "paid" &&
+    invoice.amount_paid > 0 &&
+    invoice.lines?.data.some(
+      (line) =>
+        line.amount > 0 &&
+        line.period.end === end &&
+        (line.pricing?.price_details?.price ?? line.price?.id) === item.price.id,
+    );
+  const periodEnd = end && Number.isSafeInteger(end) ? new Date(end * 1000).toISOString() : null;
+  const status =
+    sub.status === "active" && paid && periodEnd
+      ? "active"
+      : ["unpaid", "canceled", "past_due"].includes(sub.status)
+        ? sub.status
+        : "inactive";
+  // The receipt and state change commit together. On redelivery the first statement sees the receipt.
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO memberships(account_user_id,status,current_period_end,cancel_at_period_end,stripe_customer_id,stripe_subscription_id,stripe_event_created,version)
+      SELECT ?,?,?,?,?,?,?,1 WHERE NOT EXISTS(SELECT 1 FROM membership_events WHERE stripe_event_id=?)
+      ON CONFLICT(account_user_id) DO UPDATE SET status=excluded.status,current_period_end=excluded.current_period_end,
+        cancel_at_period_end=excluded.cancel_at_period_end,stripe_customer_id=excluded.stripe_customer_id,
+        stripe_subscription_id=excluded.stripe_subscription_id,stripe_event_created=excluded.stripe_event_created,version=memberships.version+1
+      WHERE excluded.stripe_event_created>=memberships.stripe_event_created AND
+        ((memberships.stripe_subscription_id=excluded.stripe_subscription_id AND memberships.stripe_customer_id=excluded.stripe_customer_id)
+         OR (memberships.status IN ('unpaid','canceled') AND excluded.stripe_event_created>memberships.stripe_event_created AND excluded.status='active'))`,
+      )
+      .bind(
+        account,
+        status,
+        periodEnd,
+        sub.cancel_at_period_end ? 1 : 0,
+        sub.customer,
+        sub.id,
+        event.created,
+        event.id,
+      ),
+    db
+      .prepare(
+        `INSERT INTO membership_events(stripe_event_id,account_user_id,stripe_subscription_id,payload_sha256,event_type,created)
+      VALUES(?,?,?,?,?,?) ON CONFLICT(stripe_event_id) DO NOTHING`,
+      )
+      .bind(event.id, account, sub.id, hash, event.type, event.created),
+  ]);
+}
