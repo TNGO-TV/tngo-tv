@@ -11,10 +11,7 @@ import {
 import { NewsStoryBody, SponsorLockup, NEWS_MORE_CARDS } from "./news-ui";
 import { FlipArticle } from "./flip-article";
 import { FilmPlayer } from "../watch/film-player";
-import {
-  FigmaLayoutView,
-  type RouteLayouts,
-} from "../figma-layouts/figma-layout-view";
+import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/news--_slug.json";
 import { articleBindings } from "./article-exact-bindings";
 
@@ -49,9 +46,7 @@ export async function ArticleFrame({
   });
   const films = Object.fromEntries(
     await Promise.all(
-      [
-        ...new Set(blocks.flatMap((b) => (b.type === "film" ? [b.id] : []))),
-      ].map(async (id) => {
+      [...new Set(blocks.flatMap((b) => (b.type === "film" ? [b.id] : [])))].map(async (id) => {
         const film = await getPublicWatchFilm(id);
         return [
           id,
@@ -80,11 +75,7 @@ export async function ArticleFrame({
 
       {spotlight?.brandHref && (
         <p className="figmaProseLinks">
-          {review && (
-            <a href={`/watch/films/${encodeURIComponent(review.id)}`}>
-              Review film
-            </a>
-          )}
+          {review && <a href={`/watch/films/${encodeURIComponent(review.id)}`}>Review film</a>}
           <a href={spotlight.brandHref}>Brand channel</a>
         </p>
       )}
@@ -100,12 +91,7 @@ export async function ArticleFrame({
           blocks,
           body,
           related,
-          share: (
-            <FlipArticle
-              title={article.headline}
-              url={canonicalArticleUrl(article.slug)}
-            />
-          ),
+          share: <FlipArticle title={article.headline} url={canonicalArticleUrl(article.slug)} />,
           previewImage: preview
             ? "/api/studio/news/photo?slug=" + encodeURIComponent(article.slug)
             : undefined,

@@ -7,10 +7,17 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const cors = newsCorsHeaders(request.headers.get("origin"));
   const latest = await getLatestHeadlineArticle();
-  if (!latest) return Response.json({ error: "NO_EDITION", message: "No edition has been published yet." }, { status: 404, headers: { ...cors, "cache-control": "public, max-age=60" } });
+  if (!latest)
+    return Response.json(
+      { error: "NO_EDITION", message: "No edition has been published yet." },
+      { status: 404, headers: { ...cors, "cache-control": "public, max-age=60" } },
+    );
   return Response.json(toFeedItem(latest), { headers: cors });
 }
 
 export function OPTIONS(request: Request) {
-  return new Response(null, { status: 204, headers: newsCorsHeaders(request.headers.get("origin")) });
+  return new Response(null, {
+    status: 204,
+    headers: newsCorsHeaders(request.headers.get("origin")),
+  });
 }

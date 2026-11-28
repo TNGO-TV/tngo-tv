@@ -1,9 +1,5 @@
 import { getD1 } from "../../db";
-import {
-  CalendarInputError,
-  validateCalendarEvent,
-  type CalendarEvent,
-} from "../domain/calendar";
+import { CalendarInputError, validateCalendarEvent, type CalendarEvent } from "../domain/calendar";
 import { publicTitle } from "../domain/home-editorial";
 const columns =
   "id,date,name,discipline,location,image,image_width AS imageWidth,image_height AS imageHeight,link,published,version";
@@ -33,13 +29,9 @@ export async function listCalendarEvents(
     )
     .bind(...args)
     .all<CalendarEvent>();
-  return (result.results ?? []).filter(
-    (e) => options.studio || publicTitle(e.name),
-  );
+  return (result.results ?? []).filter((e) => options.studio || publicTitle(e.name));
 }
-export async function getCalendarEvent(
-  id: string,
-): Promise<CalendarEvent | null> {
+export async function getCalendarEvent(id: string): Promise<CalendarEvent | null> {
   const row = await getD1()
     .prepare(`SELECT ${columns} FROM events WHERE id=? AND published=1`)
     .bind(id)
@@ -94,9 +86,6 @@ export async function saveCalendarEvent(input: unknown, actor: string) {
       ),
   ]);
   if (Number(result[0]?.meta?.changes) !== 1)
-    throw new CalendarInputError(
-      "This event changed. Reload before saving.",
-      409,
-    );
+    throw new CalendarInputError("This event changed. Reload before saving.", 409);
   return listCalendarEvents({ studio: true });
 }

@@ -8,13 +8,20 @@ const ROWS = ["Films", "Stories", "Flares"] as const;
 
 /** Watch frames (82:13101 family): the format tabs, each row's More and its tiles bind to the
  * published catalogue; tiles without a published item keep the frame's placeholder. */
-export function watchBindings(layouts: RouteLayouts, rows: WatchRows, query: string, more: Record<string, string>) {
+export function watchBindings(
+  layouts: RouteLayouts,
+  rows: WatchRows,
+  query: string,
+  more: Record<string, string>,
+) {
   return bindDevices(layouts, (tree, set) => {
     const menu = tree.section("Section menu");
-    if (menu) for (const tab of tree.find(menu, "Tab")) {
-      const label = tree.textIn(tab)?.text?.toLowerCase();
-      if (label && ["films", "stories", "flares"].includes(label)) set(tab, { href: `/watch?${query}tab=${label}#watch-${label}` });
-    }
+    if (menu)
+      for (const tab of tree.find(menu, "Tab")) {
+        const label = tree.textIn(tab)?.text?.toLowerCase();
+        if (label && ["films", "stories", "flares"].includes(label))
+          set(tab, { href: `/watch?${query}tab=${label}#watch-${label}` });
+      }
     for (const heading of ROWS) {
       const section = tree.section(heading);
       if (!section) continue;

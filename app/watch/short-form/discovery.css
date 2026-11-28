@@ -1,38 +1,229 @@
-.shortDiscoveryAccent{height:2px;background:var(--accent)}
-.shortDiscoveryPage{margin:0;padding:32px 20px 40px;font-family:var(--body);color:var(--text);background:var(--page);min-height:65vh}
-.shortDiscoveryIntro>p:first-child{margin:0;font-size:12px;font-weight:500;line-height:1.2;letter-spacing:0;color:var(--accent)}
-.shortDiscoveryIntro h1{margin:20px 0 0;font-family:var(--display);font-size:36px;font-weight:700;line-height:1.04;letter-spacing:0;text-transform:none}
-.shortDiscoveryIntro>p{margin:20px 0 0;font-size:15px;font-weight:400;line-height:1.4;color:var(--muted)}
-.shortDiscoveryIntro nav{display:flex;flex-direction:column;gap:12px;margin:20px 0 0;padding-top:10px}
-.shortDiscoveryIntro nav a{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:0;padding:14px 16px;border:0;border-radius:8px;background:var(--panel);color:var(--text);font:500 14px/1.3 var(--body);text-decoration:none}
-.shortDiscoveryIntro nav a::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:4px;background:var(--accent)}
-.shortDiscoveryFilter{font-size:14px;line-height:1.6;color:var(--muted);margin:20px 0 0}
-.shortDiscoveryFilter a{color:var(--text);text-underline-offset:4px}
-.shortDiscoveryHeading{margin:20px 0 0;padding-top:10px;font:700 22px/1.12 var(--display);letter-spacing:0;text-transform:none}
-.shortDiscoveryGrid{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:12px 0 0;margin:0 0 32px}
-.shortDiscoveryGrid li{width:168px;max-width:100%}
-.shortDiscoveryCard{display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-sizing:border-box;width:100%;padding:12px 12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:inherit;text-decoration:none}
-.shortDiscoveryArtwork{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:9/16;overflow:hidden;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--raised)}
-.shortDiscoveryArtwork img{display:block;width:100%;height:100%;object-fit:contain}
-.shortDiscoveryTitleFallback{width:100%;font:500 12px/1.3 var(--body);color:var(--muted);text-align:left;overflow-wrap:anywhere}
-.shortDiscoveryCard h2{width:100%;margin:0;font:700 16px/1.2 var(--body);letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
-.shortDiscoveryBrand{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;color:var(--muted);font:400 13px/1.3 var(--body);text-decoration:none;overflow-wrap:anywhere}
-.shortDiscoveryBrand:hover,.shortDiscoveryCard:hover h2{text-decoration:underline;text-underline-offset:4px}
-.shortDiscoveryState{max-width:660px;margin:16px 0;padding:28px;border:1px solid var(--border);border-radius:12px}
-.shortDiscoveryState h2{margin:0 0 12px;font:700 22px/1.12 var(--body);letter-spacing:0;text-transform:none}
-.shortDiscoveryState p,.shortDiscovery>p{font-size:15px;line-height:1.6;color:var(--muted)}
-.shortDiscovery button,.shortDiscoveryState>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font:500 14px/1.3 var(--body);text-decoration:none;cursor:pointer}
-.shortDiscovery button:disabled{opacity:.6;cursor:wait}
-.shortDiscoveryMore{display:flex;margin:0}
-.shortDiscoveryPage :is(a,button):focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-@media(min-width:901px){
-  .shortDiscoveryPage{padding:32px 48px 40px}
-  .shortDiscoveryIntro h1{font-size:52px}
-  .shortDiscoveryIntro>p{font-size:18px}
-  .shortDiscoveryHeading{font-size:28px}
+.shortDiscoveryAccent {
+  height: 2px;
+  background: var(--accent);
 }
-@media(min-width:1600px){
-  .shortDiscoveryPage{padding:32px 80px 40px}
-  .shortDiscoveryIntro h1{font-size:64px}
-  .shortDiscoveryGrid li{width:210px}
+.shortDiscoveryPage {
+  margin: 0;
+  padding: 32px 20px 40px;
+  font-family: var(--body);
+  color: var(--text);
+  background: var(--page);
+  min-height: 65vh;
+}
+.shortDiscoveryIntro > p:first-child {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+.shortDiscoveryIntro h1 {
+  margin: 20px 0 0;
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.shortDiscoveryIntro > p {
+  margin: 20px 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.shortDiscoveryIntro nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding-top: 10px;
+}
+.shortDiscoveryIntro nav a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: 500 14px/1.3 var(--body);
+  text-decoration: none;
+}
+.shortDiscoveryIntro nav a::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.shortDiscoveryFilter {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 20px 0 0;
+}
+.shortDiscoveryFilter a {
+  color: var(--text);
+  text-underline-offset: 4px;
+}
+.shortDiscoveryHeading {
+  margin: 20px 0 0;
+  padding-top: 10px;
+  font: 700 22px/1.12 var(--display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.shortDiscoveryGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  padding: 12px 0 0;
+  margin: 0 0 32px;
+}
+.shortDiscoveryGrid li {
+  width: 168px;
+  max-width: 100%;
+}
+.shortDiscoveryCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: inherit;
+  text-decoration: none;
+}
+.shortDiscoveryArtwork {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 9/16;
+  overflow: hidden;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.shortDiscoveryArtwork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.shortDiscoveryTitleFallback {
+  width: 100%;
+  font: 500 12px/1.3 var(--body);
+  color: var(--muted);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.shortDiscoveryCard h2 {
+  width: 100%;
+  margin: 0;
+  font: 700 16px/1.2 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.shortDiscoveryBrand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 4px;
+  color: var(--muted);
+  font: 400 13px/1.3 var(--body);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.shortDiscoveryBrand:hover,
+.shortDiscoveryCard:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shortDiscoveryState {
+  max-width: 660px;
+  margin: 16px 0;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.shortDiscoveryState h2 {
+  margin: 0 0 12px;
+  font: 700 22px/1.12 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.shortDiscoveryState p,
+.shortDiscovery > p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.shortDiscovery button,
+.shortDiscoveryState > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: 500 14px/1.3 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.shortDiscovery button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.shortDiscoveryMore {
+  display: flex;
+  margin: 0;
+}
+.shortDiscoveryPage :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (min-width: 901px) {
+  .shortDiscoveryPage {
+    padding: 32px 48px 40px;
+  }
+  .shortDiscoveryIntro h1 {
+    font-size: 52px;
+  }
+  .shortDiscoveryIntro > p {
+    font-size: 18px;
+  }
+  .shortDiscoveryHeading {
+    font-size: 28px;
+  }
+}
+@media (min-width: 1600px) {
+  .shortDiscoveryPage {
+    padding: 32px 80px 40px;
+  }
+  .shortDiscoveryIntro h1 {
+    font-size: 64px;
+  }
+  .shortDiscoveryGrid li {
+    width: 210px;
+  }
 }

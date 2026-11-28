@@ -6,11 +6,19 @@ import { AgeGateBoundary } from "../age-gate";
 import { TvFocus } from "../watch/tv-focus";
 import { BrandsNavigation } from "./brands-navigation";
 import "./brands.css";
-export default function BrandsLayout({children}:Readonly<{children:React.ReactNode}>){
-  return <div id="brands-root" className="brandsSpace">
-    <AgeGateBoundary/>
-    {/* Native modality protects the first HTML, including while hydration is loading. */}
-    <script dangerouslySetInnerHTML={{ __html: `(${nativeBrandsEntry.toString()})()` }} />
-    <BrandsNavigation accountNavigation={clerkConfiguration(env as ClerkEnvironment).enabled ? <AccountNavigation/> : undefined}/>{children}<TvFocus rootId="brands-root"/>
-  </div>;
+export default function BrandsLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <div id="brands-root" className="brandsSpace">
+      <AgeGateBoundary />
+      {/* Native modality protects the first HTML, including while hydration is loading. */}
+      <script dangerouslySetInnerHTML={{ __html: `(${nativeBrandsEntry.toString()})()` }} />
+      <BrandsNavigation
+        accountNavigation={
+          clerkConfiguration(env as ClerkEnvironment).enabled ? <AccountNavigation /> : undefined
+        }
+      />
+      {children}
+      <TvFocus rootId="brands-root" />
+    </div>
+  );
 }

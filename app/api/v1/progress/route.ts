@@ -39,7 +39,7 @@ export async function PUT(request: Request) {
     (durationSeconds ?? -1) < 0 ||
     (positionSeconds ?? 0) > 12 * 60 * 60 ||
     (durationSeconds ?? 0) > 12 * 60 * 60 ||
-    (durationSeconds ?? 0) > 0 && (positionSeconds ?? 0) > (durationSeconds ?? 0) + 30 ||
+    ((durationSeconds ?? 0) > 0 && (positionSeconds ?? 0) > (durationSeconds ?? 0) + 30) ||
     !Number.isFinite(occurredAtMs)
   ) {
     return apiError("INVALID_PROGRESS_EVENT", "Playback progress values are invalid.");
@@ -54,13 +54,15 @@ export async function PUT(request: Request) {
 
   const db = getD1();
   const episode = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT e.id
       FROM episodes e
       JOIN programmes p ON p.id = e.programme_id
       WHERE e.id = ? AND e.status = 'published' AND p.status = 'published'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(episodeId)
     .first<{ id: string }>();
   if (!episode) return apiError("EPISODE_NOT_FOUND", "The published episode was not found.", 404);
@@ -81,28 +83,25 @@ export async function PUT(request: Request) {
   );
 
   const receipt = await db
-    .prepare(`
+    .prepare(
+      `
       INSERT OR IGNORE INTO playback_progress_events
         (id, user_email, episode_id, payload_sha256, occurred_at, created_at)
       VALUES (?, ?, ?, ?, ?, ?)
-    `)
-    .bind(
-      eventId,
-      auth.principal.userEmail,
-      episodeId,
-      payloadSha256,
-      normalizedOccurredAt,
-      now,
+    `,
     )
+    .bind(eventId, auth.principal.userEmail, episodeId, payloadSha256, normalizedOccurredAt, now)
     .run();
   if (Number(receipt.meta.changes ?? 0) === 0) {
     const existing = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT payload_sha256 AS payloadSha256
         FROM playback_progress_events
         WHERE id = ? AND user_email = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(eventId, auth.principal.userEmail)
       .first<{ payloadSha256: string }>();
     if (existing?.payloadSha256 === payloadSha256) {
@@ -117,7 +116,8 @@ export async function PUT(request: Request) {
 
   try {
     await db
-      .prepare(`
+      .prepare(
+        `
       INSERT INTO playback_progress
         (id, user_email, episode_id, position_ms, duration_ms, completed,
          last_event_id, occurred_at, updated_at)
@@ -130,19 +130,20 @@ export async function PUT(request: Request) {
         occurred_at = excluded.occurred_at,
         updated_at = excluded.updated_at
       WHERE excluded.occurred_at > playback_progress.occurred_at
-    `)
-    .bind(
-      `progress_${crypto.randomUUID()}`,
-      auth.principal.userEmail,
-      episodeId,
-      positionMs,
-      durationMs,
-      payload.completed ? 1 : 0,
-      eventId,
-      normalizedOccurredAt,
-      now,
-    )
-    .run();
+    `,
+      )
+      .bind(
+        `progress_${crypto.randomUUID()}`,
+        auth.principal.userEmail,
+        episodeId,
+        positionMs,
+        durationMs,
+        payload.completed ? 1 : 0,
+        eventId,
+        normalizedOccurredAt,
+        now,
+      )
+      .run();
   } catch (reason) {
     await db
       .prepare("DELETE FROM playback_progress_events WHERE id = ? AND user_email = ?")

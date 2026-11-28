@@ -16,16 +16,9 @@
     "videoIngestion": "none"
   },
   "permanentExclusions": {
-    "folderSegments": [
-      "01. Strategy"
-    ],
-    "fileIds": [
-      "1lL8t21SdfkrcWqjxiF4b_uCkjvWYOnPg",
-      "1P1t548M8ASIHRFt36XA9TXbQ4MLfES-z"
-    ],
-    "normalizedBaseTitles": [
-      "Letter of Demand Edco Services (Pty) Ltd .pdf"
-    ],
+    "folderSegments": ["01. Strategy"],
+    "fileIds": ["1lL8t21SdfkrcWqjxiF4b_uCkjvWYOnPg", "1P1t548M8ASIHRFt36XA9TXbQ4MLfES-z"],
+    "normalizedBaseTitles": ["Letter of Demand Edco Services (Pty) Ltd .pdf"],
     "duplicateTitleRule": "Exclude the normalized base title and its Jonathan’s MacBook Pro duplicate."
   },
   "assets": [

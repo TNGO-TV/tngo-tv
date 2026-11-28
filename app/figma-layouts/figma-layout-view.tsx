@@ -6,17 +6,74 @@ import "./figma-layout.css";
 
 /** Approved Figma frame data (scripts/figma-layouts.mjs). Each element keeps its Figma node
  * id, position and size; pages bind real records, links and controls onto named nodes. */
-export type Paint = { type: string; color?: { r: number; g: number; b: number }; opacity?: number; gradientStops?: Array<{ position: number; color: { r: number; g: number; b: number; a: number } }> };
+export type Paint = {
+  type: string;
+  color?: { r: number; g: number; b: number };
+  opacity?: number;
+  gradientStops?: Array<{
+    position: number;
+    color: { r: number; g: number; b: number; a: number };
+  }>;
+};
 type Measure = { unit: string; value?: number };
-type Effect = { type: string; color?: { r: number; g: number; b: number; a: number }; offset?: { x: number; y: number }; radius?: number; spread?: number };
-export type FrameStyle = { type: string; fills: Paint[]; strokes: Paint[]; strokeWeight?: number; strokeAlign?: string; strokeTopWeight?: number; strokeBottomWeight?: number; strokeLeftWeight?: number; strokeRightWeight?: number;
-  cornerRadius?: number; topLeftRadius?: number; topRightRadius?: number; bottomLeftRadius?: number; bottomRightRadius?: number; opacity?: number; clipsContent?: boolean; effects?: Effect[];
-  fontSize?: number; fontWeight?: number; lineHeight?: Measure; letterSpacing?: Measure; textAlignHorizontal?: string; textAlignVertical?: string; textDecoration?: string; textTruncation?: string; textAutoResize?: string };
+type Effect = {
+  type: string;
+  color?: { r: number; g: number; b: number; a: number };
+  offset?: { x: number; y: number };
+  radius?: number;
+  spread?: number;
+};
+export type FrameStyle = {
+  type: string;
+  fills: Paint[];
+  strokes: Paint[];
+  strokeWeight?: number;
+  strokeAlign?: string;
+  strokeTopWeight?: number;
+  strokeBottomWeight?: number;
+  strokeLeftWeight?: number;
+  strokeRightWeight?: number;
+  cornerRadius?: number;
+  topLeftRadius?: number;
+  topRightRadius?: number;
+  bottomLeftRadius?: number;
+  bottomRightRadius?: number;
+  opacity?: number;
+  clipsContent?: boolean;
+  effects?: Effect[];
+  fontSize?: number;
+  fontWeight?: number;
+  lineHeight?: Measure;
+  letterSpacing?: Measure;
+  textAlignHorizontal?: string;
+  textAlignVertical?: string;
+  textDecoration?: string;
+  textTruncation?: string;
+  textAutoResize?: string;
+};
 type Segment = { start: number; end: number; fontSize: number; fontWeight: number; fills: Paint[] };
-export type LayoutNode = { id: string; parent: string | null; visible: boolean; box: number[] | null; style: number; text: string | null; name: string; textCase?: string; segments?: Segment[]; component?: string; vector?: [string, number, number, number, number] };
+export type LayoutNode = {
+  id: string;
+  parent: string | null;
+  visible: boolean;
+  box: number[] | null;
+  style: number;
+  text: string | null;
+  name: string;
+  textCase?: string;
+  segments?: Segment[];
+  component?: string;
+  vector?: [string, number, number, number, number];
+};
 export type FrameLayout = { id: string; styles: FrameStyle[]; nodes: LayoutNode[] };
 export type Device = "phone" | "desktop" | "tv";
-export type RouteLayouts = { route: string; mode: string | null; phone: FrameLayout; desktop: FrameLayout; tv: FrameLayout };
+export type RouteLayouts = {
+  route: string;
+  mode: string | null;
+  phone: FrameLayout;
+  desktop: FrameLayout;
+  tv: FrameLayout;
+};
 
 /** Serializable bindings computed by the page on the server. */
 export type NodeBinding = {
@@ -24,9 +81,29 @@ export type NodeBinding = {
   href?: string;
   /** `behind`: the image fills the node under its own layers (a banner holding the channel
    * name); only the frame's size label is hidden. Otherwise the image replaces the node's layers. */
-  image?: { src: string; srcSet?: string; sizes?: string; alt: string; fit?: "cover" | "contain"; padding?: number; behind?: boolean; eager?: boolean; priority?: boolean };
+  image?: {
+    src: string;
+    srcSet?: string;
+    sizes?: string;
+    alt: string;
+    fit?: "cover" | "contain";
+    padding?: number;
+    behind?: boolean;
+    eager?: boolean;
+    priority?: boolean;
+  };
   /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
-  input?: { name: string; type?: string; label: string; action?: string; value?: string; autoComplete?: string; form?: string; required?: boolean; multiline?: boolean };
+  input?: {
+    name: string;
+    type?: string;
+    label: string;
+    action?: string;
+    value?: string;
+    autoComplete?: string;
+    form?: string;
+    required?: boolean;
+    multiline?: boolean;
+  };
   /** A submit button for a page-level form (by id). */
   submit?: string;
   links?: Array<{ text: string; href?: string }>;
@@ -44,7 +121,13 @@ export type NodeBinding = {
   snap?: boolean;
   /** Carousel arrows: scroll the bound scroller by one slide, wrapping at either end. */
   scroll?: { target: string; direction: -1 | 1 };
-  select?: { name: string; label: string; value?: string; options: Array<{ value: string; label: string }>; keep?: Record<string, string> };
+  select?: {
+    name: string;
+    label: string;
+    value?: string;
+    options: Array<{ value: string; label: string }>;
+    keep?: Record<string, string>;
+  };
   heading?: "h1" | "h2" | "h3";
   label?: string;
   /** A list drawn over the node's box: each item is a copy of a template node from this frame,
@@ -56,7 +139,12 @@ export type NodeBinding = {
    * rows (e.g. two list items per row). With `grow`, a longer list extends the page instead of
    * scrolling inside the frame's box: the frame, the list's ancestors and every layer below it
    * move down by the extra height (the approved geometry is kept whenever the records fit). */
-  listLayout?: { direction?: "column" | "row" | "wrap"; columnGap?: number; grow?: boolean; fit?: boolean };
+  listLayout?: {
+    direction?: "column" | "row" | "wrap";
+    columnGap?: number;
+    grow?: boolean;
+    fit?: boolean;
+  };
   /** Text or an element longer than its frame box (an article body, a form) extends the page:
    * the box, its ancestors and the frame grow, and the layers below move down. */
   grow?: boolean;
@@ -80,29 +168,59 @@ export type NodeBinding = {
 export type DeviceBindings = Partial<Record<Device, Record<string, NodeBinding>>>;
 
 const routes: Record<string, string> = {
-  Home: "/", Watch: "/watch", Brands: "/brands", Creators: "/creators", Academy: "/academy", News: "/news", Account: "/account", "Your account": "/account",
-  "Sign in": "/sign-in", "Join TNGO": "/sign-up", "TNGO TV": "/", Legal: "/legal", Terms: "/legal/terms", Privacy: "/legal/privacy", Contact: "/advertise",
-  "Partner with TNGO": "/advertise", "Teach on TNGO": "/academy/teach", "Become a creator": "/creators/sign-up", Search: "/search", Calendar: "/calendar",
+  Home: "/",
+  Watch: "/watch",
+  Brands: "/brands",
+  Creators: "/creators",
+  Academy: "/academy",
+  News: "/news",
+  Account: "/account",
+  "Your account": "/account",
+  "Sign in": "/sign-in",
+  "Join TNGO": "/sign-up",
+  "TNGO TV": "/",
+  Legal: "/legal",
+  Terms: "/legal/terms",
+  Privacy: "/legal/privacy",
+  Contact: "/advertise",
+  "Partner with TNGO": "/advertise",
+  "Teach on TNGO": "/academy/teach",
+  "Become a creator": "/creators/sign-up",
+  Search: "/search",
+  Calendar: "/calendar",
 };
 
 const grid = (value: number) => Math.round(value * 64) / 64;
-function rgba(color: { r: number; g: number; b: number }, opacity = 1) { return `rgba(${Math.round(color.r * 255)},${Math.round(color.g * 255)},${Math.round(color.b * 255)},${opacity})`; }
+function rgba(color: { r: number; g: number; b: number }, opacity = 1) {
+  return `rgba(${Math.round(color.r * 255)},${Math.round(color.g * 255)},${Math.round(color.b * 255)},${opacity})`;
+}
 function paint(value?: Paint) {
   if (!value) return undefined;
   if (value.type === "SOLID" && value.color) return rgba(value.color, value.opacity ?? 1);
-  if (value.type.startsWith("GRADIENT") && value.gradientStops) return `linear-gradient(${value.gradientStops.map(stop => `${rgba(stop.color, stop.color.a)} ${stop.position * 100}%`).join(",")})`;
+  if (value.type.startsWith("GRADIENT") && value.gradientStops)
+    return `linear-gradient(${value.gradientStops.map((stop) => `${rgba(stop.color, stop.color.a)} ${stop.position * 100}%`).join(",")})`;
 }
 function textCase(value?: string): CSSProperties["textTransform"] {
-  return value === "UPPER" ? "uppercase" : value === "LOWER" ? "lowercase" : value === "TITLE" ? "capitalize" : undefined;
+  return value === "UPPER"
+    ? "uppercase"
+    : value === "LOWER"
+      ? "lowercase"
+      : value === "TITLE"
+        ? "capitalize"
+        : undefined;
 }
 function lineHeightPx(style: FrameStyle) {
   const size = style.fontSize ?? 16;
-  if (style.lineHeight?.unit === "PERCENT") return size * style.lineHeight.value! / 100;
+  if (style.lineHeight?.unit === "PERCENT") return (size * style.lineHeight.value!) / 100;
   if (style.lineHeight?.unit === "PIXELS") return style.lineHeight.value!;
   return size * 1.26;
 }
 
-function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: FrameStyle): CSSProperties {
+function nodeStyle(
+  node: LayoutNode,
+  parent: LayoutNode | undefined,
+  style: FrameStyle,
+): CSSProperties {
   const [x, y, w, h] = node.box!.map(grid);
   const text = style.type === "TEXT";
   const fill = style.fills[0];
@@ -110,32 +228,70 @@ function nodeStyle(node: LayoutNode, parent: LayoutNode | undefined, style: Fram
   const stroke = style.strokes[0];
   if (stroke && !text) {
     const color = paint(stroke);
-    const sides = [style.strokeTopWeight, style.strokeRightWeight, style.strokeBottomWeight, style.strokeLeftWeight];
-    if (sides.some(value => value !== undefined) && new Set(sides).size > 1) {
+    const sides = [
+      style.strokeTopWeight,
+      style.strokeRightWeight,
+      style.strokeBottomWeight,
+      style.strokeLeftWeight,
+    ];
+    if (sides.some((value) => value !== undefined) && new Set(sides).size > 1) {
       if (style.strokeTopWeight) shadows.push(`inset 0 ${style.strokeTopWeight}px 0 ${color}`);
-      if (style.strokeBottomWeight) shadows.push(`inset 0 -${style.strokeBottomWeight}px 0 ${color}`);
+      if (style.strokeBottomWeight)
+        shadows.push(`inset 0 -${style.strokeBottomWeight}px 0 ${color}`);
       if (style.strokeLeftWeight) shadows.push(`inset ${style.strokeLeftWeight}px 0 0 ${color}`);
       if (style.strokeRightWeight) shadows.push(`inset -${style.strokeRightWeight}px 0 0 ${color}`);
-    } else if (style.strokeWeight) shadows.push(style.strokeAlign === "OUTSIDE" ? `0 0 0 ${style.strokeWeight}px ${color}` : `inset 0 0 0 ${style.strokeWeight}px ${color}`);
+    } else if (style.strokeWeight)
+      shadows.push(
+        style.strokeAlign === "OUTSIDE"
+          ? `0 0 0 ${style.strokeWeight}px ${color}`
+          : `inset 0 0 0 ${style.strokeWeight}px ${color}`,
+      );
   }
-  for (const effect of style.effects ?? []) if (effect.type === "DROP_SHADOW" && effect.color)
-    shadows.push(`${effect.offset?.x ?? 0}px ${effect.offset?.y ?? 0}px ${effect.radius ?? 0}px ${effect.spread ?? 0}px ${rgba(effect.color, effect.color.a)}`);
+  for (const effect of style.effects ?? [])
+    if (effect.type === "DROP_SHADOW" && effect.color)
+      shadows.push(
+        `${effect.offset?.x ?? 0}px ${effect.offset?.y ?? 0}px ${effect.radius ?? 0}px ${effect.spread ?? 0}px ${rgba(effect.color, effect.color.a)}`,
+      );
   const radius = style.cornerRadius ?? undefined;
   const background = text ? undefined : paint(fill);
   return {
-    position: parent ? "absolute" : "relative", left: parent ? 0 : undefined, top: parent ? 0 : undefined,
-    transform: parent ? `translate(${x - grid(parent.box![0])}px, ${y - grid(parent.box![1])}px)` : undefined,
-    width: w, height: h, margin: 0, padding: 0, border: 0, boxSizing: "border-box",
-    background, color: text ? paint(fill) : undefined,
-    borderRadius: radius ?? (style.topLeftRadius !== undefined ? `${style.topLeftRadius}px ${style.topRightRadius}px ${style.bottomRightRadius}px ${style.bottomLeftRadius}px` : undefined),
+    position: parent ? "absolute" : "relative",
+    left: parent ? 0 : undefined,
+    top: parent ? 0 : undefined,
+    transform: parent
+      ? `translate(${x - grid(parent.box![0])}px, ${y - grid(parent.box![1])}px)`
+      : undefined,
+    width: w,
+    height: h,
+    margin: 0,
+    padding: 0,
+    border: 0,
+    boxSizing: "border-box",
+    background,
+    color: text ? paint(fill) : undefined,
+    borderRadius:
+      radius ??
+      (style.topLeftRadius !== undefined
+        ? `${style.topLeftRadius}px ${style.topRightRadius}px ${style.bottomRightRadius}px ${style.bottomLeftRadius}px`
+        : undefined),
     opacity: style.opacity === 1 ? undefined : style.opacity,
     overflow: style.clipsContent ? "hidden" : undefined,
     boxShadow: shadows.length ? shadows.join(",") : undefined,
-    fontFamily: text ? '"Plus Jakarta Sans", sans-serif' : undefined, fontWeight: style.fontWeight, fontSize: style.fontSize,
+    fontFamily: text ? '"Plus Jakarta Sans", sans-serif' : undefined,
+    fontWeight: style.fontWeight,
+    fontSize: style.fontSize,
     lineHeight: text ? `${lineHeightPx(style)}px` : undefined,
     textTransform: textCase(node.textCase),
-    letterSpacing: style.letterSpacing?.unit === "PIXELS" ? style.letterSpacing.value : style.letterSpacing?.unit === "PERCENT" && style.fontSize ? style.fontSize * style.letterSpacing.value! / 100 : undefined,
-    textAlign: style.textAlignHorizontal === "JUSTIFIED" ? "justify" : style.textAlignHorizontal?.toLowerCase() as CSSProperties["textAlign"],
+    letterSpacing:
+      style.letterSpacing?.unit === "PIXELS"
+        ? style.letterSpacing.value
+        : style.letterSpacing?.unit === "PERCENT" && style.fontSize
+          ? (style.fontSize * style.letterSpacing.value!) / 100
+          : undefined,
+    textAlign:
+      style.textAlignHorizontal === "JUSTIFIED"
+        ? "justify"
+        : (style.textAlignHorizontal?.toLowerCase() as CSSProperties["textAlign"]),
     textDecoration: style.textDecoration === "UNDERLINE" ? "underline" : undefined,
   };
 }
@@ -152,7 +308,7 @@ function FrameSection({ draw }: { draw: () => ReactNode }) {
     if (dialog) {
       let pending = pendingEntry.get(dialog);
       if (!pending) {
-        pending = new Promise<void>(resolve => {
+        pending = new Promise<void>((resolve) => {
           const observer = new MutationObserver(() => {
             if (dialog.open && dialog.isConnected) return;
             observer.disconnect();
@@ -169,14 +325,35 @@ function FrameSection({ draw }: { draw: () => ReactNode }) {
   return draw();
 }
 
-const FrameView = React.memo(function FrameView({ layout, selected, bindings, brandFrame }: { layout: FrameLayout; selected: Device; bindings: Record<string, NodeBinding>; brandFrame: boolean }) {
-  const byId = new Map(layout.nodes.map(node => [node.id, node]));
+const FrameView = React.memo(function FrameView({
+  layout,
+  selected,
+  bindings,
+  brandFrame,
+}: {
+  layout: FrameLayout;
+  selected: Device;
+  bindings: Record<string, NodeBinding>;
+  brandFrame: boolean;
+}) {
+  const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
-  for (const node of layout.nodes) if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
-  const firstHeading = layout.nodes.filter(node => node.text !== null && node.visible).sort((a, b) => (layout.styles[b.style]?.fontSize ?? 0) - (layout.styles[a.style]?.fontSize ?? 0))[0]?.id;
+  for (const node of layout.nodes)
+    if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
+  const firstHeading = layout.nodes
+    .filter((node) => node.text !== null && node.visible)
+    .sort(
+      (a, b) => (layout.styles[b.style]?.fontSize ?? 0) - (layout.styles[a.style]?.fontSize ?? 0),
+    )[0]?.id;
   // The frame's own size label and chip name the slot (lib/domain/media-placeholders.ts kinds).
   const placeholderKind = (node: LayoutNode) => {
-    const texts = (children.get(node.id) ?? []).flatMap(child => [child.text, ...(children.get(child.id) ?? []).map(grand => grand.text)]).filter(Boolean).join(" ");
+    const texts = (children.get(node.id) ?? [])
+      .flatMap((child) => [
+        child.text,
+        ...(children.get(child.id) ?? []).map((grand) => grand.text),
+      ])
+      .filter(Boolean)
+      .join(" ");
     if (/Banner/i.test(texts)) return "banner";
     if (/Logo|Mark/i.test(texts)) return "logo";
     if (/App screen/i.test(texts)) return "app-screen";
@@ -185,32 +362,74 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
     if (/VIDEO|Film/.test(texts)) return "film";
     return "image";
   };
-  const label = (node: LayoutNode): string | undefined => node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
-  function render(node: LayoutNode, insideLink: boolean, concealed = false, copy?: Record<string, NodeBinding>, copyRoot: false | "offset" | "flow" = false, copyTop = 0): ReactNode {
+  const label = (node: LayoutNode): string | undefined =>
+    node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
+  function render(
+    node: LayoutNode,
+    insideLink: boolean,
+    concealed = false,
+    copy?: Record<string, NodeBinding>,
+    copyRoot: false | "offset" | "flow" = false,
+    copyTop = 0,
+  ): ReactNode {
     if (!node.visible || !node.box) return null;
     const style = layout.styles[node.style];
     const parent = node.parent && !copyRoot ? byId.get(node.parent) : undefined;
     const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
-    if (copyRoot) Object.assign(css, { flex: "none", marginTop: copyTop || undefined, marginLeft: copyRoot === "offset" ? grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) : 0 });
+    if (copyRoot)
+      Object.assign(css, {
+        flex: "none",
+        marginTop: copyTop || undefined,
+        marginLeft:
+          copyRoot === "offset" ? grid(node.box[0]) - grid(byId.get(node.parent!)!.box![0]) : 0,
+      });
     // Placeholder chips under published media keep their frame geometry but are not shown.
     if (concealed) css.visibility = "hidden";
     // Longer channel names can use the empty banner space without resizing the approved frame nodes.
     if (binding.widen) css.overflow = "visible";
     // A vector's own paint is drawn by its exported SVG.
-    if (node.vector || ["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "STAR", "LINE", "POLYGON"].includes(style.type)) { css.background = undefined; css.boxShadow = undefined; }
+    if (
+      node.vector ||
+      ["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "STAR", "LINE", "POLYGON"].includes(style.type)
+    ) {
+      css.background = undefined;
+      css.boxShadow = undefined;
+    }
     const isText = style.type === "TEXT";
-    const directText = (children.get(node.id) ?? []).find(child => child.text !== null)?.text ?? undefined;
-    const automatic = node.name === "TNGO wordmark" ? "/" : node.name === "Icon/Search" ? "/search"
-      : ["Button", "Tab", "Bottom bar item"].includes(node.name) && directText ? routes[directText] : undefined;
-    const href = insideLink ? undefined : binding.href ?? automatic;
+    const directText =
+      (children.get(node.id) ?? []).find((child) => child.text !== null)?.text ?? undefined;
+    const automatic =
+      node.name === "TNGO wordmark"
+        ? "/"
+        : node.name === "Icon/Search"
+          ? "/search"
+          : ["Button", "Tab", "Bottom bar item"].includes(node.name) && directText
+            ? routes[directText]
+            : undefined;
+    const href = insideLink ? undefined : (binding.href ?? automatic);
     // Frame rows named "… swipe" scroll sideways through their tiles.
-    if (/swipe/i.test(node.name) && style.clipsContent) Object.assign(css, { overflowX: "auto", overflowY: "hidden", scrollbarWidth: "none" });
-    if (binding.scroller) Object.assign(css, { overflowX: "auto", overflowY: "hidden", scrollSnapType: "x mandatory", scrollbarWidth: "none", overscrollBehaviorX: "contain" });
+    if (/swipe/i.test(node.name) && style.clipsContent)
+      Object.assign(css, { overflowX: "auto", overflowY: "hidden", scrollbarWidth: "none" });
+    if (binding.scroller)
+      Object.assign(css, {
+        overflowX: "auto",
+        overflowY: "hidden",
+        scrollSnapType: "x mandatory",
+        scrollbarWidth: "none",
+        overscrollBehaviorX: "contain",
+      });
     if (binding.snap) css.scrollSnapAlign = "start";
     const baseName = node.name.split(" · ")[0];
-    const isMedia = !binding.covered && (Boolean(binding.placeholder) || (!isText && (["Media", "Media slot", "Placeholder"].includes(baseName) || (children.get(node.id) ?? []).some(child => child.name === "Slot type" || child.name === "Size label"))));
+    const isMedia =
+      !binding.covered &&
+      (Boolean(binding.placeholder) ||
+        (!isText &&
+          (["Media", "Media slot", "Placeholder"].includes(baseName) ||
+            (children.get(node.id) ?? []).some(
+              (child) => child.name === "Slot type" || child.name === "Size label",
+            ))));
     let content: ReactNode;
     if (isText) {
       const value = binding.text ?? node.text ?? "";
@@ -218,170 +437,632 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
       const singleLine = node.box[3] < lineHeight * 1.5;
       // A hugging text layer keeps its frame box; a longer record grows away from the side it is
       // anchored to (the nearer edge of its parent) instead of being cut off.
-      const hugging = binding.text !== undefined && style.textAutoResize === "WIDTH_AND_HEIGHT" && style.textTruncation !== "ENDING" && node.box[3] < lineHeightPx(style) * 1.5;
-      const anchoredRight = hugging && !binding.widen && parent?.box && node.box[0] + node.box[2] / 2 > parent.box[0] + parent.box[2] / 2 && style.textAlignHorizontal !== "CENTER";
+      const hugging =
+        binding.text !== undefined &&
+        style.textAutoResize === "WIDTH_AND_HEIGHT" &&
+        style.textTruncation !== "ENDING" &&
+        node.box[3] < lineHeightPx(style) * 1.5;
+      const anchoredRight =
+        hugging &&
+        !binding.widen &&
+        parent?.box &&
+        node.box[0] + node.box[2] / 2 > parent.box[0] + parent.box[2] / 2 &&
+        style.textAlignHorizontal !== "CENTER";
       // It may grow only up to the next layer beside it on that side (or its parent's edge).
       const room = (() => {
         if (!hugging || !parent?.box) return undefined;
         if (binding.widen) return binding.widen;
         const [x, y, w, h] = node.box;
-        const beside = (children.get(parent.id) ?? []).filter(other => other.id !== node.id && other.visible && other.box && other.box[1] < y + h && other.box[1] + other.box[3] > y);
-        if (anchoredRight) return x + w - Math.max(parent.box[0], ...beside.filter(other => other.box![0] + other.box![2] <= x).map(other => other.box![0] + other.box![2] + 8));
-        return Math.min(parent.box[0] + parent.box[2], ...beside.filter(other => other.box![0] >= x + w).map(other => other.box![0] - 8)) - x;
+        const beside = (children.get(parent.id) ?? []).filter(
+          (other) =>
+            other.id !== node.id &&
+            other.visible &&
+            other.box &&
+            other.box[1] < y + h &&
+            other.box[1] + other.box[3] > y,
+        );
+        if (anchoredRight)
+          return (
+            x +
+            w -
+            Math.max(
+              parent.box[0],
+              ...beside
+                .filter((other) => other.box![0] + other.box![2] <= x)
+                .map((other) => other.box![0] + other.box![2] + 8),
+            )
+          );
+        return (
+          Math.min(
+            parent.box[0] + parent.box[2],
+            ...beside.filter((other) => other.box![0] >= x + w).map((other) => other.box![0] - 8),
+          ) - x
+        );
       })();
-      if (!binding.widen && !hugging && (binding.text !== undefined || style.textTruncation === "ENDING")) { css.overflow = "hidden"; css.textOverflow = "ellipsis"; }
+      if (
+        !binding.widen &&
+        !hugging &&
+        (binding.text !== undefined || style.textTruncation === "ENDING")
+      ) {
+        css.overflow = "hidden";
+        css.textOverflow = "ellipsis";
+      }
       css.whiteSpace = singleLine ? "pre" : "pre-wrap";
       // A record longer than its line ends in "…" rather than being cut through a letter.
-      const ellipsis: CSSProperties = { overflowX: "clip", overflowY: "visible", textOverflow: "ellipsis" };
+      const ellipsis: CSSProperties = {
+        overflowX: "clip",
+        overflowY: "visible",
+        textOverflow: "ellipsis",
+      };
       const fontSize = style.fontSize ?? 16;
-      const baseline = Math.round(lineHeight / 2 + fontSize * (1.038 - 0.222) / 2);
-      const parts: ReactNode = binding.links ? binding.links.map((part, index) => <React.Fragment key={index}>{part.href && !insideLink ? <Link prefetch={false} href={part.href}>{part.text}</Link> : part.text}</React.Fragment>)
-        : node.segments && binding.text === undefined ? node.segments.map(segment => <span key={segment.start} style={{ fontSize: segment.fontSize, fontWeight: segment.fontWeight, color: paint(segment.fills[0]) }}>{value.slice(segment.start, segment.end)}</span>)
-        : value;
-      content = binding.element ? <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>{binding.element}</div>
-        : binding.grow ? <span className="figmaGrowContent" data-grow-content="true">{parts}</span>
-        : singleLine && !binding.links ? <span className="figmaExactText" style={hugging ? { top: baseline, width: "auto", maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined, clipPath: "inset(-200px 0 -200px 0)", ...ellipsis, left: anchoredRight ? "auto" : 0, right: anchoredRight ? 0 : "auto" } : { top: baseline, width: binding.widen, ...(binding.text !== undefined || style.textTruncation === "ENDING" ? ellipsis : {}) }}>{parts}</span> : parts;
-    } else {
-      content = <>
-        {node.vector && <img className="figmaExactVector" src={`/figma-assets/${node.vector[0]}.svg`} srcSet={`/figma-assets/${node.vector[0]}.svg 1x`}
-          fetchPriority="low" width={Math.ceil(node.vector[3])} height={Math.ceil(node.vector[4])} loading="lazy" decoding="async" alt=""
-          style={{ left: node.vector[1], top: node.vector[2], width: node.vector[3], height: node.vector[4] }} />}
-        {node.name === "TNGO wordmark" && <img className="figmaExactAsset" src={`/homepage/${selected}-imgTngoWordmark.png`}
-          srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`} width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])} loading="lazy" alt="TNGO" />}
-        {binding.image && <img className="figmaBoundImage" src={binding.image.src} alt={binding.image.alt}
-          srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`} sizes={binding.image.sizes ?? (binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined)}
-          width={Math.ceil(node.box[2])} height={Math.ceil(node.box[3])}
-          loading={binding.image.priority || binding.image.eager ? "eager" : "lazy"} fetchPriority={binding.image.priority ? "high" : undefined}
-          decoding={binding.image.priority ? "sync" : "async"} style={{ objectFit: binding.image.fit, padding: binding.image.padding, boxSizing: "border-box" }} />}
-        {(children.get(node.id) ?? []).map(child => {
-          const draw = () => render(child, insideLink || Boolean(href), concealed || (Boolean(binding.image) && (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) || Boolean(binding.element) || Boolean(binding.list) || Boolean(binding.covered) || Boolean(binding.meter) || binding.switch !== undefined, copy);
-          // These independently sized sections are inert behind the native gate.
-          // Keep their server markup while React hydrates the hero, header and controls.
-          if (brandFrame && (child.name === "Channel content" || child.name === "Brands list" || child.name.startsWith("Curved carousel"))) {
-            return <React.Suspense key={child.id} fallback={null}><FrameSection draw={draw} /></React.Suspense>;
-          }
-          return draw();
-        })}
-        {binding.meter ? (() => {
-          const fill = (children.get(node.id) ?? []).find(child => child.visible && child.box);
-          const value = Math.max(0, Math.min(100, binding.meter.value));
-          return <div className="figmaBoundMeter" role="progressbar" aria-label={binding.meter.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}
-            style={{ width: `${value}%`, background: fill ? paint(layout.styles[fill.style]?.fills[0]) : undefined, borderRadius: fill ? layout.styles[fill.style]?.cornerRadius : undefined }} />;
-        })() : null}
-        {binding.element ? <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>{binding.element}</div> : null}
-        {binding.list ? (() => {
-          const rows = (children.get(node.id) ?? []).filter(child => child.visible && child.box);
-          const direction = binding.listLayout?.direction ?? "column";
-          const top = rows[0] ? grid(rows[0].box![1]) - grid(node.box![1]) : 0;
-          const left = direction === "column" ? 0 : Math.min(...rows.map(row => grid(row.box![0]) - grid(node.box![0])));
-          const gap = direction === "row"
-            ? (rows[1] ? Math.max(0, grid(rows[1].box![0]) - grid(rows[0].box![0]) - grid(rows[0].box![2])) : 0)
-            : (rows[1] ? Math.max(0, grid(rows[1].box![1]) - grid(rows[0].box![1]) - grid(rows[0].box![3])) : 0);
-          const style: CSSProperties = direction === "row"
-            ? { flexDirection: "row", overflowX: "auto", overflowY: "hidden", paddingLeft: left, paddingTop: top, gap, scrollbarWidth: "none" }
-            : direction === "wrap" ? { flexDirection: "row", flexWrap: "wrap", alignContent: "flex-start", paddingLeft: left, paddingTop: top, rowGap: gap, columnGap: binding.listLayout?.columnGap ?? gap }
-            : { paddingTop: top, gap: binding.listLayout?.fit && binding.list.length > 1
-              // Fit a column of records into the frame's own box by sharing out the space between them.
-              ? Math.max(4, Math.min(gap, (grid(node.box![3]) - top * 2 - binding.list.reduce((sum, item) => sum + grid(byId.get(item.template)?.box?.[3] ?? 0), 0)) / (binding.list.length - 1)))
-              : gap };
-          // Vertical spacing follows the frame: each record sits where its layer sits below the
-          // previous one; repeated records keep the spacing between the frame's repeated layers.
-          const outer = (template: LayoutNode) => { let current = template; while (current.parent && current.parent !== node.id) current = byId.get(current.parent)!; return current; };
-          const below = (a: LayoutNode, b: LayoutNode) => grid(b.box![1]) - grid(a.box![1]) - grid(a.box![3]);
-          const repeat = (template: LayoutNode) => {
-            const row = outer(template), siblings = rows.filter(other => other.name === row.name), at = siblings.indexOf(row);
-            return siblings[at + 1] ? below(row, siblings[at + 1]) : siblings[at - 1] ? below(siblings[at - 1], row) : gap;
-          };
-          const spaced = direction !== "row" && !binding.listLayout?.fit;
-          if (spaced) { style.gap = undefined; style.rowGap = 0; }
-          return <div className="figmaBoundList" data-grow={binding.listLayout?.grow ? "true" : undefined} style={style}>
-            {(() => {
-              let runStart = 0, rowMargin = 0;
-              return binding.list!.map((item, index) => {
-                const template = byId.get(item.template);
-                if (!template) return null;
-                const previous = index ? byId.get(binding.list![index - 1].template) : undefined;
-                if (previous !== template) runStart = index;
-                // Records laid out in rows (e.g. two list items per row) start a new row every `columns`.
-                const row = outer(template), columns = direction === "wrap" && row !== template ? Math.max(1, (children.get(row.id) ?? []).filter(other => other.visible && other.name === template.name).length) : 1;
-                const position = index - runStart;
-                if (position % columns === 0) {
-                  // After a run of records, a layer keeps the frame's own gap above it (from the layer before it in the frame).
-                  const before = rows.filter(other => other !== row && grid(other.box![1]) + grid(other.box![3]) <= grid(row.box![1]) + 0.5).sort((a, b) => grid(b.box![1]) + grid(b.box![3]) - grid(a.box![1]) - grid(a.box![3]))[0];
-                  rowMargin = !spaced || !previous ? 0 : position ? repeat(template) : Math.max(0, below(before && before !== row ? before : outer(previous), row));
+      const baseline = Math.round(lineHeight / 2 + (fontSize * (1.038 - 0.222)) / 2);
+      const parts: ReactNode = binding.links
+        ? binding.links.map((part, index) => (
+            <React.Fragment key={index}>
+              {part.href && !insideLink ? (
+                <Link prefetch={false} href={part.href}>
+                  {part.text}
+                </Link>
+              ) : (
+                part.text
+              )}
+            </React.Fragment>
+          ))
+        : node.segments && binding.text === undefined
+          ? node.segments.map((segment) => (
+              <span
+                key={segment.start}
+                style={{
+                  fontSize: segment.fontSize,
+                  fontWeight: segment.fontWeight,
+                  color: paint(segment.fills[0]),
+                }}
+              >
+                {value.slice(segment.start, segment.end)}
+              </span>
+            ))
+          : value;
+      content = binding.element ? (
+        <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>
+          {binding.element}
+        </div>
+      ) : binding.grow ? (
+        <span className="figmaGrowContent" data-grow-content="true">
+          {parts}
+        </span>
+      ) : singleLine && !binding.links ? (
+        <span
+          className="figmaExactText"
+          style={
+            hugging
+              ? {
+                  top: baseline,
+                  width: "auto",
+                  maxWidth: room !== undefined ? Math.max(room, node.box[2]) : undefined,
+                  clipPath: "inset(-200px 0 -200px 0)",
+                  ...ellipsis,
+                  left: anchoredRight ? "auto" : 0,
+                  right: anchoredRight ? 0 : "auto",
                 }
-                return <React.Fragment key={item.key}>{render(template, insideLink, false, item.bindings ?? {}, direction === "column" ? "offset" : "flow", rowMargin)}</React.Fragment>;
-              });
-            })()}
-          </div>;
-        })() : null}
-        {binding.select && <form className="figmaBoundForm" method="get">
-          {Object.entries(binding.select.keep ?? {}).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-          <select className="figmaBoundSelect" name={binding.select.name} aria-label={binding.select.label} defaultValue={binding.select.value ?? ""} onChange={event => event.currentTarget.form?.requestSubmit()}>
-            {binding.select.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </form>}
-        {binding.input && (binding.input.form
-          ? binding.input.multiline
-            ? <textarea className="figmaBoundInput" form={binding.input.form} name={binding.input.name} aria-label={binding.input.label} placeholder=" " defaultValue={binding.input.value} required={binding.input.required} />
-            : <input className="figmaBoundInput" form={binding.input.form} name={binding.input.name} type={binding.input.type ?? "text"} aria-label={binding.input.label} defaultValue={binding.input.value} autoComplete={binding.input.autoComplete} placeholder=" " required={binding.input.required} />
-          : <form className="figmaBoundForm" action={binding.input.action} method="get" role="search">
-            <input className="figmaBoundInput" name={binding.input.name} type={binding.input.type ?? "text"} aria-label={binding.input.label} defaultValue={binding.input.value} autoComplete={binding.input.autoComplete} />
-          </form>)}
-      </>;
+              : {
+                  top: baseline,
+                  width: binding.widen,
+                  ...(binding.text !== undefined || style.textTruncation === "ENDING"
+                    ? ellipsis
+                    : {}),
+                }
+          }
+        >
+          {parts}
+        </span>
+      ) : (
+        parts
+      );
+    } else {
+      content = (
+        <>
+          {node.vector && (
+            <img
+              className="figmaExactVector"
+              src={`/figma-assets/${node.vector[0]}.svg`}
+              srcSet={`/figma-assets/${node.vector[0]}.svg 1x`}
+              fetchPriority="low"
+              width={Math.ceil(node.vector[3])}
+              height={Math.ceil(node.vector[4])}
+              loading="lazy"
+              decoding="async"
+              alt=""
+              style={{
+                left: node.vector[1],
+                top: node.vector[2],
+                width: node.vector[3],
+                height: node.vector[4],
+              }}
+            />
+          )}
+          {node.name === "TNGO wordmark" && (
+            <img
+              className="figmaExactAsset"
+              src={`/homepage/${selected}-imgTngoWordmark.png`}
+              srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`}
+              width={Math.ceil(node.box[2])}
+              height={Math.ceil(node.box[3])}
+              loading="lazy"
+              alt="TNGO"
+            />
+          )}
+          {binding.image && (
+            <img
+              className="figmaBoundImage"
+              src={binding.image.src}
+              alt={binding.image.alt}
+              srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`}
+              sizes={
+                binding.image.sizes ??
+                (binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined)
+              }
+              width={Math.ceil(node.box[2])}
+              height={Math.ceil(node.box[3])}
+              loading={binding.image.priority || binding.image.eager ? "eager" : "lazy"}
+              fetchPriority={binding.image.priority ? "high" : undefined}
+              decoding={binding.image.priority ? "sync" : "async"}
+              style={{
+                objectFit: binding.image.fit,
+                padding: binding.image.padding,
+                boxSizing: "border-box",
+              }}
+            />
+          )}
+          {(children.get(node.id) ?? []).map((child) => {
+            const draw = () =>
+              render(
+                child,
+                insideLink || Boolean(href),
+                concealed ||
+                  (Boolean(binding.image) &&
+                    (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) ||
+                  Boolean(binding.element) ||
+                  Boolean(binding.list) ||
+                  Boolean(binding.covered) ||
+                  Boolean(binding.meter) ||
+                  binding.switch !== undefined,
+                copy,
+              );
+            // These independently sized sections are inert behind the native gate.
+            // Keep their server markup while React hydrates the hero, header and controls.
+            if (
+              brandFrame &&
+              (child.name === "Channel content" ||
+                child.name === "Brands list" ||
+                child.name.startsWith("Curved carousel"))
+            ) {
+              return (
+                <React.Suspense key={child.id} fallback={null}>
+                  <FrameSection draw={draw} />
+                </React.Suspense>
+              );
+            }
+            return draw();
+          })}
+          {binding.meter
+            ? (() => {
+                const fill = (children.get(node.id) ?? []).find(
+                  (child) => child.visible && child.box,
+                );
+                const value = Math.max(0, Math.min(100, binding.meter.value));
+                return (
+                  <div
+                    className="figmaBoundMeter"
+                    role="progressbar"
+                    aria-label={binding.meter.label}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(value)}
+                    style={{
+                      width: `${value}%`,
+                      background: fill ? paint(layout.styles[fill.style]?.fills[0]) : undefined,
+                      borderRadius: fill ? layout.styles[fill.style]?.cornerRadius : undefined,
+                    }}
+                  />
+                );
+              })()
+            : null}
+          {binding.element ? (
+            <div
+              className="figmaBoundElement"
+              data-grow-content={binding.grow ? "true" : undefined}
+            >
+              {binding.element}
+            </div>
+          ) : null}
+          {binding.list
+            ? (() => {
+                const rows = (children.get(node.id) ?? []).filter(
+                  (child) => child.visible && child.box,
+                );
+                const direction = binding.listLayout?.direction ?? "column";
+                const top = rows[0] ? grid(rows[0].box![1]) - grid(node.box![1]) : 0;
+                const left =
+                  direction === "column"
+                    ? 0
+                    : Math.min(...rows.map((row) => grid(row.box![0]) - grid(node.box![0])));
+                const gap =
+                  direction === "row"
+                    ? rows[1]
+                      ? Math.max(
+                          0,
+                          grid(rows[1].box![0]) - grid(rows[0].box![0]) - grid(rows[0].box![2]),
+                        )
+                      : 0
+                    : rows[1]
+                      ? Math.max(
+                          0,
+                          grid(rows[1].box![1]) - grid(rows[0].box![1]) - grid(rows[0].box![3]),
+                        )
+                      : 0;
+                const style: CSSProperties =
+                  direction === "row"
+                    ? {
+                        flexDirection: "row",
+                        overflowX: "auto",
+                        overflowY: "hidden",
+                        paddingLeft: left,
+                        paddingTop: top,
+                        gap,
+                        scrollbarWidth: "none",
+                      }
+                    : direction === "wrap"
+                      ? {
+                          flexDirection: "row",
+                          flexWrap: "wrap",
+                          alignContent: "flex-start",
+                          paddingLeft: left,
+                          paddingTop: top,
+                          rowGap: gap,
+                          columnGap: binding.listLayout?.columnGap ?? gap,
+                        }
+                      : {
+                          paddingTop: top,
+                          gap:
+                            binding.listLayout?.fit && binding.list.length > 1
+                              ? // Fit a column of records into the frame's own box by sharing out the space between them.
+                                Math.max(
+                                  4,
+                                  Math.min(
+                                    gap,
+                                    (grid(node.box![3]) -
+                                      top * 2 -
+                                      binding.list.reduce(
+                                        (sum, item) =>
+                                          sum + grid(byId.get(item.template)?.box?.[3] ?? 0),
+                                        0,
+                                      )) /
+                                      (binding.list.length - 1),
+                                  ),
+                                )
+                              : gap,
+                        };
+                // Vertical spacing follows the frame: each record sits where its layer sits below the
+                // previous one; repeated records keep the spacing between the frame's repeated layers.
+                const outer = (template: LayoutNode) => {
+                  let current = template;
+                  while (current.parent && current.parent !== node.id)
+                    current = byId.get(current.parent)!;
+                  return current;
+                };
+                const below = (a: LayoutNode, b: LayoutNode) =>
+                  grid(b.box![1]) - grid(a.box![1]) - grid(a.box![3]);
+                const repeat = (template: LayoutNode) => {
+                  const row = outer(template),
+                    siblings = rows.filter((other) => other.name === row.name),
+                    at = siblings.indexOf(row);
+                  return siblings[at + 1]
+                    ? below(row, siblings[at + 1])
+                    : siblings[at - 1]
+                      ? below(siblings[at - 1], row)
+                      : gap;
+                };
+                const spaced = direction !== "row" && !binding.listLayout?.fit;
+                if (spaced) {
+                  style.gap = undefined;
+                  style.rowGap = 0;
+                }
+                return (
+                  <div
+                    className="figmaBoundList"
+                    data-grow={binding.listLayout?.grow ? "true" : undefined}
+                    style={style}
+                  >
+                    {(() => {
+                      let runStart = 0,
+                        rowMargin = 0;
+                      return binding.list!.map((item, index) => {
+                        const template = byId.get(item.template);
+                        if (!template) return null;
+                        const previous = index
+                          ? byId.get(binding.list![index - 1].template)
+                          : undefined;
+                        if (previous !== template) runStart = index;
+                        // Records laid out in rows (e.g. two list items per row) start a new row every `columns`.
+                        const row = outer(template),
+                          columns =
+                            direction === "wrap" && row !== template
+                              ? Math.max(
+                                  1,
+                                  (children.get(row.id) ?? []).filter(
+                                    (other) => other.visible && other.name === template.name,
+                                  ).length,
+                                )
+                              : 1;
+                        const position = index - runStart;
+                        if (position % columns === 0) {
+                          // After a run of records, a layer keeps the frame's own gap above it (from the layer before it in the frame).
+                          const before = rows
+                            .filter(
+                              (other) =>
+                                other !== row &&
+                                grid(other.box![1]) + grid(other.box![3]) <=
+                                  grid(row.box![1]) + 0.5,
+                            )
+                            .sort(
+                              (a, b) =>
+                                grid(b.box![1]) +
+                                grid(b.box![3]) -
+                                grid(a.box![1]) -
+                                grid(a.box![3]),
+                            )[0];
+                          rowMargin =
+                            !spaced || !previous
+                              ? 0
+                              : position
+                                ? repeat(template)
+                                : Math.max(
+                                    0,
+                                    below(before && before !== row ? before : outer(previous), row),
+                                  );
+                        }
+                        return (
+                          <React.Fragment key={item.key}>
+                            {render(
+                              template,
+                              insideLink,
+                              false,
+                              item.bindings ?? {},
+                              direction === "column" ? "offset" : "flow",
+                              rowMargin,
+                            )}
+                          </React.Fragment>
+                        );
+                      });
+                    })()}
+                  </div>
+                );
+              })()
+            : null}
+          {binding.select && (
+            <form className="figmaBoundForm" method="get">
+              {Object.entries(binding.select.keep ?? {}).map(([name, value]) => (
+                <input key={name} type="hidden" name={name} value={value} />
+              ))}
+              <select
+                className="figmaBoundSelect"
+                name={binding.select.name}
+                aria-label={binding.select.label}
+                defaultValue={binding.select.value ?? ""}
+                onChange={(event) => event.currentTarget.form?.requestSubmit()}
+              >
+                {binding.select.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </form>
+          )}
+          {binding.input &&
+            (binding.input.form ? (
+              binding.input.multiline ? (
+                <textarea
+                  className="figmaBoundInput"
+                  form={binding.input.form}
+                  name={binding.input.name}
+                  aria-label={binding.input.label}
+                  placeholder=" "
+                  defaultValue={binding.input.value}
+                  required={binding.input.required}
+                />
+              ) : (
+                <input
+                  className="figmaBoundInput"
+                  form={binding.input.form}
+                  name={binding.input.name}
+                  type={binding.input.type ?? "text"}
+                  aria-label={binding.input.label}
+                  defaultValue={binding.input.value}
+                  autoComplete={binding.input.autoComplete}
+                  placeholder=" "
+                  required={binding.input.required}
+                />
+              )
+            ) : (
+              <form
+                className="figmaBoundForm"
+                action={binding.input.action}
+                method="get"
+                role="search"
+              >
+                <input
+                  className="figmaBoundInput"
+                  name={binding.input.name}
+                  type={binding.input.type ?? "text"}
+                  aria-label={binding.input.label}
+                  defaultValue={binding.input.value}
+                  autoComplete={binding.input.autoComplete}
+                />
+              </form>
+            ))}
+        </>
+      );
     }
     const props = {
-      id: binding.anchor, style: css, "data-figma-node": copy ? undefined : node.id, "aria-pressed": binding.pressed,
-      className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined, "data-pin": binding.pin, "data-on": binding.switch === undefined ? undefined : String(binding.switch),
+      id: binding.anchor,
+      style: css,
+      "data-figma-node": copy ? undefined : node.id,
+      "aria-pressed": binding.pressed,
+      className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined,
+      "data-pin": binding.pin,
+      "data-on": binding.switch === undefined ? undefined : String(binding.switch),
       "data-grow": binding.grow ? "true" : undefined,
       "data-placecard": isMedia && !binding.image ? "true" : undefined,
-      "data-placeholder-kind": isMedia && !binding.image ? binding.placeholder ?? placeholderKind(node) : undefined,
+      "data-placeholder-kind":
+        isMedia && !binding.image ? (binding.placeholder ?? placeholderKind(node)) : undefined,
       "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
     };
     // A text layer holding an element or growing copy cannot be a <p>: block content inside a
     // paragraph is re-parented by the browser and breaks hydration.
-    const textTag = binding.heading ?? (copy ? "p" : node.id === firstHeading ? "h1" : (style.fontSize ?? 0) >= 24 ? "h2" : (style.fontSize ?? 0) >= 18 ? "h3" : "p");
-    const Tag: React.ElementType = isText ? (textTag === "p" && (binding.element || binding.grow) ? "div" : textTag)
-      : node.name.startsWith("Header /") ? "header" : node.name === "Footer" ? "footer" : node.name === "Menu" || node.name.startsWith("Bottom bar /") ? "nav" : "div";
+    const textTag =
+      binding.heading ??
+      (copy
+        ? "p"
+        : node.id === firstHeading
+          ? "h1"
+          : (style.fontSize ?? 0) >= 24
+            ? "h2"
+            : (style.fontSize ?? 0) >= 18
+              ? "h3"
+              : "p");
+    const Tag: React.ElementType = isText
+      ? textTag === "p" && (binding.element || binding.grow)
+        ? "div"
+        : textTag
+      : node.name.startsWith("Header /")
+        ? "header"
+        : node.name === "Footer"
+          ? "footer"
+          : node.name === "Menu" || node.name.startsWith("Bottom bar /")
+            ? "nav"
+            : "div";
     if (isText && binding.heading && binding.widen) {
       const Heading = binding.heading;
-      return <div key={node.id} {...props}>
-        <Heading style={{ position: "relative", width: binding.widen, height: "100%", margin: 0, font: "inherit", color: "inherit" }}>{content}</Heading>
-      </div>;
+      return (
+        <div key={node.id} {...props}>
+          <Heading
+            style={{
+              position: "relative",
+              width: binding.widen,
+              height: "100%",
+              margin: 0,
+              font: "inherit",
+              color: "inherit",
+            }}
+          >
+            {content}
+          </Heading>
+        </div>
+      );
     }
-    if (binding.submit) return <button key={node.id} type="submit" form={binding.submit} {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled}>{content}</button>;
+    if (binding.submit)
+      return (
+        <button
+          key={node.id}
+          type="submit"
+          form={binding.submit}
+          {...props}
+          aria-label={binding.label}
+          className="figmaBoundButton"
+          disabled={binding.disabled}
+        >
+          {content}
+        </button>
+      );
     if (binding.onClick) {
       const action = binding.onClick;
-      return <button key={node.id} type="button" {...props} aria-label={binding.label} className="figmaBoundButton" disabled={binding.disabled} onClick={() => action()}>{content}</button>;
+      return (
+        <button
+          key={node.id}
+          type="button"
+          {...props}
+          aria-label={binding.label}
+          className="figmaBoundButton"
+          disabled={binding.disabled}
+          onClick={() => action()}
+        >
+          {content}
+        </button>
+      );
     }
     if (binding.scroll) {
       const { target, direction } = binding.scroll;
-      return <button key={node.id} type="button" {...props} aria-label={binding.label ?? (direction < 0 ? "Previous" : "Next")} className="figmaBoundButton" onClick={() => {
-        const scroller = document.querySelector<HTMLElement>(`[data-figma-node="${CSS.escape(target)}"]`);
-        if (!scroller) return;
-        const width = scroller.clientWidth, end = scroller.scrollWidth - width;
-        const next = scroller.scrollLeft + direction * width;
-        scroller.scrollTo({ left: next < -1 ? end : next > end + 1 ? 0 : next, behavior: "smooth" });
-      }}>{content}</button>;
+      return (
+        <button
+          key={node.id}
+          type="button"
+          {...props}
+          aria-label={binding.label ?? (direction < 0 ? "Previous" : "Next")}
+          className="figmaBoundButton"
+          onClick={() => {
+            const scroller = document.querySelector<HTMLElement>(
+              `[data-figma-node="${CSS.escape(target)}"]`,
+            );
+            if (!scroller) return;
+            const width = scroller.clientWidth,
+              end = scroller.scrollWidth - width;
+            const next = scroller.scrollLeft + direction * width;
+            scroller.scrollTo({
+              left: next < -1 ? end : next > end + 1 ? 0 : next,
+              behavior: "smooth",
+            });
+          }}
+        >
+          {content}
+        </button>
+      );
     }
-    if (href?.startsWith("#")) return <a key={node.id} {...props} href={href}>{content}</a>;
-    if (href) return <Link key={node.id} {...props} prefetch={false} href={href} aria-label={props["aria-label"] ?? (node.name === "Icon/Search" ? "Search" : undefined)}>{content}</Link>;
-    return <Tag key={node.id} {...props}>{content}</Tag>;
+    if (href?.startsWith("#"))
+      return (
+        <a key={node.id} {...props} href={href}>
+          {content}
+        </a>
+      );
+    if (href)
+      return (
+        <Link
+          key={node.id}
+          {...props}
+          prefetch={false}
+          href={href}
+          aria-label={props["aria-label"] ?? (node.name === "Icon/Search" ? "Search" : undefined)}
+        >
+          {content}
+        </Link>
+      );
+    return (
+      <Tag key={node.id} {...props}>
+        {content}
+      </Tag>
+    );
   }
   const root = React.useRef<HTMLDivElement>(null);
   // A growing list extends the page: its ancestors and the frame grow by the extra height and
   // every layer below the list moves down by it. Nothing moves while the records fit the frame.
   // A pinned bar stays at the bottom of the screen whenever the frame is taller than the screen.
   React.useLayoutEffect(() => {
-    const host = root.current, frame = host?.firstElementChild as HTMLElement | null;
+    const host = root.current,
+      frame = host?.firstElementChild as HTMLElement | null;
     const pins = host ? Array.from(host.querySelectorAll<HTMLElement>("[data-pin=bottom]")) : [];
     if (!frame || !pins.length) return;
-    const update = () => { const pinned = frame.getBoundingClientRect().height > innerHeight + 1; for (const pin of pins) pin.classList.toggle("figmaPinned", pinned); };
+    const update = () => {
+      const pinned = frame.getBoundingClientRect().height > innerHeight + 1;
+      for (const pin of pins) pin.classList.toggle("figmaPinned", pinned);
+    };
     update();
     addEventListener("resize", update);
     const observer = new ResizeObserver(update);
     observer.observe(frame);
-    return () => { removeEventListener("resize", update); observer.disconnect(); };
+    return () => {
+      removeEventListener("resize", update);
+      observer.disconnect();
+    };
   });
   // Growing lists, text and elements extend the page. Each grower's box, its ancestors and the
   // frame grow by the extra height, and every layer below a grown box (in the frame's own
@@ -389,60 +1070,163 @@ const FrameView = React.memo(function FrameView({ layout, selected, bindings, br
   React.useLayoutEffect(() => {
     const host = root.current;
     if (!host) return;
-    const growers = Array.from(host.querySelectorAll<HTMLElement>(".figmaBoundList[data-grow], [data-grow-content]"));
+    const growers = Array.from(
+      host.querySelectorAll<HTMLElement>(".figmaBoundList[data-grow], [data-grow-content]"),
+    );
     if (!growers.length) return;
     // Heights and positions come from the frame data (style), never from rounded measurements.
-    const original = (element: HTMLElement) => Number((element.dataset.figmaHeight ??= element.style.height).replace("px", "")) || 0;
-    const top = (element: HTMLElement) => Number(element.dataset.figmaTop ??= /translate\([^,]+,\s*(-?[\d.]+)px\)/.exec(element.style.transform)?.[1] ?? "0");
+    const original = (element: HTMLElement) =>
+      Number((element.dataset.figmaHeight ??= element.style.height).replace("px", "")) || 0;
+    const top = (element: HTMLElement) =>
+      Number(
+        (element.dataset.figmaTop ??=
+          /translate\([^,]+,\s*(-?[\d.]+)px\)/.exec(element.style.transform)?.[1] ?? "0"),
+      );
     const apply = () => {
-      const heights = new Map<HTMLElement, number>(), shifts = new Map<HTMLElement, number>();
+      const heights = new Map<HTMLElement, number>(),
+        shifts = new Map<HTMLElement, number>();
       for (const grower of growers) {
         const box = grower.parentElement;
         if (!box) continue;
-        const content = grower.classList.contains("figmaBoundList") ? grower.scrollHeight : grower.offsetHeight + grower.offsetTop;
+        const content = grower.classList.contains("figmaBoundList")
+          ? grower.scrollHeight
+          : grower.offsetHeight + grower.offsetTop;
         const overflow = content - original(box);
         const extra = overflow > 1 ? Math.ceil(overflow) : 0;
         if (!extra) continue;
-        for (let element: HTMLElement | null = box; element && element !== host; element = element.parentElement) {
+        for (
+          let element: HTMLElement | null = box;
+          element && element !== host;
+          element = element.parentElement
+        ) {
           if (!element.dataset.figmaNode) continue;
           heights.set(element, (heights.get(element) ?? 0) + extra);
-          const parent: HTMLElement | null = element.parentElement, bottom = top(element) + original(element);
-          if (parent) for (const sibling of Array.from(parent.children) as Element[]) if (sibling !== element && sibling instanceof HTMLElement && sibling.dataset.figmaNode && !sibling.dataset.pin && top(sibling) >= bottom - 1)
-            shifts.set(sibling, (shifts.get(sibling) ?? 0) + extra);
+          const parent: HTMLElement | null = element.parentElement,
+            bottom = top(element) + original(element);
+          if (parent)
+            for (const sibling of Array.from(parent.children) as Element[])
+              if (
+                sibling !== element &&
+                sibling instanceof HTMLElement &&
+                sibling.dataset.figmaNode &&
+                !sibling.dataset.pin &&
+                top(sibling) >= bottom - 1
+              )
+                shifts.set(sibling, (shifts.get(sibling) ?? 0) + extra);
         }
       }
       // style.height reads back rounded, so it is only rewritten when grown (and restored after).
-      for (const element of Array.from(host.querySelectorAll<HTMLElement>("[data-figma-grown]"))) if (!heights.has(element)) { element.style.height = element.dataset.figmaHeight!; delete element.dataset.figmaGrown; }
-      for (const [element, extra] of heights) { element.style.height = `${original(element) + extra}px`; element.dataset.figmaGrown = "true"; }
-      for (const element of Array.from(host.querySelectorAll<HTMLElement>("[data-figma-shifted]"))) if (!shifts.has(element)) { element.style.translate = ""; delete element.dataset.figmaShifted; }
-      for (const [element, shift] of shifts) { element.style.translate = `0 ${shift}px`; element.dataset.figmaShifted = "true"; }
+      for (const element of Array.from(host.querySelectorAll<HTMLElement>("[data-figma-grown]")))
+        if (!heights.has(element)) {
+          element.style.height = element.dataset.figmaHeight!;
+          delete element.dataset.figmaGrown;
+        }
+      for (const [element, extra] of heights) {
+        element.style.height = `${original(element) + extra}px`;
+        element.dataset.figmaGrown = "true";
+      }
+      for (const element of Array.from(host.querySelectorAll<HTMLElement>("[data-figma-shifted]")))
+        if (!shifts.has(element)) {
+          element.style.translate = "";
+          delete element.dataset.figmaShifted;
+        }
+      for (const [element, shift] of shifts) {
+        element.style.translate = `0 ${shift}px`;
+        element.dataset.figmaShifted = "true";
+      }
     };
     apply();
     const observer = new ResizeObserver(apply);
-    for (const grower of growers) { observer.observe(grower); for (const child of Array.from(grower.children)) observer.observe(child); }
+    for (const grower of growers) {
+      observer.observe(grower);
+      for (const child of Array.from(grower.children)) observer.observe(child);
+    }
     return () => observer.disconnect();
   });
-  return <div ref={root} className="figmaFrameHost">{render(layout.nodes[0], false)}</div>;
+  return (
+    <div ref={root} className="figmaFrameHost">
+      {render(layout.nodes[0], false)}
+    </div>
+  );
 });
 
 /** Renders the approved frame for the current device (phone ≤700px, TV ≥1920px, desktop
  * otherwise). At widths other than the frame's own, the composition is scaled to fit. */
 /** `overlay` keeps one live element (e.g. an H5P player whose session must survive a change of
  * state frame) mounted at a stable place, drawn over the named node of whichever frame shows. */
-export function FigmaLayoutView({ layouts, bindings = {}, overlay }: { layouts: RouteLayouts; bindings?: DeviceBindings; overlay?: { nodes: Partial<Record<Device, string>>; element: ReactNode; label?: string; place?: "over" | "below" } }) {
+export function FigmaLayoutView({
+  layouts,
+  bindings = {},
+  overlay,
+}: {
+  layouts: RouteLayouts;
+  bindings?: DeviceBindings;
+  overlay?: {
+    nodes: Partial<Record<Device, string>>;
+    element: ReactNode;
+    label?: string;
+    place?: "over" | "below";
+  };
+}) {
   const { device: selected, width: viewport } = useViewport();
   const layout = layouts[selected];
   const frameWidth = layout.nodes[0].box![2];
-  const zoom = viewport === frameWidth ? undefined : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
-  return <main className="figmaExact" data-figma-route={layouts.route} data-figma-device={selected} style={{ zoom }}>
-    <FrameView key={selected} brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"} layout={layout} selected={selected} bindings={bindings[selected] ?? {}} />
-    {overlay ? (() => {
-      const anchor = layout.nodes.find(node => node.id === overlay.nodes[selected])?.box?.map(grid);
-      // "below": the empty frame space under the named node, down to the bottom of its parent.
-      const parentBox = layout.nodes.find(node => node.id === layout.nodes.find(other => other.id === overlay.nodes[selected])?.parent)?.box?.map(grid);
-      const box = anchor && overlay.place === "below" && parentBox ? [anchor[0], anchor[1] + anchor[3] + 24, anchor[2], Math.max(0, parentBox[1] + parentBox[3] - anchor[1] - anchor[3] - 48)] : anchor;
-      return <div className="figmaBoundOverlay" data-place={overlay.place} role="region" aria-label={overlay.label} hidden={!box}
-        style={box ? { left: box[0], top: box[1], width: box[2], height: box[3] } : undefined}>{overlay.element}</div>;
-    })() : null}
-  </main>;
+  const zoom =
+    viewport === frameWidth
+      ? undefined
+      : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
+  return (
+    <main
+      className="figmaExact"
+      data-figma-route={layouts.route}
+      data-figma-device={selected}
+      style={{ zoom }}
+    >
+      <FrameView
+        key={selected}
+        brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}
+        layout={layout}
+        selected={selected}
+        bindings={bindings[selected] ?? {}}
+      />
+      {overlay
+        ? (() => {
+            const anchor = layout.nodes
+              .find((node) => node.id === overlay.nodes[selected])
+              ?.box?.map(grid);
+            // "below": the empty frame space under the named node, down to the bottom of its parent.
+            const parentBox = layout.nodes
+              .find(
+                (node) =>
+                  node.id ===
+                  layout.nodes.find((other) => other.id === overlay.nodes[selected])?.parent,
+              )
+              ?.box?.map(grid);
+            const box =
+              anchor && overlay.place === "below" && parentBox
+                ? [
+                    anchor[0],
+                    anchor[1] + anchor[3] + 24,
+                    anchor[2],
+                    Math.max(0, parentBox[1] + parentBox[3] - anchor[1] - anchor[3] - 48),
+                  ]
+                : anchor;
+            return (
+              <div
+                className="figmaBoundOverlay"
+                data-place={overlay.place}
+                role="region"
+                aria-label={overlay.label}
+                hidden={!box}
+                style={
+                  box ? { left: box[0], top: box[1], width: box[2], height: box[3] } : undefined
+                }
+              >
+                {overlay.element}
+              </div>
+            );
+          })()
+        : null}
+    </main>
+  );
 }

@@ -14,7 +14,9 @@ export default async function ManufacturerChannelsLayout({
     <>
       <AgeGateBoundary />
       <SiteHeader />
-      <BrandChannelSwitcher channels={channels.map(({ slug, name, channelPath }) => ({ slug, name, channelPath }))} />
+      <BrandChannelSwitcher
+        channels={channels.map(({ slug, name, channelPath }) => ({ slug, name, channelPath }))}
+      />
       {children}
     </>
   );

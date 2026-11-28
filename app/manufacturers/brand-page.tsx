@@ -20,43 +20,84 @@ const SQUARE_MARKS: Record<string, string> = {
 export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandChannel }) {
   const name = channel.slug === "grayboe-rifle-stocks" ? "Grayboe" : channel.name;
   const data = await getBrandPresentation(channel);
-  const reviewedMark = channel.logo.compact.startsWith(`/api/v1/brand-artwork/${channel.slug}/compact_mark?`)
-    ? channel.logo.compact : undefined;
+  const reviewedMark = channel.logo.compact.startsWith(
+    `/api/v1/brand-artwork/${channel.slug}/compact_mark?`,
+  )
+    ? channel.logo.compact
+    : undefined;
   const mark = reviewedMark ?? SQUARE_MARKS[channel.slug];
   const logo = mark ?? (channel.logo.hero ? optimizedBrandLogo(channel.logo.hero).src : undefined);
   const links = [
     ...(channel.websiteUrl ? [{ label: "Website", href: channel.websiteUrl }] : []),
-    ...(channel.contact.officialUrl ? [{ label: "Contact", href: channel.contact.officialUrl }] : []),
-    ...(channel.socialLinks ?? []).map(link => ({ label: link.label, href: link.profileUrl })),
+    ...(channel.contact.officialUrl
+      ? [{ label: "Contact", href: channel.contact.officialUrl }]
+      : []),
+    ...(channel.socialLinks ?? []).map((link) => ({ label: link.label, href: link.profileUrl })),
   ];
   const first = data.banner ?? data.films[0] ?? data.stories[0];
   const firstFlare = data.flares[0];
-  const play = first ? <ChannelPlay item={first} stories={data.stories} />
-    : firstFlare ? <a className="channelButton channelButtonSecondary" href={`#flare-${firstFlare.id}`}>Play</a> : undefined;
-  const hero = channel.hero.image ? {
-    id: "channel-banner", title: name, image: channel.hero.image, href: channel.channelPath, width: 1920, height: 1080,
-  } : undefined;
-  const label = (tile: typeof data.films[number]) => ({ ...tile, label: tile.label ?? name });
-  const hasNewsRow = [frames.phone, frames.desktop, frames.tv].some(frame =>
-    frame?.nodes?.some(node => node.visible && node.text === null && /^(News|News row)( ·|$)/.test(node.name)));
-  const articles = hasNewsRow ? await listNewsArticles({brandSlug:channel.slug,limit:4}) : [];
-  const news = articles.map(article => {
+  const play = first ? (
+    <ChannelPlay item={first} stories={data.stories} />
+  ) : firstFlare ? (
+    <a className="channelButton channelButtonSecondary" href={`#flare-${firstFlare.id}`}>
+      Play
+    </a>
+  ) : undefined;
+  const hero = channel.hero.image
+    ? {
+        id: "channel-banner",
+        title: name,
+        image: channel.hero.image,
+        href: channel.channelPath,
+        width: 1920,
+        height: 1080,
+      }
+    : undefined;
+  const label = (tile: (typeof data.films)[number]) => ({ ...tile, label: tile.label ?? name });
+  const hasNewsRow = [frames.phone, frames.desktop, frames.tv].some((frame) =>
+    frame?.nodes?.some(
+      (node) => node.visible && node.text === null && /^(News|News row)( ·|$)/.test(node.name),
+    ),
+  );
+  const articles = hasNewsRow ? await listNewsArticles({ brandSlug: channel.slug, limit: 4 }) : [];
+  const news = articles.map((article) => {
     const story = homeNewsStory(article);
-    return {href:story.href,title:story.headline,image:story.image ?? "",srcSet:story.srcSet,label:story.date};
+    return {
+      href: story.href,
+      title: story.headline,
+      image: story.image ?? "",
+      srcSet: story.srcSet,
+      label: story.date,
+    };
   });
   const bindings = channelFrameBindings(frames, {
-    name, logo, news, logoPadding: !mark && channel.slug === "grayboe-rifle-stocks" ? 2 : undefined,
+    name,
+    logo,
+    news,
+    logoPadding: !mark && channel.slug === "grayboe-rifle-stocks" ? 2 : undefined,
     banner: hero ?? data.banner,
-    phoneBanner: hero && channel.hero.mobileImage ? { ...hero, image: channel.hero.mobileImage, width: 780, height: 1387 }
-      : data.phoneBanner ?? hero,
-    films: data.films.map(label), stories: data.stories.map(label),
-    flares: data.flares.map(flare => ({ ...flare, href: `#flare-${flare.id}` })),
-    about: data.about, links, follow: <BrandFollow slug={channel.slug} />, play,
+    phoneBanner:
+      hero && channel.hero.mobileImage
+        ? { ...hero, image: channel.hero.mobileImage, width: 780, height: 1387 }
+        : (data.phoneBanner ?? hero),
+    films: data.films.map(label),
+    stories: data.stories.map(label),
+    flares: data.flares.map((flare) => ({ ...flare, href: `#flare-${flare.id}` })),
+    about: data.about,
+    links,
+    follow: <BrandFollow slug={channel.slug} />,
+    play,
   });
   const page = <FigmaLayoutView layouts={frames} bindings={bindings} />;
   if (!data.flares.length) return page;
-  return <>
-    {page}
-    <BrandFlareDialog slug={channel.slug} name={name} ids={data.flares.map(flare => flare.id)} />
-  </>;
+  return (
+    <>
+      {page}
+      <BrandFlareDialog
+        slug={channel.slug}
+        name={name}
+        ids={data.flares.map((flare) => flare.id)}
+      />
+    </>
+  );
 }

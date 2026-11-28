@@ -1,11 +1,7 @@
 import { getD1 } from "../../../../../../db";
 import { isPartnerSlot } from "../../../../../../lib/domain/partner-messages";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
-import {
-  apiError,
-  requireSameOrigin,
-  requestId,
-} from "../../../../../../lib/server/request";
+import { apiError, requireSameOrigin, requestId } from "../../../../../../lib/server/request";
 
 type RouteContext = { params: Promise<{ messageId: string }> };
 
@@ -36,7 +32,8 @@ export async function POST(request: Request, context: RouteContext) {
   const now = new Date().toISOString();
   const db = getD1();
   const live = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id
       FROM partner_messages
       WHERE id = ? AND organization_id = 'org_tngo'
@@ -45,7 +42,8 @@ export async function POST(request: Request, context: RouteContext) {
         AND (starts_at IS NULL OR starts_at <= ?)
         AND (ends_at IS NULL OR ends_at > ?)
       LIMIT 1
-    `)
+    `,
+    )
     .bind(messageId, slotKey, messageVersion, now, now)
     .first<{ id: string }>();
   if (!live) {
@@ -56,12 +54,14 @@ export async function POST(request: Request, context: RouteContext) {
     `partner-impression:${messageId}:${messageVersion}:${slotKey}:${sessionId}`,
   );
   await db
-    .prepare(`
+    .prepare(
+      `
       INSERT OR IGNORE INTO partner_events
         (id, organization_id, message_id, message_version, slot_key,
          event_type, page_path, request_id, dedupe_key, created_at)
       VALUES (?, 'org_tngo', ?, ?, ?, 'impression', '/', ?, ?, ?)
-    `)
+    `,
+    )
     .bind(
       `partner_event_${crypto.randomUUID()}`,
       messageId,

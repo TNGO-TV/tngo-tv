@@ -13,7 +13,8 @@ type RouteContext = { params: Promise<{ itemId: string }> };
 export async function GET(_request: Request, context: RouteContext) {
   const { itemId } = await context.params;
   const media = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT ma.provider_asset_id AS providerAssetId, ma.video_provider AS videoProvider, ma.id AS assetId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
       FROM official_channel_media ocm
       JOIN channels c
@@ -45,11 +46,30 @@ export async function GET(_request: Request, context: RouteContext) {
         AND ocm.public_approved_at IS NOT NULL
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
-    `)
+    `,
+    )
     .bind(itemId)
-    .first<{ providerAssetId: string; videoProvider: string; assetId: string; channelSlug: string; id: string; sourcePath: string; sourceFilename: string; archiveFilename: string; archiveSha256: string }>();
-  if (!media?.providerAssetId || isExcludedMarketingVideo(media) || !await getVerifiedBrandChannel(media.channelSlug)) {
-    return apiError("OFFICIAL_MEDIA_NOT_PLAYABLE", "This official-channel film is still being prepared.", 404);
+    .first<{
+      providerAssetId: string;
+      videoProvider: string;
+      assetId: string;
+      channelSlug: string;
+      id: string;
+      sourcePath: string;
+      sourceFilename: string;
+      archiveFilename: string;
+      archiveSha256: string;
+    }>();
+  if (
+    !media?.providerAssetId ||
+    isExcludedMarketingVideo(media) ||
+    !(await getVerifiedBrandChannel(media.channelSlug))
+  ) {
+    return apiError(
+      "OFFICIAL_MEDIA_NOT_PLAYABLE",
+      "This official-channel film is still being prepared.",
+      404,
+    );
   }
 
   try {
@@ -73,6 +93,10 @@ export async function GET(_request: Request, context: RouteContext) {
       },
     );
   } catch {
-    return apiError("OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE", "This official-channel film is temporarily unavailable.", 503);
+    return apiError(
+      "OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE",
+      "This official-channel film is temporarily unavailable.",
+      503,
+    );
   }
 }

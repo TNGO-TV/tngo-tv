@@ -1,11 +1,7 @@
 import { getD1 } from "../../../../../../db";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
-import {
-  apiError,
-  requestId,
-  requireSameOrigin,
-} from "../../../../../../lib/server/request";
+import { apiError, requestId, requireSameOrigin } from "../../../../../../lib/server/request";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -87,7 +83,8 @@ export async function POST(request: Request, context: RouteContext) {
   }
   const { slug } = await context.params;
   const configured = await getVerifiedBrandChannel(slug);
-  if (!configured) return apiError("CHANNEL_NOT_FOUND", "The official brand channel was not found.", 404);
+  if (!configured)
+    return apiError("CHANNEL_NOT_FOUND", "The official brand channel was not found.", 404);
   const routeId = plainText(payload.routeId, 64);
   const recipient = configured.contact.recipients.find((candidate) => candidate.id === routeId);
   if (!recipient) return apiError("ENQUIRY_ROUTE_INVALID", "Choose a valid enquiry route.");
@@ -105,15 +102,22 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
   if (!name || !validEmail(replyEmail) || !subject || message.length < 10) {
-    return apiError("ENQUIRY_FIELDS_REQUIRED", "Enter your name, a valid email, a subject and a complete message.");
+    return apiError(
+      "ENQUIRY_FIELDS_REQUIRED",
+      "Enter your name, a valid email, a subject and a complete message.",
+    );
   }
   if (payload.consentConfirmed !== true) {
-    return apiError("ENQUIRY_CONSENT_REQUIRED", "Confirm that TNGO may store and route this enquiry.");
+    return apiError(
+      "ENQUIRY_CONSENT_REQUIRED",
+      "Confirm that TNGO may store and route this enquiry.",
+    );
   }
 
   const db = getD1();
   const channel = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, organization_id AS organizationId
       FROM channels
       WHERE organization_id = 'org_tngo' AND id = ? AND slug = ?
@@ -121,10 +125,12 @@ export async function POST(request: Request, context: RouteContext) {
         AND verification_status = 'verified'
         AND publishing_status = 'active'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(configured.id, configured.slug)
     .first<{ id: string; organizationId: string }>();
-  if (!channel) return apiError("CHANNEL_NOT_FOUND", "The verified official channel is unavailable.", 404);
+  if (!channel)
+    return apiError("CHANNEL_NOT_FOUND", "The verified official channel is unavailable.", 404);
 
   const normalizedRequest = JSON.stringify({
     channelId: channel.id,
@@ -138,18 +144,24 @@ export async function POST(request: Request, context: RouteContext) {
   });
   const createRequestSha256 = await sha256Hex(normalizedRequest);
   const existing = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT public_reference AS publicReference,
              create_request_sha256 AS createRequestSha256
       FROM brand_enquiries
       WHERE organization_id = ? AND create_idempotency_key = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(channel.organizationId, idempotencyKey)
     .first<{ publicReference: string; createRequestSha256: string }>();
   if (existing) {
     if (existing.createRequestSha256 !== createRequestSha256) {
-      return apiError("IDEMPOTENCY_CONFLICT", "This submission key was already used for a different enquiry.", 409);
+      return apiError(
+        "IDEMPOTENCY_CONFLICT",
+        "This submission key was already used for a different enquiry.",
+        409,
+      );
     }
     return Response.json(
       { accepted: true, reference: existing.publicReference, replayed: true },
@@ -162,22 +174,26 @@ export async function POST(request: Request, context: RouteContext) {
   const clientFingerprint = await sha256Hex(`tngo-brand-enquiry|${clientAddress}`);
   const publicActorEmail = `public-contact+${clientFingerprint.slice(0, 32)}@system.tngo.tv`;
   const recent = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT COUNT(*) AS totalCount,
              COALESCE(SUM(CASE WHEN channel_id = ? THEN 1 ELSE 0 END), 0) AS channelCount,
              COALESCE(SUM(CASE WHEN channel_id = ? AND reply_email = ? THEN 1 ELSE 0 END), 0) AS emailCount
       FROM brand_enquiries
       WHERE organization_id = ? AND created_at >= ?
-    `)
+    `,
+    )
     .bind(channel.id, channel.id, replyEmail, channel.organizationId, recentSince)
     .first<{ totalCount: number; channelCount: number; emailCount: number }>();
   const recentClient = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT COUNT(*) AS count
       FROM audit_events
       WHERE organization_id = ? AND actor_email = ?
         AND action = 'brand_enquiry.created' AND created_at >= ?
-    `)
+    `,
+    )
     .bind(channel.organizationId, publicActorEmail, recentSince)
     .first<{ count: number }>();
   if (
@@ -186,7 +202,11 @@ export async function POST(request: Request, context: RouteContext) {
     Number(recent?.channelCount ?? 0) >= 30 ||
     Number(recent?.totalCount ?? 0) >= 100
   ) {
-    return apiError("ENQUIRY_RATE_LIMIT", "Please wait before sending another enquiry to this brand.", 429);
+    return apiError(
+      "ENQUIRY_RATE_LIMIT",
+      "Please wait before sending another enquiry to this brand.",
+      429,
+    );
   }
 
   const now = new Date().toISOString();
@@ -198,7 +218,8 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const [insertResult] = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO brand_enquiries
             (id, public_reference, organization_id, channel_id,
              recipient_label, recipient_email, sender_name, reply_email,
@@ -215,7 +236,8 @@ export async function POST(request: Request, context: RouteContext) {
             AND (SELECT COUNT(*) FROM audit_events
                  WHERE organization_id = ? AND actor_email = ?
                    AND action = 'brand_enquiry.created' AND created_at >= ?) < 5
-        `)
+        `,
+        )
         .bind(
           enquiryId,
           publicReference,
@@ -247,13 +269,15 @@ export async function POST(request: Request, context: RouteContext) {
           recentSince,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO audit_events
             (id, organization_id, actor_email, action, entity_type, entity_id,
              request_id, payload_json, created_at)
           SELECT ?, ?, ?, 'brand_enquiry.created', 'brand_enquiry', ?, ?, ?, ?
           WHERE EXISTS (SELECT 1 FROM brand_enquiries WHERE id = ? AND organization_id = ?)
-        `)
+        `,
+        )
         .bind(
           `audit_${crypto.randomUUID()}`,
           channel.organizationId,
@@ -267,10 +291,18 @@ export async function POST(request: Request, context: RouteContext) {
         ),
     ]);
     if (Number(insertResult.meta?.changes ?? 0) !== 1) {
-      return apiError("ENQUIRY_RATE_LIMIT", "Please wait before sending another enquiry to this brand.", 429);
+      return apiError(
+        "ENQUIRY_RATE_LIMIT",
+        "Please wait before sending another enquiry to this brand.",
+        429,
+      );
     }
   } catch {
-    return apiError("ENQUIRY_SAVE_CONFLICT", "The enquiry could not be saved safely. Retrying is safe.", 409);
+    return apiError(
+      "ENQUIRY_SAVE_CONFLICT",
+      "The enquiry could not be saved safely. Retrying is safe.",
+      409,
+    );
   }
 
   return Response.json(

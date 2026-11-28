@@ -13,10 +13,7 @@ import { ownerIdentityAllowed } from "./customer-context";
 import { publishScheduledNews } from "./news-schedule";
 
 export type NewsRole = "writer" | "editor" | "owner";
-export async function newsroomRole(
-  email: string,
-  userId: string,
-): Promise<NewsRole | null> {
+export async function newsroomRole(email: string, userId: string): Promise<NewsRole | null> {
   if (!email || !userId) return null;
   const row = await getD1()
     .prepare("SELECT role FROM newsroom_roles WHERE account_user_id=?")
@@ -29,13 +26,13 @@ export async function newsroomRole(
 export async function newsroomOwner(email: string, userId: string) {
   return Boolean(
     ownerIdentityAllowed(email, userId) &&
-      (await getD1()
-        .prepare(
-          `SELECT 1 FROM organization_memberships
+    (await getD1()
+      .prepare(
+        `SELECT 1 FROM organization_memberships
     WHERE organization_id='org_tngo' AND status='active' AND role IN ('owner','platform_owner') AND user_email=?`,
-        )
-        .bind(email)
-        .first()),
+      )
+      .bind(email)
+      .first()),
   );
 }
 
@@ -52,9 +49,7 @@ const columns =
   ", state, source, version, scheduled_at AS scheduledAt, tags_json AS tagsJson, editor_note AS editorNote";
 export async function studioArticle(slug: string) {
   return getD1()
-    .prepare(
-      `SELECT ${columns}, body_json AS bodyJson FROM news_articles WHERE slug=?`,
-    )
+    .prepare(`SELECT ${columns}, body_json AS bodyJson FROM news_articles WHERE slug=?`)
     .bind(slug)
     .first<StudioArticle>();
 }
@@ -62,9 +57,7 @@ export async function studioArticles() {
   await publishScheduledNews(getD1());
   return (
     await getD1()
-      .prepare(
-        `SELECT ${columns} FROM news_articles ORDER BY updated_at DESC, slug`,
-      )
+      .prepare(`SELECT ${columns} FROM news_articles ORDER BY updated_at DESC, slug`)
       .all<StudioArticle>()
   ).results;
 }
@@ -86,12 +79,10 @@ export function studioBody(value: unknown): NewsBlock[] {
   if (!Array.isArray(value) || value.length > 300)
     throw new NewsInputError("Use up to 300 body blocks.");
   return value.map((block) => {
-    if (!block || typeof block !== "object")
-      throw new NewsInputError("Invalid body block.");
+    if (!block || typeof block !== "object") throw new NewsInputError("Invalid body block.");
     if (["p", "quote", "h2", "h3"].includes(block.type)) {
       const text = stringField(block.text, 16000);
-      if (!text)
-        throw new NewsInputError("Remove or fill in empty text blocks.");
+      if (!text) throw new NewsInputError("Remove or fill in empty text blocks.");
       return { type: block.type, spans: [{ t: text }] };
     }
     if (block.type === "image") {
@@ -105,9 +96,7 @@ export function studioBody(value: unknown): NewsBlock[] {
         url.origin !== CANONICAL_ORIGIN ||
         (!src.startsWith("/") && !src.startsWith(CANONICAL_ORIGIN + "/"))
       )
-        throw new NewsInputError(
-          "Upload the image or use an image URL on tngo.tv.",
-        );
+        throw new NewsInputError("Upload the image or use an image URL on tngo.tv.");
       return { type: "image", src: url.pathname + url.search, alt, credit };
     }
     if (
@@ -126,11 +115,7 @@ export async function saveStudioDraft(
 ) {
   const slug = stringField(input.slug, 100),
     headline = stringField(input.headline, 200);
-  if (
-    slug.length < 3 ||
-    !SLUG_PATTERN.test(slug) ||
-    ["latest", "images"].includes(slug)
-  )
+  if (slug.length < 3 || !SLUG_PATTERN.test(slug) || ["latest", "images"].includes(slug))
     throw new NewsInputError(
       "Choose a unique slug of 3–100 lowercase letters, numbers and hyphens.",
     );
@@ -217,10 +202,7 @@ export async function transitionArticle(
   await publishScheduledNews(getD1());
   const current = await studioArticle(slug);
   if (!current || current.source !== "studio" || current.version !== version)
-    throw new NewsInputError(
-      "Reload this Studio article before continuing.",
-      409,
-    );
+    throw new NewsInputError("Reload this Studio article before continuing.", 409);
   const transitions: Record<string, string[]> = {
     Draft: ["In review"],
     "In review": ["Draft", "Approved"],
@@ -244,12 +226,8 @@ export async function transitionArticle(
       "Add the standfirst, body, lead photo, alt text and credit before requesting review.",
     );
   const now = new Date().toISOString();
-  const scheduled =
-    action === "Published" && schedule ? new Date(schedule) : null;
-  if (
-    scheduled &&
-    (!Number.isFinite(scheduled.getTime()) || scheduled.toISOString() <= now)
-  )
+  const scheduled = action === "Published" && schedule ? new Date(schedule) : null;
+  if (scheduled && (!Number.isFinite(scheduled.getTime()) || scheduled.toISOString() <= now))
     throw new NewsInputError("Choose a future publication time.");
   const publishedAt = scheduled?.toISOString() ?? now;
   const result = await getD1()
@@ -272,7 +250,6 @@ export async function transitionArticle(
       current.state,
     )
     .run();
-  if (!result.meta.changes)
-    throw new NewsInputError("Another editor changed this article.", 409);
+  if (!result.meta.changes) throw new NewsInputError("Another editor changed this article.", 409);
   return studioArticle(slug);
 }

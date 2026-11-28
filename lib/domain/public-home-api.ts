@@ -1,11 +1,19 @@
 import { eventHasImage, validDate, type CalendarEvent } from "./calendar";
-import { localOrHttps, publicTitle, visibleHomeMedia, type HomeMediaRecord } from "./home-editorial";
+import {
+  localOrHttps,
+  publicTitle,
+  visibleHomeMedia,
+  type HomeMediaRecord,
+} from "./home-editorial";
 
 export type PublicHomeMedia = Omit<HomeMediaRecord, "published">;
 export function publicHomeMedia(records: readonly HomeMediaRecord[]): PublicHomeMedia[] {
   return visibleHomeMedia(records).map((record) => ({
     slot: record.slot,
-    muxPlaybackId: record.muxPlaybackId && /^[a-zA-Z0-9]+$/.test(record.muxPlaybackId) ? record.muxPlaybackId : null,
+    muxPlaybackId:
+      record.muxPlaybackId && /^[a-zA-Z0-9]+$/.test(record.muxPlaybackId)
+        ? record.muxPlaybackId
+        : null,
     image: record.image && localOrHttps(record.image) ? record.image : null,
     width: record.width,
     height: record.height,

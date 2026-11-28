@@ -10,15 +10,11 @@
     "accessMode": "read_only"
   },
   "allowlist": {
-    "folderIds": [
-      "1CcWxhw2Mr8wtxKY_aCUlElWdBbgGWo_L"
-    ],
+    "folderIds": ["1CcWxhw2Mr8wtxKY_aCUlElWdBbgGWo_L"],
     "recursive": true
   },
   "exclusions": {
-    "folderNames": [
-      "01. Strategy"
-    ],
+    "folderNames": ["01. Strategy"],
     "folders": [
       {
         "id": "1jlXXSnowFKYuuJ3k_S4dRdEi7893y0c0",
@@ -264,9 +260,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Class Hardy",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1H2Y_YlynT0j15W8SEds2X-G4ZuShURZ7:2025-09-05T02:02:35.000Z:109758008",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -682,9 +676,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:15krs9wVyyvJ4EJIcMJfoCKy2FtnXyhKq:2025-09-05T02:02:35.000Z:754996",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -700,9 +692,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1_T-rAdjmtjUHhfH9MZqFdv8xrGRZn9rU:2025-09-05T02:02:35.000Z:665012",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -718,9 +708,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1sXgpqf5jMElVtk3D1HF_dqp7CiwHMov1:2025-09-05T02:02:35.000Z:1093798",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -736,9 +724,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1TlZ_NEbemGIq23-OaOX_kAnQ4EsglWtU:2025-09-05T02:02:35.000Z:917513",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -754,9 +740,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1rjTYh6jq1-npSYXuU6JHM4y2dGYWyMRD:2025-09-05T02:02:35.000Z:671450",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -772,9 +756,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1LH2veQTLag5_TAj7WfvM8ZY_6tdBeLcV:2025-09-05T02:02:35.000Z:583414",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -790,9 +772,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1N20wTyoMfAIvpgb8nAqrCzCO6D1aMHR4:2025-09-05T02:02:35.000Z:699811",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -808,9 +788,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1-THMzTnXGgz_K-P1v0lhgDdP9d-XiOGr:2025-09-05T02:02:35.000Z:780847",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -826,9 +804,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1L8II4gvepXiEDbHsfnROUB6B1B8-ateS:2025-09-05T02:02:35.000Z:729385",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -844,9 +820,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:17oo0PxLCyXe6btGBSTd2RtcxeMwFLMbM:2025-09-05T02:02:35.000Z:971731",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -862,9 +836,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1afKFhMik4XhxmKojpLxh6QfFK0ErPvhX:2025-09-05T02:02:35.000Z:819612",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -880,9 +852,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1nI8oof37XtsFFnkwBQeaR9GDkPl1D79l:2025-09-05T02:02:35.000Z:772763",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -898,9 +868,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1FoYyhlpl2aIekofCBVKH9R4Cg6xj9YY-:2025-09-05T02:02:35.000Z:1233279",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -916,9 +884,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1tlQFieC0wcTKeszKAUO1kSDTGFjWkOgu:2025-09-05T02:02:35.000Z:11743149",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -934,9 +900,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1nAbuumbMoUVk_GrV094QGaIwDMsPTwp0:2025-09-05T02:02:35.000Z:10401790",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -952,9 +916,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1KR349HOLiusr0qRETlxAIlYc7mVkHBas:2025-09-05T02:02:35.000Z:18549099",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -970,9 +932,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1Qd5UYDNOK7lg4ciffgMBj-f4VAoLWKxP:2025-09-05T02:02:35.000Z:17686492",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -988,9 +948,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:17kurU9LPQGjAKJhx3oN9Ze-3tW7nWxFr:2025-09-05T02:02:35.000Z:14640392",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1006,9 +964,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:15Gcws65tTrWLObwRReu3iyxZmWtpqZCi:2025-09-05T02:02:35.000Z:15209392",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1024,9 +980,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1kLYtxB3K-tcR-YFnVCO_Tjd20RU-3Sxo:2025-09-05T02:02:35.000Z:14267946",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1042,9 +996,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1VEhFJYShaWz7ppOyKpXgSgMAN87nc-2c:2025-09-05T02:02:35.000Z:248802",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1060,9 +1012,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1ZlA_qyxmAGqnxscBnZXXrQWNJoaupbCN:2025-09-05T02:02:35.000Z:1407572",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1078,9 +1028,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1oqip0fu9pRF6FKga6MXS3c_CSTX9uLgw:2025-09-05T02:02:35.000Z:47950",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1096,9 +1044,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1sLEefAKdUOF2JtryV0wO8TK8KglwJ_za:2025-09-05T02:02:35.000Z:8963958",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1114,9 +1060,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1dhY26M0M32dNlSJO1GYwXSHKsUktAw52:2025-09-05T02:02:35.000Z:7528861",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1132,9 +1076,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1lgjT-0TY-fQ1U1MYeP5LMsWBcoY6I0vI:2025-09-05T02:02:35.000Z:8957536",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1150,9 +1092,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1Fz_PL1mwM5Q3VT2-iimWHyYHNrRRogDq:2025-09-05T02:02:35.000Z:8261815",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1168,9 +1108,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1s5ApeLsx-jsrHXhMamCd5TZZZZMV4B0z:2025-09-05T02:02:35.000Z:8771483",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1186,9 +1124,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1k3Al8FizY2euP14h7SCzn8UICTAc5yXZ:2025-09-05T02:02:35.000Z:7302516",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1204,9 +1140,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1xZ8EzlpggKJdOWD8VGcDsqbz0BhHigSK:2025-09-05T02:02:35.000Z:250094782",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1222,9 +1156,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1uzys4BbM5iBDAYo5V9bLf4bodNU645OB:2025-09-05T02:02:35.000Z:27640562",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1240,9 +1172,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1Yzx7YdMEeD4SE7w3LsJXNooKnhED93WL:2025-09-05T02:02:35.000Z:55781690",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1306,9 +1236,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Inside Hardy",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1lricmvdTx6aTsRRZdswZ7_fRPvnl78D8:2025-09-05T02:02:35.000Z:39322995",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1548,9 +1476,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1YxrRa0sKPxyALlV6kU4MJKCr-vy3NX18:2025-09-05T02:02:35.000Z:1153993",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1566,9 +1492,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1tTU-90eMrBXU36f3jR_hFn6i8eYEiIU9:2025-09-05T02:02:35.000Z:1873747",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1584,9 +1508,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1dPv9HC3EyW8wmPpUyu4x3zGc82hINHMS:2025-09-05T02:02:35.000Z:1547488",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1602,9 +1524,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1m5BQuLUVyb_4xNPkrIOkHvhp6q8_fVr2:2025-09-05T02:02:35.000Z:6311553",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1620,9 +1540,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1QDThlwKW9lYaaJYdCPfOcK0rf49INRGl:2025-09-05T02:02:35.000Z:10136402",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1638,9 +1556,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1WH1h4iRLupvXJqBl4zqQ2y64EJWXC6Lo:2025-09-05T02:02:35.000Z:10828595",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1656,9 +1572,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1_NTuovrNw1fGJlLcu_rodQGlfHffFY9o:2025-09-05T02:02:35.000Z:3919981",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1674,9 +1588,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1-FkVfi8B44WbVFFcM-KJkpGzGNLBPvTV:2025-09-05T02:02:35.000Z:6473694",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -1692,9 +1604,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1MDkwN9mr6OeC7JVMjwA0CRO-lIG9P4OL:2025-09-05T02:02:35.000Z:5938713",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2478,9 +2388,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1VjgQKm92V4N88DV2dvM1_bYh9nDCcq8Z:2025-09-05T02:02:35.000Z:37556168",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2496,9 +2404,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1cVpnsdvxGREEQ7VCV5nu6Q0ySd0PZtGv:2025-09-05T02:02:35.000Z:34817911",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2514,9 +2420,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1oSy7fO6wDAY1Chjr0JR-pnlpAz7fGVRO:2025-09-05T02:02:35.000Z:33466418",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2532,9 +2436,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1fgXChdf3sG7DB2zWe17VFpaUE1visB_Q:2025-09-05T02:02:35.000Z:33843799",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2550,9 +2452,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:16mRgukKJoIfwDb0E9nWDG9IorS4U9baY:2025-09-05T02:02:35.000Z:38736810",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2568,9 +2468,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1tCA8_xG_uC96PxXemNdDzv1M8qFMbk3T:2025-09-05T02:02:35.000Z:34884756",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2586,9 +2484,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1M7pAQ57legmhjjKobmgdmoLUUxYI4wk8:2025-09-05T02:02:35.000Z:28029390",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2604,9 +2500,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1qf9EsdEUT8Ol0KWBYdQz6i02K1kkqwaL:2025-09-05T02:02:35.000Z:34477483",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2622,9 +2516,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1fllPzDaKTxbrx5zzjtb-g61YRosfykyb:2025-09-05T02:02:35.000Z:32235263",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2640,9 +2532,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1nA1jpaTVvfgmt1SKFn3JLT-Hn8Ouich4:2025-09-05T02:02:35.000Z:31496262",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2658,9 +2548,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1h1UUVDeTBKte8dN7qZn_xZTvh55CJc1W:2025-09-05T02:02:35.000Z:37615030",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2676,9 +2564,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1mLDtUsFDs6pD1NjvFQ1she0s-YIMQemL:2025-09-05T02:02:35.000Z:30549883",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2694,9 +2580,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1wg3mZHIMsl8A95027YRh_r2i9ZslOfQO:2025-09-05T02:02:35.000Z:25133832",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2712,9 +2596,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:18cMw7563abtFogwMC7CByh7CSUmZ7oju:2025-09-05T02:02:35.000Z:23725083",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2730,9 +2612,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1WSMIvRWYuxaw5ZGM0oh3k5fh0m9SbYSd:2025-09-05T02:02:35.000Z:36085050",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2748,9 +2628,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1_cuThOnurC0hUo4yrv5Wh3BBmH063DOt:2025-09-05T02:02:35.000Z:21383962",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2766,9 +2644,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1F_HJNfkCibeFNkF4pZMvACQf8RiiK8pa:2025-09-05T02:02:35.000Z:19590931",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2784,9 +2660,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1AVKt5pu-Oo2LS8Qh56ZgPTgNRhX-bcl9:2025-09-05T02:02:35.000Z:18193707",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2802,9 +2676,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:18vnc_u1NBKogDcJuKdfxwnyib86K2iyi:2025-09-05T02:02:35.000Z:18510880",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2820,9 +2692,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1Fgmz9Au0vI3mkG-prQ-G9NVemAeCvZg0:2025-09-05T02:02:35.000Z:7045332",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2838,9 +2708,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:18cTgvrEDTeD99cNqAl2z2h0gfz7hpTtb:2025-09-05T02:02:35.000Z:8757054",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2856,9 +2724,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:16-ngru5sIc2ubdbymQf_baDGKs25BmYd:2025-09-05T02:02:35.000Z:9972224",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2874,9 +2740,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1wNp4ZPDWHjNXVDT6ZnEcIF34hEiKS8U3:2025-09-05T02:02:35.000Z:23767767",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2892,9 +2756,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:14xY1ndxD3Pf5wtlQLzh8fXDghm8hpvj2:2025-11-17T20:44:50.000Z:19316777",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2910,9 +2772,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1y7Znt0WS6XT3iI17oZjszLqdZ8gM0kF7:2025-11-17T20:44:31.000Z:4303632",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2928,9 +2788,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1Ma2gLHNYT8Uaz8UUl9ksJfcFHScnZiik:2025-11-17T20:44:37.000Z:9633988",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2946,9 +2804,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1uqhZOcacAYXEmHwZWX1JK7yL2-YlPAWL:2025-11-17T20:44:30.000Z:2772541",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2964,9 +2820,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:18dFGxE7UrZD4cqupDHtJlKrT-v2SEB6Z:2025-11-17T20:44:33.000Z:4886639",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -2982,9 +2836,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1rlWTXbdX0JlUIszZagEg5d9QO19HPZhA:2025-11-17T20:44:31.000Z:399154",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3000,9 +2852,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:16wiuDIvmJDq5RO88In0s6bzh3qtpjsJu:2025-11-17T20:44:45.000Z:13444724",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3018,9 +2868,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1IRtmsfWLjUjV0mFolcQpo00DtIN35fRp:2025-11-17T20:44:33.000Z:4976911",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3036,9 +2884,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1xpyPho5SFcZI9heU3zInMreFJgzJSYtC:2025-11-17T20:44:41.000Z:11070895",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3054,9 +2900,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1al_gUALeeixJ59zPDxxSOC2xKaHO8MXW:2025-11-17T20:44:31.000Z:3900975",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3072,9 +2916,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1Paq-zvXfPcMLQZbMQ2XUgHI99hY-IDRn:2025-11-17T20:44:33.000Z:5557703",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3090,9 +2932,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1QQVhJ6kCrU1cEyrO7EYasrJ5M5iF_iRc:2025-11-17T20:44:30.000Z:361965",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3108,9 +2948,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1pZjIg0RTitTzQPQdaSdu9bAaDDOv_sOx:2025-09-05T02:02:35.000Z:21558772",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3126,9 +2964,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1zEwAl9ItESxtMnwlq-AkAu27vx0XG9oM:2025-09-05T02:02:35.000Z:21262575",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3144,9 +2980,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1W-RHsF6KcMXZ18SU2ZgLe_pWGAh3AnZG:2025-09-05T02:02:35.000Z:24408695",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3162,9 +2996,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1Rb4EDSpe8JfHDvYueD-i8RFQNUghtaAG:2025-09-05T02:02:35.000Z:22477467",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3180,9 +3012,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1KyFwb2BUkBZMkfwI24eR5vOatsu9uzUO:2025-09-05T02:02:35.000Z:25452964",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3198,9 +3028,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:19Vw-F3skChaSkeFjuXLHJZ-ELHcgQxa2:2025-09-05T02:02:35.000Z:30200027",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3216,9 +3044,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1Gp4Dj2mG8-vrpHsQKiFNUTEilerGR2Ls:2025-09-05T02:02:35.000Z:32992878",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3234,9 +3060,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1Vng_IsCG4Qe_nAxvPCyBYcJd9yUdj4OS:2025-09-05T02:02:35.000Z:43970",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3252,9 +3076,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1jJiq2NUyE4K67_zfq1yGOfQp6usjQKPK:2025-09-05T02:02:35.000Z:36823",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3270,9 +3092,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:18qV8Eqv712WWKNilxS96GOwJ1OEf9gXo:2025-09-05T02:02:35.000Z:289260",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3288,9 +3108,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1t3RFDn6U5VkYWD2i0cEsGoVyy8vkxl2q:2025-09-05T02:02:35.000Z:289260",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3306,9 +3124,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1efNc0BnqEeuxW2MtUa1WodbICNBBp_G8:2025-09-05T02:02:35.000Z:1710156",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3324,9 +3140,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1-Cga6d2UyMy-To-FyKAvz6HtHiN71J4h:2025-11-17T20:44:36.000Z:9387882",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3342,9 +3156,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1lTfeC-Z8AkZfZbVMkD9luqLXHEsxwMiw:2025-11-17T20:44:28.000Z:1166394",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3360,9 +3172,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1bW3RmAT4xscC3IPAddvxoMwKSh1okJug:2025-11-17T20:44:28.000Z:2016283",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3378,9 +3188,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1ynlKJ3xcwdV24lnegj9QWZRIZIS5WsSf:2025-11-17T20:44:31.000Z:2825749",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3396,9 +3204,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1CrsgwbzPudimhBxTQbA6NCYvQ3qZWyt-:2025-11-17T20:44:30.000Z:4065182",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3414,9 +3220,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1iWcXuTQa2h-zgLG5nRstp39Q0X4OPxb6:2025-11-17T20:44:31.000Z:371136",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3432,9 +3236,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1mACTEZ41OPjFH61KwWK7H_fDcIRnzngq:2025-11-17T20:44:43.000Z:12409770",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3450,9 +3252,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1Z2KV1PUZ8umZYrxi37amSqykDkgqPsSR:2025-11-17T20:44:30.000Z:1449898",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3468,9 +3268,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1QsL-HWkQpppmHFZMg1cJLUSyNAFQVyp3:2025-11-17T20:44:31.000Z:2463705",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3486,9 +3284,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1YtOjwVK7O4gUh6LwYB6dOiIPUZ56ctKo:2025-11-17T20:44:31.000Z:3390052",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3504,9 +3300,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1n68Kea2ZxqYB66TbIRbL5CcEexEa9Ugd:2025-11-17T20:44:31.000Z:3720657",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3522,9 +3316,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1uULzTP6OepMYX2HGDft-VCWFPVkcNaKs:2025-11-17T20:44:30.000Z:333044",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3540,9 +3332,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1Q7o8ur7tjhOjMCXQjLhFqEfcwu_8h_KA:2025-09-05T02:02:35.000Z:29958944",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3558,9 +3348,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1so36RDIl-8k39g_NEomz90ecbOPbdKNO:2025-09-05T02:02:35.000Z:17216217",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3576,9 +3364,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:10L_q8BFotVUFuUv-VRUc-y9JDSE3K_hj:2025-09-05T02:02:35.000Z:14160159",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3594,9 +3380,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1fBosRXF_ete1Di17FWallzqcFGJmgMOQ:2025-09-05T02:02:35.000Z:15494318",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3612,9 +3396,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1hV3tbYVOw-2yFxPjR5WvOp-jXdVydKfv:2025-09-05T02:02:35.000Z:14654508",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3630,9 +3412,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1CX_37TB2Wxy3NZJ-tXysreN0IOoJKSsN:2025-09-05T02:02:35.000Z:18167244",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3648,9 +3428,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1Pazbcxn8Omr2_0vt3INGO_C4TA601TdB:2025-09-05T02:02:35.000Z:17268708",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3666,9 +3444,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1a2oI5UJNr1o9E8_8mkveqMBEwArkFFve:2025-09-05T02:02:35.000Z:12714624",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3684,9 +3460,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Class Hardy",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1tdMckVewynjwreO5zSzQ6Ri0g1gSJp__:2025-09-05T02:02:35.000Z:143152401",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3702,9 +3476,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Class Hardy",
-      "modelTags": [
-        "Carbon Hunter"
-      ],
+      "modelTags": ["Carbon Hunter"],
       "dedupKey": "drive:1swtHbuNzvCNgbxYS1VX1UIzVkK3NAkMy:2025-09-05T02:02:35.000Z:144109936",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3720,9 +3492,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Class Hardy",
-      "modelTags": [
-        "Project X"
-      ],
+      "modelTags": ["Project X"],
       "dedupKey": "drive:1_wjlx9GxEffDERQKQAi3RbfpjnF1yZHW:2025-09-05T02:02:35.000Z:176386896",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3738,9 +3508,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Find Your Hardy",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1QA-z0AGjk-c_R2owzrKgidmGqhbS_7Yn:2025-09-05T02:02:35.000Z:112537092",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3756,9 +3524,7 @@
       "sourceVisibility": "not_shared",
       "classification": "episode_video",
       "collection": "Find Your Hardy",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1wmnvj0Z8-8liya430bF9UiJByXDDps1C:2025-09-05T02:02:35.000Z:111061143",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -3998,9 +3764,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1ueq6xFxnardKJdYeVwNmlMmxwvCopcQQ:2025-11-17T20:44:26.000Z:6986806",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4016,9 +3780,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1SKI8wjJsoxZKvPuxMvFBguXMpXgtVuP4:2025-11-17T20:44:38.000Z:10230797",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4034,9 +3796,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1rQW-pLlvp8wDrcGXSBF7-ULgYOh__quG:2025-11-17T20:44:33.000Z:7965183",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4052,9 +3812,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1mk0waHp8NctHsW6GOKGAYEOb0Qwp6Ayt:2025-11-17T20:44:26.000Z:7425071",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4070,9 +3828,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1g5DHMUHk1zIOcPCRr2zNm8U0gknoyC5y:2025-11-17T20:44:24.000Z:2361889",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4088,9 +3844,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1tgbluDlAtFyRcVDGodr_uS4VXt9q6SVZ:2025-11-17T20:44:28.000Z:5696675",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4106,9 +3860,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1XN6E4XLh47fwbO7-32ubV--DeVin79vd:2025-11-17T20:44:26.000Z:4372649",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4124,9 +3876,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1l74nPeodbLVv-Kztjb22m4LVayTgdfXJ:2025-11-17T20:44:31.000Z:367326",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4142,9 +3892,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1ofy1EGOmMpP3t622iOTgfBSMr00vrfbP:2025-11-17T20:44:26.000Z:5081292",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4160,9 +3908,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1dBxRJEPtYBIAUT6RZN0A-pv64KpZVdDF:2025-11-17T20:44:39.000Z:10393871",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4178,9 +3924,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1SrinpIq2CDnU8U1khkt42TWYEd7gpTni:2025-11-17T20:44:44.000Z:13055579",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4196,9 +3940,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:19W5lbDxX73Fn2mgSq5VnXIfaFd7idGAv:2025-11-17T20:44:35.000Z:7922996",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4214,9 +3956,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1oHEj11-MXNtGC37a94XILn6BrIwgzmn0:2025-11-17T20:44:31.000Z:2609061",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4232,9 +3972,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1PXPPqNnY56DksQufsMJabKh9YRnOXcpZ:2025-11-17T20:44:26.000Z:6809997",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4250,9 +3988,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1R_wdk8DgHfbEKr6E5EbBWYWOFrjHqjqg:2025-11-17T20:44:31.000Z:4574362",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4268,9 +4004,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "The Hardy Standard",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1r8OF1S_Xhy0uEYTSQR2_xSQu-ixCOti6:2025-11-17T20:44:31.000Z:327927",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4286,9 +4020,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1jOEKlYLZT-wPGgs5uHpKrSRZvofcpgCT:2025-11-17T20:44:33.000Z:4965296",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4304,9 +4036,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1-kMhO33Kbnsp0UA78E9QCZo8JvzhL38A:2025-11-17T20:44:33.000Z:3469725",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4322,9 +4052,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1u9wYpYLVCoz_FQbLRCNYZ_ONMjoOuapM:2025-11-17T20:44:36.000Z:8854505",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4340,9 +4068,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1wOr0PgN5RS-5UKCoJrDpCEdvmeZd-EXy:2025-11-17T20:44:36.000Z:9030416",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4358,9 +4084,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1RwXXvlQKlXgWZry7wmhGRoPHhrdEESCs:2025-11-17T20:44:39.000Z:10677104",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4376,9 +4100,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1BK3ebGcdirClR3UJQ3t4mV4jAQomzbeq:2025-11-17T20:44:33.000Z:7269479",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4394,9 +4116,7 @@
       "sourceVisibility": "not_shared",
       "classification": "branded_artwork",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1TTMmUY8-o6vA4OkgEuPWQd3F7ngjqCrO:2025-11-17T20:44:33.000Z:400392",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4412,9 +4132,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1JnKj_N2zGoqZaypKeMGdEioeSGf8wm6v:2025-11-17T20:44:33.000Z:6599883",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4430,9 +4148,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1hiAh2KUH_v49Q66FwhIw-6uf_Sab8YNm:2025-11-17T20:44:33.000Z:3964467",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4448,9 +4164,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1oQy7vxMCCrjlePQuseUYElwjppjHElB9:2025-11-17T20:44:42.000Z:11556453",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4466,9 +4180,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:14am-ijA7TerMV-RA20Nuafd_s4EPEzjQ:2025-11-17T20:44:42.000Z:11909698",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4484,9 +4196,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:17YmuQEzCf1mojBXpScrsXETlETO78tRB:2025-11-17T20:44:45.000Z:13788170",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4502,9 +4212,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1FIuwurooMBgiv6cd9P6b1yqx1t5-8A5J:2025-11-17T20:44:35.000Z:8210490",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4520,9 +4228,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Project X Hunter"
-      ],
+      "modelTags": ["Project X Hunter"],
       "dedupKey": "drive:1zOvkM7rFHrGtxwfebdc6jtWLq-PQa2mu:2025-11-17T20:44:33.000Z:362544",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4538,9 +4244,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1EGae5z-QyDCF6TpIFyYLmDTMb74666UM:2025-09-05T02:02:35.000Z:1031734",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4556,9 +4260,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1Gq1IXltXQWMKn7sSnenZ_yIg6AWy-Ef8:2025-09-05T02:02:35.000Z:1174143",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4574,9 +4276,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1D5a_0m1LMElgD3TRGVpoOXae0yYCWyWX:2025-09-05T02:02:35.000Z:842838",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4592,9 +4292,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1jbYEHMhv2duuQrd61SC-XgC3Z8viUonf:2025-09-05T02:02:35.000Z:656599",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4610,9 +4308,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1BszPneZXZu-cwlxK0a5A_GOqK3r7gt2J:2025-09-05T02:02:35.000Z:883820",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4628,9 +4324,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1ViCoQ2BhS42oR_Lns3IplXFLnjZxsVge:2025-09-05T02:02:35.000Z:822399",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4646,9 +4340,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1a9nveaUCuwOZUOjztEMY6eUSoZY9srcX:2025-09-05T02:02:35.000Z:722683",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4664,9 +4356,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1DFaonM2coLVMNM-qAZB3emgT_z7kCsg7:2025-09-05T02:02:35.000Z:600111",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4682,9 +4372,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:15n49hZa1VbI4-C3PISSJ9TkkWWLEJWjJ:2025-09-05T02:02:35.000Z:711537",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4700,9 +4388,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1QU8K8NmkQhR6biWSh6MZ67OYf4WGeB16:2025-09-05T02:02:35.000Z:788937",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4718,9 +4404,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1BjxVbPaIFLWv9sRH-DcfvGqtn8R7Q355:2025-09-05T02:02:35.000Z:705307",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4736,9 +4420,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1dB_A6G5n_dgiI8AlFN83UqTGodaYw2oT:2025-09-05T02:02:35.000Z:516749",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4754,9 +4436,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1SSsbkJMTTAcgGDMa6slP5cWMXufMlmLI:2025-09-05T02:02:35.000Z:758952",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4772,9 +4452,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1y4vGo5qo4rnmsyPjq0kziVpcB7yDwUu5:2025-09-05T02:02:35.000Z:737218",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4790,9 +4468,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:17ncp95EKabGyaJrIez06hnZwcZqKqm6A:2025-09-05T02:02:35.000Z:586111",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4808,9 +4484,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1xpBRedbDUcCxvmOqmt-5TDN2NvPuaUP5:2025-09-05T02:02:35.000Z:671248",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4826,9 +4500,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1kBW6W_uUVs_igQncLN82SsnkZcneA1Oe:2025-09-05T02:02:35.000Z:557890",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4844,9 +4516,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1lfxF9O6JRXVHa8MGqiWdo07XfulM2TQT:2025-09-05T02:02:35.000Z:778577",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4862,9 +4532,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:19fkDha1VXVnVslz8YARfceEGgAJQ4woW:2025-09-05T02:02:35.000Z:774761",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4880,9 +4548,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1L57ikiypCA834wJl3YfpPyxp6tS6QRdR:2025-09-05T02:02:35.000Z:947777",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4898,9 +4564,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1P7wdwriRinf9-KeC7JheJerngdoLVUf_:2025-09-05T02:02:35.000Z:786215",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4916,9 +4580,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1r46ddXEvHEj7VbnFmfbbz-Hk9uOrEhMB:2025-09-05T02:02:35.000Z:626736",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4934,9 +4596,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:1sE0Ng7PUhZIdN85f_8e-nAbBVvZeAsUu:2025-09-05T02:02:35.000Z:1592699",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4952,9 +4612,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:17NHmVL5itYhhelw7OSgGNdXUyrJoWgr2:2025-09-05T02:02:35.000Z:1330561",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4970,9 +4628,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:10iaOWc3ek4IlzhZ6SxYyzpDU5r-1KZTm:2025-09-05T02:02:35.000Z:1305723",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4988,9 +4644,7 @@
       "sourceVisibility": "not_shared",
       "classification": "photography",
       "collection": "Hardy in the Wild",
-      "modelTags": [
-        "Hybrid"
-      ],
+      "modelTags": ["Hybrid"],
       "dedupKey": "drive:18d2pIIX-YPmSQuv0jQc4QlPhNCRexRqV:2025-09-05T02:02:35.000Z:1324075",
       "intakeStatus": "discovered",
       "publicationStatus": "draft_only",
@@ -4999,4 +4653,3 @@
   ],
   "failures": []
 }
-

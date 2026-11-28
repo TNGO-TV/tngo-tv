@@ -3,15 +3,29 @@
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
-const Board = lazy(() => import("./brand-flares").then(module => ({ default: module.BrandFlares })));
+const Board = lazy(() =>
+  import("./brand-flares").then((module) => ({ default: module.BrandFlares })),
+);
 function subscribe(update: () => void) {
   window.addEventListener("hashchange", update);
   return () => window.removeEventListener("hashchange", update);
 }
 
-export function BrandFlareDialog({ slug, name, ids }: { slug: string; name: string; ids: string[] }) {
-  const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => "");
-  const selected = ids.find(id => hash === "#flare-" + id);
+export function BrandFlareDialog({
+  slug,
+  name,
+  ids,
+}: {
+  slug: string;
+  name: string;
+  ids: string[];
+}) {
+  const hash = useSyncExternalStore(
+    subscribe,
+    () => window.location.hash,
+    () => "",
+  );
+  const selected = ids.find((id) => hash === "#flare-" + id);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!selected) return;
@@ -24,8 +38,20 @@ export function BrandFlareDialog({ slug, name, ids }: { slug: string; name: stri
     history.replaceState(history.state, "", window.location.pathname + window.location.search);
     window.dispatchEvent(new Event("hashchange"));
   }
-  return createPortal(<dialog ref={dialog} className="channelFlareDialog" aria-label={name + " Flare"} onCancel={close}>
-    <button className="channelClose" aria-label="Close" onClick={close}>×</button>
-    <Suspense fallback={null}><Board embedded slug={slug} brandName={name} selectedId={selected}/></Suspense>
-  </dialog>, document.body);
+  return createPortal(
+    <dialog
+      ref={dialog}
+      className="channelFlareDialog"
+      aria-label={name + " Flare"}
+      onCancel={close}
+    >
+      <button className="channelClose" aria-label="Close" onClick={close}>
+        ×
+      </button>
+      <Suspense fallback={null}>
+        <Board embedded slug={slug} brandName={name} selectedId={selected} />
+      </Suspense>
+    </dialog>,
+    document.body,
+  );
 }

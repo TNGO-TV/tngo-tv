@@ -10,7 +10,10 @@ const migrationRoot = path.join(projectRoot, "drizzle");
 
 async function applyMigration(db, name) {
   const source = await readFile(path.join(migrationRoot, name), "utf8");
-  for (const statement of source.split("--> statement-breakpoint").map((value) => value.trim()).filter(Boolean)) {
+  for (const statement of source
+    .split("--> statement-breakpoint")
+    .map((value) => value.trim())
+    .filter(Boolean)) {
     db.exec(statement);
   }
 }
@@ -33,19 +36,31 @@ test("Version 34 keeps every founding brand visible with polished, versioned aut
   `);
   for (const migration of migrations.slice(4)) await applyMigration(db, migration);
 
-  const readAuthorship = () => db.prepare(`
+  const readAuthorship = () =>
+    db
+      .prepare(
+        `
     SELECT c.slug, d.disclosure_text AS disclosureText, d.version, d.status
     FROM channel_relationship_disclosures d
     JOIN channels c ON c.id = d.channel_id
     WHERE d.disclosure_kind = 'official_channel_authorship'
     ORDER BY c.slug, d.version
-  `).all().map((row) => ({ ...row }));
+  `,
+      )
+      .all()
+      .map((row) => ({ ...row }));
 
   const firstState = readAuthorship();
   await applyMigration(db, "0015_classy_channel_disclosures.sql");
-  assert.deepEqual(readAuthorship(), firstState, "the disclosure migration must replay without drift");
+  assert.deepEqual(
+    readAuthorship(),
+    firstState,
+    "the disclosure migration must replay without drift",
+  );
 
-  const latestActive = db.prepare(`
+  const latestActive = db
+    .prepare(
+      `
     SELECT c.slug, d.disclosure_text AS disclosureText, d.version, d.status
     FROM channel_relationship_disclosures d
     JOIN channels c ON c.id = d.channel_id
@@ -59,12 +74,35 @@ test("Version 34 keeps every founding brand visible with polished, versioned aut
           AND latest.status = 'active'
       )
     ORDER BY c.slug
-  `).all().map((row) => ({ ...row }));
+  `,
+    )
+    .all()
+    .map((row) => ({ ...row }));
   assert.deepEqual(latestActive, [
-    { slug: "archon-firearms", disclosureText: "From Archon Firearms’ official channel.", version: 3, status: "active" },
-    { slug: "grayboe-rifle-stocks", disclosureText: "From Grayboe Rifle Stocks’ official channel.", version: 3, status: "active" },
-    { slug: "hardy-rifles", disclosureText: "From Hardy Rifles’ official channel.", version: 3, status: "active" },
-    { slug: "pof-usa", disclosureText: "From POF USA’s official channel.", version: 1, status: "active" },
+    {
+      slug: "archon-firearms",
+      disclosureText: "From Archon Firearms’ official channel.",
+      version: 3,
+      status: "active",
+    },
+    {
+      slug: "grayboe-rifle-stocks",
+      disclosureText: "From Grayboe Rifle Stocks’ official channel.",
+      version: 3,
+      status: "active",
+    },
+    {
+      slug: "hardy-rifles",
+      disclosureText: "From Hardy Rifles’ official channel.",
+      version: 3,
+      status: "active",
+    },
+    {
+      slug: "pof-usa",
+      disclosureText: "From POF USA’s official channel.",
+      version: 1,
+      status: "active",
+    },
   ]);
 
   const [config, hardyPage] = await Promise.all([

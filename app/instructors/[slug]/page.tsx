@@ -7,12 +7,17 @@ import { instructorBindings } from "./instructor-exact-bindings";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
- const profile = await getPublishedInstructorProfile((await params).slug);
- return profile ? { title: `${profile.displayName} | Instructor | TNGO Academy`, alternates: { canonical: profile.profilePath } } : {};
+  const profile = await getPublishedInstructorProfile((await params).slug);
+  return profile
+    ? {
+        title: `${profile.displayName} | Instructor | TNGO Academy`,
+        alternates: { canonical: profile.profilePath },
+      }
+    : {};
 }
 export default async function InstructorPage({ params }: Props) {
- const profile = await getPublishedInstructorProfile((await params).slug);
- if (!profile) notFound();
- const frames = layouts as unknown as RouteLayouts;
- return <FigmaLayoutView layouts={frames} bindings={instructorBindings(frames, profile)} />;
+  const profile = await getPublishedInstructorProfile((await params).slug);
+  if (!profile) notFound();
+  const frames = layouts as unknown as RouteLayouts;
+  return <FigmaLayoutView layouts={frames} bindings={instructorBindings(frames, profile)} />;
 }

@@ -10,17 +10,27 @@ export function nativeBrandsEntry() {
       gate.close();
       return;
     }
-  } catch { /* Keep entry available when storage is disabled. */ }
+  } catch {
+    /* Keep entry available when storage is disabled. */
+  }
 
-  gate.addEventListener("cancel", event => event.preventDefault());
+  gate.addEventListener("cancel", (event) => event.preventDefault());
   gate.close();
   button.disabled = false;
   gate.showModal();
   gate.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
-  button.addEventListener("click", () => {
-    window.tngoAgeConfirmed = true;
-    try { sessionStorage.setItem("tngo-age-confirmed", "yes"); } catch { /* Page-local consent still applies. */ }
-    gate.close();
-    document.querySelector<HTMLElement>(".siteBrand")?.focus({ preventScroll: true });
-  }, { once: true });
+  button.addEventListener(
+    "click",
+    () => {
+      window.tngoAgeConfirmed = true;
+      try {
+        sessionStorage.setItem("tngo-age-confirmed", "yes");
+      } catch {
+        /* Page-local consent still applies. */
+      }
+      gate.close();
+      document.querySelector<HTMLElement>(".siteBrand")?.focus({ preventScroll: true });
+    },
+    { once: true },
+  );
 }

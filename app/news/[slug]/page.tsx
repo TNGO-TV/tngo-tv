@@ -46,9 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
               url: image,
               width: 1280,
               height: 720,
-              alt: article.heroImageKey
-                ? article.imageAlt || article.headline
-                : "TNGO",
+              alt: article.heroImageKey ? article.imageAlt || article.headline : "TNGO",
             },
           ]
         : [],
@@ -71,8 +69,15 @@ export default async function NewsArticlePage({ params }: Props) {
   const { slug } = await params;
   const article = await readArticle(slug);
   if (!article || !publicNewsArticle(article)) notFound();
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(newsArticleJsonLd(article)).replace(/</g, "\\u003c")}} />
-    <ArticleFrame article={article} />
-  </>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(newsArticleJsonLd(article)).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ArticleFrame article={article} />
+    </>
+  );
 }
