@@ -10,10 +10,8 @@ export type PublicHomeMedia = Omit<HomeMediaRecord, "published">;
 export function publicHomeMedia(records: readonly HomeMediaRecord[]): PublicHomeMedia[] {
   return visibleHomeMedia(records).map((record) => ({
     slot: record.slot,
-    muxPlaybackId:
-      record.muxPlaybackId && /^[a-zA-Z0-9]+$/.test(record.muxPlaybackId)
-        ? record.muxPlaybackId
-        : null,
+    muxPlaybackId: null,
+    ...(record.playbackEndpoint ? { playbackEndpoint: record.playbackEndpoint } : {}),
     image: record.image && localOrHttps(record.image) ? record.image : null,
     width: record.width,
     height: record.height,

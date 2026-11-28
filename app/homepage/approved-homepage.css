@@ -102,3 +102,13 @@ body:has(#home-exact) .siteFooterHelp {
   inset: 0;
   font: inherit;
 }
+
+#home-exact .homePublishedMedia > .filmPlayer {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: inherit;
+}
+#home-exact .homePublishedMedia .filmPlayerVideo {
+  object-fit: contain;
+}

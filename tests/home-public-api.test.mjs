@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { load } from "./helpers/studios-fixture.mjs";
 const media = await load("lib/domain/home-editorial.ts");
 const calendar = await load("lib/domain/calendar.ts", media);
@@ -11,8 +11,9 @@ const news = await load("lib/domain/news.ts", image);
 const request = (path) => new Request("https://tngo.tv" + path);
 async function fixture() {
   const raw = new DatabaseSync(":memory:");
-  for (const file of ["0072_news_articles", "0073_news_hero_images", "0078_home_news_calendar"])
-    raw.exec(await readFile(new URL("../drizzle/" + file + ".sql", import.meta.url), "utf8"));
+  const migrations = new URL("../drizzle/", import.meta.url);
+  const files = (await readdir(migrations)).filter((file) => /^\d{4}_.+\.sql$/.test(file)).sort();
+  for (const file of files) raw.exec(await readFile(new URL(file, migrations), "utf8"));
   class Read {
     constructor(sql, args = []) {
       assert.match(sql, /^SELECT\b/i);
@@ -30,7 +31,14 @@ async function fixture() {
     }
   }
   const db = { prepare: (sql) => new Read(sql) };
-  const deps = { ...media, ...calendar, ...projection, ...news, getD1: () => db };
+  const deps = {
+    ...media,
+    ...calendar,
+    ...projection,
+    ...news,
+    muxPlaybackConfigured: () => true,
+    getD1: () => db,
+  };
   Object.assign(
     deps,
     await load("lib/server/calendar.ts", deps),
@@ -128,6 +136,89 @@ test("a published homepage film with only a Mux ID leaves its slot empty", async
     f.raw.close();
   }
 });
+test("homepage film slots expose only a signed endpoint and recheck publication on play", async () => {
+  const f = await fixture();
+  try {
+    const playbackId = "signedHomepageRendition";
+    f.homeMedia("hero");
+    f.raw
+      .prepare("INSERT INTO organizations (id,slug,name,kind) VALUES (?,?,?,?)")
+      .run("org_tngo", "tngo", "TNGO", "platform");
+    f.raw
+      .prepare(
+        "INSERT INTO media_assets (id,organization_id,kind,status,stream_access_policy,video_provider,provider_asset_id,filename,mime_type,created_by) VALUES (?,?,?,?,?,?,?,?,?,?)",
+      )
+      .run(
+        "film",
+        "org_tngo",
+        "video",
+        "ready",
+        "signed_required",
+        "mux",
+        "homeMuxAsset",
+        "film.mp4",
+        "video/mp4",
+        "owner",
+      );
+    f.raw
+      .prepare(
+        "INSERT INTO media_asset_mux_playback (asset_id,mux_asset_id,playback_id,status) VALUES (?,?,?,?)",
+      )
+      .run("film", "homeMuxAsset", playbackId, "ready");
+    f.raw.prepare("UPDATE home_media SET mux_playback_id=? WHERE slot=?").run(playbackId, "hero");
+    const body = await (await f.home.GET()).json();
+    const endpoint = "/api/v1/homepage/slots/hero/playback";
+    assert.equal(body.media[0].playbackEndpoint, endpoint);
+    assert.doesNotMatch(JSON.stringify(body), /signedHomepageRendition|stream\.mux\.com/);
+    const signer = await load("lib/server/mux-playback.ts", { env: {} });
+    const key = await crypto.subtle.generateKey(
+      {
+        name: "RSASSA-PKCS1-v1_5",
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: "SHA-256",
+      },
+      true,
+      ["sign", "verify"],
+    );
+    const encoded = Buffer.from(await crypto.subtle.exportKey("pkcs8", key.privateKey)).toString(
+      "base64",
+    );
+    const service = await load("lib/server/home-editorial.ts", {
+      getD1: f.deps.getD1,
+      visibleHomeMedia: media.visibleHomeMedia,
+      ...signer,
+      muxPlaybackConfigured: () => true,
+      muxSigningKey: () => ({ keyId: "homepageKey123", privateKeyPkcs8Base64: encoded }),
+    });
+    const route = await load("app/api/v1/homepage/slots/[slot]/playback/route.ts", service);
+    const play = () => route.GET(request(endpoint), { params: Promise.resolve({ slot: "hero" }) });
+    const response = await play();
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+    const url = new URL((await response.json()).manifestUrl);
+    assert.equal(url.pathname, "/" + playbackId + ".m3u8");
+    const [head, payload, sig] = url.searchParams.get("token").split(".");
+    assert.equal(JSON.parse(Buffer.from(payload, "base64url")).sub, playbackId);
+    assert.ok(
+      await crypto.subtle.verify(
+        "RSASSA-PKCS1-v1_5",
+        key.publicKey,
+        Buffer.from(sig, "base64url"),
+        new TextEncoder().encode(head + "." + payload),
+      ),
+    );
+    f.raw.exec("UPDATE home_media SET published=0");
+    assert.equal((await play()).status, 404);
+    f.raw.exec(
+      "UPDATE home_media SET published=1; UPDATE media_asset_mux_playback SET status='errored'",
+    );
+    assert.equal((await play()).status, 404);
+  } finally {
+    f.raw.close();
+  }
+});
+
 test("empty public datasets stay empty, without seed or placeholder fallbacks", async () => {
   const f = await fixture();
   try {
