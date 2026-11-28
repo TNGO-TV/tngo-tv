@@ -1,0 +1,808 @@
+[
+  {
+    "route": "/studio",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6533",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Built server did not become ready"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6614",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Built server did not become ready"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6680",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Built server did not become ready"
+      }
+    ]
+  },
+  {
+    "route": "/studio/academy",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6747",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/academy failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6805",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/academy failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6848",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/academy failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/accounts",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6892",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/accounts failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6953",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/accounts failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6999",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/accounts failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/advertising",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "229:2333",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/advertising failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "229:2418",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/advertising failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "229:2487",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/advertising failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/brand-access",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:7046",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brand-access failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:7138",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brand-access failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:7215",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brand-access failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/brands",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:7293",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brands failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:7366",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brands failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:7424",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brands failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/brands/capacity",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:7483",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brands/capacity failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:7558",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brands/capacity failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:7618",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/brands/capacity failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/broadcasts",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:7679",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/broadcasts failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:7777",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/broadcasts failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:7860",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/broadcasts failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/calendar",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:5620",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/calendar failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:5697",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/calendar failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:5759",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/calendar failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/channel-access",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:5822",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/channel-access failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:5914",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/channel-access failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:5991",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/channel-access failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/commerce",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:6069",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/commerce failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:6140",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/commerce failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:6196",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/commerce failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/community-verification",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:6253",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/community-verification failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:6328",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/community-verification failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:6388",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/community-verification failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/enquiries",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "229:2734",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/enquiries failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "229:2800",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/enquiries failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "229:2850",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/enquiries failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/feedback",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:6449",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/feedback failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:6519",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/feedback failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:6574",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/feedback failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/homepage",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:6630",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/homepage failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:6729",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/homepage failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:6827",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/homepage failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/intake",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:6926",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/intake failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:7023",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/intake failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:7119",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/intake failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/invitations",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:7216",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/invitations failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:7288",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/invitations failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:7345",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/invitations failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/leads",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:7403",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/leads failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:7461",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/leads failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:7504",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/leads failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/media-review",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "361:7548",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/media-review failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "361:7641",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/media-review failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "361:7719",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/media-review failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/merchandise",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "230:1502",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/merchandise failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "230:1596",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/merchandise failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "230:1675",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/merchandise failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/news",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "362:6798",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/news failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "362:6861",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/news failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "362:6909",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/news failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/partners",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "362:6958",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/partners failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "362:7055",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/partners failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "362:7151",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/partners failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/processing",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "362:7248",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/processing failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "362:7319",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/processing failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "362:7375",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/processing failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/settlements",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "229:2556",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/settlements failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "229:2626",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/settlements failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "229:2680",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/settlements failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/social-moderation",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "362:7432",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/social-moderation failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "362:7502",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/social-moderation failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "362:7557",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/social-moderation failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/studio/templates",
+    "state": null,
+    "source": "c78719a4a0b1cd8c5d7acac7f30dac8609a60906",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "362:7613",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/templates failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "362:7677",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/templates failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "362:7726",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /studio/templates failed or redirected"
+      }
+    ]
+  }
+]
