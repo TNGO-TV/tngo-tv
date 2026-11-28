@@ -5,21 +5,55 @@ import officialChannelMedia from "../../../../data/official-channel-media.json";
 import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import { housePartnerMessages } from "../../../../lib/domain/partner-messages";
 import { sha256Hex } from "../../../../lib/server/crypto";
-import { apiError, requireActor, requireSameOrigin, requestId } from "../../../../lib/server/request";
+import {
+  apiError,
+  requireActor,
+  requireSameOrigin,
+  requestId,
+} from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 
 const academyChannelSeeds = [
-  { id: "channel_academy_skills_and_training", slug: "skills-and-training", name: "Skills and Training", position: 1 },
+  {
+    id: "channel_academy_skills_and_training",
+    slug: "skills-and-training",
+    name: "Skills and Training",
+    position: 1,
+  },
   { id: "channel_academy_gunsmith", slug: "gunsmith", name: "Gunsmith", position: 2 },
-  { id: "channel_academy_sport_shooting", slug: "sport-shooting", name: "Sport Shooting", position: 3 },
-  { id: "channel_academy_advanced_skills", slug: "advanced-skills", name: "Advanced Skills", position: 4 },
+  {
+    id: "channel_academy_sport_shooting",
+    slug: "sport-shooting",
+    name: "Sport Shooting",
+    position: 3,
+  },
+  {
+    id: "channel_academy_advanced_skills",
+    slug: "advanced-skills",
+    name: "Advanced Skills",
+    position: 4,
+  },
 ] as const;
 
 const destinations = [
   ["destination_tngo", "TNGO first-party", "tngo", "owned", "ready", "first_party"],
   ["destination_youtube", "YouTube", "youtube", "oauth", "not_connected", "automatic_policy_gate"],
-  ["destination_facebook", "Facebook", "facebook", "oauth", "not_connected", "automatic_policy_gate"],
-  ["destination_instagram", "Instagram Live", "instagram", "operator_assisted", "not_connected", "manual_review"],
+  [
+    "destination_facebook",
+    "Facebook",
+    "facebook",
+    "oauth",
+    "not_connected",
+    "automatic_policy_gate",
+  ],
+  [
+    "destination_instagram",
+    "Instagram Live",
+    "instagram",
+    "operator_assisted",
+    "not_connected",
+    "manual_review",
+  ],
   ["destination_x", "X Live", "x", "operator_assisted", "not_connected", "manual_review"],
 ] as const;
 
@@ -40,15 +74,22 @@ export async function POST(request: Request) {
   const auth = requireActor(request);
   if (auth.response) return auth.response;
 
-  if (!ownerIdentityAllowed(auth.actor)) return apiError("BOOTSTRAP_OWNER_FORBIDDEN", "An explicitly authorised owner account is required.", 403);
+  if (!ownerIdentityAllowed(auth.actor))
+    return apiError(
+      "BOOTSTRAP_OWNER_FORBIDDEN",
+      "An explicitly authorised owner account is required.",
+      403,
+    );
   const db = getD1();
   const ownerCount = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT COUNT(*) AS count
       FROM organization_memberships
       WHERE organization_id = 'org_tngo'
         AND status = 'active' AND role IN ('owner', 'platform_owner')
-    `)
+    `,
+    )
     .first<{ count: number }>();
   if (Number(ownerCount?.count ?? 0) > 0) {
     const owner = await requireStudioOwner(request);
@@ -73,33 +114,32 @@ export async function POST(request: Request) {
   );
   const statements = [
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO organizations
           (id, slug, name, kind, status, version, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind("org_tngo", "tngo", "TNGO TV", "platform", "active", 1, now, now),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO organization_memberships
           (id, organization_id, user_email, role, status, created_at)
         VALUES (?, ?, ?, ?, ?, ?)
-      `)
-      .bind(
-        `membership_${crypto.randomUUID()}`,
-        "org_tngo",
-        auth.actor,
-        "owner",
-        "active",
-        now,
-      ),
+      `,
+      )
+      .bind(`membership_${crypto.randomUUID()}`, "org_tngo", auth.actor, "owner", "active", now),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO channels
           (id, organization_id, slug, name, description, channel_type,
            verification_status, publishing_status, version, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         "channel_tngo_originals",
         "org_tngo",
@@ -114,12 +154,14 @@ export async function POST(request: Request) {
         now,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO channels
           (id, organization_id, slug, name, description, channel_type,
            verification_status, publishing_status, version, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         "channel_firearms_101",
         "org_tngo",
@@ -136,35 +178,32 @@ export async function POST(request: Request) {
     // Academy channels (owner, BUILD-PLAN.md 19 Oct 2026). Firearms 101 is seeded above.
     ...academyChannelSeeds.map((channel) =>
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO channels
             (id, organization_id, slug, name, description, channel_type,
              verification_status, publishing_status, version, created_at, updated_at)
           VALUES (?, 'org_tngo', ?, ?, '', 'platform', 'verified', 'active', 1, ?, ?)
-        `)
+        `,
+        )
         .bind(channel.id, channel.slug, channel.name, now, now),
     ),
     ...launchManufacturerChannels.map((channel) =>
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO channels
             (id, organization_id, slug, name, description, channel_type,
              verification_status, publishing_status, version, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, 'manufacturer', 'verified', 'active', 1, ?, ?)
-        `)
-        .bind(
-          channel.id,
-          "org_tngo",
-          channel.slug,
-          channel.name,
-          channel.description,
-          now,
-          now,
-        ),
+        `,
+        )
+        .bind(channel.id, "org_tngo", channel.slug, channel.name, channel.description, now, now),
     ),
     ...launchManufacturerChannels.map((channel) =>
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channels
           SET channel_type = 'manufacturer',
               verification_status = 'verified',
@@ -175,12 +214,14 @@ export async function POST(request: Request) {
             AND (channel_type <> 'manufacturer'
               OR verification_status <> 'verified'
               OR publishing_status <> 'active')
-        `)
+        `,
+        )
         .bind(now, channel.slug),
     ),
     ...launchManufacturerChannels.map((channel) =>
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO channel_studio_workspaces
             (channel_id, organization_id, status, template_key, template_version,
              terms_version, created_by, updated_by, version, created_at, updated_at)
@@ -191,12 +232,14 @@ export async function POST(request: Request) {
             AND c.channel_type = 'manufacturer'
             AND c.verification_status = 'verified'
             AND c.publishing_status = 'active'
-        `)
+        `,
+        )
         .bind(auth.actor, auth.actor, now, now, channel.slug),
     ),
     ...launchManufacturerChannels.map((channel) =>
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO channel_relationship_disclosures
             (id, organization_id, channel_id, disclosure_kind, disclosure_text,
              legal_entity_name, version, status, recorded_by, effective_from, created_at)
@@ -204,7 +247,8 @@ export async function POST(request: Request) {
                  1, 'active', ?, ?, ?
           FROM channels c
           WHERE c.organization_id = 'org_tngo' AND c.slug = ?
-        `)
+        `,
+        )
         .bind(
           `authorship_${channel.slug}_v1`,
           channel.officialChannelDisclosure,
@@ -218,13 +262,15 @@ export async function POST(request: Request) {
       .filter((channel) => channel.relationshipDisclosure)
       .map((channel) =>
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT OR IGNORE INTO channel_relationship_disclosures
               (id, organization_id, channel_id, disclosure_kind, disclosure_text,
                legal_entity_name, version, status, recorded_by, effective_from, created_at)
             VALUES (?, 'org_tngo', ?, 'related_party_distribution', ?, NULL,
                     1, 'active', ?, ?, ?)
-          `)
+          `,
+          )
           .bind(
             `relationship_${channel.slug}_us_distribution_v1`,
             channel.id,
@@ -236,17 +282,20 @@ export async function POST(request: Request) {
       ),
     ...destinations.map(([id, name, provider, authMode, status, policyMode]) =>
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO distribution_destinations
             (id, organization_id, name, provider, auth_mode, status,
              policy_mode, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(id, "org_tngo", name, provider, authMode, status, policyMode, now, now),
     ),
     ...partnerSeeds.map((message) =>
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO partner_messages
             (id, organization_id, internal_name, partner_name, disclosure_label,
              headline, body, cta_label, desktop_asset_id, alt_text,
@@ -256,7 +305,8 @@ export async function POST(request: Request) {
              created_by, updated_by, created_at, updated_at, archived_at, deleted_at)
           VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                   1, 'system@tngo.tv', 'system@tngo.tv', ?, ?, NULL, NULL)
-        `)
+        `,
+        )
         .bind(
           message.id,
           message.internalName,
@@ -282,12 +332,14 @@ export async function POST(request: Request) {
         ),
     ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         `audit_${crypto.randomUUID()}`,
         "org_tngo",
@@ -299,7 +351,8 @@ export async function POST(request: Request) {
         JSON.stringify({
           destinations: destinations.length,
           channels: 3 + launchManufacturerChannels.length,
-          platform: "Academy", channel: "Firearms 101",
+          platform: "Academy",
+          channel: "Firearms 101",
           officialChannelMedia: officialChannelMedia.summary,
           partnerMessages: partnerSeeds.length,
         }),
@@ -312,7 +365,8 @@ export async function POST(request: Request) {
   const mediaStatements = officialChannelMedia.items.map((item) => {
     const publicLaunch = isVersion25PublicMedia(item);
     return db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO official_channel_media
           (id, organization_id, channel_id, source_provider, source_file_id,
            source_path, title, description, media_kind, mime_type, byte_size,
@@ -323,7 +377,8 @@ export async function POST(request: Request) {
            created_at, updated_at)
         VALUES (?, 'org_tngo', ?, 'google_drive', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                 NULL, ?, ?, 0, 0, ?, 1, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         item.id,
         item.channelId,
@@ -359,7 +414,8 @@ export async function POST(request: Request) {
     .filter((item) => item.mediaKind === "video" && item.cardArtworkPath && item.channelSection)
     .map((item) =>
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO official_channel_media_presentation
             (media_id, card_artwork_path, channel_section, artwork_disclosure,
              version, created_at, updated_at)
@@ -369,15 +425,9 @@ export async function POST(request: Request) {
             channel_section = excluded.channel_section,
             artwork_disclosure = excluded.artwork_disclosure,
             updated_at = excluded.updated_at
-        `)
-        .bind(
-          item.id,
-          item.cardArtworkPath,
-          item.channelSection,
-          item.artworkDisclosure,
-          now,
-          now,
-        ),
+        `,
+        )
+        .bind(item.id, item.cardArtworkPath, item.channelSection, item.artworkDisclosure, now, now),
     );
 
   for (let index = 0; index < presentationStatements.length; index += 40) {
@@ -389,7 +439,8 @@ export async function POST(request: Request) {
     .map((item) => {
       const publicPreview = isVersion25PublicMedia(item) && Boolean(item.previewPlaybackPath);
       return db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO official_channel_media_playback
             (media_id, playback_status, preview_path, source_kind,
              version, created_at, updated_at)
@@ -400,7 +451,8 @@ export async function POST(request: Request) {
             source_kind = excluded.source_kind,
             updated_at = excluded.updated_at
           WHERE official_channel_media_playback.source_kind IN ('none', 'owner_only_site_asset')
-        `)
+        `,
+        )
         .bind(
           item.id,
           publicPreview ? "public_preview_ready" : item.playbackStatus,

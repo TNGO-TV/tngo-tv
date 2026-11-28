@@ -35,12 +35,14 @@ export async function prepareDriveTokenSecret(input: {
 }) {
   const db = getD1();
   const latest = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT COALESCE(MAX(secret_version), 0) AS latestVersion
       FROM drive_transfer_secret_versions
       WHERE organization_id = 'org_tngo' AND connection_id = ?
         AND purpose = 'oauth_token_bundle'
-    `)
+    `,
+    )
     .bind(FOUNDING_DRIVE_CONNECTION_ID)
     .first<{ latestVersion: number }>();
   const secretVersion = Number(latest?.latestVersion ?? 0) + 1;
@@ -59,14 +61,16 @@ export function driveTokenSecretInsertStatement(
   secret: Awaited<ReturnType<typeof prepareDriveTokenSecret>>,
 ) {
   return db
-    .prepare(`
+    .prepare(
+      `
       INSERT INTO drive_transfer_secret_versions
         (id, organization_id, connection_id, purpose, secret_version,
          algorithm, kdf, key_version, kdf_salt, iv, aad_sha256, ciphertext,
          created_by, created_at)
       VALUES (?, 'org_tngo', ?, 'oauth_token_bundle', ?, 'AES-256-GCM',
               'HKDF-SHA-256', 1, ?, ?, ?, ?, ?, ?)
-    `)
+    `,
+    )
     .bind(
       secret.id,
       FOUNDING_DRIVE_CONNECTION_ID,
@@ -82,7 +86,8 @@ export function driveTokenSecretInsertStatement(
 
 export async function readDriveTokenSecret(secretId: string) {
   const row = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT secret_version AS secretVersion, algorithm, kdf,
              key_version AS keyVersion, kdf_salt AS salt, iv,
              aad_sha256 AS aadSha256, ciphertext
@@ -90,7 +95,8 @@ export async function readDriveTokenSecret(secretId: string) {
       WHERE id = ? AND organization_id = 'org_tngo' AND connection_id = ?
         AND purpose = 'oauth_token_bundle'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(secretId, FOUNDING_DRIVE_CONNECTION_ID)
     .first<{
       secretVersion: number;
@@ -150,13 +156,9 @@ async function open<T extends Record<string, unknown>>(envelope: Envelope, versi
 }
 
 async function derivedKey(salt: Uint8Array, version: number) {
-  const baseKey = await crypto.subtle.importKey(
-    "raw",
-    exactBuffer(masterKey()),
-    "HKDF",
-    false,
-    ["deriveKey"],
-  );
+  const baseKey = await crypto.subtle.importKey("raw", exactBuffer(masterKey()), "HKDF", false, [
+    "deriveKey",
+  ]);
   return crypto.subtle.deriveKey(
     {
       name: "HKDF",

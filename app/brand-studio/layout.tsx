@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Channel Studio | TNGO TV",
-  description: "Private media, appearance, team and distribution workspace for authorised TNGO channels.",
+  description:
+    "Private media, appearance, team and distribution workspace for authorised TNGO channels.",
 };
 
 export default async function BrandStudioLayout({ children }: { children: React.ReactNode }) {
@@ -19,10 +20,21 @@ export default async function BrandStudioLayout({ children }: { children: React.
   const access = await brandStudioAccessForEmail(user.email, user.accountUserId);
   if (!access) notFound();
 
-  const founding = access.channels.filter(channel => launchManufacturerChannels.some(brand => brand.id === channel.id));
+  const founding = access.channels.filter((channel) =>
+    launchManufacturerChannels.some((brand) => brand.id === channel.id),
+  );
   const legacy = <LegacyBrandStudioFrame>{children}</LegacyBrandStudioFrame>;
-  if (founding.length) return <FoundingOverview channels={access.channels.map(({ slug, name, id }) => ({
-    slug, name, founding: founding.some(channel => channel.id === id),
-  }))}>{legacy}</FoundingOverview>;
+  if (founding.length)
+    return (
+      <FoundingOverview
+        channels={access.channels.map(({ slug, name, id }) => ({
+          slug,
+          name,
+          founding: founding.some((channel) => channel.id === id),
+        }))}
+      >
+        {legacy}
+      </FoundingOverview>
+    );
   return legacy;
 }

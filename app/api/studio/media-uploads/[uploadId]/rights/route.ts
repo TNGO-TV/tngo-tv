@@ -57,7 +57,8 @@ export async function POST(request: Request, context: RouteContext) {
     return apiError("RIGHTS_DECLARATION_INVALID", "Send a rights declaration object.");
   }
   const rightsOwner = typeof payload.rightsOwner === "string" ? payload.rightsOwner.trim() : "";
-  const musicRightsStatus = typeof payload.musicRightsStatus === "string" ? payload.musicRightsStatus.trim() : "";
+  const musicRightsStatus =
+    typeof payload.musicRightsStatus === "string" ? payload.musicRightsStatus.trim() : "";
   if (rightsOwner.length < 2 || rightsOwner.length > 160) {
     return apiError("RIGHTS_OWNER_REQUIRED", "Enter the rights owner using 2 to 160 characters.");
   }
@@ -78,7 +79,8 @@ export async function POST(request: Request, context: RouteContext) {
 
   const db = getD1();
   const record = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT mu.id AS uploadId, mu.asset_id AS assetId,
              mu.target_media_id AS mediaId,
              mu.status AS uploadStatus,
@@ -149,7 +151,8 @@ export async function POST(request: Request, context: RouteContext) {
                mu.target_media_id, workspace.terms_version, mpj.id, mpj.status, direct.id,
                channel.id, channel.name
       LIMIT 1
-    `)
+    `,
+    )
     .bind(uploadId, auth.organizationId)
     .first<RightsRecord>();
   if (!record) {
@@ -166,10 +169,9 @@ export async function POST(request: Request, context: RouteContext) {
       409,
     );
   }
-  const commercialDisclosure = [
-    record.officialChannelDisclosure,
-    record.relationshipDisclosure,
-  ].filter(Boolean).join(" ");
+  const commercialDisclosure = [record.officialChannelDisclosure, record.relationshipDisclosure]
+    .filter(Boolean)
+    .join(" ");
   if (commercialDisclosure.length < 2 || commercialDisclosure.length > 2000) {
     return apiError(
       "DISCLOSURE_CONFIGURATION_INVALID",
@@ -181,17 +183,18 @@ export async function POST(request: Request, context: RouteContext) {
   const nextVersion = Number(record.declarationVersion) + 1;
   const now = new Date().toISOString();
   const rightsReady =
-    payload.rightsConfirmed &&
-    new Set(["none", "owned", "licensed"]).has(musicRightsStatus);
-  const privateProcessingAlreadyActive = new Set(["submitting", "processing", "ready"])
-    .has(record.processingStatus);
-  const nextProcessingStatus = record.directStream || privateProcessingAlreadyActive
-    ? record.processingStatus
-    : rightsReady
-      ? record.uploadStatus === "archive_validated"
-        ? "awaiting_provider"
-        : "awaiting_archive_verification"
-      : "blocked_rights";
+    payload.rightsConfirmed && new Set(["none", "owned", "licensed"]).has(musicRightsStatus);
+  const privateProcessingAlreadyActive = new Set(["submitting", "processing", "ready"]).has(
+    record.processingStatus,
+  );
+  const nextProcessingStatus =
+    record.directStream || privateProcessingAlreadyActive
+      ? record.processingStatus
+      : rightsReady
+        ? record.uploadStatus === "archive_validated"
+          ? "awaiting_provider"
+          : "awaiting_archive_verification"
+        : "blocked_rights";
   const declaration = JSON.stringify({
     uploadId: record.uploadId,
     assetId: record.assetId,
@@ -215,7 +218,8 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const changes = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_rights_declarations
             (id, organization_id, upload_id, declaration_version, terms_version,
              declarant_email, declaration_json, declaration_sha256, created_at)
@@ -265,7 +269,8 @@ export async function POST(request: Request, context: RouteContext) {
                  AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error'))
               )
           )
-        `)
+        `,
+        )
         .bind(
           rightsId,
           auth.organizationId,
@@ -283,7 +288,8 @@ export async function POST(request: Request, context: RouteContext) {
           record.declarationVersion,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_uploads
           SET rights_owner = ?, rights_confirmed = ?, music_rights_status = ?,
               public_release_confirmed = ?, commercial_disclosure = ?,
@@ -327,7 +333,8 @@ export async function POST(request: Request, context: RouteContext) {
                              AND media_uploads.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
                              AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error')))
             )
-        `)
+        `,
+        )
         .bind(
           rightsOwner,
           payload.rightsConfirmed ? 1 : 0,
@@ -343,7 +350,8 @@ export async function POST(request: Request, context: RouteContext) {
           record.directStream,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_processing_jobs
           SET status = ?, last_error_code = NULL, updated_at = ?
           WHERE id = ? AND organization_id = ?
@@ -351,10 +359,19 @@ export async function POST(request: Request, context: RouteContext) {
             AND EXISTS (SELECT 1 FROM media_rights_declarations own_revision
                         WHERE own_revision.id = ? AND own_revision.organization_id = media_processing_jobs.organization_id)
             AND status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'provider_error', 'failed')
-        `)
-        .bind(nextProcessingStatus, now, record.processingJobId, auth.organizationId, record.directStream, rightsId),
+        `,
+        )
+        .bind(
+          nextProcessingStatus,
+          now,
+          record.processingJobId,
+          auth.organizationId,
+          record.directStream,
+          rightsId,
+        ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE official_channel_media
           SET public_approved_at = NULL, public_approved_by = NULL,
               release_version = release_version + 1, updated_at = ?
@@ -367,10 +384,12 @@ export async function POST(request: Request, context: RouteContext) {
                 AND current_rights.organization_id = official_channel_media.organization_id
                 AND current_rights.upload_id = ?
             )
-        `)
+        `,
+        )
         .bind(now, record.mediaId, auth.organizationId, rightsId, record.uploadId),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO audit_events
             (id, organization_id, actor_email, action, entity_type, entity_id,
              request_id, payload_json, created_at)
@@ -379,7 +398,8 @@ export async function POST(request: Request, context: RouteContext) {
             SELECT 1 FROM media_rights_declarations
             WHERE id = ? AND organization_id = ? AND upload_id = ?
           )
-        `)
+        `,
+        )
         .bind(
           `audit_${crypto.randomUUID()}`,
           auth.organizationId,

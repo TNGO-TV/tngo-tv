@@ -1,9 +1,13 @@
-import {studioPublicationStatements} from "../../../../../../../../lib/server/studio-publication-projection";
+import { studioPublicationStatements } from "../../../../../../../../lib/server/studio-publication-projection";
 import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { isVettedBusiness } from "../../../../../../../../lib/domain/vetted-publish";
 import { getD1 } from "../../../../../../../../db";
-import {studioMediaMailStatement} from "../../../../../../../../lib/server/studio-media-mail";
-import { BrandStudioInputError, brandStudioError, requireBrandChannel } from "../../../../../../../../lib/server/brand-studio";
+import { studioMediaMailStatement } from "../../../../../../../../lib/server/studio-media-mail";
+import {
+  BrandStudioInputError,
+  brandStudioError,
+  requireBrandChannel,
+} from "../../../../../../../../lib/server/brand-studio";
 
 type PublishRow = {
   reviewAllowed: number;
@@ -21,23 +25,34 @@ type PublishRow = {
   assetStatus: string | null;
 };
 
-export async function POST(request: Request, context: { params: Promise<{ slug: string; mediaId: string }> }) {
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ slug: string; mediaId: string }> },
+) {
   try {
     const { slug, mediaId } = await context.params;
     const auth = await requireBrandChannel(request, slug, "brand_admin", { sameOrigin: true });
     if (auth.response) return auth.response;
     if (!isVettedBusiness(auth.channel)) {
-      throw new BrandStudioInputError("REVIEW_STILL_REQUIRED", "This channel still waits for TNGO review. Academy course videos always do.", 403);
+      throw new BrandStudioInputError(
+        "REVIEW_STILL_REQUIRED",
+        "This channel still waits for TNGO review. Academy course videos always do.",
+        403,
+      );
     }
     let payload: { action?: string };
     try {
-      payload = await request.json() as { action?: string };
+      payload = (await request.json()) as { action?: string };
     } catch {
       throw new BrandStudioInputError("INVALID_JSON", "The request body must be valid JSON.");
     }
-    const action = payload.action === "takedown" ? "takedown" : payload.action === "publish" ? "publish" : "";
-    if (!action) throw new BrandStudioInputError("INVALID_RELEASE_ACTION", "Choose publish or takedown.");
-    const row = await getD1().prepare(`
+    const action =
+      payload.action === "takedown" ? "takedown" : payload.action === "publish" ? "publish" : "";
+    if (!action)
+      throw new BrandStudioInputError("INVALID_RELEASE_ACTION", "Choose publish or takedown.");
+    const row = await getD1()
+      .prepare(
+        `
       SELECT metadata.width AS width, metadata.height AS height, metadata.duration_ms AS durationMs,
              ocm.release_status AS releaseStatus, ocm.inclusion_status AS inclusionStatus,
              ocm.automatic_publish AS automaticPublish, ocm.automatic_syndication AS automaticSyndication,
@@ -57,35 +72,78 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
       LEFT JOIN official_channel_media_playback playback ON playback.media_id = ocm.id
       WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo' AND ocm.channel_id = ? AND ocm.media_kind = 'video'
       LIMIT 1
-    `).bind(mediaId, auth.channel.id).first<PublishRow>();
+    `,
+      )
+      .bind(mediaId, auth.channel.id)
+      .first<PublishRow>();
     if (!row || row.automaticPublish || row.automaticSyndication) {
-      throw new BrandStudioInputError("OFFICIAL_MEDIA_NOT_FOUND", "That film was not found on this channel.", 404);
+      throw new BrandStudioInputError(
+        "OFFICIAL_MEDIA_NOT_FOUND",
+        "That film was not found on this channel.",
+        404,
+      );
     }
     const now = new Date().toISOString();
     if (action === "takedown") {
-      const takenDown = await getD1().prepare(`
+      const takenDown = await getD1()
+        .prepare(
+          `
         UPDATE official_channel_media
         SET inclusion_status = 'included_private', release_status = 'draft_only',
             public_approved_at = NULL, public_approved_by = NULL, updated_at = ?
         WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
           AND automatic_publish = 0 AND automatic_syndication = 0
           AND release_status = 'public_preview'
-      `).bind(now, mediaId, auth.channel.id).run();
-      if (!takenDown.meta.changes) throw new BrandStudioInputError("TAKEDOWN_NOT_LIVE", "Only a live film can be taken down.", 409);
-      return Response.json({ id: mediaId, status: "draft_only" }, { headers: { "cache-control": "private, no-store" } });
+      `,
+        )
+        .bind(now, mediaId, auth.channel.id)
+        .run();
+      if (!takenDown.meta.changes)
+        throw new BrandStudioInputError(
+          "TAKEDOWN_NOT_LIVE",
+          "Only a live film can be taken down.",
+          409,
+        );
+      return Response.json(
+        { id: mediaId, status: "draft_only" },
+        { headers: { "cache-control": "private, no-store" } },
+      );
     }
-    if (!row.rightsConfirmed || !row.publicReleaseConfirmed || !new Set(["none", "owned", "licensed"]).has(row.musicRightsStatus ?? "")) {
-      throw new BrandStudioInputError("RIGHTS_TICK_REQUIRED", "Tick the rights box, confirm music rights, and confirm this version may go public.", 409);
+    if (
+      !row.rightsConfirmed ||
+      !row.publicReleaseConfirmed ||
+      !new Set(["none", "owned", "licensed"]).has(row.musicRightsStatus ?? "")
+    ) {
+      throw new BrandStudioInputError(
+        "RIGHTS_TICK_REQUIRED",
+        "Tick the rights box, confirm music rights, and confirm this version may go public.",
+        409,
+      );
     }
-    if (!row.reviewAllowed) throw new BrandStudioInputError("REVIEW_STILL_REQUIRED", "Submit this upload for review.", 409);
+    if (!row.reviewAllowed)
+      throw new BrandStudioInputError(
+        "REVIEW_STILL_REQUIRED",
+        "Submit this upload for review.",
+        409,
+      );
     if (row.assetStatus !== "ready" || row.playbackStatus !== "stream_ready") {
-      throw new BrandStudioInputError("PUBLIC_PLAYBACK_NOT_READY", "Playback is still being prepared. Publish again when it is ready.", 409);
+      throw new BrandStudioInputError(
+        "PUBLIC_PLAYBACK_NOT_READY",
+        "Playback is still being prepared. Publish again when it is ready.",
+        409,
+      );
     }
     // Measured by the video provider and stored against this provider asset. The width, height and runtime saved from the browser are not used.
-    const formatProblem = videoUploadProblem(row.width, row.height, row.durationMs == null ? null : row.durationMs / 1000);
+    const formatProblem = videoUploadProblem(
+      row.width,
+      row.height,
+      row.durationMs == null ? null : row.durationMs / 1000,
+    );
     if (formatProblem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", formatProblem);
-    const db=getD1();
-    const publish = db.prepare(`
+    const db = getD1();
+    const publish = db
+      .prepare(
+        `
       UPDATE official_channel_media
       SET inclusion_status = 'included_public', release_status = 'public_preview',
           public_approved_at = ?, public_approved_by = ?, updated_at = ?
@@ -104,10 +162,39 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
             AND upload.organization_id=review.organization_id AND upload.asset_id=review.asset_id AND upload.version=review.upload_version
             WHERE review.media_id=official_channel_media.id AND review.organization_id=official_channel_media.organization_id
             AND review.channel_id=official_channel_media.channel_id AND review.asset_id=official_channel_media.archive_asset_id AND review.status='approved'))
-    `).bind(now, auth.principal.actor, now, mediaId, auth.channel.id,row.width,row.height,row.durationMs);
-    const results=await db.batch([publish,studioMediaMailStatement(db,{id:`published:${mediaId}:${now}`,mediaId,event:"published",note:"",at:now}),...await studioPublicationStatements(db,auth.channel,mediaId,auth.principal.actor,now)]);
-    if (!results[0]?.meta.changes) throw new BrandStudioInputError("ALREADY_PUBLISHED", "This film is already live or it changed. Refresh and try again.", 409);
-    return Response.json({ id: mediaId, status: "public_preview" }, { headers: { "cache-control": "private, no-store" } });
+    `,
+      )
+      .bind(
+        now,
+        auth.principal.actor,
+        now,
+        mediaId,
+        auth.channel.id,
+        row.width,
+        row.height,
+        row.durationMs,
+      );
+    const results = await db.batch([
+      publish,
+      studioMediaMailStatement(db, {
+        id: `published:${mediaId}:${now}`,
+        mediaId,
+        event: "published",
+        note: "",
+        at: now,
+      }),
+      ...(await studioPublicationStatements(db, auth.channel, mediaId, auth.principal.actor, now)),
+    ]);
+    if (!results[0]?.meta.changes)
+      throw new BrandStudioInputError(
+        "ALREADY_PUBLISHED",
+        "This film is already live or it changed. Refresh and try again.",
+        409,
+      );
+    return Response.json(
+      { id: mediaId, status: "public_preview" },
+      { headers: { "cache-control": "private, no-store" } },
+    );
   } catch (reason) {
     return brandStudioError(reason);
   }

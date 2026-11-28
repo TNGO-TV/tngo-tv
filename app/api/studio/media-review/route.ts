@@ -9,13 +9,18 @@ export async function GET(request: Request) {
   if (auth.response) return auth.response;
 
   const url = new URL(request.url);
-  if(url.searchParams.get("originals") === "1") {
-    const after=url.searchParams.get("after")??"";
-    if(after && !/^[a-zA-Z0-9_-]{1,128}$/.test(after)) return Response.json({error:"INVALID_CURSOR"},{status:400});
+  if (url.searchParams.get("originals") === "1") {
+    const after = url.searchParams.get("after") ?? "";
+    if (after && !/^[a-zA-Z0-9_-]{1,128}$/.test(after))
+      return Response.json({ error: "INVALID_CURSOR" }, { status: 400 });
     try {
-      await consumeAcademyLimit(`originals:${auth.actor}`,6,60);
-      return Response.json(await inspectOriginals(auth.organizationId,after),{headers:{"cache-control":"private, no-store"}});
-    } catch(reason){return academyStudioError(reason);}
+      await consumeAcademyLimit(`originals:${auth.actor}`, 6, 60);
+      return Response.json(await inspectOriginals(auth.organizationId, after), {
+        headers: { "cache-control": "private, no-store" },
+      });
+    } catch (reason) {
+      return academyStudioError(reason);
+    }
   }
   const payload = await loadMediaReviewPayload(auth.organizationId);
   return Response.json(payload, { headers: { "cache-control": "no-store" } });

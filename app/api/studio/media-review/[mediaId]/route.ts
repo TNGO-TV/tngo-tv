@@ -49,7 +49,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const currentPayload = await loadMediaReviewPayload(auth.organizationId, mediaId);
   const current = currentPayload.items[0];
-  const channelChoices = current && currentPayload.channels.find(channel => channel.slug === current.channel.slug);
+  const channelChoices =
+    current && currentPayload.channels.find((channel) => channel.slug === current.channel.slug);
   if (!current || !channelChoices) {
     return apiError("OFFICIAL_MEDIA_NOT_FOUND", "The canonical official film was not found.", 404);
   }
@@ -72,36 +73,51 @@ export async function PATCH(request: Request, context: RouteContext) {
     payload.curatedTitle === undefined ? current.editorial.curatedTitle : payload.curatedTitle,
   );
   if (!curatedTitle) {
-    return apiError("EDITORIAL_TITLE_INVALID", "Enter a public title between 1 and 160 characters.");
+    return apiError(
+      "EDITORIAL_TITLE_INVALID",
+      "Enter a public title between 1 and 160 characters.",
+    );
   }
   const curatedSynopsis = normalizeSynopsis(
-    payload.curatedSynopsis === undefined ? current.editorial.curatedSynopsis : payload.curatedSynopsis,
+    payload.curatedSynopsis === undefined
+      ? current.editorial.curatedSynopsis
+      : payload.curatedSynopsis,
   );
   if (curatedSynopsis === null) {
     return apiError("EDITORIAL_SYNOPSIS_INVALID", "Keep the synopsis within 4,000 characters.");
   }
   const channelSection = normalizeSingleLine(
-    payload.channelSection === undefined ? current.editorial.channelSection : payload.channelSection,
+    payload.channelSection === undefined
+      ? current.editorial.channelSection
+      : payload.channelSection,
     80,
   );
   if (!channelSection || !channelChoices.sectionOptions.includes(channelSection)) {
-    return apiError("EDITORIAL_SECTION_INVALID", "Choose a section configured for this brand channel.");
+    return apiError(
+      "EDITORIAL_SECTION_INVALID",
+      "Choose a section configured for this brand channel.",
+    );
   }
   const displayOrder = Number(
     payload.displayOrder === undefined ? current.editorial.displayOrder : payload.displayOrder,
   );
   if (!Number.isSafeInteger(displayOrder) || displayOrder < 0 || displayOrder > 9_999) {
-    return apiError("EDITORIAL_DISPLAY_ORDER_INVALID", "Display order must be a whole number from 0 to 9,999.");
+    return apiError(
+      "EDITORIAL_DISPLAY_ORDER_INVALID",
+      "Display order must be a whole number from 0 to 9,999.",
+    );
   }
-  const cardArtworkPath = typeof (
-    payload.cardArtworkPath === undefined
+  const cardArtworkPath =
+    typeof (payload.cardArtworkPath === undefined
       ? current.editorial.cardArtworkPath
-      : payload.cardArtworkPath
-  ) === "string"
-    ? String(payload.cardArtworkPath ?? current.editorial.cardArtworkPath)
-    : "";
-  if (!channelChoices.artworkOptions.some(option => option.path === cardArtworkPath)) {
-    return apiError("EDITORIAL_ARTWORK_INVALID", "Choose authentic artwork supplied for this brand.");
+      : payload.cardArtworkPath) === "string"
+      ? String(payload.cardArtworkPath ?? current.editorial.cardArtworkPath)
+      : "";
+  if (!channelChoices.artworkOptions.some((option) => option.path === cardArtworkPath)) {
+    return apiError(
+      "EDITORIAL_ARTWORK_INVALID",
+      "Choose authentic artwork supplied for this brand.",
+    );
   }
   if (!Object.prototype.hasOwnProperty.call(payload, "status")) {
     return apiError("EDITORIAL_STATUS_INVALID", "Choose draft or approved curation explicitly.");
@@ -121,7 +137,10 @@ export async function PATCH(request: Request, context: RouteContext) {
     cardArtworkPath === current.editorial.cardArtworkPath &&
     status === current.editorial.status
   ) {
-    return apiError("INVALID_EDITORIAL_PATCH", "Change at least one editorial field before saving.");
+    return apiError(
+      "INVALID_EDITORIAL_PATCH",
+      "Change at least one editorial field before saving.",
+    );
   }
 
   const db = getD1();
@@ -133,7 +152,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   const disclosure = "Brand-supplied channel artwork";
   const changes = await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO official_channel_media_editorial_versions
           (id, media_id, version, curated_title, curated_synopsis, channel_section,
            display_order, card_artwork_path, artwork_disclosure, status, created_by,
@@ -156,7 +176,8 @@ export async function PATCH(request: Request, context: RouteContext) {
             FROM official_channel_media_editorial_versions
             WHERE media_id = media.id
           ), 0)
-      `)
+      `,
+      )
       .bind(
         editorialId,
         nextVersion,
@@ -177,7 +198,8 @@ export async function PATCH(request: Request, context: RouteContext) {
         expectedVersion,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
@@ -186,12 +208,15 @@ export async function PATCH(request: Request, context: RouteContext) {
           SELECT 1 FROM official_channel_media_editorial_versions
           WHERE id = ? AND media_id = ? AND version = ?
         )
-      `)
+      `,
+      )
       .bind(
         `audit_${crypto.randomUUID()}`,
         auth.organizationId,
         auth.actor,
-        status === "approved" ? "official_media.curation_approved" : "official_media.curation_saved",
+        status === "approved"
+          ? "official_media.curation_approved"
+          : "official_media.curation_saved",
         mediaId,
         requestId(request),
         JSON.stringify({
@@ -245,9 +270,10 @@ function normalizeSynopsis(value: unknown) {
   return normalized.length <= 4_000 ? normalized : null;
 }
 
-async function readEditorialPayload(request: Request): Promise<
-  | { payload: Record<string, unknown>; response: null }
-  | { payload: null; response: Response }
+async function readEditorialPayload(
+  request: Request,
+): Promise<
+  { payload: Record<string, unknown>; response: null } | { payload: null; response: Response }
 > {
   const maximumBytes = 12_000;
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
@@ -293,6 +319,9 @@ async function readEditorialPayload(request: Request): Promise<
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid");
     return { payload: parsed as Record<string, unknown>, response: null };
   } catch {
-    return { payload: null, response: apiError("INVALID_JSON", "The request body must be a JSON object.") };
+    return {
+      payload: null,
+      response: apiError("INVALID_JSON", "The request body must be a JSON object."),
+    };
   }
 }

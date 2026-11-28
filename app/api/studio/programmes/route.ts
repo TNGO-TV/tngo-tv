@@ -5,10 +5,7 @@ import {
   normalizeSlug,
   requiresSafetyReview,
 } from "../../../../lib/domain/content-policy";
-import {
-  apiError,
-  requestId,
-} from "../../../../lib/server/request";
+import { apiError, requestId } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 
 type CreateProgramme = {
@@ -37,10 +34,7 @@ export async function POST(request: Request) {
   const disclosure = payload.disclosure?.trim() ?? "";
 
   if (!channelId || !title || !classification) {
-    return apiError(
-      "REQUIRED_FIELDS_MISSING",
-      "channelId, title and classification are required.",
-    );
+    return apiError("REQUIRED_FIELDS_MISSING", "channelId, title and classification are required.");
   }
   if (title.length > 160 || synopsis.length > 2_000 || disclosure.length > 2_000) {
     return apiError("FIELD_TOO_LONG", "One or more fields exceed their maximum length.");
@@ -51,12 +45,14 @@ export async function POST(request: Request) {
 
   const db = getD1();
   const channel = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT c.id, c.organization_id AS organizationId, c.channel_type AS channelType
       FROM channels c
       WHERE c.id = ? AND c.organization_id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(channelId, auth.organizationId)
     .first<{ id: string; organizationId: string; channelType: string }>();
 
@@ -97,13 +93,15 @@ export async function POST(request: Request) {
 
   await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO programmes
           (id, organization_id, channel_id, slug, title, synopsis,
            classification, status, rights_confirmed, disclosure, version,
            created_by, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         id,
         channel.organizationId,
@@ -121,12 +119,14 @@ export async function POST(request: Request) {
         now,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         auditId,
         channel.organizationId,
@@ -139,12 +139,14 @@ export async function POST(request: Request) {
         now,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO outbox_events
           (id, organization_id, topic, aggregate_type, aggregate_id,
            payload_json, available_at, attempts, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         outboxId,
         channel.organizationId,

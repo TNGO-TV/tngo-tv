@@ -4,11 +4,24 @@ import { startOriginal } from "../../../../lib/server/media-originals";
 import { readBoundedJson, brandStudioError } from "../../../../lib/server/brand-studio";
 export async function POST(request: Request) {
   try {
-    const body=await readBoundedJson<Record<string,unknown>>(request);
-    const auth=await originalScopeAccess(request,body.scopeKind,body.scopeId);
-    if(auth.response)return auth.response;
-    await consumeAcademyLimit(`original:reserve:${auth.scope.organizationId}:${auth.scope.actor}`,30,600);
-    const upload=await startOriginal(auth.scope,body,request.headers.get("idempotency-key")??"");
-    return Response.json({upload},{status:201,headers:{"cache-control":"private, no-store"}});
-  }catch(error){return brandStudioError(error);}
+    const body = await readBoundedJson<Record<string, unknown>>(request);
+    const auth = await originalScopeAccess(request, body.scopeKind, body.scopeId);
+    if (auth.response) return auth.response;
+    await consumeAcademyLimit(
+      `original:reserve:${auth.scope.organizationId}:${auth.scope.actor}`,
+      30,
+      600,
+    );
+    const upload = await startOriginal(
+      auth.scope,
+      body,
+      request.headers.get("idempotency-key") ?? "",
+    );
+    return Response.json(
+      { upload },
+      { status: 201, headers: { "cache-control": "private, no-store" } },
+    );
+  } catch (error) {
+    return brandStudioError(error);
+  }
 }

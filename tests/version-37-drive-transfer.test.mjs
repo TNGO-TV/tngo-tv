@@ -11,14 +11,15 @@ const migrationRoot = path.join(projectRoot, "drizzle");
 const read = (relative) => readFile(path.join(projectRoot, relative), "utf8");
 
 async function migrationFiles() {
-  return (await readdir(migrationRoot))
-    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
-    .sort();
+  return (await readdir(migrationRoot)).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
 }
 
 async function applyMigration(db, name) {
   const source = await readFile(path.join(migrationRoot, name), "utf8");
-  for (const statement of source.split("--> statement-breakpoint").map((value) => value.trim()).filter(Boolean)) {
+  for (const statement of source
+    .split("--> statement-breakpoint")
+    .map((value) => value.trim())
+    .filter(Boolean)) {
     db.exec(statement);
   }
 }
@@ -130,7 +131,11 @@ test("Version 37 installs an idempotent, private and source-pinned transfer ledg
     await applyMigration(db, "0018_drive_transfer_filename_guard.sql");
     assert.equal(db.prepare("SELECT COUNT(*) AS count FROM sqlite_master").get().count, before);
     assert.equal(
-      db.prepare("SELECT status FROM drive_transfer_connections WHERE id = 'drive_connection_founding_library_v1'").get().status,
+      db
+        .prepare(
+          "SELECT status FROM drive_transfer_connections WHERE id = 'drive_connection_founding_library_v1'",
+        )
+        .get().status,
       "not_connected",
     );
 
@@ -138,51 +143,79 @@ test("Version 37 installs an idempotent, private and source-pinned transfer ledg
     db.exec(itemInsert());
     assert.equal(db.prepare("SELECT COUNT(*) AS count FROM drive_transfer_items").get().count, 1);
     assert.throws(
-      () => db.exec(itemInsert({
-        id: "drive_item_strategy",
-        mediaId: "official_media_transfer_strategy",
-        sourceFileId: "drive-strategy-01",
-        sourcePath: "Hardy Rifles/01. Strategy/Film.mp4",
-      })),
+      () =>
+        db.exec(
+          itemInsert({
+            id: "drive_item_strategy",
+            mediaId: "official_media_transfer_strategy",
+            sourceFileId: "drive-strategy-01",
+            sourcePath: "Hardy Rifles/01. Strategy/Film.mp4",
+          }),
+        ),
       /outside the immutable canonical source set/,
     );
     assert.throws(
-      () => db.exec(itemInsert({
-        id: "drive_item_legal",
-        mediaId: "official_media_transfer_legal",
-        sourceFileId: "1lL8t21SdfkrcWqjxiF4b_uCkjvWYOnPg",
-        sourcePath: "Hardy Rifles/Legal/Film.mp4",
-        sourceFilename: "Letter of Demand Edco Services (Pty) Ltd .pdf",
-      })),
+      () =>
+        db.exec(
+          itemInsert({
+            id: "drive_item_legal",
+            mediaId: "official_media_transfer_legal",
+            sourceFileId: "1lL8t21SdfkrcWqjxiF4b_uCkjvWYOnPg",
+            sourcePath: "Hardy Rifles/Legal/Film.mp4",
+            sourceFilename: "Letter of Demand Edco Services (Pty) Ltd .pdf",
+          }),
+        ),
       /outside the immutable canonical source set/,
     );
     assert.throws(
-      () => db.exec(itemInsert({
-        id: "drive_item_alias",
-        mediaId: "official_media_transfer_alias",
-        sourceFileId: "drive-alias-01",
-        sourcePath: "Hardy Rifles/Product/Alias.mp4",
-        sourceFilename: "Alias.mp4",
-      })),
+      () =>
+        db.exec(
+          itemInsert({
+            id: "drive_item_alias",
+            mediaId: "official_media_transfer_alias",
+            sourceFileId: "drive-alias-01",
+            sourcePath: "Hardy Rifles/Product/Alias.mp4",
+            sourceFilename: "Alias.mp4",
+          }),
+        ),
       /outside the immutable canonical source set/,
     );
     assert.throws(
-      () => db.exec("UPDATE drive_transfer_items SET source_path = 'Changed/Film.mp4' WHERE id = 'drive_item_valid'"),
+      () =>
+        db.exec(
+          "UPDATE drive_transfer_items SET source_path = 'Changed/Film.mp4' WHERE id = 'drive_item_valid'",
+        ),
       /source identity is immutable/,
     );
-    db.exec(`UPDATE drive_transfer_items SET source_snapshot_sha256 = '${"b".repeat(64)}' WHERE id = 'drive_item_valid'`);
+    db.exec(
+      `UPDATE drive_transfer_items SET source_snapshot_sha256 = '${"b".repeat(64)}' WHERE id = 'drive_item_valid'`,
+    );
     assert.throws(
-      () => db.exec(`UPDATE drive_transfer_items SET source_snapshot_sha256 = '${"c".repeat(64)}' WHERE id = 'drive_item_valid'`),
+      () =>
+        db.exec(
+          `UPDATE drive_transfer_items SET source_snapshot_sha256 = '${"c".repeat(64)}' WHERE id = 'drive_item_valid'`,
+        ),
       /source snapshot is immutable/,
     );
-    db.exec(`UPDATE drive_transfer_items SET source_revision_id = 'revision-1', source_content_sha256 = '${"d".repeat(64)}' WHERE id = 'drive_item_valid'`);
+    db.exec(
+      `UPDATE drive_transfer_items SET source_revision_id = 'revision-1', source_content_sha256 = '${"d".repeat(64)}' WHERE id = 'drive_item_valid'`,
+    );
     assert.throws(
-      () => db.exec("UPDATE drive_transfer_items SET source_revision_id = 'revision-2' WHERE id = 'drive_item_valid'"),
+      () =>
+        db.exec(
+          "UPDATE drive_transfer_items SET source_revision_id = 'revision-2' WHERE id = 'drive_item_valid'",
+        ),
       /source snapshot is immutable/,
     );
-    assert.throws(() => db.exec("DELETE FROM drive_transfer_items WHERE id = 'drive_item_valid'"), /cannot be deleted/);
     assert.throws(
-      () => db.exec(`UPDATE drive_transfer_runs SET automatic_publish = 1 WHERE id = 'drive_transfer_test'`),
+      () => db.exec("DELETE FROM drive_transfer_items WHERE id = 'drive_item_valid'"),
+      /cannot be deleted/,
+    );
+    assert.throws(
+      () =>
+        db.exec(
+          `UPDATE drive_transfer_runs SET automatic_publish = 1 WHERE id = 'drive_transfer_test'`,
+        ),
       /drive_transfer_run_release_lock_check/,
     );
   } finally {
@@ -193,20 +226,31 @@ test("Version 37 installs an idempotent, private and source-pinned transfer ledg
 test("the canonical filename guard uses an exact suffix without LIKE or GLOB", async () => {
   const db = await transferDatabase();
   try {
-    const trigger = db.prepare(`
+    const trigger = db
+      .prepare(
+        `
       SELECT sql FROM sqlite_schema
       WHERE type = 'trigger' AND name = 'drive_transfer_item_canonical_scope_insert'
-    `).get().sql;
+    `,
+      )
+      .get().sql;
     const identityClause = trigger.slice(0, trigger.indexOf("OR instr("));
     assert.doesNotMatch(identityClause, /\bLIKE\b|\bGLOB\b/i);
     assert.match(identityClause, /replace\(media\.`source_path`, char\(92\), '\/'\)/);
-    assert.match(identityClause, /substr\([\s\S]*length\(NEW\.`source_filename`\) \+ 1[\s\S]*'\/' \|\| NEW\.`source_filename`/);
-    assert.match(trigger, /instr\([\s\S]*replace\(NEW\.`source_path`, char\(92\), '\/'\)[\s\S]*\/01\. strategy\//i);
+    assert.match(
+      identityClause,
+      /substr\([\s\S]*length\(NEW\.`source_filename`\) \+ 1[\s\S]*'\/' \|\| NEW\.`source_filename`/,
+    );
+    assert.match(
+      trigger,
+      /instr\([\s\S]*replace\(NEW\.`source_path`, char\(92\), '\/'\)[\s\S]*\/01\. strategy\//i,
+    );
 
     const sourceFilename = `${"Long exact source name ".repeat(8)}film.mp4`;
     const sourcePath = `Hardy Rifles/Product/${sourceFilename}`;
     db.exec(runInsert());
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO official_channel_media
         (id, organization_id, channel_id, source_provider, source_file_id,
          source_path, title, description, media_kind, mime_type, byte_size,
@@ -216,8 +260,10 @@ test("the canonical filename guard uses an exact suffix without LIKE or GLOB", a
               'channel_manufacturer_079d83040836190d', 'google_drive',
               'drive-long-name', ?, ?, '', 'video', 'video/mp4', 9000000,
               'Meet the line up', 'included_private', 'draft_only', 0, 0, 5)
-    `).run(sourcePath, sourceFilename);
-    db.prepare(`
+    `,
+    ).run(sourcePath, sourceFilename);
+    db.prepare(
+      `
       INSERT INTO drive_transfer_items
         (id, run_id, organization_id, media_id, channel_id, source_file_id,
          source_path, source_filename, mime_type, byte_size, status)
@@ -225,9 +271,14 @@ test("the canonical filename guard uses an exact suffix without LIKE or GLOB", a
               'official_media_transfer_long_name',
               'channel_manufacturer_079d83040836190d', 'drive-long-name',
               ?, ?, 'video/mp4', 9000000, 'waiting')
-    `).run(sourcePath, sourceFilename);
+    `,
+    ).run(sourcePath, sourceFilename);
     assert.equal(
-      db.prepare("SELECT COUNT(*) AS count FROM drive_transfer_items WHERE id = 'drive_item_long_name'").get().count,
+      db
+        .prepare(
+          "SELECT COUNT(*) AS count FROM drive_transfer_items WHERE id = 'drive_item_long_name'",
+        )
+        .get().count,
       1,
     );
   } finally {
@@ -252,16 +303,24 @@ test("Drive OAuth tokens are append-only and OAuth state consumption is one-way"
               '${"e".repeat(64)}', 'owner@tngo.tv', 'pending', '2099-01-01T00:00:00.000Z');
     `);
     assert.throws(
-      () => db.exec("UPDATE drive_transfer_secret_versions SET ciphertext = 'changed' WHERE id = 'drive_secret_test'"),
+      () =>
+        db.exec(
+          "UPDATE drive_transfer_secret_versions SET ciphertext = 'changed' WHERE id = 'drive_secret_test'",
+        ),
       /append-only/,
     );
     assert.throws(
       () => db.exec("DELETE FROM drive_transfer_secret_versions WHERE id = 'drive_secret_test'"),
       /append-only/,
     );
-    db.exec("UPDATE drive_transfer_oauth_states SET status = 'consumed', consumed_at = '2026-09-01T00:00:00.000Z' WHERE id = 'drive_oauth_test'");
+    db.exec(
+      "UPDATE drive_transfer_oauth_states SET status = 'consumed', consumed_at = '2026-09-01T00:00:00.000Z' WHERE id = 'drive_oauth_test'",
+    );
     assert.throws(
-      () => db.exec("UPDATE drive_transfer_oauth_states SET status = 'pending', consumed_at = NULL WHERE id = 'drive_oauth_test'"),
+      () =>
+        db.exec(
+          "UPDATE drive_transfer_oauth_states SET status = 'pending', consumed_at = NULL WHERE id = 'drive_oauth_test'",
+        ),
       /invalid drive oauth state transition/,
     );
   } finally {
@@ -280,27 +339,29 @@ test("the transfer ledger starts through one atomic set-based item insert", asyn
   const db = await transferDatabase();
   try {
     db.exec(runInsert());
-    db.prepare(sql).run(
-      JSON.stringify([pendingLedgerItem()]),
-      "drive_transfer_test",
-      now,
-      now,
-    );
-    const inserted = db.prepare(`
+    db.prepare(sql).run(JSON.stringify([pendingLedgerItem()]), "drive_transfer_test", now, now);
+    const inserted = db
+      .prepare(
+        `
       SELECT id, media_id AS mediaId, source_file_id AS sourceFileId,
              source_filename AS sourceFilename, byte_size AS byteSize,
              status, transferred_bytes AS transferredBytes
       FROM drive_transfer_items
-    `).get();
-    assert.deepEqual({ ...inserted }, {
-      id: "drive_item_valid",
-      mediaId: "official_media_transfer_valid_01",
-      sourceFileId: "drive-valid-01",
-      sourceFilename: "Film.mp4",
-      byteSize: 9000000,
-      status: "waiting",
-      transferredBytes: 0,
-    });
+    `,
+      )
+      .get();
+    assert.deepEqual(
+      { ...inserted },
+      {
+        id: "drive_item_valid",
+        mediaId: "official_media_transfer_valid_01",
+        sourceFileId: "drive-valid-01",
+        sourceFilename: "Film.mp4",
+        byteSize: 9000000,
+        status: "waiting",
+        transferredBytes: 0,
+      },
+    );
   } finally {
     db.close();
   }
@@ -345,34 +406,62 @@ test("the set-based ledger initializer rolls back every row on canonical-scope f
 test("the pinned canonical manifest is exact and the pending transfer is the non-POF 37", async () => {
   const bytes = await readFile(path.join(projectRoot, "data/official-channel-media.json"));
   // This digest pins the sanitized catalogue. Existing transfer runs retain their original identity.
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), "c41fcdd35942377e6b3b342245ae7404f7dac64d676d64bde06218a31859a3a8");
+  assert.equal(
+    createHash("sha256").update(bytes).digest("hex"),
+    "c41fcdd35942377e6b3b342245ae7404f7dac64d676d64bde06218a31859a3a8",
+  );
   const manifest = JSON.parse(bytes.toString("utf8"));
-  const canonical = manifest.items.filter((item) => item.mediaKind === "video" && ["included_private", "included_public"].includes(item.inclusionStatus));
+  const canonical = manifest.items.filter(
+    (item) =>
+      item.mediaKind === "video" &&
+      ["included_private", "included_public"].includes(item.inclusionStatus),
+  );
   assert.equal(canonical.length, 40);
   assert.equal(new Set(canonical.map((item) => item.sourceFileId)).size, 40);
-  assert.equal(canonical.reduce((total, item) => total + item.byteSize, 0), 5007016635);
+  assert.equal(
+    canonical.reduce((total, item) => total + item.byteSize, 0),
+    5007016635,
+  );
   assert.deepEqual(
-    Object.fromEntries(["hardy-rifles", "pof-usa", "archon-firearms", "grayboe-rifle-stocks"].map((slug) => [slug, canonical.filter((item) => item.channelSlug === slug).length])),
+    Object.fromEntries(
+      ["hardy-rifles", "pof-usa", "archon-firearms", "grayboe-rifle-stocks"].map((slug) => [
+        slug,
+        canonical.filter((item) => item.channelSlug === slug).length,
+      ]),
+    ),
     { "hardy-rifles": 21, "pof-usa": 3, "archon-firearms": 10, "grayboe-rifle-stocks": 6 },
   );
   const pending = canonical.filter((item) => item.channelSlug !== "pof-usa");
   assert.equal(pending.length, 37);
-  assert.equal(pending.reduce((total, item) => total + item.byteSize, 0), 4969533398);
-  assert.equal(manifest.items.filter((item) => item.inclusionStatus === "source_alias_private").length, 13);
-  assert.equal(canonical.some((item) => /01\. Strategy|Letter of Demand Edco/i.test(`${item.sourcePath} ${item.title}`)), false);
+  assert.equal(
+    pending.reduce((total, item) => total + item.byteSize, 0),
+    4969533398,
+  );
+  assert.equal(
+    manifest.items.filter((item) => item.inclusionStatus === "source_alias_private").length,
+    13,
+  );
+  assert.equal(
+    canonical.some((item) =>
+      /01\. Strategy|Letter of Demand Edco/i.test(`${item.sourcePath} ${item.title}`),
+    ),
+    false,
+  );
 });
 
 test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or release", async () => {
-  const [route, page, css, google, migration, secret, attachment, verification] = await Promise.all([
-    read("app/api/studio/drive-migration/route.ts"),
-    read("app/studio/intake/page.tsx"),
-    read("app/studio/migration/migration.css"),
-    read("lib/server/google-drive-transfer.ts"),
-    read("lib/server/drive-migration.ts"),
-    read("lib/server/drive-transfer-secret.ts"),
-    read("app/api/studio/official-channel-media/[mediaId]/attach-upload/route.ts"),
-    read("app/api/studio/media-uploads/[uploadId]/verify-archive/route.ts"),
-  ]);
+  const [route, page, css, google, migration, secret, attachment, verification] = await Promise.all(
+    [
+      read("app/api/studio/drive-migration/route.ts"),
+      read("app/studio/intake/page.tsx"),
+      read("app/studio/migration/migration.css"),
+      read("lib/server/google-drive-transfer.ts"),
+      read("lib/server/drive-migration.ts"),
+      read("lib/server/drive-transfer-secret.ts"),
+      read("app/api/studio/official-channel-media/[mediaId]/attach-upload/route.ts"),
+      read("app/api/studio/media-uploads/[uploadId]/verify-archive/route.ts"),
+    ],
+  );
   assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.doesNotMatch(route, /DigestStream|full_r2_sha256/);
   assert.match(route, /google_drive_source_sha256_plus_ordered_r2_part_rehash/);
@@ -385,7 +474,10 @@ test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or 
   assert.match(route, /status IN \('completed_with_errors', 'paused'\)/);
   assert.match(route, /last_error_code = 'DRIVE_SOURCE_PREFLIGHT_CONFLICT' THEN 'waiting'/);
   assert.match(route, /SUM\(CASE WHEN status = 'failed' THEN 1 ELSE 0 END\) AS failed/);
-  assert.match(route, /Number\(preflight\?\.initialized \?\? 0\) === 0 && Number\(preflight\?\.failed \?\? 0\) > 0/);
+  assert.match(
+    route,
+    /Number\(preflight\?\.initialized \?\? 0\) === 0 && Number\(preflight\?\.failed \?\? 0\) > 0/,
+  );
   // Retry version conflicts and audit ownership are exercised by the actual-handler
   // concurrency tests in drive-migration-controls.integration.test.mjs.
   assert.match(route, /private archive attachment did not match its verified transfer evidence/i);
@@ -393,7 +485,10 @@ test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or 
   assert.match(route, /rightsConfirmed: false/);
   assert.match(route, /publicReleaseConfirmed: false/);
   assert.match(route, /musicRightsStatus: "unconfirmed"/);
-  assert.doesNotMatch(route, /media-processing\/\$\{.*submit|approve_public|distribution_jobs|automatic_publish\s*=\s*1|automatic_syndication\s*=\s*1/);
+  assert.doesNotMatch(
+    route,
+    /media-processing\/\$\{.*submit|approve_public|distribution_jobs|automatic_publish\s*=\s*1|automatic_syndication\s*=\s*1/,
+  );
   assert.match(attachment, /intakeSource === "drive_cloud_migration"/);
   assert.match(attachment, /ARCHIVE_FULL_HASH_REQUIRED/);
   assert.match(attachment, /transferSourceSha256 !== record\.assetSha256/);

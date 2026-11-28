@@ -44,7 +44,12 @@ export async function provisionBroadcast(
   provider: BroadcastProvider = cloudflare,
 ) {
   const input = await provider.createInput(title, operationKey);
-  if (!/^[a-f0-9]{32}$/i.test(input.uid) || input.enabled !== false || !input.rtmps?.url || !input.rtmps.streamKey) {
+  if (
+    !/^[a-f0-9]{32}$/i.test(input.uid) ||
+    input.enabled !== false ||
+    !input.rtmps?.url ||
+    !input.rtmps.streamKey
+  ) {
     throw new Error("BROADCAST_INPUT_INVALID");
   }
   await hooks.inputCreated(input.uid, input.rtmps);
@@ -60,7 +65,8 @@ export async function provisionBroadcast(
       outputs.push({ destinationId: destination.id, uid: output.uid });
       await hooks.outputCreated(destination.id, output.uid);
       const verified = await provider.listOutputs(input.uid);
-      if (!verified.some((item) => item.uid === output.uid && item.enabled === false)) throw new Error("BROADCAST_OUTPUT_NOT_VERIFIED_DISABLED");
+      if (!verified.some((item) => item.uid === output.uid && item.enabled === false))
+        throw new Error("BROADCAST_OUTPUT_NOT_VERIFIED_DISABLED");
     }
     return { inputUid: input.uid, outputs };
   } catch (reason) {
@@ -110,13 +116,24 @@ export async function stopAndVerifyBroadcast(
   const existing = await provider.listOutputs(inputUid);
   const existingIds = new Set(existing.map((output) => output.uid));
   const disable = await Promise.allSettled([
-    ...outputUids.filter((uid) => existingIds.has(uid)).map((uid) => provider.setOutput(inputUid, uid, false)),
+    ...outputUids
+      .filter((uid) => existingIds.has(uid))
+      .map((uid) => provider.setOutput(inputUid, uid, false)),
     provider.setInput(inputUid, false),
   ]);
-  if (disable.some((outcome) => outcome.status === "rejected")) throw new Error("BROADCAST_STOP_INCOMPLETE");
-  const [input, outputs, lifecycle] = await Promise.all([provider.getInput(inputUid), provider.listOutputs(inputUid), provider.getLifecycle(inputUid)]);
+  if (disable.some((outcome) => outcome.status === "rejected"))
+    throw new Error("BROADCAST_STOP_INCOMPLETE");
+  const [input, outputs, lifecycle] = await Promise.all([
+    provider.getInput(inputUid),
+    provider.listOutputs(inputUid),
+    provider.getLifecycle(inputUid),
+  ]);
   const selected = new Set(outputUids);
-  if (input.enabled !== false || lifecycle.live !== false || outputs.some((output) => selected.has(output.uid) && output.enabled !== false)) {
+  if (
+    input.enabled !== false ||
+    lifecycle.live !== false ||
+    outputs.some((output) => selected.has(output.uid) && output.enabled !== false)
+  ) {
     throw new Error("BROADCAST_STOP_NOT_VERIFIED");
   }
 }

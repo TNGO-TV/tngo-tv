@@ -16,11 +16,25 @@ const areas = [
   { label: "Live events", href: "/studio/broadcasts", paths: ["broadcasts"] },
   { label: "Media", href: "/studio/intake", paths: ["intake", "media-review", "processing"] },
   { label: "Partners", href: "/studio/partners", paths: ["partners"] },
-  { label: "Access", href: "/studio/channel-access", paths: ["channel-access", "brand-access", "accounts", "community-verification", "invitations", "feedback"] },
+  {
+    label: "Access",
+    href: "/studio/channel-access",
+    paths: [
+      "channel-access",
+      "brand-access",
+      "accounts",
+      "community-verification",
+      "invitations",
+      "feedback",
+    ],
+  },
 ];
 
 const tools: Record<string, Array<{ label: string; href: string }>> = {
-  News: [{label:"News",href:"/studio/news"},{label:"Sporting calendar",href:"/studio/calendar"}],
+  News: [
+    { label: "News", href: "/studio/news" },
+    { label: "Sporting calendar", href: "/studio/calendar" },
+  ],
   Commerce: [
     { label: "Commerce workspace", href: "/studio/commerce" },
     { label: "Advertising", href: "/studio/advertising" },
@@ -31,16 +45,14 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
     { label: "Brand workspaces", href: "/studio/brands" },
     { label: "Brand enquiries", href: "/studio/enquiries" },
   ],
-  Academy: [
-    { label: "Academy workspace", href: "/studio/academy" },
-  ],
+  Academy: [{ label: "Academy workspace", href: "/studio/academy" }],
   Media: [
     { label: "Upload media", href: "/studio/intake" },
     { label: "Review & release", href: "/studio/media-review" },
     { label: "Processing health", href: "/studio/processing" },
   ],
   Access: [
-    {label:"Invitations",href:"/studio/invitations"},
+    { label: "Invitations", href: "/studio/invitations" },
     { label: "Channel permissions", href: "/studio/channel-access" },
     { label: "Brand access", href: "/studio/brand-access" },
     { label: "Accounts", href: "/studio/accounts" },
@@ -51,19 +63,42 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
 export function StudioNavigation() {
   const pathname = usePathname() ?? "/studio";
   const segment = pathname.split("/")[2];
-  const active = areas.find(area => area.paths.includes(segment)) ?? areas[0];
+  const active = areas.find((area) => area.paths.includes(segment)) ?? areas[0];
   return (
     <header className="operationsNavigation">
       <div className="operationsIdentity">
-        <a href="/studio" className="operationsBrand"><img src="/branding/tngo-white.png" alt="TNGO" /><span>Operations Studio</span></a>
+        <a href="/studio" className="operationsBrand">
+          <img src="/branding/tngo-white.png" alt="TNGO" />
+          <span>Operations Studio</span>
+        </a>
         <a href="/">View website ↗</a>
       </div>
       <nav className="operationsTabs" aria-label="Operations Studio areas">
-        {areas.map(area => <a key={area.label} href={area.href} aria-current={active.label === area.label ? "page" : undefined}>{area.label}</a>)}
+        {areas.map((area) => (
+          <a
+            key={area.label}
+            href={area.href}
+            aria-current={active.label === area.label ? "page" : undefined}
+          >
+            {area.label}
+          </a>
+        ))}
       </nav>
-      {tools[active.label] && <nav className="operationsTools" aria-label={`${active.label} tools`}>
-        {tools[active.label].map(tool => <a key={tool.href} href={tool.href} aria-current={pathname === tool.href || pathname.startsWith(`${tool.href}/`) ? "page" : undefined}>{tool.label}</a>)}
-      </nav>}
+      {tools[active.label] && (
+        <nav className="operationsTools" aria-label={`${active.label} tools`}>
+          {tools[active.label].map((tool) => (
+            <a
+              key={tool.href}
+              href={tool.href}
+              aria-current={
+                pathname === tool.href || pathname.startsWith(`${tool.href}/`) ? "page" : undefined
+              }
+            >
+              {tool.label}
+            </a>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

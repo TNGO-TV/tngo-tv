@@ -13,16 +13,24 @@ export type StudioMuxAsset = {
 
 /** Provider boundary is injectable for local checks; credentials never enter client metadata. */
 export interface StudioMux {
-  ingest(original: RetainedOriginalReference, assetId: string, signedSource: string): Promise<StudioMuxAsset>;
+  ingest(
+    original: RetainedOriginalReference,
+    assetId: string,
+    signedSource: string,
+  ): Promise<StudioMuxAsset>;
   asset(id: string): Promise<StudioMuxAsset>;
 }
 
 type Credentials = { tokenId?: string; tokenSecret?: string };
 const muxId = /^[A-Za-z0-9]{10,80}$/;
 
-export function createStudioMux(credentials: Credentials, fetcher: typeof fetch = fetch): StudioMux {
+export function createStudioMux(
+  credentials: Credentials,
+  fetcher: typeof fetch = fetch,
+): StudioMux {
   async function request(path: string, body?: object): Promise<StudioMuxAsset> {
-    if (!credentials.tokenId || !credentials.tokenSecret) throw new Error("MUX_INGEST_NOT_CONFIGURED");
+    if (!credentials.tokenId || !credentials.tokenSecret)
+      throw new Error("MUX_INGEST_NOT_CONFIGURED");
     const response = await fetcher(`https://api.mux.com/video/v1/${path}`, {
       method: body ? "POST" : "GET",
       headers: {
@@ -34,7 +42,7 @@ export function createStudioMux(credentials: Credentials, fetcher: typeof fetch 
     });
     // Provider bodies may contain signed URLs; do not expose them in errors or logs.
     if (!response.ok) throw new Error("MUX_UNAVAILABLE");
-    const result = await response.json() as { data?: StudioMuxAsset };
+    const result = (await response.json()) as { data?: StudioMuxAsset };
     if (!result.data || !muxId.test(result.data.id)) throw new Error("MUX_RECEIPT_INVALID");
     return result.data;
   }
@@ -51,17 +59,38 @@ export function createStudioMux(credentials: Credentials, fetcher: typeof fetch 
 }
 
 /** Provider measurements, signed policy and exact retained-original identity gate readiness. */
-export function studioMuxReady(asset: StudioMuxAsset, originalId: string, assetId: string, format: "film" | "story") {
+export function studioMuxReady(
+  asset: StudioMuxAsset,
+  originalId: string,
+  assetId: string,
+  format: "film" | "story",
+) {
   if (asset.status !== "ready") return null;
-  if (asset.passthrough !== JSON.stringify({ assetId, originalId })) throw new Error("MUX_IDENTITY_MISMATCH");
-  const video = asset.tracks?.find(track => track.type === "video");
+  if (asset.passthrough !== JSON.stringify({ assetId, originalId }))
+    throw new Error("MUX_IDENTITY_MISMATCH");
+  const video = asset.tracks?.find((track) => track.type === "video");
   const width = video?.max_width ?? null;
   const height = video?.max_height ?? null;
   const duration = asset.duration;
-  if (typeof duration !== "number" || !Number.isFinite(duration) || duration <= 0 || duration > 14_400) throw new Error("MUX_DURATION_INVALID");
+  if (
+    typeof duration !== "number" ||
+    !Number.isFinite(duration) ||
+    duration <= 0 ||
+    duration > 14_400
+  )
+    throw new Error("MUX_DURATION_INVALID");
   const problem = uploadStandardProblem(format, width, height, duration);
   if (problem) throw new Error(problem);
-  const playback = asset.playback_ids?.find(item => item.policy === "signed" && muxId.test(item.id));
-  if (!playback || asset.playback_ids?.some(item => item.policy !== "signed")) throw new Error("MUX_SIGNED_PLAYBACK_REQUIRED");
-  return { muxAssetId: asset.id, playbackId: playback.id, width, height, durationMs: Math.round(duration * 1000) };
+  const playback = asset.playback_ids?.find(
+    (item) => item.policy === "signed" && muxId.test(item.id),
+  );
+  if (!playback || asset.playback_ids?.some((item) => item.policy !== "signed"))
+    throw new Error("MUX_SIGNED_PLAYBACK_REQUIRED");
+  return {
+    muxAssetId: asset.id,
+    playbackId: playback.id,
+    width,
+    height,
+    durationMs: Math.round(duration * 1000),
+  };
 }

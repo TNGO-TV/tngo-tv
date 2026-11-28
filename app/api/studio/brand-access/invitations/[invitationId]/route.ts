@@ -16,9 +16,15 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   try {
     const { invitationId } = await context.params;
-    const payload = await readBoundedJson<{ action?: string; expectedVersion?: number }>(request, 4 * 1024);
+    const payload = await readBoundedJson<{ action?: string; expectedVersion?: number }>(
+      request,
+      4 * 1024,
+    );
     if (payload.action !== "revoke") {
-      throw new BrandStudioInputError("INVITATION_ACTION_INVALID", "Only pending-invitation revocation is supported.");
+      throw new BrandStudioInputError(
+        "INVITATION_ACTION_INVALID",
+        "Only pending-invitation revocation is supported.",
+      );
     }
     const expectedVersion = Number(payload.expectedVersion);
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
@@ -30,7 +36,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const db = getD1();
     const invitation = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT ci.id, ci.channel_id AS channelId, ci.invited_email AS invitedEmail,
                ci.role, ci.status, ci.version, c.slug AS channelSlug,
                c.name AS channelName
@@ -42,7 +49,8 @@ export async function PATCH(request: Request, context: RouteContext) {
          AND workspace.organization_id = c.organization_id
         WHERE ci.id = ? AND ci.organization_id = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(invitationId, auth.organizationId)
       .first<{
         id: string;
@@ -86,13 +94,15 @@ export async function PATCH(request: Request, context: RouteContext) {
     const auditPayloadSha256 = await sha256Hex(auditPayload);
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_invitations
           SET status = 'revoked', revoked_by = ?, revoked_at = ?,
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = ? AND channel_id = ?
             AND status = 'pending' AND version = ?
-        `)
+        `,
+        )
         .bind(
           auth.actor,
           now,
@@ -103,7 +113,8 @@ export async function PATCH(request: Request, context: RouteContext) {
           expectedVersion,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_audit_events
             (id, organization_id, channel_id, actor_email, actor_role,
              action, entity_type, entity_id, request_id,
@@ -115,7 +126,8 @@ export async function PATCH(request: Request, context: RouteContext) {
             WHERE id = ? AND organization_id = ? AND channel_id = ?
               AND status = 'revoked' AND version = ? AND revoked_by = ?
           )
-        `)
+        `,
+        )
         .bind(
           `channel_audit_${crypto.randomUUID()}`,
           auth.organizationId,

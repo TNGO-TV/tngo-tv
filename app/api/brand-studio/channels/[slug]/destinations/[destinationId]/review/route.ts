@@ -27,7 +27,8 @@ export async function POST(request: Request, context: RouteContext) {
 
     const db = getD1();
     const destination = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT d.id, d.status, d.version, d.connection_id AS connectionId,
                d.external_destination_ref AS externalDestinationRef,
                c.provider, c.auth_mode AS authMode, c.status AS connectionStatus,
@@ -39,7 +40,8 @@ export async function POST(request: Request, context: RouteContext) {
          AND c.channel_id = d.channel_id
         WHERE d.id = ? AND d.organization_id = 'org_tngo' AND d.channel_id = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(destinationId, auth.channel.id)
       .first<{
         id: string;
@@ -85,29 +87,26 @@ export async function POST(request: Request, context: RouteContext) {
         automaticDispatch: false,
       },
       guard: {
-        clause: "EXISTS (SELECT 1 FROM channel_distribution_destinations WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ? AND status = 'ready' AND version = ?)",
+        clause:
+          "EXISTS (SELECT 1 FROM channel_distribution_destinations WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ? AND status = 'ready' AND version = ?)",
         binds: [destination.id, auth.channel.id, expectedVersion + 1],
       },
     });
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_distribution_destinations
           SET status = 'ready', last_verified_at = ?, updated_by = ?,
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND status = 'pending_review' AND version = ?
-        `)
-        .bind(
-          now,
-          auth.principal.actor,
-          now,
-          destination.id,
-          auth.channel.id,
-          expectedVersion,
-        ),
+        `,
+        )
+        .bind(now, auth.principal.actor, now, destination.id, auth.channel.id, expectedVersion),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_distribution_connections
           SET last_verified_at = ?, updated_by = ?, version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
@@ -118,7 +117,8 @@ export async function POST(request: Request, context: RouteContext) {
                 AND connection_id = channel_distribution_connections.id
                 AND status = 'ready' AND version = ?
             )
-        `)
+        `,
+        )
         .bind(
           now,
           auth.principal.actor,

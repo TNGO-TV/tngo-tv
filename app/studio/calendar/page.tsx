@@ -67,17 +67,7 @@ export default function CalendarStudio() {
       <button onClick={() => setDraft(blank)}>Add event</button>
       {message && <p role="status">{message}</p>}
       <form onSubmit={save}>
-        {(
-          [
-            "id",
-            "date",
-            "name",
-            "discipline",
-            "location",
-            "image",
-            "link",
-          ] as const
-        ).map((key) => (
+        {(["id", "date", "name", "discipline", "location", "image", "link"] as const).map((key) => (
           <label key={key}>
             {key}
             <input
@@ -98,9 +88,7 @@ export default function CalendarStudio() {
               required={Boolean(draft.image)}
               min="1"
               value={draft[key]}
-              onChange={(e) =>
-                setDraft({ ...draft, [key]: Number(e.target.value) })
-              }
+              onChange={(e) => setDraft({ ...draft, [key]: Number(e.target.value) })}
             />
           </label>
         ))}
@@ -108,9 +96,7 @@ export default function CalendarStudio() {
           <input
             type="checkbox"
             checked={draft.published}
-            onChange={(e) =>
-              setDraft({ ...draft, published: e.target.checked })
-            }
+            onChange={(e) => setDraft({ ...draft, published: e.target.checked })}
           />
           Published
         </label>

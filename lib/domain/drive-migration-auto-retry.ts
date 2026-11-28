@@ -28,7 +28,8 @@ export function driveMigrationAutoRetryCandidate(snapshot: RetrySnapshot) {
     !snapshot.retryActionAllowed ||
     snapshot.connectionStatus !== "connected" ||
     snapshot.needsConnection
-  ) return null;
+  )
+    return null;
 
   const failedItems = snapshot.items.filter((item) => item.status === "failed");
   if (failedItems.length !== 1) return null;

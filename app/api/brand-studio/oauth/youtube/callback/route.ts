@@ -42,7 +42,8 @@ export async function GET(request: Request) {
   const now = new Date().toISOString();
   const db = getD1();
   const state = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT os.id, os.channel_id AS channelId, c.slug AS channelSlug,
              os.connection_id AS connectionId, os.initiated_by AS initiatedBy,
              os.return_to AS returnTo, os.pkce_secret_ref AS pkceSecretRef
@@ -63,7 +64,8 @@ export async function GET(request: Request) {
         AND os.state_sha256 = ? AND os.status = 'pending'
         AND os.expires_at > ? AND os.initiated_by = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(stateSha256, now, actor)
     .first<OauthStateRow>();
   if (!state) return redirectResult("/channel-studio", "youtube", "state_expired");
@@ -74,12 +76,14 @@ export async function GET(request: Request) {
   }
 
   const consumed = await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE channel_oauth_states
       SET status = 'consumed', consumed_at = ?
       WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
         AND status = 'pending' AND expires_at > ? AND initiated_by = ?
-    `)
+    `,
+    )
     .bind(now, state.id, state.channelId, now, actor)
     .run();
   if (Number(consumed.meta.changes ?? 0) !== 1) {
@@ -96,10 +100,17 @@ export async function GET(request: Request) {
       expectedPurpose: "pkce_verifier",
     });
     if (typeof pkce.verifier !== "string" || pkce.verifier.length < 43) {
-      throw new YoutubeIntegrationError("YOUTUBE_PKCE_INVALID", "YouTube connection verification failed.");
+      throw new YoutubeIntegrationError(
+        "YOUTUBE_PKCE_INVALID",
+        "YouTube connection verification failed.",
+      );
     }
     const redirectUri = "https://tngo.tv/api/brand-studio/oauth/youtube/callback";
-    const tokenBundle = await exchangeYoutubeCode({ code, redirectUri, codeVerifier: pkce.verifier });
+    const tokenBundle = await exchangeYoutubeCode({
+      code,
+      redirectUri,
+      codeVerifier: pkce.verifier,
+    });
     const capabilities = youtubeGrantedCapabilities(tokenBundle.scope);
     const youtubeChannel = await readYoutubeChannel(tokenBundle.accessToken);
     const tokenSecret = await prepareChannelSecret({
@@ -133,7 +144,8 @@ export async function GET(request: Request) {
     await db.batch([
       channelSecretInsertStatement(db, tokenSecret),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_distribution_connections
           SET display_name = ?, status = 'connected', external_account_ref = ?,
               external_account_label = ?, profile_url = ?, scopes_json = ?,
@@ -142,7 +154,8 @@ export async function GET(request: Request) {
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND provider = 'youtube' AND status = 'authorization_pending'
-        `)
+        `,
+        )
         .bind(
           youtubeChannel.title,
           youtubeChannel.id,
@@ -158,14 +171,16 @@ export async function GET(request: Request) {
           state.channelId,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_distribution_destinations
             (id, organization_id, channel_id, connection_id,
              external_destination_ref, destination_type, display_name,
               profile_url, capabilities_json, status, last_verified_at,
              created_by, updated_by, version, created_at, updated_at)
           VALUES (?, 'org_tngo', ?, ?, ?, 'channel', ?, ?, ?, 'pending_review', NULL, ?, ?, 1, ?, ?)
-        `)
+        `,
+        )
         .bind(
           destinationId,
           state.channelId,
@@ -180,40 +195,47 @@ export async function GET(request: Request) {
           connectedAt,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_secret_versions
           SET kdf_salt = NULL, iv = NULL, ciphertext = NULL,
               destroyed_by = ?, destroyed_at = ?, destruction_reason = 'oauth_state_consumed'
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND subject_type = 'oauth_state' AND subject_id = ?
             AND purpose = 'pkce_verifier' AND destroyed_at IS NULL
-        `)
+        `,
+        )
         .bind(actor, connectedAt, state.pkceSecretRef, state.channelId, state.id),
       audit,
     ]);
     return redirectResult(state.returnTo, "youtube", "pending_owner_review");
   } catch (reason) {
-    const errorCode = reason instanceof YoutubeIntegrationError ? reason.code : "YOUTUBE_CONNECTION_FAILED";
+    const errorCode =
+      reason instanceof YoutubeIntegrationError ? reason.code : "YOUTUBE_CONNECTION_FAILED";
     const failedAt = new Date().toISOString();
     await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_distribution_connections
           SET status = 'error', last_error_code = ?, updated_by = ?,
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND status = 'authorization_pending'
-        `)
+        `,
+        )
         .bind(errorCode, actor, failedAt, state.connectionId, state.channelId),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_secret_versions
           SET kdf_salt = NULL, iv = NULL, ciphertext = NULL,
               destroyed_by = ?, destroyed_at = ?, destruction_reason = 'oauth_state_failed'
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND subject_type = 'oauth_state' AND subject_id = ?
             AND purpose = 'pkce_verifier' AND destroyed_at IS NULL
-        `)
+        `,
+        )
         .bind(actor, failedAt, state.pkceSecretRef, state.channelId, state.id),
     ]);
     return redirectResult(state.returnTo, "youtube", "connection_failed");
@@ -221,9 +243,11 @@ export async function GET(request: Request) {
 }
 
 function redirectResult(returnTo: string, key: string, value: string) {
-  const safe = (returnTo.startsWith("/channel-studio") || returnTo.startsWith("/brand-studio")) && !returnTo.startsWith("//")
-    ? new URL(returnTo, "https://tngo.tv")
-    : new URL("/channel-studio", "https://tngo.tv");
+  const safe =
+    (returnTo.startsWith("/channel-studio") || returnTo.startsWith("/brand-studio")) &&
+    !returnTo.startsWith("//")
+      ? new URL(returnTo, "https://tngo.tv")
+      : new URL("/channel-studio", "https://tngo.tv");
   safe.searchParams.set(key, value);
   return new Response(null, {
     status: 303,

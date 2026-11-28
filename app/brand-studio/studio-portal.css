@@ -1,27 +1,862 @@
-@media(max-width:760px){.bsShell.bsShell.bsShell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto}}
-.bsShell.bsShell{--bs-bg:var(--page);--bs-panel:var(--panel);--bs-raised:var(--raised);--bs-line:var(--border);--bs-muted:var(--muted);--bs-paper:var(--text);--bs-red:var(--accent);--bs-lime:var(--accent);--bs-gold:var(--accent);background:var(--bs-bg);color:var(--bs-paper);font-family:var(--body);grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto 1fr auto}
-.bsPortalHeader{grid-column:1/-1;min-height:72px;padding:16px 28px;border-bottom:1px solid var(--bs-line);display:flex;align-items:center;gap:28px;min-width:0}
-.bsPortalBrand{display:flex;flex:none;align-items:center}.bsPortalBrand img{width:112px;height:auto;object-fit:contain}
-.bsPortalName{border-left:1px solid var(--bs-line);padding-left:28px;font-size:13px;font-weight:600;white-space:nowrap}.bsPortalInvitation{font-size:11px;color:var(--bs-muted);flex:1}
-.bsPortalSearch{display:flex;align-items:center;gap:12px;min-width:0}.bsPortalSearch input{background:transparent;border:0;border-bottom:1px solid var(--bs-line);color:var(--bs-paper);width:168px;padding:8px 0;font-size:12px}
-.bsPortalHeader>button{display:flex;align-items:center;justify-content:center;background:transparent;border:0;padding:8px;min-height:38px}
-.bsPortalActor{font-size:11px;color:var(--bs-muted);background:var(--bs-raised);border-radius:4px;padding:5px 9px;max-width:180px;overflow-wrap:anywhere}
-.bsPortalIcon{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;font-size:16px;line-height:1}.bsShell .bsRail{grid-column:1;grid-row:2;height:auto;position:static;background:var(--bs-panel);padding:28px 18px}
-.bsShell .bsChannelPicker{margin:0 0 24px;border-top:0;padding:0 0 20px}.bsShell .bsChannelPicker select{background:var(--bs-raised);border-color:var(--bs-line);font-size:12px;font-weight:500}.bsShell .bsChannelPicker label{font-size:10px;color:var(--bs-muted);letter-spacing:0;font-weight:400}
-.bsShell .bsNav{gap:8px}.bsShell .bsNav button{display:flex;align-items:center;gap:12px;min-height:46px;padding:12px;border:0;border-radius:4px;background:transparent;color:var(--bs-muted);text-align:left;font-size:12px}.bsShell .bsNav button.current{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--bs-lime)}.bsShell .bsNav button>span{font-size:12px;font-weight:400}.bsShell .bsNav button.current>span{font-weight:600}
-.bsShell .bsRailFoot{margin-top:40px;padding:20px 12px;font-size:12px;line-height:1.5}.bsShell .bsRailFoot span,.bsShell .bsRailFoot small{font-size:11px;color:var(--bs-muted);margin:0 0 14px}.bsShell .bsRailFoot a{display:block;color:var(--bs-lime);font-size:12px;text-decoration:none;margin-top:16px}
-.bsShell .bsMain{grid-column:2;grid-row:2;padding:36px;min-width:0}.bsPortalFooter{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--bs-line);padding:20px 28px;color:var(--bs-muted);font-size:11px}.bsPortalFooter a{color:inherit;text-decoration:none}
-.bsPortalOverview{display:flex;flex-direction:column;gap:24px}.bsPortalLead{display:flex;align-items:center;justify-content:space-between;gap:24px}.bsPortalLead h1{font-family:var(--display);font-size:38px;line-height:1.1;font-weight:600;margin:7px 0}.bsPortalLead p{font-size:13px;line-height:1.5;color:var(--bs-muted);margin:0}.bsPortalLead .bsPortalEyebrow{font-size:10px;font-weight:600;color:var(--bs-lime)}
-.bsPortalPrimary,.bsPortalSecondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;border:1px solid var(--bs-line);border-radius:4px;padding:10px 18px;font-size:13px;font-weight:600;text-decoration:none;line-height:1.5;cursor:pointer}.bsPortalPrimary{background:var(--bs-lime);color:var(--deep);border-color:var(--bs-lime);flex:none}.bsPortalSecondary{background:var(--bs-raised);color:var(--bs-paper);align-self:flex-start;font-size:12px}
-.bsPortalMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.bsPortalMetrics article{display:flex;flex-direction:column;gap:18px;border:1px solid var(--bs-line);border-radius:8px;padding:24px;background:var(--bs-panel)}.bsPortalMetrics span{font-size:12px;color:var(--bs-muted)}.bsPortalMetrics strong{font-family:var(--display);font-size:44px;font-weight:600;line-height:1.2}.bsPortalMetrics small{font-size:11px;color:var(--bs-lime);line-height:1.5}
-.bsPortalColumns{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}.bsPortalStack{display:flex;flex-direction:column;gap:16px;min-width:0}.bsPortalPanel{border:1px solid var(--bs-line);border-radius:8px;padding:24px;background:var(--bs-panel);display:flex;flex-direction:column;gap:18px;min-width:0}.bsPortalPanel>header{display:flex;align-items:center;justify-content:space-between;gap:12px}.bsPortalPanel h2{font-size:17px;font-weight:600;line-height:1.5;margin:0}.bsPortalPanel header>span{font-size:11px;color:var(--bs-muted)}.bsPortalPanel p{margin:0;color:var(--bs-muted);font-size:12px;line-height:1.5}.bsPortalPanel a{font-size:12px}.bsPortalTableWrap{overflow:auto;max-width:100%}.bsPortalPanel table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.5;text-align:left}.bsPortalPanel thead{background:var(--bs-raised);color:var(--bs-muted);font-size:10px;text-transform:uppercase}.bsPortalPanel th,.bsPortalPanel td{padding:16px 12px;border-bottom:1px solid var(--bs-line);font-weight:400}.bsPortalPanel thead th{font-weight:600;padding:12px}.bsPortalPanel tbody th{min-width:160px;font-weight:500}.bsPortalPanel td{color:var(--bs-muted);min-width:82px}.bsPortalPanel button:not(.bsPortalSecondary){background:transparent;border:0;color:var(--bs-muted);padding:0;text-align:left;font-size:12px;line-height:1.5;min-height:32px}.bsPortalPanel button:hover,.bsPortalPanel a:hover{color:var(--bs-lime)}.bsPortalPanel .bsPortalFootnote{font-size:11px}.bsPortalPanel .bsPortalAccent,.bsPortalAccent{color:var(--bs-lime);text-decoration:none}
-.bsPortalTag{font-size:11px;background:var(--bs-raised);padding:5px 9px;border-radius:4px;color:#e6b877;align-self:flex-start}.bsPortalFeedback{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}.bsPortalFeedback li{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.bsPortalFeedback strong{font-weight:500}.bsPortalFeedback span,.bsPortalFeedback small{color:var(--bs-muted)}.bsPortalGuidance{display:flex;align-items:center;gap:12px}.bsPortalGuidance h3{font-size:13px;font-weight:500;line-height:1.5;margin:0 0 3px}.bsPortalNotice{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--bs-line);border-radius:4px;background:color-mix(in srgb,var(--accent) 8%,transparent)}.bsPortalNotice p{font-size:12px;line-height:1.5;color:var(--bs-muted);margin:0}.bsPortalEmpty{padding:24px 0;line-height:1.6}.bsPortalPanel.bsPortalEmpty{padding:24px}.bsPortalTextButton{align-self:flex-start}
-@media(max-width:1250px){.bsPortalColumns{grid-template-columns:minmax(0,1fr) 280px}.bsShell .bsMain{padding:28px}.bsPortalHeader{gap:20px}.bsPortalInvitation{display:none}.bsPortalSearch{margin-left:auto}.bsPortalName{padding-left:20px}}
-@media(max-width:1050px){.bsPortalColumns{grid-template-columns:minmax(0,1fr)}.bsPortalColumns>aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.bsPortalLead{align-items:flex-start;flex-direction:column}.bsPortalMetrics article{padding:18px}.bsPortalHeader{flex-wrap:wrap}.bsPortalName{flex:1}}
-@media(max-width:760px){.bsShell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto}.bsPortalHeader{padding:16px 20px;gap:12px}.bsPortalName{font-size:11px;padding-left:12px}.bsPortalBrand img{width:96px;height:auto}.bsPortalSearch{order:5;flex:1 1 100%;margin:0}.bsPortalSearch input{width:100%}.bsPortalActor{max-width:110px;font-size:10px}.bsShell .bsRail{display:block;grid-column:1;grid-row:2;border-right:0;border-bottom:1px solid var(--bs-line);padding:20px}.bsShell .bsChannelPicker{border:0;display:flex;align-items:center;gap:12px;padding:0;margin:0 0 16px;flex-wrap:wrap}.bsShell .bsChannelPicker label{margin:0}.bsShell .bsChannelPicker select{flex:1;min-width:180px}.bsShell .bsChannelPicker small{display:none}.bsShell .bsNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.bsShell .bsNav button{min-width:0;padding:10px 8px;font-size:11px;gap:8px}.bsShell .bsNav button>span{font-size:11px}.bsShell .bsRailFoot{display:none}.bsShell .bsMain{grid-column:1;grid-row:3;padding:24px 20px}.bsPortalLead h1{font-size:32px}.bsPortalMetrics{gap:10px;grid-template-columns:1fr}.bsPortalMetrics article{display:grid;grid-template-columns:1fr auto;gap:10px;padding:18px}.bsPortalMetrics strong{grid-column:2;grid-row:1/3;font-size:38px}.bsPortalMetrics small{grid-column:1}.bsPortalColumns>aside{display:flex}.bsPortalPanel{padding:20px}.bsPortalPanel>header{align-items:flex-start}.bsPortalFooter{grid-row:4;padding:20px;align-items:flex-start;flex-direction:column;gap:10px}}
-.bsSubmissions form,.bsSubmissions fieldset{display:flex;flex-direction:column;gap:12px;min-width:0}.bsSubmissions fieldset{border:0;padding:0;margin:0}.bsSubmissions legend{font-size:13px;font-weight:600;padding:0 0 18px}.bsSubmissions label{font-size:12px;color:var(--bs-muted)}.bsSubmissions input,.bsSubmissions select,.bsSubmissions textarea{width:100%;min-width:0;color:var(--bs-paper);background:var(--bs-bg);border:1px solid var(--bs-line);border-radius:4px;padding:12px;font:inherit;font-size:13px;line-height:1.5}.bsSubmissions textarea{resize:vertical}.bsSubmissions fieldset>.bsPortalPrimary{align-self:flex-start;margin-top:8px}.bsSubmissions small{font-size:11px;color:var(--bs-muted);line-height:1.5}.bsSubmissionList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.bsSubmissionList li>button{width:100%;display:flex;flex-direction:column;gap:6px;border:1px solid var(--bs-line)!important;padding:14px!important;border-radius:4px}.bsSubmissionList button[aria-pressed=true]{border-color:var(--bs-lime)!important;background:color-mix(in srgb,var(--accent) 8%,transparent)!important}.bsSubmissionList strong{color:var(--bs-paper);font-size:13px}.bsSubmissionList span{font-size:11px}.bsReadinessList{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:12px;color:var(--bs-muted)}.bsReadinessList li{display:flex;justify-content:space-between;gap:16px}.bsReadinessList strong{font-weight:500;color:var(--bs-paper)}.bsSubmissions .bsCaptionText,.bsCaptionSnapshot{font-family:monospace;font-size:12px;line-height:1.6}.bsCaptionSnapshot{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto}.bsSubmissions details{font-size:12px;color:var(--bs-muted)}.bsSubmissions summary{cursor:pointer}.bsSubmissions .bsPortalPanel>ul:not(.bsSubmissionList):not(.bsReadinessList){font-size:12px;color:var(--bs-muted);line-height:1.6;padding-left:16px}.bsSubmissions .bsPortalPanel .bsPortalPrimary{background:var(--bs-lime);color:var(--deep);padding:10px 18px;text-align:center;font-size:13px;min-height:42px}.bsSubmissions .bsPortalPanel .bsPortalPrimary:disabled{opacity:.45;cursor:not-allowed}
-.bsProcessingReceipt{padding:16px;border-top:1px solid var(--bs-line);display:flex;flex-direction:column;gap:12px;font-size:11px;line-height:1.5;color:var(--bs-muted)}.bsProcessingReceipt dl{margin:0;display:flex;flex-direction:column;gap:10px}.bsProcessingReceipt dt{font-size:10px}.bsProcessingReceipt dd{margin:3px 0 0;color:var(--bs-paper)}.bsProcessingReceipt p{margin:0;overflow-wrap:anywhere}.bsProcessingReceipt code{display:block;margin-top:8px;overflow-wrap:anywhere}.bsProcessingReceipt summary{cursor:pointer}.bsProcessingReceipt button{border:1px solid var(--bs-line);border-radius:4px;padding:10px;background:var(--bs-raised);color:var(--bs-paper);min-height:38px;font-size:11px}.bsProcessingReceipt a{color:var(--bs-lime);text-decoration:none;font-size:11px}
-.bsSubmissionPreview{aspect-ratio:16/9;background:var(--bs-deep,var(--deep));border:1px solid var(--bs-line);border-radius:4px;position:relative;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}.bsSubmissionPreview>span{color:var(--bs-subdued,var(--subdued));font-size:11px;letter-spacing:.08em;padding-top:78px}.bsSubmissions .bsPortalPanel .bsSubmissionPreview .bsPrivatePlay{top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;min-height:56px;background:var(--bs-lime);color:var(--deep);border-radius:50%;font-size:20px;text-align:center;padding:0 0 0 3px}.bsSubmissions .bsPrivatePlay i{font-style:normal}.bsRevisionHistory{list-style:none;display:flex;flex-direction:column;gap:18px;padding:0;margin:0;max-height:440px;overflow:auto}.bsRevisionHistory li{border-left:2px solid var(--bs-line);padding-left:14px;display:flex;flex-direction:column;gap:6px}.bsRevisionHistory strong{font-size:12px;font-weight:500}.bsRevisionHistory time{font-size:10px;color:var(--bs-muted)}.bsSubmissions input[type=file]{font-size:12px}.bsSubmissions input[type=file]::file-selector-button{border:1px solid var(--bs-line);background:var(--bs-raised);color:var(--bs-paper);padding:8px 12px;margin-right:12px;cursor:pointer}
+@media (max-width: 760px) {
+  .bsShell.bsShell.bsShell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+  }
+}
+.bsShell.bsShell {
+  --bs-bg: var(--page);
+  --bs-panel: var(--panel);
+  --bs-raised: var(--raised);
+  --bs-line: var(--border);
+  --bs-muted: var(--muted);
+  --bs-paper: var(--text);
+  --bs-red: var(--accent);
+  --bs-lime: var(--accent);
+  --bs-gold: var(--accent);
+  background: var(--bs-bg);
+  color: var(--bs-paper);
+  font-family: var(--body);
+  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+}
+.bsPortalHeader {
+  grid-column: 1/-1;
+  min-height: 72px;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--bs-line);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+}
+.bsPortalBrand {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.bsPortalBrand img {
+  width: 112px;
+  height: auto;
+  object-fit: contain;
+}
+.bsPortalName {
+  border-left: 1px solid var(--bs-line);
+  padding-left: 28px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bsPortalInvitation {
+  font-size: 11px;
+  color: var(--bs-muted);
+  flex: 1;
+}
+.bsPortalSearch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.bsPortalSearch input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--bs-line);
+  color: var(--bs-paper);
+  width: 168px;
+  padding: 8px 0;
+  font-size: 12px;
+}
+.bsPortalHeader > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 8px;
+  min-height: 38px;
+}
+.bsPortalActor {
+  font-size: 11px;
+  color: var(--bs-muted);
+  background: var(--bs-raised);
+  border-radius: 4px;
+  padding: 5px 9px;
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+.bsPortalIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 16px;
+  line-height: 1;
+}
+.bsShell .bsRail {
+  grid-column: 1;
+  grid-row: 2;
+  height: auto;
+  position: static;
+  background: var(--bs-panel);
+  padding: 28px 18px;
+}
+.bsShell .bsChannelPicker {
+  margin: 0 0 24px;
+  border-top: 0;
+  padding: 0 0 20px;
+}
+.bsShell .bsChannelPicker select {
+  background: var(--bs-raised);
+  border-color: var(--bs-line);
+  font-size: 12px;
+  font-weight: 500;
+}
+.bsShell .bsChannelPicker label {
+  font-size: 10px;
+  color: var(--bs-muted);
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.bsShell .bsNav {
+  gap: 8px;
+}
+.bsShell .bsNav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bs-muted);
+  text-align: left;
+  font-size: 12px;
+}
+.bsShell .bsNav button.current {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--bs-lime);
+}
+.bsShell .bsNav button > span {
+  font-size: 12px;
+  font-weight: 400;
+}
+.bsShell .bsNav button.current > span {
+  font-weight: 600;
+}
+.bsShell .bsRailFoot {
+  margin-top: 40px;
+  padding: 20px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.bsShell .bsRailFoot span,
+.bsShell .bsRailFoot small {
+  font-size: 11px;
+  color: var(--bs-muted);
+  margin: 0 0 14px;
+}
+.bsShell .bsRailFoot a {
+  display: block;
+  color: var(--bs-lime);
+  font-size: 12px;
+  text-decoration: none;
+  margin-top: 16px;
+}
+.bsShell .bsMain {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 36px;
+  min-width: 0;
+}
+.bsPortalFooter {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--bs-line);
+  padding: 20px 28px;
+  color: var(--bs-muted);
+  font-size: 11px;
+}
+.bsPortalFooter a {
+  color: inherit;
+  text-decoration: none;
+}
+.bsPortalOverview {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.bsPortalLead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.bsPortalLead h1 {
+  font-family: var(--display);
+  font-size: 38px;
+  line-height: 1.1;
+  font-weight: 600;
+  margin: 7px 0;
+}
+.bsPortalLead p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--bs-muted);
+  margin: 0;
+}
+.bsPortalLead .bsPortalEyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--bs-lime);
+}
+.bsPortalPrimary,
+.bsPortalSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 42px;
+  border: 1px solid var(--bs-line);
+  border-radius: 4px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.bsPortalPrimary {
+  background: var(--bs-lime);
+  color: var(--deep);
+  border-color: var(--bs-lime);
+  flex: none;
+}
+.bsPortalSecondary {
+  background: var(--bs-raised);
+  color: var(--bs-paper);
+  align-self: flex-start;
+  font-size: 12px;
+}
+.bsPortalMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.bsPortalMetrics article {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border: 1px solid var(--bs-line);
+  border-radius: 8px;
+  padding: 24px;
+  background: var(--bs-panel);
+}
+.bsPortalMetrics span {
+  font-size: 12px;
+  color: var(--bs-muted);
+}
+.bsPortalMetrics strong {
+  font-family: var(--display);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.bsPortalMetrics small {
+  font-size: 11px;
+  color: var(--bs-lime);
+  line-height: 1.5;
+}
+.bsPortalColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+.bsPortalStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.bsPortalPanel {
+  border: 1px solid var(--bs-line);
+  border-radius: 8px;
+  padding: 24px;
+  background: var(--bs-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.bsPortalPanel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bsPortalPanel h2 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0;
+}
+.bsPortalPanel header > span {
+  font-size: 11px;
+  color: var(--bs-muted);
+}
+.bsPortalPanel p {
+  margin: 0;
+  color: var(--bs-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.bsPortalPanel a {
+  font-size: 12px;
+}
+.bsPortalTableWrap {
+  overflow: auto;
+  max-width: 100%;
+}
+.bsPortalPanel table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+.bsPortalPanel thead {
+  background: var(--bs-raised);
+  color: var(--bs-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.bsPortalPanel th,
+.bsPortalPanel td {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--bs-line);
+  font-weight: 400;
+}
+.bsPortalPanel thead th {
+  font-weight: 600;
+  padding: 12px;
+}
+.bsPortalPanel tbody th {
+  min-width: 160px;
+  font-weight: 500;
+}
+.bsPortalPanel td {
+  color: var(--bs-muted);
+  min-width: 82px;
+}
+.bsPortalPanel button:not(.bsPortalSecondary) {
+  background: transparent;
+  border: 0;
+  color: var(--bs-muted);
+  padding: 0;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.5;
+  min-height: 32px;
+}
+.bsPortalPanel button:hover,
+.bsPortalPanel a:hover {
+  color: var(--bs-lime);
+}
+.bsPortalPanel .bsPortalFootnote {
+  font-size: 11px;
+}
+.bsPortalPanel .bsPortalAccent,
+.bsPortalAccent {
+  color: var(--bs-lime);
+  text-decoration: none;
+}
+.bsPortalTag {
+  font-size: 11px;
+  background: var(--bs-raised);
+  padding: 5px 9px;
+  border-radius: 4px;
+  color: #e6b877;
+  align-self: flex-start;
+}
+.bsPortalFeedback {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.bsPortalFeedback li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.bsPortalFeedback strong {
+  font-weight: 500;
+}
+.bsPortalFeedback span,
+.bsPortalFeedback small {
+  color: var(--bs-muted);
+}
+.bsPortalGuidance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bsPortalGuidance h3 {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0 0 3px;
+}
+.bsPortalNotice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--bs-line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.bsPortalNotice p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bs-muted);
+  margin: 0;
+}
+.bsPortalEmpty {
+  padding: 24px 0;
+  line-height: 1.6;
+}
+.bsPortalPanel.bsPortalEmpty {
+  padding: 24px;
+}
+.bsPortalTextButton {
+  align-self: flex-start;
+}
+@media (max-width: 1250px) {
+  .bsPortalColumns {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+  .bsShell .bsMain {
+    padding: 28px;
+  }
+  .bsPortalHeader {
+    gap: 20px;
+  }
+  .bsPortalInvitation {
+    display: none;
+  }
+  .bsPortalSearch {
+    margin-left: auto;
+  }
+  .bsPortalName {
+    padding-left: 20px;
+  }
+}
+@media (max-width: 1050px) {
+  .bsPortalColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bsPortalColumns > aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bsPortalLead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .bsPortalMetrics article {
+    padding: 18px;
+  }
+  .bsPortalHeader {
+    flex-wrap: wrap;
+  }
+  .bsPortalName {
+    flex: 1;
+  }
+}
+@media (max-width: 760px) {
+  .bsShell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .bsPortalHeader {
+    padding: 16px 20px;
+    gap: 12px;
+  }
+  .bsPortalName {
+    font-size: 11px;
+    padding-left: 12px;
+  }
+  .bsPortalBrand img {
+    width: 96px;
+    height: auto;
+  }
+  .bsPortalSearch {
+    order: 5;
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .bsPortalSearch input {
+    width: 100%;
+  }
+  .bsPortalActor {
+    max-width: 110px;
+    font-size: 10px;
+  }
+  .bsShell .bsRail {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    border-right: 0;
+    border-bottom: 1px solid var(--bs-line);
+    padding: 20px;
+  }
+  .bsShell .bsChannelPicker {
+    border: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    margin: 0 0 16px;
+    flex-wrap: wrap;
+  }
+  .bsShell .bsChannelPicker label {
+    margin: 0;
+  }
+  .bsShell .bsChannelPicker select {
+    flex: 1;
+    min-width: 180px;
+  }
+  .bsShell .bsChannelPicker small {
+    display: none;
+  }
+  .bsShell .bsNav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .bsShell .bsNav button {
+    min-width: 0;
+    padding: 10px 8px;
+    font-size: 11px;
+    gap: 8px;
+  }
+  .bsShell .bsNav button > span {
+    font-size: 11px;
+  }
+  .bsShell .bsRailFoot {
+    display: none;
+  }
+  .bsShell .bsMain {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 24px 20px;
+  }
+  .bsPortalLead h1 {
+    font-size: 32px;
+  }
+  .bsPortalMetrics {
+    gap: 10px;
+    grid-template-columns: 1fr;
+  }
+  .bsPortalMetrics article {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 18px;
+  }
+  .bsPortalMetrics strong {
+    grid-column: 2;
+    grid-row: 1/3;
+    font-size: 38px;
+  }
+  .bsPortalMetrics small {
+    grid-column: 1;
+  }
+  .bsPortalColumns > aside {
+    display: flex;
+  }
+  .bsPortalPanel {
+    padding: 20px;
+  }
+  .bsPortalPanel > header {
+    align-items: flex-start;
+  }
+  .bsPortalFooter {
+    grid-row: 4;
+    padding: 20px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+.bsSubmissions form,
+.bsSubmissions fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.bsSubmissions fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.bsSubmissions legend {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 0 18px;
+}
+.bsSubmissions label {
+  font-size: 12px;
+  color: var(--bs-muted);
+}
+.bsSubmissions input,
+.bsSubmissions select,
+.bsSubmissions textarea {
+  width: 100%;
+  min-width: 0;
+  color: var(--bs-paper);
+  background: var(--bs-bg);
+  border: 1px solid var(--bs-line);
+  border-radius: 4px;
+  padding: 12px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bsSubmissions textarea {
+  resize: vertical;
+}
+.bsSubmissions fieldset > .bsPortalPrimary {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.bsSubmissions small {
+  font-size: 11px;
+  color: var(--bs-muted);
+  line-height: 1.5;
+}
+.bsSubmissionList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bsSubmissionList li > button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--bs-line) !important;
+  padding: 14px !important;
+  border-radius: 4px;
+}
+.bsSubmissionList button[aria-pressed="true"] {
+  border-color: var(--bs-lime) !important;
+  background: color-mix(in srgb, var(--accent) 8%, transparent) !important;
+}
+.bsSubmissionList strong {
+  color: var(--bs-paper);
+  font-size: 13px;
+}
+.bsSubmissionList span {
+  font-size: 11px;
+}
+.bsReadinessList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--bs-muted);
+}
+.bsReadinessList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.bsReadinessList strong {
+  font-weight: 500;
+  color: var(--bs-paper);
+}
+.bsSubmissions .bsCaptionText,
+.bsCaptionSnapshot {
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.bsCaptionSnapshot {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 400px;
+  overflow: auto;
+}
+.bsSubmissions details {
+  font-size: 12px;
+  color: var(--bs-muted);
+}
+.bsSubmissions summary {
+  cursor: pointer;
+}
+.bsSubmissions .bsPortalPanel > ul:not(.bsSubmissionList):not(.bsReadinessList) {
+  font-size: 12px;
+  color: var(--bs-muted);
+  line-height: 1.6;
+  padding-left: 16px;
+}
+.bsSubmissions .bsPortalPanel .bsPortalPrimary {
+  background: var(--bs-lime);
+  color: var(--deep);
+  padding: 10px 18px;
+  text-align: center;
+  font-size: 13px;
+  min-height: 42px;
+}
+.bsSubmissions .bsPortalPanel .bsPortalPrimary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.bsProcessingReceipt {
+  padding: 16px;
+  border-top: 1px solid var(--bs-line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--bs-muted);
+}
+.bsProcessingReceipt dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bsProcessingReceipt dt {
+  font-size: 10px;
+}
+.bsProcessingReceipt dd {
+  margin: 3px 0 0;
+  color: var(--bs-paper);
+}
+.bsProcessingReceipt p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bsProcessingReceipt code {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.bsProcessingReceipt summary {
+  cursor: pointer;
+}
+.bsProcessingReceipt button {
+  border: 1px solid var(--bs-line);
+  border-radius: 4px;
+  padding: 10px;
+  background: var(--bs-raised);
+  color: var(--bs-paper);
+  min-height: 38px;
+  font-size: 11px;
+}
+.bsProcessingReceipt a {
+  color: var(--bs-lime);
+  text-decoration: none;
+  font-size: 11px;
+}
+.bsSubmissionPreview {
+  aspect-ratio: 16/9;
+  background: var(--bs-deep, var(--deep));
+  border: 1px solid var(--bs-line);
+  border-radius: 4px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.bsSubmissionPreview > span {
+  color: var(--bs-subdued, var(--subdued));
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding-top: 78px;
+}
+.bsSubmissions .bsPortalPanel .bsSubmissionPreview .bsPrivatePlay {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  min-height: 56px;
+  background: var(--bs-lime);
+  color: var(--deep);
+  border-radius: 50%;
+  font-size: 20px;
+  text-align: center;
+  padding: 0 0 0 3px;
+}
+.bsSubmissions .bsPrivatePlay i {
+  font-style: normal;
+}
+.bsRevisionHistory {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0;
+  margin: 0;
+  max-height: 440px;
+  overflow: auto;
+}
+.bsRevisionHistory li {
+  border-left: 2px solid var(--bs-line);
+  padding-left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bsRevisionHistory strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.bsRevisionHistory time {
+  font-size: 10px;
+  color: var(--bs-muted);
+}
+.bsSubmissions input[type="file"] {
+  font-size: 12px;
+}
+.bsSubmissions input[type="file"]::file-selector-button {
+  border: 1px solid var(--bs-line);
+  background: var(--bs-raised);
+  color: var(--bs-paper);
+  padding: 8px 12px;
+  margin-right: 12px;
+  cursor: pointer;
+}
 
 /* Keep supplied artwork previews inside their existing grid column. */
-.bsShell .bsArtworkPreview{min-width:0;width:100%;max-width:100%;min-height:0}
+.bsShell .bsArtworkPreview {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+}

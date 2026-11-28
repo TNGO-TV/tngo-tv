@@ -7,7 +7,9 @@ const fixture = fileURLToPath(new URL("./support/broadcast-original-capture.py",
 for (const group of ["DurabilityTests", "FailureTests", "IntegrityTests", "PipeTests"]) {
   test("broadcast original capture: " + group, { timeout: 60_000 }, () => {
     const result = spawnSync("python3", ["-B", fixture, group], {
-      encoding: "utf8", timeout: 55_000, maxBuffer: 2 * 1024 * 1024,
+      encoding: "utf8",
+      timeout: 55_000,
+      maxBuffer: 2 * 1024 * 1024,
       env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
     });
     assert.equal(result.error, undefined, result.error?.message);

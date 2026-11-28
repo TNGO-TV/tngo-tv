@@ -70,7 +70,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const db = getD1();
     const connection = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT c.id, c.provider, c.auth_mode AS authMode, c.status, c.version,
                (
                  SELECT COUNT(*)
@@ -160,7 +161,8 @@ export async function PATCH(request: Request, context: RouteContext) {
         FROM channel_distribution_connections c
         WHERE c.id = ? AND c.organization_id = 'org_tngo' AND c.channel_id = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(connectionId, auth.channel.id)
       .first<ConnectionRow>();
 
@@ -209,7 +211,8 @@ export async function PATCH(request: Request, context: RouteContext) {
     `;
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_audit_events
             (id, organization_id, channel_id, actor_email, actor_role, action,
              entity_type, entity_id, request_id, payload_json, payload_sha256,
@@ -222,7 +225,8 @@ export async function PATCH(request: Request, context: RouteContext) {
             WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
               AND status <> 'revoked' AND version = ?
           )
-        `)
+        `,
+        )
         .bind(
           auditId,
           auth.channel.id,
@@ -239,7 +243,8 @@ export async function PATCH(request: Request, context: RouteContext) {
           expectedVersion,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_distribution_connections
           SET status = 'revoked', current_secret_ref = NULL,
               external_account_ref = NULL, token_expires_at = NULL,
@@ -248,7 +253,8 @@ export async function PATCH(request: Request, context: RouteContext) {
               revocation_reason = ?, version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND status <> 'revoked' AND version = ? AND ${auditGuard}
-        `)
+        `,
+        )
         .bind(
           auth.principal.actor,
           auth.principal.actor,
@@ -263,7 +269,8 @@ export async function PATCH(request: Request, context: RouteContext) {
           connection.id,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_distribution_plans
           SET status = CASE
                 WHEN status IN ('draft', 'pending_review') THEN 'cancelled'
@@ -321,7 +328,8 @@ export async function PATCH(request: Request, context: RouteContext) {
                 AND d.connection_id = ?
             )
             AND ${auditGuard}
-        `)
+        `,
+        )
         .bind(
           auth.principal.actor,
           now,
@@ -338,13 +346,15 @@ export async function PATCH(request: Request, context: RouteContext) {
           connection.id,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_distribution_destinations
           SET status = 'revoked', secret_ref = NULL, capabilities_json = '[]',
               updated_by = ?, version = version + 1, updated_at = ?
           WHERE organization_id = 'org_tngo' AND channel_id = ?
             AND connection_id = ? AND ${auditGuard}
-        `)
+        `,
+        )
         .bind(
           auth.principal.actor,
           now,
@@ -355,21 +365,18 @@ export async function PATCH(request: Request, context: RouteContext) {
           connection.id,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_oauth_states
           SET status = 'revoked'
           WHERE organization_id = 'org_tngo' AND channel_id = ?
             AND connection_id = ? AND status = 'pending' AND ${auditGuard}
-        `)
-        .bind(
-          auth.channel.id,
-          connection.id,
-          auditId,
-          auth.channel.id,
-          connection.id,
-        ),
+        `,
+        )
+        .bind(auth.channel.id, connection.id, auditId, auth.channel.id, connection.id),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_secret_versions
           SET ciphertext = NULL, kdf_salt = NULL, iv = NULL,
               destroyed_by = ?, destroyed_at = ?, destruction_reason = ?
@@ -407,7 +414,8 @@ export async function PATCH(request: Request, context: RouteContext) {
                 )
               )
             )
-        `)
+        `,
+        )
         .bind(
           auth.principal.actor,
           now,
@@ -424,7 +432,10 @@ export async function PATCH(request: Request, context: RouteContext) {
         ),
     ]);
 
-    if (Number(results[0]?.meta.changes ?? 0) !== 1 || Number(results[1]?.meta.changes ?? 0) !== 1) {
+    if (
+      Number(results[0]?.meta.changes ?? 0) !== 1 ||
+      Number(results[1]?.meta.changes ?? 0) !== 1
+    ) {
       throw new BrandStudioInputError(
         "CONNECTION_REVOCATION_CONFLICT",
         "This connection changed. Refresh and try again.",

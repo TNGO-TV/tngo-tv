@@ -32,7 +32,8 @@ export type CanonicalDriveRow = FoundingDriveCanonicalItem & {
 
 export async function foundingDrivePreflight() {
   const rows = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT media.id, media.channel_id AS channelId, channel.slug AS channelSlug,
              channel.name AS brandName, media.source_provider AS sourceProvider,
              media.source_file_id AS sourceFileId, media.source_path AS sourcePath,
@@ -58,7 +59,8 @@ export async function foundingDrivePreflight() {
         AND media.automatic_syndication = 0
         AND channel.slug IN ('pof-usa', 'hardy-rifles', 'archon-firearms', 'grayboe-rifle-stocks')
       ORDER BY media.id ASC
-    `)
+    `,
+    )
     .all<CanonicalDriveRow>();
   const databaseRows = rows.results;
   const expectedById = new Map(foundingDriveCanonicalItems.map((item) => [item.id, item]));
@@ -66,8 +68,7 @@ export async function foundingDrivePreflight() {
     databaseRows.length !== FOUNDING_DRIVE_CANONICAL_COUNT ||
     databaseRows.reduce((total, item) => total + Number(item.byteSize), 0) !==
       FOUNDING_DRIVE_CANONICAL_BYTES ||
-    new Set(databaseRows.map((item) => item.sourceFileId)).size !==
-      FOUNDING_DRIVE_CANONICAL_COUNT
+    new Set(databaseRows.map((item) => item.sourceFileId)).size !== FOUNDING_DRIVE_CANONICAL_COUNT
   ) {
     throw new GoogleDriveTransferError(
       "DRIVE_CANONICAL_SELECTION_DRIFT",
@@ -110,8 +111,7 @@ export async function foundingDrivePreflight() {
   const pending = databaseRows.filter((row) => !row.archiveAssetId);
   if (
     pending.length !== FOUNDING_DRIVE_PENDING_COUNT ||
-    pending.reduce((total, row) => total + Number(row.byteSize), 0) !==
-      FOUNDING_DRIVE_PENDING_BYTES
+    pending.reduce((total, row) => total + Number(row.byteSize), 0) !== FOUNDING_DRIVE_PENDING_BYTES
   ) {
     throw new GoogleDriveTransferError(
       "DRIVE_PENDING_SELECTION_DRIFT",
@@ -125,13 +125,15 @@ export async function foundingDrivePreflight() {
 export async function currentGoogleDriveAccessToken(actor: string) {
   const db = getD1();
   const connection = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT status, current_secret_ref AS currentSecretRef,
              token_expires_at AS tokenExpiresAt
       FROM drive_transfer_connections
       WHERE id = ? AND organization_id = 'org_tngo' AND provider = 'google_drive'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(FOUNDING_DRIVE_CONNECTION_ID)
     .first<{
       status: string;
@@ -169,14 +171,16 @@ export async function currentGoogleDriveAccessToken(actor: string) {
     const refreshedState = await db.batch([
       driveTokenSecretInsertStatement(db, secret),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE drive_transfer_connections
           SET current_secret_ref = ?, token_expires_at = ?, status = 'connected',
               last_verified_at = ?, last_error_code = NULL, updated_by = ?,
               updated_at = ?, version = version + 1
           WHERE id = ? AND organization_id = 'org_tngo'
             AND current_secret_ref = ?
-        `)
+        `,
+        )
         .bind(
           secret.id,
           refreshed.expiresAt,
@@ -193,7 +197,8 @@ export async function currentGoogleDriveAccessToken(actor: string) {
     return refreshed.accessToken;
   } catch (reason) {
     if (reason instanceof GoogleDriveTransferError && reason.retryable) throw reason;
-    const code = reason instanceof GoogleDriveTransferError ? reason.code : "DRIVE_TOKEN_OPEN_FAILED";
+    const code =
+      reason instanceof GoogleDriveTransferError ? reason.code : "DRIVE_TOKEN_OPEN_FAILED";
     await markGoogleDriveConnectionForReauthorization(actor, code);
     throw new GoogleDriveTransferError(
       "DRIVE_REAUTHORIZATION_REQUIRED",
@@ -205,31 +210,35 @@ export async function currentGoogleDriveAccessToken(actor: string) {
 
 export async function markGoogleDriveConnectionForReauthorization(actor: string, code: string) {
   await getD1()
-    .prepare(`
+    .prepare(
+      `
       UPDATE drive_transfer_connections
       SET status = 'reauthorization_required', last_error_code = ?,
           updated_by = ?, updated_at = ?, version = version + 1
       WHERE id = ? AND organization_id = 'org_tngo'
-    `)
+    `,
+    )
     .bind(code, actor, new Date().toISOString(), FOUNDING_DRIVE_CONNECTION_ID)
     .run();
 }
 
 export async function driveSourceSnapshotSha256(metadata: GoogleDriveSourceMetadata) {
-  return sha256Hex(JSON.stringify({
-    id: metadata.id,
-    name: metadata.name,
-    mimeType: metadata.mimeType,
-    size: metadata.size,
-    modifiedTime: metadata.modifiedTime,
-    version: metadata.version,
-    headRevisionId: metadata.headRevisionId,
-    md5Checksum: metadata.md5Checksum,
-    sha256Checksum: metadata.sha256Checksum,
-    canDownload: metadata.canDownload,
-    canReadRevisions: metadata.canReadRevisions,
-    trashed: metadata.trashed,
-  }));
+  return sha256Hex(
+    JSON.stringify({
+      id: metadata.id,
+      name: metadata.name,
+      mimeType: metadata.mimeType,
+      size: metadata.size,
+      modifiedTime: metadata.modifiedTime,
+      version: metadata.version,
+      headRevisionId: metadata.headRevisionId,
+      md5Checksum: metadata.md5Checksum,
+      sha256Checksum: metadata.sha256Checksum,
+      canDownload: metadata.canDownload,
+      canReadRevisions: metadata.canReadRevisions,
+      trashed: metadata.trashed,
+    }),
+  );
 }
 
 export function assertDriveMetadataMatches(

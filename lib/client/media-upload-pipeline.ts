@@ -113,10 +113,7 @@ export function retryAfterMilliseconds(response: Pick<Response, "headers">, now 
     ? Math.max(0, seconds * 1_000)
     : Math.max(0, Date.parse(value) - now);
   if (!Number.isFinite(delay)) return null;
-  return Math.min(
-    RETRY_AFTER_MAX_DELAY_MS,
-    Math.max(RETRY_BASE_DELAY_MS, Math.round(delay)),
-  );
+  return Math.min(RETRY_AFTER_MAX_DELAY_MS, Math.max(RETRY_BASE_DELAY_MS, Math.round(delay)));
 }
 
 export function jitteredUploadBackoff(stallCount: number, random = Math.random) {
@@ -195,9 +192,10 @@ async function apiProblemDetails(response: Response, fallback: string) {
       error?: string | { message?: string };
       message?: string;
     };
-    const message = typeof payload.error === "object" && payload.error?.message
-      ? payload.error.message
-      : payload.message || fallback;
+    const message =
+      typeof payload.error === "object" && payload.error?.message
+        ? payload.error.message
+        : payload.message || fallback;
     return { code: payload.code ?? "", message };
   } catch {
     return { code: "", message: fallback };
@@ -301,7 +299,8 @@ export async function uploadOnePrivateMedia(
       if (response.ok) break;
       const problem = await apiProblemDetails(response.clone(), partError);
       partError = problem.message;
-      const retryable = response.status === 429 || response.status >= 500 || problem.code === "UPLOAD_PART_BUSY";
+      const retryable =
+        response.status === 429 || response.status >= 500 || problem.code === "UPLOAD_PART_BUSY";
       if (!retryable || attempt === 3) break;
       await waitSafely(
         wait,
@@ -339,7 +338,10 @@ export async function uploadOnePrivateMedia(
       { method: "POST", signal },
     );
     if (!response.ok) {
-      const problem = await apiProblemDetails(response.clone(), "The private archive could not be validated.");
+      const problem = await apiProblemDetails(
+        response.clone(),
+        "The private archive could not be validated.",
+      );
       const retryable =
         response.status === 429 ||
         response.status >= 500 ||
@@ -416,15 +418,17 @@ export async function uploadOnePrivateMedia(
   progress({
     stage: "complete",
     percent: 100,
-    message: metadata.processPrivately && rightsReady
-      ? "Private Stream processing started. Nothing was published or syndicated."
-      : "Private archive complete. TNGO Operations can review the next step.",
+    message:
+      metadata.processPrivately && rightsReady
+        ? "Private Stream processing started. Nothing was published or syndicated."
+        : "Private archive complete. TNGO Operations can review the next step.",
   });
-  const status = metadata.processPrivately && rightsReady
-    ? "processing_private"
-    : rightsReady
-      ? "archived_private"
-      : "awaiting_rights";
+  const status =
+    metadata.processPrivately && rightsReady
+      ? "processing_private"
+      : rightsReady
+        ? "archived_private"
+        : "awaiting_rights";
   return {
     uploadId: upload.id,
     mediaId: upload.targetMediaId,
@@ -436,7 +440,9 @@ export async function uploadOnePrivateMedia(
 
 export async function uploadPrivateMediaQueue(
   entries: Array<{ file: UploadableVideo; metadata: PrivateMediaMetadata }>,
-  options: PipelineOptions & { onFileProgress?: (index: number, progress: UploadProgress) => void } = {},
+  options: PipelineOptions & {
+    onFileProgress?: (index: number, progress: UploadProgress) => void;
+  } = {},
 ) {
   const results: QueueUploadResult[] = [];
   for (const [index, entry] of entries.entries()) {

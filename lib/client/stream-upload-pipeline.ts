@@ -72,10 +72,7 @@ function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException("The upload was cancelled.", "AbortError");
 }
 
-function safeStorageGet(
-  storage: DirectStreamPipelineOptions["storage"],
-  key: string,
-) {
+function safeStorageGet(storage: DirectStreamPipelineOptions["storage"], key: string) {
   try {
     return storage?.getItem(key) ?? "";
   } catch {
@@ -95,10 +92,7 @@ function safeStorageSet(
   }
 }
 
-function safeStorageRemove(
-  storage: DirectStreamPipelineOptions["storage"],
-  key: string,
-) {
+function safeStorageRemove(storage: DirectStreamPipelineOptions["storage"], key: string) {
   try {
     storage?.removeItem(key);
   } catch {
@@ -155,9 +149,10 @@ function transferWithTus(
   session: DirectUploadSession,
   options: DirectStreamPipelineOptions,
 ) {
-  const chunkSize = Number.isSafeInteger(session.chunkSize) && session.chunkSize >= 5_242_880
-    ? session.chunkSize
-    : DEFAULT_CHUNK_SIZE;
+  const chunkSize =
+    Number.isSafeInteger(session.chunkSize) && session.chunkSize >= 5_242_880
+      ? session.chunkSize
+      : DEFAULT_CHUNK_SIZE;
   const uploadUrl = safeCloudflareUploadUrl(session.uploadUrl);
   return new Promise<void>((resolve, reject) => {
     let settled = false;
@@ -171,9 +166,11 @@ function transferWithTus(
         if (settled) return;
         settled = true;
         options.signal?.removeEventListener("abort", abort);
-        reject(new Error(
-          "The private Cloudflare transfer was interrupted. Retry this file to resume from its last confirmed byte.",
-        ));
+        reject(
+          new Error(
+            "The private Cloudflare transfer was interrupted. Retry this file to resume from its last confirmed byte.",
+          ),
+        );
       },
       onProgress: (uploaded, total) => {
         const percent = total > 0 ? Math.min(99, Math.round((uploaded / total) * 100)) : 0;
@@ -193,7 +190,9 @@ function transferWithTus(
     const abort = () => {
       if (settled) return;
       settled = true;
-      void upload.abort().finally(() => reject(new DOMException("The upload was cancelled.", "AbortError")));
+      void upload
+        .abort()
+        .finally(() => reject(new DOMException("The upload was cancelled.", "AbortError")));
     };
     options.signal?.addEventListener("abort", abort, { once: true });
     if (options.signal?.aborted) abort();
@@ -209,11 +208,24 @@ export async function uploadOneDirectStreamMedia(
   const fetcher = options.fetcher ?? fetch;
   const progress = (value: UploadProgress) => options.onProgress?.(value);
   throwIfAborted(options.signal);
-  progress({ stage: "fingerprint", percent: 0, message: "Matching this original to a resumable session…" });
-  const retained = await retainOriginal(file, {kind:"channel",id:metadata.channelId}, {
-    fetcher, storage:options.storage, signal:options.signal,
-    onProgress:value=>progress(value.stage==="complete" ? {...value,stage:"verifying",percent:95} : value),
+  progress({
+    stage: "fingerprint",
+    percent: 0,
+    message: "Matching this original to a resumable session…",
   });
+  const retained = await retainOriginal(
+    file,
+    { kind: "channel", id: metadata.channelId },
+    {
+      fetcher,
+      storage: options.storage,
+      signal: options.signal,
+      onProgress: (value) =>
+        progress(
+          value.stage === "complete" ? { ...value, stage: "verifying", percent: 95 } : value,
+        ),
+    },
+  );
   const clientFingerprintSha256 = retained.clientFingerprintSha256;
   const requestBody = JSON.stringify({
     originalId: retained.originalId,
@@ -246,23 +258,25 @@ export async function uploadOneDirectStreamMedia(
     safeStorageSet(options.storage, storageKey, idempotencyKey);
   }
 
-  progress({ stage: "session", percent: 95, message: "Preparing private playback from the retained original…" });
-  const openSession = (key: string) => fetcher(
-    `/api/brand-studio/channels/${encodeURIComponent(metadata.channelSlug)}/stream-uploads`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json", "idempotency-key": key },
-      body: requestBody,
-      signal: options.signal,
-    },
-  );
+  progress({
+    stage: "session",
+    percent: 95,
+    message: "Preparing private playback from the retained original…",
+  });
+  const openSession = (key: string) =>
+    fetcher(
+      `/api/brand-studio/channels/${encodeURIComponent(metadata.channelSlug)}/stream-uploads`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "idempotency-key": key },
+        body: requestBody,
+        signal: options.signal,
+      },
+    );
   let sessionResponse = await openSession(idempotencyKey);
   if (!sessionResponse.ok) {
     const problem = await apiProblemDetails(sessionResponse, "The private upload could not start.");
-    if (
-      problem.code === "DIRECT_UPLOAD_EXPIRED" ||
-      problem.code === "DIRECT_PROCESSING_FAILED"
-    ) {
+    if (problem.code === "DIRECT_UPLOAD_EXPIRED" || problem.code === "DIRECT_PROCESSING_FAILED") {
       safeStorageRemove(options.storage, storageKey);
       idempotencyKey = crypto.randomUUID();
       safeStorageSet(options.storage, storageKey, idempotencyKey);
@@ -351,7 +365,7 @@ export async function uploadOneDirectStreamMedia(
     upload?: { id?: unknown; providerAssetId?: unknown; status?: unknown; safeToClose?: unknown };
   };
   try {
-    completion = await completionResponse.json() as typeof completion;
+    completion = (await completionResponse.json()) as typeof completion;
   } catch {
     throw new Error(
       "Cloudflare received the transfer, but TNGO could not verify the acknowledgement. Retry this file; the completed bytes will not be sent again.",
@@ -406,7 +420,11 @@ export async function uploadDirectStreamQueue(
   const results = new Array<DirectStreamQueueResult>(queue.length);
   const concurrency = Math.max(
     1,
-    Math.min(DEFAULT_CONCURRENCY, Math.floor(options.concurrency ?? DEFAULT_CONCURRENCY), queue.length),
+    Math.min(
+      DEFAULT_CONCURRENCY,
+      Math.floor(options.concurrency ?? DEFAULT_CONCURRENCY),
+      queue.length,
+    ),
   );
   let cursor = 0;
   const uploadOne = options.uploadOne ?? uploadOneDirectStreamMedia;

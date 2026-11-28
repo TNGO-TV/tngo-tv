@@ -49,12 +49,7 @@ type DriveExclusionCandidate = {
 };
 
 function normalizedDriveTitle(value: string) {
-  return value
-    .normalize("NFKC")
-    .replace(/[‘’]/g, "'")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+  return value.normalize("NFKC").replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 function hasExcludedStrategySegment(path: string) {
@@ -68,7 +63,9 @@ function hasExcludedStrategySegment(path: string) {
 function hasExcludedGrayboeLegalTitle(value: string) {
   const title = normalizedDriveTitle(value);
   const baseTitle = normalizedDriveTitle(GRAYBOE_LEGAL_DEMAND_BASE_TITLE);
-  return title === baseTitle || (title.startsWith(baseTitle) && title.includes("jonathan's macbook pro"));
+  return (
+    title === baseTitle || (title.startsWith(baseTitle) && title.includes("jonathan's macbook pro"))
+  );
 }
 
 export function isPermanentlyExcludedDriveItem(candidate: DriveExclusionCandidate) {
@@ -89,7 +86,10 @@ export function isPermanentlyExcludedDriveItem(candidate: DriveExclusionCandidat
 
 export type MediaOrientation = "portrait" | "landscape" | "square" | "unknown";
 
-export function mediaOrientation(width: number | null | undefined, height: number | null | undefined): MediaOrientation {
+export function mediaOrientation(
+  width: number | null | undefined,
+  height: number | null | undefined,
+): MediaOrientation {
   if (
     typeof width !== "number" ||
     typeof height !== "number" ||
@@ -121,16 +121,22 @@ export function classifyHardyDriveItem(path: string, mimeType: string) {
         : "supporting_file";
 
   let collection = "The Hardy Standard";
-  if (/journey of a receiver|in the factory|meet dan hardy|meet kaytie/.test(normalized)) collection = "Inside Hardy";
-  else if (/class hardy|advanced primary extraction|lefties/.test(normalized)) collection = "Class Hardy";
-  else if (/unboxing|walk through|lineup|introducing hardy/.test(normalized)) collection = "Find Your Hardy";
-  else if (/in the field|hunter|yule|matthews|schulpen/.test(normalized)) collection = "Hardy in the Wild";
+  if (/journey of a receiver|in the factory|meet dan hardy|meet kaytie/.test(normalized))
+    collection = "Inside Hardy";
+  else if (/class hardy|advanced primary extraction|lefties/.test(normalized))
+    collection = "Class Hardy";
+  else if (/unboxing|walk through|lineup|introducing hardy/.test(normalized))
+    collection = "Find Your Hardy";
+  else if (/in the field|hunter|yule|matthews|schulpen/.test(normalized))
+    collection = "Hardy in the Wild";
   else if (/tailor-made/.test(normalized)) collection = "Tailor-Made";
 
   const modelTags: string[] = [];
   if (normalized.includes("hybrid")) modelTags.push("Hybrid");
-  if (normalized.includes("project x carbon hunter") || normalized.includes("carbon hunter")) modelTags.push("Carbon Hunter");
-  else if (normalized.includes("project x hunter") || normalized.includes("project x  hunter")) modelTags.push("Project X Hunter");
+  if (normalized.includes("project x carbon hunter") || normalized.includes("carbon hunter"))
+    modelTags.push("Carbon Hunter");
+  else if (normalized.includes("project x hunter") || normalized.includes("project x  hunter"))
+    modelTags.push("Project X Hunter");
   else if (normalized.includes("project x")) modelTags.push("Project X");
 
   return { classification, collection, modelTags };

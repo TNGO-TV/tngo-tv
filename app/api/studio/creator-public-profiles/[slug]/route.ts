@@ -8,10 +8,9 @@ type Context = {
 };
 export async function POST(request: Request, context: Context) {
   const auth = await requireStudioOwner(request, {
-    sameOrigin: true
+    sameOrigin: true,
   });
-  if (auth.response)
-    return auth.response;
+  if (auth.response) return auth.response;
   try {
     const { slug } = await context.params;
     const input = await readBoundedJson<{
@@ -19,15 +18,17 @@ export async function POST(request: Request, context: Context) {
       action?: unknown;
       officialChannelDisclosure?: unknown;
     }>(request);
-    return Response.json({
-      profile: await reviewCreatorPublicProfile(slug, auth.actor, request, input)
-    }, {
-      headers: {
-        "cache-control": "private, no-store"
-      }
-    });
-  }
-  catch (reason) {
+    return Response.json(
+      {
+        profile: await reviewCreatorPublicProfile(slug, auth.actor, request, input),
+      },
+      {
+        headers: {
+          "cache-control": "private, no-store",
+        },
+      },
+    );
+  } catch (reason) {
     return brandStudioError(reason);
   }
 }

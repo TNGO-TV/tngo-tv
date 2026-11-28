@@ -40,12 +40,14 @@ export async function POST(request: Request) {
   const db = getD1();
   await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO drive_transfer_oauth_states
           (id, organization_id, connection_id, state_sha256, initiated_by,
            status, expires_at, created_at)
         VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)
-      `)
+      `,
+      )
       .bind(
         stateId,
         auth.organizationId,
@@ -56,12 +58,14 @@ export async function POST(request: Request) {
         now.toISOString(),
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         UPDATE drive_transfer_connections
         SET status = 'authorization_pending', scopes_json = ?, last_error_code = NULL,
             updated_by = ?, updated_at = ?, version = version + 1
         WHERE id = ? AND organization_id = ? AND provider = 'google_drive'
-      `)
+      `,
+      )
       .bind(
         JSON.stringify([googleDriveScope()]),
         auth.actor,
@@ -70,13 +74,15 @@ export async function POST(request: Request) {
         auth.organizationId,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
         VALUES (?, ?, ?, 'drive_transfer.oauth_started', 'drive_transfer_connection',
                 ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         `audit_drive_oauth_started_${stateId}`,
         auth.organizationId,

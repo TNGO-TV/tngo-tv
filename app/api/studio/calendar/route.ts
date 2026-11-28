@@ -1,8 +1,5 @@
 import { requireStudioOwner } from "../../../../lib/server/studio";
-import {
-  listCalendarEvents,
-  saveCalendarEvent,
-} from "../../../../lib/server/calendar";
+import { listCalendarEvents, saveCalendarEvent } from "../../../../lib/server/calendar";
 import { CalendarInputError } from "../../../../lib/domain/calendar";
 import { apiError } from "../../../../lib/server/request";
 export async function GET(request: Request) {
@@ -47,10 +44,8 @@ export async function POST(request: Request) {
       headers: { "cache-control": "private, no-store" },
     });
   } catch (e) {
-    if (e instanceof CalendarInputError)
-      return apiError("EVENT_INPUT", e.message, e.status);
-    if (e instanceof SyntaxError)
-      return apiError("INVALID_JSON", "Invalid event JSON.");
+    if (e instanceof CalendarInputError) return apiError("EVENT_INPUT", e.message, e.status);
+    if (e instanceof SyntaxError) return apiError("INVALID_JSON", "Invalid event JSON.");
     return apiError("EVENT_SAVE_FAILED", "Event could not save.", 503);
   }
 }

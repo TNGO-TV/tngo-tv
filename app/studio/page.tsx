@@ -186,13 +186,16 @@ export default function StudioPage() {
         message?: string;
         archive?: { byteSize: number; sha256: string };
       };
-      if (!response.ok) throw new Error(payload.message ?? "The playback check could not be installed.");
+      if (!response.ok)
+        throw new Error(payload.message ?? "The playback check could not be installed.");
       await loadOverview();
       setNotice(
         `Owned playback check archived and published. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The playback check could not be installed.");
+      setError(
+        reason instanceof Error ? reason.message : "The playback check could not be installed.",
+      );
     } finally {
       setWorking(false);
     }
@@ -219,9 +222,15 @@ export default function StudioPage() {
             <h1>Operations overview</h1>
           </div>
           <div className="studioHeaderActions">
-            <Link className="livingRoomLink" href="/studio/intake">Upload media</Link>
-            <Link className="livingRoomLink" href="/studio/media-review">Review media</Link>
-            <Link className="livingRoomLink" href="/studio/partners">Manage placements</Link>
+            <Link className="livingRoomLink" href="/studio/intake">
+              Upload media
+            </Link>
+            <Link className="livingRoomLink" href="/studio/media-review">
+              Review media
+            </Link>
+            <Link className="livingRoomLink" href="/studio/partners">
+              Manage placements
+            </Link>
             {overview.initialized && (
               <button type="button" onClick={setup} disabled={working}>
                 {working ? "Syncing…" : "Sync official media"}
@@ -234,21 +243,32 @@ export default function StudioPage() {
         </header>
 
         <nav className="operationsOverviewLinks" aria-label="Overview sections">
-          <a href="#overview">Platform totals</a><a href="#pipeline">Content pipeline</a>
-          <a href="#channels">Channels</a><a href="#distribution">Distribution</a><a href="#audit">Audit journal</a>
+          <a href="#overview">Platform totals</a>
+          <a href="#pipeline">Content pipeline</a>
+          <a href="#channels">Channels</a>
+          <a href="#distribution">Distribution</a>
+          <a href="#audit">Audit journal</a>
         </nav>
 
-        {error && <div className="studioAlert error" role="alert">{error}</div>}
-        {notice && <div className="studioAlert success" role="status">{notice}</div>}
+        {error && (
+          <div className="studioAlert error" role="alert">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="studioAlert success" role="status">
+            {notice}
+          </div>
+        )}
 
         {!overview.initialized && !loading ? (
           <section className="studioSetup">
             <p className="studioKicker">OWNED CORE</p>
             <h2>Start the real TNGO operating system.</h2>
             <p>
-              This creates TNGO&apos;s tenant boundary, first-party channels, social destination controls,
-              audit journal and reliable downstream-work queue. It does not connect or simulate a video,
-              social or payment provider.
+              This creates TNGO&apos;s tenant boundary, first-party channels, social destination
+              controls, audit journal and reliable downstream-work queue. It does not connect or
+              simulate a video, social or payment provider.
             </p>
             <button onClick={setup} disabled={working}>
               {working ? "Initialising…" : "Initialise TNGO Studio"}
@@ -286,13 +306,23 @@ export default function StudioPage() {
                 {overview.programmes.length ? (
                   <div className="studioTable" role="table" aria-label="Programme pipeline">
                     <div className="studioTableRow studioTableHead" role="row">
-                      <span>Programme</span><span>Classification</span><span>Status</span><span>Rights</span>
+                      <span>Programme</span>
+                      <span>Classification</span>
+                      <span>Status</span>
+                      <span>Rights</span>
                     </div>
                     {overview.programmes.map((programme) => (
                       <div className="studioTableRow" role="row" key={programme.id}>
-                        <span><b>{programme.title}</b><small>{programme.channelName}</small></span>
+                        <span>
+                          <b>{programme.title}</b>
+                          <small>{programme.channelName}</small>
+                        </span>
                         <span>{display(programme.classification)}</span>
-                        <span><i className={`workflowStatus ${programme.status}`}>{display(programme.status)}</i></span>
+                        <span>
+                          <i className={`workflowStatus ${programme.status}`}>
+                            {display(programme.status)}
+                          </i>
+                        </span>
                         <span>{programme.rightsConfirmed ? "Confirmed" : "Required"}</span>
                       </div>
                     ))}
@@ -305,7 +335,11 @@ export default function StudioPage() {
                 )}
               </div>
 
-              <form className="studioPanel createPanel" id="programme-form" onSubmit={createProgramme}>
+              <form
+                className="studioPanel createPanel"
+                id="programme-form"
+                onSubmit={createProgramme}
+              >
                 <div className="studioPanelHead">
                   <div>
                     <p className="studioKicker">NEW RECORD</p>
@@ -314,30 +348,52 @@ export default function StudioPage() {
                 </div>
                 <label>
                   Channel
-                  <select value={channelId} onChange={(event) => setChannelId(event.target.value)} required>
+                  <select
+                    value={channelId}
+                    onChange={(event) => setChannelId(event.target.value)}
+                    required
+                  >
                     {overview.channels.map((channel) => (
-                      <option value={channel.id} key={channel.id}>{channel.name}</option>
+                      <option value={channel.id} key={channel.id}>
+                        {channel.name}
+                      </option>
                     ))}
                   </select>
                 </label>
                 <label>
                   Programme title
-                  <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} required />
+                  <input
+                    value={title}
+                    onChange={(event) => setTitle(event.target.value)}
+                    maxLength={160}
+                    required
+                  />
                 </label>
                 <label>
                   Locked classification
-                  <select value={classification} onChange={(event) => setClassification(event.target.value)}>
+                  <select
+                    value={classification}
+                    onChange={(event) => setClassification(event.target.value)}
+                  >
                     {classifications.map(([value, label]) => (
-                      <option value={value} key={value}>{label}</option>
+                      <option value={value} key={value}>
+                        {label}
+                      </option>
                     ))}
                   </select>
                 </label>
                 <label>
                   Synopsis
-                  <textarea value={synopsis} onChange={(event) => setSynopsis(event.target.value)} maxLength={2000} rows={4} />
+                  <textarea
+                    value={synopsis}
+                    onChange={(event) => setSynopsis(event.target.value)}
+                    maxLength={2000}
+                    rows={4}
+                  />
                 </label>
                 <p className="formNote">
-                  Classification permissions are enforced by the server. Manufacturer channels cannot mark their own work as independent editorial.
+                  Classification permissions are enforced by the server. Manufacturer channels
+                  cannot mark their own work as independent editorial.
                 </p>
                 <button type="submit" disabled={!channelId || !title.trim() || working}>
                   {working ? "Saving…" : "Create auditable draft"}
@@ -359,13 +415,17 @@ export default function StudioPage() {
                       <div className={`destinationMark ${destination.provider}`}>
                         {destination.provider === "tngo" ? "T" : destination.name.charAt(0)}
                       </div>
-                      <div><b>{destination.name}</b><span>{display(destination.authMode)}</span></div>
+                      <div>
+                        <b>{destination.name}</b>
+                        <span>{display(destination.authMode)}</span>
+                      </div>
                       <i className={destination.status}>{display(destination.status)}</i>
                     </article>
                   ))}
                 </div>
                 <p className="panelFoot">
-                  YouTube and Facebook are designed for OAuth automation. Instagram and X remain operator-assisted until their documented live APIs support full provisioning.
+                  YouTube and Facebook are designed for OAuth automation. Instagram and X remain
+                  operator-assisted until their documented live APIs support full provisioning.
                 </p>
               </div>
 
@@ -379,14 +439,22 @@ export default function StudioPage() {
                 <div className="channelRegistry">
                   {overview.channels.map((channel) => (
                     <article key={channel.id}>
-                      <div><b>{channel.name}</b><span>{display(channel.channelType)}</span></div>
+                      <div>
+                        <b>{channel.name}</b>
+                        <span>{display(channel.channelType)}</span>
+                      </div>
                       <i>{display(channel.verificationStatus)}</i>
-                      {channel.relationshipDisclosure && <small>Relationship disclosure {channel.relationshipDisclosureStatus ?? "draft"}</small>}
+                      {channel.relationshipDisclosure && (
+                        <small>
+                          Relationship disclosure {channel.relationshipDisclosureStatus ?? "draft"}
+                        </small>
+                      )}
                     </article>
                   ))}
                 </div>
                 <p className="panelFoot">
-                  Creator, manufacturer, range and instructor tenants will receive scoped membership—not access to TNGO&apos;s newsroom or one another&apos;s audience data.
+                  Creator, manufacturer, range and instructor tenants will receive scoped
+                  membership—not access to TNGO&apos;s newsroom or one another&apos;s audience data.
                 </p>
               </div>
             </section>
@@ -400,7 +468,10 @@ export default function StudioPage() {
                   </div>
                 </div>
                 {setupComplete.map(([label, state]) => (
-                  <div className="readinessRow" key={label}><span>{label}</span><b>{state}</b></div>
+                  <div className="readinessRow" key={label}>
+                    <span>{label}</span>
+                    <b>{state}</b>
+                  </div>
                 ))}
                 <button
                   className="playbackTestButton"
@@ -415,7 +486,8 @@ export default function StudioPage() {
                       : "Install owned playback check"}
                 </button>
                 <p className="panelFoot">
-                  Copies the TNGO-owned H.264/AAC test master into the private R2 archive, records its SHA-256 digest and publishes one auditable catalogue item.
+                  Copies the TNGO-owned H.264/AAC test master into the private R2 archive, records
+                  its SHA-256 digest and publishes one auditable catalogue item.
                 </p>
               </div>
 
@@ -430,7 +502,9 @@ export default function StudioPage() {
                   {overview.audit.map((event, index) => (
                     <article key={`${event.entityId}-${event.occurredAt}-${index}`}>
                       <span>{event.action}</span>
-                      <b>{event.entityType} · {event.entityId.slice(-8)}</b>
+                      <b>
+                        {event.entityType} · {event.entityId.slice(-8)}
+                      </b>
                       <small>{formatTime(event.occurredAt)}</small>
                     </article>
                   ))}

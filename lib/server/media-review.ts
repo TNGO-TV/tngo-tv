@@ -8,7 +8,8 @@ export type MediaReviewItem = ReturnType<typeof mediaReviewItemFromRow>;
 export async function loadMediaReviewPayload(organizationId: string, mediaId?: string) {
   const channels = await getMediaReviewChannels();
   const result = await getD1()
-    .prepare(`
+    .prepare(
+      `
       WITH latest_editorial AS (
         SELECT editorial.*
         FROM official_channel_media_editorial_versions editorial
@@ -125,12 +126,18 @@ export async function loadMediaReviewPayload(organizationId: string, mediaId?: s
         AND (? IS NULL OR ocm.id = ?)
       ORDER BY channel.name ASC, COALESCE(editorial.display_order, ocm.sort_order) ASC, ocm.title ASC
       LIMIT 250
-    `)
-    .bind(organizationId, ...channels.map(channel => channel.slug), mediaId ?? null, mediaId ?? null)
+    `,
+    )
+    .bind(
+      organizationId,
+      ...channels.map((channel) => channel.slug),
+      mediaId ?? null,
+      mediaId ?? null,
+    )
     .all<MediaReviewRow>();
 
   const items = result.results
-    .map(row => mediaReviewItemFromRow(row, channels))
+    .map((row) => mediaReviewItemFromRow(row, channels))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return {
@@ -153,8 +160,8 @@ export async function loadMediaReviewPayload(organizationId: string, mediaId?: s
       drafts: items.filter((item) => item.editorial.status === "draft").length,
       unedited: items.filter((item) => item.editorial.status === "unedited").length,
       playable: items.filter(mediaReviewItemIsPlayable).length,
-      awaitingArchive: items.filter((item) =>
-        !item.archive.assetId || item.archive.verificationStatus !== "verified"
+      awaitingArchive: items.filter(
+        (item) => !item.archive.assetId || item.archive.verificationStatus !== "verified",
       ).length,
     },
     items,
@@ -163,20 +170,22 @@ export async function loadMediaReviewPayload(organizationId: string, mediaId?: s
 
 function mediaReviewItemFromRow(row: MediaReviewRow, channels: MediaReviewChannel[]) {
   const slug = String(row.channelSlug ?? "");
-  const channel = channels.find(channel => channel.slug === slug);
+  const channel = channels.find((channel) => channel.slug === slug);
   if (!channel) return null;
   const editorialVersion = integer(row.editorialVersion, 0);
   const presentationArtwork = String(row.presentationArtworkPath ?? "");
   const editorialArtwork = String(row.editorialArtworkPath ?? "");
-  const allowedArtwork = (path: string) => channel.artworkOptions.some(option => option.path === path);
+  const allowedArtwork = (path: string) =>
+    channel.artworkOptions.some((option) => option.path === path);
   const cardArtworkPath = allowedArtwork(editorialArtwork)
     ? editorialArtwork
     : allowedArtwork(presentationArtwork)
       ? presentationArtwork
       : channel.artworkOptions[0].path;
-  const latestStatus = row.editorialStatus === "approved" || row.editorialStatus === "draft"
-    ? row.editorialStatus
-    : "unedited";
+  const latestStatus =
+    row.editorialStatus === "approved" || row.editorialStatus === "draft"
+      ? row.editorialStatus
+      : "unedited";
 
   return {
     id: String(row.id),
@@ -191,9 +200,8 @@ function mediaReviewItemFromRow(row: MediaReviewRow, channels: MediaReviewChanne
     media: {
       collection: cleanText(row.collection, "Official channel", 120),
       orientation: orientation(row.orientation),
-      durationMs: row.durationMs === null || row.durationMs === undefined
-        ? null
-        : integer(row.durationMs, 0),
+      durationMs:
+        row.durationMs === null || row.durationMs === undefined ? null : integer(row.durationMs, 0),
     },
     release: {
       inclusionStatus: String(row.inclusionStatus),
@@ -257,15 +265,16 @@ function mediaReviewItemFromRow(row: MediaReviewRow, channels: MediaReviewChanne
   };
 }
 
-export function mediaReviewItemIsPlayable(item: NonNullable<ReturnType<typeof mediaReviewItemFromRow>>) {
+export function mediaReviewItemIsPlayable(
+  item: NonNullable<ReturnType<typeof mediaReviewItemFromRow>>,
+) {
   return (
-    item.playback.status === "stream_ready" &&
-    item.playback.sourceKind === "cloudflare_stream" &&
-    item.stream.assetStatus === "ready" &&
-    item.stream.accessPolicy === "signed_required"
-  ) || (
-    item.playback.status === "public_preview_ready" &&
-    item.playback.sourceKind === "public_site_asset"
+    (item.playback.status === "stream_ready" &&
+      item.playback.sourceKind === "cloudflare_stream" &&
+      item.stream.assetStatus === "ready" &&
+      item.stream.accessPolicy === "signed_required") ||
+    (item.playback.status === "public_preview_ready" &&
+      item.playback.sourceKind === "public_site_asset")
   );
 }
 
@@ -313,6 +322,6 @@ function integer(value: unknown, fallback: number) {
 
 function orientation(value: unknown) {
   return new Set(["portrait", "landscape", "square"]).has(String(value))
-    ? String(value) as "portrait" | "landscape" | "square"
-    : "unknown" as const;
+    ? (String(value) as "portrait" | "landscape" | "square")
+    : ("unknown" as const);
 }
