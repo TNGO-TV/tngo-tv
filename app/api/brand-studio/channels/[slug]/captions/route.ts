@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import {
   brandStudioError,
@@ -21,7 +22,14 @@ export async function GET(request: Request, context: Context) {
   try {
     return Response.json({ items: await listStudioCaptions(auth, provider()) }, { headers });
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.captions.get", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 export async function POST(request: Request, context: Context) {
@@ -39,6 +47,13 @@ export async function POST(request: Request, context: Context) {
       { headers },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.captions.post", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

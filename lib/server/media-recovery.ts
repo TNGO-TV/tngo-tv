@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import {
   getDirectStreamUploadProgress,
   getStreamVideo,
@@ -166,6 +167,15 @@ export async function recoverMediaJobs(
         ]);
         const code = reason instanceof Error ? reason.message : "";
         errorCode = known.has(code) ? code : "RECOVERY_STATUS_UNAVAILABLE";
+        if (
+          code !== "RECOVERY_TRANSFER_INCOMPLETE" &&
+          code !== "STREAM_STATE_CONFLICT" &&
+          !(reason instanceof Error && reason.name === "AbortError")
+        ) {
+          const context = { requestId: crypto.randomUUID(), jobId: job.jobId };
+          logError("studio.media.recover", reason, context);
+        }
+
         failures = Number(job.consecutiveFailures) + 1;
         outcome =
           failures >= MAX_FAILURES ||

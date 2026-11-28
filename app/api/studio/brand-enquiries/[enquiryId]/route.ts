@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { getD1 } from "../../../../../db";
 import { apiError, requestId } from "../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
@@ -157,7 +158,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       { enquiry: { id: enquiryId, status, version: nextVersion } },
       { headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" } },
     );
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.brand-enquiries.patch", error, { request, status: 503 });
     return apiError(
       "ENQUIRY_SAVE_FAILED",
       "The enquiry could not be updated safely. Refresh and retry.",

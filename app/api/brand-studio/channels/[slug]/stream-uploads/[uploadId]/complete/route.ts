@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../../../db";
 import {
   BrandStudioInputError,
@@ -286,7 +287,10 @@ export async function POST(request: Request, context: RouteContext) {
         "media.stream.reconciled",
       );
       state = persisted.jobStatus;
-    } catch {
+    } catch (error) {
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+        logError("studio.stream.reconcile", error, { request });
+
       // The signed webhook remains authoritative if immediate provider reconciliation is unavailable.
     }
 
@@ -306,6 +310,16 @@ export async function POST(request: Request, context: RouteContext) {
       { status: state === "ready" ? 200 : 202, headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.stream-uploads.complete-post", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
   brandStudioAccessForEmail,
@@ -210,6 +211,12 @@ export async function GET(request: Request) {
     ]);
     return redirectResult(state.returnTo, "youtube", "pending_owner_review");
   } catch (reason) {
+    if (
+      !(reason instanceof YoutubeIntegrationError && reason.status < 500) &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.youtube.authorize", reason, { request });
     const errorCode =
       reason instanceof YoutubeIntegrationError ? reason.code : "YOUTUBE_CONNECTION_FAILED";
     const failedAt = new Date().toISOString();

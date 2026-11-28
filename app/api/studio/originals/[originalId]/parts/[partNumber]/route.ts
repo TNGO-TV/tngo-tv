@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../lib/server/log";
 import { existingOriginalAccess } from "../../../../../../../lib/server/media-original-access";
 import { uploadOriginalPart } from "../../../../../../../lib/server/media-originals";
 import { brandStudioError } from "../../../../../../../lib/server/brand-studio";
@@ -12,6 +13,13 @@ export async function PUT(request: Request, context: Context) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.originals.parts-put", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

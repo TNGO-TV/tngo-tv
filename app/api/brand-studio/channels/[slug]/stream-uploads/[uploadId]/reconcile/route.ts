@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../../../db";
 import {
   BrandStudioInputError,
@@ -200,6 +201,16 @@ export async function POST(request: Request, context: RouteContext) {
       },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.stream-uploads.reconcile-post", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

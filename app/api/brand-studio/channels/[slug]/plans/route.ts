@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
   BrandStudioInputError,
@@ -74,24 +75,40 @@ export async function POST(request: Request, context: RouteContext) {
     const destinationIds = normalizeDestinationIds(payload.destinationIds);
     const scheduledFor = normalizeSchedule(payload.scheduledFor);
     if (!mediaId || mediaId.length > 180) {
-      throw new BrandStudioInputError("PLAN_MEDIA_REQUIRED", "Choose ready official-channel video.");
+      throw new BrandStudioInputError(
+        "PLAN_MEDIA_REQUIRED",
+        "Choose ready official-channel video.",
+      );
     }
     if (title.length < 1 || title.length > 100) {
-      throw new BrandStudioInputError("PLAN_TITLE_INVALID", "Use a programme title of no more than 100 characters.");
+      throw new BrandStudioInputError(
+        "PLAN_TITLE_INVALID",
+        "Use a programme title of no more than 100 characters.",
+      );
     }
     if (description.length < 1 || description.length > 5000) {
-      throw new BrandStudioInputError("PLAN_DESCRIPTION_INVALID", "Use a description between 1 and 5,000 characters.");
+      throw new BrandStudioInputError(
+        "PLAN_DESCRIPTION_INVALID",
+        "Use a description between 1 and 5,000 characters.",
+      );
     }
     if (!new Set(["private", "unlisted", "public"]).has(privacy)) {
-      throw new BrandStudioInputError("PLAN_PRIVACY_INVALID", "Choose private, unlisted or public.");
+      throw new BrandStudioInputError(
+        "PLAN_PRIVACY_INVALID",
+        "Choose private, unlisted or public.",
+      );
     }
     if (!new Set(["vod", "live"]).has(mode)) {
-      throw new BrandStudioInputError("PLAN_MODE_INVALID", "Choose on-demand upload or live simulcast.");
+      throw new BrandStudioInputError(
+        "PLAN_MODE_INVALID",
+        "Choose on-demand upload or live simulcast.",
+      );
     }
 
     const db = getD1();
     const media = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT ocm.id, ocm.title, ocm.archive_asset_id AS archiveAssetId,
                ma.archive_provider AS archiveProvider,
                ma.video_provider AS videoProvider,
@@ -138,7 +155,8 @@ export async function POST(request: Request, context: RouteContext) {
           AND ocm.release_status IN ('draft_only', 'public_preview')
         ORDER BY mu.updated_at DESC
         LIMIT 1
-      `)
+      `,
+      )
       .bind(mediaId, auth.channel.id)
       .first<MediaRow>();
     if (!media || !isMediaReady(media)) {
@@ -152,7 +170,8 @@ export async function POST(request: Request, context: RouteContext) {
     const placeholders = destinationIds.map(() => "?").join(", ");
     const credentialsValidAt = new Date().toISOString();
     const destinationResult = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT d.id, c.provider, d.display_name AS displayName,
                c.auth_mode AS authMode, d.status AS destinationStatus,
                c.status AS connectionStatus,
@@ -173,7 +192,8 @@ export async function POST(request: Request, context: RouteContext) {
         WHERE d.organization_id = 'org_tngo' AND d.channel_id = ?
           AND d.id IN (${placeholders})
         ORDER BY d.id ASC
-      `)
+      `,
+      )
       .bind(credentialsValidAt, auth.channel.id, ...destinationIds)
       .all<DestinationRow>();
     if (
@@ -201,7 +221,9 @@ export async function POST(request: Request, context: RouteContext) {
     }));
     const requiredCapability = mode === "vod" ? "vod_upload" : "live_simulcast";
     const distributionKind = mode === "vod" ? "vod_publish" : "live_simulcast";
-    if (!destinations.every((destination) => destination.capabilities.includes(requiredCapability))) {
+    if (
+      !destinations.every((destination) => destination.capabilities.includes(requiredCapability))
+    ) {
       throw new BrandStudioInputError(
         "PLAN_DESTINATION_CAPABILITY_MISMATCH",
         mode === "vod"
@@ -233,21 +255,21 @@ export async function POST(request: Request, context: RouteContext) {
         title: media.title,
         archiveAssetId: media.archiveAssetId,
         archiveSha256: media.archiveSha256,
-        archiveIntegrity: media.archiveProvider === "cloudflare_stream"
-          ? null
-          : {
-              scheme: media.archiveSha256
-                ? "sha256_full_object"
-                : "sha256_ordered_part_manifest",
-              digest: media.archiveSha256 ?? media.integrityManifestSha256,
-            },
-        providerCustody: media.archiveProvider === "cloudflare_stream"
-          ? {
-              scheme: "cloudflare_stream_asset_uid",
-              providerAssetId: media.providerAssetId,
-              uploadTransport: "tus",
-            }
-          : null,
+        archiveIntegrity:
+          media.archiveProvider === "cloudflare_stream"
+            ? null
+            : {
+                scheme: media.archiveSha256 ? "sha256_full_object" : "sha256_ordered_part_manifest",
+                digest: media.archiveSha256 ?? media.integrityManifestSha256,
+              },
+        providerCustody:
+          media.archiveProvider === "cloudflare_stream"
+            ? {
+                scheme: "cloudflare_stream_asset_uid",
+                providerAssetId: media.providerAssetId,
+                uploadTransport: "tus",
+              }
+            : null,
         archiveByteSize: media.archiveByteSize,
         durationMs: media.durationMs,
         orientation: media.orientation,
@@ -274,9 +296,8 @@ export async function POST(request: Request, context: RouteContext) {
     });
     const planId = `media_distribution_plan_${crypto.randomUUID()}`;
     const planVersionId = `media_distribution_version_${crypto.randomUUID()}`;
-    const liveEventId = distributionKind === "live_simulcast"
-      ? `brand_live_event_${crypto.randomUUID()}`
-      : null;
+    const liveEventId =
+      distributionKind === "live_simulcast" ? `brand_live_event_${crypto.randomUUID()}` : null;
     const now = new Date().toISOString();
     const audit = await channelAuditStatement(db, {
       actor: auth.principal.actor,
@@ -299,12 +320,14 @@ export async function POST(request: Request, context: RouteContext) {
       ...(liveEventId
         ? [
             db
-              .prepare(`
+              .prepare(
+                `
                 INSERT INTO live_events
                   (id, organization_id, channel_id, title, scheduled_start,
                    status, ingest_provider, version, created_by, created_at, updated_at)
                 VALUES (?, 'org_tngo', ?, ?, ?, 'draft', 'cloudflare_stream', 1, ?, ?, ?)
-              `)
+              `,
+              )
               .bind(
                 liveEventId,
                 auth.channel.id,
@@ -317,13 +340,15 @@ export async function POST(request: Request, context: RouteContext) {
           ]
         : []),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_distribution_plans
             (id, organization_id, channel_id, media_id, live_event_id, distribution_kind,
              status, current_version_number, automatic_dispatch, version,
              created_by, updated_by, created_at, updated_at)
           VALUES (?, 'org_tngo', ?, ?, ?, ?, 'draft', 1, 0, 1, ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           planId,
           auth.channel.id,
@@ -336,7 +361,8 @@ export async function POST(request: Request, context: RouteContext) {
           now,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_distribution_plan_versions
             (id, organization_id, channel_id, plan_id, revision_number,
              destination_title, destination_description, privacy_status,
@@ -344,7 +370,8 @@ export async function POST(request: Request, context: RouteContext) {
              screening_result_json, snapshot_json, snapshot_sha256,
              destination_set_sha256, created_by, created_at)
           VALUES (?, 'org_tngo', ?, ?, 1, ?, ?, ?, ?, 'UTC', ?, ?, ?, ?, ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           planVersionId,
           auth.channel.id,
@@ -364,12 +391,14 @@ export async function POST(request: Request, context: RouteContext) {
         ),
       ...destinationResult.results.map((destination, position) =>
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT INTO media_distribution_plan_version_destinations
               (id, organization_id, channel_id, plan_version_id,
                destination_id, position, created_at)
             VALUES (?, 'org_tngo', ?, ?, ?, ?, ?)
-          `)
+          `,
+          )
           .bind(
             `media_distribution_version_destination_${crypto.randomUUID()}`,
             auth.channel.id,
@@ -400,7 +429,14 @@ export async function POST(request: Request, context: RouteContext) {
       { status: 201, headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.plans.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 
@@ -417,7 +453,10 @@ function parseCapabilities(value: string) {
 
 function normalizeDestinationIds(value: unknown) {
   if (!Array.isArray(value)) {
-    throw new BrandStudioInputError("PLAN_DESTINATIONS_REQUIRED", "Choose at least one destination.");
+    throw new BrandStudioInputError(
+      "PLAN_DESTINATIONS_REQUIRED",
+      "Choose at least one destination.",
+    );
   }
   const ids = [...new Set(value.map((item) => (typeof item === "string" ? item.trim() : "")))]
     .filter((item) => item.length > 0 && item.length <= 180)
@@ -435,7 +474,10 @@ function normalizeSchedule(value: string | null | undefined) {
   if (!value) return null;
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime()) || parsed.getTime() < Date.now() - 60_000) {
-    throw new BrandStudioInputError("PLAN_SCHEDULE_INVALID", "Choose a valid future distribution time.");
+    throw new BrandStudioInputError(
+      "PLAN_SCHEDULE_INVALID",
+      "Choose a valid future distribution time.",
+    );
   }
   return parsed.toISOString();
 }

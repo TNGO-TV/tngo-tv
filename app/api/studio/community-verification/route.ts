@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { apiError } from "../../../../lib/server/request";
@@ -37,7 +38,17 @@ export async function GET(request: Request) {
       { headers },
     );
   } catch (error) {
-    return errorResponse(error);
+    const response = errorResponse(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.community-verification.request", error, {
+        request,
+        status: response.status,
+      });
+    return response;
   }
 }
 export async function PATCH(request: Request) {
@@ -69,6 +80,16 @@ export async function PATCH(request: Request) {
       { headers },
     );
   } catch (error) {
-    return errorResponse(error);
+    const response = errorResponse(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.community-verification.request", error, {
+        request,
+        status: response.status,
+      });
+    return response;
   }
 }

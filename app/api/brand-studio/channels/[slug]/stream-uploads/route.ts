@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { requireOriginalReceipt } from "../../../../../../lib/server/media-originals";
 import { submitOriginalToStream } from "../../../../../../lib/server/video-provider-adapters";
 import { getD1 } from "../../../../../../db";
@@ -220,7 +221,9 @@ export async function POST(request: Request, context: RouteContext) {
   const db = getD1();
   try {
     assertStreamProviderConfigured();
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.stream-uploads.post", error, { request, status: 503 });
     return apiError(
       "STREAM_PROVIDER_NOT_CONFIGURED",
       "Private Cloudflare Stream intake is not fully configured. No transfer was opened.",
@@ -620,11 +623,25 @@ export async function POST(request: Request, context: RouteContext) {
         ).toString(),
       };
     } catch (reason) {
-      if (reason instanceof BrandStudioInputError) return brandStudioError(reason);
+      if (reason instanceof BrandStudioInputError) {
+        const failureResponse = brandStudioError(reason);
+        if (
+          failureResponse.status >= 500 &&
+          !request.signal.aborted &&
+          !(reason instanceof Error && reason.name === "AbortError")
+        )
+          logError("studio.stream-uploads.post", reason, {
+            request,
+            status: failureResponse.status,
+          });
+        return failureResponse;
+      }
       const code =
         reason instanceof Error && /^STREAM_[A-Z0-9_]{3,80}$/.test(reason.message)
           ? reason.message
           : "STREAM_DIRECT_REQUEST_FAILED";
+      if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+        logError("studio.stream-uploads.post", reason, { request, status: 503 });
       return apiError(
         code,
         "Cloudflare Stream could not open the private resumable transfer. Your original is retained; inspect the saved reservation before retrying.",
@@ -972,6 +989,13 @@ export async function POST(request: Request, context: RouteContext) {
       { status: 201, headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.stream-uploads.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

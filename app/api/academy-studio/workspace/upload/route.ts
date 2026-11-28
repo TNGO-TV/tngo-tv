@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import {
   requireAcademyStudio,
@@ -114,6 +115,13 @@ export async function POST(request: Request) {
     );
     return Response.json({ ready: true }, { headers: { "cache-control": "private, no-store" } });
   } catch (error) {
-    return academyStudioError(error);
+    const failureResponse = academyStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.workspace.upload-post", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

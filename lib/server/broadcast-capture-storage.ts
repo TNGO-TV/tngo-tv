@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { sha256Hex } from "./crypto";
 import type { CaptureSession, CaptureStorage } from "./broadcast-original-capture";
 
@@ -55,7 +56,10 @@ export function createBroadcastCaptureStorage(bucket: R2Bucket) {
           cacheControl: "private, no-store",
         },
       });
-    } catch {
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        logError("studio.capture.retain", error);
+
       /* The exact read below resolves a lost put response without overwriting. */
     }
     const actual = await read(session, relative, limit);

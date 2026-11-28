@@ -1,3 +1,4 @@
+import { logError } from "./log";
 export type StudioAnalyticsConfig = { projectId?: string; personalApiKey?: string };
 export type StudioMediaViews = { available: boolean; counts: Map<string, number> };
 export interface StudioMediaAnalytics {
@@ -48,7 +49,10 @@ export function createStudioMediaAnalytics(
           )
             counts.set(row[0], row[1]);
         return { available: true, counts };
-      } catch {
+      } catch (error) {
+        if (!(error instanceof Error && error.name === "AbortError"))
+          logError("studio.media.analytics", error);
+
         return unavailable;
       }
     },

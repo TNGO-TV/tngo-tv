@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { actorUserId } from "./request";
 import { getD1 } from "../../db";
 import {
@@ -66,7 +67,12 @@ async function acceptReady(row: Row, mux: StudioMux) {
   let ready;
   try {
     ready = studioMuxReady(asset, row.original_id, row.asset_id, row.format);
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError")) {
+      const context = { requestId: crypto.randomUUID(), jobId: `processing_${row.asset_id}` };
+      logError("studio.uploads.inspect", error, context);
+    }
+
     await getD1()
       .prepare(
         "UPDATE studio_mux_uploads SET status='failed',error_code='MUX_STANDARD_REJECTED',updated_at=? WHERE id=? AND status='processing'",
@@ -149,7 +155,12 @@ export async function listStudioMuxUploads(scope: Scope, mux: StudioMux) {
   for (const row of rows.results) {
     try {
       items.push(studioMuxUploadView(await acceptReady(row, mux)));
-    } catch {
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError")) {
+        const context = { requestId: crypto.randomUUID(), jobId: `processing_${row.asset_id}` };
+        logError("studio.uploads.refresh", error, context);
+      }
+
       items.push(studioMuxUploadView(row));
     }
   }
@@ -463,7 +474,12 @@ export async function startStudioMuxUpload(
       .first<Row>();
     if (!row) throw Error("MUX_RECEIPT_MISSING");
     return studioMuxUploadView(await acceptReady(row, mux));
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError")) {
+      const context = { request, jobId: `processing_${ids.asset}` };
+      logError("studio.uploads.ingest", error, context);
+    }
+
     await db.batch([
       db
         .prepare(

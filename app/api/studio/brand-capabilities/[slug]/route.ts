@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
 import { brandStudioError, readBoundedJson } from "../../../../../lib/server/brand-studio";
 import {
@@ -15,7 +16,14 @@ export async function GET(request: Request, context: Context) {
       { headers },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.brand-capabilities.get", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 export async function PATCH(request: Request, context: Context) {
@@ -35,6 +43,16 @@ export async function PATCH(request: Request, context: Context) {
       { headers },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.brand-capabilities.patch", error, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

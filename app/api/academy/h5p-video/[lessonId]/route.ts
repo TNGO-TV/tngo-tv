@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../../db";
 import { requireAcademyStudio } from "../../../../../lib/server/academy-studio";
@@ -55,6 +56,13 @@ export async function GET(request: Request, context: { params: Promise<{ lessonI
       },
     });
   } catch (error) {
-    return academyLearnerError(error);
+    const failureResponse = academyLearnerError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.h5p-video.get", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import { createClerkClient } from "@clerk/backend";
 import { getD1 } from "../../../../db";
@@ -74,7 +75,14 @@ export async function GET(request: Request) {
       { headers: privateHeaders },
     );
   } catch (error) {
-    return failure(error);
+    const response = failure(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.owners.request", error, { request, status: response.status });
+    return response;
   }
 }
 
@@ -157,7 +165,14 @@ async function changeOwner(request: Request, grant: boolean) {
     }
     return Response.json({ status: grant ? "active" : "revoked" }, { headers: privateHeaders });
   } catch (error) {
-    return failure(error);
+    const response = failure(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.owners.request", error, { request, status: response.status });
+    return response;
   }
 }
 export function POST(request: Request) {

@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
   brandStudioError,
@@ -50,7 +51,17 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     payload = await readBoundedJson<RightsRevisionRequest>(request);
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.media-uploads.rights-post", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {

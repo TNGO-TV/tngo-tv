@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../../db";
 import {
   BrandStudioInputError,
@@ -282,7 +283,10 @@ export async function DELETE(request: Request, context: RouteContext) {
     try {
       await deleteStreamVideo(record.providerAssetId);
       return new Response(null, { status: 204 });
-    } catch {
+    } catch (error) {
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+        logError("studio.stream.cleanup", error, { request });
+
       return Response.json(
         {
           cancelled: true,
@@ -293,6 +297,13 @@ export async function DELETE(request: Request, context: RouteContext) {
       );
     }
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.stream-uploads.delete", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

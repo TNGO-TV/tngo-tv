@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { requireInvitationOwner as requireStudioOwner } from "../../../../lib/server/invitations-auth";
 import { invitationRoles } from "../../../../lib/domain/invitations";
@@ -43,6 +44,13 @@ export async function PATCH(request: Request) {
     if (!result) return Response.json({ error: "NOT_FOUND" }, { status: 404 });
     return Response.json({ updated: true });
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("public.feedback.patch", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

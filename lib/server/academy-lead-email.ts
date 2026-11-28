@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { env } from "cloudflare:workers";
 export type AcademyLeadNotice = { id: string; kind: string };
 /** SES transport interface; never log provider bodies, credentials or lead PII. */
@@ -80,7 +81,10 @@ export function academyLeadEmail(): AcademyLeadEmail {
           signal: AbortSignal.timeout(10000),
         });
         return response.ok;
-      } catch {
+      } catch (error) {
+        if (!(error instanceof Error && error.name === "AbortError"))
+          logError("academy.leads.send", error);
+
         return false;
       }
     },

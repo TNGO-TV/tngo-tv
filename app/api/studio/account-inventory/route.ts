@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { apiError } from "../../../../lib/server/request";
@@ -44,7 +45,9 @@ export async function GET(request: Request) {
       { checkedAt, counts },
       { headers: { "cache-control": "private, no-store" } },
     );
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.account-inventory.get", error, { request, status: 503 });
     return apiError(
       "ACCOUNT_INVENTORY_UNAVAILABLE",
       "Account access counts could not be loaded. Please try again.",

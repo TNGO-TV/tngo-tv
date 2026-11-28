@@ -1,3 +1,4 @@
+import { logError } from "../../../lib/server/log";
 import { invitationRateLimit } from "../../../lib/server/invitations";
 import {
   recordInvitationFunnel,
@@ -63,7 +64,10 @@ export async function POST(request: Request) {
         "feedback_sent",
         user.accountUserId,
       );
-    } catch {
+    } catch (error) {
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+        logError("public.feedback.funnel", error, { request });
+
       /* Feedback remains saved. */
     }
     try {
@@ -72,7 +76,10 @@ export async function POST(request: Request) {
         accountUserId: user.accountUserId,
         url: new URL("/account", request.url).href,
       });
-    } catch {
+    } catch (error) {
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+        logError("public.feedback.notify", error, { request });
+
       /* Saved feedback does not depend on mail delivery. */
     }
     return Response.json(result, {
@@ -80,6 +87,13 @@ export async function POST(request: Request) {
       headers: { "cache-control": "private, no-store" },
     });
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("public.feedback.submit", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

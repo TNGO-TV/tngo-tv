@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../../db";
 import { requireInvitationOwner as requireStudioOwner } from "../../../../../lib/server/invitations-auth";
@@ -10,7 +11,9 @@ export async function GET(request: Request) {
     return Response.json(await sesReadiness(env as SesEnvironment), {
       headers: { "cache-control": "private, no-store" },
     });
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.invitations.dispatch-get", error, { request, status: 503 });
     return Response.json({ ready: false, reason: "SES bindings unavailable" }, { status: 503 });
   }
 }
@@ -22,7 +25,9 @@ export async function POST(request: Request) {
       await dispatchInvitationInvite(getD1(), env as SesEnvironment, new URL(request.url).origin),
       { headers: { "cache-control": "private, no-store" } },
     );
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.invitations.dispatch-post", error, { request, status: 503 });
     return Response.json({ blocked: true, reason: "SES bindings unavailable" }, { status: 503 });
   }
 }

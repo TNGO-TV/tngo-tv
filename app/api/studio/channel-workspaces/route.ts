@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import {
   CHANNEL_STUDIO_TYPES,
@@ -192,6 +193,8 @@ export async function POST(request: Request) {
     if (/unique|slug/i.test(message)) {
       return inputError("CHANNEL_SLUG_EXISTS", "That channel URL is already in use.", 409);
     }
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.channel-workspaces.post", error, { request, status: 500 });
     return apiError(
       "CHANNEL_WORKSPACE_CREATE_FAILED",
       "The channel workspace could not be created safely.",

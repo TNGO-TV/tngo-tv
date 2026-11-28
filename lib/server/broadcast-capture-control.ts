@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { sha256Hex } from "./crypto";
 import { getD1 } from "../../db";
 import { createBroadcastCaptureBridge } from "./broadcast-capture-bridge";
@@ -191,7 +192,10 @@ export async function completeBroadcastCaptureStart(
       version: latest.version,
       eventVersion: event.version + 1,
     });
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("studio.capture.compensate", error);
+
     // A failed bookkeeping write must never skip provider compensation.
     try {
       await deps.db
@@ -200,14 +204,20 @@ export async function completeBroadcastCaptureStart(
         )
         .bind(new Date().toISOString(), session.id)
         .run();
-    } catch {
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        logError("studio.capture.update-attempt", error);
+
       /* Pending remains a non-replayable durable attempt. */
     }
     let stopped = false;
     try {
       await stopAndVerifyBroadcast(session.provider_input_id, uids);
       stopped = true;
-    } catch {
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        logError("studio.capture.stop", error);
+
       /* Preserve uncertainty for explicit owner reconciliation. */
     }
     try {
@@ -228,7 +238,10 @@ export async function completeBroadcastCaptureStart(
           event.version + 1,
         )
         .run();
-    } catch {
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        logError("studio.capture.reconcile", error);
+
       /* Do not overwrite a newer event or report completion on DB loss. */
     }
     try {
@@ -249,7 +262,10 @@ export async function completeBroadcastCaptureStart(
           session.provider_input_id,
         )
         .run();
-    } catch {
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        logError("studio.capture.update-reservation", error);
+
       /* A write outage leaves reservations visible for operator recovery. */
     }
     if (!stopped) throw Error("CAPTURE_START_STOP_UNVERIFIED");

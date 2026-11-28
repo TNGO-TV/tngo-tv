@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { getD1 } from "../../../../../db";
 import { validAcademyIdempotencyKey } from "../../../../../lib/domain/academy";
 import {
@@ -191,7 +192,14 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     return opportunityResponse({ ...opportunity, status: "open", version: nextVersion }, false);
   } catch (reason) {
-    return academyStudioError(reason);
+    const failureResponse = academyStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("academy.opportunities.patch", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 

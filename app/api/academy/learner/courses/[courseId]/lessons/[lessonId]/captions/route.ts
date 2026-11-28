@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import {
   requireAcademyLearner,
@@ -76,6 +77,16 @@ export async function GET(
           { headers: { "cache-control": "private, no-store" } },
         );
   } catch (error) {
-    return academyLearnerError(error);
+    const failureResponse = academyLearnerError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.learner-courses-lessons.captions-get", error, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

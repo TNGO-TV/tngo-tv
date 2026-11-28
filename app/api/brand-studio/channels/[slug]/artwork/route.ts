@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import {
   artworkMutationAuthority,
   artworkMutationAssertion,
@@ -462,7 +463,14 @@ export async function POST(request: Request, context: RouteContext) {
       },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.artwork.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 

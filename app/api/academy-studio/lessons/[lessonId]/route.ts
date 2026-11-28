@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { getD1 } from "../../../../../db";
 import { ACADEMY_LESSON_TYPES, academyText, isOneOf } from "../../../../../lib/domain/academy";
 import {
@@ -177,6 +178,13 @@ export async function PATCH(request: Request, context: Context) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return academyStudioError(reason);
+    const failureResponse = academyStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("academy.lessons.patch", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

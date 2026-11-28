@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { uploadPartLength } from "../../../../../../lib/domain/media-intake";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
@@ -539,6 +540,10 @@ export async function POST(request: Request, context: RouteContext) {
       )
       .bind(new Date().toISOString(), uploadId, completionClaim)
       .run();
+    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError")) {
+      const context = { request, status: 500, jobId: uploadId };
+      logError("studio.uploads.complete", reason, context);
+    }
     throw reason;
   }
 }

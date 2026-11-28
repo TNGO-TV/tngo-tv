@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import { getStreamVideo } from "./cloudflare-stream";
 import { AcademyStudioInputError } from "./academy-studio";
@@ -97,7 +98,10 @@ export async function runAcademyScreening(uploadId: string) {
           "No automated content classifier ran. Owner must watch the complete video and review rights before deciding.",
       },
     ];
-  } catch {
+  } catch (cause) {
+    if (!(cause instanceof Error && cause.name === "AbortError"))
+      logError("academy.moderation.screen", cause);
+
     status = row.attempts >= 3 ? "failed" : "retry_wait";
     error = "STREAM_CHECK_UNAVAILABLE";
     findings = [

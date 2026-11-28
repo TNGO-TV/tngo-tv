@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { Buffer } from "node:buffer";
 import {
   AcademyStudioInputError,
@@ -137,6 +138,13 @@ export async function uploadAcademyH5pImage(
     );
     return Response.json(uploaded, { headers });
   } catch (error) {
-    return academyStudioError(error);
+    const response = academyStudioError(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.h5p.upload", error, { request, status: response.status });
+    return response;
   }
 }

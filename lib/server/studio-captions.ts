@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import {
   BrandStudioInputError,
@@ -61,7 +62,10 @@ export async function listStudioCaptions(scope: Scope, provider?: StudioCaptionP
           row.status = "ready";
           row.version = (row.version ?? 0) + 1;
         }
-      } catch {
+      } catch (error) {
+        if (!(error instanceof Error && error.name === "AbortError"))
+          logError("studio.captions.refresh", error);
+
         /* Keep the scoped receipt retryable; never expose provider errors or signed URLs. */
       }
     }
@@ -141,7 +145,10 @@ export async function saveStudioCaptions(
         )
         .bind(row.mediaId, key)
         .run();
-    } catch {
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        logError("studio.captions.generate", error);
+
       await db
         .prepare(
           "UPDATE studio_media_captions SET status='uncertain' WHERE media_id=? AND generation_key=? AND status='reserved'",
