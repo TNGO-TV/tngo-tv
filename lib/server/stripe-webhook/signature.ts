@@ -1,3 +1,4 @@
+import { logError } from "../log";
 import { apiError } from "../request";
 import { requireStripeTestWebhookSecret, verifyStripeTestWebhook } from "../stripe-academy";
 import { type StripeWebhookEvent } from "./types";
@@ -115,7 +116,9 @@ export async function readSignedEvent(request: Request) {
   try {
     requireStripeTestWebhookSecret();
     verified = await verifyStripeTestWebhook(rawBody, request.headers.get("stripe-signature"));
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("payments.webhook.verify", error, { request, status: 503 });
     return apiError(
       "STRIPE_TEST_WEBHOOK_NOT_CONFIGURED",
       "Payment confirmation is not configured yet.",

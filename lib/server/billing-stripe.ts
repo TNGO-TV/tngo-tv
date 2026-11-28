@@ -1,4 +1,4 @@
-import { requireStripeTestApiKey } from "./stripe-academy";
+import { logStripeFailure, requireStripeTestApiKey } from "./stripe-academy";
 import { CommerceError } from "../domain/commerce-policy";
 /** Credentials stay inside the existing Worker secret binding. */
 export async function billingStripe(
@@ -18,10 +18,15 @@ export async function billingStripe(
     body: new URLSearchParams(params),
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new CommerceError("PAYMENT_UNAVAILABLE", 503);
-  const data = (await response.json()) as Record<string, unknown>;
-  if (data.livemode === true) throw new CommerceError("LIVE_PAYMENT_FORBIDDEN", 503);
-  return data;
+  try {
+    if (!response.ok) throw new CommerceError("PAYMENT_UNAVAILABLE", 503);
+    const data = (await response.json()) as Record<string, unknown>;
+    if (data.livemode === true) throw new CommerceError("LIVE_PAYMENT_FORBIDDEN", 503);
+    return data;
+  } catch (error) {
+    if ((error as { status?: number })?.status !== 409) logStripeFailure(response, error);
+    throw error;
+  }
 }
 export function stripePaymentUrl(value: unknown) {
   if (typeof value !== "string") throw new CommerceError("PAYMENT_UNAVAILABLE", 503);

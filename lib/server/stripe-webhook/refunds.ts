@@ -1,3 +1,4 @@
+import { logError } from "../log";
 import { retrieveStripeTestObject } from "../stripe-academy";
 import {
   ORGANIZATION_ID,
@@ -184,7 +185,9 @@ async function appliedRefundHistory(
     let payload: JsonObject;
     try {
       payload = JSON.parse(row.payload ?? "null");
-    } catch {
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        logError("payments.refund.evidence", error, { status: 503 });
       throw new WebhookTransientError("Refund evidence is unavailable.");
     }
     if (

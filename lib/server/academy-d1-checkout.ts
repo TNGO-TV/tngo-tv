@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
 import {
+  logStripeFailure,
   requireStripeTestApiKey,
   accountSiteOrigin,
   retrieveStripeTestObject,
@@ -44,11 +45,16 @@ async function sessionRequest(
     body,
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) return academyFailure("Payment unavailable.", 503);
-  const s = (await response.json()) as Session;
-  if (s.object !== "checkout.session" || s.livemode !== false)
-    return academyFailure("Payment unavailable.", 409);
-  return s;
+  try {
+    if (!response.ok) return academyFailure("Payment unavailable.", 503);
+    const s = (await response.json()) as Session;
+    if (s.object !== "checkout.session" || s.livemode !== false)
+      return academyFailure("Payment unavailable.", 409);
+    return s;
+  } catch (error) {
+    if ((error as { status?: number })?.status !== 409) logStripeFailure(response, error);
+    throw error;
+  }
 }
 export async function createD1Checkout(input: {
   courseId: string;

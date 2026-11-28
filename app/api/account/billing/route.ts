@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { getCustomerBillingHistory } from "../../../../lib/server/customer-billing";
@@ -12,7 +13,9 @@ export async function GET(request: Request) {
       await getCustomerBillingHistory(getD1().withSession("first-primary"), user.accountUserId),
       { headers },
     );
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("payments.billing.history", error, { request, status: 503 });
     return Response.json({ code: "BILLING_UNAVAILABLE" }, { status: 503, headers });
   }
 }

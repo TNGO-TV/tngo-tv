@@ -1,5 +1,6 @@
 import { getD1 } from "../../db";
 import {
+  logStripeFailure,
   requireStripeTestApiKey,
   retrieveStripeTestObject,
   stripeTestConfigurationStatus,
@@ -51,11 +52,16 @@ async function stripePost(
     body,
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new ShopError("SHOP_PROVIDER_UNAVAILABLE", 503);
-  const result = (await response.json()) as ProviderObject;
-  if (result.livemode === true || (path === "checkout/sessions" && result.livemode !== false))
-    throw new ShopError("SHOP_PAYMENT_INVALID", 409);
-  return result;
+  try {
+    if (!response.ok) throw new ShopError("SHOP_PROVIDER_UNAVAILABLE", 503);
+    const result = (await response.json()) as ProviderObject;
+    if (result.livemode === true || (path === "checkout/sessions" && result.livemode !== false))
+      throw new ShopError("SHOP_PAYMENT_INVALID", 409);
+    return result;
+  } catch (error) {
+    if ((error as { status?: number })?.status !== 409) logStripeFailure(response, error);
+    throw error;
+  }
 }
 export async function startShopCheckout(
   account: string,

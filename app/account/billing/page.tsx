@@ -1,3 +1,4 @@
+import { logError } from "../../../lib/server/log";
 import CreatorSubscriptionPanel from "./subscription-panel";
 import { getD1 } from "../../../db";
 import { getCustomerBillingHistory } from "../../../lib/server/customer-billing";
@@ -65,7 +66,9 @@ export default async function BillingPage() {
     }));
     if (!rows.length) rows = [{ key: "none", text: "You have no course orders yet." }];
     if (billing.hasMore) rows.push({ key: "more", text: "Showing your latest 50 orders." });
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("payments.billing.render", error);
     rows = [
       { key: "error", text: "Your billing history could not load.", href: "/account/billing" },
     ];

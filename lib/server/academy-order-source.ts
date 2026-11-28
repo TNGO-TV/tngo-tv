@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { sha256Hex } from "./crypto";
 
 export type NativeAcademyPaymentStatus =
@@ -158,7 +159,10 @@ async function refundSourceFields(
   let records: unknown;
   try {
     records = JSON.parse(row.refundEvidence);
-  } catch {
+  } catch (error) {
+    if (error instanceof SyntaxError) error.message = "Invalid stored JSON";
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("payments.academy.refund-evidence", error);
     return null;
   }
   if (
@@ -184,7 +188,10 @@ async function refundSourceFields(
     let p;
     try {
       p = JSON.parse(item.payload);
-    } catch {
+    } catch (error) {
+      if (error instanceof SyntaxError) error.message = "Invalid stored JSON";
+      if (!(error instanceof Error && error.name === "AbortError"))
+        logError("payments.academy.refund-payload", error);
       return null;
     }
     if (
@@ -325,7 +332,9 @@ export function createCommittedAcademyOrderSource(options: { db: Pick<D1Database
           updatedAt: new Date(millis(row.updatedAt as string)).toISOString(),
         };
         return { ...fields, sourceSha256: await nativeAcademyOrderSourceSha256(fields) };
-      } catch {
+      } catch (error) {
+        if (!(error instanceof Error && error.name === "AbortError"))
+          logError("payments.academy.order-source", error, { status: 503 });
         throw new Error("SOURCE_FAILED");
       }
     },
