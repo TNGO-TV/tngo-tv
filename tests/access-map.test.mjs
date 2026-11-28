@@ -26,8 +26,9 @@ test("every app page and route has one explicit access rule", async () => {
       .filter((path) => !seen.has(path))
       .sort(),
     [
+      "/api/account/subscription/membership",
       "/api/internal/owner-backup",
-      // Explicitly registered with their owning lanes ahead of the C6 and D12 merges.
+      // Explicitly registered with their owning lanes ahead of the relevant lane merges.
       "/api/studio/settings-check",
       "/api/v1/homepage/slots/[slot]/playback",
       "/robots.txt",
@@ -62,6 +63,7 @@ test("public pages, playback, community actions and handler-owned credentials", 
     ["/social", "GET", "member_unverified"],
     ["/api/webhooks/stripe-academy", "POST", "machine"],
     ["/api/account/community-verification", "POST", "signed_in"],
+    ["/api/account/subscription/membership", "POST", "signed_in"],
   ])
     assert.equal(routeAccess(path, method), level, method + " " + path);
 });
