@@ -2,11 +2,13 @@ import { getCustomerContext } from "./customer-context";
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 
-export const actorEmail: (request: Request) => string = () =>
-  getCustomerContext()?.user?.email ?? "";
+export function actorEmail(_request: Request) {
+  return getCustomerContext()?.user?.email ?? "";
+}
 
-export const actorUserId: (request: Request) => string = () =>
-  getCustomerContext()?.user?.accountUserId ?? "";
+export function actorUserId(_request: Request) {
+  return getCustomerContext()?.user?.accountUserId ?? "";
+}
 
 export type ViewerPrincipal = {
   userEmail: string;

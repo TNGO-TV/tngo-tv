@@ -7,8 +7,9 @@ type Access = { level: "visitor" | "member_unverified" | "member"; user: Custome
 // B4 supplies the paid membership lookup. Until it lands, no account has a paid entitlement.
 const hasPaidMembership: (accountUserId: string) => Promise<boolean> = async () => false;
 
-export const getAccess: (request: Request) => Promise<Access> = () =>
-  customerAccess(getCustomerContext()?.user ?? null, hasPaidMembership);
+export function getAccess(_request: Request): Promise<Access> {
+  return customerAccess(getCustomerContext()?.user ?? null, hasPaidMembership);
+}
 
 export async function customerAccess(
   user: CustomerUser | null,
