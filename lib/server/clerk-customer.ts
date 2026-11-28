@@ -7,6 +7,11 @@ import { withCustomerContext } from "./customer-context";
 
 const CUSTOMER_ORIGINS = ["https://tngo.tv"];
 
+// Entries never outlive the lookup's original 60-second window.
+const PROFILE_TTL_MS = 60_000;
+const MAX_CACHED_PROFILES = 1024;
+const profileCache = new Map<string, { user: CustomerUser; expiresAt: number }>();
+
 function isViewerPath(pathname: string) {
   return (
     ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname) ||
@@ -61,6 +66,32 @@ export function customerFromClerkUser(
   };
 }
 
+async function verifiedSessionProfile(
+  client: ReturnType<typeof createClerkClient>,
+  issuer: string,
+  userId: string,
+  sessionId: string | null | undefined,
+): Promise<CustomerUser | null> {
+  const startedAt = Date.now();
+  const key = sessionId && JSON.stringify([issuer, userId, sessionId]);
+  const cached = key ? profileCache.get(key) : undefined;
+  if (cached && startedAt < cached.expiresAt) return { ...cached.user };
+  if (key) profileCache.delete(key);
+
+  const profile = await client.users.getUser(userId);
+  const expiresAt = startedAt + PROFILE_TTL_MS;
+  if (profile.id !== userId || Date.now() >= expiresAt) return null;
+  const user = customerFromClerkUser(profile);
+  if (key && user) {
+    if (profileCache.size >= MAX_CACHED_PROFILES) {
+      const oldest = profileCache.keys().next().value;
+      if (oldest) profileCache.delete(oldest);
+    }
+    profileCache.set(key, { user: { ...user }, expiresAt });
+  }
+  return user;
+}
+
 /** Workers exposes getAll("Set-Cookie"); Node exposes getSetCookie(). */
 export function clerkResponseCookies(headers: Headers): string[] {
   const compatible = headers as Headers & {
@@ -108,13 +139,10 @@ export async function handleCustomerAuthentication(
   const bearerPath = url.pathname.replace(/\/+$/, "");
   const reservedBearer =
     isViewerPath(bearerPath) ||
-    [
-      "/api/v1/watch/progress",
-      "/api/search",
-      "/api/internal/media-recovery",
-      "/api/internal/broadcast-capture",
-      "/api/internal/email/delivery-events",
-    ].includes(bearerPath);
+    /^\/api\/internal\/(?:media-recovery|broadcast-capture)(?:\/|$)/.test(bearerPath) ||
+    ["/api/v1/watch/progress", "/api/search", "/api/internal/email/delivery-events"].includes(
+      bearerPath,
+    );
   const clerkSessionPresent =
     clerkCookiePresent ||
     (!reservedBearer && /^Bearer\s+\S+$/i.test(request.headers.get("authorization")?.trim() ?? ""));
@@ -171,8 +199,7 @@ export async function handleCustomerAuthentication(
       (localDevelopment ? [url.origin] : CUSTOMER_ORIGINS).includes(auth.sessionClaims.azp ?? "")
     ) {
       try {
-        const profile = await client.users.getUser(auth.userId);
-        if (profile.id === auth.userId) user = customerFromClerkUser(profile);
+        user = await verifiedSessionProfile(client, config.issuer, auth.userId, auth.sessionId);
       } catch (error) {
         // A deleted user is signed out; provider outages still fail closed below.
         if (!error || typeof error !== "object" || !("status" in error) || error.status !== 404)

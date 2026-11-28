@@ -1168,3 +1168,114 @@ test("merged Watch and Social return paths preserve both destinations and reject
   ])
     assert.equal(paths.safeAccountReturnTo(path), "/account");
 });
+
+test("Clerk authenticates each request and caches a verified profile only within its user and session", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 100000 });
+  let sessionId = "sess_a",
+    userId = profile.id,
+    checks = 0,
+    lookups = 0,
+    current = profile;
+  const handler = await load("lib/server/clerk-customer.ts", {
+    ...configuration,
+    ...context,
+    createClerkClient: () => ({
+      authenticateRequest: async () => {
+        checks++;
+        return {
+          isAuthenticated: true,
+          headers: new Headers(),
+          toAuth: () => ({
+            userId,
+            sessionId,
+            sessionStatus: "active",
+            sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" },
+          }),
+        };
+      },
+      users: {
+        getUser: async () => {
+          lookups++;
+          if (!current) throw Object.assign(new Error(), { status: 404 });
+          return { ...current, id: userId };
+        },
+      },
+    }),
+  });
+  const read = async () =>
+    (
+      await (
+        await handler.handleCustomerAuthentication(
+          request("/account", { cookie: "__session=fixture" }),
+          env,
+          showContext,
+        )
+      ).json()
+    ).user;
+  for (const disabled of [{ ...profile, banned: true }, { ...profile, locked: true }, null]) {
+    current = profile;
+    assert.equal((await read()).accountUserId, "clerk:" + userId);
+    const before = lookups;
+    current = disabled;
+    t.mock.timers.tick(59999);
+    assert.equal((await read()).accountUserId, "clerk:" + userId);
+    assert.equal(lookups, before);
+    t.mock.timers.tick(1);
+    assert.equal(await read(), null);
+    assert.equal(lookups, before + 1);
+  }
+  current = profile;
+  await read();
+  sessionId = "sess_b";
+  await read();
+  userId = "user_second";
+  assert.equal((await read()).accountUserId, "clerk:user_second");
+  assert.equal(lookups, 9);
+  assert.equal(checks, 12);
+});
+
+test("recovery and capture handlers own bearer credentials across their route trees", async () => {
+  let checks = 0;
+  const boundary = await load("lib/server/clerk-customer.ts", {
+    ...context,
+    ...configuration,
+    createClerkClient: () => ({
+      authenticateRequest: async (req) => {
+        checks++;
+        if (req.headers.has("cookie")) assert.equal(req.headers.has("authorization"), false);
+        else assert.equal(req.headers.get("authorization"), "Bearer fixture");
+        return {
+          isAuthenticated: false,
+          status: "signed-out",
+          headers: new Headers(),
+          toAuth: () => null,
+        };
+      },
+    }),
+  });
+  for (const root of ["/api/internal/media-recovery", "/api/internal/broadcast-capture"]) {
+    for (const suffix of ["", "/", "/jobs/123/complete"]) {
+      for (const cookie of [false, true]) {
+        const req = request(root + suffix, {
+          authorization: "Bearer fixture",
+          ...(cookie ? { cookie: "__session=fixture" } : {}),
+        });
+        const before = checks;
+        const response = await boundary.handleCustomerAuthentication(req, env, async () => {
+          assert.equal(req.headers.get("authorization"), "Bearer fixture");
+          assert.equal(context.getCustomerContext().user, null);
+          return new Response(null, { status: 204 });
+        });
+        assert.equal(response.status, 204);
+        assert.equal(checks - before, Number(cookie));
+      }
+    }
+    const before = checks;
+    await boundary.handleCustomerAuthentication(
+      request(root + "-other", { authorization: "Bearer fixture" }),
+      env,
+      showContext,
+    );
+    assert.equal(checks, before + 1);
+  }
+});
