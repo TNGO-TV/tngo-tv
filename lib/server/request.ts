@@ -39,12 +39,14 @@ export async function resolveViewer(request: Request): Promise<ViewerPrincipal |
   const tokenHash = await sha256Hex(bearer);
   const now = new Date().toISOString();
   const device = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT id, user_email AS userEmail
       FROM devices
       WHERE token_hash = ? AND status = 'active' AND token_expires_at > ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(tokenHash, now)
     .first<{ id: string; userEmail: string }>();
 
@@ -54,10 +56,12 @@ export async function resolveViewer(request: Request): Promise<ViewerPrincipal |
 
   const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   await getD1()
-    .prepare(`
+    .prepare(
+      `
       UPDATE devices SET last_seen_at = ?, updated_at = ?
       WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < ?)
-    `)
+    `,
+    )
     .bind(now, now, device.id, staleBefore)
     .run();
 
@@ -75,7 +79,10 @@ export async function requireViewer(request: Request) {
     return {
       principal: null,
       response: Response.json(
-        { error: "VIEWER_AUTHENTICATION_REQUIRED", message: "A valid viewer or device session is required." },
+        {
+          error: "VIEWER_AUTHENTICATION_REQUIRED",
+          message: "A valid viewer or device session is required.",
+        },
         { status: 401, headers: { "cache-control": "no-store" } },
       ),
     } as const;

@@ -3,6 +3,7 @@ import type { CustomerUser } from "../auth/customer";
 
 export type CustomerContext = {
   user: CustomerUser | null;
+  clerkSessionPresent: boolean;
   canUseOwnerMembership?: boolean;
 };
 
@@ -21,10 +22,17 @@ export function isHttpLoopback(request?: Request): boolean {
 }
 
 /** Owner rights require an explicitly bound customer identity, never email alone. */
-export function ownerIdentityAllowed(email: string, accountUserId = "", request?: Request): boolean {
+export function ownerIdentityAllowed(
+  email: string,
+  accountUserId = "",
+  request?: Request,
+): boolean {
   const context = getCustomerContext();
   if (!context) return isHttpLoopback(request) && !accountUserId.startsWith("clerk:");
-  return Boolean(context.user && context.canUseOwnerMembership
-    && context.user.email === email.trim().toLowerCase()
-    && (!accountUserId || context.user.accountUserId === accountUserId));
+  return Boolean(
+    context.user &&
+    context.canUseOwnerMembership &&
+    context.user.email === email.trim().toLowerCase() &&
+    (!accountUserId || context.user.accountUserId === accountUserId),
+  );
 }
