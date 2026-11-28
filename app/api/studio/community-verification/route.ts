@@ -1,3 +1,4 @@
+import { verificationQueue } from "../../../../lib/server/studio-verification-queue";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { apiError } from "../../../../lib/server/request";
@@ -27,6 +28,8 @@ export async function GET(request: Request) {
     if (!/^\d+$/.test(rawOffset))
       return apiError("VERIFICATION_INVALID", "Choose a valid review page.", 400);
     const offset = Number(rawOffset);
+    const status = new URL(request.url).searchParams.get("status");
+    if (status !== null) return Response.json(await verificationQueue(status, offset), { headers });
     const requests = await listCommunityVerificationRequests(offset);
     return Response.json(
       {
