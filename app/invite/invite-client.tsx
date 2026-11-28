@@ -25,7 +25,7 @@ export function InviteClient() {
           acceptanceLink?: string;
         };
         if (!response.ok) throw Error(result.message ?? "This invitation is unavailable.");
-        if (!["/invite/accept", "/sign-up?return_to=%2Fbeta%2Faccept"].includes(result.next))
+        if (!["/invite/accept", "/sign-up?return_to=%2Finvite%2Faccept"].includes(result.next))
           throw Error("This invitation is unavailable.");
         window.location.replace(result.next);
       })
