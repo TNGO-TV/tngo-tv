@@ -590,7 +590,11 @@ function HomeFrame({
       "data-placecard": isMedia && !published ? "true" : undefined,
       "data-placeholder-kind": isMedia && !published ? kind : undefined,
       "aria-label":
-        isMedia && !published ? (kind === "film" ? "Film 16:9 · 1920×1080" : undefined) : undefined,
+        node.name === "Icon/Search"
+          ? "Search TNGO"
+          : isMedia && !published && kind === "film"
+            ? "Film 16:9 · 1920×1080"
+            : undefined,
       style: css,
       "data-figma-node": node.id,
       "data-home-layer": node.name,

@@ -5,7 +5,7 @@ import React from 'react';
 import ts from 'typescript';
 
 const Link = ({ href, prefetch, children, ...props }) => React.createElement('a', { href, ...props }, children);
-async function load(file, deps = {}) {
+export async function load(file, deps = {}) {
   const source = await readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const body = ast.statements.filter(n => !ts.isImportDeclaration(n) && !(ts.isExportDeclaration(n) && n.moduleSpecifier)).map(n => n.getFullText(ast)).join('\n');
