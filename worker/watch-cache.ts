@@ -1,3 +1,5 @@
+import { deviceFromRequest } from "../app/viewport";
+
 /** Anonymous Watch HTML only. A DB revision changes transactionally with publication data. */
 export function watchCacheEligible(request: Request) {
   const url = new URL(request.url);
@@ -40,8 +42,12 @@ export async function cachedWatch(
   url.searchParams.sort();
   url.searchParams.set("__watch_revision", String(revision));
   url.searchParams.set("__watch_build", build);
-  url.searchParams.set("__watch_device", request.headers.get("sec-ch-ua-mobile") ?? "");
-  url.searchParams.set("__watch_agent", request.headers.get("user-agent") ?? "");
+  const hasDeviceHint =
+    request.headers.has("sec-ch-ua-mobile") || request.headers.has("user-agent");
+  url.searchParams.set(
+    "__watch_device",
+    hasDeviceHint ? deviceFromRequest(request.headers) : "desktop",
+  );
   const key = new Request(url, { headers: { accept: "text/html" } });
   const deliver = (response: Response) => {
     const headers = new Headers(response.headers);

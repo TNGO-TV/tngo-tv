@@ -243,48 +243,76 @@ function revisionGroup(request: Request) {
   return path === "/legal" ? "legal" : path.split("/")[1] || "home";
 }
 
-/**
- * The publication revision, remembered in this data centre for `ttlMs`.
- * Reading the D1 primary on every request costs a round trip to Western Europe,
- * even when the page itself is already at the edge. With a short window, a
- * cached page is served from the nearest data centre; a publish or withdrawal
- * still reaches every data centre within `ttlMs`. A ttl of 0 reads every time.
- */
+const refreshing = new Set<string>();
+const MAX_REVISION_AGE = 15_000;
+
+type WarmRevision = {
+  hasPage: (revision: string) => Promise<boolean>;
+  waitUntil: (promise: Promise<unknown>) => void;
+};
+
+/** Reuse a warm page during a bounded refresh; a miss or an expired lease reads the primary. */
 export async function rememberedRevision(
   request: Request,
   db: D1Database,
   cache: Cache,
   ttlMs: number,
   now = Date.now(),
+  warm?: WarmRevision,
 ) {
   if (ttlMs <= 0) return publicPageRevision(request, db);
+  const start = Date.now();
+  const clock = () => now + Math.max(0, Date.now() - start);
   const group = revisionGroup(request);
-  const local = recentRevisions.get(group);
-  if (local && now - local.at >= 0 && now - local.at < ttlMs) return local.value;
   const key = new Request(`https://tngo.tv/__tngo_revision/${group}`);
-  const shared = await cache.match(key).catch(() => undefined);
-  if (shared) {
-    const at = Number(shared.headers.get(STORED_AT) ?? 0);
-    const value = await shared.text();
-    if (value && Number.isFinite(at) && now - at >= 0 && now - at < ttlMs) {
-      recentRevisions.set(group, { value, at });
-      return value;
+  let recent = recentRevisions.get(group);
+  if (!recent || clock() < recent.at || clock() - recent.at >= MAX_REVISION_AGE) {
+    const shared = await cache.match(key).catch(() => undefined);
+    if (shared) {
+      const at = Number(shared.headers.get(STORED_AT));
+      const value = await shared.text();
+      if (value && at > 0 && clock() >= at && clock() - at < MAX_REVISION_AGE) {
+        recent = { value, at };
+        recentRevisions.set(group, recent);
+      }
     }
   }
-  const value = await publicPageRevision(request, db);
-  recentRevisions.set(group, { value, at: now });
-  await cache
-    .put(
-      key,
-      new Response(value, {
-        headers: {
-          "cache-control": `public, max-age=${Math.ceil(ttlMs / 1000)}`,
-          [STORED_AT]: String(now),
-        },
-      }),
-    )
-    .catch(() => undefined);
-  return value;
+  const refresh = async () => {
+    const at = clock();
+    const value = await publicPageRevision(request, db);
+    // A slow read must not overwrite a newer generation in this isolate.
+    if ((recentRevisions.get(group)?.at ?? 0) <= at) {
+      recentRevisions.set(group, { value, at });
+      await cache
+        .put(
+          key,
+          new Response(value, {
+            headers: {
+              "cache-control": "public, max-age=15",
+              [STORED_AT]: String(at),
+            },
+          }),
+        )
+        .catch(() => undefined);
+    }
+    return value;
+  };
+  if (recent && clock() >= recent.at) {
+    if (clock() - recent.at < Math.min(ttlMs, MAX_REVISION_AGE)) return recent.value;
+    if (
+      warm &&
+      clock() - recent.at < MAX_REVISION_AGE &&
+      (await warm.hasPage(recent.value)) &&
+      clock() - recent.at < MAX_REVISION_AGE
+    ) {
+      if (!refreshing.has(group)) {
+        refreshing.add(group);
+        warm.waitUntil(refresh().finally(() => refreshing.delete(group)));
+      }
+      return recent.value;
+    }
+  }
+  return refresh();
 }
 
 export async function cachedPublicPage(
@@ -310,10 +338,21 @@ export async function cachedPublicPage(
       headers,
     });
   }
+  const started = Date.now();
+  let warmHit: Response | undefined;
+  let warmKey = "";
   let revision: string | undefined;
   if (db) {
     try {
-      revision = await rememberedRevision(request, db, cache, revisionTtlMs, now);
+      revision = await rememberedRevision(request, db, cache, revisionTtlMs, now, {
+        waitUntil,
+        async hasPage(value) {
+          const candidate = publicPageKey(request, build, value);
+          warmKey = candidate.url;
+          warmHit = await cache.match(candidate).catch(() => undefined);
+          return Boolean(warmHit);
+        },
+      });
     } catch {
       return render();
     }
@@ -327,7 +366,16 @@ export async function cachedPublicPage(
     await cache.put(key, new Response(response.body, { status: response.status, headers }));
     return true;
   };
-  const hit = await cache.match(key).catch(() => undefined);
+  const hit = key.url === warmKey ? warmHit : await cache.match(key).catch(() => undefined);
+  if (hit && db && revisionTtlMs > 0) {
+    const lease = recentRevisions.get(revisionGroup(request));
+    if (
+      !lease ||
+      lease.value !== revision ||
+      now + (Date.now() - started) - lease.at >= MAX_REVISION_AGE
+    )
+      return render();
+  }
   if (hit) {
     const age = now - Number(hit.headers.get(STORED_AT) ?? 0);
     if (Number.isFinite(age) && age >= 0 && age < KEEP_MS) {
