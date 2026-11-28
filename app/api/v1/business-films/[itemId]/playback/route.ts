@@ -7,7 +7,7 @@ import {
   createStreamPlaybackToken,
   streamSignedHlsUrl,
 } from "../../../../../../lib/server/cloudflare-stream";
-export async function GET(_request: Request, context: { params: Promise<{ itemId: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ itemId: string }> }) {
   const denied = await visitorPlaybackResponse();
   if (denied) return denied;
   const headers = {

@@ -12,7 +12,7 @@ import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-b
 
 type RouteContext = { params: Promise<{ itemId: string }> };
 
-export async function GET(_request: Request, context: RouteContext) {
+export async function GET(request: Request, context: RouteContext) {
   const denied = await visitorPlaybackResponse();
   if (denied) return denied;
   const { itemId } = await context.params;

@@ -3,7 +3,7 @@ import { PAYWALL_ENFORCED } from "../../../../../../../lib/domain/access";
 import { getAccess } from "../../../../../../../lib/server/access";
 import { publishedHomePlayback } from "../../../../../../../lib/server/home-editorial";
 
-export async function GET(_request: Request, context: { params: Promise<{ slot: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ slot: string }> }) {
   const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
   try {
     if (PAYWALL_ENFORCED && (await getAccess()).level === "visitor") {
