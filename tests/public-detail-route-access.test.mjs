@@ -87,3 +87,35 @@ test("a missing legal revision returns the not-found title and cannot render a d
   assert.deepEqual(await route.generateMetadata(props), { title: "Policy not found | TNGO TV" });
   await assert.rejects(route.default(props), /NOT_FOUND/);
 });
+
+test("missing News articles expose no indexable metadata or public article", async () => {
+  const page = await load("app/news/[slug]/page.tsx", {
+    getNewsArticle: async () => null,
+    notFound,
+  });
+  const props = { params: Promise.resolve({ slug: "unpublished" }) };
+  assert.deepEqual((await page.generateMetadata(props)).robots, { index: false, follow: false });
+  await assert.rejects(page.default(props), /NOT_FOUND/);
+});
+
+test("calendar event pages exclude the current event from the three related entries", async () => {
+  const event = { id: "current", name: "Current event" };
+  const others = ["a", "b", "c", "d"].map((id) => ({ id }));
+  const page = await load("app/calendar/[id]/page.tsx", {
+    layouts: {},
+    getCalendarEvent: async (id) => (id === event.id ? event : null),
+    listCalendarEvents: async (filter) => {
+      assert.deepEqual(filter, { upcoming: true, limit: 4 });
+      return [event, ...others];
+    },
+    FigmaLayoutView: () => null,
+    eventBindings: (frames, selected, related) => ({ selected, related }),
+    notFound,
+  });
+  const open = (id) => ({ params: Promise.resolve({ id }) });
+  const element = await page.default(open(event.id));
+  assert.equal(element.props.bindings.selected, event);
+  assert.deepEqual(element.props.bindings.related, others.slice(0, 3));
+  assert.equal((await page.generateMetadata(open(event.id))).title, "Current event | TNGO TV");
+  await assert.rejects(page.default(open("missing")), /NOT_FOUND/);
+});
