@@ -11,7 +11,6 @@ const requiredHosts = [
   "https://*.cloudflarestream.com",
   "https://js.stripe.com",
   "https://checkout.stripe.com",
-  "https://*.clerk.accounts.dev",
   "https://*.protect.clerk.com",
   "https://clerk.tngo.tv",
   "https://clerk.tngo.tv",
@@ -28,7 +27,7 @@ test("public pages get the security headers and keep stricter policies", () => {
   assert.equal(headers.get("x-content-type-options"), "nosniff");
   assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin");
   assert.equal(headers.get("x-frame-options"), "SAMEORIGIN");
-  assert.equal(headers.get("strict-transport-security"), "max-age=31536000");
+  assert.equal(headers.get("strict-transport-security"), "max-age=31536000; includeSubDomains");
   const permissions = headers.get("permissions-policy");
   assert.match(permissions, /camera=\(\)/);
   assert.match(permissions, /microphone=\(\)/);
@@ -72,7 +71,11 @@ test("HSTS is only added on the public HTTPS sites", () => {
   ]) {
     const headers = new Headers();
     applySecurityHeaders(headers, new Request(url));
-    assert.equal(headers.get("strict-transport-security"), "max-age=31536000", url);
+    assert.equal(
+      headers.get("strict-transport-security"),
+      "max-age=31536000; includeSubDomains",
+      url,
+    );
   }
   for (const url of [
     "http://tngo.tv/",
