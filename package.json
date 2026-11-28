@@ -48,7 +48,7 @@
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
-    "miniflare": "4.20260730.0",
+    "miniflare": "5.20261127.0-beta",
     "pixelmatch": "7.1.0",
     "playwright": "1.56.1",
     "pngjs": "7.0.0",
@@ -69,6 +69,7 @@
     },
     "@lumieducation/h5p-server": {
       "image-size": "2.2.0"
-    }
+    },
+    "miniflare": "$miniflare"
   }
 }
