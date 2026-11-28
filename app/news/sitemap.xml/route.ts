@@ -21,7 +21,7 @@ export async function GET() {
       `<url><loc>${canonicalArticleUrl(r.slug)}</loc><news:news><news:publication><news:name>TNGO News</news:name><news:language>en</news:language></news:publication><news:publication_date>${escape(r.publishedAt)}</news:publication_date><news:title>${escape(r.headline)}</news:title></news:news></url>`,
   );
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${urls.join("")}</urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/css" href="/news/sitemap.css"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${urls.join("")}</urlset>`,
     { headers: { "content-type": "application/xml; charset=utf-8" } },
   );
 }

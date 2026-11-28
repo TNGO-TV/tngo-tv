@@ -1,0 +1,18 @@
+@namespace sitemap url("http://www.sitemaps.org/schemas/sitemap/0.9");
+@namespace news url("http://www.google.com/schemas/sitemap-news/0.9");
+
+sitemap|urlset {
+  display: block;
+  margin: 1rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+sitemap|url, sitemap|loc, news|news, news|publication, news|publication_date, news|title {
+  display: block;
+}
+sitemap|url + sitemap|url {
+  margin-top: 1rem;
+}
+news|language {
+  margin-inline-start: 0.5em;
+}
