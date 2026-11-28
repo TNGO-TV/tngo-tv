@@ -82,9 +82,9 @@ The owner has split TNGO into three implementation tasks and designated `01a09bd
 ## Server logging
 
 Use `logError(scope, error, context)` when an operation fails.
-Pass the caught exception so the logger can classify it and its cause.
+Pass the caught exception to record its redacted message, stack and up to two causes.
 Use `logEvent(scope, context)` for normal operational events.
 Choose a fixed scope such as `page.render` at the call site.
-Pass the current Request as `context.request` for correlation.
+Pass the current Request as `context.request` for correlation, method and pathname.
 Supply an HTTP status as `context.status` when available.
 Keep credentials, message bodies, personal data and raw error text out of logs.
