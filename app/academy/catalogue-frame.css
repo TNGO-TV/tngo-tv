@@ -1,0 +1,6 @@
+/* Align the catalogue footer's inline links with the approved text baseline. */
+.figmaExact
+  :is([data-figma-node="360:3067"], [data-figma-node="360:3312"], [data-figma-node="360:3521"]) {
+  box-sizing: border-box;
+  padding-block-start: 2px;
+}

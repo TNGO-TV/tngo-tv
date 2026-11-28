@@ -4,6 +4,8 @@ import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layou
 import layouts from "../figma-layouts/data/academy.json";
 import { academyHomeBindings } from "./academy-exact-bindings";
 
+import "./catalogue-frame.css";
+
 export const metadata: Metadata = {
   title: "Academy | TNGO TV",
   alternates: { canonical: "/academy" },
