@@ -1,0 +1,281 @@
+[
+  {
+    "route": "/course-studio",
+    "state": null,
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6032",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6132",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6217",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/course-studio",
+    "state": "studio.slides",
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6032",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6132",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6217",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/course-studio",
+    "state": "studio.quiz",
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6032",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6132",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6217",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/course-studio",
+    "state": "studio.interactiveVideo",
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6032",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6132",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6217",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/course-studio",
+    "state": "studio.imageUpload",
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6032",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6132",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6217",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/course-studio",
+    "state": "studio.saveConflict",
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6032",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6132",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6217",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/course-studio",
+    "state": "studio.ownershipRevoked",
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6032",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6132",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6217",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/course-studio",
+    "state": "studio.sessionClosed",
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "360:6032",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "360:6132",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "360:6217",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio failed or redirected"
+      }
+    ]
+  },
+  {
+    "route": "/course-studio/bookings",
+    "state": null,
+    "source": "ff8aa2ed7738fcb75f467cb97e70c16047061ccc",
+    "frames": [
+      {
+        "width": 390,
+        "frame": "229:2110",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio/bookings failed or redirected"
+      },
+      {
+        "width": 1440,
+        "frame": "229:2195",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio/bookings failed or redirected"
+      },
+      {
+        "width": 1920,
+        "frame": "229:2264",
+        "geometry": null,
+        "pixels": null,
+        "status": "BLOCKED",
+        "reason": "Page /course-studio/bookings failed or redirected"
+      }
+    ]
+  }
+]
