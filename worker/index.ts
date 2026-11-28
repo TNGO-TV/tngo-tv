@@ -1,5 +1,11 @@
 import { inlineBrandStyles } from "./brand-first-paint";
-import { type PageMeasure, cachedPublicPage, isPublicPageRequest } from "./public-page-cache";
+import { PAYWALL_ENFORCED, routeAccess } from "../lib/domain/access";
+import {
+  type PageMeasure,
+  anonymousPageRequest,
+  cachedPublicPage,
+  isPublicPageRequest,
+} from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
@@ -102,6 +108,10 @@ const worker = {
     request = stripIdentityHeaders(request);
     const url = new URL(request.url);
     const publicPage = isPublicPageRequest(request);
+    // Decide before either HTML or Flight can read or populate a visitor cache.
+    const privatePage =
+      !anonymousPageRequest(request) ||
+      (PAYWALL_ENFORCED && routeAccess(url.pathname, request.method) !== "visitor");
     // Preserve the news scheduling source contract.
     // prettier-ignore
     if (request.method === "GET" && triggersNewsSync(url.pathname)) ctx.waitUntil(syncNews(env, 15 * 60));
@@ -177,24 +187,33 @@ const worker = {
     const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
-    const response = !publicPage
-      ? await render()
-      : cache && url.pathname === "/watch" && url.search
-        ? await cachedWatch(request, env.DB, cache, render, cacheBuild, timing?.measure)
-        : await cachedPublicPage(
-            request,
-            cache,
-            cacheBuild,
-            render,
-            waitUntil,
-            Date.now(),
-            env.DB,
-            typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function"
-              ? PUBLIC_REVISION_TTL_MS
-              : 0,
-            timing?.measure,
-          );
+    const response =
+      !publicPage || privatePage
+        ? timing
+          ? await timing.measure("render", render)
+          : await render()
+        : cache && url.pathname === "/watch" && url.search
+          ? await cachedWatch(request, env.DB, cache, render, cacheBuild, timing?.measure)
+          : await cachedPublicPage(
+              request,
+              cache,
+              cacheBuild,
+              render,
+              waitUntil,
+              Date.now(),
+              env.DB,
+              typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function"
+                ? PUBLIC_REVISION_TTL_MS
+                : 0,
+              timing?.measure,
+            );
     const headers = new Headers(response.headers);
+    const contentType = headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+    if (
+      privatePage &&
+      (publicPage || contentType === "text/html" || contentType === "text/x-component")
+    )
+      headers.set("cache-control", "private, no-store");
     if (timing) headers.set("server-timing", timing.header());
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     // prettier-ignore
