@@ -1,3 +1,4 @@
+import { visitorPlaybackResponse } from "../../../../../../lib/server/public-visitor";
 import { getD1 } from "../../../../../../db";
 import { getPublicBusinessPlayback } from "../../../../../../lib/server/public-business-film";
 import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
@@ -5,7 +6,9 @@ import {
   createStreamPlaybackToken,
   streamSignedHlsUrl,
 } from "../../../../../../lib/server/cloudflare-stream";
-export async function GET(_request: Request, context: { params: Promise<{ itemId: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ itemId: string }> }) {
+  const denied = await visitorPlaybackResponse(request);
+  if (denied) return denied;
   const headers = {
     "cache-control": "no-store",
     "referrer-policy": "no-referrer",

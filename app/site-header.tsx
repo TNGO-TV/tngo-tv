@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "./figma-layouts/visitor-navigation";
 import { usePathname } from "next/navigation";
 import { FoundationsHeader } from "./foundations-header";
 import { AccountNavigation } from "./account/account-panel";

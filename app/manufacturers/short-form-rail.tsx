@@ -47,7 +47,12 @@ export function ShortFormRail({
       </header>
       <div className="shortFormRail">
         {unique.map((item) => (
-          <a className="shortFormCard" key={item.id} href={item.watchPagePath!}>
+          <a
+            data-member-action="story"
+            className="shortFormCard"
+            key={item.id}
+            href={item.watchPagePath!}
+          >
             <div className="shortFormCardVisual">
               {/* Existing approved artwork is contained, never cropped into a fabricated portrait. */}
               {item.cardArtworkPath ? (

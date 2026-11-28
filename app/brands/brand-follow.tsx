@@ -148,6 +148,7 @@ export function BrandFollow({
       className="channelButton"
       aria-pressed={following}
       disabled={pending}
+      data-member-action="follow"
       onClick={() => void follow()}
       data-tv-focus=""
     >

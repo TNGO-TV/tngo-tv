@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
 import type { LayoutNode, NodeBinding, RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
-import { ChannelLinkIcons } from "./channel-link-icons";
+import { ChannelLinkIcons } from "./visitor-channel-links";
 
 export type ChannelFrameData = {
   name: string;
@@ -110,7 +110,12 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
       const tiles = tree.find(row, "Tile");
       const track = tree.find(row, "Horizontal media row")[0];
       const bindItem = (tile: LayoutNode, item: (typeof items)[number], put: typeof set) => {
-        put(tile, { href: item.href, label: item.title, snap: true });
+        put(tile, {
+          href: item.href,
+          label: item.title,
+          snap: true,
+          memberAction: name !== "News row",
+        });
         if (item.image)
           put(tree.find(tile, "Media")[0], {
             image: {
@@ -155,19 +160,17 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
       const line = tree.textIn(footer);
       if (line?.text)
         set(line, {
-          links: line.text
-            .split(/(\s*·\s*)/)
-            .map((part) => ({
-              text: part,
-              href: (
-                {
-                  Terms: "/legal/terms",
-                  Privacy: "/legal/privacy",
-                  Community: "/legal/community",
-                  Copyright: "/legal/copyright",
-                } as Record<string, string>
-              )[part.trim()],
-            })),
+          links: line.text.split(/(\s*·\s*)/).map((part) => ({
+            text: part,
+            href: (
+              {
+                Terms: "/legal/terms",
+                Privacy: "/legal/privacy",
+                Community: "/legal/community",
+                Copyright: "/legal/copyright",
+              } as Record<string, string>
+            )[part.trim()],
+          })),
         });
     }
   });

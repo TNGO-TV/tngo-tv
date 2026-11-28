@@ -1,4 +1,4 @@
-import { getPublicCreatorPlayback } from "../../../../../../lib/server/public-creator-film";
+import { getPublicCreatorPlayback } from "./eligible";
 import {
   createStreamPlaybackToken,
   streamSignedHlsUrl,
@@ -6,8 +6,9 @@ import {
 import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
 import { getD1 } from "../../../../../../db";
 type Context = { params: Promise<{ itemId: string }> };
-export async function GET(_request: Request, context: Context) {
-  const media = await getPublicCreatorPlayback((await context.params).itemId);
+export async function GET(request: Request, context: Context) {
+  const media = await getPublicCreatorPlayback((await context.params).itemId, request);
+  if (media instanceof Response) return media;
   if (!media)
     return Response.json(
       { error: "CREATOR_FILM_NOT_AVAILABLE" },

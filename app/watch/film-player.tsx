@@ -137,7 +137,7 @@ function Player({
 
   const start = useCallback(async () => {
     const element = video.current;
-    if (!element) return;
+    if (!element || root.current?.closest(".visitorSurface")) return;
     teardown();
     const abort = new AbortController();
     controller.current = abort;
@@ -193,6 +193,8 @@ function Player({
   }, []);
 
   const toggle = () => {
+    const join = root.current?.closest(".visitorSurface")?.querySelector<HTMLDialogElement>("#visitor-join");
+    if (join) { join.showModal(); return; }
     const element = video.current;
     if (!element) return;
     if (phase === "idle" || phase === "error") { void start(); return; }
@@ -291,7 +293,7 @@ function Player({
       {captionsEndpoint ? <track kind="captions" src={captionsEndpoint} srcLang="und" label="Captions" /> : null}
     </video>
     {fullscreen ? <button type="button" className="filmPlayerBack" data-tv-focus="" aria-label="Back" onClick={exitFullscreen}><Icon name="back" /></button> : null}
-    {phase === "idle" && !controlsBelow ? <div className="filmPlayerIdle">{overlay}<button type="button" className="filmPlayerStart" onClick={toggle} data-tv-focus=""><Icon name="play" />Play</button></div> : null}
+    {phase === "idle" && !controlsBelow ? <div className="filmPlayerIdle">{overlay}<button type="button" data-member-action="play" className="filmPlayerStart" onClick={toggle} data-tv-focus=""><Icon name="play" />Play</button></div> : null}
     {phase === "loading" ? <span className="filmPlayerSpinner" role="progressbar" aria-label={title} aria-busy="true" /> : null}
     {phase === "error" ? <button type="button" className="filmPlayerRetry" onClick={retry} data-tv-focus="">Retry</button> : null}
     {phase === "ready" || (phase === "loading" && time > 0) ? <div className="filmPlayerControls">
@@ -299,7 +301,7 @@ function Player({
         aria-label="Seek" aria-valuetext={`${formatTime(time)} / ${formatTime(duration)}`} style={{ ["--progress" as string]: `${progress}%` }}
         onChange={event => { const element = video.current; if (element) element.currentTime = Number(event.currentTarget.value); }} />
       <div className="filmPlayerBar">
-        <button type="button" data-tv-focus="" aria-label={playing ? "Pause" : "Play"} onClick={toggle}><Icon name={playing ? "pause" : "play"} /></button>
+        <button type="button" data-tv-focus="" data-member-action="play" aria-label={playing ? "Pause" : "Play"} onClick={toggle}><Icon name={playing ? "pause" : "play"} /></button>
         <button type="button" data-tv-focus="" aria-label={muted ? "Unmute" : "Mute"} aria-pressed={muted} onClick={toggleMute}><Icon name={muted ? "muted" : "sound"} /></button>
         <span className="filmPlayerSpacer" />
         {hasCaptions ? <button type="button" data-tv-focus="" aria-label="Captions" aria-pressed={captionsOn} onClick={toggleCaptions}><Icon name="captions" /></button> : null}
@@ -309,7 +311,7 @@ function Player({
   </div>
     {details}
     {controlsBelow ? <div className="wxExternalControls" aria-label="Player controls">
-      <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} data-tv-focus=""><Icon name={playing ? "pause" : "play"} /></button>
+      <button type="button" data-member-action="play" onClick={toggle} aria-label={playing ? "Pause" : "Play"} data-tv-focus=""><Icon name={playing ? "pause" : "play"} /></button>
       <button type="button" onClick={toggleCaptions} aria-pressed={captionsOn} disabled={!hasCaptions && !captionsEndpoint} data-tv-focus="">Captions</button>
       <button type="button" onClick={toggleFullscreen} data-tv-focus="">Full screen</button>
     </div> : null}

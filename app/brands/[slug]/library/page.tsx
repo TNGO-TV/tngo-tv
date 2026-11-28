@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "../../../figma-layouts/visitor-navigation";
 import { getVerifiedBrandChannel } from "../../../../lib/server/founding-brand-channels";
 import { OfficialMediaLibrary } from "../../../manufacturers/official-media-library";
 

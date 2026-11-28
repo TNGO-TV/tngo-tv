@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from "next";
 import { SiteAnalytics } from "./analytics/site-analytics";
 import { PolicyFooter } from "./legal/policy-footer";
 import { AppLifecycle } from "./install/app-lifecycle";
-import { FigmaPageFrame } from "./figma-page-frame";
+import { FigmaPageFrame } from "./figma-layouts/public-frame";
 import { headers } from "next/headers";
 import { DeviceHintProvider } from "./device-hint";
 import { deviceFromRequest } from "./viewport";

@@ -1,3 +1,4 @@
+import { PublicAnchor } from "../figma-layouts/visitor-navigation";
 import type { ReactNode } from "react";
 import { FoundationsHeader } from "../foundations-header";
 const destinations = [
@@ -14,7 +15,7 @@ export function BrandsNavigation({ accountNavigation }: { accountNavigation?: Re
       <FoundationsHeader accountNavigation={accountNavigation} />
       <nav className="brandsBottomBar" aria-label="Primary navigation">
         {destinations.map(([href, name]) => (
-          <a
+          <PublicAnchor
             href={href}
             key={name}
             aria-current={name === "Brands" ? "page" : undefined}
@@ -26,7 +27,7 @@ export function BrandsNavigation({ accountNavigation }: { accountNavigation?: Re
               aria-hidden="true"
             />
             {name}
-          </a>
+          </PublicAnchor>
         ))}
       </nav>
     </>

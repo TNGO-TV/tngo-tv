@@ -1,7 +1,7 @@
 "use client";
 import { useViewport } from "./device-hint";
 import React, { type CSSProperties } from "react";
-import Link from "next/link";
+import Link from "./figma-layouts/visitor-navigation";
 import { visibleHomeMedia, type HomeMediaRecord } from "../lib/domain/home-editorial";
 import { emptyHomeNewsFeed, type HomeNewsFeed } from "../lib/domain/home-news";
 import type { CalendarEvent } from "../lib/domain/calendar";

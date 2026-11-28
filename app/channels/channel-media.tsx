@@ -129,6 +129,7 @@ export function ChannelPlay({
   return (
     <>
       <button
+        data-member-action="play"
         className="channelButton channelButtonSecondary"
         onClick={() => setOpen(true)}
         data-tv-focus=""
@@ -167,6 +168,7 @@ export function ChannelRow({
         {items.slice(0, 12).map((item, i) => (
           <a
             className="channelTile"
+            data-member-action="play"
             href={item.href}
             key={item.id}
             data-tv-focus=""
@@ -292,6 +294,7 @@ function ChannelFlaresContent({
           <button
             className="channelTile"
             key={item.id}
+            data-member-action="flare"
             onClick={() => setSelected(item.id)}
             data-tv-focus=""
           >

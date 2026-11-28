@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import test from "node:test";
+import { chromium } from "playwright";
+import { startVisitorWorker } from "./support/public-visitor-worker.mjs";
+import { load } from "./helpers/studios-fixture.mjs";
+
+test("the visitor restriction follows the server access level and the enforcement switch", async () => {
+  for (const enforced of [false, true])
+    for (const level of ["visitor", "member_unverified", "member"]) {
+      let reads = 0;
+      const { visitorPlaybackResponse } = await load("lib/server/public-visitor.ts", {
+        PAYWALL_ENFORCED: enforced,
+        getAccess: async () => {
+          reads++;
+          return { level };
+        },
+      });
+      const response = await visitorPlaybackResponse(new Request("https://tngo.tv/"));
+      assert.equal(reads, Number(enforced));
+      assert.equal(response?.status ?? null, enforced && level === "visitor" ? 403 : null);
+    }
+});
+
+test(
+  "visitor HTML on every public page has no outbound anchors and member actions open Join",
+  { timeout: 300000 },
+  async (t) => {
+    const origin = await startVisitorWorker(t);
+    const executablePath =
+      process.env.TNGO_CHROMIUM_PATH ||
+      ["/usr/bin/chromium", "/opt/google/chrome/chrome", "/usr/bin/google-chrome"].find(existsSync);
+    const browser = await chromium.launch({ executablePath });
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    const brands = ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-stocks"];
+    const paths = [
+      "/",
+      "/news",
+      "/news/latest",
+      "/news/figma-check-article",
+      "/brands",
+      ...brands.flatMap((s) => ["/brands/" + s, "/brands/" + s + "/library"]),
+      "/academy",
+      "/creators",
+      "/calendar",
+      "/calendar/figma-check-event",
+      "/advertise",
+      "/enquire",
+      "/install",
+      "/legal",
+      ...["privacy", "terms", "community", "copyright", "creators"].map((p) => "/legal/" + p),
+      "/sign-in",
+      "/sign-up",
+    ];
+    for (const path of paths) {
+      const response = await page.request.get(origin + path);
+      assert.equal(response.status(), 200, path);
+      const html = await response.text();
+      const result = await page.evaluate((html) => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        return {
+          hasPrompt: !!doc.querySelector("#visitor-join"),
+          outside: [...doc.querySelectorAll("a[href]")].filter(
+            (a) => new URL(a.getAttribute("href"), "https://tngo.tv").origin !== "https://tngo.tv",
+          ).length,
+        };
+      }, html);
+      assert.deepEqual(result, { hasPrompt: true, outside: 0 }, path);
+    }
+    for (const path of [
+      "/watch",
+      "/tv",
+      "/search",
+      "/shooting-sports",
+      "/brand-channel-guide",
+      "/creators/sign-up",
+    ]) {
+      const response = await page.request.get(origin + path, { maxRedirects: 0 });
+      assert.equal(response.status(), 307, path);
+      assert.equal(new URL(response.headers().location, origin).hash, "#visitor-join", path);
+    }
+    for (const path of [
+      "/api/v1/official-channel-media/id/playback",
+      "/api/v1/creator-films/id/playback",
+      "/api/v1/business-films/id/playback",
+      "/api/v1/playback/content/id",
+    ]) {
+      const response = await page.request.get(origin + path);
+      assert.equal(response.status(), 403, path);
+      assert.deepEqual(await response.json(), { error: "MEMBERSHIP_REQUIRED" });
+    }
+    await page.goto(origin + "/brands/pof-usa", { waitUntil: "networkidle" });
+    const age = page.getByRole("button", { name: /^I am 18 or older/i });
+    if (await age.isVisible()) await age.click();
+    await page.waitForFunction(() => !document.querySelector("dialog.age"));
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    const follow = page.getByRole("button", { name: /Join TNGO to follow/i });
+    await follow.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Members only." });
+    await dialog.waitFor();
+    assert.equal(
+      await dialog.getByRole("link", { name: "Join TNGO" }).getAttribute("href"),
+      "/sign-up",
+    );
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.isVisible(), false);
+    const playbackRequests = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.endsWith("/slots/hero/playback"))
+        playbackRequests.push(request.method());
+    });
+    await page.goto(origin + "/visitor-playback-fixture", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await dialog.waitFor();
+    assert.deepEqual(playbackRequests, []);
+  },
+);
