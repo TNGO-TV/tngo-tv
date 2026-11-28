@@ -1,4 +1,5 @@
 "use client";
+import { useAuth } from "@clerk/react";
 import { viewportWidth } from "../viewport";
 import Link from "next/link";
 import { nextFocusTarget } from "../watch/tv-focus";
@@ -61,11 +62,12 @@ export async function socialApi(path: string, body?: unknown, signal?: AbortSign
   if (!response.ok) throw new Error(data.error ?? "SOCIAL_UNAVAILABLE");
   return data;
 }
-export function useSocialData(path: string) {
+export function useSocialData(path: string | null) {
   const [data, setData] = useState<Record<string, unknown> | null>(null),
     [error, setError] = useState(""),
     [version, setVersion] = useState(0);
   useEffect(() => {
+    if (path === null) return;
     const controller = new AbortController();
     let active = true;
     fetch("/api/social/" + path, { signal: controller.signal, cache: "no-store" })
@@ -1033,7 +1035,31 @@ function SocialIcon({ name }: { name: string }) {
   );
 }
 export function SocialApp({ path }: { path: string[] }) {
-  const { data, error, reload } = useSocialData("me"),
+  return useCustomerSessionEnabled() ? (
+    <AuthenticatedSocialSession path={path} />
+  ) : (
+    <SocialScreen path={path} session="guest" />
+  );
+}
+function AuthenticatedSocialSession({ path }: { path: string[] }) {
+  const { isLoaded, userId } = useAuth();
+  return (
+    <SocialScreen
+      key={userId ?? "guest"}
+      path={path}
+      session={!isLoaded ? "loading" : userId ? "member" : "guest"}
+    />
+  );
+}
+function SocialScreen({
+  path,
+  session,
+}: {
+  path: string[];
+  session: "loading" | "guest" | "member";
+}) {
+  const { data, error: profileError, reload } = useSocialData(session === "member" ? "me" : null),
+    error = session === "guest" ? "SIGN_IN_REQUIRED" : profileError,
     me = data?.profile as SocialProfile | null | undefined,
     [page, target] = path;
   const active =
