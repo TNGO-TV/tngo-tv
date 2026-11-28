@@ -1,0 +1,14 @@
+.taInstructorAccount {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  justify-items: start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.taInstructorAccount h2 {
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.5rem;
+  margin: 0;
+}
