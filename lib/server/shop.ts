@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 
 export class ShopError extends Error {
@@ -378,7 +379,11 @@ export async function shopStudio(db: ShopDatabase = getD1(), tab = "", cursor = 
             let shipping: unknown = {};
             try {
               shipping = JSON.parse(String(shipping_json));
-            } catch {}
+            } catch (error) {
+              if (error instanceof SyntaxError) error.message = "Invalid stored JSON";
+              if (!(error instanceof Error && error.name === "AbortError"))
+                logError("payments.shop.shipping", error);
+            }
             return {
               ...order,
               shipping,

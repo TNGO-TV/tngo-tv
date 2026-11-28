@@ -119,6 +119,7 @@ test("Stripe wrapper accepts real opaque mixed-case IDs and rejects live respons
     }
   };
   const stripe = await loadD1Module("lib/server/billing-stripe.ts", {
+    logStripeFailure: (await loadD1Module("lib/server/stripe-academy.ts")).logStripeFailure,
     requireStripeTestApiKey: () => ["sk", "test", "fixture"].join("_"),
     CommerceError,
   });

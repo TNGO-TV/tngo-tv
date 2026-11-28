@@ -1,5 +1,7 @@
+import { logError } from "./log";
 import {
   accountSiteOrigin,
+  logStripeFailure,
   requireStripeTestApiKey,
   stripeTestConfigurationStatus,
 } from "./stripe-academy";
@@ -59,11 +61,13 @@ async function request(
           : {}),
       },
     });
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("payments.creator.fetch", error, { status: 503 });
     throw new CommerceError("CREATOR_PROVIDER_UNAVAILABLE", 503);
   }
-  if (!response.ok) throw new CommerceError("CREATOR_PROVIDER_UNAVAILABLE", 503);
   try {
+    if (!response.ok) throw new CommerceError("CREATOR_PROVIDER_UNAVAILABLE", 503);
     const value = stripeObject(await response.json());
     if (
       path !== "/v1/checkout/sessions" &&
@@ -72,7 +76,9 @@ async function request(
     )
       throw new Error();
     return value;
-  } catch {
+  } catch (error) {
+    logStripeFailure(response, error);
+    if (!response.ok) throw error;
     throw new CommerceError("CREATOR_PROVIDER_INVALID", 502);
   }
 }

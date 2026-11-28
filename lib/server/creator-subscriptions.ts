@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { CommerceError, allocateGrossRevenue } from "../domain/commerce-policy";
 import { sha256Hex } from "./crypto";
 import { getCustomerContext } from "./customer-context";
@@ -207,7 +208,7 @@ export async function startCreatorSubscription(db: Database, user: Account, inpu
           )
           .bind(id, user.accountUserId),
       ]);
-    } catch {
+    } catch (error) {
       row = await db
         .prepare(
           `SELECT * FROM creator_subscriptions WHERE organization_id='org_tngo' AND account_user_id=?
@@ -215,7 +216,11 @@ export async function startCreatorSubscription(db: Database, user: Account, inpu
         )
         .bind(user.accountUserId, id)
         .first<CreatorSubscriptionRow>();
-      if (!row) throw new CommerceError("SUBSCRIPTION_START_UNAVAILABLE", 503);
+      if (!row) {
+        if (!(error instanceof Error && error.name === "AbortError"))
+          logError("payments.creator.start", error, { status: 503 });
+        throw new CommerceError("SUBSCRIPTION_START_UNAVAILABLE", 503);
+      }
     }
     row ??= await loadCreatorSubscription(db, id);
   }
@@ -486,9 +491,11 @@ async function applyEvidence(
     );
   try {
     await db.batch(statements);
-  } catch {
+  } catch (error) {
     const raced = await replayEvent(db, event);
     if (raced) return raced;
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("payments.creator.reconcile", error, { status: 503 });
     throw new CommerceError("SUBSCRIPTION_RECONCILIATION_RETRY", 503);
   }
   return { accepted: true, replayed: false, outcome: updateSub ? "applied" : "observed" };
@@ -569,9 +576,11 @@ async function expireCreatorCheckout(
         )
         .bind(row.id, row.version + 1, event.eventId, observed),
     ]);
-  } catch {
+  } catch (error) {
     const raced = await replayEvent(db, event);
     if (raced) return raced;
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("payments.creator.reconcile", error, { status: 503 });
     throw new CommerceError("SUBSCRIPTION_RECONCILIATION_RETRY", 503);
   }
   return { accepted: true, status: "checkout_expired" };
@@ -648,14 +657,17 @@ export async function cancelCreatorSubscription(db: Database, user: Account, id:
           )
           .bind(commandId, user.accountUserId),
       ]);
-    } catch {
+    } catch (error) {
       if (
         !(await db
           .prepare("SELECT id FROM creator_subscription_commands WHERE id=? AND account_user_id=?")
           .bind(commandId, user.accountUserId)
           .first())
-      )
+      ) {
+        if (!(error instanceof Error && error.name === "AbortError"))
+          logError("payments.creator.cancel", error, { status: 503 });
         throw new CommerceError("CANCELLATION_REQUEST_UNAVAILABLE", 503);
+      }
     }
   }
   await cancelCreatorStripeSubscription(row.stripe_subscription_id, row.id);

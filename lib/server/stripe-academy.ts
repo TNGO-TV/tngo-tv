@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { env } from "cloudflare:workers";
 import { applyStripeAdaptivePricing } from "./commerce-currency";
 
@@ -177,7 +178,8 @@ function stripeApiUrl(path: string) {
   let url: URL;
   try {
     url = new URL(path, STRIPE_API_ORIGIN);
-  } catch {
+  } catch (error) {
+    logError("payments.stripe.endpoint", error, { status: 500 });
     throw new StripeAcademyError(
       "STRIPE_TEST_PATH_INVALID",
       "The Stripe API path is invalid.",
@@ -225,6 +227,8 @@ export async function stripeRequest<T>(path: string, init?: RequestInit) {
     });
   } catch (reason) {
     if (reason instanceof StripeAcademyError) throw reason;
+    if (!(reason instanceof Error && reason.name === "AbortError"))
+      logError("payments.stripe.fetch", reason, { status: 503 });
     throw new StripeAcademyError(
       "STRIPE_TEST_REQUEST_FAILED",
       "Checkout is temporarily unavailable.",
@@ -235,10 +239,12 @@ export async function stripeRequest<T>(path: string, init?: RequestInit) {
   let result: T | null = null;
   try {
     result = (await response.json()) as T;
-  } catch {
-    // Provider response bodies are deliberately never reflected to callers.
+    if (!response.ok || result === null) throw stripeRequestError(response.status);
+  } catch (error) {
+    logStripeFailure(response, error);
+    if (error instanceof StripeAcademyError) throw error;
+    throw stripeRequestError(response.status);
   }
-  if (!response.ok || result === null) throw stripeRequestError(response.status);
   return result;
 }
 
@@ -403,4 +409,30 @@ export async function verifyStripeTestWebhook(
     matched |= constantTimeEqual(expected, signature) ? 1 : 0;
   }
   return matched === 1;
+}
+
+export function logStripeFailure(response: Response, error: unknown) {
+  if (
+    (!response.ok && response.status < 500) ||
+    (error instanceof Error && error.name === "AbortError")
+  )
+    return;
+  const context = { status: response.ok ? 502 : response.status };
+  // Stripe references are not UUIDs. Use the logger's cause field, preserving the
+  // original exception, stack and any cause that the provider already supplied.
+  const id = response.headers.get("request-id");
+  const attachId =
+    error instanceof Error &&
+    Object.isExtensible(error) &&
+    !("cause" in error) &&
+    id !== null &&
+    /^req_[A-Za-z0-9]{1,64}$/.test(id);
+  if (attachId) Object.defineProperty(error, "cause", { value: id, configurable: true });
+  // Native JSON parser messages can quote the response body.
+  if (error instanceof SyntaxError) error.message = "Invalid Stripe response JSON";
+  try {
+    logError("payments.stripe.response", error, context);
+  } finally {
+    if (attachId) delete error.cause;
+  }
 }

@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { readBillingInput } from "../../../../lib/server/billing-input";
 import { getD1 } from "../../../../db";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
@@ -75,6 +76,13 @@ async function handle(request: Request, scope: string) {
     }
     return json({ code: "INVALID_ACTION" }, 400);
   } catch (e) {
+    const status = e instanceof CommerceError ? e.status : 503;
+    if (
+      status >= 500 &&
+      !request.signal.aborted &&
+      !(e instanceof Error && e.name === "AbortError")
+    )
+      logError("payments.billing.dispatch", e, { request, status });
     return json(
       { code: e instanceof CommerceError ? e.code : "BILLING_UNAVAILABLE" },
       e instanceof CommerceError ? e.status : 503,

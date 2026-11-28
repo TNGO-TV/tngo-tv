@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import {
   COMMERCIAL_POLICY_ID,
   CommerceError,
@@ -144,7 +145,10 @@ async function readReceipt(db: Database, id: string): Promise<AccountingPreparat
     )
       throw new Error();
     return record;
-  } catch {
+  } catch (error) {
+    if (error instanceof SyntaxError) error.message = "Invalid stored JSON";
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("payments.accounting.receipt", error, { status: 503 });
     throw new CommerceError("ACCOUNTING_RECEIPT_INVALID", 503);
   }
 }
@@ -305,13 +309,15 @@ export async function prepareCommerceAccounting(
         )
         .bind(id, ACCOUNTING_PREPARATION_TOPIC, ACTION, payload),
     ]);
-  } catch {
+  } catch (error) {
     await requireOwner(db, actor, accountUserId);
     const latest = await reader.get(input.orderId);
     if (!latest || latest.sourceSha256 !== source.sourceSha256)
       throw new CommerceError("ORDER_CHANGED", 409);
     const recovered = await replay();
     if (recovered) return recovered;
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("payments.accounting.prepare", error, { status: 503 });
     throw new CommerceError("ACCOUNTING_PREPARATION_UNAVAILABLE", 503);
   }
   return { receipt, replayed: false };

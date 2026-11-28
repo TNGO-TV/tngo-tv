@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { handleMembership } from "../../../../lib/server/stripe-webhook/membership";
 import { fulfilD1PaymentEvent } from "../../../../lib/server/academy-d1-checkout";
 import { getD1 } from "../../../../db";
@@ -12,7 +13,6 @@ import {
 import { type WebhookDecision } from "../../../../lib/server/stripe-webhook/types";
 import {
   WebhookRequestError,
-  WebhookTransientError,
   recordIgnoredEvent,
   loadPaymentEvent,
   existingEventResponse,
@@ -47,7 +47,9 @@ export async function POST(request: Request) {
     if (billing) return billing;
     const d1 = await fulfilD1PaymentEvent(event, await sha256Hex(rawBody));
     if (d1) return Response.json(d1, { headers: { "cache-control": "no-store" } });
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("payments.webhook.dispatch", error, { request, status: 503 });
     return transientResponse();
   }
 
@@ -56,7 +58,9 @@ export async function POST(request: Request) {
   try {
     payloadSha256 = await sha256Hex(rawBody);
     db = getD1();
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("payments.webhook.receipt", error, { request, status: 503 });
     return transientResponse();
   }
 
@@ -97,9 +101,20 @@ export async function POST(request: Request) {
     );
   } catch (reason) {
     if (reason instanceof WebhookRequestError) {
+      if (
+        reason.status >= 500 &&
+        !request.signal.aborted &&
+        !(reason instanceof Error && reason.name === "AbortError")
+      )
+        logError("payments.webhook.process", reason, { request, status: reason.status });
       return apiError(reason.code, reason.message, reason.status);
     }
     if (reason instanceof StripeAcademyError) {
+      if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+        logError("payments.webhook.provider", reason, {
+          request,
+          status: Math.max(500, reason.status),
+        });
       return apiError(reason.code, reason.message, Math.max(500, reason.status));
     }
 
@@ -107,20 +122,14 @@ export async function POST(request: Request) {
       const raced = await loadPaymentEvent(db, event.id);
       const replay = existingEventResponse(raced, payloadSha256, event.id);
       if (replay) return replay;
-    } catch {
+    } catch (error) {
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+        logError("payments.webhook.replay", error, { request, status: 503 });
       // The common transient response below also covers a failed replay lookup.
     }
 
-    console.error("Stripe Academy webhook processing failed", {
-      eventId: event.id,
-      eventType: event.type,
-      errorType:
-        reason instanceof WebhookTransientError
-          ? reason.name
-          : reason instanceof Error
-            ? reason.name
-            : "unknown",
-    });
+    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+      logError("payments.webhook.process", reason, { request, status: 503 });
     return transientResponse();
   }
 }
