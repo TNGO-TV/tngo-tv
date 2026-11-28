@@ -83,7 +83,19 @@ export function FilmPlayer(props: FilmPlayerProps) {
   }</FilmViewer.Consumer>;
 }
 
-function Player({ title, endpoint, poster, priorityPoster = false, captionsEndpoint, progressEndpoint, className, overlay, details, controlsBelow = false, startOnMount = false }: FilmPlayerProps) {
+function Player({
+  title,
+  endpoint,
+  poster,
+  priorityPoster = false,
+  captionsEndpoint,
+  progressEndpoint,
+  className,
+  overlay,
+  details,
+  controlsBelow = false,
+  startOnMount = false,
+}: FilmPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const destroy = useRef<(() => void) | null>(null);

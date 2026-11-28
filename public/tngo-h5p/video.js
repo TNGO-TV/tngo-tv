@@ -11,7 +11,10 @@
   function scan() {
     document.querySelectorAll('video').forEach(function (video) {
       const source = video.querySelector('source'), url = source?.src || video.getAttribute('src');
-      if (!url || !(/^https:\/\/stream\.mux\.com\/[A-Za-z0-9]+\.m3u8\?token=/.test(url) || /^https:\/\/tngo\.tv\/api\/academy\/h5p-video\/[A-Za-z0-9_-]+$/.test(url)) || attached.has(video)) return;
+      if (!url || attached.has(video)) return;
+      const signedMux = /^https:\/\/stream\.mux\.com\/[A-Za-z0-9]+\.m3u8\?token=/.test(url);
+      const academyVideo = /^https:\/\/tngo\.tv\/api\/academy\/h5p-video\/[A-Za-z0-9_-]+$/.test(url);
+      if (!signedMux && !academyVideo) return;
       const hls = new window.Hls();attached.set(video, hls);
       hls.loadSource(url);hls.attachMedia(video);
       video.addEventListener('emptied', function () { if (!video.isConnected) { hls.destroy();attached.delete(video); } });

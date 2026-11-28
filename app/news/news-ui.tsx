@@ -107,7 +107,7 @@ function Spans({ spans }: { spans: NewsSpan[] }) {
 export const isItalicLine = (spans: NewsSpan[]) =>
   spans.length > 0 && spans.every((span) => span.i || !span.t.trim());
 
-/** Roles for paragraphs: the opening italic line is the date line; after a story heading the first italic paragraph is the standfirst and the next the dateline. */
+/** After the opening date line, each story heading may have an italic standfirst and dateline. */
 export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
   const roles: Array<string | undefined> = [];
   let afterHeading = -1;
@@ -210,7 +210,6 @@ export function NewsStoryBody({
 const MORE_SIZES = "(max-width:700px) calc(100vw - 40px),33vw";
 export function NewsArticleView({
   article,
-  series,
   blocks,
   related,
   spotlight,
