@@ -21,6 +21,7 @@ export function safeAccountReturnTo(value: unknown): string {
     if (url.pathname === "/account/orders") return url.pathname + url.search + url.hash;
     // Return only to recognised pages; workspace routes enforce their own permissions.
     if (
+      url.pathname !== "/sign-up" &&
       url.pathname !== "/account" &&
       url.pathname !== "/account/settings" &&
       url.pathname !== "/invite/accept" &&

@@ -1,0 +1,21 @@
+.joinIntro {
+  padding: 1rem clamp(1rem, 4vw, 4rem);
+  background: var(--page);
+  color: var(--text);
+}
+.joinIntro h1 {
+  margin: 0;
+}
+.joinIntro a {
+  color: inherit;
+}
+
+.joinStage {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  color: var(--text);
+}
+.joinStage p {
+  margin: 0;
+}
