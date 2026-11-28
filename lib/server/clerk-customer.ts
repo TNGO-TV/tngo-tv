@@ -7,6 +7,9 @@ import { withCustomerContext } from "./customer-context";
 
 const CUSTOMER_ORIGINS = ["https://tngo.tv"];
 
+// Entries never outlive the lookup's original 60-second window.
+const profileCache = new Map<string, { user: CustomerUser; expiresAt: number }>();
+
 function isViewerPath(pathname: string) {
   return (
     ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname) ||
@@ -171,8 +174,23 @@ export async function handleCustomerAuthentication(
       (localDevelopment ? [url.origin] : CUSTOMER_ORIGINS).includes(auth.sessionClaims.azp ?? "")
     ) {
       try {
-        const profile = await client.users.getUser(auth.userId);
-        if (profile.id === auth.userId) user = customerFromClerkUser(profile);
+        const now = Date.now();
+        const key = auth.sessionId && JSON.stringify([config.issuer, auth.userId, auth.sessionId]);
+        const cached = key ? profileCache.get(key) : undefined;
+        if (cached && now < cached.expiresAt) {
+          user = { ...cached.user };
+        } else {
+          if (key) profileCache.delete(key);
+          const profile = await client.users.getUser(auth.userId);
+          if (profile.id === auth.userId) user = customerFromClerkUser(profile);
+          if (key && user && Date.now() < now + 60_000) {
+            if (profileCache.size >= 1024) {
+              const oldest = profileCache.keys().next().value;
+              if (oldest) profileCache.delete(oldest);
+            }
+            profileCache.set(key, { user: { ...user }, expiresAt: now + 60_000 });
+          }
+        }
       } catch (error) {
         // A deleted user is signed out; provider outages still fail closed below.
         if (!error || typeof error !== "object" || !("status" in error) || error.status !== 404)

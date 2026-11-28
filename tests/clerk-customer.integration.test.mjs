@@ -1168,3 +1168,68 @@ test("merged Watch and Social return paths preserve both destinations and reject
   ])
     assert.equal(paths.safeAccountReturnTo(path), "/account");
 });
+
+test("Clerk authenticates each request and caches a verified profile only within its user and session", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 100000 });
+  let sessionId = "sess_a",
+    userId = profile.id,
+    checks = 0,
+    lookups = 0,
+    current = profile;
+  const handler = await load("lib/server/clerk-customer.ts", {
+    ...configuration,
+    ...context,
+    createClerkClient: () => ({
+      authenticateRequest: async () => {
+        checks++;
+        return {
+          isAuthenticated: true,
+          headers: new Headers(),
+          toAuth: () => ({
+            userId,
+            sessionId,
+            sessionStatus: "active",
+            sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" },
+          }),
+        };
+      },
+      users: {
+        getUser: async () => {
+          lookups++;
+          if (!current) throw Object.assign(new Error(), { status: 404 });
+          return { ...current, id: userId };
+        },
+      },
+    }),
+  });
+  const read = async () =>
+    (
+      await (
+        await handler.handleCustomerAuthentication(
+          request("/account", { cookie: "__session=fixture" }),
+          env,
+          showContext,
+        )
+      ).json()
+    ).user;
+  for (const disabled of [{ ...profile, banned: true }, { ...profile, locked: true }, null]) {
+    current = profile;
+    assert.equal((await read()).accountUserId, "clerk:" + userId);
+    const before = lookups;
+    current = disabled;
+    t.mock.timers.tick(59999);
+    assert.equal((await read()).accountUserId, "clerk:" + userId);
+    assert.equal(lookups, before);
+    t.mock.timers.tick(1);
+    assert.equal(await read(), null);
+    assert.equal(lookups, before + 1);
+  }
+  current = profile;
+  await read();
+  sessionId = "sess_b";
+  await read();
+  userId = "user_second";
+  assert.equal((await read()).accountUserId, "clerk:user_second");
+  assert.equal(lookups, 9);
+  assert.equal(checks, 12);
+});
