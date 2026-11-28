@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getCustomerContext, ownerIdentityAllowed } from "./customer-context";
 import {
   invitationEmail,
@@ -199,7 +200,9 @@ export async function requestInvitationAccess(
         .prepare(`UPDATE invitation_waitlist SET notified_at=? WHERE id=?`)
         .bind(now, id)
         .run();
-    } catch {
+    } catch (error) {
+      if ((error as { name?: string } | null)?.name !== "AbortError")
+        logError("studio.invitation.notify", error);
       /* Persisted and visible for retry; never discard the access request. */
     }
   }

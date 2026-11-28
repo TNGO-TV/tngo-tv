@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { accountScopeMatches } from "../../../../lib/server/account-scope";
 import type { ClerkEnvironment } from "../../../../lib/server/clerk-configuration";
 import { env } from "cloudflare:workers";
@@ -28,6 +29,13 @@ export async function POST(request: Request) {
       headers: { "cache-control": "private, no-store" },
     });
   } catch (error) {
-    return brandStudioError(error);
+    const response = brandStudioError(error);
+    if (
+      response.status >= 500 &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.account.delete", error, { request, status: response.status });
+    return response;
   }
 }

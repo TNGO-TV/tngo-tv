@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { apiError, requireSameOrigin } from "../../../../lib/server/request";
 import { accountScopeMatches } from "../../../../lib/server/account-scope";
@@ -16,8 +17,16 @@ export async function POST(request: Request) {
     const profile = await saveSocialProfile(request, { name: input.name, bio: input.bio });
     return Response.json({ profile }, { headers: { "cache-control": "private, no-store" } });
   } catch (error) {
-    if (error instanceof SocialError)
-      return apiError(error.code, "Profile update unavailable.", error.status);
-    return brandStudioError(error);
+    const response =
+      error instanceof SocialError
+        ? apiError(error.code, "Profile update unavailable.", error.status)
+        : brandStudioError(error);
+    if (
+      response.status >= 500 &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.account.profile", error, { request, status: response.status });
+    return response;
   }
 }

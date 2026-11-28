@@ -1,3 +1,4 @@
+import { logError } from "../lib/server/log";
 import { deviceFromRequest } from "../app/viewport";
 import type { PageMeasure } from "./public-page-cache";
 /** Anonymous Watch HTML only. A DB revision changes transactionally with publication data. */
@@ -38,7 +39,9 @@ export async function cachedWatch(
           .first<{ version: number }>(),
       )
     )?.version;
-  } catch {
+  } catch (error) {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.watch.revision", error, { request });
     return render();
   }
   if (!Number.isSafeInteger(revision)) return render();
@@ -66,6 +69,9 @@ export async function cachedWatch(
   if (body.includes('class="wxRetry"')) return response;
   const headers = new Headers(response.headers);
   headers.set("cache-control", "public, max-age=300");
-  await cache.put(key, new Response(body, { headers })).catch(() => {});
+  await cache.put(key, new Response(body, { headers })).catch((error) => {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.watch.write", error, { request });
+  });
   return deliver(response);
 }

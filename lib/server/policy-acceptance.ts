@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import { getCustomerContext } from "./customer-context";
 import { requireSameOrigin } from "./request";
@@ -63,13 +64,20 @@ const nonempty = (v: unknown, max = 200): v is string =>
 function reply(value: unknown, status = 200) {
   return Response.json(value, { status, headers: { "cache-control": "private, no-store" } });
 }
-async function boundary(action: () => Promise<Response>) {
+async function boundary(request: Request | undefined, action: () => Promise<Response>) {
   try {
     return await action();
-  } catch (e) {
+  } catch (error) {
+    const status = error instanceof PolicyError ? error.status : 503;
+    if (
+      status >= 500 &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.policy.acceptance", error, { request, status });
     return reply(
-      { error: e instanceof PolicyError ? e.code : "POLICY_UNAVAILABLE" },
-      e instanceof PolicyError ? e.status : 503,
+      { error: error instanceof PolicyError ? error.code : "POLICY_UNAVAILABLE" },
+      status,
     );
   }
 }
@@ -206,7 +214,7 @@ async function bundle(r: Requirement, purpose: string): Promise<Snapshot> {
 
 /** GET adapter: obtain represented party before creator review; changed party requires a fresh presentation. */
 export function presentPolicyAcceptance(request: Request, target: PolicyTarget): Promise<Response> {
-  return boundary(async () => {
+  return boundary(request, async () => {
     const a = await authority(target);
     const db = getD1();
     const r = await requirement(target.purpose);
@@ -260,7 +268,7 @@ export function presentPolicyAcceptance(request: Request, target: PolicyTarget):
 
 /** POST adapter: parse only here, preserve this response/status and retry identity. */
 export function submitPolicyAcceptance(request: Request, target: PolicyTarget): Promise<Response> {
-  return boundary(async () => {
+  return boundary(request, async () => {
     const a = await authority(target);
     if (requireSameOrigin(request)) fail("POLICY_ORIGIN_FORBIDDEN", 403);
     const text = await request.text();
@@ -438,7 +446,7 @@ export function submitPolicyAcceptance(request: Request, target: PolicyTarget): 
 
 /** Recheck before continuation; a historical idempotent replay is never current authorization. */
 export function policyAcceptanceStatus(target: PolicyTarget): Promise<Response> {
-  return boundary(async () => {
+  return boundary(undefined, async () => {
     const a = await authority(target);
     const row = await getD1()
       .prepare(

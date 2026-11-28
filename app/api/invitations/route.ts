@@ -1,3 +1,4 @@
+import { logError } from "../../../lib/server/log";
 import { getCustomerContext } from "../../../lib/server/customer-context";
 import { getD1 } from "../../../db";
 import {
@@ -25,7 +26,9 @@ export async function POST(request: Request) {
       return apiError("INVITATION_UNAVAILABLE", "This invitation is unavailable.", 410);
     return Response.json(
       {
-        next: getCustomerContext()?.user ? "/invite/accept" : "/sign-up?return_to=%2Finvite%2Faccept",
+        next: getCustomerContext()?.user
+          ? "/invite/accept"
+          : "/sign-up?return_to=%2Finvite%2Faccept",
       },
       {
         headers: {
@@ -36,6 +39,13 @@ export async function POST(request: Request) {
       },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const response = brandStudioError(error);
+    if (
+      response.status >= 500 &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.invitation.lookup", error, { request, status: response.status });
+    return response;
   }
 }

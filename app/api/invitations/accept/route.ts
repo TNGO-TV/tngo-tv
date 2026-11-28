@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import {
   recordInvitationFunnel,
   type InvitationAnalyticsEnvironment,
@@ -28,7 +29,9 @@ export async function POST(request: Request) {
         "invite_accepted",
         user.accountUserId,
       );
-    } catch {
+    } catch (error) {
+      if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+        logError("public.invitation.funnel", error, { request });
       /* Grant remains committed. */
     }
     try {
@@ -37,7 +40,9 @@ export async function POST(request: Request) {
         accountUserId: user.accountUserId,
         url: new URL(result.next, request.url).href,
       });
-    } catch {
+    } catch (error) {
+      if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+        logError("public.invitation.welcome", error, { request });
       /* Acceptance remains committed if delivery is unavailable. */
     }
     return Response.json(result, {
@@ -48,6 +53,13 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    return brandStudioError(error);
+    const response = brandStudioError(error);
+    if (
+      response.status >= 500 &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.invitation.accept", error, { request, status: response.status });
+    return response;
   }
 }

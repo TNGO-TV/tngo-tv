@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import {
   accountTables,
   ownedAccountScopes,
@@ -141,6 +142,12 @@ export async function completeClerkDeletion(
     await deleteClerk(userId.replace(/^clerk:/, ""));
   } catch (error) {
     if (!error || typeof error !== "object" || !("status" in error) || error.status !== 404) {
+      const providerStatus = Number((error as { status?: number } | null)?.status);
+      if (
+        !(providerStatus >= 400 && providerStatus < 500) &&
+        (error as { name?: string } | null)?.name !== "AbortError"
+      )
+        logError("public.deletion.clerk", error);
       await db
         .prepare(
           "UPDATE account_deletions SET failure='Clerk deletion pending' WHERE account_user_id=?",
@@ -188,7 +195,9 @@ export async function runAccountPurgeBatch(
       if (result.purged) purged++;
       if (result.privateDataPurged) privateDataPurged++;
       for (const domain of result.pendingDomains ?? []) pendingDomains.add(domain);
-    } catch {
+    } catch (error) {
+      if ((error as { name?: string } | null)?.name !== "AbortError")
+        logError("studio.deletion.purge", error);
       await db
         .prepare(
           "UPDATE account_deletions SET failure='Private data purge pending' WHERE account_user_id=? AND purged_at IS NULL",

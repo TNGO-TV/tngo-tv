@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { apiError, requireSameOrigin } from "../../../../lib/server/request";
 import { readBoundedJson, BrandStudioInputError } from "../../../../lib/server/brand-studio";
@@ -8,16 +9,24 @@ import {
 } from "../../../../lib/server/community-verification";
 import { communityProfileScope } from "../../../../lib/server/community-profile";
 const headers = { "cache-control": "private, no-store" };
-function errorResponse(error: unknown) {
-  if (error instanceof CommunityVerificationError || error instanceof BrandStudioInputError)
-    return apiError(error.code, error.message, error.status);
+function errorResponse(error: unknown, request?: Request) {
+  const handled =
+    error instanceof CommunityVerificationError || error instanceof BrandStudioInputError;
+  const status = handled ? error.status : 503;
+  if (
+    status >= 500 &&
+    !request?.signal?.aborted &&
+    (error as { name?: string } | null)?.name !== "AbortError"
+  )
+    logError("public.verification.status", error, { request, status });
+  if (handled) return apiError(error.code, error.message, status);
   return apiError(
     "VERIFICATION_UNAVAILABLE",
     "Verification is temporarily unavailable. Please try again.",
     503,
   );
 }
-export async function GET() {
+export async function GET(request?: Request) {
   const user = getCustomerContext()?.user;
   if (!user)
     return apiError("AUTHENTICATION_REQUIRED", "Sign in to view your verification status.", 401);
@@ -31,7 +40,7 @@ export async function GET() {
       { headers },
     );
   } catch (error) {
-    return errorResponse(error);
+    return errorResponse(error, request);
   }
 }
 export async function POST(request: Request) {
@@ -58,6 +67,6 @@ export async function POST(request: Request) {
       { headers },
     );
   } catch (error) {
-    return errorResponse(error);
+    return errorResponse(error, request);
   }
 }
