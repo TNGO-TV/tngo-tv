@@ -1,7 +1,11 @@
 import { sha256Hex } from "../crypto";
 import { type StripeWebhookEvent } from "./types";
 
-export async function handleShop(shopReader:D1Database | D1DatabaseSession,event: StripeWebhookEvent, rawBody: string) {
+export async function handleShop(
+  shopReader: D1Database | D1DatabaseSession,
+  event: StripeWebhookEvent,
+  rawBody: string,
+) {
   const shopMetadata = event.dataObject.metadata;
   const shopOrderId =
     shopMetadata && typeof shopMetadata === "object"

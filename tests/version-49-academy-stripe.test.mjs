@@ -13,7 +13,17 @@ const migrationRoot = path.join(projectRoot, "drizzle");
 const read = (relative) => readFile(path.join(projectRoot, relative), "utf8");
 
 const stripeHelperSource = await read("lib/server/stripe-academy.ts");
-const stripeWebhookSource = await read("app/api/webhooks/stripe-academy/route.ts");
+const stripeWebhookSource = (
+  await Promise.all(
+    [
+      "lib/server/stripe-webhook/signature.ts",
+      "app/api/webhooks/stripe-academy/route.ts",
+      ...(await readdir(path.join(projectRoot, "lib/server/stripe-webhook")))
+        .filter((name) => name.endsWith(".ts") && name !== "signature.ts")
+        .map((name) => "lib/server/stripe-webhook/" + name),
+    ].map(read),
+  )
+).join("\n");
 const migrationSource = await read("drizzle/0023_academy_stripe_test_commerce.sql");
 
 const stripeTestEnv = {};

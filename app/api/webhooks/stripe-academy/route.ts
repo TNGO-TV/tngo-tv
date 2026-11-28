@@ -1,4 +1,4 @@
-import {handleMembership} from "../../../../lib/server/stripe-webhook/membership";
+import { handleMembership } from "../../../../lib/server/stripe-webhook/membership";
 import { fulfilD1PaymentEvent } from "../../../../lib/server/academy-d1-checkout";
 import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
@@ -37,9 +37,9 @@ export async function POST(request: Request) {
       typeof shopDatabase.withSession === "function"
         ? shopDatabase.withSession("first-primary")
         : shopDatabase;
-    const membership=await handleMembership(shopReader,event,rawBody);
-    if(membership)return membership;
-    const shop = await handleShop(shopReader,event, rawBody);
+    const membership = await handleMembership(shopReader, event, rawBody);
+    if (membership) return membership;
+    const shop = await handleShop(shopReader, event, rawBody);
     if (shop) return shop;
     const transfer = await handleTransfer(event);
     if (transfer) return transfer;

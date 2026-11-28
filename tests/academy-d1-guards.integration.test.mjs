@@ -1,3 +1,4 @@
+import { loadSplitRoute } from "./support/split-route-fixture.mjs";
 // Learner and payment protections on the D1 Academy (ported from the version-48/49, paywall and
 // lifecycle checks that covered the pre-D1 Academy).
 import assert from "node:assert/strict";
@@ -134,13 +135,17 @@ async function paidCheckout(t, paymentIntent) {
     accountUserId: "learner",
     requestKey: "12345678-1234-1234-1234-123456789012",
   });
-  const route = await loadD1Module("app/api/webhooks/stripe-academy/route.ts", {
-    ...stripe,
-    getD1: () => f.db,
-    sha256Hex: f.sha256Hex,
-    fulfilD1PaymentEvent: service.fulfilD1PaymentEvent,
-    apiError: (code, message, status) => Response.json({ code, message }, { status }),
-  });
+  const route = await loadSplitRoute(
+    "app/api/webhooks/stripe-academy/route.ts",
+    "lib/server/stripe-webhook",
+    {
+      ...stripe,
+      getD1: () => f.db,
+      sha256Hex: f.sha256Hex,
+      fulfilD1PaymentEvent: service.fulfilD1PaymentEvent,
+      apiError: (code, message, status) => Response.json({ code, message }, { status }),
+    },
+  );
   const send = async (id, type, object) => {
     const body = JSON.stringify({
       id,

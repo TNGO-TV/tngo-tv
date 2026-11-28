@@ -1,3 +1,4 @@
+import { loadSplitRoute } from "./split-route-fixture.mjs";
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHmac } from "node:crypto";
@@ -140,21 +141,25 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
   });
   const routes = {
     account: await load("app/api/account/subscription/route.ts", deps),
-    webhook: await load("app/api/webhooks/stripe-academy/route.ts", {
-      ...Object.fromEntries(
-        [
-          "getD1",
-          "sha256Hex",
-          "apiError",
-          "requireStripeTestWebhookSecret",
-          "retrieveStripeTestObject",
-          "StripeAcademyError",
-          "verifyStripeTestWebhook",
-          "processCreatorSubscriptionWebhook",
-        ].map((k) => [k, deps[k]]),
-      ),
-      fulfilD1PaymentEvent: academyD1Checkout.fulfilD1PaymentEvent,
-    }),
+    webhook: await loadSplitRoute(
+      "app/api/webhooks/stripe-academy/route.ts",
+      "lib/server/stripe-webhook",
+      {
+        ...Object.fromEntries(
+          [
+            "getD1",
+            "sha256Hex",
+            "apiError",
+            "requireStripeTestWebhookSecret",
+            "retrieveStripeTestObject",
+            "StripeAcademyError",
+            "verifyStripeTestWebhook",
+            "processCreatorSubscriptionWebhook",
+          ].map((k) => [k, deps[k]]),
+        ),
+        fulfilD1PaymentEvent: academyD1Checkout.fulfilD1PaymentEvent,
+      },
+    ),
   };
   const provider = new Map(),
     calls = [],
