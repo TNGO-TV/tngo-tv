@@ -1,0 +1,117 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { membershipAccount } from "../../../lib/server/membership-account";
+type Model = Awaited<ReturnType<typeof membershipAccount>>;
+const endpoint = "/api/account/subscription/membership/manage";
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+const statuses: Record<string, string> = {
+  active: "Active",
+  past_due: "Payment overdue",
+  inactive: "Inactive",
+  unpaid: "Unpaid",
+  canceled: "Canceled",
+  refunded: "Refunded",
+  disputed: "Under review",
+};
+function membershipStatus(data: Model) {
+  if (!data.status) return "Membership opens soon.";
+  if (data.status === "active" && !data.active) return "Period ended";
+  return statuses[data.status];
+}
+export default function MembershipPanel() {
+  const [data, setData] = useState<Model | null>(null);
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [revision, refresh] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
+        if (!res.ok) throw Error();
+        const model = (await res.json()) as Model;
+        if (!controller.signal.aborted) setData(model);
+      } catch {
+        if (!controller.signal.aborted) {
+          setData(null);
+          setNotice("Membership could not load.");
+        }
+      }
+    })();
+    return () => controller.abort();
+  }, [revision]);
+  async function change() {
+    if (!data || busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: data.cancelAtPeriodEnd ? "resume" : "cancel",
+          version: data.version,
+        }),
+      });
+      setNotice(res.ok ? "Awaiting confirmation." : "Membership could not be updated.");
+      refresh((n) => n + 1);
+    } catch {
+      setNotice("Membership could not be updated.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="creatorBilling" aria-label="Membership">
+      <h2>Membership</h2>
+      {data && (
+        <>
+          <p>{membershipStatus(data)}</p>
+          {data.periodEnd && (
+            <p>
+              {data.cancelAtPeriodEnd
+                ? "Access ends"
+                : data.status === "active"
+                  ? "Renewal date"
+                  : "Period ends"}{" "}
+              · {date(data.periodEnd)}
+            </p>
+          )}
+          {(data.status === "active" || data.status === "past_due") && (
+            <button disabled={busy} onClick={change}>
+              {data.cancelAtPeriodEnd ? "Resume membership" : "Cancel at period end"}
+            </button>
+          )}
+          <h3>Invoices</h3>
+          {data.invoices.length ? (
+            <ul>
+              {data.invoices.map((i) => (
+                <li key={i.id}>
+                  {i.url ? <a href={i.url}>{i.number}</a> : i.number} · {date(i.date)} · {i.status}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No invoices yet.</p>
+          )}
+        </>
+      )}
+      <p role="status">{notice || (!data ? "Loading membership…" : "")}</p>
+      {notice && (
+        <button
+          onClick={() => {
+            setNotice("");
+            refresh((n) => n + 1);
+          }}
+        >
+          Refresh
+        </button>
+      )}
+    </section>
+  );
+}
