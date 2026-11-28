@@ -251,3 +251,8 @@
 .figmaExact .figmaStudioLive > .osPanel ~ .figmaStudioEditor {
   flex: 0 0 100%;
 }
+
+/* Keep the tools on the media slot's own frame paint. */
+[data-figma-route="/course-studio"] [data-placecard] .figmaStudioPanel {
+  background: transparent;
+}
