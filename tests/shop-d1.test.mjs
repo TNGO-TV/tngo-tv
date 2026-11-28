@@ -196,6 +196,34 @@ test("multi-item checkout and retries keep snapshot prices, USD and server-owned
   assert.equal(f.calls.length, 1);
 });
 
+test("checkout retry requires the exact session recorded on the order", async (t) => {
+  const f = await fixture(t);
+  f.product();
+  await f.shop.saveShopCart("buyer", { productId: "p", quantity: 1 });
+  const checkout = () =>
+    f.stripe.startShopCheckout("buyer", "buyer@fixture.test", "checkout-retry");
+  const first = await checkout();
+  const storedId = "cs_test_shop";
+  const original = f.objects.get(storedId);
+  f.objects.set(storedId, {
+    ...original,
+    id: "cs_test_other",
+    url: "https://checkout.stripe.com/c/pay/cs_test_other",
+  });
+  await assert.rejects(
+    checkout,
+    (error) => error.code === "SHOP_PAYMENT_INVALID" && error.status === 409,
+  );
+  const stored = f.raw
+    .prepare("SELECT stripe_session_id,status FROM shop_orders WHERE id=?")
+    .get(first.orderId);
+  assert.equal(stored.stripe_session_id, storedId);
+  assert.equal(stored.status, "open");
+  f.objects.set(storedId, original);
+  assert.deepEqual(await checkout(), first);
+  assert.equal(f.calls.length, 1);
+});
+
 async function payment(f) {
   f.product();
   await f.shop.saveShopCart("a", { productId: "p", quantity: 1 });
