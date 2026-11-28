@@ -1,4 +1,5 @@
 // A public cache hit can finish before loading Clerk or the application route graph.
+import type { OwnerBackupEnv } from "./owner-backup";
 import type router from "vinext/server/app-router-entry";
 import type { handleCustomerAuthentication as authenticate } from "../lib/server/clerk-customer";
 
@@ -13,3 +14,9 @@ export const handleCustomerAuthentication: typeof authenticate = async (...args)
   const { handleCustomerAuthentication } = await import("../lib/server/clerk-customer");
   return handleCustomerAuthentication(...args);
 };
+
+export async function ownerBackup(request: Request, env: OwnerBackupEnv) {
+  if (new URL(request.url).pathname !== "/api/internal/owner-backup") return null;
+  const backup = await import("./owner-backup");
+  return backup.ownerBackup(request, env);
+}

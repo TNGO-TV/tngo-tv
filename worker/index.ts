@@ -9,7 +9,7 @@ declare const __TNGO_BRANDS_BUILD__: string;
  * Without a remote primary (local runs) there is no round trip to save, so every request reads it. */
 const PUBLIC_REVISION_TTL_MS = 10_000;
 import type { OwnerBackupEnv } from "./owner-backup";
-import { handler, handleCustomerAuthentication } from "./render-modules";
+import { handler, handleCustomerAuthentication, ownerBackup } from "./render-modules";
 import { triggersNewsSync } from "../lib/server/news-sync";
 import { isIndexableNewsPath } from "../lib/domain/news";
 
@@ -116,11 +116,8 @@ const worker = {
           request,
           env,
           async () => {
-            if (url.pathname === "/api/internal/owner-backup") {
-              const { ownerBackup } = await import("./owner-backup");
-              const backup = await ownerBackup(request, env);
-              if (backup) return backup;
-            }
+            const backup = await ownerBackup(request, env);
+            if (backup) return backup;
 
             if (url.pathname === "/_vinext/image") {
               const { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } =
