@@ -42,15 +42,21 @@ const HSTS_HOSTS = new Set(["tngo.tv", "www.tngo.tv"]);
 
 export function applySecurityHeaders(headers: Headers, request: Request): void {
   headers.set("x-content-type-options", "nosniff");
-  if (!headers.has("referrer-policy")) headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  if (!headers.has("referrer-policy"))
+    headers.set("referrer-policy", "strict-origin-when-cross-origin");
   if (!headers.has("permissions-policy")) headers.set("permissions-policy", PERMISSIONS_POLICY);
   if (!headers.has("x-frame-options")) headers.set("x-frame-options", "SAMEORIGIN");
-  if (!headers.has("content-security-policy")) headers.set("content-security-policy", CONTENT_SECURITY_POLICY);
+  if (!headers.has("content-security-policy"))
+    headers.set("content-security-policy", CONTENT_SECURITY_POLICY);
   const url = new URL(request.url);
   if (headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "text/html") {
     applyPublicHtmlHeaders(headers, request);
   }
-  if (url.protocol === "https:" && HSTS_HOSTS.has(url.hostname) && !headers.has("strict-transport-security")) {
+  if (
+    url.protocol === "https:" &&
+    HSTS_HOSTS.has(url.hostname) &&
+    !headers.has("strict-transport-security")
+  ) {
     headers.set("strict-transport-security", "max-age=31536000");
   }
 }
