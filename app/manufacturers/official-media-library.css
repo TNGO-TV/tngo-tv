@@ -531,15 +531,8 @@
 }
 
 @keyframes officialPlayerPulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
 .officialPlayerControls {
@@ -942,9 +935,7 @@
 }
 
 @media (min-width: 651px) and (max-width: 900px) {
-  .officialStillGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .officialStillGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 650px) {
@@ -1067,134 +1058,22 @@
 }
 
 @media (max-width: 650px) {
-  .officialPlayerControls {
-    grid-template-columns: 44px minmax(0, 1fr) auto auto;
-    padding: 8px;
-  }
-  .officialPlayerControls button:last-child {
-    display: block;
-  }
-  .officialPlayerControls time {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    font-size: 12px;
-  }
-  .officialPlayerControls input {
-    width: 100%;
-    min-width: 0;
-  }
-  .officialPlayerError button {
-    min-height: 44px;
-    padding: 10px 18px;
-  }
-  .officialPlayer {
-    overflow: hidden;
-    max-height: calc(100dvh - 16px);
-  }
+  .officialPlayerControls { grid-template-columns: 44px minmax(0, 1fr) auto auto; padding: 8px; }
+  .officialPlayerControls button:last-child { display: block; }
+  .officialPlayerControls time { grid-row: 2; grid-column: 1 / -1; font-size: 12px; }
+  .officialPlayerControls input { width: 100%; min-width: 0; }
+  .officialPlayerError button { min-height: 44px; padding: 10px 18px; }
+  .officialPlayer { overflow: hidden; max-height: calc(100dvh - 16px); }
 }
-.officialPlayerControls button {
-  font-size: 14px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.officialFilmVersions {
-  margin-top: 12px;
-}
-.officialFilmVersions summary {
-  cursor: pointer;
-  padding: 8px 0;
-}
-.officialFilmVersions ul {
-  list-style: none;
-  margin: 4px 0;
-  padding: 0;
-}
-.officialFilmVersions button {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px;
-  text-align: left;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  margin: 4px 0;
-  cursor: pointer;
-}
-.officialFilmVersions button:focus-visible,
-.officialFilmVersions summary:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-.officialFilmVersions button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-.officialArchiveHeading {
-  padding: 24px 0 20px;
-  border-top: 1px solid var(--border);
-  margin-top: 16px;
-}
-.officialArchiveHeading h2 {
-  font-size: 28px;
-  margin: 0 0 8px;
-}
-.officialArchiveHeading p {
-  color: var(--muted);
-  font-size: 13px;
-  margin: 0;
-}
-.officialMediaBody .officialVideoCategory {
-  display: inline-block;
-  color: var(--accent);
-  font-size: 10px;
-  margin: 8px 0;
-  letter-spacing: 0.3px;
-}
-.officialLibrary .discoveryFilter > label {
-  min-width: 0;
-}
-.officialLibrary .discoveryFilter > label:has(select) {
-  flex: 1 1 180px;
-}
-.officialLibraryArchiveLink {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  padding: 28px;
-  margin-top: 24px;
-}
-.officialLibraryArchiveLink h2 {
-  margin: 0 0 10px;
-}
-.officialLibraryArchiveLink p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0;
-}
-.officialLibraryArchiveLink a {
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  padding: 14px 18px;
-  background: var(--accent);
-  color: var(--deep);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-@media (max-width: 700px) {
-  .officialLibraryArchiveLink {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 22px;
-  }
-}
+.officialPlayerControls button{font-size:14px;letter-spacing:0;text-transform:none}
+.officialFilmVersions { margin-top: 12px; }
+.officialFilmVersions summary { cursor: pointer; padding: 8px 0; }
+.officialFilmVersions ul { list-style: none; margin: 4px 0; padding: 0; }
+.officialFilmVersions button { width: 100%; min-height: 44px; padding: 10px; text-align: left; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; margin: 4px 0; cursor: pointer; }
+.officialFilmVersions button:focus-visible, .officialFilmVersions summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.officialFilmVersions button:disabled { opacity: .6; cursor: default; }
+.officialArchiveHeading{padding:24px 0 20px;border-top:1px solid var(--border);margin-top:16px}.officialArchiveHeading h2{font-size:28px;margin:0 0 8px}.officialArchiveHeading p{color:var(--muted);font-size:13px;margin:0}.officialMediaBody .officialVideoCategory{display:inline-block;color:var(--accent);font-size:10px;margin:8px 0;letter-spacing:.3px}.officialLibrary .discoveryFilter>label{min-width:0}.officialLibrary .discoveryFilter>label:has(select){flex:1 1 180px}
+.officialLibraryArchiveLink{display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid var(--border);background:var(--panel);padding:28px;margin-top:24px}.officialLibraryArchiveLink h2{margin:0 0 10px}.officialLibraryArchiveLink p{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.officialLibraryArchiveLink a{display:inline-flex;align-items:center;gap:20px;padding:14px 18px;background:var(--accent);color:var(--deep);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}@media(max-width:700px){.officialLibraryArchiveLink{align-items:flex-start;flex-direction:column;padding:22px}}
 
 /* The whole player (picture, controls, title) fits the screen: the picture never
    pushes the controls off-screen, landscape films keep 16:9, and portrait reels get
@@ -1210,71 +1089,21 @@
   width: auto;
 }
 @media (max-width: 700px) {
-  .officialPlayerStage {
-    max-height: calc(100dvh - 220px);
-  }
-  .officialPlayerStage.portrait {
-    height: calc(100dvh - 220px);
-  }
+  .officialPlayerStage { max-height: calc(100dvh - 220px); }
+  .officialPlayerStage.portrait { height: calc(100dvh - 220px); }
 }
-.officialFormat-films .officialMediaVisual {
-  aspect-ratio: 16 / 9;
-}
-.officialFormat-stories .officialVideoGrid {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-}
-.officialFormat-stories .officialVideoGrid article {
-  flex: 0 0 180px;
-}
-.officialFormat-stories .officialMediaVisual {
-  aspect-ratio: 9 / 16;
-}
-.flareBoard {
-  margin-top: 28px;
-}
-.flareBoard h2 {
-  margin: 0 0 8px;
-}
-.flareGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 220px));
-  gap: 16px;
-}
-.flareCard {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.flareCard img,
-.flareCard .flareFrame {
-  aspect-ratio: 4 / 5;
-  width: 100%;
-  object-fit: cover;
-  background: var(--deep);
-}
-.flareActions {
-  display: flex;
-  gap: 8px;
-}
-.flareActions button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 44px;
-  min-height: 44px;
-  background: transparent;
-  color: inherit;
-  border: 0;
-  cursor: pointer;
-  font-size: 11px;
-}
-.flareActions svg {
-  width: 18px;
-  height: 18px;
-}
+.officialFormat-films .officialMediaVisual { aspect-ratio: 16 / 9; }
+.officialFormat-stories .officialVideoGrid { display: flex; gap: 16px; overflow-x: auto; }
+.officialFormat-stories .officialVideoGrid article { flex: 0 0 180px; }
+.officialFormat-stories .officialMediaVisual { aspect-ratio: 9 / 16; }
+.flareBoard { margin-top: 28px; }
+.flareBoard h2 { margin: 0 0 8px; }
+.flareGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 220px)); gap: 16px; }
+.flareCard { display: flex; flex-direction: column; gap: 8px; }
+.flareCard img, .flareCard .flareFrame { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; background: var(--deep); }
+.flareActions { display: flex; gap: 8px; }
+.flareActions button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; min-height: 44px; background: transparent; color: inherit; border: 0; cursor: pointer; font-size: 11px; }
+.flareActions svg { width: 18px; height: 18px; }
 
 /* Brand page rows: Films (16:9) → Stories (9:16) → Flares (4:5).
    Netflix-style horizontal rows from the Figma templates 7:2 (desktop 1440), 23:2 (phone 390) and 23:96 (TV 1920).
@@ -1290,24 +1119,9 @@
   border: 0;
   scroll-margin-top: 90px;
 }
-.officialChannelPage .brandRow:last-child {
-  margin-bottom: 0;
-}
-.brandRowHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 var(--brand-row-gutter);
-  margin-bottom: 20px;
-}
-body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
+.officialChannelPage .brandRow:last-child { margin-bottom: 0; }
+.brandRowHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 var(--brand-row-gutter); margin-bottom: 20px; }
+body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .brandRowTrack {
   display: flex;
   gap: var(--brand-row-gap);
@@ -1318,29 +1132,11 @@ body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 {
   padding: 4px var(--brand-row-gutter) 12px;
   scrollbar-width: none;
 }
-.brandRowTrack::-webkit-scrollbar {
-  display: none;
-}
-.brandRowTile {
-  flex: 0 0 var(--brand-row-tile);
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  scroll-snap-align: start;
-}
-.brandRow--films {
-  --brand-row-tile: var(--brand-row-film);
-  --brand-row-ratio: 16 / 9;
-}
-.brandRow--stories {
-  --brand-row-tile: var(--brand-row-story);
-  --brand-row-ratio: 9 / 16;
-}
-.brandRow--flares {
-  --brand-row-tile: var(--brand-row-flare);
-  --brand-row-ratio: 4 / 5;
-}
+.brandRowTrack::-webkit-scrollbar { display: none; }
+.brandRowTile { flex: 0 0 var(--brand-row-tile); min-width: 0; display: flex; flex-direction: column; gap: 12px; scroll-snap-align: start; }
+.brandRow--films { --brand-row-tile: var(--brand-row-film); --brand-row-ratio: 16 / 9; }
+.brandRow--stories { --brand-row-tile: var(--brand-row-story); --brand-row-ratio: 9 / 16; }
+.brandRow--flares { --brand-row-tile: var(--brand-row-flare); --brand-row-ratio: 4 / 5; }
 .brandRowMedia {
   position: relative;
   display: block;
@@ -1354,48 +1150,14 @@ body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 {
   background: var(--panel);
   color: var(--text);
 }
-button.brandRowMedia {
-  cursor: pointer;
-}
-.brandRowMedia > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transition: transform 0.25s ease;
-}
-button.brandRowMedia:hover > img {
-  transform: scale(1.03);
-}
-.officialChannelPage .brandRowMedia:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-.brandRowTile--placeholder .brandRowMedia {
-  background: var(--raised);
-}
-.brandRowMedia > img[data-fits="false"] {
-  visibility: hidden;
-}
-.brandRowPlay {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--deep);
-  font-size: 13px;
-  font-style: normal;
-}
-.brandRowPlay i {
-  font-style: normal;
-  transform: translateX(1px);
-}
+button.brandRowMedia { cursor: pointer; }
+.brandRowMedia > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .25s ease; }
+button.brandRowMedia:hover > img { transform: scale(1.03); }
+.officialChannelPage .brandRowMedia:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.brandRowTile--placeholder .brandRowMedia { background: var(--raised); }
+.brandRowMedia > img[data-fits="false"] { visibility: hidden; }
+.brandRowPlay { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--deep); font-size: 13px; font-style: normal; }
+.brandRowPlay i { font-style: normal; transform: translateX(1px); }
 body .officialChannelPage.officialChannelPage .brandRowTitle {
   margin: 0;
   font-size: 18px;
@@ -1410,18 +1172,11 @@ body .officialChannelPage.officialChannelPage .brandRowTitle {
   overflow-wrap: break-word;
   white-space: normal;
 }
-.brandRow--flares .flareActions {
-  color: var(--muted);
-}
-.brandRow--flares small {
-  color: var(--subdued);
-  font-size: 12px;
-}
+.brandRow--flares .flareActions { color: var(--muted); }
+.brandRow--flares small { color: var(--subdued); font-size: 12px; }
 
 @media (max-width: 1199px) {
-  .officialChannelPage .brandRow {
-    --brand-row-gutter: 40px;
-  }
+  .officialChannelPage .brandRow { --brand-row-gutter: 40px; }
 }
 
 @media (max-width: 600px) {
@@ -1433,25 +1188,11 @@ body .officialChannelPage.officialChannelPage .brandRowTitle {
     --brand-row-flare: 318px;
     margin-bottom: 40px;
   }
-  .brandRowHead {
-    margin-bottom: 14px;
-  }
-  body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 {
-    font-size: 24px;
-  }
-  body .officialChannelPage.officialChannelPage .brandRowTitle {
-    font-size: 15px;
-  }
-  .brandRowTile {
-    gap: 10px;
-  }
-  .brandRowPlay {
-    width: 30px;
-    height: 30px;
-    left: 10px;
-    bottom: 10px;
-    font-size: 11px;
-  }
+  .brandRowHead { margin-bottom: 14px; }
+  body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { font-size: 24px; }
+  body .officialChannelPage.officialChannelPage .brandRowTitle { font-size: 15px; }
+  .brandRowTile { gap: 10px; }
+  .brandRowPlay { width: 30px; height: 30px; left: 10px; bottom: 10px; font-size: 11px; }
 }
 
 /* TV and large screens (template 23:96, 1920 × 1080). */
@@ -1462,14 +1203,7 @@ body .officialChannelPage.officialChannelPage .brandRowTitle {
     --brand-row-flare: 336px;
     --brand-row-gap: 28px;
   }
-  body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 {
-    font-size: 36px;
-  }
-  body .officialChannelPage.officialChannelPage .brandRowTitle {
-    font-size: 20px;
-  }
-  .officialChannelPage .brandRowMedia:focus-visible {
-    outline-width: 4px;
-    outline-offset: 4px;
-  }
+  body .officialChannelPage.officialChannelPage .brandRow .brandRowHead h2 { font-size: 36px; }
+  body .officialChannelPage.officialChannelPage .brandRowTitle { font-size: 20px; }
+  .officialChannelPage .brandRowMedia:focus-visible { outline-width: 4px; outline-offset: 4px; }
 }

@@ -11,7 +11,10 @@
     "automaticPublish": false,
     "automaticSyndication": false,
     "excludedFolderName": "01. Strategy",
-    "excludedFileIds": ["1lL8t21SdfkrcWqjxiF4b_uCkjvWYOnPg", "1P1t548M8ASIHRFt36XA9TXbQ4MLfES-z"]
+    "excludedFileIds": [
+      "1lL8t21SdfkrcWqjxiF4b_uCkjvWYOnPg",
+      "1P1t548M8ASIHRFt36XA9TXbQ4MLfES-z"
+    ]
   },
   "summary": {
     "canonicalVideos": 40,
