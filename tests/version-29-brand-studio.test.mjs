@@ -1133,7 +1133,7 @@ test("exact plan approval remains owner-screened, brand-admin-confirmed, and vis
     channelApi,
     session,
     studioUi,
-    schema,
+    mediaMigration,
     migration,
   ] = await Promise.all([
     read("app/api/brand-studio/channels/[slug]/plans/route.ts"),
@@ -1143,7 +1143,7 @@ test("exact plan approval remains owner-screened, brand-admin-confirmed, and vis
     read("app/api/brand-studio/channels/[slug]/route.ts"),
     read("app/api/brand-studio/session/route.ts"),
     read("app/brand-studio/page.tsx"),
-    read("db/schema.ts"),
+    read("drizzle/0003_secret_absorbing_man.sql"),
     read("drizzle/0013_brand_studio_distribution.sql"),
   ]);
 
@@ -1202,9 +1202,9 @@ test("exact plan approval remains owner-screened, brand-admin-confirmed, and vis
   assert.match(studioUi, /Screened and ready — not sent/);
   assert.match(studioUi, /Nothing is posted, syndicated or made live automatically\./);
   assert.match(studioUi, /No automatic posting/);
-  assert.match(schema, /automaticPublish:[\s\S]*?\.default\(false\)/);
-  assert.match(schema, /automaticSyndication:[\s\S]*?\.default\(false\)/);
-  assert.match(schema, /automaticDispatch:[\s\S]*?\.default\(false\)/);
+  assert.match(mediaMigration, /`automatic_publish` integer DEFAULT false NOT NULL/i);
+  assert.match(mediaMigration, /`automatic_syndication` integer DEFAULT false NOT NULL/i);
+  assert.match(migration, /`automatic_dispatch` integer DEFAULT 0 NOT NULL/i);
   assert.match(
     migration,
     /media_distribution_plans_manual_dispatch_check[^\n]*CHECK\(`automatic_dispatch` = 0\)/,

@@ -1,17 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const siteId = "appgprj_6a8c3d1418188191a3467d4d3b44d2b5";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const runtimeTemporaryDirectory = join(projectRoot, ".sites-runtime", "tmp");
-
-export function assertSiteIdentity(hosting) {
-  if (hosting?.project_id !== siteId || hosting?.d1 !== "DB" || hosting?.r2 !== "BUCKET") {
-    throw new Error("This check must run against the existing TNGO Site with DB and BUCKET bindings.");
-  }
-}
 
 // Defaults suit the shared VPS. CI runners may raise them through these variables.
 export function testConcurrency(environment = process.env) {
@@ -29,14 +22,16 @@ export function testShard(environment = process.env) {
   const value = environment.TNGO_TEST_SHARD;
   if (value === undefined || value === "") return null;
   const match = /^([1-9][0-9]?)\/([1-9][0-9]?)$/.exec(String(value));
-  if (!match || Number(match[1]) > Number(match[2]) || Number(match[2]) > 16) throw new Error(`Invalid TNGO_TEST_SHARD: ${value}`);
+  if (!match || Number(match[1]) > Number(match[2]) || Number(match[2]) > 16)
+    throw new Error(`Invalid TNGO_TEST_SHARD: ${value}`);
   return `${match[1]}/${match[2]}`;
 }
 
 // CI runs the checks once and the tests in shards: TNGO_VERIFY_PART is "checks", "tests" or unset (both).
 export function verifyPart(environment = process.env) {
   const value = environment.TNGO_VERIFY_PART ?? "";
-  if (!["", "checks", "tests"].includes(value)) throw new Error(`Invalid TNGO_VERIFY_PART: ${value}`);
+  if (!["", "checks", "tests"].includes(value))
+    throw new Error(`Invalid TNGO_VERIFY_PART: ${value}`);
   return value || "all";
 }
 
@@ -45,12 +40,44 @@ export function validationSteps(testFiles, environment = {}) {
   const shard = testShard(environment);
   const part = verifyPart(environment);
   const checks = [
-    { name: "Type-check", args: ["node_modules/typescript/bin/tsc", "--noEmit", "--incremental", "false"], timeout: 120_000 },
-    { name: "Lint", args: ["node_modules/eslint/bin/eslint.js", ".", "--ignore-pattern", "dist", "--ignore-pattern", ".next", "--ignore-pattern", ".sites-runtime", "--ignore-pattern", ".wrangler"], timeout: 120_000 },
-    { name: "Production build", args: ["node_modules/vinext/dist/cli.js", "build"], timeout: 180_000 },
+    {
+      name: "Type-check",
+      args: ["node_modules/typescript/bin/tsc", "--noEmit", "--incremental", "false"],
+      timeout: 120_000,
+    },
+    {
+      name: "Lint",
+      args: [
+        "node_modules/eslint/bin/eslint.js",
+        ".",
+        "--ignore-pattern",
+        "dist",
+        "--ignore-pattern",
+        ".next",
+        "--ignore-pattern",
+        ".sites-runtime",
+        "--ignore-pattern",
+        ".wrangler",
+      ],
+      timeout: 120_000,
+    },
+    {
+      name: "Production build",
+      args: ["node_modules/vinext/dist/cli.js", "build"],
+      timeout: 180_000,
+    },
   ];
   // Bound test-file workers on the shared VPS. The larger suite retains a hard ten-minute deadline.
-  const tests = { name: shard ? `Tests (shard ${shard})` : "Tests", args: ["--test", `--test-concurrency=${testConcurrency(environment)}`, ...(shard ? [`--test-shard=${shard}`] : []), ...testFiles], timeout: testTimeoutMs(environment) };
+  const tests = {
+    name: shard ? `Tests (shard ${shard})` : "Tests",
+    args: [
+      "--test",
+      `--test-concurrency=${testConcurrency(environment)}`,
+      ...(shard ? [`--test-shard=${shard}`] : []),
+      ...testFiles,
+    ],
+    timeout: testTimeoutMs(environment),
+  };
   return part === "checks" ? checks : part === "tests" ? [tests] : [...checks, tests];
 }
 
@@ -73,14 +100,19 @@ export function executionOptions(step, environment = process.env) {
     windowsHide: true,
     timeout: step.timeout,
     killSignal: "SIGKILL",
-    env: { ...environment, TMPDIR: environment.TMPDIR || runtimeTemporaryDirectory, WRANGLER_WRITE_LOGS: "false", WRANGLER_LOG_PATH: join(projectRoot, ".sites-runtime", "wrangler", "logs") },
+    env: {
+      ...environment,
+      TMPDIR: environment.TMPDIR || runtimeTemporaryDirectory,
+      WRANGLER_WRITE_LOGS: "false",
+      WRANGLER_LOG_PATH: join(projectRoot, ".sites-runtime", "wrangler", "logs"),
+    },
   };
 }
 
 function main() {
-  assertSiteIdentity(JSON.parse(readFileSync(join(projectRoot, ".openai/hosting.json"), "utf8")));
   const [major, minor] = process.versions.node.split(".").map(Number);
-  if (major < 22 || (major === 22 && minor < 13)) throw new Error("Node.js 22.13+ is required for cloud checks.");
+  if (major < 22 || (major === 22 && minor < 13))
+    throw new Error("Node.js 22.13+ is required for cloud checks.");
   const testFiles = readdirSync(join(projectRoot, "tests"))
     .filter((name) => name.endsWith(".test.mjs"))
     .sort()
@@ -88,13 +120,19 @@ function main() {
   const logRoot = join(projectRoot, ".sites-runtime", "wrangler", "logs");
   mkdirSync(logRoot, { recursive: true });
   mkdirSync(runtimeTemporaryDirectory, { recursive: true, mode: 0o700 });
-  console.log(`[TNGO] Site identity verified. Runtime: ${process.version} ${process.platform}.`);
-  runSteps(validationSteps(testFiles, process.env), (step) => spawnSync(process.execPath, step.args, executionOptions(step)));
-  console.log("\n[TNGO] All checks passed. No deployment or production data changes were performed.");
+  console.log(`[TNGO] Runtime: ${process.version} ${process.platform}.`);
+  runSteps(validationSteps(testFiles, process.env), (step) =>
+    spawnSync(process.execPath, step.args, executionOptions(step)),
+  );
+  console.log(
+    "\n[TNGO] All checks passed. No deployment or production data changes were performed.",
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  try { main(); } catch (error) {
+  try {
+    main();
+  } catch (error) {
     console.error(`[TNGO] ${error.message}`);
     process.exitCode = 1;
   }

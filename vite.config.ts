@@ -1,14 +1,13 @@
 import vinext from "vinext";
 import { brandsFirstPaint } from "./build/brands-first-paint";
 import { defineConfig } from "vite";
-import hostingConfig from "./.openai/hosting.json";
+import { localBindings } from "./build/local-bindings";
 import { sites } from "./build/sites-vite-plugin";
 import { h5pWorkerCompatibility } from "./build/h5p-worker-compat.mjs";
 
-const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
-  "00000000-0000-4000-8000-000000000000";
+const SITE_CREATOR_PLACEHOLDER_DATABASE_ID = "00000000-0000-4000-8000-000000000000";
 
-const { d1, r2 } = hostingConfig;
+const { d1, r2 } = localBindings;
 
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
@@ -61,11 +60,23 @@ export default defineConfig(async () => {
               codeSplitting: {
                 groups: [
                   { name: "site-layout", test: /[/\\]app[/\\]layout\.tsx$/, priority: 2 },
-                  { name: "brands-layout", test: /[/\\]app[/\\]brands[/\\]layout\.tsx$/, priority: 1 },
+                  {
+                    name: "brands-layout",
+                    test: /[/\\]app[/\\]brands[/\\]layout\.tsx$/,
+                    priority: 1,
+                  },
                   // Shared channel CSS must follow detail pages, not the index chunk.
-                  { name: "channel-page", test: /[/\\]app[/\\]channels[/\\]channel-page\.tsx$/, priority: 1 },
+                  {
+                    name: "channel-page",
+                    test: /[/\\]app[/\\]channels[/\\]channel-page\.tsx$/,
+                    priority: 1,
+                  },
                   // React preloads rendered fallback resources even before an error.
-                  { name: "brand-recovery", test: /[/\\]app[/\\]manufacturers[/\\]not-found\.tsx$/, priority: 1 },
+                  {
+                    name: "brand-recovery",
+                    test: /[/\\]app[/\\]manufacturers[/\\]not-found\.tsx$/,
+                    priority: 1,
+                  },
                 ],
               },
             },
@@ -77,9 +88,7 @@ export default defineConfig(async () => {
     server: {
       host: "0.0.0.0",
       allowedHosts: ["terminal.local"],
-      ...(isCodexSeatbeltSandbox
-        ? { watch: { useFsEvents: false, usePolling: true } }
-        : {}),
+      ...(isCodexSeatbeltSandbox ? { watch: { useFsEvents: false, usePolling: true } } : {}),
     },
     plugins: [
       h5pWorkerCompatibility(),

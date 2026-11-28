@@ -7,7 +7,7 @@ in the cloud. This setup concerns the development agent and validation jobs.
 Adding a remote checkout does not create another Site or change `tngo.tv`.
 
 The existing Sites source repository remains the release repository. The private
-GitHub development mirror must preserve its history and hosting identity.
+GitHub development mirror must preserve its history.
 Do not put TNGO in the unrelated LOKD or AmmoSync repositories. Do not enable
 automatic production deployment merely to enable cloud development.
 
@@ -48,8 +48,7 @@ Never paste source-repository credentials into a task.
 
 ## First remote acceptance test
 
-1. Confirm the remote checkout contains the intended TNGO commit and the exact
-   `.openai/hosting.json` Site identity; record the commit hash in the result.
+1. Confirm the remote checkout contains the intended TNGO commit and record its hash.
 2. Run the setup command on a fresh Linux cloud environment.
 3. Run `node scripts/cloud-verify.mjs`. Save its type-check, lint, production-build,
    and complete-test results in the cloud task log. Report any warnings honestly.

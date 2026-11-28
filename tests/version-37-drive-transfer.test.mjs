@@ -116,16 +116,18 @@ function pendingLedgerItem({
 }
 
 test("Version 37 installs an idempotent, private and source-pinned transfer ledger", async () => {
-  const [journal, schema] = await Promise.all([
-    read("drizzle/meta/_journal.json"),
-    read("db/schema.ts"),
-  ]);
+  const journal = await read("drizzle/meta/_journal.json");
   assert.match(journal, /"tag": "0018_drive_transfer_filename_guard"/);
-  assert.match(schema, /export const driveTransferItems = sqliteTable/);
-  assert.match(schema, /sourceContentSha256: text\("source_content_sha256"\)/);
-  assert.match(schema, /archiveObjectVersion: text\("archive_object_version"\)/);
   const db = await transferDatabase();
   try {
+    const columns = db.prepare("PRAGMA table_info(drive_transfer_items)").all();
+    for (const name of ["source_content_sha256", "archive_object_version"]) {
+      assert.equal(
+        columns.find((column) => column.name === name)?.type.toUpperCase(),
+        "TEXT",
+        name,
+      );
+    }
     const before = db.prepare("SELECT COUNT(*) AS count FROM sqlite_master").get().count;
     await applyMigration(db, "0017_private_drive_transfer.sql");
     await applyMigration(db, "0018_drive_transfer_filename_guard.sql");
