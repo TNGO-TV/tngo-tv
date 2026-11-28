@@ -951,7 +951,7 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.match(acceptance, /const accountUserId = actorUserId\(\)/);
   assert.match(acceptance, /if \(!actor \|\| !accountUserId\)/);
   assert.match(acceptance, /user_email, account_user_id, role, status/);
-  assert.match(acceptance, /membershipId, accountUserId, actor, now/);
+  assert.match(acceptance, /membershipId,\s+accountUserId,\s+actor,\s+now/);
   assert.match(acceptance, /invitation\.invitedEmail !== actor/);
   assert.match(acceptance, /invited_email = \? AND token_sha256 = \?/);
   assert.match(acceptance, /status = 'pending' AND expires_at > \?/);
