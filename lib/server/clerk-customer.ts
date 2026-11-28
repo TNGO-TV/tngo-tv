@@ -38,6 +38,15 @@ export function isCustomerPath(pathname: string) {
   );
 }
 
+export function configuredOwnerSubjects(setting: string | undefined) {
+  return new Set(
+    (setting ?? "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter((id) => /^user_[A-Za-z0-9]+$/.test(id)),
+  );
+}
+
 export function customerFromClerkUser(
   user: Pick<
     User,
@@ -219,11 +228,7 @@ export async function handleCustomerAuthentication(
         );
     }
     const canUseOwnerMembership = Boolean(
-      user &&
-      env.TNGO_CLERK_OWNER_USER_ID?.split(",").some((entry) => {
-        const id = entry.trim();
-        return /^user_[A-Za-z0-9]+$/.test(id) && user.accountUserId === `clerk:${id}`;
-      }),
+      user && configuredOwnerSubjects(env.TNGO_CLERK_OWNER_USER_ID).has(auth?.userId ?? ""),
     );
     const response = await withCustomerContext(
       { user, clerkSessionPresent, canUseOwnerMembership },

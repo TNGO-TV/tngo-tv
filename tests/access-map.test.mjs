@@ -28,7 +28,6 @@ test("every app page and route has one explicit access rule", async () => {
     [
       "/api/internal/owner-backup",
       // Explicitly registered with their owning lanes ahead of the C6 and D12 merges.
-      "/api/studio/owners",
       "/api/studio/settings-check",
       "/api/v1/homepage/slots/[slot]/playback",
       "/robots.txt",
