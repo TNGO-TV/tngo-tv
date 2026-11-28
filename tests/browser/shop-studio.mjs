@@ -1,7 +1,8 @@
+import { launchBrowser } from "../support/browser.mjs";
 import { chromium } from "../../.sites-runtime/browser/node_modules/playwright/index.mjs";
 import { writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({
+const browser = await launchBrowser(chromium, {
   headless: true,
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });

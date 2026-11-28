@@ -1,7 +1,7 @@
+import { launchBrowser } from "../support/browser.mjs";
 const { chromium } = await import(process.env.TNGO_PLAYWRIGHT_MODULE ?? "playwright");
 import { mkdir, writeFile } from "node:fs/promises";
-const browser = await chromium.launch({
-  ...(process.env.TNGO_CHROMIUM_PATH ? { executablePath: process.env.TNGO_CHROMIUM_PATH } : {}),
+const browser = await launchBrowser(chromium, {
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const folder = "docs/testing/evidence/T5-A";

@@ -1,3 +1,4 @@
+import { launchBrowser } from "./support/browser.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { load, studiosFixture } from "./helpers/studios-fixture.mjs";
@@ -77,11 +78,7 @@ test("device requests count across device IDs, cap streamed bytes, expire after 
 test("the shared field loads only with a site key, returns the widget token and resets it between attempts", async (t) => {
   const { build } = await import("esbuild");
   const { chromium } = await import("playwright");
-  const { existsSync } = await import("node:fs");
-  const executablePath =
-    process.env.TNGO_CHROMIUM_PATH ||
-    ["/usr/bin/chromium", "/opt/google/chrome/chrome", "/usr/bin/google-chrome"].find(existsSync);
-  const browser = await chromium.launch({ executablePath });
+  const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
   for (const enabled of [false, true]) {
     const page = await browser.newPage();

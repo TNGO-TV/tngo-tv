@@ -1,3 +1,4 @@
+import { launchBrowser } from "../support/browser.mjs";
 // Browser behavior fixture uses the actual TvFocus component and Watch focus styles.
 import { build } from "esbuild";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -45,7 +46,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const origin = "http://127.0.0.1:" + server.address().port,
-  browser = await chromium.launch({ args: ["--no-sandbox"] }),
+  browser = await launchBrowser(chromium, { args: ["--no-sandbox"] }),
   results = [];
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
