@@ -1,5 +1,5 @@
 import { deviceFromRequest } from "../app/viewport";
-
+import type { PageMeasure } from "./public-page-cache";
 /** Anonymous Watch HTML only. A DB revision changes transactionally with publication data. */
 export function watchCacheEligible(request: Request) {
   const url = new URL(request.url);
@@ -25,19 +25,23 @@ export async function cachedWatch(
   cache: Cache,
   load: () => Promise<Response>,
   build = "development",
+  measure: PageMeasure = (_stage, run) => run(),
 ) {
-  if (!watchCacheEligible(request)) return load();
+  const render = () => measure("render", load);
+  if (!watchCacheEligible(request)) return render();
   let revision: number | undefined;
   try {
     revision = (
-      await (db.withSession?.("first-primary") ?? db)
-        .prepare("SELECT version FROM watch_public_revision WHERE id=1")
-        .first<{ version: number }>()
+      await measure("revision", () =>
+        (db.withSession?.("first-primary") ?? db)
+          .prepare("SELECT version FROM watch_public_revision WHERE id=1")
+          .first<{ version: number }>(),
+      )
     )?.version;
   } catch {
-    return load();
+    return render();
   }
-  if (!Number.isSafeInteger(revision)) return load();
+  if (!Number.isSafeInteger(revision)) return render();
   const url = new URL(request.url);
   url.searchParams.sort();
   url.searchParams.set("__watch_revision", String(revision));
@@ -49,9 +53,9 @@ export async function cachedWatch(
     headers.set("cache-control", "private, no-store");
     return new Response(response.body, { status: response.status, headers });
   };
-  const hit = await cache.match(key);
+  const hit = await measure("edge", () => cache.match(key));
   if (hit) return deliver(hit);
-  const response = await load();
+  const response = await render();
   if (
     response.status !== 200 ||
     response.headers.has("set-cookie") ||

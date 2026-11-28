@@ -1,5 +1,11 @@
 import { deviceFromRequest } from "../app/viewport";
 
+export type PageMeasure = <T>(
+  stage: "revision" | "edge" | "render",
+  run: () => Promise<T>,
+) => Promise<T>;
+const unmeasured: PageMeasure = (_stage, run) => run();
+
 /** Public pages that render the same for every visitor (no account, no cookies read on the
  * server): served from the edge copy, refreshed in the background once it is a minute old.
  * In-site navigation fetches the same pages as `<path>.rsc?_rsc=<hash>`; the hash covers every
@@ -256,13 +262,15 @@ export async function rememberedRevision(
   cache: Cache,
   ttlMs: number,
   now = Date.now(),
+  measure: PageMeasure = unmeasured,
 ) {
-  if (ttlMs <= 0) return publicPageRevision(request, db);
+  const read = () => measure("revision", () => publicPageRevision(request, db));
+  if (ttlMs <= 0) return read();
   const group = revisionGroup(request);
   const local = recentRevisions.get(group);
   if (local && now - local.at >= 0 && now - local.at < ttlMs) return local.value;
   const key = new Request(`https://tngo.tv/__tngo_revision/${group}`);
-  const shared = await cache.match(key).catch(() => undefined);
+  const shared = await measure("edge", () => cache.match(key)).catch(() => undefined);
   if (shared) {
     const at = Number(shared.headers.get(STORED_AT) ?? 0);
     const value = await shared.text();
@@ -271,7 +279,7 @@ export async function rememberedRevision(
       return value;
     }
   }
-  const value = await publicPageRevision(request, db);
+  const value = await read();
   recentRevisions.set(group, { value, at: now });
   await cache
     .put(
@@ -296,9 +304,11 @@ export async function cachedPublicPage(
   now = Date.now(),
   db?: D1Database,
   revisionTtlMs = 0,
+  measure: PageMeasure = unmeasured,
 ) {
+  const renderForeground = () => measure("render", render);
   if (!cache || !publicPageCacheEligible(request, Boolean(db))) {
-    const response = await render();
+    const response = await renderForeground();
     const url = new URL(request.url);
     if (anonymousPageRequest(request) || !revisionedPath(rscPage(url) ?? url.pathname))
       return response;
@@ -313,9 +323,9 @@ export async function cachedPublicPage(
   let revision: string | undefined;
   if (db) {
     try {
-      revision = await rememberedRevision(request, db, cache, revisionTtlMs, now);
+      revision = await rememberedRevision(request, db, cache, revisionTtlMs, now, measure);
     } catch {
-      return render();
+      return renderForeground();
     }
   }
   const key = publicPageKey(request, build, revision);
@@ -327,7 +337,7 @@ export async function cachedPublicPage(
     await cache.put(key, new Response(response.body, { status: response.status, headers }));
     return true;
   };
-  const hit = await cache.match(key).catch(() => undefined);
+  const hit = await measure("edge", () => cache.match(key)).catch(() => undefined);
   if (hit) {
     const age = now - Number(hit.headers.get(STORED_AT) ?? 0);
     if (Number.isFinite(age) && age >= 0 && age < KEEP_MS) {
@@ -340,7 +350,7 @@ export async function cachedPublicPage(
       return deliver(hit, age >= FRESH_MS ? "stale" : "hit");
     }
   }
-  const response = await render();
+  const response = await renderForeground();
   if (!storable(response, request)) return response;
   const copy = response.clone();
   waitUntil(store(copy).catch(() => false));
