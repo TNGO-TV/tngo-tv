@@ -142,11 +142,11 @@ export async function dispatchInvitationInvite(
       .run();
     try {
       await recordInvitationFunnel(db, env, "invite_sent", invite.id);
-    } catch {
-      return { sent: true, retryAfterMs: delay, trackingUnavailable: true };
+    } catch (cause) {
+      return { sent: true, retryAfterMs: delay, trackingUnavailable: true, cause };
     }
     return { sent: true, retryAfterMs: delay };
-  } catch {
+  } catch (cause) {
     const at = new Date().toISOString();
     await db.batch([
       ...(invite
@@ -164,7 +164,7 @@ export async function dispatchInvitationInvite(
         )
         .bind(at, row.id),
     ]);
-    return { failed: true, retryAfterMs: delay };
+    return { failed: true, retryAfterMs: delay, cause };
   }
 }
 export async function failInvitationDelivery(

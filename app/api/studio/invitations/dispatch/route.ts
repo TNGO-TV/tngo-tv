@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../../db";
 import { requireInvitationOwner as requireStudioOwner } from "../../../../../lib/server/invitations-auth";
@@ -20,7 +21,8 @@ export async function GET(request: Request) {
     );
   try {
     return Response.json({ configured: true, ...(await sesReadiness(bindings)) }, { headers });
-  } catch {
+  } catch (error) {
+    logError("invitation.readiness", error, { request, status: 503 });
     return Response.json(
       { configured: true, ready: false, reason: "SES account readiness could not be verified." },
       { status: 503, headers },
@@ -61,13 +63,17 @@ export async function POST(request: Request) {
         rate,
         quota,
       );
+      const { cause, ...summary } = result;
+      if (cause)
+        logError(result.sent ? "invitation.tracking" : "invitation.delivery", cause, { request });
       if (result.sent) sentCount++;
       if (!result.sent || i + 1 === limit)
-        return Response.json({ ...result, sentCount }, { headers });
+        return Response.json({ ...summary, sentCount }, { headers });
       await new Promise((resolve) => setTimeout(resolve, result.retryAfterMs));
     }
     return Response.json({ stopped: true, sentCount }, { headers });
-  } catch {
+  } catch (error) {
+    logError("invitation.dispatch", error, { request, status: 503 });
     return Response.json(
       { blocked: true, reason: "Invitation delivery unavailable." },
       { status: 503, headers },

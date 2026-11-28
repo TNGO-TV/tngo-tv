@@ -29,6 +29,7 @@ test("readiness distinguishes missing settings, a verified sender and unavailabl
     ...ses,
     sesReadiness: read,
     requireStudioOwner: owner,
+    logError: () => {},
   });
   const get = () => route.GET(new Request("https://tngo.tv/api/studio/invitations/dispatch"));
   assert.equal((await (await get()).json()).configured, false);
@@ -107,6 +108,7 @@ test("batch dispatch respects the owner's count, rate and stop signal", async ()
   const route = await load(dispatch, {
     env: {},
     requireStudioOwner: owner,
+    logError: () => {},
     getD1: () => ({}),
     sesReadiness: async () => ({ ready: true, max24HourSend: 1000, sentLast24Hours: 0 }),
     dispatchInvitationInvite: async (_db, _env, _origin, rate) => {
