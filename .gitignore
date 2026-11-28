@@ -57,3 +57,11 @@ mobile/dist/
 mobile/.expo/
 mobile/ios/
 mobile/android/
+
+# Generated verification output
+*.log
+*.gz
+*.tap
+*.pyc
+/tsconfig.tsbuildinfo
+/docs/testing/evidence/
