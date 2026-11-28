@@ -1,3 +1,4 @@
+import { logError } from "../lib/server/log";
 // TNGO owner recovery export. Dedicated expiring authority; all operations are read-only.
 export interface OwnerBackupEnv {
   DB: D1Database;
@@ -250,6 +251,8 @@ export async function ownerBackup(request: Request, env: OwnerBackupEnv): Promis
         return reply({ error: "Unknown backup action" }, 400);
     }
   } catch (error) {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("studio.backup.read", error, { request, status: 503 });
     return reply(
       {
         error: "Read-only backup failed",

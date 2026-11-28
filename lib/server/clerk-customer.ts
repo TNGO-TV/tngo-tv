@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { sha256Hex } from "./crypto";
 import { createClerkClient, type User } from "@clerk/backend";
 import type { CustomerUser } from "../auth/customer";
@@ -243,8 +244,14 @@ export async function handleCustomerAuthentication(
       statusText: response.statusText,
       headers,
     });
-  } catch {
-    // SDK messages can contain request details. Fail closed without logging them.
+  } catch (error) {
+    const providerStatus = Number((error as { status?: number } | null)?.status);
+    if (
+      !(providerStatus >= 400 && providerStatus < 500) &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.clerk.authenticate", error, { request, status: 503 });
     return Response.json(
       {
         error: "ACCOUNT_TEMPORARILY_UNAVAILABLE",

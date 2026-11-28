@@ -1,3 +1,4 @@
+import { logError } from "./log";
 export type ClerkEnvironment = {
   CLERK_PUBLISHABLE_KEY?: string;
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
@@ -18,7 +19,9 @@ export function clerkConfiguration(env: ClerkEnvironment) {
       const decoded = atob(publishableKey.replace(/^pk_(?:test|live)_/, ""));
       if (/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\$$/i.test(decoded))
         issuer = `https://${decoded.slice(0, -1)}`;
-    } catch {
+    } catch (error) {
+      if ((error as { name?: string } | null)?.name !== "AbortError")
+        logError("public.clerk.configure", error);
       /* Invalid publishable keys keep registration disabled. */
     }
   }

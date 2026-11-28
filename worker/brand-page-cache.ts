@@ -1,3 +1,4 @@
+import { logError } from "../lib/server/log";
 /** Direct callers can cache anonymous HTML. The Worker also supplies validated public navigation keys. */
 export function isCacheableBrandRequest(request: Request) {
   const url = new URL(request.url);
@@ -39,7 +40,9 @@ export async function withBrandPageCache(
   let revision: string;
   try {
     revision = await brandPublicationRevision(db);
-  } catch {
+  } catch (error) {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.brand-page.revision", error, { request });
     return render();
   }
 
@@ -49,7 +52,11 @@ export async function withBrandPageCache(
   key.searchParams.set("__build", build);
   const contentType = publicKey?.headers.get("accept") ?? "text/html";
   const cacheRequest = new Request(key, { headers: { accept: contentType } });
-  const stored = await cache.match(cacheRequest).catch(() => undefined);
+  const stored = await cache.match(cacheRequest).catch((error) => {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.brand-page.read", error, { request });
+    return undefined;
+  });
   const response = stored ?? (await render());
   if (
     response.status !== 200 ||
@@ -63,7 +70,10 @@ export async function withBrandPageCache(
     const headers = new Headers(copy.headers);
     headers.set("cache-control", "public, max-age=3600");
     waitUntil(
-      cache.put(cacheRequest, new Response(copy.body, { status: 200, headers })).catch(() => {}),
+      cache.put(cacheRequest, new Response(copy.body, { status: 200, headers })).catch((error) => {
+        if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+          logError("public.brand-page.write", error, { request });
+      }),
     );
   }
   const headers = new Headers(response.headers);

@@ -1,10 +1,11 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { apiError } from "../../../../lib/server/request";
 import { invitationRateLimit } from "../../../../lib/server/invitations";
 import { exportAccountData } from "../../../../lib/server/account-export";
 import { accountJsonZip } from "../../../../lib/domain/account-zip";
-export async function GET() {
+export async function GET(request?: Request) {
   const user = getCustomerContext()?.user;
   if (!user) return apiError("SIGN_IN_REQUIRED", "Sign in.", 401);
   try {
@@ -18,7 +19,9 @@ export async function GET() {
         "x-content-type-options": "nosniff",
       },
     });
-  } catch {
+  } catch (error) {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.account.export", error, { request, status: 503 });
     return apiError("EXPORT_UNAVAILABLE", "Your download is unavailable. Please try again.", 503);
   }
 }
