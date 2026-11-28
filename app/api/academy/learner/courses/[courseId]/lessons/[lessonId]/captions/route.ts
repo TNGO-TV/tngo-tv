@@ -81,7 +81,7 @@ export async function GET(
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("academy.learner-courses-lessons.captions-get", error, {
         request,

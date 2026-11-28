@@ -66,7 +66,10 @@ export async function GET(request: Request, context: RouteContext) {
       },
     });
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.artwork.get", error, { request, status: 503 });
     return apiError(
       "ARTWORK_ARCHIVE_UNAVAILABLE",
@@ -273,7 +276,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       if (
         failureResponse.status >= 500 &&
         !request.signal.aborted &&
-        !(reason instanceof Error && reason.name === "AbortError")
+        !(
+          reason instanceof Error &&
+          (reason.name === "AbortError" || reason.name === "SyntaxError")
+        )
       )
         logError("studio.artwork.patch", reason, { request, status: failureResponse.status });
       return failureResponse;
@@ -282,7 +288,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.artwork.patch", reason, { request, status: failureResponse.status });
     return failureResponse;

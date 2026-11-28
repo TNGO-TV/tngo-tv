@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("studio.commerce.request", error, { request, status: response.status });
     return response;
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("studio.commerce.request", error, { request, status: response.status });
     return response;

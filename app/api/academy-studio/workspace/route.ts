@@ -46,7 +46,7 @@ async function handle(request: Request, write: boolean) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("academy.workspace.handle", error, { request, status: failureResponse.status });
     return failureResponse;

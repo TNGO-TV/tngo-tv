@@ -29,7 +29,10 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     assertStreamProviderConfigured();
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.media-processing.reconcile", error, { request, status: 503 });
     return apiError(
       "STREAM_PROVIDER_NOT_CONFIGURED",
@@ -123,7 +126,10 @@ export async function POST(request: Request, context: RouteContext) {
         409,
       );
     }
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.media-processing.reconcile", error, failureContext);
     return apiError(
       "STREAM_PROVIDER_RECONCILE_FAILED",

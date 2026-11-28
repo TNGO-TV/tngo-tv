@@ -135,7 +135,7 @@ export async function saveAcademyH5pDraft(
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("academy.h5p.save", error, { request, status: response.status });
     return response;
@@ -216,7 +216,7 @@ export async function readAcademyH5pDraft(
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("academy.h5p.save", error, { request, status: response.status });
     return response;

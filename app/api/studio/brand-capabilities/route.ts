@@ -39,7 +39,7 @@ export async function GET(request: Request) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("studio.brand-capabilities.get", error, { request, status: failureResponse.status });
     return failureResponse;

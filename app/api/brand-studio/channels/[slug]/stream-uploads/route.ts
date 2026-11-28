@@ -223,7 +223,10 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     assertStreamProviderConfigured();
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.stream-uploads.post", error, { ...logContext, status: 503 });
     return apiError(
       "STREAM_PROVIDER_NOT_CONFIGURED",
@@ -630,7 +633,10 @@ export async function POST(request: Request, context: RouteContext) {
         if (
           failureResponse.status >= 500 &&
           !request.signal.aborted &&
-          !(reason instanceof Error && reason.name === "AbortError")
+          !(
+            reason instanceof Error &&
+            (reason.name === "AbortError" || reason.name === "SyntaxError")
+          )
         )
           logError("studio.stream-uploads.post", reason, {
             ...logContext,
@@ -642,7 +648,13 @@ export async function POST(request: Request, context: RouteContext) {
         reason instanceof Error && /^STREAM_[A-Z0-9_]{3,80}$/.test(reason.message)
           ? reason.message
           : "STREAM_DIRECT_REQUEST_FAILED";
-      if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+      if (
+        !request.signal.aborted &&
+        !(
+          reason instanceof Error &&
+          (reason.name === "AbortError" || reason.name === "SyntaxError")
+        )
+      )
         logError("studio.stream-uploads.post", reason, { ...logContext, status: 503 });
       return apiError(
         code,
@@ -996,7 +1008,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.stream-uploads.post", reason, {
         ...logContext,

@@ -290,7 +290,10 @@ export async function POST(request: Request, context: RouteContext) {
       );
       state = persisted.jobStatus;
     } catch (error) {
-      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      if (
+        !request.signal.aborted &&
+        !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      )
         logError("studio.stream.reconcile", error, logContext);
 
       // The signed webhook remains authoritative if immediate provider reconciliation is unavailable.
@@ -316,7 +319,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.stream-uploads.complete-post", reason, {
         ...logContext,

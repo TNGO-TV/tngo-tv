@@ -110,7 +110,7 @@ async function handle(request: Request, context: Context) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("academy.h5p.player", error, { request, status: response.status });
     const { path } = await context.params;

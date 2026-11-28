@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("studio.community-verification.request", error, {
         request,
@@ -84,7 +84,7 @@ export async function PATCH(request: Request) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("studio.community-verification.request", error, {
         request,

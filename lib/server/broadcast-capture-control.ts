@@ -193,7 +193,7 @@ export async function completeBroadcastCaptureStart(
       eventVersion: event.version + 1,
     });
   } catch (error) {
-    if (!(error instanceof Error && error.name === "AbortError"))
+    if (!(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError")))
       logError("studio.capture.compensate", error);
 
     // A failed bookkeeping write must never skip provider compensation.
@@ -205,7 +205,10 @@ export async function completeBroadcastCaptureStart(
         .bind(new Date().toISOString(), session.id)
         .run();
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError"))
+      if (!(
+        error instanceof Error &&
+        (error.name === "AbortError" || error.name === "SyntaxError")
+      ))
         logError("studio.capture.update-attempt", error);
 
       /* Pending remains a non-replayable durable attempt. */
@@ -215,7 +218,10 @@ export async function completeBroadcastCaptureStart(
       await stopAndVerifyBroadcast(session.provider_input_id, uids);
       stopped = true;
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError"))
+      if (!(
+        error instanceof Error &&
+        (error.name === "AbortError" || error.name === "SyntaxError")
+      ))
         logError("studio.capture.stop", error);
 
       /* Preserve uncertainty for explicit owner reconciliation. */
@@ -239,7 +245,10 @@ export async function completeBroadcastCaptureStart(
         )
         .run();
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError"))
+      if (!(
+        error instanceof Error &&
+        (error.name === "AbortError" || error.name === "SyntaxError")
+      ))
         logError("studio.capture.reconcile", error);
 
       /* Do not overwrite a newer event or report completion on DB loss. */
@@ -263,7 +272,10 @@ export async function completeBroadcastCaptureStart(
         )
         .run();
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError"))
+      if (!(
+        error instanceof Error &&
+        (error.name === "AbortError" || error.name === "SyntaxError")
+      ))
         logError("studio.capture.update-reservation", error);
 
       /* A write outage leaves reservations visible for operator recovery. */

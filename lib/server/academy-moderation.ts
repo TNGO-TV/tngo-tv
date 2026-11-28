@@ -99,7 +99,7 @@ export async function runAcademyScreening(uploadId: string) {
       },
     ];
   } catch (cause) {
-    if (!(cause instanceof Error && cause.name === "AbortError"))
+    if (!(cause instanceof Error && (cause.name === "AbortError" || cause.name === "SyntaxError")))
       logError("academy.moderation.screen", cause);
 
     status = row.attempts >= 3 ? "failed" : "retry_wait";

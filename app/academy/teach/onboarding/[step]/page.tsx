@@ -13,7 +13,7 @@ export default async function TeachOnboardingPage({ params }: Props) {
   const step = onboardingStep((await params).step);
   if (!step) notFound();
   const user = await getCustomerUser().catch((error) => {
-    if (!(error instanceof Error && error.name === "AbortError"))
+    if (!(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError")))
       logError("academy.onboarding.identity", error);
     return null;
   });

@@ -142,7 +142,7 @@ export async function uploadAcademyH5pImage(
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("academy.h5p.upload", error, { request, status: response.status });
     return response;

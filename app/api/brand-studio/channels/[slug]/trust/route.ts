@@ -56,7 +56,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("studio.trust.patch", error, { request, status: failureResponse.status });
     return failureResponse;

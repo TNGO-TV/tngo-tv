@@ -540,7 +540,10 @@ export async function POST(request: Request, context: RouteContext) {
       )
       .bind(new Date().toISOString(), uploadId, completionClaim)
       .run();
-    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError")) {
+    if (
+      !request.signal.aborted &&
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+    ) {
       const context = { request, status: 500, jobId: uploadId };
       logError("studio.uploads.complete", reason, context);
     }

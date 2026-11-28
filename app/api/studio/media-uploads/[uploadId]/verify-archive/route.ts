@@ -532,7 +532,10 @@ export async function POST(request: Request, context: RouteContext) {
       reason instanceof Error && /^[A-Z0-9_]{3,80}$/.test(reason.message)
         ? reason.message
         : "ARCHIVE_VERIFICATION_FAILED";
-    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+    )
       logError("studio.media-uploads.verify-archive-post", reason, { request, status: 503 });
     return apiError(code, "Archive validation was interrupted. Retrying is safe.", 503);
   }

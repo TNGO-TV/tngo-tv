@@ -28,7 +28,7 @@ export function channelSecretEncryptionConfigured() {
   try {
     return readMasterKey().byteLength === 32;
   } catch (error) {
-    if (!(error instanceof Error && error.name === "AbortError"))
+    if (!(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError")))
       logError("studio.encryption.configure", error);
 
     return false;

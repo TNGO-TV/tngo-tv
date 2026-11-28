@@ -159,7 +159,7 @@ export async function GET(request: Request) {
     if (
       failure.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.drive-migration.get", reason, { request, status: failure.status });
     return apiError(failure.code, failure.message, failure.status);
@@ -202,7 +202,7 @@ export async function POST(request: Request) {
     if (
       failure.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.drive-migration.post", reason, { request, status: failure.status });
     return apiError(failure.code, failure.message, failure.status);
@@ -308,7 +308,10 @@ async function startMigration(request: Request, actor: string) {
     } catch (lookupError) {
       if (
         !request.signal.aborted &&
-        !(lookupError instanceof Error && lookupError.name === "AbortError")
+        !(
+          lookupError instanceof Error &&
+          (lookupError.name === "AbortError" || lookupError.name === "SyntaxError")
+        )
       )
         logError("studio.drive.lookup-ledger", lookupError, { request });
       throw reason;
@@ -660,7 +663,7 @@ async function advanceMigration(request: Request, actor: string) {
     if (
       failure.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.drive.checkpoint", reason, { request, status: failure.status });
     const needsReauthorization = driveReauthorizationCodes.has(failure.code);

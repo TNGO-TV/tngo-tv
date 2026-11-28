@@ -214,7 +214,7 @@ export async function GET(request: Request) {
     if (
       !(reason instanceof YoutubeIntegrationError && reason.status < 500) &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.youtube.authorize", reason, { request });
     const errorCode =

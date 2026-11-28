@@ -57,7 +57,10 @@ export function createBroadcastCaptureStorage(bucket: R2Bucket) {
         },
       });
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError"))
+      if (!(
+        error instanceof Error &&
+        (error.name === "AbortError" || error.name === "SyntaxError")
+      ))
         logError("studio.capture.retain", error);
 
       /* The exact read below resolves a lost put response without overwriting. */

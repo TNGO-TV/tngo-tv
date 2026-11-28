@@ -146,7 +146,7 @@ export async function POST(request: Request) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("academy.opportunities.post", reason, { request, status: failureResponse.status });
     return failureResponse;

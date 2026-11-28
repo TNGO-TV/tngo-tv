@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   try {
     if (await getPublishedAcademyCourse(slug)) return publishedMetadata({ params });
   } catch (error) {
-    if (!(error instanceof Error && error.name === "AbortError"))
+    if (!(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError")))
       logError("academy.upcoming.metadata", error);
 
     /* fall back to the planned title */
@@ -33,7 +33,7 @@ export default async function UpcomingCoursePage({
   try {
     published = Boolean(await getPublishedAcademyCourse(slug));
   } catch (error) {
-    if (!(error instanceof Error && error.name === "AbortError"))
+    if (!(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError")))
       logError("academy.upcoming.render", error);
 
     /* show the planned outline */

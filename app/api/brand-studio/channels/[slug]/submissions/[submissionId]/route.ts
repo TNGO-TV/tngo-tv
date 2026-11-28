@@ -27,7 +27,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.submissions.patch", reason, { request, status: failureResponse.status });
     return failureResponse;

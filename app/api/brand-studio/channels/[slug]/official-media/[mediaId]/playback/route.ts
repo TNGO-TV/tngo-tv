@@ -49,7 +49,10 @@ export async function POST(request: Request, context: RouteContext) {
         },
       );
     } catch (error) {
-      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      if (
+        !request.signal.aborted &&
+        !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      )
         logError("studio.official-media.playback-post", error, { request, status: 503 });
       return apiError(
         "PRIVATE_MEDIA_PLAYBACK_UNAVAILABLE",
@@ -154,7 +157,10 @@ export async function POST(request: Request, context: RouteContext) {
       },
     );
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.official-media.playback-post", error, { request, status: 503 });
     return apiError(
       "PRIVATE_MEDIA_PLAYBACK_UNAVAILABLE",

@@ -41,6 +41,7 @@ test("Social records unexpected failures but skips validation and cancellations"
   for (const [error, status] of [
     [new SocialError(400), 400],
     [new DOMException("Cancelled", "AbortError"), 503],
+    [new SyntaxError("Invalid JSON containing a private message"), 503],
   ]) {
     const response = await socialReply(
       async () => {

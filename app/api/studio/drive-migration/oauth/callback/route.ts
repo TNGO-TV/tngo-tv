@@ -143,7 +143,7 @@ export async function GET(request: Request) {
     if (
       !(reason instanceof GoogleDriveTransferError && reason.status < 500) &&
       !request.signal.aborted &&
-      !(reason instanceof Error && reason.name === "AbortError")
+      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
     )
       logError("studio.drive.authorize", reason, { request });
     const codeValue =

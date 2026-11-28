@@ -65,7 +65,10 @@ export async function POST(request: Request) {
         user.accountUserId,
       );
     } catch (error) {
-      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      if (
+        !request.signal.aborted &&
+        !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      )
         logError("public.feedback.funnel", error, { request });
 
       /* Feedback remains saved. */
@@ -77,7 +80,10 @@ export async function POST(request: Request) {
         url: new URL("/account", request.url).href,
       });
     } catch (error) {
-      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      if (
+        !request.signal.aborted &&
+        !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      )
         logError("public.feedback.notify", error, { request });
 
       /* Saved feedback does not depend on mail delivery. */
@@ -91,7 +97,7 @@ export async function POST(request: Request) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && error.name === "AbortError")
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
     )
       logError("public.feedback.submit", error, { request, status: failureResponse.status });
     return failureResponse;

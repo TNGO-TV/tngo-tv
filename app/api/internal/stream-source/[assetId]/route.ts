@@ -20,7 +20,10 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
   try {
     authorized = await verifyStreamSourceSignature(assetId, expiresAt, signature);
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.stream-source.serve", error, { request, status: 503 });
     return apiError("STREAM_SOURCE_UNAVAILABLE", "The Stream source is not configured.", 503);
   }
@@ -93,7 +96,10 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
         409,
       );
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.stream-source.serve", error, { request, status: 503 });
     return apiError("STREAM_SOURCE_UNAVAILABLE", "The retained source could not be checked.", 503);
   }

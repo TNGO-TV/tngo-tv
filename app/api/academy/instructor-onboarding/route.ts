@@ -33,7 +33,10 @@ export async function GET(request: Request) {
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("academy.instructor-onboarding.get", error, { request, status: 503 });
     return apiError("APPLICATION_UNAVAILABLE", "Try again.", 503);
   }
@@ -60,7 +63,10 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("academy.instructor-onboarding.post", error, { request, status: 503 });
     return apiError("APPLICATION_UNAVAILABLE", "Try again.", 503);
   }

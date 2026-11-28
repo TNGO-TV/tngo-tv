@@ -12,7 +12,10 @@ export async function GET(request: Request) {
       headers: { "cache-control": "private, no-store" },
     });
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.invitations.dispatch-get", error, { request, status: 503 });
     return Response.json({ ready: false, reason: "SES bindings unavailable" }, { status: 503 });
   }
@@ -26,7 +29,10 @@ export async function POST(request: Request) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+    if (
+      !request.signal.aborted &&
+      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+    )
       logError("studio.invitations.dispatch-post", error, { request, status: 503 });
     return Response.json({ blocked: true, reason: "SES bindings unavailable" }, { status: 503 });
   }
