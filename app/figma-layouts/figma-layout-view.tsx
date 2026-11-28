@@ -152,7 +152,8 @@ export type NodeBinding = {
    * the box, its ancestors and the frame grow, and the layers below move down. */
   grow?: boolean;
   /** Live content drawn over this node by the page (FigmaLayoutView `overlay`): the frame's
-   * children keep their geometry but are hidden, and no placeholder card is drawn. */
+   * children keep their geometry but are hidden, and no placeholder card is drawn. Set false
+   * when a transparent live control uses the frame’s original label. */
   covered?: boolean;
   /** A progress track: the frame's fill keeps its geometry but is hidden, and a fill of the
    * same paint is drawn at the record's value (0–100). */
@@ -625,7 +626,7 @@ const FrameView = React.memo(function FrameView({
                 concealed ||
                   (Boolean(binding.image) &&
                     (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) ||
-                  Boolean(binding.element) ||
+                  (Boolean(binding.element) && binding.covered !== false) ||
                   Boolean(binding.list) ||
                   Boolean(binding.covered) ||
                   Boolean(binding.meter) ||

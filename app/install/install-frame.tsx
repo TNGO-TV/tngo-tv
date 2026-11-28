@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
 import { bindFooter } from "../figma-layouts/footer";
+import "./install.css";
 import layouts from "../figma-layouts/data/install.json";
 
 type InstallEvent = Event & {
