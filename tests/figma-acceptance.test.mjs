@@ -175,3 +175,23 @@ test("an antialiased Figma-only tip must adjoin the corresponding browser glyph"
   assert.equal(letterEdgeMask(3, 1, input, rendered, empty, letters, probes)[1], 1);
   assert.equal(letterEdgeMask(3, 1, input, empty, empty, letters, probes)[1], 0);
 });
+
+test("ink just below a verified line box needs direct glyph coverage", async () => {
+  const { letterEdgeMask } = await import("../scripts/figma-acceptance.mjs");
+  const bg = [10, 10, 10, 255],
+    edge = [90, 90, 90, 255],
+    other = [95, 95, 95, 255];
+  const letters = [{ box: { x: 0, y: 0, width: 1, height: 1 }, color: "rgb(200, 200, 200)" }];
+  const mask = (below) =>
+    letterEdgeMask(
+      1,
+      3,
+      [...edge, ...edge, ...edge],
+      [...other, ...other, ...other],
+      [...bg, ...bg, ...bg],
+      letters,
+      { black: [...bg, ...bg, ...bg], white: [...other, ...below, ...other] },
+    );
+  assert.deepEqual([...mask(other)], [1, 1, 0]);
+  assert.deepEqual([...mask(bg)], [1, 0, 0]);
+});

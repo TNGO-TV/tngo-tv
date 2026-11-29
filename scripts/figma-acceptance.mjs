@@ -212,14 +212,24 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
   for (const { box, color } of letters) {
     const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color)?.slice(1).map(Number);
     if (!rgb) continue;
-    const left = Math.max(0, Math.floor(box.x)),
-      right = Math.min(width, Math.ceil(box.x + box.width));
-    const top = Math.max(0, Math.floor(box.y)),
-      bottom = Math.min(height, Math.ceil(box.y + box.height));
+    // Glyph antialiasing can paint one device pixel past a line box. Outside the
+    // box, require direct evidence that the text itself paints the candidate pixel.
+    const left = Math.max(0, Math.floor(box.x) - 1),
+      right = Math.min(width, Math.ceil(box.x + box.width) + 1);
+    const top = Math.max(0, Math.floor(box.y) - 1),
+      bottom = Math.min(height, Math.ceil(box.y + box.height) + 1);
     for (let y = top; y < bottom; y++)
       for (let x = left; x < right; x++) {
         const index = y * width + x,
           off = index * 4;
+        if (
+          (x < Math.floor(box.x) ||
+            x >= Math.ceil(box.x + box.width) ||
+            y < Math.floor(box.y) ||
+            y >= Math.ceil(box.y + box.height)) &&
+          (!probes || ![0, 1, 2].some((c) => probes.white[off + c] > probes.black[off + c]))
+        )
+          continue;
         if (expected[off + 3] !== 255 || actual[off + 3] !== 255 || noInk[off + 3] !== 255)
           continue;
         if (
