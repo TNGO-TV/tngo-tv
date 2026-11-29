@@ -112,12 +112,10 @@ export function compareText(id, expected, actual, bound) {
 export function compareRaster({
   expected,
   actual,
-  noInk,
   mediaBlack,
   mediaWhite,
   mediaInterior,
   letterEdges,
-  aa,
   diff,
 }) {
   let pixels = 0;
@@ -136,15 +134,6 @@ export function compareRaster({
     )
       continue;
     if (letterEdges?.[i / 4]) continue;
-    const glyph = [0, 1, 2].some((c) => actual[i + c] !== noInk[i + c]);
-    if (
-      glyph &&
-      aa[i] === 255 &&
-      aa[i + 1] === 255 &&
-      aa[i + 2] === 0 &&
-      expected[i + 3] === actual[i + 3]
-    )
-      continue;
     diff[i] = diff[i + 3] = 255;
     pixels++;
   }

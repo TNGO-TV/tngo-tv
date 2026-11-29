@@ -53,14 +53,12 @@ test("mixed style spans must start on the correct character", () => {
     ).length,
   );
 });
-test("unrelated antialiasing and one-channel changes fail; glyph edge ink may differ", () => {
+test("one-channel differences fail outside verified glyph edges", () => {
   const expected = [32, 32, 32, 255],
     actual = [33, 32, 32, 255],
-    aa = [255, 255, 0, 255],
     diff = [];
-  assert.equal(compareRaster({ expected, actual, noInk: actual, aa, diff }), 1);
-  assert.equal(compareRaster({ expected, actual, noInk: [255, 255, 255, 255], aa, diff }), 0);
-  assert.equal(compareRaster({ expected, actual, noInk: actual, aa: [0, 0, 0, 255], diff }), 1);
+  assert.equal(compareRaster({ expected, actual, diff }), 1);
+  assert.equal(compareRaster({ expected, actual, letterEdges: [1], diff }), 0);
 });
 test("bound media permits only interior pixels where its paint obscures the reference", () => {
   const mask = mediaInteriors(5, 5, [{ box: { x: 0, y: 0, width: 5, height: 5 }, stroke: 2 }]);

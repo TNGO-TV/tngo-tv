@@ -245,11 +245,7 @@ try {
     throw new Error(
       "FIGMA_TOKEN or --references <connected-export-directory> is required; no visual judgment was made",
     );
-  const [{ chromium }, { PNG }, { default: pixelmatch }] = await Promise.all([
-    import("playwright"),
-    import("pngjs"),
-    import("pixelmatch"),
-  ]);
+  const [{ chromium }, { PNG }] = await Promise.all([import("playwright"), import("pngjs")]);
   await startServer();
   let executablePath = process.env.TNGO_CHROMIUM_PATH;
   if (!executablePath) {
@@ -620,10 +616,8 @@ try {
             return result;
           }
           const diff = new PNG({ width, height });
-          const aa = new PNG({ width, height });
           const design = pad(expected).data,
             rendered = pad(built).data;
-          pixelmatch(design, rendered, aa.data, width, height, { threshold: 0, includeAA: false });
           const background = pad(noInk).data;
           const letters = nodes.flatMap((n) =>
             [...new Set(typography[n.id]?.map((r) => r.color))].map((color) => ({
@@ -635,8 +629,6 @@ try {
             letterEdges: letterEdgeMask(width, height, design, rendered, background, letters),
             expected: design,
             actual: rendered,
-            aa: aa.data,
-            noInk: background,
             mediaInterior: slots.length && mediaInteriors(width, height, slots),
             mediaBlack: black && pad(black).data,
             mediaWhite: white && pad(white).data,
