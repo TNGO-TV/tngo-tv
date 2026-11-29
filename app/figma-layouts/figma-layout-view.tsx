@@ -650,7 +650,7 @@ const FrameView = React.memo(function FrameView({
                   />
                 )}
                 <img
-                    data-figma-bound-media="true"
+                  data-figma-bound-media="true"
                   className="figmaBoundImage"
                   src={binding.image.src}
                   alt={binding.image.alt}
