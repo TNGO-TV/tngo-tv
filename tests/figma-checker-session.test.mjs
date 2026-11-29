@@ -27,6 +27,13 @@ test("local checker sessions reach private pages and hydrate the mapped Social p
       const response = await page.goto(target.href, { waitUntil: "domcontentloaded" });
       assert.equal(response.status(), 200, mapping.route);
       assert.equal(new URL(page.url()).pathname, target.pathname, mapping.route);
+      if (mapping.route === "/studio") {
+        const owners = await context.request.get(server.origin + "/api/studio/owners", {
+          headers: { origin: server.origin },
+        });
+        assert.equal(owners.status(), 200);
+        assert.ok((await owners.json()).owners.some((row) => row.configured));
+      }
       if (mapping.route === "/social") {
         assert.equal(
           (await (await context.request.get(server.origin + "/api/social/me")).json()).profile?.id,

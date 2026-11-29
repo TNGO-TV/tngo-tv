@@ -25,7 +25,28 @@ export function checkerAccountId(identity) {
 }
 
 export function checkerSessions(identities) {
-  const users = new Map(identities.map((identity) => [subject(identity), identity]));
+  const users = new Map(
+    identities.map((identity) => {
+      const id = subject(identity);
+      return [
+        id,
+        {
+          object: "user",
+          id,
+          first_name: identity.email.split("@")[0],
+          primary_email_address_id: "email",
+          email_addresses: [
+            {
+              id: "email",
+              linked_to: [],
+              email_address: identity.email,
+              verification: { status: "verified" },
+            },
+          ],
+        },
+      ];
+    }),
+  );
   const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const kid = randomBytes(12).toString("hex");
   return {
@@ -44,23 +65,20 @@ export function checkerSessions(identities) {
           return Response.json({
             keys: [{ ...publicKey.export({ format: "jwk" }), kid, alg: "RS256", use: "sig" }],
           });
+        if (url.pathname === "/v1/users" || url.pathname === "/v1/users/count") {
+          const data = url.searchParams
+            .getAll("user_id")
+            .map((id) => users.get(id))
+            .filter(Boolean);
+          return Response.json(
+            url.pathname.endsWith("/count")
+              ? { object: "total_count", total_count: data.length }
+              : data,
+          );
+        }
         const id = url.pathname.slice("/v1/users/".length);
         const identity = users.get(id);
-        if (identity && url.pathname === "/v1/users/" + id)
-          return Response.json({
-            object: "user",
-            id,
-            first_name: identity.email.split("@")[0],
-            primary_email_address_id: "email",
-            email_addresses: [
-              {
-                id: "email",
-                linked_to: [],
-                email_address: identity.email,
-                verification: { status: "verified" },
-              },
-            ],
-          });
+        if (identity && url.pathname === "/v1/users/" + id) return Response.json(identity);
       }
       return new Response(null, { status: 404 });
     },
