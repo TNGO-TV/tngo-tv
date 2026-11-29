@@ -66,6 +66,11 @@ export type LayoutNode = {
   segments?: Segment[];
   /** UTF-16 end offsets and relative baseline positions from Figma’s text export. */
   lines?: [number, number][];
+  /** Header symbol exported independently from its surrounding live control. */
+  artwork?: string;
+  /** Native shape, pixel-aligned offset and dimensions. Text remains a live child. */
+  decoration?: [string, number, number, number, number];
+  clipInkAtPixelEdge?: boolean;
   component?: string;
   vector?: [string, number, number, number, number];
 };
@@ -409,6 +414,22 @@ const FrameView = React.memo(function FrameView({
       css.background = undefined;
       css.boxShadow = undefined;
     }
+    if (node.decoration) {
+      css.background = undefined;
+      css.boxShadow = undefined;
+    }
+    if (node.clipInkAtPixelEdge) {
+      // A native endcap already contains the half-pixel coverage at the clip edge.
+      css.overflow = "visible";
+      css.clipPath = "inset(-0.5px 0)";
+    }
+    const headerMark = selected === "phone" ? "phone" : "desktop";
+    const headerAsset =
+      node.artwork === "header-search"
+        ? "/figma-assets/header-search.png"
+        : node.artwork
+          ? `/homepage/${headerMark}-wordmark-1x.png`
+          : `/homepage/${selected}-imgTngoWordmark.png`;
     const isText = style.type === "TEXT";
     const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
     const directText = labelNode?.text ?? undefined;
@@ -579,6 +600,21 @@ const FrameView = React.memo(function FrameView({
     } else {
       content = (
         <>
+          {node.decoration && (
+            <span
+              aria-hidden="true"
+              className="figmaExactVector"
+              style={{
+                left: 0,
+                top: 0,
+                width: node.decoration[3],
+                height: node.decoration[4],
+                transform: `translate(${node.decoration[1]}px, ${node.decoration[2]}px)`,
+                backgroundImage: `image-set(url("/figma-assets/${node.decoration[0]}.png") 1x, url("/figma-assets/${node.decoration[0]}.svg") 2x)`,
+                backgroundSize: "100% 100%",
+              }}
+            />
+          )}
           {style.surfaceAsset && (
             <span
               aria-hidden="true"
@@ -610,15 +646,23 @@ const FrameView = React.memo(function FrameView({
               }}
             />
           )}
-          {node.name === "TNGO wordmark" && (
+          {(node.artwork || node.name === "TNGO wordmark") && (
             <img
               className="figmaExactAsset"
-              src={`/homepage/${selected}-imgTngoWordmark.png`}
-              srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`}
+              src={headerAsset}
+              srcSet={
+                node.artwork === "header-search"
+                  ? `${headerAsset} 1x, /homepage/desktop-imgVector.svg 2x`
+                  : node.artwork
+                    ? [1, 2, 3]
+                        .map((scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`)
+                        .join(", ")
+                    : `${headerAsset} 1x`
+              }
               width={Math.ceil(node.box[2])}
               height={Math.ceil(node.box[3])}
               loading="lazy"
-              alt="TNGO"
+              alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
             />
           )}
           {binding.image && (
@@ -650,6 +694,7 @@ const FrameView = React.memo(function FrameView({
                 child,
                 insideLink || Boolean(href),
                 concealed ||
+                  Boolean(node.artwork) ||
                   (Boolean(binding.image) &&
                     (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) ||
                   (Boolean(binding.element) && binding.covered !== false) ||
