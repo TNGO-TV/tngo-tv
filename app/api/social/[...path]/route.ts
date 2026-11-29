@@ -42,7 +42,7 @@ import {
   updateMessageRead,
   reportSocialMessage,
 } from "../../../../lib/server/social-messages";
-import { PAYWALL_ENFORCED } from "../../../../lib/domain/access";
+import { PAYWALL_ENFORCED, routeAccess } from "../../../../lib/domain/access";
 import { getAccess } from "../../../../lib/server/access";
 import { logError } from "../../../../lib/server/log";
 import { requireSameOrigin } from "../../../../lib/server/request";
@@ -56,11 +56,7 @@ async function route(request: Request, context: Context): Promise<Response> {
   const [area, target, operation] = path,
     url = new URL(request.url),
     write = request.method !== "GET";
-  const memberWrite =
-    (!target && (area === "flares" || area === "comments")) ||
-    (area === "messages" && path.length === 2) ||
-    (area === "profiles" && target && operation === "follow");
-  if (write && memberWrite && PAYWALL_ENFORCED) {
+  if (PAYWALL_ENFORCED && routeAccess(url.pathname, request.method) === "member") {
     const originError = requireSameOrigin(request);
     if (originError) return originError;
     try {

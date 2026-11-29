@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { storyMp4Fixture } from "./support/social-mp4-fixture.mjs";
 import { studiosFixture } from "./helpers/studios-fixture.mjs";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 
@@ -13,12 +14,37 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
       "INSERT INTO social_images(id,profile_id,object_key,width,height,created_at) VALUES(?,?,?,1080,1350,CURRENT_TIMESTAMP)",
     )
     .run("attached_image", "figma_me", "local/image");
+  raw
+    .prepare(
+      "INSERT INTO social_stories(id,profile_id,object_key,status,playback_id,duration,created_at) VALUES(?,?,?,'draft',?,1,CURRENT_TIMESTAMP)",
+    )
+    .run("ready_story", "figma_me", "local/ready", "localPlayback");
   const account = raw
     .prepare("SELECT account_user_id FROM social_profiles WHERE id='figma_me'")
     .get().account_user_id;
   const signedIn = { accountUserId: account, email: "social@tngo.test", displayName: "Member" };
   let user = null;
-  const deps = { getD1: () => db, getCustomerContext: () => ({ user, db }) };
+  let uploads = 0;
+  const deps = {
+    getD1: () => db,
+    getCustomerContext: () => ({ user, db }),
+    env: {
+      MUX_TOKEN_ID: "fixture",
+      MUX_TOKEN_SECRET: "fixture",
+      TNGO_MEDIA_SOURCE_SIGNING_SECRET: "fixture-source-signing-secret-at-least-32",
+    },
+    muxSigningKey: () => ({}),
+    getMediaBucket: () => ({
+      async put() {
+        uploads++;
+      },
+    }),
+    fetch: async (url, options) => {
+      assert.equal(url, "https://api.mux.com/video/v1/assets");
+      assert.equal(options.method, "POST");
+      return Response.json({ data: { id: "fixtureAsset123" } });
+    },
+  };
   const routeFile = "app/api/social/[...path]/route.ts";
   const enabled = await loadD1Module(routeFile, { ...deps, PAYWALL_ENFORCED: true });
   const disabled = await loadD1Module(routeFile, { ...deps, PAYWALL_ENFORCED: false });
@@ -27,8 +53,11 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
     return route.POST(
       new Request(origin + "/api/social/" + path, {
         method: "POST",
-        headers: { origin: requestOrigin, "content-type": "application/json" },
-        body: JSON.stringify(body),
+        headers: {
+          origin: requestOrigin,
+          "content-type": body instanceof Uint8Array ? "video/mp4" : "application/json",
+        },
+        body: body instanceof Uint8Array ? body : JSON.stringify(body),
       }),
       { params: Promise.resolve({ path: path.split("/") }) },
     );
@@ -55,6 +84,8 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
     ],
     ["messages/figma_peer", { id: crypto.randomUUID(), body: "Message" }],
     ["profiles/figma_p2/follow", { on: true }],
+    ["stories", storyMp4Fixture()],
+    ["stories/ready_story/publish", { caption: "Published Story" }],
   ];
   async function checkDenied(code) {
     const before = raw.prepare("SELECT total_changes() AS n").get().n;
@@ -63,6 +94,7 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
       assert.equal(response.status, 403, path);
       assert.deepEqual(await response.json(), { error: code }, path);
     }
+    assert.equal(uploads, 0);
     assert.equal(raw.prepare("SELECT total_changes() AS n").get().n, before);
   }
   await checkDenied("MEMBERSHIP_REQUIRED");
@@ -91,6 +123,11 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
   );
   for (const [path, body] of actions) {
     const response = await post(enabled, path, body);
-    assert.equal(response.status, 200, path);
+    assert.equal(response.status, 200, path + ": " + (await response.text()));
   }
+  assert.equal(uploads, 1);
+  assert.equal(
+    raw.prepare("SELECT status FROM social_stories WHERE id='ready_story'").get().status,
+    "published",
+  );
 });
