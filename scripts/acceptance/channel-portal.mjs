@@ -225,7 +225,10 @@ const inlineFonts = (css) =>
     css,
   );
 const globalCss =
-  (await readFile(resolve(root, "app/globals.css"), "utf8")).replace('@import "tailwindcss";', "") +
+  (await readFile(resolve(root, "app/globals.css"), "utf8")).replace(
+    /@import "tailwindcss"[^;]*;/,
+    "",
+  ) +
   "\n" +
   (await readFile(resolve(root, "app/brand-typography.css"), "utf8"));
 const css = inlineFonts(
