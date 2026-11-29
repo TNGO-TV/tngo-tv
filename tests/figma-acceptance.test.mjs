@@ -85,3 +85,32 @@ test("bound media permits only interior pixels where its paint obscures the refe
   assert.equal(compareRaster({ ...input, mediaInterior: [0] }), 1);
   assert.equal(compareRaster({ ...input, mediaWhite: [10, 10, 10, 255] }), 1);
 });
+
+test("auto line height requires the font's normal leading", () => {
+  const reference = referenceRuns({
+    ...node,
+    style: { ...node.style, lineHeight: { unit: "AUTO" } },
+  });
+  assert.equal(reference[0].lineHeight, "normal");
+  assert.ok(compareText(node.id, reference, runs, false).length);
+});
+
+test("a control occluded by media still contributes all of its pixels", () => {
+  const mask = mediaInteriors(9, 9, [
+    {
+      box: { x: 0, y: 0, width: 9, height: 9 },
+      stroke: 1,
+      protectedBoxes: [{ x: 3.5, y: 3, width: 2, height: 2 }],
+    },
+  ]);
+  assert.equal(mask[4 * 9 + 4], 0);
+  assert.equal(mask[4 * 9 + 2], 1);
+});
+
+test("CMS replay preserves overflow outside the approved box", async () => {
+  const { replayInsideSlots } = await import("../scripts/figma-acceptance.mjs");
+  const original = { width: 4, height: 1, data: Buffer.alloc(16, 8) };
+  const replay = { ...original, data: Buffer.alloc(16, 16) };
+  const result = replayInsideSlots(original, replay, [{ x: 1, y: 0, width: 1, height: 1 }]);
+  assert.deepEqual([...result.data], [8, 8, 8, 8, 16, 16, 16, 16, 8, 8, 8, 8, 8, 8, 8, 8]);
+});

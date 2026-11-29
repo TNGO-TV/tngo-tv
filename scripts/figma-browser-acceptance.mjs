@@ -29,7 +29,7 @@ export function inspectText(elements, requirements) {
       const style = getComputedStyle(host);
       let family = style.fontFamily.split(",")[0].trim().replace(/["']/g, "");
       const metric = host.closest(".figmaExactText,.homeExactText");
-      if (metric && ["TNGO Exact Metrics", "TNGO Homepage Metrics"].includes(family)) {
+      if (["TNGO Exact Metrics", "TNGO Homepage Metrics"].includes(family)) {
         const sources = faces.get(family);
         if (sources?.size && [...sources].every((src) => faces.get("Plus Jakarta Sans")?.has(src)))
           family = "Plus Jakarta Sans";
@@ -44,7 +44,7 @@ export function inspectText(elements, requirements) {
         family,
         size: parseFloat(style.fontSize),
         weight: Number(style.fontWeight),
-        lineHeight: parseFloat(line),
+        lineHeight: line === "normal" ? line : parseFloat(line),
         color: style.color,
       });
       texts.push(text);

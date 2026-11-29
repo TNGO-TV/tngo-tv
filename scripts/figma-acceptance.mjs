@@ -10,12 +10,14 @@ export function referenceRuns(node) {
         ? (size * line.value) / 100
         : line?.unit === "PIXELS"
           ? line.value
-          : style.lineHeightPx;
+          : line?.unit === "AUTO"
+            ? "normal"
+            : style.lineHeightPx;
     if (
       !style.fontFamily ||
       !Number.isFinite(size) ||
       !Number.isFinite(style.fontWeight) ||
-      !Number.isFinite(lineHeight) ||
+      (lineHeight !== "normal" && !Number.isFinite(lineHeight)) ||
       fill?.length !== 1 ||
       fill[0].type !== "SOLID"
     )
@@ -61,7 +63,7 @@ export function referenceRuns(node) {
 export function compareText(id, expected, actual, bound) {
   const differences = [];
   const styles = (runs) =>
-    runs.flatMap(({ characters, ...style }, i, all) => {
+    runs.flatMap(({ characters: _characters, ...style }, i, all) => {
       const prev = all[i - 1];
       return !prev || Object.keys(style).some((k) => style[k] !== prev[k])
         ? [
@@ -119,7 +121,13 @@ export function compareRaster({
 }) {
   let pixels = 0;
   for (let i = 0; i < actual.length; i += 4) {
-    if ([0, 1, 2, 3].every((c) => expected[i + c] === actual[i + c])) continue;
+    if (
+      expected[i] === actual[i] &&
+      expected[i + 1] === actual[i + 1] &&
+      expected[i + 2] === actual[i + 2] &&
+      expected[i + 3] === actual[i + 3]
+    )
+      continue;
     if (
       mediaInterior?.[i / 4] &&
       mediaBlack &&
@@ -153,5 +161,36 @@ export function mediaInteriors(width, height, slots) {
     for (let y = top; y < bottom && right > left; y++)
       mask.fill(1, y * width + left, y * width + right);
   }
+  // A missing/occluded control inside a bound slot remains part of the approved frame.
+  for (const { protectedBoxes = [] } of slots)
+    for (const box of protectedBoxes) {
+      const left = Math.max(0, Math.floor(box.x)),
+        right = Math.min(width, Math.ceil(box.x + box.width));
+      const top = Math.max(0, Math.floor(box.y)),
+        bottom = Math.min(height, Math.ceil(box.y + box.height));
+      for (let y = top; y < bottom && right > left; y++)
+        mask.fill(0, y * width + left, y * width + right);
+    }
   return mask;
+}
+
+// Only pixels wholly inside the approved CMS text box may take the replayed copy.
+// Preserve real overflow, including paint over neighbouring content.
+export function replayInsideSlots(original, replay, boxes) {
+  const data = Buffer.from(original.data);
+  for (const box of boxes) {
+    const left = Math.max(0, Math.ceil(box.x)),
+      right = Math.min(original.width, replay.width, Math.floor(box.x + box.width));
+    const top = Math.max(0, Math.ceil(box.y)),
+      bottom = Math.min(original.height, replay.height, Math.floor(box.y + box.height));
+    for (let y = top; y < bottom && right > left; y++) {
+      replay.data.copy(
+        data,
+        4 * (y * original.width + left),
+        4 * (y * replay.width + left),
+        4 * (y * replay.width + right),
+      );
+    }
+  }
+  return { ...original, data };
 }

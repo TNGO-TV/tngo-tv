@@ -8,7 +8,13 @@ import { flattenNodes, compareGeometry, validatePage, frameViewport } from "./fi
 import { loadExportedReference } from "./figma-reference.mjs";
 
 import { inspectText } from "./figma-browser-acceptance.mjs";
-import { referenceRuns, compareText, compareRaster, mediaInteriors } from "./figma-acceptance.mjs";
+import {
+  referenceRuns,
+  compareText,
+  compareRaster,
+  mediaInteriors,
+  replayInsideSlots,
+} from "./figma-acceptance.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
@@ -357,16 +363,24 @@ try {
             (/^(Media|Media slot|Placeholder)( ·|$)/.test(node.name) ||
               node.children?.some((child) => ["Size label", "Slot type"].includes(child.name)))
           ) {
-            mediaSlots.set(
-              node.id,
-              Math.max(
+            const protectedIds = [];
+            function protect(child) {
+              if (child.visible === false || ["Size label", "Slot type"].includes(child.name))
+                return;
+              if (child.absoluteBoundingBox) protectedIds.push(child.id);
+              else for (const item of child.children ?? []) protect(item);
+            }
+            for (const child of node.children ?? []) protect(child);
+            mediaSlots.set(node.id, {
+              protectedIds,
+              stroke: Math.max(
                 node.strokeWeight ?? 0,
                 node.strokeTopWeight ?? 0,
                 node.strokeBottomWeight ?? 0,
                 node.strokeLeftWeight ?? 0,
                 node.strokeRightWeight ?? 0,
               ),
-            );
+            });
           }
           if (node.type === "TEXT" || node.style?.fontFamily)
             typography[node.id] = referenceRuns(node);
@@ -546,7 +560,15 @@ try {
           for (const { id, runs, bound } of observed)
             differences.push(...compareText(id, typography[id], runs, bound));
           const expected = PNG.sync.read(expectedBuffer);
-          const built = PNG.sync.read(await capture());
+          const boundIds = new Set(observed.filter((item) => item.bound).map((item) => item.id));
+          const original = PNG.sync.read(actualBuffer);
+          const built = boundIds.size
+            ? replayInsideSlots(
+                original,
+                PNG.sync.read(await capture()),
+                nodes.filter((n) => boundIds.has(n.id)).map((n) => n.expected),
+              )
+            : original;
           const noInk = PNG.sync.read(
             await capture(
               "[data-check-letter-ink], [data-check-letter-ink] * {-webkit-text-fill-color:transparent!important}",
@@ -559,7 +581,16 @@ try {
             );
           const slots = nodes
             .filter((n) => mediaIds.includes(n.id) && mediaSlots.has(n.id))
-            .map((n) => ({ box: n.expected, stroke: mediaSlots.get(n.id) }));
+            .map((n) => {
+              const { stroke, protectedIds } = mediaSlots.get(n.id);
+              return {
+                box: n.expected,
+                stroke,
+                protectedBoxes: nodes
+                  .filter((child) => protectedIds.includes(child.id))
+                  .map((child) => child.expected),
+              };
+            });
           const probeMedia = async (white) =>
             PNG.sync.read(
               await capture(
