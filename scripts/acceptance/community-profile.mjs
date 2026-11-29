@@ -55,7 +55,7 @@ const css = (
   )
 )
   .join("\n")
-  .replace('@import "tailwindcss";', "");
+  .replace(/@import "tailwindcss"[^;]*;/, "");
 const { chromium } = await import(process.env.TNGO_PLAYWRIGHT_MODULE || "playwright");
 const browser = await chromium.launch({
   headless: true,

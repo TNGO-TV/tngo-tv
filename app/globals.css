@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
 /* Homepage hero: approved Figma TNGO colour VariableID:59:3. */
 :root{--home-hero-surface:#2A2E2B}
 /* Builder A: exact TNGO colour variables for light Shop/Account and dark Studio. */
