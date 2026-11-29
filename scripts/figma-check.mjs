@@ -597,7 +597,7 @@ try {
           const probeMedia = async (white) =>
             PNG.sync.read(
               await capture(
-                `img[data-figma-bound-media="true"] {filter:brightness(0) ${white ? "invert(1)" : ""}!important}`,
+                `img[data-figma-bound-media="true"] {background-color:white!important;filter:brightness(0) ${white ? "invert(1)" : ""}!important}`,
               ),
             );
           const black = slots.length ? await probeMedia(false) : null;

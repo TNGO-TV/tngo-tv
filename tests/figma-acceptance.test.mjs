@@ -126,3 +126,14 @@ test("only a fractional blend with the verified glyph paint is an edge", async (
   assert.equal(letterEdgeMask(3, 1, changedColor, actual, background, letter)[1], 0);
   assert.equal(letterEdgeMask(3, 1, data(1, 140, 250), background, background, letter)[2], 0);
 });
+
+test("an independently bound logo inside a banner keeps its own outline", () => {
+  const logo = { x: 3, y: 3, width: 5, height: 5 },
+    banner = { x: 0, y: 0, width: 11, height: 11 };
+  const mask = mediaInteriors(11, 11, [
+    { box: banner, stroke: 1, protectedBoxes: [logo] },
+    { box: logo, stroke: 1 },
+  ]);
+  assert.equal(mask[5 * 11 + 3], 0);
+  assert.equal(mask[5 * 11 + 5], 1);
+});

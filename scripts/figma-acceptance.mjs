@@ -142,26 +142,27 @@ export function compareRaster({
 
 export function mediaInteriors(width, height, slots) {
   const mask = new Uint8Array(width * height);
-  for (const { box, stroke } of slots) {
-    // A fractional edge pixel contains both the slot and its surround. Keep it.
+  for (const { box, stroke, protectedBoxes = [] } of slots) {
     const inset = Math.max(1, stroke);
     const left = Math.max(0, Math.ceil(box.x + inset)),
       right = Math.min(width, Math.floor(box.x + box.width - inset));
     const top = Math.max(0, Math.ceil(box.y + inset)),
       bottom = Math.min(height, Math.floor(box.y + box.height - inset));
-    for (let y = top; y < bottom && right > left; y++)
-      mask.fill(1, y * width + left, y * width + right);
-  }
-  // A missing/occluded control inside a bound slot remains part of the approved frame.
-  for (const { protectedBoxes = [] } of slots)
-    for (const box of protectedBoxes) {
-      const left = Math.max(0, Math.floor(box.x)),
-        right = Math.min(width, Math.ceil(box.x + box.width));
-      const top = Math.max(0, Math.floor(box.y)),
-        bottom = Math.min(height, Math.ceil(box.y + box.height));
-      for (let y = top; y < bottom && right > left; y++)
-        mask.fill(0, y * width + left, y * width + right);
+    if (right <= left || bottom <= top) continue;
+    const stride = right - left,
+      interior = new Uint8Array(stride * (bottom - top)).fill(1);
+    for (const protectedBox of protectedBoxes) {
+      const x0 = Math.max(left, Math.floor(protectedBox.x)),
+        x1 = Math.min(right, Math.ceil(protectedBox.x + protectedBox.width));
+      const y0 = Math.max(top, Math.floor(protectedBox.y)),
+        y1 = Math.min(bottom, Math.ceil(protectedBox.y + protectedBox.height));
+      for (let y = y0; y < y1 && x1 > x0; y++)
+        interior.fill(0, (y - top) * stride + x0 - left, (y - top) * stride + x1 - left);
     }
+    for (let y = top; y < bottom; y++)
+      for (let x = left; x < right; x++)
+        mask[y * width + x] |= interior[(y - top) * stride + x - left];
+  }
   return mask;
 }
 

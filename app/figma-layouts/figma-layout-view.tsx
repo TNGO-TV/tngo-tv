@@ -597,7 +597,7 @@ const FrameView = React.memo(function FrameView({
           {binding.image && (
             <img
               className="figmaBoundImage"
-              data-figma-bound-media={isMedia ? "true" : undefined}
+              data-figma-bound-media="true"
               src={binding.image.src}
               alt={binding.image.alt}
               srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`}
