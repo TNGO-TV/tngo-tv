@@ -1,64 +1,112 @@
-[
-  {
-    "route": "/channel-studio",
-    "state": null,
-    "source": "ba38425e62d2c49eff65fb12e5e75823c5e24a18",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:5784",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Built server did not become ready"
-      },
-      {
-        "width": 1440,
-        "frame": "360:5867",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Built server did not become ready"
-      },
-      {
-        "width": 1920,
-        "frame": "360:5949",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Built server did not become ready"
-      }
-    ]
-  },
-  {
-    "route": "/channel-studio/settlements",
-    "state": null,
-    "source": "ba38425e62d2c49eff65fb12e5e75823c5e24a18",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "242:1629",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /channel-studio/settlements failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "242:1701",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /channel-studio/settlements failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "242:1757",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /channel-studio/settlements failed or redirected"
-      }
-    ]
-  }
-]
+{
+  "checker": "D18 6dc56405",
+  "fixture": "E15 09497dd2",
+  "results": [
+    {
+      "route": "/channel-studio",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:5784",
+          "status": "FAIL",
+          "differences": 83,
+          "pixels": 1070442,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:53:11.467Z",
+            "geometrySha256": "4e9f259eea8053316c32194b82c82b202a9a4af6e588f6cd2c3b4b3f4f331ced",
+            "pngSha256": "e66fe369ddbcfb434bccc1bd299db612f56d9a8cae3e85813efbe00b13fbb5b1"
+          },
+          "comparison": "channel-studio-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:5867",
+          "status": "FAIL",
+          "differences": 82,
+          "pixels": 1260151,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:53:28.885Z",
+            "geometrySha256": "9ddb963c25237f4d5542dfb130d745ec0073d92c7f535fc1ed075a8cc00d20f0",
+            "pngSha256": "f7d7f927b1eb729f9fd77f63b43db7913b4c994f1e7b6874c5d4935fce042600"
+          },
+          "comparison": "channel-studio-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:5949",
+          "status": "FAIL",
+          "differences": 82,
+          "pixels": 1355075,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:53:39.614Z",
+            "geometrySha256": "b0ca0367bb9d9d504fa2128688949594f4c0a76048a9a1ada892b11d6056acba",
+            "pngSha256": "ff6978f7fdea3b71204b3c51cf35b9e3623816f6e0b982138be8578a5344167a"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/channel-studio/settlements",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "242:1629",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 6958,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:53:36.487Z",
+            "geometrySha256": "208995d4973011150789adc3d677d61ce85b71373badec1030f297c2899abbca",
+            "pngSha256": "55e1270d3d4a2d3bed51389ed51a31031197e2c30538f39fedc270b18be93920"
+          },
+          "comparison": "channel-studio_settlements-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "242:1701",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 6643,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:54:09.784Z",
+            "geometrySha256": "b2390663b090e96f5c2c379447a62cc7759eac77092a70f407cfe4be1a0f5933",
+            "pngSha256": "6f18723ed8b18aef42360ae56b55868903195e91093ac805d402bab557722a9b"
+          },
+          "comparison": "channel-studio_settlements-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "242:1757",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 14484,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:54:13.728Z",
+            "geometrySha256": "9cfb8444cbd1bab290f8607d0fdb1447cef335cf09e0c41b11a91a558b29bc11",
+            "pngSha256": "a78428130410ff5dcd526ae87821dbfeaca0bab2338ff92502cec2f9cba5a79a"
+          }
+        }
+      ]
+    }
+  ]
+}
