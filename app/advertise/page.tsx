@@ -16,7 +16,7 @@ export default function AdvertisePage() {
   const bindings = bindDevices(frames, (tree, set) => {
     const intro = tree
       .descendants(tree.root)
-      .find((node) => node.text?.includes("Contact the TNGO team"));
+      .find((node) => node.text?.startsWith("Reach shooters with independent media."));
     set(intro, {
       href: "/enquire?intent=advertising",
       label: "Contact the TNGO team about advertising",

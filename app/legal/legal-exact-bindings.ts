@@ -13,7 +13,7 @@ export function legalIndexBindings(layouts: RouteLayouts, policies: PolicyLink[]
       const policy = policies[index];
       if (!policy) return;
       set(row, { href: `/legal/${policy.key}`, label: policy.title });
-      set(tree.textIn(row), { text: policy.title });
+      set(tree.textIn(row), { cmsText: true, text: policy.title });
     });
   });
 }

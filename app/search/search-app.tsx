@@ -21,6 +21,7 @@ const boxes = Object.fromEntries(
 /** Search (frames 228:225 family): the frame's box is the live search field; tabs and results
  * fill the frame's open space below it. */
 export function SearchApp() {
+  const [engaged, setEngaged] = useState(false);
   const [query, setQuery] = useState(""),
     [tab, setTab] = useState<SearchTab>("all"),
     [items, setItems] = useState<SearchResult[]>([]),
@@ -28,6 +29,7 @@ export function SearchApp() {
     [loading, setLoading] = useState(false),
     [retry, setRetry] = useState(0);
   useEffect(() => {
+    if (!engaged) return;
     const controller = new AbortController(),
       timer = setTimeout(async () => {
         if (!hasCustomerSession()) {
@@ -58,14 +60,16 @@ export function SearchApp() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, tab, retry]);
+  }, [engaged, query, tab, retry]);
   const bindings = bindDevices(frames, (tree, set, device) => {
     const box = boxes[device] ? tree.byId.get(boxes[device]!) : undefined;
     set(box, {
+      covered: false,
       element: (
         <input
           className="figmaSearchField"
           type="search"
+          onFocus={() => setEngaged(true)}
           maxLength={100}
           value={query}
           aria-label="Search TNGO"
@@ -147,7 +151,11 @@ export function SearchApp() {
     <FigmaLayoutView
       layouts={frames}
       bindings={bindings}
-      overlay={{ nodes: boxes, element: results, label: "Search results", place: "below" }}
+      overlay={
+        engaged
+          ? { nodes: boxes, element: results, label: "Search results", place: "below" }
+          : undefined
+      }
     />
   );
 }
