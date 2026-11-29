@@ -42,6 +42,10 @@ import {
   updateMessageRead,
   reportSocialMessage,
 } from "../../../../lib/server/social-messages";
+import { PAYWALL_ENFORCED } from "../../../../lib/domain/access";
+import { getAccess } from "../../../../lib/server/access";
+import { logError } from "../../../../lib/server/log";
+import { requireSameOrigin } from "../../../../lib/server/request";
 type Context = {
   params: Promise<{
     path: string[];
@@ -52,6 +56,28 @@ async function route(request: Request, context: Context): Promise<Response> {
   const [area, target, operation] = path,
     url = new URL(request.url),
     write = request.method !== "GET";
+  const memberWrite =
+    (!target && (area === "flares" || area === "comments")) ||
+    (area === "messages" && path.length === 2) ||
+    (area === "profiles" && target && operation === "follow");
+  if (write && memberWrite && PAYWALL_ENFORCED) {
+    const originError = requireSameOrigin(request);
+    if (originError) return originError;
+    try {
+      const { level } = await getAccess();
+      if (level !== "member")
+        return Response.json(
+          { error: level === "visitor" ? "MEMBERSHIP_REQUIRED" : "VERIFICATION_REQUIRED" },
+          { status: 403, headers: { "cache-control": "private, no-store" } },
+        );
+    } catch (error) {
+      logError("public.social.write-access", error, { request, status: 503 });
+      return Response.json(
+        { error: "SOCIAL_UNAVAILABLE" },
+        { status: 503, headers: { "cache-control": "no-store" } },
+      );
+    }
+  }
   if (
     [
       "stories",

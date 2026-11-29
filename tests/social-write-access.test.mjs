@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { studiosFixture } from "./helpers/studios-fixture.mjs";
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
+
+test("each Social publishing, messaging and follow endpoint enforces the signed-in access level", async (t) => {
+  const { db, raw } = await studiosFixture();
+  t.after(() => raw.close());
+  raw.exec(await readFile(new URL("../docs/figma/fixtures/social.sql", import.meta.url), "utf8"));
+  raw
+    .prepare(
+      "INSERT INTO social_images(id,profile_id,object_key,width,height,created_at) VALUES(?,?,?,1080,1350,CURRENT_TIMESTAMP)",
+    )
+    .run("attached_image", "figma_me", "local/image");
+  const account = raw
+    .prepare("SELECT account_user_id FROM social_profiles WHERE id='figma_me'")
+    .get().account_user_id;
+  const signedIn = { accountUserId: account, email: "social@tngo.test", displayName: "Member" };
+  let user = null;
+  const deps = { getD1: () => db, getCustomerContext: () => ({ user, db }) };
+  const routeFile = "app/api/social/[...path]/route.ts";
+  const enabled = await loadD1Module(routeFile, { ...deps, PAYWALL_ENFORCED: true });
+  const disabled = await loadD1Module(routeFile, { ...deps, PAYWALL_ENFORCED: false });
+  const origin = "https://tngo.tv";
+  function post(route, path, body, requestOrigin = origin) {
+    return route.POST(
+      new Request(origin + "/api/social/" + path, {
+        method: "POST",
+        headers: { origin: requestOrigin, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      { params: Promise.resolve({ path: path.split("/") }) },
+    );
+  }
+  const actions = [
+    [
+      "flares",
+      {
+        status: "published",
+        caption: "Published",
+        images: [{ id: "attached_image", alt: "" }],
+        tags: [],
+      },
+    ],
+    ["comments", { targetType: "flare", targetId: "figma_flare_1", body: "Comment" }],
+    [
+      "comments",
+      {
+        targetType: "flare",
+        targetId: "figma_flare_1",
+        parentId: "figma_comment_1",
+        body: "Reply",
+      },
+    ],
+    ["messages/figma_peer", { id: crypto.randomUUID(), body: "Message" }],
+    ["profiles/figma_p2/follow", { on: true }],
+  ];
+  async function checkDenied(code) {
+    const before = raw.prepare("SELECT total_changes() AS n").get().n;
+    for (const [path, body] of actions) {
+      const response = await post(enabled, path, body);
+      assert.equal(response.status, 403, path);
+      assert.deepEqual(await response.json(), { error: code }, path);
+    }
+    assert.equal(raw.prepare("SELECT total_changes() AS n").get().n, before);
+  }
+  await checkDenied("MEMBERSHIP_REQUIRED");
+  user = signedIn;
+  await checkDenied("MEMBERSHIP_REQUIRED");
+  assert.equal((await post(disabled, "comments", actions[1][1])).status, 200);
+  raw
+    .prepare(
+      "INSERT INTO memberships VALUES(?,'active','2099-01-01',0,'customer','subscription',0,1)",
+    )
+    .run(account);
+  await checkDenied("VERIFICATION_REQUIRED");
+  raw
+    .prepare(
+      "INSERT INTO community_member_profiles(account_user_id,display_name,created_at,updated_at) VALUES(?,'Member',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)",
+    )
+    .run(account);
+  raw
+    .prepare(
+      "INSERT INTO community_verifications(account_user_id,status,version,requested_at,reviewed_at,reviewer_account_id,method,evidence_reference,expires_at) VALUES(?,'approved',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,'reviewer','assisted_identity_review','fixture','2099-01-01')",
+    )
+    .run(account);
+  assert.equal(
+    (await post(enabled, "comments", actions[1][1], "https://other.invalid")).status,
+    403,
+  );
+  for (const [path, body] of actions) {
+    const response = await post(enabled, path, body);
+    assert.equal(response.status, 200, path);
+  }
+});
