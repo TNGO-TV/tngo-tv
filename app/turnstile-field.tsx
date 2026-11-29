@@ -34,6 +34,10 @@ function loadWidget() {
   return loading;
 }
 
+export function botCheckMessage(code: unknown) {
+  if (code === "BOT_CHECK_REQUIRED") return "Please complete the verification and try again.";
+}
+
 export function useTurnstile() {
   const widget = useRef<{ api: Widget; id: string } | null>(null);
   return {

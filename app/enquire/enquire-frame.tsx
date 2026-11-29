@@ -1,5 +1,5 @@
 "use client";
-import { useTurnstile, TurnstileField } from "../turnstile-field";
+import { botCheckMessage, useTurnstile, TurnstileField } from "../turnstile-field";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -124,9 +124,10 @@ function EnquiryForm({
         !/^TNGO-[A-Z0-9-]{8,32}$/.test(body.reference)
       ) {
         throw new Error(
-          response.status === 429
-            ? "Please wait before sending another enquiry."
-            : "Your enquiry could not be saved. Your entries are still here; please try again.",
+          botCheckMessage(body?.error) ??
+            (response.status === 429
+              ? "Please wait before sending another enquiry."
+              : "Your enquiry could not be saved. Your entries are still here; please try again."),
         );
       }
       setReference(body.reference);

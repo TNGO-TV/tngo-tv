@@ -1,5 +1,5 @@
 "use client";
-import { useTurnstile, TurnstileField } from "../turnstile-field";
+import { botCheckMessage, useTurnstile, TurnstileField } from "../turnstile-field";
 
 import { FormEvent, useId, useRef, useState } from "react";
 
@@ -56,9 +56,15 @@ export function BrandContactForm({
           }),
         },
       );
-      const payload = (await response.json()) as { reference?: string; message?: string };
+      const payload = (await response.json()) as {
+        reference?: string;
+        message?: string;
+        error?: string;
+      };
       if (!response.ok || !payload.reference) {
-        throw new Error(payload.message ?? "Your enquiry could not be saved.");
+        throw new Error(
+          botCheckMessage(payload.error) ?? payload.message ?? "Your enquiry could not be saved.",
+        );
       }
       setReference(payload.reference);
       form.reset();
