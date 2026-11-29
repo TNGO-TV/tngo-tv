@@ -86,6 +86,7 @@ function describe(error: unknown, depth = 0): Failure {
 function write(scope: string, context: LogContext, level: "error" | "event", error?: unknown) {
   try {
     const id = context.requestId ?? context.request?.headers.get("x-request-id");
+    const jobId = context.jobId;
     const failure = level === "error" ? describe(error) : undefined;
     const record = {
       level,
@@ -105,10 +106,7 @@ function write(scope: string, context: LogContext, level: "error" | "event", err
           .map((segment) => redact(segment, 256))
           .join("/")
           .slice(0, 256),
-      jobId:
-        typeof context.jobId === "string" && jobIdPattern.test(context.jobId)
-          ? context.jobId
-          : undefined,
+      jobId: typeof jobId === "string" && jobIdPattern.test(jobId) ? jobId : undefined,
       status:
         Number.isInteger(context.status) && context.status! >= 100 && context.status! <= 599
           ? context.status
