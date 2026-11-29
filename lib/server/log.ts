@@ -62,8 +62,22 @@ function describe(error: unknown, depth = 0): Failure {
     };
   }
   // A JSON parser may include the input in its message and repeat it across stack lines.
-  if (error instanceof SyntaxError || error.name === "SyntaxError")
-    return { type: "SyntaxError", stack: [] };
+  if (error instanceof SyntaxError || error.name === "SyntaxError") {
+    const failure: Failure = { type: "SyntaxError", stack: [] };
+    const message = error.message;
+    if (message === "Invalid JSON" || message === "Invalid Stripe response JSON")
+      failure.message = message;
+    // The Stripe adapter supplies a sanitized message and a validated provider reference.
+    const reference = error.cause;
+    if (
+      message === "Invalid Stripe response JSON" &&
+      depth < 2 &&
+      typeof reference === "string" &&
+      /^req_[A-Za-z0-9]{1,64}$/.test(reference)
+    )
+      failure.cause = describe(reference, depth + 1);
+    return failure;
+  }
   const name = error.name;
   const type = errorNames.has(name) ? name : "Error";
   const stack =

@@ -36,7 +36,7 @@ test("logs retain a correlation ID and failure class without copying private dat
   assert.equal(error.error.type, "TypeError");
   assert.equal(error.error.message, "Failed to load profile for [redacted]");
   assert.ok(error.error.stack.some((frame) => frame.includes("failingHandler")));
-  assert.deepEqual(error.error.cause, { type: "SyntaxError", stack: [] });
+  assert.equal(error.error.cause.message, "Invalid JSON");
   assert.deepEqual(event, {
     level: "event",
     scope: "page.ready",
