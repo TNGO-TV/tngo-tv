@@ -1,3 +1,4 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -157,7 +158,7 @@ async function fixture({ invalid = null } = {}) {
     ...interests,
     getD1: () => db,
   });
-  const socialRoute = await load("app/api/social/[...path]/route.ts", {
+  const socialRoute = await loadD1Module("app/api/social/[...path]/route.ts", {
     ...social,
     ...http,
     ...domain,
