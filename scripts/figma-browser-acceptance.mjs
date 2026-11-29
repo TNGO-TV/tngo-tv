@@ -13,19 +13,34 @@ export function inspectText(elements, requirements) {
         faces.get(name).add(new URL(match[1], sheet.href ?? document.baseURI).href);
     }
   }
+  const controlLabels = new Map(
+    Array.from(document.querySelectorAll("[data-figma-control-label]"), (overlay) => [
+      overlay.dataset.figmaControlLabel,
+      overlay,
+    ]),
+  );
   const results = [];
   for (const element of elements) {
     const id = element.dataset.figmaNode;
     const req = requirements[id];
     if (!req) continue;
     const bound = element.dataset.figmaBoundContent === "cms-text";
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    // A bound button paints in place of its hidden design label. Measure the
+    // visible control, even when its label or font is different from the template.
+    const control = controlLabels.get(id);
+    const source = control ?? element;
+    const walker = document.createTreeWalker(source, NodeFilter.SHOW_TEXT);
     const runs = [],
       texts = [];
     while (walker.nextNode()) {
       const text = walker.currentNode;
       const host = text.parentElement;
-      if (host.closest("[data-figma-node]") !== element || !text.data) continue;
+      if (!text.data || (!control && host.closest("[data-figma-node]") !== element)) continue;
+      if (
+        control &&
+        (!host.getClientRects().length || getComputedStyle(host).visibility !== "visible")
+      )
+        continue;
       const style = getComputedStyle(host);
       let family = style.fontFamily.split(",")[0].trim().replace(/["']/g, "");
       const metric = host.closest(".figmaExactText,.homeExactText");
@@ -53,7 +68,7 @@ export function inspectText(elements, requirements) {
     // element, its computed properties, clip, surrounding controls and box.
     if (bound && texts.length === 1 && req.length === 1) texts[0].data = req[0].characters;
     results.push({ id, runs, bound });
-    element.setAttribute("data-check-letter-ink", "");
+    source.setAttribute("data-check-letter-ink", "");
   }
   return results;
 }

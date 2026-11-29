@@ -285,6 +285,12 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
               0,
             );
           const center = contrast(off);
+          // A thin horizontal stroke may form a plateau in Figma's antialiasing:
+          // Chromium fully covers this row, while Figma partially covers it. Require
+          // both a directly adjacent unpainted browser pixel and another inked pixel.
+          const solidBrowserInk = [0, 1, 2].every((c) => actual[off + c] === rgb[c]);
+          let adjacentPlateauInk = false,
+            adjacentClear = false;
           let nearerInk = false,
             nearerBackground = false;
           for (let yy = Math.max(top, y - 1); yy < Math.min(bottom, y + 2); yy++)
@@ -294,9 +300,29 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
               nearerInk ||=
                 neighbor > center &&
                 [0, 1, 2].some((c) => probes.white[i + c] > probes.black[i + c]);
+              if (Math.abs(x - xx) + Math.abs(y - yy) === 1) {
+                adjacentPlateauInk ||=
+                  neighbor === center &&
+                  [0, 1, 2].some((c) => probes.white[i + c] > probes.black[i + c]);
+                adjacentClear ||=
+                  neighbor < center &&
+                  [0, 1, 2].every(
+                    (c) =>
+                      probes.white[i + c] === probes.black[i + c] &&
+                      actual[i + c] === noInk[off + c],
+                  );
+              }
               nearerBackground ||= neighbor < center;
             }
-          if (nearerInk && nearerBackground) {
+          if (
+            (nearerInk && nearerBackground) ||
+            (solidBrowserInk &&
+              adjacentPlateauInk &&
+              adjacentClear &&
+              [0, 1, 2].some(
+                (c) => expected[off + c] !== rgb[c] && expected[off + c] !== noInk[off + c],
+              ))
+          ) {
             mask[index] = 1;
             continue;
           }

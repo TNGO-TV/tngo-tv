@@ -401,8 +401,8 @@ const FrameView = React.memo(function FrameView({
       css.boxShadow = undefined;
     }
     const isText = style.type === "TEXT";
-    const directText =
-      (children.get(node.id) ?? []).find((child) => child.text !== null)?.text ?? undefined;
+    const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
+    const directText = labelNode?.text ?? undefined;
     const automatic =
       node.name === "TNGO wordmark"
         ? "/"
@@ -674,6 +674,7 @@ const FrameView = React.memo(function FrameView({
           {binding.element ? (
             <div
               className="figmaBoundElement"
+              data-figma-control-label={!copy && node.name === "Button" ? labelNode?.id : undefined}
               data-grow-content={binding.grow ? "true" : undefined}
             >
               {binding.element}

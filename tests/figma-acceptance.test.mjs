@@ -195,3 +195,57 @@ test("ink just below a verified line box needs direct glyph coverage", async () 
   assert.deepEqual([...mask(other)], [1, 1, 0]);
   assert.deepEqual([...mask(bg)], [1, 0, 0]);
 });
+
+test("a live button supplies its own visible copy and typography to the checker", async () => {
+  const { chromium } = await import("playwright");
+  const { launchBrowser } = await import("./support/browser.mjs");
+  const { inspectText } = await import("../scripts/figma-browser-acceptance.mjs");
+  const browser = await launchBrowser(chromium);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<div data-figma-node="button">
+      <span data-figma-node="label" style="visibility:hidden">Join</span>
+      <div data-figma-control-label="label"><button style="font:400 12px/14px Arial;color:red">Retry</button></div>
+      </div>`);
+    const [label] = await page
+      .locator("[data-figma-node]")
+      .evaluateAll(inspectText, { label: runs });
+    assert.equal(label.runs[0].characters, "Retry");
+    assert.equal(label.runs[0].color, "rgb(255, 0, 0)");
+    assert.deepEqual(
+      compareText("label", runs, label.runs, false).map((d) => d.reason),
+      ["text differs", "text style differs"],
+    );
+    assert.equal(
+      await page.locator("[data-figma-control-label][data-check-letter-ink]").count(),
+      1,
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
+test("uniform antialiasing along a thin letter stroke still needs an adjacent clear pixel", async () => {
+  const { letterEdgeMask } = await import("../scripts/figma-acceptance.mjs");
+  const bg = [20, 23, 22, 255],
+    edge = [215, 218, 212, 255],
+    ink = [244, 245, 239, 255];
+  const repeat = (p, n) => Array.from({ length: n }, () => p).flat();
+  const original = [...repeat(ink, 3), ...repeat(bg, 3)],
+    expected = [...repeat(edge, 3), ...repeat(bg, 3)];
+  const letters = [{ box: { x: 0, y: 0, width: 3, height: 2 }, color: "rgb(244, 245, 239)" }];
+  const mask = (actual, black, white) =>
+    letterEdgeMask(3, 2, expected, actual, repeat(bg, 6), letters, { black, white });
+  assert.equal(
+    mask(
+      original,
+      [...repeat([0, 0, 0, 255], 3), ...repeat(bg, 3)],
+      [...repeat([255, 255, 255, 255], 3), ...repeat(bg, 3)],
+    )[1],
+    1,
+  );
+  assert.equal(
+    mask(repeat(ink, 6), repeat([0, 0, 0, 255], 6), repeat([255, 255, 255, 255], 6))[1],
+    0,
+  );
+});
