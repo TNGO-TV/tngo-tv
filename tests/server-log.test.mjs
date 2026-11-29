@@ -123,3 +123,55 @@ test("bounds each serialized record in UTF-8 bytes including nested multibyte fr
   assert.ok(Buffer.byteLength(line) + 1 <= 8192);
   assert.ok(JSON.parse(line).error.cause.cause.message);
 });
+
+test("both log levels retain only server-issued upload and processing ID formats", (t) => {
+  let line;
+  for (const method of ["error", "info"])
+    t.mock.method(console, method, (value) => {
+      line = value;
+    });
+  const uuid = crypto.randomUUID();
+  const digest = "a7".repeat(32);
+  for (const jobId of [
+    `academy_upload_${uuid}`,
+    `mux_upload_${uuid}`,
+    `upload_${uuid}`,
+    `processing_asset_${uuid}`,
+    `processing_asset_${uuid}_adaptive_package`,
+    `processing_asset_${digest}_adaptive_package`,
+  ]) {
+    logEvent("media.ready", { jobId });
+    assert.equal(JSON.parse(line).jobId, jobId);
+    logError("media.inspect", new Error(), { jobId });
+    assert.equal(JSON.parse(line).jobId, jobId);
+  }
+  for (const jobId of [
+    "member@example.org",
+    "upload_private",
+    `processing_asset_${uuid}_private`,
+    `upload_${uuid}\n`,
+    digest,
+    123,
+  ]) {
+    logError("media.inspect", new Error(), { jobId });
+    assert.ok(!Object.hasOwn(JSON.parse(line), "jobId"));
+  }
+});
+
+test("malformed JSON logs the failure class without parser excerpts, directly or as a cause", async (t) => {
+  let line;
+  t.mock.method(console, "error", (value) => {
+    line = value;
+  });
+  await assert.rejects(new Response("private input").json(), (error) => {
+    assert.ok(error instanceof SyntaxError);
+    error.stack += "\n    at private input";
+    for (const failure of [error, new Error("Provider failed", { cause: error })]) {
+      logError("media.inspect", failure);
+      const entry = JSON.parse(line).error;
+      assert.deepEqual(entry.cause ?? entry, { type: "SyntaxError", stack: [] });
+      assert.ok(!line.includes("private input"));
+    }
+    return true;
+  });
+});
