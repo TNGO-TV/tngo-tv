@@ -8,6 +8,7 @@ import "./figma-layout.css";
  * id, position and size; pages bind real records, links and controls onto named nodes. */
 export type Paint = {
   type: string;
+  imageHash?: string;
   color?: { r: number; g: number; b: number };
   opacity?: number;
   gradientStops?: Array<{
@@ -652,7 +653,7 @@ const FrameView = React.memo(function FrameView({
               }}
             />
           )}
-          {(node.artwork || node.name === "TNGO wordmark") && (
+          {(node.artwork || node.name === "TNGO wordmark") && !binding.image && (
             <img
               className="figmaExactAsset"
               src={headerAsset}
