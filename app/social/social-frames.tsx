@@ -437,6 +437,7 @@ const storyTile = (
       image: story.poster ? { src: story.poster, alt: "", fit: "cover" } : undefined,
       title: story.name,
       meta: story.caption || ago(story.created_at),
+      recordMeta: true,
       report: () => report("story", story.id),
     }),
   );
@@ -453,6 +454,7 @@ const flareTile = (
       image: flareImage(flare),
       title: flare.name,
       meta: flare.caption || ago(flare.created_at),
+      recordMeta: true,
       report: () => report("flare", flare.id),
     }),
   );
@@ -1054,6 +1056,7 @@ export function ProfileFrame({ me, id }: { me: SocialProfile; id: string }) {
                           href: "/social/profiles/" + person.id,
                           title: person.name,
                           meta: person.type,
+                          recordMeta: true,
                         }),
                       ),
                   ),
@@ -1806,6 +1809,7 @@ export function MessagesFrame({ me, peerId }: { me: SocialProfile; peerId?: stri
               put(
                 k.texts(template).find((node) => k.tree.base(node).startsWith("Message")),
                 {
+                  cmsText: Boolean(message.body || message.flare?.name),
                   text:
                     (message.body || "") +
                     (message.sharedFlare

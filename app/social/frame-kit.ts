@@ -114,12 +114,15 @@ export function bindIdentity(
     label = k.texts(identity).find((node) => k.tree.base(node) === "Label");
   put(title, {
     text: who.name,
-    cmsText: Boolean(who.id),
+    cmsText: Boolean(who.id || who.type),
     ...(who.id ? { href: `/social/profiles/${who.id}` } : {}),
   });
-  put(label, { text: who.label ?? kind(who.type ?? "") });
+  put(label, {
+    text: who.label ?? kind(who.type ?? ""),
+    cmsText: who.label === undefined && Boolean(who.type),
+  });
   const time = k.texts(identity).find((node) => /^\d+ h$/.test(node.name));
-  if (time) put(time, { text: who.time ?? "" });
+  if (time) put(time, { text: who.time ?? "", cmsText: Boolean(who.time) });
 }
 function tree(k: Kit, scope: LayoutNode, name: string) {
   return k.tree.base(scope) === name ? scope : k.first(scope, name);
@@ -135,6 +138,7 @@ export function bindTile(
     image?: { src: string; alt: string; fit?: "cover" | "contain" };
     title: string;
     meta: string;
+    recordMeta?: boolean;
     report?: () => void;
     label?: string;
   },
@@ -160,11 +164,11 @@ export function bindTile(
   const texts = k.tree.children(inner).filter((node) => node.text !== null);
   put(
     texts.find((node) => k.tree.base(node) === "Title"),
-    { text: tile.title },
+    { text: tile.title, cmsText: true },
   );
   put(
     texts.find((node) => k.tree.base(node) === "Meta"),
-    { text: tile.meta },
+    { text: tile.meta, cmsText: tile.recordMeta },
   );
   const report =
     k.named(scope, "Report / Flare")[0] ??
@@ -206,6 +210,7 @@ export function bindFlareCard(
       href: detail ? `/social/comments/${flare.id}` : `/social/flares/${flare.id}`,
       image: flareImage(flare),
       title: flare.name,
+      recordMeta: true,
       meta: `${flare.images.length} ${flare.images.length === 1 ? "picture" : "pictures"}`,
       report: () => actions.report("flare", flare.id),
     });

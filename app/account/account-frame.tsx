@@ -81,7 +81,7 @@ function SessionAccountFrame() {
   const view: View = {
     loaded: isLoaded,
     signedIn: Boolean(isLoaded && isSignedIn),
-    name: user?.fullName ?? user?.username ?? undefined,
+    name: user?.fullName ?? user?.firstName ?? user?.username ?? undefined,
     email: user?.primaryEmailAddress?.emailAddress,
     error,
     signOut: () =>
