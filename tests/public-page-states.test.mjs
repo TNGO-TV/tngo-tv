@@ -153,31 +153,33 @@ const academyLayout = await load("lib/domain/academy-layout.ts");
 const homeDesktopFrame = JSON.parse(
   await readFile(new URL("../app/homepage/frames/desktop.json", import.meta.url), "utf8"),
 );
-const { HomepageView: HomepageFrameView } = await load("app/homepage-view.tsx", {
-  ...hooks,
-  useViewport: () => ({ device: "desktop", width: 1440 }),
-  Link: NextLink,
-  ...homeMedia,
-  ...homeEditorial,
-  ...placecard,
-  ...academyLayout,
-  RowHeading,
-  EditorialTvNavigation: () => null,
-  HomeBottomNav: () => null,
-  EditorialHeader: () => null,
-  EditorialFooter: () => React.createElement("footer", null, "© TNGO"),
-  CalendarSection,
-  FilmPlayer: ({ endpoint }) =>
-    React.createElement("button", { "data-playback-endpoint": endpoint }, "Play"),
-  emptyHomeNewsFeed: homeNews.emptyHomeNewsFeed,
-  MediaRow,
-  HomeNewsSection,
-  useHomeCatalog,
-  HomepagePartnerSlot: () => null,
-  SiteHeader: () => null,
-  TngoAgeGate: () => null,
-  useTngoAgeGate: () => ({ accepted: true, accept() {} }),
-});
+const loadHomeView = (viewport) =>
+  load("app/homepage-view.tsx", {
+    ...hooks,
+    useViewport: () => viewport,
+    Link: NextLink,
+    ...homeMedia,
+    ...homeEditorial,
+    ...placecard,
+    ...academyLayout,
+    RowHeading,
+    EditorialTvNavigation: () => null,
+    HomeBottomNav: () => null,
+    EditorialHeader: () => null,
+    EditorialFooter: () => React.createElement("footer", null, "© TNGO"),
+    CalendarSection,
+    FilmPlayer: ({ endpoint }) =>
+      React.createElement("button", { "data-playback-endpoint": endpoint }, "Play"),
+    emptyHomeNewsFeed: homeNews.emptyHomeNewsFeed,
+    MediaRow,
+    HomeNewsSection,
+    useHomeCatalog,
+    HomepagePartnerSlot: () => null,
+    SiteHeader: () => null,
+    TngoAgeGate: () => null,
+    useTngoAgeGate: () => ({ accepted: true, accept() {} }),
+  });
+const { HomepageView: HomepageFrameView } = await loadHomeView({ device: "desktop", width: 1440 });
 const HomepageView = (props) =>
   React.createElement(HomepageFrameView, { frames: { desktop: homeDesktopFrame }, ...props });
 const homeServer = {
@@ -396,15 +398,33 @@ test("Homepage empty database keeps every section with Figma placecard counts an
   assert.doesNotMatch(html, /isEmpty|homeWheel|TNGO Test/i);
   assert.match(
     html,
-    /<h2 class="edTextPlaceholder" data-placeholder="text">Headline<\/h2>/,
-    "empty text blocks show their Figma placeholder words",
-  );
-  assert.match(
-    html,
     /data-placeholder-kind="film" aria-label="Film 16:9 · 1920×1080"/,
     "media placeholders carry their Figma label",
   );
 });
+for (const [device, width, expected] of [
+  ["phone", 390, "Headline"],
+  ["desktop", 1440, "The range, the workshop, the field. On screen."],
+  ["tv", 1920, "The range, the workshop, the field. On screen."],
+]) {
+  test(`the empty homepage introduction uses the approved ${width}px headline`, async () => {
+    const frame = JSON.parse(
+      await readFile(new URL(`../app/homepage/frames/${device}.json`, import.meta.url), "utf8"),
+    );
+    const { HomepageView } = await loadHomeView({ device, width });
+    const html = renderToStaticMarkup(
+      React.createElement(HomepageView, {
+        content: domain.defaultHomepage,
+        frames: { [device]: frame },
+      }),
+    );
+    const section = html.match(/id="about"[\s\S]*?id="channels"/)?.[0];
+    const intro = section?.match(/<h2 class="edTextPlaceholder"([^>]*)>([^<]*)<\/h2>/);
+    assert.ok(intro, "the introduction contains its headline");
+    assert.equal(intro[2], expected);
+    assert.equal(intro[1].includes('data-placeholder="text"'), device === "phone");
+  });
+}
 test("Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections", () => {
   const item = {
     slot: "channel-brands",
