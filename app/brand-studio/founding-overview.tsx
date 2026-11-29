@@ -123,7 +123,7 @@ function ChannelOverview({ channel, channels }: { channel: Channel; channels: Ch
       if (!item) return;
       const title = { text: item.title, cmsText: true };
       set(tree.textNamed(tile, "Title"), title);
-      set(tree.textNamed(tile, "Meta"), { text: statusLabels[item.status] });
+      set(tree.textNamed(tile, "Meta"), { text: statusLabels[item.status], cmsText: true });
     });
     const table = tree.section("Data table")!;
     const [header, row] = tree.children(table);
@@ -141,7 +141,7 @@ function ChannelOverview({ channel, channels }: { channel: Channel; channels: Ch
             key: item.id,
             template: row.id,
             bindings: {
-              [label.id]: { text: item.title + " · " + statusLabels[item.status] },
+              [label.id]: { text: item.title + " · " + statusLabels[item.status], cmsText: true },
               [row.id]: { label: item.title + " · " + statusLabels[item.status] },
             },
           })),
