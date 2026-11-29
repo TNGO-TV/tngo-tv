@@ -256,6 +256,41 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
           mask[index] = 1;
           continue;
         }
+        // Native antialiasing can shade a pixel just outside Chromium's glyph.
+        // Require the expected edge to cross a real contrast gradient between
+        // the reference paint and background, next to measured browser ink.
+        if (
+          probes &&
+          ([0, 1, 2].every((c) => actual[off + c] === noInk[off + c]) ||
+            [0, 1, 2].every((c) => actual[off + c] === rgb[c])) &&
+          [0, 1, 2].every(
+            (c) =>
+              expected[off + c] >= Math.min(rgb[c], noInk[off + c]) &&
+              expected[off + c] <= Math.max(rgb[c], noInk[off + c]),
+          )
+        ) {
+          const contrast = (pos) =>
+            [0, 1, 2].reduce(
+              (sum, c) => sum + (expected[pos + c] - noInk[off + c]) * (rgb[c] - noInk[off + c]),
+              0,
+            );
+          const center = contrast(off);
+          let nearerInk = false,
+            nearerBackground = false;
+          for (let yy = Math.max(top, y - 1); yy < Math.min(bottom, y + 2); yy++)
+            for (let xx = Math.max(left, x - 1); xx < Math.min(right, x + 2); xx++) {
+              const neighbor = contrast((yy * width + xx) * 4);
+              const i = (yy * width + xx) * 4;
+              nearerInk ||=
+                neighbor > center &&
+                [0, 1, 2].some((c) => probes.white[i + c] > probes.black[i + c]);
+              nearerBackground ||= neighbor < center;
+            }
+          if (nearerInk && nearerBackground) {
+            mask[index] = 1;
+            continue;
+          }
+        }
         const a = coverage(expected, off, noInk, rgb),
           b = coverage(actual, off, noInk, rgb);
         if (a && b && ((a[0] > 0 && a[1] < 1) || (b[0] > 0 && b[1] < 1))) mask[index] = 1;

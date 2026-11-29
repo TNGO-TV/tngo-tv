@@ -161,3 +161,17 @@ test("native letter-edge sampling permits channel-specific coverage only where t
   assert.equal(letterEdgeMask(1, 1, [81, 90, 120, 255], actual, background, letters, probes)[0], 0);
   assert.equal(letterEdgeMask(1, 1, design, background, background, letters, probes)[0], 0);
 });
+
+test("an antialiased Figma-only tip must adjoin the corresponding browser glyph", async () => {
+  const { letterEdgeMask } = await import("../scripts/figma-acceptance.mjs");
+  const bg = [11, 13, 12, 255],
+    fg = [244, 245, 239, 255],
+    tip = [25, 28, 26, 255];
+  const input = [...bg, ...tip, ...fg],
+    rendered = [...bg, ...bg, ...fg],
+    empty = [...bg, ...bg, ...bg];
+  const letters = [{ box: { x: 0, y: 0, width: 3, height: 1 }, color: "rgb(244, 245, 239)" }];
+  const probes = { black: [...bg, ...bg, 0, 0, 0, 255], white: [...bg, ...bg, 255, 255, 255, 255] };
+  assert.equal(letterEdgeMask(3, 1, input, rendered, empty, letters, probes)[1], 1);
+  assert.equal(letterEdgeMask(3, 1, input, empty, empty, letters, probes)[1], 0);
+});
