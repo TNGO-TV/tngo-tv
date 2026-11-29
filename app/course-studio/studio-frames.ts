@@ -51,6 +51,8 @@ export function studioSlot(
   return tree.children(region).find((node) => tree.base(node) === "Row")?.id ?? region.id;
 }
 
+const courseText = (text: string) => ({ text, cmsText: true });
+
 const kindOf = (text: string) =>
   /PDF/.test(text)
     ? "document"
@@ -126,7 +128,7 @@ export function studioEditorBindings(
       });
       set(
         texts(tree, top).find((node) => node.text?.startsWith("·")),
-        { text: `·  ${view.courseTitle}` },
+        courseText(`·  ${view.courseTitle}`),
       );
       const status = tree.find(top, "Draft").find((node) => node.text === null);
       if (status) set(texts(tree, status)[0], { text: view.published ? "Published" : "Draft" });
@@ -214,7 +216,7 @@ export function studioEditorBindings(
               pressed: lesson.selected,
               label: lesson.title,
             },
-            ...(name ? { [name.id]: { text: lesson.title } } : {}),
+            ...(name ? { [name.id]: courseText(lesson.title) } : {}),
             ...(length ? { [length.id]: { text: lesson.length } } : {}),
           },
         });
@@ -229,7 +231,7 @@ export function studioEditorBindings(
           items.push({
             key: `section-${group.id}`,
             template: section.id,
-            bindings: label ? { [label.id]: { text: group.title, heading: "h3" } } : {},
+            bindings: label ? { [label.id]: { ...courseText(group.title), heading: "h3" } } : {},
           });
         }
         for (const lesson of view.lessons.filter((item) => item.sectionId === group.id))

@@ -1,281 +1,483 @@
-[
-  {
-    "route": "/course-studio",
-    "state": null,
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:6032",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:6132",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:6217",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/course-studio",
-    "state": "studio.slides",
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:6032",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:6132",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:6217",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/course-studio",
-    "state": "studio.quiz",
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:6032",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:6132",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:6217",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/course-studio",
-    "state": "studio.interactiveVideo",
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:6032",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:6132",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:6217",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/course-studio",
-    "state": "studio.imageUpload",
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:6032",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:6132",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:6217",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/course-studio",
-    "state": "studio.saveConflict",
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:6032",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:6132",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:6217",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/course-studio",
-    "state": "studio.ownershipRevoked",
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:6032",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:6132",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:6217",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/course-studio",
-    "state": "studio.sessionClosed",
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:6032",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:6132",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:6217",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/course-studio/bookings",
-    "state": null,
-    "source": "3ed45f312996a2505b402ba065463d55c114736f",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "229:2110",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio/bookings failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "229:2195",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio/bookings failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "229:2264",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /course-studio/bookings failed or redirected"
-      }
-    ]
-  }
-]
+{
+  "checker": "D18 6dc56405",
+  "fixture": "E15 09497dd2",
+  "results": [
+    {
+      "route": "/course-studio",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:6032",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 34529,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:54:27.709Z",
+            "geometrySha256": "767f6d19c809d1ff3f07f6756545e0c70df367f35e95a27aa76a0c3205e345fb",
+            "pngSha256": "ce9e8271ebf83befedb61f38576f4647ff7bcf04784f3974bd192ef2ccdb9e0e"
+          },
+          "comparison": "course-studio-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:6132",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 40486,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:54:44.315Z",
+            "geometrySha256": "ff64ad84574efccc95daa1623b2d2380a173b7fd8f6b2e69a6a217572c121b94",
+            "pngSha256": "1860038b84badc6d3cd138f05f31c256b2f7810371e6f4d31bb343bc947cbf88"
+          },
+          "comparison": "course-studio-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:6217",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 48333,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:55:06.251Z",
+            "geometrySha256": "ab559df3c7748caea34edae2bdc8bcf71849048ddbb07aa346951c6bc20879a7",
+            "pngSha256": "0161b1748062e2f41eaf6983f0e7675dc72f336f0205e5f1f73bc488e9379eb7"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/course-studio",
+      "state": "studio.slides",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "275:1928",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 119750,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:55:20.921Z",
+            "geometrySha256": "b46ead82dc60a70fccf1be22ca20df3f1a902d525673cdc1952850bb5d56e59a",
+            "pngSha256": "c13395da2259abe10e535556eeb3b328c045f70eb29823d0caa8d250fb16c143"
+          },
+          "comparison": "course-studio___studio-slides-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "275:2674",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 689066,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:55:14.158Z",
+            "geometrySha256": "d19970e4cf40b34fe4bef824c1c1778e34a15dc8b857a53a576ed07192c8de56",
+            "pngSha256": "acb9f081500a5849c55b436b471e112254791f8404284c4eb3a9e479d7162ace"
+          },
+          "comparison": "course-studio___studio-slides-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "275:3381",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1457592,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:55:48.246Z",
+            "geometrySha256": "18a6dc6a516af96623b3caba1dd911798543b5221c083cad462fbb5f62648856",
+            "pngSha256": "c352d7eb9d3ffd0c79fdbdaf3e214c6abb8d7078f3498415cfc77a234902a4a2"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/course-studio",
+      "state": "studio.quiz",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "275:2301",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 312406,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:56:13.767Z",
+            "geometrySha256": "f8084544e3383d2f03449288016b7b7f329240ba76249c053d2eae3196264b02",
+            "pngSha256": "286b0ec06540ee1957e3a8ce4c3c255f41d3da0b32ba911266b4bfbf83d8c4fb"
+          },
+          "comparison": "course-studio___studio-quiz-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "275:3028",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 622285,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:55:58.433Z",
+            "geometrySha256": "81e152bc262b6078de8ae84888aee01ab38e3ccc4e3a1a280fec6259cc2f31ad",
+            "pngSha256": "ccc9eeebd869191cd5fca890cb98eff2367c10dc77c9c28b666c3d7fa319d03c"
+          },
+          "comparison": "course-studio___studio-quiz-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "275:3737",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 858607,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:56:11.543Z",
+            "geometrySha256": "7647f175cfcc6e3d42c3a3fb31e74573567fe49762785f2c3a1130ae466d9dbc",
+            "pngSha256": "50cfa22f57af1d74a9d44e2dd509b4f2238a76d1706f9f809f0b0c9c525463c6"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/course-studio",
+      "state": "studio.interactiveVideo",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "270:1742",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1247717,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:56:58.204Z",
+            "geometrySha256": "95af666ccc735c752dafd80a217c28f8825a88685f1812105a98ead8987bcefa",
+            "pngSha256": "75fbe4b1380552977f0efb2f5518da9d4c4399251565cf6a955752a303faa5ea"
+          },
+          "comparison": "course-studio___studio-interactiveVideo-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "138:4347",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1737869,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:57:09.443Z",
+            "geometrySha256": "b3161f798c089d1d51c2d82007b526f0fc724e378f75a7d09df1bf1107c67299",
+            "pngSha256": "a2a6edb6eac059b7531c63d3ba8010cb5f76cdd9c20905536caaba16f6cab51c"
+          },
+          "comparison": "course-studio___studio-interactiveVideo-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "270:2060",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 2559298,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:57:12.050Z",
+            "geometrySha256": "a4dea52ca694a96b391f29a438d73394562365734ec7efc5a3544858f320255d",
+            "pngSha256": "01172afc04d177754fa6ba3d2d5b1f3429c97f60292e91554d2140ff00d88072"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/course-studio",
+      "state": "studio.imageUpload",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "391:7344",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 124512,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:57:48.238Z",
+            "geometrySha256": "974b29666453121655b11301b5d76605ec3b3dacd8d47f391d164ad9821ac336",
+            "pngSha256": "8a12ee1f48e4c9876c8346dcbdb31983a15b58df33761338c3f4adcdd878d5b2"
+          },
+          "comparison": "course-studio___studio-imageUpload-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "391:7553",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 693788,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:57:58.651Z",
+            "geometrySha256": "2577be80f309d4370656186b530fd9676a35c565220ec0d1952eabe356395743",
+            "pngSha256": "86c35dfab6be5dcd5d711e2b7f77741d871f63a84c3587516307b7ce9e1195d2"
+          },
+          "comparison": "course-studio___studio-imageUpload-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "391:7747",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 1465602,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:57:47.062Z",
+            "geometrySha256": "a551fe0db0a6af17ebb884493ba9c755095a011d0b411ec076b0415ea7cab67d",
+            "pngSha256": "1edc7940978934d57d6b9438c1584ec1e8ebc64c9e3afaca64e83cf7022c6d2f"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/course-studio",
+      "state": "studio.saveConflict",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "391:7941",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 119918,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:58:16.520Z",
+            "geometrySha256": "66c99b393c80e3492dce8f4d0fed49928387b54e247dfe5ac2e15243be8dc8f6",
+            "pngSha256": "e14d50743ec4add639cff77f76b6d2560316b1524279b8400273bb46a049f0f5"
+          },
+          "comparison": "course-studio___studio-saveConflict-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "391:8143",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 689086,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:58:52.950Z",
+            "geometrySha256": "a1bc4a7af8ed500ba921e1a8ac17c5a0c0a7b376a513691fb6900f9e827cfb6a",
+            "pngSha256": "49bf537d93e10242d44f304fab49c23447163d7488c79958b8aea6222891c7e2"
+          },
+          "comparison": "course-studio___studio-saveConflict-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "391:8330",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1455517,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:58:53.746Z",
+            "geometrySha256": "f5e2cd9fbaf432e7328f38f42fdf7d8a881cb756b84b80aff73888ee60a374c9",
+            "pngSha256": "48972727c74dbb147db1dc37ffe474cd9ceab5eab0747f7e8da9db94b8773182"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/course-studio",
+      "state": "studio.ownershipRevoked",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "391:8517",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 119771,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:59:07.753Z",
+            "geometrySha256": "3637bde709aac0fd9663f1521eba554298f36cd8f16e4fe7b23ff5c26f80d949",
+            "pngSha256": "baad116215a33c854595d5abe9e485de412900c136dbab2b88809ca491ca10a8"
+          },
+          "comparison": "course-studio___studio-ownershipRevoked-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "391:8719",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 689084,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:59:19.711Z",
+            "geometrySha256": "6a6e9278bb8e686517489af1aa21be4e453ad7275763a3b0ad26abaf883162e0",
+            "pngSha256": "aed49f645712c65b74c09af5b4b948f42a7ac96eb420c765ced6490c2650737f"
+          },
+          "comparison": "course-studio___studio-ownershipRevoked-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "391:8906",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1455515,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:59:37.913Z",
+            "geometrySha256": "4a128f8b5bf50d4eb61a2182275108cd9b5f65b480a975ef5e544199a4ccdbcf",
+            "pngSha256": "3af556383573d73b0c328b3556255b7ef71f614654f53d51303277472bf92d54"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/course-studio",
+      "state": "studio.sessionClosed",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "391:9093",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 119773,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:59:37.551Z",
+            "geometrySha256": "316457c7407b77bf895d70f6e1a45bf46c909045110f98d0275e145c1343b262",
+            "pngSha256": "adb8fd674b03bc044155cd17dfd50fb2de1619055eaccb67c3e410ef17b3f7c8"
+          },
+          "comparison": "course-studio___studio-sessionClosed-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "391:9295",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 689086,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:59:46.940Z",
+            "geometrySha256": "b52848759ac10b5fb7854305b9af7e390dfea618f9a59da7a7c2c8436ab7b522",
+            "pngSha256": "b52e865b355c150f32b9de065a37d647d88f9f56b74a8a568c08c56ed58a033c"
+          },
+          "comparison": "course-studio___studio-sessionClosed-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "391:9482",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1455517,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:59:53.169Z",
+            "geometrySha256": "711df6c96e86df606a1e7237a6f4427532ff6091383c86f13b0a6e6c628bc84b",
+            "pngSha256": "a9299fd38a522c30216070f25b8b2e772bf72d6b71ebc7da928184698761a4af"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/course-studio/bookings",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "229:2110",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 10576,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:00:12.397Z",
+            "geometrySha256": "2cdec2b5ec33915d98a5c25e697c378c2ef887510027a1edf92e63ce818c8b12",
+            "pngSha256": "d1827f05d9c9b1b2f6b97ea221f9f142c1028f90afbe638f7f636e9503a4844a"
+          },
+          "comparison": "course-studio_bookings-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "229:2195",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 10266,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:00:17.067Z",
+            "geometrySha256": "628c55e0f9c4448cee4c46a25a3b15b1c6d258b220511906ad7ef51f83562e6a",
+            "pngSha256": "84eab8cec062f08d58ada25ca5aa8e87952143af117091f595cae0e54ab92690"
+          },
+          "comparison": "course-studio_bookings-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "229:2264",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 18107,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:00:30.466Z",
+            "geometrySha256": "5200fed6e92be9a6536007dd1bba94eeb7317e0dd0151a09ed407e7b7691852d",
+            "pngSha256": "a729dfe6255089847ee41fa160760516296e68458d6453630f07babcda0e0dd5"
+          }
+        }
+      ]
+    }
+  ]
+}
