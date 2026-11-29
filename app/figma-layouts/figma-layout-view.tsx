@@ -62,6 +62,8 @@ export type LayoutNode = {
   name: string;
   textCase?: string;
   segments?: Segment[];
+  /** Header symbol exported independently from its surrounding live control. */
+  artwork?: string;
   component?: string;
   vector?: [string, number, number, number, number];
 };
@@ -152,7 +154,8 @@ export type NodeBinding = {
    * the box, its ancestors and the frame grow, and the layers below move down. */
   grow?: boolean;
   /** Live content drawn over this node by the page (FigmaLayoutView `overlay`): the frame's
-   * children keep their geometry but are hidden, and no placeholder card is drawn. */
+   * children keep their geometry but are hidden, and no placeholder card is drawn. Set false
+   * when a transparent live control uses the frame’s original label. */
   covered?: boolean;
   /** A progress track: the frame's fill keeps its geometry but is hidden, and a fill of the
    * same paint is drawn at the record's value (0–100). */
@@ -400,6 +403,13 @@ const FrameView = React.memo(function FrameView({
       css.background = undefined;
       css.boxShadow = undefined;
     }
+    const headerMark = selected === "phone" ? "phone" : "desktop";
+    const headerAsset =
+      node.artwork === "header-search"
+        ? "/homepage/desktop-imgVector.svg"
+        : node.artwork
+          ? `/homepage/${headerMark}-wordmark-1x.png`
+          : `/homepage/${selected}-imgTngoWordmark.png`;
     const isText = style.type === "TEXT";
     const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
     const directText = labelNode?.text ?? undefined;
@@ -583,15 +593,23 @@ const FrameView = React.memo(function FrameView({
               }}
             />
           )}
-          {node.name === "TNGO wordmark" && (
+          {(node.artwork || node.name === "TNGO wordmark") && (
             <img
               className="figmaExactAsset"
-              src={`/homepage/${selected}-imgTngoWordmark.png`}
-              srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`}
+              src={headerAsset}
+              srcSet={
+                node.artwork === "header-search"
+                  ? undefined
+                  : node.artwork
+                    ? [1, 2, 3]
+                        .map((scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`)
+                        .join(", ")
+                    : `${headerAsset} 1x`
+              }
               width={Math.ceil(node.box[2])}
               height={Math.ceil(node.box[3])}
               loading="lazy"
-              alt="TNGO"
+              alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
             />
           )}
           {binding.image && (
@@ -623,9 +641,10 @@ const FrameView = React.memo(function FrameView({
                 child,
                 insideLink || Boolean(href),
                 concealed ||
+                  Boolean(node.artwork) ||
                   (Boolean(binding.image) &&
                     (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) ||
-                  Boolean(binding.element) ||
+                  (Boolean(binding.element) && binding.covered !== false) ||
                   Boolean(binding.list) ||
                   Boolean(binding.covered) ||
                   Boolean(binding.meter) ||
