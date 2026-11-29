@@ -129,7 +129,7 @@ test("settings keep the approved frame and disable writes when sign-in is unavai
   assert.match(html, /href="\/sign-in\?return_to=%2Faccount%2Fsettings"/);
 });
 
-test("community frame: display name, chosen interests, the choices above Save profile and the review status", async () => {
+test("community frame: display name, chosen interests, the editable interest picker and the review status", async () => {
   const limits = await load("lib/domain/content-limits.ts");
   const domain = await load("lib/domain/community-profile.ts", limits);
   const deps = (member, review) => ({
@@ -170,6 +170,12 @@ test("community frame: display name, chosen interests, the choices above Save pr
   const html = renderToStaticMarkup(React.createElement(CommunityFrame));
   assert.match(html, /aria-label="Display name"[^>]*value="Pat"/);
   assert.match(html, /class="communityFrameSummary">[^<]*[Hh]unting/);
+  assert.match(
+    html,
+    /<button[^>]*popover[Tt]arget="community-profile-options"[^>]*aria-label="Edit interests and bio"/,
+  );
+  assert.match(html, /<section[^>]*id="community-profile-options"[^>]*popover="auto"/);
+  assert.match(html, /popover[Tt]arget[Aa]ction="hide"[^>]*>Done</);
   assert.equal((html.match(/type="checkbox"/g) ?? []).length, domain.COMMUNITY_INTERESTS.length);
   assert.match(html, />Save profile</);
   assert.match(html, /Your request is with TNGO\. Your identity review is pending\./);
