@@ -24,6 +24,7 @@ import {
   flareImage,
   kit,
   rowGap,
+  bindTileRow,
   type FlareActions,
   type Kit,
   type ListItem,
@@ -456,15 +457,11 @@ const flareTile = (
     }),
   );
 const tiles = (items: Array<ListItem | undefined>) => items.filter(Boolean) as ListItem[];
-const rowOf = (put: Put, row: ReturnType<Kit["first"]>, items: ListItem[]) => {
-  if (row) put(row, { list: items, listLayout: { direction: "row" } });
-};
 const rowHeader = (
   k: Kit,
   put: Put,
   header: NonNullable<ReturnType<Kit["first"]>>,
   more?: string,
-  empty?: boolean,
 ) => {
   bindLabels(
     k,
@@ -472,10 +469,6 @@ const rowHeader = (
     more ? { More: { href: more } } : { More: { onClick: () => undefined, disabled: true } },
     put,
   );
-  if (empty) {
-    const title = k.texts(header)[0];
-    if (title) put(title, { text: `${title.text} · none yet` });
-  }
 };
 
 /* ---------- Feed and Bunker ---------- */
@@ -563,17 +556,7 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
         if (!show) continue;
         items.push(
           k.copy(child, "header-" + label, (put) =>
-            rowHeader(
-              k,
-              put,
-              child,
-              label === "Stories" ? "/social/stories" : undefined,
-              label === "Stories"
-                ? !storyItems.length
-                : label === "Films"
-                  ? !filmItems.length
-                  : !flares.length,
-            ),
+            rowHeader(k, put, child, label === "Stories" ? "/social/stories" : undefined),
           ),
         );
       } else if (base === "Row / Story") {
@@ -581,7 +564,7 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "stories", (put) =>
-            rowOf(
+            bindTileRow(
               put,
               child,
               tiles(storyItems.map((story) => storyTile(k, template, story, actions.report))),
@@ -593,7 +576,7 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "films", (put) =>
-            rowOf(
+            bindTileRow(
               put,
               child,
               tiles(
@@ -618,7 +601,7 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "flare-tiles", (put) =>
-            rowOf(
+            bindTileRow(
               put,
               child,
               tiles(flares.map((flare) => flareTile(k, template, flare, actions.report))),
@@ -634,10 +617,11 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
           child.box &&
           second.box[0] >= child.box[0] + child.box[2]
         );
-        if (swipe && template)
+        if (!flares.length) items.push(k.copy(child, "empty-flares"));
+        else if (swipe && template)
           items.push(
             k.copy(child, "flares", (put) =>
-              rowOf(
+              bindTileRow(
                 put,
                 child,
                 flares.map((flare) =>
@@ -799,29 +783,14 @@ export function DiscoverFrame({
               }),
             ),
           );
-        if (!profiles.length)
-          items.push(
-            k.copy(child, "people-empty", (put) => {
-              for (const item of k.tree.children(child)) put(item, { covered: true });
-            }),
-          );
+        if (!profiles.length) items.push(k.copy(child, "people-empty"));
       } else if (base === "Row header")
-        items.push(
-          k.copy(child, "header", (put) =>
-            rowHeader(
-              k,
-              put,
-              child,
-              "/social",
-              !(flares.data?.items as unknown[] | undefined)?.length,
-            ),
-          ),
-        );
+        items.push(k.copy(child, "header", (put) => rowHeader(k, put, child, "/social")));
       else if (base === "Row / Flare") {
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "flares", (put) =>
-            rowOf(
+            bindTileRow(
               put,
               child,
               tiles(
@@ -1022,7 +991,11 @@ export function ProfileFrame({ me, id }: { me: SocialProfile; id: string }) {
           }),
         );
       else if (base === "Bio")
-        items.push(k.copy(child, "bio", (put) => put(k.texts(child)[0], { text: profile.bio })));
+        items.push(
+          k.copy(child, "bio", (put) =>
+            put(k.texts(child)[0], { text: profile.bio, cmsText: true }),
+          ),
+        );
       else if (base === "Row header")
         items.push(
           k.copy(child, "header", (put) => {
@@ -1085,7 +1058,7 @@ export function ProfileFrame({ me, id }: { me: SocialProfile; id: string }) {
                       ),
                   ),
                 );
-        items.push(k.copy(child, "row", (put) => rowOf(put, child, records)));
+        items.push(k.copy(child, "row", (put) => bindTileRow(put, child, records)));
       } else items.push(k.copy(child, base + child.id));
     }
     contentList(k, items);
@@ -1347,6 +1320,7 @@ function bindComments(
             const text = k.first(template, "Comment");
             put(text && k.texts(text).find((node) => k.tree.base(node) === "Comment"), {
               text: comment.status === "active" ? comment.body : "Deleted",
+              cmsText: comment.status === "active",
             });
             const actions = k.named(template, "Actions")[0];
             const active = comment.status === "active";
@@ -2297,7 +2271,10 @@ export function StoryFrame({ me, id }: { me: SocialProfile; id: string }) {
         time: ago(story.created_at),
       });
       const caption = k.first(details, "Caption");
-      if (caption) k.set(k.texts(caption)[0], { text: story.caption });
+      if (caption) {
+        const binding = { text: story.caption, cmsText: true };
+        k.set(k.texts(caption)[0], binding);
+      }
       bindLabels(k, details, {
         Hit: { onClick: () => void react("hit"), pressed: on("hit") },
         Miss: { onClick: () => void react("miss"), pressed: on("miss") },

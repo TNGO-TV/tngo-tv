@@ -6,7 +6,10 @@ import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
  * Every Social frame is drawn from the same parts: header / phone bottom bar, title bar, tabs,
  * search, list items, identity rows, Flare and Story tiles, Flare cards, comments and inputs. */
 export type Tree = ReturnType<typeof frameTree>;
-export type Put = (node: LayoutNode | undefined, binding: NodeBinding) => void;
+export type Put = (
+  node: LayoutNode | undefined,
+  binding: NodeBinding & { cmsText?: boolean },
+) => void;
 export type ListItem = NonNullable<NodeBinding["list"]>[number];
 
 const CONTROL =
@@ -109,7 +112,11 @@ export function bindIdentity(
   const identity = tree(k, scope, "Identity") ?? scope;
   const title = k.texts(identity).find((node) => k.tree.base(node) === "Title"),
     label = k.texts(identity).find((node) => k.tree.base(node) === "Label");
-  put(title, { text: who.name, ...(who.id ? { href: `/social/profiles/${who.id}` } : {}) });
+  put(title, {
+    text: who.name,
+    cmsText: Boolean(who.id),
+    ...(who.id ? { href: `/social/profiles/${who.id}` } : {}),
+  });
   put(label, { text: who.label ?? kind(who.type ?? "") });
   const time = k.texts(identity).find((node) => /^\d+ h$/.test(node.name));
   if (time) put(time, { text: who.time ?? "" });
@@ -203,7 +210,7 @@ export function bindFlareCard(
       report: () => actions.report("flare", flare.id),
     });
   const caption = k.first(scope, "Caption");
-  if (caption) put(k.texts(caption)[0] ?? caption, { text: flare.caption });
+  if (caption) put(k.texts(caption)[0] ?? caption, { text: flare.caption, cmsText: true });
   const bar = k.named(scope, "Actions").find((node) => k.control(node, "Hit").length);
   const live = flare.status === "published";
   bindLabels(
@@ -259,6 +266,10 @@ export function contentList(k: Kit, items: ListItem[], columnGap?: number) {
   if (!k.content) return;
   k.set(k.content, { list: items, listLayout: { direction: "wrap", grow: true, columnGap } });
 }
+export const bindTileRow = (put: Put, row: ReturnType<Kit["first"]>, items: ListItem[]) => {
+  if (row && items.length) put(row, { list: items, listLayout: { direction: "row" } });
+};
+
 /** The horizontal gap between the first two children of a row layer. */
 export function rowGap(k: Kit, row: LayoutNode | undefined) {
   const [a, b] = row ? k.tree.children(row) : [];

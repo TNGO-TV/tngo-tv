@@ -31,8 +31,10 @@ function frameBindings(view: View) {
         tree.children(node).some((child) => child.text !== null && tree.base(child) === "Title"),
       );
     if (card && view.signedIn) {
-      set(tree.textNamed(card, "Title"), { text: view.name || "TNGO member" });
-      set(tree.textNamed(card, "Label"), { text: view.email ?? "" });
+      const name = { text: view.name || "TNGO member", cmsText: Boolean(view.name) };
+      set(tree.textNamed(card, "Title"), name);
+      const email = { text: view.email ?? "", cmsText: Boolean(view.email) };
+      set(tree.textNamed(card, "Label"), email);
     }
     if (card && view.loaded && !view.signedIn)
       set(tree.textNamed(card, "Label"), { text: "Signed out" });
