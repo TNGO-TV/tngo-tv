@@ -23,6 +23,7 @@ test("Worker public timing reports foreground revision, edge lookup and render s
   };
   const { default: worker } = await load("worker/index.ts", {
     ...(await load("lib/domain/access.ts")),
+    ...(await load("lib/domain/paywall/index.ts")),
     ...(await load("worker/public-page-cache.ts", await load("app/viewport.ts"))),
     performance: { now: () => clock },
     caches: { default: cache },

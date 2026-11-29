@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readdir } from "node:fs/promises";
 import test from "node:test";
 import { insert, load, studiosFixture } from "./helpers/studios-fixture.mjs";
-const { ROUTE_ACCESS, routeAccess, PAYWALL_ENFORCED } = await load("lib/domain/access.ts");
+const { ROUTE_ACCESS, routeAccess } = await load("lib/domain/access.ts");
+
+const { PAYWALL_ENFORCED } = await load("lib/domain/paywall/index.ts");
 
 test("every app page and route has one explicit access rule", async () => {
   const files = await readdir(new URL("../app/", import.meta.url), { recursive: true });

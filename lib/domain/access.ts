@@ -1,4 +1,5 @@
-export const PAYWALL_ENFORCED = false;
+/// <reference types="vite/client" />
+export { PAYWALL_ENFORCED } from "./paywall";
 export type RouteLevel =
   "visitor" | "signed_in" | "member_unverified" | "member" | "studio" | "machine";
 
@@ -369,6 +370,9 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/watch/films/[itemId]": "member_unverified",
   "/watch/short-form": "member_unverified",
 };
+
+// Checkout is a server endpoint. The flag-off browser route table stays byte-identical.
+if (import.meta.env?.SSR !== false) ROUTE_ACCESS["/sign-up/checkout"] = "signed_in";
 
 // Match literal routes first (including static siblings such as /creators/onboarding).
 // Dynamic route segments are ordered before catch-alls at the same depth.

@@ -66,7 +66,7 @@ export async function startVisitorWorker(t, enforced = true) {
   };
   const build = `import {createBuilder} from "vite";
  const builder=await createBuilder({plugins:[{name:"visitor-fixture",enforce:"pre",transform(source,id){
- if(id.endsWith("/lib/domain/access.ts")) return source.replace(/export const PAYWALL_ENFORCED = (?:false|true);/,"export const PAYWALL_ENFORCED = ${enforced};");
+ if(id.endsWith("/lib/domain/paywall/index.ts")) return source.replace(/export const PAYWALL_ENFORCED = (?:false|true);/,"export const PAYWALL_ENFORCED = ${enforced};");
  }}]});await builder.buildApp();`;
   await exec(process.execPath, ["--input-type=module", "-e", build], options);
   const config = join(root, "dist/server/wrangler.json");

@@ -25,6 +25,7 @@ test("Worker preserves both publication caches and the authentication/recovery r
   try {
     const { default: worker } = await load("worker/index.ts", {
       ...(await load("lib/domain/access.ts")),
+      ...(await load("lib/domain/paywall/index.ts")),
       ...watch,
       ...brand,
       ...publicPages,
