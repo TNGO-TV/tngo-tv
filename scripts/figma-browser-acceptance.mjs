@@ -19,6 +19,25 @@ export function inspectText(elements, requirements) {
       overlay,
     ]),
   );
+  function styleGroups(runs) {
+    const groups = [];
+    for (let i = 0; i < runs.length; i++) {
+      const { family, size, weight, lineHeight, color, characters } = runs[i];
+      const key = JSON.stringify(
+        [family, size, weight, lineHeight, color].map((v) =>
+          typeof v === "number" ? Number(v.toPrecision(6)) : v,
+        ),
+      );
+      const previous = groups.at(-1);
+      if (previous?.key === key) {
+        previous.characters += characters;
+        previous.end = i + 1;
+      } else {
+        groups.push({ key, characters, start: i, end: i + 1 });
+      }
+    }
+    return groups;
+  }
   const results = [];
   for (const element of elements) {
     const id = element.dataset.figmaNode;
@@ -66,7 +85,23 @@ export function inspectText(elements, requirements) {
     }
     // Replay reference copy only in a populated CMS text binding. Preserve the
     // element, its computed properties, clip, surrounding controls and box.
-    if (bound && texts.length === 1 && req.length === 1) texts[0].data = req[0].characters;
+    if (bound) {
+      const design = styleGroups(req);
+      const painted = styleGroups(runs);
+      if (
+        painted.length === design.length &&
+        painted.every((group, i) => group.key === design[i].key)
+      ) {
+        for (const [i, { start, end }] of painted.entries()) {
+          let remaining = design[i].characters;
+          for (let j = start; j < end; j++) {
+            const length = j === end - 1 ? remaining.length : texts[j].length;
+            texts[j].data = remaining.slice(0, length);
+            remaining = remaining.slice(length);
+          }
+        }
+      }
+    }
     results.push({ id, runs, bound });
     source.setAttribute("data-check-letter-ink", "");
   }

@@ -328,3 +328,36 @@ test("only the proven backdrop behind bound copy can expose media through its te
   assert.deepEqual([...mask.slice(6, 12)], [0, 1, 0, 0, 0, 0]);
   assert.equal(mediaInteriors(6, 3, [{ box, stroke: 1, protectedBoxes }], pixels)[7], 0);
 });
+
+test("CMS reference replay follows styled runs across inline text nodes", async () => {
+  const { chromium } = await import("playwright");
+  const { launchBrowser } = await import("./support/browser.mjs");
+  const { inspectText } = await import("../scripts/figma-browser-acceptance.mjs");
+  const browser = await launchBrowser(chromium);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(
+      '<div style="font:400 16px/20px Arial;color:black" data-figma-node="copy" data-figma-bound-content="cms-text">Two <span>parts</span><b>bold</b></div>',
+    );
+    const slot = page.locator("[data-figma-node]");
+    const regular = {
+      family: "Arial",
+      size: 16,
+      weight: 400,
+      lineHeight: 20,
+      color: "rgb(0, 0, 0)",
+      characters: "Design ",
+    };
+    const bold = { ...regular, weight: 700, characters: "title" };
+    const [observed] = await slot.evaluateAll(inspectText, { copy: [regular, bold] });
+    assert.deepEqual(compareText("copy", [regular, bold], observed.runs, true), []);
+    assert.equal(await slot.textContent(), "Design title");
+    assert.equal(await slot.locator("b").textContent(), "title");
+    await slot.evaluateAll(inspectText, {
+      copy: [{ ...regular, weight: 100, characters: "Wrong style" }],
+    });
+    assert.equal(await slot.textContent(), "Design title");
+  } finally {
+    await browser.close();
+  }
+});
