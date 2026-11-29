@@ -249,3 +249,56 @@ test("uniform antialiasing along a thin letter stroke still needs an adjacent cl
     0,
   );
 });
+
+test("transparent layout spacing may show bound media but its painted controls stay protected", async () => {
+  const { protectedMediaChildren } = await import("../scripts/figma-acceptance.mjs");
+  const base = {
+    type: "FRAME",
+    layoutMode: "HORIZONTAL",
+    absoluteBoundingBox: { x: 0, y: 0, width: 50, height: 12 },
+    fills: [],
+    strokes: [],
+    effects: [],
+  };
+  const button = { ...base, id: "play", name: "Button" };
+  const wrapper = { ...base, id: "row", name: "Identity", children: [button] };
+  const protectedIds = (node) => protectedMediaChildren({ children: [node] });
+  assert.deepEqual(protectedIds(wrapper), ["play"]);
+  for (const change of [
+    { fills: [{ type: "SOLID" }] },
+    { effects: undefined },
+    { strokes: [{}] },
+    { isMask: true },
+    { opacity: 0.5 },
+    { layoutMode: "NONE" },
+  ])
+    assert.deepEqual(protectedIds({ ...wrapper, ...change }), ["row"]);
+});
+
+test("a native-only descender outside the line must join measured ink inside the line", async () => {
+  const { letterEdgeMask } = await import("../scripts/figma-acceptance.mjs");
+  const bg = [5, 6, 5, 255],
+    fg = [244, 245, 239, 255],
+    tip = [20, 21, 20, 255];
+  const design = [...fg, ...tip, ...bg],
+    actual = [...fg, ...bg, ...bg],
+    empty = [...bg, ...bg, ...bg];
+  const probes = { black: [0, 0, 0, 255, ...bg, ...bg], white: [255, 255, 255, 255, ...bg, ...bg] };
+  const box = { x: 0, y: 0, width: 1, height: 1 };
+  assert.equal(
+    letterEdgeMask(1, 3, design, actual, empty, [{ box, color: "rgb(244, 245, 239)" }], probes)[1],
+    1,
+  );
+  assert.equal(
+    letterEdgeMask(
+      1,
+      3,
+      design,
+      actual,
+      empty,
+      [{ box: { ...box, y: 2 }, color: "rgb(244, 245, 239)" }],
+      probes,
+    )[1],
+    0,
+  );
+});

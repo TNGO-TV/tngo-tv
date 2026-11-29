@@ -140,6 +140,33 @@ export function compareRaster({
   return pixels;
 }
 
+// Preserve the bounds of painted overlays and controls. Only independently
+// exported, paintless auto-layout frames can expose their inter-child spacing.
+export function protectedMediaChildren(node) {
+  const protectedIds = [];
+  function visit(child) {
+    if (
+      child.visible === false ||
+      ["Size label", "Slot type"].includes(child.name) ||
+      /^\d+:\d+(?: ·|$)/.test(child.name)
+    )
+      return;
+    const paintless =
+      child.type === "FRAME" &&
+      ["HORIZONTAL", "VERTICAL"].includes(child.layoutMode) &&
+      ["fills", "strokes", "effects"].every(
+        (key) => Array.isArray(child[key]) && child[key].length === 0,
+      ) &&
+      !child.isMask &&
+      (child.opacity === undefined || child.opacity === 1) &&
+      !/button|link|control|input|menu|tab/i.test(child.name);
+    if (child.absoluteBoundingBox && !paintless) protectedIds.push(child.id);
+    else for (const descendant of child.children ?? []) visit(descendant);
+  }
+  for (const child of node.children ?? []) visit(child);
+  return protectedIds;
+}
+
 export function mediaInteriors(width, height, slots) {
   const mask = new Uint8Array(width * height);
   for (const { box, stroke, protectedBoxes = [] } of slots) {
@@ -213,7 +240,7 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
     const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color)?.slice(1).map(Number);
     if (!rgb) continue;
     // Glyph antialiasing can paint one device pixel past a line box. Outside the
-    // box, require direct evidence that the text itself paints the candidate pixel.
+    // box, require measured ink or a native tip adjoining measured ink inside the box.
     const left = Math.max(0, Math.floor(box.x) - 1),
       right = Math.min(width, Math.ceil(box.x + box.width) + 1);
     const top = Math.max(0, Math.floor(box.y) - 1),
@@ -222,13 +249,15 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
       for (let x = left; x < right; x++) {
         const index = y * width + x,
           off = index * 4;
-        if (
-          (x < Math.floor(box.x) ||
-            x >= Math.ceil(box.x + box.width) ||
-            y < Math.floor(box.y) ||
-            y >= Math.ceil(box.y + box.height)) &&
-          (!probes || ![0, 1, 2].some((c) => probes.white[off + c] > probes.black[off + c]))
-        )
+        const outsideBox =
+          x < Math.floor(box.x) ||
+          x >= Math.ceil(box.x + box.width) ||
+          y < Math.floor(box.y) ||
+          y >= Math.ceil(box.y + box.height);
+        const exteriorTip =
+          outsideBox &&
+          (!probes || ![0, 1, 2].some((c) => probes.white[off + c] > probes.black[off + c]));
+        if (exteriorTip && (!probes || ![0, 1, 2].every((c) => actual[off + c] === noInk[off + c])))
           continue;
         if (expected[off + 3] !== 255 || actual[off + 3] !== 255 || noInk[off + 3] !== 255)
           continue;
@@ -293,12 +322,17 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
             adjacentClear = false;
           let nearerInk = false,
             nearerBackground = false;
-          for (let yy = Math.max(top, y - 1); yy < Math.min(bottom, y + 2); yy++)
-            for (let xx = Math.max(left, x - 1); xx < Math.min(right, x + 2); xx++) {
+          for (let yy = Math.max(0, y - 1); yy < Math.min(height, y + 2); yy++)
+            for (let xx = Math.max(0, x - 1); xx < Math.min(width, x + 2); xx++) {
               const neighbor = contrast((yy * width + xx) * 4);
               const i = (yy * width + xx) * 4;
               nearerInk ||=
                 neighbor > center &&
+                (!exteriorTip ||
+                  (xx >= Math.floor(box.x) &&
+                    xx < Math.ceil(box.x + box.width) &&
+                    yy >= Math.floor(box.y) &&
+                    yy < Math.ceil(box.y + box.height))) &&
                 [0, 1, 2].some((c) => probes.white[i + c] > probes.black[i + c]);
               if (Math.abs(x - xx) + Math.abs(y - yy) === 1) {
                 adjacentPlateauInk ||=
@@ -308,8 +342,10 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
                   neighbor < center &&
                   [0, 1, 2].every(
                     (c) =>
-                      probes.white[i + c] === probes.black[i + c] &&
-                      actual[i + c] === noInk[off + c],
+                      (probes.white[i + c] === probes.black[i + c] &&
+                        actual[i + c] === noInk[off + c]) ||
+                      (expected[i + c] === noInk[off + c] &&
+                        probes.white[i + c] - probes.black[i + c] < 255),
                   );
               }
               nearerBackground ||= neighbor < center;
@@ -327,6 +363,7 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters, 
             continue;
           }
         }
+        if (exteriorTip) continue;
         const a = coverage(expected, off, noInk, rgb),
           b = coverage(actual, off, noInk, rgb);
         if (a && b && ((a[0] > 0 && a[1] < 1) || (b[0] > 0 && b[1] < 1))) mask[index] = 1;

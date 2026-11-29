@@ -13,6 +13,7 @@ import {
   compareText,
   compareRaster,
   mediaInteriors,
+  protectedMediaChildren,
   replayInsideSlots,
   letterEdgeMask,
 } from "./figma-acceptance.mjs";
@@ -362,18 +363,7 @@ try {
             ) ||
               node.children?.some((child) => ["Size label", "Slot type"].includes(child.name)))
           ) {
-            const protectedIds = [];
-            function protect(child) {
-              if (
-                child.visible === false ||
-                ["Size label", "Slot type"].includes(child.name) ||
-                /^\d+:\d+(?: ·|$)/.test(child.name)
-              )
-                return;
-              if (child.absoluteBoundingBox) protectedIds.push(child.id);
-              else for (const item of child.children ?? []) protect(item);
-            }
-            for (const child of node.children ?? []) protect(child);
+            const protectedIds = protectedMediaChildren(node);
             mediaSlots.set(node.id, {
               protectedIds,
               stroke: Math.max(
