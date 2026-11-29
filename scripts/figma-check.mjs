@@ -472,21 +472,67 @@ try {
             throw error;
           }
           await page.waitForLoadState("networkidle");
+          // A hydrated dialog can close before React attaches its deferred frame sections.
+          // Persistent omissions still reach the ordinary geometry comparison and fail.
+          const settled = await page.evaluate(
+            async (ids) => {
+              const ready = () => {
+                const present = new Set(
+                  Array.from(document.querySelectorAll("[data-figma-node]"), (el) =>
+                    el.getAttribute("data-figma-node"),
+                  ),
+                );
+                return ids.every((id) => present.has(id));
+              };
+              if (ready()) return true;
+              return new Promise((resolve) => {
+                const observer = new MutationObserver(() => {
+                  if (ready()) finish(true);
+                });
+                const timer = setTimeout(() => finish(false), 4000);
+                function finish(value) {
+                  observer.disconnect();
+                  clearTimeout(timer);
+                  resolve(value);
+                }
+                observer.observe(document.documentElement, {
+                  childList: true,
+                  subtree: true,
+                  attributes: true,
+                  attributeFilter: ["data-figma-node"],
+                });
+              });
+            },
+            nodes.map((n) => n.id),
+          );
           const fontResult = await page.evaluate(async (requirements) => {
             await document.fonts.ready;
-            await Promise.all(
-              Array.from(document.images)
-                .filter((image) => image.getClientRects().length)
-                .map(async (image) => {
-                  image.loading = "eager";
-                  await Promise.race([
+            const images = Array.from(document.images).filter(
+              (image) => image.getClientRects().length,
+            );
+            const scroll = [scrollX, scrollY];
+            try {
+              for (const image of images.filter(
+                (image) => image.loading === "lazy" && !image.complete,
+              )) {
+                image.scrollIntoView({ block: "center", behavior: "instant" });
+                await new Promise((resolve) =>
+                  requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                );
+              }
+              await Promise.all(
+                images.map((image) =>
+                  Promise.race([
                     image.decode(),
                     new Promise((_, reject) =>
                       setTimeout(() => reject(Error("Image decode timeout")), 30000),
                     ),
-                  ]);
-                }),
-            );
+                  ]),
+                ),
+              );
+            } finally {
+              scrollTo({ left: scroll[0], top: scroll[1], behavior: "instant" });
+            }
             for (const font of requirements) {
               const descriptor = `${font.weight} ${font.size}px ${JSON.stringify(font.family)}`;
               const loaded = await document.fonts.load(descriptor);
@@ -648,6 +694,7 @@ try {
             state: run.state,
             frame,
             ageConfirmation,
+            frameNodesSettled: settled,
             differences,
             pixels,
             dimensionsDiffer,
