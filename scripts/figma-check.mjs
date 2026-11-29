@@ -14,6 +14,7 @@ import {
   compareRaster,
   mediaInteriors,
   protectedMediaChildren,
+  solidSlotBackdrop,
   replayInsideSlots,
   letterEdgeMask,
 } from "./figma-acceptance.mjs";
@@ -366,6 +367,7 @@ try {
             const protectedIds = protectedMediaChildren(node);
             mediaSlots.set(node.id, {
               protectedIds,
+              backdrop: solidSlotBackdrop(node),
               stroke: Math.max(
                 node.strokeWeight ?? 0,
                 node.strokeTopWeight ?? 0,
@@ -626,13 +628,14 @@ try {
           const slots = nodes
             .filter((n) => mediaIds.includes(n.id) && mediaSlots.has(n.id))
             .map((n) => {
-              const { stroke, protectedIds } = mediaSlots.get(n.id);
+              const { stroke, protectedIds, backdrop } = mediaSlots.get(n.id);
               return {
                 box: n.expected,
                 stroke,
+                backdrop,
                 protectedBoxes: nodes
                   .filter((child) => protectedIds.includes(child.id))
-                  .map((child) => child.expected),
+                  .map((child) => ({ ...child.expected, boundText: boundIds.has(child.id) })),
               };
             });
           const probeMedia = async (white) =>
@@ -673,7 +676,7 @@ try {
             }),
             expected: design,
             actual: rendered,
-            mediaInterior: slots.length && mediaInteriors(width, height, slots),
+            mediaInterior: slots.length && mediaInteriors(width, height, slots, design),
             mediaBlack: black && pad(black).data,
             mediaWhite: white && pad(white).data,
             diff: diff.data,

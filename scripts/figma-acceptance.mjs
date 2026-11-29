@@ -167,9 +167,30 @@ export function protectedMediaChildren(node) {
   return protectedIds;
 }
 
-export function mediaInteriors(width, height, slots) {
+// Reference text can occupy only part of its box. A flat, opaque media-slot
+// paint identifies the exposed backdrop without sampling neighbouring pixels.
+export function solidSlotBackdrop(node) {
+  const [fill] = node.fills ?? [];
+  if (
+    node.fills?.length !== 1 ||
+    fill?.type !== "SOLID" ||
+    fill.visible === false ||
+    (fill.opacity ?? 1) !== 1 ||
+    (node.opacity ?? 1) !== 1 ||
+    !["NORMAL", "PASS_THROUGH"].includes(node.blendMode) ||
+    (fill.blendMode ?? "NORMAL") !== "NORMAL" ||
+    node.effects?.length !== 0
+  )
+    return null;
+  const channels = ["r", "g", "b"].map((key) => fill.color?.[key]);
+  return channels.every((value) => Number.isFinite(value) && value >= 0 && value <= 1)
+    ? channels.map((value) => Math.round(value * 255))
+    : null;
+}
+
+export function mediaInteriors(width, height, slots, expected) {
   const mask = new Uint8Array(width * height);
-  for (const { box, stroke, protectedBoxes = [] } of slots) {
+  for (const { box, stroke, protectedBoxes = [], backdrop } of slots) {
     const inset = Math.max(1, stroke);
     const left = Math.max(0, Math.ceil(box.x + inset)),
       right = Math.min(width, Math.floor(box.x + box.width - inset));
@@ -183,8 +204,17 @@ export function mediaInteriors(width, height, slots) {
         x1 = Math.min(right, Math.ceil(protectedBox.x + protectedBox.width));
       const y0 = Math.max(top, Math.floor(protectedBox.y)),
         y1 = Math.min(bottom, Math.ceil(protectedBox.y + protectedBox.height));
-      for (let y = y0; y < y1 && x1 > x0; y++)
-        interior.fill(0, (y - top) * stride + x0 - left, (y - top) * stride + x1 - left);
+      for (let y = y0; y < y1 && x1 > x0; y++) {
+        if (!protectedBox.boundText || !backdrop || !expected) {
+          interior.fill(0, (y - top) * stride + x0 - left, (y - top) * stride + x1 - left);
+          continue;
+        }
+        for (let x = x0; x < x1; x++) {
+          const offset = (y * width + x) * 4;
+          if (expected[offset + 3] !== 255 || !backdrop.every((v, c) => expected[offset + c] === v))
+            interior[(y - top) * stride + x - left] = 0;
+        }
+      }
     }
     for (let y = top; y < bottom; y++)
       for (let x = left; x < right; x++)

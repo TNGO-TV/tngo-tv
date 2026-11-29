@@ -5,6 +5,7 @@ import {
   compareText,
   compareRaster,
   mediaInteriors,
+  solidSlotBackdrop,
 } from "../scripts/figma-acceptance.mjs";
 
 const node = {
@@ -301,4 +302,29 @@ test("a native-only descender outside the line must join measured ink inside the
     )[1],
     0,
   );
+});
+
+test("only the proven backdrop behind bound copy can expose media through its text box", () => {
+  const fill = { type: "SOLID", color: { r: 0, g: 1, b: 0 } };
+  const source = { fills: [fill], blendMode: "NORMAL", effects: [] };
+  const backdrop = solidSlotBackdrop(source);
+  assert.deepEqual(backdrop, [0, 255, 0]);
+  for (const change of [
+    { effects: [{}] },
+    { opacity: 0.5 },
+    { blendMode: "SCREEN" },
+    { fills: [fill, fill] },
+    { fills: [{ ...fill, visible: false }] },
+  ])
+    assert.equal(solidSlotBackdrop({ ...source, ...change }), null);
+  const box = { x: 0, y: 0, width: 6, height: 3 };
+  const protectedBoxes = [
+    { x: 1, y: 1, width: 3, height: 1, boundText: true },
+    { x: 3, y: 1, width: 2, height: 1 },
+  ];
+  const pixels = Buffer.from(Array.from({ length: 18 }, () => [...backdrop, 255]).flat());
+  pixels[(6 + 2) * 4] = 1;
+  const mask = mediaInteriors(6, 3, [{ box, stroke: 1, protectedBoxes, backdrop }], pixels);
+  assert.deepEqual([...mask.slice(6, 12)], [0, 1, 0, 0, 0, 0]);
+  assert.equal(mediaInteriors(6, 3, [{ box, stroke: 1, protectedBoxes }], pixels)[7], 0);
 });

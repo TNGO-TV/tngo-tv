@@ -147,6 +147,7 @@ function referenceDocument(node) {
     "strokeWeight",
     "effects",
     "layoutMode",
+    "blendMode",
     "opacity",
     "isMask",
     "strokeTopWeight",
