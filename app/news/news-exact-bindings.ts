@@ -152,7 +152,7 @@ export function bindCalendar(
         ? date.toISOString().slice(0, 7)
         : (eventMonths[index] ?? date.toISOString().slice(0, 7));
       set(tab, { href: `/calendar?month=${month}` });
-      set(tree.textNamed(tab, "Label"), { text: monthLabel(month) });
+      set(tree.textNamed(tab, "Label"), { cmsText: true, text: monthLabel(month) });
     });
   const feature = events.find(
     (event) =>
@@ -196,7 +196,8 @@ export function calendarBindings(
 ) {
   return bindDevices(layouts, (tree, set) => {
     const page = tree.section("Sporting calendar");
-    if (page) set(tree.textNamed(page, "Headline"), { text: monthLabel(month, "long") });
+    if (page)
+      set(tree.textNamed(page, "Headline"), { cmsText: true, text: monthLabel(month, "long") });
     bindCalendar(tree, set, events, "Month tabs", month);
     for (const header of tree.find(tree.root, "Row header"))
       set(tree.find(header, "More")[0], { href: "/calendar" });

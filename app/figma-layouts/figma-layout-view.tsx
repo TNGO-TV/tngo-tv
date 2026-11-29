@@ -24,6 +24,8 @@ type Effect = {
   spread?: number;
 };
 export type FrameStyle = {
+  /** Native rounded-edge material, sliced at the frame’s corner radius. */
+  surfaceAsset?: string;
   type: string;
   fills: Paint[];
   strokes: Paint[];
@@ -62,6 +64,8 @@ export type LayoutNode = {
   name: string;
   textCase?: string;
   segments?: Segment[];
+  /** UTF-16 end offsets and relative baseline positions from Figma’s text export. */
+  lines?: [number, number][];
   component?: string;
   vector?: [string, number, number, number, number];
 };
@@ -256,8 +260,8 @@ function nodeStyle(
       shadows.push(
         `${effect.offset?.x ?? 0}px ${effect.offset?.y ?? 0}px ${effect.radius ?? 0}px ${effect.spread ?? 0}px ${rgba(effect.color, effect.color.a)}`,
       );
-  const radius = style.cornerRadius ?? undefined;
-  const background = text ? undefined : paint(fill);
+  const radius = style.surfaceAsset ? 0 : (style.cornerRadius ?? undefined);
+  const background = text || style.surfaceAsset ? undefined : paint(fill);
   return {
     position: parent ? "absolute" : "relative",
     left: parent ? 0 : undefined,
@@ -284,7 +288,11 @@ function nodeStyle(
     fontFamily: text ? '"Plus Jakarta Sans", sans-serif' : undefined,
     fontWeight: style.fontWeight,
     fontSize: style.fontSize,
-    lineHeight: text ? `${lineHeightPx(style)}px` : undefined,
+    lineHeight: text
+      ? style.lineHeight?.unit === "AUTO"
+        ? "normal"
+        : `${lineHeightPx(style)}px`
+      : undefined,
     textTransform: textCase(node.textCase),
     letterSpacing:
       style.letterSpacing?.unit === "PIXELS"
@@ -512,20 +520,26 @@ const FrameView = React.memo(function FrameView({
               )}
             </React.Fragment>
           ))
-        : node.segments && binding.text === undefined
-          ? node.segments.map((segment) => (
-              <span
-                key={segment.start}
-                style={{
-                  fontSize: segment.fontSize,
-                  fontWeight: segment.fontWeight,
-                  color: paint(segment.fills[0]),
-                }}
-              >
-                {value.slice(segment.start, segment.end)}
+        : node.lines && !node.segments && binding.text === undefined
+          ? node.lines.map(([end, top], index) => (
+              <span key={end} style={{ position: "absolute", left: 0, top, whiteSpace: "pre" }}>
+                {value.slice(index ? node.lines![index - 1][0] : 0, end)}
               </span>
             ))
-          : value;
+          : node.segments && binding.text === undefined
+            ? node.segments.map((segment) => (
+                <span
+                  key={segment.start}
+                  style={{
+                    fontSize: segment.fontSize,
+                    fontWeight: segment.fontWeight,
+                    color: paint(segment.fills[0]),
+                  }}
+                >
+                  {value.slice(segment.start, segment.end)}
+                </span>
+              ))
+            : value;
       content = binding.element ? (
         <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>
           {binding.element}
@@ -565,6 +579,18 @@ const FrameView = React.memo(function FrameView({
     } else {
       content = (
         <>
+          {style.surfaceAsset && (
+            <span
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                inset: 0,
+                pointerEvents: "none",
+                border: `${style.cornerRadius}px solid transparent`,
+                borderImage: `url("/figma-assets/${style.surfaceAsset}.png") ${style.cornerRadius} fill stretch`,
+              }}
+            />
+          )}
           {node.vector && (
             <img
               className="figmaExactVector"

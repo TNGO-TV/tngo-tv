@@ -238,13 +238,6 @@
   object-fit: contain;
 }
 /* Search frame: the live field sits in the frame's box; tabs and results use the frame's type. */
-/* Center the bundled font's ascent and descent within the multiline text box. */
-.figmaExact .figmaSearchDescription {
-  display: block;
-  position: relative;
-  top: 0.408em;
-  font-family: "TNGO Exact Metrics", sans-serif;
-}
 .figmaExact .figmaSearchField {
   background: transparent;
   border: 0;
@@ -318,4 +311,19 @@
 .figmaExact .figmaSearchResults [data-kind="brands"] img {
   object-fit: contain;
   padding: 4px;
+}
+
+/* Figma 228:239. Preserve the native eight-pixel corners as the field changes width. */
+.figmaExact [data-figma-node]:has(> .figmaBoundElement > .figmaSearchField) {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.figmaExact [data-figma-node]:has(> .figmaBoundElement > .figmaSearchField)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 8px solid transparent;
+  border-image: url("/figma-assets/search-input-border.png") 8 fill stretch;
+  pointer-events: none;
 }
