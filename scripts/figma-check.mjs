@@ -7,6 +7,9 @@ import { spawn, execFileSync } from "node:child_process";
 import { flattenNodes, compareGeometry, validatePage, frameViewport } from "./figma-check-core.mjs";
 import { loadExportedReference } from "./figma-reference.mjs";
 
+import { inspectText } from "./figma-browser-acceptance.mjs";
+import { referenceRuns, compareText, compareRaster, mediaInteriors } from "./figma-acceptance.mjs";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
 const args = process.argv.slice(2);
@@ -29,7 +32,7 @@ const report = {
   rules: {
     geometryGrid: "1/64px; round Figma values, exact actual equality",
     pixelThreshold: 0,
-    includeAA: false,
+    letterEdgeOnly: true,
   },
   status: "BLOCKED",
   sourceSha: null,
@@ -342,6 +345,34 @@ try {
           for (const child of node.children ?? []) collectFonts(child);
         }
         collectFonts(document);
+        const typography = {};
+        const mediaSlots = new Map();
+        function collectText(node) {
+          if (node.visible === false) return;
+          if (!node.type && !node.style)
+            throw Error(`Re-export node types and typography for ${frame.node}`);
+          // Only a media slot designated in the reference can exempt painted content.
+          if (
+            node.absoluteBoundingBox &&
+            (/^(Media|Media slot|Placeholder)( ·|$)/.test(node.name) ||
+              node.children?.some((child) => ["Size label", "Slot type"].includes(child.name)))
+          ) {
+            mediaSlots.set(
+              node.id,
+              Math.max(
+                node.strokeWeight ?? 0,
+                node.strokeTopWeight ?? 0,
+                node.strokeBottomWeight ?? 0,
+                node.strokeLeftWeight ?? 0,
+                node.strokeRightWeight ?? 0,
+              ),
+            );
+          }
+          if (node.type === "TEXT" || node.style?.fontFamily)
+            typography[node.id] = referenceRuns(node);
+          for (const child of node.children ?? []) collectText(child);
+        }
+        collectText(document);
         const nodes = flattenNodes(document);
         await writeFile(path.join(directory, "nodes.json"), JSON.stringify(nodes, null, 2));
         // Signed-in pages use the local trusted-ingress identity (lib/server/request.ts); hosted
@@ -427,7 +458,17 @@ try {
           const fontResult = await page.evaluate(async (requirements) => {
             await document.fonts.ready;
             await Promise.all(
-              Array.from(document.images).map((image) => image.decode().catch(() => {})),
+              Array.from(document.images)
+                .filter((image) => image.getClientRects().length)
+                .map(async (image) => {
+                  image.loading = "eager";
+                  await Promise.race([
+                    image.decode(),
+                    new Promise((_, reject) =>
+                      setTimeout(() => reject(Error("Image decode timeout")), 30000),
+                    ),
+                  ]);
+                }),
             );
             for (const font of requirements) {
               const descriptor = `${font.weight} ${font.size}px ${JSON.stringify(font.family)}`;
@@ -495,14 +536,38 @@ try {
                 };
               }),
             );
-          const actualBuffer = await page.screenshot({
-            fullPage: true,
-            animations: "disabled",
-            caret: "hide",
-          });
+          const capture = (style) =>
+            page.screenshot({ fullPage: true, animations: "disabled", caret: "hide", style });
+          const actualBuffer = await capture();
           await writeFile(path.join(directory, "actual.png"), actualBuffer);
-          const expected = PNG.sync.read(expectedBuffer),
-            built = PNG.sync.read(actualBuffer);
+          const observed = await page
+            .locator("[data-figma-node]")
+            .evaluateAll(inspectText, typography);
+          for (const { id, runs, bound } of observed)
+            differences.push(...compareText(id, typography[id], runs, bound));
+          const expected = PNG.sync.read(expectedBuffer);
+          const built = PNG.sync.read(await capture());
+          const noInk = PNG.sync.read(
+            await capture(
+              "[data-check-letter-ink], [data-check-letter-ink] * {-webkit-text-fill-color:transparent!important}",
+            ),
+          );
+          const mediaIds = await page
+            .locator('img[data-figma-bound-media="true"]')
+            .evaluateAll((images) =>
+              images.map((image) => image.closest("[data-figma-node]")?.dataset.figmaNode),
+            );
+          const slots = nodes
+            .filter((n) => mediaIds.includes(n.id) && mediaSlots.has(n.id))
+            .map((n) => ({ box: n.expected, stroke: mediaSlots.get(n.id) }));
+          const probeMedia = async (white) =>
+            PNG.sync.read(
+              await capture(
+                `img[data-figma-bound-media="true"] {filter:brightness(0) ${white ? "invert(1)" : ""}!important}`,
+              ),
+            );
+          const black = slots.length ? await probeMedia(false) : null;
+          const white = slots.length ? await probeMedia(true) : null;
           const width = Math.max(expected.width, built.width),
             height = Math.max(expected.height, built.height);
           function pad(source) {
@@ -517,9 +582,19 @@ try {
             return result;
           }
           const diff = new PNG({ width, height });
-          const pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, {
-            threshold: 0,
-            includeAA: false,
+          const aa = new PNG({ width, height });
+          const design = pad(expected).data,
+            rendered = pad(built).data;
+          pixelmatch(design, rendered, aa.data, width, height, { threshold: 0, includeAA: false });
+          const pixels = compareRaster({
+            expected: design,
+            actual: rendered,
+            aa: aa.data,
+            noInk: pad(noInk).data,
+            mediaInterior: slots.length && mediaInteriors(width, height, slots),
+            mediaBlack: black && pad(black).data,
+            mediaWhite: white && pad(white).data,
+            diff: diff.data,
           });
           const dimensionsDiffer =
             expected.width !== built.width ||
@@ -547,7 +622,7 @@ try {
           report.pages.push(result);
           await writeFile(path.join(directory, "report.json"), JSON.stringify(result, null, 2));
           console.log(
-            `${name}${run.state ? " " + run.state : ""} ${frame.width}: ${differences.length} geometry differences, ${pixels} pixel differences${dimensionsDiffer ? ", dimensions differ" : ""}`,
+            `${name}${run.state ? " " + run.state : ""} ${frame.width}: ${differences.length} node differences, ${pixels} pixel differences${dimensionsDiffer ? ", dimensions differ" : ""}`,
           );
           for (const difference of differences)
             console.log(

@@ -1,0 +1,87 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  referenceRuns,
+  compareText,
+  compareRaster,
+  mediaInteriors,
+} from "../scripts/figma-acceptance.mjs";
+
+const node = {
+  id: "1:2",
+  characters: "Join",
+  fills: [{ type: "SOLID", color: { r: 0, g: 0, b: 0 } }],
+  style: {
+    fontFamily: "Plus Jakarta Sans",
+    fontSize: 16,
+    fontWeight: 600,
+    lineHeight: { unit: "PERCENT", value: 125 },
+  },
+};
+const runs = referenceRuns(node);
+test("text properties and literal control labels survive raster exceptions", () => {
+  assert.deepEqual(compareText(node.id, runs, runs, false), []);
+  for (const [key, value] of Object.entries({
+    size: 17,
+    family: "Arial",
+    color: "rgb(1, 0, 0)",
+    lineHeight: 21,
+    weight: 500,
+  })) {
+    assert.ok(compareText(node.id, runs, [{ ...runs[0], [key]: value }], true).length, key);
+  }
+  const changed = [{ ...runs[0], characters: "Changed" }];
+  assert.ok(compareText(node.id, runs, changed, false).length);
+  assert.deepEqual(compareText(node.id, runs, changed, true), []);
+  assert.throws(() => referenceRuns({ ...node, style: {} }));
+});
+test("mixed style spans must start on the correct character", () => {
+  const mixed = referenceRuns({
+    ...node,
+    characterStyleOverrides: [0, 0, 1, 1],
+    styleOverrideTable: { 1: { fontWeight: 700 } },
+  });
+  assert.ok(
+    compareText(
+      node.id,
+      mixed,
+      [
+        { ...mixed[0], characters: "J" },
+        { ...mixed[1], characters: "oin" },
+      ],
+      false,
+    ).length,
+  );
+});
+test("unrelated antialiasing and one-channel changes fail; glyph edge ink may differ", () => {
+  const expected = [32, 32, 32, 255],
+    actual = [33, 32, 32, 255],
+    aa = [255, 255, 0, 255],
+    diff = [];
+  assert.equal(compareRaster({ expected, actual, noInk: actual, aa, diff }), 1);
+  assert.equal(compareRaster({ expected, actual, noInk: [255, 255, 255, 255], aa, diff }), 0);
+  assert.equal(compareRaster({ expected, actual, noInk: actual, aa: [0, 0, 0, 255], diff }), 1);
+});
+test("bound media permits only interior pixels where its paint obscures the reference", () => {
+  const mask = mediaInteriors(5, 5, [{ box: { x: 0, y: 0, width: 5, height: 5 }, stroke: 2 }]);
+  assert.equal(
+    mask.reduce((a, b) => a + b, 0),
+    1,
+  );
+  assert.equal(mask[12], 1);
+  const expected = [1, 2, 3, 255],
+    actual = [4, 5, 6, 255];
+  const input = {
+    expected,
+    actual,
+    aa: [0, 0, 0, 255],
+    diff: [],
+    noInk: actual,
+    mediaInterior: [1],
+    mediaBlack: [0, 0, 0, 255],
+    mediaWhite: [255, 255, 255, 255],
+  };
+  assert.equal(compareRaster(input), 0);
+  assert.equal(compareRaster({ ...input, mediaInterior: [0] }), 1);
+  assert.equal(compareRaster({ ...input, mediaWhite: [10, 10, 10, 255] }), 1);
+});

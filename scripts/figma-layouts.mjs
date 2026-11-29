@@ -140,12 +140,22 @@ function referenceDocument(node) {
     return result;
   }
   if (node.absoluteBoundingBox) result.absoluteBoundingBox = node.absoluteBoundingBox;
-  if (node.style)
-    result.style = {
-      fontFamily: node.style.fontFamily,
-      fontSize: node.style.fontSize,
-      fontWeight: node.style.fontWeight,
-    };
+  for (const key of [
+    "style",
+    "fills",
+    "strokes",
+    "strokeWeight",
+    "strokeTopWeight",
+    "strokeBottomWeight",
+    "strokeLeftWeight",
+    "strokeRightWeight",
+    "characters",
+    "segments",
+    "characterStyleOverrides",
+    "styleOverrideTable",
+  ]) {
+    if (node[key] !== undefined) result[key] = node[key];
+  }
   if (node.children) result.children = node.children.map(referenceDocument);
   return result;
 }

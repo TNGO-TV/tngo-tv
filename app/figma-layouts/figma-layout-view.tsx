@@ -77,6 +77,8 @@ export type RouteLayouts = {
 
 /** Serializable bindings computed by the page on the server. */
 export type NodeBinding = {
+  /** Text supplied by a CMS record for this frame slot. */
+  cmsText?: boolean;
   text?: string;
   href?: string;
   memberAction?: boolean;
@@ -595,6 +597,7 @@ const FrameView = React.memo(function FrameView({
           {binding.image && (
             <img
               className="figmaBoundImage"
+              data-figma-bound-media={isMedia ? "true" : undefined}
               src={binding.image.src}
               alt={binding.image.alt}
               srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`}
@@ -909,6 +912,8 @@ const FrameView = React.memo(function FrameView({
       id: binding.anchor,
       style: css,
       "data-figma-node": copy ? undefined : node.id,
+      "data-figma-bound-content":
+        isText && binding.cmsText && binding.text ? "cms-text" : undefined,
       "aria-pressed": binding.pressed,
       className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined,
       "data-pin": binding.pin,
