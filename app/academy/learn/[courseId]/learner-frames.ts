@@ -8,6 +8,10 @@ import type {
 } from "../../../figma-layouts/figma-layout-view";
 import { bindDevices, frameTree } from "../../../figma-layouts/bind";
 
+function courseText(text: string) {
+  return { text, cmsText: true };
+}
+
 /** The approved learner frames (docs/figma/page-map.json h5pStates). `video` is the route's own frame. */
 export const LEARNER_STATES = [
   "video",
@@ -142,7 +146,7 @@ export function learnerBindings(
         href: view.courseHref,
         label: `Back to ${view.courseTitle}`,
       });
-      set(tree.textNamed(top, "Course title"), { text: view.courseTitle, heading: "h2" });
+      set(tree.textNamed(top, "Course title"), { ...courseText(view.courseTitle), heading: "h2" });
       const certificate = tree.find(top, "Icon/Certificate")[0];
       if (view.certificateHref)
         set(certificate, { href: view.certificateHref, label: "Your certificate" });
@@ -212,7 +216,7 @@ export function learnerBindings(
 
     const info = tree.section("Lesson info");
     if (info) {
-      set(tree.textNamed(info, "Lesson title"), { text: view.lessonTitle, heading: "h1" });
+      set(tree.textNamed(info, "Lesson title"), { ...courseText(view.lessonTitle), heading: "h1" });
       for (const button of labelled(info, "Previous"))
         set(button, {
           onClick: actions.previous,
@@ -322,7 +326,7 @@ export function learnerBindings(
                     : {}),
                   ...(time ? { [time.id]: { text: note.time } } : {}),
                   ...(label ? { [label.id]: { text: note.label } } : {}),
-                  ...(body ? { [body.id]: { text: note.body } } : {}),
+                  ...(body ? { [body.id]: courseText(note.body) } : {}),
                   ...(edit ? { [edit.id]: { element: elements.edit(note.id) } } : {}),
                 },
               });
@@ -348,7 +352,7 @@ export function learnerBindings(
             key: `section-${section.id}`,
             template: sectionTemplate.id,
             bindings: {
-              ...(title ? { [title.id]: { text: section.title, heading: "h3" } } : {}),
+              ...(title ? { [title.id]: { ...courseText(section.title), heading: "h3" } } : {}),
               ...(summary ? { [summary.id]: { text: section.summary } } : {}),
             },
           });
@@ -366,7 +370,7 @@ export function learnerBindings(
                 pressed: lesson.current,
                 label: `${lesson.title}${lesson.completed ? " · completed" : ""}`,
               },
-              ...(title ? { [title.id]: { text: lesson.title } } : {}),
+              ...(title ? { [title.id]: courseText(lesson.title) } : {}),
               ...(length
                 ? { [length.id]: { text: lesson.completed ? `✓ ${lesson.length}` : lesson.length } }
                 : {}),

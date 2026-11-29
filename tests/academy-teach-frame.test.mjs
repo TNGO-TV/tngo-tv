@@ -36,13 +36,13 @@ test("instructor entry keeps the public application reachable with and without a
     "../academy-exact-bindings": await academyBindings(),
     "./teach-frame.css": {},
   };
-  const module = { exports: {} };
+  const exports = {};
   new Function("require", "exports", outputText)((specifier) => {
     assert.ok(Object.hasOwn(modules, specifier), specifier);
     return modules[specifier];
-  }, module.exports);
+  }, exports);
   const render = (accountsEnabled) =>
-    renderToStaticMarkup(React.createElement(module.exports.TeachFrame, { accountsEnabled }));
+    renderToStaticMarkup(React.createElement(exports.TeachFrame, { accountsEnabled }));
   assert.match(render(false), /href="\/academy\/teach\?application=1"/);
   assert.doesNotMatch(render(false), /data-account-provider/);
   assert.match(render(true), /data-account-provider="true"/);

@@ -1,715 +1,993 @@
-[
-  {
-    "route": "/academy",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:2988",
-        "geometry": 0,
-        "pixels": 4186,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1440,
-        "frame": "360:3104",
-        "geometry": 0,
-        "pixels": 8626,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1920,
-        "frame": "360:3313",
-        "geometry": 0,
-        "pixels": 8636,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      }
-    ]
-  },
-  {
-    "route": "/academy/advanced-skills",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "155:22563",
-        "geometry": 0,
-        "pixels": 5868,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1440,
-        "frame": "155:6625",
-        "geometry": 0,
-        "pixels": 14301,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1920,
-        "frame": "155:27731",
-        "geometry": 0,
-        "pixels": 18510,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      }
-    ]
-  },
-  {
-    "route": "/academy/certificates/[certificateId]",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:3523",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1440,
-        "frame": "360:3577",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1920,
-        "frame": "360:3616",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      }
-    ]
-  },
-  {
-    "route": "/academy/courses/[slug]",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "184:13592",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1440,
-        "frame": "132:3930",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1920,
-        "frame": "153:14378",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      }
-    ]
-  },
-  {
-    "route": "/academy/courses/[slug]/preview/[lessonId]",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:3656",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1440,
-        "frame": "360:3728",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1920,
-        "frame": "360:3785",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      }
-    ]
-  },
-  {
-    "route": "/academy/firearms-101",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "155:21427",
-        "geometry": 0,
-        "pixels": 5845,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1440,
-        "frame": "155:5405",
-        "geometry": 0,
-        "pixels": 14280,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1920,
-        "frame": "155:26187",
-        "geometry": 0,
-        "pixels": 18487,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      }
-    ]
-  },
-  {
-    "route": "/academy/gunsmith",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "155:21995",
-        "geometry": 0,
-        "pixels": 5813,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1440,
-        "frame": "155:6015",
-        "geometry": 0,
-        "pixels": 14248,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1920,
-        "frame": "155:26959",
-        "geometry": 0,
-        "pixels": 18455,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      }
-    ]
-  },
-  {
-    "route": "/academy/learn/[courseId]",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "134:4337",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "134:4179",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "156:10277",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/learn/[courseId]",
-    "state": "learner.video",
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "134:4337",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "134:4179",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "156:10277",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/learn/[courseId]",
-    "state": "learner.slides",
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "134:4337",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "134:4179",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "156:10277",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/learn/[courseId]",
-    "state": "learner.quiz",
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "134:4337",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "134:4179",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "156:10277",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/learn/[courseId]",
-    "state": "learner.quizPassed",
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "134:4337",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "134:4179",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "156:10277",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/learn/[courseId]",
-    "state": "learner.quizFailed",
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "134:4337",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "134:4179",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "156:10277",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/learn/[courseId]",
-    "state": "learner.resultSaveRetry",
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "134:4337",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "134:4179",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "156:10277",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/learn/[courseId]",
-    "state": "learner.slidesComplete",
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "134:4337",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "134:4179",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "156:10277",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/learn/[courseId] failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/library",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "182:13083",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/library failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "182:12831",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/library failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "182:13350",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/library failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/purchase/[courseId]",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "183:13073",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1440,
-        "frame": "183:12799",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1920,
-        "frame": "183:13377",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      }
-    ]
-  },
-  {
-    "route": "/academy/skills-and-training",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "155:21711",
-        "geometry": 0,
-        "pixels": 5900,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1440,
-        "frame": "155:5710",
-        "geometry": 0,
-        "pixels": 14335,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1920,
-        "frame": "155:26573",
-        "geometry": 0,
-        "pixels": 18542,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      }
-    ]
-  },
-  {
-    "route": "/academy/sport-shooting",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "155:22279",
-        "geometry": 0,
-        "pixels": 5810,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1440,
-        "frame": "155:6320",
-        "geometry": 0,
-        "pixels": 14244,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      },
-      {
-        "width": 1920,
-        "frame": "155:27345",
-        "geometry": 0,
-        "pixels": 18452,
-        "status": "FAILED FIGMA CHECK",
-        "reason": null
-      }
-    ]
-  },
-  {
-    "route": "/academy/teach",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:3843",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
-      },
-      {
-        "width": 1440,
-        "frame": "360:3917",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
-      },
-      {
-        "width": 1920,
-        "frame": "360:3990",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
-      }
-    ]
-  },
-  {
-    "route": "/academy/teach/onboarding",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:4064",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/teach/onboarding failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:4126",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/teach/onboarding failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:4173",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /academy/teach/onboarding failed or redirected"
-      }
-    ]
-  },
-  {
-    "route": "/academy/teach/onboarding/[step]",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:4221",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1440,
-        "frame": "360:4291",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1920,
-        "frame": "360:4346",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      }
-    ]
-  },
-  {
-    "route": "/academy/upcoming/[slug]",
-    "state": null,
-    "source": "427fd281fdeb55850feedc82d6e93f77cd628760",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:4402",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1440,
-        "frame": "360:4501",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      },
-      {
-        "width": 1920,
-        "frame": "360:4639",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
-      }
-    ]
-  }
-]
+{
+  "checker": "D18 84a83fdd",
+  "fixture": "E15 09497dd2",
+  "results": [
+    {
+      "route": "/academy",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:2988",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 3175,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:37:31.856Z",
+            "geometrySha256": "4297e0cde9fad6e68e5d75b79f254ef8ee4faddb18483fc605d97c5f7ee7a38f",
+            "pngSha256": "d9acc88bba33cc6d3cc824f398f3ce0f6733000fe496d4dfecfcd08d07421712"
+          },
+          "comparison": "academy-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:3104",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 5360,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:38:04.755Z",
+            "geometrySha256": "16c8a0b5fbf124326cc44a4f429abdc94428a9860694738dad8afee36e90e22c",
+            "pngSha256": "0433f96321c6d86e735b8be29f848e1670acba92fd79b418de8ef828c20d8a2a"
+          },
+          "comparison": "academy-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:3313",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 5358,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:38:34.618Z",
+            "geometrySha256": "9b23bd3942db44c42e5e1dfb9c7881faeb01fb921ac71a0a1c385996e6cf141c",
+            "pngSha256": "1bc4ad5955fdb484fa99c7d7632c84bb2078a42ba20316fb6124451603a90f77"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/advanced-skills",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "155:22563",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 7517,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:38:34.948Z",
+            "geometrySha256": "b6f47528fdbe71f69013ad8c3d35975ef285897bbd8894f19ed1cf795b2d4429",
+            "pngSha256": "0bdb8522989e3ef1651343a6ce9173b85a691857f45b0783bd4abe75f1393ad0"
+          },
+          "comparison": "academy_advanced-skills-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "155:6625",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 22924,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:38:04.856Z",
+            "geometrySha256": "0223dbfbbb4177b3a9befcef796971d9da58230a3228d6be2c6f1d8291b12dc7",
+            "pngSha256": "d81a646d9b48891ffe6fe91cb6a68c8bc55001051d12706fd2b45198e95790e6"
+          },
+          "comparison": "academy_advanced-skills-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "155:27731",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 26760,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:39:34.998Z",
+            "geometrySha256": "554ba8baa16c5a08a97913cdd9b7c0697102c8cfc83c31de1490a0aca63ce402",
+            "pngSha256": "850b3caa69a50b961ea2aefacdc3af63055026e4042204e71d4652b6c3aff714"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/certificates/[certificateId]",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:3523",
+          "status": "BLOCKED",
+          "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1440,
+          "frame": "360:3577",
+          "status": "BLOCKED",
+          "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1920,
+          "frame": "360:3616",
+          "status": "BLOCKED",
+          "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        }
+      ]
+    },
+    {
+      "route": "/academy/courses/[slug]",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "184:13592",
+          "status": "BLOCKED",
+          "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1440,
+          "frame": "132:3930",
+          "status": "BLOCKED",
+          "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1920,
+          "frame": "153:14378",
+          "status": "BLOCKED",
+          "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        }
+      ]
+    },
+    {
+      "route": "/academy/courses/[slug]/preview/[lessonId]",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:3656",
+          "status": "BLOCKED",
+          "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1440,
+          "frame": "360:3728",
+          "status": "BLOCKED",
+          "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1920,
+          "frame": "360:3785",
+          "status": "BLOCKED",
+          "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        }
+      ]
+    },
+    {
+      "route": "/academy/firearms-101",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "155:21427",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 7511,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:41:10.903Z",
+            "geometrySha256": "4e908fbcff30956f253f9ca868e0fdd2ce84c97af135b5ab12a383218ed62ce9",
+            "pngSha256": "d5603162e3fb0a3a1d71a84af665445cc1654bb1cd1becfd0be2106a48725dcf"
+          },
+          "comparison": "academy_firearms-101-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "155:5405",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 22930,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:41:25.146Z",
+            "geometrySha256": "3439e337c4cf854b04c1609529a2944b326d08864dc896f9ffb656115a419bf1",
+            "pngSha256": "74730ef1c4a017b0604e2377c45126c3e562bb6e4f1ea553d35fd4123bca06f6"
+          },
+          "comparison": "academy_firearms-101-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "155:26187",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 26755,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:00.718Z",
+            "geometrySha256": "1670223f507e18ba4a10cfced417e9f74131611d46fb45ba101343611a80fd30",
+            "pngSha256": "636bd56c9b6825aba571d617fd7afe7883ea377e30de306550b0174293259cc9"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/gunsmith",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "155:21995",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 7499,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:42:25.801Z",
+            "geometrySha256": "fc65ea37f4def9a9c1100c2fc0e1c2d557a7e2788e7a6317d85003867c144b4c",
+            "pngSha256": "80772198dbf94a91532464edd6ad1f181b5d7e603d07e9d7c209e10c979de2dc"
+          },
+          "comparison": "academy_gunsmith-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "155:6015",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 22918,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:00.983Z",
+            "geometrySha256": "c4fca1dd2a633d55de3ef3a119d2b3b423ff0a380c3ff86f16c13c61063d7b9d",
+            "pngSha256": "822180552beb36a85e691380de5dc400e59acb7fa7a1f4fe2b54ff6664a1aa60"
+          },
+          "comparison": "academy_gunsmith-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "155:26959",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 26742,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:07.895Z",
+            "geometrySha256": "ee1dfe9afedbd9299dd506bb5460d4b1570d1a2c5715dc1c1dd1cc65e7e33117",
+            "pngSha256": "7f8f22e32d19575df26ec160e5d71ddbfac605239200c2ab1db706f84f07a52b"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "134:4337",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 180878,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:12.889Z",
+            "geometrySha256": "3f1b885c946088f315142f43b06082f631d277103c537a2548e7ddf316ff0c4d",
+            "pngSha256": "e732e69c6de89fb7a71a1641460c7d1805f0d41358f952bd0f82adf58c6bf004"
+          },
+          "comparison": "academy_learn_-courseId-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "134:4179",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 731739,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:53.245Z",
+            "geometrySha256": "950207e4c4908d12a10b109e0384d54955beda86d41c11bdec81b26413b2e456",
+            "pngSha256": "f4972445dbdfd8084582873afd875234f7fdcdf35765063ae67ed5a6adc7563b"
+          },
+          "comparison": "academy_learn_-courseId-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "156:10277",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 1432221,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:59.167Z",
+            "geometrySha256": "8c3a176ccf71cae1bf330eba9f2bd7aff8ace4ec754b2395d635a7d4fcb892b4",
+            "pngSha256": "8b7b982ba6dd8f90673fa93135cbcd9b750a692f54f58240b2d9ef48bab61620"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "state": "learner.video",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "134:4337",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 180878,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:12.889Z",
+            "geometrySha256": "3f1b885c946088f315142f43b06082f631d277103c537a2548e7ddf316ff0c4d",
+            "pngSha256": "e732e69c6de89fb7a71a1641460c7d1805f0d41358f952bd0f82adf58c6bf004"
+          },
+          "comparison": "academy_learn_-courseId-___learner-video-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "134:4179",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 731739,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:53.245Z",
+            "geometrySha256": "950207e4c4908d12a10b109e0384d54955beda86d41c11bdec81b26413b2e456",
+            "pngSha256": "f4972445dbdfd8084582873afd875234f7fdcdf35765063ae67ed5a6adc7563b"
+          },
+          "comparison": "academy_learn_-courseId-___learner-video-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "156:10277",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 1432221,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:59.167Z",
+            "geometrySha256": "8c3a176ccf71cae1bf330eba9f2bd7aff8ace4ec754b2395d635a7d4fcb892b4",
+            "pngSha256": "8b7b982ba6dd8f90673fa93135cbcd9b750a692f54f58240b2d9ef48bab61620"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "state": "learner.slides",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "156:12106",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 228653,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:23.531Z",
+            "geometrySha256": "65396ce031c9140ed36bf57a8ac1bfc402431c79f64284af8868dab3f6252b2e",
+            "pngSha256": "146ea7b6c3c7c3bc9ce7927d71722a5de185b67ee8aa2f910eb998b361bdcc00"
+          },
+          "comparison": "academy_learn_-courseId-___learner-slides-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "156:10516",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 716993,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:58.234Z",
+            "geometrySha256": "1ff83d499ec8d2c51bd992ee1de31d9ac03598af1af54849e01459c548df6a8a",
+            "pngSha256": "efecd6b47e6ad43902655c4d7fbe0a979c5b95ccd52828b71e33c66f9568566e"
+          },
+          "comparison": "academy_learn_-courseId-___learner-slides-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "156:12994",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 1415565,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:43:50.322Z",
+            "geometrySha256": "c68159d9f24d6826f34a77b95cee118e3f7dcdbb332800b335abf17195994051",
+            "pngSha256": "8b060f0a3f6eed4bca3f0acbbbafa08fbc277a2bd8ca49c88148782a9b5a0b7e"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "state": "learner.quiz",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "156:12397",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 149396,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:44:23.855Z",
+            "geometrySha256": "cbc3877456d63599ed7c434dbee615e324fa2683cc27fd5c8abfc86d465a6c85",
+            "pngSha256": "8e776593144d4586bdf8fb1b30cc4be63a8774cbf0068dc3a5df3fc08e2cd076"
+          },
+          "comparison": "academy_learn_-courseId-___learner-quiz-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "156:11041",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 302186,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:44:57.201Z",
+            "geometrySha256": "77b2147ba9d7533854d5abc774cc82c0331839881776a200b75ea16f1c36c620",
+            "pngSha256": "3dacc5698cc8d1956341a97f935feb651725a2178f78757f9492246a2e95a24f"
+          },
+          "comparison": "academy_learn_-courseId-___learner-quiz-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "156:13519",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 481389,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:45:10.030Z",
+            "geometrySha256": "d14e40597e57bac0c92f9d6b7958b6db5708bcbe3efb52dabb87da692da05b72",
+            "pngSha256": "ea4b6e2d6f80e88889324c3577d47cb6025f701a9e95e3d319edfbfd49039578"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "state": "learner.quizPassed",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "156:12543",
+          "status": "FAIL",
+          "differences": 4,
+          "pixels": 102276,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:45:01.875Z",
+            "geometrySha256": "300d69be2c6606feb41eff33d4f4aa087170353f9377cde5203de58d9f96f9b7",
+            "pngSha256": "2b4f64b3bfe805469f4627f30bf16cb53936631019735fa793b9dcd874a5e037"
+          },
+          "comparison": "academy_learn_-courseId-___learner-quizPassed-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "156:11304",
+          "status": "FAIL",
+          "differences": 5,
+          "pixels": 146821,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:45:24.240Z",
+            "geometrySha256": "f7f7feddb2170e109758411b7baa352d85e30c8508d54fe3f1ef3af0db40b5e6",
+            "pngSha256": "d510b6987dbcf5225667419c10a72d8315b6267b3d8b95f36344cc152c43536e"
+          },
+          "comparison": "academy_learn_-courseId-___learner-quizPassed-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "156:13782",
+          "status": "FAIL",
+          "differences": 5,
+          "pixels": 153510,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:45:24.100Z",
+            "geometrySha256": "79a6c27008cb39987310587e898f27e46b6881645ea941567fdeb14fe817039d",
+            "pngSha256": "a8ce0dd9e477f389398c520040d5edc3a927a0df21924f9d77a409894ba5431b"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "state": "learner.quizFailed",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "156:12694",
+          "status": "FAIL",
+          "differences": 4,
+          "pixels": 97580,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:45:23.767Z",
+            "geometrySha256": "9a377927dd272eb46b80f884d1d6a59ee93379f6a1ec3e64e2acf5fa47d806fd",
+            "pngSha256": "a8c981f25eb50d7dc374796ffc04ec36e629ae1cbd116cba06a423c8fbf64022"
+          },
+          "comparison": "academy_learn_-courseId-___learner-quizFailed-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "156:11572",
+          "status": "FAIL",
+          "differences": 5,
+          "pixels": 142019,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:45:59.133Z",
+            "geometrySha256": "37dfb9246a5721d706fa6720d087d58e3deba931dc885546ad616bff044002d6",
+            "pngSha256": "c6ed9f968efa711e1a6487730ade628893b67d7e70d59ae3ac593a72c22275cc"
+          },
+          "comparison": "academy_learn_-courseId-___learner-quizFailed-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "156:14050",
+          "status": "FAIL",
+          "differences": 5,
+          "pixels": 148708,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:45:50.426Z",
+            "geometrySha256": "dc0589cad6b70b5aa5be7494b46f1157c8d17e12a108d47f0e01fcea9a16bf1d",
+            "pngSha256": "4d8b8f94336f42205c8e817a6a081e567720b2d066f0856f45f0a21a33be81e6"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "state": "learner.resultSaveRetry",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "391:9669",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 243728,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:46:32.585Z",
+            "geometrySha256": "6514908aa74d7ed9bfbe54e96902f6ac198f83dbecebcfc912c8cf6424a9fb43",
+            "pngSha256": "9c07c941f3a093b586352c4a366169369d64f4506a90a3b1983530c0578f5e08"
+          },
+          "comparison": "academy_learn_-courseId-___learner-resultSaveRetry-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "391:9812",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 452917,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:47:05.154Z",
+            "geometrySha256": "43fd824b10cd0a7ccd233267e0c2a2b54418e5dbd5bf4e8e7845cd7e27d78cba",
+            "pngSha256": "80ac775fc88b11087984b42c0448a80d4eeae2a97c4c15e7b794132218c246c9"
+          },
+          "comparison": "academy_learn_-courseId-___learner-resultSaveRetry-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "391:10009",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 632119,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:47:04.777Z",
+            "geometrySha256": "66ecdfb2e068ca39b8d3fb09cce9d5162f447d130d8bec0d992fd84f6eb50c5e",
+            "pngSha256": "ea6c9b3863f9e9b7d56ce4da9fb496ac3e4443b97acea866469bf58df94d5485"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/learn/[courseId]",
+      "state": "learner.slidesComplete",
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "391:10206",
+          "status": "FAIL",
+          "differences": 1,
+          "pixels": 228908,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:46:40.461Z",
+            "geometrySha256": "74342df2729118a85ce209da5a7d74bafb56e0b4a62bd6a1d04f3fb2a64fdc87",
+            "pngSha256": "a7c7c61fe913250b87b28e88a8584141685c1e071cf8db6b1655fbe4b31e9e0e"
+          },
+          "comparison": "academy_learn_-courseId-___learner-slidesComplete-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "391:10360",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 661532,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:47:21.827Z",
+            "geometrySha256": "b62f645344005bd8f17ca58c764173c3105071927d16870f4d71b075f3f22606",
+            "pngSha256": "3d58323ec10f268cf5809d82ee0fc569a674f91a63ce498ec87acce3c63d8884"
+          },
+          "comparison": "academy_learn_-courseId-___learner-slidesComplete-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "391:10568",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 1360141,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:47:22.240Z",
+            "geometrySha256": "00aef6f2bf7fa14b91c7f823fb4c02a5f86106261d5340d136a6501671e5a8ff",
+            "pngSha256": "aa1b8cdb3a0f5cf7d52a0a37a166609929c8ad156a4235e3936319491810a8d7"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/library",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "182:13083",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 16329,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:47:36.798Z",
+            "geometrySha256": "9743d5af07b1efd2ab20509791c6fda2ecb1ce2d33e0773fde4b7b6daef61a6d",
+            "pngSha256": "acb15bf71b1c79109638c4b12176e89b19d8d73f95be733b3bef2aa5884d47a5"
+          },
+          "comparison": "academy_library-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "182:12831",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 34613,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:48:00.773Z",
+            "geometrySha256": "42b3b1be1f3904021737565d95d9e3bb81462155ed200b52ed83df1648fca0db",
+            "pngSha256": "3c927b19ef25dc1e62050d4ad8944b87179497998a9c675c0ad102c7fce97b62"
+          },
+          "comparison": "academy_library-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "182:13350",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 49296,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:48:15.082Z",
+            "geometrySha256": "a09e9ccc499f11a8fc84a1ec35c34ab631dca61166b1671115ff46eda8692f9d",
+            "pngSha256": "10ec7b4e725eb099f728629a8bee93db8f6c0f0c1eed5e24295a2563d002807e"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/purchase/[courseId]",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "183:13073",
+          "status": "BLOCKED",
+          "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1440,
+          "frame": "183:12799",
+          "status": "BLOCKED",
+          "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1920,
+          "frame": "183:13377",
+          "status": "BLOCKED",
+          "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        }
+      ]
+    },
+    {
+      "route": "/academy/skills-and-training",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "155:21711",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 7547,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:49:08.815Z",
+            "geometrySha256": "1f16cc2bd96dacc9e7dc0778808312dbb9607cbf2c771a33d190b4c36fbb03ba",
+            "pngSha256": "0955263691651fc8698bddece5259883041c74e6bee092e658b33bb28d9c346a"
+          },
+          "comparison": "academy_skills-and-training-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "155:5710",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 22965,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:49:22.313Z",
+            "geometrySha256": "3c3117fc90791f41d308f0be3565c518aa62ebfa221ad4789609af5ba8ba0b21",
+            "pngSha256": "3b9cdf7fcff0fee355ae1f2932b251ff6e0c1fc613f74fbebe2fa0917d6f99d3"
+          },
+          "comparison": "academy_skills-and-training-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "155:26573",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 26790,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:49:24.753Z",
+            "geometrySha256": "5f4ecb13687c8081d871283320481c66879065d031a5f8622a201ca571590573",
+            "pngSha256": "d1911abac4f56fd1cd9ac9fb1e74027bf7557a9c8a1ccf1595ef2c27f2a7f49e"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/sport-shooting",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "155:22279",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 7507,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:49:23.697Z",
+            "geometrySha256": "37f875254f59b00e7d7351ba358930b4df7d512c4c98fc5101ca4027edabc8ea",
+            "pngSha256": "32e9abcb7c6d7bcf15e8cbf968db446e4fff8c7716f755875179bb2823fce765"
+          },
+          "comparison": "academy_sport-shooting-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "155:6320",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 22920,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:49:46.430Z",
+            "geometrySha256": "9c1e9f31f161d351a5371d0cbe36223d54ee6e474d4274ce2bbf6759fcdc3ccb",
+            "pngSha256": "8023f67cc249e98342c9657b67e080724db4f41e014fff5fd1522a7caf77561a"
+          },
+          "comparison": "academy_sport-shooting-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "155:27345",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 26750,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:50:37.805Z",
+            "geometrySha256": "4a6aa5792c3308180c45a46bb4005c617e2c4a439d30a9c5f140efd9925be9da",
+            "pngSha256": "7979ab5660872cbc3bbf0f5c09f31c74dbdc3cf62b957487490db0efb67b6882"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/academy/teach",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:3843",
+          "status": "BLOCKED",
+          "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
+        },
+        {
+          "width": 1440,
+          "frame": "360:3917",
+          "status": "BLOCKED",
+          "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
+        },
+        {
+          "width": 1920,
+          "frame": "360:3990",
+          "status": "BLOCKED",
+          "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
+        }
+      ]
+    },
+    {
+      "route": "/academy/teach/onboarding",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:4064",
+          "status": "BLOCKED",
+          "reason": "Page /academy/teach/onboarding failed or redirected"
+        },
+        {
+          "width": 1440,
+          "frame": "360:4126",
+          "status": "BLOCKED",
+          "reason": "Page /academy/teach/onboarding failed or redirected"
+        },
+        {
+          "width": 1920,
+          "frame": "360:4173",
+          "status": "BLOCKED",
+          "reason": "Page /academy/teach/onboarding failed or redirected"
+        }
+      ]
+    },
+    {
+      "route": "/academy/teach/onboarding/[step]",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:4221",
+          "status": "BLOCKED",
+          "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1440,
+          "frame": "360:4291",
+          "status": "BLOCKED",
+          "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1920,
+          "frame": "360:4346",
+          "status": "BLOCKED",
+          "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        }
+      ]
+    },
+    {
+      "route": "/academy/upcoming/[slug]",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:4402",
+          "status": "BLOCKED",
+          "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1440,
+          "frame": "360:4501",
+          "status": "BLOCKED",
+          "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        },
+        {
+          "width": 1920,
+          "frame": "360:4639",
+          "status": "BLOCKED",
+          "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+        }
+      ]
+    }
+  ]
+}
