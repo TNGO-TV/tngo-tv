@@ -122,6 +122,16 @@ test(
     );
     await page.keyboard.press("Escape");
     assert.equal(await dialog.isVisible(), false);
+    // Unlisted paths: the application's own unmatched-URL answer for pages, JSON for APIs.
+    for (const path of ["/unknown-route", "/watch/unknown/deeper"]) {
+      const response = await page.request.get(origin + path, { headers: { accept: "text/html" } });
+      assert.equal(response.status(), 404, path);
+      assert.match(response.headers()["content-type"], /^text\/plain/, path);
+      assert.equal(await response.text(), "Not Found", path);
+    }
+    const missingApi = await page.request.get(origin + "/api/unknown-route");
+    assert.equal(missingApi.status(), 404);
+    assert.deepEqual(await missingApi.json(), { error: "NOT_FOUND" });
     const playbackRequests = [];
     page.on("request", (request) => {
       if (new URL(request.url()).pathname.endsWith("/slots/hero/playback"))

@@ -33,6 +33,8 @@ test("join keeps a recognised page, query and fragment across Clerk and checkout
     "/watch/films/a%5cb",
     "/watch.rsc",
     "/not-a-page",
+    "/_vinext/image?url=%2Ffavicon.svg&w=64&q=75",
+    "/__clerk/v1/client",
     "/watch\\bad",
   ])
     assert.equal(join.joinDestination(path), "/", path);

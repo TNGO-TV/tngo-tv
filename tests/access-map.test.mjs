@@ -27,6 +27,8 @@ test("every app page and route has one explicit access rule", async () => {
       .filter((path) => !seen.has(path))
       .sort(),
     [
+      "/__clerk/[...path]",
+      "/_vinext/image",
       "/api/account/subscription/membership",
       "/api/internal/owner-backup",
       // Explicitly registered with their owning lanes ahead of the relevant lane merges.
@@ -38,6 +40,8 @@ test("every app page and route has one explicit access rule", async () => {
   );
   assert.equal(PAYWALL_ENFORCED, false);
   assert.equal(routeAccess("/unmapped-route"), undefined);
+  assert.equal(routeAccess("/__clerk/v1/client"), "machine");
+  assert.equal(routeAccess("/_vinext/image"), "visitor");
 });
 
 test("public pages, playback, community actions and handler-owned credentials", () => {

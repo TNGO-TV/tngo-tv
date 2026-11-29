@@ -7,7 +7,15 @@ import { logError } from "../lib/server/log";
 export async function enforceRouteAccess(request: Request, required: RouteLevel | undefined) {
   if (required === "visitor" || required === "studio" || required === "machine") return null;
   const headers = { "cache-control": "private, no-store" };
-  if (!required) return new Response(null, { status: 404, headers });
+  if (!required) {
+    // Unlisted paths get the same answer the application gives an unmatched URL.
+    if (/^\/api(?:\/|$)/.test(new URL(request.url).pathname))
+      return Response.json({ error: "NOT_FOUND" }, { status: 404, headers });
+    return new Response("Not Found", {
+      status: 404,
+      headers: { ...headers, "content-type": "text/plain;charset=UTF-8" },
+    });
+  }
   let error = "AUTHENTICATION_REQUIRED";
   let status = 401;
   if (getCustomerContext()?.user) {

@@ -31,8 +31,9 @@ for (const enforced of [false, true]) {
     const { routeAccess } = await loadD1Module("lib/domain/access.ts", {
       PAYWALL_ENFORCED: enforced,
     });
-    assert.equal(routeAccess("/__clerk/v1/client"), enforced ? "machine" : undefined);
-    assert.equal(routeAccess("/_vinext/image"), enforced ? "visitor" : undefined);
+    // One table whatever the flag says.
+    assert.equal(routeAccess("/__clerk/v1/client"), "machine");
+    assert.equal(routeAccess("/_vinext/image"), "visitor");
     let identity,
       reads = 0,
       checks = 0;
@@ -106,6 +107,12 @@ for (const enforced of [false, true]) {
           assert.match(res.headers.get("cache-control"), /no-store/, label);
           if (!rule) {
             assert.equal(res.status, 404, label);
+            if (path.startsWith("/api/")) {
+              assert.deepEqual(await res.json(), { error: "NOT_FOUND" }, label);
+            } else {
+              assert.match(res.headers.get("content-type"), /^text\/plain/, label);
+              assert.equal(await res.text(), "Not Found", label);
+            }
           } else if (path.startsWith("/api/") || path === "/sign-up/checkout") {
             assert.equal(res.status, identity === "anonymous" ? 401 : 403, label);
             const reason = {
