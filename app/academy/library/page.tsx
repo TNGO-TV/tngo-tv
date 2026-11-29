@@ -1,3 +1,4 @@
+import { LibraryFrame } from "./library-frame";
 import Link from "next/link";
 import { d1Certificates } from "../../../lib/server/academy-d1";
 import type { Metadata } from "next";
@@ -14,9 +15,9 @@ export default async function AcademyLibraryPage() {
     d1Certificates(user.accountUserId),
   ]);
   return (
-    <main className="taPage acLight" data-academy="library">
-      <h1>My learning</h1>
-      {courses.length > 0 && (
+    <>
+      <LibraryFrame courses={courses} certificates={certificates} />
+      {courses.length > 3 && (
         <section className="taSection" aria-labelledby="learning-courses">
           <h2 id="learning-courses">My courses</h2>
           <div
@@ -24,7 +25,7 @@ export default async function AcademyLibraryPage() {
             tabIndex={0}
             style={{ "--ac-cards": courses.length } as React.CSSProperties}
           >
-            {courses.map((course) => (
+            {courses.slice(3).map((course) => (
               <CourseCard
                 key={course.enrollmentId}
                 course={course}
@@ -34,11 +35,11 @@ export default async function AcademyLibraryPage() {
           </div>
         </section>
       )}
-      {certificates.length > 0 && (
+      {certificates.length > 3 && (
         <section className="taSection">
           <h2>Certificates</h2>
           <ul className="acCertificateList">
-            {certificates.map((certificate) => (
+            {certificates.slice(3).map((certificate) => (
               <li key={certificate.id}>
                 <div>
                   <h3>{certificate.title}</h3>
@@ -52,6 +53,6 @@ export default async function AcademyLibraryPage() {
           </ul>
         </section>
       )}
-    </main>
+    </>
   );
 }
