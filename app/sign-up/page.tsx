@@ -1,3 +1,4 @@
+import { PAYWALL_ENFORCED } from "../../lib/domain/access";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { joinDestination, joinPath, joinReferrer } from "../../lib/auth/join";
@@ -5,13 +6,16 @@ import { MEMBERSHIP_PRICE_PENDING } from "../../lib/server/membership";
 import { getAccess } from "../../lib/server/access";
 import { AccountScreen } from "../account/account-screen";
 import CommunityProfilePage from "../account/community/page";
+import { JoinIntroductionFrame } from "./join-introduction-frame";
 import { JoinFrame } from "./join-frame";
 import "../invite/invite.css";
 import { CheckoutButton } from "./checkout-button";
 import "./join.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Join TNGO", referrer: "same-origin" as const };
+export const metadata = PAYWALL_ENFORCED
+  ? { title: "Join TNGO", referrer: "same-origin" as const }
+  : { title: "Create an account | TNGO TV" };
 const subline =
   "A paid membership for verified shooters. Follow brands, Bunker films and post your Flares.";
 
@@ -26,7 +30,11 @@ export default async function SignUpPage({
 }) {
   const params = await searchParams;
   // Invitations and device activation must finish their own identity handoffs.
-  if (params.return_to === "/invite/accept" || /^\/activate(?:[?#]|$)/.test(params.return_to ?? ""))
+  if (
+    !PAYWALL_ENFORCED ||
+    params.return_to === "/invite/accept" ||
+    /^\/activate(?:[?#]|$)/.test(params.return_to ?? "")
+  )
     return <AccountScreen mode="sign-up" returnTo={params.return_to} />;
   const destination =
     params.return_to === undefined
@@ -36,13 +44,9 @@ export default async function SignUpPage({
   const { user, level } = await getAccess();
   if (!user)
     return (
-      <>
-        <header className="joinIntro">
-          <h1>Join TNGO</h1>
-          <p>{subline}</p>
-        </header>
+      <JoinIntroductionFrame title="Join TNGO" description={subline}>
         <AccountScreen mode="sign-up" returnTo={resume} />
-      </>
+      </JoinIntroductionFrame>
     );
   if (level === "member_unverified") {
     const community = "/account/community?" + new URLSearchParams({ join_return_to: destination });
@@ -57,14 +61,13 @@ export default async function SignUpPage({
       );
     if (params.verification !== "1") redirect(community);
     return (
-      <>
-        <section className="joinIntro">
-          <h1>Verify your membership</h1>
-          <p>Every TNGO member is verified. It keeps out bots and faceless accounts.</p>
-          <a href={resume}>Continue</a>
-        </section>
+      <JoinIntroductionFrame
+        title="Verify your membership"
+        description="Every TNGO member is verified. It keeps out bots and faceless accounts."
+        continueTo={resume}
+      >
         <CommunityProfilePage />
-      </>
+      </JoinIntroductionFrame>
     );
   }
   const member = level === "member";

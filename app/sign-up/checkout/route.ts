@@ -1,3 +1,4 @@
+import { PAYWALL_ENFORCED } from "../../../lib/domain/access";
 import { joinDestination, joinPath } from "../../../lib/auth/join";
 import { getAccess } from "../../../lib/server/access";
 import { checkoutReturnCookie } from "../../../lib/server/account-join";
@@ -6,6 +7,8 @@ import { membershipCheckout } from "../../../lib/server/membership";
 import { requireSameOrigin } from "../../../lib/server/request";
 
 export async function POST(request: Request) {
+  if (!PAYWALL_ENFORCED)
+    return new Response(null, { status: 404, headers: { "cache-control": "private, no-store" } });
   const denied = requireSameOrigin(request);
   if (denied) return denied;
   const url = new URL(request.url);

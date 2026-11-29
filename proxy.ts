@@ -1,3 +1,4 @@
+import { PAYWALL_ENFORCED } from "./lib/domain/access";
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
 import { env } from "cloudflare:workers";
@@ -12,6 +13,7 @@ import { getCustomerContext } from "./lib/server/customer-context";
 export default async function proxy(request: NextRequest, event: NextFetchEvent) {
   const url = new URL(request.url);
   if (
+    PAYWALL_ENFORCED &&
     request.method === "GET" &&
     url.pathname === "/account/billing" &&
     !url.search &&
@@ -30,6 +32,7 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
     }
   }
   if (
+    PAYWALL_ENFORCED &&
     request.method === "GET" &&
     url.pathname === "/account/community" &&
     url.searchParams.has("join_return_to")

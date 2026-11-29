@@ -13,7 +13,7 @@ const cookies = await load("lib/server/account-join.ts", {
   ...join,
   ...(await load("lib/server/crypto.ts")),
 });
-const { safeAccountReturnTo } = await load("lib/auth/customer.ts");
+const { safeAccountReturnTo } = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: true });
 const destination = "/brands/archon-firearms?tab=a%26b#films";
 
 test("join keeps a recognised page, query and fragment across Clerk and checkout", async () => {
@@ -61,9 +61,13 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
     FigmaLayoutView: figma.FigmaLayoutView,
     bindFooter: () => {},
   });
+  const { JoinIntroductionFrame } = await load("app/sign-up/join-introduction-frame.tsx", {
+    React,
+  });
   const page = async (params, pricePending = false) => {
-    const { default: render } = await load("app/sign-up/page.tsx", {
+    const { default: render, metadata } = await load("app/sign-up/page.tsx", {
       React,
+      PAYWALL_ENFORCED: true,
       ...access,
       ...join,
       headers: async () => new Headers({ referer: site + destination }),
@@ -71,10 +75,12 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
       AccountScreen: (props) =>
         React.createElement("a", { href: props.returnTo }, "Create account"),
       JoinFrame,
+      JoinIntroductionFrame,
       CommunityProfilePage: () => React.createElement("div", {}, "community profile frame"),
       CheckoutButton: () => React.createElement("button", {}, "Checkout"),
       MEMBERSHIP_PRICE_PENDING: pricePending,
     });
+    assert.equal(metadata.title, "Join TNGO");
     return renderToStaticMarkup(await render({ searchParams: Promise.resolve(params) }));
   };
   const resume = join.joinPath(destination);
@@ -83,6 +89,7 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   assert.ok((await page({})).includes(resume));
   let checkouts = 0;
   const { POST } = await load("app/sign-up/checkout/route.ts", {
+    PAYWALL_ENFORCED: true,
     ...access,
     ...join,
     ...cookies,
@@ -113,6 +120,7 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   const cookie = start.headers.get("set-cookie");
   assert.match(cookie, /Path=\/account\/billing; Secure; HttpOnly; SameSite=Lax/);
   const { default: proxy } = await load("proxy.ts", {
+    PAYWALL_ENFORCED: true,
     NextResponse,
     ...join,
     ...cookies,
@@ -207,4 +215,69 @@ test("the checkout control posts to the same-origin join endpoint before opening
   response = Response.json({ url: provider });
   await click();
   assert.deepEqual(assigned, [resume, provider]);
+});
+
+test("flag off serves the original registration frame, metadata and destination for every access level", async () => {
+  const { safeAccountReturnTo } = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
+  const AccountScreen = ({ mode, returnTo }) =>
+    React.createElement("form", { action: safeAccountReturnTo(returnTo) }, mode);
+  for (const user of [
+    null,
+    { level: "visitor" },
+    { level: "member_unverified" },
+    { level: "member" },
+  ]) {
+    const { metadata, default: page } = await load("app/sign-up/page.tsx", {
+      React,
+      AccountScreen,
+      PAYWALL_ENFORCED: false,
+      getAccess: () => assert.fail("registration must not read access for " + user?.level),
+    });
+    assert.deepEqual(metadata, { title: "Create an account | TNGO TV" });
+    for (const returnTo of [
+      undefined,
+      "/watch?tab=films",
+      "/activate?code=ABC",
+      "/invite/accept",
+      join.joinPath(destination),
+    ]) {
+      const actual = await page({
+        searchParams: Promise.resolve({
+          return_to: returnTo,
+          verification: "1",
+          checkout_return: "1",
+        }),
+      });
+      assert.equal(actual.type, AccountScreen);
+      assert.deepEqual(actual.props, { mode: "sign-up", returnTo });
+      assert.equal(
+        renderToStaticMarkup(actual),
+        renderToStaticMarkup(React.createElement(AccountScreen, { mode: "sign-up", returnTo })),
+      );
+    }
+  }
+  assert.equal(safeAccountReturnTo(join.joinPath(destination)), "/account");
+});
+test("flag off rejects checkout and lets both normal account pages pass through the proxy", async () => {
+  const { POST } = await load("app/sign-up/checkout/route.ts", { PAYWALL_ENFORCED: false });
+  const res = await POST(
+    new Request(site + "/sign-up/checkout", { method: "POST", headers: { origin: site } }),
+  );
+  assert.equal(res.status, 404);
+  assert.equal(res.headers.get("set-cookie"), null);
+  const { default: proxy } = await load("proxy.ts", {
+    NextResponse,
+    PAYWALL_ENFORCED: false,
+    env: {},
+    clerkConfiguration: () => ({ enabled: false }),
+  });
+  const cookie = await cookies.checkoutReturnCookie("clerk:user_join", destination);
+  for (const path of ["/account/billing", "/account/community?join_return_to=%2Fwatch"]) {
+    const outcome = await proxy(
+      new NextRequest(site + path, { headers: { cookie: cookie.split(";")[0] } }),
+    );
+    assert.equal(outcome.headers.get("x-middleware-next"), "1");
+    for (const key of ["location", "set-cookie", "x-middleware-rewrite"])
+      assert.equal(outcome.headers.get(key), null);
+  }
 });

@@ -1,13 +1,28 @@
 .joinIntro {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
   padding: 1rem clamp(1rem, 4vw, 4rem);
   background: var(--page);
   color: var(--text);
 }
-.joinIntro h1 {
+.joinIntro h1,
+.joinIntro p {
   margin: 0;
 }
-.joinIntro a {
-  color: inherit;
+.joinIntro h1 {
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 700;
+}
+.joinIntro p {
+  font-size: 15px;
+  line-height: 19px;
+}
+.joinIntro .invitationButton {
+  padding: 9px 16px;
+  min-width: 100px;
+  text-decoration: none;
 }
 
 .joinStage {
