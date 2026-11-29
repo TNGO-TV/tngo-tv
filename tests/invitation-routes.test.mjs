@@ -65,7 +65,7 @@ for (const [file, methods] of [
     }
   });
 test("invitation/account settings returns survive sign-in safely; off-site and token routes stay rejected", async () => {
-  const { safeAccountReturnTo } = await load("lib/auth/customer.ts");
+  const { safeAccountReturnTo } = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
   assert.equal(safeAccountReturnTo("/invite/accept"), "/invite/accept");
   assert.equal(safeAccountReturnTo("/account/settings"), "/account/settings");
   for (const path of ["//attacker.invalid", "/invite#invite=secret", "/account/settings/unknown"])

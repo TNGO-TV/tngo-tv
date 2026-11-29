@@ -45,12 +45,27 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
       return Response.json({ data: { id: "fixtureAsset123" } });
     },
   };
-  const routeFile = "app/api/social/[...path]/route.ts";
-  const enabled = await loadD1Module(routeFile, { ...deps, PAYWALL_ENFORCED: true });
-  const disabled = await loadD1Module(routeFile, { ...deps, PAYWALL_ENFORCED: false });
+  const route = await loadD1Module("app/api/social/[...path]/route.ts", deps);
+  const gate = await loadD1Module("worker/access-gate.ts", deps);
+  async function worker(enforced) {
+    const { default: entry } = await loadD1Module("worker/index.ts", {
+      PAYWALL_ENFORCED: enforced,
+      handleCustomerAuthentication: (_request, _env, next) => next(),
+      ...gate,
+      handler: {
+        fetch(request) {
+          const path = new URL(request.url).pathname.slice("/api/social/".length).split("/");
+          return route.POST(request, { params: Promise.resolve({ path }) });
+        },
+      },
+    });
+    return entry;
+  }
+  const enabled = await worker(true);
+  const disabled = await worker(false);
   const origin = "https://tngo.tv";
-  function post(route, path, body, requestOrigin = origin) {
-    return route.POST(
+  function post(entry, path, body, requestOrigin = origin) {
+    return entry.fetch(
       new Request(origin + "/api/social/" + path, {
         method: "POST",
         headers: {
@@ -59,7 +74,8 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
         },
         body: body instanceof Uint8Array ? body : JSON.stringify(body),
       }),
-      { params: Promise.resolve({ path: path.split("/") }) },
+      { DB: db },
+      {},
     );
   }
   const actions = [
@@ -87,17 +103,17 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
     ["stories", storyMp4Fixture()],
     ["stories/ready_story/publish", { caption: "Published Story" }],
   ];
-  async function checkDenied(code) {
+  async function checkDenied(code, status = 403) {
     const before = raw.prepare("SELECT total_changes() AS n").get().n;
     for (const [path, body] of actions) {
       const response = await post(enabled, path, body);
-      assert.equal(response.status, 403, path);
+      assert.equal(response.status, status, path);
       assert.deepEqual(await response.json(), { error: code }, path);
     }
     assert.equal(uploads, 0);
     assert.equal(raw.prepare("SELECT total_changes() AS n").get().n, before);
   }
-  await checkDenied("MEMBERSHIP_REQUIRED");
+  await checkDenied("AUTHENTICATION_REQUIRED", 401);
   user = signedIn;
   await checkDenied("MEMBERSHIP_REQUIRED");
   assert.equal((await post(disabled, "comments", actions[1][1])).status, 200);

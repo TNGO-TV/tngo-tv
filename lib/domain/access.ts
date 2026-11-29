@@ -1,4 +1,5 @@
-export const PAYWALL_ENFORCED = false;
+import { PAYWALL_ENFORCED } from "./paywall";
+export { PAYWALL_ENFORCED };
 export type RouteLevel =
   "visitor" | "signed_in" | "member_unverified" | "member" | "studio" | "machine";
 
@@ -22,6 +23,9 @@ function socialAccess(path: string, read: boolean): RouteLevel {
 
 // Keys are App Router patterns. Handlers retain responsibility for studio roles and machine credentials.
 export const ROUTE_ACCESS: Record<string, RouteRule> = {
+  // Infrastructure endpoints served outside app/: Clerk's frontend API proxy and the image optimizer.
+  "/__clerk/[...path]": "machine",
+  "/_vinext/image": "visitor",
   "/": "visitor",
   "/academy": "visitor",
   "/academy/advanced-skills": "member_unverified",
@@ -335,6 +339,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/shop/orders/[orderId]": "member_unverified",
   "/sign-in": "visitor",
   "/sign-up": "visitor",
+  "/sign-up/checkout": "signed_in",
   "/sitemap.xml": "visitor",
   "/social/[[...path]]": "member_unverified",
   "/studio": "studio",

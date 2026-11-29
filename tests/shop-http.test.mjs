@@ -210,7 +210,9 @@ test("merchandise images refuse incorrect shapes without writing storage", async
   assert.equal((await response.json()).error, "SHOP_IMAGE_4_5_REQUIRED");
 });
 test("Shop sign-in resumes through account orders while legacy return-path restrictions stay intact", async () => {
-  const { safeAccountReturnTo } = await loadD1Module("lib/auth/customer.ts");
+  const { safeAccountReturnTo } = await loadD1Module("lib/auth/customer.ts", {
+    PAYWALL_ENFORCED: false,
+  });
   assert.equal(safeAccountReturnTo("/shop/cart"), "/account");
   assert.equal(safeAccountReturnTo("/account/orders"), "/account/orders");
   assert.equal(safeAccountReturnTo("//other.invalid/shop"), "/account");

@@ -47,11 +47,11 @@ export async function startVisitorWorker(t, enforced = true) {
     await copyFile(join(repository, file), dest);
   }
   // Exercise the same FilmPlayer used by homepage slots, without publishing a film or minting a token.
-  const filmProbe = join(root, "app/visitor-playback-fixture");
+  const filmProbe = join(root, "app/news/visitor-playback-fixture");
   await mkdir(filmProbe);
   await writeFile(
     join(filmProbe, "page.tsx"),
-    `import {FilmPlayer} from "../watch/film-player"; export default function FilmProbe(){return <FilmPlayer title="Film" endpoint="/api/v1/homepage/slots/hero/playback"/>}`,
+    `import {FilmPlayer} from "../../watch/film-player"; export default function FilmProbe(){return <FilmPlayer title="Film" endpoint="/api/v1/homepage/slots/hero/playback"/>}`,
   );
   await symlink(join(repository, "node_modules"), join(root, "node_modules"), "dir");
   const options = {
@@ -66,7 +66,7 @@ export async function startVisitorWorker(t, enforced = true) {
   };
   const build = `import {createBuilder} from "vite";
  const builder=await createBuilder({plugins:[{name:"visitor-fixture",enforce:"pre",transform(source,id){
- if(id.endsWith("/lib/domain/access.ts")) return source.replace(/export const PAYWALL_ENFORCED = (?:false|true);/,"export const PAYWALL_ENFORCED = ${enforced};");
+ if(id.endsWith("/lib/domain/paywall/index.ts")) return source.replace(/export const PAYWALL_ENFORCED = (?:false|true);/,"export const PAYWALL_ENFORCED = ${enforced};");
  }}]});await builder.buildApp();`;
   await exec(process.execPath, ["--input-type=module", "-e", build], options);
   const config = join(root, "dist/server/wrangler.json");

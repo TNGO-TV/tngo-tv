@@ -1,3 +1,4 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
@@ -22,7 +23,7 @@ test("Worker public timing reports foreground revision, edge lookup and render s
     put: async (key, res) => entries.set(key.url, res),
   };
   const { default: worker } = await load("worker/index.ts", {
-    ...(await load("lib/domain/access.ts")),
+    ...(await loadD1Module("lib/domain/access.ts")),
     ...(await load("worker/public-page-cache.ts", await load("app/viewport.ts"))),
     performance: { now: () => clock },
     caches: { default: cache },
