@@ -1,9 +1,9 @@
-import { readFile, writeFile, mkdir, mkdtemp, rm, readdir, access } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm, readdir, access } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+import { startCheckerWorker } from "./figma-worker.mjs";
 import { fileURLToPath } from "node:url";
-import { spawn, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { flattenNodes, compareGeometry, validatePage, frameViewport } from "./figma-check-core.mjs";
 import { loadExportedReference } from "./figma-reference.mjs";
 
@@ -49,7 +49,7 @@ const report = {
   errors: [],
   setup: {},
 };
-let browser, server, state;
+let browser, server;
 let selected = [];
 async function api(endpoint) {
   const response = await fetch(`https://api.figma.com/v1/${endpoint}`, {
@@ -59,133 +59,7 @@ async function api(endpoint) {
   if (!response.ok) throw new Error(`Figma API returned ${response.status}`);
   return response.json();
 }
-async function startServer() {
-  const log = await import("node:fs").then((fs) =>
-    fs.openSync(path.join(output, "server.log"), "w"),
-  );
-  const config = path.join(root, "dist/server/wrangler.json");
-  const settings = JSON.parse(await readFile(config, "utf8"));
-  assert.equal(settings.d1_databases?.length, 1, "One local D1 binding required");
-  assert.equal(
-    settings.d1_databases[0].database_id,
-    "00000000-0000-4000-8000-000000000000",
-    "Generated local bindings required",
-  );
-  assert.deepEqual(settings.vars, {}, "Hosted variables must not enter the checker");
-  const temporaryRoot =
-    process.env.TNGO_FIGMA_TMPDIR ?? path.join(root, ".sites-runtime/figma-tmp");
-  await mkdir(temporaryRoot, { recursive: true });
-  state = await mkdtemp(path.join(temporaryRoot, "tngo-figma-"));
-  const wrangler = path.join(root, "node_modules/wrangler/bin/wrangler.js");
-  const env = {
-    ...process.env,
-    XDG_CONFIG_HOME: path.join(state, "config"),
-    WRANGLER_SEND_METRICS: "false",
-    WRANGLER_LOG_PATH: path.join(output, "wrangler.log"),
-  };
-  delete env.FIGMA_TOKEN;
-  // Initialise native D1 directly, with a process deadline, without loading a
-  // second Wrangler CLI. Keep Wrangler's generated identity and storage path.
-  const databaseStarted = performance.now();
-  execFileSync(
-    process.execPath,
-    [
-      path.join(root, "scripts/figma-local-d1.mjs"),
-      path.join(state, "v3/d1"),
-      settings.d1_databases[0].database_id,
-      settings.compatibility_date,
-    ],
-    {
-      cwd: root,
-      env,
-      stdio: ["ignore", log, log],
-      timeout: 120000,
-      killSignal: "SIGKILL",
-    },
-  );
-  report.setup.databaseInitializationMs = Math.round(performance.now() - databaseStarted);
-  const databaseDirectory = path.join(state, "v3/d1/miniflare-D1DatabaseObject");
-  const candidates = [];
-  for (const file of await readdir(databaseDirectory)) {
-    if (!file.endsWith(".sqlite")) continue;
-    const candidate = new DatabaseSync(path.join(databaseDirectory, file), { readOnly: true });
-    try {
-      if (
-        candidate
-          .prepare("SELECT name FROM sqlite_master WHERE name='figma_check_local_identity'")
-          .get()
-      )
-        candidates.push(file);
-    } finally {
-      candidate.close();
-    }
-  }
-  assert.equal(candidates.length, 1, "One disposable local DB required");
-  const db = new DatabaseSync(path.join(databaseDirectory, candidates[0]));
-  try {
-    db.exec("DROP TABLE figma_check_local_identity; PRAGMA foreign_keys=ON");
-    for (const file of (await readdir(path.join(root, "drizzle")))
-      .filter((file) => /^\d.*\.sql$/.test(file))
-      .sort()) {
-      db.exec(await readFile(path.join(root, "drizzle", file), "utf8"));
-      if (file.startsWith("0000_"))
-        db.prepare("INSERT INTO organizations (id,slug,name,kind) VALUES (?,?,?,?)").run(
-          "org_tngo",
-          "tngo",
-          "TNGO",
-          "platform",
-        );
-    }
-    // Checker fixtures (docs/figma/fixtures) give parameterised and signed-in pages the records
-    // their approved frames show. They enter only this disposable database.
-    for (const fixture of new Set(selected.map(([, page]) => page.fixture).filter(Boolean))) {
-      assert.match(
-        fixture,
-        /^docs\/figma\/fixtures\/[\w-]+\.sql$/,
-        "Fixtures live in docs/figma/fixtures",
-      );
-      db.exec(await readFile(path.join(root, fixture), "utf8"));
-    }
-    assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
-  } finally {
-    db.close();
-  }
-  const serverStarted = performance.now();
-  server = spawn(
-    process.execPath,
-    [
-      wrangler,
-      "dev",
-      "--local",
-      "--config",
-      config,
-      "--persist-to",
-      state,
-      "--ip",
-      "127.0.0.1",
-      "--port",
-      "4173",
-    ],
-    {
-      cwd: root,
-      env,
-      stdio: ["ignore", log, log],
-      detached: true,
-    },
-  );
-  for (let attempt = 0; attempt < 120; attempt++) {
-    if (server.exitCode !== null) throw new Error("Built server exited; see server.log");
-    try {
-      await fetch("http://127.0.0.1:4173", { signal: AbortSignal.timeout(1000) });
-      report.setup.serverStartupMs = Math.round(performance.now() - serverStarted);
-      return;
-    } catch {
-      /* wait for startup */
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  throw new Error("Built server did not become ready");
-}
+
 try {
   report.sourceSha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   if (!all && (args.length !== 2 || pageIndex !== 0 || !pageName))
@@ -248,7 +122,11 @@ try {
       "FIGMA_TOKEN or --references <connected-export-directory> is required; no visual judgment was made",
     );
   const [{ chromium }, { PNG }] = await Promise.all([import("playwright"), import("pngjs")]);
-  await startServer();
+  server = await startCheckerWorker(
+    root,
+    selected.map(([, mapping]) => mapping),
+    report.setup,
+  );
   let executablePath = process.env.TNGO_CHROMIUM_PATH;
   if (!executablePath) {
     for (const candidate of [
@@ -384,14 +262,6 @@ try {
         collectText(document);
         const nodes = flattenNodes(document);
         await writeFile(path.join(directory, "nodes.json"), JSON.stringify(nodes, null, 2));
-        // Signed-in pages use the local trusted-ingress identity (lib/server/request.ts); hosted
-        // Clerk sessions never apply to this disposable server.
-        const identity = mapping.identity
-          ? {
-              "oai-authenticated-user-email": mapping.identity.email,
-              "oai-authenticated-user-id": mapping.identity.id,
-            }
-          : undefined;
         const context = await browser.newContext({
           viewport,
           deviceScaleFactor: 1,
@@ -400,12 +270,12 @@ try {
           locale: "en-ZA",
           timezoneId: "Africa/Johannesburg",
           serviceWorkers: "block",
-          extraHTTPHeaders: identity,
         });
         try {
+          await server.configure(context, mapping);
           const page = await context.newPage();
           const target = run.target;
-          const navigation = await page.goto(`http://127.0.0.1:4173${target}`, {
+          const navigation = await page.goto(`${server.origin}${target}`, {
             waitUntil: "networkidle",
           });
           // A mapping may declare the status its frame is served with (e.g. a 404 page drawn from a frame).
@@ -454,14 +324,17 @@ try {
               .locator(`[data-figma-node="${frame.node}"]`)
               .waitFor({ state: "attached", timeout: 30000 });
           } catch (error) {
-            // Keep what the page showed instead of the frame, for diagnosis.
-            await writeFile(path.join(directory, "blocked.html"), await page.content()).catch(
-              () => {},
-            );
-            await page
-              .screenshot({ path: path.join(directory, "blocked.png"), fullPage: true })
-              .catch(() => {});
-            throw error;
+            // A rendered private tool can lack its frame annotation. Measure the
+            // actual screen so compareGeometry reports each missing node.
+            if (!server.hasIdentity(mapping) || error.name !== "TimeoutError") {
+              await writeFile(path.join(directory, "blocked.html"), await page.content()).catch(
+                () => {},
+              );
+              await page
+                .screenshot({ path: path.join(directory, "blocked.png"), fullPage: true })
+                .catch(() => {});
+              throw error;
+            }
           }
           await page.waitForLoadState("networkidle");
           // A hydrated dialog can close before React attaches its deferred frame sections.
@@ -745,15 +618,6 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close();
-  if (server?.pid) {
-    const stopped = new Promise((resolve) => server.once("exit", resolve));
-    try {
-      process.kill(-server.pid, "SIGTERM");
-    } catch {
-      /* already stopped */
-    }
-    await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, 3000))]);
-  }
-  if (state) await rm(state, { recursive: true, force: true });
+  await server?.close();
   await writeFile(path.join(output, "report.json"), JSON.stringify(report, null, 2));
 }
