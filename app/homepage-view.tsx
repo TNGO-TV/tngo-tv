@@ -532,6 +532,7 @@ function HomeFrame({
               />
             ) : (
               <img
+                data-figma-bound-media={isMedia ? "true" : undefined}
                 src={published.image!}
                 srcSet={published.srcSet ?? `${published.image} 1x`}
                 sizes={published.srcSet ? `${Math.ceil(node.box[2])}px` : undefined}
@@ -608,6 +609,7 @@ function HomeFrame({
             : undefined,
       style: css,
       "data-figma-node": node.id,
+      "data-figma-bound-content": style.type === "TEXT" && binding?.text ? "cms-text" : undefined,
       "data-home-layer": node.name,
     };
     const Tag = node.name.startsWith("Header /")

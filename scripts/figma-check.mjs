@@ -7,6 +7,18 @@ import { spawn, execFileSync } from "node:child_process";
 import { flattenNodes, compareGeometry, validatePage, frameViewport } from "./figma-check-core.mjs";
 import { loadExportedReference } from "./figma-reference.mjs";
 
+import { inspectText } from "./figma-browser-acceptance.mjs";
+import {
+  referenceRuns,
+  compareText,
+  compareRaster,
+  mediaInteriors,
+  protectedMediaChildren,
+  solidSlotBackdrop,
+  replayInsideSlots,
+  letterEdgeMask,
+} from "./figma-acceptance.mjs";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
 const args = process.argv.slice(2);
@@ -29,7 +41,7 @@ const report = {
   rules: {
     geometryGrid: "1/64px; round Figma values, exact actual equality",
     pixelThreshold: 0,
-    includeAA: false,
+    letterEdgeOnly: true,
   },
   status: "BLOCKED",
   sourceSha: null,
@@ -235,11 +247,7 @@ try {
     throw new Error(
       "FIGMA_TOKEN or --references <connected-export-directory> is required; no visual judgment was made",
     );
-  const [{ chromium }, { PNG }, { default: pixelmatch }] = await Promise.all([
-    import("playwright"),
-    import("pngjs"),
-    import("pixelmatch"),
-  ]);
+  const [{ chromium }, { PNG }] = await Promise.all([import("playwright"), import("pngjs")]);
   await startServer();
   let executablePath = process.env.TNGO_CHROMIUM_PATH;
   if (!executablePath) {
@@ -342,6 +350,38 @@ try {
           for (const child of node.children ?? []) collectFonts(child);
         }
         collectFonts(document);
+        const typography = {};
+        const mediaSlots = new Map();
+        function collectText(node) {
+          if (node.visible === false) return;
+          if (!node.type && !node.style)
+            throw Error(`Re-export node types and typography for ${frame.node}`);
+          // Only a media slot designated in the reference can exempt painted content.
+          if (
+            node.absoluteBoundingBox &&
+            (/^(Media|Media slot|Placeholder|Mark slot|App screen|1 · Hero)( ·|$)/.test(
+              node.name,
+            ) ||
+              node.children?.some((child) => ["Size label", "Slot type"].includes(child.name)))
+          ) {
+            const protectedIds = protectedMediaChildren(node);
+            mediaSlots.set(node.id, {
+              protectedIds,
+              backdrop: solidSlotBackdrop(node),
+              stroke: Math.max(
+                node.strokeWeight ?? 0,
+                node.strokeTopWeight ?? 0,
+                node.strokeBottomWeight ?? 0,
+                node.strokeLeftWeight ?? 0,
+                node.strokeRightWeight ?? 0,
+              ),
+            });
+          }
+          if (node.type === "TEXT" || node.style?.fontFamily)
+            typography[node.id] = referenceRuns(node);
+          for (const child of node.children ?? []) collectText(child);
+        }
+        collectText(document);
         const nodes = flattenNodes(document);
         await writeFile(path.join(directory, "nodes.json"), JSON.stringify(nodes, null, 2));
         // Signed-in pages use the local trusted-ingress identity (lib/server/request.ts); hosted
@@ -424,11 +464,67 @@ try {
             throw error;
           }
           await page.waitForLoadState("networkidle");
+          // A hydrated dialog can close before React attaches its deferred frame sections.
+          // Persistent omissions still reach the ordinary geometry comparison and fail.
+          const settled = await page.evaluate(
+            async (ids) => {
+              const ready = () => {
+                const present = new Set(
+                  Array.from(document.querySelectorAll("[data-figma-node]"), (el) =>
+                    el.getAttribute("data-figma-node"),
+                  ),
+                );
+                return ids.every((id) => present.has(id));
+              };
+              if (ready()) return true;
+              return new Promise((resolve) => {
+                const observer = new MutationObserver(() => {
+                  if (ready()) finish(true);
+                });
+                const timer = setTimeout(() => finish(false), 4000);
+                function finish(value) {
+                  observer.disconnect();
+                  clearTimeout(timer);
+                  resolve(value);
+                }
+                observer.observe(document.documentElement, {
+                  childList: true,
+                  subtree: true,
+                  attributes: true,
+                  attributeFilter: ["data-figma-node"],
+                });
+              });
+            },
+            nodes.map((n) => n.id),
+          );
           const fontResult = await page.evaluate(async (requirements) => {
             await document.fonts.ready;
-            await Promise.all(
-              Array.from(document.images).map((image) => image.decode().catch(() => {})),
+            const images = Array.from(document.images).filter(
+              (image) => image.getClientRects().length,
             );
+            const scroll = [scrollX, scrollY];
+            try {
+              for (const image of images.filter(
+                (image) => image.loading === "lazy" && !image.complete,
+              )) {
+                image.scrollIntoView({ block: "center", behavior: "instant" });
+                await new Promise((resolve) =>
+                  requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                );
+              }
+              await Promise.all(
+                images.map((image) =>
+                  Promise.race([
+                    image.decode(),
+                    new Promise((_, reject) =>
+                      setTimeout(() => reject(Error("Image decode timeout")), 30000),
+                    ),
+                  ]),
+                ),
+              );
+            } finally {
+              scrollTo({ left: scroll[0], top: scroll[1], behavior: "instant" });
+            }
             for (const font of requirements) {
               const descriptor = `${font.weight} ${font.size}px ${JSON.stringify(font.family)}`;
               const loaded = await document.fonts.load(descriptor);
@@ -495,14 +591,61 @@ try {
                 };
               }),
             );
-          const actualBuffer = await page.screenshot({
-            fullPage: true,
-            animations: "disabled",
-            caret: "hide",
-          });
+          const capture = (style) =>
+            page.screenshot({ fullPage: true, animations: "disabled", caret: "hide", style });
+          const actualBuffer = await capture();
           await writeFile(path.join(directory, "actual.png"), actualBuffer);
-          const expected = PNG.sync.read(expectedBuffer),
-            built = PNG.sync.read(actualBuffer);
+          const observed = await page
+            .locator("[data-figma-node]")
+            .evaluateAll(inspectText, typography);
+          for (const { id, runs, bound } of observed)
+            differences.push(...compareText(id, typography[id], runs, bound));
+          const expected = PNG.sync.read(expectedBuffer);
+          const boundIds = new Set(observed.filter((item) => item.bound).map((item) => item.id));
+          const original = PNG.sync.read(actualBuffer);
+          const built = boundIds.size
+            ? replayInsideSlots(
+                original,
+                PNG.sync.read(await capture()),
+                nodes.filter((n) => boundIds.has(n.id)).map((n) => n.expected),
+              )
+            : original;
+          const probeInk = async (color) =>
+            PNG.sync.read(
+              await capture(
+                `[data-check-letter-ink], [data-check-letter-ink] * {-webkit-text-fill-color:${color}!important}
+             [data-check-letter-ink] text {fill:${color}!important}`,
+              ),
+            );
+          const noInk = await probeInk("transparent");
+          const inkBlack = await probeInk("black");
+          const inkWhite = await probeInk("white");
+          const mediaIds = await page
+            .locator('img[data-figma-bound-media="true"]')
+            .evaluateAll((images) =>
+              images.map((image) => image.closest("[data-figma-node]")?.dataset.figmaNode),
+            );
+          const slots = nodes
+            .filter((n) => mediaIds.includes(n.id) && mediaSlots.has(n.id))
+            .map((n) => {
+              const { stroke, protectedIds, backdrop } = mediaSlots.get(n.id);
+              return {
+                box: n.expected,
+                stroke,
+                backdrop,
+                protectedBoxes: nodes
+                  .filter((child) => protectedIds.includes(child.id))
+                  .map((child) => ({ ...child.expected, boundText: boundIds.has(child.id) })),
+              };
+            });
+          const probeMedia = async (white) =>
+            PNG.sync.read(
+              await capture(
+                `img[data-figma-bound-media="true"] {background-color:white!important;filter:brightness(0) ${white ? "invert(1)" : ""}!important}`,
+              ),
+            );
+          const black = slots.length ? await probeMedia(false) : null;
+          const white = slots.length ? await probeMedia(true) : null;
           const width = Math.max(expected.width, built.width),
             height = Math.max(expected.height, built.height);
           function pad(source) {
@@ -517,9 +660,26 @@ try {
             return result;
           }
           const diff = new PNG({ width, height });
-          const pixels = pixelmatch(pad(expected).data, pad(built).data, diff.data, width, height, {
-            threshold: 0,
-            includeAA: false,
+          const design = pad(expected).data,
+            rendered = pad(built).data;
+          const background = pad(noInk).data;
+          const letters = nodes.flatMap((n) =>
+            [...new Set(typography[n.id]?.map((r) => r.color))].map((color) => ({
+              box: n.expected,
+              color,
+            })),
+          );
+          const pixels = compareRaster({
+            letterEdges: letterEdgeMask(width, height, design, rendered, background, letters, {
+              black: pad(inkBlack).data,
+              white: pad(inkWhite).data,
+            }),
+            expected: design,
+            actual: rendered,
+            mediaInterior: slots.length && mediaInteriors(width, height, slots, design),
+            mediaBlack: black && pad(black).data,
+            mediaWhite: white && pad(white).data,
+            diff: diff.data,
           });
           const dimensionsDiffer =
             expected.width !== built.width ||
@@ -535,6 +695,7 @@ try {
             state: run.state,
             frame,
             ageConfirmation,
+            frameNodesSettled: settled,
             differences,
             pixels,
             dimensionsDiffer,
@@ -547,12 +708,10 @@ try {
           report.pages.push(result);
           await writeFile(path.join(directory, "report.json"), JSON.stringify(result, null, 2));
           console.log(
-            `${name}${run.state ? " " + run.state : ""} ${frame.width}: ${differences.length} geometry differences, ${pixels} pixel differences${dimensionsDiffer ? ", dimensions differ" : ""}`,
+            `${name}${run.state ? " " + run.state : ""} ${frame.width}: ${differences.length} node differences, ${pixels} pixel differences${dimensionsDiffer ? ", dimensions differ" : ""}`,
           );
           for (const difference of differences)
-            console.log(
-              `${difference.node} · ${JSON.stringify(difference.expected)} · ${JSON.stringify(difference.actual)}`,
-            );
+            console.log(`${difference.node} · ${difference.reason}`);
           if (differences.length || pixels || dimensionsDiffer) failures++;
         } finally {
           await context.close();

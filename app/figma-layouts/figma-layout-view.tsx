@@ -77,6 +77,8 @@ export type RouteLayouts = {
 
 /** Serializable bindings computed by the page on the server. */
 export type NodeBinding = {
+  /** Text supplied by a CMS record for this frame slot. */
+  cmsText?: boolean;
   text?: string;
   href?: string;
   memberAction?: boolean;
@@ -399,8 +401,8 @@ const FrameView = React.memo(function FrameView({
       css.boxShadow = undefined;
     }
     const isText = style.type === "TEXT";
-    const directText =
-      (children.get(node.id) ?? []).find((child) => child.text !== null)?.text ?? undefined;
+    const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
+    const directText = labelNode?.text ?? undefined;
     const automatic =
       node.name === "TNGO wordmark"
         ? "/"
@@ -595,6 +597,7 @@ const FrameView = React.memo(function FrameView({
           {binding.image && (
             <img
               className="figmaBoundImage"
+              data-figma-bound-media="true"
               src={binding.image.src}
               alt={binding.image.alt}
               srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`}
@@ -671,6 +674,7 @@ const FrameView = React.memo(function FrameView({
           {binding.element ? (
             <div
               className="figmaBoundElement"
+              data-figma-control-label={!copy && node.name === "Button" ? labelNode?.id : undefined}
               data-grow-content={binding.grow ? "true" : undefined}
             >
               {binding.element}
@@ -909,6 +913,8 @@ const FrameView = React.memo(function FrameView({
       id: binding.anchor,
       style: css,
       "data-figma-node": copy ? undefined : node.id,
+      "data-figma-bound-content":
+        isText && binding.cmsText && binding.text ? "cms-text" : undefined,
       "aria-pressed": binding.pressed,
       className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined,
       "data-pin": binding.pin,
