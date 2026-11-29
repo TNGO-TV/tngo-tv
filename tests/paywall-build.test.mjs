@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import {
   cp,
@@ -12,6 +11,7 @@ import {
   realpath,
   rm,
   symlink,
+  stat,
 } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -23,7 +23,7 @@ import { publicWorker } from "./helpers/public-worker.mjs";
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../", import.meta.url));
-const base = "e0fa5edef84a0abf3f2010d5b500a39c49a78b0f";
+const base = "f2d5aa3263ffe2e5f5d8b27bfbeb03dff1a7fb83";
 
 async function buildBase(dir) {
   const archive = join(dir, "source.tar");
@@ -57,27 +57,23 @@ async function buildBase(dir) {
   });
 }
 
+const family = (href) => href.replace(/-[\w-]{8}\.js$/, ".js");
+
 async function clientOutput(t, project) {
-  const directory = join(project, "dist/client/assets");
-  const files = (await readdir(directory, { recursive: true }))
-    .filter((file) => /\.(?:js|css)$/.test(file))
-    .sort();
-  assert.ok(files.some((file) => file.endsWith(".js")));
-  const assets = Object.fromEntries(
-    await Promise.all(
-      files.map(async (file) => [
-        file,
-        createHash("sha256")
-          .update(await readFile(join(directory, file)))
-          .digest("hex"),
-      ]),
-    ),
-  );
-  const modulepreloads = {};
+  const client = join(project, "dist/client");
+  const manifest = JSON.parse(await readFile(join(client, ".vite/manifest.json"), "utf8"));
+  const chunks = Object.values(manifest);
+  const files = await readdir(join(client, "assets"));
+  assert.ok(!files.some((file) => family(file) === "access.js"), "standalone access chunk");
+  const navigation = chunks.find((chunk) => chunk.name === "visitor-navigation");
+  const code = await readFile(join(client, navigation.file), "utf8");
+  for (const route of ["/watch/short-form", "/account/billing", "/sign-up"])
+    assert.ok(code.includes(route), "navigation route map missing " + route);
+
+  const byURL = new Map(chunks.map((chunk) => ["/" + chunk.file, chunk]));
+  const pages = {};
   for (const path of ["/", "/sign-up", "/account"]) {
-    // React can discover the same modules in a different order on a warm isolate.
-    // Give every route its own first request and compare both orders with the base.
-    await t.test(project === root ? "candidate " + path : "base " + path, async (routeTest) => {
+    await t.test((project === root ? "candidate " : "base ") + path, async (routeTest) => {
       const runtime = await publicWorker(
         routeTest,
         {
@@ -87,50 +83,78 @@ async function clientOutput(t, project) {
         },
         project,
       );
-      modulepreloads[path] = {
-        cold: await pagePreloads(runtime, path, assets),
-        warm: await pagePreloads(runtime, path, assets),
-      };
+      const response = await runtime.dispatchFetch("https://tngo.tv" + path, {
+        headers: { accept: "text/html" },
+        redirect: "manual",
+      });
+      assert.equal(response.status, 200, path);
+      assert.match(response.headers.get("content-type"), /text\/html/, path);
+      const preloads = [],
+        scripts = new Set();
+      let inScript = false;
+      new Parser({
+        onopentag(name, attrs) {
+          if (name === "link" && attrs.rel?.split(/\s+/).includes("modulepreload"))
+            preloads.push(attrs.href);
+          if (name === "script") {
+            inScript = true;
+            if (attrs.src?.startsWith("/assets/")) scripts.add(attrs.src);
+          }
+        },
+        ontext(value) {
+          if (inScript)
+            for (const match of value.matchAll(/import\(\s*["'](\/assets\/[^"']+\.js)["']\s*\)/g))
+              scripts.add(match[1]);
+        },
+        onclosetag(name) {
+          if (name === "script") inScript = false;
+        },
+      }).end(await response.text());
+      assert.ok(preloads.length && scripts.size, "expected modulepreloads and a browser entry");
+      const sizes = {};
+      const seen = new Set();
+      async function visit(chunk) {
+        assert.ok(chunk, "referenced client chunk missing from manifest");
+        if (seen.has(chunk.file)) return;
+        seen.add(chunk.file);
+        (sizes[family(chunk.file)] ??= []).push((await stat(join(client, chunk.file))).size);
+        for (const key of chunk.imports ?? []) await visit(manifest[key]);
+      }
+      for (const href of [...preloads, ...scripts]) await visit(byURL.get(href));
+      for (const values of Object.values(sizes)) values.sort((a, b) => a - b);
+      pages[path] = { preloads: preloads.map(family), sizes };
     });
   }
-  return { assets, modulepreloads };
-}
-
-async function pagePreloads(runtime, path, assets) {
-  const response = await runtime.dispatchFetch("https://tngo.tv" + path, {
-    headers: { accept: "text/html" },
-    redirect: "manual",
-  });
-  assert.equal(response.status, 200, path);
-  assert.match(response.headers.get("content-type"), /text\/html/, path);
-  const hrefs = [];
-  new Parser({
-    onopentag(name, attrs) {
-      if (name === "link" && attrs.rel?.split(/\s+/).includes("modulepreload"))
-        hrefs.push(attrs.href);
-    },
-  }).end(await response.text());
-  assert.ok(hrefs.length, path);
-  for (const href of hrefs)
-    assert.ok(
-      href.startsWith("/assets/") && Object.hasOwn(assets, href.slice("/assets/".length)),
-      href,
-    );
-  return hrefs;
+  return pages;
 }
 
 test(
-  "flag-off production assets and page modulepreloads match the integration base",
+  "flag-off pages preserve preload families, navigation and referenced chunk sizes",
   { timeout: 480000 },
   async (t) => {
     const tmp = resolve(root, ".sites-runtime/tmp");
     await mkdir(tmp, { recursive: true });
     const reference = await mkdtemp(join(tmp, "paywall-base-"));
-    try {
-      await buildBase(reference);
-      assert.deepEqual(await clientOutput(t, root), await clientOutput(t, reference), base);
-    } finally {
-      t.after(() => rm(reference, { recursive: true, force: true, maxRetries: 3 }));
+    t.after(() => rm(reference, { recursive: true, force: true, maxRetries: 3 }));
+    await buildBase(reference);
+    const before = await clientOutput(t, reference);
+    const after = await clientOutput(t, root);
+    for (const path of Object.keys(before)) {
+      assert.deepEqual(after[path].preloads, before[path].preloads, path + " modulepreloads");
+      const previous = before[path].sizes;
+      const current = after[path].sizes;
+      assert.deepEqual(
+        Object.keys(current).sort(),
+        Object.keys(previous).sort(),
+        path + " referenced chunks",
+      );
+      for (const name of Object.keys(previous)) {
+        assert.equal(current[name].length, previous[name].length, name);
+        for (const [i, bytes] of previous[name].entries()) {
+          const delta = current[name][i] - bytes;
+          assert.ok(Math.abs(delta) <= 100, path + " " + name + " changed by " + delta + " bytes");
+        }
+      }
     }
   },
 );

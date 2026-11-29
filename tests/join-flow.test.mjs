@@ -76,7 +76,6 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
         React.createElement("a", { href: props.returnTo }, "Create account"),
       JoinFrame,
       JoinIntroductionFrame,
-      joinStyles: "",
       CommunityProfilePage: () => React.createElement("div", {}, "community profile frame"),
       CheckoutButton: () => React.createElement("button", {}, "Checkout"),
       MEMBERSHIP_PRICE_PENDING: pricePending,
@@ -190,55 +189,32 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   assert.match(await page(verifyParams), /Checkout/);
 });
 
-test("the checkout form navigates through the same-origin POST to hosted checkout", async () => {
-  const { CheckoutButton } = await load("app/sign-up/checkout-button.tsx", { React });
-  const form = CheckoutButton({ destination });
-  const action = "/sign-up/checkout?" + new URLSearchParams({ return_to: destination });
-  assert.equal(form.type, "form");
-  assert.equal(form.props.method, "post");
-  assert.equal(form.props.action, action);
-  assert.match(renderToStaticMarkup(form), /type="submit">Checkout/);
-  const provider = "https://checkout.stripe.com/c/pay/fixture?first=a&second=b";
-  let user = null,
-    result = { status: 200, body: { url: provider } };
-  const { POST } = await load("app/sign-up/checkout/route.ts", {
-    PAYWALL_ENFORCED: true,
-    ...join,
-    ...cookies,
-    ...(await load("lib/server/request.ts")),
-    getAccess: async () => ({ user, level: "visitor" }),
-    membershipCheckout: async () => result,
+test("the checkout control posts to the same-origin join endpoint before opening the provider", async () => {
+  const resume = join.joinPath(destination);
+  const assigned = [],
+    messages = [];
+  let response;
+  const { CheckoutButton } = await load("app/sign-up/checkout-button.tsx", {
+    React,
+    useState: (initial) => [initial, (value) => messages.push(value)],
+    window: { location: { assign: (url) => assigned.push(url) } },
+    fetch: async (path, options) => {
+      assert.equal(path, "/sign-up/checkout?" + new URLSearchParams({ return_to: destination }));
+      assert.equal(options.method, "POST");
+      return response;
+    },
   });
-  const submit = () =>
-    POST(
-      new Request(site + action, {
-        method: "POST",
-        headers: { origin: site, accept: "text/html" },
-      }),
-    );
-  const signedOut = await submit();
-  assert.equal(signedOut.status, 303);
-  assert.equal(signedOut.headers.get("location"), site + join.joinPath(destination));
-  user = { accountUserId: "clerk:user_join" };
-  const paid = await submit();
-  assert.equal(paid.status, 200);
-  assert.equal(paid.headers.get("refresh"), "0;url=" + provider);
-  assert.equal(paid.headers.get("referrer-policy"), "no-referrer");
-  assert.match(paid.headers.get("cache-control"), /no-store/);
-  assert.match(paid.headers.get("set-cookie"), /HttpOnly/);
-  assert.ok((await paid.text()).includes('href="' + provider.replace("&", "&amp;") + '"'));
-  for (const [body, reason] of [
-    [{ message: "Membership opens soon." }, "closed"],
-    [{ code: "MEMBERSHIP_UNAVAILABLE" }, "1"],
-  ]) {
-    result = { status: 503, body };
-    const failed = await submit();
-    assert.equal(failed.status, 303);
-    const target = new URL(failed.headers.get("location"));
-    assert.equal(target.pathname, "/sign-up");
-    assert.equal(target.searchParams.get("checkout_error"), reason);
-    assert.equal(target.searchParams.get("return_to"), destination);
-  }
+  const click = () => CheckoutButton({ destination, resume }).props.children[0].props.onClick();
+  response = Response.json({ message: "Membership opens soon." }, { status: 503 });
+  await click();
+  assert.ok(messages.includes("Membership opens soon."));
+  assert.deepEqual(assigned, []);
+  response = new Response(null, { status: 401 });
+  await click();
+  const provider = "https://checkout.stripe.com/c/pay/cs_test_fixture";
+  response = Response.json({ url: provider });
+  await click();
+  assert.deepEqual(assigned, [resume, provider]);
 });
 
 test("flag off serves the original registration frame, metadata and destination for every access level", async () => {

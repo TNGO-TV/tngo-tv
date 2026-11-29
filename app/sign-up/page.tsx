@@ -10,7 +10,7 @@ import { JoinIntroductionFrame } from "./join-introduction-frame";
 import { JoinFrame } from "./join-frame";
 import "../invite/invite.css";
 import { CheckoutButton } from "./checkout-button";
-import joinStyles from "./join.css?inline";
+import "./join.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = PAYWALL_ENFORCED
@@ -19,14 +19,15 @@ export const metadata = PAYWALL_ENFORCED
 const subline =
   "A paid membership for verified shooters. Follow brands, Bunker films and post your Flares.";
 
-type JoinParams = {
-  return_to?: string;
-  verification?: string;
-  checkout_return?: string;
-  checkout_error?: string;
-};
-
-export default async function SignUpPage({ searchParams }: { searchParams: Promise<JoinParams> }) {
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    return_to?: string;
+    verification?: string;
+    checkout_return?: string;
+  }>;
+}) {
   const params = await searchParams;
   // Invitations and device activation must finish their own identity handoffs.
   if (
@@ -35,15 +36,6 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
     /^\/activate(?:[?#]|$)/.test(params.return_to ?? "")
   )
     return <AccountScreen mode="sign-up" returnTo={params.return_to} />;
-  return (
-    <>
-      <style>{joinStyles}</style>
-      {await renderJoin(params)}
-    </>
-  );
-}
-
-async function renderJoin(params: JoinParams) {
   const destination =
     params.return_to === undefined
       ? joinReferrer((await headers()).get("referer"))
@@ -94,14 +86,7 @@ async function renderJoin(params: JoinParams) {
           {MEMBERSHIP_PRICE_PENDING ? (
             <p role="status">Membership opens soon.</p>
           ) : (
-            <CheckoutButton destination={destination} />
-          )}
-          {params.checkout_error && !MEMBERSHIP_PRICE_PENDING && (
-            <p role="alert">
-              {params.checkout_error === "closed"
-                ? "Membership opens soon."
-                : "Something went wrong on our side. Try again in a moment."}
-            </p>
+            <CheckoutButton destination={destination} resume={resume} />
           )}
           {params.checkout_return === "1" && <a href={resume}>Continue</a>}
         </>
