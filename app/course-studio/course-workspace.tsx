@@ -471,6 +471,15 @@ export default function CourseWorkspace({
           .map((review) => (
             <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
           ))}
+        {session.upload !== "none" && (
+          <p role="status">
+            {session.upload === "started"
+              ? "Uploading image"
+              : session.upload === "failed"
+                ? "Image upload failed"
+                : "Image uploaded"}
+          </p>
+        )}
         <H5pLessonEditor
           key={lesson.id}
           courseId={selected}

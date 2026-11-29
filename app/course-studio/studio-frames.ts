@@ -258,17 +258,6 @@ export function studioEditorBindings(
       if (node.name.endsWith("imageUpload")) {
         const pick = (name: string) =>
           tree.descendants(node).find((item) => tree.base(item) === name);
-        set(pick("Image"), {
-          text:
-            view.session.upload === "started"
-              ? "Uploading image"
-              : view.session.upload === "failed"
-                ? "Image upload failed"
-                : "Image uploaded",
-        });
-        set(pick("Alternative text"), {
-          text: "Add the image's alternative text in the slide's image field.",
-        });
         set(pick("SlotMedia / Image 16:9"), { covered: true });
         const add = pick("Add"),
           done = pick("Done");
