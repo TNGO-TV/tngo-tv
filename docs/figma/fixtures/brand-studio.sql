@@ -9,6 +9,6 @@ FROM channels WHERE organization_id = 'org_tngo' AND slug = 'pof-usa';
 INSERT INTO channel_memberships
   (id, organization_id, channel_id, user_email, account_user_id, role, status, invitation_id,
    invited_by, invited_at, activated_by, activated_at)
-SELECT 'figma_brand_member', organization_id, channel_id, invited_email, 'figma_brand_viewer', role,
+SELECT 'figma_brand_member', organization_id, channel_id, invited_email, 'clerk:user_figmabrandviewer', role,
        'active', id, invited_by, CURRENT_TIMESTAMP, invited_by, CURRENT_TIMESTAMP
 FROM channel_invitations WHERE id = 'figma_brand_invite';

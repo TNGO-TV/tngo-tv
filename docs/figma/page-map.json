@@ -3082,6 +3082,8 @@
     },
     "/social/[[...path]]": {
       "route": "/social/[[...path]]",
+      "checkPath": "/social",
+      "fixture": "docs/figma/fixtures/social.sql",
       "source": "app/social/[[...path]]/page.tsx",
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [

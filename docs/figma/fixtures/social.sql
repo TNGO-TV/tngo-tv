@@ -2,7 +2,7 @@
 -- they follow, two Flares with a comment thread, notifications and one conversation, sized to
 -- the approved Social frames' record slots.
 INSERT INTO social_profiles(id,account_user_id,type,name,bio,privacy,onboarded,created_at,updated_at) VALUES
- ('figma_me','figma_social','viewer','Range Day','Weekend shooter and reloader.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z'),
+ ('figma_me','clerk:user_figmasocial','viewer','Range Day','Weekend shooter and reloader.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z'),
  ('figma_peer','figma_peer_account','creator','Alpine Arms','Precision rifle builds and range notes.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z'),
  ('figma_p2','figma_p2_account','viewer','Clay Club','Sporting clays every Sunday.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z'),
  ('figma_p3','figma_p3_account','brand','Kudu Optics','Optics for long range.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z'),
