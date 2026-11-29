@@ -732,3 +732,10 @@ body:has(.figmaExact) {
     }
   }
 }
+
+/* Date labels stay inside the text slot when a month contains a descender. */
+.figmaExact[data-figma-route="/calendar"]
+  a[href^="/calendar?month="]
+  [data-figma-bound-content="cms-text"] {
+  overflow: hidden;
+}
