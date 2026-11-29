@@ -15,7 +15,12 @@ declare const __TNGO_BRANDS_BUILD__: string;
  * Without a remote primary (local runs) there is no round trip to save, so every request reads it. */
 const PUBLIC_REVISION_TTL_MS = 10_000;
 import type { OwnerBackupEnv } from "./owner-backup";
-import { handler, handleCustomerAuthentication, ownerBackup } from "./render-modules";
+import {
+  enforceRouteAccess,
+  handler,
+  handleCustomerAuthentication,
+  ownerBackup,
+} from "./render-modules";
 import { triggersNewsSync } from "../lib/server/news-sync";
 import { isIndexableNewsPath } from "../lib/domain/news";
 
@@ -108,10 +113,15 @@ const worker = {
     request = stripIdentityHeaders(request);
     const url = new URL(request.url);
     const publicPage = isPublicPageRequest(request);
-    // Decide before either HTML or Flight can read or populate a visitor cache.
-    const privatePage =
-      !anonymousPageRequest(request) ||
-      (PAYWALL_ENFORCED && routeAccess(url.pathname, request.method) !== "visitor");
+    // Anonymous cache candidates need the classification before lookup. All other requests
+    // resolve it inside authentication, and the same decision governs the response cache policy.
+    let required: ReturnType<typeof routeAccess> | null = null;
+    const requiredLevel = () => {
+      if (required === null) required = routeAccess(url.pathname, request.method);
+      return required;
+    };
+    const anonymous = anonymousPageRequest(request);
+    const privatePage = () => !anonymous || (PAYWALL_ENFORCED && requiredLevel() !== "visitor");
     // Preserve the news scheduling source contract.
     // prettier-ignore
     if (request.method === "GET" && triggersNewsSync(url.pathname)) ctx.waitUntil(syncNews(env, 15 * 60));
@@ -140,6 +150,10 @@ const worker = {
           renderRequest,
           env,
           async () => {
+            if (PAYWALL_ENFORCED) {
+              const denied = await enforceRouteAccess(renderRequest, requiredLevel());
+              if (denied) return denied;
+            }
             const backup = await ownerBackup(renderRequest, env);
             if (backup) return backup;
 
@@ -188,7 +202,7 @@ const worker = {
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
     const response =
-      !publicPage || privatePage
+      !publicPage || privatePage()
         ? timing
           ? await timing.measure("render", render)
           : await render()
@@ -210,8 +224,8 @@ const worker = {
     const headers = new Headers(response.headers);
     const contentType = headers.get("content-type")?.split(";")[0].trim().toLowerCase();
     if (
-      privatePage &&
-      (publicPage || contentType === "text/html" || contentType === "text/x-component")
+      (publicPage || contentType === "text/html" || contentType === "text/x-component") &&
+      privatePage()
     )
       headers.set("cache-control", "private, no-store");
     if (timing) headers.set("server-timing", timing.header());

@@ -1,3 +1,4 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -7,7 +8,7 @@ import * as figma from "./support/figma-layout-fixture.mjs";
 import { load, insert, studiosFixture } from "./helpers/studios-fixture.mjs";
 
 const site = "https://tngo.tv";
-const { routeAccess } = await load("lib/domain/access.ts");
+const { routeAccess } = await loadD1Module("lib/domain/access.ts");
 const join = await load("lib/auth/join.ts", { routeAccess });
 const cookies = await load("lib/server/account-join.ts", {
   ...join,

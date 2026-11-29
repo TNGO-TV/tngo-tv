@@ -1,4 +1,5 @@
-export { PAYWALL_ENFORCED } from "./paywall";
+import { PAYWALL_ENFORCED } from "./paywall";
+export { PAYWALL_ENFORCED };
 export type RouteLevel =
   "visitor" | "signed_in" | "member_unverified" | "member" | "studio" | "machine";
 
@@ -22,6 +23,10 @@ function socialAccess(path: string, read: boolean): RouteLevel {
 
 // Keys are App Router patterns. Handlers retain responsibility for studio roles and machine credentials.
 export const ROUTE_ACCESS: Record<string, RouteRule> = {
+  // Only the enabled site-wide gate classifies these two infrastructure endpoints.
+  ...(PAYWALL_ENFORCED
+    ? { "/__clerk/[...path]": "machine" as const, "/_vinext/image": "visitor" as const }
+    : {}),
   "/": "visitor",
   "/academy": "visitor",
   "/academy/advanced-skills": "member_unverified",

@@ -20,3 +20,10 @@ export async function ownerBackup(request: Request, env: OwnerBackupEnv) {
   const backup = await import("./owner-backup");
   return backup.ownerBackup(request, env);
 }
+
+export const enforceRouteAccess: typeof import("./access-gate").enforceRouteAccess = async (
+  ...args
+) => {
+  const gate = await import("./access-gate");
+  return gate.enforceRouteAccess(...args);
+};

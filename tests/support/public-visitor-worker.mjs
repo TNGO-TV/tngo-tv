@@ -47,11 +47,11 @@ export async function startVisitorWorker(t, enforced = true) {
     await copyFile(join(repository, file), dest);
   }
   // Exercise the same FilmPlayer used by homepage slots, without publishing a film or minting a token.
-  const filmProbe = join(root, "app/visitor-playback-fixture");
+  const filmProbe = join(root, "app/news/visitor-playback-fixture");
   await mkdir(filmProbe);
   await writeFile(
     join(filmProbe, "page.tsx"),
-    `import {FilmPlayer} from "../watch/film-player"; export default function FilmProbe(){return <FilmPlayer title="Film" endpoint="/api/v1/homepage/slots/hero/playback"/>}`,
+    `import {FilmPlayer} from "../../watch/film-player"; export default function FilmProbe(){return <FilmPlayer title="Film" endpoint="/api/v1/homepage/slots/hero/playback"/>}`,
   );
   await symlink(join(repository, "node_modules"), join(root, "node_modules"), "dir");
   const options = {

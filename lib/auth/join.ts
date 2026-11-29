@@ -23,7 +23,8 @@ export function joinDestination(value: unknown): string {
     url.origin !== origin ||
     path.startsWith("//") ||
     decodedPath.endsWith(".rsc") ||
-    /^\/(?:api|sign-up|sign-in|invite|activate)(?:\/|$)/.test(decodedPath) ||
+    /^\/(?:api|sign-up|sign-in|activate)(?:\/|$)/.test(decodedPath) ||
+    decodedPath.startsWith("/invite/") ||
     (decodedPath === "/account/community" && url.searchParams.has("join_return_to"))
   )
     return "/";

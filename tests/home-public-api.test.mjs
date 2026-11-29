@@ -1,3 +1,4 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
@@ -192,12 +193,19 @@ test("homepage film slots expose only a signed endpoint and recheck publication 
       muxSigningKey: () => ({ keyId: "homepageKey123", privateKeyPkcs8Base64: encoded }),
     });
     let level = "visitor";
-    const route = await load("app/api/v1/homepage/slots/[slot]/playback/route.ts", {
-      ...service,
-      PAYWALL_ENFORCED: true,
+    const route = await load("app/api/v1/homepage/slots/[slot]/playback/route.ts", service);
+    const { enforceRouteAccess } = await load("worker/access-gate.ts", {
+      getCustomerContext: () => ({ user: { accountUserId: "viewer" } }),
       getAccess: async () => ({ level }),
     });
-    const play = () => route.GET(request(endpoint), { params: Promise.resolve({ slot: "hero" }) });
+    const { routeAccess } = await loadD1Module("lib/domain/access.ts");
+    const play = async () => {
+      const req = request(endpoint);
+      return (
+        (await enforceRouteAccess(req, routeAccess(new URL(req.url).pathname, req.method))) ??
+        route.GET(req, { params: Promise.resolve({ slot: "hero" }) })
+      );
+    };
     const denied = await play();
     assert.equal(denied.status, 403);
     assert.deepEqual(await denied.json(), { error: "MEMBERSHIP_REQUIRED" });
