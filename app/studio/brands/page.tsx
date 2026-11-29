@@ -1,36 +1,60 @@
+"use client";
+
 import Link from "next/link";
+import { useViewport } from "../../device-hint";
+import { frameTree, linkLine } from "../../figma-layouts/bind";
+import { footerRoutes } from "../../figma-layouts/footer";
+import type { RouteLayouts } from "../../figma-layouts/figma-layout-view";
+import layouts from "../../figma-layouts/data/studio--brands.json";
+import "./brands.css";
+
+const destinations: Record<string, string> = {
+  "Manage capacity": "/studio/brands/capacity",
+  "Open Channel Studio": "/channel-studio",
+  "Upload media": "/studio/intake",
+  "Review media": "/studio/media-review",
+  "Open enquiries": "/studio/enquiries",
+};
 export default function BrandsStudio() {
+  const { device } = useViewport();
+  const tree = frameTree((layouts as unknown as RouteLayouts)[device]);
+  const content = tree.section("Content")!;
+  const [eyebrow, heading, ...sections] = tree.children(content);
   return (
-    <main className="operationsWorkspace">
-      <h1>Brands</h1>
-      <p>Manage official brand channels, their media and incoming enquiries.</p>
-      <div className="operationsWorkspaceLinks">
-        <Link href="/studio/brands/capacity" prefetch={false}>
-          <h2>Brand presentation capacity</h2>
-          <p>Configure approved Standard or Premium featured and product placements.</p>
-          <span>Manage capacity →</span>
-        </Link>
-        <a href="/channel-studio">
-          <h2>Official channel workspaces</h2>
-          <p>Select a brand to manage its channel, media and distribution plans.</p>
-          <span>Open Channel Studio ↗</span>
-        </a>
-        <a href="/studio/intake">
-          <h2>Upload brand media</h2>
-          <p>Choose the brand and add video masters to its private archive.</p>
-          <span>Upload media →</span>
-        </a>
-        <a href="/studio/media-review">
-          <h2>Review & release</h2>
-          <p>Check artwork, rights and presentation before releasing approved media.</p>
-          <span>Review media →</span>
-        </a>
-        <a href="/studio/enquiries">
-          <h2>Brand enquiries</h2>
-          <p>Read and manage enquiries received through official brand channels.</p>
-          <span>Open enquiries →</span>
-        </a>
-      </div>
+    <main className="studioBrandsDirectory" data-figma-node={content.id}>
+      <p data-figma-node={eyebrow.id}>{eyebrow.text}</p>
+      <h1 data-figma-node={heading.id}>{heading.text}</h1>
+      {sections.map((section) => {
+        const [title, actions] = tree.children(section);
+        if (tree.base(section) === "Footer")
+          return (
+            <footer key={section.id} data-figma-node={section.id}>
+              <p data-figma-node={title.id}>
+                {linkLine(title.text ?? "", footerRoutes).map((part, index) =>
+                  part.href ? (
+                    <Link key={index} href={part.href}>
+                      {part.text}
+                    </Link>
+                  ) : (
+                    part.text
+                  ),
+                )}
+              </p>
+            </footer>
+          );
+        const [button] = tree.children(actions);
+        const label = tree.textIn(button)!;
+        return (
+          <section key={section.id} data-figma-node={section.id}>
+            <h2 data-figma-node={title.id}>{title.text}</h2>
+            <div data-figma-node={actions.id}>
+              <Link data-figma-node={button.id} href={destinations[label.text!]} prefetch={false}>
+                <span data-figma-node={label.id}>{label.text}</span>
+              </Link>
+            </div>
+          </section>
+        );
+      })}
     </main>
   );
 }

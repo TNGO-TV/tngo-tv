@@ -1,0 +1,50 @@
+.figmaPageFrame[data-frame-route] .studioBrandsDirectory {
+  display: grid;
+  gap: 32px;
+  width: min(1280px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 48px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+.studioBrandsDirectory :is(p, h1, h2) {
+  margin: 0;
+}
+.figmaPageFrame .studioBrandsDirectory > p {
+  color: #a5ada5;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 1.2px;
+}
+.studioBrandsDirectory section {
+  padding: 24px 16px;
+  background: #151816;
+}
+.figmaPageFrame[data-frame-route] .studioBrandsDirectory h2 {
+  margin: 0 0 24px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 29px;
+}
+.studioBrandsDirectory section a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #c5da20;
+  color: #0b0d0c;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  text-decoration: none;
+}
+.figmaPageFrame .studioBrandsDirectory footer p {
+  color: #a5ada5;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-wrap;
+}
+.studioBrandsDirectory footer a {
+  color: inherit;
+}
