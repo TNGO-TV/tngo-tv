@@ -93,7 +93,11 @@ test("a signed-out invite survives sign-up and email verification and returns to
     env: {},
     clerkConfiguration: () => ({ enabled: true }),
   });
-  const { default: SignUpPage } = await load("app/sign-up/page.tsx", { React, AccountScreen });
+  const { default: SignUpPage } = await load("app/sign-up/page.tsx", {
+    React,
+    AccountScreen,
+    PAYWALL_ENFORCED: false,
+  });
   const page = await SignUpPage({
     searchParams: Promise.resolve(Object.fromEntries(signupUrl.searchParams)),
   });
