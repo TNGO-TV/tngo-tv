@@ -326,7 +326,15 @@ try {
           } catch (error) {
             // A rendered private tool can lack its frame annotation. Measure the
             // actual screen so compareGeometry reports each missing node.
-            if (!server.hasIdentity(mapping) || error.name !== "TimeoutError") throw error;
+            if (!server.hasIdentity(mapping) || error.name !== "TimeoutError") {
+              await writeFile(path.join(directory, "blocked.html"), await page.content()).catch(
+                () => {},
+              );
+              await page
+                .screenshot({ path: path.join(directory, "blocked.png"), fullPage: true })
+                .catch(() => {});
+              throw error;
+            }
           }
           await page.waitForLoadState("networkidle");
           // A hydrated dialog can close before React attaches its deferred frame sections.
