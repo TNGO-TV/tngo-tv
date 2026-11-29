@@ -71,6 +71,8 @@ export type LayoutNode = {
   emptyEdge?: [string, number];
   /** Native shape, pixel-aligned offset and dimensions. Text remains a live child. */
   decoration?: [string, number, number, number, number];
+  /** Artwork belongs to the selected tab variant only. */
+  selectedDecoration?: LayoutNode["decoration"];
   clipInkAtPixelEdge?: boolean;
   component?: string;
   vector?: [string, number, number, number, number];
@@ -425,14 +427,16 @@ const FrameView = React.memo(function FrameView({
       css.borderRadius = 0;
       css.overflow = "visible";
     }
-    if (node.decoration) {
+    const decoration =
+      node.decoration ?? (style.fills?.length ? node.selectedDecoration : undefined);
+    if (decoration) {
       css.background = undefined;
       css.boxShadow = undefined;
     }
     if (node.clipInkAtPixelEdge) {
       // A native endcap already contains the half-pixel coverage at the clip edge.
       css.overflow = "visible";
-      css.clipPath = node.decoration ? "inset(-0.5px -1px)" : "inset(-0.5px 0)";
+      css.clipPath = decoration ? "inset(-0.5px -1px)" : "inset(-0.5px 0)";
     }
     const headerMark = selected === "phone" ? "phone" : "desktop";
     const headerAsset =
@@ -626,17 +630,17 @@ const FrameView = React.memo(function FrameView({
               }}
             />
           )}
-          {node.decoration && (
+          {decoration && (
             <span
               aria-hidden="true"
               className="figmaExactVector"
               style={{
                 left: 0,
                 top: 0,
-                width: node.decoration[3],
-                height: node.decoration[4],
-                transform: `translate(${node.decoration[1]}px, ${node.decoration[2]}px)`,
-                backgroundImage: `image-set(url("/figma-assets/${node.decoration[0]}.png") 1x, url("/figma-assets/${node.decoration[0]}.svg") 2x)`,
+                width: decoration[3],
+                height: decoration[4],
+                transform: `translate(${decoration[1]}px, ${decoration[2]}px)`,
+                backgroundImage: `image-set(url("/figma-assets/${decoration[0]}.png") 1x, url("/figma-assets/${decoration[0]}.svg") 2x)`,
                 backgroundSize: "100% 100%",
               }}
             />
