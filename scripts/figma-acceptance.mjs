@@ -207,7 +207,7 @@ function coverage(data, offset, background, foreground) {
   return low <= high ? [low, high] : null;
 }
 
-export function letterEdgeMask(width, height, expected, actual, noInk, letters) {
+export function letterEdgeMask(width, height, expected, actual, noInk, letters, probes) {
   const mask = new Uint8Array(width * height);
   for (const { box, color } of letters) {
     const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color)?.slice(1).map(Number);
@@ -238,6 +238,24 @@ export function letterEdgeMask(width, height, expected, actual, noInk, letters) 
               [0, 1, 2].some((c) => actual[n + c] !== noInk[n + c]);
           }
         if (!ink) continue;
+        // Recolouring only the glyph twice directly measures browser coverage, including
+        // channel-specific antialiasing. Full strokes and pixels behind the text stay strict.
+        if (
+          probes &&
+          [0, 1, 2].some((c) => {
+            const delta = probes.white[off + c] - probes.black[off + c];
+            return delta > 0 && delta < 255;
+          }) &&
+          [0, 1, 2].every((c) => {
+            const bg = noInk[off + c],
+              fg = rgb[c],
+              design = expected[off + c];
+            return design >= Math.min(bg, fg) && design <= Math.max(bg, fg);
+          })
+        ) {
+          mask[index] = 1;
+          continue;
+        }
         const a = coverage(expected, off, noInk, rgb),
           b = coverage(actual, off, noInk, rgb);
         if (a && b && ((a[0] > 0 && a[1] < 1) || (b[0] > 0 && b[1] < 1))) mask[index] = 1;

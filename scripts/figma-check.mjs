@@ -618,11 +618,16 @@ try {
                 nodes.filter((n) => boundIds.has(n.id)).map((n) => n.expected),
               )
             : original;
-          const noInk = PNG.sync.read(
-            await capture(
-              "[data-check-letter-ink], [data-check-letter-ink] * {-webkit-text-fill-color:transparent!important}",
-            ),
-          );
+          const probeInk = async (color) =>
+            PNG.sync.read(
+              await capture(
+                `[data-check-letter-ink], [data-check-letter-ink] * {-webkit-text-fill-color:${color}!important}
+             [data-check-letter-ink] text {fill:${color}!important}`,
+              ),
+            );
+          const noInk = await probeInk("transparent");
+          const inkBlack = await probeInk("black");
+          const inkWhite = await probeInk("white");
           const mediaIds = await page
             .locator('img[data-figma-bound-media="true"]')
             .evaluateAll((images) =>
@@ -672,7 +677,10 @@ try {
             })),
           );
           const pixels = compareRaster({
-            letterEdges: letterEdgeMask(width, height, design, rendered, background, letters),
+            letterEdges: letterEdgeMask(width, height, design, rendered, background, letters, {
+              black: pad(inkBlack).data,
+              white: pad(inkWhite).data,
+            }),
             expected: design,
             actual: rendered,
             mediaInterior: slots.length && mediaInteriors(width, height, slots),

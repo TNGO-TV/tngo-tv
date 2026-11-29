@@ -149,3 +149,15 @@ test("reports identify text mismatches without storing the displayed copy", () =
   assert.equal(diff[0].actualLength, 22);
   assert.doesNotMatch(JSON.stringify(diff), /temporary pairing code/);
 });
+
+test("native letter-edge sampling permits channel-specific coverage only where the glyph paints", async () => {
+  const { letterEdgeMask } = await import("../scripts/figma-acceptance.mjs");
+  const design = [81, 90, 20, 255],
+    actual = [92, 102, 20, 255],
+    background = [11, 13, 12, 255];
+  const letters = [{ box: { x: 0, y: 0, width: 1, height: 1 }, color: "rgb(197, 218, 32)" }];
+  const probes = { black: [5, 6, 6, 255], white: [120, 120, 119, 255] };
+  assert.equal(letterEdgeMask(1, 1, design, actual, background, letters, probes)[0], 1);
+  assert.equal(letterEdgeMask(1, 1, [81, 90, 120, 255], actual, background, letters, probes)[0], 0);
+  assert.equal(letterEdgeMask(1, 1, design, background, background, letters, probes)[0], 0);
+});
