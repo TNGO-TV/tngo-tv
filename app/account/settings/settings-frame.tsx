@@ -110,7 +110,17 @@ function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSett
     }
     const space = tree.descendants(tree.root).find((node: LayoutNode) => node.name === "Space");
     if (space && signedIn)
-      set(space, { grow: true, element: <SettingsExtras settings={settings} /> });
+      set(space, {
+        element: (
+          <section
+            className="settingsFrameExtras"
+            aria-label="Additional account settings"
+            tabIndex={0}
+          >
+            <SettingsExtras settings={settings} />
+          </section>
+        ),
+      });
     bindFooter(tree, set);
   });
   const status = !settings

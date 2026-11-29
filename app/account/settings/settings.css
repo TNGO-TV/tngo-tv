@@ -330,3 +330,12 @@
 .settingsExtras .settingsChoice button[aria-pressed="true"] {
   color: var(--text, #f4f5ef);
 }
+
+.figmaExact .settingsFrameExtras {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.figmaExact .settingsFrameExtras:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
