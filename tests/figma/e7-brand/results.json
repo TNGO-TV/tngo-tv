@@ -1,33 +1,59 @@
-[
-  {
-    "route": "/brand-studio",
-    "state": null,
-    "source": "70a37e422c6269d8531c57c7e12ffc891fb2d7c9",
-    "frames": [
-      {
-        "width": 390,
-        "frame": "360:5267",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /brand-studio failed or redirected"
-      },
-      {
-        "width": 1440,
-        "frame": "360:5360",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /brand-studio failed or redirected"
-      },
-      {
-        "width": 1920,
-        "frame": "360:5452",
-        "geometry": null,
-        "pixels": null,
-        "status": "BLOCKED",
-        "reason": "Page /brand-studio failed or redirected"
-      }
-    ]
-  }
-]
+{
+  "checker": "D18 9e9922de",
+  "fixture": "E15 09497dd2",
+  "results": [
+    {
+      "route": "/brand-studio",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:5267",
+          "status": "FAIL",
+          "differences": 4,
+          "pixels": 27670,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:52:57.713Z",
+            "geometrySha256": "fb43b4248f5de6d21df101d59a28159d144537d426c1b3f9006aa16220f53b09",
+            "pngSha256": "776fff6910b916f8b2fb936804f1ebf4b590c6448e50e8c53d7666eab62523ca"
+          },
+          "comparison": "brand-studio-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:5360",
+          "status": "FAIL",
+          "differences": 4,
+          "pixels": 15993,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:53:12.601Z",
+            "geometrySha256": "f201d393e2daa389ca828d28531c71e04eedfcfe12ef05e04193e3e5ab66887e",
+            "pngSha256": "3d827026e6e0d13d88e1c817cbc3a55475709e0e9ad904e1ac91e16ace9aecd3"
+          },
+          "comparison": "brand-studio-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:5452",
+          "status": "FAIL",
+          "differences": 4,
+          "pixels": 23835,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T12:53:12.180Z",
+            "geometrySha256": "53994a34f8a34aaa143bac50d3d8eb3e9ad4c9f4893eafe613e3dc6f54573b2f",
+            "pngSha256": "01d10025d8be6061952ea9f156d8d682de2411cc8704dc618f2ee1106527a4ec"
+          }
+        }
+      ]
+    }
+  ]
+}

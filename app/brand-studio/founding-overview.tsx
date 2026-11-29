@@ -121,7 +121,8 @@ function ChannelOverview({ channel, channels }: { channel: Channel; channels: Ch
     tree.find(library, "Tile").forEach((tile, index) => {
       const item = media[index];
       if (!item) return;
-      set(tree.textNamed(tile, "Title"), { text: item.title });
+      const title = { text: item.title, cmsText: true };
+      set(tree.textNamed(tile, "Title"), title);
       set(tree.textNamed(tile, "Meta"), { text: statusLabels[item.status] });
     });
     const table = tree.section("Data table")!;
