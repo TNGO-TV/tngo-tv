@@ -116,6 +116,7 @@ export function compareRaster({
   mediaBlack,
   mediaWhite,
   mediaInterior,
+  letterEdges,
   aa,
   diff,
 }) {
@@ -134,6 +135,7 @@ export function compareRaster({
       [0, 1, 2].every((c) => mediaBlack[i + c] === 0 && mediaWhite[i + c] === 255)
     )
       continue;
+    if (letterEdges?.[i / 4]) continue;
     const glyph = [0, 1, 2].some((c) => actual[i + c] !== noInk[i + c]);
     if (
       glyph &&
@@ -193,4 +195,63 @@ export function replayInsideSlots(original, replay, boxes) {
     }
   }
   return { ...original, data };
+}
+
+// A 1× raster stores a partially covered glyph as a blend of its text paint and
+// the local background. Compare the integer rounding interval for each channel.
+function coverage(data, offset, background, foreground) {
+  let low = 0,
+    high = 1;
+  for (let c = 0; c < 3; c++) {
+    const delta = foreground[c] - background[offset + c];
+    const difference = data[offset + c] - background[offset + c];
+    if (!delta) {
+      if (difference !== 0) return null;
+      continue;
+    }
+    const a = (difference - 0.5) / delta,
+      b = (difference + 0.5) / delta;
+    low = Math.max(low, Math.min(a, b));
+    high = Math.min(high, Math.max(a, b));
+  }
+  return low <= high ? [low, high] : null;
+}
+
+export function letterEdgeMask(width, height, expected, actual, noInk, letters) {
+  const mask = new Uint8Array(width * height);
+  for (const { box, color } of letters) {
+    const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color)?.slice(1).map(Number);
+    if (!rgb) continue;
+    const left = Math.max(0, Math.floor(box.x)),
+      right = Math.min(width, Math.ceil(box.x + box.width));
+    const top = Math.max(0, Math.floor(box.y)),
+      bottom = Math.min(height, Math.ceil(box.y + box.height));
+    for (let y = top; y < bottom; y++)
+      for (let x = left; x < right; x++) {
+        const index = y * width + x,
+          off = index * 4;
+        if (expected[off + 3] !== 255 || actual[off + 3] !== 255 || noInk[off + 3] !== 255)
+          continue;
+        if (
+          expected[off] === actual[off] &&
+          expected[off + 1] === actual[off + 1] &&
+          expected[off + 2] === actual[off + 2]
+        )
+          continue;
+        // Prove glyph ink at this point or immediately adjacent, on the same background.
+        let ink = false;
+        for (let yy = Math.max(top, y - 1); yy < Math.min(bottom, y + 2) && !ink; yy++)
+          for (let xx = Math.max(left, x - 1); xx < Math.min(right, x + 2) && !ink; xx++) {
+            const n = (yy * width + xx) * 4;
+            ink =
+              [0, 1, 2].every((c) => noInk[n + c] === noInk[off + c]) &&
+              [0, 1, 2].some((c) => actual[n + c] !== noInk[n + c]);
+          }
+        if (!ink) continue;
+        const a = coverage(expected, off, noInk, rgb),
+          b = coverage(actual, off, noInk, rgb);
+        if (a && b && ((a[0] > 0 && a[1] < 1) || (b[0] > 0 && b[1] < 1))) mask[index] = 1;
+      }
+  }
+  return mask;
 }

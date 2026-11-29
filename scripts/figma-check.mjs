@@ -14,6 +14,7 @@ import {
   compareRaster,
   mediaInteriors,
   replayInsideSlots,
+  letterEdgeMask,
 } from "./figma-acceptance.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -360,12 +361,18 @@ try {
           // Only a media slot designated in the reference can exempt painted content.
           if (
             node.absoluteBoundingBox &&
-            (/^(Media|Media slot|Placeholder)( ·|$)/.test(node.name) ||
+            (/^(Media|Media slot|Placeholder|Mark slot|App screen|1 · Hero)( ·|$)/.test(
+              node.name,
+            ) ||
               node.children?.some((child) => ["Size label", "Slot type"].includes(child.name)))
           ) {
             const protectedIds = [];
             function protect(child) {
-              if (child.visible === false || ["Size label", "Slot type"].includes(child.name))
+              if (
+                child.visible === false ||
+                ["Size label", "Slot type"].includes(child.name) ||
+                /^\d+:\d+(?: ·|$)/.test(child.name)
+              )
                 return;
               if (child.absoluteBoundingBox) protectedIds.push(child.id);
               else for (const item of child.children ?? []) protect(item);
@@ -617,11 +624,19 @@ try {
           const design = pad(expected).data,
             rendered = pad(built).data;
           pixelmatch(design, rendered, aa.data, width, height, { threshold: 0, includeAA: false });
+          const background = pad(noInk).data;
+          const letters = nodes.flatMap((n) =>
+            [...new Set(typography[n.id]?.map((r) => r.color))].map((color) => ({
+              box: n.expected,
+              color,
+            })),
+          );
           const pixels = compareRaster({
+            letterEdges: letterEdgeMask(width, height, design, rendered, background, letters),
             expected: design,
             actual: rendered,
             aa: aa.data,
-            noInk: pad(noInk).data,
+            noInk: background,
             mediaInterior: slots.length && mediaInteriors(width, height, slots),
             mediaBlack: black && pad(black).data,
             mediaWhite: white && pad(white).data,

@@ -114,3 +114,17 @@ test("CMS replay preserves overflow outside the approved box", async () => {
   const result = replayInsideSlots(original, replay, [{ x: 1, y: 0, width: 1, height: 1 }]);
   assert.deepEqual([...result.data], [8, 8, 8, 8, 16, 16, 16, 16, 8, 8, 8, 8, 8, 8, 8, 8]);
 });
+
+test("only a fractional blend with the verified glyph paint is an edge", async () => {
+  const { letterEdgeMask } = await import("../scripts/figma-acceptance.mjs");
+  const data = (...values) => Buffer.from(values.flatMap((value) => [value, value, value, 255]));
+  const letter = [{ box: { x: 0, y: 0, width: 3, height: 1 }, color: "rgb(0, 0, 0)" }];
+  const actual = data(0, 128, 255),
+    background = data(255, 255, 255);
+  const edges = letterEdgeMask(3, 1, data(255, 140, 250), actual, background, letter);
+  assert.deepEqual([...edges], [0, 1, 1]);
+  const changedColor = data(0, 140, 255);
+  changedColor[5] = 70;
+  assert.equal(letterEdgeMask(3, 1, changedColor, actual, background, letter)[1], 0);
+  assert.equal(letterEdgeMask(3, 1, data(1, 140, 250), background, background, letter)[2], 0);
+});
