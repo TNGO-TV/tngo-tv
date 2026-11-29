@@ -68,6 +68,7 @@ export type LayoutNode = {
   lines?: [number, number][];
   /** Header symbol exported independently from its surrounding live control. */
   artwork?: string;
+  emptyEdge?: [string, number];
   /** Native shape, pixel-aligned offset and dimensions. Text remains a live child. */
   decoration?: [string, number, number, number, number];
   clipInkAtPixelEdge?: boolean;
@@ -414,6 +415,13 @@ const FrameView = React.memo(function FrameView({
       css.background = undefined;
       css.boxShadow = undefined;
     }
+    const emptyEdge =
+      !binding.image && !binding.element && !binding.covered ? node.emptyEdge : undefined;
+    if (emptyEdge) {
+      css.background = undefined;
+      css.borderRadius = 0;
+      css.overflow = "visible";
+    }
     if (node.decoration) {
       css.background = undefined;
       css.boxShadow = undefined;
@@ -421,7 +429,7 @@ const FrameView = React.memo(function FrameView({
     if (node.clipInkAtPixelEdge) {
       // A native endcap already contains the half-pixel coverage at the clip edge.
       css.overflow = "visible";
-      css.clipPath = "inset(-0.5px 0)";
+      css.clipPath = node.decoration ? "inset(-0.5px -1px)" : "inset(-0.5px 0)";
     }
     const headerMark = selected === "phone" ? "phone" : "desktop";
     const headerAsset =
@@ -600,6 +608,21 @@ const FrameView = React.memo(function FrameView({
     } else {
       content = (
         <>
+          {emptyEdge && (
+            <span
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                pointerEvents: "none",
+                width: Math.ceil(node.box[2]),
+                height: Math.ceil(node.box[3]),
+                border: `${emptyEdge[1]}px solid transparent`,
+                borderImage: `image-set(url("/figma-assets/${emptyEdge[0]}.png") 1x, url("/figma-assets/${emptyEdge[0]}.svg") 2x) ${emptyEdge[1]} fill stretch`,
+              }}
+            />
+          )}
           {node.decoration && (
             <span
               aria-hidden="true"
