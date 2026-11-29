@@ -1,6 +1,6 @@
 {
   "checker": "D18 9e9922de",
-  "fixture": "E15 09497dd2",
+  "fixture": "E15 7a27e5a6",
   "results": [
     {
       "route": "/studio",
@@ -117,7 +117,7 @@
           "frame": "360:6892",
           "status": "FAIL",
           "differences": 61,
-          "pixels": 1086734,
+          "pixels": 1086732,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -133,7 +133,7 @@
           "frame": "360:6953",
           "status": "FAIL",
           "differences": 46,
-          "pixels": 1507476,
+          "pixels": 1507492,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -186,7 +186,7 @@
           "frame": "229:2418",
           "status": "FAIL",
           "differences": 73,
-          "pixels": 815683,
+          "pixels": 816998,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -202,7 +202,7 @@
           "frame": "229:2487",
           "status": "FAIL",
           "differences": 73,
-          "pixels": 866734,
+          "pixels": 864632,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -275,8 +275,8 @@
           "width": 390,
           "frame": "360:7293",
           "status": "FAIL",
-          "differences": 73,
-          "pixels": 573478,
+          "differences": 81,
+          "pixels": 501862,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -291,8 +291,8 @@
           "width": 1440,
           "frame": "360:7366",
           "status": "FAIL",
-          "differences": 58,
-          "pixels": 1018594,
+          "differences": 65,
+          "pixels": 1452793,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -307,8 +307,8 @@
           "width": 1920,
           "frame": "360:7424",
           "status": "FAIL",
-          "differences": 58,
-          "pixels": 1274586,
+          "differences": 65,
+          "pixels": 1591624,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -663,7 +663,7 @@
           "frame": "229:2800",
           "status": "FAIL",
           "differences": 50,
-          "pixels": 898746,
+          "pixels": 897897,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -944,7 +944,7 @@
           "frame": "361:7504",
           "status": "FAIL",
           "differences": 43,
-          "pixels": 1155148,
+          "pixels": 1155600,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -1034,7 +1034,7 @@
           "frame": "230:1596",
           "status": "FAIL",
           "differences": 79,
-          "pixels": 19652,
+          "pixels": 19821,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
@@ -1050,7 +1050,7 @@
           "frame": "230:1675",
           "status": "FAIL",
           "differences": 79,
-          "pixels": 19652,
+          "pixels": 19821,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
@@ -1102,8 +1102,8 @@
           "width": 1920,
           "frame": "362:6909",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 27389,
+          "differences": 96,
+          "pixels": 68575,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
@@ -1246,7 +1246,7 @@
           "frame": "229:2626",
           "status": "FAIL",
           "differences": 54,
-          "pixels": 726245,
+          "pixels": 723746,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -1262,7 +1262,7 @@
           "frame": "229:2680",
           "status": "FAIL",
           "differences": 54,
-          "pixels": 734185,
+          "pixels": 736568,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
