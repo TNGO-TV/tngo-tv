@@ -52,7 +52,14 @@ test(
       const draft = await created.json();
       const document = await f.fetch(root + draft.id + "/editor");
       assert.equal(document.status, 200, await document.clone().text());
-      assert.match(await document.text(), /TNGO lesson|Lesson editor \| TNGO/);
+      const editorHtml = await document.text();
+      assert.match(editorHtml, /TNGO lesson|Lesson editor \| TNGO/);
+      const themePath = root + draft.id + "/studio-theme.css";
+      assert.ok(editorHtml.includes(themePath));
+      const theme = await f.fetch(themePath);
+      assert.equal(theme.status, 200);
+      assert.match(theme.headers.get("content-type"), /^text\/css/);
+      assert.match(await theme.text(), /color-scheme: dark/);
       const main = Object.values(f.release.libraries).find(
         (entry) =>
           entry.metadata.machineName ===

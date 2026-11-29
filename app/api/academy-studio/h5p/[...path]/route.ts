@@ -24,7 +24,10 @@ import {
 import { uploadAcademyH5pImage } from "../../../../../lib/server/academy-h5p-upload";
 import { academyH5pImageResponse } from "../../../../../lib/server/academy-h5p-image-response";
 import { h5pAssetResponse } from "../../../../../lib/server/academy-h5p-assets";
-import { h5pEditorDocument } from "../../../../../lib/server/academy-h5p-document";
+import {
+  h5pEditorDocument,
+  studioEditorTheme,
+} from "../../../../../lib/server/academy-h5p-document";
 import { closeH5pDraft } from "../../../../../lib/server/academy-h5p-lifecycle";
 import { reviewH5pDraft } from "../../../../../lib/server/academy-h5p-publication";
 const privateJson = (value: unknown) =>
@@ -113,6 +116,14 @@ async function handle(request: Request, context: Context) {
       }
     }
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
+    if (action === "studio-theme.css" && path.length === 2)
+      return new Response(request.method === "HEAD" ? null : studioEditorTheme, {
+        headers: {
+          "content-type": "text/css; charset=utf-8",
+          "cache-control": "private, no-store",
+          "x-content-type-options": "nosniff",
+        },
+      });
     if (action === "editor" && path.length === 2) return h5pEditorDocument(bucket, principal, id);
     if (action === "params") return readAcademyH5pDraft(request, bucket, principal, id, release);
     if (action === "ajax")
