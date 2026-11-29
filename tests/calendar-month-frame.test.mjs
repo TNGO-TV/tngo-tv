@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { FigmaLayoutView } from "./support/figma-layout-fixture.mjs";
 import { load } from "./helpers/studios-fixture.mjs";
 
 const layout = JSON.parse(
@@ -44,4 +47,18 @@ test("a deep link outside the rolling window keeps the requested month reachable
       ["/calendar?month=2001-12", "/calendar?month=2002-01"],
     );
   }
+});
+
+test("the calendar frame renders one dated link and one selected underline", () => {
+  const month = "2001-12";
+  const html = renderToStaticMarkup(
+    React.createElement(FigmaLayoutView, {
+      layouts: layout,
+      bindings: calendarBindings(layout, [], month),
+    }),
+  );
+  const link = html.match(/<a\b[^>]*aria-current="date"[^>]*>/g);
+  assert.equal(link?.length, 1);
+  assert.match(link[0], /href="\/calendar\?month=2001-12"/);
+  assert.equal((html.match(/calendar-month-mark-half\.png/g) ?? []).length, 1);
 });

@@ -396,10 +396,10 @@ const FrameView = React.memo(function FrameView({
     copyTop = 0,
   ): ReactNode {
     if (!node.visible || !node.box) return null;
+    const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
     const style = layout.styles[binding.variantStyle ?? node.style];
     const parent = node.parent && !copyRoot ? byId.get(node.parent) : undefined;
-    const scope = copy ?? bindings;
     const css = nodeStyle(node, parent, style);
     if (copyRoot)
       Object.assign(css, {
