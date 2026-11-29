@@ -89,6 +89,9 @@ export type RouteLayouts = {
 export type NodeBinding = {
   /** Text supplied by a CMS record for this frame slot. */
   cmsText?: boolean;
+  /** Style index of the active or inactive variant in the same frame. */
+  variantStyle?: number;
+  currentDate?: boolean;
   text?: string;
   href?: string;
   memberAction?: boolean;
@@ -391,10 +394,10 @@ const FrameView = React.memo(function FrameView({
     copyTop = 0,
   ): ReactNode {
     if (!node.visible || !node.box) return null;
-    const style = layout.styles[node.style];
+    const binding = scope[node.id] ?? {};
+    const style = layout.styles[binding.variantStyle ?? node.style];
     const parent = node.parent && !copyRoot ? byId.get(node.parent) : undefined;
     const scope = copy ?? bindings;
-    const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
     if (copyRoot)
       Object.assign(css, {
@@ -1010,6 +1013,7 @@ const FrameView = React.memo(function FrameView({
       "data-figma-node": copy ? undefined : node.id,
       "data-figma-bound-content":
         isText && binding.cmsText && binding.text ? "cms-text" : undefined,
+      "aria-current": binding.currentDate ? ("date" as const) : undefined,
       "aria-pressed": binding.pressed,
       className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined,
       "data-pin": binding.pin,

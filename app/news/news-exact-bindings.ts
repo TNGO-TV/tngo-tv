@@ -143,17 +143,34 @@ export function bindCalendar(
       .descendants(tree.root)
       .find((node) => node.text === null && node.name.startsWith(monthsName));
   const eventMonths = [...new Set(events.map((event) => event.date.slice(0, 7)))];
-  if (months)
-    tree.children(months).forEach((tab, index) => {
-      const date = new Date();
-      date.setUTCDate(1);
-      date.setUTCMonth(date.getUTCMonth() + index);
-      const month = selected
-        ? date.toISOString().slice(0, 7)
-        : (eventMonths[index] ?? date.toISOString().slice(0, 7));
-      set(tab, { href: `/calendar?month=${month}` });
-      set(tree.textNamed(tab, "Label"), { cmsText: true, text: monthLabel(month) });
+  if (months) {
+    const tabs = tree.children(months);
+    const start = new Date();
+    start.setUTCDate(1);
+    const offset = (index: number) => {
+      const date = new Date(start);
+      date.setUTCMonth(start.getUTCMonth() + index);
+      return date.toISOString().slice(0, 7);
+    };
+    // A deep link can request a month outside the usual rolling window.
+    if (selected && (selected < offset(0) || selected > offset(tabs.length - 1)))
+      start.setTime(Date.parse(`${selected}-01T12:00:00Z`));
+    tabs.forEach((tab, index) => {
+      const month = (!selected && eventMonths[index]) || offset(index);
+      const active = month === selected;
+      set(tab, { href: `/calendar?month=${month}`, currentDate: active });
+      const label = tree.textNamed(tab, "Label");
+      set(label, { cmsText: true, text: monthLabel(month) });
+      // The first tab in the frame supplies the selected variant and the second the idle one.
+      if (selected && active !== (index === 0) && tabs.length > 1) {
+        const variant = tabs[active ? 0 : 1];
+        set(label, { variantStyle: tree.textNamed(variant, "Label")?.style });
+        set(tree.find(tab, "Underline")[0], {
+          variantStyle: tree.find(variant, "Underline")[0]?.style,
+        });
+      }
     });
+  }
   const feature = events.find(
     (event) =>
       event.image &&
