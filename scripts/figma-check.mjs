@@ -663,9 +663,7 @@ try {
             `${name}${run.state ? " " + run.state : ""} ${frame.width}: ${differences.length} node differences, ${pixels} pixel differences${dimensionsDiffer ? ", dimensions differ" : ""}`,
           );
           for (const difference of differences)
-            console.log(
-              `${difference.node} · ${JSON.stringify(difference.expected)} · ${JSON.stringify(difference.actual)}`,
-            );
+            console.log(`${difference.node} · ${difference.reason}`);
           if (differences.length || pixels || dimensionsDiffer) failures++;
         } finally {
           await context.close();

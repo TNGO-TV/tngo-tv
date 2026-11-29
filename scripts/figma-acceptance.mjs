@@ -83,8 +83,8 @@ export function compareText(id, expected, actual, bound) {
     differences.push({
       node: id,
       reason: "text differs",
-      expected: copy(expected),
-      actual: copy(actual),
+      expectedLength: copy(expected).length,
+      actualLength: copy(actual).length,
     });
   if (
     expectedStyles.length !== actualStyles.length ||

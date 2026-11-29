@@ -137,3 +137,15 @@ test("an independently bound logo inside a banner keeps its own outline", () => 
   assert.equal(mask[5 * 11 + 3], 0);
   assert.equal(mask[5 * 11 + 5], 1);
 });
+
+test("reports identify text mismatches without storing the displayed copy", () => {
+  const diff = compareText(
+    node.id,
+    runs,
+    [{ ...runs[0], characters: "temporary pairing code" }],
+    false,
+  );
+  assert.equal(diff[0].reason, "text differs");
+  assert.equal(diff[0].actualLength, 22);
+  assert.doesNotMatch(JSON.stringify(diff), /temporary pairing code/);
+});
