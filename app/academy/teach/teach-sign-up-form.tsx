@@ -1,5 +1,5 @@
 "use client";
-import { useTurnstile, TurnstileField } from "../../turnstile-field";
+import { botCheckMessage, useTurnstile, TurnstileField } from "../../turnstile-field";
 import { useState } from "react";
 import Link from "next/link";
 import { academyChannels } from "../../../lib/domain/academy-layout";
@@ -23,10 +23,12 @@ export function TeachSignUpForm() {
         body: new FormData(event.currentTarget),
       });
       const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
         message?: string;
         leadToken?: string;
       };
-      if (!response.ok) return setStatusError(data.message ?? "Try again.");
+      if (!response.ok)
+        return setStatusError(botCheckMessage(data.error) ?? data.message ?? "Try again.");
       if (data.leadToken) {
         try {
           sessionStorage.setItem(leadTokenKey, data.leadToken);
