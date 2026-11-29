@@ -1,3 +1,4 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -107,7 +108,7 @@ test("Moderation HTTP always requires owner access and same-origin on writes", a
   let called;
   const domain = await load("lib/domain/social.ts"),
     http = await load("lib/server/social-http.ts", domain);
-  const route = await load("app/api/social/[...path]/route.ts", {
+  const route = await loadD1Module("app/api/social/[...path]/route.ts", {
     ...domain,
     ...http,
     requireStudioOwner: async (req, options) => {
