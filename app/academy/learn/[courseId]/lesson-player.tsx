@@ -10,6 +10,7 @@ import type { d1LearnerCourse } from "../../../../lib/server/academy-d1";
 import { FigmaLayoutView, type Device, type RouteLayouts } from "../../../figma-layouts/figma-layout-view";
 import { learnerBindings, learnerSlot, learnerState, type LearnerResult, type LearnerState, type SaveState } from "./learner-frames";
 import { DEVICES } from "../../../figma-layouts/bind";
+import { useViewport } from "../../../device-hint";
 
 type Course = NonNullable<Awaited<ReturnType<typeof d1LearnerCourse>>>;
 export type LessonContent = { h5p?: boolean; h5pPublicationId?: string | null; assessment: QuizDefinition | null; resources: Array<{ id: string | number; name: string; href: string }>; questions: Array<{ id: number; title: string; answers: Array<{ id: number; title: string }> }>; article: string | null; interactions: Array<{ id: string; kind: string; startMs: number; endMs: number; payload: Record<string, unknown> }> };
@@ -36,6 +37,7 @@ const lengthOf = (lesson: { lessonType: string; durationMs?: number | null }) =>
   : lesson.lessonType === "document" ? "PDF" : lesson.lessonType === "slides" ? "Slides" : lesson.lessonType === "quiz" ? "Questions" : lesson.lessonType === "infographic" ? "Image" : "Article";
 
 export function LessonPlayer({ initial, initialLessonId, initialFrames, initialState }: { initial: Course; initialLessonId?: string; initialFrames: RouteLayouts; initialState: LearnerState }) {
+  const { device } = useViewport();
   const [course, setCourse] = useState(initial);
   const lessons = course.course.modules.flatMap((module) => module.lessons);
   const [selected, setSelected] = useState(initialLessonId || lessons.find((lesson) => lesson.progress.status !== "completed")?.id || lessons[0]?.id);
@@ -201,7 +203,7 @@ export function LessonPlayer({ initial, initialLessonId, initialFrames, initialS
   return <>
     <FigmaLayoutView layouts={layouts} bindings={bindings} overlay={{ nodes, label: lesson.title, element: <div className="figmaLessonLive">
       {lesson.h5p && <iframe key={lesson.id} title="TNGO interactive lesson" src={`${base}/h5p/player`} allow="fullscreen; picture-in-picture" />}
-      {!lesson.h5p && lesson.lessonType === "video" && <InteractiveLesson key={lesson.id} title={lesson.title} courseId={course.course.id} lessonId={lesson.id} base={base} interactions={content?.interactions ?? []} onTimeChange={setSeconds} onSeek={setSeek} seekTo={seek} chapters={chapters} />}
+      {!lesson.h5p && lesson.lessonType === "video" && <InteractiveLesson key={lesson.id} title={lesson.title} courseId={course.course.id} lessonId={lesson.id} base={base} interactions={content?.interactions ?? []} onTimeChange={setSeconds} onSeek={setSeek} seekTo={seek} chapters={chapters} frame={device === "phone" ? undefined : { notes: notes.map(note => note.timestampMs / 1000) }} />}
       {!lesson.h5p && ["document", "slides"].includes(lesson.lessonType) && <LessonDocument key={lesson.id} source={`${base}/file`} title={lesson.title} slides={lesson.lessonType === "slides"} />}
       {lesson.lessonType === "infographic" && <LessonImage key={lesson.id} source={`${base}/file`} title={lesson.title} />}
       {lesson.lessonType === "article" && content?.article && <div className="figmaPanel"><p className="acArticle">{content.article}</p></div>}
