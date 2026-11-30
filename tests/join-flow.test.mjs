@@ -128,8 +128,6 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
     ...join,
     ...cookies,
     getCustomerContext,
-    env: {},
-    clerkConfiguration: () => ({ enabled: false }),
   });
   const billing = (withCookie = true, path = "/account/billing", extra = {}) =>
     proxy(
@@ -271,8 +269,6 @@ test("flag off rejects checkout and lets both normal account pages pass through 
   const { default: proxy } = await load("proxy.ts", {
     NextResponse,
     PAYWALL_ENFORCED: false,
-    env: {},
-    clerkConfiguration: () => ({ enabled: false }),
   });
   const cookie = await cookies.checkoutReturnCookie("clerk:user_join", destination);
   for (const path of ["/account/billing", "/account/community?join_return_to=%2Fwatch"]) {
