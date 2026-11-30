@@ -1,16 +1,13 @@
 import { PAYWALL_ENFORCED } from "./lib/domain/access";
-import { clerkMiddleware } from "@clerk/nextjs/server";
-import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
-import { env } from "cloudflare:workers";
-import { clerkConfiguration, type ClerkEnvironment } from "./lib/server/clerk-configuration";
+import { NextResponse, type NextRequest } from "next/server";
 
 import { joinPath } from "./lib/auth/join";
 import { clearCheckoutCookie, JOIN_COOKIE, resumeCheckout } from "./lib/server/account-join";
 import { getCustomerContext } from "./lib/server/customer-context";
 
-// Customer authentication is verified once in the Worker. Keep the SDK's proxy
-// support separate so it cannot intercept Studio, webhooks or machine callers.
-export default async function proxy(request: NextRequest, event: NextFetchEvent) {
+// Customer authentication is verified once in the Worker. The browser talks to Clerk's own
+// frontend API domain directly; there is no Clerk proxy route on tngo.tv.
+export default async function proxy(request: NextRequest) {
   const url = new URL(request.url);
   if (
     PAYWALL_ENFORCED &&
@@ -41,15 +38,9 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
     target.searchParams.set("verification", "1");
     return NextResponse.rewrite(target);
   }
-  const config = clerkConfiguration(env as ClerkEnvironment);
-  if (!config.enabled || !request.nextUrl.pathname.startsWith("/__clerk/"))
-    return NextResponse.next();
-  return clerkMiddleware({ publishableKey: config.publishableKey, secretKey: config.secretKey })(
-    request,
-    event,
-  );
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/(api|trpc)(.*)", "/__clerk/:path*", "/account/billing", "/account/community"],
+  matcher: ["/(api|trpc)(.*)", "/account/billing", "/account/community"],
 };

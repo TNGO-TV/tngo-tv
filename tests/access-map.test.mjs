@@ -27,7 +27,6 @@ test("every app page and route has one explicit access rule", async () => {
       .filter((path) => !seen.has(path))
       .sort(),
     [
-      "/__clerk/[...path]",
       "/_vinext/image",
       "/api/account/subscription/membership",
       "/api/internal/owner-backup",
@@ -40,7 +39,8 @@ test("every app page and route has one explicit access rule", async () => {
   );
   assert.equal(PAYWALL_ENFORCED, false);
   assert.equal(routeAccess("/unmapped-route"), undefined);
-  assert.equal(routeAccess("/__clerk/v1/client"), "machine");
+  // No Clerk proxy route: the browser talks to Clerk's own frontend API domain.
+  assert.equal(routeAccess("/__clerk/v1/client"), undefined);
   assert.equal(routeAccess("/_vinext/image"), "visitor");
 });
 

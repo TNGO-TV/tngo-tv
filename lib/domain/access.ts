@@ -23,8 +23,7 @@ function socialAccess(path: string, read: boolean): RouteLevel {
 
 // Keys are App Router patterns. Handlers retain responsibility for studio roles and machine credentials.
 export const ROUTE_ACCESS: Record<string, RouteRule> = {
-  // Infrastructure endpoints served outside app/: Clerk's frontend API proxy and the image optimizer.
-  "/__clerk/[...path]": "machine",
+  // Infrastructure endpoint served outside app/: the image optimizer.
   "/_vinext/image": "visitor",
   "/": "visitor",
   "/academy": "visitor",
