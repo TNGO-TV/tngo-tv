@@ -53,7 +53,8 @@ test("a signed-out invite survives sign-up and email verification and returns to
   const activated = t.mock.fn(),
     assigned = t.mock.fn(),
     prepare = t.mock.fn();
-  const states = [];
+  const states = [],
+    created = [];
   let cursor = 0;
   const hookDeps = {
     React,
@@ -62,7 +63,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
     useSignUp: () => ({
       isLoaded: true,
       signUp: {
-        create: async () => {},
+        create: async (details) => created.push(details),
         prepareEmailAddressVerification: prepare,
         attemptEmailAddressVerification: async () => ({
           status: "complete",
@@ -114,8 +115,23 @@ test("a signed-out invite survives sign-up and email verification and returns to
   }
   await render().submit({
     preventDefault() {},
-    currentTarget: { email: "invitee@example.test", password: "fixture", confirm: "fixture" },
+    currentTarget: {
+      firstName: "Ada",
+      lastName: "Fixture",
+      email: "invitee@example.test",
+      password: "fixture",
+      confirm: "fixture",
+    },
   });
+  assert.deepEqual(created, [
+    {
+      firstName: "Ada",
+      lastName: "Fixture",
+      emailAddress: "invitee@example.test",
+      password: "fixture",
+      legalAccepted: true,
+    },
+  ]);
   assert.equal(prepare.mock.callCount(), 1);
   assert.equal(render().verify, true);
   await render().submit({ preventDefault() {}, currentTarget: { code: "123456" } });

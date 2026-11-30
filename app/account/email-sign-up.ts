@@ -6,10 +6,18 @@ import { useState } from "react";
 export type EmailSignUpDetails = {
   emailAddress: string;
   password: string;
-  firstName?: string;
-  lastName?: string;
+  /** TNGO is a verified site: every account has a first and a last name (the account provider
+   * requires both). */
+  firstName: string;
+  lastName: string;
   legalAccepted?: boolean;
 };
+
+class MissingDetails extends Error {
+  constructor() {
+    super("Complete your account details.");
+  }
+}
 
 /** The one account-creation flow for TNGO's own sign-up frames (/sign-up, /academy/teach):
  * the account provider creates the account and emails a code; the code completes it and signs
@@ -27,8 +35,8 @@ export function useEmailSignUp() {
     setError("");
     try {
       return await run();
-    } catch {
-      setError(failure);
+    } catch (reason) {
+      setError(reason instanceof MissingDetails ? reason.message : failure);
       return false;
     } finally {
       setBusy(false);
@@ -53,8 +61,8 @@ export function useEmailSignUp() {
     confirm: (code: string) =>
       step(async () => {
         const result = await signUp!.attemptEmailAddressVerification({ code });
-        if (result.status !== "complete" || !result.createdSessionId)
-          throw Error("Complete your account details.");
+        // The code was right but the provider still lacks required details.
+        if (result.status !== "complete" || !result.createdSessionId) throw new MissingDetails();
         await setActive({ session: result.createdSessionId });
         return true;
       }, "Check your verification code."),

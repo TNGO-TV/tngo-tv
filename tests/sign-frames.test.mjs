@@ -40,7 +40,7 @@ const base = async (slug) => ({
   bindFooter: () => {},
 });
 
-test("sign up frame: email, password, confirm, terms with links, Create account and Sign in", async () => {
+test("sign up frame: first and last name, email, password, confirm, terms with links, Create account and Sign in", async () => {
   const { useEmailSignUp } = await load("app/account/email-sign-up.ts", {
     useState: React.useState,
     useSignUp: () => ({ isLoaded: true, signUp: {} }),
@@ -57,11 +57,23 @@ test("sign up frame: email, password, confirm, terms with links, Create account 
     React.createElement(SignUpFrame, { returnTo: "/academy", enabled: true }),
   );
   for (const [name, type] of [
+    ["firstName", "text"],
+    ["lastName", "text"],
     ["email", "email"],
     ["password", "password"],
     ["confirm", "password"],
   ])
     assert.match(html, new RegExp(`form="tngo-sign-up" type="${type}"[^>]*name="${name}"`), name);
+  for (const name of ["firstName", "lastName"])
+    assert.match(
+      html,
+      new RegExp(`name="${name}"[^>]*required=""|required=""[^>]*name="${name}"`),
+      name,
+    );
+  assert.ok(
+    html.indexOf('name="lastName"') < html.indexOf('name="email"'),
+    "names come before email",
+  );
   assert.match(html, /type="checkbox"[^>]*form="tngo-sign-up"[^>]*required=""[^>]*name="terms"/);
   assert.match(html, /href="\/legal\/terms"[^>]*>Terms</);
   assert.match(html, /href="\/legal\/privacy"[^>]*>Privacy Policy</);

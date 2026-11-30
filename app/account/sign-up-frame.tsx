@@ -15,8 +15,9 @@ import layouts from "../figma-layouts/data/sign-up.json";
 const frames = layouts as unknown as RouteLayouts;
 const FORM_ID = "tngo-sign-up";
 
-/** /sign-up (frames 193:411 family). The account provider owns passwords and email
- * verification; the frame's fields are its form. After Create account, Email address takes
+/** /sign-up (frames 193:411 family, with the First name and Last name fields of the 30 Nov
+ * owner-approval frames 462:9005 family). The account provider owns passwords and email
+ * verification; the frame's fields are its form. Every account has a first and a last name. After Create account, Email address takes
  * the emailed code and Create account becomes Verify email. */
 export function SignUpFrame({ returnTo, enabled }: { returnTo: string; enabled: boolean }) {
   // The account provider's hooks exist only when account access is configured.
@@ -43,7 +44,12 @@ function LiveSignUpFrame({ returnTo }: { returnTo: string }) {
     }
     const password = String(fields.get("password") ?? "");
     if (password !== fields.get("confirm")) return flow.reject("Passwords must match.");
+    const firstName = String(fields.get("firstName") ?? "").trim(),
+      lastName = String(fields.get("lastName") ?? "").trim();
+    if (!firstName || !lastName) return flow.reject("Enter your first and last name.");
     await flow.start({
+      firstName,
+      lastName,
       emailAddress: String(fields.get("email") ?? ""),
       password,
       legalAccepted: true,
@@ -110,12 +116,32 @@ function SignUpFrameView({
         },
       });
       for (const name of [
+        "First name",
+        "Last name",
         "Password",
         "Confirm password",
         "I agree to the Terms and Privacy Policy.",
       ])
         set(group(name), { covered: true });
     } else {
+      set(input("First name"), {
+        input: {
+          form: FORM_ID,
+          name: "firstName",
+          label: "First name",
+          autoComplete: "given-name",
+          required: true,
+        },
+      });
+      set(input("Last name"), {
+        input: {
+          form: FORM_ID,
+          name: "lastName",
+          label: "Last name",
+          autoComplete: "family-name",
+          required: true,
+        },
+      });
       set(input("Email address"), {
         input: {
           form: FORM_ID,
