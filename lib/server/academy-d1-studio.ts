@@ -378,6 +378,13 @@ export async function mutateStudioCourse(
           current.sections.length,
         ),
     );
+  } else if (input.action === "rename-section") {
+    if (!current.sections.some((s) => s.id === input.sectionId)) return invalid();
+    writes.push(
+      db
+        .prepare("UPDATE course_sections SET title=? WHERE id=? AND course_id=?")
+        .bind(text(input.name), input.sectionId, id),
+    );
   } else if (input.action === "assign-section") {
     if (
       !lesson ||

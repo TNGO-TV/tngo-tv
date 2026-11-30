@@ -306,3 +306,65 @@ test("Course Studio changes are compare-and-set and replayed adds are idempotent
     500,
   );
 });
+
+test("Course Studio renames a section of its own course only", async (t) => {
+  const f = await d1Fixture(t);
+  const { loadD1Module } = await import("./support/academy-d1-fixture.mjs");
+  class AcademyStudioInputError extends Error {
+    constructor(code, message, status = 400) {
+      super(message);
+      this.code = code;
+      this.status = status;
+    }
+  }
+  const domain = await loadD1Module("lib/domain/academy-assessment.ts");
+  const studio = await loadD1Module("lib/server/academy-d1-studio.ts", {
+    ...f.deps,
+    ...f.learning,
+    ...domain,
+    AcademyStudioInputError,
+  });
+  const owner = {
+    accountUserId: "owner",
+    organizationId: "org_tngo",
+    isOwner: true,
+    channels: [],
+    actor: "owner@tngo.test",
+  };
+  const make = (name) => studio.createStudioCourse(owner, { name, channel: "gunsmith" });
+  const first = await make("First course");
+  const other = await make("Other course");
+  const withSection = await studio.mutateStudioCourse(owner, first.channel.id, {
+    action: "section",
+    name: "Getting started",
+    version: first.version,
+  });
+  const [section] = withSection.sections;
+  const renamed = await studio.mutateStudioCourse(owner, first.channel.id, {
+    action: "rename-section",
+    sectionId: section.id,
+    name: "  Zeroing  ",
+    version: withSection.version,
+  });
+  assert.equal(renamed.sections[0].title, "Zeroing");
+  assert.equal(renamed.version, withSection.version + 1);
+  // A section of another course, a missing name and a stale read are all refused.
+  for (const [course, input, status] of [
+    [other, { sectionId: section.id, name: "Moved" }, 400],
+    [renamed, { sectionId: section.id, name: " " }, 400],
+    [withSection, { sectionId: section.id, name: "Stale" }, 409],
+  ])
+    await assert.rejects(
+      () =>
+        studio.mutateStudioCourse(owner, course.channel.id, {
+          action: "rename-section",
+          version: course.version,
+          ...input,
+        }),
+      (error) => error.status === status,
+    );
+  assert.equal(
+    f.raw.prepare("SELECT title FROM course_sections WHERE id=?").get(section.id).title,
+    "Zeroing",
+  );
+});

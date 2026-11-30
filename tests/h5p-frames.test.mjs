@@ -22,15 +22,15 @@ const visible = (frame) => {
 };
 
 test("every H5P state has its three approved frames, a checker path and a local fixture", async () => {
-  for (const [route, slug] of [
-    ["/academy/learn/[courseId]", "academy--learn--_courseId"],
-    ["/course-studio", "course-studio"],
+  for (const [route, slug, states] of [
+    ["/academy/learn/[courseId]", "academy--learn--_courseId", 7],
+    ["/course-studio", "course-studio", 9],
   ]) {
     const page = pageFor(route);
     assert.match(page.fixture, /^docs\/figma\/fixtures\/[\w-]+\.sql$/);
     await access(page.fixture);
     assert.match(page.identity.email, /@tngo\.test$/);
-    assert.equal(page.h5pStates.length, 7);
+    assert.equal(page.h5pStates.length, states);
     for (const state of page.h5pStates) {
       assert.match(
         state.checkPath,
@@ -193,6 +193,8 @@ test("Course Studio frames follow the editor session and list every lesson", asy
   assert.equal(studioState("slides", { ...idle, state: "conflict" }), "saveConflict");
   assert.equal(studioState("quiz", { ...idle, state: "revoked" }), "ownershipRevoked");
   assert.equal(studioState("slides", { ...idle, state: "closed" }), "sessionClosed");
+  assert.equal(studioState("slides", { ...idle, state: "closed" }, "Outline"), "outline");
+  assert.equal(studioState(undefined, idle, "Pricing"), "pricing");
   const layouts = await layout("course-studio--studio-saveConflict");
   const lessons = Array.from({ length: 11 }, (_, index) => ({
     id: `l${index}`,
@@ -230,8 +232,16 @@ test("Course Studio frames follow the editor session and list every lesson", asy
     {
       intro: React.createElement("input", { type: "file" }),
       addButton: (label, kind) => React.createElement("button", { disabled: !kind }, label),
+      row: (lesson) =>
+        React.createElement("button", {
+          "aria-label": lesson.title,
+          "aria-pressed": lesson.selected,
+        }),
       inspector: null,
       builders: null,
+      sectionTitle: null,
+      lessonTitle: null,
+      price: null,
     },
   );
   const html = renderToStaticMarkup(
@@ -256,4 +266,100 @@ test("Course Studio frames follow the editor session and list every lesson", asy
   assert.match(html, /<button disabled="">Live session<\/button>/);
   assert.match(html, /<button>Slides<\/button>/);
   assert.match(html, /aria-label="Publish course"[^>]*disabled/);
+});
+
+test("Course Studio Outline and Pricing tabs and the set-up page follow their frames", async () => {
+  const { studioEditorBindings, studioHomeBindings } = await studioFrames();
+  const lessons = Array.from({ length: 9 }, (_, index) => ({
+    id: `l${index}`,
+    title: `Lesson ${index}`,
+    kind: ["video", "slides", "quiz", "document", "download"][index % 5],
+    length: "PDF",
+    free: false,
+    sectionId: index < 4 ? "s1" : "s2",
+    selected: index === 2,
+  }));
+  const view = {
+    courseTitle: "Long Range Basics",
+    published: false,
+    owner: false,
+    working: false,
+    firstLessonFree: false,
+    signInRequired: true,
+    selectedFree: false,
+    previewHref: null,
+    sections: [
+      { id: "s1", title: "Getting started" },
+      { id: "s2", title: "On the range" },
+    ],
+    lessons,
+    session: { state: "idle", upload: "none", message: "" },
+  };
+  const elements = {
+    intro: React.createElement("input", { type: "file", "aria-label": "Upload intro" }),
+    addButton: (label, kind) => React.createElement("button", { disabled: !kind }, label),
+    row: (lesson) =>
+      React.createElement("button", {
+        "aria-label": `Row ${lesson.title}`,
+        "aria-pressed": lesson.selected,
+      }),
+    inspector: null,
+    builders: null,
+    sectionTitle: React.createElement("input", { "aria-label": "Section title field" }),
+    lessonTitle: React.createElement("input", { "aria-label": "Lesson title field" }),
+    price: React.createElement("input", { "aria-label": "Price field" }),
+  };
+  for (const [slug, tab] of [
+    ["course-studio--studio-outline", "Outline"],
+    ["course-studio--studio-pricing", "Pricing"],
+  ]) {
+    const layouts = await layout(slug);
+    const html = renderToStaticMarkup(
+      React.createElement(FigmaLayoutView, {
+        layouts,
+        bindings: studioEditorBindings(
+          layouts,
+          { ...view, tab },
+          new Proxy({}, { get: () => () => undefined }),
+          elements,
+        ),
+      }),
+    );
+    const rendered = ids(html);
+    assert.equal(new Set(rendered).size, rendered.length);
+    assert.deepEqual(new Set(rendered), new Set(visible(layouts.desktop)));
+    // The active tab is the frame's own; the back arrow leaves the course.
+    assert.match(html, new RegExp(`<button[^>]*aria-pressed="true"[^>]*aria-label="${tab}"`));
+    assert.match(html, /aria-label="All courses"/);
+    // Every lesson is a row of the outline column (and of the Outline tab's list).
+    const copies = tab === "Outline" ? 2 : 1;
+    for (const lesson of lessons)
+      assert.equal(html.split(`aria-label="Row ${lesson.title}"`).length - 1, copies, lesson.title);
+    assert.match(html, /aria-label="Row Lesson 2" aria-pressed="true"/);
+    assert.match(html, /aria-label="Upload intro"/);
+    if (tab === "Outline") {
+      assert.match(html, /aria-label="Section title field"/);
+      assert.match(html, /aria-label="Lesson title field"/);
+      assert.doesNotMatch(html, /Price field/);
+    } else {
+      assert.match(html, /aria-label="Price field"/);
+      assert.match(html, /aria-label="Save price"/);
+      assert.doesNotMatch(html, /Section title field|Product|Currency|Enrolment/);
+    }
+  }
+  const home = await layout("course-studio");
+  const html = renderToStaticMarkup(
+    React.createElement(FigmaLayoutView, {
+      layouts: home,
+      bindings: studioHomeBindings(
+        home,
+        { working: false },
+        { create: () => undefined },
+        { course: React.createElement("select", { "aria-label": "Course field" }) },
+      ),
+    }),
+  );
+  assert.match(html, /aria-label="Course field"/);
+  assert.match(html, /aria-label="Create course"/);
+  assert.doesNotMatch(html, /Save draft|Outline builder|Lesson editor|Pricing &amp; sales/);
 });

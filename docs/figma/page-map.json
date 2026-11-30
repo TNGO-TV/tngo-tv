@@ -1794,7 +1794,7 @@
     "/course-studio": {
       "route": "/course-studio",
       "source": "app/course-studio/page.tsx",
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders. Owner, 30 Nov 2026: the tabbed editor governs every course screen; this frame is only choosing or creating a course (cut down on FOR OWNER APPROVAL).",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1815,12 +1815,53 @@
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
       "sections": [
-        "Courses & lessons",
-        "Outline builder",
-        "Lesson editor",
-        "Pricing & sales"
+        "Courses & lessons"
       ],
       "h5pStates": [
+        {
+          "state": "studio.outline",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:9552",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:9786",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:10005",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&tab=outline",
+          "approval": "Built 30 Nov 2026 from the approved editor frames and the Outline frames 157:13242, 157:11747, 157:14749 (owner decision 30 Nov: the tabbed editor governs); awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.pricing",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "474:9292",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "474:9472",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "474:9637",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&tab=pricing",
+          "approval": "Built 30 Nov 2026 from the approved editor frames and the Pricing frames 157:13653, 157:12155, 157:15157; Product, Currency and Enrolment removed (prices are USD and enrolment is by payment, nothing to set); button Save price (owner decision 30 Nov); awaiting owner approval on FOR OWNER APPROVAL"
+        },
         {
           "state": "studio.slides",
           "frames": [
