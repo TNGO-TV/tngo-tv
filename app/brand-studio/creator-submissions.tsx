@@ -4,6 +4,7 @@ import { CreatorReleasePanel } from "./creator-release-panel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
 import type { MediaRecord } from "./studio-app";
+import "./submissions-tools.css";
 
 type Draft = {
   title: string;
@@ -306,17 +307,11 @@ export default function CreatorSubmissions({
   }
 
   return (
-    <div className="bsPortalOverview bsSubmissions">
-      <div className="bsPortalLead">
-        <div>
-          <p className="bsPortalEyebrow">CREATOR WORKFLOW / SUBMISSION REVIEW</p>
-          <h1>{selected?.title || "YOUR NEXT REVISION."}</h1>
-          <p>
-            Prepare a private draft, respond to review and follow its readiness for Studio release.
-          </p>
-        </div>
+    <div className="bsSubmissions">
+      <div className="studioActions">
+        <h2>{selected?.title || "Submissions"}</h2>
         <button
-          className="bsPortalSecondary"
+          className="isQuiet"
           type="button"
           onClick={openContent}
           disabled={dirty || Boolean(busy)}
@@ -325,7 +320,7 @@ export default function CreatorSubmissions({
         </button>
       </div>
       {error && (
-        <div className="bsAlert isError" role="alert">
+        <div role="alert">
           <span>
             {error} {dirty ? "Your unsaved changes are still here." : ""}
           </span>
@@ -336,20 +331,14 @@ export default function CreatorSubmissions({
           )}
         </div>
       )}
-      {notice && (
-        <div className="bsAlert isSuccess" role="status">
-          {notice}
-        </div>
-      )}
+      {notice && <div role="status">{notice}</div>}
       {loading ? (
-        <section className="bsPortalPanel" role="status">
-          Loading private submissions…
-        </section>
+        <section role="status">Loading private submissions…</section>
       ) : (
         loaded && (
           <>
-            <div className="bsPortalColumns">
-              <section className="bsPortalPanel">
+            <div className="bsSubmissionColumns">
+              <section>
                 <header>
                   <h2>Your submissions</h2>
                   <span>{items.length} total</span>
@@ -404,7 +393,7 @@ export default function CreatorSubmissions({
                         ))}
                     </select>
                     <button
-                      className="bsPortalSecondary"
+                      className="isQuiet"
                       type="submit"
                       disabled={!mediaId || Boolean(busy) || dirty}
                     >
@@ -413,7 +402,7 @@ export default function CreatorSubmissions({
                   </form>
                 )}
               </section>
-              <aside className="bsPortalPanel">
+              <aside>
                 <h2>Live work stays separate</h2>
                 <p>
                   Saving and submitting creates a private revision. Studio reviews the submitted
@@ -426,8 +415,8 @@ export default function CreatorSubmissions({
               </aside>
             </div>
             {selected && draft && (
-              <div className="bsPortalColumns">
-                <section className="bsPortalPanel">
+              <div className="bsSubmissionColumns">
+                <section>
                   <header>
                     <h2>{selected.title}</h2>
                     <span>{statusLabel(selected)}</span>
@@ -459,7 +448,7 @@ export default function CreatorSubmissions({
                     {dirty ? " · Unsaved changes" : ""}
                   </p>
                   {selected.reviewNote && (
-                    <div className="bsPortalNotice">
+                    <div className="studioNotice">
                       <p>
                         <strong>Studio feedback:</strong> {selected.reviewNote}
                       </p>
@@ -563,7 +552,7 @@ export default function CreatorSubmissions({
                           />
                         </>
                       )}
-                      <button className="bsPortalPrimary" type="submit" disabled={!dirty}>
+                      <button type="submit" disabled={!dirty}>
                         {busy === "save" ? "Saving…" : "Save new working revision"}
                       </button>
                     </fieldset>
@@ -575,7 +564,7 @@ export default function CreatorSubmissions({
                     </p>
                   )}
                   <button
-                    className="bsPortalTextButton"
+                    className="isQuiet"
                     type="button"
                     onClick={() => void reloadSelected()}
                     disabled={Boolean(busy)}
@@ -589,7 +578,7 @@ export default function CreatorSubmissions({
                     </p>
                   )}
                 </section>
-                <aside className="bsPortalStack">
+                <aside className="bsSubmissionStack">
                   {isOwner && creatorChannel && (
                     <CreatorReleasePanel
                       key={selected.id + ":" + selected.version}
@@ -597,7 +586,7 @@ export default function CreatorSubmissions({
                       blocked={dirty || Boolean(busy)}
                     />
                   )}
-                  <section className="bsPortalPanel">
+                  <section>
                     <h2>Submission readiness</h2>
                     <ul className="bsReadinessList">
                       <li>
@@ -643,7 +632,6 @@ export default function CreatorSubmissions({
                     )}
                     {canEdit && (
                       <button
-                        className="bsPortalPrimary"
                         type="button"
                         disabled={
                           dirty ||
@@ -659,7 +647,7 @@ export default function CreatorSubmissions({
                     )}
                   </section>
                   {selected.submittedSnapshot && (
-                    <section className="bsPortalPanel">
+                    <section>
                       <h2>Submitted snapshot · {selected.submittedRevision}</h2>
                       <h3>{selected.submittedSnapshot.title}</h3>
                       <p>{selected.submittedSnapshot.synopsis || "No synopsis supplied."}</p>
@@ -680,7 +668,7 @@ export default function CreatorSubmissions({
                       </details>
                     </section>
                   )}
-                  <section className="bsPortalPanel">
+                  <section>
                     <h2>Version history</h2>
                     {selected.history?.length ? (
                       <ol className="bsRevisionHistory">
@@ -707,7 +695,7 @@ export default function CreatorSubmissions({
                     )}
                   </section>
                   {isOwner && selected.status === "submitted" && (
-                    <section className="bsPortalPanel">
+                    <section>
                       <h2>Studio decision</h2>
                       <label htmlFor="submission-review-note">Feedback for the creator</label>
                       <textarea
@@ -719,7 +707,7 @@ export default function CreatorSubmissions({
                         disabled={Boolean(busy)}
                       />
                       <button
-                        className="bsPortalSecondary"
+                        className="isQuiet"
                         type="button"
                         disabled={Boolean(busy) || dirty || !reviewNote.trim()}
                         onClick={() => void act("request_changes")}
@@ -727,7 +715,6 @@ export default function CreatorSubmissions({
                         Request changes
                       </button>
                       <button
-                        className="bsPortalPrimary"
                         type="button"
                         disabled={
                           Boolean(busy) ||

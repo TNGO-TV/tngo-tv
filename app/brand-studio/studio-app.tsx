@@ -9,7 +9,6 @@ import BrandMediaRightsEditor from "./brand-media-rights-editor";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
 import { BrandVideoCategoryEditor } from "./brand-video-category";
 import BrandPublicProfile from "./brand-public-profile";
-import "./studio-portal.css";
 import { Placecard } from "../home-sections/placecard";
 import "./studio-tools.css";
 import { StudioFrame, isStudioArea, type StudioArea } from "./studio-frame";
@@ -930,7 +929,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
         </section>
     </div>,
     distribution: <div className="bsArea" id="distribution">
-        <p className="bsPortalNotice">Nothing is posted, syndicated or made live automatically.</p>
+        <p className="studioNotice">Nothing is posted, syndicated or made live automatically.</p>
         <section className="bsPanel" id="connections">
           <div className="bsPanelHead"><div><p>SECURE DESTINATIONS</p><h2>Connect accounts without exposing credentials.</h2></div><span>{data.connections.length} connection record{data.connections.length === 1 ? "" : "s"}</span></div>
           <div className="bsConnectionGrid">

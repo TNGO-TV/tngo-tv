@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import "./studio-tools.css";
 type Item = { mediaId: string; title: string; status: string; vtt: string; version: number };
 export function StudioCaptions({
   slug,
@@ -60,7 +61,7 @@ export function StudioCaptions({
     }
   }
   return (
-    <section className="bsPortalPanel" aria-label="Captions">
+    <section aria-label="Captions">
       <h2>Captions</h2>
       {message && <p role="status">{message}</p>}
       {items.map((item) => (

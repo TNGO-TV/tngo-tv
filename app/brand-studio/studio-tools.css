@@ -179,6 +179,12 @@
 }
 
 /* Notices: a row with its state in bold. */
+.studioNotice {
+  border: 1px solid #303630;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+}
 .studioTool [role="alert"],
 .studioTool [role="status"]:not(:empty) {
   border: 1px solid #303630;

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import postcss from "postcss";
 
 const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
-const legacySheets = ["app/brand-studio/brand-studio.css", "app/brand-studio/studio-portal.css"];
+const legacySheets = ["app/brand-studio/brand-studio.css"];
 
 /** Classes each Studio tool draws, the stylesheet that now holds their frame styles, and the
  * components that render them (each imports that stylesheet). */
@@ -41,6 +41,28 @@ const tools = {
     ],
     gone: ["bsMediaCard", "bsMediaArt", "bsMediaBody", "bsMediaGrid", "bsPlayMark", "bsLibrary"],
   },
+  submissions: {
+    sheet: "app/brand-studio/submissions-tools.css",
+    components: ["creator-submissions"],
+    classes: [
+      "bsSubmissions",
+      "bsSubmissionColumns",
+      "bsSubmissionStack",
+      "bsSubmissionList",
+      "bsReadinessList",
+      "bsRevisionHistory",
+      "bsSubmissionPreview",
+      "bsCaptionText",
+      "bsCaptionSnapshot",
+    ],
+    gone: [
+      "bsPortalPanel",
+      "bsPortalPrimary",
+      "bsPortalSecondary",
+      "bsPortalNotice",
+      "bsPortalLead",
+    ],
+  },
 };
 
 async function selectors(file) {
@@ -73,6 +95,17 @@ for (const [tool, spec] of Object.entries(tools))
     const app = await read("app/brand-studio/studio-app.tsx");
     for (const name of spec.gone) assert.doesNotMatch(app, new RegExp(`\\b${name}\\b`));
   });
+
+test("the old portal stylesheet is deleted", async () => {
+  await assert.rejects(read("app/brand-studio/studio-portal.css"));
+  for (const file of [
+    "creator-submissions",
+    "creator-release-panel",
+    "studio-captions",
+    "studio-app",
+  ])
+    assert.doesNotMatch(await read(`app/brand-studio/${file}.tsx`), /bsPortal|studio-portal\.css/);
+});
 
 test("tools render in the frame's panel with the shared frame styles", async () => {
   assert.match(await read("app/brand-studio/studio-frame.tsx"), /import "\.\/studio-tools\.css";/);
