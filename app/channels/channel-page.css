@@ -326,31 +326,6 @@
   border: 0;
   padding: 12px 24px;
 }
-.channelFlareDialog .flareCard {
-  max-width: 500px;
-  margin: auto;
-}
-.channelFlareDialog .flareCard > img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4/5;
-  object-fit: contain;
-}
-.channelFlareDialog .flareActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.channelFlareDialog .flareActions button {
-  background: var(--raised);
-  color: var(--text);
-  border: 0;
-  padding: 12px;
-}
-.channelFlareDialog .flareActions svg {
-  display: inline-block;
-  margin-right: 4px;
-}
 @media (min-width: 1920px) {
   .channelIdentity {
     left: 96px;
