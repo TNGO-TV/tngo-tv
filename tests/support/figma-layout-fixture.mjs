@@ -92,3 +92,13 @@ export async function studioFrames() {
   const footer = await load("app/figma-layouts/footer.ts", { ...bind });
   return load("app/course-studio/studio-frames.ts", { ...bind, footerRoutes: footer.footerRoutes });
 }
+
+export async function articleFrameBindings() {
+  const images = await load("lib/domain/news-image.ts");
+  return load("app/news/article-exact-bindings.tsx", {
+    ...bind,
+    ...(await load("app/figma-layouts/footer.ts", bind)),
+    ...(await load("lib/domain/news.ts", images)),
+    ...images,
+  });
+}

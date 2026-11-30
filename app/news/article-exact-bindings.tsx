@@ -5,6 +5,7 @@ import {
   articleImage,
   articlePath,
   displayEditionDate,
+  findSeries,
   hasNewsPhoto,
   seriesMasthead,
 } from "../../lib/domain/news";
@@ -19,7 +20,6 @@ export type ArticleFrameInput = {
   review?: { node: ReactNode; title: string } | null;
   related: NewsArticleRecord[];
   previewImage?: string;
-  share: ReactNode;
 };
 
 /** /news/[slug] (page 05 News · Article): headline, byline and picture (or the brand's review
@@ -70,17 +70,17 @@ export function articleBindings(layouts: RouteLayouts, input: ArticleFrameInput)
     }
     const body = tree.section("Article body");
     if (body) {
-      set(tree.textNamed(body, "Article body"), {
-        element: (
-          <div className="newsBodyHeading">
-            <span>Article body</span>
-            {input.share}
-          </div>
-        ),
+      set(tree.textNamed(body, "Editorial body"), {
+        element: input.body,
+        grow: true,
       });
-      set(tree.textNamed(body, "Editorial body"), { element: input.body, grow: true });
     }
     const more = tree.section("More news");
+    if (more && related.every((record) => record.series === article.series)) {
+      set(tree.textNamed(more, "More news"), {
+        text: `More from ${findSeries(article.series)?.heading ?? seriesMasthead(article.series)}`,
+      });
+    }
     const tile = more && tree.find(more, "Tile")[0];
     const holder = tile && tree.byId.get(tile.parent ?? "");
     if (holder && tile && related.length)
