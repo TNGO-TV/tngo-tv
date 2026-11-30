@@ -949,6 +949,10 @@ test("brand pages show the Figma layout; slots without approved brand media keep
       (brand.hero.image ? 14 : 15) + (brand.logo.hero ? 0 : 1),
     );
     assert.ok(html.includes(brand.hero.image));
+    // The computer banner lists its smaller copies and asks for the width it is drawn at.
+    const banner = html.match(new RegExp(`<img[^>]*src="${brand.hero.image}"[^>]*>`))?.[0] ?? "";
+    assert.match(banner, /srcSet="[^"]*-1440\.webp 1440w, [^"]*\.webp 1920w"/);
+    assert.match(banner, /sizes="min\(100vw, 1919px\)"/);
     const heading = html.indexOf("<h1");
     assert.ok(heading > 0);
     for (const id of ["I69:3959;68:107", "I69:3959;68:108", "I69:3959;68:111"]) {
