@@ -14,6 +14,8 @@ import { footerRoutes } from "../figma-layouts/footer";
 export const STUDIO_STATES = [
   "outline",
   "pricing",
+  "students",
+  "analytics",
   "slides",
   "quiz",
   "interactiveVideo",
@@ -36,6 +38,8 @@ export function studioState(
 ): StudioState {
   if (tab === "Outline") return "outline";
   if (tab === "Pricing") return "pricing";
+  if (tab === "Students") return "students";
+  if (tab === "Analytics") return "analytics";
   if (session.state === "closed") return "sessionClosed";
   if (session.state === "revoked") return "ownershipRevoked";
   if (session.state === "conflict") return "saveConflict";
@@ -89,6 +93,34 @@ export type StudioView = {
   sections: Array<{ id: string; title: string }>;
   lessons: StudioLesson[];
   session: EditorSession;
+  /** Students tab: the course's learners (null while loading). */
+  students?: StudioStudent[] | null;
+  /** Analytics tab: the period's figures (null while loading). */
+  analytics?: StudioAnalytics | null;
+};
+export type StudioStudent = {
+  id: string;
+  name: string | null;
+  completion: number;
+  lessonsComplete: number;
+  lessonsTotal: number;
+};
+export type StudioAnalytics = {
+  revenue: number;
+  refunds: number;
+  enrolments: number;
+  activeStudents: number;
+  averageRating: number | null;
+  introViews: number;
+  freeLessonViews: number;
+  purchases: number;
+  lessons: Array<{
+    id: string;
+    title: string;
+    viewed: number;
+    completed: number;
+    passRate: number | null;
+  }>;
 };
 export type StudioActions = {
   home(): void;
@@ -130,6 +162,8 @@ export function studioEditorBindings(
     sectionTitle: ReactNode;
     lessonTitle: ReactNode;
     price: ReactNode;
+    /** The period chooser over the Analytics "Period" button. */
+    period: ReactNode;
   },
 ): DeviceBindings {
   return bindDevices(layouts, (tree, set) => {
@@ -292,6 +326,137 @@ export function studioEditorBindings(
             label: `${name} is not available yet`,
           });
     }
+    // Students tab: one copy of the frame's row per learner. With no learners yet, the frame's
+    // own placeholder rows stay.
+    const studentsTab = tree.section("Students");
+    const roster =
+      studentsTab && tree.find(studentsTab, "Students").find((node) => node.text === null);
+    const student = roster && tree.children(roster).find((node) => tree.base(node) === "Student");
+    if (roster && student && view.students?.length) {
+      const named = (name: string) => tree.find(student, name);
+      const label = tree.textNamed(student, "Learner name");
+      const done = tree.textNamed(student, "Completed");
+      const bar = named("Progress bar")[0];
+      const lessons = tree.textNamed(student, "Lessons");
+      const button = named("Progress").find((node) =>
+        texts(tree, node).some((item) => item.text === "View progress"),
+      );
+      set(roster, {
+        list: view.students.map((learner) => {
+          const name = learner.name ?? "Name not set";
+          const percent = Math.max(0, Math.min(100, Math.round(learner.completion)));
+          return {
+            key: learner.id,
+            template: student.id,
+            bindings: {
+              ...(label ? { [label.id]: courseText(name) } : {}),
+              ...(done ? { [done.id]: { text: `Completed · ${percent}%` } } : {}),
+              ...(bar
+                ? { [bar.id]: { meter: { value: percent, label: `${name} progress` } } }
+                : {}),
+              ...(lessons
+                ? {
+                    [lessons.id]: {
+                      text: `${learner.lessonsComplete} of ${learner.lessonsTotal} lessons complete`,
+                    },
+                  }
+                : {}),
+              // No per-learner progress view exists yet: the button is shown switched off.
+              ...(button
+                ? {
+                    [button.id]: {
+                      onClick: () => undefined,
+                      disabled: true,
+                      label: "View progress is not available yet",
+                    },
+                  }
+                : {}),
+            },
+          };
+        }),
+        listLayout: { grow: true },
+        label: "Students",
+      });
+    }
+
+    // Analytics tab: each figure fills the frame's own "Label · value" text.
+    const analyticsTab = tree.section("Analytics");
+    if (analyticsTab) {
+      const period = tree.find(analyticsTab, "Period")[0];
+      if (period) set(period, { element: elements.period, covered: false });
+      const figures = view.analytics;
+      if (figures) {
+        const usd = (minor: number) =>
+          new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+            minor / 100,
+          );
+        const share = (part: number, whole: number) =>
+          whole > 0 ? `${((part / whole) * 100).toFixed(1)}%` : "–";
+        const value = (name: string, text: string) =>
+          set(tree.textNamed(analyticsTab, name), { text });
+        value("Revenue", `Revenue · ${usd(figures.revenue)}`);
+        value("Enrolments", `Enrolments · ${figures.enrolments}`);
+        value("Active students", `Active students · ${figures.activeStudents}`);
+        value("Refunds", `Refunds · ${usd(figures.refunds)}`);
+        value(
+          "Average rating",
+          `Average rating · ${figures.averageRating === null ? "–" : figures.averageRating.toFixed(1)}`,
+        );
+        value("Intro views", `Intro views · ${figures.introViews}`);
+        value("Free lesson views", `Free lesson views · ${figures.freeLessonViews}`);
+        value("Purchases", `Purchases · ${figures.purchases}`);
+        const conversions = tree.find(analyticsTab, "Conversion");
+        if (conversions[0])
+          set(conversions[0], {
+            text: `Conversion · ${share(figures.freeLessonViews, figures.introViews)}`,
+          });
+        if (conversions[1])
+          set(conversions[1], {
+            text: `Conversion · ${share(figures.purchases, figures.freeLessonViews)}`,
+          });
+        const lessonList = (
+          box: string,
+          rows: StudioAnalytics["lessons"],
+          rate: (row: StudioAnalytics["lessons"][number]) => string,
+        ) => {
+          const card = tree.find(analyticsTab, box).find((node) => node.text === null);
+          const metric =
+            card && tree.children(card).find((node) => tree.base(node) === "Lesson metric");
+          if (!card || !metric || !rows.length) return;
+          const title = tree.textNamed(metric, "Lesson");
+          const figure = tree.textNamed(metric, box);
+          set(card, {
+            list: [
+              ...tree
+                .children(card)
+                .filter((node) => node.text !== null)
+                .map((node) => ({ key: `head-${node.id}`, template: node.id })),
+              ...rows.map((row) => ({
+                key: row.id,
+                template: metric.id,
+                bindings: {
+                  ...(title ? { [title.id]: courseText(row.title) } : {}),
+                  ...(figure ? { [figure.id]: { text: rate(row) } } : {}),
+                },
+              })),
+            ],
+            listLayout: { grow: true },
+            label: box,
+          });
+        };
+        lessonList(
+          "Drop-off by lesson",
+          figures.lessons,
+          (row) => `Drop-off · ${share(Math.max(0, row.viewed - row.completed), row.viewed)}`,
+        );
+        lessonList(
+          "Quiz pass rate",
+          figures.lessons.filter((row) => row.passRate !== null),
+          (row) => `Pass rate · ${Math.round(row.passRate ?? 0)}%`,
+        );
+      }
+    }
+
     const inspector = tree.section("Inspector");
     if (inspector) set(inspector, { element: elements.inspector });
     const builders = tree.section("Builders");
