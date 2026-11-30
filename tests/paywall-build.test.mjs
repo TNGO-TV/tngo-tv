@@ -34,7 +34,14 @@ test(
       CLERK_PUBLISHABLE_KEY: "pk_test_" + Buffer.from("clerk.tngo.tv$").toString("base64"),
       CLERK_SECRET_KEY: "sk_test_fixture",
     });
-    for (const path of ["/", "/sign-up", "/account"]) {
+    // /account is members only; a visitor is sent to sign in, which is checked in its place.
+    const account = await runtime.dispatchFetch("https://tngo.tv/account", {
+      headers: { accept: "text/html" },
+      redirect: "manual",
+    });
+    assert.equal(account.status, 307, "/account");
+    assert.match(account.headers.get("location"), /\/sign-in\b/, "/account");
+    for (const path of ["/", "/sign-up", "/sign-in"]) {
       const response = await runtime.dispatchFetch("https://tngo.tv" + path, {
         headers: { accept: "text/html" },
         redirect: "manual",
