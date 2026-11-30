@@ -343,7 +343,8 @@
     left: 0;
     right: 0;
     height: 76px;
-    padding: 10px 20px max(10px, env(safe-area-inset-bottom));
+    /* The frame's bottom bar (65:2806): items 14px from the top, 24px icon, 4px gap, 14/1.4 labels. */
+    padding: 14px 20px max(10px, env(safe-area-inset-bottom));
     z-index: 90;
     background: var(--deep);
     justify-content: space-between;
@@ -353,10 +354,11 @@
     display: flex;
     align-items: center;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     color: var(--muted);
-    font-size: 12px;
-    line-height: 1.3;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
     text-decoration: none;
   }
   .brandsBottomBar a[aria-current] {
@@ -425,4 +427,13 @@
   mask-size: contain;
   mask-repeat: no-repeat;
   mask-position: center;
+}
+
+/* Frame 54:54: Figma paints the header's 1px bottom stroke above its filled child. */
+.figmaExact[data-figma-route="/brands"] [data-figma-node="54:54"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -1px 0 rgb(48 54 48);
+  pointer-events: none;
 }
