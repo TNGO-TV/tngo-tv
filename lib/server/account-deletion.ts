@@ -54,7 +54,6 @@ export async function requestAccountDeletion(
 /** Purges owned private data after 30 days; unknown/shared domain pointers keep the job pending. */
 export async function purgeAccountPrivateData(
   db: D1Database,
-  bucket: R2Bucket,
   userId: string,
   at = new Date().toISOString(),
 ) {
@@ -66,15 +65,6 @@ export async function purgeAccountPrivateData(
     .first<{ email: string }>();
   if (!row) return { purged: false };
   const tables = await accountTables(db);
-  const files = await db
-    .prepare(
-      "SELECT screenshot_key key FROM member_feedback WHERE account_user_id=? AND screenshot_key IS NOT NULL",
-    )
-    .bind(userId)
-    .all<{ key: string }>();
-  const keys = (files.results ?? []).map((file) => file.key);
-  for (let offset = 0; offset < keys.length; offset += 1000)
-    await bucket.delete(keys.slice(offset, offset + 1000));
   await eraseSocialAccount(userId);
   const invitations = await db
     .prepare("SELECT id FROM invitations WHERE accepted_user_id=? OR email=?")
@@ -100,8 +90,6 @@ export async function purgeAccountPrivateData(
       .bind(userId, row.email),
   );
   for (const key of [
-    `feedback:${userId}`,
-    `feedback-body:${userId}`,
     `funnel:${userId}`,
     `export:${userId}`,
     `owner:invites:${row.email}`,
@@ -168,7 +156,6 @@ export async function completeClerkDeletion(
 /** Existing owner scheduler can call this batch without storing an owner browser session. */
 export async function runAccountPurgeBatch(
   db: D1Database,
-  bucket: R2Bucket,
   deleteClerk: (id: string) => Promise<unknown>,
   at = new Date().toISOString(),
 ) {
@@ -191,7 +178,7 @@ export async function runAccountPurgeBatch(
   const pendingDomains = new Set<string>();
   for (const row of due.results ?? []) {
     try {
-      const result = await purgeAccountPrivateData(db, bucket, row.id, at);
+      const result = await purgeAccountPrivateData(db, row.id, at);
       if (result.purged) purged++;
       if (result.privateDataPurged) privateDataPurged++;
       for (const domain of result.pendingDomains ?? []) pendingDomains.add(domain);

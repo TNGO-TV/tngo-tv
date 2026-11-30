@@ -9,7 +9,6 @@ for (const kind of [
   "course-receipt",
   "upload-published",
   "upload-needs-changes",
-  "feedback-received",
 ])
   test(kind + " has one safe branded action and a plain text equivalent", async () => {
     const { template } = await load("lib/server/email/templates/" + kind + ".ts", layout);
@@ -61,7 +60,7 @@ test("account-bound mail honors preferences for staff and changed emails without
     },
   };
   assert.equal(
-    await emailPreferenceAllows(db, "feedback-received", "new@fixture.invalid", "clerk:user_owner"),
+    await emailPreferenceAllows(db, "course-receipt", "new@fixture.invalid", "clerk:user_owner"),
     false,
   );
 });
