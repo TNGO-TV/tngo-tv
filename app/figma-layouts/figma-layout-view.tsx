@@ -339,6 +339,18 @@ function FrameSection({ draw }: { draw: () => ReactNode }) {
   return draw();
 }
 
+/** The width a frame box is drawn at, as a `sizes` value. The frame is zoomed to the viewport
+ * (see FigmaLayoutView): the phone frame up to 700 px wide, the computer frame up to 1919 px, so
+ * the box is drawn at its share of the viewport width, not at its width in the frame. At the
+ * frame's own width the value equals the box width, rounded down by under a hundredth of a pixel. */
+function drawnWidth(boxWidth: number, layout: FrameLayout, device: Device) {
+  const frameWidth = layout.nodes[0].box![2];
+  const box = Math.ceil(boxWidth);
+  const share = `${Math.floor((box / frameWidth) * 1e6) / 1e4}vw`;
+  const widest = device === "phone" ? 700 : device === "desktop" ? 1919 : 0;
+  return widest ? `min(${share}, ${Math.ceil((box * widest) / frameWidth)}px)` : share;
+}
+
 const FrameView = React.memo(function FrameView({
   layout,
   selected,
@@ -696,7 +708,7 @@ const FrameView = React.memo(function FrameView({
               srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`}
               sizes={
                 binding.image.sizes ??
-                (binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined)
+                (binding.image.srcSet ? drawnWidth(node.box[2], layout, selected) : undefined)
               }
               width={Math.ceil(node.box[2])}
               height={Math.ceil(node.box[3])}
