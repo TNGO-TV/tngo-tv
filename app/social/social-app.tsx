@@ -22,6 +22,7 @@ import {
 } from "./community-screens";
 import {
   DiscoverFrame,
+  BunkerFrame,
   FeedFrame,
   FlareFrame,
   MessagesFrame,
@@ -1066,7 +1067,7 @@ function SocialScreen({
       !page ? (
         <FeedFrame me={me} />
       ) : page === "bunker" ? (
-        <FeedFrame me={me} bunker />
+        <BunkerFrame me={me} />
       ) : page === "discover" ? (
         <DiscoverFrame me={me} />
       ) : page === "followers" ? (

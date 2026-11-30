@@ -8,14 +8,17 @@ import {
   FigmaLayoutView,
   type Device,
   type DeviceBindings,
+  type LayoutNode,
   type NodeBinding,
   type RouteLayouts,
 } from "../figma-layouts/figma-layout-view";
 import { bindDevices, DEVICES } from "../figma-layouts/bind";
+import { bindFooter } from "../figma-layouts/footer";
 import { SocialModal, socialApi, useSocialData } from "./social-app";
 import {
   ago,
   bindChrome,
+  bindFlareActions,
   bindFlareCard,
   bindIdentity,
   bindLabels,
@@ -476,13 +479,118 @@ const rowHeader = (
 };
 
 /* ---------- Feed and Bunker ---------- */
-export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: boolean }) {
-  const [mode, setMode] = useState("discover"),
-    [kind, setKind] = useState("All"),
+/** /social, the feed (main TNGO TV file, FOR OWNER APPROVAL copy 470:9080: the /social frame
+ * with the Social header and Flare actions). Flares from the people you follow, then Stories;
+ * Search filters both. The Comments box belongs to an open Flare, so here it is switched off. */
+export function FeedFrame({ me }: { me: SocialProfile }) {
+  const [query, setQuery] = useState("");
+  const [updates, setUpdates] = useState<Record<string, SocialFlare>>({});
+  const feed = usePaged<SocialFlare>("feed?mode=following", "items", flareCursor);
+  const stories = useSocialData("stories?mode=following");
+  const { actions, dialogs } = useSocialDialogs((flare) =>
+    setUpdates((old) => ({ ...old, [flare.id]: flare })),
+  );
+  const match = (text: string) => !query || text.toLowerCase().includes(query.toLowerCase());
+  const flares = feed.items
+    .map((flare) => updates[flare.id] ?? flare)
+    .filter((flare) => match(flare.caption + " " + flare.name));
+  const storyItems = ((stories.data?.stories ?? []) as Story[]).filter((story) =>
+    match(story.caption + " " + story.name),
+  );
+  const bind = (k: Kit) => {
+    if (!k.content) return;
+    const panel = k.tree
+      .children(k.content)
+      .find((node) => k.tree.base(node) === "Feed" && node.text === null);
+    if (panel) {
+      const input = k.tree.children(panel).find((node) => k.tree.base(node) === "Input");
+      if (input)
+        k.set(input, {
+          element: (
+            <FrameInput
+              label="Search"
+              type="search"
+              maxLength={100}
+              value={query}
+              onChange={setQuery}
+            />
+          ),
+        });
+      const row = k.first(panel, "flare placeholders");
+      const template = row && k.tree.children(row)[0];
+      if (template)
+        rowOf(
+          k.set,
+          row,
+          flares.map((flare) =>
+            k.copy(template, flare.id + ":" + flare.version, (put) =>
+              bindFeedFlare(k, template, put, flare, actions),
+            ),
+          ),
+        );
+    }
+    const storyRow = k.first(k.content, "story placeholders");
+    const storyTemplate = storyRow && k.tree.children(storyRow)[0];
+    if (storyTemplate)
+      rowOf(
+        k.set,
+        storyRow,
+        tiles(storyItems.map((story) => storyTile(k, storyTemplate, story, actions.report))),
+      );
+    const comments = k.tree
+      .children(k.content)
+      .find((node) => k.tree.base(node) === "Comments" && node.text === null);
+    if (comments) {
+      const box = k.tree.children(comments).find((node) => k.tree.base(node) === "Input");
+      if (box)
+        k.set(box, {
+          element: (
+            <FrameInput label="Comment" multiline value="" onChange={() => undefined} disabled />
+          ),
+        });
+      bindLabels(k, comments, {
+        "Post comment": { onClick: () => undefined, disabled: true },
+        Report: { onClick: () => undefined, disabled: true },
+      });
+    }
+    bindFooter(k.tree, k.set);
+  };
+  return (
+    <SocialFrame route="/social" me={me} active="Feed" bind={bind}>
+      {dialogs}
+      <Status error={feed.error} retry={feed.reload} />
+    </SocialFrame>
+  );
+}
+
+/** One Flare of the feed: the frame's tile (caption as its title, the poster as its channel
+ * name) and its Hit · Miss · Reply · Flip · Bunker pills. */
+function bindFeedFlare(
+  k: Kit,
+  template: LayoutNode,
+  put: Put,
+  flare: SocialFlare,
+  actions: FlareActions,
+) {
+  const tile = k.tree.children(template).find((node) => k.tree.base(node) === "Tile");
+  if (tile)
+    bindTile(k, tile, put, {
+      href: "/social/flares/" + flare.id,
+      image: flareImage(flare),
+      title: flare.caption || flare.name,
+      meta: flare.name,
+      label: flare.caption || flare.name,
+    });
+  bindFlareActions(k, k.first(template, "Flare actions"), put, flare, actions);
+}
+
+/** /social/bunker (TNGO SOCIAL frames): saved Films, Stories and Flares. */
+export function BunkerFrame({ me }: { me: SocialProfile }) {
+  const [kind, setKind] = useState("All"),
     [query, setQuery] = useState("");
   const [updates, setUpdates] = useState<Record<string, SocialFlare>>({});
-  const feed = usePaged<SocialFlare>(bunker ? "bunker" : "feed?mode=" + mode, "items", flareCursor);
-  const stories = useSocialData("stories?mode=" + (bunker ? "bunker" : mode));
+  const feed = usePaged<SocialFlare>("bunker", "items", flareCursor);
+  const stories = useSocialData("stories?mode=bunker");
   const { actions, dialogs } = useSocialDialogs((flare) =>
     setUpdates((old) => ({ ...old, [flare.id]: flare })),
   );
@@ -502,14 +610,12 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
     if (!k.content) return;
     const items: ListItem[] = [];
     const children = k.tree.children(k.content);
-    let gap: number | undefined;
     for (const child of children) {
       const base = k.tree.base(child);
       if (base === "Title bar")
         items.push(
           k.copy(child, "title", (put) => {
             put(k.texts(child)[0], { heading: "h1" });
-            bindLabels(k, child, { "New Flare": { href: "/social/create" } }, put);
           }),
         );
       else if (base === "Tabs")
@@ -518,20 +624,12 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
             bindLabels(
               k,
               child,
-              bunker
-                ? Object.fromEntries(
-                    ["All", "Films", "Stories", "Flares"].map((label) => [
-                      label,
-                      { onClick: () => setKind(label), pressed: kind === label },
-                    ]),
-                  )
-                : {
-                    Following: {
-                      onClick: () => setMode("following"),
-                      pressed: mode === "following",
-                    },
-                    Discover: { onClick: () => setMode("discover"), pressed: mode === "discover" },
-                  },
+              Object.fromEntries(
+                ["All", "Films", "Stories", "Flares"].map((label) => [
+                  label,
+                  { onClick: () => setKind(label), pressed: kind === label },
+                ]),
+              ),
               put,
             ),
           ),
@@ -556,7 +654,7 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
         );
       else if (base === "Row header") {
         const label = k.texts(child)[0]?.text ?? "";
-        const show = !bunker || kind === "All" || kind === label;
+        const show = kind === "All" || kind === label;
         if (!show) continue;
         items.push(
           k.copy(child, "header-" + label, (put) =>
@@ -564,7 +662,7 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
           ),
         );
       } else if (base === "Row / Story") {
-        if (bunker && !["All", "Stories"].includes(kind)) continue;
+        if (!["All", "Stories"].includes(kind)) continue;
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "stories", (put) =>
@@ -601,7 +699,7 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
           ),
         );
       } else if (base === "Row / Flare") {
-        if (bunker && !["All", "Flares"].includes(kind)) continue;
+        if (!["All", "Flares"].includes(kind)) continue;
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "flare-tiles", (put) =>
@@ -612,49 +710,12 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
             ),
           ),
         );
-      } else if (base === "Flares row") {
-        const [template, second] = k.tree.children(child);
-        // A row whose second Flare lies beyond its edge (phone) swipes sideways; otherwise Flares wrap.
-        const swipe = !!(
-          template?.box &&
-          second?.box &&
-          child.box &&
-          second.box[0] >= child.box[0] + child.box[2]
-        );
-        if (swipe && template)
-          items.push(
-            k.copy(child, "flares", (put) =>
-              rowOf(
-                put,
-                child,
-                flares.map((flare) =>
-                  k.copy(template, flare.id + ":" + flare.version, (inner) =>
-                    bindFlareCard(k, template, inner, flare, actions),
-                  ),
-                ),
-              ),
-            ),
-          );
-        else if (template) {
-          gap = rowGap(k, child);
-          for (const flare of flares)
-            items.push(
-              k.copy(template, flare.id + ":" + flare.version, (put) =>
-                bindFlareCard(k, template, put, flare, actions),
-              ),
-            );
-        }
       } else items.push(k.copy(child, base + child.id));
     }
-    contentList(k, items, gap);
+    contentList(k, items);
   };
   return (
-    <SocialFrame
-      route={bunker ? "/social/bunker" : "/social"}
-      me={me}
-      active={bunker ? "Bunker" : "Feed"}
-      bind={bind}
-    >
+    <SocialFrame route="/social/bunker" me={me} active="Bunker" bind={bind}>
       {dialogs}
       <Status error={feed.error} retry={feed.reload} />
     </SocialFrame>
