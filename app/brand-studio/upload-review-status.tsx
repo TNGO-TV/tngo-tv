@@ -20,7 +20,7 @@ export function UploadReviewStatus({ slug }: { slug: string }) {
   }, [slug]);
   if (!items.length) return null;
   return (
-    <section className="bsPanel" aria-label="Upload review">
+    <section aria-label="Upload review">
       <h2>Upload review</h2>
       {items.map((item) => (
         <article key={item.id}>

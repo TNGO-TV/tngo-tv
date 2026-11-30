@@ -10,6 +10,8 @@ import BrandMediaPrivatePreview from "./brand-media-private-preview";
 import { BrandVideoCategoryEditor } from "./brand-video-category";
 import BrandPublicProfile from "./brand-public-profile";
 import "./studio-portal.css";
+import { Placecard } from "../home-sections/placecard";
+import "./studio-tools.css";
 import { StudioFrame, isStudioArea, type StudioArea } from "./studio-frame";
 import { useStudioOverview } from "./studio-overview";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
@@ -804,11 +806,8 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
   if (activeArea === "overview") return <StudioFrame frames={frames} tabs={tabs} overview={overview} />;
 
   const body = {
-    content: <div className="bsArea" id="content">
+    content: <>
         <UploadReviewStatus key={selectedSlug} slug={selectedSlug} />
-        {session.isOwner && selectedAccess && ["manufacturer", "business"].includes(selectedChannelType) && <PublisherTrust key={selectedAccess.id} slug={selectedSlug} initialTrusted={Boolean(selectedAccess.trustedPublisher)} />}
-        <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
-        <section className="bsPortalPanel"><header><h2>From private media to Studio review</h2><button className="bsPortalSecondary" type="button" onClick={() => selectArea("submissions")}>Open submission review</button></header><p>Create a working revision, attach captions and submit it when playback and rights are ready.</p></section>
         {selectedAccess && data.channel.id && (
           <ChannelMediaUploader
             key={selectedAccess.id}
@@ -818,22 +817,20 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
             onComplete={() => loadChannel(selectedSlug)}
           />
         )}
-        {selectedAccess && <StudioCaptions key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} creator={selectedChannelType === "creator"} />}
+        <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
+        {session.isOwner && selectedAccess && ["manufacturer", "business"].includes(selectedChannelType) && <PublisherTrust key={selectedAccess.id} slug={selectedSlug} initialTrusted={Boolean(selectedAccess.trustedPublisher)} />}
         {selectedAccess && <BrandFlareComposer channelSlug={selectedSlug} canPost={canAdminister && (selectedChannelType === "manufacturer" || selectedChannelType === "business" || selectedChannelType === "creator") && selectedIsVerified && selectedPublishingStatus === "active"} />}
 
-        <section className="bsPanel bsLibrary" id="library">
-          {selectedChannelType === "manufacturer" && <div className="bsVideoShelfGuide"><h2>Your channel’s video sections</h2><p>Choose up to three videos per section: Featured Videos, Instructional Videos and Short-form videos. A fourth selection moves the oldest in that section to your public library. Empty sections are hidden.</p></div>}
-          <div className="bsPanelHead">
-            <div><p>CHANNEL LIBRARY</p><h2>Know what is ready before you plan.</h2></div>
-            <div className="bsLibraryHeadActions">
-              <span>{data.media.length} media item{data.media.length === 1 ? "" : "s"}</span>
-              <button type="button" onClick={() => void loadChannel(selectedSlug, { silent: true, reportError: true })}>Refresh status</button>
-            </div>
+        <section id="library" aria-label="Channel library">
+          <div className="studioActions">
+            <h2>Channel library · {data.media.length} item{data.media.length === 1 ? "" : "s"}</h2>
+            <button className="isQuiet" type="button" onClick={() => void loadChannel(selectedSlug, { silent: true, reportError: true })}>Refresh status</button>
           </div>
-          {loadingChannel ? <div className="bsEmpty">Loading the channel library…</div> : data.media.length === 0 ? (
-            <div className="bsEmpty"><b>No media is available in Channel Studio yet.</b><span>TNGO Operations can add verified channel media without publishing or syndicating it.</span></div>
+          {selectedChannelType === "manufacturer" && <p>Choose up to three videos per section: Featured Videos, Instructional Videos and Short-form videos. A fourth selection moves the oldest in that section to your public library.</p>}
+          {loadingChannel ? <p role="status">Loading the channel library…</p> : data.media.length === 0 ? (
+            <div className="studioTiles"><article className="studioTile"><div className="studioTileMedia"><Placecard kind="film" /></div></article></div>
           ) : (
-            <div className="bsMediaGrid">
+            <div className="studioTiles">
               {data.media.map((media) => {
                 const artwork = safeArtwork(media);
                 const ready = isReadyMedia(media);
@@ -850,10 +847,10 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
                       : privatePlaybackReady
                         ? "playback_ready"
                         : "preparing";
-                return <article className="bsMediaCard" key={media.id}>
-                  <div className="bsMediaArt" aria-label={`${media.title} ${isVideo ? "video" : "artwork"}`}>
-                    {artwork ? <img src={artwork} alt="" /> : <span>Preview unavailable</span>}
-                    {isVideo && privatePlaybackReady ? (
+                return <article className="studioTile" key={media.id}>
+                  <div className="studioTileMedia" aria-label={`${media.title} ${isVideo ? "video" : "artwork"}`}>
+                    {artwork ? <img src={artwork} alt="" /> : <Placecard kind={isVideo ? "film" : "image"} />}
+                    {isVideo && privatePlaybackReady && (
                       <BrandMediaPrivatePreview
                         channelSlug={selectedSlug}
                         mediaId={media.id}
@@ -861,22 +858,19 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
                         artwork={artwork}
                         disclosure={data.channel.officialChannelDisclosure || `From ${selectedAccess?.name || data.channel.name}’s official channel.`}
                       />
-                    ) : isVideo ? <i className="bsPlayMark" aria-label="Video coming soon">◷</i> : null}
-                    {isVideo && formatDuration(media.durationSeconds) && <small>{formatDuration(media.durationSeconds)}</small>}
+                    )}
                   </div>
-                  <div className="bsMediaBody">
-                    <div><StatusPill status={status} /></div>
-                    <h3>{media.title}</h3>
-                    <p>{!isVideo
-                      ? "Authentic channel artwork retained for review. No video playback or processing applies."
-                      : providerFailed
-                      ? "Cloudflare could not prepare this film. Select the original above to open a fresh private transfer."
-                      : ready
-                        ? "Available for a provider-locked distribution plan."
-                        : privatePlaybackReady
-                          ? "Private playback is ready. Complete the remaining rights checks before distribution planning."
-                          : "Cloudflare is preparing private playback. This status refreshes automatically."}</p>
-                  </div>
+                  <span className="studioTag">{humanize(status)}{isVideo && formatDuration(media.durationSeconds) ? ` · ${formatDuration(media.durationSeconds)}` : ""}</span>
+                  <h3>{media.title}</h3>
+                  <p>{!isVideo
+                    ? "Channel artwork. No video processing applies."
+                    : providerFailed
+                    ? "Cloudflare could not prepare this film. Upload the original again."
+                    : ready
+                      ? "Ready for distribution."
+                      : privatePlaybackReady
+                        ? "Private playback is ready. Rights checks remain."
+                        : "Cloudflare is preparing private playback. This refreshes automatically."}</p>
                   {isVideo && <MediaProcessingReceipt media={media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} busy={Boolean(busy)} reconcile={() => void runMutation(`reconcile-${media.id}`, async () => {
                     await requestJson(`/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/stream-uploads/${encodeURIComponent(media.uploadId!)}/reconcile`, { method: "POST" });
                     return "Provider processing status checked. Review the current media readiness below.";
@@ -899,7 +893,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
             </div>
           )}
         </section>
-    </div>,
+    </>,
     submissions: selectedSlug ? <><StudioCaptions key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} creator={selectedChannelType === "creator"}/><CreatorSubmissions key={selectedSlug} creatorChannel={selectedChannelType === "creator"} channelSlug={selectedSlug} media={data.media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} openContent={() => selectArea("content")} /></> : null,
     appearance: <div className="bsArea" id="appearance">
         {(selectedChannelType === "manufacturer" || selectedChannelType === "creator" || selectedChannelType === "business") && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} profileKind={selectedChannelType === "business" ? "business" : selectedChannelType === "creator" ? "creator" : "brand"} identityVerified={selectedIsVerified} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}

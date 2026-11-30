@@ -3,6 +3,7 @@
 import Hls from "hls.js";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
+import "./content-tools.css";
 
 type Props = {
   channelSlug: string;

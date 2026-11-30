@@ -9,6 +9,7 @@ import { uploadStudioMuxQueue as uploadDirectStreamQueue } from "../../lib/clien
 import { MuxUploadStatus } from "./mux-upload-status";
 import type { UploadProgress } from "../../lib/client/media-upload-pipeline";
 import { uploadStandardProblem } from "../../lib/domain/upload-standard";
+import "./content-tools.css";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
@@ -372,13 +373,8 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
   };
 
   return (
-    <form className="bsPanel bsUploader" id="upload" onSubmit={submit}>
-      <div className="bsPanelHead">
-        <div>
-          <p>PRIVATE MEDIA INTAKE</p>
-          <h2>Upload</h2>
-        </div>
-      </div>
+    <form className="bsUploader" id="upload" onSubmit={submit}>
+      <h2>Upload media</h2>
       <MuxUploadStatus key={`${channel.slug}:${working}:${results.length}`} slug={channel.slug} />
 
       {activeUploads.length > 0 && (
@@ -408,7 +404,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       )}
 
       {!canUpload ? (
-        <div className="bsEmpty">
+        <div className="bsUploaderNotice">
           <b>Viewer access is read-only.</b>
           <span>A channel editor, channel administrator or TNGO owner can add original media.</span>
         </div>
@@ -715,7 +711,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         </div>
       )}
       {error && (
-        <div className="bsAlert isError" role="alert">
+        <div className="bsUploaderNotice" role="alert">
           <b>{error.includes("must be") ? "Wrong shape rejected" : "Upload stopped"}</b>
           <span>{error}</span>
         </div>

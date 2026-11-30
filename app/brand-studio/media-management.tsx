@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import "./content-tools.css";
 type Item = {
   id: string;
   title: string;
@@ -71,7 +72,7 @@ export function MediaManagement({ slug, canEdit }: { slug: string; canEdit: bool
     void mutate({ action: "reorder", kind, ids });
   }
   return (
-    <section className="bsPanel bsManagement" aria-label="Manage media">
+    <section className="bsManagement" aria-label="Manage media">
       <h2>Manage media</h2>
       {error && <p role="alert">{error}</p>}
       {kinds.map(({ kind, label }) => {

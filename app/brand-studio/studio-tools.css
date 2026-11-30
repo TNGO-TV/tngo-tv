@@ -1,0 +1,248 @@
+/* Studio tools, drawn inside the Studio frame's tool panel (studio-frame.tsx) in the frame's
+   own styles: panel #151816, raised #2a2e2b, line #303630, text #f4f5ef, muted #a5ada5,
+   accent #c5da20; headings 24/700 and 18/700, labels 14/500, Input (48 px, radius 6,
+   value 16/400), Button (46 px pill, 15/700), table rows (1 px line, 14/500 muted). */
+.studioTool {
+  color: #f4f5ef;
+  display: grid;
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.studioTool :where(section, article, form, fieldset, div, ul, ol, dl) {
+  min-width: 0;
+}
+.studioTool :where(h1, h2) {
+  font:
+    700 18px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+  margin: 0;
+}
+.studioTool :where(h3, h4) {
+  font:
+    700 16px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+  margin: 0;
+}
+.studioTool :where(p, small, dd, figcaption, li) {
+  color: #a5ada5;
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  margin: 0;
+}
+.studioTool :where(b, strong, dt) {
+  color: #f4f5ef;
+  font-weight: 700;
+}
+.studioTool a {
+  color: #c5da20;
+}
+.studioTool :where(ul, ol) {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+.studioTool fieldset {
+  border: 0;
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+}
+.studioTool legend {
+  font:
+    700 16px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+  margin-bottom: 24px;
+  padding: 0;
+}
+
+/* Sections inside the tool: separated by the frame's line, no second panel colour. */
+.studioTool :where(section, article, form):not(:first-child) {
+  border-top: 1px solid #303630;
+  padding-top: 24px;
+}
+.studioTool :where(section, article, form, fieldset) {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.studioTool section :where(section, article, form):not(.studioTile) {
+  border: 1px solid #303630;
+  border-radius: 6px;
+  padding: 16px;
+}
+
+/* Fields: the frame's label above its Input. */
+.studioTool label {
+  color: #f4f5ef;
+  display: grid;
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  gap: 12px;
+  max-width: 100%;
+}
+.studioTool :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  background: #151816;
+  border: 1px solid #303630;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: #f4f5ef;
+  font:
+    400 16px/1.5 "Plus Jakarta Sans",
+    sans-serif;
+  min-height: 48px;
+  padding: 11px 12px;
+  width: min(100%, 350px);
+}
+.studioTool input[type="file"] {
+  color: #a5ada5;
+  max-width: 100%;
+}
+.studioTool textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.studioTool label:has(> :is(input[type="checkbox"], input[type="radio"])) {
+  align-items: start;
+  display: flex;
+  gap: 12px;
+}
+.studioTool :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #c5da20;
+  height: 18px;
+  margin: 1px 0 0;
+  width: 18px;
+}
+.studioTool :where(input, select, textarea, button):focus-visible {
+  outline: 2px solid #c5da20;
+  outline-offset: 2px;
+}
+
+/* Buttons: the frame's primary pill; quiet actions use its outline pill. */
+.studioTool button,
+.studioTool :where(a.studioButton) {
+  align-items: center;
+  background: #c5da20;
+  border: 0;
+  border-radius: 999px;
+  color: #0b0d0c;
+  cursor: pointer;
+  display: inline-flex;
+  font:
+    700 15px/1.2 "Plus Jakarta Sans",
+    sans-serif;
+  justify-content: center;
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 24px;
+  text-decoration: none;
+}
+.studioTool :is(button.isQuiet, button[data-quiet]) {
+  background: transparent;
+  border: 1.5px solid #303630;
+  color: #f4f5ef;
+}
+.studioTool button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Rows: the frame's Submission review rows. */
+.studioRows {
+  display: grid;
+  gap: 16px;
+}
+.studioRow {
+  align-items: center;
+  border: 1px solid #303630;
+  color: #a5ada5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 8px 16px;
+}
+.studioActions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Notices: a row with its state in bold. */
+.studioTool [role="alert"],
+.studioTool [role="status"]:not(:empty) {
+  border: 1px solid #303630;
+  color: #f4f5ef;
+  padding: 16px;
+}
+
+/* Media tiles: the frame's Tile (16:9 media, title 18/700, meta 14/500). */
+.studioTiles {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 384px), 384px));
+}
+.studioTile {
+  align-content: start;
+  display: grid;
+  gap: 12px;
+}
+.studioTile > .studioTileMedia {
+  aspect-ratio: 16 / 9;
+  background: #2a2e2b;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.studioTile > .studioTileMedia .edPlacecard {
+  background: #2a2e2b;
+  box-shadow: none;
+  color: #707a72;
+  height: 100%;
+}
+/* The frame view hides placecard labels (it draws its own); a tool's tile shows the
+   placeholder's own label (Placecard's aria-label, from lib/domain/media-placeholders). */
+.figmaExact .studioTileMedia [data-placecard] {
+  display: grid;
+  place-items: center;
+}
+.figmaExact .studioTileMedia [data-placecard]::after {
+  content: attr(aria-label);
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+}
+.studioTile > .studioTileMedia img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.studioTile h3 {
+  font:
+    700 18px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+}
+.studioTag {
+  background: #c5da20;
+  border-radius: 999px;
+  color: #0b0d0c;
+  display: inline-block;
+  font:
+    700 12px/1.3 "Plus Jakarta Sans",
+    sans-serif;
+  justify-self: start;
+  letter-spacing: 0.6px;
+  padding: 5px 10px;
+  text-transform: uppercase;
+}

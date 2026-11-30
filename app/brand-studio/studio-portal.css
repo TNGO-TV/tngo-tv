@@ -328,55 +328,6 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
-.bsProcessingReceipt {
-  padding: 16px;
-  border-top: 1px solid var(--bs-line);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--bs-muted);
-}
-.bsProcessingReceipt dl {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.bsProcessingReceipt dt {
-  font-size: 10px;
-}
-.bsProcessingReceipt dd {
-  margin: 3px 0 0;
-  color: var(--bs-paper);
-}
-.bsProcessingReceipt p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.bsProcessingReceipt code {
-  display: block;
-  margin-top: 8px;
-  overflow-wrap: anywhere;
-}
-.bsProcessingReceipt summary {
-  cursor: pointer;
-}
-.bsProcessingReceipt button {
-  border: 1px solid var(--bs-line);
-  border-radius: 4px;
-  padding: 10px;
-  background: var(--bs-raised);
-  color: var(--bs-paper);
-  min-height: 38px;
-  font-size: 11px;
-}
-.bsProcessingReceipt a {
-  color: var(--bs-lime);
-  text-decoration: none;
-  font-size: 11px;
-}
 .bsSubmissionPreview {
   aspect-ratio: 16/9;
   background: var(--bs-deep, var(--deep));
@@ -394,23 +345,6 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   padding-top: 78px;
-}
-.bsSubmissions .bsPortalPanel .bsSubmissionPreview .bsPrivatePlay {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 56px;
-  height: 56px;
-  min-height: 56px;
-  background: var(--bs-lime);
-  color: var(--deep);
-  border-radius: 50%;
-  font-size: 20px;
-  text-align: center;
-  padding: 0 0 0 3px;
-}
-.bsSubmissions .bsPrivatePlay i {
-  font-style: normal;
 }
 .bsRevisionHistory {
   list-style: none;

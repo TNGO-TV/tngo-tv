@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { frameTree } from "../figma-layouts/bind";
 import type { LayoutNode, NodeBinding } from "../figma-layouts/figma-layout-view";
+import "./studio-overview.css";
 
 type Overview = {
   name: string;
@@ -144,6 +145,7 @@ export function useStudioOverview({
       set(picker, {
         element: (
           <select
+            className="studioField"
             aria-label="Channel"
             value={slug}
             onChange={(event) => changeChannel(event.currentTarget.value)}
@@ -159,6 +161,7 @@ export function useStudioOverview({
       set(search, {
         element: (
           <input
+            className="studioField"
             aria-label="Search workspace"
             type="search"
             value={query}
@@ -204,11 +207,19 @@ export function useStudioOverview({
       const [name, about, website] = tree.find(identity, "Input");
       // The name and website come from the verified profile; they change through identity review.
       set(name, {
-        element: <input aria-label="Channel name" value={data?.name ?? ""} readOnly />,
+        element: (
+          <input
+            className="studioField"
+            aria-label="Channel name"
+            value={data?.name ?? ""}
+            readOnly
+          />
+        ),
       });
       set(about, {
         element: (
           <textarea
+            className="studioField"
             aria-label="Description"
             maxLength={600}
             value={description}
@@ -221,7 +232,14 @@ export function useStudioOverview({
         ),
       });
       set(website, {
-        element: <input aria-label="Website" value={data?.website ?? ""} readOnly />,
+        element: (
+          <input
+            className="studioField"
+            aria-label="Website"
+            value={data?.website ?? ""}
+            readOnly
+          />
+        ),
       });
       const button = tree.find(identity, "Button")[0];
       const label =

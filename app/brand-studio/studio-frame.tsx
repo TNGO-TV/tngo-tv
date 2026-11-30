@@ -9,6 +9,7 @@ import {
   type RouteLayouts,
 } from "../figma-layouts/figma-layout-view";
 import { bindDevices, DEVICES, frameTree } from "../figma-layouts/bind";
+import "./studio-tools.css";
 
 /** The Studio areas, in the order of the frame's tab row (FOR OWNER APPROVAL copy, Figma
  * section 476:10311). "Invoices and payouts" is a link, not an area. */

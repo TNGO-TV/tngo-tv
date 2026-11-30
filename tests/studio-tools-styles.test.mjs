@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFile } from "node:fs/promises";
+import postcss from "postcss";
+
+const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
+const legacySheets = ["app/brand-studio/brand-studio.css", "app/brand-studio/studio-portal.css"];
+
+/** Classes each Studio tool draws, the stylesheet that now holds their frame styles, and the
+ * components that render them (each imports that stylesheet). */
+const tools = {
+  content: {
+    sheet: "app/brand-studio/content-tools.css",
+    components: [
+      "brand-media-uploader",
+      "media-management",
+      "brand-media-private-preview",
+      "brand-video-category",
+      "brand-media-rights-editor",
+      "media-processing-receipt",
+    ],
+    classes: [
+      "bsUploader",
+      "bsUploadDrop",
+      "bsUploadQueue",
+      "bsUploadProgress",
+      "bsRightsBox",
+      "bsActiveUploads",
+      "bsUploaderNotice",
+      "bsUploaderSafety",
+      "bsUploadResults",
+      "bsManagement",
+      "bsManagementActions",
+      "bsProcessingReceipt",
+      "bsMediaRights",
+      "bsVideoCategory",
+      "bsPrivatePlay",
+      "bsPreview",
+      "bsPreviewStage",
+      "bsPreviewControls",
+    ],
+    gone: ["bsMediaCard", "bsMediaArt", "bsMediaBody", "bsMediaGrid", "bsPlayMark", "bsLibrary"],
+  },
+};
+
+async function selectors(file) {
+  const found = [];
+  postcss.parse(await read(file)).walkRules((rule) => found.push(...rule.selectors));
+  return found;
+}
+const names = (selector) => [...selector.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]);
+
+for (const [tool, spec] of Object.entries(tools))
+  test(`${tool}: frame styles live with the tool; the old Studio rules are deleted`, async () => {
+    const legacy = (await Promise.all(legacySheets.map(selectors))).flat();
+    for (const name of [...spec.classes, ...spec.gone])
+      assert.ok(
+        !legacy.some((selector) => names(selector).includes(name)),
+        `${name} still styled by the old Studio sheets`,
+      );
+    const own = await selectors(spec.sheet);
+    for (const name of spec.classes)
+      assert.ok(
+        own.some((selector) => names(selector).includes(name)),
+        `${name} has no rule in ${spec.sheet}`,
+      );
+    for (const component of spec.components)
+      assert.match(
+        await read(`app/brand-studio/${component}.tsx`),
+        new RegExp(`import "\\./${spec.sheet.split("/").pop().replace(".", "\\.")}";`),
+        component,
+      );
+    const app = await read("app/brand-studio/studio-app.tsx");
+    for (const name of spec.gone) assert.doesNotMatch(app, new RegExp(`\\b${name}\\b`));
+  });
+
+test("tools render in the frame's panel with the shared frame styles", async () => {
+  assert.match(await read("app/brand-studio/studio-frame.tsx"), /import "\.\/studio-tools\.css";/);
+  const shared = await read("app/brand-studio/studio-tools.css");
+  for (const value of ["#151816", "#303630", "#f4f5ef", "#a5ada5", "#c5da20", "#2a2e2b"])
+    assert.match(shared, new RegExp(value, "i"));
+  assert.match(shared, /min-height: 48px/);
+  assert.match(shared, /border-radius: 6px/);
+  assert.match(shared, /min-height: 46px/);
+  const app = await read("app/brand-studio/studio-app.tsx");
+  assert.match(app, /<Placecard kind=\{isVideo \? "film" : "image"\} \/>/);
+  assert.doesNotMatch(app, /From private media to Studio review/);
+});
