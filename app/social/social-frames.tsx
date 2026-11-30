@@ -1828,7 +1828,8 @@ export function MessagesFrame({ me, peerId }: { me: SocialProfile; peerId?: stri
                 put(
                   r,
                   message.senderId === me.id
-                    ? { covered: true }
+                    ? // The frame's Report pill stays under your own messages, switched off.
+                      { onClick: () => undefined, disabled: true, label: "Report message" }
                     : { onClick: () => report("message", message.id), label: "Report message" },
                 );
             }),
