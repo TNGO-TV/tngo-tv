@@ -115,3 +115,25 @@ test("sign up frame never calls the account provider when account access is not 
   assert.match(html, /Account access is unavailable\./);
   assert.match(html, /<button type="submit" form="tngo-sign-up"[^>]*disabled/);
 });
+
+test("sign up and join frames: the headline is the frame's Join TNGO, retitled by each join step", async () => {
+  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+    ...(await base("sign-up")),
+    useEmailSignUp: () => ({}),
+    useUser: () => ({}),
+    safeAccountReturnTo: (value) => value || "/account",
+  });
+  const signUp = renderToStaticMarkup(
+    React.createElement(SignUpFrame, { returnTo: "/account", enabled: false }),
+  );
+  assert.match(signUp, /<h1[^>]*>(?:<[^>]+>)*Join TNGO</);
+  assert.doesNotMatch(signUp, />Sign up</);
+  const { JoinFrame } = await load("app/sign-up/join-frame.tsx", {
+    ...(await base("sign-up")),
+  });
+  const join = renderToStaticMarkup(
+    React.createElement(JoinFrame, { title: "Membership" }, React.createElement("p", {}, "step")),
+  );
+  assert.match(join, /<h1[^>]*>(?:<[^>]+>)*Membership</);
+  assert.doesNotMatch(join, /<h1[^>]*>(?:<[^>]+>)*Join TNGO</);
+});
