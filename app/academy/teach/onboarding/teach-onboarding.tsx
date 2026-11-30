@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import "../../_ui/tiles.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { academyChannels } from "../../../../lib/domain/academy-layout";

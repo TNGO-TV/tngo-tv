@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import "../../editorial/media-frame.css";
+import "./tiles.css";
 import { Placecard } from "../../home-sections/placecard";
 /** Only display originals matching their tile. Never crop or letterbox an incompatible cover. */
 export function AcademyMediaImage({ src, ratio }: { src: string; ratio: number }) {

@@ -1,4 +1,5 @@
 import { LibraryFrame } from "./library-frame";
+import "../_ui/tiles.css";
 import Link from "next/link";
 import { d1Certificates } from "../../../lib/server/academy-d1";
 import type { Metadata } from "next";

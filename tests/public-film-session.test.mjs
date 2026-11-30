@@ -16,7 +16,8 @@ async function loadComponent(file, imports, globals = {}) {
   compileFunction(code, ["module", "require", ...Object.keys(globals)])(
     compiled,
     fixtureRequire(
-      (name) => imports[name] ?? require(name),
+      // Stylesheet imports carry no exports; tests/component-styles.test.mjs covers them.
+      (name) => imports[name] ?? (name.endsWith(".css") ? {} : require(name)),
       new URL("../app/watch/" + file, import.meta.url).pathname,
     ),
     ...Object.values(globals),

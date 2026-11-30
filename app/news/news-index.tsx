@@ -9,6 +9,8 @@ import {
   type HomeNewsStory,
 } from "../../lib/domain/home-news";
 import { RowHeading } from "../editorial/public-shell";
+import "../editorial/media-frame.css";
+import "../home-sections/placecard.css";
 import "./news-placecards.css";
 
 function MediaPlacecard() {

@@ -69,33 +69,6 @@
   max-width: 2200px;
   margin: auto;
 }
-.socialPill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--raised);
-  border: 0;
-  border-radius: 999px;
-  padding: 9px 16px;
-  color: var(--text);
-  font: 700 15px/1.2 var(--body);
-  width: fit-content;
-  text-decoration: none;
-  cursor: pointer;
-}
-.socialPill.primary {
-  background: var(--accent);
-  color: var(--page);
-}
-.socialPill.outline {
-  background: transparent;
-  border: 1.5px solid var(--border);
-}
-.socialPill[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--page);
-}
 .socialShell button:disabled {
   cursor: default;
   opacity: 0.5;
@@ -392,15 +365,6 @@
 .socialPhoneSearch {
   display: none;
 }
-.socialLoading {
-  min-height: 120px;
-  display: grid;
-  place-items: center;
-}
-.socialLoading progress {
-  accent-color: var(--accent);
-  max-width: 100%;
-}
 @media (min-width: 1920px) {
   .socialShell :is(a, button, input, textarea, select):focus-visible {
     outline-width: 5px;
@@ -516,54 +480,6 @@
 @media (prefers-reduced-motion: reduce) {
   .socialShell * {
     scroll-behavior: auto;
-  }
-}
-.socialCourses .taRow {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-}
-.socialCourses .taTile {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-.socialCourses .taMedia {
-  display: block;
-  aspect-ratio: 16/9;
-  overflow: hidden;
-  border-radius: 10px;
-}
-.socialCourses .taMedia:empty {
-  display: none;
-}
-.socialCourses .taMedia img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.socialCourses .taTitle {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 18px;
-  font-weight: 700;
-}
-.socialCourses .taMeta {
-  color: var(--muted);
-  font-size: 14px;
-}
-@media (max-width: 767px) {
-  .socialCourses .taRow {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-  }
-  .socialCourses .taTile {
-    flex: 0 0 100%;
-    scroll-snap-align: start;
   }
 }
 .socialStories {
@@ -883,15 +799,6 @@
   .socialProfileMedia.stories {
     grid-auto-columns: 100%;
   }
-}
-
-.socialCourses .taTile:not(:has(.taMedia))::before {
-  content: "";
-  display: block;
-  width: 100%;
-  aspect-ratio: 16/9;
-  border-radius: 10px;
-  background: var(--panel) url("/branding/tngo-icon.png") center/32px 32px no-repeat;
 }
 
 .socialFlare > .socialCaption {

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import "../../_ui/tiles.css";
 import { useEffect, useRef, useState } from "react";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 

@@ -1,5 +1,6 @@
 import { WatchShell } from "./watch-shell";
 import "./watch.css";
+import "./film-player.css";
 export default function Loading() {
   return (
     <WatchShell>

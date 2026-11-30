@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import "../../_ui/tiles.css";
 import { requireCustomerUser } from "../../../customer-auth";
 import { d1Certificates } from "../../../../lib/server/academy-d1";
 export default async function CertificatePage({

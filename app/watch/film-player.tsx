@@ -1,5 +1,6 @@
 "use client";
 import { useOpenJoin } from "../figma-layouts/visitor-navigation";
+import "./film-player.css";
 import { FilmViewer } from "./film-viewer";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
