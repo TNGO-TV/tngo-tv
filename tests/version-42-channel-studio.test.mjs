@@ -528,7 +528,7 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
     read("app/channel-studio/page.tsx"),
     read("app/channel-studio/layout.tsx"),
     read("app/brand-studio/layout.tsx"),
-    read("app/brand-studio/page.tsx"),
+    read("app/brand-studio/studio-app.tsx"),
     read("app/brand-studio/channel-appearance.tsx"),
     read("lib/domain/channel-studio.ts"),
     read("lib/server/brand-studio.ts"),
@@ -537,13 +537,16 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
     read("app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts"),
   ]);
 
-  assert.match(canonicalPage, /export \{ default \} from "\.\.\/brand-studio\/page"/);
+  // One Studio app; each route draws it in its own approved frame.
+  assert.match(canonicalPage, /import StudioApp from "\.\.\/brand-studio\/studio-app"/);
+  assert.match(canonicalPage, /data\/channel-studio\.json/);
   assert.match(canonicalLayout, /Channel Studio \| TNGO TV/);
   assert.match(canonicalLayout, /requireCustomerUser\("\/channel-studio"\)/);
   assert.match(legacyLayout, /Channel Studio \| TNGO TV/);
+  const studioFrame = await read("app/brand-studio/studio-frame.tsx");
   assert.match(
     studioPage,
-    /type StudioArea = "overview" \| "content" \| "appearance" \| "distribution" \| "team"/,
+    /import \{ StudioFrame, isStudioArea, type StudioArea \} from "\.\/studio-frame"/,
   );
   for (const [id, label] of [
     ["overview", "Overview"],
@@ -552,7 +555,7 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
     ["distribution", "Distribution"],
     ["team", "Team"],
   ]) {
-    assert.match(studioPage, new RegExp(`id: "${id}", label: "${label}"`));
+    assert.match(studioFrame, new RegExp(`\\["${id}", "${label}"\\]`));
   }
   assert.match(studioPage, /<ChannelAppearance channelSlug=\{selectedSlug\} canEdit=\{canEdit\}/);
   assert.match(studioPage, /saved as a draft\. Nothing has been sent/);
@@ -629,5 +632,6 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
     protectedStudioSource,
     /automatic_publish\s*=\s*1|automatic_syndication\s*=\s*1/i,
   );
-  assert.match(studioPage, /<Link href="\/">tngo\.tv<\/Link>/);
+  // The frame draws the footer ("TNGO TV  ·  Legal  ·  Your account"); the old portal footer is gone.
+  assert.doesNotMatch(studioPage, /bsPortalFooter|bsPortalHeader|bsRail/);
 });

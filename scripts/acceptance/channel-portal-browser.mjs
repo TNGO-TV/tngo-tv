@@ -20,7 +20,7 @@ await mkdir(out, { recursive: true });
 await mkdir(evidence, { recursive: true });
 await build({
   stdin: {
-    contents: `import React from 'react';import{createRoot}from'react-dom/client';import './app/globals.css';import './app/v11.css';import './app/broadcast.css';import './app/brand-typography.css';import './app/brand-studio/brand-studio.css';import Page from './app/brand-studio/page';createRoot(document.getElementById('root')).render(<Page/>);`,
+    contents: `import React from 'react';import{createRoot}from'react-dom/client';import './app/globals.css';import './app/v11.css';import './app/broadcast.css';import './app/brand-typography.css';import './app/brand-studio/brand-studio.css';import Page from './app/brand-studio/studio-app';import frames from './app/figma-layouts/data/channel-studio.json';createRoot(document.getElementById('root')).render(<Page frames={frames}/>);`,
     resolveDir: root,
     sourcefile: "portal-fixture.tsx",
     loader: "tsx",

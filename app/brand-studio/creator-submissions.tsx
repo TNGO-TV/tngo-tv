@@ -3,7 +3,7 @@ import { CreatorReleasePanel } from "./creator-release-panel";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
-import type { MediaRecord } from "./page";
+import type { MediaRecord } from "./studio-app";
 
 type Draft = {
   title: string;

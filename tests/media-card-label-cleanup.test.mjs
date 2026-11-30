@@ -19,7 +19,7 @@ test("public official-media cards use a genuine compact play action without tech
 });
 
 test("Channel Studio separates image artwork from private video playback processing", async () => {
-  const page = await read("app/brand-studio/page.tsx");
+  const page = await read("app/brand-studio/studio-app.tsx");
   const cards = page.slice(page.indexOf("data.media.map((media)"), page.indexOf("{canAdminister", page.indexOf("data.media.map((media)")));
 
   assert.doesNotMatch(cards, /humanize\(media\.orientation|>IMAGE<|>FILM<|bsImageMark/);
