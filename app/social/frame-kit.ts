@@ -112,7 +112,8 @@ export function bindIdentity(
   put(title, { text: who.name, ...(who.id ? { href: `/social/profiles/${who.id}` } : {}) });
   put(label, { text: who.label ?? kind(who.type ?? "") });
   const time = k.texts(identity).find((node) => /^\d+ h$/.test(node.name));
-  if (time) put(time, { text: who.time ?? "" });
+  // "Nov 6" is longer than the frame's "2 h" sample; it extends left over the empty row.
+  if (time) put(time, { text: who.time ?? "", growLeft: 80 });
 }
 function tree(k: Kit, scope: LayoutNode, name: string) {
   return k.tree.base(scope) === name ? scope : k.first(scope, name);

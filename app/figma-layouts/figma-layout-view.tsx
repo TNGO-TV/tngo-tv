@@ -168,6 +168,13 @@ export type NodeBinding = {
   /** A left-anchored text layer may extend to the right up to this width (px) when the record
    * is longer than the frame's sample (e.g. a channel name), then ends in an ellipsis. */
   widen?: number;
+  /** A right-anchored text layer (e.g. a time beside a name) may extend leftwards to this width
+   * (px) when the record is longer than the frame's sample, over empty space in its row. */
+  growLeft?: number;
+  /** A row of controls (buttons, tabs) whose labels are records or states longer than the
+   * frame's sample (e.g. "Following" for "Follow"): each control keeps the frame's height, paint,
+   * gap and label inset but sizes to its label, and the controls after it move along the row. */
+  flow?: boolean;
   /** Visible "pressed" state for tabs and toggles. */
   pressed?: boolean;
 };
@@ -384,6 +391,55 @@ const FrameView = React.memo(function FrameView({
     const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
+    // Controls in a flow row size to their labels (see NodeBinding.flow).
+    const flowRow = parent ? scope[parent.id]?.flow : false;
+    const flowOwner = parent?.parent ? byId.get(parent.parent) : undefined;
+    const inFlowControl = Boolean(parent && flowOwner && scope[flowOwner.id]?.flow);
+    if (binding.flow) {
+      const items = (children.get(node.id) ?? []).filter((child) => child.visible && child.box);
+      Object.assign(css, {
+        display: "flex",
+        alignItems: "flex-start",
+        paddingLeft: items[0] ? grid(items[0].box![0]) - grid(node.box[0]) : 0,
+        gap: items[1]
+          ? Math.max(0, grid(items[1].box![0]) - grid(items[0].box![0]) - grid(items[0].box![2]))
+          : 0,
+      });
+    }
+    if (flowRow && parent?.box) {
+      const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
+      Object.assign(css, {
+        position: "relative",
+        transform: undefined,
+        left: undefined,
+        top: undefined,
+        flex: "none",
+        marginTop: grid(node.box[1]) - grid(parent.box[1]),
+        width: "auto",
+        minWidth: grid(node.box[2]),
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        paddingInline: labelNode?.box ? grid(labelNode.box[0]) - grid(node.box[0]) : 0,
+        paddingTop: labelNode?.box ? grid(labelNode.box[1]) - grid(node.box[1]) : 0,
+      });
+    } else if (inFlowControl && parent?.box) {
+      if (node.text !== null)
+        Object.assign(css, {
+          position: "relative",
+          transform: undefined,
+          left: undefined,
+          top: undefined,
+          width: "auto",
+          height: "auto",
+          whiteSpace: "pre",
+        });
+      else
+        Object.assign(css, {
+          left: "50%",
+          transform: `translate(-50%, ${grid(node.box[1]) - grid(parent.box[1])}px)`,
+        });
+    }
     if (copyRoot)
       Object.assign(css, {
         flex: "none",
@@ -465,6 +521,7 @@ const FrameView = React.memo(function FrameView({
       const room = (() => {
         if (!hugging || !parent?.box) return undefined;
         if (binding.widen) return binding.widen;
+        if (anchoredRight && binding.growLeft) return binding.growLeft;
         const [x, y, w, h] = node.box;
         const beside = (children.get(parent.id) ?? []).filter(
           (other) =>
@@ -535,7 +592,9 @@ const FrameView = React.memo(function FrameView({
               </span>
             ))
           : value;
-      content = binding.element ? (
+      content = inFlowControl ? (
+        parts
+      ) : binding.element ? (
         <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>
           {binding.element}
         </div>

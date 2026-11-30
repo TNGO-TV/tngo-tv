@@ -921,6 +921,8 @@ export function ProfileFrame({ me, id }: { me: SocialProfile; id: string }) {
       if (base === "Tabs" && tabsSeen++ === 0)
         items.push(
           k.copy(child, "kind", (put) => {
+            // The type ("Creator", "Instructor") is longer than the frame's "Viewer" sample.
+            put(child, { flow: true });
             const first = k.controls(child)[0];
             if (first) {
               put(first, { label: profile.type, pressed: true, onClick: () => undefined });
@@ -958,6 +960,8 @@ export function ProfileFrame({ me, id }: { me: SocialProfile; id: string }) {
       else if (base === "Actions")
         items.push(
           k.copy(child, "actions", (put) => {
+            // "Following" and "Messages" are longer than the frame's "Follow" and "Message".
+            put(child, { flow: true });
             const buttons = k.controls(child).filter((node) => k.tree.base(node) === "Button");
             const reportNode = k.controls(child).find((node) => node.name.startsWith("Report /"));
             if (own) {
