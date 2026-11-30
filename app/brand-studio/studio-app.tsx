@@ -11,6 +11,7 @@ import { BrandVideoCategoryEditor } from "./brand-video-category";
 import BrandPublicProfile from "./brand-public-profile";
 import { Placecard } from "../home-sections/placecard";
 import "./studio-tools.css";
+import "./distribution-tools.css";
 import { StudioFrame, isStudioArea, type StudioArea } from "./studio-frame";
 import { useStudioOverview } from "./studio-overview";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
@@ -925,10 +926,10 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
           {!canEdit && <p>Viewer access can inspect links but cannot submit changes.</p>}
         </form>
     </>,
-    distribution: <div className="bsArea" id="distribution">
+    distribution: <>
         <p className="studioNotice">Nothing is posted, syndicated or made live automatically.</p>
-        <section className="bsPanel" id="connections">
-          <div className="bsPanelHead"><div><p>SECURE DESTINATIONS</p><h2>Connect accounts without exposing credentials.</h2></div><span>{data.connections.length} connection record{data.connections.length === 1 ? "" : "s"}</span></div>
+        <section id="connections" aria-label="Connections">
+          <h2>Connect accounts without exposing credentials.</h2>
           <div className="bsConnectionGrid">
             <article className="bsConnectionCard isYouTube">
               <div className="bsConnectionTitle"><ProviderMark provider="youtube" /><div><h3>YouTube</h3><p>Authorize the official channel through Google&apos;s secure sign-in.</p></div></div>
@@ -959,8 +960,8 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
         </section>
 
         <section className="bsDistribution" id="plans">
-          <form className="bsPanel bsPlanComposer" onSubmit={createPlan}>
-            <div className="bsPanelHead"><div><p>EXACT DISTRIBUTION PLAN</p><h2>Choose the programme and every destination.</h2></div><span>Draft only</span></div>
+          <form className="bsPlanComposer" onSubmit={createPlan}>
+            <h2>Choose the programme and every destination.</h2>
             <fieldset disabled={!canEdit || Boolean(busy)}>
               <label>Media<select value={planMediaId} onChange={(event) => selectPlanMedia(event.target.value)} required><option value="">Select ready media…</option>{data.media.map((media) => <option value={media.id} disabled={!isReadyMedia(media)} key={media.id}>{media.title}{isReadyMedia(media) ? "" : " — preparing"}</option>)}</select></label>
               <div className="studioSplit"><label>Distribution mode<select value={planMode} onChange={(event) => { setPlanMode(event.target.value as "vod" | "live"); setPlanDestinationIds([]); }}><option value="vod">On-demand upload</option><option value="live">Live simulcast</option></select></label><label>Requested visibility<select value={planPrivacy} onChange={(event) => setPlanPrivacy(event.target.value)}><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></label></div>
@@ -982,9 +983,9 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
             </fieldset>
           </form>
 
-          <article className="bsPanel bsPlanQueue">
-            <div className="bsPanelHead"><div><p>SCREENING &amp; CONFIRMATION</p><h2>Every decision follows the exact version.</h2></div><span>{data.plans.length} plan{data.plans.length === 1 ? "" : "s"}</span></div>
-            {data.plans.length === 0 ? <div className="bsEmpty"><b>No distribution plans yet.</b><span>Select ready media and at least one ready destination to create the first draft.</span></div> : <div className="bsPlans">{data.plans.map((plan) => {
+          <article className="bsPlanQueue">
+            <h2>Every decision follows the exact version.</h2>
+            {data.plans.length === 0 ? <p><b>No distribution plans yet.</b> Select ready media and at least one ready destination to create the first draft.</p> : <div className="bsPlans">{data.plans.map((plan) => {
               const progress = planProgress(plan);
               const planMedia = plan.mediaTitle || plan.media?.title || data.media.find((media) => media.id === plan.mediaId)?.title || "Exact media selection";
               const destinations = plan.destinations?.map((destination) => destination.name || humanize(destination.provider)).filter(Boolean) || plan.destinationIds?.map((id) => data.destinations.find((destination) => destination.id === id)?.name || "Selected destination") || [];
@@ -1010,8 +1011,8 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
           </article>
         </section>
 
-        <section className="bsPanel bsLive" id="live">
-          <div className="bsPanelHead"><div><p>LIVE &amp; SIMULCAST</p><h2>One production feed. Selected channels only.</h2></div><span>Cloudflare Stream hub</span></div>
+        <section className="bsLive" id="live">
+          <h2>One production feed. Selected channels only.</h2>
           <div className="bsLiveFlow" aria-label="Live distribution flow">
             <article><b>01</b><span>OBS or playout</span><small>Your approved production system originates the programme.</small></article>
             <i aria-hidden="true">→</i>
@@ -1021,7 +1022,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
           </div>
           <div className="bsLiveNote"><strong>Channel Studio does not play a video in the background.</strong><p>Prerecorded programming must be played in real time by OBS or an approved playout system. A live event does not begin simply because a connection or plan exists.</p></div>
         </section>
-    </div>,
+    </>,
     team: <div className="bsArea" id="team">
           <section className="bsTeamLead">
             <div><p>CHANNEL-SCOPED ACCESS</p><h2>The right people. Only this channel.</h2><span>Every member signs in individually. Access to this workspace never grants TNGO ownership, newsroom access or another channel&apos;s data.</span></div>

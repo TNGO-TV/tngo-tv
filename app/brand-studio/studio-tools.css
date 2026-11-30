@@ -69,6 +69,7 @@
   padding-top: 24px;
 }
 .studioTool :where(section, article, form, fieldset) {
+  align-content: start;
   display: grid;
   gap: 24px;
   grid-template-columns: minmax(0, 1fr);

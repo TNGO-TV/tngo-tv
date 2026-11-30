@@ -78,6 +78,31 @@ const tools = {
     ],
     gone: ["bsRecord", "bsRecordList", "bsInlineActions", "bsFootnote", "bsStatus"],
   },
+  distribution: {
+    sheet: "app/brand-studio/distribution-tools.css",
+    components: ["studio-app"],
+    importName: "distribution-tools.css",
+    classes: [
+      "bsConnectionGrid",
+      "bsConnectionCard",
+      "bsConnectionTitle",
+      "bsConnectionManager",
+      "bsConnectionManagerRow",
+      "bsDestinationStrip",
+      "bsDestinationChoices",
+      "bsDistribution",
+      "bsPlans",
+      "bsPlan",
+      "bsPlanMeta",
+      "bsPlanStages",
+      "bsPlanSafety",
+      "bsPlanWarning",
+      "bsLiveFlow",
+      "bsLiveNote",
+      "bsProviderMark",
+    ],
+    gone: ["bsEmpty"],
+  },
 };
 
 async function selectors(file) {
