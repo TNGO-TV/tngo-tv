@@ -437,3 +437,62 @@
   box-shadow: inset 0 -1px 0 rgb(48 54 48);
   pointer-events: none;
 }
+
+/* Brand page (/brands/[slug]) parts the shared channel styles do not draw as the frame does. */
+/* Frame 55:307: the header's 1px bottom stroke sits above its filled child, as in Figma. */
+.figmaExact[data-figma-route="/brands/[slug]"] [data-figma-node="55:307"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -1px 0 rgb(48 54 48);
+  pointer-events: none;
+}
+/* Follow fills the frame's lime button; its label is the frame's dark 15/18 bold. */
+.figmaExact[data-figma-route="/brands/[slug]"] .figmaBoundElement [data-member-action="follow"] {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #0b0d0c;
+  font:
+    700 15px/18px "Plus Jakarta Sans",
+    sans-serif;
+}
+/* Website and Contact fill the frame's outlined buttons (Contact actions). */
+.figmaExact[data-figma-route="/brands/[slug]"] .brandContactAction {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #f4f5ef;
+  font:
+    700 15px/18px "Plus Jakarta Sans",
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.figmaExact[data-figma-route="/brands/[slug]"] .brandContactAction:focus-visible {
+  outline: 2px solid #c5da20;
+  outline-offset: 2px;
+}
+.figmaExact[data-figma-route="/brands/[slug]"] .brandContactPanel:popover-open {
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  height: fit-content;
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #303630;
+  border-radius: 12px;
+  background: #141716;
+  color: #f4f5ef;
+}

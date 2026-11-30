@@ -1,5 +1,7 @@
 import { BrandFrame as FigmaLayoutView } from "../brands/brand-frame";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
+import { bindDevices } from "../figma-layouts/bind";
+import { BrandContactAction } from "../brands/brand-contact-action";
 import { listNewsArticles } from "../../lib/server/news";
 import { homeNewsStory } from "../../lib/server/home-news";
 import layouts from "../figma-layouts/data/brands--_slug.json";
@@ -88,6 +90,49 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     follow: <BrandFollow slug={channel.slug} name={name} />,
     play,
   });
+  // Brand-only parts of the frame: the About heading names the brand, and the Contact actions
+  // are the frame's Website and Contact buttons rather than the channel pages' icon row.
+  const channelRow = new Set<string>();
+  const nameWidth = new Map<string, number>();
+  const brandBindings = bindDevices(frames, (tree, set) => {
+    // The name starts beside the mark (the frame's side) even when shorter than the frame copy.
+    const info = tree.section("Channel info");
+    const title = info ? tree.textNamed(info, "Name") : undefined;
+    if (title?.box) nameWidth.set(title.id, title.box[2]);
+    const about = tree.section("About");
+    if (about) {
+      const heading = tree.textNamed(about, "About");
+      set(heading, { text: `About ${name}` });
+      const body = tree
+        .descendants(about)
+        .find((node) => node.text !== null && node.id !== heading?.id);
+      if (body && data.about) set(body, { text: data.about });
+    }
+    const actions = tree.section("Contact actions");
+    for (const button of actions ? tree.find(actions, "Button") : []) {
+      const action = tree.textIn(button)?.text;
+      if (action !== "Website" && action !== "Contact") continue;
+      set(button, {
+        element: (
+          <BrandContactAction
+            action={action}
+            links={links}
+            owner={name}
+            panelId={`brand-contact-${button.id.replace(/[^a-z0-9]/gi, "-")}`}
+          />
+        ),
+      });
+    }
+    if (actions) channelRow.add(actions.id);
+  });
+  for (const [device, extra] of Object.entries(brandBindings)) {
+    const base = { ...bindings[device as keyof typeof bindings] };
+    for (const id of channelRow) delete base[id];
+    for (const [id, width] of nameWidth)
+      if (base[id]) base[id] = { ...base[id], widen: base[id].widen ?? width };
+    for (const [id, binding] of Object.entries(extra ?? {})) base[id] = { ...base[id], ...binding };
+    bindings[device as keyof typeof bindings] = base;
+  }
   const page = <FigmaLayoutView layouts={frames} bindings={bindings} />;
   if (!data.flares.length) return page;
   return (
