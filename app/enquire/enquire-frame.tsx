@@ -220,8 +220,11 @@ function EnquiryForm({
       .find(tree.root, "Button")
       .find((node) => tree.textIn(node)?.text === "Send enquiry");
     const actions = send?.parent ? tree.byId.get(send.parent) : undefined;
+    // The frame's desktop Actions row is only as wide as its button; the consent line (not drawn in
+    // the frame) uses the empty card space beside it instead of being clipped. Same width as .enquireActions.
     set(actions, {
       grow: true,
+      widen: 560,
       element: (
         <div className="enquireActions">
           <label className="enquireConsent">
