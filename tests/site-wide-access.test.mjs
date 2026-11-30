@@ -1,4 +1,5 @@
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
+import { NOT_FOUND_PAGE, isDocumentRequest } from "./support/page-recovery-module.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getCustomerContext, withCustomerContext } from "../lib/server/customer-context.ts";
@@ -62,6 +63,8 @@ for (const enforced of [false, true]) {
       isIndexableNewsPath: () => false,
       applySecurityHeaders: () => {},
       withPageRecovery: (_request, next) => next(),
+      NOT_FOUND_PAGE,
+      isDocumentRequest,
       handleCustomerAuthentication: (_request, _env, next) =>
         withCustomerContext(
           {

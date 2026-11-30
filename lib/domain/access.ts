@@ -54,6 +54,8 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/account/templates": "member_unverified",
   "/activate": "signed_in",
   "/advertise": "visitor",
+  // Rendered by the Worker, with status 404, for document requests to unlisted addresses.
+  "/page-not-found": "visitor",
   "/api/academy-studio/files": "studio",
   "/api/academy-studio/h5p/[...path]": "studio",
   "/api/academy-studio/instructors/[channelId]/review": "studio",

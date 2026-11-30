@@ -9,7 +9,7 @@ import {
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
-import { withPageRecovery } from "./page-recovery";
+import { NOT_FOUND_PAGE, isDocumentRequest, withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
 /** How long each data centre trusts the publication revision before asking the remote D1 primary again.
  * Without a remote primary (local runs) there is no round trip to save, so every request reads it. */
@@ -150,7 +150,12 @@ const worker = {
           renderRequest,
           env,
           async () => {
-            if (PAYWALL_ENFORCED) {
+            // An address outside the route map (or the not-found page itself) gets the designed
+            // not-found page with status 404; data, API and Flight requests keep the plain answer.
+            const missing =
+              isDocumentRequest(renderRequest) &&
+              (requiredLevel() === undefined || url.pathname.replace(/\/$/, "") === NOT_FOUND_PAGE);
+            if (PAYWALL_ENFORCED && !missing) {
               const denied = await enforceRouteAccess(renderRequest, requiredLevel());
               if (denied) return denied;
             }
@@ -176,6 +181,19 @@ const worker = {
               );
             }
 
+            if (missing) {
+              const page = await handler.fetch(
+                new Request(new URL(NOT_FOUND_PAGE, url), renderRequest),
+                env,
+                ctx,
+              );
+              if (page.status !== 200) return page;
+              return new Response(page.body, {
+                status: 404,
+                statusText: "Not Found",
+                headers: page.headers,
+              });
+            }
             const response = await handler.fetch(renderRequest, env, ctx);
             return env.ASSETS
               ? inlineBrandStyles(renderRequest, response, env.ASSETS, build)
