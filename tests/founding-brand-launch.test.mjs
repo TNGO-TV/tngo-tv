@@ -37,7 +37,7 @@ test("all directory devices bind links in the owner order", async () => {
   }
 });
 
-test("the private overview scopes media, review and aggregate follower counts to the authorized channel", async () => {
+test("the private overview scopes media and review (with rights and update date) to the authorized channel", async () => {
   const f = await studiosFixture();
   try {
     const [pof, hardy] = f.deps.launchManufacturerChannels;
@@ -52,9 +52,13 @@ test("the private overview scopes media, review and aggregate follower counts to
     const res = await request(pof.slug);
     assert.equal(res.headers.get("cache-control"), "private, no-store");
     const data = await res.json();
-    assert.equal(data.followers, 1);
+    // The frame's Public identity shows the official website; no follower count is sent.
+    assert.equal("followers" in data, false);
+    assert.equal(data.website, pof.websiteUrl ?? null);
     assert.equal(data.path, pof.channelPath);
-    assert.ok(data.media.some(m => m.id === "media_ui_fixture" && m.status === "awaiting_review"));
+    const item = data.media.find(m => m.id === "media_ui_fixture");
+    assert.equal(item?.status, "awaiting_review");
+    assert.ok("rights" in item && item.updated, "rights and updated date for the review row");
     assert.equal(JSON.stringify(data).includes("clerk:user_private"), false);
     assert.equal((await request(hardy.slug)).status, 403);
   } finally { f.close(); }

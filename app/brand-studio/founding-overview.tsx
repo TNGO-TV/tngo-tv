@@ -10,11 +10,14 @@ type Overview = {
   name: string;
   description: string;
   path: string | null;
-  followers: number;
+  website: string | null;
   media: {
     id: string;
     title: string;
     status: "approved" | "changes_requested" | "awaiting_review" | "live" | "removed";
+    /** 1 when the uploader confirmed the rights; null for Flares (no rights declaration). */
+    rights: number | null;
+    updated: string;
   }[];
 };
 const statusLabels = {
@@ -25,6 +28,20 @@ const statusLabels = {
   removed: "Removed",
 };
 const frames = layout as unknown as RouteLayouts;
+const updatedDate = new Intl.DateTimeFormat("en", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+/** One Submission review row in the frame's "Title · value / Rights · value / …" form. */
+function reviewRow(item: Overview["media"][number]) {
+  const rights = item.rights === null ? "Not required" : item.rights ? "Confirmed" : "Not confirmed";
+  const updated = Number.isNaN(Date.parse(item.updated))
+    ? item.updated
+    : updatedDate.format(new Date(item.updated));
+  return `Title · ${item.title} / Rights · ${rights} / State · ${statusLabels[item.status]} / Updated · ${updated}`;
+}
 
 export function FoundingOverview({
   channels,
@@ -111,11 +128,10 @@ function ChannelOverview({ channel, channels }: { channel: Channel; channels: Ch
     set(open, data.path ? { href: data.path, label: "View brand page" } : {});
     set(tree.textIn(open), { text: data.path ? "View brand page" : "Page unavailable" });
     const identity = tree.section("Public identity")!;
-    const [name, description, count] = tree.find(identity, "Input");
+    const [name, description, website] = tree.find(identity, "Input");
     set(name, { element: <span>{data.name}</span> });
     set(description, { element: <span>{data.description}</span> });
-    set(tree.textNamed(identity, "Official website"), { text: "Followers" });
-    set(count, { element: <span>{data.followers}</span> });
+    if (data.website) set(website, { element: <span>{data.website}</span> });
     set(tree.textIn(tree.find(identity, "Button")[0]), { text: "Read only" });
     const library = tree.section("Channel library")!;
     tree.find(library, "Tile").forEach((tile, index) => {
@@ -126,7 +142,6 @@ function ChannelOverview({ channel, channels }: { channel: Channel; channels: Ch
     });
     const table = tree.section("Data table")!;
     const [header, row] = tree.children(table);
-    set(header, { text: "Title · Review status" });
     if (media.length) {
       const label = tree.textIn(row)!;
       set(table, {
@@ -134,14 +149,13 @@ function ChannelOverview({ channel, channels }: { channel: Channel; channels: Ch
           {
             key: "heading",
             template: header.id,
-            bindings: { [header.id]: { text: "Title · Review status" } },
           },
           ...media.map((item) => ({
             key: item.id,
             template: row.id,
             bindings: {
-              [label.id]: { text: item.title + " · " + statusLabels[item.status] },
-              [row.id]: { label: item.title + " · " + statusLabels[item.status] },
+              [label.id]: { text: reviewRow(item) },
+              [row.id]: { label: reviewRow(item) },
             },
           })),
         ],
