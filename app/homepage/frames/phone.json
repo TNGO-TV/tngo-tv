@@ -1111,7 +1111,7 @@
       "id": "78:569",
       "parent": "78:567",
       "visible": true,
-      "box": [20, 523, 350, 152],
+      "box": [20, 523, 350, 213],
       "style": 4,
       "text": null,
       "name": "Hero copy"
@@ -1120,17 +1120,18 @@
       "id": "78:570",
       "parent": "78:569",
       "visible": true,
-      "box": [20, 523, 350, 50],
-      "style": 8,
+      "box": [20, 523, 350, 111],
+      "style": 28,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Built for Freedom. Built for Independence. Built for Shooters."
     },
     {
       "id": "78:571",
       "parent": "78:569",
       "visible": true,
-      "box": [20, 589, 350, 24],
+      "box": [20, 650, 350, 24],
       "style": 9,
       "text": "Label",
       "name": "Label",
@@ -1140,7 +1141,7 @@
       "id": "78:572",
       "parent": "78:569",
       "visible": true,
-      "box": [20, 629, 230, 46],
+      "box": [20, 690, 264, 46],
       "style": 4,
       "text": null,
       "name": "Actions"
@@ -1149,7 +1150,7 @@
       "id": "78:573",
       "parent": "78:572",
       "visible": true,
-      "box": [20, 629, 124, 46],
+      "box": [20, 690, 124, 46],
       "style": 10,
       "text": null,
       "name": "Button"
@@ -1158,7 +1159,7 @@
       "id": "I78:573;60:7",
       "parent": "78:573",
       "visible": true,
-      "box": [44, 643, 76, 18],
+      "box": [44, 704, 76, 18],
       "style": 11,
       "text": "Join TNGO",
       "name": "Label"
@@ -1167,7 +1168,7 @@
       "id": "78:575",
       "parent": "78:572",
       "visible": true,
-      "box": [154, 629, 96, 46],
+      "box": [154, 690, 130, 46],
       "style": 12,
       "text": null,
       "name": "Button"
@@ -1176,10 +1177,11 @@
       "id": "I78:575;60:11",
       "parent": "78:575",
       "visible": true,
-      "box": [178, 643, 48, 18],
+      "box": [178, 704, 82, 18],
       "style": 13,
       "text": "Watch",
-      "name": "Label"
+      "name": "Label",
+      "displayText": "Watch now"
     },
     {
       "id": "80:5889",
@@ -1320,7 +1322,8 @@
       "style": 17,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Four ways in"
     },
     {
       "id": "78:616",
@@ -1563,7 +1566,8 @@
       "style": 18,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Courses from instructors who do it for a living."
     },
     {
       "id": "78:607",
@@ -1694,7 +1698,8 @@
       "style": 17,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Watch it three ways"
     },
     {
       "id": "78:620",
@@ -2006,7 +2011,8 @@
       "style": 33,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "if it lands."
     },
     {
       "id": "78:645",
@@ -2035,7 +2041,8 @@
       "style": 33,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "if it doesn't."
     },
     {
       "id": "78:648",
@@ -2064,7 +2071,8 @@
       "style": 33,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "it to a friend."
     },
     {
       "id": "78:651",
@@ -2093,7 +2101,8 @@
       "style": 33,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "it for later."
     },
     {
       "id": "78:654",
@@ -2672,17 +2681,18 @@
       "id": "104:18993",
       "parent": "104:18997",
       "visible": true,
-      "box": [20, 5552.22216796875, 171, 20],
+      "box": [20, 5552.22216796875, 206, 20],
       "style": 39,
       "text": "Sponsored by ShotBonus",
       "name": "Sponsor",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Sponsored by ShotBonus.com"
     },
     {
       "id": "104:18994",
       "parent": "104:18997",
       "visible": true,
-      "box": [203, 5546.22216796875, 96, 32],
+      "box": [238, 5546.22216796875, 96, 32],
       "style": 40,
       "text": null,
       "name": "Sponsor logo"
@@ -2691,7 +2701,7 @@
       "id": "104:18995",
       "parent": "104:18994",
       "visible": true,
-      "box": [206.5, 5549.22216796875, 61, 26],
+      "box": [241.5, 5549.22216796875, 61, 26],
       "style": 34,
       "text": null,
       "name": "Slot type"
@@ -2700,7 +2710,7 @@
       "id": "I104:18995;80:98",
       "parent": "104:18995",
       "visible": true,
-      "box": [216.5, 5554.22216796875, 41, 16],
+      "box": [251.5, 5554.22216796875, 41, 16],
       "style": 14,
       "text": "LOGO",
       "name": "Label"
@@ -2709,7 +2719,7 @@
       "id": "104:18996",
       "parent": "104:18994",
       "visible": true,
-      "box": [275.5, 5554.22216796875, 20, 16],
+      "box": [310.5, 5554.22216796875, 20, 16],
       "style": 20,
       "text": "3:1",
       "name": "3:1",
@@ -3967,7 +3977,7 @@
       "id": "78:778",
       "parent": "78:770",
       "visible": true,
-      "box": [41, 7780.34716796875, 184, 46],
+      "box": [41, 7780.34716796875, 207, 46],
       "style": 10,
       "text": null,
       "name": "Button"
@@ -3976,10 +3986,11 @@
       "id": "I78:778;60:7",
       "parent": "78:778",
       "visible": true,
-      "box": [65, 7794.34716796875, 136, 18],
+      "box": [65, 7794.34716796875, 159, 18],
       "style": 11,
       "text": "Partner with TNGO",
-      "name": "Label"
+      "name": "Label",
+      "displayText": "Open a brand channel"
     },
     {
       "id": "78:780",
@@ -4556,11 +4567,12 @@
       "id": "78:831",
       "parent": "78:830",
       "visible": true,
-      "box": [127.5, 8284.22265625, 135, 37],
+      "box": [27.5, 8284.22265625, 335, 37],
       "style": 28,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Your seat at the range."
     },
     {
       "id": "78:832",

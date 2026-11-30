@@ -1079,6 +1079,31 @@
         }
       ],
       "strokes": []
+    },
+    {
+      "type": "TEXT",
+      "strokeWeight": 1,
+      "strokeAlign": "OUTSIDE",
+      "opacity": 1,
+      "fontSize": 32,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": { "wght": 700 }
+      },
+      "fontWeight": 700,
+      "lineHeight": { "unit": "PERCENT", "value": 114.99999761581421 },
+      "letterSpacing": { "unit": "PIXELS", "value": -0.5 },
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "fills": [
+        {
+          "type": "SOLID",
+          "color": { "r": 0.95686274766922, "g": 0.9607843160629272, "b": 0.9372549057006836 },
+          "opacity": 1
+        }
+      ],
+      "strokes": []
     }
   ],
   "nodes": [
@@ -1357,7 +1382,7 @@
       "id": "77:487",
       "parent": "77:485",
       "visible": true,
-      "box": [64, 644, 820, 190],
+      "box": [64, 644, 820, 242],
       "style": 3,
       "text": null,
       "name": "Hero copy"
@@ -1366,27 +1391,29 @@
       "id": "77:488",
       "parent": "77:487",
       "visible": true,
-      "box": [64, 644, 820, 72],
-      "style": 16,
+      "box": [64, 644, 820, 100],
+      "style": 35,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Built for Freedom. Built for Independence. Built for Shooters."
     },
     {
       "id": "77:489",
       "parent": "77:487",
       "visible": true,
-      "box": [64, 740, 620, 24],
+      "box": [64, 768, 620, 48],
       "style": 17,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Films, stories and news from the brands, shooters and instructors who know the craft."
     },
     {
       "id": "77:490",
       "parent": "77:487",
       "visible": true,
-      "box": [64, 788, 232, 46],
+      "box": [64, 840, 266, 46],
       "style": 3,
       "text": null,
       "name": "Actions"
@@ -1395,7 +1422,7 @@
       "id": "77:491",
       "parent": "77:490",
       "visible": true,
-      "box": [64, 788, 124, 46],
+      "box": [64, 840, 124, 46],
       "style": 12,
       "text": null,
       "name": "Button"
@@ -1404,7 +1431,7 @@
       "id": "I77:491;60:7",
       "parent": "77:491",
       "visible": true,
-      "box": [88, 802, 76, 18],
+      "box": [88, 854, 76, 18],
       "style": 13,
       "text": "Join TNGO",
       "name": "Label"
@@ -1413,7 +1440,7 @@
       "id": "77:493",
       "parent": "77:490",
       "visible": true,
-      "box": [200, 788, 96, 46],
+      "box": [200, 840, 130, 46],
       "style": 18,
       "text": null,
       "name": "Button"
@@ -1422,10 +1449,11 @@
       "id": "I77:493;60:11",
       "parent": "77:493",
       "visible": true,
-      "box": [224, 802, 48, 18],
+      "box": [224, 854, 82, 18],
       "style": 11,
       "text": "Watch",
-      "name": "Label"
+      "name": "Label",
+      "displayText": "Watch now"
     },
     {
       "id": "80:5755",
@@ -1467,7 +1495,7 @@
       "id": "77:497",
       "parent": "77:496",
       "visible": true,
-      "box": [64, 1076.75, 600, 199],
+      "box": [64, 1016.75, 600, 319],
       "style": 3,
       "text": null,
       "name": "Text"
@@ -1476,7 +1504,7 @@
       "id": "77:498",
       "parent": "77:497",
       "visible": true,
-      "box": [64, 1076.75, 92, 16],
+      "box": [64, 1016.75, 92, 16],
       "style": 20,
       "text": "About TNGO",
       "name": "About TNGO",
@@ -1486,27 +1514,29 @@
       "id": "77:499",
       "parent": "77:497",
       "visible": true,
-      "box": [64, 1112.75, 600, 50],
-      "style": 21,
+      "box": [64, 1052.75, 600, 74],
+      "style": 26,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "The range, the workshop, the field. On screen."
     },
     {
       "id": "77:500",
       "parent": "77:497",
       "visible": true,
-      "box": [64, 1182.75, 560, 24],
+      "box": [64, 1146.75, 560, 120],
       "style": 22,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "TNGO is where firearms media lives. Brands show their work on their own channels. Creators film what happens at the range and in the field. Instructors teach courses you can take at your own pace. Everything is made for adults who shoot, and every member is verified: no bots, no faceless accounts."
     },
     {
       "id": "77:501",
       "parent": "77:497",
       "visible": true,
-      "box": [64, 1226.75, 144, 49],
+      "box": [64, 1286.75, 144, 49],
       "style": 23,
       "text": null,
       "name": "Button"
@@ -1515,7 +1545,7 @@
       "id": "I77:501;60:15",
       "parent": "77:501",
       "visible": true,
-      "box": [89.5, 1242.25, 93, 18],
+      "box": [89.5, 1302.25, 93, 18],
       "style": 13,
       "text": "About TNGO",
       "name": "Label"
@@ -1584,7 +1614,8 @@
       "style": 26,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Four ways in"
     },
     {
       "id": "77:508",
@@ -1958,7 +1989,8 @@
       "style": 26,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Watch it three ways"
     },
     {
       "id": "77:540",
@@ -1973,7 +2005,7 @@
       "id": "77:541",
       "parent": "77:540",
       "visible": true,
-      "box": [64, 2426.625, 421.3333435058594, 318],
+      "box": [64, 2402.625, 421.3333435058594, 342],
       "style": 3,
       "text": null,
       "name": "Films"
@@ -1982,7 +2014,7 @@
       "id": "77:542",
       "parent": "77:541",
       "visible": true,
-      "box": [64, 2426.625, 421.3333435058594, 237],
+      "box": [64, 2402.625, 421.3333435058594, 237],
       "style": 24,
       "text": null,
       "name": "Media slot"
@@ -1991,7 +2023,7 @@
       "id": "77:543",
       "parent": "77:542",
       "visible": true,
-      "box": [218.666015625, 2535.125, 112, 20],
+      "box": [218.666015625, 2511.125, 112, 20],
       "style": 25,
       "text": "16:9 · 1920×1080",
       "name": "16:9 · 1920×1080",
@@ -2001,7 +2033,7 @@
       "id": "80:5767",
       "parent": "77:542",
       "visible": true,
-      "box": [76, 2438.625, 80, 26],
+      "box": [76, 2414.625, 80, 26],
       "style": 12,
       "text": null,
       "name": "Slot type"
@@ -2010,7 +2042,7 @@
       "id": "I80:5767;80:94",
       "parent": "80:5767",
       "visible": true,
-      "box": [86, 2443.625, 60, 16],
+      "box": [86, 2419.625, 60, 16],
       "style": 19,
       "text": "▶ VIDEO",
       "name": "Label"
@@ -2019,7 +2051,7 @@
       "id": "77:544",
       "parent": "77:541",
       "visible": true,
-      "box": [244.166015625, 2677.625, 61, 29],
+      "box": [244.166015625, 2653.625, 61, 29],
       "style": 29,
       "text": "Films",
       "name": "Films",
@@ -2029,11 +2061,12 @@
       "id": "77:545",
       "parent": "77:541",
       "visible": true,
-      "box": [64, 2720.625, 421.3333435058594, 24],
+      "box": [64, 2696.625, 421.3333435058594, 48],
       "style": 30,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Full stories in 16:9. Sit back and watch the build, the hunt, the match."
     },
     {
       "id": "77:546",
@@ -2099,7 +2132,8 @@
       "style": 30,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Quick vertical cuts from the range. Tap through."
     },
     {
       "id": "77:551",
@@ -2226,7 +2260,7 @@
       "id": "77:560",
       "parent": "77:557",
       "visible": true,
-      "box": [480, 3116.625, 640, 333],
+      "box": [480, 3111.125, 640, 344],
       "style": 3,
       "text": null,
       "name": "Text"
@@ -2235,7 +2269,7 @@
       "id": "77:561",
       "parent": "77:560",
       "visible": true,
-      "box": [480, 3116.625, 51, 16],
+      "box": [480, 3111.125, 51, 16],
       "style": 34,
       "text": "Flares",
       "name": "Flares",
@@ -2245,27 +2279,29 @@
       "id": "77:562",
       "parent": "77:560",
       "visible": true,
-      "box": [480, 3156.625, 640, 50],
-      "style": 35,
+      "box": [480, 3151.125, 640, 37],
+      "style": 53,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Post your Flares from the range"
     },
     {
       "id": "77:563",
       "parent": "77:560",
       "visible": true,
-      "box": [480, 3230.625, 560, 24],
+      "box": [480, 3212.125, 560, 48],
       "style": 17,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Share your groups, your builds and your match days. Follow brands and creators, and keep what you like in your Bunker."
     },
     {
       "id": "77:564",
       "parent": "77:560",
       "visible": true,
-      "box": [480, 3278.625, 608, 83],
+      "box": [480, 3284.125, 608, 83],
       "style": 3,
       "text": null,
       "name": "Actions explained"
@@ -2274,7 +2310,7 @@
       "id": "77:565",
       "parent": "77:564",
       "visible": true,
-      "box": [480, 3278.625, 140, 83],
+      "box": [480, 3284.125, 140, 83],
       "style": 36,
       "text": null,
       "name": "Hit"
@@ -2283,7 +2319,7 @@
       "id": "77:566",
       "parent": "77:565",
       "visible": true,
-      "box": [500, 3294.625, 26, 23],
+      "box": [500, 3300.125, 26, 23],
       "style": 37,
       "text": "Hit",
       "name": "Hit",
@@ -2293,17 +2329,18 @@
       "id": "77:567",
       "parent": "77:565",
       "visible": true,
-      "box": [500, 3325.625, 100, 20],
+      "box": [500, 3331.125, 100, 20],
       "style": 38,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "if it lands."
     },
     {
       "id": "77:568",
       "parent": "77:564",
       "visible": true,
-      "box": [636, 3278.625, 140, 83],
+      "box": [636, 3284.125, 140, 83],
       "style": 36,
       "text": null,
       "name": "Miss"
@@ -2312,7 +2349,7 @@
       "id": "77:569",
       "parent": "77:568",
       "visible": true,
-      "box": [656, 3294.625, 40, 23],
+      "box": [656, 3300.125, 40, 23],
       "style": 37,
       "text": "Miss",
       "name": "Miss",
@@ -2322,17 +2359,18 @@
       "id": "77:570",
       "parent": "77:568",
       "visible": true,
-      "box": [656, 3325.625, 100, 20],
+      "box": [656, 3331.125, 100, 20],
       "style": 38,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "if it doesn't."
     },
     {
       "id": "77:571",
       "parent": "77:564",
       "visible": true,
-      "box": [792, 3278.625, 140, 83],
+      "box": [792, 3284.125, 140, 83],
       "style": 36,
       "text": null,
       "name": "Flip"
@@ -2341,7 +2379,7 @@
       "id": "77:572",
       "parent": "77:571",
       "visible": true,
-      "box": [812, 3294.625, 32, 23],
+      "box": [812, 3300.125, 32, 23],
       "style": 37,
       "text": "Flip",
       "name": "Flip",
@@ -2351,17 +2389,18 @@
       "id": "77:573",
       "parent": "77:571",
       "visible": true,
-      "box": [812, 3325.625, 100, 20],
+      "box": [812, 3331.125, 100, 20],
       "style": 38,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "it to a friend."
     },
     {
       "id": "77:574",
       "parent": "77:564",
       "visible": true,
-      "box": [948, 3278.625, 140, 83],
+      "box": [948, 3284.125, 140, 83],
       "style": 36,
       "text": null,
       "name": "Bunker"
@@ -2370,7 +2409,7 @@
       "id": "77:575",
       "parent": "77:574",
       "visible": true,
-      "box": [968, 3294.625, 62, 23],
+      "box": [968, 3300.125, 62, 23],
       "style": 37,
       "text": "Bunker",
       "name": "Bunker",
@@ -2380,17 +2419,18 @@
       "id": "77:576",
       "parent": "77:574",
       "visible": true,
-      "box": [968, 3325.625, 100, 20],
+      "box": [968, 3331.125, 100, 20],
       "style": 38,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "it for later."
     },
     {
       "id": "77:577",
       "parent": "77:560",
       "visible": true,
-      "box": [480, 3385.625, 400, 64],
+      "box": [480, 3391.125, 400, 64],
       "style": 3,
       "text": null,
       "name": "App"
@@ -2399,7 +2439,7 @@
       "id": "77:578",
       "parent": "77:577",
       "visible": true,
-      "box": [480, 3385.625, 64, 64],
+      "box": [480, 3391.125, 64, 64],
       "style": 24,
       "text": null,
       "name": "Media slot"
@@ -2408,7 +2448,7 @@
       "id": "97:17065",
       "parent": "77:578",
       "visible": true,
-      "box": [481.5, 3394.625, 61, 26],
+      "box": [481.5, 3400.125, 61, 26],
       "style": 39,
       "text": null,
       "name": "Slot type"
@@ -2417,7 +2457,7 @@
       "id": "I97:17065;80:98",
       "parent": "97:17065",
       "visible": true,
-      "box": [491.5, 3399.625, 41, 16],
+      "box": [491.5, 3405.125, 41, 16],
       "style": 19,
       "text": "LOGO",
       "name": "Label"
@@ -2426,7 +2466,7 @@
       "id": "77:579",
       "parent": "77:578",
       "visible": true,
-      "box": [503.5, 3424.625, 17, 16],
+      "box": [503.5, 3430.125, 17, 16],
       "style": 19,
       "text": "1:1",
       "name": "1:1",
@@ -2436,7 +2476,7 @@
       "id": "77:580",
       "parent": "77:577",
       "visible": true,
-      "box": [556, 3391.625, 156, 52],
+      "box": [556, 3397.125, 156, 52],
       "style": 24,
       "text": null,
       "name": "Media slot"
@@ -2445,7 +2485,7 @@
       "id": "77:581",
       "parent": "77:580",
       "visible": true,
-      "box": [591.5, 3409.625, 20, 16],
+      "box": [591.5, 3415.125, 20, 16],
       "style": 19,
       "text": "3:1",
       "name": "3:1",
@@ -2455,7 +2495,7 @@
       "id": "80:5775",
       "parent": "77:580",
       "visible": true,
-      "box": [615.5, 3404.625, 61, 26],
+      "box": [615.5, 3410.125, 61, 26],
       "style": 39,
       "text": null,
       "name": "Slot type"
@@ -2464,7 +2504,7 @@
       "id": "I80:5775;80:98",
       "parent": "80:5775",
       "visible": true,
-      "box": [625.5, 3409.625, 41, 16],
+      "box": [625.5, 3415.125, 41, 16],
       "style": 19,
       "text": "LOGO",
       "name": "Label"
@@ -2473,7 +2513,7 @@
       "id": "77:582",
       "parent": "77:577",
       "visible": true,
-      "box": [724, 3391.625, 156, 52],
+      "box": [724, 3397.125, 156, 52],
       "style": 24,
       "text": null,
       "name": "Media slot"
@@ -2482,7 +2522,7 @@
       "id": "77:583",
       "parent": "77:582",
       "visible": true,
-      "box": [759.5, 3409.625, 20, 16],
+      "box": [759.5, 3415.125, 20, 16],
       "style": 19,
       "text": "3:1",
       "name": "3:1",
@@ -2492,7 +2532,7 @@
       "id": "80:5777",
       "parent": "77:582",
       "visible": true,
-      "box": [783.5, 3404.625, 61, 26],
+      "box": [783.5, 3410.125, 61, 26],
       "style": 39,
       "text": null,
       "name": "Slot type"
@@ -2501,7 +2541,7 @@
       "id": "I80:5777;80:98",
       "parent": "80:5777",
       "visible": true,
-      "box": [793.5, 3409.625, 41, 16],
+      "box": [793.5, 3415.125, 41, 16],
       "style": 19,
       "text": "LOGO",
       "name": "Label"
@@ -2945,7 +2985,7 @@
       "id": "I77:623;60:51",
       "parent": "77:623",
       "visible": true,
-      "box": [64, 4464.8125, 366, 32],
+      "box": [64, 4464.8125, 401, 32],
       "style": 3,
       "text": null,
       "name": "Left"
@@ -2963,16 +3003,17 @@
       "id": "I77:623;60:53",
       "parent": "I77:623;60:51",
       "visible": true,
-      "box": [147, 4470.8125, 171, 20],
+      "box": [147, 4470.8125, 206, 20],
       "style": 43,
       "text": "Sponsored by ShotBonus",
-      "name": "Sponsor"
+      "name": "Sponsor",
+      "displayText": "Sponsored by ShotBonus.com"
     },
     {
       "id": "I77:623;60:54",
       "parent": "I77:623;60:51",
       "visible": true,
-      "box": [334, 4464.8125, 96, 32],
+      "box": [369, 4464.8125, 96, 32],
       "style": 44,
       "text": null,
       "name": "Sponsor logo"
@@ -2981,7 +3022,7 @@
       "id": "I77:623;92:14300",
       "parent": "I77:623;60:54",
       "visible": true,
-      "box": [337.5, 4467.8125, 61, 26],
+      "box": [372.5, 4467.8125, 61, 26],
       "style": 39,
       "text": null,
       "name": "Slot type"
@@ -2990,7 +3031,7 @@
       "id": "I77:623;92:14300;80:98",
       "parent": "I77:623;92:14300",
       "visible": true,
-      "box": [347.5, 4472.8125, 41, 16],
+      "box": [382.5, 4472.8125, 41, 16],
       "style": 19,
       "text": "LOGO",
       "name": "Label"
@@ -2999,7 +3040,7 @@
       "id": "I77:623;60:55",
       "parent": "I77:623;60:54",
       "visible": true,
-      "box": [406.5, 4472.8125, 20, 16],
+      "box": [441.5, 4472.8125, 20, 16],
       "style": 45,
       "text": "3:1",
       "name": "3:1"
@@ -4387,7 +4428,8 @@
       "style": 26,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Bring your work to TNGO"
     },
     {
       "id": "77:695",
@@ -4507,7 +4549,7 @@
       "id": "77:705",
       "parent": "77:696",
       "visible": true,
-      "box": [89, 7307.47900390625, 184, 46],
+      "box": [89, 7307.47900390625, 207, 46],
       "style": 12,
       "text": null,
       "name": "Button"
@@ -4516,10 +4558,11 @@
       "id": "I77:705;60:7",
       "parent": "77:705",
       "visible": true,
-      "box": [113, 7321.47900390625, 136, 18],
+      "box": [113, 7321.47900390625, 159, 18],
       "style": 13,
       "text": "Partner with TNGO",
-      "name": "Label"
+      "name": "Label",
+      "displayText": "Open a brand channel"
     },
     {
       "id": "77:707",
@@ -4789,7 +4832,7 @@
       "id": "I77:730;60:51",
       "parent": "77:730",
       "visible": true,
-      "box": [64, 7474.4794921875, 112, 29],
+      "box": [64, 7474.4794921875, 377, 29],
       "style": 3,
       "text": null,
       "name": "Left"
@@ -4798,10 +4841,11 @@
       "id": "I77:730;60:52",
       "parent": "I77:730;60:51",
       "visible": true,
-      "box": [64, 7474.4794921875, 112, 29],
+      "box": [64, 7474.4794921875, 377, 29],
       "style": 29,
       "text": "Academy",
-      "name": "Title"
+      "name": "Title",
+      "displayText": "Learn from the people who do it."
     },
     {
       "id": "I77:730;60:56",
@@ -5114,11 +5158,12 @@
       "id": "77:759",
       "parent": "77:758",
       "visible": true,
-      "box": [621, 7881.279296875, 198, 50],
+      "box": [474, 7881.279296875, 492, 50],
       "style": 35,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Your seat at the range."
     },
     {
       "id": "77:760",
