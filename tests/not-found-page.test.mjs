@@ -75,7 +75,19 @@ for (const enforced of [false, true]) {
       ownerBackup: () => null,
       handler: {
         fetch: (request) => {
-          seen.push(new URL(request.url).pathname);
+          const path = new URL(request.url).pathname;
+          seen.push(path);
+          // notFound() in a listed route: the framework's plain-text 404, or a route's own page.
+          if (path === "/news/unknown-article")
+            return new Response("Not Found", {
+              status: 404,
+              headers: { "content-type": "text/plain;charset=UTF-8" },
+            });
+          if (path === "/brands/unknown-brand")
+            return new Response("brand not found", {
+              status: 404,
+              headers: { "content-type": "text/html; charset=utf-8" },
+            });
           return new Response("page", {
             status: 200,
             headers: { "content-type": "text/html" },
@@ -92,6 +104,20 @@ for (const enforced of [false, true]) {
     assert.deepEqual(await send("/a/b/c/"), { status: 404, rendered: ["/page-not-found"] });
     assert.deepEqual(await send("/page-not-found"), { status: 404, rendered: ["/page-not-found"] });
     assert.deepEqual(await send("/advertise"), { status: 200, rendered: ["/advertise"] });
+    // notFound() inside a listed route: the plain-text answer is replaced by the drawn page;
+    // a route's own designed not-found page stays.
+    assert.deepEqual(await send("/news/unknown-article"), {
+      status: 404,
+      rendered: ["/news/unknown-article", "/page-not-found"],
+    });
+    assert.deepEqual(await send("/brands/unknown-brand"), {
+      status: 404,
+      rendered: ["/brands/unknown-brand"],
+    });
+    assert.deepEqual(await send("/news/unknown-article", { accept: "*/*" }), {
+      status: 404,
+      rendered: ["/news/unknown-article"],
+    });
     // Not documents: the application (or the gate when on) answers as before.
     const plain = enforced ? { status: 404, rendered: [] } : null;
     assert.deepEqual(

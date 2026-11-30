@@ -138,13 +138,6 @@ body .officialChannelPage.officialChannelPage h1.brandChannelTitle {
   border-radius: 4px;
   background: var(--panel);
 }
-.officialChannelPage .officialMediaVisual {
-  aspect-ratio: 16 / 9;
-  border-radius: 4px 4px 0 0;
-}
-.officialChannelPage .officialMediaVisual img {
-  object-fit: contain;
-}
 .officialChannelPage .officialMediaBody {
   padding: 18px;
 }
@@ -152,24 +145,8 @@ body .officialChannelPage.officialChannelPage h1.brandChannelTitle {
   background: var(--accent);
   color: var(--deep);
 }
-.officialChannelPage .officialPlaybackState,
-.officialChannelPage .officialVideoCategory {
+.officialChannelPage .officialPlaybackState {
   display: none;
-}
-.officialChannelPage .officialLibraryArchiveLink {
-  padding: 0;
-  border: 0;
-  background: none;
-  margin: 0 0 32px;
-}
-.officialChannelPage .officialLibraryArchiveLink a {
-  background: none;
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 12px 20px;
-  font-size: 14px;
-  white-space: normal;
 }
 body .officialChannelPage .officialEditorialSeparation {
   padding: 32px var(--page-gutter);

@@ -63,11 +63,13 @@ test("film layouts give progress and reactions only to authenticated viewers, in
       globals,
     );
     const runtime = require("react/jsx-runtime");
+    const spinner = await loadComponent("film-player-spinner.tsx", {});
     const player = await loadComponent(
       "film-player.tsx",
       {
         "../figma-layouts/visitor-navigation": { useOpenJoin: () => null },
         "./film-viewer": viewer,
+        "./film-player-spinner": spinner,
         react: hooks,
         "react/jsx-runtime": {
           ...runtime,

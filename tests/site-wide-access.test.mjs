@@ -33,7 +33,7 @@ for (const enforced of [false, true]) {
       PAYWALL_ENFORCED: enforced,
     });
     // One table whatever the flag says.
-    assert.equal(routeAccess("/__clerk/v1/client"), "machine");
+    assert.equal(routeAccess("/__clerk/v1/client"), undefined);
     assert.equal(routeAccess("/_vinext/image"), "visitor");
     let identity,
       reads = 0,

@@ -181,7 +181,7 @@ const worker = {
               );
             }
 
-            if (missing) {
+            const designedNotFound = async () => {
               const page = await handler.fetch(
                 new Request(new URL(NOT_FOUND_PAGE, url), renderRequest),
                 env,
@@ -193,8 +193,19 @@ const worker = {
                 statusText: "Not Found",
                 headers: page.headers,
               });
-            }
+            };
+            if (missing) return designedNotFound();
             const response = await handler.fetch(renderRequest, env, ctx);
+            // notFound() inside a listed route (an unknown policy, article or film) answers the
+            // framework's plain-text 404. A page gets the designed one; data requests keep the plain one.
+            if (
+              response.status === 404 &&
+              isDocumentRequest(renderRequest) &&
+              response.headers.get("content-type")?.startsWith("text/plain")
+            ) {
+              await response.body?.cancel();
+              return designedNotFound();
+            }
             return env.ASSETS
               ? inlineBrandStyles(renderRequest, response, env.ASSETS, build)
               : response;

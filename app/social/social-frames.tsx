@@ -456,15 +456,16 @@ const flareTile = (
     }),
   );
 const tiles = (items: Array<ListItem | undefined>) => items.filter(Boolean) as ListItem[];
+// An empty row keeps the frame's own tiles as its placeholders (owner rule: nothing is hidden
+// when empty; empty sections show their Figma placeholders).
 const rowOf = (put: Put, row: ReturnType<Kit["first"]>, items: ListItem[]) => {
-  if (row) put(row, { list: items, listLayout: { direction: "row" } });
+  if (row && items.length) put(row, { list: items, listLayout: { direction: "row" } });
 };
 const rowHeader = (
   k: Kit,
   put: Put,
   header: NonNullable<ReturnType<Kit["first"]>>,
   more?: string,
-  empty?: boolean,
 ) => {
   bindLabels(
     k,
@@ -472,10 +473,6 @@ const rowHeader = (
     more ? { More: { href: more } } : { More: { onClick: () => undefined, disabled: true } },
     put,
   );
-  if (empty) {
-    const title = k.texts(header)[0];
-    if (title) put(title, { text: `${title.text} · none yet` });
-  }
 };
 
 /* ---------- Feed and Bunker ---------- */
@@ -563,17 +560,7 @@ export function FeedFrame({ me, bunker = false }: { me: SocialProfile; bunker?: 
         if (!show) continue;
         items.push(
           k.copy(child, "header-" + label, (put) =>
-            rowHeader(
-              k,
-              put,
-              child,
-              label === "Stories" ? "/social/stories" : undefined,
-              label === "Stories"
-                ? !storyItems.length
-                : label === "Films"
-                  ? !filmItems.length
-                  : !flares.length,
-            ),
+            rowHeader(k, put, child, label === "Stories" ? "/social/stories" : undefined),
           ),
         );
       } else if (base === "Row / Story") {
@@ -801,22 +788,11 @@ export function DiscoverFrame({
           );
         if (!profiles.length)
           items.push(
-            k.copy(child, "people-empty", (put) => {
-              for (const item of k.tree.children(child)) put(item, { covered: true });
-            }),
+            // No one to suggest yet: the frame's own rows stay as placeholders.
+            k.copy(child, "people-empty"),
           );
       } else if (base === "Row header")
-        items.push(
-          k.copy(child, "header", (put) =>
-            rowHeader(
-              k,
-              put,
-              child,
-              "/social",
-              !(flares.data?.items as unknown[] | undefined)?.length,
-            ),
-          ),
-        );
+        items.push(k.copy(child, "header", (put) => rowHeader(k, put, child, "/social")));
       else if (base === "Row / Flare") {
         const template = k.tree.children(child)[0];
         items.push(
@@ -1852,7 +1828,8 @@ export function MessagesFrame({ me, peerId }: { me: SocialProfile; peerId?: stri
                 put(
                   r,
                   message.senderId === me.id
-                    ? { covered: true }
+                    ? // The frame's Report pill stays under your own messages, switched off.
+                      { onClick: () => undefined, disabled: true, label: "Report message" }
                     : { onClick: () => report("message", message.id), label: "Report message" },
                 );
             }),
