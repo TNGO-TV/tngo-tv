@@ -8,6 +8,8 @@ export const exactRoutes: ReadonlySet<string> = new Set([
   "/academy/skills-and-training",
   "/academy/sport-shooting",
   "/academy/teach",
+  "/academy/teach/onboarding",
+  "/academy/teach/onboarding/[step]",
   "/brand-studio",
   "/brands",
   "/watch",
