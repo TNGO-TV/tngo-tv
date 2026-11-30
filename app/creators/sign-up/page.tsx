@@ -4,6 +4,7 @@ import { SiteHeader } from "../../site-header";
 import { CreatorBottomNav } from "../creator-bottom-nav";
 import { CREATOR_ONBOARDING_PATH } from "../../../lib/domain/creator-signup";
 import { clerkConfiguration, type ClerkEnvironment } from "../../../lib/server/clerk-configuration";
+import "../../foundations-header.css";
 import "../creators.css";
 
 export const dynamic = "force-dynamic";
