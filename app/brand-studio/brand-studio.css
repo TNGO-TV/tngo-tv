@@ -57,66 +57,11 @@
   padding: 6px 8px;
   text-transform: uppercase;
 }
-.bsStatus {
-  border: 1px solid var(--border);
-  color: var(--muted);
-  display: inline-flex;
-  font-size: 7px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  padding: 4px 6px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.bsStatus.isGood {
-  border-color: #59692d;
-  color: #d8ff55;
-}
-.bsStatus.isCaution {
-  border-color: #665632;
-  color: #e8c27c;
-}
 .bsTwoColumn {
   display: grid;
   gap: 10px;
   grid-template-columns: 1.15fr 0.85fr;
   margin-top: 10px;
-}
-.bsRecordList {
-  display: flex;
-  flex-direction: column;
-}
-.bsRecord {
-  align-items: center;
-  border-bottom: 1px solid var(--border);
-  display: grid;
-  gap: 12px;
-  grid-template-columns: 34px minmax(0, 1fr) auto auto;
-  padding: 11px 0;
-}
-.bsRecord > div:nth-child(2) {
-  min-width: 0;
-}
-.bsRecord b,
-.bsRecord a,
-.bsRecord small {
-  display: block;
-}
-.bsRecord b {
-  font-size: 11px;
-}
-.bsRecord a,
-.bsRecord small {
-  color: var(--subdued);
-  font-size: 9px;
-  margin-top: 4px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.bsRecord a:hover {
-  color: var(--bs-lime);
 }
 .bsProviderMark {
   align-items: center;
@@ -146,40 +91,12 @@
 .bsProvider-x {
   background: #0a0a0a;
 }
-.bsInlineActions {
-  display: flex;
-  gap: 6px;
-}
-.bsInlineActions button {
-  background: var(--bs-lime);
-  border: 1px solid var(--bs-lime);
-  color: var(--deep);
-  font-size: 8px;
-  font-weight: 900;
-  min-height: 34px;
-  padding: 7px 9px;
-}
-.bsInlineActions button.isQuiet {
-  background: transparent;
-  border-color: var(--border);
-  color: var(--text);
-}
-.bsFootnote {
-  border-top: 1px solid var(--border);
-  color: var(--subdued);
-  font-size: 9px;
-  line-height: 1.55;
-  margin: 16px 0 0;
-  padding-top: 14px;
-}
-.bsForm fieldset,
 .bsConnectionCard fieldset,
 .bsPlanComposer > fieldset {
   border: 0;
   margin: 0;
   padding: 0;
 }
-.bsForm label,
 .bsConnectionCard label,
 .bsPlanComposer label {
   color: var(--muted);
@@ -190,8 +107,6 @@
   margin: 13px 0;
   text-transform: uppercase;
 }
-.bsForm input,
-.bsForm select,
 .bsConnectionCard input,
 .bsConnectionCard select,
 .bsPlanComposer input,
@@ -211,7 +126,6 @@
 .bsPlanComposer textarea {
   resize: vertical;
 }
-.bsForm button,
 .bsConnectionCard button,
 .bsPlanComposer > fieldset > button,
 .bsPlan footer button {
@@ -223,7 +137,6 @@
   min-height: 43px;
   padding: 11px 15px;
 }
-.bsForm button,
 .bsPlanComposer > fieldset > button {
   margin-top: 7px;
   width: 100%;
@@ -275,11 +188,6 @@
 }
 .bsManualConnection button {
   width: 100%;
-}
-.bsFormSplit {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: 1fr 1fr;
 }
 .bsDestinationStrip {
   border-top: 1px solid var(--bs-line);
@@ -513,9 +421,6 @@
   color: var(--text);
   font-size: 11px;
 }
-.bsEmpty.isCompact {
-  min-height: 90px;
-}
 .bsLive {
   margin-top: 10px;
 }
@@ -590,15 +495,6 @@
   .bsPanel {
     padding: 17px;
   }
-  .bsRecord {
-    grid-template-columns: 32px minmax(0, 1fr) auto;
-  }
-  .bsRecord .bsInlineActions {
-    grid-column: 2/-1;
-  }
-  .bsFormSplit {
-    grid-template-columns: 1fr;
-  }
   .bsPlanMeta,
   .bsPlanStages {
     grid-template-columns: 1fr;
@@ -671,9 +567,6 @@
   font-size: inherit;
   letter-spacing: normal;
   padding: 0;
-}
-.bsInlineActions button {
-  min-height: 40px;
 }
 .bsDestinationStrip > div {
   flex-wrap: wrap;
@@ -790,17 +683,12 @@
 .bsPanelHead h2 {
   font-size: 22px;
 }
-.bsPanelHead > span,
-.bsStatus {
+.bsPanelHead > span {
   font-size: 10px;
 }
-.bsFootnote,
-.bsEmpty,
-.bsRecord a,
-.bsRecord small {
+.bsEmpty {
   font-size: 12px;
 }
-.bsRecord b,
 .bsConnectionTitle p,
 .bsConnectionCard > small,
 .bsDestinationChoices small,
@@ -811,13 +699,10 @@
 .bsLiveNote p {
   font-size: 11px;
 }
-.bsForm label,
 .bsConnectionCard label,
 .bsPlanComposer label {
   font-size: 10px;
 }
-.bsForm input,
-.bsForm select,
 .bsConnectionCard input,
 .bsConnectionCard select,
 .bsPlanComposer input,
@@ -825,208 +710,6 @@
 .bsPlanComposer textarea {
   font-size: 14px;
   min-height: 46px;
-}
-.bsArtwork {
-  margin-top: 0;
-}
-.bsArtworkIntro {
-  align-items: center;
-  display: flex;
-  gap: 24px;
-  justify-content: space-between;
-  margin: -2px 0 18px;
-}
-.bsArtworkIntro p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 0;
-  max-width: 760px;
-}
-.bsArtworkIntro > a,
-.bsTemplateLink {
-  color: var(--bs-lime);
-  font-size: 11px;
-  font-weight: 850;
-  text-decoration: none;
-}
-.bsArtworkIntro > a {
-  border: 1px solid var(--border);
-  min-height: 44px;
-  padding: 13px 15px;
-  white-space: nowrap;
-}
-.bsArtworkGrid {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.bsArtworkCard {
-  background: var(--deep);
-  border: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr);
-  min-width: 0;
-}
-.bsArtworkPreview {
-  align-items: center;
-  aspect-ratio: 16/9;
-  background: var(--panel);
-  display: flex;
-  justify-content: center;
-  min-height: 100%;
-  overflow: hidden;
-  position: relative;
-}
-.bsArtworkPreview.isLogo {
-  background: var(--deep);
-}
-.bsArtworkPreview.isLogo.isLight {
-  background: var(--text);
-  color: var(--deep);
-}
-.bsArtworkPreview img {
-  height: 100%;
-  object-fit: contain;
-  width: 100%;
-}
-.bsArtworkPreview > span {
-  font-size: 13px;
-  font-weight: 850;
-}
-.bsArtworkPreview > i {
-  background: color-mix(in srgb, var(--deep) 88%, transparent);
-  bottom: 8px;
-  color: var(--text);
-  font-size: 9px;
-  font-style: normal;
-  left: 8px;
-  letter-spacing: 0.08em;
-  padding: 5px 7px;
-  position: absolute;
-  text-transform: uppercase;
-}
-.bsArtworkCopy {
-  padding: 16px;
-}
-.bsArtworkCopy > div:first-child {
-  align-items: flex-start;
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-}
-.bsArtworkCopy h3 {
-  font-size: 15px;
-  margin: 0;
-}
-.bsArtworkCopy > p {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-  margin: 8px 0 12px;
-}
-.bsArtworkCopy dl {
-  border-block: 1px solid var(--border);
-  display: grid;
-  gap: 7px;
-  margin: 0 0 12px;
-  padding: 10px 0;
-}
-.bsArtworkCopy dl > div {
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-}
-.bsArtworkCopy dt {
-  color: var(--subdued);
-  font-size: 10px;
-}
-.bsArtworkCopy dd {
-  font-size: 10px;
-  margin: 0;
-  text-align: right;
-}
-.bsArtworkCopy > small {
-  color: var(--subdued);
-  display: block;
-  font-size: 10px;
-  margin: -2px 0 10px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.bsArtworkCopy > label {
-  color: var(--muted);
-  display: block;
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: 0.06em;
-  margin: 10px 0;
-  text-transform: uppercase;
-}
-.bsArtworkCopy > label > input[type="text"],
-.bsArtworkCopy > label > input:not([type]) {
-  background: var(--deep);
-  border: 1px solid var(--border);
-  color: var(--text);
-  display: block;
-  font-size: 13px;
-  margin-top: 6px;
-  min-height: 44px;
-  padding: 10px;
-  width: 100%;
-}
-.bsArtworkUpload {
-  cursor: pointer;
-}
-.bsArtworkUpload input {
-  height: 1px;
-  opacity: 0;
-  position: absolute;
-  width: 1px;
-}
-.bsArtworkUpload span {
-  align-items: center;
-  background: var(--bs-red);
-  color: var(--deep);
-  display: flex;
-  font-size: 10px;
-  justify-content: center;
-  min-height: 44px;
-  padding: 10px;
-  text-align: center;
-}
-.bsArtworkUpload:has(input:focus-visible) span {
-  outline: 3px solid var(--bs-lime);
-  outline-offset: 3px;
-}
-.bsTemplateLink {
-  display: inline-block;
-  margin-top: 3px;
-}
-.bsArtworkReview {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: 1fr auto;
-  margin: 10px 0;
-}
-.bsArtworkReview button {
-  background: var(--bs-lime);
-  border: 1px solid var(--bs-lime);
-  color: var(--deep);
-  font-size: 10px;
-  font-weight: 900;
-  min-height: 42px;
-  padding: 9px 11px;
-}
-.bsArtworkReview button.isQuiet {
-  background: transparent;
-  border-color: var(--border);
-  color: var(--text);
-}
-.bsArtworkReview button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
 }
 .bsTeamLead {
   align-items: center;
@@ -1138,28 +821,10 @@
   text-decoration: none;
   text-transform: uppercase;
 }
-
-@media (max-width: 1280px) {
-  .bsArtworkGrid {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 940px) {
-  .bsArtworkCard {
-    grid-template-columns: minmax(190px, 0.75fr) minmax(0, 1.25fr);
-  }
-}
 @media (max-width: 700px) {
-  .bsArtworkIntro,
   .bsTeamLead {
     align-items: flex-start;
     flex-direction: column;
-  }
-  .bsArtworkCard {
-    grid-template-columns: 1fr;
-  }
-  .bsArtworkPreview {
-    min-height: auto;
   }
   .bsTeamGrid {
     grid-template-columns: 1fr;
@@ -1167,8 +832,4 @@
   .bsTeamLead > strong {
     white-space: normal;
   }
-}
-.bsStatus.isError {
-  border-color: #8e3b31;
-  color: #ff9d8d;
 }

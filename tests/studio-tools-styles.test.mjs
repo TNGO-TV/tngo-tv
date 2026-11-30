@@ -63,6 +63,21 @@ const tools = {
       "bsPortalLead",
     ],
   },
+  appearance: {
+    sheet: "app/brand-studio/appearance-tools.css",
+    components: ["channel-appearance"],
+    classes: [
+      "bsArtwork",
+      "bsArtworkIntro",
+      "bsArtworkGrid",
+      "bsArtworkCard",
+      "bsArtworkPreview",
+      "bsArtworkCopy",
+      "bsArtworkReview",
+      "bsArtworkUpload",
+    ],
+    gone: ["bsRecord", "bsRecordList", "bsInlineActions", "bsFootnote", "bsStatus"],
+  },
 };
 
 async function selectors(file) {

@@ -155,6 +155,13 @@
   opacity: 0.5;
 }
 
+/* Two fields side by side on wide frames, stacked on phones. */
+.studioSplit {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+}
+
 /* Rows: the frame's Submission review rows. */
 .studioRows {
   display: grid;
@@ -238,6 +245,11 @@
   font:
     700 18px/1.25 "Plus Jakarta Sans",
     sans-serif;
+}
+.studioTag:not([data-state="good"]) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #303630;
+  color: #f4f5ef;
 }
 .studioTag {
   background: #c5da20;

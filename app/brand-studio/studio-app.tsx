@@ -337,7 +337,7 @@ function StatusPill({ status }: { status: string }) {
   const good = ["ready", "playback_ready", "connected", "active", "enabled", "available", "public", "approved", "confirmed", "screened", "verified"].includes(normalized);
   const caution = ["pending_review", "submitted", "warning", "draft", "screening"].includes(normalized);
   const failed = ["provider_error", "processing_failed", "stream_error", "failed"].includes(normalized);
-  return <span className={`bsStatus ${good ? "isGood" : caution ? "isCaution" : failed ? "isError" : ""}`}>{humanize(status)}</span>;
+  return <span className="studioTag" data-state={good ? "good" : caution ? "caution" : failed ? "failed" : undefined}>{humanize(status)}</span>;
 }
 
 /** The one Channel Studio app for every brand and channel, drawn in the route's Studio frame. */
@@ -894,40 +894,37 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
         </section>
     </>,
     submissions: selectedSlug ? <><StudioCaptions key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} creator={selectedChannelType === "creator"}/><CreatorSubmissions key={selectedSlug} creatorChannel={selectedChannelType === "creator"} channelSlug={selectedSlug} media={data.media} canEdit={canEdit} isOwner={Boolean(session.isOwner)} openContent={() => selectArea("content")} /></> : null,
-    appearance: <div className="bsArea" id="appearance">
+    appearance: <>
         {(selectedChannelType === "manufacturer" || selectedChannelType === "creator" || selectedChannelType === "business") && <BrandPublicProfile key={selectedSlug} channelSlug={selectedSlug} profileKind={selectedChannelType === "business" ? "business" : selectedChannelType === "creator" ? "creator" : "brand"} identityVerified={selectedIsVerified} canEdit={canEdit} isOwner={Boolean(session.isOwner)} officialChannelDisclosure={data.channel.officialChannelDisclosure || ""} />}
         <ChannelAppearance channelSlug={selectedSlug} canEdit={canEdit} key={selectedSlug} isOwner={Boolean(session.isOwner)} onAccessLost={clearProtectedWorkspace} />
 
-        <section className="bsTwoColumn" id="profiles">
-          <article className="bsPanel">
-            <div className="bsPanelHead"><div><p>PUBLIC IDENTITY</p><h2>Social profile links</h2></div><span>Review controlled</span></div>
-            <div className="bsRecordList">
-              {data.socialLinks.length === 0 ? <div className="bsEmpty isCompact">No social profile links have been submitted.</div> : data.socialLinks.map((link) => {
-                const url = safeProfileUrl(link.profileUrl || link.url);
-                const state = link.visibility || link.status || "draft";
-                return <div className="bsRecord" key={link.id}>
-                  <ProviderMark provider={link.provider} />
-                  <div><b>{link.label}</b>{url ? <a href={url} target="_blank" rel="noreferrer">{link.handle || url.replace(/^https:\/\//, "")}</a> : <small>{link.handle || "Profile URL held for review"}</small>}</div>
-                  <StatusPill status={state} />
-                  {session.isOwner && new Set(["pending_review", "public", "hidden"]).has(state) && <div className="bsInlineActions">{state !== "public" && <button type="button" onClick={() => reviewSocialLink(link, "public")} disabled={Boolean(busy)}>Approve</button>}{state !== "hidden" && <button className="isQuiet" type="button" onClick={() => reviewSocialLink(link, "hidden")} disabled={Boolean(busy)}>Hide</button>}</div>}
-                </div>;
-              })}
-            </div>
-            <p className="bsFootnote">Only a TNGO owner-approved link can appear on the public channel. Account credentials are never displayed here.</p>
-          </article>
-
-          <form className="bsPanel bsForm" onSubmit={addSocialLink}>
-            <div className="bsPanelHead"><div><p>ADD A PROFILE</p><h2>Submit a public link</h2></div></div>
-            <fieldset disabled={!canEdit || Boolean(busy)}>
-              <label>Platform<select value={socialProvider} onChange={(event) => setSocialProvider(event.target.value)}>{profileProviders.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-              <label>Public label<input value={socialLabel} onChange={(event) => setSocialLabel(event.target.value)} placeholder="Official YouTube channel" maxLength={80} required /></label>
-              <label>HTTPS profile URL<input type="url" inputMode="url" value={socialUrl} onChange={(event) => setSocialUrl(event.target.value)} placeholder="https://…" pattern="https://.*" maxLength={500} required /></label>
-              <button type="submit" disabled={!canEdit || Boolean(busy) || !socialLabel.trim() || !socialUrl.trim()}>{busy === "social" ? "Submitting…" : "Submit for review"}</button>
-            </fieldset>
-            {!canEdit && <p className="bsFootnote">Viewer access can inspect links but cannot submit changes.</p>}
-          </form>
+        <section id="profiles" aria-label="Social profile links">
+          <h2>Social profile links</h2>
+          <div className="studioRows">
+            {data.socialLinks.length === 0 ? <p>No social profile links have been submitted.</p> : data.socialLinks.map((link) => {
+              const url = safeProfileUrl(link.profileUrl || link.url);
+              const state = link.visibility || link.status || "draft";
+              return <div className="studioRow" key={link.id}>
+                <span><b>{humanize(link.provider)} · {link.label}</b> {url ? <a href={url} target="_blank" rel="noreferrer">{link.handle || url.replace(/^https:\/\//, "")}</a> : <small>{link.handle || "Profile URL held for review"}</small>}</span>
+                <StatusPill status={state} />
+                {session.isOwner && new Set(["pending_review", "public", "hidden"]).has(state) && <div className="studioActions">{state !== "public" && <button type="button" onClick={() => reviewSocialLink(link, "public")} disabled={Boolean(busy)}>Approve</button>}{state !== "hidden" && <button className="isQuiet" type="button" onClick={() => reviewSocialLink(link, "hidden")} disabled={Boolean(busy)}>Hide</button>}</div>}
+              </div>;
+            })}
+          </div>
+          <p>Only a TNGO owner-approved link can appear on the public channel. Account credentials are never displayed here.</p>
         </section>
-    </div>,
+
+        <form onSubmit={addSocialLink} aria-label="Submit a public link">
+          <h2>Submit a public link</h2>
+          <fieldset disabled={!canEdit || Boolean(busy)}>
+            <label>Platform<select value={socialProvider} onChange={(event) => setSocialProvider(event.target.value)}>{profileProviders.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+            <label>Public label<input value={socialLabel} onChange={(event) => setSocialLabel(event.target.value)} placeholder="Official YouTube channel" maxLength={80} required /></label>
+            <label>HTTPS profile URL<input type="url" inputMode="url" value={socialUrl} onChange={(event) => setSocialUrl(event.target.value)} placeholder="https://…" pattern="https://.*" maxLength={500} required /></label>
+            <button type="submit" disabled={!canEdit || Boolean(busy) || !socialLabel.trim() || !socialUrl.trim()}>{busy === "social" ? "Submitting…" : "Submit for review"}</button>
+          </fieldset>
+          {!canEdit && <p>Viewer access can inspect links but cannot submit changes.</p>}
+        </form>
+    </>,
     distribution: <div className="bsArea" id="distribution">
         <p className="studioNotice">Nothing is posted, syndicated or made live automatically.</p>
         <section className="bsPanel" id="connections">
@@ -943,7 +940,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
             <form className="bsConnectionCard bsManualConnection" onSubmit={addManualConnection}>
               <div className="bsConnectionTitle"><ProviderMark provider="custom" /><div><h3>Secure live destination</h3><p>Add a provider-issued RTMPS or SRT ingest destination.</p></div></div>
               <fieldset disabled={!canAdminister || !credentialVaultConfigured || Boolean(busy)}>
-                <div className="bsFormSplit"><label>Provider<select value={manualProvider} onChange={(event) => setManualProvider(event.target.value)}>{liveProviders.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label>Protocol<select value={manualProtocol} onChange={(event) => setManualProtocol(event.target.value)}><option value="rtmps">RTMPS</option><option value="srt">SRT</option></select></label></div>
+                <div className="studioSplit"><label>Provider<select value={manualProvider} onChange={(event) => setManualProvider(event.target.value)}>{liveProviders.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label>Protocol<select value={manualProtocol} onChange={(event) => setManualProtocol(event.target.value)}><option value="rtmps">RTMPS</option><option value="srt">SRT</option></select></label></div>
                 <label>Destination name<input value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder="Official Facebook Live" maxLength={100} required /></label>
                 <label>Secure server URL<input type="url" inputMode="url" value={manualServerUrl} onChange={(event) => setManualServerUrl(event.target.value)} placeholder={manualProtocol === "rtmps" ? "rtmps://…" : "srt://…"} pattern={manualProtocol === "rtmps" ? "rtmps://.*" : "srt://.*"} autoComplete="off" maxLength={1000} required /></label>
                 <label>Stream key or passphrase<input type="password" value={manualStreamKey} onChange={(event) => setManualStreamKey(event.target.value)} autoComplete="new-password" maxLength={1000} required /></label>
@@ -966,7 +963,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
             <div className="bsPanelHead"><div><p>EXACT DISTRIBUTION PLAN</p><h2>Choose the programme and every destination.</h2></div><span>Draft only</span></div>
             <fieldset disabled={!canEdit || Boolean(busy)}>
               <label>Media<select value={planMediaId} onChange={(event) => selectPlanMedia(event.target.value)} required><option value="">Select ready media…</option>{data.media.map((media) => <option value={media.id} disabled={!isReadyMedia(media)} key={media.id}>{media.title}{isReadyMedia(media) ? "" : " — preparing"}</option>)}</select></label>
-              <div className="bsFormSplit"><label>Distribution mode<select value={planMode} onChange={(event) => { setPlanMode(event.target.value as "vod" | "live"); setPlanDestinationIds([]); }}><option value="vod">On-demand upload</option><option value="live">Live simulcast</option></select></label><label>Requested visibility<select value={planPrivacy} onChange={(event) => setPlanPrivacy(event.target.value)}><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></label></div>
+              <div className="studioSplit"><label>Distribution mode<select value={planMode} onChange={(event) => { setPlanMode(event.target.value as "vod" | "live"); setPlanDestinationIds([]); }}><option value="vod">On-demand upload</option><option value="live">Live simulcast</option></select></label><label>Requested visibility<select value={planPrivacy} onChange={(event) => setPlanPrivacy(event.target.value)}><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></label></div>
               <label>{planMode === "live" ? "Required live start time" : "Requested publication time (optional)"}<input type="datetime-local" value={planSchedule} onChange={(event) => setPlanSchedule(event.target.value)} required={planMode === "live"} /></label>
               <label>Programme title<input value={planTitle} onChange={(event) => setPlanTitle(event.target.value)} maxLength={100} required /></label>
               <label>Description<textarea value={planDescription} onChange={(event) => setPlanDescription(event.target.value)} rows={5} maxLength={5000} required /></label>

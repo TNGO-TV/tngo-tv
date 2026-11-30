@@ -574,7 +574,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
             </div>
           )}
 
-          <div className="bsFormSplit">
+          <div className="studioSplit">
             <label>
               Category
               <select value={category} onChange={(event) => setCategory(event.target.value)}>

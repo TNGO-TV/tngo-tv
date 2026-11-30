@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import "./studio-tools.css";
 type Identity = { id: string; slug: string; version: number; verificationStatus: string };
 export function ChannelIdentityReviewPanel({
   channelSlug,
@@ -70,7 +71,7 @@ export function ChannelIdentityReviewPanel({
     }
   }
   return (
-    <fieldset disabled={busy} className="bsPanel" aria-label="Owner identity review">
+    <fieldset disabled={busy} aria-label="Owner identity review">
       <legend>Owner identity review</legend>
       <p>
         Current identity: {identity.verificationStatus}. Verifying identity does not publish this

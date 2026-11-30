@@ -1,0 +1,110 @@
+/* Appearance tab: channel artwork kit (channel-appearance.tsx) in the Studio frame's styles;
+   fields, buttons, tags and sections come from studio-tools.css. */
+.bsArtwork {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bsArtworkIntro {
+  display: grid;
+  gap: 12px;
+}
+.bsArtworkGrid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 384px), 384px));
+}
+.bsArtworkCard {
+  align-content: start;
+  display: grid;
+  gap: 12px;
+}
+.bsArtworkPreview {
+  align-items: center;
+  aspect-ratio: 16 / 9;
+  background: #2a2e2b;
+  border-radius: 10px;
+  color: #707a72;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.bsArtworkPreview.isLogo.isLight {
+  background: #f4f5ef;
+  color: #0b0d0c;
+}
+.bsArtworkPreview img {
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+.bsArtworkPreview > i {
+  background: #c5da20;
+  border-radius: 999px;
+  color: #0b0d0c;
+  font:
+    700 12px/1.3 "Plus Jakarta Sans",
+    sans-serif;
+  left: 10px;
+  padding: 5px 10px;
+  position: absolute;
+  text-transform: uppercase;
+  top: 10px;
+}
+.bsArtworkCopy {
+  display: grid;
+  gap: 12px;
+}
+.bsArtworkCopy > div:first-child {
+  align-items: start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.bsArtworkCopy dl {
+  border-block: 1px solid #303630;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0;
+}
+.bsArtworkCopy dl > div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.bsArtworkCopy dd {
+  margin: 0;
+}
+.bsArtworkReview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.bsArtworkUpload {
+  cursor: pointer;
+  position: relative;
+}
+.bsArtworkUpload input {
+  height: 1px;
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+}
+.bsArtworkUpload span {
+  align-items: center;
+  border: 1.5px solid #303630;
+  border-radius: 999px;
+  display: inline-flex;
+  font:
+    700 15px/1.2 "Plus Jakarta Sans",
+    sans-serif;
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 24px;
+}
+.bsArtworkUpload:has(input:focus-visible) span {
+  outline: 2px solid #c5da20;
+  outline-offset: 2px;
+}
