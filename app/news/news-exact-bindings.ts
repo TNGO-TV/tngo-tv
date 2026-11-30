@@ -39,19 +39,14 @@ function bindStory(
   if (story.date) set(date, { text: story.date });
 }
 
-/** News frames (page 05 News): Feature, the four latest stories, the four series rows and the
+/** News frames (page 05 News): Feature, the four latest stories, the approved series rows and the
  * Sporting calendar bind to published stories and events; unfilled slots keep their placeholders. */
 export function newsBindings(
   layouts: RouteLayouts,
   feed: HomeNewsFeed,
   events: readonly CalendarEvent[],
 ) {
-  return bindDevices(layouts, (tree, bind) => {
-    const values: Record<string, NodeBinding> = {};
-    const set: Set = (node, binding) => {
-      if (node) values[node.id] = { ...values[node.id], ...binding };
-      bind(node, binding);
-    };
+  return bindDevices(layouts, (tree, set) => {
     const menu = tree.section("Section menu");
     if (menu)
       for (const tab of tree.find(menu, "Tab")) {
@@ -82,41 +77,6 @@ export function newsBindings(
           .find(row, "Tile")
           .forEach((tile, index) => bindStory(tree, set, tile, feed.categories[category]?.[index]));
     }
-    // Repeat the approved editorial row for the fourth series. Keep the lead, Sport
-    // sponsorship and the frame's mobile swipe behavior on their own templates.
-    const children = tree.children(news);
-    const template = tree.section("Brand Spotlight row") ?? tree.section("Brand Spotlight");
-    const templateIndex = template ? children.indexOf(template) : -1;
-    const header = children[templateIndex - 1];
-    if (template && header && templateIndex > 0) {
-      const list: NonNullable<NodeBinding["list"]> = children
-        .slice(0, templateIndex - 1)
-        .map((node) => ({ key: node.id, template: node.id, bindings: values }));
-      for (const [category, title] of [
-        ["monday-muse", "Monday MUSE"],
-        ["industry-watch", "Industry Watch"],
-        ["brand-spotlight", "Brand Spotlight"],
-      ] as const) {
-        const seriesBindings: Record<string, NodeBinding> = {};
-        const put: Set = (node, binding) => {
-          if (node) seriesBindings[node.id] = binding;
-        };
-        put(header, { anchor: category });
-        put(tree.textNamed(header, "Title"), { text: title });
-        put(tree.find(header, "More")[0], {
-          href: feed.categories[category]?.[0]?.href ?? "/news/latest",
-        });
-        tree
-          .find(template, "Tile")
-          .forEach((tile, i) => bindStory(tree, put, tile, feed.categories[category]?.[i]));
-        list.push(
-          { key: category + "-header", template: header.id, bindings: seriesBindings },
-          { key: category, template: template.id, bindings: seriesBindings },
-        );
-      }
-      // Keep the Sporting calendar outside the growing list.
-      bind(news, { listLayout: { direction: "column", grow: true }, list });
-    }
     bindCalendar(tree, set, events, "Months");
   });
 }
@@ -145,6 +105,11 @@ export function bindCalendar(
   const eventMonths = [...new Set(events.map((event) => event.date.slice(0, 7)))];
   if (months)
     tree.children(months).forEach((tab, index) => {
+      const label = tree.textNamed(tab, "Label");
+      if (label?.text === "All") {
+        set(tab, { href: "/calendar" });
+        return;
+      }
       const date = new Date();
       date.setUTCDate(1);
       date.setUTCMonth(date.getUTCMonth() + index);
@@ -152,7 +117,7 @@ export function bindCalendar(
         ? date.toISOString().slice(0, 7)
         : (eventMonths[index] ?? date.toISOString().slice(0, 7));
       set(tab, { href: `/calendar?month=${month}` });
-      set(tree.textNamed(tab, "Label"), { text: monthLabel(month) });
+      if (selected || eventMonths[index]) set(label, { text: monthLabel(month) });
     });
   const feature = events.find(
     (event) =>
