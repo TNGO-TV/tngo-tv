@@ -49,15 +49,19 @@ export function bindChrome(k: Kit, me: SocialProfile | null | undefined, active:
     "TNGO TV": "/",
     "New Flare": "/social/create",
   };
+  // TNGO SOCIAL frames name them "Header" and "Phone bottom bar"; main-file frames "Header / …"
+  // and "Bottom bar / Phone".
+  const isHeader = (name: string) => name === "Header" || name.startsWith("Header / ");
+  const isBar = (name: string) => name === "Phone bottom bar" || name.startsWith("Bottom bar / ");
   for (const bar of k.tree
     .children(k.tree.root)
-    .filter((node) => ["Header", "Phone bottom bar"].includes(k.tree.base(node)))) {
+    .filter((node) => isHeader(k.tree.base(node)) || isBar(k.tree.base(node)))) {
     for (const node of k.controls(bar)) {
       const label = k.textOf(node);
       if (routes[label])
         k.set(node, { href: routes[label], label, pressed: label === active || undefined });
     }
-    if (k.tree.base(bar) === "Phone bottom bar") k.set(bar, { pin: "bottom" });
+    if (isBar(k.tree.base(bar))) k.set(bar, { pin: "bottom" });
   }
 }
 
@@ -133,7 +137,7 @@ export function bindTile(
     label?: string;
   },
 ) {
-  const inner = k.tree.base(scope).startsWith("Tile /")
+  const inner = /^Tile( \/|$)/.test(k.tree.base(scope))
     ? scope
     : (k.named(scope, "Tile / Flare")[0] ??
       k.named(scope, "Tile / Story")[0] ??
@@ -205,7 +209,23 @@ export function bindFlareCard(
     });
   const caption = k.first(scope, "Caption");
   if (caption) put(k.texts(caption)[0] ?? caption, { text: flare.caption });
-  const bar = k.named(scope, "Actions").find((node) => k.control(node, "Hit").length);
+  bindFlareActions(
+    k,
+    k.named(scope, "Actions").find((node) => k.control(node, "Hit").length),
+    put,
+    flare,
+    actions,
+  );
+}
+
+/** A Flare's Hit · Miss · Reply · Flip · Bunker controls (counts beside their labels). */
+export function bindFlareActions(
+  k: Kit,
+  bar: LayoutNode | undefined,
+  put: Put,
+  flare: SocialFlare,
+  actions: FlareActions,
+) {
   const live = flare.status === "published";
   bindLabels(
     k,

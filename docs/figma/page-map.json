@@ -4268,23 +4268,23 @@
       "screen": "feed",
       "frames": [
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "2:11",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "470:9081",
           "width": 390
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "2:12",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "470:9106",
           "width": 1440
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "18:305",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "470:9134",
           "width": 1920
         }
       ],
-      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
-      "figmaPage": "TNGO SOCIAL",
+      "approval": "Owner, 30 Nov 2026: the main TNGO TV file governs the feed (FOR OWNER APPROVAL copy with the Social header and Flare actions, head-thread ruling on #174)",
+      "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
       "visualAcceptance": "OPEN",
       "variants": [
@@ -4292,18 +4292,18 @@
           "state": "Feed",
           "frames": [
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "2:11",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "470:9081",
               "width": 390
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "2:12",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "470:9106",
               "width": 1440
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "18:305",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "470:9134",
               "width": 1920
             }
           ],
@@ -4325,69 +4325,6 @@
             {
               "file": "GmK6DCo7cOCda91drHKmGT",
               "node": "59:626",
-              "width": 1920
-            }
-          ],
-          "visualAcceptance": "OPEN"
-        },
-        {
-          "state": "Feed / Empty",
-          "frames": [
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:763",
-              "width": 390
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1082",
-              "width": 1440
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1407",
-              "width": 1920
-            }
-          ],
-          "visualAcceptance": "OPEN"
-        },
-        {
-          "state": "Feed / Loading",
-          "frames": [
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:869",
-              "width": 390
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1190",
-              "width": 1440
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1536",
-              "width": 1920
-            }
-          ],
-          "visualAcceptance": "OPEN"
-        },
-        {
-          "state": "Feed / Error",
-          "frames": [
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:976",
-              "width": 390
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1299",
-              "width": 1440
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1666",
               "width": 1920
             }
           ],
