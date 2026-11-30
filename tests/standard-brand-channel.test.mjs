@@ -84,6 +84,10 @@ test("every configured brand routes through the same channel component and unkno
     FigmaLayoutView,
     layouts: {},
     channelFrameBindings: (layouts, data) => ({ data }),
+    // The brand-only bindings add nothing without frames.
+    bindDevices: () => ({}),
+    BrandContactAction: () => null,
+    Link: () => null,
     BrandFollow: () => null,
     optimizedBrandLogo: (source) => ({ src: source }),
     getBrandPresentation: async () => ({ films: [], stories: [], flares: [] }),

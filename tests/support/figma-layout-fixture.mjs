@@ -75,12 +75,17 @@ export async function creatorsPageDeps() {
   return { FigmaLayoutView, layouts: await layout("creators"), ...(await creatorsBindings()) };
 }
 export async function brandPageDeps() {
+  const linkIcons = await load("app/channels/channel-link-icons.tsx");
   return {
     FigmaLayoutView,
     layouts: await layout("brands--_slug"),
-    ...(await load("app/channels/channel-frame-bindings.tsx", {
-      ...bind,
-      ...(await load("app/channels/channel-link-icons.tsx")),
+    ...(await load("app/channels/channel-frame-bindings.tsx", { ...bind, ...linkIcons })),
+    // Brand-only bindings in brand-page.tsx: member rendering of the Website and Contact buttons.
+    ...bind,
+    Link,
+    ...(await load("app/brands/brand-contact-action.tsx", {
+      PublicAnchor: Link,
+      ChannelLinkIcons: linkIcons.ChannelLinkIcons,
     })),
     BrandFollow: () => React.createElement("button", { type: "button" }, "Follow"),
   };
