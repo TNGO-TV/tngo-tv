@@ -63,3 +63,22 @@ export type BrandMediaTile = {
   playbackEndpoint?: string;
   captionsEndpoint?: string;
 };
+
+// Founding brand stills packaged with smaller copies next to the 1920-pixel original.
+const PACKAGED_STILLS = new Set([
+  "/brands/pof/media/pof-rifle-mountain-rock-wide.webp",
+  "/brands/hardy/media/carbon-hunter-hero-wide.webp",
+  "/brands/archon/media/archon-pistol-lineup-red-wide.webp",
+  "/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp",
+]);
+
+/** The srcset for a packaged brand still (384, 640 and 1080 pixels plus the original), so the
+ * browser fetches the copy that fits where it is drawn. Other images: undefined. */
+export function packagedStillSet(src: string | undefined) {
+  if (!src || !PACKAGED_STILLS.has(src)) return undefined;
+  const stem = src.slice(0, -".webp".length);
+  return [384, 640, 1080]
+    .map((width) => `${stem}-${width}.webp ${width}w`)
+    .concat(`${src} 1920w`)
+    .join(", ");
+}
