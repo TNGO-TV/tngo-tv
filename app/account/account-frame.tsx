@@ -14,6 +14,8 @@ const LINKS: Record<string, string> = {
   Orders: "/account/orders",
   "Sign in": "/sign-in?return_to=%2Faccount",
 };
+// The phone Account frame fills its header mark with the square TNGO icon, not the wordmark.
+const TNGO_ICON_FILL = "4a426435756ef511d808464429b81f4a934f2770";
 type View = {
   name?: string;
   email?: string;
@@ -24,7 +26,11 @@ type View = {
 };
 
 function frameBindings(view: View) {
-  return bindDevices(frames, (tree, set) => {
+  return bindDevices(frames, (tree, set, device) => {
+    const styles = frames[device]?.styles ?? [];
+    for (const mark of tree.find(tree.root, "TNGO wordmark"))
+      if (styles[mark.style]?.fills?.some((fill) => fill.imageHash === TNGO_ICON_FILL))
+        set(mark, { image: { src: "/branding/tngo-icon.png", alt: "TNGO", fit: "contain" } });
     const card = tree
       .sections("Account")
       .find((node) =>
@@ -79,7 +85,7 @@ function SessionAccountFrame() {
   const view: View = {
     loaded: isLoaded,
     signedIn: Boolean(isLoaded && isSignedIn),
-    name: user?.fullName ?? user?.username ?? undefined,
+    name: user?.fullName ?? user?.firstName ?? user?.username ?? undefined,
     email: user?.primaryEmailAddress?.emailAddress,
     error,
     signOut: () =>
