@@ -1,4 +1,5 @@
 "use client";
+import "./brand-flares.css";
 
 import { useEffect, useState } from "react";
 import { captureProductEvent } from "../../lib/client/product-analytics";

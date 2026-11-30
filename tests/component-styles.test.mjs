@@ -36,28 +36,6 @@ const EXCEPTIONS = [
     classes: ["accountSecondary", "accountPrimary"],
     reason: "Rendered only inside SignedInAccount (see account/account-panel.tsx above).",
   },
-  {
-    module: "manufacturers/brand-flares.tsx",
-    classes: ["flareBoard", "flareGrid", "flareCard", "flareActions"],
-    pages: [
-      "brands/[slug]/library/page.tsx",
-      "brands/[slug]/page.tsx",
-      "businesses/[slug]/page.tsx",
-    ],
-    reason:
-      "Already so on the live site: Brands and Businesses render the Flare row without " +
-      "creator-films.css or channel-page.css. Loading them would change pages matched to their " +
-      "frames, so it is left to the Brands work.",
-  },
-  {
-    module: "manufacturers/official-media-library.tsx",
-    classes: ["officialMediaVisual", "officialVideoCategory", "officialLibraryArchiveLink"],
-    pages: ["brands/[slug]/library/page.tsx"],
-    reason:
-      "Already so on the live site: the Brands library renders without " +
-      "brand-channel-masthead.css. Loading it would change a page matched to its frames, so it " +
-      "is left to the Brands work.",
-  },
 ];
 
 test("each page loads the stylesheets for the classes its modules render", () => {
