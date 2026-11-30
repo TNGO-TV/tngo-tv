@@ -65,8 +65,8 @@ export type BrandMediaTile = {
 };
 
 // Founding brand stills packaged with smaller copies next to the 1920-pixel original.
-/** Packaged brand images that ship with smaller copies (`<name>-<width>.webp` for 384, 640 and
- * 1080 pixels, each narrower than the original), with the original's width. */
+/** Packaged brand images that ship with smaller copies (`<name>-<width>.webp` for 384, 640, 1080
+ * and 1440 pixels, each narrower than the original), with the original's width. */
 const PACKAGED_IMAGES = new Map([
   ["/brands/pof/media/pof-rifle-mountain-rock-wide.webp", 1920],
   ["/brands/hardy/media/carbon-hunter-hero-wide.webp", 1920],
@@ -84,7 +84,7 @@ export function packagedImageSet(src: string | undefined) {
   const original = src ? PACKAGED_IMAGES.get(src) : undefined;
   if (!src || !original) return undefined;
   const stem = src.slice(0, -".webp".length);
-  return [384, 640, 1080]
+  return [384, 640, 1080, 1440]
     .filter((width) => width < original)
     .map((width) => `${stem}-${width}.webp ${width}w`)
     .concat(`${src} ${original}w`)

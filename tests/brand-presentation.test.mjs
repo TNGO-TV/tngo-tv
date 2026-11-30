@@ -138,7 +138,7 @@ test("packaged brand stills and welcome Flares offer smaller copies that exist a
   const set = domain.packagedImageSet(src);
   assert.equal(
     set,
-    "/brands/pof/media/pof-rifle-mountain-rock-wide-384.webp 384w, /brands/pof/media/pof-rifle-mountain-rock-wide-640.webp 640w, /brands/pof/media/pof-rifle-mountain-rock-wide-1080.webp 1080w, /brands/pof/media/pof-rifle-mountain-rock-wide.webp 1920w",
+    "/brands/pof/media/pof-rifle-mountain-rock-wide-384.webp 384w, /brands/pof/media/pof-rifle-mountain-rock-wide-640.webp 640w, /brands/pof/media/pof-rifle-mountain-rock-wide-1080.webp 1080w, /brands/pof/media/pof-rifle-mountain-rock-wide-1440.webp 1440w, /brands/pof/media/pof-rifle-mountain-rock-wide.webp 1920w",
   );
   assert.equal(
     domain.packagedImageSet("/brands/grayboe/flares/grayboe-welcome.webp"),

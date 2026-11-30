@@ -10,7 +10,7 @@ import { BrandFlareDialog } from "./brand-flare-dialog";
 import { ChannelPlay } from "../channels/channel-media";
 import { BrandFollow } from "../brands/visitor-brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
-import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
+import { optimizedBrandLogo, packagedImageSet } from "../../lib/domain/brand-presentation";
 import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-brand-channels";
 
 const frames = layouts as unknown as RouteLayouts;
@@ -50,6 +50,7 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
         id: "channel-banner",
         title: name,
         image: channel.hero.image,
+        srcSet: packagedImageSet(channel.hero.image),
         href: channel.channelPath,
         width: 1920,
         height: 1080,
@@ -78,10 +79,11 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     news,
     logoPadding: !mark && channel.slug === "grayboe-rifle-stocks" ? 2 : undefined,
     banner: hero ?? data.banner,
+    // The phone banner is the portrait image, drawn at full size (phones are 2x or 3x).
     phoneBanner:
       hero && channel.hero.mobileImage
-        ? { ...hero, image: channel.hero.mobileImage, width: 780, height: 1387 }
-        : (data.phoneBanner ?? hero),
+        ? { ...hero, image: channel.hero.mobileImage, srcSet: undefined, width: 780, height: 1387 }
+        : (data.phoneBanner ?? (hero && { ...hero, srcSet: undefined })),
     films: data.films.map(label),
     stories: data.stories.map(label),
     flares: data.flares.map((flare) => ({ ...flare, href: `#flare-${flare.id}` })),

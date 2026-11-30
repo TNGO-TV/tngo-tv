@@ -90,6 +90,7 @@ test("every configured brand routes through the same channel component and unkno
     Link: () => null,
     BrandFollow: () => null,
     optimizedBrandLogo: (source) => ({ src: source }),
+    packagedImageSet: () => undefined,
     getBrandPresentation: async () => ({ films: [], stories: [], flares: [] }),
   });
   const { default: Page } = await load("app/brands/[slug]/page.tsx", {
