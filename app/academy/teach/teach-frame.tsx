@@ -1,7 +1,6 @@
 "use client";
-import { useSignUp } from "@clerk/react/legacy";
-import { useClerk, useUser } from "@clerk/react";
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
+import { useEmailSignUp } from "../../account/email-sign-up";
 import { useCustomerSessionEnabled } from "../../account/account-panel";
 import { bindDevices } from "../../figma-layouts/bind";
 import {
@@ -9,7 +8,7 @@ import {
   type LayoutNode,
   type RouteLayouts,
 } from "../../figma-layouts/figma-layout-view";
-import { bindFooter } from "../academy-exact-bindings";
+import { bindFooter } from "../../figma-layouts/footer";
 import data from "../../figma-layouts/data/academy--teach.json";
 import { APPLICATION_PATH } from "./teach-paths";
 import "./teach-frame.css";
@@ -20,74 +19,41 @@ const SIGN_IN_PATH = `/sign-in?return_to=${encodeURIComponent(APPLICATION_PATH)}
 
 /** /academy/teach (frames 360:3843 family). "Create instructor account" is the frame's own
  * Name, Email and Password form; the account provider keeps the password and sends the email
- * code. After Continue, Email takes the code and Password the terms agreement. */
+ * code. After Continue, Email takes the code and Password the terms agreement. A signed-in
+ * member never sees this form (the page sends them to the application). */
 export function TeachFrame() {
   return useCustomerSessionEnabled() ? <LiveTeachFrame /> : <TeachFrameView />;
 }
 
 function LiveTeachFrame() {
-  const { isLoaded, signUp } = useSignUp(),
-    { setActive } = useClerk(),
-    { isSignedIn } = useUser();
-  const [busy, setBusy] = useState(false),
-    [verify, setVerify] = useState(false),
-    [error, setError] = useState("");
+  const flow = useEmailSignUp();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isLoaded || !signUp || busy) return;
-    setBusy(true);
-    setError("");
     const fields = new FormData(event.currentTarget);
-    try {
-      if (verify) {
-        if (fields.get("terms") !== "on") throw Error("Agree to the Terms and Privacy Policy.");
-        await signUp.update({ legalAccepted: true });
-        const result = await signUp.attemptEmailAddressVerification({
-          code: String(fields.get("code") ?? ""),
-        });
-        if (result.status !== "complete" || !result.createdSessionId)
-          throw Error("Complete your account details.");
-        await setActive({ session: result.createdSessionId });
+    if (flow.verify) {
+      if (await flow.confirm(String(fields.get("code") ?? "")))
         window.location.assign(APPLICATION_PATH);
-      } else {
-        await signUp.create({
-          emailAddress: String(fields.get("email") ?? ""),
-          password: String(fields.get("password") ?? ""),
-        });
-        const [firstName, ...rest] = String(fields.get("name") ?? "")
-          .trim()
-          .split(/\s+/);
-        if (firstName)
-          await signUp
-            .update({ firstName, lastName: rest.join(" ") || undefined })
-            .catch((reason: { errors?: Array<{ code?: string }> }) => {
-              // An account provider configured without name fields keeps the account without them.
-              if (!reason?.errors?.every((item) => item.code === "form_param_unknown"))
-                throw reason;
-            });
-        await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-        setVerify(true);
-      }
-    } catch (reason) {
-      setError(
-        reason instanceof Error && reason.message === "Agree to the Terms and Privacy Policy."
-          ? reason.message
-          : verify
-            ? "Check your verification code."
-            : "Check your account details.",
-      );
-    } finally {
-      setBusy(false);
+      return;
     }
+    // The account provider requires a first and a last name.
+    const [firstName, ...rest] = String(fields.get("name") ?? "")
+      .trim()
+      .split(/\s+/);
+    if (!firstName || !rest.length) return flow.reject("Enter your first and last name.");
+    await flow.start({
+      firstName,
+      lastName: rest.join(" "),
+      emailAddress: String(fields.get("email") ?? ""),
+      password: String(fields.get("password") ?? ""),
+    });
   }
   return (
     <TeachFrameView
       live
-      isLoaded={isLoaded}
-      isSignedIn={Boolean(isSignedIn)}
-      busy={busy}
-      verify={verify}
-      error={error}
+      isLoaded={flow.isLoaded}
+      busy={flow.busy}
+      verify={flow.verify}
+      error={flow.error}
       submit={submit}
     />
   );
@@ -96,7 +62,6 @@ function LiveTeachFrame() {
 type ViewProps = {
   live?: boolean;
   isLoaded?: boolean;
-  isSignedIn?: boolean;
   busy?: boolean;
   verify?: boolean;
   error?: string;
@@ -105,7 +70,6 @@ type ViewProps = {
 export function TeachFrameView({
   live = false,
   isLoaded = false,
-  isSignedIn = false,
   busy = false,
   verify = false,
   error = "",
@@ -194,16 +158,12 @@ export function TeachFrameView({
       for (const button of tree.find(panel, "Button")) {
         const text = tree.textIn(button)?.text;
         if (text === "Continue") {
-          if (isSignedIn) set(button, { href: APPLICATION_PATH, label: "Continue" });
-          else {
-            set(button, {
-              submit: FORM_ID,
-              disabled: !live || !isLoaded || busy,
-              label: verify ? "Verify email" : "Continue",
-            });
-            if (verify || busy)
-              set(tree.textIn(button), { text: busy ? "Saving…" : "Verify email" });
-          }
+          set(button, {
+            submit: FORM_ID,
+            disabled: !live || !isLoaded || busy,
+            label: verify ? "Verify email" : "Continue",
+          });
+          if (verify || busy) set(tree.textIn(button), { text: busy ? "Saving…" : "Verify email" });
         }
         if (text === "Sign in") set(button, { href: SIGN_IN_PATH, label: "Sign in" });
       }

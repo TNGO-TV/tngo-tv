@@ -41,11 +41,15 @@ const base = async (slug) => ({
 });
 
 test("sign up frame: email, password, confirm, terms with links, Create account and Sign in", async () => {
-  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
-    ...(await base("sign-up")),
+  const { useEmailSignUp } = await load("app/account/email-sign-up.ts", {
     useState: React.useState,
     useSignUp: () => ({ isLoaded: true, signUp: {} }),
     useClerk: () => ({ setActive() {} }),
+    useUser: () => ({ isSignedIn: false }),
+  });
+  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+    ...(await base("sign-up")),
+    useEmailSignUp,
     useUser: () => ({ isSignedIn: false }),
     safeAccountReturnTo: (value) => value || "/account",
   });
@@ -89,9 +93,7 @@ test("sign up frame never calls the account provider when account access is not 
   };
   const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
     ...(await base("sign-up")),
-    useState: React.useState,
-    useSignUp: boom,
-    useClerk: boom,
+    useEmailSignUp: boom,
     useUser: boom,
     safeAccountReturnTo: (value) => value || "/account",
   });

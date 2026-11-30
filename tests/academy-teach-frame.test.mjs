@@ -10,16 +10,17 @@ import {
   academyBindings,
 } from "./support/figma-layout-fixture.mjs";
 import { publicBrowsingPage } from "../lib/domain/public-browsing.ts";
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
+import { load as loadModule } from "./helpers/studios-fixture.mjs";
 
 const { TeachFrameView } = await load("app/academy/teach/teach-frame.tsx", {
   ...bind,
+  useEmailSignUp: () => {
+    throw new Error("the view never calls the account provider");
+  },
   data: await layout("academy--teach"),
   FigmaLayoutView,
   bindFooter: (await academyBindings()).bindFooter,
-  useState: React.useState,
-  useSignUp: () => ({}),
-  useClerk: () => ({}),
-  useUser: () => ({}),
   useCustomerSessionEnabled: () => true,
   APPLICATION_PATH: "/academy/teach?application=1",
 });
@@ -51,7 +52,10 @@ test("after Continue the email field takes the code and the terms must be agreed
   const html = render({ live: true, isLoaded: true, verify: true });
   assert.match(html, /name="code"/);
   assert.match(html, /autoComplete="one-time-code"|autocomplete="one-time-code"/);
-  assert.match(html, /<input type="checkbox" form="tngo-teach-account" required="" name="terms"\/>/);
+  assert.match(
+    html,
+    /<input type="checkbox" form="tngo-teach-account" required="" name="terms"\/>/,
+  );
   assert.match(html, /href="\/legal\/terms"/);
   assert.doesNotMatch(html, /name="password"/);
   assert.match(html, /Verify email/);
@@ -67,4 +71,45 @@ test("the Teach page loads the account provider, as the other sign-up pages do",
   assert.equal(publicBrowsingPage("/academy/teach"), false);
   assert.equal(publicBrowsingPage("/academy"), true);
   assert.equal(publicBrowsingPage("/academy/teach/onboarding/account"), true);
+});
+
+test("with the paywall on, a visitor joins first and arrives signed in at the application", async () => {
+  // The page stays a members' route: visitors go through /sign-up (sign up, pay, verify).
+  for (const enforced of [false, true]) {
+    const { routeAccess } = await loadD1Module("lib/domain/access.ts", {
+      PAYWALL_ENFORCED: enforced,
+    });
+    assert.equal(routeAccess("/academy/teach"), "member_unverified");
+  }
+  const { enforceRouteAccess } = await loadModule("worker/access-gate.ts", {
+    getCustomerContext: () => null,
+    getAccess: async () => assert.fail("a visitor has no access record"),
+  });
+  const refused = await enforceRouteAccess(
+    new Request("https://tngo.tv/academy/teach"),
+    "member_unverified",
+  );
+  assert.equal(refused.status, 307);
+  assert.equal(
+    refused.headers.get("location"),
+    "https://tngo.tv/sign-up?return_to=%2Facademy%2Fteach",
+  );
+  // Back at /academy/teach signed in, the member is sent on to the application;
+  // the account form is never shown to them.
+  const sent = [];
+  const { default: TeachPage } = await loadModule("app/academy/teach/page.tsx", {
+    React,
+    getCustomerUser: async () => ({ id: "user_fixture" }),
+    redirect: (to) => {
+      sent.push(to);
+      throw new Error("NEXT_REDIRECT");
+    },
+    TeachFrame: () => assert.fail("the account form must not render for a member"),
+    TeachSignUpForm: () => null,
+    Media: () => null,
+    RoutePageFrame: ({ children }) => children,
+    APPLICATION_PATH: "/academy/teach?application=1",
+  });
+  await assert.rejects(TeachPage({ searchParams: Promise.resolve({}) }), /NEXT_REDIRECT/);
+  assert.deepEqual(sent, ["/academy/teach?application=1"]);
 });

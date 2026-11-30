@@ -55,7 +55,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
     prepare = t.mock.fn();
   const states = [];
   let cursor = 0;
-  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+  const hookDeps = {
     React,
     layouts: {},
     safeAccountReturnTo,
@@ -85,6 +85,11 @@ test("a signed-out invite survives sign-up and email verification and returns to
     sessionStorage: { setItem() {} },
     window: { location: { assign: assigned } },
     FormData: URLSearchParams,
+  };
+  const { useEmailSignUp } = await load("app/account/email-sign-up.ts", hookDeps);
+  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+    ...hookDeps,
+    useEmailSignUp,
   });
   const { AccountScreen } = await load("app/account/account-screen.tsx", {
     React,

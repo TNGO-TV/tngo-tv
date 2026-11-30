@@ -1,7 +1,7 @@
 "use client";
-import { useSignUp } from "@clerk/react/legacy";
-import { useClerk, useUser } from "@clerk/react";
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
+import { useUser } from "@clerk/react";
+import { useEmailSignUp } from "./email-sign-up";
 import {
   FigmaLayoutView,
   type LayoutNode,
@@ -28,62 +28,36 @@ export function SignUpFrame({ returnTo, enabled }: { returnTo: string; enabled: 
 }
 
 function LiveSignUpFrame({ returnTo }: { returnTo: string }) {
-  const { isLoaded, signUp } = useSignUp(),
-    { setActive } = useClerk(),
+  const flow = useEmailSignUp(),
     { isSignedIn } = useUser();
-  const enabled = true;
-  const [busy, setBusy] = useState(false),
-    [verify, setVerify] = useState(false),
-    [error, setError] = useState("");
   const destination = safeAccountReturnTo(returnTo);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!enabled || !isLoaded || !signUp || busy) return;
-    setBusy(true);
-    setError("");
     const fields = new FormData(event.currentTarget);
-    try {
-      if (verify) {
-        const result = await signUp.attemptEmailAddressVerification({
-          code: String(fields.get("code") ?? ""),
-        });
-        if (result.status !== "complete" || !result.createdSessionId)
-          throw Error("Complete your account details.");
-        await setActive({ session: result.createdSessionId });
+    if (flow.verify) {
+      if (await flow.confirm(String(fields.get("code") ?? ""))) {
         sessionStorage.setItem("tngo_signup_completed", "1");
         window.location.assign(destination);
-      } else {
-        const password = String(fields.get("password") ?? "");
-        if (password !== fields.get("confirm")) throw Error("Passwords must match.");
-        await signUp.create({
-          emailAddress: String(fields.get("email") ?? ""),
-          password,
-          legalAccepted: true,
-        });
-        await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-        setVerify(true);
       }
-    } catch (reason) {
-      setError(
-        reason instanceof Error && reason.message === "Passwords must match."
-          ? reason.message
-          : verify
-            ? "Check your verification code."
-            : "Check your account details.",
-      );
-    } finally {
-      setBusy(false);
+      return;
     }
+    const password = String(fields.get("password") ?? "");
+    if (password !== fields.get("confirm")) return flow.reject("Passwords must match.");
+    await flow.start({
+      emailAddress: String(fields.get("email") ?? ""),
+      password,
+      legalAccepted: true,
+    });
   }
   return (
     <SignUpFrameView
       returnTo={returnTo}
-      enabled={enabled}
-      isLoaded={isLoaded}
+      enabled
+      isLoaded={flow.isLoaded}
       isSignedIn={Boolean(isSignedIn)}
-      busy={busy}
-      verify={verify}
-      error={error}
+      busy={flow.busy}
+      verify={flow.verify}
+      error={flow.error}
       submit={submit}
     />
   );
