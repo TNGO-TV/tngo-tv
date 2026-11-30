@@ -119,3 +119,13 @@ test("each server module loads only the stylesheets of modules it imports", () =
   }
   assert.deepEqual(failures, []);
 });
+
+test("the film player's stylesheet is emitted once, so no page can load it twice", () => {
+  const dir = path.join(root, "dist/client/assets");
+  const copies = readdirSync(dir).filter(
+    (name) =>
+      name.endsWith(".css") &&
+      readFileSync(path.join(dir, name), "utf8").includes(".filmPlayerSpinner{"),
+  );
+  assert.equal(copies.length, 1, copies.join(", "));
+});
