@@ -65,20 +65,35 @@ export type BrandMediaTile = {
 };
 
 // Founding brand stills packaged with smaller copies next to the 1920-pixel original.
-const PACKAGED_STILLS = new Set([
-  "/brands/pof/media/pof-rifle-mountain-rock-wide.webp",
-  "/brands/hardy/media/carbon-hunter-hero-wide.webp",
-  "/brands/archon/media/archon-pistol-lineup-red-wide.webp",
-  "/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp",
+/** Packaged brand images that ship with smaller copies (`<name>-<width>.webp` for 384, 640 and
+ * 1080 pixels, each narrower than the original), with the original's width. */
+const PACKAGED_IMAGES = new Map([
+  ["/brands/pof/media/pof-rifle-mountain-rock-wide.webp", 1920],
+  ["/brands/hardy/media/carbon-hunter-hero-wide.webp", 1920],
+  ["/brands/archon/media/archon-pistol-lineup-red-wide.webp", 1920],
+  ["/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp", 1920],
+  ["/brands/pof/flares/pof-welcome.webp", 1440],
+  ["/brands/hardy/flares/hardy-welcome.webp", 1200],
+  ["/brands/archon/flares/archon-welcome.webp", 1184],
+  ["/brands/grayboe/flares/grayboe-welcome.webp", 1080],
 ]);
 
-/** The srcset for a packaged brand still (384, 640 and 1080 pixels plus the original), so the
- * browser fetches the copy that fits where it is drawn. Other images: undefined. */
-export function packagedStillSet(src: string | undefined) {
-  if (!src || !PACKAGED_STILLS.has(src)) return undefined;
+/** The srcset for a packaged brand image (its smaller copies plus the original), so the browser
+ * fetches the copy that fits where it is drawn. Other images: undefined. */
+export function packagedImageSet(src: string | undefined) {
+  const original = src ? PACKAGED_IMAGES.get(src) : undefined;
+  if (!src || !original) return undefined;
   const stem = src.slice(0, -".webp".length);
   return [384, 640, 1080]
+    .filter((width) => width < original)
     .map((width) => `${stem}-${width}.webp ${width}w`)
-    .concat(`${src} 1920w`)
+    .concat(`${src} ${original}w`)
     .join(", ");
+}
+
+/** A Flare photo lives in the private bucket, or (for brand photos the site already ships, e.g.
+ * the owner-approved welcome Flares) in the site's own brand folder: `static:/brands/<brand>/flares/<file>`.
+ * Returns that site path, or undefined for a bucket key or an unknown static key. */
+export function staticFlarePath(imageKey: string) {
+  return /^static:(\/brands\/(?:archon|hardy|pof|grayboe)\/flares\/[a-z0-9-]+\.(?:webp|jpg|png))$/.exec(imageKey)?.[1];
 }
