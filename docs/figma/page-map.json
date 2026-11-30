@@ -6486,6 +6486,19 @@
         "id": "figma_social"
       },
       "fixture": "docs/figma/fixtures/social.sql"
+    },
+    "/page-not-found": {
+      "route": "/page-not-found",
+      "source": "app/page-not-found/page.tsx",
+      "approval": "Not yet approved: drawn 29 Nov 2026 from the Search frames for the owner's review",
+      "frames": [
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8964", "width": 390 },
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8974", "width": 1440 },
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8984", "width": 1920 }
+      ],
+      "sections": ["Page not found"],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded"
     }
   },
   "approvalPolicies": {
