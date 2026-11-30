@@ -106,3 +106,24 @@ export async function articleFrameBindings() {
     ...images,
   });
 }
+/** /brands/[slug]/library (page.tsx), with its data loaders supplied by the test. */
+export async function brandLibraryPage(data) {
+  const footer = await load("app/figma-layouts/footer.ts", { ...bind });
+  const linkIcons = await load("app/channels/channel-link-icons.tsx");
+  const rows = await load("app/channels/channel-frame-bindings.tsx", { ...bind, ...linkIcons });
+  const layouts = await layout("brands--_slug--library");
+  const page = await load("app/brands/[slug]/library/page.tsx", {
+    layouts,
+    ...bind,
+    bindFooter: footer.bindFooter,
+    bindMediaRow: rows.bindMediaRow,
+    brandDisplayName: (channel) => channel.name,
+    getVerifiedBrandChannel: async () => data.channel,
+    getBrandPresentation: async () => data.presentation,
+    notFound: () => {
+      throw new Error("notFound");
+    },
+    BrandLibraryFrame: ({ bindings }) => React.createElement(FigmaLayoutView, { layouts, bindings }),
+  });
+  return { page, layouts };
+}

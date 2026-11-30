@@ -1192,46 +1192,6 @@ test("Brand recovery distinguishes a temporary failure from an unavailable chann
   }
 });
 
-test("brand library page is scoped to an approved brand and renders the full-library mode", async () => {
-  const channel = {
-    name: "Approved Brand",
-    slug: "approved-brand",
-    channelPath: "/brands/approved-brand",
-    officialChannelDisclosure: "Official supplied content",
-  };
-  const props = { params: Promise.resolve({ slug: "approved-brand" }) };
-  const page = await load("app/brands/[slug]/library/page.tsx", {
-    React,
-    Link: ({ children, ...p }) => React.createElement("a", p, children),
-    getVerifiedBrandChannel: async () => channel,
-    notFound: () => {
-      throw Error("not found");
-    },
-    OfficialMediaLibrary: (p) => {
-      assert.equal(p.view, "library");
-      assert.equal(p.slug, channel.slug);
-      assert.equal(p.disclosure, channel.officialChannelDisclosure);
-      return React.createElement("section", null, "All approved films");
-    },
-  });
-  const html = renderToStaticMarkup(await page.default(props));
-  assert.match(html, /Approved Brand video library/);
-  assert.match(html, /href="\/brands\/approved-brand"/);
-  assert.equal(
-    (await page.generateMetadata(props)).alternates.canonical,
-    "/brands/approved-brand/library",
-  );
-  const missing = await load("app/brands/[slug]/library/page.tsx", {
-    React,
-    getVerifiedBrandChannel: async () => null,
-    notFound: () => {
-      throw Error("not found");
-    },
-  });
-  await assert.rejects(() => missing.default(props), /not found/);
-  assert.deepEqual(await missing.generateMetadata(props), {});
-});
-
 test("brand switcher retains the selected brand on its nested public library route", async () => {
   const { BrandChannelSwitcher } = await load("app/manufacturers/brand-channel-switcher.tsx", {
     React,
