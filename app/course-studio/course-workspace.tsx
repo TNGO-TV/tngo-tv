@@ -17,15 +17,20 @@ import {
   studioState,
   type EditorSession,
   type StudioState,
+  type StudioStudent,
 } from "./studio-frames";
 type Course = Awaited<ReturnType<typeof studioCourse>>;
 type Analytics = Awaited<ReturnType<typeof studioAnalytics>>;
-type Student = {
-  id: string;
-  partner_id: [string, string];
-  completion: number;
-  member_status: string;
-};
+type Student = StudioStudent;
+// The Analytics period: the number of days back from today ("All time" starts in 2020).
+const PERIODS: Array<[string, number]> = [
+  ["Last 30 days", 30],
+  ["Last 90 days", 90],
+  ["Last 12 months", 365],
+  ["All time", 0],
+];
+const periodStart = (days: number) =>
+  days ? new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) : "2020-01-01";
 async function api<T>(path: string, body?: object): Promise<T> {
   const response = await fetch(`/api/academy-studio/workspace${path}`, {
     method: body ? "POST" : "GET",
@@ -41,6 +46,8 @@ async function api<T>(path: string, body?: object): Promise<T> {
 const frames: Record<StudioState, () => Promise<{ default: unknown }>> = {
   outline: () => import("../figma-layouts/data/course-studio--studio-outline.json"),
   pricing: () => import("../figma-layouts/data/course-studio--studio-pricing.json"),
+  students: () => import("../figma-layouts/data/course-studio--studio-students.json"),
+  analytics: () => import("../figma-layouts/data/course-studio--studio-analytics.json"),
   slides: () => import("../figma-layouts/data/course-studio--studio-slides.json"),
   quiz: () => import("../figma-layouts/data/course-studio--studio-quiz.json"),
   interactiveVideo: () =>
@@ -108,7 +115,8 @@ export default function CourseWorkspace({
   const [price, setPrice] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
-  const [from, setFrom] = useState(new Date().toISOString().slice(0, 7) + "-01");
+  const [days, setDays] = useState(30);
+  const from = useMemo(() => periodStart(days), [days]);
   const [session, setSession] = useState<EditorSession>(idle);
   const [adding, setAdding] = useState<string | null>(null);
   const [addName, setAddName] = useState("");
@@ -386,137 +394,7 @@ export default function CourseWorkspace({
     </div>
   );
   const reviews = course?.pendingH5pReviews ?? [];
-  const panel =
-    tab === "Students" ? (
-      <div className="figmaPanel figmaStudioPanel">
-        <h2>Students</h2>
-        {students.length ? (
-          students.map((student) => (
-            <div key={student.id} className="osStudent">
-              <span>{student.partner_id[1]}</span>
-              <progress
-                max={100}
-                value={student.completion}
-                aria-label={`${student.partner_id[1]} progress`}
-              />
-              <span>{Math.round(student.completion)}%</span>
-            </div>
-          ))
-        ) : (
-          <p>No students yet.</p>
-        )}
-      </div>
-    ) : tab === "Analytics" ? (
-      <div className="figmaPanel figmaStudioPanel">
-        <label>
-          Period
-          <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-        </label>
-        {analytics && (
-          <>
-            <div className="osMetrics">
-              {analytics.currency && (
-                <article>
-                  <h3>Revenue · period</h3>
-                  <strong>
-                    {new Intl.NumberFormat("en", {
-                      style: "currency",
-                      currency: analytics.currency,
-                    }).format(analytics.revenue)}
-                  </strong>
-                </article>
-              )}
-              <article>
-                <h3>Enrolments · period</h3>
-                <strong>{analytics.enrolments}</strong>
-              </article>
-              <article>
-                <h3>Active students</h3>
-                <strong>{analytics.activeStudents}</strong>
-              </article>
-              {analytics.currency && (
-                <article>
-                  <h3>Refunds · period</h3>
-                  <strong>
-                    {new Intl.NumberFormat("en", {
-                      style: "currency",
-                      currency: analytics.currency,
-                    }).format(analytics.refunds)}
-                  </strong>
-                </article>
-              )}
-              {analytics.averageRating !== null && (
-                <article>
-                  <h3>Average rating · period</h3>
-                  <strong>{analytics.averageRating.toFixed(1)}</strong>
-                </article>
-              )}
-            </div>
-            <section className="osPanel osFunnel">
-              <h2>Funnel · period</h2>
-              <div>
-                <article>
-                  <h3>Intro views</h3>
-                  <strong>{analytics.introViews}</strong>
-                </article>
-                <article>
-                  <h3>Free lesson views</h3>
-                  <strong>{analytics.freeLessonViews}</strong>
-                  {analytics.introViews > 0 && (
-                    <p>
-                      {((analytics.freeLessonViews / analytics.introViews) * 100).toFixed(1)}%
-                      conversion
-                    </p>
-                  )}
-                </article>
-                <article>
-                  <h3>Purchases</h3>
-                  <strong>{analytics.purchases}</strong>
-                  {analytics.freeLessonViews > 0 && (
-                    <p>
-                      {((analytics.purchases / analytics.freeLessonViews) * 100).toFixed(1)}%
-                      conversion
-                    </p>
-                  )}
-                </article>
-              </div>
-            </section>
-            <div className="osAnalyticsRows">
-              <section className="osPanel">
-                <h2>Drop-off by lesson</h2>
-                {analytics.lessons.map((item) => (
-                  <div key={item.id} className="osMetricRow">
-                    <span>{item.title}</span>
-                    <progress
-                      value={item.completed}
-                      max={Math.max(1, item.viewed)}
-                      aria-label={item.title}
-                    />
-                    <span>
-                      {item.completed} / {item.viewed}
-                    </span>
-                  </div>
-                ))}
-              </section>
-              <section className="osPanel">
-                <h2>Quiz pass rate</h2>
-                {analytics.lessons
-                  .filter((item) => item.passRate !== null)
-                  .map((item) => (
-                    <div className="osMetricRow" key={item.id}>
-                      <span>{item.title}</span>
-                      <progress value={item.passRate!} max={100} aria-label={item.title} />
-                      <span>{Math.round(item.passRate!)}%</span>
-                    </div>
-                  ))}
-              </section>
-            </div>
-          </>
-        )}
-      </div>
-    ) : (
-      settings
-    );
+  const panel = settings;
   const live =
     mode === "editor" && lesson ? (
       <div className="figmaStudioLive">
@@ -688,6 +566,8 @@ export default function CourseWorkspace({
                 selected: item.id === lessonId,
               })),
               session,
+              students: tab === "Students" ? students : null,
+              analytics: tab === "Analytics" ? analytics : null,
             },
             {
               home: leave,
@@ -793,6 +673,20 @@ export default function CourseWorkspace({
                   }}
                 />
               ),
+              period: (
+                <select
+                  className="figmaStudioSelectControl"
+                  aria-label="Period"
+                  value={days}
+                  onChange={(event) => setDays(Number(event.target.value))}
+                >
+                  {PERIODS.map(([label, value]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              ),
               price: (
                 <input
                   className="figmaStudioInput"
@@ -855,6 +749,9 @@ export default function CourseWorkspace({
       title,
       sectionTitle,
       price,
+      students,
+      analytics,
+      days,
     ],
   );
 

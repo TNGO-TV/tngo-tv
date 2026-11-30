@@ -1863,6 +1863,50 @@
           "approval": "Built 30 Nov 2026 from the approved editor frames and the Pricing frames 157:13653, 157:12155, 157:15157; Product, Currency and Enrolment removed (prices are USD and enrolment is by payment, nothing to set); button Save price (owner decision 30 Nov); awaiting owner approval on FOR OWNER APPROVAL"
         },
         {
+          "state": "studio.students",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:10347",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:10564",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:10766",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&tab=students",
+          "approval": "Built 30 Nov 2026 from the approved editor frames and the Students frames 157:13992, 157:12491, 157:15493; each progress bar is one frame (track fill, value inside); awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.analytics",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:11091",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:11323",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:11540",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&tab=analytics",
+          "approval": "Built 30 Nov 2026 from the approved editor frames and the Analytics frames 157:14368, 157:12864, 157:15866 (full width, no outline column, as those frames); awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
           "state": "studio.slides",
           "frames": [
             {

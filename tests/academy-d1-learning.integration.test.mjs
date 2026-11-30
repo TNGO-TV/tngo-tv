@@ -368,3 +368,55 @@ test("Course Studio renames a section of its own course only", async (t) => {
     "Zeroing",
   );
 });
+
+test("Course Studio students carry member names and completed lessons, never account ids", async (t) => {
+  const f = await d1Fixture(t);
+  const { loadD1Module } = await import("./support/academy-d1-fixture.mjs");
+  class AcademyStudioInputError extends Error {
+    constructor(code, message, status = 400) {
+      super(message);
+      this.code = code;
+      this.status = status;
+    }
+  }
+  const domain = await loadD1Module("lib/domain/academy-assessment.ts");
+  const studio = await loadD1Module("lib/server/academy-d1-studio.ts", {
+    ...f.deps,
+    ...f.learning,
+    ...domain,
+    AcademyStudioInputError,
+  });
+  const owner = {
+    accountUserId: "owner",
+    organizationId: "org_tngo",
+    isOwner: true,
+    channels: [],
+    actor: "owner@tngo.test",
+  };
+  await f.learning.enrolD1Free("course", "clerk:user_named");
+  await f.learning.enrolD1Free("course", "clerk:user_unnamed");
+  await f.learning.saveD1Progress("course", "lesson", "clerk:user_named", 100);
+  f.raw
+    .prepare(
+      "INSERT INTO community_member_profiles(account_user_id,display_name,created_at,updated_at) VALUES (?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)",
+    )
+    .run("clerk:user_named", "Ayanda Mokoena");
+  const total = f.raw
+    .prepare("SELECT COUNT(*) n FROM lessons WHERE course_id='course' AND status='published'")
+    .get().n;
+  const students = await studio.studioStudents(owner, "course");
+  const named = students.find((student) => student.name === "Ayanda Mokoena");
+  assert.ok(named);
+  assert.equal(named.lessonsComplete, 1);
+  assert.equal(named.lessonsTotal, total);
+  assert.equal(students.find((student) => student !== named).name, null);
+  assert.doesNotMatch(JSON.stringify(students), /clerk:user_/);
+  assert.deepEqual(Object.keys(named).sort(), [
+    "completion",
+    "id",
+    "lessonsComplete",
+    "lessonsTotal",
+    "name",
+    "status",
+  ]);
+});

@@ -24,7 +24,7 @@ const visible = (frame) => {
 test("every H5P state has its three approved frames, a checker path and a local fixture", async () => {
   for (const [route, slug, states] of [
     ["/academy/learn/[courseId]", "academy--learn--_courseId", 7],
-    ["/course-studio", "course-studio", 9],
+    ["/course-studio", "course-studio", 11],
   ]) {
     const page = pageFor(route);
     assert.match(page.fixture, /^docs\/figma\/fixtures\/[\w-]+\.sql$/);
@@ -195,6 +195,8 @@ test("Course Studio frames follow the editor session and list every lesson", asy
   assert.equal(studioState("slides", { ...idle, state: "closed" }), "sessionClosed");
   assert.equal(studioState("slides", { ...idle, state: "closed" }, "Outline"), "outline");
   assert.equal(studioState(undefined, idle, "Pricing"), "pricing");
+  assert.equal(studioState("quiz", idle, "Students"), "students");
+  assert.equal(studioState("quiz", idle, "Analytics"), "analytics");
   const layouts = await layout("course-studio--studio-saveConflict");
   const lessons = Array.from({ length: 11 }, (_, index) => ({
     id: `l${index}`,
@@ -242,6 +244,7 @@ test("Course Studio frames follow the editor session and list every lesson", asy
       sectionTitle: null,
       lessonTitle: null,
       price: null,
+      period: null,
     },
   );
   const html = renderToStaticMarkup(
@@ -308,6 +311,7 @@ test("Course Studio Outline and Pricing tabs and the set-up page follow their fr
     sectionTitle: React.createElement("input", { "aria-label": "Section title field" }),
     lessonTitle: React.createElement("input", { "aria-label": "Lesson title field" }),
     price: React.createElement("input", { "aria-label": "Price field" }),
+    period: React.createElement("select", { "aria-label": "Period field" }),
   };
   for (const [slug, tab] of [
     ["course-studio--studio-outline", "Outline"],
@@ -362,4 +366,103 @@ test("Course Studio Outline and Pricing tabs and the set-up page follow their fr
   assert.match(html, /aria-label="Course field"/);
   assert.match(html, /aria-label="Create course"/);
   assert.doesNotMatch(html, /Save draft|Outline builder|Lesson editor|Pricing &amp; sales/);
+});
+
+test("Course Studio Students and Analytics tabs fill their frames with the course's figures", async () => {
+  const { studioEditorBindings } = await studioFrames();
+  const view = {
+    courseTitle: "Long Range Basics",
+    published: false,
+    owner: false,
+    working: false,
+    firstLessonFree: false,
+    signInRequired: false,
+    selectedFree: null,
+    previewHref: null,
+    sections: [],
+    lessons: [],
+    session: { state: "idle", upload: "none", message: "" },
+  };
+  const elements = {
+    intro: null,
+    addButton: () => null,
+    row: () => null,
+    inspector: null,
+    builders: null,
+    sectionTitle: null,
+    lessonTitle: null,
+    price: null,
+    period: React.createElement("select", { "aria-label": "Period field" }),
+  };
+  const draw = async (slug, tab, extra) => {
+    const layouts = await layout(slug);
+    const html = renderToStaticMarkup(
+      React.createElement(FigmaLayoutView, {
+        layouts,
+        bindings: studioEditorBindings(
+          layouts,
+          { ...view, tab, ...extra },
+          new Proxy({}, { get: () => () => undefined }),
+          elements,
+        ),
+      }),
+    );
+    const rendered = ids(html);
+    assert.equal(new Set(rendered).size, rendered.length);
+    assert.deepEqual(new Set(rendered), new Set(visible(layouts.desktop)));
+    return html;
+  };
+  // With no learners, the frame's own placeholder rows stay.
+  assert.match(
+    await draw("course-studio--studio-students", "Students", { students: [] }),
+    />Learner name</,
+  );
+  const students = Array.from({ length: 8 }, (_, index) => ({
+    id: `e${index}`,
+    name: index === 7 ? null : `Learner ${index}`,
+    completion: index * 10,
+    lessonsComplete: index,
+    lessonsTotal: 9,
+  }));
+  const roster = await draw("course-studio--studio-students", "Students", { students });
+  for (const student of students.slice(0, 7)) assert.match(roster, new RegExp(`>${student.name}<`));
+  assert.match(roster, />Name not set</);
+  assert.match(roster, />Completed · 60%</);
+  assert.match(roster, />6 of 9 lessons complete</);
+  assert.match(roster, /aria-valuenow="60"/);
+  assert.equal(roster.split('aria-label="View progress is not available yet"').length - 1, 8);
+  const figures = await draw("course-studio--studio-analytics", "Analytics", {
+    analytics: {
+      revenue: 123450,
+      refunds: 0,
+      enrolments: 12,
+      activeStudents: 30,
+      averageRating: null,
+      introViews: 200,
+      freeLessonViews: 50,
+      purchases: 0,
+      lessons: [
+        { id: "a", title: "Reading the wind", viewed: 40, completed: 30, passRate: null },
+        { id: "b", title: "Wind check", viewed: 20, completed: 20, passRate: 87.4 },
+      ],
+    },
+  });
+  for (const text of [
+    "Revenue · $1,234.50",
+    "Enrolments · 12",
+    "Active students · 30",
+    "Refunds · $0.00",
+    "Average rating · –",
+    "Intro views · 200",
+    "Free lesson views · 50",
+    "Purchases · 0",
+    "Conversion · 25.0%",
+    "Conversion · 0.0%",
+    "Drop-off · 25.0%",
+    "Drop-off · 0.0%",
+    "Pass rate · 87%",
+  ])
+    assert.ok(figures.includes(`>${text}<`), text);
+  assert.match(figures, /aria-label="Period field"/);
+  assert.doesNotMatch(figures, /Course outline/);
 });
