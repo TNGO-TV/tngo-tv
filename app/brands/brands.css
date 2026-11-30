@@ -496,16 +496,3 @@
   background: #141716;
   color: #f4f5ef;
 }
-/* Footer link line (BrandFooterLine) on the frame baseline like every other frame label: the
-   shared metrics font puts the baseline at the middle of the 19.6px line, and the frame's baseline
-   for 14/19.6 text is 16px down (round(19.6 / 2 + 14 × 0.408)), so the line starts 6.2px into its
-   box. Each link is an inline block of the line's height: a full pointer and keyboard target. */
-.figmaExact[data-figma-route="/brands/[slug]"] .brandFooterLine {
-  display: block;
-  padding-top: 6.2px;
-  font-family: "TNGO Exact Metrics", "Plus Jakarta Sans", sans-serif;
-  white-space: pre;
-}
-.figmaExact[data-figma-route="/brands/[slug]"] .brandFooterLine a {
-  display: inline-block;
-}

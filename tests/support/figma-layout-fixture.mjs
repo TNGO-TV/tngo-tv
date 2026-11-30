@@ -82,7 +82,6 @@ export async function brandPageDeps() {
     ...(await load("app/channels/channel-frame-bindings.tsx", { ...bind, ...linkIcons })),
     // Brand-only bindings in brand-page.tsx: member rendering of the Website and Contact buttons.
     ...bind,
-    Link,
     ...(await load("app/brands/brand-contact-action.tsx", {
       PublicAnchor: Link,
       ChannelLinkIcons: linkIcons.ChannelLinkIcons,

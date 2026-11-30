@@ -2,7 +2,6 @@ import { BrandFrame as FigmaLayoutView } from "../brands/brand-frame";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
 import { BrandContactAction } from "../brands/brand-contact-action";
-import Link from "next/link";
 import { listNewsArticles } from "../../lib/server/news";
 import { homeNewsStory } from "../../lib/server/home-news";
 import layouts from "../figma-layouts/data/brands--_slug.json";
@@ -132,24 +131,6 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     for (const [id, width] of nameWidth)
       if (base[id]) base[id] = { ...base[id], widen: base[id].widen ?? width };
     for (const [id, binding] of Object.entries(extra ?? {})) base[id] = { ...base[id], ...binding };
-    // The footer's link line keeps the channel binding's links, drawn on the frame baseline.
-    for (const [id, binding] of Object.entries(base))
-      if (binding.links)
-        base[id] = {
-          element: (
-            <span className="brandFooterLine">
-              {binding.links.map((part, index) =>
-                part.href ? (
-                  <Link key={index} prefetch={false} href={part.href}>
-                    {part.text}
-                  </Link>
-                ) : (
-                  part.text
-                ),
-              )}
-            </span>
-          ),
-        };
     bindings[device as keyof typeof bindings] = base;
   }
   const page = <FigmaLayoutView layouts={frames} bindings={bindings} />;
