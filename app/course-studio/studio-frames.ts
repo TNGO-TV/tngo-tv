@@ -9,9 +9,11 @@ import type {
 import { bindDevices, frameTree, linkLine } from "../figma-layouts/bind";
 import { footerRoutes } from "../figma-layouts/footer";
 
-/** Course Studio's approved lesson-editing frames (docs/figma/page-map.json h5pStates). The
- * route's own frame is the course set-up page (courses, outline, lesson, pricing). */
+/** Course Studio's tabbed frames for an open course (docs/figma/page-map.json h5pStates). The
+ * route's own frame is the set-up page: choose or create a course. */
 export const STUDIO_STATES = [
+  "outline",
+  "pricing",
   "slides",
   "quiz",
   "interactiveVideo",
@@ -27,7 +29,13 @@ export type EditorSession = {
   message: string;
 };
 
-export function studioState(kind: string | undefined, session: EditorSession): StudioState {
+export function studioState(
+  kind: string | undefined,
+  session: EditorSession,
+  tab = "Lesson editor",
+): StudioState {
+  if (tab === "Outline") return "outline";
+  if (tab === "Pricing") return "pricing";
   if (session.state === "closed") return "sessionClosed";
   if (session.state === "revoked") return "ownershipRevoked";
   if (session.state === "conflict") return "saveConflict";
@@ -83,6 +91,7 @@ export type StudioView = {
   session: EditorSession;
 };
 export type StudioActions = {
+  home(): void;
   tab(name: string): void;
   select(id: string): void;
   publish(): void;
@@ -91,6 +100,7 @@ export type StudioActions = {
   markFree(): void;
   signIn(): void;
   dismissUpload(): void;
+  savePrice(): void;
 };
 const ADD: Record<string, string> = {
   Section: "section",
@@ -113,16 +123,21 @@ export function studioEditorBindings(
   elements: {
     intro: ReactNode;
     addButton(label: string, kind: string | null): ReactNode;
+    /** The live control over a lesson row: select, drag or Alt+Arrow to reorder. */
+    row(lesson: StudioLesson): ReactNode;
     inspector: ReactNode;
     builders: ReactNode;
+    sectionTitle: ReactNode;
+    lessonTitle: ReactNode;
+    price: ReactNode;
   },
 ): DeviceBindings {
   return bindDevices(layouts, (tree, set) => {
     const top = tree.section("Top bar");
     if (top) {
       set(tree.find(top, "Icon/ChevronLeft")[0], {
-        onClick: () => actions.tab("Outline"),
-        label: "Course set-up",
+        onClick: actions.home,
+        label: "All courses",
       });
       set(
         texts(tree, top).find((node) => node.text?.startsWith("·")),
@@ -154,24 +169,21 @@ export function studioEditorBindings(
       }
     }
 
-    // Course outline: the frame's own title, free-access controls, section and lesson rows, and
-    // add menu, as one scrolling list so every lesson of the course is reachable.
+    // Course outline column: the frame's own title, free-access controls, then every section,
+    // lesson and the add menu, as one scrolling list so every lesson of the course is reachable.
     const outline = tree.section("Outline editor");
     if (outline) {
       const children = tree.children(outline);
+      const head: NonNullable<NodeBinding["list"]> = [];
       const title = children.find((node) => tree.base(node) === "Course outline");
       const free = children.find((node) => tree.base(node) === "Free access");
-      const section = children.find((node) => tree.base(node) === "Section");
-      const rows = children.filter((node) => tree.base(node) === "Lesson row");
-      const menu = children.find((node) => tree.base(node) === "+ Add lesson menu");
-      const items: NonNullable<NodeBinding["list"]> = [];
-      if (title) items.push({ key: "title", template: title.id });
+      if (title) head.push({ key: "title", template: title.id });
       if (free) {
         const controls: Record<string, NodeBinding> = {};
         const named = (name: string) =>
           tree.descendants(free).find((node) => node.text === null && tree.base(node) === name);
         const upload = named("Upload");
-        if (upload) controls[upload.id] = { element: elements.intro };
+        if (upload) controls[upload.id] = { element: elements.intro, covered: false };
         const toggle = (name: string, on: boolean, binding: NodeBinding) => {
           const node = named(name);
           if (!node) return;
@@ -194,58 +206,47 @@ export function studioEditorBindings(
           disabled: view.working,
           label: "Sign-in needed for free lessons",
         });
-        items.push({ key: "free", template: free.id, bindings: controls });
+        head.push({ key: "free", template: free.id, bindings: controls });
       }
-      const rowFor = (kind: string) =>
-        rows.find(
-          (row) =>
-            kindOf(texts(tree, row)[1]?.text ?? "") === (kind === "download" ? "document" : kind),
-        ) ?? rows[0];
-      const lessonItem = (lesson: StudioLesson) => {
-        const row = rowFor(lesson.kind);
-        if (!row) return;
-        const [name, length] = texts(tree, row);
-        items.push({
-          key: lesson.id,
-          template: row.id,
-          bindings: {
-            [row.id]: {
-              onClick: () => actions.select(lesson.id),
-              pressed: lesson.selected,
-              label: lesson.title,
-            },
-            ...(name ? { [name.id]: { text: lesson.title } } : {}),
-            ...(length ? { [length.id]: { text: lesson.length } } : {}),
-          },
-        });
+      set(outline, {
+        list: [...head, ...outlineItems(tree, outline, "Lesson row", view, elements)],
+        listLayout: { grow: true },
+        label: "Course outline",
+      });
+    }
+
+    // Outline tab: the course's sections and lessons, then the titles of the selected lesson
+    // and its section.
+    const outlineTab = tree.section("Outline");
+    const tabList = outlineTab && tree.find(outlineTab, "Outline editor")[0];
+    if (outlineTab && tabList) {
+      set(tabList, {
+        list: outlineItems(tree, tabList, "Lesson", view, elements),
+        listLayout: { grow: true },
+        label: "Course outline",
+      });
+      const field = (name: string, element: ReactNode) => {
+        const node = tree.children(outlineTab).find((item) => tree.base(item) === name);
+        const input = node && tree.find(node, "Input")[0];
+        if (input) set(input, { element });
       };
-      for (const lesson of view.lessons.filter(
-        (item) => !item.sectionId || !view.sections.some((s) => s.id === item.sectionId),
-      ))
-        lessonItem(lesson);
-      for (const group of view.sections) {
-        if (section) {
-          const label = texts(tree, section).find((node) => tree.base(node) === "Section title");
-          items.push({
-            key: `section-${group.id}`,
-            template: section.id,
-            bindings: label ? { [label.id]: { text: group.title, heading: "h3" } } : {},
-          });
-        }
-        for (const lesson of view.lessons.filter((item) => item.sectionId === group.id))
-          lessonItem(lesson);
-      }
-      if (menu) {
-        const controls: Record<string, NodeBinding> = {};
-        for (const option of texts(tree, menu)) {
-          if (option.text === "+ Add") continue;
-          controls[option.id] = {
-            element: elements.addButton(option.text ?? "", ADD[option.text ?? ""] ?? null),
-          };
-        }
-        items.push({ key: "add", template: menu.id, bindings: controls });
-      }
-      set(outline, { list: items, label: "Course outline" });
+      field("Section title", elements.sectionTitle);
+      field("Lesson title", elements.lessonTitle);
+    }
+
+    // Pricing tab: the course price (USD) and the button that saves it.
+    const pricing = tree.section("Pricing");
+    if (pricing) {
+      const price = tree.children(pricing).find((item) => tree.base(item) === "Price");
+      const input = price && tree.find(price, "Input")[0];
+      if (input) set(input, { element: elements.price });
+      const save = tree.find(pricing, "Save price")[0];
+      if (save)
+        set(save, {
+          onClick: actions.savePrice,
+          disabled: view.working,
+          label: "Save price",
+        });
     }
 
     // Session states reported by the editor.
@@ -298,106 +299,105 @@ export function studioEditorBindings(
   });
 }
 
-export type StudioHomeView = {
-  hasCourse: boolean;
-  working: boolean;
-  lessonSelected: boolean;
-  rows: Array<{ id: string; text: string }>;
-};
-export type StudioHomeActions = {
-  create(): void;
-  saveDraft(): void;
-  addSection(): void;
-  addLesson(): void;
-  savePrice(): void;
-};
+const courseText = (text: string) => ({ text, cmsText: true });
 
-/** The route frame: choose or create a course, its outline, the selected lesson and pricing. */
+/** Sections and lessons of the course as list items over a frame's outline: a copy of the
+ * frame's section header per section, then a copy of the frame's row for each lesson's kind,
+ * then the frame's add menu. */
+function outlineItems(
+  tree: ReturnType<typeof frameTree>,
+  container: LayoutNode,
+  rowBase: string,
+  view: StudioView,
+  elements: {
+    addButton(label: string, kind: string | null): ReactNode;
+    row(lesson: StudioLesson): ReactNode;
+  },
+): NonNullable<NodeBinding["list"]> {
+  const children = tree.children(container);
+  const section = children.find((node) => tree.base(node) === "Section");
+  const rows = children.filter((node) => tree.base(node) === rowBase);
+  const menu = children.find((node) => tree.base(node) === "+ Add lesson menu");
+  const items: NonNullable<NodeBinding["list"]> = [];
+  const rowFor = (kind: string) =>
+    rows.find(
+      (row) =>
+        kindOf(texts(tree, row)[1]?.text ?? "") === (kind === "download" ? "document" : kind),
+    ) ?? rows[0];
+  const lessonItem = (lesson: StudioLesson) => {
+    const row = rowFor(lesson.kind);
+    if (!row) return;
+    const [name, length] = texts(tree, row);
+    items.push({
+      key: lesson.id,
+      template: row.id,
+      bindings: {
+        [row.id]: { element: elements.row(lesson), covered: false, pressed: lesson.selected },
+        ...(name ? { [name.id]: courseText(lesson.title) } : {}),
+        ...(length ? { [length.id]: { text: lesson.length } } : {}),
+      },
+    });
+  };
+  for (const lesson of view.lessons.filter(
+    (item) => !item.sectionId || !view.sections.some((s) => s.id === item.sectionId),
+  ))
+    lessonItem(lesson);
+  for (const group of view.sections) {
+    if (section) {
+      const label = texts(tree, section).find((node) => tree.base(node) === "Section title");
+      items.push({
+        key: `section-${group.id}`,
+        template: section.id,
+        // A long section name may use the width of its row before it ends in an ellipsis.
+        bindings: label
+          ? {
+              [label.id]: {
+                ...courseText(group.title),
+                heading: "h3",
+                widen:
+                  (container.box?.[2] ?? 0) - ((label.box?.[0] ?? 0) - (container.box?.[0] ?? 0)),
+              },
+            }
+          : {},
+      });
+    }
+    for (const lesson of view.lessons.filter((item) => item.sectionId === group.id))
+      lessonItem(lesson);
+  }
+  if (menu) {
+    const controls: Record<string, NodeBinding> = {};
+    for (const option of texts(tree, menu)) {
+      if (option.text === "+ Add") continue;
+      controls[option.id] = {
+        element: elements.addButton(option.text ?? "", ADD[option.text ?? ""] ?? null),
+      };
+    }
+    items.push({ key: "add", template: menu.id, bindings: controls });
+  }
+  return items;
+}
+export type StudioHomeView = { working: boolean };
+export type StudioHomeActions = { create(): void };
+
+/** The route frame: choose a course to open it in the tabbed editor, or create one. */
 export function studioHomeBindings(
   layouts: RouteLayouts,
   view: StudioHomeView,
   actions: StudioHomeActions,
-  elements: {
-    course: ReactNode;
-    title: ReactNode;
-    type: ReactNode;
-    intro: ReactNode;
-    media: ReactNode;
-    price: ReactNode;
-    paywall: ReactNode;
-    row(id: string, text: string): ReactNode;
-  },
+  elements: { course: ReactNode },
 ): DeviceBindings {
   return bindDevices(layouts, (tree, set) => {
-    const field = (sectionName: string, label: string, element: ReactNode) => {
-      const section = tree.section(sectionName);
-      if (!section) return;
+    const section = tree.section("Courses & lessons");
+    if (section) {
       const children = tree.children(section);
-      const at = children.findIndex((node) => node.text === label);
+      const at = children.findIndex((node) => node.text === "Course");
       const input = children.slice(at + 1).find((node) => tree.base(node) === "Input");
-      if (at >= 0 && input) set(input, { element });
-    };
-    const button = (sectionName: string, label: string, binding: NodeBinding) => {
-      const section = tree.section(sectionName);
-      const node =
-        section &&
-        tree.find(section, "Button").find((item) => texts(tree, item)[0]?.text === label);
-      if (node) set(node, { label, ...binding });
-    };
-    field("Courses & lessons", "Course", elements.course);
-    button("Courses & lessons", "Create course", {
-      onClick: actions.create,
-      disabled: view.working,
-    });
-    button("Courses & lessons", "Save draft", {
-      onClick: actions.saveDraft,
-      disabled: view.working || !view.lessonSelected,
-      label: "Save lesson title",
-    });
-    const outline = tree.section("Outline builder");
-    const table = outline && tree.find(outline, "Data table")[0];
-    if (table) {
-      const template = tree.children(table).find((node) => /^Record placeholder/.test(node.name));
-      if (template) {
-        const line = texts(tree, template)[0];
-        const list: NonNullable<NodeBinding["list"]> = tree
-          .children(table)
-          .filter((node) => node.text !== null)
-          .map((node) => ({ key: "head", template: node.id }));
-        for (const row of view.rows)
-          list.push({
-            key: row.id,
-            template: template.id,
-            bindings: line ? { [line.id]: { element: elements.row(row.id, row.text) } } : {},
-          });
-        set(table, { list, label: "Course outline" });
-      }
-    }
-    button("Outline builder", "Add section", {
-      onClick: actions.addSection,
-      disabled: view.working || !view.hasCourse,
-    });
-    button("Outline builder", "Add lesson", {
-      onClick: actions.addLesson,
-      disabled: view.working || !view.hasCourse,
-    });
-    field("Lesson editor", "Lesson title", elements.title);
-    field("Lesson editor", "Lesson type", elements.type);
-    field("Lesson editor", "Intro · maximum 2 minutes", elements.intro);
-    const editor = tree.section("Lesson editor");
-    const film = editor && tree.children(editor).find((node) => /^Film/.test(node.name));
-    if (film) set(film, { element: elements.media });
-    field("Pricing & sales", "Price", elements.price);
-    field("Pricing & sales", "Paywall", elements.paywall);
-    const pricing = tree.section("Pricing & sales");
-    const submit = pricing && tree.find(pricing, "Button")[0];
-    if (submit) {
-      set(submit, {
-        onClick: actions.savePrice,
-        disabled: view.working || !view.hasCourse,
-        label: "Save price",
-      });
-      set(texts(tree, submit)[0], { text: "Save price" });
+      if (at >= 0 && input) set(input, { element: elements.course });
+      const create = tree
+        .find(section, "Button")
+        .find((item) => texts(tree, item)[0]?.text === "Create course");
+      if (create)
+        set(create, { onClick: actions.create, disabled: view.working, label: "Create course" });
     }
     const footer = tree.section("Footer");
     const line = footer && texts(tree, footer)[0];

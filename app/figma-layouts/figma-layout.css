@@ -376,35 +376,6 @@ body:has(.figmaExact) {
   font-size: 13px;
   white-space: nowrap;
 }
-.figmaExact .figmaStudioChecks {
-  gap: 16px;
-}
-.figmaExact .figmaStudioRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  height: 100%;
-  font:
-    400 16px/20px "Plus Jakarta Sans",
-    sans-serif;
-}
-.figmaExact .figmaStudioRow > button {
-  flex: 1;
-  text-align: left;
-  border: 0;
-  padding: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.figmaExact .figmaStudioRow span {
-  display: flex;
-  gap: 6px;
-}
-.figmaExact .figmaStudioRow span button,
 .figmaStudioPanel button {
   appearance: none;
   border: 1px solid rgba(245, 246, 241, 0.3);

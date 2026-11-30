@@ -251,3 +251,55 @@
 .figmaExact .figmaStudioLive > .osPanel ~ .figmaStudioEditor {
   flex: 0 0 100%;
 }
+
+/* Outline rows: the live control lies under the frame's row texts, which pass clicks through. */
+*:has(> .figmaBoundElement > .figmaStudioRowControl) {
+  isolation: isolate;
+}
+.figmaExact .figmaBoundElement:has(> .figmaStudioRowControl) {
+  z-index: -1;
+}
+*:has(> .figmaBoundElement > .figmaStudioRowControl) > :not(.figmaBoundElement) {
+  pointer-events: none;
+}
+.figmaStudioRowControl {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.figmaStudioRowControl[aria-pressed="true"] {
+  background: #1e221f;
+}
+.figmaStudioRowControl:focus-visible {
+  outline: 3px solid var(--accent, #c8f169);
+  outline-offset: 2px;
+}
+.figmaStudioRowControl[draggable="true"] {
+  cursor: grab;
+}
+
+/* The intro box: the picker covers the frame's dashed box; its labels stay visible. */
+.figmaStudioFileControl {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.figmaStudioFileControl input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.figmaStudioFileControl:focus-within {
+  outline: 3px solid var(--accent, #c8f169);
+  outline-offset: 2px;
+}
+.figmaStudioFileControl[aria-busy="true"] {
+  cursor: progress;
+}
