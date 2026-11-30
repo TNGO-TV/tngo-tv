@@ -571,7 +571,22 @@ const FrameView = React.memo(function FrameView({
         ? binding.links.map((part, index) => (
             <React.Fragment key={index}>
               {part.href && !insideLink ? (
-                <Link prefetch={false} href={part.href}>
+                <Link
+                  prefetch={false}
+                  href={part.href}
+                  // On a baseline-drawn line (line-height 0) the link is padded back out to the full
+                  // line, so it stays a full-height target; equal negative margins keep the line itself
+                  // at zero height, so the text still sits on the frame baseline.
+                  style={
+                    singleLine && !inFlowControl && !binding.grow && !binding.element
+                      ? {
+                          display: "inline-block",
+                          padding: `${baseline}px 0 ${lineHeight - baseline}px`,
+                          margin: `${-baseline}px 0 ${baseline - lineHeight}px`,
+                        }
+                      : undefined
+                  }
+                >
                   {part.text}
                 </Link>
               ) : (
@@ -603,7 +618,7 @@ const FrameView = React.memo(function FrameView({
         <span className="figmaGrowContent" data-grow-content="true">
           {parts}
         </span>
-      ) : singleLine && !binding.links ? (
+      ) : singleLine ? (
         <span
           className="figmaExactText"
           style={
