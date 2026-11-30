@@ -4,6 +4,7 @@ import { listPublicWatchFilms } from "./public-watch-film";
 import { listPublicCreatorWatchFilms } from "./public-creator-film";
 import { getPublicFlaresPage } from "./public-flares";
 import type { WatchTile } from "../../app/watch/watch-ui";
+import { packagedImageSet, staticFlarePath } from "../domain/brand-presentation";
 
 /** Each video source retains its existing approval, rights and signed-playback checks. */
 export async function watchCatalogue(
@@ -74,7 +75,7 @@ export async function watchCatalogue(
 export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
   const rows = await getD1()
     .prepare(
-      `SELECT f.id,f.body,f.created_at AS createdAt,f.image_alt AS alt,c.slug,c.name,c.channel_type AS kind
+      `SELECT f.id,f.body,f.created_at AS createdAt,f.image_alt AS alt,f.image_key AS imageKey,c.slug,c.name,c.channel_type AS kind
     FROM brand_flares f JOIN channels c ON c.id=f.channel_id AND c.organization_id=f.organization_id
     WHERE c.organization_id='org_tngo' AND c.verification_status='verified' AND c.publishing_status='active'
       AND c.channel_type IN ('manufacturer','creator') AND f.status='live'
@@ -90,6 +91,7 @@ export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
       name: string;
       kind: string;
       createdAt: string;
+      imageKey: string;
     }>();
   return rows.results.map((row) => ({
     id: row.id,
@@ -97,7 +99,18 @@ export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
     channelName: row.name,
     kind: "flare",
     href: `/${row.kind === "creator" ? "creators" : "brands"}/${encodeURIComponent(row.slug)}#flare-${encodeURIComponent(row.id)}`,
+    ...flareTileImage(row),
+  }));
+}
+
+/** A Flare packaged with the site is drawn from its own file and smaller copies; any other
+ * Flare from its image route. */
+function flareTileImage(row: { id: string; slug: string; createdAt: string; imageKey: string }) {
+  const packaged = staticFlarePath(row.imageKey);
+  const srcSet = packagedImageSet(packaged);
+  if (packaged && srcSet) return { image: packaged, srcSet };
+  return {
     responsive: true,
     image: `/api/v1/channels/${encodeURIComponent(row.slug)}/flares/${encodeURIComponent(row.id)}/image?v=${encodeURIComponent(row.createdAt)}`,
-  }));
+  };
 }
