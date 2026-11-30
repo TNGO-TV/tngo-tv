@@ -337,10 +337,6 @@
 .shopBottom {
   margin-top: auto;
 }
-body:has(#shop-root) .feedbackLaunch,
-body:has(#shop-root) .feedbackDialog {
-  display: none;
-}
 body:has(#shop-root) > .legalFooter,
 body:has(#shop-root) > .siteFooterHelp {
   display: none;

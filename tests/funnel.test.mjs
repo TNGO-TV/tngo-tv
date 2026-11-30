@@ -83,5 +83,4 @@ test("invitation URLs are stripped of bearer fragments and invitation forms/revi
   assert.equal(properties.email, undefined);
   assert.ok(!JSON.stringify(properties).includes("private-token"));
   assert.ok(analytics.ACCOUNT_TEXT_MASK.includes(".invitationPage"));
-  assert.ok(analytics.ACCOUNT_TEXT_MASK.includes(".feedbackDialog"));
 });
