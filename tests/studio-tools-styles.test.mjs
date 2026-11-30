@@ -4,7 +4,6 @@ import { readFile } from "node:fs/promises";
 import postcss from "postcss";
 
 const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
-const legacySheets = ["app/brand-studio/brand-studio.css"];
 
 /** Classes each Studio tool draws, the stylesheet that now holds their frame styles, and the
  * components that render them (each imports that stylesheet). */
@@ -81,7 +80,6 @@ const tools = {
   distribution: {
     sheet: "app/brand-studio/distribution-tools.css",
     components: ["studio-app"],
-    importName: "distribution-tools.css",
     classes: [
       "bsConnectionGrid",
       "bsConnectionCard",
@@ -103,6 +101,21 @@ const tools = {
     ],
     gone: ["bsEmpty"],
   },
+  team: {
+    sheet: "app/brand-studio/studio-tools.css",
+    components: [],
+    classes: ["studioRows", "studioRow", "studioNotice"],
+    gone: [
+      "bsTeamLead",
+      "bsTeamMember",
+      "bsTeamAvatar",
+      "bsPermissionList",
+      "bsTwoColumn",
+      "bsPanel",
+      "bsAlert",
+      "bsArea",
+    ],
+  },
 };
 
 async function selectors(file) {
@@ -114,12 +127,6 @@ const names = (selector) => [...selector.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((
 
 for (const [tool, spec] of Object.entries(tools))
   test(`${tool}: frame styles live with the tool; the old Studio rules are deleted`, async () => {
-    const legacy = (await Promise.all(legacySheets.map(selectors))).flat();
-    for (const name of [...spec.classes, ...spec.gone])
-      assert.ok(
-        !legacy.some((selector) => names(selector).includes(name)),
-        `${name} still styled by the old Studio sheets`,
-      );
     const own = await selectors(spec.sheet);
     for (const name of spec.classes)
       assert.ok(
@@ -132,12 +139,18 @@ for (const [tool, spec] of Object.entries(tools))
         new RegExp(`import "\\./${spec.sheet.split("/").pop().replace(".", "\\.")}";`),
         component,
       );
-    const app = await read("app/brand-studio/studio-app.tsx");
-    for (const name of spec.gone) assert.doesNotMatch(app, new RegExp(`\\b${name}\\b`));
+    const sources = await Promise.all(
+      ["studio-app", ...spec.components].map((file) => read(`app/brand-studio/${file}.tsx`)),
+    );
+    for (const name of spec.gone)
+      for (const source of sources) assert.doesNotMatch(source, new RegExp(`\\b${name}\\b`));
   });
 
-test("the old portal stylesheet is deleted", async () => {
+test("the old Studio stylesheets are deleted", async () => {
   await assert.rejects(read("app/brand-studio/studio-portal.css"));
+  await assert.rejects(read("app/brand-studio/brand-studio.css"));
+  for (const layout of ["app/brand-studio/layout.tsx", "app/channel-studio/layout.tsx"])
+    assert.doesNotMatch(await read(layout), /\.css/);
   for (const file of [
     "creator-submissions",
     "creator-release-panel",

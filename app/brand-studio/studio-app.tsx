@@ -792,8 +792,8 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
     invoices: ["creator", "instructor"].includes(selectedChannelType) ? "/channel-studio/settlements" : null,
   };
   const alerts = <>
-    {error && <div className="bsAlert isError" role="alert"><b>Action needed</b><span>{error}</span></div>}
-    {notice && <div className="bsAlert isSuccess" role="status"><b>Saved</b><span>{notice}</span></div>}
+    {error && <div role="alert"><b>Action needed.</b> {error}</div>}
+    {notice && <div role="status"><b>Saved.</b> {notice}</div>}
   </>;
 
   if (loadingSession || !session || session.channels.length === 0) {
@@ -1023,30 +1023,23 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
           <div className="bsLiveNote"><strong>Channel Studio does not play a video in the background.</strong><p>Prerecorded programming must be played in real time by OBS or an approved playout system. A live event does not begin simply because a connection or plan exists.</p></div>
         </section>
     </>,
-    team: <div className="bsArea" id="team">
-          <section className="bsTeamLead">
-            <div><p>CHANNEL-SCOPED ACCESS</p><h2>The right people. Only this channel.</h2><span>Every member signs in individually. Access to this workspace never grants TNGO ownership, newsroom access or another channel&apos;s data.</span></div>
-            <strong>{channelRoleLabel(role)}</strong>
-          </section>
-          <section className="bsTwoColumn bsTeamGrid">
-            <article className="bsPanel">
-              <div className="bsPanelHead"><div><p>CURRENT MEMBERSHIP</p><h2>Your access</h2></div><StatusPill status="active" /></div>
-              <div className="bsTeamMember"><span className="bsTeamAvatar">{actorName(session.actor).slice(0, 1).toUpperCase()}</span><div><b>{actorName(session.actor)}</b><small>{channelRoleLabel(role)} · {selectedAccess?.name || data.channel.name}</small></div></div>
-              <dl className="bsPermissionList">
-                <div><dt>View channel</dt><dd>Allowed</dd></div>
-                <div><dt>Upload and edit</dt><dd>{canEdit ? "Allowed" : "Read only"}</dd></div>
-                <div><dt>Manage connections</dt><dd>{canAdminister ? "Allowed" : "Restricted"}</dd></div>
-                <div><dt>Team membership</dt><dd>{session.isOwner ? "Allowed" : "Owner only"}</dd></div>
-                <div><dt>TNGO owner approval</dt><dd>{session.isOwner ? "Allowed" : "Separate"}</dd></div>
-              </dl>
-            </article>
-            <article className="bsPanel bsTeamAccess">
-              <div className="bsPanelHead"><div><p>TEAM MANAGEMENT</p><h2>Invite without sharing passwords.</h2></div></div>
-              <p>Channel administrators can request administrator, editor or viewer access for named people. TNGO keeps every invitation channel-scoped and auditable.</p>
-              {session.isOwner ? <Link href="/studio/channel-access">Manage channel access</Link> : <div className="bsPlanSafety"><b>TNGO controlled</b><span>Ask TNGO Operations to add or change a channel member. Never share a Studio sign-in.</span></div>}
-            </article>
-          </section>
-    </div>,
+    team: <>
+        <section aria-label="Your access">
+          <div className="studioActions"><h2>Your access</h2><StatusPill status="active" /></div>
+          <p><b>{actorName(session.actor)}</b> · {channelRoleLabel(role)} · {selectedAccess?.name || data.channel.name}</p>
+          <div className="studioRows">
+            <div className="studioRow"><span>View channel</span><b>Allowed</b></div>
+            <div className="studioRow"><span>Upload and edit</span><b>{canEdit ? "Allowed" : "Read only"}</b></div>
+            <div className="studioRow"><span>Manage connections</span><b>{canAdminister ? "Allowed" : "Restricted"}</b></div>
+            <div className="studioRow"><span>Team membership</span><b>{session.isOwner ? "Allowed" : "Owner only"}</b></div>
+          </div>
+        </section>
+        <section aria-label="Team">
+          <h2>Team</h2>
+          <p>Every member signs in individually. Access to this channel never grants access to TNGO or to another channel.</p>
+          {session.isOwner ? <Link className="studioButton" href="/studio/channel-access">Manage channel access</Link> : <p className="studioNotice"><b>Ask TNGO Operations to add or change a channel member.</b> Never share a Studio sign-in.</p>}
+        </section>
+    </>,
     analytics: <p>Plays, watch time and audience reports need recorded playback events. There are no performance figures to report for this channel.</p>,
   }[activeArea];
 

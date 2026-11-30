@@ -234,7 +234,7 @@ const globalCss =
 const css = inlineFonts(
   globalCss +
     "\n" +
-    (await readFile(resolve(root, "app/brand-studio/brand-studio.css"), "utf8")) +
+    (await readFile(resolve(root, "app/brand-studio/studio-tools.css"), "utf8")) +
     "\n" +
     (await readFile(resolve(root, "app/brand-studio/studio-tools.css"), "utf8")),
 );
