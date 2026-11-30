@@ -52,7 +52,7 @@ export function TeachSignUpForm() {
       <div className="taForm" role="status">
         <h2>Application sent</h2>
         <div className="taActions">
-          <Link className="taBtn" href="/academy/teach/onboarding/account">
+          <Link className="taBtn" href="/academy/teach/onboarding">
             Continue
           </Link>
         </div>

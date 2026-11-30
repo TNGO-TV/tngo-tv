@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
-          href="/fonts/PlusJakartaSans-Variable.woff2"
+          href="/fonts/PlusJakartaSans-LatinSymbols.woff2"
         />
       </head>
       <body>

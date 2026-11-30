@@ -19,8 +19,13 @@ const SQUARE_MARKS: Record<string, string> = {
   "archon-firearms": "/brands/logos/archon-mark-480.webp",
 };
 
+/** The name the brand's pages show (Grayboe's channel record carries its long legal name). */
+export function brandDisplayName(channel: VerifiedFoundingBrandChannel) {
+  return channel.slug === "grayboe-rifle-stocks" ? "Grayboe" : channel.name;
+}
+
 export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandChannel }) {
-  const name = channel.slug === "grayboe-rifle-stocks" ? "Grayboe" : channel.name;
+  const name = brandDisplayName(channel);
   const data = await getBrandPresentation(channel);
   const reviewedMark = channel.logo.compact.startsWith(
     `/api/v1/brand-artwork/${channel.slug}/compact_mark?`,

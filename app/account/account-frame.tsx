@@ -1,5 +1,5 @@
 "use client";
-import { useClerk, useUser } from "@clerk/react";
+import { useClerk } from "@clerk/react";
 import { useEffect, useState } from "react";
 import { billingAccountDestination } from "../../lib/auth/billing-return";
 import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
@@ -12,18 +12,11 @@ const LINKS: Record<string, string> = {
   Bunker: "/social/bunker",
   Settings: "/account/settings",
   Orders: "/account/orders",
-  "Sign in": "/sign-in?return_to=%2Faccount",
 };
 // The phone Account frame fills its header mark with the square TNGO icon, not the wordmark.
 const TNGO_ICON_FILL = "4a426435756ef511d808464429b81f4a934f2770";
-type View = {
-  name?: string;
-  email?: string;
-  signedIn: boolean;
-  loaded: boolean;
-  signOut?: () => void;
-  error?: string;
-};
+type Member = { name: string; email: string };
+type View = Member & { signOut?: () => void; error?: string };
 
 function frameBindings(view: View) {
   return bindDevices(frames, (tree, set, device) => {
@@ -36,57 +29,48 @@ function frameBindings(view: View) {
       .find((node) =>
         tree.children(node).some((child) => child.text !== null && tree.base(child) === "Title"),
       );
-    if (card && view.signedIn) {
+    if (card) {
       set(tree.textNamed(card, "Title"), { text: view.name || "TNGO member" });
-      set(tree.textNamed(card, "Label"), { text: view.email ?? "" });
+      set(tree.textNamed(card, "Label"), { text: view.email });
     }
-    if (card && view.loaded && !view.signedIn)
-      set(tree.textNamed(card, "Label"), { text: "Signed out" });
     for (const button of tree.find(tree.root, "Button")) {
       const label = tree.textIn(button)?.text ?? "";
       if (label === "Sign out") {
         set(button, {
           onClick: () => view.signOut?.(),
-          disabled: !view.signedIn || !view.signOut,
+          disabled: !view.signOut,
           label: "Sign out",
         });
         if (view.error) set(tree.textIn(button), { text: view.error });
         continue;
       }
+      // The frame's Sign in action is already done for a member.
       if (label === "Sign in") {
-        if (view.signedIn)
-          set(button, { onClick: () => undefined, disabled: true, label: "Signed in" });
-        else set(button, { href: LINKS[label], label });
+        set(button, { onClick: () => undefined, disabled: true, label: "Signed in" });
         continue;
       }
       if (LINKS[label]) set(button, { href: LINKS[label], label });
     }
   });
 }
-/** /account (Account frames): the member's name and email, My learning, Bunker, Settings,
- * Orders, Sign in and Sign out. */
-export function AccountFrame({ enabled }: { enabled: boolean }) {
+/** /account (Account frames), for a signed-in member only (the page sends visitors to sign in):
+ * their name and email, My learning, Bunker, Settings, Orders and Sign out. */
+export function AccountFrame({ enabled, member }: { enabled: boolean; member: Member }) {
   return enabled ? (
-    <SessionAccountFrame />
+    <SessionAccountFrame member={member} />
   ) : (
-    <FigmaLayoutView layouts={frames} bindings={frameBindings({ signedIn: false, loaded: true })} />
+    <FigmaLayoutView layouts={frames} bindings={frameBindings(member)} />
   );
 }
-function SessionAccountFrame() {
-  const { user, isLoaded, isSignedIn } = useUser(),
-    { signOut } = useClerk(),
+function SessionAccountFrame({ member }: { member: Member }) {
+  const { signOut } = useClerk(),
     [error, setError] = useState("");
   useEffect(() => {
-    if (isLoaded && isSignedIn) {
-      const target = billingAccountDestination(window.location.search);
-      if (target) window.location.replace(target);
-    }
-  }, [isLoaded, isSignedIn]);
+    const target = billingAccountDestination(window.location.search);
+    if (target) window.location.replace(target);
+  }, []);
   const view: View = {
-    loaded: isLoaded,
-    signedIn: Boolean(isLoaded && isSignedIn),
-    name: user?.fullName ?? user?.firstName ?? user?.username ?? undefined,
-    email: user?.primaryEmailAddress?.emailAddress,
+    ...member,
     error,
     signOut: () =>
       void signOut({ redirectUrl: "/sign-in" }).catch(() => setError("Sign out unavailable")),
