@@ -4,6 +4,7 @@ import type { studioCourse, studioAnalytics } from "../../lib/server/academy-d1-
 import "./course-workspace.css";
 import { H5pReview } from "./h5p-review";
 import { H5pLessonEditor } from "./h5p-editor";
+import { useSlideBuilder } from "./slide-builder";
 import {
   FigmaLayoutView,
   type Device,
@@ -49,6 +50,10 @@ const frames: Record<StudioState, () => Promise<{ default: unknown }>> = {
   students: () => import("../figma-layouts/data/course-studio--studio-students.json"),
   analytics: () => import("../figma-layouts/data/course-studio--studio-analytics.json"),
   slides: () => import("../figma-layouts/data/course-studio--studio-slides.json"),
+  slidesTitle: () => import("../figma-layouts/data/course-studio--studio-slidesTitle.json"),
+  slidesImageText: () => import("../figma-layouts/data/course-studio--studio-slidesImageText.json"),
+  slidesSteps: () => import("../figma-layouts/data/course-studio--studio-slidesSteps.json"),
+  slidesCompare: () => import("../figma-layouts/data/course-studio--studio-slidesCompare.json"),
   quiz: () => import("../figma-layouts/data/course-studio--studio-quiz.json"),
   interactiveVideo: () =>
     import("../figma-layouts/data/course-studio--studio-interactiveVideo.json"),
@@ -118,6 +123,7 @@ export default function CourseWorkspace({
   const [days, setDays] = useState(30);
   const from = useMemo(() => periodStart(days), [days]);
   const [session, setSession] = useState<EditorSession>(idle);
+  const [imageOpen, setImageOpen] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
   const [addName, setAddName] = useState("");
   const [channel, setChannel] = useState("firearms-101");
@@ -264,6 +270,7 @@ export default function CourseWorkspace({
     setTitle(chosen?.name ?? "");
     setSectionTitle(source?.sections.find((s) => s.id === chosen?.sectionId)?.title ?? "");
     setSession(idle);
+    setImageOpen(false);
   };
   // A lesson dropped on another takes its place (and its section); the intro stays first.
   const drop = async (from: string, to: string) => {
@@ -316,7 +323,31 @@ export default function CourseWorkspace({
     !lesson.tags.includes("intro"),
   );
   const editing = Boolean(course);
-  const state = studioState(lesson?.slide_category, session, tab);
+  // A slide lesson is built in the frame's own slide builder; quizzes and interactive videos
+  // still open the embedded lesson editor.
+  const slideLesson = Boolean(editable && lesson?.slide_category === "slides");
+  const builder = useSlideBuilder(
+    slideLesson && lesson && tab === "Lesson editor"
+      ? { courseId: selected, lessonId: lesson.id, title: lesson.name }
+      : null,
+    (next) => {
+      // A save or upload that fails for any other reason is reported on the page.
+      if (next.state === "error" || next.upload === "failed") setError(next.message ?? "");
+      if (next.state === "saved") setError("");
+      setSession((value) => ({
+        state: next.state ?? value.state,
+        upload: next.upload ?? value.upload,
+        message: next.message ?? value.message,
+      }));
+    },
+  );
+  const slide = builder.current;
+  const state = studioState(
+    lesson?.slide_category,
+    session,
+    tab,
+    slideLesson ? { layout: slide?.layout ?? null, imageOpen } : null,
+  );
   useEffect(() => {
     let active = true;
     if (!editing || loaded[state]) return;
@@ -395,8 +426,17 @@ export default function CourseWorkspace({
   );
   const reviews = course?.pendingH5pReviews ?? [];
   const panel = settings;
+  const lessonReviews = reviews.filter((review) => review.lessonId === lesson?.id);
   const live =
-    mode === "editor" && lesson ? (
+    mode === "editor" && lesson && slideLesson ? (
+      lessonReviews.length ? (
+        <div className="figmaStudioLive">
+          {lessonReviews.map((review) => (
+            <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
+          ))}
+        </div>
+      ) : null
+    ) : mode === "editor" && lesson ? (
       <div className="figmaStudioLive">
         {reviews
           .filter((review) => review.lessonId === lesson.id)
@@ -568,6 +608,24 @@ export default function CourseWorkspace({
               session,
               students: tab === "Students" ? students : null,
               analytics: tab === "Analytics" ? analytics : null,
+              slides:
+                slideLesson && builder.ready
+                  ? {
+                      slides: builder.slides.map((item) => ({
+                        key: item.key,
+                        selected: item.key === slide?.key,
+                      })),
+                      layout: slide?.layout ?? null,
+                      image:
+                        slide?.layout && slide.image
+                          ? {
+                              src: builder.imageUrl(slide.image.file.path),
+                              alt: slide.image.alt,
+                            }
+                          : null,
+                      imageOpen,
+                    }
+                  : null,
             },
             {
               home: leave,
@@ -587,8 +645,15 @@ export default function CourseWorkspace({
               },
               signIn: () =>
                 void mutate({ action: "signin", required: !course.channel.free_requires_signin }),
-              dismissUpload: () => setSession((value) => ({ ...value, upload: "none" })),
+              dismissUpload: () => {
+                setSession((value) => ({ ...value, upload: "none" }));
+                setImageOpen(false);
+              },
               savePrice: () => void mutate({ action: "pricing", price: Number(price) }),
+              slide: builder.select,
+              addSlide: builder.add,
+              layout: builder.layout,
+              openImage: () => setImageOpen(true),
             },
             {
               intro: (
@@ -715,6 +780,55 @@ export default function CourseWorkspace({
                   {label}
                 </button>
               ),
+              slideText: (label, type) => {
+                const value = slide?.layout ? (slide.text[label] ?? "") : "";
+                const field = {
+                  className: "figmaStudioSlideText",
+                  "aria-label": label,
+                  placeholder: label,
+                  maxLength: 5000,
+                  style: type,
+                  value,
+                };
+                return label === "Slide title" ? (
+                  <input {...field} onChange={(event) => builder.text(label, event.target.value)} />
+                ) : (
+                  <textarea
+                    {...field}
+                    onChange={(event) => builder.text(label, event.target.value)}
+                  />
+                );
+              },
+              imagePicker: (
+                <label
+                  className="figmaStudioFileControl"
+                  aria-busy={session.upload === "started" || undefined}
+                >
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label="Add image"
+                    disabled={session.upload === "started"}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (file) void builder.image(file);
+                    }}
+                  />
+                </label>
+              ),
+              imageAlt: (type) => (
+                <input
+                  className="figmaStudioSlideText"
+                  aria-label="Alternative text"
+                  placeholder="Alternative text"
+                  maxLength={500}
+                  style={type}
+                  disabled={!slide?.layout || !slide.image}
+                  value={slide?.layout ? (slide.image?.alt ?? "") : ""}
+                  onChange={(event) => builder.alt(event.target.value)}
+                />
+              ),
               inspector: settings ?? <div className="figmaPanel figmaStudioPanel" />,
               builders: (
                 <div className="figmaPanel figmaStudioPanel">
@@ -745,6 +859,10 @@ export default function CourseWorkspace({
       session,
       reviews,
       selected,
+      slideLesson,
+      builder,
+      slide,
+      imageOpen,
       intro,
       title,
       sectionTitle,
@@ -757,7 +875,11 @@ export default function CourseWorkspace({
 
   const nodes = editorFrames
     ? (Object.fromEntries(
-        DEVICES.map((device) => [device, studioSlot(editorFrames, device, mode)]),
+        DEVICES.map((device) => [
+          device,
+          // A slide lesson's pending reviews sit below the slide builder, never over it.
+          studioSlot(editorFrames, device, slideLesson ? "panel" : mode),
+        ]),
       ) as Partial<Record<Device, string>>)
     : {};
   return (
@@ -766,7 +888,13 @@ export default function CourseWorkspace({
         <FigmaLayoutView
           layouts={editorFrames}
           bindings={editorBindings}
-          overlay={{ nodes, element: live, label: lesson?.name }}
+          overlay={
+            mode === "editor" && slideLesson
+              ? live
+                ? { nodes, element: live, label: "Lesson reviews", place: "below" }
+                : undefined
+              : { nodes, element: live, label: lesson?.name }
+          }
         />
       ) : (
         <FigmaLayoutView layouts={homeFrames} bindings={homeBindings} />

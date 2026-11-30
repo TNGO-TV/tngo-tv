@@ -89,12 +89,20 @@ export async function brandPageDeps() {
     BrandFollow: () => React.createElement("button", { type: "button" }, "Follow"),
   };
 }
+export async function slideModel() {
+  return load("app/course-studio/slide-model.ts");
+}
 export async function learnerFrames() {
   return load("app/academy/learn/[courseId]/learner-frames.ts", { ...bind });
 }
 export async function studioFrames() {
   const footer = await load("app/figma-layouts/footer.ts", { ...bind });
-  return load("app/course-studio/studio-frames.ts", { ...bind, footerRoutes: footer.footerRoutes });
+  const slides = await load("app/course-studio/slide-model.ts");
+  return load("app/course-studio/studio-frames.ts", {
+    ...bind,
+    ...slides,
+    footerRoutes: footer.footerRoutes,
+  });
 }
 
 export async function articleFrameBindings() {
@@ -123,7 +131,8 @@ export async function brandLibraryPage(data) {
     notFound: () => {
       throw new Error("notFound");
     },
-    BrandLibraryFrame: ({ bindings }) => React.createElement(FigmaLayoutView, { layouts, bindings }),
+    BrandLibraryFrame: ({ bindings }) =>
+      React.createElement(FigmaLayoutView, { layouts, bindings }),
   });
   return { page, layouts };
 }

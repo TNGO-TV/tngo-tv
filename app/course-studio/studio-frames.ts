@@ -1,13 +1,16 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type {
   Device,
   DeviceBindings,
+  FrameLayout,
+  FrameStyle,
   LayoutNode,
   NodeBinding,
   RouteLayouts,
 } from "../figma-layouts/figma-layout-view";
 import { bindDevices, frameTree, linkLine } from "../figma-layouts/bind";
 import { footerRoutes } from "../figma-layouts/footer";
+import { LAYOUT_CHIPS, LAYOUTS, textSlots, type Layout } from "./slide-model";
 
 /** Course Studio's tabbed frames for an open course (docs/figma/page-map.json h5pStates). The
  * route's own frame is the set-up page: choose or create a course. */
@@ -17,6 +20,10 @@ export const STUDIO_STATES = [
   "students",
   "analytics",
   "slides",
+  "slidesTitle",
+  "slidesImageText",
+  "slidesSteps",
+  "slidesCompare",
   "quiz",
   "interactiveVideo",
   "imageUpload",
@@ -31,10 +38,19 @@ export type EditorSession = {
   message: string;
 };
 
+/** The slide builder's frame for each layout; the Diagram layout is the builder's own frame. */
+const SLIDE_STATES: Record<Layout, StudioState> = {
+  title: "slidesTitle",
+  imageText: "slidesImageText",
+  steps: "slidesSteps",
+  diagram: "slides",
+  compare: "slidesCompare",
+};
 export function studioState(
   kind: string | undefined,
   session: EditorSession,
   tab = "Lesson editor",
+  slide: { layout: Layout | null; imageOpen: boolean } | null = null,
 ): StudioState {
   if (tab === "Outline") return "outline";
   if (tab === "Pricing") return "pricing";
@@ -43,8 +59,10 @@ export function studioState(
   if (session.state === "closed") return "sessionClosed";
   if (session.state === "revoked") return "ownershipRevoked";
   if (session.state === "conflict") return "saveConflict";
-  if (session.upload !== "none") return "imageUpload";
-  return kind === "quiz" ? "quiz" : kind === "video" ? "interactiveVideo" : "slides";
+  if (session.upload !== "none" || slide?.imageOpen) return "imageUpload";
+  if (kind === "quiz") return "quiz";
+  if (kind === "video") return "interactiveVideo";
+  return slide?.layout ? SLIDE_STATES[slide.layout] : "slides";
 }
 
 const editorRegion = (tree: ReturnType<typeof frameTree>) =>
@@ -97,6 +115,17 @@ export type StudioView = {
   students?: StudioStudent[] | null;
   /** Analytics tab: the period's figures (null while loading). */
   analytics?: StudioAnalytics | null;
+  /** The slide builder, for a slide lesson (null while its slides load). */
+  slides?: SlideBuilderView | null;
+};
+export type SlideBuilderView = {
+  /** Every slide of the lesson, in order. */
+  slides: Array<{ key: string; selected: boolean }>;
+  /** The selected slide's layout (null: no slide selected, or one made outside the builder). */
+  layout: Layout | null;
+  /** The selected slide's image, as served by its editing session. */
+  image: { src: string; alt: string } | null;
+  imageOpen: boolean;
 };
 export type StudioStudent = {
   id: string;
@@ -133,6 +162,10 @@ export type StudioActions = {
   signIn(): void;
   dismissUpload(): void;
   savePrice(): void;
+  slide(key: string): void;
+  addSlide(): void;
+  layout(layout: Layout): void;
+  openImage(): void;
 };
 const ADD: Record<string, string> = {
   Section: "section",
@@ -164,9 +197,14 @@ export function studioEditorBindings(
     price: ReactNode;
     /** The period chooser over the Analytics "Period" button. */
     period: ReactNode;
+    /** A text field over one of the slide's text slots, in the slot's own type. */
+    slideText(label: string, type: CSSProperties): ReactNode;
+    /** The slide image panel: its file picker and its alternative text field. */
+    imagePicker: ReactNode;
+    imageAlt(type: CSSProperties): ReactNode;
   },
 ): DeviceBindings {
-  return bindDevices(layouts, (tree, set) => {
+  return bindDevices(layouts, (tree, set, device) => {
     const top = tree.section("Top bar");
     if (top) {
       set(tree.find(top, "Icon/ChevronLeft")[0], {
@@ -291,20 +329,32 @@ export function studioEditorBindings(
       if (node.name.endsWith("imageUpload")) {
         const pick = (name: string) =>
           tree.descendants(node).find((item) => tree.base(item) === name);
-        set(pick("Image"), {
-          text:
-            view.session.upload === "started"
-              ? "Uploading image"
-              : view.session.upload === "failed"
-                ? "Image upload failed"
-                : "Image uploaded",
-        });
+        const add = pick("Add"),
+          done = pick("Done");
+        const status =
+          view.session.upload === "started"
+            ? "Uploading image"
+            : view.session.upload === "failed"
+              ? "Image upload failed"
+              : null;
+        if (view.slides?.imageOpen) {
+          // The slide builder's image panel: the slide's image, its alternative text, Add
+          // (choose the image) and Done.
+          if (status) set(pick("Image"), { text: status });
+          const media = pick("SlotMedia / Image 16:9");
+          if (media && view.slides.image)
+            set(media, { image: { ...view.slides.image, fit: "contain" } });
+          const alt = pick("Alternative text");
+          if (alt) set(alt, { element: elements.imageAlt(textType(layouts[device], alt)) });
+          if (add) set(add, { element: elements.imagePicker, covered: false });
+          if (done) set(done, { onClick: actions.dismissUpload, label: "Done" });
+          continue;
+        }
+        set(pick("Image"), { text: status ?? "Image uploaded" });
         set(pick("Alternative text"), {
           text: "Add the image's alternative text in the slide's image field.",
         });
         set(pick("SlotMedia / Image 16:9"), { covered: true });
-        const add = pick("Add"),
-          done = pick("Done");
         if (add)
           set(add, {
             onClick: () => undefined,
@@ -325,6 +375,8 @@ export function studioEditorBindings(
             disabled: true,
             label: `${name} is not available yet`,
           });
+      if (view.slides)
+        slideBuilder(tree, region, view.slides, actions, elements, layouts[device], set);
     }
     // Students tab: one copy of the frame's row per learner. With no learners yet, the frame's
     // own placeholder rows stay.
@@ -465,6 +517,120 @@ export function studioEditorBindings(
 }
 
 const courseText = (text: string) => ({ text, cmsText: true });
+
+const rgb = (style: FrameStyle | undefined) => {
+  const paint = style?.fills.find((fill) => fill.type === "SOLID");
+  const color = paint?.color;
+  return color
+    ? `rgb(${Math.round(color.r * 255)} ${Math.round(color.g * 255)} ${Math.round(color.b * 255)})`
+    : undefined;
+};
+/** A text field's type from the frame's text layer: size, weight, line height, its colour for the
+ * placeholder, and its inset in the slot it fills. */
+function textType(layout: FrameLayout, text: LayoutNode, slot?: LayoutNode): CSSProperties {
+  const style = layout.styles[text.style];
+  const height = style?.lineHeight;
+  return {
+    fontSize: style?.fontSize,
+    fontWeight: style?.fontWeight,
+    lineHeight: height?.unit === "PERCENT" && height.value ? height.value / 100 : undefined,
+    ["--placeholder" as string]: rgb(style),
+    padding:
+      slot?.box && text.box
+        ? `${text.box[1] - slot.box[1]}px ${text.box[0] - slot.box[0]}px`
+        : undefined,
+  };
+}
+
+/** The slide builder: the lesson's slides as copies of the frame's slide tiles, + Slide, the
+ * layout chips, and the selected slide's slots (text fields and its image). With no slides yet,
+ * the frame's own placeholder tiles and canvas stay. */
+function slideBuilder(
+  tree: ReturnType<typeof frameTree>,
+  region: LayoutNode,
+  view: SlideBuilderView,
+  actions: StudioActions,
+  elements: {
+    slideText(label: string, type: CSSProperties): ReactNode;
+  },
+  layout: FrameLayout,
+  set: (node: LayoutNode | undefined, binding: NodeBinding) => void,
+) {
+  const list = tree.find(region, "Slide list")[0];
+  if (list) {
+    const items = tree.children(list);
+    const plus = items.find((node) => tree.base(node) === "+ Slide");
+    const tiles = items.filter((node) => node.text === null && /^\d+$/.test(tree.base(node)));
+    // The frame draws the selected slide as its second tile.
+    const [plain, chosen] = tiles;
+    const add = { onClick: actions.addSlide, label: "Add slide" };
+    if (!view.slides.length || !plain || !chosen) set(plus, add);
+    else
+      set(list, {
+        list: [
+          ...view.slides.map((slide, index) => {
+            const tile = slide.selected ? chosen : plain;
+            const number = tree.textIn(tile);
+            return {
+              key: slide.key,
+              template: tile.id,
+              bindings: {
+                [tile.id]: {
+                  onClick: () => actions.slide(slide.key),
+                  pressed: slide.selected,
+                  label: `Slide ${index + 1}`,
+                },
+                ...(number ? { [number.id]: { text: String(index + 1) } } : {}),
+              },
+            };
+          }),
+          ...(plus ? [{ key: "add", template: plus.id, bindings: { [plus.id]: add } }] : []),
+        ],
+        label: "Slides",
+      });
+  }
+  const chips = tree.find(region, "Layouts")[0];
+  for (const chip of chips ? tree.children(chips) : []) {
+    const name = tree.base(chip);
+    const option = LAYOUTS.find((item) => LAYOUT_CHIPS[item] === name);
+    set(
+      chip,
+      option
+        ? {
+            onClick: () => actions.layout(option),
+            disabled: !view.layout,
+            pressed: view.layout === option,
+            label: `${name} layout`,
+          }
+        : {
+            onClick: () => undefined,
+            disabled: true,
+            label: `${name} slides are not available yet`,
+          },
+    );
+  }
+  if (!view.layout) return;
+  const canvas = tree.find(region, "16:9 slide canvas")[0];
+  if (!canvas) return;
+  const image = (node: LayoutNode | undefined) =>
+    set(node, {
+      onClick: actions.openImage,
+      label: "Slide image",
+      ...(view.image ? { image: { ...view.image, fit: "contain" } } : {}),
+    });
+  if (view.layout === "diagram") image(canvas);
+  for (const slot of tree.children(canvas)) {
+    const name = tree.base(slot);
+    if (name === "Image slot") image(slot);
+    const label = name.replace(/ slot$/, "");
+    const text = tree.textIn(slot);
+    if (textSlots(view.layout).includes(label) && text)
+      set(slot, {
+        element: elements.slideText(label, textType(layout, text, slot)),
+        covered: true,
+      });
+  }
+}
 
 /** Sections and lessons of the course as list items over a frame's outline: a copy of the
  * frame's section header per section, then a copy of the frame's row for each lesson's kind,
