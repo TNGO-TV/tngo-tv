@@ -1,7 +1,7 @@
 import { AcademyMediaImage } from "./media-image";
 import Link from "next/link";
 import { Placecard } from "../../home-sections/placecard";
-import "../../news/news-placecards.css";
+import "./tiles.css";
 
 export type MediaKind = "film" | "story" | "flare";
 

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader } from "../site-header";
 import { CHANNEL_ARTWORK_SPECS, channelArtworkTemplatePath } from "../../lib/domain/channel-studio";
-import "../foundations-header.css";
 import "../manufacturers/brand-channel-standard.css";
 import "./setup-guide.css";
 

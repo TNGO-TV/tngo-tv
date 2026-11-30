@@ -1,5 +1,6 @@
 "use client";
 import { botCheckMessage, useTurnstile, TurnstileField } from "../../turnstile-field";
+import "../_ui/tiles.css";
 import { useState } from "react";
 import Link from "next/link";
 import { academyChannels } from "../../../lib/domain/academy-layout";

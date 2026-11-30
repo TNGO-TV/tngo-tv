@@ -1,5 +1,4 @@
 import { ownerIdentityAllowed } from "../../lib/server/customer-context";
-import "../foundations-header.css";
 import "./studio.css";
 import { StudioNavigation } from "./studio-navigation";
 import { env } from "cloudflare:workers";

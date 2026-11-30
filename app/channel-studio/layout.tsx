@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { brandStudioAccessForEmail } from "../../lib/server/brand-studio";
 import { requireCustomerUser } from "../customer-auth";
-import "../foundations-header.css";
 import "../brand-studio/brand-studio.css";
 
 export const dynamic = "force-dynamic";

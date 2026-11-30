@@ -1,6 +1,5 @@
 import { InvitationShell } from "./invite-shell";
 import { InviteClient } from "./invite-client";
-import "../foundations-header.css";
 import "./invite.css";
 export const metadata = { title: "Invitation | TNGO", referrer: "no-referrer" as const };
 export default function Invitation() {

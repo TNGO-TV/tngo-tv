@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../../_ui/tiles.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { academyChannelBySlug, academyChannelPath } from "../../../../lib/domain/academy-layout";

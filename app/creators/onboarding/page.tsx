@@ -2,7 +2,6 @@ import { creatorStep } from "../../../lib/domain/creator-onboarding";
 import { SiteHeader } from "../../site-header";
 import { CreatorOnboarding } from "./creator-onboarding";
 import { CreatorBottomNav } from "../creator-bottom-nav";
-import "../../foundations-header.css";
 import "../creators.css";
 
 export const dynamic = "force-dynamic";
