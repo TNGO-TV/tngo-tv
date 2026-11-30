@@ -102,3 +102,29 @@
   outline-offset: 2px;
   border-radius: 999px;
 }
+
+/* Slide builder: a text field fills its slot in the slot's own type; the frame's slot label is
+ * its placeholder. */
+.figmaStudioSlideText {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #f4f5ef;
+  font-family: inherit;
+  resize: none;
+  overflow: auto;
+}
+.figmaStudioSlideText::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+.figmaStudioSlideText:focus-visible {
+  outline: 3px solid var(--accent, #c8f169);
+  outline-offset: -3px;
+}

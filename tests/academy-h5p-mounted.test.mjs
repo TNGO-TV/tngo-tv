@@ -278,3 +278,84 @@ test(
     assert.equal((await f.fetch(base + "content/content.json", {}, "learner")).status, 404);
   },
 );
+
+test(
+  "slide builder slides survive the real Course Presentation save and reload in their layouts",
+  { timeout: 240000 },
+  async (t) => {
+    const { slideModel } = await import("./support/figma-layout-fixture.mjs");
+    const { blankSlide, presentationParams, slidesFrom } = await slideModel();
+    const f = await mountedH5pRuntime(t),
+      root = "/api/academy-studio/h5p/";
+    const post = (path, body, headers = {}) =>
+      f.fetch(root + path, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body: JSON.stringify(body),
+      });
+    const draft = await (await post("drafts", { courseId: "course", lessonId: "slides" })).json();
+    assert.equal(draft.saved, false);
+    const image = await sharp({
+      create: { width: 40, height: 30, channels: 3, background: "#fff" },
+    })
+      .png()
+      .toBuffer();
+    const form = new FormData();
+    form.set("file", new File([image], "image.png", { type: "image/png" }));
+    form.set("field", JSON.stringify({ type: "image" }));
+    form.set("contentId", "slides");
+    const upload = await f.fetch(root + draft.id + "/ajax?action=files", {
+      method: "POST",
+      body: form,
+    });
+    assert.equal(upload.status, 200, await upload.clone().text());
+    const file = await upload.json();
+    const slides = [
+      { ...blankSlide("title"), text: { "Slide title": "Zeroing & you", Subtitle: "" } },
+      { ...blankSlide("steps"), text: { "One step per line": "Load\nAim" } },
+      {
+        ...blankSlide("imageText"),
+        text: { "Slide title": "Sights", "Body text": "Front\nRear" },
+        image: { file, alt: "Iron sights" },
+      },
+      blankSlide("diagram"),
+      { ...blankSlide("compare"), text: { "Left column": "Bolt" } },
+    ];
+    const saved = await post(
+      draft.id + "/save",
+      { params: presentationParams({}, slides), metadata: { title: "Slides" } },
+      { "if-none-match": "*" },
+    );
+    assert.equal(saved.status, 200, await saved.clone().text());
+    const submit = await post(draft.id + "/submit", {}, { "if-match": saved.headers.get("etag") });
+    assert.equal(submit.status, 200, await submit.clone().text());
+    const reopened = await (
+      await post("drafts", { courseId: "course", lessonId: "slides" })
+    ).json();
+    assert.deepEqual([reopened.id, reopened.saved], [draft.id, true]);
+    const read = await f.fetch(root + draft.id + "/params/slides");
+    assert.equal(read.status, 200);
+    const back = slidesFrom((await read.json()).params.params);
+    assert.deepEqual(
+      back.map((slide) => slide.layout),
+      ["title", "steps", "imageText", "diagram", "compare"],
+    );
+    assert.equal(back[0].text["Slide title"], "Zeroing & you");
+    assert.equal(back[1].text["One step per line"], "Load\nAim");
+    assert.equal(back[2].text["Body text"], "Front\nRear");
+    assert.equal(back[2].image.alt, "Iron sights");
+    assert.equal(back[4].text["Left column"], "Bolt");
+    // The image is served from the lesson once saved.
+    const served = await f.fetch(
+      `${root}${draft.id}/content/slides/${back[2].image.file.path.replace(/#tmp$/, "")}`,
+    );
+    assert.equal(served.status, 200);
+    // Saving again on the returned version keeps the image.
+    const again = await post(
+      draft.id + "/save",
+      { params: presentationParams({}, back), metadata: { title: "Slides" } },
+      { "if-match": saved.headers.get("etag") },
+    );
+    assert.equal(again.status, 200, await again.clone().text());
+  },
+);
