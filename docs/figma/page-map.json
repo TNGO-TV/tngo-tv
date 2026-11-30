@@ -3607,34 +3607,6 @@
       "figmaPage": "09 Studios",
       "designMode": "Studio Dark"
     },
-    "/studio/feedback": {
-      "route": "/studio/feedback",
-      "source": "app/studio/feedback/page.tsx",
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
-      "frames": [
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "361:6449",
-          "width": 390
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "361:6519",
-          "width": 1440
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "361:6574",
-          "width": 1920
-        }
-      ],
-      "figmaPage": "FOR OWNER APPROVAL",
-      "designMode": "Studio Dark",
-      "sections": [
-        "Feedback inbox",
-        "Feedback details"
-      ]
-    },
     "/studio/homepage": {
       "route": "/studio/homepage",
       "source": "app/studio/homepage/page.tsx",

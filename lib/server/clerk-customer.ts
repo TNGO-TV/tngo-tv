@@ -33,7 +33,7 @@ export function isCustomerPath(pathname: string) {
     /^\/(?:sign-in|sign-up|invite|account|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(
       pathname,
     ) ||
-    /^\/api\/(?:invitations|feedback|funnel|academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(
+    /^\/api\/(?:invitations|funnel|academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(
       pathname,
     )
   );
