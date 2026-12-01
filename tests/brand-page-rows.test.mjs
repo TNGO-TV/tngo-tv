@@ -184,6 +184,14 @@ test("Flares row is never hidden: no Flares shows its 4:5 labeled placeholders",
   assert.match(real, /class="flareCard brandRowTile"/);
   assert.match(real, /<div class="brandRowMedia"><img src="\/fixture\/f1.webp"/);
   assert.doesNotMatch(real, /brandRowTile--placeholder/);
+  // A packaged Flare photo lists its copies with the drawn width; others stay one file.
+  const packaged = { ...flare, imagePath: "/p.webp", srcSet: "/p-384.webp 384w, /p.webp 1440w" };
+  const row = await render([packaged], {});
+  assert.match(row, /srcSet="\/p-384\.webp 384w, \/p\.webp 1440w" sizes="\(min-width: 1680px\) 336px, 318px"/);
+  const dialog = await render([packaged], { embedded: true });
+  assert.match(dialog, /sizes="min\(calc\(100vw - 40px\), 500px\)"/);
+  assert.match(real, /srcSet="\/fixture\/f1\.webp 1x"/);
+  assert.doesNotMatch(real, /sizes=/);
 });
 
 test("row tiles use the media standard: 16:9 films, 9:16 Stories, 4:5 Flares, cover images, two-line titles", async () => {

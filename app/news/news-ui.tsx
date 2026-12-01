@@ -292,7 +292,8 @@ export function NewsArticleView({
                 <span className="edMedia">
                   <img
                     src={f.imagePath}
-                    srcSet={`${f.imagePath} 1x`}
+                    srcSet={f.srcSet ?? `${f.imagePath} 1x`}
+                    sizes={f.srcSet ? "100vw" : undefined}
                     alt={f.alt}
                     width={f.width}
                     height={f.height}

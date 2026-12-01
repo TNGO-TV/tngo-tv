@@ -1925,28 +1925,229 @@
               "width": 1920
             }
           ],
-          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides"
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "approval": "Diagram layout (its chip shown pressed, 30 Nov 2026); the frame's own placeholders show until the lesson has slides; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.slidesTitle",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:11494",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12316",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:13078",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            }
+          ],
+          "approval": "Drawn 30 Nov 2026 from the approved Slides editor frames: the Title layout's slots on the 16:9 slide canvas; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.slidesImageText",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:11698",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12505",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:13267",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Image + text layout"
+              }
+            }
+          ],
+          "approval": "Drawn 30 Nov 2026 from the approved Slides editor frames: the Image + text layout's slots on the 16:9 slide canvas; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.slidesSteps",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:11906",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12698",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:13460",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Steps layout"
+              }
+            }
+          ],
+          "approval": "Drawn 30 Nov 2026 from the approved Slides editor frames: the Steps layout's slots on the 16:9 slide canvas; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.slidesCompare",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12110",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12887",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:13649",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Compare layout"
+              }
+            }
+          ],
+          "approval": "Drawn 30 Nov 2026 from the approved Slides editor frames: the Compare layout's slots on the 16:9 slide canvas; awaiting owner approval on FOR OWNER APPROVAL"
         },
         {
           "state": "studio.quiz",
           "frames": [
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "275:2301",
+              "node": "514:5206",
               "width": 390
             },
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "275:3028",
+              "node": "514:5412",
               "width": 1440
             },
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "275:3737",
+              "node": "514:5603",
               "width": 1920
             }
           ],
-          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz"
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz",
+          "approval": "Quiz builder: copies (1 Dec 2026) of the Quiz editor frames 275:2301 / 275:3028 / 275:3737 with a question list and the pass mark and attempts values; the frame's own placeholders show until the lesson has questions; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.quizMultiple",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:5469",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:5881",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:6263",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz",
+          "steps": [
+            {
+              "click": {
+                "name": "Add question"
+              }
+            },
+            {
+              "click": {
+                "name": "Multiple choice"
+              }
+            }
+          ],
+          "approval": "Quiz builder with Multiple choice chosen: copies (1 Dec 2026) of the quiz builder frames with that type's chip drawn selected; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.quizTrueFalse",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:5675",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:6072",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:6454",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz",
+          "steps": [
+            {
+              "click": {
+                "name": "Add question"
+              }
+            },
+            {
+              "click": {
+                "name": "True / false"
+              }
+            }
+          ],
+          "approval": "Quiz builder with True / false chosen: copies (1 Dec 2026) of the quiz builder frames with that type's chip drawn selected; awaiting owner approval on FOR OWNER APPROVAL"
         },
         {
           "state": "studio.interactiveVideo",

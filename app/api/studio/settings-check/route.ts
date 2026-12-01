@@ -56,6 +56,9 @@ const names = [
   "TURNSTILE_SECRET_KEY",
   "YOUTUBE_OAUTH_CLIENT_ID",
   "YOUTUBE_OAUTH_CLIENT_SECRET",
+  "ZINZAN_OPEN_TO_ALL_CHANNELS",
+  "ZINZAN_TANK_URL",
+  "ZINZAN_TNGO_SERVICE_TOKEN",
 ];
 
 export async function GET(request: Request) {

@@ -57,13 +57,21 @@ async function handle(request: Request, context: Context) {
           release.id,
         )
         .first<{ id: string }>();
+      // `saved`: whether the session holds saved content yet, so an editor never asks for
+      // parameters that do not exist.
+      const saved = async (id: string) =>
+        Boolean(
+          await bucket.head(
+            `academy/h5p/${principal.organizationId}/${body.courseId}/${body.lessonId}/${id}/manifest.json`,
+          ),
+        );
       if (current) {
         await authorizeH5pDraft(principal, current.id, release.id);
-        return privateJson(current);
+        return privateJson({ ...current, saved: await saved(current.id) });
       }
       const draft = await createH5pDraft(principal, body.courseId, body.lessonId, release.id);
       await initializeH5pWorkingCopy(bucket, principal, draft.id);
-      return privateJson(draft);
+      return privateJson({ ...draft, saved: await saved(draft.id) });
     }
     if (path.length < 2) return new Response(null, { status: 404 });
     if (action === "review-preview" && ["GET", "HEAD"].includes(request.method))
