@@ -8,6 +8,7 @@ import {
   FigmaLayoutView,
   layout,
   learnerFrames,
+  quizModel,
   slideModel,
   studioFrames,
 } from "./support/figma-layout-fixture.mjs";
@@ -25,7 +26,7 @@ const visible = (frame) => {
 test("every H5P state has its three approved frames, a checker path and a local fixture", async () => {
   for (const [route, slug, states] of [
     ["/academy/learn/[courseId]", "academy--learn--_courseId", 7],
-    ["/course-studio", "course-studio", 15],
+    ["/course-studio", "course-studio", 17],
   ]) {
     const page = pageFor(route);
     assert.match(page.fixture, /^docs\/figma\/fixtures\/[\w-]+\.sql$/);
@@ -206,6 +207,11 @@ test("Course Studio frames follow the editor session and list every lesson", asy
   assert.equal(slide("steps"), "slidesSteps");
   assert.equal(slide("compare"), "slidesCompare");
   assert.equal(slide("compare", true), "imageUpload");
+  const quiz = (type) => studioState("quiz", idle, "Lesson editor", null, type);
+  assert.equal(quiz(null), "quiz");
+  assert.equal(quiz("single"), "quiz");
+  assert.equal(quiz("multiple"), "quizMultiple");
+  assert.equal(quiz("truefalse"), "quizTrueFalse");
   assert.equal(studioState("quiz", idle, "Students"), "students");
   assert.equal(studioState("quiz", idle, "Analytics"), "analytics");
   const layouts = await layout("course-studio--studio-saveConflict");
@@ -671,4 +677,169 @@ test("slides save as Course Presentation slides and reload in their layouts", as
   assert.deepEqual(withLayout(image, "compare").text, { "Slide title": "Sight picture" });
   assert.equal(withLayout(image, "compare").image, null);
   assert.deepEqual(slidesFrom({}), []);
+});
+
+test("the quiz builder draws its questions, the selected question and its answers", async () => {
+  const { studioEditorBindings } = await studioFrames();
+  const actions = new Proxy({}, { get: () => () => undefined });
+  const view = {
+    courseTitle: "Long Range Basics",
+    published: false,
+    owner: false,
+    working: false,
+    tab: "Lesson editor",
+    firstLessonFree: false,
+    signInRequired: false,
+    selectedFree: false,
+    previewHref: null,
+    sections: [],
+    lessons: [],
+    session: { state: "idle", upload: "none", message: "" },
+  };
+  const elements = {
+    intro: null,
+    addButton: () => null,
+    row: () => null,
+    inspector: null,
+    builders: null,
+    sectionTitle: null,
+    lessonTitle: null,
+    price: null,
+    period: null,
+    slideText: () => null,
+    imagePicker: null,
+    imageAlt: () => null,
+    questionText: (type) =>
+      React.createElement("textarea", { "aria-label": "Question", "data-size": type.fontSize }),
+    answerText: (index) => React.createElement("input", { "aria-label": `Answer ${index + 1}` }),
+    passMark: React.createElement("select", { "aria-label": "Pass mark %" }),
+    attempts: React.createElement("select", { "aria-label": "Attempts" }),
+  };
+  const layouts = await layout("course-studio--studio-quiz");
+  const draw = (quiz) =>
+    renderToStaticMarkup(
+      React.createElement(FigmaLayoutView, {
+        layouts,
+        bindings: studioEditorBindings(layouts, { ...view, quiz }, actions, elements),
+      }),
+    );
+  // No question yet: the frame's own placeholders, with + Question, the pass mark and attempts.
+  const empty = draw({ questions: [], current: null, passMark: 80, attempts: 2 });
+  const rendered = ids(empty);
+  assert.equal(new Set(rendered).size, rendered.length);
+  assert.deepEqual(new Set(rendered), new Set(visible(layouts.desktop)));
+  assert.match(empty, /aria-label="Add question"/);
+  assert.match(empty, />Pass mark · 80%</);
+  assert.match(empty, />Attempts · 2</);
+  for (const name of ["Tap on image", "Put steps in order", "Video checkpoint", "\\+ Answer"])
+    assert.match(empty, new RegExp(`aria-label="${name} is not available yet"[^>]*disabled`));
+  assert.match(empty, /aria-label="Single choice"[^>]*disabled/);
+  // Three questions, the second selected: a multiple-choice question with two correct answers.
+  const questions = ["a", "b", "c"].map((key) => ({ key, selected: key === "b" }));
+  const html = draw({
+    questions,
+    current: {
+      type: "multiple",
+      answers: [{ correct: true }, { correct: false }, { correct: true }, { correct: false }],
+    },
+    passMark: 70,
+    attempts: 3,
+  });
+  for (let index = 1; index <= 3; index += 1)
+    assert.match(html, new RegExp(`aria-label="Question ${index}"`));
+  assert.match(html, /aria-label="Question" data-size="14"/);
+  for (let index = 1; index <= 4; index += 1)
+    assert.match(html, new RegExp(`aria-label="Answer ${index}"`));
+  // The two correct answers are drawn as the frame's correct row (marked pressed).
+  for (const [index, pressed] of [
+    [1, true],
+    [2, false],
+    [3, true],
+    [4, false],
+  ])
+    assert.match(
+      html,
+      new RegExp(
+        `aria-pressed="${pressed}"[^>]*aria-label="Answer ${index} is correct"|aria-label="Answer ${index} is correct"[^>]*aria-pressed="${pressed}"`,
+      ),
+    );
+  assert.equal((html.match(/aria-label="Explanation is not available yet"/g) ?? []).length, 2);
+  assert.match(
+    html,
+    /aria-label="Multiple choice"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*aria-label="Multiple choice"/,
+  );
+});
+
+test("quiz questions save as a Question Set TNGO grades and reload the same", async () => {
+  const { blankQuestion, withType, markCorrect, complete, questionSetParams, quizFrom } =
+    await quizModel();
+  const single = {
+    ...blankQuestion("single"),
+    text: "Which way does the wind <push>?",
+    answers: [
+      { text: "Left & down", correct: true },
+      { text: "Right", correct: false },
+      { text: "", correct: false },
+      { text: "", correct: false },
+    ],
+  };
+  const multiple = markCorrect(
+    markCorrect({ ...withType(single, "multiple"), text: "Pick two", key: "m-1" }, 1),
+    0,
+  );
+  const tf = markCorrect(
+    { ...withType(blankQuestion(), "truefalse"), text: "Wind moves bullets" },
+    0,
+  );
+  const unfinished = { ...blankQuestion("single"), text: "No answers yet" };
+  const kept = {
+    key: "k",
+    type: null,
+    raw: { library: "H5P.DragQuestion 1.14", subContentId: "k" },
+  };
+  assert.equal(complete(unfinished), false);
+  const params = questionSetParams(
+    { introPage: { showIntroPage: false } },
+    { questions: [single, multiple, tf, unfinished, kept], passMark: 80 },
+  );
+  assert.deepEqual(params.introPage, { showIntroPage: false });
+  assert.equal(params.passPercentage, 80);
+  assert.equal(params.questions.length, 4);
+  const [s, m, t, k] = params.questions;
+  assert.equal(s.params.question, "<p>Which way does the wind &lt;push&gt;?</p>");
+  assert.deepEqual(
+    s.params.answers.map((answer) => [answer.text, answer.correct]),
+    [
+      ["<div>Left &amp; down</div>", true],
+      ["<div>Right</div>", false],
+    ],
+  );
+  assert.deepEqual(s.params.behaviour, { type: "single", singlePoint: true, passPercentage: 100 });
+  assert.equal(m.params.behaviour.type, "multi");
+  assert.deepEqual(
+    m.params.answers.map((answer) => answer.correct),
+    [false, true],
+  );
+  assert.equal(t.library, "H5P.TrueFalse 1.8");
+  assert.equal(t.params.correct, "true");
+  assert.deepEqual(k, kept.raw);
+  assert.equal(s.subContentId, single.key);
+  const back = quizFrom(params);
+  assert.equal(back.passMark, 80);
+  assert.deepEqual(
+    back.questions.map((question) => question.type),
+    ["single", "multiple", "truefalse", null],
+  );
+  assert.equal(back.questions[0].text, "Which way does the wind <push>?");
+  assert.deepEqual(back.questions[0].answers.slice(0, 2), single.answers.slice(0, 2));
+  assert.equal(back.questions[0].answers.length, 4);
+  assert.equal(back.questions[0].key, single.key);
+  // A single choice keeps one correct answer; true / false has its own two answers.
+  const both = markCorrect(markCorrect({ ...multiple, answers: multiple.answers }, 2), 0);
+  assert.equal(withType(both, "single").answers.filter((answer) => answer.correct).length, 1);
+  assert.deepEqual(
+    withType(single, "truefalse").answers.map((answer) => answer.text),
+    ["True", "False"],
+  );
+  assert.deepEqual(quizFrom({}), { questions: [], passMark: null });
 });

@@ -1,25 +1,29 @@
-/** Saving slide lessons. One editing session per lesson, kept while the studio is open:
+/** Saving builder lessons (slides, quizzes). One editing session per lesson, kept while the studio is open:
  * - a change is saved 800 ms after the last edit, one save at a time, each on the version the
  *   previous save returned, then queued for the content check (submit) as before;
  * - leaving a lesson (another lesson, another tab, closing the studio) saves pending changes
  *   at once, and leaving the page sends them with keepalive;
  * - returning to a lesson never reloads it while it has unsaved or in-flight changes: it waits
- *   for its saves and continues from the slides and version they left. */
-import { presentationParams, slidesFrom, type AnySlide } from "./slide-model";
+ *   for its saves and continues from the value and version they left. */
 
 export type SaveReport =
   { state: "saved" } | { state: "conflict" | "revoked" | "error"; message: string };
 type Params = Record<string, unknown>;
-type Session = {
+/** How a builder's value becomes the lesson's parameters, and back. */
+export type LessonFormat<V> = {
+  build(saved: Params, value: V): Params;
+  read(params: Params): V;
+};
+type Session<V> = {
   draft: string;
   lessonId: string;
   params: Params;
   etag: string | null;
-  /** The builder's latest slides for this lesson. */
-  slides: AnySlide[];
+  /** The builder's latest value for this lesson. */
+  value: V;
   title: string;
-  /** Slides waiting to be saved (null: everything is saved or being saved). */
-  pending: AnySlide[] | null;
+  /** A value waiting to be saved (null: everything is saved or being saved). */
+  pending: V | null;
   timer: ReturnType<typeof setTimeout> | null;
   running: Promise<void>;
 };
@@ -54,11 +58,12 @@ export class SaveEvent extends Event {
     super("report");
   }
 }
-export class LessonSaves extends EventTarget {
-  private sessions = new Map<string, Session>();
-  private opening = new Map<string, Promise<Session>>();
+export class LessonSaves<V> extends EventTarget {
+  private sessions = new Map<string, Session<V>>();
+  private opening = new Map<string, Promise<Session<V>>>();
   constructor(
     private readonly send: typeof fetch,
+    private readonly format: LessonFormat<V>,
     private readonly delay = 800,
   ) {
     super();
@@ -67,13 +72,13 @@ export class LessonSaves extends EventTarget {
     this.dispatchEvent(new SaveEvent(result));
   }
 
-  /** The lesson's editing session: its draft and slides. */
+  /** The lesson's editing session: its draft and the builder's value. */
   async open(courseId: string, lessonId: string, signal?: AbortSignal) {
     const key = `${courseId}/${lessonId}`;
     let session = this.sessions.get(key);
     if (session) {
       await this.flush(key);
-      return { draft: session.draft, slides: session.slides };
+      return { draft: session.draft, value: session.value };
     }
     let opening = this.opening.get(key);
     if (!opening) {
@@ -82,7 +87,7 @@ export class LessonSaves extends EventTarget {
     }
     session = await opening;
     this.sessions.set(key, session);
-    return { draft: session.draft, slides: session.slides };
+    return { draft: session.draft, value: session.value };
   }
 
   private async start(courseId: string, lessonId: string, signal?: AbortSignal) {
@@ -110,20 +115,20 @@ export class LessonSaves extends EventTarget {
       lessonId,
       params,
       etag,
-      slides: slidesFrom(params),
+      value: this.format.read(params),
       title: "",
       pending: null,
       timer: null,
       running: Promise.resolve(),
-    } satisfies Session;
+    } satisfies Session<V>;
   }
 
-  /** The builder changed the lesson's slides: save them shortly. */
-  change(courseId: string, lessonId: string, slides: AnySlide[], title: string) {
+  /** The builder changed the lesson: save it shortly. */
+  change(courseId: string, lessonId: string, value: V, title: string) {
     const session = this.sessions.get(`${courseId}/${lessonId}`);
     if (!session) return;
-    session.slides = slides;
-    session.pending = slides;
+    session.value = value;
+    session.pending = value;
     session.title = title;
     if (session.timer) clearTimeout(session.timer);
     session.timer = setTimeout(() => void this.flush(`${courseId}/${lessonId}`), this.delay);
@@ -142,13 +147,13 @@ export class LessonSaves extends EventTarget {
     return Promise.all([...this.sessions.keys()].map((key) => this.flush(key)));
   }
 
-  private async save(session: Session) {
-    const slides = session.pending;
-    if (!slides) return;
+  private async save(session: Session<V>) {
+    const value = session.pending;
+    if (value === null) return;
     session.pending = null;
     try {
       const base = `${ROOT}${encodeURIComponent(session.draft)}/`;
-      const params = presentationParams(session.params, slides);
+      const params = this.format.build(session.params, value);
       const response = await this.send(base + "save", {
         method: "POST",
         headers: {
@@ -173,8 +178,8 @@ export class LessonSaves extends EventTarget {
         );
       this.report({ state: "saved" });
     } catch (error) {
-      // Not saved: the slides stay pending, so the next change or leaving the lesson retries.
-      session.pending ??= slides;
+      // Not saved: the value stays pending, so the next change or leaving the lesson retries.
+      session.pending ??= value;
       this.report(reportOf(error));
     }
   }
@@ -186,10 +191,10 @@ export class LessonSaves extends EventTarget {
     const sessions = [...this.sessions.values()];
     this.sessions.clear();
     for (const session of sessions) {
-      if (!session.pending) continue;
+      if (session.pending === null) continue;
       if (session.timer) clearTimeout(session.timer);
       session.timer = null;
-      const params = presentationParams(session.params, session.pending);
+      const params = this.format.build(session.params, session.pending);
       void this.send(`${ROOT}${encodeURIComponent(session.draft)}/save`, {
         method: "POST",
         headers: {

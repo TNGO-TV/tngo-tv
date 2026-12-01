@@ -369,6 +369,75 @@ test("Course Studio renames a section of its own course only", async (t) => {
   );
 });
 
+test("Course Studio sets a quiz lesson's attempts, one to 100, on quizzes only", async (t) => {
+  const f = await d1Fixture(t);
+  const { loadD1Module } = await import("./support/academy-d1-fixture.mjs");
+  class AcademyStudioInputError extends Error {
+    constructor(code, message, status = 400) {
+      super(message);
+      this.code = code;
+      this.status = status;
+    }
+  }
+  const domain = await loadD1Module("lib/domain/academy-assessment.ts");
+  const studio = await loadD1Module("lib/server/academy-d1-studio.ts", {
+    ...f.deps,
+    ...f.learning,
+    ...domain,
+    AcademyStudioInputError,
+  });
+  const owner = {
+    accountUserId: "owner",
+    organizationId: "org_tngo",
+    isOwner: true,
+    channels: [],
+    actor: "owner@tngo.test",
+  };
+  let course = await studio.createStudioCourse(owner, { name: "Quiz course", channel: "gunsmith" });
+  const id = course.channel.id;
+  course = await studio.mutateStudioCourse(owner, id, {
+    action: "add",
+    name: "Wind check",
+    category: "quiz",
+    version: course.version,
+  });
+  course = await studio.mutateStudioCourse(owner, id, {
+    action: "add",
+    name: "Notes",
+    category: "document",
+    version: course.version,
+  });
+  const quiz = course.lessons.find((lesson) => lesson.name === "Wind check");
+  const notes = course.lessons.find((lesson) => lesson.name === "Notes");
+  course = await studio.mutateStudioCourse(owner, id, {
+    action: "attempts",
+    lessonId: quiz.id,
+    attempts: 5,
+    version: course.version,
+  });
+  assert.equal(
+    f.raw.prepare("SELECT max_attempts FROM quizzes WHERE lesson_id=?").get(quiz.id).max_attempts,
+    5,
+  );
+  assert.equal(course.quizzes.find((item) => item.lessonId === quiz.id).policy.maxAttempts, 5);
+  for (const input of [
+    { lessonId: quiz.id, attempts: 0 },
+    { lessonId: quiz.id, attempts: 101 },
+    { lessonId: quiz.id, attempts: 2.5 },
+    { lessonId: quiz.id, attempts: "3" },
+    { lessonId: notes.id, attempts: 3 },
+  ])
+    await assert.rejects(
+      () =>
+        studio.mutateStudioCourse(owner, id, {
+          action: "attempts",
+          version: course.version,
+          ...input,
+        }),
+      (error) => error.status === 400,
+    );
+});
+
 test("Course Studio students carry member names and completed lessons, never account ids", async (t) => {
   const f = await d1Fixture(t);
   const { loadD1Module } = await import("./support/academy-d1-fixture.mjs");

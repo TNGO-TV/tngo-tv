@@ -469,6 +469,23 @@ export async function mutateStudioCourse(
         .prepare("UPDATE courses SET price_minor=?,currency='USD' WHERE id=?")
         .bind(Math.round(input.price * 100), id),
     );
+  } else if (input.action === "attempts") {
+    // How many tries a learner has at a quiz lesson (the Quiz builder's Attempts). Like the pass
+    // mark, it reaches learners with the lesson's next publication.
+    if (
+      !lesson ||
+      lesson.slide_category !== "quiz" ||
+      typeof input.attempts !== "number" ||
+      !Number.isInteger(input.attempts) ||
+      input.attempts < 1 ||
+      input.attempts > 100
+    )
+      return invalid("Choose one to 100 attempts.");
+    writes.push(
+      db
+        .prepare("UPDATE quizzes SET max_attempts=? WHERE lesson_id=?")
+        .bind(input.attempts, lesson.id),
+    );
   } else if (input.action === "question") {
     if (!lesson || lesson.slide_category !== "quiz") return invalid();
     await saveStudioQuiz(lesson.id, input.definition);
