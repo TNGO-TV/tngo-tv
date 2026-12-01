@@ -411,3 +411,58 @@ test("the route answers states only, hides Zin.Zan from other channels and audit
     ["brand_admin", true],
   ]);
 });
+
+test("the Studio tab reads and sends states only, and is offered only where the server serves it", async () => {
+  const client = await load("app/brand-studio/zinzan/zinzan-link-client.ts");
+  const seen = [];
+  const reply = (status, body) => async (url, init) => {
+    seen.push({ url, init });
+    return typeof body === "string"
+      ? new Response(body, { status })
+      : Response.json(body, { status });
+  };
+  assert.equal(
+    client.zinzanLinkPath("pof usa/x"),
+    "/api/brand-studio/channels/pof%20usa%2Fx/zinzan/link",
+  );
+  assert.equal(
+    await client.readZinzanTab("pof-usa", reply(200, { state: "linked", slug: "pof-usa" })),
+    "linked",
+  );
+  assert.equal(seen[0].init.cache, "no-store");
+  assert.equal(
+    await client.readZinzanTab("pof-usa", reply(404, { state: "not_found" })),
+    "not_found",
+  );
+  assert.equal(
+    await client.readZinzanTab("pof-usa", reply(200, { state: "made-up" })),
+    "unavailable",
+  );
+  assert.equal(await client.readZinzanTab("pof-usa", reply(502, "<html>")), "unavailable");
+  assert.equal(
+    await client.readZinzanTab("pof-usa", async () => {
+      throw new TypeError("offline");
+    }),
+    "unavailable",
+  );
+  seen.length = 0;
+  assert.equal(
+    await client.sendZinzanLink("pof-usa", "  " + CODE + "\n", reply(403, { state: "refused" })),
+    "refused",
+  );
+  assert.equal(seen[0].init.method, "POST");
+  assert.deepEqual(JSON.parse(seen[0].init.body), { linkCode: CODE });
+  assert.equal(
+    await client.sendZinzanUnlink("pof-usa", reply(200, { state: "unlinked" })),
+    "unlinked",
+  );
+  assert.equal(seen[1].init.method, "DELETE");
+  assert.equal(
+    client.zinzanTabOffered(null),
+    false,
+    "nothing is offered before the answer arrives",
+  );
+  assert.equal(client.zinzanTabOffered("not_found"), false);
+  for (const state of ["linked", "unlinked", "refused", "conflict", "unavailable"])
+    assert.equal(client.zinzanTabOffered(state), true);
+});
