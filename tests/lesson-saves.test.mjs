@@ -4,7 +4,8 @@ import { load, slideModel } from "./support/figma-layout-fixture.mjs";
 
 const model = await slideModel();
 const { LessonSaves } = await load("app/course-studio/lesson-saves.ts", model);
-const { blankSlide } = model;
+const { blankSlide, presentationParams, slidesFrom } = model;
+const slides = { build: presentationParams, read: slidesFrom };
 
 /** A fake editing-session API: one lesson, versions as numbers, If-Match enforced. */
 function server() {
@@ -42,7 +43,7 @@ const titled = (text) => ({ ...blankSlide("title"), text: { "Slide title": text 
 
 test("an edit followed at once by leaving the lesson is saved", async () => {
   const { state, send } = server();
-  const saves = new LessonSaves(send, 60_000);
+  const saves = new LessonSaves(send, slides, 60_000);
   const reports = [];
   saves.addEventListener("report", (event) => reports.push(event.result.state));
   await saves.open("c", "l");
@@ -57,7 +58,7 @@ test("an edit followed at once by leaving the lesson is saved", async () => {
 
 test("returning to a lesson continues from its own slides and version, never a reload", async () => {
   const { state, send } = server();
-  const saves = new LessonSaves(send, 60_000);
+  const saves = new LessonSaves(send, slides, 60_000);
   const reports = [];
   saves.addEventListener("report", (event) => reports.push(event.result.state));
   await saves.open("c", "l");
@@ -65,7 +66,7 @@ test("returning to a lesson continues from its own slides and version, never a r
   saves.change("c", "l", first, "Lesson");
   void saves.flush("c/l"); // leaving: the save is still in flight
   const back = await saves.open("c", "l"); // waits for it
-  assert.equal(back.slides, first);
+  assert.equal(back.value, first);
   assert.equal(state.version, 1);
   saves.change("c", "l", [titled("Two")], "Lesson");
   await saves.flush("c/l");
@@ -76,7 +77,7 @@ test("returning to a lesson continues from its own slides and version, never a r
 
 test("saves run one at a time and the last change is the one kept", async () => {
   const { state, send } = server();
-  const saves = new LessonSaves(send, 60_000);
+  const saves = new LessonSaves(send, slides, 60_000);
   await saves.open("c", "l");
   saves.change("c", "l", [titled("A")], "Lesson");
   const one = saves.flush("c/l");
@@ -95,7 +96,7 @@ test("a failed save stays pending and is reported", async () => {
     fail && String(url).endsWith("/save")
       ? Promise.resolve(new Response(JSON.stringify({ message: "Unavailable." }), { status: 503 }))
       : send(url, init);
-  const saves = new LessonSaves(flaky, 60_000);
+  const saves = new LessonSaves(flaky, slides, 60_000);
   const reports = [];
   saves.addEventListener("report", (event) => reports.push(event.result));
   await saves.open("c", "l");
@@ -109,7 +110,7 @@ test("a failed save stays pending and is reported", async () => {
 
 test("leaving the page sends pending changes with keepalive", async () => {
   const { state, send } = server();
-  const saves = new LessonSaves(send, 60_000);
+  const saves = new LessonSaves(send, slides, 60_000);
   await saves.open("c", "l");
   saves.change("c", "l", [titled("Last words")], "Lesson");
   saves.leavePage();
@@ -117,12 +118,12 @@ test("leaving the page sends pending changes with keepalive", async () => {
   assert.deepEqual(state.saves, [{ keepalive: true }]);
   // A page restored from the cache opens the lesson again from what was saved.
   const again = await saves.open("c", "l");
-  assert.equal(again.slides[0].text["Slide title"], "Last words");
+  assert.equal(again.value[0].text["Slide title"], "Last words");
 });
 
 test("a change is saved shortly after the last edit", async () => {
   const { state, send } = server();
-  const saves = new LessonSaves(send, 20);
+  const saves = new LessonSaves(send, slides, 20);
   await saves.open("c", "l");
   saves.change("c", "l", [titled("A")], "Lesson");
   saves.change("c", "l", [titled("AB")], "Lesson");

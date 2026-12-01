@@ -89,6 +89,9 @@ export async function brandPageDeps() {
     BrandFollow: () => React.createElement("button", { type: "button" }, "Follow"),
   };
 }
+export async function quizModel() {
+  return load("app/course-studio/quiz-model.ts");
+}
 export async function slideModel() {
   return load("app/course-studio/slide-model.ts");
 }
@@ -98,9 +101,11 @@ export async function learnerFrames() {
 export async function studioFrames() {
   const footer = await load("app/figma-layouts/footer.ts", { ...bind });
   const slides = await load("app/course-studio/slide-model.ts");
+  const quiz = await load("app/course-studio/quiz-model.ts");
   return load("app/course-studio/studio-frames.ts", {
     ...bind,
     ...slides,
+    ...quiz,
     footerRoutes: footer.footerRoutes,
   });
 }

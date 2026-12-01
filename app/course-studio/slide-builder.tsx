@@ -1,128 +1,33 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { LessonError, LessonSaves, lessonJson, type SaveEvent } from "./lesson-saves";
+import { lessonJson } from "./lesson-saves";
+import { useLessonDraft, type OpenLesson, type Report } from "./lesson-draft";
 import {
   blankSlide,
+  presentationParams,
+  slidesFrom,
   withLayout,
   type AnySlide,
   type Layout,
   type Slide,
   type SlideImage,
 } from "./slide-model";
-import type { EditorSession } from "./studio-frames";
 
-type Report = (next: Partial<EditorSession>) => void;
 const ROOT = "/api/academy-studio/h5p/";
+const SLIDES = { build: presentationParams, read: slidesFrom };
+const items = (slides: AnySlide[]) => slides;
 
-/** One slide lesson in the builder: its editing session (an H5P draft of the lesson, as the
- * lesson player stores it), its slides, and saving (lesson-saves.ts). Every change is saved
- * shortly after it is made, then queued for TNGO's content check as before; nothing else
- * changes when the lesson goes public. */
-export function useSlideBuilder(
-  /** The open slide lesson, or null when the open lesson is not a slide lesson. */
-  lesson: { courseId: string; lessonId: string; title: string } | null,
-  report: Report,
-) {
-  const courseId = lesson?.courseId ?? "",
-    lessonId = lesson?.lessonId ?? "",
-    title = lesson?.title ?? "";
-  // The open lesson's slides; another lesson's are never shown or saved.
-  const key = `${courseId}/${lessonId}`;
-  const [open, setOpen] = useState<{
-    key: string;
-    draft: string;
-    slides: AnySlide[];
-    selected: string;
-    dirty: number;
-  } | null>(null);
-  const live = open?.key === key ? open : null;
-  const draft = live?.draft ?? "",
-    slides = live?.slides ?? null,
-    selected = live?.selected ?? "",
-    dirty = live?.dirty ?? 0;
-  const setSelected = useCallback(
-    (value: string) => setOpen((current) => current && { ...current, selected: value }),
-    [],
-  );
-  const reportRef = useRef(report);
-  const [saves] = useState(() => new LessonSaves((input, init) => fetch(input, init)));
-  useEffect(() => {
-    reportRef.current = report;
-  });
-  useEffect(() => {
-    const listen = (event: Event) => {
-      const { result } = event as SaveEvent;
-      reportRef.current(
-        result.state === "saved"
-          ? { state: "saved", message: "" }
-          : { state: result.state, message: result.message },
-      );
-    };
-    saves.addEventListener("report", listen);
-    return () => saves.removeEventListener("report", listen);
-  }, [saves]);
-  // A page restored from the browser's cache opens its lesson again.
-  const [restored, setRestored] = useState(0);
-  useEffect(() => {
-    const leave = () => saves.leavePage();
-    const back = (event: PageTransitionEvent) => {
-      if (event.persisted) setRestored((value) => value + 1);
-    };
-    window.addEventListener("pagehide", leave);
-    window.addEventListener("pageshow", back);
-    return () => {
-      window.removeEventListener("pagehide", leave);
-      window.removeEventListener("pageshow", back);
-      void saves.flushAll();
-    };
-  }, [saves]);
-
-  useEffect(() => {
-    if (!courseId || !lessonId) return;
-    const abort = new AbortController();
-    saves
-      .open(courseId, lessonId, abort.signal)
-      .then(({ draft: id, slides: loaded }) => {
-        if (abort.signal.aborted) return;
-        setOpen((current) => ({
-          key: `${courseId}/${lessonId}`,
-          draft: id,
-          slides: loaded,
-          selected:
-            current?.key === `${courseId}/${lessonId}` &&
-            loaded.some((slide) => slide.key === current.selected)
-              ? current.selected
-              : (loaded[0]?.key ?? ""),
-          dirty: 0,
-        }));
-      })
-      .catch((error) => {
-        if (abort.signal.aborted) return;
-        const status = error instanceof LessonError ? error.status : 0;
-        reportRef.current({
-          state:
-            status === 409 ? "conflict" : status === 401 || status === 403 ? "revoked" : "error",
-          message: error instanceof Error ? error.message : "The lesson is unavailable.",
-        });
-      });
-    return () => {
-      abort.abort();
-      // Leaving this lesson (another lesson, another tab): save its changes now.
-      void saves.flush(`${courseId}/${lessonId}`);
-    };
-  }, [courseId, lessonId, saves, restored]);
-
-  const change = useCallback((next: (current: AnySlide[]) => AnySlide[]) => {
-    setOpen(
-      (current) =>
-        current && { ...current, slides: next(current.slides), dirty: current.dirty + 1 },
-    );
-  }, []);
-  // Every change goes to the lesson's saves, which save it shortly.
-  useEffect(() => {
-    if (dirty && slides) saves.change(courseId, lessonId, slides, title);
-  }, [dirty, slides, courseId, lessonId, title, saves]);
-
+/** One slide lesson in the builder: its slides, the selected slide and its image uploads
+ * (saving and the editing session: lesson-draft.tsx). */
+export function useSlideBuilder(lesson: OpenLesson, report: Report) {
+  const lessonId = lesson?.lessonId ?? "";
+  const {
+    draft,
+    value: slides,
+    selected,
+    select: setSelected,
+    change,
+    reportRef,
+  } = useLessonDraft<AnySlide[]>(lesson, report, SLIDES, items);
   const current = slides?.find((slide) => slide.key === selected) ?? null;
   const update = (next: (slide: Slide) => Slide) =>
     change((list) =>

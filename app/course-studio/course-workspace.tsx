@@ -5,6 +5,7 @@ import "./course-workspace.css";
 import { H5pReview } from "./h5p-review";
 import { H5pLessonEditor } from "./h5p-editor";
 import { useSlideBuilder } from "./slide-builder";
+import { useQuizBuilder } from "./quiz-builder";
 import {
   FigmaLayoutView,
   type Device,
@@ -24,6 +25,8 @@ type Course = Awaited<ReturnType<typeof studioCourse>>;
 type Analytics = Awaited<ReturnType<typeof studioAnalytics>>;
 type Student = StudioStudent;
 // The Analytics period: the number of days back from today ("All time" starts in 2020).
+/** Pass mark and attempts: 1 to 100. */
+const PERCENTS = Array.from({ length: 100 }, (_, index) => index + 1);
 const PERIODS: Array<[string, number]> = [
   ["Last 30 days", 30],
   ["Last 90 days", 90],
@@ -55,6 +58,8 @@ const frames: Record<StudioState, () => Promise<{ default: unknown }>> = {
   slidesSteps: () => import("../figma-layouts/data/course-studio--studio-slidesSteps.json"),
   slidesCompare: () => import("../figma-layouts/data/course-studio--studio-slidesCompare.json"),
   quiz: () => import("../figma-layouts/data/course-studio--studio-quiz.json"),
+  quizMultiple: () => import("../figma-layouts/data/course-studio--studio-quizMultiple.json"),
+  quizTrueFalse: () => import("../figma-layouts/data/course-studio--studio-quizTrueFalse.json"),
   interactiveVideo: () =>
     import("../figma-layouts/data/course-studio--studio-interactiveVideo.json"),
   imageUpload: () => import("../figma-layouts/data/course-studio--studio-imageUpload.json"),
@@ -323,30 +328,36 @@ export default function CourseWorkspace({
     !lesson.tags.includes("intro"),
   );
   const editing = Boolean(course);
-  // A slide lesson is built in the frame's own slide builder; quizzes and interactive videos
-  // still open the embedded lesson editor.
+  // Slide and quiz lessons are built in their frames' own builders; interactive videos still
+  // open the embedded lesson editor.
   const slideLesson = Boolean(editable && lesson?.slide_category === "slides");
-  const builder = useSlideBuilder(
-    slideLesson && lesson && tab === "Lesson editor"
+  const quizLesson = Boolean(editable && lesson?.slide_category === "quiz");
+  const builderLesson = slideLesson || quizLesson;
+  const reportBuilder = (next: Partial<EditorSession>) => {
+    // A save or upload that fails for any other reason is reported on the page.
+    if (next.state === "error" || next.upload === "failed") setError(next.message ?? "");
+    if (next.state === "saved") setError("");
+    setSession((value) => ({
+      state: next.state ?? value.state,
+      upload: next.upload ?? value.upload,
+      message: next.message ?? value.message,
+    }));
+  };
+  const open = (kind: boolean) =>
+    kind && lesson && tab === "Lesson editor"
       ? { courseId: selected, lessonId: lesson.id, title: lesson.name }
-      : null,
-    (next) => {
-      // A save or upload that fails for any other reason is reported on the page.
-      if (next.state === "error" || next.upload === "failed") setError(next.message ?? "");
-      if (next.state === "saved") setError("");
-      setSession((value) => ({
-        state: next.state ?? value.state,
-        upload: next.upload ?? value.upload,
-        message: next.message ?? value.message,
-      }));
-    },
-  );
+      : null;
+  const builder = useSlideBuilder(open(slideLesson), reportBuilder);
+  const quiz = useQuizBuilder(open(quizLesson), reportBuilder);
+  const policy = course?.quizzes.find((item) => item.lessonId === lesson?.id)?.policy;
+  const question = quiz.current;
   const slide = builder.current;
   const state = studioState(
     lesson?.slide_category,
     session,
     tab,
     slideLesson ? { layout: slide?.layout ?? null, imageOpen } : null,
+    quizLesson ? (question?.type ?? null) : null,
   );
   useEffect(() => {
     let active = true;
@@ -428,7 +439,7 @@ export default function CourseWorkspace({
   const panel = settings;
   const lessonReviews = reviews.filter((review) => review.lessonId === lesson?.id);
   const live =
-    mode === "editor" && lesson && slideLesson ? (
+    mode === "editor" && lesson && builderLesson ? (
       lessonReviews.length ? (
         <div className="figmaStudioLive">
           {lessonReviews.map((review) => (
@@ -626,6 +637,23 @@ export default function CourseWorkspace({
                       imageOpen,
                     }
                   : null,
+              quiz:
+                quizLesson && quiz.ready
+                  ? {
+                      questions: quiz.questions.map((item) => ({
+                        key: item.key,
+                        selected: item.key === question?.key,
+                      })),
+                      current: question
+                        ? {
+                            type: question.type,
+                            answers: question.type ? question.answers : [],
+                          }
+                        : null,
+                      passMark: quiz.passMark ?? policy?.passMark ?? 70,
+                      attempts: policy?.maxAttempts ?? 3,
+                    }
+                  : null,
             },
             {
               home: leave,
@@ -653,6 +681,10 @@ export default function CourseWorkspace({
               slide: builder.select,
               addSlide: builder.add,
               layout: builder.layout,
+              question: quiz.select,
+              addQuestion: quiz.add,
+              questionType: quiz.type,
+              markCorrect: quiz.correct,
               openImage: () => setImageOpen(true),
             },
             {
@@ -829,6 +861,68 @@ export default function CourseWorkspace({
                   onChange={(event) => builder.alt(event.target.value)}
                 />
               ),
+              questionText: (type) => (
+                <textarea
+                  className="figmaStudioSlideText"
+                  aria-label="Question"
+                  placeholder="Question"
+                  maxLength={2000}
+                  style={type}
+                  value={question?.type ? question.text : ""}
+                  onChange={(event) => quiz.text(event.target.value)}
+                />
+              ),
+              answerText: (index, type) => {
+                const answer = question?.type ? question.answers[index] : undefined;
+                return (
+                  <input
+                    className="figmaStudioSlideText"
+                    aria-label={`Answer ${index + 1}`}
+                    placeholder="Answer"
+                    maxLength={2000}
+                    style={type}
+                    // True / false answers are the words True and False.
+                    readOnly={question?.type === "truefalse"}
+                    value={answer?.text ?? ""}
+                    onChange={(event) => quiz.answer(index, event.target.value)}
+                  />
+                );
+              },
+              passMark: (
+                <select
+                  className="figmaStudioSelectControl"
+                  aria-label="Pass mark %"
+                  value={quiz.passMark ?? policy?.passMark ?? 70}
+                  onChange={(event) => quiz.setPassMark(Number(event.target.value))}
+                >
+                  {PERCENTS.map((value) => (
+                    <option key={value} value={value}>
+                      {value}%
+                    </option>
+                  ))}
+                </select>
+              ),
+              attempts: (
+                <select
+                  className="figmaStudioSelectControl"
+                  aria-label="Attempts"
+                  value={policy?.maxAttempts ?? 3}
+                  onChange={(event) =>
+                    lesson &&
+                    void mutate({
+                      action: "attempts",
+                      lessonId: lesson.id,
+                      attempts: Number(event.target.value),
+                    })
+                  }
+                >
+                  {PERCENTS.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              ),
               inspector: settings ?? <div className="figmaPanel figmaStudioPanel" />,
               builders: (
                 <div className="figmaPanel figmaStudioPanel">
@@ -863,6 +957,10 @@ export default function CourseWorkspace({
       builder,
       slide,
       imageOpen,
+      quizLesson,
+      quiz,
+      question,
+      policy,
       intro,
       title,
       sectionTitle,
@@ -877,8 +975,8 @@ export default function CourseWorkspace({
     ? (Object.fromEntries(
         DEVICES.map((device) => [
           device,
-          // A slide lesson's pending reviews sit below the slide builder, never over it.
-          studioSlot(editorFrames, device, slideLesson ? "panel" : mode),
+          // A builder lesson's pending reviews sit below the builder, never over it.
+          studioSlot(editorFrames, device, builderLesson ? "panel" : mode),
         ]),
       ) as Partial<Record<Device, string>>)
     : {};
@@ -889,7 +987,7 @@ export default function CourseWorkspace({
           layouts={editorFrames}
           bindings={editorBindings}
           overlay={
-            mode === "editor" && slideLesson
+            mode === "editor" && builderLesson
               ? live
                 ? { nodes, element: live, label: "Lesson reviews", place: "below" }
                 : undefined
@@ -900,6 +998,14 @@ export default function CourseWorkspace({
         <FigmaLayoutView layouts={homeFrames} bindings={homeBindings} />
       )}
       {addDialog}
+      {quizLesson && !error && quiz.incomplete.length ? (
+        // Only complete questions are saved; the page says which are waiting.
+        <p className="figmaExactStatus" role="status">
+          {quiz.incomplete.length === 1
+            ? `Question ${quiz.incomplete[0]} saves once it has its question, two answers and a correct answer.`
+            : `Questions ${quiz.incomplete.join(", ")} save once each has its question, two answers and a correct answer.`}
+        </p>
+      ) : null}
       {error && (
         <p className="figmaExactStatus" role="alert">
           {error}
