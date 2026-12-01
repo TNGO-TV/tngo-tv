@@ -1,9 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { LessonError, LessonSaves, lessonJson, type SaveEvent } from "./lesson-saves";
 import {
   blankSlide,
-  presentationParams,
-  slidesFrom,
   withLayout,
   type AnySlide,
   type Layout,
@@ -14,25 +13,11 @@ import type { EditorSession } from "./studio-frames";
 
 type Report = (next: Partial<EditorSession>) => void;
 const ROOT = "/api/academy-studio/h5p/";
-class LessonError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
-async function json<T>(response: Response): Promise<T> {
-  const result = (await response.json().catch(() => ({}))) as T & { message?: string };
-  if (!response.ok)
-    throw new LessonError(result.message || "The lesson is unavailable.", response.status);
-  return result;
-}
 
 /** One slide lesson in the builder: its editing session (an H5P draft of the lesson, as the
- * lesson player stores it), its slides, and saving. Every change is saved shortly after it is
- * made, then queued for TNGO's content check as before; nothing else changes when the lesson
- * goes public. */
+ * lesson player stores it), its slides, and saving (lesson-saves.ts). Every change is saved
+ * shortly after it is made, then queued for TNGO's content check as before; nothing else
+ * changes when the lesson goes public. */
 export function useSlideBuilder(
   /** The open slide lesson, or null when the open lesson is not a slide lesson. */
   lesson: { courseId: string; lessonId: string; title: string } | null,
@@ -41,7 +26,7 @@ export function useSlideBuilder(
   const courseId = lesson?.courseId ?? "",
     lessonId = lesson?.lessonId ?? "",
     title = lesson?.title ?? "";
-  // The open lesson's session; another lesson's session is never shown or saved.
+  // The open lesson's slides; another lesson's are never shown or saved.
   const key = `${courseId}/${lessonId}`;
   const [open, setOpen] = useState<{
     key: string;
@@ -59,60 +44,73 @@ export function useSlideBuilder(
     (value: string) => setOpen((current) => current && { ...current, selected: value }),
     [],
   );
-  // Each editing session's last saved parameters and version, by draft.
-  const saved = useRef(new Map<string, { params: Record<string, unknown>; etag: string | null }>());
-  const queue = useRef(Promise.resolve());
   const reportRef = useRef(report);
+  const [saves] = useState(() => new LessonSaves((input, init) => fetch(input, init)));
   useEffect(() => {
     reportRef.current = report;
   });
-  const fail = useCallback((error: unknown) => {
-    const status = error instanceof LessonError ? error.status : 0;
-    const message = error instanceof Error ? error.message : "The lesson is unavailable.";
-    reportRef.current({
-      state: status === 409 ? "conflict" : status === 401 || status === 403 ? "revoked" : "error",
-      message,
-    });
-  }, []);
+  useEffect(() => {
+    const listen = (event: Event) => {
+      const { result } = event as SaveEvent;
+      reportRef.current(
+        result.state === "saved"
+          ? { state: "saved", message: "" }
+          : { state: result.state, message: result.message },
+      );
+    };
+    saves.addEventListener("report", listen);
+    return () => saves.removeEventListener("report", listen);
+  }, [saves]);
+  // A page restored from the browser's cache opens its lesson again.
+  const [restored, setRestored] = useState(0);
+  useEffect(() => {
+    const leave = () => saves.leavePage();
+    const back = (event: PageTransitionEvent) => {
+      if (event.persisted) setRestored((value) => value + 1);
+    };
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", back);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("pageshow", back);
+      void saves.flushAll();
+    };
+  }, [saves]);
 
   useEffect(() => {
-    const abort = new AbortController();
     if (!courseId || !lessonId) return;
-    void (async () => {
-      const { id, saved: stored } = await json<{ id: string; saved?: boolean }>(
-        await fetch(ROOT + "drafts", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ courseId, lessonId }),
-          cache: "no-store",
-          signal: abort.signal,
-        }),
-      );
-      let params: Record<string, unknown> = {},
-        etag: string | null = null;
-      if (stored) {
-        const read = await fetch(`${ROOT}${encodeURIComponent(id)}/params/${lessonId}`, {
-          cache: "no-store",
-          signal: abort.signal,
+    const abort = new AbortController();
+    saves
+      .open(courseId, lessonId, abort.signal)
+      .then(({ draft: id, slides: loaded }) => {
+        if (abort.signal.aborted) return;
+        setOpen((current) => ({
+          key: `${courseId}/${lessonId}`,
+          draft: id,
+          slides: loaded,
+          selected:
+            current?.key === `${courseId}/${lessonId}` &&
+            loaded.some((slide) => slide.key === current.selected)
+              ? current.selected
+              : (loaded[0]?.key ?? ""),
+          dirty: 0,
+        }));
+      })
+      .catch((error) => {
+        if (abort.signal.aborted) return;
+        const status = error instanceof LessonError ? error.status : 0;
+        reportRef.current({
+          state:
+            status === 409 ? "conflict" : status === 401 || status === 403 ? "revoked" : "error",
+          message: error instanceof Error ? error.message : "The lesson is unavailable.",
         });
-        const data = await json<{ params: { params: Record<string, unknown> } }>(read);
-        params = data.params.params;
-        etag = read.headers.get("etag");
-      }
-      saved.current.set(id, { params, etag });
-      const loaded = slidesFrom(params);
-      setOpen({
-        key: `${courseId}/${lessonId}`,
-        draft: id,
-        slides: loaded,
-        selected: loaded[0]?.key ?? "",
-        dirty: 0,
       });
-    })().catch((error) => {
-      if (!abort.signal.aborted) fail(error);
-    });
-    return () => abort.abort();
-  }, [courseId, lessonId, fail]);
+    return () => {
+      abort.abort();
+      // Leaving this lesson (another lesson, another tab): save its changes now.
+      void saves.flush(`${courseId}/${lessonId}`);
+    };
+  }, [courseId, lessonId, saves, restored]);
 
   const change = useCallback((next: (current: AnySlide[]) => AnySlide[]) => {
     setOpen(
@@ -120,47 +118,10 @@ export function useSlideBuilder(
         current && { ...current, slides: next(current.slides), dirty: current.dirty + 1 },
     );
   }, []);
-
-  // Save shortly after the last change; saves run one at a time, each on the version the
-  // previous save returned.
+  // Every change goes to the lesson's saves, which save it shortly.
   useEffect(() => {
-    if (!dirty || !draft || !slides) return;
-    const timer = setTimeout(() => {
-      const snapshot = slides;
-      queue.current = queue.current.then(async () => {
-        try {
-          const base = `${ROOT}${encodeURIComponent(draft)}/`;
-          const last = saved.current.get(draft) ?? { params: {}, etag: null };
-          const params = presentationParams(last.params, snapshot);
-          const version: Record<string, string> = last.etag
-            ? { "if-match": last.etag }
-            : { "if-none-match": "*" };
-          const response = await fetch(base + "save", {
-            method: "POST",
-            headers: { "content-type": "application/json", ...version },
-            body: JSON.stringify({ params, metadata: { title } }),
-            cache: "no-store",
-          });
-          await json(response);
-          const etag = response.headers.get("etag");
-          saved.current.set(draft, { params, etag });
-          if (etag)
-            await json(
-              await fetch(base + "submit", {
-                method: "POST",
-                headers: { "content-type": "application/json", "if-match": etag },
-                body: "{}",
-                cache: "no-store",
-              }),
-            );
-          reportRef.current({ state: "saved", message: "" });
-        } catch (error) {
-          fail(error);
-        }
-      });
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [dirty, draft, slides, title, fail]);
+    if (dirty && slides) saves.change(courseId, lessonId, slides, title);
+  }, [dirty, slides, courseId, lessonId, title, saves]);
 
   const current = slides?.find((slide) => slide.key === selected) ?? null;
   const update = (next: (slide: Slide) => Slide) =>
@@ -197,7 +158,7 @@ export function useSlideBuilder(
       form.set("contentId", lessonId);
       reportRef.current({ upload: "started" });
       try {
-        const uploaded = await json<SlideImage["file"]>(
+        const uploaded = await lessonJson<SlideImage["file"]>(
           await fetch(`${ROOT}${encodeURIComponent(draft)}/ajax?action=files`, {
             method: "POST",
             body: form,

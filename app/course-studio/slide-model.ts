@@ -36,7 +36,7 @@ const TEXT_SLOTS: Record<Layout, Array<[label: string, box: [number, number, num
   ],
 };
 const IMAGE_SLOT: Partial<Record<Layout, [number, number, number, number]>> = {
-  imageText: [32, 106, 448, 336],
+  imageText: [32, 148.5, 448, 252],
   diagram: [0, 0, 976, 549],
 };
 export const textSlots = (layout: Layout) => TEXT_SLOTS[layout].map(([label]) => label);
