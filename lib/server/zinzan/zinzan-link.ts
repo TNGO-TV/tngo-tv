@@ -9,7 +9,7 @@ export type ZinzanChannel = { id: string; slug: string };
 
 export type ZinzanLinkState =
   | { state: "linked"; bindingId: string; slug: string }
-  | { state: "unlinked"; released?: true }
+  | { state: "unlinked"; released?: string }
   | { state: "refused" }
   | { state: "conflict" }
   | { state: "unavailable" };
@@ -32,18 +32,6 @@ export function zinzanLinkSettings(source: Record<string, unknown>): ZinzanLinkS
     return null;
   if (url.pathname !== "/" && url.pathname !== "") return null;
   return { tankOrigin: url.origin, serviceToken: token };
-}
-
-/**
- * Who sees Zin.Zan (founder, 30 Nov 2026): TNGO's founding brands only, until the founder opens it.
- * Opening it is one setting, ZINZAN_OPEN_TO_ALL_CHANNELS, exactly "true"; nothing else changes.
- */
-export function zinzanOpenFor(
-  channel: { id: string },
-  foundingChannelIds: ReadonlySet<string>,
-  openToAll: unknown,
-): boolean {
-  return openToAll === "true" || foundingChannelIds.has(channel.id);
 }
 
 export function isLinkCode(value: unknown): value is string {
@@ -144,7 +132,9 @@ export async function linkZinzan(
   );
   if (!answer) return { state: "unavailable" };
   if (answer.status !== 200) return refusal(answer.status);
-  return bindingFrom(answer.payload, channel);
+  // A bind that answers with no binding has not linked anything: that is not "unlinked".
+  const bound = bindingFrom(answer.payload, channel);
+  return bound.state === "linked" ? bound : { state: "unavailable" };
 }
 
 /** Undo from the same place: read the binding id from Tank, then release that binding. */
@@ -169,5 +159,8 @@ export async function unlinkZinzan(
     fetcher,
   );
   if (!answer) return { state: "unavailable" };
-  return answer.status === 200 ? { state: "unlinked", released: true } : refusal(answer.status);
+  // The released binding id stays on the server: it is for the audit row, never for the answer.
+  return answer.status === 200
+    ? { state: "unlinked", released: current.bindingId }
+    : refusal(answer.status);
 }

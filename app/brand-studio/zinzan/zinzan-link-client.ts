@@ -59,8 +59,3 @@ export function sendZinzanUnlink(slug: string, fetcher: Fetcher = fetch) {
     }),
   );
 }
-
-/** The tab is offered only where the server serves Zin.Zan (founding brands until opened). */
-export function zinzanTabOffered(state: ZinzanTabState | null) {
-  return state !== null && state !== "not_found";
-}

@@ -8,8 +8,10 @@ import { calls as logged } from "./support/log-stub.mjs";
 const TOKEN = "service-" + crypto.randomUUID();
 const TANK = "https://tank.example";
 const CODE = crypto.randomUUID() + "." + "a".repeat(24);
-const FOUNDING = { id: "channel_manufacturer_founding", slug: "founding-brand" };
-const OTHER = { id: "channel_manufacturer_other", slug: "other-brand" };
+// The one switch (founder, 1 Dec): channels.zinzan_enabled, on per brand, reaching the route on
+// auth.channel.zinzanEnabled.
+const FOUNDING = { id: "channel_manufacturer_founding", slug: "founding-brand", zinzanEnabled: 1 };
+const OTHER = { id: "channel_manufacturer_other", slug: "other-brand", zinzanEnabled: 0 };
 
 const link = await load("lib/server/zinzan/zinzan-link.ts");
 const settings = { tankOrigin: TANK, serviceToken: TOKEN };
@@ -50,15 +52,6 @@ test("settings need an HTTPS origin and a service token; anything else keeps the
     { ZINZAN_TANK_URL: "not a url", ZINZAN_TNGO_SERVICE_TOKEN: TOKEN },
   ])
     assert.equal(link.zinzanLinkSettings(value), null, JSON.stringify(Object.keys(value)));
-});
-
-test("founding brands only, until one setting is exactly true", () => {
-  const founding = new Set([FOUNDING.id]);
-  assert.equal(link.zinzanOpenFor(FOUNDING, founding, undefined), true);
-  assert.equal(link.zinzanOpenFor(OTHER, founding, undefined), false);
-  for (const value of ["", "1", "TRUE", "True", " true", "yes", true])
-    assert.equal(link.zinzanOpenFor(OTHER, founding, value), false, String(value));
-  assert.equal(link.zinzanOpenFor(OTHER, founding, "true"), true);
 });
 
 test("link sends the code to Tank's bind door with the service token and no personal details", async () => {
@@ -117,6 +110,8 @@ test("a malformed code never reaches Tank; Tank's refusals map to states", async
     [{ status: 403 }, "refused"],
     [{ status: 409 }, "conflict"],
     [{ status: 422 }, "unavailable"],
+    [{ status: 200, body: { binding: null } }, "unavailable"],
+    [{ status: 200, body: {} }, "unavailable"],
     [{ status: 503 }, "unavailable"],
     [new TypeError("network"), "unavailable"],
     [() => new Response("not json", { status: 200 }), "unavailable"],
@@ -203,7 +198,7 @@ test("read and unlink use Tank's binding; unlinking twice releases once", async 
     ),
     {
       state: "unlinked",
-      released: true,
+      released: "b-2",
     },
   );
   assert.equal(double.calls[1].url, TANK + "/v1/services/tngo/zinzan/unbind");
@@ -248,7 +243,6 @@ test("read and unlink use Tank's binding; unlinking twice releases once", async 
 });
 
 async function route({
-  open,
   configured = true,
   user = "user_1",
   principalChannel = FOUNDING,
@@ -259,10 +253,8 @@ async function route({
   logged.length = 0;
   const double = tank(responses);
   const env = configured ? { ZINZAN_TANK_URL: TANK, ZINZAN_TNGO_SERVICE_TOKEN: TOKEN } : {};
-  if (open !== undefined) env.ZINZAN_OPEN_TO_ALL_CHANNELS = open;
   const handlers = await load("app/api/brand-studio/channels/[slug]/zinzan/link/route.ts", {
     env,
-    launchManufacturerChannels: [{ id: FOUNDING.id, slug: FOUNDING.slug }],
     requireBrandChannel: async (_request, slug, minimum, options) => ({
       principal: { actor: "admin@brand.example" },
       channel: { ...principalChannel, role, minimum, options, requested: slug },
@@ -276,7 +268,6 @@ async function route({
     readZinzanLink: (s, c) => link.readZinzanLink(s, c, double.fetcher),
     unlinkZinzan: (s, c, i) => link.unlinkZinzan(s, c, i, double.fetcher),
     zinzanLinkSettings: link.zinzanLinkSettings,
-    zinzanOpenFor: link.zinzanOpenFor,
   });
   const events = () => logged.map((entry) => [entry.method, entry.scope, entry.context?.status]);
   return { module: handlers, audits, events, calls: double.calls };
@@ -308,10 +299,18 @@ test("the route answers states only, hides Zin.Zan from other channels and audit
   }
   assert.equal(world.calls.length, 0);
 
-  // Opened to all by the one setting: the same channel is served.
+  // The flag is the only switch: unset, missing or 0 hides it; switched on, the same brand is served.
+  for (const zinzanEnabled of [undefined, 0, null]) {
+    world = await route({ principalChannel: { ...OTHER, zinzanEnabled } });
+    const hiddenAnswer = await world.module.GET(
+      new Request("https://tngo.tv/x"),
+      params(OTHER.slug),
+    );
+    assert.equal(hiddenAnswer.status, 404, String(zinzanEnabled));
+    assert.equal(world.calls.length, 0);
+  }
   world = await route({
-    principalChannel: OTHER,
-    open: "true",
+    principalChannel: { ...OTHER, zinzanEnabled: 1 },
     responses: [{ status: 200, body: { binding: null } }],
   });
   assert.deepEqual(
@@ -377,8 +376,9 @@ test("the route answers states only, hides Zin.Zan from other channels and audit
   assert.deepEqual(await (await remove()).json(), { state: "unlinked" });
   assert.equal(world.calls.length, 3);
   assert.deepEqual(
-    world.audits.map((a) => a.action),
-    ["zinzan.channel_unlinked"],
+    world.audits.map((a) => [a.action, a.entityType, a.entityId]),
+    [["zinzan.channel_unlinked", "zinzan_binding", "b-9"]],
+    "the audit names the released binding, not the channel",
   );
 
   // Writes require an admin role and the same origin.
@@ -387,7 +387,6 @@ test("the route answers states only, hides Zin.Zan from other channels and audit
   const seen = [];
   const recording = await load("app/api/brand-studio/channels/[slug]/zinzan/link/route.ts", {
     env: {},
-    launchManufacturerChannels: [],
     requireBrandChannel: async (_r, _s, minimum, options) => {
       seen.push([minimum, options?.sameOrigin === true]);
       return { response: new Response(null, { status: 403 }) };
@@ -400,7 +399,6 @@ test("the route answers states only, hides Zin.Zan from other channels and audit
     readZinzanLink: link.readZinzanLink,
     unlinkZinzan: link.unlinkZinzan,
     zinzanLinkSettings: link.zinzanLinkSettings,
-    zinzanOpenFor: link.zinzanOpenFor,
   });
   await recording.GET(new Request("https://tngo.tv/x"), params("a"));
   await recording.POST(post({}), params("a"));
@@ -412,7 +410,7 @@ test("the route answers states only, hides Zin.Zan from other channels and audit
   ]);
 });
 
-test("the Studio tab reads and sends states only, and is offered only where the server serves it", async () => {
+test("the Studio tab reads and sends states only", async () => {
   const client = await load("app/brand-studio/zinzan/zinzan-link-client.ts");
   const seen = [];
   const reply = (status, body) => async (url, init) => {
@@ -457,12 +455,5 @@ test("the Studio tab reads and sends states only, and is offered only where the 
     "unlinked",
   );
   assert.equal(seen[1].init.method, "DELETE");
-  assert.equal(
-    client.zinzanTabOffered(null),
-    false,
-    "nothing is offered before the answer arrives",
-  );
-  assert.equal(client.zinzanTabOffered("not_found"), false);
-  for (const state of ["linked", "unlinked", "refused", "conflict", "unavailable"])
-    assert.equal(client.zinzanTabOffered(state), true);
+  assert.equal(client.zinzanTabOffered, undefined, "who sees the tab is decided on the server");
 });

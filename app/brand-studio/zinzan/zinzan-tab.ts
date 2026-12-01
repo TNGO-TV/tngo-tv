@@ -4,15 +4,13 @@ import {
   readZinzanTab,
   sendZinzanLink,
   sendZinzanUnlink,
-  zinzanTabOffered,
   type ZinzanTabState,
 } from "./zinzan-link-client";
 
-// State for the Studio's Zin.Zan tab. The shell (Studio thread) owns the tab and its panel. Approved
-// frames: group A, /brand-studio Zin.Zan tab at 390 (485:10682), 1440 (485:10791) and 1920
-// (485:10887), each with an empty panel, so nothing is drawn here. `offered` is false for a channel
-// the server does not serve (not a founding brand while ZINZAN_OPEN_TO_ALL_CHANNELS is unset), so the
-// shell can leave the tab out for it.
+// The link state inside the Studio's Zin.Zan panel. The shell (Studio thread) owns the tab and its
+// panel, and decides on the server whether to draw the tab at all from the brand's flag
+// (channels.zinzan_enabled, switched by TNGO's owner in the Team tab). Approved frames: group A, /brand-studio Zin.Zan tab at 390
+// (485:10682), 1440 (485:10791) and 1920 (485:10887), each with an empty panel, so nothing is drawn.
 
 export function useZinzanTab(slug: string) {
   // The answer is kept with the slug it belongs to, so a channel change reads as "not known yet".
@@ -33,5 +31,5 @@ export function useZinzanTab(slug: string) {
     async () => setAnswer({ slug, state: await sendZinzanUnlink(slug) }),
     [slug],
   );
-  return { state, offered: zinzanTabOffered(state), link, unlink };
+  return { state, link, unlink };
 }
