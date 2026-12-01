@@ -1235,21 +1235,21 @@
       "source": "app/brand-studio/studio-app.tsx",
       "fixture": "docs/figma/fixtures/brand-studio.sql",
       "identity": { "email": "viewer@tngo.test", "id": "figma_brand_viewer" },
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "approval": "Owner, 30 Nov 2026: Studio tab row copies approved (section 476:10311; claude/frame-approval-2026-11-30.md); Zin.Zan tab 485:10682 / 485:10791 / 485:10887",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5267",
+          "node": "476:10312",
           "width": 390
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5360",
+          "node": "476:10414",
           "width": 1440
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5452",
+          "node": "476:10503",
           "width": 1920
         }
       ],
@@ -1675,21 +1675,21 @@
     "/channel-studio": {
       "route": "/channel-studio",
       "source": "app/channel-studio/page.tsx",
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "approval": "Owner, 30 Nov 2026: Studio tab row copies approved (section 476:10311; claude/frame-approval-2026-11-30.md); Zin.Zan tab 485:10682 / 485:10791 / 485:10887",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5784",
+          "node": "476:10592",
           "width": 390
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5867",
+          "node": "476:10687",
           "width": 1440
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5949",
+          "node": "476:10769",
           "width": 1920
         }
       ],

@@ -11,8 +11,10 @@ import {
 import { bindDevices, DEVICES, frameTree } from "../figma-layouts/bind";
 import "./studio-tools.css";
 
-/** The Studio areas, in the order of the frame's tab row (FOR OWNER APPROVAL copy, Figma
- * section 476:10311). "Invoices and payouts" is a link, not an area. */
+/** The Studio areas, in the order of the frame's tab row (approved 30 Nov: Figma section
+ * 476:10311, and the Zin.Zan tab in 485:10682 / 485:10791 / 485:10887). "Invoices and
+ * payouts" is a link, not an area. Zin.Zan shows only for channels TNGO has switched it on
+ * for (channels.zinzan_enabled); its panel is filled by the Zin.Zan build, not by the shell. */
 export const studioAreas = [
   ["overview", "Overview"],
   ["content", "Content"],
@@ -21,6 +23,7 @@ export const studioAreas = [
   ["distribution", "Distribution"],
   ["team", "Team"],
   ["analytics", "Analytics"],
+  ["zinzan", "Zin.Zan"],
 ] as const;
 export type StudioArea = (typeof studioAreas)[number][0];
 export const isStudioArea = (value: string): value is StudioArea =>
@@ -29,6 +32,34 @@ const areaForLabel = new Map<string, StudioArea>(studioAreas.map(([id, label]) =
 const labelForArea = new Map<StudioArea, string>(studioAreas.map(([id, label]) => [id, label]));
 
 const TOOL_BODY = "Tool body";
+const ZINZAN = "Zin.Zan";
+
+/** Takes the Zin.Zan tab out of the row for a channel without it. When the tab sat alone on
+ * its own line (the phone frame wraps the row), the row and everything below close up. */
+function withoutZinZan(layout: FrameLayout): FrameLayout {
+  const tree = frameTree(layout);
+  const row = tree.section("Studio tabs");
+  const tab = row && tree.children(row).find((item) => tree.textIn(item)?.text === ZINZAN);
+  if (!row || !tab) return layout;
+  const gone = new Set([tab, ...tree.descendants(tab)].map((node) => node.id));
+  const rest = tree.children(row).filter((item) => item !== tab);
+  const bottom = Math.max(...rest.map((item) => item.box![1] + item.box![3]));
+  const shift = bottom - (row.box![1] + row.box![3]);
+  const cut = row.box![1] + row.box![3];
+  const content = tree.byId.get(row.parent!)!;
+  return {
+    ...layout,
+    nodes: layout.nodes
+      .filter((node) => !gone.has(node.id))
+      .map((node) => {
+        if (!node.box || !shift) return node;
+        const box = [...node.box];
+        if (node === row || node === content || node === tree.root) box[3] += shift;
+        else if (box[1] >= cut) box[1] += shift;
+        return { ...node, box };
+      }),
+  };
+}
 
 /** Draws the selected tab in the frame's Active tab style and every other tab in its Default
  * style (the Tab component's two variants, both drawn by the frame). */
@@ -62,7 +93,7 @@ function selectTab(layout: FrameLayout, label: string): FrameLayout {
 /** A Studio tool drawn in the frame: the header, title, tab row, footer and phone bar stay as
  * the frame draws them; the panels are replaced by one panel in the frame's panel style (its
  * first panel, "Your channel"), titled with the tool's name, whose body holds the tool. */
-function toolLayout(layout: FrameLayout): FrameLayout {
+function toolLayout(layout: FrameLayout, area: StudioArea): FrameLayout {
   const tree = frameTree(layout);
   const tabs = tree.section("Studio tabs")!;
   const content = tree.byId.get(tabs.parent!)!;
@@ -73,7 +104,10 @@ function toolLayout(layout: FrameLayout): FrameLayout {
   const gap = panel.box![1] - (tabs.box![1] + tabs.box![3]);
   const inset = heading.box![1] - panel.box![1];
   const bodyTop = heading.box![1] + heading.box![3] + inset;
-  const bodyHeight = 46;
+  // The Zin.Zan frame draws its panel empty, at the first panel's size, with no heading: the
+  // Zin.Zan build fills the whole panel.
+  const zinzan = area === "zinzan";
+  const bodyHeight = zinzan ? panel.box![3] - (bodyTop - panel.box![1]) - inset : 46;
   const panelHeight = bodyTop + bodyHeight + inset - panel.box![1];
   const shift = panel.box![1] + panelHeight + gap - footer.box![1];
   const removed = new Set(
@@ -95,18 +129,27 @@ function toolLayout(layout: FrameLayout): FrameLayout {
   );
   const nodes: LayoutNode[] = [];
   for (const node of layout.nodes) {
-    if (removed.has(node.id)) continue;
+    if (removed.has(node.id) || (zinzan && node === heading)) continue;
     const box = node.box && [...node.box];
     if (box && below.has(node.id)) box[1] += shift;
     if (box && (node === tree.root || node === content)) box[3] += shift;
     if (box && node === panel) box[3] = panelHeight;
-    nodes.push({ ...node, box });
-    if (node === heading)
+    nodes.push(
+      zinzan && node === panel ? { ...node, box, name: "Zin.Zan panel" } : { ...node, box },
+    );
+    if (zinzan ? node === panel : node === heading)
       nodes.push({
         id: `${panel.id}:tool`,
         parent: panel.id,
         visible: true,
-        box: [heading.box![0], bodyTop, heading.box![2], bodyHeight],
+        box: zinzan
+          ? [
+              heading.box![0],
+              heading.box![1],
+              heading.box![2],
+              bodyHeight + (bodyTop - heading.box![1]),
+            ]
+          : [heading.box![0], bodyTop, heading.box![2], bodyHeight],
         style: tree.find(tree.root, "Actions").map((actions) => actions.style)[0] ?? content.style,
         text: null,
         name: TOOL_BODY,
@@ -115,16 +158,22 @@ function toolLayout(layout: FrameLayout): FrameLayout {
   return { ...layout, nodes };
 }
 
-function useStudioLayouts(frames: RouteLayouts, area: StudioArea, tool: boolean): RouteLayouts {
+function useStudioLayouts(
+  frames: RouteLayouts,
+  area: StudioArea,
+  tool: boolean,
+  zinzan: boolean,
+): RouteLayouts {
   return useMemo(() => {
     const label = labelForArea.get(area)!;
     const result = { ...frames };
     for (const device of DEVICES) {
-      const selected = selectTab(frames[device], label);
-      result[device] = tool ? toolLayout(selected) : selected;
+      const row = zinzan ? frames[device] : withoutZinZan(frames[device]);
+      const selected = selectTab(row, label);
+      result[device] = tool ? toolLayout(selected, area) : selected;
     }
     return result;
-  }, [frames, area, tool]);
+  }, [frames, area, tool, zinzan]);
 }
 
 export type StudioTabs = {
@@ -132,6 +181,9 @@ export type StudioTabs = {
   select: (area: StudioArea) => void;
   /** Where "Invoices and payouts" leads for this channel; null switches the tab off. */
   invoices: string | null;
+  /** The one Zin.Zan switch: on for TNGO's founding brands, and for any channel TNGO's owner
+   * switches it on for in Team (channels.zinzan_enabled). */
+  zinzan: boolean;
 };
 
 /** Binds the tab row: each tab opens its area; "Invoices and payouts" opens the settlements
@@ -172,7 +224,7 @@ export function StudioFrame({
   ) => void;
   tool?: { heading?: string; body: ReactNode };
 }) {
-  const layouts = useStudioLayouts(frames, tabs.area, Boolean(tool));
+  const layouts = useStudioLayouts(frames, tabs.area, Boolean(tool), tabs.zinzan);
   const bindings: DeviceBindings = bindDevices(layouts, (tree, set) => {
     bindTabs(tree, set, tabs);
     if (tool) {

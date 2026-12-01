@@ -46,7 +46,12 @@ const studio = await load("app/brand-studio/studio-frame.tsx", {
 });
 const render = (layouts, tabs, extra = {}) =>
   studio.StudioFrame({ frames: layouts, tabs, ...extra }).props;
-const tabs = (area, invoices = null) => ({ area, select: () => undefined, invoices });
+const tabs = (area, invoices = null, zinzan = false) => ({
+  area,
+  select: () => undefined,
+  invoices,
+  zinzan,
+});
 const node = (layout, name) => layout.nodes.find((item) => item.name === name);
 const tabRow = (layout) => {
   const row = node(layout, "Studio tabs");
@@ -73,7 +78,7 @@ test("both Studio frames carry the approval copy's tab row under the title", () 
           "Distribution",
           "Team",
           "Analytics",
-          ...(kind === "channel" ? ["Invoices and payouts"] : []),
+          ...(kind === "channel" ? ["Invoices and payouts"] : ["Zin.Zan"]),
         ],
         `${kind} ${device}`,
       );
@@ -160,4 +165,63 @@ test("one Studio for every channel: the founding read-only overview is gone", as
     await read("app/channel-studio/page.tsx"),
     /data\/channel-studio\.json[\s\S]*<StudioApp frames=/,
   );
+});
+
+test("Zin.Zan: the approved tab (485:*) for channels with the switch on; gone and closed up otherwise", () => {
+  const ids = { phone: "485:10784", desktop: "485:10880", tv: "485:10976" };
+  const original = { phone: [315, 2251.375], desktop: [311, 2144], tv: [311, 2144] };
+  for (const device of ["phone", "desktop", "tv"]) {
+    assert.ok(frames.brand[device].nodes.some((node) => node.id === ids[device]));
+    const off = render(frames.brand, tabs("overview")).layouts[device];
+    assert.ok(!tabRow(off).some((item) => item.label === "Zin.Zan"));
+    // Without the tab the layout is the approved tab-row copy (476:10311) again.
+    assert.equal(node(off, "Your channel").box[1], original[device][0]);
+    assert.equal(off.nodes[0].box[3], original[device][1]);
+    const on = render(frames.brand, tabs("overview", null, true)).layouts[device];
+    assert.ok(tabRow(on).some((item) => item.label === "Zin.Zan"));
+  }
+});
+
+test("Zin.Zan tab: the frame's empty panel (485:10682 / 485:10791 / 485:10887)", () => {
+  // [panel y, panel height, footer y, frame height] from the approved frames.
+  const frame = {
+    phone: [356, 379, 767, 911],
+    desktop: [311, 379, 722, 790],
+    tv: [311, 379, 722, 790],
+  };
+  const result = render(frames.brand, tabs("zinzan", null, true), { tool: { body: null } });
+  for (const device of ["phone", "desktop", "tv"]) {
+    const layout = result.layouts[device];
+    const panel = node(layout, "Zin.Zan panel");
+    assert.deepEqual(
+      [panel.box[1], panel.box[3], node(layout, "Footer").box[1], layout.nodes[0].box[3]],
+      frame[device],
+      device,
+    );
+    const inside = layout.nodes.filter((item) => item.parent === panel.id);
+    assert.deepEqual(
+      inside.map((item) => item.name),
+      ["Tool body"],
+    );
+    const active = tabRow(layout).find((item) => item.label === "Zin.Zan").tab;
+    const overview = tabRow(render(frames.brand, tabs("overview", null, true)).layouts[device])[0]
+      .tab;
+    assert.equal(active.style, overview.style);
+  }
+});
+
+test("Zin.Zan: one switch per channel, set by TNGO's owner; never called a Flare", async () => {
+  const app = await read("app/brand-studio/studio-app.tsx");
+  assert.match(app, /const zinzan = Boolean\(selectedAccess\?\.zinzanEnabled\);/);
+  assert.match(app, /zinzan: null,/);
+  assert.match(
+    app,
+    /session\.isOwner && selectedAccess && selectedChannelType === "manufacturer" && <ZinZanAccess/,
+  );
+  for (const file of [
+    "app/brand-studio/zinzan-access.tsx",
+    "app/api/brand-studio/channels/[slug]/zinzan/route.ts",
+    "drizzle/0212_zinzan_access.sql",
+  ])
+    assert.doesNotMatch(await read(file), /flare/i, file);
 });

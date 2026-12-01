@@ -18,6 +18,7 @@ import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import {StudioCaptions} from "./studio-captions";
 import CreatorSubmissions from "./creator-submissions";
 import { PublisherTrust } from "./publisher-trust";
+import { ZinZanAccess } from "./zinzan-access";
 import { UploadReviewStatus } from "./upload-review-status";
 import {MediaManagement} from "./media-management";
 import MediaProcessingReceipt from "./media-processing-receipt";
@@ -26,6 +27,7 @@ type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewe
 
 type SessionChannel = {
   trustedPublisher?: number;
+  zinzanEnabled?: number;
   id: string;
   slug: string;
   name: string;
@@ -786,10 +788,12 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
       return media ? safeArtwork(media) : null;
     },
   });
+  const zinzan = Boolean(selectedAccess?.zinzanEnabled);
   const tabs = {
-    area: activeArea,
+    area: activeArea === "zinzan" && !zinzan ? "overview" as const : activeArea,
     select: selectArea,
     invoices: ["creator", "instructor"].includes(selectedChannelType) ? "/channel-studio/settlements" : null,
+    zinzan,
   };
   const alerts = <>
     {error && <div role="alert"><b>Action needed.</b> {error}</div>}
@@ -803,7 +807,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
     </> }} />;
   }
 
-  if (activeArea === "overview") return <StudioFrame frames={frames} tabs={tabs} overview={overview} />;
+  if (tabs.area === "overview") return <StudioFrame frames={frames} tabs={tabs} overview={overview} />;
 
   const body = {
     content: <>
@@ -1039,9 +1043,12 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
           <p>Every member signs in individually. Access to this channel never grants access to TNGO or to another channel.</p>
           {session.isOwner ? <Link className="studioButton" href="/studio/channel-access">Manage channel access</Link> : <p className="studioNotice"><b>Ask TNGO Operations to add or change a channel member.</b> Never share a Studio sign-in.</p>}
         </section>
+        {session.isOwner && selectedAccess && selectedChannelType === "manufacturer" && <ZinZanAccess key={selectedAccess.id} slug={selectedSlug} initialEnabled={zinzan} changed={(enabled) => setSession((current) => current && { ...current, channels: current.channels.map((channel) => channel.id === selectedAccess.id ? { ...channel, zinzanEnabled: enabled ? 1 : 0 } : channel) })} />}
     </>,
     analytics: <p>Plays, watch time and audience reports need recorded playback events. There are no performance figures to report for this channel.</p>,
-  }[activeArea];
+    // The Zin.Zan panel is drawn empty by the frame; the Zin.Zan build fills it.
+    zinzan: null,
+  }[tabs.area];
 
   return <StudioFrame frames={frames} tabs={tabs} tool={{ body: <>{alerts}{body}</> }} />;
 }
