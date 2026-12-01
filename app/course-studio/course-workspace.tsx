@@ -6,6 +6,8 @@ import { H5pReview } from "./h5p-review";
 import { H5pLessonEditor } from "./h5p-editor";
 import { useSlideBuilder } from "./slide-builder";
 import { useQuizBuilder } from "./quiz-builder";
+import { useVideoBuilder } from "./video-builder";
+import { CourseVideo } from "../academy/course-video";
 import {
   FigmaLayoutView,
   type Device,
@@ -332,7 +334,8 @@ export default function CourseWorkspace({
   // open the embedded lesson editor.
   const slideLesson = Boolean(editable && lesson?.slide_category === "slides");
   const quizLesson = Boolean(editable && lesson?.slide_category === "quiz");
-  const builderLesson = slideLesson || quizLesson;
+  const videoLesson = Boolean(editable && lesson?.slide_category === "video");
+  const builderLesson = slideLesson || quizLesson || videoLesson;
   const reportBuilder = (next: Partial<EditorSession>) => {
     // A save or upload that fails for any other reason is reported on the page.
     if (next.state === "error" || next.upload === "failed") setError(next.message ?? "");
@@ -349,8 +352,14 @@ export default function CourseWorkspace({
       : null;
   const builder = useSlideBuilder(open(slideLesson), reportBuilder);
   const quiz = useQuizBuilder(open(quizLesson), reportBuilder);
+  const video = useVideoBuilder(open(videoLesson), reportBuilder);
+  // The playhead (seconds) and a requested seek, for the video builder.
+  const [videoTime, setVideoTime] = useState(0);
+  const [seek, setSeek] = useState<number | undefined>(undefined);
   const policy = course?.quizzes.find((item) => item.lessonId === lesson?.id)?.policy;
-  const question = quiz.current;
+  // The question the Quiz builder panel edits: the quiz lesson's, or the video's selected one.
+  const question = quizLesson ? quiz.current : (video.current?.question ?? null);
+  const edits = quizLesson ? quiz : video;
   const slide = builder.current;
   const state = studioState(
     lesson?.slide_category,
@@ -637,6 +646,27 @@ export default function CourseWorkspace({
                       imageOpen,
                     }
                   : null,
+              video:
+                videoLesson && video.ready && lesson
+                  ? {
+                      video: Boolean(lesson.videoReady),
+                      duration: Math.round((lesson.completion_time ?? 0) * 3600),
+                      time: videoTime,
+                      questions: video.questions.map((item) => ({
+                        key: item.key,
+                        time: item.time,
+                        selected: item.key === video.current?.key,
+                      })),
+                      quiz: {
+                        questions: [],
+                        current: question
+                          ? { type: question.type, answers: question.type ? question.answers : [] }
+                          : null,
+                        passMark: null,
+                        attempts: null,
+                      },
+                    }
+                  : null,
               quiz:
                 quizLesson && quiz.ready
                   ? {
@@ -683,8 +713,14 @@ export default function CourseWorkspace({
               layout: builder.layout,
               question: quiz.select,
               addQuestion: quiz.add,
-              questionType: quiz.type,
-              markCorrect: quiz.correct,
+              questionType: edits.type,
+              markCorrect: edits.correct,
+              addVideoQuestion: () => video.add(Math.round(videoTime * 10) / 10),
+              videoQuestion: (key: string) => {
+                video.select(key);
+                const at = video.questions.find((item) => item.key === key)?.time;
+                if (at !== undefined) setSeek(at);
+              },
               openImage: () => setImageOpen(true),
             },
             {
@@ -861,6 +897,14 @@ export default function CourseWorkspace({
                   onChange={(event) => builder.alt(event.target.value)}
                 />
               ),
+              video: lesson ? (
+                <CourseVideo
+                  title={lesson.name}
+                  manifestUrl={`/api/academy/h5p-video/${encodeURIComponent(lesson.id)}`}
+                  onTimeChange={setVideoTime}
+                  seekTo={seek}
+                />
+              ) : null,
               questionText: (type) => (
                 <textarea
                   className="figmaStudioSlideText"
@@ -869,7 +913,7 @@ export default function CourseWorkspace({
                   maxLength={2000}
                   style={type}
                   value={question?.type ? question.text : ""}
-                  onChange={(event) => quiz.text(event.target.value)}
+                  onChange={(event) => edits.text(event.target.value)}
                 />
               ),
               answerText: (index, type) => {
@@ -884,7 +928,7 @@ export default function CourseWorkspace({
                     // True / false answers are the words True and False.
                     readOnly={question?.type === "truefalse"}
                     value={answer?.text ?? ""}
-                    onChange={(event) => quiz.answer(index, event.target.value)}
+                    onChange={(event) => edits.answer(index, event.target.value)}
                   />
                 );
               },
@@ -961,6 +1005,11 @@ export default function CourseWorkspace({
       quiz,
       question,
       policy,
+      videoLesson,
+      video,
+      edits,
+      videoTime,
+      seek,
       intro,
       title,
       sectionTitle,
@@ -998,12 +1047,12 @@ export default function CourseWorkspace({
         <FigmaLayoutView layouts={homeFrames} bindings={homeBindings} />
       )}
       {addDialog}
-      {quizLesson && !error && quiz.incomplete.length ? (
+      {(quizLesson || videoLesson) && !error && edits.incomplete.length ? (
         // Only complete questions are saved; the page says which are waiting.
         <p className="figmaExactStatus" role="status">
-          {quiz.incomplete.length === 1
-            ? `Question ${quiz.incomplete[0]} saves once it has its question, two answers and a correct answer.`
-            : `Questions ${quiz.incomplete.join(", ")} save once each has its question, two answers and a correct answer.`}
+          {edits.incomplete.length === 1
+            ? `Question ${edits.incomplete[0]} saves once it has its question, two answers and a correct answer.`
+            : `Questions ${edits.incomplete.join(", ")} save once each has its question, two answers and a correct answer.`}
         </p>
       ) : null}
       {error && (

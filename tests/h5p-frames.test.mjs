@@ -843,3 +843,152 @@ test("quiz questions save as a Question Set TNGO grades and reload the same", as
   );
   assert.deepEqual(quizFrom({}), { questions: [], passMark: null });
 });
+
+test("the video builder draws the video's questions on the timeline at their moments", async () => {
+  const { studioEditorBindings } = await studioFrames();
+  const actions = new Proxy({}, { get: () => () => undefined });
+  const view = {
+    courseTitle: "Long Range Basics",
+    published: false,
+    owner: false,
+    working: false,
+    tab: "Lesson editor",
+    firstLessonFree: false,
+    signInRequired: false,
+    selectedFree: false,
+    previewHref: null,
+    sections: [],
+    lessons: [],
+    session: { state: "idle", upload: "none", message: "" },
+  };
+  const elements = {
+    intro: null,
+    addButton: () => null,
+    row: () => null,
+    inspector: null,
+    builders: null,
+    sectionTitle: null,
+    lessonTitle: null,
+    price: null,
+    period: null,
+    slideText: () => null,
+    imagePicker: null,
+    imageAlt: () => null,
+    questionText: () => React.createElement("textarea", { "aria-label": "Question" }),
+    answerText: (index) => React.createElement("input", { "aria-label": `Answer ${index + 1}` }),
+    passMark: null,
+    attempts: null,
+    video: React.createElement("video", { "aria-label": "Lesson video" }),
+  };
+  const layouts = await layout("course-studio--studio-interactiveVideo");
+  const draw = (video) =>
+    renderToStaticMarkup(
+      React.createElement(FigmaLayoutView, {
+        layouts,
+        bindings: studioEditorBindings(layouts, { ...view, video }, actions, elements),
+      }),
+    );
+  // No video yet: + Question is off until the lesson's video is ready; the frame stays.
+  const quiz = { questions: [], current: null, passMark: null, attempts: null };
+  const empty = draw({ video: false, duration: 0, time: 0, questions: [], quiz });
+  const rendered = ids(empty);
+  assert.equal(new Set(rendered).size, rendered.length);
+  assert.deepEqual(new Set(rendered), new Set(visible(layouts.desktop)));
+  assert.match(empty, /aria-label="Add a question at the playhead"[^>]*disabled/);
+  for (const name of [
+    "\\+ Picture-in-picture",
+    "\\+ Chapter",
+    "Trim",
+    "Upload captions",
+    "Label",
+    "Source",
+  ])
+    assert.match(empty, new RegExp(`aria-label="${name} is not available yet"[^>]*disabled`));
+  assert.match(empty, /aria-label="Pass mark % is not available yet"[^>]*disabled/);
+  // A ten-minute video with two questions, the second selected, the playhead at 5:00.
+  const html = draw({
+    video: true,
+    duration: 600,
+    time: 300,
+    questions: [
+      { key: "a", time: 60, selected: false },
+      { key: "b", time: 480, selected: true },
+    ],
+    quiz: {
+      ...quiz,
+      current: {
+        type: "single",
+        answers: [{ correct: true }, { correct: false }, { correct: false }, { correct: false }],
+      },
+    },
+  });
+  assert.match(html, /aria-label="Lesson video"/);
+  assert.match(html, /aria-label="Add a question at the playhead"(?![^>]*disabled)/);
+  assert.match(html, />04:00</);
+  assert.match(html, />10:00</);
+  assert.match(html, /aria-label="Question at 01:00"/);
+  assert.match(html, /aria-label="Question at 08:00"/);
+  assert.match(html, /aria-label="Question"/);
+  for (let index = 1; index <= 4; index += 1)
+    assert.match(html, new RegExp(`aria-label="Answer ${index}"`));
+});
+
+test("video questions save as Interactive Video interactions on the lesson's own video", async () => {
+  const quiz = await quizModel();
+  const { load } = await import("./support/figma-layout-fixture.mjs");
+  const { videoParams, videoFrom, nativeVideo } = await load(
+    "app/course-studio/video-model.ts",
+    quiz,
+  );
+  const question = quiz.markCorrect(
+    {
+      ...quiz.blankQuestion("single"),
+      text: "Which way?",
+      answers: [
+        { text: "Left", correct: false },
+        { text: "Right", correct: false },
+        { text: "", correct: false },
+        { text: "", correct: false },
+      ],
+    },
+    0,
+  );
+  const unfinished = quiz.blankQuestion();
+  const kept = { duration: { from: 1, to: 2 }, action: { library: "H5P.Text 1.1", params: {} } };
+  const params = videoParams(
+    {
+      interactiveVideo: {
+        assets: { bookmarks: [{ time: 5, label: "Kept" }] },
+        video: { startScreenOptions: {} },
+      },
+    },
+    {
+      lessonId: "lesson_1",
+      questions: [
+        { key: unfinished.key, time: 2, question: unfinished },
+        { key: question.key, time: 30, question },
+      ],
+      kept: [kept],
+    },
+  );
+  const iv = params.interactiveVideo;
+  assert.deepEqual(iv.video.files, [
+    { path: nativeVideo("lesson_1"), mime: "application/x-mpegURL" },
+  ]);
+  assert.deepEqual(iv.video.startScreenOptions, {});
+  assert.deepEqual(iv.assets.bookmarks, [{ time: 5, label: "Kept" }]);
+  assert.equal(iv.assets.interactions.length, 2);
+  assert.deepEqual(iv.assets.interactions[0], kept);
+  const [, saved] = iv.assets.interactions;
+  assert.deepEqual(saved.duration, { from: 30, to: 30 });
+  assert.equal(saved.pause, true);
+  assert.equal(saved.action.library, "H5P.MultiChoice 1.16");
+  assert.equal(saved.action.subContentId, question.key);
+  const back = videoFrom(params, "lesson_1");
+  assert.deepEqual(
+    back.questions.map((item) => [item.key, item.time]),
+    [[question.key, 30]],
+  );
+  assert.deepEqual(back.kept, [kept]);
+  assert.deepEqual(videoFrom({}, "x"), { lessonId: "x", questions: [], kept: [] });
+});

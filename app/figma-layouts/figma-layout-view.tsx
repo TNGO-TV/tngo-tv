@@ -146,7 +146,9 @@ export type NodeBinding = {
    * scrolling inside the frame's box: the frame, the list's ancestors and every layer below it
    * move down by the extra height (the approved geometry is kept whenever the records fit). */
   listLayout?: {
-    direction?: "column" | "row" | "wrap";
+    /** `place`: each copy keeps its template's place in the node, moved along it by its own
+     * `along` binding (markers on a timeline). */
+    direction?: "column" | "row" | "wrap" | "place";
     columnGap?: number;
     grow?: boolean;
     fit?: boolean;
@@ -178,6 +180,9 @@ export type NodeBinding = {
   flow?: boolean;
   /** Visible "pressed" state for tabs and toggles. */
   pressed?: boolean;
+  /** Places the node along its parent's width, 0 at the start and 1 at the end, keeping its own
+   * size and vertical place (a playhead or a marker at a moment of a timeline). */
+  along?: number;
 };
 export type DeviceBindings = Partial<Record<Device, Record<string, NodeBinding>>>;
 
@@ -452,6 +457,11 @@ const FrameView = React.memo(function FrameView({
           left: "50%",
           transform: `translate(-50%, ${grid(node.box[1]) - grid(parent.box[1])}px)`,
         });
+    }
+    if (binding.along !== undefined && parent?.box) {
+      const span = grid(parent.box[2]) - grid(node.box[2]);
+      const at = Math.max(0, Math.min(1, binding.along));
+      css.transform = `translate(${at * span}px, ${grid(node.box[1]) - grid(parent.box[1])}px)`;
     }
     if (copyRoot)
       Object.assign(css, {
@@ -792,6 +802,20 @@ const FrameView = React.memo(function FrameView({
                   (child) => child.visible && child.box,
                 );
                 const direction = binding.listLayout?.direction ?? "column";
+                // Placed copies keep their template's geometry in this node (see `along`).
+                if (direction === "place")
+                  return (
+                    <div className="figmaBoundList" data-place="true">
+                      {binding.list.map((item) => {
+                        const template = byId.get(item.template);
+                        return template ? (
+                          <React.Fragment key={item.key}>
+                            {render(template, insideLink, false, item.bindings ?? {})}
+                          </React.Fragment>
+                        ) : null;
+                      })}
+                    </div>
+                  );
                 const top = rows[0] ? grid(rows[0].box![1]) - grid(node.box![1]) : 0;
                 const left =
                   direction === "column"

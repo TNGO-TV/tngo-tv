@@ -4,12 +4,10 @@ import {
   QUESTIONS,
   blankQuestion,
   complete,
-  markCorrect,
+  questionEdits,
   questionSetParams,
   quizFrom,
-  withType,
   type Question,
-  type QuestionType,
   type Quiz,
 } from "./quiz-model";
 
@@ -49,23 +47,7 @@ export function useQuizBuilder(lesson: OpenLesson, report: Report) {
       change((quiz) => ({ ...quiz, questions: [...quiz.questions, question] }));
       select(question.key);
     },
-    type(type: QuestionType) {
-      update((question) => withType(question, type));
-    },
-    text(text: string) {
-      update((question) => ({ ...question, text }));
-    },
-    answer(index: number, text: string) {
-      update((question) => ({
-        ...question,
-        answers: question.answers.map((answer, at) =>
-          at === index ? { ...answer, text } : answer,
-        ),
-      }));
-    },
-    correct(index: number) {
-      update((question) => markCorrect(question, index));
-    },
+    ...questionEdits(update),
     setPassMark(passMark: number) {
       change((quiz) => ({ ...quiz, passMark }));
     },

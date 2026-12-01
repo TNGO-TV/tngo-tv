@@ -207,3 +207,26 @@ export function quizFrom(params: unknown): Quiz {
   });
   return { questions, passMark };
 }
+
+/** The edits the builders make to the selected question (quiz lessons and video questions). */
+export function questionEdits(update: (next: (question: Question) => Question) => void) {
+  return {
+    type(type: QuestionType) {
+      update((question) => withType(question, type));
+    },
+    text(text: string) {
+      update((question) => ({ ...question, text }));
+    },
+    answer(index: number, text: string) {
+      update((question) => ({
+        ...question,
+        answers: question.answers.map((answer, at) =>
+          at === index ? { ...answer, text } : answer,
+        ),
+      }));
+    },
+    correct(index: number) {
+      update((question) => markCorrect(question, index));
+    },
+  };
+}

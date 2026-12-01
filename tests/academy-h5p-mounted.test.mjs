@@ -444,3 +444,96 @@ test(
     );
   },
 );
+
+test(
+  "video builder questions survive the real Interactive Video save, pass the owner's review and reload the same",
+  { timeout: 240000 },
+  async (t) => {
+    const { load } = await import("./support/figma-layout-fixture.mjs");
+    const quiz = await load("app/course-studio/quiz-model.ts");
+    const { videoParams, videoFrom, nativeVideo } = await load(
+      "app/course-studio/video-model.ts",
+      quiz,
+    );
+    const f = await mountedH5pRuntime(t),
+      root = "/api/academy-studio/h5p/";
+    await f.db
+      .prepare(
+        "UPDATE lessons SET mux_asset_id='asset_v',mux_playback_id='playback_v',status='ready' WHERE id='video'",
+      )
+      .run();
+    const post = (path, body, headers = {}, actor = "instructor") =>
+      f.fetch(
+        root + path,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", ...headers },
+          body: JSON.stringify(body),
+        },
+        actor,
+      );
+    const draft = await (await post("drafts", { courseId: "course", lessonId: "video" })).json();
+    const question = quiz.markCorrect(
+      {
+        ...quiz.blankQuestion("single"),
+        text: "Where is the wind coming from?",
+        answers: [
+          { text: "Left", correct: false },
+          { text: "Right", correct: false },
+          { text: "", correct: false },
+          { text: "", correct: false },
+        ],
+      },
+      1,
+    );
+    const truth = quiz.markCorrect(
+      { ...quiz.withType(quiz.blankQuestion(), "truefalse"), text: "The mirage shows the wind" },
+      0,
+    );
+    const kept = {
+      x: 1,
+      y: 1,
+      width: 10,
+      height: 10,
+      duration: { from: 3, to: 6 },
+      libraryTitle: "Text",
+      action: {
+        library: "H5P.Text 1.1",
+        subContentId: "kept_text",
+        params: { text: "<p>Kept</p>" },
+      },
+    };
+    const lesson = {
+      lessonId: "video",
+      questions: [
+        { key: truth.key, time: 42.5, question: truth },
+        { key: question.key, time: 12, question },
+      ],
+      kept: [kept],
+    };
+    const params = videoParams({ interactiveVideo: { assets: { bookmarks: [] } } }, lesson);
+    assert.equal(params.interactiveVideo.video.files[0].path, nativeVideo("video"));
+    const saved = await post(
+      draft.id + "/save",
+      { params, metadata: { title: "Video" } },
+      { "if-none-match": "*" },
+    );
+    assert.equal(saved.status, 200, await saved.clone().text());
+    const etag = saved.headers.get("etag");
+    assert.equal((await post(draft.id + "/submit", {}, { "if-match": etag })).status, 200);
+    const review = await post(draft.id + "/review", {}, { "if-match": etag }, "owner");
+    assert.equal(review.status, 200, await review.clone().text());
+    const read = await f.fetch(root + draft.id + "/params/video");
+    assert.equal(read.status, 200);
+    const back = videoFrom((await read.json()).params.params, "video");
+    assert.deepEqual(
+      back.questions.map((item) => [item.key, item.time, item.question.type, item.question.text]),
+      [
+        [question.key, 12, "single", "Where is the wind coming from?"],
+        [truth.key, 42.5, "truefalse", "The mirage shows the wind"],
+      ],
+    );
+    assert.equal(back.kept.length, 1);
+    assert.equal(back.kept[0].action.subContentId, "kept_text");
+  },
+);

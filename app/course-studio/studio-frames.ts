@@ -130,14 +130,27 @@ export type StudioView = {
   slides?: SlideBuilderView | null;
   /** The quiz builder, for a quiz lesson (null while its questions load). */
   quiz?: QuizBuilderView | null;
+  /** The interactive video builder, for a video lesson (null while it loads). */
+  video?: VideoBuilderView | null;
 };
 export type QuizBuilderView = {
   /** Every question of the lesson, in order. */
   questions: Array<{ key: string; selected: boolean }>;
   /** The selected question (type null: a question made outside the builder, kept as saved). */
   current: { type: QuestionType | null; answers: Array<{ correct: boolean }> } | null;
-  passMark: number;
-  attempts: number;
+  /** Null where the lesson has none (a video's questions): the pill is switched off. */
+  passMark: number | null;
+  attempts: number | null;
+};
+export type VideoBuilderView = {
+  /** The lesson has its own course video uploaded and ready. */
+  video: boolean;
+  /** The video's length and the playhead (seconds). */
+  duration: number;
+  time: number;
+  questions: Array<{ key: string; time: number; selected: boolean }>;
+  /** The selected question, edited in the frame's Quiz builder panel. */
+  quiz: QuizBuilderView;
 };
 export type SlideBuilderView = {
   /** Every slide of the lesson, in order. */
@@ -189,6 +202,9 @@ export type StudioActions = {
   openImage(): void;
   question(key: string): void;
   addQuestion(): void;
+  /** Interactive video: a question at the playhead, and a question selected on the timeline. */
+  addVideoQuestion(): void;
+  videoQuestion(key: string): void;
   questionType(type: QuestionType): void;
   markCorrect(index: number): void;
 };
@@ -233,6 +249,8 @@ export function studioEditorBindings(
     answerText(index: number, type: CSSProperties): ReactNode;
     passMark: ReactNode;
     attempts: ReactNode;
+    /** Interactive video: the lesson's own video, in the main video slot. */
+    video: ReactNode;
   },
 ): DeviceBindings {
   return bindDevices(layouts, (tree, set, device) => {
@@ -409,6 +427,7 @@ export function studioEditorBindings(
       if (view.slides)
         slideBuilder(tree, region, view.slides, actions, elements, layouts[device], set);
       if (view.quiz) quizBuilder(tree, region, view.quiz, actions, elements, layouts[device], set);
+      if (view.video) videoBuilder(tree, view.video, actions, elements, layouts[device], set);
     }
     // Students tab: one copy of the frame's row per learner. With no learners yet, the frame's
     // own placeholder rows stay.
@@ -550,6 +569,109 @@ export function studioEditorBindings(
 
 const courseText = (text: string) => ({ text, cmsText: true });
 
+const clock = (seconds: number) => {
+  const whole = Math.max(0, Math.round(seconds));
+  return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
+};
+/** Insert tools and builder panels with nothing behind them yet: shown switched off. */
+const OFF = new Set([
+  "+ Hotspot (click in video)",
+  "+ Picture-in-picture",
+  "+ Slide",
+  "+ Chapter",
+  "+ Pause point",
+  "+ Product link",
+  "Trim",
+  "Upload captions",
+]);
+
+/** The interactive video builder: the lesson's own video in the main video slot, the ruler and
+ * playhead on its length, the video's questions on the Questions lane (copies of the frame's
+ * marker, at their moments) and + Question at the playhead; the selected question is edited in
+ * the frame's Quiz builder panel. The other insert tools, the inspector and the Slide builder
+ * panel have nothing behind them yet and are switched off; the other lanes show the frame. */
+function videoBuilder(
+  tree: ReturnType<typeof frameTree>,
+  view: VideoBuilderView,
+  actions: StudioActions,
+  elements: Parameters<typeof quizBuilder>[4] & { video: ReactNode },
+  layout: FrameLayout,
+  set: (node: LayoutNode | undefined, binding: NodeBinding) => void,
+) {
+  const off = (node: LayoutNode | undefined, name: string) =>
+    set(node, { onClick: () => undefined, disabled: true, label: `${name} is not available yet` });
+  const region = tree.section("Interactive video editor");
+  if (region) {
+    const tools = tree.find(region, "Insert tools")[0];
+    for (const tool of tools ? tree.children(tools) : []) {
+      if (tool.name === "+ Question")
+        set(tool, {
+          onClick: () => actions.addVideoQuestion(),
+          disabled: !view.video,
+          label: "Add a question at the playhead",
+        });
+      else if (OFF.has(tool.name)) off(tool, tool.name);
+    }
+    const slot = tree.children(region).find((node) => node.name.startsWith("16:9"));
+    if (slot && view.video) set(slot, { element: elements.video });
+    const timeline = tree.children(region).find((node) => node.name === "Timeline · layers");
+    if (timeline && view.duration > 0) {
+      const ruler = tree.find(timeline, "Ruler")[0];
+      const marks = ruler ? tree.children(ruler).filter((node) => node.text !== null) : [];
+      marks.forEach((mark, index) =>
+        set(mark, { text: clock((view.duration * index) / Math.max(1, marks.length - 1)) }),
+      );
+      const lane = tree.children(timeline).find((node) => node.name === "Track · Questions");
+      const laneBox = lane && tree.find(lane, "Lane")[0];
+      const marker = laneBox && tree.children(laneBox)[0];
+      if (laneBox && marker && view.questions.length)
+        set(laneBox, {
+          list: view.questions.map((question) => ({
+            key: question.key,
+            template: marker.id,
+            bindings: {
+              [marker.id]: {
+                along: question.time / view.duration,
+                onClick: () => actions.videoQuestion(question.key),
+                pressed: question.selected,
+                label: `Question at ${clock(question.time)}`,
+              },
+            },
+          })),
+          listLayout: { direction: "place" },
+          label: "Questions",
+        });
+      // The playhead sits over the lanes at the video's current moment.
+      const playhead = tree.children(timeline).find((node) => node.name === "Playhead");
+      if (playhead?.box && timeline.box && laneBox?.box) {
+        const span = timeline.box[2] - playhead.box[2];
+        const x = laneBox.box[0] - timeline.box[0] + (laneBox.box[2] * view.time) / view.duration;
+        set(playhead, { along: span > 0 ? x / span : 0 });
+      }
+    }
+  }
+  const inspector = tree.section("Inspector");
+  for (const field of inspector ? tree.children(inspector) : [])
+    if (field.name.startsWith("Field · ")) {
+      const input = tree.find(field, "Input")[0];
+      if (input) off(input, field.name.slice("Field · ".length));
+    }
+  const builders = tree.section("Builders");
+  const slides =
+    builders && tree.children(builders).find((node) => tree.base(node) === "Slide builder");
+  for (const node of slides ? tree.descendants(slides) : [])
+    if (
+      node.text === null &&
+      /^(\d+|\+ Slide|Import PDF \/ PPTX|Record voice-over|Title|Image \+ text|Steps|Diagram|Video|Compare)$/.test(
+        node.name,
+      )
+    )
+      off(node, /^\d+$/.test(node.name) ? `Slide ${node.name}` : node.name);
+  const quiz =
+    builders && tree.children(builders).find((node) => tree.base(node) === "Quiz builder");
+  if (quiz) quizBuilder(tree, quiz, view.quiz, actions, elements, layout, set);
+}
+
 /** The quiz builder: the pass mark and attempts, the question types, the questions as copies of
  * the frame's question chips (the selected one drawn as the selected chip), the question and its
  * answers (a correct answer drawn as the frame's correct row) and + Question. The frame draws
@@ -581,11 +703,23 @@ function quizBuilder(
   };
   const head = part("Head");
   for (const [name, element, text] of [
-    ["Pass mark %", elements.passMark, `Pass mark · ${view.passMark}%`],
-    ["Attempts", elements.attempts, `Attempts · ${view.attempts}`],
+    [
+      "Pass mark %",
+      elements.passMark,
+      view.passMark === null ? null : `Pass mark · ${view.passMark}%`,
+    ],
+    ["Attempts", elements.attempts, view.attempts === null ? null : `Attempts · ${view.attempts}`],
   ] as const) {
     const pill = head && tree.find(head, name).find((node) => node.text === null);
     if (!pill) continue;
+    if (text === null) {
+      bind(pill, {
+        onClick: () => undefined,
+        disabled: true,
+        label: `${name} is not available yet`,
+      });
+      continue;
+    }
     bind(pill, { element, covered: false });
     bind(tree.textIn(pill), { text });
   }
