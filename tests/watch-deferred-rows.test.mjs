@@ -13,9 +13,15 @@ async function catalogue({
 } = {}) {
   let flareQueries = 0;
   const { packagedImageSet, staticFlarePath } = await load("lib/domain/brand-presentation.ts");
-  const catalogueModule = await load("lib/server/watch-catalogue.ts", {
+  const { publicFlareImage } = await load("lib/server/brand-flares.ts", {
+    getD1: () => null,
+    sha256Hex: async () => "",
+    isVettedBusiness: () => false,
     packagedImageSet,
     staticFlarePath,
+  });
+  const catalogueModule = await load("lib/server/watch-catalogue.ts", {
+    publicFlareImage,
     listPublicWatchFilms: async () => films,
     listPublicCreatorWatchFilms: async () => creatorFilms,
     getPublicFlaresPage: async () => {

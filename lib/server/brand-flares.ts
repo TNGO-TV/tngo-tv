@@ -1,6 +1,7 @@
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 import { isVettedBusiness } from "../domain/vetted-publish";
+import { packagedImageSet, staticFlarePath } from "../domain/brand-presentation";
 
 export type FlareCounts = { hit: number; miss: number; bunker: number; flip: number };
 export type PublicFlare = {
@@ -8,6 +9,8 @@ export type PublicFlare = {
   body: string;
   alt: string;
   imagePath: string;
+  /** Smaller copies, for a Flare photo packaged with the site (packagedImageSet). */
+  srcSet?: string;
   width: number;
   height: number;
   counts: FlareCounts;
@@ -17,6 +20,7 @@ type FlareRow = {
   id: string;
   body: string;
   alt: string;
+  imageKey: string;
   width: number;
   height: number;
   hit: number;
@@ -97,6 +101,14 @@ export function flareImagePath(slug: string, id: string) {
   return `/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/image`;
 }
 
+/** A Flare photo packaged with the site is drawn from its own file and smaller copies; any other
+ * Flare photo from its image route. */
+export function publicFlareImage(slug: string, id: string, imageKey: string) {
+  const packaged = staticFlarePath(imageKey);
+  const srcSet = packagedImageSet(packaged);
+  return packaged && srcSet ? { imagePath: packaged, srcSet } : { imagePath: flareImagePath(slug, id) };
+}
+
 export async function listPublicFlares(
   slug: string,
   options: { all?: boolean; id?: string } = {},
@@ -105,7 +117,7 @@ export async function listPublicFlares(
   const rows = await getD1()
     .prepare(
       `
-    SELECT flare.id, flare.body, flare.image_alt AS alt, flare.image_width AS width, flare.image_height AS height,
+    SELECT flare.id, flare.body, flare.image_alt AS alt, flare.image_key AS imageKey, flare.image_width AS width, flare.image_height AS height,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'hit') AS hit,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'miss') AS miss,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'bunker') AS bunker,
@@ -128,7 +140,7 @@ export async function listPublicFlares(
     alt: row.alt,
     width: row.width,
     height: row.height,
-    imagePath: flareImagePath(slug, row.id),
+    ...publicFlareImage(slug, row.id, row.imageKey),
     counts: {
       hit: Number(row.hit),
       miss: Number(row.miss),
