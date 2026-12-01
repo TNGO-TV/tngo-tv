@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { contentCheckLabel } from "../../lib/domain/content-check";
 type Item = { id: string; title: string; status: string; note: string };
 export function UploadReviewStatus({ slug }: { slug: string }) {
   const [items, setItems] = useState<Item[]>([]);
@@ -20,12 +21,12 @@ export function UploadReviewStatus({ slug }: { slug: string }) {
   }, [slug]);
   if (!items.length) return null;
   return (
-    <section aria-label="Upload review">
-      <h2>Upload review</h2>
+    <section aria-label="Content check">
+      <h2>Content check</h2>
       {items.map((item) => (
         <article key={item.id}>
           <h3>{item.title}</h3>
-          <p>{item.status === "approved" ? "Approved" : "Changes requested"}</p>
+          <p>{contentCheckLabel(item.status)}</p>
           {item.note && <p>{item.note}</p>}
         </article>
       ))}

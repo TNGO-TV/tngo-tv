@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { frameTree } from "../figma-layouts/bind";
 import type { LayoutNode, NodeBinding } from "../figma-layouts/figma-layout-view";
 import "./studio-overview.css";
+import { contentCheckLabel } from "../../lib/domain/content-check";
 
 type Overview = {
   name: string;
@@ -21,14 +22,10 @@ type Overview = {
 type ProfileDraft = { description: string } & Record<string, unknown>;
 type Profile = { version: number; draft: ProfileDraft };
 
-/** Review states as the Studio shows them. The check is an illegal-content check: an upload is
- * cleared or removed as illegal; until it is cleared it waits for the check. */
+/** Library and review rows: published, or the content check's state (cleared, removed as
+ * illegal, awaiting check). */
 export const reviewStateLabel = (status: string) =>
-  ({
-    approved: "Cleared",
-    live: "Published",
-    removed: "Removed",
-  })[status] ?? "Awaiting check";
+  status === "live" ? "Published" : contentCheckLabel(status);
 
 const updatedDate = new Intl.DateTimeFormat("en", {
   day: "numeric",

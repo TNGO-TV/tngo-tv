@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
 import type { MediaRecord } from "./studio-app";
 import "./submissions-tools.css";
+import { CONTENT_CHECK_LABELS } from "../../lib/domain/content-check";
 
 type Draft = {
   title: string;
@@ -46,7 +47,7 @@ type Submission = Draft & {
   }[];
   historyTruncated?: boolean;
 };
-type Action = "save" | "submit" | "request_changes" | "approve";
+type Action = "save" | "submit" | "remove" | "clear";
 
 const draftOf = (item: Submission): Draft => ({
   title: item.title,
@@ -58,20 +59,20 @@ const draftOf = (item: Submission): Draft => ({
 });
 const labels = {
   draft: "Working draft",
-  submitted: "In Studio review",
-  changes_requested: "Changes requested",
-  approved: "Ready for Studio release",
+  submitted: CONTENT_CHECK_LABELS.pending,
+  changes_requested: CONTENT_CHECK_LABELS.removed,
+  approved: CONTENT_CHECK_LABELS.cleared,
 };
 const historyLabels = {
   created: "Draft created",
   saved: "Revision saved",
-  submitted: "Submitted to Studio",
-  changes_requested: "Changes requested",
-  approved: "Approved for release",
+  submitted: "Submitted for the content check",
+  changes_requested: CONTENT_CHECK_LABELS.removed,
+  approved: CONTENT_CHECK_LABELS.cleared,
 };
 function statusLabel(item: Submission) {
   return item.status === "approved" && !item.readiness.readyForRelease
-    ? "Approved revision · readiness changed"
+    ? "Cleared revision · readiness changed"
     : labels[item.status];
 }
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -219,7 +220,7 @@ export default function CreatorSubmissions({
       action,
       version: selected.version,
       ...(action === "save" ? draft : {}),
-      ...(["request_changes", "approve"].includes(action) ? { reviewNote } : {}),
+      ...(["remove", "clear"].includes(action) ? { reviewNote } : {}),
     };
     try {
       const { item } = await request<{ item: Submission }>(
@@ -233,10 +234,9 @@ export default function CreatorSubmissions({
       setNotice(
         {
           save: "New working revision saved. The submitted snapshot and live film remain unchanged.",
-          submit: "This exact revision was submitted to Studio.",
-          request_changes: "Requested changes saved against the submitted revision.",
-          approve:
-            "Revision approved for the separate Studio release process. The film has not been published.",
+          submit: "This exact revision was submitted for the content check.",
+          remove: "The submitted revision was removed as illegal.",
+          clear: "The revision passed the content check. The film has not been published.",
         }[action],
       );
     } catch (reason) {
@@ -405,12 +405,12 @@ export default function CreatorSubmissions({
               <aside>
                 <h2>Live work stays separate</h2>
                 <p>
-                  Saving and submitting creates a private revision. Studio reviews the submitted
-                  snapshot; the published film and its approved metadata stay in place.
+                  Saving and submitting creates a private revision. TNGO checks the submitted
+                  snapshot for illegal content only; the published film stays in place.
                 </p>
                 <p>
                   Rights, playable media and captions are checked again when a revision is submitted
-                  or approved.
+                  or cleared.
                 </p>
               </aside>
             </div>
@@ -559,8 +559,8 @@ export default function CreatorSubmissions({
                   </form>
                   {selected.status === "submitted" && (
                     <p>
-                      The submitted revision is locked during Studio review. You can create a new
-                      working revision after a review decision.
+                      The submitted revision is locked during the content check. You can create a
+                      new working revision after a review decision.
                     </p>
                   )}
                   <button
@@ -696,8 +696,8 @@ export default function CreatorSubmissions({
                   </section>
                   {isOwner && selected.status === "submitted" && (
                     <section>
-                      <h2>Studio decision</h2>
-                      <label htmlFor="submission-review-note">Feedback for the creator</label>
+                      <h2>Content check</h2>
+                      <label htmlFor="submission-review-note">Reason for removal</label>
                       <textarea
                         id="submission-review-note"
                         rows={4}
@@ -710,9 +710,9 @@ export default function CreatorSubmissions({
                         className="isQuiet"
                         type="button"
                         disabled={Boolean(busy) || dirty || !reviewNote.trim()}
-                        onClick={() => void act("request_changes")}
+                        onClick={() => void act("remove")}
                       >
-                        Request changes
+                        Remove as illegal
                       </button>
                       <button
                         type="button"
@@ -723,13 +723,13 @@ export default function CreatorSubmissions({
                           selected.readiness.submittedMediaMatches === false ||
                           selected.readiness.releaseConsentReady === false
                         }
-                        onClick={() => void act("approve")}
+                        onClick={() => void act("clear")}
                       >
-                        Approve for Studio release
+                        Clear
                       </button>
                       <p>
-                        Approval records the reviewed revision. Publication remains a separate
-                        Studio action.
+                        TNGO checks only for illegal content. Clearing records the checked revision;
+                        publication remains a separate Studio action.
                       </p>
                     </section>
                   )}
