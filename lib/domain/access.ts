@@ -149,6 +149,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/brand-studio/channels/[slug]/submissions": "studio",
   "/api/brand-studio/channels/[slug]/submissions/[submissionId]": "studio",
   "/api/brand-studio/channels/[slug]/trust": "studio",
+  "/api/brand-studio/channels/[slug]/zinzan": "studio",
   "/api/brand-studio/channels/[slug]/youtube/start": "studio",
   "/api/brand-studio/invitations/accept": "signed_in",
   "/api/brand-studio/oauth/youtube/callback": "studio",
