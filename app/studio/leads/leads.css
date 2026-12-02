@@ -63,6 +63,10 @@
   border: 1px solid #303630;
   padding-block: 16px;
 }
+/* The Figma row starts its full-width text one pixel inside the outline. */
+.studioLeadsSlot > p {
+  width: calc(100% + 2px);
+}
 .figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads footer {
   margin-top: 32px;
   color: #a5ada5;

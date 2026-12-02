@@ -32,6 +32,7 @@
   align-items: center;
   min-height: 46px;
   padding: 0 24px;
+  white-space: nowrap;
   border-radius: 999px;
   background: #c5da20;
   color: #0b0d0c;

@@ -49,7 +49,9 @@ export function StudioDirectory({
             </h2>
             <div data-figma-node={actions.id}>
               <Link data-figma-node={button.id} href={destinations[label.text!]} prefetch={false}>
-                <span data-figma-node={label.id}>{label.text}</span>
+                <span style={{ width: label.box?.[2] }} data-figma-node={label.id}>
+                  {label.text}
+                </span>
               </Link>
             </div>
           </section>

@@ -35,7 +35,9 @@ export function LeadsContent({ children }: { children: ReactNode }) {
                 const line = tree.textIn(slot)!;
                 return (
                   <div key={slot.id} className="studioLeadsSlot" data-figma-node={slot.id}>
-                    <p data-figma-node={line.id}>{line.text}</p>
+                    <p style={{ minHeight: line.box?.[3] }} data-figma-node={line.id}>
+                      {line.text}
+                    </p>
                   </div>
                 );
               })}
