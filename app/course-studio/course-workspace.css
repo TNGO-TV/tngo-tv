@@ -11,13 +11,6 @@
 .osPanel h3 {
   font-size: 18px;
 }
-.osCheck input {
-  accent-color: var(--accent);
-  padding: 0;
-  min-height: 20px;
-  width: 20px;
-  height: 20px;
-}
 @media (max-width: 900px) {
   .osPanel {
     padding: 20px;
@@ -32,10 +25,6 @@
   height: clamp(240px, 45vh, 560px);
   min-height: 0;
 }
-.figmaExact .figmaStudioLive > .osPanel ~ .figmaStudioEditor {
-  flex: 0 0 100%;
-}
-
 /* Outline rows: the live control lies under the frame's row texts, which pass clicks through. */
 *:has(> .figmaBoundElement > .figmaStudioRowControl) {
   isolation: isolate;
@@ -127,4 +116,25 @@
 .figmaStudioSlideText:focus-visible {
   outline: 3px solid var(--accent, #c8f169);
   outline-offset: -3px;
+}
+
+.figmaStudioReplaceVideo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 12px;
+  background: var(--shop-dark-page, #101210);
+  color: white;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.figmaStudioReplaceVideo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.figmaStudioReplaceVideo:focus-within {
+  outline: 2px solid var(--accent);
 }

@@ -145,6 +145,7 @@ export type QuizBuilderView = {
 export type VideoBuilderView = {
   /** The lesson has its own course video uploaded and ready. */
   video: boolean;
+  canAddQuestion?: boolean;
   /** The video's length and the playhead (seconds). */
   duration: number;
   time: number;
@@ -231,8 +232,6 @@ export function studioEditorBindings(
     addButton(label: string, kind: string | null): ReactNode;
     /** The live control over a lesson row: select, drag or Alt+Arrow to reorder. */
     row(lesson: StudioLesson): ReactNode;
-    inspector: ReactNode;
-    builders: ReactNode;
     sectionTitle: ReactNode;
     lessonTitle: ReactNode;
     price: ReactNode;
@@ -250,6 +249,7 @@ export function studioEditorBindings(
     passMark: ReactNode;
     attempts: ReactNode;
     /** Interactive video: the lesson's own video, in the main video slot. */
+    videoUpload: ReactNode;
     video: ReactNode;
   },
 ): DeviceBindings {
@@ -559,11 +559,6 @@ export function studioEditorBindings(
         );
       }
     }
-
-    const inspector = tree.section("Inspector");
-    if (inspector) set(inspector, { element: elements.inspector });
-    const builders = tree.section("Builders");
-    if (builders) set(builders, { element: elements.builders });
   });
 }
 
@@ -594,7 +589,7 @@ function videoBuilder(
   tree: ReturnType<typeof frameTree>,
   view: VideoBuilderView,
   actions: StudioActions,
-  elements: Parameters<typeof quizBuilder>[4] & { video: ReactNode },
+  elements: Parameters<typeof quizBuilder>[4] & { video: ReactNode; videoUpload: ReactNode },
   layout: FrameLayout,
   set: (node: LayoutNode | undefined, binding: NodeBinding) => void,
 ) {
@@ -607,13 +602,17 @@ function videoBuilder(
       if (tool.name === "+ Question")
         set(tool, {
           onClick: () => actions.addVideoQuestion(),
-          disabled: !view.video,
+          disabled: !(view.canAddQuestion ?? view.video),
           label: "Add a question at the playhead",
         });
       else if (OFF.has(tool.name)) off(tool, tool.name);
     }
     const slot = tree.children(region).find((node) => node.name.startsWith("16:9"));
-    if (slot && view.video) set(slot, { element: elements.video });
+    if (slot)
+      set(slot, {
+        element: view.video ? [elements.video, elements.videoUpload] : elements.videoUpload,
+        covered: view.video,
+      });
     const timeline = tree.children(region).find((node) => node.name === "Timeline · layers");
     if (timeline && view.duration > 0) {
       const ruler = tree.find(timeline, "Ruler")[0];

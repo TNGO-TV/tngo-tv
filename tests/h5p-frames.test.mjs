@@ -256,8 +256,6 @@ test("Course Studio frames follow the editor session and list every lesson", asy
           "aria-label": lesson.title,
           "aria-pressed": lesson.selected,
         }),
-      inspector: null,
-      builders: null,
       sectionTitle: null,
       lessonTitle: null,
       price: null,
@@ -323,8 +321,6 @@ test("Course Studio Outline and Pricing tabs and the set-up page follow their fr
         "aria-label": `Row ${lesson.title}`,
         "aria-pressed": lesson.selected,
       }),
-    inspector: null,
-    builders: null,
     sectionTitle: React.createElement("input", { "aria-label": "Section title field" }),
     lessonTitle: React.createElement("input", { "aria-label": "Lesson title field" }),
     price: React.createElement("input", { "aria-label": "Price field" }),
@@ -404,8 +400,6 @@ test("Course Studio Students and Analytics tabs fill their frames with the cours
     intro: null,
     addButton: () => null,
     row: () => null,
-    inspector: null,
-    builders: null,
     sectionTitle: null,
     lessonTitle: null,
     price: null,
@@ -514,8 +508,6 @@ test("the slide builder draws each layout's frame, its slides and its slots", as
     intro: null,
     addButton: () => null,
     row: () => null,
-    inspector: null,
-    builders: null,
     sectionTitle: null,
     lessonTitle: null,
     price: null,
@@ -700,8 +692,6 @@ test("the quiz builder draws its questions, the selected question and its answer
     intro: null,
     addButton: () => null,
     row: () => null,
-    inspector: null,
-    builders: null,
     sectionTitle: null,
     lessonTitle: null,
     price: null,
@@ -865,8 +855,6 @@ test("the video builder draws the video's questions on the timeline at their mom
     intro: null,
     addButton: () => null,
     row: () => null,
-    inspector: null,
-    builders: null,
     sectionTitle: null,
     lessonTitle: null,
     price: null,
@@ -878,7 +866,12 @@ test("the video builder draws the video's questions on the timeline at their mom
     answerText: (index) => React.createElement("input", { "aria-label": `Answer ${index + 1}` }),
     passMark: null,
     attempts: null,
-    video: React.createElement("video", { "aria-label": "Lesson video" }),
+    videoUpload: React.createElement("input", {
+      key: "upload",
+      type: "file",
+      "aria-label": "Upload video",
+    }),
+    video: React.createElement("video", { key: "player", "aria-label": "Lesson video" }),
   };
   const layouts = await layout("course-studio--studio-interactiveVideo");
   const draw = (video) =>
@@ -891,6 +884,8 @@ test("the video builder draws the video's questions on the timeline at their mom
   // No video yet: + Question is off until the lesson's video is ready; the frame stays.
   const quiz = { questions: [], current: null, passMark: null, attempts: null };
   const empty = draw({ video: false, duration: 0, time: 0, questions: [], quiz });
+  assert.match(empty, /aria-label="Upload video"/);
+  assert.doesNotMatch(empty, /aria-label="Lesson video"/);
   const rendered = ids(empty);
   assert.equal(new Set(rendered).size, rendered.length);
   assert.deepEqual(new Set(rendered), new Set(visible(layouts.desktop)));
