@@ -63,6 +63,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
     duration,
   ].filter(Boolean);
   const allLessons = modules.flatMap((module) => module.lessons);
+  const quizCount = allLessons.filter((lesson) => lesson.lessonType === "quiz").length;
   const videos = allLessons.filter((lesson) => lesson.lessonType === "video");
   const videoDuration =
     videos.length && videos.every((lesson) => (lesson.durationMs ?? 0) > 0)
@@ -240,6 +241,8 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
         `${course.lessonCount} ${course.lessonCount === 1 ? "lesson" : "lessons"}`,
       );
     if (videoDuration) copy(buy, "Hours of video · total_time", `${videoDuration} of video`);
+    if (quizCount)
+      copy(buy, "Quizzes · nbr_quiz", `${quizCount} ${quizCount === 1 ? "quiz" : "quizzes"}`);
     if (course.downloadCount)
       copy(
         buy,

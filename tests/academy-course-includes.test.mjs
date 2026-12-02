@@ -67,12 +67,14 @@ for (const [device, width] of [
       "7 lessons",
       "30 min of video",
       "2 downloads",
+      "1 quiz",
+      "Phone, laptop and TV",
       "Certificate on completion",
     ])
       assert.ok(full.includes(">" + value + "<"), value);
     assert.doesNotMatch(
       full,
-      />(Lessons · total_slides|Hours of video · total_time|Downloads · resources)</,
+      />(Lessons · total_slides|Hours of video · total_time|Downloads · resources|Quizzes · nbr_quiz)</,
     );
     course = base;
     const empty = await render();
@@ -80,6 +82,7 @@ for (const [device, width] of [
       "Lessons · total_slides",
       "Hours of video · total_time",
       "Downloads · resources",
+      "Quizzes · nbr_quiz",
     ])
       assert.ok(empty.includes(">" + value + "<"), value);
     course = {
