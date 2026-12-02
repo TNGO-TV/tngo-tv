@@ -62,6 +62,7 @@ export default function BrandPublicProfile({
   officialChannelDisclosure = "",
   profileKind = "brand",
   identityVerified = false,
+  onDraftSaved,
 }: {
   channelSlug: string;
   canEdit: boolean;
@@ -69,6 +70,7 @@ export default function BrandPublicProfile({
   officialChannelDisclosure?: string;
   profileKind?: "brand" | "creator" | "business";
   identityVerified?: boolean;
+  onDraftSaved?: () => void;
 }) {
   const isCreator = profileKind === "creator";
   const isBusiness = profileKind === "business";
@@ -251,6 +253,7 @@ export default function BrandPublicProfile({
       });
       setProfile(value);
       setDraft(value.draft);
+      onDraftSaved?.();
       setNotice("Draft saved. The owner can review this version for publication.");
     } catch (reason) {
       failed(reason);
@@ -322,6 +325,17 @@ export default function BrandPublicProfile({
         <>
           <form onSubmit={save}>
             <fieldset disabled={!canEdit || Boolean(busy)}>
+              {!isIndependent && profile.version === 0 && (
+                <label>
+                  Description
+                  <textarea
+                    required
+                    maxLength={600}
+                    value={draft.description}
+                    onChange={(event) => change({ ...draft, description: event.target.value })}
+                  />
+                </label>
+              )}
               <label>
                 {isIndependent ? "Public contact page (optional)" : "Official contact page"}
                 <input

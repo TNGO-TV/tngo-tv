@@ -77,6 +77,8 @@ export function useStudioOverview({
   channels,
   changeChannel,
   openUpload,
+  openProfile,
+  profileRevision,
   artwork,
 }: {
   slug: string;
@@ -85,6 +87,8 @@ export function useStudioOverview({
   channels: Array<{ slug: string; name: string }>;
   changeChannel: (slug: string) => void;
   openUpload: () => void;
+  openProfile: () => void;
+  profileRevision: number;
   /** Same-origin artwork for a library item, when it has one. */
   artwork: (mediaId: string) => string | null;
 }) {
@@ -96,6 +100,9 @@ export function useStudioOverview({
   const endpoint = profileEndpoint(slug, channelType);
 
   useEffect(() => {
+    setProfile(null);
+    setDescription("");
+    setSave("");
     if (!slug) return;
     const abort = new AbortController();
     void readJson<Overview>(`/api/brand-studio/channels/${encodeURIComponent(slug)}/overview`, {
@@ -112,10 +119,11 @@ export function useStudioOverview({
         })
         .catch(() => undefined);
     return () => abort.abort();
-  }, [slug, endpoint]);
+  }, [slug, endpoint, profileRevision]);
 
+  const needsSetup = channelType === "manufacturer" && profile?.version === 0;
   const saveDraft = async () => {
-    if (!endpoint || !profile) return;
+    if (!canEdit || !endpoint || !profile || needsSetup) return;
     setSave("saving");
     try {
       const { profile: value } = await readJson<{ profile: Profile }>(endpoint, {
@@ -220,7 +228,7 @@ export function useStudioOverview({
             aria-label="Description"
             maxLength={600}
             value={description}
-            readOnly={!endpoint || !canEdit || !profile}
+            readOnly={!endpoint || !canEdit || !profile || needsSetup}
             onChange={(event) => {
               setDescription(event.target.value);
               setSave("");
@@ -239,6 +247,7 @@ export function useStudioOverview({
         ),
       });
       const button = tree.find(identity, "Button")[0];
+      const setup = canEdit && needsSetup;
       const label =
         save === "saving"
           ? "Saving…"
@@ -250,12 +259,13 @@ export function useStudioOverview({
                 ? "Reload to save"
                 : "Save draft";
       set(button, {
-        onClick: () => void saveDraft(),
+        onClick: setup ? openProfile : () => void saveDraft(),
         disabled:
-          !endpoint || !canEdit || !profile || save === "saving" || save === "changed" || !dirty,
-        label: "Save draft",
+          !setup &&
+          (!endpoint || !canEdit || !profile || save === "saving" || save === "changed" || !dirty),
+        label: setup ? "Set up profile" : "Save draft",
       });
-      set(tree.textIn(button), { text: label });
+      set(tree.textIn(button), { text: setup ? "Set up profile" : label });
     }
 
     const table = tree.section("Data table");

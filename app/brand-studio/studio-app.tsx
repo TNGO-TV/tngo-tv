@@ -931,7 +931,10 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
     });
   };
 
+  const [profileRevision, setProfileRevision] = useState(0);
   const overview = useStudioOverview({
+    profileRevision,
+    openProfile: () => selectArea("appearance"),
     slug: selectedSlug,
     channelType: selectedChannelType,
     canEdit,
@@ -1259,6 +1262,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
           selectedChannelType === "creator" ||
           selectedChannelType === "business") && (
           <BrandPublicProfile
+            onDraftSaved={() => setProfileRevision((revision) => revision + 1)}
             key={selectedSlug}
             channelSlug={selectedSlug}
             profileKind={
