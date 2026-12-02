@@ -945,7 +945,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
       return media ? safeArtwork(media) : null;
     },
   });
-  const zinzan = Boolean(selectedAccess?.zinzanEnabled);
+  const zinzan = frames.route === "/brand-studio" && Boolean(selectedAccess?.zinzanEnabled);
   const tabs = {
     area: activeArea === "zinzan" && !zinzan ? ("overview" as const) : activeArea,
     select: selectArea,

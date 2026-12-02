@@ -12,3 +12,23 @@ INSERT INTO channel_memberships
 SELECT 'figma_brand_member', organization_id, channel_id, invited_email, 'clerk:user_figmabrandviewer', role,
        'active', id, invited_by, CURRENT_TIMESTAMP, invited_by, CURRENT_TIMESTAMP
 FROM channel_invitations WHERE id = 'figma_brand_invite';
+
+-- A second authorized workspace exercises the switch-off overview on the same local identity.
+INSERT INTO channels(id,organization_id,slug,name,description,channel_type,verification_status,publishing_status,created_at,updated_at)
+SELECT 'local-other-brand',organization_id,'local-other-brand','Local brand','',channel_type,verification_status,publishing_status,created_at,updated_at FROM channels WHERE slug='pof-usa';
+INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by)
+SELECT 'local-other-brand',organization_id,'active',terms_version,created_by,updated_by FROM channel_studio_workspaces WHERE channel_id=(SELECT id FROM channels WHERE slug='pof-usa');
+-- Disposable checker D1 only. Open the existing channel through a viewer membership.
+INSERT INTO channel_invitations
+  (id, organization_id, channel_id, invited_email, role, token_sha256, status, expires_at, invited_by, accepted_by, accepted_at)
+SELECT 'figma_other_invite', organization_id, id, 'viewer@tngo.test', 'brand_viewer',
+       'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+       'accepted', '2099-01-01', 'owner@tngo.test', 'viewer@tngo.test', CURRENT_TIMESTAMP
+FROM channels WHERE organization_id = 'org_tngo' AND slug = 'local-other-brand';
+
+INSERT INTO channel_memberships
+  (id, organization_id, channel_id, user_email, account_user_id, role, status, invitation_id,
+   invited_by, invited_at, activated_by, activated_at)
+SELECT 'figma_other_member', organization_id, channel_id, invited_email, 'clerk:user_figmabrandviewer', role,
+       'active', id, invited_by, CURRENT_TIMESTAMP, invited_by, CURRENT_TIMESTAMP
+FROM channel_invitations WHERE id = 'figma_other_invite';

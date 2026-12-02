@@ -9,6 +9,8 @@ import {
   type RouteLayouts,
 } from "../figma-layouts/figma-layout-view";
 import { bindDevices, DEVICES, frameTree } from "../figma-layouts/bind";
+import offeredLayouts from "../figma-layouts/data/brand-studio-zinzan-offered.json";
+import selectedLayouts from "../figma-layouts/data/brand-studio-zinzan-selected.json";
 import "./studio-tools.css";
 
 /** The Studio areas, in the order of the frame's tab row (approved 30 Nov: Figma section
@@ -32,37 +34,7 @@ const areaForLabel = new Map<string, StudioArea>(studioAreas.map(([id, label]) =
 const labelForArea = new Map<StudioArea, string>(studioAreas.map(([id, label]) => [id, label]));
 
 const TOOL_BODY = "Tool body";
-const ZINZAN = "Zin.Zan";
 
-/** Takes the Zin.Zan tab out of the row for a channel without it. When the tab sat alone on
- * its own line (the phone frame wraps the row), the row and everything below close up. */
-function withoutZinZan(layout: FrameLayout): FrameLayout {
-  const tree = frameTree(layout);
-  const row = tree.section("Studio tabs");
-  const tab = row && tree.children(row).find((item) => tree.textIn(item)?.text === ZINZAN);
-  if (!row || !tab) return layout;
-  const gone = new Set([tab, ...tree.descendants(tab)].map((node) => node.id));
-  const rest = tree.children(row).filter((item) => item !== tab);
-  const bottom = Math.max(...rest.map((item) => item.box![1] + item.box![3]));
-  const shift = bottom - (row.box![1] + row.box![3]);
-  const cut = row.box![1] + row.box![3];
-  const content = tree.byId.get(row.parent!)!;
-  return {
-    ...layout,
-    nodes: layout.nodes
-      .filter((node) => !gone.has(node.id))
-      .map((node) => {
-        if (!node.box || !shift) return node;
-        const box = [...node.box];
-        if (node === row || node === content || node === tree.root) box[3] += shift;
-        else if (box[1] >= cut) box[1] += shift;
-        return { ...node, box };
-      }),
-  };
-}
-
-/** Draws the selected tab in the frame's Active tab style and every other tab in its Default
- * style (the Tab component's two variants, both drawn by the frame). */
 function selectTab(layout: FrameLayout, label: string): FrameLayout {
   const tree = frameTree(layout);
   const row = tree.section("Studio tabs");
@@ -93,7 +65,7 @@ function selectTab(layout: FrameLayout, label: string): FrameLayout {
 /** A Studio tool drawn in the frame: the header, title, tab row, footer and phone bar stay as
  * the frame draws them; the panels are replaced by one panel in the frame's panel style (its
  * first panel, "Your channel"), titled with the tool's name, whose body holds the tool. */
-function toolLayout(layout: FrameLayout, area: StudioArea): FrameLayout {
+function toolLayout(layout: FrameLayout): FrameLayout {
   const tree = frameTree(layout);
   const tabs = tree.section("Studio tabs")!;
   const content = tree.byId.get(tabs.parent!)!;
@@ -104,10 +76,7 @@ function toolLayout(layout: FrameLayout, area: StudioArea): FrameLayout {
   const gap = panel.box![1] - (tabs.box![1] + tabs.box![3]);
   const inset = heading.box![1] - panel.box![1];
   const bodyTop = heading.box![1] + heading.box![3] + inset;
-  // The Zin.Zan frame draws its panel empty, at the first panel's size, with no heading: the
-  // Zin.Zan build fills the whole panel.
-  const zinzan = area === "zinzan";
-  const bodyHeight = zinzan ? panel.box![3] - (bodyTop - panel.box![1]) - inset : 46;
+  const bodyHeight = 46;
   const panelHeight = bodyTop + bodyHeight + inset - panel.box![1];
   const shift = panel.box![1] + panelHeight + gap - footer.box![1];
   const removed = new Set(
@@ -129,27 +98,18 @@ function toolLayout(layout: FrameLayout, area: StudioArea): FrameLayout {
   );
   const nodes: LayoutNode[] = [];
   for (const node of layout.nodes) {
-    if (removed.has(node.id) || (zinzan && node === heading)) continue;
+    if (removed.has(node.id)) continue;
     const box = node.box && [...node.box];
     if (box && below.has(node.id)) box[1] += shift;
     if (box && (node === tree.root || node === content)) box[3] += shift;
     if (box && node === panel) box[3] = panelHeight;
-    nodes.push(
-      zinzan && node === panel ? { ...node, box, name: "Zin.Zan panel" } : { ...node, box },
-    );
-    if (zinzan ? node === panel : node === heading)
+    nodes.push({ ...node, box });
+    if (node === heading)
       nodes.push({
         id: `${panel.id}:tool`,
         parent: panel.id,
         visible: true,
-        box: zinzan
-          ? [
-              heading.box![0],
-              heading.box![1],
-              heading.box![2],
-              bodyHeight + (bodyTop - heading.box![1]),
-            ]
-          : [heading.box![0], bodyTop, heading.box![2], bodyHeight],
+        box: [heading.box![0], bodyTop, heading.box![2], bodyHeight],
         style: tree.find(tree.root, "Actions").map((actions) => actions.style)[0] ?? content.style,
         text: null,
         name: TOOL_BODY,
@@ -165,12 +125,15 @@ function useStudioLayouts(
   zinzan: boolean,
 ): RouteLayouts {
   return useMemo(() => {
+    const offered = frames.route === "/brand-studio" && zinzan;
+    if (offered && area === "zinzan") return selectedLayouts as unknown as RouteLayouts;
+    const overview = offered ? (offeredLayouts as unknown as RouteLayouts) : frames;
+    if (area === "overview") return overview;
     const label = labelForArea.get(area)!;
-    const result = { ...frames };
+    const result = { ...overview };
     for (const device of DEVICES) {
-      const row = zinzan ? frames[device] : withoutZinZan(frames[device]);
-      const selected = selectTab(row, label);
-      result[device] = tool ? toolLayout(selected, area) : selected;
+      const selected = selectTab(overview[device], label);
+      result[device] = tool ? toolLayout(selected) : selected;
     }
     return result;
   }, [frames, area, tool, zinzan]);
