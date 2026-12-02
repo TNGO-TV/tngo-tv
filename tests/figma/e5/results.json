@@ -1,6 +1,6 @@
 {
-  "checker": "D18 9e9922de",
-  "fixture": "E15 09497dd2",
+  "checker": "D18 on integration 79559f36",
+  "fixture": "E15 on integration 79559f36",
   "results": [
     {
       "route": "/academy",
@@ -10,15 +10,15 @@
           "width": 390,
           "frame": "360:2988",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 3172,
+          "differences": 20,
+          "pixels": 3698,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:37:31.856Z",
-            "geometrySha256": "011394c7f1f7e06d5528ce633e2fe75a0557f7f8b050a5cb34ff9754f4c73e34",
-            "pngSha256": "d9acc88bba33cc6d3cc824f398f3ce0f6733000fe496d4dfecfcd08d07421712"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:19:42.080827+00:00",
+            "geometrySha256": "f9d403bdcecbc786ab495676ff7672add08fcb1f5373322741463f14d9a495e8",
+            "pngSha256": "7c9f6e12fbbd6118c8d076a9f46b5736883529d9c7e6153db4382d33e6e7851f"
           },
           "comparison": "academy-390.webp"
         },
@@ -26,15 +26,15 @@
           "width": 1440,
           "frame": "360:3104",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 5354,
+          "differences": 60,
+          "pixels": 7418,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:38:04.755Z",
-            "geometrySha256": "e5fea68e24c3ff6e98c7bceed7ca703f77f8c8042e47e2cd8cb7c9af3b7679b1",
-            "pngSha256": "0433f96321c6d86e735b8be29f848e1670acba92fd79b418de8ef828c20d8a2a"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:20:47.110457+00:00",
+            "geometrySha256": "7bba36549dda942bc9edffe390e277d0f4f8e85ad318c2a8a4bf1823f416a517",
+            "pngSha256": "74a79e90f6ae23e8a13a4a352058f9d2bb063bf9c0928c2e0e8019f975262a12"
           },
           "comparison": "academy-1440.webp"
         },
@@ -42,15 +42,15 @@
           "width": 1920,
           "frame": "360:3313",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 5352,
+          "differences": 60,
+          "pixels": 7418,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:38:34.618Z",
-            "geometrySha256": "d3e97cb28b739c42790b70d685bf7d237be9e350b0d5eb8463879041bc9fce7f",
-            "pngSha256": "1bc4ad5955fdb484fa99c7d7632c84bb2078a42ba20316fb6124451603a90f77"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:20:47.282552+00:00",
+            "geometrySha256": "73648aadb79953e183dd438c1dda7b633239079fe76cd434142b877d52158682",
+            "pngSha256": "3564eb1893fd41b59274509dcc613a658595d12a27fb1b33d6797493c67f5896"
           }
         }
       ]
@@ -63,15 +63,15 @@
           "width": 390,
           "frame": "155:22563",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 7517,
+          "differences": 90,
+          "pixels": 8289,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:38:34.948Z",
-            "geometrySha256": "8d5befa38f116e43339da4b7b924d92faedf08776941f37f81eb8f09255c7823",
-            "pngSha256": "0bdb8522989e3ef1651343a6ce9173b85a691857f45b0783bd4abe75f1393ad0"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:20:14.339302+00:00",
+            "geometrySha256": "963991381fec6f87076a60e927795b2c47c626c59c872494b9dc2c4f65d12219",
+            "pngSha256": "a9ee47fbb812b9355a2f23c6765d447b11000c036436bd507a7dde8c0ed25093"
           },
           "comparison": "academy_advanced-skills-390.webp"
         },
@@ -79,15 +79,15 @@
           "width": 1440,
           "frame": "155:6625",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 22916,
+          "differences": 90,
+          "pixels": 26189,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:38:04.856Z",
-            "geometrySha256": "9d5ee53617440f543f5f902d0f12c063e2d15441cc3e26387e35f30c7273f012",
-            "pngSha256": "d81a646d9b48891ffe6fe91cb6a68c8bc55001051d12706fd2b45198e95790e6"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:20:47.467569+00:00",
+            "geometrySha256": "d0b9bff19332468c580486aa1f1e595cb15e5b4ceabd38a3dabdb802194b9e6f",
+            "pngSha256": "407330c3bba12820e73072bd844a40a16010585c16edc04440f338121e2f0c9a"
           },
           "comparison": "academy_advanced-skills-1440.webp"
         },
@@ -95,15 +95,15 @@
           "width": 1920,
           "frame": "155:27731",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 26747,
+          "differences": 120,
+          "pixels": 30973,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:39:34.998Z",
-            "geometrySha256": "919f615f3e7968767b722e38479ae61e4b39fd6a92647bf7c2beb7be122441d8",
-            "pngSha256": "850b3caa69a50b961ea2aefacdc3af63055026e4042204e71d4652b6c3aff714"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:21:23.845247+00:00",
+            "geometrySha256": "ed2c1a2c5964dafa128cbf2f9a1ebd07c3bf28c5e431fb821ba03b348ac06752",
+            "pngSha256": "05a0abc830d9240337813b3f79785d06f9dc4018279f96711c83943e8e111a8b"
           }
         }
       ]
@@ -115,20 +115,49 @@
         {
           "width": 390,
           "frame": "360:3523",
-          "status": "BLOCKED",
-          "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 54,
+          "pixels": 278292,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:21:08.565304+00:00",
+            "geometrySha256": "3eecbadd3a42d29c6521db4cf6485d6e677dbe71503b0570676abdf3cb4ae46d",
+            "pngSha256": "786ef85dff785d46c5e6393179c995bd18637b28f61fd31048f623bfbedc5249"
+          },
+          "comparison": "academy_certificates_-certificateId-390.webp"
         },
         {
           "width": 1440,
           "frame": "360:3577",
-          "status": "BLOCKED",
-          "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 39,
+          "pixels": 767215,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:21:08.650866+00:00",
+            "geometrySha256": "217a954289ac3c8d07ad07dc01fd4089521ea91d0a0e009078824b0620f8515a",
+            "pngSha256": "eff743e874ed16a8c0e31e2cd1bb779f13476cb16801bbab975aec5ba7343a44"
+          },
+          "comparison": "academy_certificates_-certificateId-1440.webp"
         },
         {
           "width": 1920,
           "frame": "360:3616",
-          "status": "BLOCKED",
-          "reason": "/academy/certificates/[certificateId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 39,
+          "pixels": 851695,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:21:17.235121+00:00",
+            "geometrySha256": "a5b43757e576430f53d4bb9c289eda34259a6a93c27462e6a5f0ebf6eabefebb",
+            "pngSha256": "022eb682f4cc8d8924df28b193e6a731042a6c25635dffa139d05e81fbffe304"
+          }
         }
       ]
     },
@@ -139,20 +168,49 @@
         {
           "width": 390,
           "frame": "184:13592",
-          "status": "BLOCKED",
-          "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 421,
+          "pixels": 1819188,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:22:05.212842+00:00",
+            "geometrySha256": "970b117c7415315a2399b69a92310fda6f0fc6e5b91e091fb196487d30f810e1",
+            "pngSha256": "71d3aae106e303377a8ee4bb4681ee123d307f03969a2f1b4ebaeaa55851af07"
+          },
+          "comparison": "academy_courses_-slug-390.webp"
         },
         {
           "width": 1440,
           "frame": "132:3930",
-          "status": "BLOCKED",
-          "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 440,
+          "pixels": 5202233,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:22:05.438385+00:00",
+            "geometrySha256": "14d6f4aea5511e6a85769ac916f63318ba67108d5eadb354c715acbd4dc33b00",
+            "pngSha256": "57a2f1e7a47fee3575000417235ae4d8028c25caed52afcf9363618749be09ba"
+          },
+          "comparison": "academy_courses_-slug-1440.webp"
         },
         {
           "width": 1920,
           "frame": "153:14378",
-          "status": "BLOCKED",
-          "reason": "/academy/courses/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 440,
+          "pixels": 6999068,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:22:13.725880+00:00",
+            "geometrySha256": "010c6484c4a8c8a53cea778f87c6992b7643747bacc8812846098637bda5bf2b",
+            "pngSha256": "5820374fa38c948735e46f4a6c9eea9cc2adaeb9a68d6dfa96b9a76146439ba3"
+          }
         }
       ]
     },
@@ -163,20 +221,49 @@
         {
           "width": 390,
           "frame": "360:3656",
-          "status": "BLOCKED",
-          "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 72,
+          "pixels": 384743,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:22:19.599978+00:00",
+            "geometrySha256": "e18e95d83e51b38ec930cfb9b42f035352b189d1b8de6c8b858560c2f721f12e",
+            "pngSha256": "4ef63339c4cc632b503bb63ca280bbb2d129bee41071058014e746709ce42d77"
+          },
+          "comparison": "academy_courses_-slug-_preview_-lessonId-390.webp"
         },
         {
           "width": 1440,
           "frame": "360:3728",
-          "status": "BLOCKED",
-          "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 56,
+          "pixels": 1800979,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:22:26.362670+00:00",
+            "geometrySha256": "ec372d2e73f03b11969b74af95dc83b7824c8ed4d1689dfb66f69db09c1c1d98",
+            "pngSha256": "7b919348066ced699d73f2f53f24996e5120acf28843094633501f92079b8cfe"
+          },
+          "comparison": "academy_courses_-slug-_preview_-lessonId-1440.webp"
         },
         {
           "width": 1920,
           "frame": "360:3785",
-          "status": "BLOCKED",
-          "reason": "/academy/courses/[slug]/preview/[lessonId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 56,
+          "pixels": 1849924,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:31:14.013904+00:00",
+            "geometrySha256": "d49159f0bce53fffe1d34025b0903d3317119478789319fd615208f4d2af92e2",
+            "pngSha256": "273fe0a4a26512bd94d0ccc68b3945f1b253271a219e0f65cf83e3678c198c54"
+          }
         }
       ]
     },
@@ -188,15 +275,15 @@
           "width": 390,
           "frame": "155:21427",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 7511,
+          "differences": 90,
+          "pixels": 8283,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:41:10.903Z",
-            "geometrySha256": "157a842924261ef0b42f9151ad58884500dde10827c1c61e96ca898f3636faf4",
-            "pngSha256": "d5603162e3fb0a3a1d71a84af665445cc1654bb1cd1becfd0be2106a48725dcf"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:31:13.767780+00:00",
+            "geometrySha256": "46eab6656927b6fbc2a11f9dd578141bba661edb942db797a25d3eeb1b2a07b0",
+            "pngSha256": "085b0a9398ab18d80a1ede56d2c309dc7d4ea7509bc23254808dfc602f2f68d9"
           },
           "comparison": "academy_firearms-101-390.webp"
         },
@@ -204,15 +291,15 @@
           "width": 1440,
           "frame": "155:5405",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 22921,
+          "differences": 90,
+          "pixels": 26190,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:41:25.146Z",
-            "geometrySha256": "38b6f57e31465505af62ea97306d797bf9ffe674ee20d6bb133e7f242b9ccf40",
-            "pngSha256": "74730ef1c4a017b0604e2377c45126c3e562bb6e4f1ea553d35fd4123bca06f6"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:23:11.932114+00:00",
+            "geometrySha256": "eb3fd365f5be2a3b659310a5eb8f26543761eb2ba40a6cc704c03ff8224ea595",
+            "pngSha256": "13bc77db95e580c5b0be045b9f331fd2a3e623b646e1c0403af921702d4f45e1"
           },
           "comparison": "academy_firearms-101-1440.webp"
         },
@@ -220,15 +307,15 @@
           "width": 1920,
           "frame": "155:26187",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 26742,
+          "differences": 120,
+          "pixels": 30968,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:00.718Z",
-            "geometrySha256": "f82ad1cd4c2033a9029303861d03a343729065d942f96292c4bbd5c2e0ce077a",
-            "pngSha256": "636bd56c9b6825aba571d617fd7afe7883ea377e30de306550b0174293259cc9"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:23:12.130036+00:00",
+            "geometrySha256": "04031cb74ddff131d380ca9a1a2edb2eeecdbb4597f22b1afa24117aa6eced1a",
+            "pngSha256": "7fbc07601462107b1609ff2d59ff20f1e3ea43f55a29fc1b094bc454d8bbb326"
           }
         }
       ]
@@ -241,15 +328,15 @@
           "width": 390,
           "frame": "155:21995",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 7499,
+          "differences": 90,
+          "pixels": 8271,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:42:25.801Z",
-            "geometrySha256": "ba4bc3922b21dbffd0116674bc9c9f3df42a849290a06d64b9c7e23ed1183667",
-            "pngSha256": "80772198dbf94a91532464edd6ad1f181b5d7e603d07e9d7c209e10c979de2dc"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:23:11.932109+00:00",
+            "geometrySha256": "2077b424f1e562f9af3cf1aed335f6bdc242f09653294164d4053a601170c475",
+            "pngSha256": "d24f56854b33cc51008e845cf9d64be656bf46941279a36289debde9fa0c5b24"
           },
           "comparison": "academy_gunsmith-390.webp"
         },
@@ -257,15 +344,15 @@
           "width": 1440,
           "frame": "155:6015",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 22908,
+          "differences": 90,
+          "pixels": 26177,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:00.983Z",
-            "geometrySha256": "9ec844b63db558922dc1ac635fa6b7a249f5e3cfe04a36cc1006b61e7639dd22",
-            "pngSha256": "822180552beb36a85e691380de5dc400e59acb7fa7a1f4fe2b54ff6664a1aa60"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:23:50.730337+00:00",
+            "geometrySha256": "926d7cda97cae6d63e5e80550b1deeaae334f259692b6ed3b142ebedb72ffda2",
+            "pngSha256": "2322e4749b6b56cbbd911e57ea71880e908b9d7bdc5df63d5929802a6cc35022"
           },
           "comparison": "academy_gunsmith-1440.webp"
         },
@@ -273,15 +360,15 @@
           "width": 1920,
           "frame": "155:26959",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 26729,
+          "differences": 120,
+          "pixels": 30955,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:07.895Z",
-            "geometrySha256": "71726165dc75761a2871cde4e6c777571f6a6539b6d86f3b998afe6bbf35c3ca",
-            "pngSha256": "7f8f22e32d19575df26ec160e5d71ddbfac605239200c2ab1db706f84f07a52b"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:23:50.970373+00:00",
+            "geometrySha256": "30a8e01285e70e704bbf8e3723d5480501759acba9090ad9f158343bed53349f",
+            "pngSha256": "923c18bd883ab5f22c8727c8acffa3ea17885f104ccbbdc222b50e9e0694f221"
           }
         }
       ]
@@ -294,14 +381,14 @@
           "width": 390,
           "frame": "134:4337",
           "status": "FAIL",
-          "differences": 1,
-          "pixels": 180878,
+          "differences": 0,
+          "pixels": 180672,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:12.889Z",
-            "geometrySha256": "b71b42ced424b16100db73bbba964cc3852f912493934f11ea46a38f50ae5c3a",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:23:50.782666+00:00",
+            "geometrySha256": "d7a62e7a07fb13c776021d49db8fa9e9aa1abb62f4119fec918f9c1a23c2d87e",
             "pngSha256": "e732e69c6de89fb7a71a1641460c7d1805f0d41358f952bd0f82adf58c6bf004"
           },
           "comparison": "academy_learn_-courseId-390.webp"
@@ -310,14 +397,14 @@
           "width": 1440,
           "frame": "134:4179",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 731739,
+          "differences": 1,
+          "pixels": 635788,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:53.245Z",
-            "geometrySha256": "9ead52f487fb18715ababfc86c7b9e1b842859c370b4811f64401a4def8599a1",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:24:17.566502+00:00",
+            "geometrySha256": "92b145daeb5833aae01e4566701f0de16ecf9de9518530995c32bc33345be736",
             "pngSha256": "f4972445dbdfd8084582873afd875234f7fdcdf35765063ae67ed5a6adc7563b"
           },
           "comparison": "academy_learn_-courseId-1440.webp"
@@ -326,14 +413,14 @@
           "width": 1920,
           "frame": "156:10277",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 1432221,
+          "differences": 1,
+          "pixels": 1326896,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:59.167Z",
-            "geometrySha256": "9d857ed8cb9f8fd0b9eaa27bc473514953f061f81313058f5e89fce7fe7488db",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:24:26.053245+00:00",
+            "geometrySha256": "04e6e0201dfc38aa40d1b7c8b273cd121dd0ee17148ec0a0dfc2a39943bc77d7",
             "pngSha256": "8b7b982ba6dd8f90673fa93135cbcd9b750a692f54f58240b2d9ef48bab61620"
           }
         }
@@ -347,14 +434,14 @@
           "width": 390,
           "frame": "134:4337",
           "status": "FAIL",
-          "differences": 1,
-          "pixels": 180878,
+          "differences": 0,
+          "pixels": 180672,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:12.889Z",
-            "geometrySha256": "b71b42ced424b16100db73bbba964cc3852f912493934f11ea46a38f50ae5c3a",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:23:50.782666+00:00",
+            "geometrySha256": "d7a62e7a07fb13c776021d49db8fa9e9aa1abb62f4119fec918f9c1a23c2d87e",
             "pngSha256": "e732e69c6de89fb7a71a1641460c7d1805f0d41358f952bd0f82adf58c6bf004"
           },
           "comparison": "academy_learn_-courseId-___learner-video-390.webp"
@@ -363,14 +450,14 @@
           "width": 1440,
           "frame": "134:4179",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 731739,
+          "differences": 1,
+          "pixels": 635788,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:53.245Z",
-            "geometrySha256": "9ead52f487fb18715ababfc86c7b9e1b842859c370b4811f64401a4def8599a1",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:24:17.566502+00:00",
+            "geometrySha256": "92b145daeb5833aae01e4566701f0de16ecf9de9518530995c32bc33345be736",
             "pngSha256": "f4972445dbdfd8084582873afd875234f7fdcdf35765063ae67ed5a6adc7563b"
           },
           "comparison": "academy_learn_-courseId-___learner-video-1440.webp"
@@ -379,14 +466,14 @@
           "width": 1920,
           "frame": "156:10277",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 1432221,
+          "differences": 1,
+          "pixels": 1326896,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:59.167Z",
-            "geometrySha256": "9d857ed8cb9f8fd0b9eaa27bc473514953f061f81313058f5e89fce7fe7488db",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:24:26.053245+00:00",
+            "geometrySha256": "04e6e0201dfc38aa40d1b7c8b273cd121dd0ee17148ec0a0dfc2a39943bc77d7",
             "pngSha256": "8b7b982ba6dd8f90673fa93135cbcd9b750a692f54f58240b2d9ef48bab61620"
           }
         }
@@ -400,15 +487,15 @@
           "width": 390,
           "frame": "156:12106",
           "status": "FAIL",
-          "differences": 1,
-          "pixels": 228653,
+          "differences": 0,
+          "pixels": 228462,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:23.531Z",
-            "geometrySha256": "ffa10f38c290e3bfa3caf4fce78dbb3e4abf29d327ac4bfddd031b3d85aa89f2",
-            "pngSha256": "146ea7b6c3c7c3bc9ce7927d71722a5de185b67ee8aa2f910eb998b361bdcc00"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:24:11.509271+00:00",
+            "geometrySha256": "131a42bdff966a8ca00c7f2941fef089b28f5517497e35e85f1378cdcc514d1d",
+            "pngSha256": "c1352abac992b4b7e11358d9c7b71bc16d84435289305c6a51f56e819c9e1659"
           },
           "comparison": "academy_learn_-courseId-___learner-slides-390.webp"
         },
@@ -416,15 +503,15 @@
           "width": 1440,
           "frame": "156:10516",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 716993,
+          "differences": 1,
+          "pixels": 711949,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:58.234Z",
-            "geometrySha256": "aeaa86dfbba1f25e66d948a13dbf8ee490adfb496d670353ee8f989f484101b1",
-            "pngSha256": "efecd6b47e6ad43902655c4d7fbe0a979c5b95ccd52828b71e33c66f9568566e"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:24:49.479041+00:00",
+            "geometrySha256": "126879333334cc576e5b77b2d8d65c8ef5f612a61bed63f9665fb999652ce00d",
+            "pngSha256": "a72d09b454b80ef0597dcadb34c565876731edd4f941d606f7e505b128f73c3a"
           },
           "comparison": "academy_learn_-courseId-___learner-slides-1440.webp"
         },
@@ -432,15 +519,15 @@
           "width": 1920,
           "frame": "156:12994",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 1415565,
+          "differences": 1,
+          "pixels": 1403103,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:43:50.322Z",
-            "geometrySha256": "0fcfdc8cad07e489ae9a4474812170f98bc4cbd30b8e2ba1dda8edb5fb6dce20",
-            "pngSha256": "8b060f0a3f6eed4bca3f0acbbbafa08fbc277a2bd8ca49c88148782a9b5a0b7e"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:24:49.682309+00:00",
+            "geometrySha256": "3af3ce9be2b2f01f653377f806ce8778f2ec92e72e7fe9038647fbc4321e8f91",
+            "pngSha256": "9dbd18c5f03f3c208b914a94c394018dca65e8aee7c9d3b07687b03228aaa619"
           }
         }
       ]
@@ -453,14 +540,14 @@
           "width": 390,
           "frame": "156:12397",
           "status": "FAIL",
-          "differences": 1,
-          "pixels": 149396,
+          "differences": 0,
+          "pixels": 149190,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:44:23.855Z",
-            "geometrySha256": "cecc7eee27de89758624e5b55fc161f4bef743a7392a04bd60cc078a71390ee0",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:24:49.652980+00:00",
+            "geometrySha256": "0b5422d4329f80ca5ddcd6f4d201a2b3b84c097b385e960d566ed413886b8921",
             "pngSha256": "8e776593144d4586bdf8fb1b30cc4be63a8774cbf0068dc3a5df3fc08e2cd076"
           },
           "comparison": "academy_learn_-courseId-___learner-quiz-390.webp"
@@ -469,14 +556,14 @@
           "width": 1440,
           "frame": "156:11041",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 302186,
+          "differences": 1,
+          "pixels": 293857,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:44:57.201Z",
-            "geometrySha256": "e4ece13489a6dec01e04e50b62868789b48ef1cecc821294cc26a408eb4fe386",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:25:19.912640+00:00",
+            "geometrySha256": "964528adb4ac1b236c4586923a71978d07203b6c450038e8b3c4d3c89fe8988b",
             "pngSha256": "3dacc5698cc8d1956341a97f935feb651725a2178f78757f9492246a2e95a24f"
           },
           "comparison": "academy_learn_-courseId-___learner-quiz-1440.webp"
@@ -485,14 +572,14 @@
           "width": 1920,
           "frame": "156:13519",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 481389,
+          "differences": 1,
+          "pixels": 463779,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:45:10.030Z",
-            "geometrySha256": "b15a2e86ce0d8dc6ef1f5f9603170624af096b623d1cc080f7a25a4b2754d6df",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:25:20.088656+00:00",
+            "geometrySha256": "89b7567e5e4b631c615dfa478cc1fd6c100362f54f74e20fbb1655b4f4b680a1",
             "pngSha256": "ea4b6e2d6f80e88889324c3577d47cb6025f701a9e95e3d319edfbfd49039578"
           }
         }
@@ -506,14 +593,14 @@
           "width": 390,
           "frame": "156:12543",
           "status": "FAIL",
-          "differences": 4,
-          "pixels": 102276,
+          "differences": 0,
+          "pixels": 101901,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:45:01.875Z",
-            "geometrySha256": "7ecb61dda72f9567f155606976f5c30e0393a0adf182186b53ed062a0939f128",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:25:19.946060+00:00",
+            "geometrySha256": "71a9b828bb9b150c2922728a85ca703a62b2427af6257aa982b1a34a743cd53a",
             "pngSha256": "2b4f64b3bfe805469f4627f30bf16cb53936631019735fa793b9dcd874a5e037"
           },
           "comparison": "academy_learn_-courseId-___learner-quizPassed-390.webp"
@@ -522,14 +609,14 @@
           "width": 1440,
           "frame": "156:11304",
           "status": "FAIL",
-          "differences": 5,
-          "pixels": 146821,
+          "differences": 1,
+          "pixels": 138323,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:45:24.240Z",
-            "geometrySha256": "51798b9a47ef009341462bbbe02030a254f0e8f06d2ebf13b9c82fd759a20a59",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:25:52.484737+00:00",
+            "geometrySha256": "8ec0f71e8b9a140ff304906297fdb320e4798d05c8ddfd372071684925460487",
             "pngSha256": "d510b6987dbcf5225667419c10a72d8315b6267b3d8b95f36344cc152c43536e"
           },
           "comparison": "academy_learn_-courseId-___learner-quizPassed-1440.webp"
@@ -538,14 +625,14 @@
           "width": 1920,
           "frame": "156:13782",
           "status": "FAIL",
-          "differences": 5,
-          "pixels": 153510,
+          "differences": 1,
+          "pixels": 138325,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:45:24.100Z",
-            "geometrySha256": "a50c1d439c12a9099acced881a7e9700d81602e2f0e760bc86abf536e33068e4",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:25:52.567236+00:00",
+            "geometrySha256": "17e43863b8fa601287a45ebe486bfe55ef6af67c3391559c32b38daaa4c42837",
             "pngSha256": "a8ce0dd9e477f389398c520040d5edc3a927a0df21924f9d77a409894ba5431b"
           }
         }
@@ -559,14 +646,14 @@
           "width": 390,
           "frame": "156:12694",
           "status": "FAIL",
-          "differences": 4,
-          "pixels": 97580,
+          "differences": 0,
+          "pixels": 97185,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:45:23.767Z",
-            "geometrySha256": "e5924b0b1af220c87da67d0996e7afe7defddb33c2f2cc620993bec5c5b75893",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:25:52.162223+00:00",
+            "geometrySha256": "8a0dc251cf4919cdb206e1f224973d65b2afb267f04bc48e5f44db9c2d4c96cf",
             "pngSha256": "a8c981f25eb50d7dc374796ffc04ec36e629ae1cbd116cba06a423c8fbf64022"
           },
           "comparison": "academy_learn_-courseId-___learner-quizFailed-390.webp"
@@ -575,14 +662,14 @@
           "width": 1440,
           "frame": "156:11572",
           "status": "FAIL",
-          "differences": 5,
-          "pixels": 142019,
+          "differences": 1,
+          "pixels": 133501,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:45:59.133Z",
-            "geometrySha256": "66df53d144f96d04aa19a946f1766e11b33c15bc639b79a519dc9e28062c0aa8",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:26:23.507845+00:00",
+            "geometrySha256": "72abac7a595ade42f9c8814b0d1c5d7c2d22614734d64707370926e462e4a1bf",
             "pngSha256": "c6ed9f968efa711e1a6487730ade628893b67d7e70d59ae3ac593a72c22275cc"
           },
           "comparison": "academy_learn_-courseId-___learner-quizFailed-1440.webp"
@@ -591,14 +678,14 @@
           "width": 1920,
           "frame": "156:14050",
           "status": "FAIL",
-          "differences": 5,
-          "pixels": 148708,
+          "differences": 1,
+          "pixels": 133503,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:45:50.426Z",
-            "geometrySha256": "03e99213b05c35aa918f762bc77dde7fe2567b3ae23795e65324a71a730d1793",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:26:23.698632+00:00",
+            "geometrySha256": "91f211727af6598161f572c0088ba3b747df66bae808c9a234caae9d8eeee610",
             "pngSha256": "4d8b8f94336f42205c8e817a6a081e567720b2d066f0856f45f0a21a33be81e6"
           }
         }
@@ -612,14 +699,14 @@
           "width": 390,
           "frame": "391:9669",
           "status": "FAIL",
-          "differences": 1,
-          "pixels": 243721,
+          "differences": 0,
+          "pixels": 243497,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:46:32.585Z",
-            "geometrySha256": "ccccfed04038cba025be3e9e408912ba4440283b259c84c6b6f9481382f982a8",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:26:23.474007+00:00",
+            "geometrySha256": "f5d513af978d1fd7512b322fafca0ae6d996b64e295af6d9a5c201c537eebc5f",
             "pngSha256": "9c07c941f3a093b586352c4a366169369d64f4506a90a3b1983530c0578f5e08"
           },
           "comparison": "academy_learn_-courseId-___learner-resultSaveRetry-390.webp"
@@ -628,14 +715,14 @@
           "width": 1440,
           "frame": "391:9812",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 452909,
+          "differences": 1,
+          "pixels": 444602,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:47:05.154Z",
-            "geometrySha256": "ad89d74683a899c084c88bc0ba6bc8d0c1af0fff4462c4628137f21d441808bd",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:27:01.608298+00:00",
+            "geometrySha256": "e622f637dd44e43a0843ea16ba32b43eea74c6dbd49db5f34ec1ee9152db21c6",
             "pngSha256": "80ac775fc88b11087984b42c0448a80d4eeae2a97c4c15e7b794132218c246c9"
           },
           "comparison": "academy_learn_-courseId-___learner-resultSaveRetry-1440.webp"
@@ -644,14 +731,14 @@
           "width": 1920,
           "frame": "391:10009",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 632111,
+          "differences": 1,
+          "pixels": 614523,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:47:04.777Z",
-            "geometrySha256": "1a1a0c4061e085c4ae253d9f636fa0a5cdd3f857d5f744a4da112c940ea29cce",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:27:01.594248+00:00",
+            "geometrySha256": "f85675c82c6d7e001e189adbf84867020fa73ae6575dee58d74f11ca089d486c",
             "pngSha256": "ea6c9b3863f9e9b7d56ce4da9fb496ac3e4443b97acea866469bf58df94d5485"
           }
         }
@@ -665,15 +752,15 @@
           "width": 390,
           "frame": "391:10206",
           "status": "FAIL",
-          "differences": 1,
-          "pixels": 228908,
+          "differences": 0,
+          "pixels": 228696,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:46:40.461Z",
-            "geometrySha256": "4b6ae1dd2f66e37efd7a1e2f0d4f0b1cdcc9ff376a4bcc39400150efb2ded144",
-            "pngSha256": "a7c7c61fe913250b87b28e88a8584141685c1e071cf8db6b1655fbe4b31e9e0e"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:27:01.822161+00:00",
+            "geometrySha256": "bfb826d11a161e80b1a6e61b9fa10a44eb26853741f274077eafb0b050448c12",
+            "pngSha256": "07174aa1019e3582fdbc7831697572023f9a97d61635b6a392ba92237b436265"
           },
           "comparison": "academy_learn_-courseId-___learner-slidesComplete-390.webp"
         },
@@ -681,15 +768,15 @@
           "width": 1440,
           "frame": "391:10360",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 661531,
+          "differences": 1,
+          "pixels": 656509,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:47:21.827Z",
-            "geometrySha256": "e7794743650c1d4bc4318b99f1cb6d115b7ea64cf8f74b8d1f23b28642717c72",
-            "pngSha256": "3d58323ec10f268cf5809d82ee0fc569a674f91a63ce498ec87acce3c63d8884"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:27:36.718463+00:00",
+            "geometrySha256": "8b0fc325c28b48748564da4a8d96733f56d798d505cef10427e7aa7e4f9bc1bd",
+            "pngSha256": "8974b4b71d6398e75058b95107da1019f5b104b48beb0f30163a13d98640834d"
           },
           "comparison": "academy_learn_-courseId-___learner-slidesComplete-1440.webp"
         },
@@ -697,15 +784,15 @@
           "width": 1920,
           "frame": "391:10568",
           "status": "FAIL",
-          "differences": 2,
-          "pixels": 1360140,
+          "differences": 1,
+          "pixels": 1347684,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:47:22.240Z",
-            "geometrySha256": "6651bb2a07abf37e7c4b168257891926870ba412f04cb03b5806579ec6a2de53",
-            "pngSha256": "aa1b8cdb3a0f5cf7d52a0a37a166609929c8ad156a4235e3936319491810a8d7"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:27:36.950042+00:00",
+            "geometrySha256": "3825e036b249e138c2bd45434b2edb381d3c0dcd87d4786ced6d1c361f44f9bc",
+            "pngSha256": "df88296756209f8b36bf041bb8cca8993f7f539d0fffbd5505a8f79f631d62bd"
           }
         }
       ]
@@ -718,15 +805,15 @@
           "width": 390,
           "frame": "182:13083",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 16320,
+          "differences": 30,
+          "pixels": 11353,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:47:36.798Z",
-            "geometrySha256": "bdf5ccb021f7c6bb2157397ec441093cd2802500150d68a5fc23c00342bb5a6b",
-            "pngSha256": "acb15bf71b1c79109638c4b12176e89b19d8d73f95be733b3bef2aa5884d47a5"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:27:37.013755+00:00",
+            "geometrySha256": "5ff0a3ad076a5fa32757999406cce12deb79b204da28f184245ef0114b90b35d",
+            "pngSha256": "fbb0cf4e376512f20aaf12a11edfe18072472dc799a1367f7fc0582a525ff636"
           },
           "comparison": "academy_library-390.webp"
         },
@@ -734,15 +821,15 @@
           "width": 1440,
           "frame": "182:12831",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 34605,
+          "differences": 30,
+          "pixels": 30875,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:48:00.773Z",
-            "geometrySha256": "0f2b9fc4cdeffc4001acfbf2c40e6730b3a9d024712e6e5386bc28bc41c37533",
-            "pngSha256": "3c927b19ef25dc1e62050d4ad8944b87179497998a9c675c0ad102c7fce97b62"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:28:09.649499+00:00",
+            "geometrySha256": "935d4cdebd85185bfbefd1988b9b72fe00885ecc2d059aa1609adeb744f802a5",
+            "pngSha256": "923e4961c41f4a36ca747364a2c266c1b9d91eae25dd82c695afc1f9dacbb1f5"
           },
           "comparison": "academy_library-1440.webp"
         },
@@ -750,15 +837,15 @@
           "width": 1920,
           "frame": "182:13350",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 49288,
+          "differences": 40,
+          "pixels": 39265,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:48:15.082Z",
-            "geometrySha256": "4f12df2a08bdcb6618ccf390a4aae3f6bb7cd5502208968f69b1f0e93f59a8dd",
-            "pngSha256": "10ec7b4e725eb099f728629a8bee93db8f6c0f0c1eed5e24295a2563d002807e"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:28:09.924616+00:00",
+            "geometrySha256": "9404ccd69e121d76b9bc450955020871a13c8e34a387309de3b126397409e1e7",
+            "pngSha256": "fb292589b688fd5ba6eb2ac9cdf7a83d1b2942fe590985b9f2a821fb1d00464c"
           }
         }
       ]
@@ -770,20 +857,49 @@
         {
           "width": 390,
           "frame": "183:13073",
-          "status": "BLOCKED",
-          "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 114,
+          "pixels": 638714,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:28:09.752250+00:00",
+            "geometrySha256": "1ad5ffafcf3afb1c66236162d0b160461ca2daa6462e2e9cc3b6200a97f3c32f",
+            "pngSha256": "a922dc1aa2d094db2b3a78b482665358112c06278bff5c53aa5f49933f2c4ce8"
+          },
+          "comparison": "academy_purchase_-courseId-390.webp"
         },
         {
           "width": 1440,
           "frame": "183:12799",
-          "status": "BLOCKED",
-          "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 99,
+          "pixels": 1700697,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:28:28.996400+00:00",
+            "geometrySha256": "b92c01c9b1b90558c6f5e0c8570fa431f5423c2bb3a8019941bd264823d09d0d",
+            "pngSha256": "c7f3a0922fb84f4ef6764c0329d2e81b484aeaa1f78a21014fc1449378cc0f1b"
+          },
+          "comparison": "academy_purchase_-courseId-1440.webp"
         },
         {
           "width": 1920,
           "frame": "183:13377",
-          "status": "BLOCKED",
-          "reason": "/academy/purchase/[courseId]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 99,
+          "pixels": 2530060,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:28:41.777262+00:00",
+            "geometrySha256": "d53ced3186332f2c12f2d6b6cb85acc7db6f5283d4e7378c4aeb58aaf96cc798",
+            "pngSha256": "fe32c17c50ba44be32668eb4048f7f5c57429777d1c53bdad6bee752a83d0699"
+          }
         }
       ]
     },
@@ -795,15 +911,15 @@
           "width": 390,
           "frame": "155:21711",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 7543,
+          "differences": 90,
+          "pixels": 8315,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:49:08.815Z",
-            "geometrySha256": "d9b0fd2a7c253ce47f4f33ebcd52023685adfbc1ef72a99ff5a81e5425896f88",
-            "pngSha256": "0955263691651fc8698bddece5259883041c74e6bee092e658b33bb28d9c346a"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:28:41.620801+00:00",
+            "geometrySha256": "4d6a674b924ee2b25136db5d6bc3b1064398d4c94b0df06390de1c03dc63c787",
+            "pngSha256": "14ea6ee9e23b843e3838f7227d4ebeed449d1a88013146f38dd1b70840864798"
           },
           "comparison": "academy_skills-and-training-390.webp"
         },
@@ -811,15 +927,15 @@
           "width": 1440,
           "frame": "155:5710",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 22952,
+          "differences": 90,
+          "pixels": 26221,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:49:22.313Z",
-            "geometrySha256": "afa7423217f09ec3ab16e87c2cda665c7acc7f42fcacf5983e16a5a8d13b677a",
-            "pngSha256": "3b9cdf7fcff0fee355ae1f2932b251ff6e0c1fc613f74fbebe2fa0917d6f99d3"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:29:02.748530+00:00",
+            "geometrySha256": "55f7c8990ac148fc69be8bd63d17f609cbab4e0cdb3f3db3672fcf5a7e62380c",
+            "pngSha256": "ebf2c24e61f1eb5dc1f77a4d77f57190210cecc23d3d9f46c6f8d648944ccd4b"
           },
           "comparison": "academy_skills-and-training-1440.webp"
         },
@@ -827,15 +943,15 @@
           "width": 1920,
           "frame": "155:26573",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 26773,
+          "differences": 120,
+          "pixels": 30999,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:49:24.753Z",
-            "geometrySha256": "8ea2d12b9b8230bf1c50ba046f81455281dfaff61fad638f1b255efcd0565b48",
-            "pngSha256": "d1911abac4f56fd1cd9ac9fb1e74027bf7557a9c8a1ccf1595ef2c27f2a7f49e"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:29:20.688752+00:00",
+            "geometrySha256": "20286abd333bca54cfa07271572e20c685e124da9f3a2c4403f061817deaa0df",
+            "pngSha256": "a0abaf3f61dc7de9434180da0823c89e9374e0d7928f7ee69da150cfe347d532"
           }
         }
       ]
@@ -848,15 +964,15 @@
           "width": 390,
           "frame": "155:22279",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 7503,
+          "differences": 90,
+          "pixels": 8275,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:49:23.697Z",
-            "geometrySha256": "99803d0b7e3fd09e4c8f34f22f3c58af75472a7ad66e039591740b535a69df17",
-            "pngSha256": "32e9abcb7c6d7bcf15e8cbf968db446e4fff8c7716f755875179bb2823fce765"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:29:25.327764+00:00",
+            "geometrySha256": "afd58c24f2907e911f6d58dc8fe79d6ea6791048835c685336ee70dea2873e01",
+            "pngSha256": "3fae2d98759a8576d06679a95e6d439d925590edeff650b4bdba8b8aafbaa443"
           },
           "comparison": "academy_sport-shooting-390.webp"
         },
@@ -864,15 +980,15 @@
           "width": 1440,
           "frame": "155:6320",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 22907,
+          "differences": 90,
+          "pixels": 26176,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:49:46.430Z",
-            "geometrySha256": "b8223961b1e4d219d3ff3c7601aeaa470ee631991b2f3bb98b44bfb3bb213678",
-            "pngSha256": "8023f67cc249e98342c9657b67e080724db4f41e014fff5fd1522a7caf77561a"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:29:36.599673+00:00",
+            "geometrySha256": "891d6da48e05628ce7d5d073f42d84f350ddde9d34384e3f666c6df7a8eb2070",
+            "pngSha256": "adc84891502731db446260b4eefe8bf603490421ed4edb550dc2ca72a408890f"
           },
           "comparison": "academy_sport-shooting-1440.webp"
         },
@@ -880,15 +996,15 @@
           "width": 1920,
           "frame": "155:27345",
           "status": "FAIL",
-          "differences": 0,
-          "pixels": 26733,
+          "differences": 120,
+          "pixels": 30959,
           "dimensionsDiffer": false,
           "reference": {
             "mode": "connected-tool-export",
-            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
-            "exportedAt": "2026-11-29T12:50:37.805Z",
-            "geometrySha256": "f79ee36547504acf56efb1ca3b43505964438f1ed4c23a903d4907f6e129d08f",
-            "pngSha256": "7979ab5660872cbc3bbf0f5c09f31c74dbdc3cf62b957487490db0efb67b6882"
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:29:52.629145+00:00",
+            "geometrySha256": "fc4031565e5d77636b84e7e207186bc33d5c39ffcf0dc289750e537db542aea0",
+            "pngSha256": "3d5022c7f932da1934202f2f895a81255d44fe507ce9b2b403115a8ea6397979"
           }
         }
       ]
@@ -900,20 +1016,49 @@
         {
           "width": 390,
           "frame": "360:3843",
-          "status": "BLOCKED",
-          "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 22681,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:29:40.780848+00:00",
+            "geometrySha256": "644a80d469875be1b2920b83d15e48fed793ba16afd9c9cc005f78ace0e6d286",
+            "pngSha256": "823b900b09f0613fdd72b230ae0a04689cb230160f5e40c2afb9261229d4bd08"
+          },
+          "comparison": "academy_teach-390.webp"
         },
         {
           "width": 1440,
           "frame": "360:3917",
-          "status": "BLOCKED",
-          "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 15660,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:29:52.781172+00:00",
+            "geometrySha256": "944acc4321aa0a479a2b1f19f6e5143c8cc8f4ba5668d1f2979ac95dc02319e2",
+            "pngSha256": "9a1271c9c6c19b54ec8ec54a62dacb34d9f7699d8e9d4d813a71a4cee4fd648c"
+          },
+          "comparison": "academy_teach-1440.webp"
         },
         {
           "width": 1920,
           "frame": "360:3990",
-          "status": "BLOCKED",
-          "reason": "locator.waitFor: Error: strict mode violation: locator('[data-figma-node=\"360:3843\"]') resolved to 2 elements:"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 15663,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:29:52.921345+00:00",
+            "geometrySha256": "77c058d8616ebe5a1b10b8f69e02843ed9bee81360f7618751e4ce39d3975bc8",
+            "pngSha256": "d463e343790fd2b150865360357d2b90c3cf277df4b57bb254ef876cd63a423f"
+          }
         }
       ]
     },
@@ -924,20 +1069,49 @@
         {
           "width": 390,
           "frame": "360:4064",
-          "status": "BLOCKED",
-          "reason": "Page /academy/teach/onboarding failed or redirected"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1854,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:30:11.209365+00:00",
+            "geometrySha256": "7e1ab30e551982aa56aa0f9a9eb20f422cf4998df4000ac9b8e708f05810c999",
+            "pngSha256": "5194e3a4c7580d517c71edd8c91ce5a57437f9fddcacc94e241763075742f324"
+          },
+          "comparison": "academy_teach_onboarding-390.webp"
         },
         {
           "width": 1440,
           "frame": "360:4126",
-          "status": "BLOCKED",
-          "reason": "Page /academy/teach/onboarding failed or redirected"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1396,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:30:11.405460+00:00",
+            "geometrySha256": "26e8ff118de34590c0f520e3033a9bedc2a65357d98b908c54edbab7983558e0",
+            "pngSha256": "17437ec81c65bd837b710f0cebcf874f527b15e1ea301e0b87f595a9bbe58f83"
+          },
+          "comparison": "academy_teach_onboarding-1440.webp"
         },
         {
           "width": 1920,
           "frame": "360:4173",
-          "status": "BLOCKED",
-          "reason": "Page /academy/teach/onboarding failed or redirected"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 1396,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:30:11.204789+00:00",
+            "geometrySha256": "a00d558d2c1116e60a447f01d3f023186f4e6f6d8a86babe3820906c73c9e831",
+            "pngSha256": "5c0b29c53fdd85a58e4467663acd2914ea7230f86daa80c475193186a0ddcd61"
+          }
         }
       ]
     },
@@ -948,20 +1122,49 @@
         {
           "width": 390,
           "frame": "360:4221",
-          "status": "BLOCKED",
-          "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 30578,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:30:20.612637+00:00",
+            "geometrySha256": "a2d9e27f507e66c5cd93f855465c2486ff963016dee13f0baac6f127435b3068",
+            "pngSha256": "fa7f22d508fea060d9240aa821c475b10e4bdec8caf2006ca58b3c18c6c1b307"
+          },
+          "comparison": "academy_teach_onboarding_-step-390.webp"
         },
         {
           "width": 1440,
           "frame": "360:4291",
-          "status": "BLOCKED",
-          "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 30122,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:30:45.662260+00:00",
+            "geometrySha256": "c151cc12f0a11d088f80f26a312c2c8baf1006788f8c3e57844ebe9f3ab6593c",
+            "pngSha256": "c13eea1205177ca32b6ec9cc8431b5335e69f535cbb11f09149b1b76b1913cf1"
+          },
+          "comparison": "academy_teach_onboarding_-step-1440.webp"
         },
         {
           "width": 1920,
           "frame": "360:4346",
-          "status": "BLOCKED",
-          "reason": "/academy/teach/onboarding/[step]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 30122,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "781b5f61-f7c9-4426-a298-f7ceed61188f",
+            "exportedAt": "2026-12-02T05:30:27.872952+00:00",
+            "geometrySha256": "53b9a5565795f44f7de1c1b7433f93257a2d657399dd45466b1cc1fb4afe65b2",
+            "pngSha256": "d40ceea78e04b4e69eeb720d635111bcc3928bbbc98bcadd0c30555e9c3d8966"
+          }
         }
       ]
     },
@@ -973,19 +1176,19 @@
           "width": 390,
           "frame": "360:4402",
           "status": "BLOCKED",
-          "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "reason": "Page /academy/upcoming/[slug] failed or redirected"
         },
         {
           "width": 1440,
           "frame": "360:4501",
           "status": "BLOCKED",
-          "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "reason": "Page /academy/upcoming/[slug] failed or redirected"
         },
         {
           "width": 1920,
           "frame": "360:4639",
           "status": "BLOCKED",
-          "reason": "/academy/upcoming/[slug]: Page needs a local route (or a concrete checkPath) and an owner approval reference"
+          "reason": "Page /academy/upcoming/[slug] failed or redirected"
         }
       ]
     }
