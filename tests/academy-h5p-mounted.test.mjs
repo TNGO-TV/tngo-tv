@@ -92,7 +92,7 @@ test(
     form.set("file", new File([image], "image.png", { type: "image/png" }));
     form.set("field", JSON.stringify({ type: "image" }));
     form.set("contentId", "slides");
-    const upload = await f.fetch(root + draft.id + "/ajax?action=files", {
+    const upload = await f.fetch(root + draft.id + "/image", {
       method: "POST",
       body: form,
     });
@@ -303,7 +303,7 @@ test(
     form.set("file", new File([image], "image.png", { type: "image/png" }));
     form.set("field", JSON.stringify({ type: "image" }));
     form.set("contentId", "slides");
-    const upload = await f.fetch(root + draft.id + "/ajax?action=files", {
+    const upload = await f.fetch(root + draft.id + "/image", {
       method: "POST",
       body: form,
     });

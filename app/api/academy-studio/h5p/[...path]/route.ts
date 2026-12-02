@@ -1,4 +1,3 @@
-import { readH5pBatch } from "../../../../../lib/server/academy-h5p-batch";
 import { h5pReviewPreview } from "../../../../../lib/server/academy-h5p-review-preview";
 import { env } from "cloudflare:workers";
 import { initializeH5pWorkingCopy } from "../../../../../lib/server/academy-h5p-resume";
@@ -12,18 +11,12 @@ import {
 } from "../../../../../lib/server/academy-studio";
 import { createH5pDraft, authorizeH5pDraft } from "../../../../../lib/server/academy-h5p-drafts";
 import { academyH5pRelease } from "../../../../../lib/server/academy-h5p-release";
-import { createAcademyH5pEditor } from "../../../../../lib/server/academy-h5p-editor";
-import {
-  readAcademyH5pAjax,
-  readAcademyH5pLibraryBatch,
-} from "../../../../../lib/server/academy-h5p-ajax";
 import {
   readAcademyH5pDraft,
   saveAcademyH5pDraft,
 } from "../../../../../lib/server/academy-h5p-save";
 import { uploadAcademyH5pImage } from "../../../../../lib/server/academy-h5p-upload";
 import { academyH5pImageResponse } from "../../../../../lib/server/academy-h5p-image-response";
-import { h5pAssetResponse } from "../../../../../lib/server/academy-h5p-assets";
 import { closeH5pDraft } from "../../../../../lib/server/academy-h5p-lifecycle";
 import { reviewH5pDraft } from "../../../../../lib/server/academy-h5p-publication";
 const privateJson = (value: unknown) =>
@@ -102,34 +95,10 @@ async function handle(request: Request, context: Context) {
         await closeH5pDraft(bucket, principal, id, release.id);
         return privateJson({ closed: true });
       }
-      if (action === "ajax") {
-        const query = new URL(request.url).searchParams;
-        if (query.get("action") === "files")
-          return uploadAcademyH5pImage(request, bucket, principal, id, release);
-        // H5P's legacy batch requests are form encoded. Bound the raw bytes
-        // before parsing; do not use an unrestricted upstream dispatcher.
-        const raw = await readH5pBatch(request);
-        return privateJson(
-          await readAcademyH5pLibraryBatch(
-            await createAcademyH5pEditor(bucket, principal, id, release),
-            raw.action,
-            raw.libraries,
-            raw.language ?? null,
-          ),
-        );
-      }
+      if (action === "image") return uploadAcademyH5pImage(request, bucket, principal, id, release);
     }
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
     if (action === "params") return readAcademyH5pDraft(request, bucket, principal, id, release);
-    if (action === "ajax")
-      return privateJson(
-        await readAcademyH5pAjax(
-          await createAcademyH5pEditor(bucket, principal, id, release),
-          new URL(request.url).searchParams,
-        ),
-      );
-    if (path.length > 2 && ["core", "libraries"].includes(action))
-      return h5pAssetResponse(request, bucket, path.slice(1).join("/"));
     if (["temp-files", "content"].includes(action))
       return academyH5pImageResponse(request, bucket, principal, id, release);
     return new Response(null, { status: 404 });
