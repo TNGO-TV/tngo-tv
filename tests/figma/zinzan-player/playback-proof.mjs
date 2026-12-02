@@ -108,8 +108,8 @@ try {
         assert.equal(measure.time, 3);
         assert.equal(measure.dots.length, 2);
         for (const [i, position] of [
-          [0, [0.31, 0.36]],
-          [1, [0.47, 0.59]],
+          [0, [398 / 1280, 266 / 720]],
+          [1, [603 / 1280, 432 / 720]],
         ]) {
           assert.ok(Math.abs(position[0] - measure.dots[i][0]) * measure.width < 1);
           assert.ok(Math.abs(position[1] - measure.dots[i][1]) * measure.height < 1);

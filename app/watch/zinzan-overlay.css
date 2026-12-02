@@ -285,3 +285,12 @@
 .zinzanDetail:has([data-cart="error"]) > button > span {
   width: 65px;
 }
+
+.zinzanDetail [data-cart="added"] > span:last-child {
+  width: 109px;
+}
+@media (max-width: 700px) {
+  .zinzanDetail [data-cart="error"] {
+    min-height: 46px;
+  }
+}
