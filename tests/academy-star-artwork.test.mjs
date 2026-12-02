@@ -56,3 +56,34 @@ test("every star is whole: its artwork and drawn vector stay inside the icon", a
   }
   assert.ok(cardStars > 0);
 });
+
+test("the course Play, Watch and Quiz artwork fits each resized instance at every width", async () => {
+  const layouts = JSON.parse(
+    await readFile("app/figma-layouts/data/academy--courses--_slug.json", "utf8"),
+  );
+  for (const device of ["phone", "desktop", "tv"]) {
+    const { nodes } = layouts[device];
+    for (const [name, size] of [
+      ["Icon/Play", 18],
+      ["Icon/Watch", 20],
+      ["Icon/Quiz", 20],
+    ]) {
+      const icons = nodes.filter((n) => n.visible && n.name === name && n.box?.[2] === size);
+      assert.ok(icons.length, `${device} ${name} is present`);
+      for (const icon of icons) {
+        const artwork = nodes.find((n) => n.parent === icon.id);
+        assert.deepEqual(artwork.box, icon.box);
+        const vectors = nodes.filter((n) => n.vector && n.id.startsWith("I" + icon.id + ";"));
+        assert.ok(vectors.length, `${device} ${name} has artwork`);
+        for (const vector of vectors) {
+          const [file, left, top, width, height] = vector.vector;
+          assert.ok(
+            inside([vector.box[0] + left, vector.box[1] + top, width, height], icon.box),
+            vector.id,
+          );
+          await access(`public/figma-assets/${file}.svg`);
+        }
+      }
+    }
+  }
+});
