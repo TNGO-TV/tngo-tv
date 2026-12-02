@@ -2,7 +2,7 @@
    own styles and Foundations colours; headings 24/700 and 18/700, labels 14/500, Input (48 px, radius 6,
    value 16/400), Button (46 px pill, 15/700), table rows (1 px line, 14/500 muted). */
 .studioTool {
-  --studio-placeholder: var(--placeholder, #2a2e2b);
+  --studio-placeholder: var(--placeholder);
   color: var(--text);
   display: grid;
   font:

@@ -557,7 +557,10 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   ]) {
     assert.match(studioFrame, new RegExp(`\\["${id}", "${label}"\\]`));
   }
-  assert.match(studioPage, /<ChannelAppearance channelSlug=\{selectedSlug\} canEdit=\{canEdit\}/);
+  assert.match(
+    studioPage,
+    /<ChannelAppearance\s+channelSlug=\{selectedSlug\}\s+canEdit=\{canEdit\}/,
+  );
   assert.match(studioPage, /saved as a draft\. Nothing has been sent/);
   assert.match(studioPage, /submitted for screening and TNGO owner review\. Nothing has been sent/);
   assert.match(
