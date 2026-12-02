@@ -73,6 +73,7 @@ const { FilmFrame } = await load("app/watch/films/[itemId]/film-frame.tsx", {
   bindDevices: figma.bind.bindDevices,
   bindFooter: footer.bindFooter,
   FilmPlayer: playerStub,
+  useState: React.useState,
   layouts: filmLayouts,
   useFilmActions: () => ({
     state: { reaction: null, bunker: false, flipped: false },

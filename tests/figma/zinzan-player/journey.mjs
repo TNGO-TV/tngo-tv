@@ -65,7 +65,16 @@ export async function enterFilmState(page, state) {
     const v = document.querySelector("video");
     return v?.videoWidth && v.currentTime > 0;
   });
-  await video.evaluate((v) => v.pause());
+  await video.evaluate(async (media) => {
+    media.pause();
+    const seeked = new Promise((resolve) =>
+      media.addEventListener("seeked", resolve, { once: true }),
+    );
+    media.currentTime = 3;
+    await seeked;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    if (Math.abs(media.currentTime - 3) > 0.001) throw Error("Checker film seek did not settle");
+  });
   assert.ok(signed, "The player must request its signed manifest");
   const name = page.viewportSize().width === 1440 ? "Fragrance" : "Fishing float";
   const dot = page.getByRole("button", { name, exact: true });
