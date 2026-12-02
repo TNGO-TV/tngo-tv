@@ -163,10 +163,11 @@ function channelItems(slug: string, configured: Channel, rows: Record<string, un
           item.editorialArtworkPath === approvedProfileHero)
           ? item.editorialArtworkPath
           : null;
-      const presentationArtwork =
-        typeof item.presentationArtworkPath === "string" &&
-        isAllowedFoundingBrandArtwork(slug, item.presentationArtworkPath)
-          ? item.presentationArtworkPath
+      const presentationArtwork = item.presentationArtworkPath;
+      const approvedPresentationArtwork =
+        typeof presentationArtwork === "string" &&
+        isAllowedFoundingBrandArtwork(slug, presentationArtwork)
+          ? presentationArtwork
           : null;
       return {
         channelSlug: slug,
@@ -208,7 +209,7 @@ function channelItems(slug: string, configured: Channel, rows: Record<string, un
         orientation: publicOrientation(item.orientation),
         collection: publicText(item.collection, "Official media"),
         localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
-        cardArtworkPath: editorialArtwork ?? presentationArtwork ?? approvedProfileHero,
+        cardArtworkPath: editorialArtwork ?? approvedPresentationArtwork ?? approvedProfileHero,
         channelSection: publicText(item.channelSection, "Official films"),
         artworkDisclosure: publicText(item.artworkDisclosure, "Brand-supplied channel artwork"),
         playbackStatus: streamReady ? "ready" : "preparing",
