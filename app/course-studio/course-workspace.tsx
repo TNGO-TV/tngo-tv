@@ -936,7 +936,11 @@ export default function CourseWorkspace({
                     key={lesson.id}
                     title={lesson.name}
                     manifestUrl={`/api/academy/h5p-video/${encodeURIComponent(lesson.id)}`}
-                    onTimeChange={setVideoTime}
+                    onTimeChange={(time) => {
+                      setVideoTime(time);
+                      // Once the player moves, the same marker can request another seek.
+                      setSeek(undefined);
+                    }}
                     seekTo={seek}
                   />
                   {video.hotspots

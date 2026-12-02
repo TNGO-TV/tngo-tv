@@ -134,15 +134,14 @@ function hotspotInteraction(h: Hotspot) {
     y: h.y,
     width: h.width,
     height: h.height,
-    duration: { from: h.time, to: h.end },
+    duration: { ...(object(h.source?.duration) ? h.source.duration : {}), from: h.time, to: h.end },
     pause: h.pause,
     displayType: "button",
-    buttonOnMobile: true,
-    libraryTitle: "Text",
+    ...(h.source ? {} : { buttonOnMobile: true, libraryTitle: "Text" }),
     label: encode(h.label),
     action: {
       ...action,
-      library: "H5P.Text 1.1",
+      library: action.library ?? "H5P.Text 1.1",
       subContentId: h.key,
       params: {
         ...(object(action.params) ? action.params : {}),
