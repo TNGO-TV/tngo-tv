@@ -51,8 +51,7 @@ test(
       assert.equal(created.status, 200, await created.clone().text());
       const draft = await created.json();
       const document = await f.fetch(root + draft.id + "/editor");
-      assert.equal(document.status, 200, await document.clone().text());
-      assert.match(await document.text(), /TNGO lesson|Lesson editor \| TNGO/);
+      assert.equal(document.status, 404);
       const main = Object.values(f.release.libraries).find(
         (entry) =>
           entry.metadata.machineName ===

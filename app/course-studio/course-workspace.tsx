@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { studioCourse, studioAnalytics } from "../../lib/server/academy-d1-studio";
 import "./course-workspace.css";
 import { H5pReview } from "./h5p-review";
-import { H5pLessonEditor } from "./h5p-editor";
 import { useSlideBuilder } from "./slide-builder";
 import { useQuizBuilder } from "./quiz-builder";
 import { useVideoBuilder } from "./video-builder";
@@ -330,8 +329,6 @@ export default function CourseWorkspace({
     !lesson.tags.includes("intro"),
   );
   const editing = Boolean(course);
-  // Slide and quiz lessons are built in their frames' own builders; interactive videos still
-  // open the embedded lesson editor.
   const slideLesson = Boolean(editable && lesson?.slide_category === "slides");
   const quizLesson = Boolean(editable && lesson?.slide_category === "quiz");
   const videoLesson = Boolean(editable && lesson?.slide_category === "video");
@@ -456,30 +453,6 @@ export default function CourseWorkspace({
           ))}
         </div>
       ) : null
-    ) : mode === "editor" && lesson ? (
-      <div className="figmaStudioLive">
-        {reviews
-          .filter((review) => review.lessonId === lesson.id)
-          .map((review) => (
-            <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
-          ))}
-        <H5pLessonEditor
-          key={lesson.id}
-          courseId={selected}
-          lessonId={lesson.id}
-          onState={(next: {
-            state?: EditorSession["state"];
-            upload?: EditorSession["upload"];
-            message?: string;
-          }) =>
-            setSession((value) => ({
-              state: next.state ?? value.state,
-              upload: next.upload === "started" ? "started" : (next.upload ?? value.upload),
-              message: next.message ?? value.message,
-            }))
-          }
-        />
-      </div>
     ) : (
       panel
     );

@@ -24,7 +24,6 @@ import {
 import { uploadAcademyH5pImage } from "../../../../../lib/server/academy-h5p-upload";
 import { academyH5pImageResponse } from "../../../../../lib/server/academy-h5p-image-response";
 import { h5pAssetResponse } from "../../../../../lib/server/academy-h5p-assets";
-import { h5pEditorDocument } from "../../../../../lib/server/academy-h5p-document";
 import { closeH5pDraft } from "../../../../../lib/server/academy-h5p-lifecycle";
 import { reviewH5pDraft } from "../../../../../lib/server/academy-h5p-publication";
 const privateJson = (value: unknown) =>
@@ -121,7 +120,6 @@ async function handle(request: Request, context: Context) {
       }
     }
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
-    if (action === "editor" && path.length === 2) return h5pEditorDocument(bucket, principal, id);
     if (action === "params") return readAcademyH5pDraft(request, bucket, principal, id, release);
     if (action === "ajax")
       return privateJson(
@@ -130,7 +128,7 @@ async function handle(request: Request, context: Context) {
           new URL(request.url).searchParams,
         ),
       );
-    if (["core", "editor", "libraries"].includes(action))
+    if (path.length > 2 && ["core", "libraries"].includes(action))
       return h5pAssetResponse(request, bucket, path.slice(1).join("/"));
     if (["temp-files", "content"].includes(action))
       return academyH5pImageResponse(request, bucket, principal, id, release);
