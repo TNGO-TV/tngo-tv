@@ -170,7 +170,7 @@ test("missing audit receipt rolls back both Creator publication and media releas
   );
 });
 test("Flares need exact current trusted portrait metadata even after publication", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await releasedFixture(t, { measuredFilm: false });
   const asset = f.raw
     .prepare("SELECT provider_asset_id FROM media_assets WHERE id='film_asset'")
     .get();

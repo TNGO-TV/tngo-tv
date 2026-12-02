@@ -13,7 +13,10 @@ export async function GET(_request: Request, context: RouteContext) {
   const configured = await getVerifiedBrandChannel(slug);
   if (!configured) return Response.json({ error: "CHANNEL_NOT_FOUND" }, { status: 404 });
 
-  const [capabilities, result] = await Promise.all([getBrandCapabilities(configured.id), publicMediaRows([slug])]);
+  const [capabilities, result] = await Promise.all([
+    getBrandCapabilities(configured.id),
+    publicMediaRows([slug]),
+  ]);
   const items = channelItems(slug, configured, result.results);
   return Response.json(
     {
@@ -21,11 +24,19 @@ export async function GET(_request: Request, context: RouteContext) {
         name: configured.name,
         disclosure: configured.officialChannelDisclosure,
       },
-      capabilities: { plan: capabilities.plan, featuredLimit: capabilities.featuredLimit, productLimit: capabilities.productLimit },
+      capabilities: {
+        plan: capabilities.plan,
+        featuredLimit: capabilities.featuredLimit,
+        productLimit: capabilities.productLimit,
+      },
       counts: {
         videos: items.filter((item) => item.mediaKind === "video").length,
-        playableVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus === "ready").length,
-        pendingVideos: items.filter((item) => item.mediaKind === "video" && item.playbackStatus !== "ready").length,
+        playableVideos: items.filter(
+          (item) => item.mediaKind === "video" && item.playbackStatus === "ready",
+        ).length,
+        pendingVideos: items.filter(
+          (item) => item.mediaKind === "video" && item.playbackStatus !== "ready",
+        ).length,
         images: items.filter((item) => item.mediaKind === "image").length,
       },
       items,
@@ -38,7 +49,8 @@ type Channel = NonNullable<Awaited<ReturnType<typeof getVerifiedBrandChannel>>>;
 
 async function publicMediaRows(slugs: readonly string[]) {
   return getD1()
-    .prepare(`
+    .prepare(
+      `
       WITH approved_editorial AS (
         SELECT editorial.*
         FROM official_channel_media_editorial_versions editorial
@@ -66,7 +78,7 @@ async function publicMediaRows(slugs: readonly string[]) {
              ocm.media_kind AS mediaKind, ocm.mime_type AS mimeType,
              ocm.orientation, video_details.show_on_channel AS showOnChannel, video_details.selected_at AS selectedAt, video_details.version AS selectionVersion,
              COALESCE(video_details.category, 'general') AS videoCategory, video_details.video_format AS videoFormat,
-             CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm,
+             CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql("ma")} THEN 1 ELSE 0 END AS shortForm,
              ocm.collection, ocm.local_preview_path AS localPreviewPath,
              editorial.card_artwork_path AS editorialArtworkPath,
              presentation.card_artwork_path AS presentationArtworkPath,
@@ -76,7 +88,8 @@ async function publicMediaRows(slugs: readonly string[]) {
              playback.playback_status AS playbackStatus,
              playback.source_kind AS playbackSourceKind,
              ma.filename AS archiveFilename, ma.video_provider AS videoProvider,
-             CASE WHEN ma.status = 'ready'
+             CASE WHEN EXISTS (SELECT 1 FROM verified_studio_video_slots slot WHERE slot.asset_id=ma.id AND slot.slot=CASE WHEN video_details.video_format='short_form' THEN 'story' ELSE 'film' END)
+                        AND ma.status = 'ready'
                         AND ma.video_provider = playback.source_kind
                         AND (ma.video_provider = 'cloudflare_stream' OR EXISTS (
                           SELECT 1 FROM media_asset_mux_playback mux
@@ -120,7 +133,8 @@ async function publicMediaRows(slugs: readonly string[]) {
         AND ocm.automatic_publish = 0
         AND ocm.automatic_syndication = 0
       ORDER BY ocm.media_kind DESC, displayOrder ASC, publicTitle ASC
-    `)
+    `,
+    )
     .bind(JSON.stringify(slugs))
     .all<Record<string, unknown>>();
 }
@@ -128,51 +142,89 @@ async function publicMediaRows(slugs: readonly string[]) {
 function channelItems(slug: string, configured: Channel, rows: Record<string, unknown>[]) {
   // Signed playback is available when Cloudflare Stream or Mux signing is configured.
   const streamPlaybackAvailable = streamPlaybackConfigured();
-  const approvedProfileHero = configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
-    ? configured.hero.image : null;
-  const items = rows.filter(hasConsistentDeclaredMediaType).filter(item => item.mediaKind !== "video" || !isExcludedMarketingVideo(item)).map((item) => {
-    const streamReady =
-      item.mediaKind === "video" &&
-      item.playbackStatus === "stream_ready" &&
-      (item.playbackSourceKind === "cloudflare_stream" || item.playbackSourceKind === "mux") &&
-      Number(item.streamAssetReady) === 1 &&
-      streamPlaybackAvailable;
-    const mediaKind = item.mediaKind === "video" ? "video" : "image";
-    const editorialArtwork = typeof item.editorialArtworkPath === "string" &&
-      (isAllowedFoundingBrandArtwork(slug, item.editorialArtworkPath) || item.editorialArtworkPath === approvedProfileHero)
-      ? item.editorialArtworkPath
+  const approvedProfileHero =
+    configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
+      ? configured.hero.image
       : null;
-    const presentationArtwork = typeof item.presentationArtworkPath === "string" &&
-      isAllowedFoundingBrandArtwork(slug, item.presentationArtworkPath)
-      ? item.presentationArtworkPath
-      : null;
-    return {
-      channelSlug: slug,
-      id: String(item.id),
-      title: Number(item.editorialVersion) > 0
-        ? publicText(item.publicTitle, "Official film", 160)
-        : publicMediaTitle(item.publicTitle),
-      description: publicText(item.publicDescription, "", 4_000),
-      mediaKind,
-      shortForm: streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)),
-      videoCategory: ["instructional", "product", "brand_story"].includes(String(item.videoCategory)) ? String(item.videoCategory) : "general",
-      selectionVersion: Number(item.selectionVersion) || 0,
-      showOnChannel: streamReady && Number(item.showOnChannel) === 1 && (item.videoFormat !== "short_form" || (streamReady && Number(item.shortForm) === 1 && Number(item.editorialVersion) > 0 && Boolean(publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)))),
-      selectedAt: streamReady && Number(item.showOnChannel) === 1 && typeof item.selectedAt === "string" ? item.selectedAt : null,
-      orientation: publicOrientation(item.orientation),
-      collection: publicText(item.collection, "Official media"),
-      localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
-      cardArtworkPath: editorialArtwork ?? presentationArtwork ?? approvedProfileHero,
-      channelSection: publicText(item.channelSection, "Official films"),
-      artworkDisclosure: publicText(item.artworkDisclosure, "Brand-supplied channel artwork"),
-      playbackStatus: streamReady ? "ready" : "preparing",
-      playbackKind: streamReady ? "stream_hls" : null,
-      playbackEndpoint: streamReady ? `/api/v1/official-channel-media/${encodeURIComponent(String(item.id))}/playback` : null,
-      watchPagePath: streamReady && Number(item.editorialVersion) > 0 &&
-        publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500)
-        ? `/watch/films/${encodeURIComponent(String(item.id))}` : null,
-    };
-  });
+  const items = rows
+    .filter(hasConsistentDeclaredMediaType)
+    .filter((item) => item.mediaKind !== "video" || !isExcludedMarketingVideo(item))
+    .map((item) => {
+      const streamReady =
+        item.mediaKind === "video" &&
+        item.playbackStatus === "stream_ready" &&
+        (item.playbackSourceKind === "cloudflare_stream" || item.playbackSourceKind === "mux") &&
+        Number(item.streamAssetReady) === 1 &&
+        streamPlaybackAvailable;
+      const mediaKind = item.mediaKind === "video" ? "video" : "image";
+      const editorialArtwork =
+        typeof item.editorialArtworkPath === "string" &&
+        (isAllowedFoundingBrandArtwork(slug, item.editorialArtworkPath) ||
+          item.editorialArtworkPath === approvedProfileHero)
+          ? item.editorialArtworkPath
+          : null;
+      const presentationArtwork =
+        typeof item.presentationArtworkPath === "string" &&
+        isAllowedFoundingBrandArtwork(slug, item.presentationArtworkPath)
+          ? item.presentationArtworkPath
+          : null;
+      return {
+        channelSlug: slug,
+        id: String(item.id),
+        title:
+          Number(item.editorialVersion) > 0
+            ? publicText(item.publicTitle, "Official film", 160)
+            : publicMediaTitle(item.publicTitle),
+        description: publicText(item.publicDescription, "", 4_000),
+        mediaKind,
+        shortForm:
+          streamReady &&
+          Number(item.shortForm) === 1 &&
+          Number(item.editorialVersion) > 0 &&
+          Boolean(
+            publicText(item.approvedTitle, "", 160) && publicText(item.officialDisclosure, "", 500),
+          ),
+        videoCategory: ["instructional", "product", "brand_story"].includes(
+          String(item.videoCategory),
+        )
+          ? String(item.videoCategory)
+          : "general",
+        selectionVersion: Number(item.selectionVersion) || 0,
+        showOnChannel:
+          streamReady &&
+          Number(item.showOnChannel) === 1 &&
+          (item.videoFormat !== "short_form" ||
+            (streamReady &&
+              Number(item.shortForm) === 1 &&
+              Number(item.editorialVersion) > 0 &&
+              Boolean(
+                publicText(item.approvedTitle, "", 160) &&
+                publicText(item.officialDisclosure, "", 500),
+              ))),
+        selectedAt:
+          streamReady && Number(item.showOnChannel) === 1 && typeof item.selectedAt === "string"
+            ? item.selectedAt
+            : null,
+        orientation: publicOrientation(item.orientation),
+        collection: publicText(item.collection, "Official media"),
+        localPreviewPath: mediaKind === "image" ? safeImageAssetPath(item.localPreviewPath) : null,
+        cardArtworkPath: editorialArtwork ?? presentationArtwork ?? approvedProfileHero,
+        channelSection: publicText(item.channelSection, "Official films"),
+        artworkDisclosure: publicText(item.artworkDisclosure, "Brand-supplied channel artwork"),
+        playbackStatus: streamReady ? "ready" : "preparing",
+        playbackKind: streamReady ? "stream_hls" : null,
+        playbackEndpoint: streamReady
+          ? `/api/v1/official-channel-media/${encodeURIComponent(String(item.id))}/playback`
+          : null,
+        watchPagePath:
+          streamReady &&
+          Number(item.editorialVersion) > 0 &&
+          publicText(item.approvedTitle, "", 160) &&
+          publicText(item.officialDisclosure, "", 500)
+            ? `/watch/films/${encodeURIComponent(String(item.id))}`
+            : null,
+      };
+    });
 
   return items;
 }
@@ -180,7 +232,7 @@ function channelItems(slug: string, configured: Channel, rows: Record<string, un
 /** Directory and single-channel reads use the same rights, approval and artwork checks. */
 export async function officialMediaForChannels(channels: readonly Channel[]) {
   if (!channels.length) return [];
-  const { results } = await publicMediaRows(channels.map(channel => channel.slug));
+  const { results } = await publicMediaRows(channels.map((channel) => channel.slug));
   const byChannel = new Map<string, Record<string, unknown>[]>();
   for (const row of results) {
     const slug = String(row.channelSlug);
@@ -188,7 +240,9 @@ export async function officialMediaForChannels(channels: readonly Channel[]) {
     if (group) group.push(row);
     else byChannel.set(slug, [row]);
   }
-  return channels.flatMap(channel => channelItems(channel.slug, channel, byChannel.get(channel.slug) ?? []));
+  return channels.flatMap((channel) =>
+    channelItems(channel.slug, channel, byChannel.get(channel.slug) ?? []),
+  );
 }
 
 function publicMediaTitle(value: unknown) {
@@ -203,14 +257,17 @@ function publicMediaTitle(value: unknown) {
 
 function publicText(value: unknown, fallback = "", maximum = 500) {
   if (typeof value !== "string") return fallback;
-  const normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  const normalized = value
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return normalized.slice(0, maximum) || fallback;
 }
 
 function publicOrientation(value: unknown) {
   return new Set(["portrait", "landscape", "square"]).has(String(value))
-    ? String(value) as "portrait" | "landscape" | "square"
-    : "unknown" as const;
+    ? (String(value) as "portrait" | "landscape" | "square")
+    : ("unknown" as const);
 }
 
 function safeImageAssetPath(value: unknown) {
@@ -220,8 +277,14 @@ function safeImageAssetPath(value: unknown) {
 }
 
 function hasConsistentDeclaredMediaType(item: Record<string, unknown>) {
-  if (typeof item.id !== "string" || typeof item.sourceFilename !== "string" || typeof item.mimeType !== "string") return false;
-  const sourceName = typeof item.archiveFilename === "string" ? item.archiveFilename : item.sourceFilename;
+  if (
+    typeof item.id !== "string" ||
+    typeof item.sourceFilename !== "string" ||
+    typeof item.mimeType !== "string"
+  )
+    return false;
+  const sourceName =
+    typeof item.archiveFilename === "string" ? item.archiveFilename : item.sourceFilename;
   if (item.mediaKind === "video") {
     return item.mimeType.startsWith("video/") && /\.(?:m4v|mkv|mov|mp4|webm)$/i.test(sourceName);
   }
