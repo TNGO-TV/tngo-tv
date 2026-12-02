@@ -1,0 +1,37 @@
+.courseCheckout {
+  overflow: auto;
+  background: #fff;
+  color: #0b0d0c;
+  font:
+    500 16px/1.5 "Plus Jakarta Sans",
+    sans-serif;
+}
+.courseCheckout .acCheckoutPanel {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  padding: 24px;
+}
+.courseCheckout .acCheckoutPanel h2 {
+  margin: 0 0 24px;
+}
+.acLight.courseCheckout {
+  min-height: 0;
+  padding: 0;
+}
+.courseCheckout .acCheckoutPanel {
+  border: 1px solid #d7dacf;
+  border-radius: 12px;
+  gap: 16px;
+}
+.courseCheckout .acCheckoutPanel h2 {
+  font-size: 32px;
+  font-weight: 700;
+}
+.courseCheckout .taBtn {
+  min-height: 46px;
+  border-radius: 24px;
+}
+.courseCheckout .acCheckoutPanel > button:first-of-type {
+  margin-top: auto;
+}

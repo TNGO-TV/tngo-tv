@@ -7,6 +7,7 @@ export const exactRoutes: ReadonlySet<string> = new Set([
   "/academy/gunsmith",
   "/academy/skills-and-training",
   "/academy/sport-shooting",
+  "/academy/purchase/[courseId]",
   "/academy/teach",
   "/academy/teach/onboarding",
   "/academy/teach/onboarding/[step]",

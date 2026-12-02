@@ -4,7 +4,7 @@ import "../../_ui/tiles.css";
 import { useEffect, useRef, useState } from "react";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 
-type Order = {
+export type Order = {
   id: string;
   name: string;
   amount: number;
@@ -24,7 +24,7 @@ type Confirmation = {
   course: { id: string; title: string; slug: string };
   enrolled: boolean;
 };
-const money = (amount: number, currency: string) =>
+export const money = (amount: number, currency: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 100);
 async function post<T>(body: object, requestKey?: string) {
   const response = await fetch("/api/academy/payment", {
@@ -60,7 +60,13 @@ type CheckoutSdk = {
   }>;
 };
 
-export function EmbeddedPayment({ courseId }: { courseId: string }) {
+export function EmbeddedPayment({
+  courseId,
+  onOrder,
+}: {
+  courseId: string;
+  onOrder: (order: Order) => void;
+}) {
   const [checkout, setCheckout] = useState<Checkout | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [error, setError] = useState("");
@@ -163,7 +169,10 @@ export function EmbeddedPayment({ courseId }: { courseId: string }) {
       paymentIntentId: intentId || undefined,
     })
       .then((result) => {
-        if (active) setConfirmation(result);
+        if (active) {
+          setConfirmation(result);
+          onOrder(result.order);
+        }
       })
       .catch((reason) => {
         if (active) setError(reason instanceof Error ? reason.message : "Payment unavailable");
@@ -174,13 +183,15 @@ export function EmbeddedPayment({ courseId }: { courseId: string }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [onOrder]);
   const begin = async () => {
     setWorking(true);
     setError("");
     key.current ||= crypto.randomUUID();
     try {
-      setCheckout(await post<Checkout>({ courseId }, key.current));
+      const session = await post<Checkout>({ courseId }, key.current);
+      setCheckout(session);
+      onOrder(session.order);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Checkout unavailable");
     } finally {
@@ -195,9 +206,11 @@ export function EmbeddedPayment({ courseId }: { courseId: string }) {
       const loaded = await checkoutSdk.current.loadActions();
       if (loaded.type !== "success" || !loaded.actions)
         throw new Error(loaded.error?.message || "Payment unavailable");
-      const result = await loaded.actions.confirm({ redirect: "if_required" });
-      if (result.error) throw new Error(result.error.message || "Payment failed");
-      setConfirmation(await post<Confirmation>({ sessionId: checkout.sessionId }));
+      const payment = await loaded.actions.confirm({ redirect: "if_required" });
+      if (payment.error) throw new Error(payment.error.message || "Payment failed");
+      const result = await post<Confirmation>({ sessionId: checkout.sessionId });
+      setConfirmation(result);
+      onOrder(result.order);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Payment unavailable");
     } finally {
@@ -210,11 +223,11 @@ export function EmbeddedPayment({ courseId }: { courseId: string }) {
     setWorking(true);
     setError("");
     try {
-      setConfirmation(
-        await post<Confirmation>(
-          id.startsWith("cs_") ? { sessionId: id } : { paymentIntentId: id },
-        ),
+      const result = await post<Confirmation>(
+        id.startsWith("cs_") ? { sessionId: id } : { paymentIntentId: id },
       );
+      setConfirmation(result);
+      onOrder(result.order);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Payment unavailable");
     } finally {
@@ -240,23 +253,7 @@ export function EmbeddedPayment({ courseId }: { courseId: string }) {
     );
   return (
     <section className="acCheckoutPanel">
-      <h2>Payment</h2>
-      {checkout && (
-        <dl className="acOrderTotals">
-          <div>
-            <dt>Subtotal</dt>
-            <dd>{money(checkout.order.subtotal, checkout.order.currency)}</dd>
-          </div>
-          <div>
-            <dt>Tax</dt>
-            <dd>{money(checkout.order.tax, checkout.order.currency)}</dd>
-          </div>
-          <div>
-            <dt>Total</dt>
-            <dd>{money(checkout.order.amount, checkout.order.currency)}</dd>
-          </div>
-        </dl>
-      )}
+      <h2>Stripe</h2>
       <div ref={currencyMount} />
       <div ref={mount} />
       {returnedId ? null : !checkout ? (
