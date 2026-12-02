@@ -102,5 +102,20 @@ test("the feed draws the main-file frame: Social menu, Flares with their actions
   await page.getByLabel("Search", { exact: true }).fill("cleaning");
   await page.getByText("First group", { exact: true }).waitFor({ state: "detached" });
   assert.equal(await page.getByText("Cleaning kit", { exact: true }).count(), 1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bottomBar = page.locator('[data-figma-node="510:16495"]');
+  await bottomBar.waitFor();
+  assert.deepEqual(
+    await bottomBar
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    [
+      "/social",
+      "/social/discover",
+      "/social/create",
+      "/social/notifications",
+      "/social/profiles/me",
+    ],
+  );
   assert.deepEqual(pageErrors, []);
 });
