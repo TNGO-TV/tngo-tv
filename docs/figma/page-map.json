@@ -107,6 +107,9 @@
       "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification"
     },
     "/academy/certificates/[certificateId]": {
+      "checkPath": "/academy/certificates/figma_route_certificate",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": { "email": "learner@tngo.test", "id": "figma_learner" },
       "route": "/academy/certificates/[certificateId]",
       "source": "app/academy/certificates/[certificateId]/page.tsx",
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
@@ -134,6 +137,9 @@
       ]
     },
     "/academy/courses/[slug]": {
+      "checkPath": "/academy/courses/field-notes",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": { "email": "learner@tngo.test", "id": "figma_learner" },
       "route": "/academy/courses/[slug]",
       "source": "app/academy/courses/[slug]/page.tsx",
       "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
@@ -167,6 +173,9 @@
       "approvalStatus": "Owner-approved listed frame(s): 132:3930; conforming new Academy frames approved as drawn; visual acceptance OPEN"
     },
     "/academy/courses/[slug]/preview/[lessonId]": {
+      "checkPath": "/academy/courses/field-notes/preview/figma_route_preview",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": { "email": "learner@tngo.test", "id": "figma_learner" },
       "route": "/academy/courses/[slug]/preview/[lessonId]",
       "source": "app/academy/courses/[slug]/preview/[lessonId]/page.tsx",
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
@@ -540,6 +549,9 @@
       "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
     },
     "/academy/purchase/[courseId]": {
+      "checkPath": "/academy/purchase/figma_route_course",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": { "email": "learner@tngo.test", "id": "figma_learner" },
       "route": "/academy/purchase/[courseId]",
       "source": "app/academy/purchase/[courseId]/page.tsx",
       "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
@@ -709,6 +721,8 @@
       ]
     },
     "/academy/teach/onboarding/[step]": {
+      "checkPath": "/academy/teach/onboarding/profile",
+      "identity": { "email": "learner@tngo.test", "id": "figma_learner" },
       "route": "/academy/teach/onboarding/[step]",
       "source": "app/academy/teach/onboarding/[step]/page.tsx",
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
@@ -737,6 +751,9 @@
       ]
     },
     "/academy/upcoming/[slug]": {
+      "checkPath": "/academy/upcoming/field-notes",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": { "email": "learner@tngo.test", "id": "figma_learner" },
       "route": "/academy/upcoming/[slug]",
       "source": "app/academy/upcoming/[slug]/page.tsx",
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
