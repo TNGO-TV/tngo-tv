@@ -1,10 +1,11 @@
+import { releasedFixture } from "./helpers/creator-release-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { releasedFixture } from "./helpers/creator-release-fixture.mjs";
+import { verifiedFilmReleaseFixture } from "./helpers/verified-film-release-fixture.mjs";
 import { load, insert } from "./helpers/studios-fixture.mjs";
 
 test("Creator approval remains private until explicit exact owner release, and release is versioned/audited", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   assert.equal(
     f.raw.prepare("SELECT inclusion_status FROM official_channel_media WHERE id='film'").get()
       .inclusion_status,
@@ -50,7 +51,7 @@ test("Creator release rechecks owner, exact rights, workspace, submission and id
     "UPDATE creator_submissions SET version=version+1 WHERE media_id='film'",
     "UPDATE channels SET verification_status='pending',version=version+1 WHERE id='member_creator_channel'",
   ]) {
-    const f = await releasedFixture(t);
+    const f = await verifiedFilmReleaseFixture(t);
     f.beforeBatch(() => f.raw.exec(mutation));
     await assert.rejects(f.call(), (e) => e.code === "CREATOR_RELEASE_CONFLICT");
     assert.equal(f.raw.prepare("SELECT count(*) n FROM creator_media_publications").get().n, 0);
@@ -70,7 +71,7 @@ test("Creator release rechecks owner, exact rights, workspace, submission and id
   }
 });
 test("Creator Flares cannot publish without trusted portrait and duration metadata", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   await assert.rejects(
     f.call("publish", { videoFormat: "short_form" }),
     (e) => e.code === "CREATOR_RELEASE_CONFLICT",
@@ -79,7 +80,7 @@ test("Creator Flares cannot publish without trusted portrait and duration metada
 });
 
 test("public Creator films and captions use the released immutable revision while later drafts stay private", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   const publicData = await load("lib/server/public-creator-film.ts", {
     ...f.deps,
     ...f.creators,
@@ -116,7 +117,7 @@ test("public Creator films and captions use the released immutable revision whil
   assert.equal(await publicData.getPublicCreatorCaptions("film"), null);
 });
 test("legacy media release without the exact Creator receipt cannot create a public Creator film", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   const publicData = await load("lib/server/public-creator-film.ts", {
     ...f.deps,
     ...f.creators,
@@ -131,7 +132,7 @@ test("legacy media release without the exact Creator receipt cannot create a pub
 });
 test("profile withdrawal and media release-version change revoke public Creator playback", async (t) => {
   for (const mutation of ["profile", "release"]) {
-    const f = await releasedFixture(t);
+    const f = await verifiedFilmReleaseFixture(t);
     const publicData = await load("lib/server/public-creator-film.ts", {
       ...f.deps,
       ...f.creators,
@@ -157,7 +158,7 @@ test("profile withdrawal and media release-version change revoke public Creator 
   }
 });
 test("missing audit receipt rolls back both Creator publication and media release", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   f.raw.exec(
     "CREATE TRIGGER fixture_ignore_publication_audit BEFORE INSERT ON channel_audit_events WHEN NEW.action='creator_media.published' BEGIN SELECT RAISE(IGNORE); END",
   );
@@ -170,7 +171,7 @@ test("missing audit receipt rolls back both Creator publication and media releas
   );
 });
 test("Flares need exact current trusted portrait metadata even after publication", async (t) => {
-  const f = await releasedFixture(t, { measuredFilm: false });
+  const f = await releasedFixture(t);
   const asset = f.raw
     .prepare("SELECT provider_asset_id FROM media_assets WHERE id='film_asset'")
     .get();
@@ -219,7 +220,7 @@ test("Creator release HTTP requires same-origin owner authorization before any s
 });
 
 test("provider-only Creator playback stays private and cannot obtain a new public release", async (t) => {
-  const f = await releasedFixture(t, { custody: "provider_only" });
+  const f = await verifiedFilmReleaseFixture(t, { custody: "provider_only" });
   assert.equal(
     f.item.readiness.playbackReady,
     true,
@@ -234,7 +235,7 @@ test("provider-only Creator playback stays private and cannot obtain a new publi
   assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_receipts").get().n, 0);
 });
 test("exact independently retained original is pinned privately and allows Creator publication", async (t) => {
-  const f = await releasedFixture(t, { custody: "original" });
+  const f = await verifiedFilmReleaseFixture(t, { custody: "original" });
   await f.call();
   const record = f.raw
     .prepare("SELECT media_fingerprint FROM creator_media_publications WHERE media_id='film'")
@@ -274,7 +275,7 @@ test("Creator original evidence must match exact channel, actor, provider and or
     { mime_type: "video/quicktime" },
   ]) {
     await t.test(JSON.stringify(originalOverrides), async (t) => {
-      const f = await releasedFixture(t, { custody: "original", originalOverrides });
+      const f = await verifiedFilmReleaseFixture(t, { custody: "original", originalOverrides });
       await assert.rejects(f.call(), (e) => e.code === "CREATOR_ORIGINAL_REQUIRED");
       assert.equal(f.raw.prepare("SELECT count(*) n FROM creator_media_publications").get().n, 0);
     });
@@ -292,7 +293,7 @@ test("recorded custody is rechecked inside Creator publication transaction", asy
       "UPDATE media_original_deliveries SET status='unconfirmed' WHERE id='fixture_delivery'",
     ],
   ]) {
-    const f = await releasedFixture(t, { custody });
+    const f = await verifiedFilmReleaseFixture(t, { custody });
     f.beforeBatch(() => f.raw.exec(mutation));
     await assert.rejects(f.call(), (e) => e.code === "CREATOR_RELEASE_CONFLICT");
     assert.equal(f.raw.prepare("SELECT count(*) n FROM creator_media_publications").get().n, 0);
@@ -316,11 +317,11 @@ test("legacy retained R2 needs complete evidence and published object substituti
     "UPDATE media_uploads SET archive_etag=NULL WHERE id='film_upload'",
     "UPDATE media_uploads SET storage_key='different-object' WHERE id='film_upload'",
   ]) {
-    const f = await releasedFixture(t);
+    const f = await verifiedFilmReleaseFixture(t);
     f.raw.exec(mutation);
     await assert.rejects(f.call(), (e) => e.code === "CREATOR_ORIGINAL_REQUIRED");
   }
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   await f.call();
   assert.equal(
     JSON.parse(
@@ -344,7 +345,7 @@ test("legacy retained R2 needs complete evidence and published object substituti
 });
 
 test("a different valid original receipt cannot replace an already published Creator object", async (t) => {
-  const f = await releasedFixture(t, { custody: "original" });
+  const f = await verifiedFilmReleaseFixture(t, { custody: "original" });
   await f.call();
   const publicData = await load("lib/server/public-creator-film.ts", {
     ...f.deps,
@@ -385,7 +386,7 @@ test("a different valid original receipt cannot replace an already published Cre
 });
 
 test("Creator release still pins approved media when it changes before custody preflight", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   const state = await f.publication.getCreatorPublication(f.item.id);
   const raced = await load("lib/server/creator-media-publications.ts", {
     ...f.deps,

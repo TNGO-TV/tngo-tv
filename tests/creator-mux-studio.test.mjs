@@ -6,7 +6,7 @@ import ts from "typescript";
 import { load, insert } from "./helpers/studios-fixture.mjs";
 import { releasedFixture } from "./helpers/creator-release-fixture.mjs";
 test("a reviewed retained Mux original can pass Creator review and gets Mux-only signed playback", async (t) => {
-  const f = await releasedFixture(t, { measuredFilm: false });
+  const f = await releasedFixture(t);
   const muxId = "MuxAsset123456";
   f.raw
     .prepare(
