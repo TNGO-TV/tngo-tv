@@ -2,6 +2,7 @@
 import { useOpenJoin } from "../figma-layouts/visitor-navigation";
 import "./film-player.css";
 import { FilmPlayerSpinner } from "./film-player-spinner";
+import { ZinzanOverlay, type ZinzanExperience } from "./zinzan-overlay";
 import { FilmViewer } from "./film-viewer";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
@@ -25,6 +26,7 @@ export type FilmPlayerProps = {
   startOnMount?: boolean;
   details?: ReactNode;
   controlsBelow?: boolean;
+  zinzan?: ZinzanExperience;
 };
 
 type Phase = "idle" | "loading" | "ready" | "error";
@@ -97,6 +99,7 @@ function Player({
   overlay,
   details,
   controlsBelow = false,
+  zinzan,
   startOnMount = false,
 }: FilmPlayerProps) {
   const openJoin = useOpenJoin();
@@ -296,6 +299,7 @@ function Player({
       onError={() => { if (phase !== "idle") setPhase("error"); }}>
       {captionsEndpoint ? <track kind="captions" src={captionsEndpoint} srcLang="und" label="Captions" /> : null}
     </video>
+    {phase === "ready" && zinzan?.moments.length ? <ZinzanOverlay experience={zinzan} mediaRef={video} /> : null}
     {fullscreen ? <button type="button" className="filmPlayerBack" data-tv-focus="" aria-label="Back" onClick={exitFullscreen}><Icon name="back" /></button> : null}
     {phase === "idle" && !controlsBelow ? <div className="filmPlayerIdle">{overlay}<button type="button" data-member-action="play" className="filmPlayerStart" onClick={toggle} data-tv-focus=""><Icon name="play" />Play</button></div> : null}
     {phase === "loading" ? <FilmPlayerSpinner label={title} playing /> : null}

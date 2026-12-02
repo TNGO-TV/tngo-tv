@@ -1,0 +1,103 @@
+.zinzanDots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.zinzanDots button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.zinzanDots button::after {
+  content: "";
+  display: block;
+  margin: auto;
+  width: 12px;
+  height: 12px;
+  border: 8px solid var(--text);
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.zinzanDetail {
+  width: min(400px, calc(100% - 32px));
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 24px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+.zinzanDetail[open] {
+  display: grid;
+  gap: 16px;
+}
+.zinzanDetail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  aspect-ratio: 4 / 5;
+}
+.zinzanDetail button {
+  border: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--deep);
+  cursor: pointer;
+}
+.zinzanDetail button:first-child {
+  justify-self: end;
+}
+.zinzanDetail [role="status"]:empty {
+  display: none;
+}
+
+.zinzanMedia {
+  aspect-ratio: 4 / 5;
+  background: var(--placeholder);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.zinzanDetail strong {
+  font-size: 18px;
+  line-height: 1.25;
+}
+.zinzanDetail button {
+  font: inherit;
+  font-weight: 700;
+}
+.filmPlayer:has(.zinzanDots) {
+  anchor-name: --zinzan-player;
+}
+@supports (top: anchor(top)) {
+  .zinzanDetail {
+    position-anchor: --zinzan-player;
+    margin: 0;
+    inset: auto;
+    top: max(12px, calc(anchor(top) + 24px));
+    right: calc(anchor(right) + 24px);
+    max-height: min(calc(100dvh - 32px), calc(anchor-size(height) - 48px));
+  }
+  @media (min-width: 1800px) {
+    .zinzanDetail {
+      width: 480px;
+    }
+  }
+  @media (max-width: 767px) {
+    .zinzanDetail {
+      top: min(calc(anchor(bottom) + 16px), 45dvh);
+      left: anchor(left);
+      right: anchor(right);
+      width: auto;
+      max-height: 52dvh;
+    }
+  }
+}
