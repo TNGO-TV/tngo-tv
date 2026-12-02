@@ -1242,45 +1242,45 @@
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "529:13421",
+          "node": "476:10312",
           "width": 390
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "529:13491",
+          "node": "476:10414",
           "width": 1440
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "529:13583",
+          "node": "476:10503",
           "width": 1920
         }
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
       "sections": ["Your channel", "Channel library", "Public identity", "Submission review"],
-      "checkPath": "/brand-studio?channel=pof-usa",
+      "checkPath": "/brand-studio?channel=local-other-brand",
       "h5pStates": [
         {
-          "state": "studio.zinzanOff",
+          "state": "studio.zinzanOffered",
           "frames": [
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "476:10312",
+              "node": "529:13421",
               "width": 390
             },
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "476:10414",
+              "node": "529:13491",
               "width": 1440
             },
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "476:10503",
+              "node": "529:13583",
               "width": 1920
             }
           ],
-          "checkPath": "/brand-studio?channel=local-other-brand"
+          "checkPath": "/brand-studio?channel=pof-usa"
         },
         {
           "state": "studio.zinzanSelected",
@@ -1308,7 +1308,8 @@
                 "name": "Zin.Zan"
               }
             }
-          ]
+          ],
+          "checkPath": "/brand-studio?channel=pof-usa"
         }
       ]
     },
