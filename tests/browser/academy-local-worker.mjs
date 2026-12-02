@@ -1,6 +1,7 @@
 // A fresh instance of the compiled application for each paid-course walk.
 // Only Stripe uses a remote service. Session verification, video uploads and
 // signed playback run against disposable identity and media provider fixtures.
+import { browserProvider } from "../../scripts/figma-session.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign, verify } from "node:crypto";
@@ -317,6 +318,13 @@ export async function startAcademyWorker() {
           sameSite: "Lax",
         })),
       );
+      await context.addInitScript(browserProvider, {
+        origin,
+        id: "user_" + role,
+        sid: "sess_" + role,
+        email: role + "@tngo.test",
+        claims: JSON.parse(Buffer.from(claims, "base64url")),
+      });
       await context.route("https://" + issuer + "/**", (route) => route.abort());
       await context.route(origin + "/local-video-upload/*", async (route) => {
         const upload = uploads.get(new URL(route.request().url()).pathname.split("/").at(-1));

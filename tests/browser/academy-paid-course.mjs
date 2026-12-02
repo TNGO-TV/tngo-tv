@@ -1,3 +1,4 @@
+import { saveBuilderField } from "../support/academy-builder-edit.mjs";
 import { launchBrowser } from "../support/browser.mjs";
 // After building, run node tests/browser/academy-paid-course.mjs.
 // Supply STRIPE_TEST_SECRET_KEY, STRIPE_TEST_PUBLISHABLE_KEY and the
@@ -62,17 +63,12 @@ async function write(page, path, click, timeout = 30_000) {
 }
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
-const host = (page) => page.frameLocator('iframe[title="TNGO lesson editor"]');
-const widgets = (page) => host(page).frameLocator("iframe.h5p-editor-iframe");
 const player = (page) =>
   page.frameLocator('iframe[title="TNGO interactive lesson"]').frameLocator("iframe.h5p-iframe");
 const studio = (course, lesson) =>
   origin + "/course-studio?" + new URLSearchParams({ course, lesson });
 async function upload(page, label) {
-  // The outline renders briefly while the selected editor frame loads.
-  const live = page.locator(".figmaBoundOverlay:not([hidden])");
-  await live.waitFor();
-  const input = (label === "Upload video" ? live : page).getByLabel(label, { exact: true });
+  const input = page.getByLabel(label, { exact: true });
   const done = page.waitForResponse(
     async (r) =>
       new URL(r.url()).pathname.endsWith("/workspace/upload") &&
@@ -98,65 +94,45 @@ try {
   assert.equal(created.isOwner, false);
   const course = created.channel.id;
   const lessons = {};
-  for (const [name, kind] of [
-    ["Intro", "video"],
-    ["Slides", "slides"],
-    ["Quiz", "quiz"],
-    ["Interactive video", "video"],
-  ]) {
+  await button(teacher, "Outline").click();
+  await upload(teacher, "Upload intro video, 16:9, two minutes or less");
+  lessons.Intro = database
+    .prepare("SELECT id FROM lessons WHERE course_id=? AND is_intro=1")
+    .get(course).id;
+  for (const name of ["Slides", "Quiz", "Interactive video"]) {
     stage = "add " + name;
-    await button(teacher, "Add lesson").click();
+    await button(teacher, "Outline").click();
+    await button(teacher, "Add " + name)
+      .first()
+      .click();
     await dialog.getByLabel("Lesson title").fill(name);
-    await dialog.getByLabel("Lesson type").selectOption(kind);
     const updated = await write(teacher, "/workspace", () => button(dialog, "Add").click());
     lessons[name] = updated.lessons.find((l) => l.name === name).id;
-    await teacher.waitForFunction(
-      (value) => document.querySelector('input[aria-label="Lesson title"]')?.value === value,
-      name,
-    );
   }
   stage = "course pricing";
+  await button(teacher, "Pricing").click();
   await teacher.getByLabel("Price · USD").fill("2.50");
   await write(teacher, "/workspace", () => button(teacher, "Save price").click());
 
-  for (const name of ["Slides", "Quiz", "Intro", "Interactive video"]) {
+  for (const name of ["Slides", "Quiz", "Interactive video"]) {
     stage = "author " + name;
     await teacher.goto(studio(course, lessons[name]));
-    if (name === "Intro") {
-      await upload(teacher, "Intro video · max 2:00");
-      continue;
-    }
     if (name === "Interactive video") await upload(teacher, "Upload video");
-    const inner = widgets(teacher);
     if (name === "Slides") {
-      await inner.getByText("Slide 1 of 1", { exact: true }).waitFor();
-      await inner.getByRole("link", { name: "Text", exact: true }).click();
-      await inner.locator(".field-name-text [contenteditable=true]:visible").fill("First slide");
-      await inner.locator("button.form-manager-done:visible").last().click();
-    } else if (name === "Quiz") {
-      await inner
-        .getByLabel("Question type", { exact: true })
-        .selectOption({ label: "True/False Question" });
-      await inner.locator("[contenteditable=true]:visible").first().fill("The slide comes first.");
+      await button(teacher, "Add slide").click();
+      await saveBuilderField(teacher, "Slide title", "First slide");
     } else {
-      const exit = inner
-        .getByText(/^exit$/i)
-        .filter({ visible: true })
-        .last();
-      if (await exit.isVisible()) await exit.click();
-      await inner.getByText("Add interactions", { exact: true }).first().click();
-      const interaction = inner.getByRole("link", { name: "True/False Question", exact: true });
-      await interaction.waitFor();
-      if (await exit.isVisible()) await exit.click();
-      await interaction.click();
-      await inner.getByLabel("Pause video", { exact: true }).check();
-      await inner
-        .locator(".field-name-question [contenteditable=true]:visible")
-        .fill("The quiz follows the slides.");
-      await inner.locator("button.form-manager-done:visible").last().click();
+      await button(
+        teacher,
+        name === "Quiz" ? "Add question" : "Add a question at the playhead",
+      ).click();
+      await button(teacher, "True / false").click();
+      await saveBuilderField(
+        teacher,
+        "Question",
+        name === "Quiz" ? "The slide comes first." : "The quiz follows the slides.",
+      );
     }
-    await write(teacher, "/save", () => button(host(teacher), "Save lesson").click());
-    await write(teacher, "/submit", () => button(host(teacher), "Submit for review").click());
   }
 
   const owner = await actor("owner");
@@ -242,7 +218,8 @@ try {
   assert.ok(cert);
   await learner.getByRole("link", { name: "Your certificate" }).click();
   await learner.waitForURL(origin + "/academy/certificates/" + cert.id);
-  await learner.getByRole("heading", { name: title }).waitFor();
+  await learner.getByRole("heading", { name: "Certificate", exact: true }).waitFor();
+  assert.ok((await learner.locator("main").innerText()).includes(title));
   const download = await learner
     .getByRole("link", { name: "Download certificate" })
     .getAttribute("href");
