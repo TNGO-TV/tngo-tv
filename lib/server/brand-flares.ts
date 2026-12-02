@@ -106,7 +106,9 @@ export function flareImagePath(slug: string, id: string) {
 export function publicFlareImage(slug: string, id: string, imageKey: string) {
   const packaged = staticFlarePath(imageKey);
   const srcSet = packagedImageSet(packaged);
-  return packaged && srcSet ? { imagePath: packaged, srcSet } : { imagePath: flareImagePath(slug, id) };
+  return packaged && srcSet
+    ? { imagePath: packaged, srcSet }
+    : { imagePath: flareImagePath(slug, id) };
 }
 
 export async function listPublicFlares(
@@ -158,7 +160,7 @@ export async function creatorDirectoryFlares(slugs: string[]) {
     ON c.id=f.channel_id AND c.organization_id=f.organization_id
     WHERE c.organization_id='org_tngo' AND c.channel_type='creator' AND c.verification_status='verified'
     AND c.publishing_status='active' AND f.status='live' AND c.slug IN (SELECT value FROM json_each(?))
-    AND f.image_width >= 1080 AND f.image_height >= 1350 AND abs(1.0 * f.image_width / f.image_height - 0.8) < 0.02
+    AND f.image_width = 1080 AND f.image_height = 1350
     ORDER BY f.sort_order, f.created_at DESC, f.id DESC LIMIT 12`,
     )
     .bind(JSON.stringify(slugs))

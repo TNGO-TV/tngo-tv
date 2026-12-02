@@ -16,6 +16,8 @@ for state in dots detail added cart-error dealer-nearest dealer-chosen dealer-se
 done
 ```
 
-The disposable Worker migrates and seeds its local database, authorizes the checker member for the film and signs its Mux manifest. Chromium decodes a segment generated from the checked-in clip. Only the checker build supplies fishing and fragrance moments. Playwright intercepts the fixture segment and cart response. The five checkout previews open independently against the selected approved layout. They exercise the presentation only. No external store, dealer lookup, transfer or payment runs in these comparisons.
+The disposable Worker migrates and seeds its local database, authorizes the checker member for the film and signs its Mux manifest. Chromium decodes a segment generated from the checked-in 1920×1080 clip with a differently coloured stripe along each edge. Only the checker build supplies fishing and fragrance moments. Playwright intercepts the fixture segment and cart response. The five checkout previews open independently against the selected approved layout. They exercise the presentation only. No external store, dealer lookup, transfer or payment runs in these comparisons.
 
 The owning services still need to authorize a timeline and cart for the same film, channel binding and store, and return a typed checkout step and transition result. The ordinary application build accepts no checker event and has no fixture shopper credential.
+
+Run `node tests/figma/zinzan-player/source-gate.mjs` after the fixture build to compare valid, wrong-shape and same-ratio/wrong-size records through the authenticated Worker.

@@ -17,6 +17,7 @@ import layouts from "../../../figma-layouts/data/watch--films--_itemId.json";
 import { useState } from "react";
 import type { shopFrames, CheckoutPreview } from "./shop-frames";
 export type FilmFrameFilm = {
+  frameEligible?: boolean;
   id: string;
   title: string;
   channelName: string;
@@ -108,28 +109,29 @@ export function FilmFrame({
         panelIds.checkPath = vectors[1]?.id;
       }
     }
-    set(slot, {
-      element: (
-        <FilmPlayer
-          zinzan={zinzan}
-          panelNodes={panelIds}
-          dotNodes={
-            zinzan
-              ? tree
-                  .sections("Zin.Zan dot")
-                  .map((dot) => [dot.id, ...tree.children(dot).map((child) => child.id)])
-              : undefined
-          }
-          onZinzanView={zinzan ? setShopState : undefined}
-          priorityPoster
-          title={film.title}
-          endpoint={film.endpoint}
-          captionsEndpoint={film.captionsEndpoint}
-          poster={film.poster}
-          progressEndpoint={`/api/v1/watch/progress?film=${encodeURIComponent(film.id)}`}
-        />
-      ),
-    });
+    if (film.frameEligible !== false)
+      set(slot, {
+        element: (
+          <FilmPlayer
+            zinzan={zinzan}
+            panelNodes={panelIds}
+            dotNodes={
+              zinzan
+                ? tree
+                    .sections("Zin.Zan dot")
+                    .map((dot) => [dot.id, ...tree.children(dot).map((child) => child.id)])
+                : undefined
+            }
+            onZinzanView={zinzan ? setShopState : undefined}
+            priorityPoster
+            title={film.title}
+            endpoint={film.endpoint}
+            captionsEndpoint={film.captionsEndpoint}
+            poster={film.poster}
+            progressEndpoint={`/api/v1/watch/progress?film=${encodeURIComponent(film.id)}`}
+          />
+        ),
+      });
     const content = tree.section("Content") ?? tree.root;
     const tile = tree.children(content).find((node) => tree.base(node) === "Tile");
     if (tile) {

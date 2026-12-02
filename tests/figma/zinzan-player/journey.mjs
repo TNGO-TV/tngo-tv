@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export async function enterFilmState(page, state) {
-  const film = fileURLToPath(new URL("../../fixtures/watch-playback.mp4", import.meta.url));
+  const film = fileURLToPath(new URL("./film-1920x1080.mp4", import.meta.url));
   const dir = await mkdtemp(path.join(tmpdir(), "tngo-checker-film-"));
   let manifest, segment;
   try {
@@ -75,6 +75,31 @@ export async function enterFilmState(page, state) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     if (Math.abs(media.currentTime - 3) > 0.001) throw Error("Checker film seek did not settle");
   });
+  const edges = await video.evaluate((media) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = media.videoWidth;
+    canvas.height = media.videoHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(media, 0, 0);
+    const pixel = (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data).slice(0, 3);
+    return {
+      width: media.videoWidth,
+      height: media.videoHeight,
+      top: pixel(960, 4),
+      bottom: pixel(960, 1076),
+      left: pixel(4, 540),
+      right: pixel(1916, 540),
+    };
+  });
+  assert.deepEqual([edges.width, edges.height], [1920, 1080]);
+  assert.ok(
+    edges.top[0] > 200 &&
+      edges.bottom[1] > 100 &&
+      edges.left[2] > 200 &&
+      edges.right[0] > 200 &&
+      edges.right[1] > 200,
+    "All four source edges must decode",
+  );
   assert.ok(signed, "The player must request its signed manifest");
   const name = page.viewportSize().width === 1440 ? "Fragrance" : "Fishing float";
   const dot = page.getByRole("button", { name, exact: true });

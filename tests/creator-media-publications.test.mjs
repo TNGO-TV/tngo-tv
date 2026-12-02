@@ -3,6 +3,11 @@ import test from "node:test";
 import { releasedFixture } from "./helpers/creator-release-fixture.mjs";
 import { load, insert } from "./helpers/studios-fixture.mjs";
 
+function verifyFilmSize(f) {
+  f.raw
+    .exec(`INSERT INTO media_asset_video_metadata(asset_id,organization_id,provider_asset_id,width,height,duration_ms,verified_at)
+  SELECT id,organization_id,provider_asset_id,1920,1080,10000,CURRENT_TIMESTAMP FROM media_assets WHERE id='film_asset'`);
+}
 test("Creator approval remains private until explicit exact owner release, and release is versioned/audited", async (t) => {
   const f = await releasedFixture(t);
   assert.equal(
@@ -139,6 +144,7 @@ test("profile withdrawal and media release-version change revoke public Creator 
       streamPlaybackConfigured: () => true,
     });
     await f.call();
+    verifyFilmSize(f);
     assert.ok(await publicData.getPublicCreatorPlayback("film"));
     if (mutation === "profile")
       await f.profiles.reviewBrandPublicProfile(
@@ -249,6 +255,7 @@ test("exact independently retained original is pinned privately and allows Creat
     ...f.short,
     streamPlaybackConfigured: () => true,
   });
+  verifyFilmSize(f);
   const film = await publicData.getPublicCreatorFilm("film");
   assert.ok(film);
   assert.ok(await publicData.getPublicCreatorPlayback("film"));

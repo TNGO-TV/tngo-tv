@@ -32,6 +32,11 @@ export async function GET(request: Request, context: RouteContext) {
        AND ma.status = 'ready' AND ma.video_provider = playback.source_kind
        AND ma.stream_access_policy = 'signed_required'
        AND ma.provider_asset_id IS NOT NULL
+      LEFT JOIN official_channel_video_details details ON details.media_id=ocm.id AND details.organization_id=ocm.organization_id AND details.channel_id=ocm.channel_id
+      JOIN media_asset_video_metadata measured
+        ON measured.asset_id=ma.id AND measured.organization_id=ma.organization_id AND measured.provider_asset_id=ma.provider_asset_id
+       AND ((COALESCE(details.video_format,'standard')='standard' AND measured.width=1920 AND measured.height=1080)
+         OR (details.video_format='short_form' AND measured.width=1080 AND measured.height=1920 AND measured.duration_ms BETWEEN 1 AND 180000))
       JOIN media_uploads upload
        ON upload.organization_id = ocm.organization_id
        AND upload.channel_id = ocm.channel_id

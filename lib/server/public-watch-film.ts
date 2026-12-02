@@ -20,6 +20,7 @@ export type PublicWatchFilm = {
   thumbnailPath?: string;
   durationMs?: number;
   shortForm: boolean;
+  frameEligible?: boolean;
   channelPath?: string;
   playbackEndpoint?: string;
   captionsEndpoint?: string;
@@ -27,7 +28,7 @@ export type PublicWatchFilm = {
 };
 
 const publicFilmSelect = `
-    SELECT DISTINCT ocm.id, ocm.public_approved_at AS publishedAt, CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql("ma")} THEN 1 ELSE 0 END AS shortForm, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
+    SELECT DISTINCT ocm.id, video_details.video_format AS requestedFormat, ocm.public_approved_at AS publishedAt, CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql("ma")} THEN 1 ELSE 0 END AS shortForm, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
            ocm.mime_type AS mimeType, ocm.duration_ms AS durationMs,
            (SELECT duration_ms FROM media_asset_video_metadata verified_video WHERE verified_video.asset_id=ma.id AND verified_video.organization_id=ma.organization_id AND verified_video.provider_asset_id=ma.provider_asset_id) AS trustedDurationMs,
            ma.id AS assetId, ma.video_provider AS videoProvider,
@@ -116,7 +117,12 @@ async function projectPublicWatchFilm(
       ? channel.hero.image
       : null;
   const durationMs = Number(Number(row.shortForm) === 1 ? row.trustedDurationMs : row.durationMs);
+  const frameEligible =
+    row.requestedFormat === "short_form"
+      ? Number(row.shortForm) === 1 && row.videoWidth === 1080 && row.videoHeight === 1920
+      : row.videoWidth === 1920 && row.videoHeight === 1080;
   return {
+    frameEligible,
     captionsEndpoint: `/api/v1/watch/${encodeURIComponent(String(row.id))}/captions`,
     id: String(row.id),
     shortForm: Number(row.shortForm) === 1,
@@ -133,10 +139,7 @@ async function projectPublicWatchFilm(
         : approvedProfileHero,
     ...((row.videoProvider === "cloudflare_stream" ||
       (row.videoProvider === "mux" && row.muxPlaybackId)) &&
-    Math.abs(
-      Number(row.videoWidth) / Number(row.videoHeight) -
-        (Number(row.shortForm) === 1 ? 9 / 16 : 16 / 9),
-    ) < 0.005
+    frameEligible
       ? {
           thumbnailPath: `/api/v1/watch/${encodeURIComponent(String(row.id))}/thumbnail?v=${encodeURIComponent(String(row.muxPlaybackId ?? row.assetId))}`,
         }

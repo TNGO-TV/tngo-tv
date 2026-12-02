@@ -83,7 +83,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
         Boolean(film.channelPath?.startsWith("/creators/")),
       );
   // The TV app keeps its focus-navigated shell; every browser gets the approved Player frame.
-  if (tv || film.shortForm)
+  if ((tv || film.shortForm) && film.frameEligible !== false)
     return (
       <WatchShell tv={tv}>
         <AgeGateBoundary />
@@ -125,6 +125,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       <FilmFrame
         key={film.id}
         film={{
+          frameEligible: film.frameEligible,
           id: film.id,
           title: film.title,
           channelName: film.channelName,
