@@ -162,6 +162,7 @@ export function learnerBindings(
         meter: { value: view.progressPercent, label: "Course progress" },
       });
       set(tree.textNamed(progress, "Lessons complete"), {
+        cmsText: true,
         text: `${view.lessonsDone} of ${view.lessonsTotal} lessons complete · ${Math.round(view.progressPercent)}%`,
       });
     }
@@ -194,11 +195,13 @@ export function learnerBindings(
           .descendants(panel)
           .find((node) => node.text !== null && tree.base(node).startsWith(name));
       set(pick("Pass/fail"), { text: view.result.passed ? "Passed" : "Not passed", heading: "h2" });
-      set(pick("Score"), { text: `Score ${Math.round(view.result.score)}%` });
+      set(pick("Score"), courseText(`Score ${Math.round(view.result.score)}%`));
       set(pick("Pass mark"), {
+        cmsText: view.result.passMark !== undefined,
         text: view.result.passMark === undefined ? "" : `Pass mark ${view.result.passMark}%`,
       });
       set(pick("Attempts"), {
+        cmsText: view.result.attemptsRemaining !== undefined,
         text:
           view.result.attemptsRemaining === undefined
             ? ""
@@ -328,8 +331,8 @@ export function learnerBindings(
                         },
                       }
                     : {}),
-                  ...(time ? { [time.id]: { text: note.time } } : {}),
-                  ...(label ? { [label.id]: { text: note.label } } : {}),
+                  ...(time ? { [time.id]: courseText(note.time) } : {}),
+                  ...(label ? { [label.id]: courseText(note.label) } : {}),
                   ...(body ? { [body.id]: courseText(note.body) } : {}),
                   ...(edit ? { [edit.id]: { element: elements.edit(note.id) } } : {}),
                 },
