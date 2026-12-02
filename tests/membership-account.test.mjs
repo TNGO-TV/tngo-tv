@@ -29,11 +29,6 @@ test("membership management scopes invoices, cancellation and resumption to the 
   const invoicePage = [invoice];
   const service = await loadD1Module("lib/server/membership-account.ts", {
     getD1: () => db,
-    getMembership: async () => ({
-      active: true,
-      periodEnd: "2099-01-01",
-      cancelAtPeriodEnd: false,
-    }),
     CommerceError,
     stripeRequest: async (path, init) => {
       calls.push(path);
@@ -113,6 +108,16 @@ test("membership management scopes invoices, cancellation and resumption to the 
   portalCustomer = "cus_A";
   portalUrl = "https://other.invalid/session";
   assert.equal((await post({ action: "payment_method", version: 1 })).status, 503);
+  for (portalUrl of [
+    "blob:https://billing.stripe.com/opaque",
+    "http://billing.stripe.com/p/session",
+    "https://user@billing.stripe.com/p/session",
+    "/p/session",
+  ]) {
+    const response = await post({ action: "payment_method", version: 1 });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { code: "MEMBERSHIP_UNAVAILABLE" });
+  }
   assert.equal(
     (await post({ action: "cancel", version: 1 }, "https://fixture.invalid")).status,
     403,
@@ -130,6 +135,44 @@ test("membership management scopes invoices, cancellation and resumption to the 
   assert.equal((await route.GET()).status, 503);
   accountUserId = null;
   assert.equal((await route.GET()).status, 401);
+});
+
+test("billing returns one membership version when a cancellation lands between reads", async (t) => {
+  const f = await d1Fixture(t);
+  f.raw
+    .prepare("INSERT INTO memberships VALUES(?,?,?,?,?,?,?,?)")
+    .run("account-a", "active", "2099-01-01", 0, "cus_A", "sub_A", 1, 1);
+  let reads = 0;
+  const db = {
+    withSession() {
+      if (++reads === 2) {
+        f.raw
+          .prepare(
+            "UPDATE memberships SET status='canceled',current_period_end=?,version=2 WHERE account_user_id=?",
+          )
+          .run("2025-01-01", "account-a");
+      }
+      return f.db;
+    },
+  };
+  const { membershipAccount } = await loadD1Module("lib/server/membership-account.ts", {
+    getD1: () => db,
+    stripeRequest: async () => ({ data: [], has_more: false }),
+  });
+  const snapshot = (active, status, periodEnd, version) => ({
+    active,
+    status,
+    periodEnd,
+    version,
+    cancelAtPeriodEnd: false,
+    invoices: [],
+  });
+  assert.deepEqual(await membershipAccount("account-a"), snapshot(true, "active", "2099-01-01", 1));
+  assert.deepEqual(
+    await membershipAccount("account-a"),
+    snapshot(false, "canceled", "2025-01-01", 2),
+  );
+  assert.equal(reads, 2);
 });
 
 test("billing panel shows renewal or access end, the matching action and account invoices", async () => {

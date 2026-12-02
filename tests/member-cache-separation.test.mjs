@@ -1,9 +1,11 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
+import { NOT_FOUND_PAGE, isDocumentRequest } from "./support/page-recovery-module.mjs";
 
 const viewport = await load("app/viewport.ts");
-const access = await load("lib/domain/access.ts");
+const access = await loadD1Module("lib/domain/access.ts");
 const pages = await load("worker/public-page-cache.ts", viewport);
 const watch = await load("worker/watch-cache.ts", viewport);
 
@@ -32,9 +34,12 @@ test("the Worker separates visitor and signed-in HTML, Flight and filtered Watch
       caches: { default: cache },
       triggersNewsSync: () => false,
       serviceEntryRedirect: () => null,
+      enforceRouteAccess: async () => null,
       ownerBackup: async () => null,
       applySecurityHeaders: () => {},
       isIndexableNewsPath: () => false,
+      NOT_FOUND_PAGE,
+      isDocumentRequest,
       withPageRecovery: (_, render) => render(),
       handleCustomerAuthentication: (_, _env, render) => render(),
       handler: {

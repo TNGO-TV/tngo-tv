@@ -48,11 +48,85 @@ export function CommunityFrame() {
       });
       set(interests, {
         element: (
-          <span className="communityFrameSummary">
-            {profile?.interests.length
-              ? profile.interests.map((id) => labels.get(id) ?? id).join(" · ")
-              : "Choose up to five below"}
-          </span>
+          <>
+            <button
+              type="button"
+              className="communityFramePicker"
+              popoverTarget="community-profile-options"
+              aria-label="Edit interests and bio"
+              disabled={!profile || member.busy}
+            >
+              <span className="communityFrameSummary">
+                {profile?.interests.length
+                  ? profile.interests.map((id) => labels.get(id) ?? id).join(" · ")
+                  : "Choose up to five"}
+              </span>
+            </button>
+            {profile && (
+              <section
+                id="community-profile-options"
+                popover="auto"
+                className="communityFrameOptions"
+                aria-label="Interests and bio"
+              >
+                <div className="communityFrameActions">
+                  <fieldset disabled={member.busy}>
+                    <legend>
+                      Your interests <span>Choose up to five</span>
+                    </legend>
+                    <div className="communityInterests">
+                      {COMMUNITY_INTERESTS.map((interest) => (
+                        <label key={interest.id}>
+                          <input
+                            type="checkbox"
+                            checked={profile.interests.includes(interest.id)}
+                            disabled={
+                              !profile.interests.includes(interest.id) &&
+                              profile.interests.length >= 5
+                            }
+                            onChange={(event) =>
+                              setProfile({
+                                ...profile,
+                                interests: event.target.checked
+                                  ? [...profile.interests, interest.id]
+                                  : profile.interests.filter((id) => id !== interest.id),
+                              })
+                            }
+                          />
+                          <span>{interest.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <label className="communityFrameBio">
+                    Bio <span>(optional)</span>
+                    <textarea
+                      rows={3}
+                      maxLength={CONTENT_LIMITS.bio.max}
+                      value={profile.bio}
+                      disabled={member.busy}
+                      onChange={(event) => setProfile({ ...profile, bio: event.target.value })}
+                    />
+                    <span className="communityFrameCount" aria-live="polite">
+                      {limitCounter("bio", profile.bio)}
+                    </span>
+                  </label>
+                  <p className="communityFramePrivacy">
+                    Private to you. Your profile is not listed in a member directory or visible to
+                    other members. <Link href="/legal/privacy">How we handle your information</Link>
+                  </p>
+                  <button
+                    className="communityFrameButton"
+                    type="button"
+                    popoverTarget="community-profile-options"
+                    popoverTargetAction="hide"
+                  >
+                    Done
+                  </button>
+                </div>
+              </section>
+            )}
+          </>
         ),
       });
       const save = tree
@@ -65,51 +139,6 @@ export function CommunityFrame() {
           <div className="communityFrameActions">
             {profile ? (
               <>
-                <fieldset disabled={member.busy}>
-                  <legend>
-                    Your interests <span>Choose up to five</span>
-                  </legend>
-                  <div className="communityInterests">
-                    {COMMUNITY_INTERESTS.map((interest) => (
-                      <label key={interest.id}>
-                        <input
-                          type="checkbox"
-                          checked={profile.interests.includes(interest.id)}
-                          disabled={
-                            !profile.interests.includes(interest.id) &&
-                            profile.interests.length >= 5
-                          }
-                          onChange={(event) =>
-                            setProfile({
-                              ...profile,
-                              interests: event.target.checked
-                                ? [...profile.interests, interest.id]
-                                : profile.interests.filter((id) => id !== interest.id),
-                            })
-                          }
-                        />
-                        <span>{interest.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <label className="communityFrameBio">
-                  Bio <span>(optional)</span>
-                  <textarea
-                    rows={3}
-                    maxLength={CONTENT_LIMITS.bio.max}
-                    value={profile.bio}
-                    disabled={member.busy}
-                    onChange={(event) => setProfile({ ...profile, bio: event.target.value })}
-                  />
-                  <span className="communityFrameCount" aria-live="polite">
-                    {limitCounter("bio", profile.bio)}
-                  </span>
-                </label>
-                <p className="communityFramePrivacy">
-                  Private to you. Your profile is not listed in a member directory or visible to
-                  other members. <Link href="/legal/privacy">How we handle your information</Link>
-                </p>
                 <button
                   type="button"
                   className="communityFrameButton"

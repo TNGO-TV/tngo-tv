@@ -78,7 +78,8 @@ export function InstallFrame() {
       const copy =
         section &&
         tree.descendants(section).find((node) => node.text !== null && tree.base(node) !== name);
-      set(copy, { text, grow: true });
+      // The frame's single-line boxes would keep this copy on one line; the span lets it wrap.
+      set(copy, { element: <span style={{ whiteSpace: "pre-wrap" }}>{text}</span>, grow: true });
     }
     const card = tree.sections("Install TNGO TV").find((node) => tree.find(node, "Button").length);
     const button = card && tree.find(card, "Button")[0];

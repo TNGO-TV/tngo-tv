@@ -1,5 +1,5 @@
 "use client";
-import { useTurnstile, TurnstileField } from "../../turnstile-field";
+import { botCheckMessage, useTurnstile, TurnstileField } from "../../turnstile-field";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import {
@@ -104,6 +104,7 @@ export function CreatorOnboarding({ initialStep }: { initialStep: CreatorStep })
         body: JSON.stringify({ ...value, consentConfirmed: true }),
       });
       const body = (await response.json()) as {
+        error?: string;
         message?: string;
         fields?: CreatorApplicationErrors;
       };
@@ -113,7 +114,7 @@ export function CreatorOnboarding({ initialStep }: { initialStep: CreatorStep })
       }
       if (!response.ok) {
         if (body.fields) setErrors(body.fields);
-        throw new Error(body.message ?? "Try again");
+        throw new Error(botCheckMessage(body.error) ?? body.message ?? "Try again");
       }
       setValues({ ...EMPTY_CREATOR_APPLICATION });
       setDone(true);

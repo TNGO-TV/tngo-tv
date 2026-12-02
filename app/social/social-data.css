@@ -1,0 +1,37 @@
+/* Social pills and the loading state, rendered by social-data.tsx (DataState) and across Social. */
+.socialPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--raised);
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: var(--text);
+  font: 700 15px/1.2 var(--body);
+  width: fit-content;
+  text-decoration: none;
+  cursor: pointer;
+}
+.socialPill.primary {
+  background: var(--accent);
+  color: var(--page);
+}
+.socialPill.outline {
+  background: transparent;
+  border: 1.5px solid var(--border);
+}
+.socialPill[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--page);
+}
+.socialLoading {
+  min-height: 120px;
+  display: grid;
+  place-items: center;
+}
+.socialLoading progress {
+  accent-color: var(--accent);
+  max-width: 100%;
+}

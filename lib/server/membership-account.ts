@@ -1,6 +1,6 @@
 import { getD1 } from "../../db";
 import { CommerceError } from "../domain/commerce-policy";
-import { getMembership } from "./membership";
+import { membershipState, type MembershipStateRow } from "./membership-state";
 import { stripeRequest } from "./stripe-academy";
 
 async function accountSubscription(account: string) {
@@ -8,16 +8,16 @@ async function accountSubscription(account: string) {
     .withSession("first-primary")
     .prepare(
       `SELECT stripe_customer_id AS customer,stripe_subscription_id AS subscription,
-   version,status,cancel_at_period_end AS cancel FROM memberships WHERE account_user_id=?`,
+   version,status,current_period_end AS periodEnd,cancel_at_period_end AS cancelAtPeriodEnd FROM memberships WHERE account_user_id=?`,
     )
     .bind(account)
-    .first<{
-      customer: string;
-      subscription: string;
-      version: number;
-      status: string;
-      cancel: number;
-    }>();
+    .first<
+      MembershipStateRow & {
+        customer: string;
+        subscription: string;
+        version: number;
+      }
+    >();
 }
 type ProviderInvoice = {
   id: string;
@@ -32,8 +32,8 @@ type ProviderInvoice = {
   hosted_invoice_url: string | null;
 };
 export async function membershipAccount(account: string) {
-  const membership = await getMembership(account);
   const row = await accountSubscription(account);
+  const membership = membershipState(row);
   const invoices: {
     id: string;
     number: string;
@@ -100,7 +100,7 @@ export async function requestMembershipRenewal(account: string, action: unknown,
   if (!row || row.version !== version || !["active", "past_due"].includes(row.status))
     throw new CommerceError("MEMBERSHIP_CHANGED", 409);
   const cancel = action === "cancel";
-  if (Boolean(row.cancel) === cancel) throw new CommerceError("MEMBERSHIP_CHANGED", 409);
+  if (Boolean(row.cancelAtPeriodEnd) === cancel) throw new CommerceError("MEMBERSHIP_CHANGED", 409);
   const observed = await stripeRequest<{
     id: string;
     customer: string;
@@ -139,11 +139,12 @@ export async function membershipPaymentMethod(account: string, version: unknown)
       "flow_data[after_completion][redirect][return_url]": returnUrl,
     }),
   });
-  const url = new URL(session.url);
+  const url = URL.parse(session.url);
   if (
     session.object !== "billing_portal.session" ||
     session.customer !== row.customer ||
     session.livemode !== false ||
+    url?.protocol !== "https:" ||
     url.origin !== "https://billing.stripe.com" ||
     url.username ||
     url.password

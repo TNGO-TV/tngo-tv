@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { load, slideModel } from "./support/figma-layout-fixture.mjs";
+
+const model = await slideModel();
+const { LessonSaves } = await load("app/course-studio/lesson-saves.ts", model);
+const { blankSlide, presentationParams, slidesFrom } = model;
+const slides = { build: presentationParams, read: slidesFrom };
+
+/** A fake editing-session API: one lesson, versions as numbers, If-Match enforced. */
+function server() {
+  const state = { version: 0, params: null, saves: [], submits: 0 };
+  const send = async (url, init = {}) => {
+    const path = new URL(url, "https://tngo.tv").pathname;
+    const reply = (status, body, headers = {}) =>
+      new Response(JSON.stringify(body), { status, headers });
+    if (path.endsWith("/drafts")) return reply(200, { id: "d1", saved: state.version > 0 });
+    if (path.includes("/params/"))
+      return reply(200, { params: { params: state.params } }, { etag: `"v${state.version}"` });
+    if (path.endsWith("/save")) {
+      const headers = new Headers(init.headers);
+      const match = headers.get("if-match"),
+        none = headers.get("if-none-match");
+      if (
+        (state.version === 0 && none !== "*") ||
+        (state.version > 0 && match !== `"v${state.version}"`)
+      )
+        return reply(409, { message: "Changed elsewhere." });
+      state.version += 1;
+      state.params = JSON.parse(init.body).params;
+      state.saves.push({ keepalive: Boolean(init.keepalive) });
+      return reply(200, {}, { etag: `"v${state.version}"` });
+    }
+    if (path.endsWith("/submit")) {
+      state.submits += 1;
+      return reply(200, {});
+    }
+    return reply(404, {});
+  };
+  return { state, send };
+}
+const titled = (text) => ({ ...blankSlide("title"), text: { "Slide title": text } });
+
+test("an edit followed at once by leaving the lesson is saved", async () => {
+  const { state, send } = server();
+  const saves = new LessonSaves(send, slides, 60_000);
+  const reports = [];
+  saves.addEventListener("report", (event) => reports.push(event.result.state));
+  await saves.open("c", "l");
+  saves.change("c", "l", [titled("Zeroing")], "Lesson");
+  assert.equal(state.saves.length, 0);
+  await saves.flush("c/l"); // what the builder does when the lesson, the tab or the studio closes
+  assert.equal(state.saves.length, 1);
+  assert.equal(state.submits, 1);
+  assert.equal(state.params.presentation.slides[0].keywords[0].main, "Zeroing");
+  assert.deepEqual(reports, ["saved"]);
+});
+
+test("returning to a lesson continues from its own slides and version, never a reload", async () => {
+  const { state, send } = server();
+  const saves = new LessonSaves(send, slides, 60_000);
+  const reports = [];
+  saves.addEventListener("report", (event) => reports.push(event.result.state));
+  await saves.open("c", "l");
+  const first = [titled("One")];
+  saves.change("c", "l", first, "Lesson");
+  void saves.flush("c/l"); // leaving: the save is still in flight
+  const back = await saves.open("c", "l"); // waits for it
+  assert.equal(back.value, first);
+  assert.equal(state.version, 1);
+  saves.change("c", "l", [titled("Two")], "Lesson");
+  await saves.flush("c/l");
+  assert.equal(state.version, 2); // the next save used the version the first one returned
+  assert.equal(state.params.presentation.slides[0].keywords[0].main, "Two");
+  assert.deepEqual(reports, ["saved", "saved"]);
+});
+
+test("saves run one at a time and the last change is the one kept", async () => {
+  const { state, send } = server();
+  const saves = new LessonSaves(send, slides, 60_000);
+  await saves.open("c", "l");
+  saves.change("c", "l", [titled("A")], "Lesson");
+  const one = saves.flush("c/l");
+  saves.change("c", "l", [titled("B")], "Lesson");
+  const two = saves.flush("c/l");
+  await Promise.all([one, two]);
+  // B replaced A before A was sent, so one save carries B.
+  assert.equal(state.version, 1);
+  assert.equal(state.params.presentation.slides[0].keywords[0].main, "B");
+});
+
+test("a failed save stays pending and is reported", async () => {
+  const { state, send } = server();
+  let fail = true;
+  const flaky = (url, init) =>
+    fail && String(url).endsWith("/save")
+      ? Promise.resolve(new Response(JSON.stringify({ message: "Unavailable." }), { status: 503 }))
+      : send(url, init);
+  const saves = new LessonSaves(flaky, slides, 60_000);
+  const reports = [];
+  saves.addEventListener("report", (event) => reports.push(event.result));
+  await saves.open("c", "l");
+  saves.change("c", "l", [titled("Kept")], "Lesson");
+  await saves.flush("c/l");
+  assert.deepEqual(reports, [{ state: "error", message: "Unavailable." }]);
+  fail = false;
+  await saves.flush("c/l");
+  assert.equal(state.params.presentation.slides[0].keywords[0].main, "Kept");
+});
+
+test("leaving the page sends pending changes with keepalive", async () => {
+  const { state, send } = server();
+  const saves = new LessonSaves(send, slides, 60_000);
+  await saves.open("c", "l");
+  saves.change("c", "l", [titled("Last words")], "Lesson");
+  saves.leavePage();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.deepEqual(state.saves, [{ keepalive: true }]);
+  // A page restored from the cache opens the lesson again from what was saved.
+  const again = await saves.open("c", "l");
+  assert.equal(again.value[0].text["Slide title"], "Last words");
+});
+
+test("a change is saved shortly after the last edit", async () => {
+  const { state, send } = server();
+  const saves = new LessonSaves(send, slides, 20);
+  await saves.open("c", "l");
+  saves.change("c", "l", [titled("A")], "Lesson");
+  saves.change("c", "l", [titled("AB")], "Lesson");
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  assert.equal(state.saves.length, 1);
+  assert.equal(state.params.presentation.slides[0].keywords[0].main, "AB");
+});

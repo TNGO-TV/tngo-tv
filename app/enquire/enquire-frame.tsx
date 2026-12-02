@@ -1,5 +1,5 @@
 "use client";
-import { useTurnstile, TurnstileField } from "../turnstile-field";
+import { botCheckMessage, useTurnstile, TurnstileField } from "../turnstile-field";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -124,9 +124,10 @@ function EnquiryForm({
         !/^TNGO-[A-Z0-9-]{8,32}$/.test(body.reference)
       ) {
         throw new Error(
-          response.status === 429
-            ? "Please wait before sending another enquiry."
-            : "Your enquiry could not be saved. Your entries are still here; please try again.",
+          botCheckMessage(body?.error) ??
+            (response.status === 429
+              ? "Please wait before sending another enquiry."
+              : "Your enquiry could not be saved. Your entries are still here; please try again."),
         );
       }
       setReference(body.reference);
@@ -219,8 +220,11 @@ function EnquiryForm({
       .find(tree.root, "Button")
       .find((node) => tree.textIn(node)?.text === "Send enquiry");
     const actions = send?.parent ? tree.byId.get(send.parent) : undefined;
+    // The frame's desktop Actions row is only as wide as its button; the consent line (not drawn in
+    // the frame) uses the empty card space beside it instead of being clipped. Same width as .enquireActions.
     set(actions, {
       grow: true,
+      widen: 560,
       element: (
         <div className="enquireActions">
           <label className="enquireConsent">

@@ -57,6 +57,9 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TURNSTILE_SECRET_KEY`                 | Verify submission tokens with Siteverify             | Public submissions            | Optional              | Secret   |
 | `YOUTUBE_OAUTH_CLIENT_ID`              | Identify the OAuth client                            | YouTube connection            | Required              | Plain    |
 | `YOUTUBE_OAUTH_CLIENT_SECRET`          | Exchange OAuth authorization codes                   | YouTube connection            | Required              | Secret   |
+| `ZINZAN_OPEN_TO_ALL_CHANNELS`          | Offer Zin.Zan beyond the founding brands             | Zin.Zan in Brand Studio       | Optional              | Plain    |
+| `ZINZAN_TANK_URL`                      | Address Tank's Zin.Zan service doors (HTTPS origin)  | Zin.Zan channel link          | Required              | Plain    |
+| `ZINZAN_TNGO_SERVICE_TOKEN`            | Authenticate Brand Studio to Tank's service doors    | Zin.Zan channel link          | Required              | Secret   |
 
 Each Clerk user ID in `TNGO_CLERK_OWNER_USER_ID` also needs an active owner membership in `org_tngo`.
 

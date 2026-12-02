@@ -23,7 +23,7 @@ export function publicBrowsingPage(path: string) {
     );
   }
   if (/^\/academy\/teach\/onboarding\/[a-z-]+$/.test(path)) return true;
-  return /^\/academy(?:$|\/(?:courses|upcoming)\/|\/(?:advanced-skills|firearms-101|gunsmith|skills-and-training|sport-shooting|teach)$)/.test(
+  return /^\/academy(?:$|\/(?:courses|upcoming)\/|\/(?:advanced-skills|firearms-101|gunsmith|skills-and-training|sport-shooting)$)/.test(
     path,
   );
 }

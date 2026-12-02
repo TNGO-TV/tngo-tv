@@ -1,5 +1,7 @@
 "use client";
 import { useOpenJoin } from "../figma-layouts/visitor-navigation";
+import "./film-player.css";
+import { FilmPlayerSpinner } from "./film-player-spinner";
 import { FilmViewer } from "./film-viewer";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
@@ -296,7 +298,7 @@ function Player({
     </video>
     {fullscreen ? <button type="button" className="filmPlayerBack" data-tv-focus="" aria-label="Back" onClick={exitFullscreen}><Icon name="back" /></button> : null}
     {phase === "idle" && !controlsBelow ? <div className="filmPlayerIdle">{overlay}<button type="button" data-member-action="play" className="filmPlayerStart" onClick={toggle} data-tv-focus=""><Icon name="play" />Play</button></div> : null}
-    {phase === "loading" ? <span className="filmPlayerSpinner" role="progressbar" aria-label={title} aria-busy="true" /> : null}
+    {phase === "loading" ? <FilmPlayerSpinner label={title} playing /> : null}
     {phase === "error" ? <button type="button" className="filmPlayerRetry" onClick={retry} data-tv-focus="">Retry</button> : null}
     {phase === "ready" || (phase === "loading" && time > 0) ? <div className="filmPlayerControls">
       <input data-tv-focus="" className="filmPlayerScrubber" type="range" min={0} max={duration || 0} step={0.1} value={Math.min(time, duration || 0)}

@@ -308,6 +308,10 @@ export function learnerBindings(
             });
           }
           const slot = slots[0];
+          // No notes yet: the frame's own empty note rows stay as placeholders.
+          if (!view.notes.length)
+            for (const empty of slots)
+              items.push({ key: `placeholder-${empty.id}`, template: empty.id });
           if (slot)
             for (const note of view.notes) {
               const [time, label, body, edit] = texts(slot);

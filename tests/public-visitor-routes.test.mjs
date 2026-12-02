@@ -9,16 +9,16 @@ test("the visitor restriction follows the server access level and the enforcemen
   for (const enforced of [false, true])
     for (const level of ["visitor", "member_unverified", "member"]) {
       let reads = 0;
-      const { visitorPlaybackResponse } = await load("lib/server/public-visitor.ts", {
+      const { visitorViewRequired } = await load("lib/server/public-visitor.ts", {
         PAYWALL_ENFORCED: enforced,
         getAccess: async () => {
           reads++;
           return { level };
         },
       });
-      const response = await visitorPlaybackResponse();
+      const restricted = await visitorViewRequired();
       assert.equal(reads, Number(enforced));
-      assert.equal(response?.status ?? null, enforced && level === "visitor" ? 403 : null);
+      assert.equal(restricted, enforced && level === "visitor");
     }
 });
 
@@ -75,18 +75,23 @@ test(
     ]) {
       const response = await page.request.get(origin + path, { maxRedirects: 0 });
       assert.equal(response.status(), 307, path);
-      assert.equal(new URL(response.headers().location, origin).hash, "#visitor-join", path);
+      const join = new URL(response.headers().location, origin);
+      assert.equal(join.pathname, "/sign-up", path);
+      assert.equal(join.searchParams.get("return_to"), path);
     }
     for (const path of [
       "/api/v1/official-channel-media/id/playback",
       "/api/v1/creator-films/id/playback",
       "/api/v1/business-films/id/playback",
-      "/api/v1/playback/content/id",
+      "/api/v1/homepage/slots/hero/playback",
     ]) {
       const response = await page.request.get(origin + path);
-      assert.equal(response.status(), 403, path);
-      assert.deepEqual(await response.json(), { error: "MEMBERSHIP_REQUIRED" });
+      assert.equal(response.status(), 401, path);
+      assert.deepEqual(await response.json(), { error: "AUTHENTICATION_REQUIRED" });
     }
+    const machine = await page.request.get(origin + "/api/v1/playback/content/id");
+    assert.equal(machine.status(), 401);
+    assert.equal((await machine.json()).error, "INVALID_PLAYBACK_SESSION");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(origin + "/brands/hardy-rifles", { waitUntil: "networkidle" });
     await page.locator("dialog.age[open]").waitFor();
@@ -117,12 +122,22 @@ test(
     );
     await page.keyboard.press("Escape");
     assert.equal(await dialog.isVisible(), false);
+    // Unlisted paths: the designed not-found page for whole-page requests, JSON for APIs.
+    for (const path of ["/unknown-route", "/watch/unknown/deeper"]) {
+      const response = await page.request.get(origin + path, { headers: { accept: "text/html" } });
+      assert.equal(response.status(), 404, path);
+      assert.match(response.headers()["content-type"], /^text\/html/, path);
+      assert.match(await response.text(), /Off target\./, path);
+    }
+    const missingApi = await page.request.get(origin + "/api/unknown-route");
+    assert.equal(missingApi.status(), 404);
+    assert.deepEqual(await missingApi.json(), { error: "NOT_FOUND" });
     const playbackRequests = [];
     page.on("request", (request) => {
       if (new URL(request.url()).pathname.endsWith("/slots/hero/playback"))
         playbackRequests.push(request.method());
     });
-    await page.goto(origin + "/visitor-playback-fixture", { waitUntil: "networkidle" });
+    await page.goto(origin + "/news/visitor-playback-fixture", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Play", exact: true }).click();
     await dialog.waitFor();
     assert.deepEqual(playbackRequests, []);

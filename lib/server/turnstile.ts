@@ -6,7 +6,7 @@ export async function verifyTurnstile(request: Request, action: string) {
   const denied = () =>
     Response.json(
       {
-        error: "VERIFICATION_REQUIRED",
+        error: "BOT_CHECK_REQUIRED",
         message: "Please complete the verification and try again.",
       },
       { status: 403, headers: { "cache-control": "no-store" } },

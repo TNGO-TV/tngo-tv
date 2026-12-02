@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
-import { redirect } from "next/navigation";
-import { visitorViewRequired } from "../../lib/server/public-visitor";
 
-export default async function MemberDestination({ children }: { children: ReactNode }) {
-  if (await visitorViewRequired()) redirect("/#visitor-join");
+// Retain the existing App Router layout segments. The Worker authorizes the request.
+export default function MemberDestination({ children }: { children: ReactNode }) {
   return children;
 }

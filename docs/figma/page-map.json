@@ -1794,7 +1794,7 @@
     "/course-studio": {
       "route": "/course-studio",
       "source": "app/course-studio/page.tsx",
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders. Owner, 30 Nov 2026: the tabbed editor governs every course screen; this frame is only choosing or creating a course (cut down on FOR OWNER APPROVAL).",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1815,12 +1815,97 @@
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
       "sections": [
-        "Courses & lessons",
-        "Outline builder",
-        "Lesson editor",
-        "Pricing & sales"
+        "Courses & lessons"
       ],
       "h5pStates": [
+        {
+          "state": "studio.outline",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:9552",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:9786",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:10005",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&tab=outline",
+          "approval": "Built 30 Nov 2026 from the approved editor frames and the Outline frames 157:13242, 157:11747, 157:14749 (owner decision 30 Nov: the tabbed editor governs); awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.pricing",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "474:9292",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "474:9472",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "474:9637",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&tab=pricing",
+          "approval": "Built 30 Nov 2026 from the approved editor frames and the Pricing frames 157:13653, 157:12155, 157:15157; Product, Currency and Enrolment removed (prices are USD and enrolment is by payment, nothing to set); button Save price (owner decision 30 Nov); awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.students",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:10347",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:10564",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:10766",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&tab=students",
+          "approval": "Built 30 Nov 2026 from the approved editor frames and the Students frames 157:13992, 157:12491, 157:15493; each progress bar is one frame (track fill, value inside); awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.analytics",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:11091",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:11323",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "475:11540",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&tab=analytics",
+          "approval": "Built 30 Nov 2026 from the approved editor frames and the Analytics frames 157:14368, 157:12864, 157:15866 (full width, no outline column, as those frames); awaiting owner approval on FOR OWNER APPROVAL"
+        },
         {
           "state": "studio.slides",
           "frames": [
@@ -1840,28 +1925,229 @@
               "width": 1920
             }
           ],
-          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides"
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "approval": "Diagram layout (its chip shown pressed, 30 Nov 2026); the frame's own placeholders show until the lesson has slides; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.slidesTitle",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:11494",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12316",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:13078",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            }
+          ],
+          "approval": "Drawn 30 Nov 2026 from the approved Slides editor frames: the Title layout's slots on the 16:9 slide canvas; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.slidesImageText",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:11698",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12505",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:13267",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Image + text layout"
+              }
+            }
+          ],
+          "approval": "Drawn 30 Nov 2026 from the approved Slides editor frames: the Image + text layout's slots on the 16:9 slide canvas; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.slidesSteps",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:11906",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12698",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:13460",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Steps layout"
+              }
+            }
+          ],
+          "approval": "Drawn 30 Nov 2026 from the approved Slides editor frames: the Steps layout's slots on the 16:9 slide canvas; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.slidesCompare",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12110",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:12887",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "493:13649",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Compare layout"
+              }
+            }
+          ],
+          "approval": "Drawn 30 Nov 2026 from the approved Slides editor frames: the Compare layout's slots on the 16:9 slide canvas; awaiting owner approval on FOR OWNER APPROVAL"
         },
         {
           "state": "studio.quiz",
           "frames": [
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "275:2301",
+              "node": "514:5206",
               "width": 390
             },
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "275:3028",
+              "node": "514:5412",
               "width": 1440
             },
             {
               "file": "OuJqkqHVlyF6IQvoGm5vuC",
-              "node": "275:3737",
+              "node": "514:5603",
               "width": 1920
             }
           ],
-          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz"
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz",
+          "approval": "Quiz builder: copies (1 Dec 2026) of the Quiz editor frames 275:2301 / 275:3028 / 275:3737 with a question list and the pass mark and attempts values; the frame's own placeholders show until the lesson has questions; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.quizMultiple",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:5469",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:5881",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:6263",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz",
+          "steps": [
+            {
+              "click": {
+                "name": "Add question"
+              }
+            },
+            {
+              "click": {
+                "name": "Multiple choice"
+              }
+            }
+          ],
+          "approval": "Quiz builder with Multiple choice chosen: copies (1 Dec 2026) of the quiz builder frames with that type's chip drawn selected; awaiting owner approval on FOR OWNER APPROVAL"
+        },
+        {
+          "state": "studio.quizTrueFalse",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:5675",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:6072",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "517:6454",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/course-studio?course=figma_studio_course&lesson=figma_studio_quiz",
+          "steps": [
+            {
+              "click": {
+                "name": "Add question"
+              }
+            },
+            {
+              "click": {
+                "name": "True / false"
+              }
+            }
+          ],
+          "approval": "Quiz builder with True / false chosen: copies (1 Dec 2026) of the quiz builder frames with that type's chip drawn selected; awaiting owner approval on FOR OWNER APPROVAL"
         },
         {
           "state": "studio.interactiveVideo",
@@ -3082,6 +3368,8 @@
     },
     "/social/[[...path]]": {
       "route": "/social/[[...path]]",
+      "checkPath": "/social",
+      "fixture": "docs/figma/fixtures/social.sql",
       "source": "app/social/[[...path]]/page.tsx",
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
@@ -3604,34 +3892,6 @@
       "colorScheme": "dark",
       "figmaPage": "09 Studios",
       "designMode": "Studio Dark"
-    },
-    "/studio/feedback": {
-      "route": "/studio/feedback",
-      "source": "app/studio/feedback/page.tsx",
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
-      "frames": [
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "361:6449",
-          "width": 390
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "361:6519",
-          "width": 1440
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "361:6574",
-          "width": 1920
-        }
-      ],
-      "figmaPage": "FOR OWNER APPROVAL",
-      "designMode": "Studio Dark",
-      "sections": [
-        "Feedback inbox",
-        "Feedback details"
-      ]
     },
     "/studio/homepage": {
       "route": "/studio/homepage",
@@ -4294,23 +4554,23 @@
       "screen": "feed",
       "frames": [
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "2:11",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "470:9081",
           "width": 390
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "2:12",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "470:9106",
           "width": 1440
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "18:305",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "470:9134",
           "width": 1920
         }
       ],
-      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
-      "figmaPage": "TNGO SOCIAL",
+      "approval": "Owner, 30 Nov 2026: the main TNGO TV file governs the feed (FOR OWNER APPROVAL copy with the Social header and Flare actions, head-thread ruling on #174)",
+      "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
       "visualAcceptance": "OPEN",
       "variants": [
@@ -4318,18 +4578,18 @@
           "state": "Feed",
           "frames": [
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "2:11",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "470:9081",
               "width": 390
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "2:12",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "470:9106",
               "width": 1440
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "18:305",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "470:9134",
               "width": 1920
             }
           ],
@@ -4351,69 +4611,6 @@
             {
               "file": "GmK6DCo7cOCda91drHKmGT",
               "node": "59:626",
-              "width": 1920
-            }
-          ],
-          "visualAcceptance": "OPEN"
-        },
-        {
-          "state": "Feed / Empty",
-          "frames": [
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:763",
-              "width": 390
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1082",
-              "width": 1440
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1407",
-              "width": 1920
-            }
-          ],
-          "visualAcceptance": "OPEN"
-        },
-        {
-          "state": "Feed / Loading",
-          "frames": [
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:869",
-              "width": 390
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1190",
-              "width": 1440
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1536",
-              "width": 1920
-            }
-          ],
-          "visualAcceptance": "OPEN"
-        },
-        {
-          "state": "Feed / Error",
-          "frames": [
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:976",
-              "width": 390
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1299",
-              "width": 1440
-            },
-            {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "59:1666",
               "width": 1920
             }
           ],
@@ -6484,6 +6681,19 @@
         "id": "figma_social"
       },
       "fixture": "docs/figma/fixtures/social.sql"
+    },
+    "/page-not-found": {
+      "route": "/page-not-found",
+      "source": "app/page-not-found/page.tsx",
+      "approval": "Not yet approved: drawn 29 Nov 2026 from the Search frames for the owner's review",
+      "frames": [
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8964", "width": 390 },
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8974", "width": 1440 },
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8984", "width": 1920 }
+      ],
+      "sections": ["Page not found"],
+      "figmaPage": "FOR OWNER APPROVAL",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded"
     }
   },
   "approvalPolicies": {

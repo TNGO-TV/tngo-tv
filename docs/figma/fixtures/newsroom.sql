@@ -1,2 +1,2 @@
 -- Loaded only in the visual checker's disposable D1.
-INSERT INTO newsroom_roles(account_user_id, role) VALUES ('figma-newsroom','editor');
+INSERT INTO newsroom_roles(account_user_id, role) VALUES ('clerk:user_figmanewsroom','editor');

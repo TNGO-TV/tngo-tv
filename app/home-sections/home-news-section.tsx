@@ -6,6 +6,7 @@ import {
   type HomeNewsStory,
 } from "../../lib/domain/home-news";
 import { RowHeading } from "../editorial/public-shell";
+import "../editorial/media-frame.css";
 import { Placecard, TextPlaceholder } from "./placecard";
 import type { FigmaNodeIds } from "./figma-node";
 

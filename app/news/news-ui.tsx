@@ -1,6 +1,8 @@
 // TNGO News: index and article building blocks (Figma "TNGO TV", page 05 News).
 // Published editorial content; absent or incompatible media keeps its Figma slot.
 import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
+import "../editorial/media-frame.css";
+import "../home-sections/placecard.css";
 import "../watch/watch.css";
 import "./news-placecards.css";
 import { FilmPlayer } from "../watch/film-player";
@@ -290,7 +292,8 @@ export function NewsArticleView({
                 <span className="edMedia">
                   <img
                     src={f.imagePath}
-                    srcSet={`${f.imagePath} 1x`}
+                    srcSet={f.srcSet ?? `${f.imagePath} 1x`}
+                    sizes={f.srcSet ? "100vw" : undefined}
                     alt={f.alt}
                     width={f.width}
                     height={f.height}

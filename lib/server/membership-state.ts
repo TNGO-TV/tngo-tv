@@ -1,6 +1,12 @@
 export const MEMBERSHIP_PAST_DUE_GRACE_MS = 0;
 export const MEMBERSHIP_RENEWAL_GRACE_MS = 24 * 60 * 60 * 1000;
 
+export type MembershipStateRow = {
+  status: string;
+  periodEnd: string | null;
+  cancelAtPeriodEnd: number;
+};
+
 export async function getMembership(
   db: D1Database,
   accountUserId: string,
@@ -13,11 +19,11 @@ export async function getMembership(
     FROM memberships WHERE account_user_id=?`,
     )
     .bind(accountUserId)
-    .first<{
-      status: string;
-      periodEnd: string | null;
-      cancelAtPeriodEnd: number;
-    }>();
+    .first<MembershipStateRow>();
+  return membershipState(row);
+}
+
+export function membershipState(row: MembershipStateRow | null) {
   return {
     active: Boolean(
       row &&
