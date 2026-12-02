@@ -435,7 +435,7 @@
           "frame": "361:5620",
           "status": "FAIL",
           "differences": 77,
-          "pixels": 481021,
+          "pixels": 569297,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -451,7 +451,7 @@
           "frame": "361:5697",
           "status": "FAIL",
           "differences": 62,
-          "pixels": 1330309,
+          "pixels": 1366137,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -467,7 +467,7 @@
           "frame": "361:5759",
           "status": "FAIL",
           "differences": 62,
-          "pixels": 1653361,
+          "pixels": 1563704,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
