@@ -15,7 +15,7 @@ import { CONTENT_LIMITS, limitCounter } from "../../../lib/domain/content-limits
 const frames = layouts as unknown as RouteLayouts;
 const SIGN_IN = "/sign-in?return_to=%2Faccount%2Fcommunity";
 
-/** /account/community (frames 360:4938 family). Display name and Interests are the live
+/** /account/community (frames 360:4932, 360:4997 and 360:5047). Display name and Interests are the live
  * profile; the interest choices and an optional introduction sit above Save profile; the
  * Verification card shows the member's own review status and Request verification. */
 export function CommunityFrame() {
@@ -34,7 +34,7 @@ export function CommunityFrame() {
       set(name, {
         element: (
           <input
-            className="figmaBoundInput"
+            className="figmaBoundInput communityFrameName"
             aria-label="Display name"
             maxLength={CONTENT_LIMITS.displayName.max}
             autoComplete="nickname"
@@ -183,13 +183,17 @@ export function CommunityFrame() {
           .find((node: LayoutNode) => node.text?.startsWith("Verification status")),
         {
           grow: true,
-          text: review.signedOut
-            ? "Sign in to see your identity review."
-            : review.copy
-              ? `${review.copy.title} ${review.copy.detail}`
-              : review.busy
-                ? "Loading your review status…"
-                : "Your review status is unavailable right now.",
+          element: (
+            <span className="figmaProse">
+              {review.signedOut
+                ? "Sign in to see your identity review."
+                : review.copy
+                  ? `${review.copy.title} ${review.copy.detail}`
+                  : review.busy
+                    ? "Loading your review status…"
+                    : "Your review status is unavailable right now."}
+            </span>
+          ),
         },
       );
       const request = tree
