@@ -47,11 +47,6 @@ const select = `SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) A
  AND ${media.rightsSql} AND ${media.playbackSql} AND upload.public_release_confirmed=1
  AND ${creatorRetainedOriginalSql} AND ${creatorPublicationFingerprintSql}=publication.media_fingerprint
  AND (publication.video_format='film' OR ${shortFormEligibleSql("asset")})`;
-function fitsFrame(row: Row) {
-  return row.videoFormat === "short_form"
-    ? row.videoWidth === 1080 && row.videoHeight === 1920
-    : row.videoWidth === 1920 && row.videoHeight === 1080;
-}
 function project(
   row: Row,
   profile: NonNullable<Awaited<ReturnType<typeof getPublishedCreatorProfile>>>,
@@ -61,7 +56,6 @@ function project(
     title: row.title,
     description: row.description,
     seriesTitle: row.seriesTitle,
-    frameEligible: fitsFrame(row),
     shortForm: row.videoFormat === "short_form",
     width: Number(row.videoWidth),
     height: Number(row.videoHeight),
@@ -71,7 +65,10 @@ function project(
     disclosure: profile.disclosure,
     ...((row.videoProvider === "cloudflare_stream" ||
       (row.videoProvider === "mux" && row.muxPlaybackId)) &&
-    fitsFrame(row)
+    Math.abs(
+      Number(row.videoWidth) / Number(row.videoHeight) -
+        (row.videoFormat === "short_form" ? 9 / 16 : 16 / 9),
+    ) < 0.005
       ? {
           thumbnailPath: `/api/v1/watch/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(row.muxPlaybackId ?? row.assetId)}`,
         }
@@ -142,7 +139,7 @@ export async function creatorDirectoryFilms(
 /** These private values are consumed only by the signed player and caption HTTP handlers. */
 export async function getPublicCreatorPlayback(id: string) {
   const resolved = await resolve(id);
-  return resolved && fitsFrame(resolved.row)
+  return resolved
     ? {
         providerAssetId: resolved.row.providerAssetId,
         videoProvider: resolved.row.videoProvider,

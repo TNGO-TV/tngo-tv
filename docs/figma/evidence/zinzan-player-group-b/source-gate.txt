@@ -1,3 +1,5 @@
+Prototype check at 69db80ff before the shared Studio eligibility changes were separated from #285. The production rejection gate belongs to the Studio PR. Repeat tests/figma/zinzan-player/source-gate.mjs on the combined tree.
+
 Attention: Clerk collects telemetry data from its SDKs when connected to development instances.
 The data collected is used to inform Clerk's product roadmap.
 To learn more, including how to opt-out from the telemetry program, visit: https://clerk.com/docs/telemetry.

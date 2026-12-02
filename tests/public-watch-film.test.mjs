@@ -199,7 +199,6 @@ test("public watch returns only approved metadata and no private delivery fields
   const db = fixture();
   try {
     assert.deepEqual(await getPublicWatchFilm("film"), {
-      frameEligible: false,
       captionsEndpoint: "/api/v1/watch/film/captions",
       id: "film",
       shortForm: false,

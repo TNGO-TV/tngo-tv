@@ -70,6 +70,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
   const tv = (await searchParams)?.tv === "1";
   const film = await readFilm(itemId);
   if (!film) notFound();
+  const frameEligible = !("frameEligible" in film && film.frameEligible === false);
   const channelHref = film.channelPath ?? `/brands/${encodeURIComponent(film.channelSlug)}`;
   const path = `/watch/films/${encodeURIComponent(film.id)}`;
   const endpoint =
@@ -83,7 +84,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
         Boolean(film.channelPath?.startsWith("/creators/")),
       );
   // The TV app keeps its focus-navigated shell; every browser gets the approved Player frame.
-  if ((tv || film.shortForm) && film.frameEligible !== false)
+  if ((tv || film.shortForm) && frameEligible)
     return (
       <WatchShell tv={tv}>
         <AgeGateBoundary />
@@ -125,7 +126,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       <FilmFrame
         key={film.id}
         film={{
-          frameEligible: film.frameEligible,
+          frameEligible,
           id: film.id,
           title: film.title,
           channelName: film.channelName,

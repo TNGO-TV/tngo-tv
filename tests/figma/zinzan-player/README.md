@@ -20,4 +20,4 @@ The disposable Worker migrates and seeds its local database, authorizes the chec
 
 The owning services still need to authorize a timeline and cart for the same film, channel binding and store, and return a typed checkout step and transition result. The ordinary application build accepts no checker event and has no fixture shopper credential.
 
-Run `node tests/figma/zinzan-player/source-gate.mjs` after the fixture build to compare valid, wrong-shape and same-ratio/wrong-size records through the authenticated Worker.
+After the shared Studio eligibility PR lands, run `node tests/figma/zinzan-player/source-gate.mjs` after the fixture build to compare valid, wrong-shape and same-ratio/wrong-size records through the authenticated Worker.

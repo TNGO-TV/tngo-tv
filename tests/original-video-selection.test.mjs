@@ -70,10 +70,6 @@ const catalogue = await route("app/api/v1/channels/[slug]/official-media/route.t
 const playback = await route("app/api/v1/official-channel-media/[itemId]/playback/route.ts");
 const original = {
   id: "official_original",
-  width: 1920,
-  height: 1080,
-  durationMs: 10000,
-  videoFormat: "standard",
   sourceFilename: "Factory Tour.mp4",
   sourcePath: "Hardy Rifles/Factory Tour.mp4",
   archiveFilename: "Factory-Tour.mp4",

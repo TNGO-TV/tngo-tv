@@ -1,4 +1,3 @@
-import { uploadStandardProblem } from "../../../../../../lib/domain/upload-standard";
 import { logError } from "../../../../../../lib/server/log";
 import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
@@ -17,7 +16,7 @@ export async function GET(request: Request, context: RouteContext) {
   const media = await getD1()
     .prepare(
       `
-      SELECT measured.width, measured.height, measured.duration_ms AS durationMs, details.video_format AS videoFormat, ma.provider_asset_id AS providerAssetId, ma.video_provider AS videoProvider, ma.id AS assetId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
+      SELECT ma.provider_asset_id AS providerAssetId, ma.video_provider AS videoProvider, ma.id AS assetId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
@@ -33,9 +32,6 @@ export async function GET(request: Request, context: RouteContext) {
        AND ma.status = 'ready' AND ma.video_provider = playback.source_kind
        AND ma.stream_access_policy = 'signed_required'
        AND ma.provider_asset_id IS NOT NULL
-      LEFT JOIN official_channel_video_details details ON details.media_id=ocm.id AND details.organization_id=ocm.organization_id AND details.channel_id=ocm.channel_id
-      JOIN media_asset_video_metadata measured
-        ON measured.asset_id=ma.id AND measured.organization_id=ma.organization_id AND measured.provider_asset_id=ma.provider_asset_id
       JOIN media_uploads upload
        ON upload.organization_id = ocm.organization_id
        AND upload.channel_id = ocm.channel_id
@@ -55,10 +51,6 @@ export async function GET(request: Request, context: RouteContext) {
     )
     .bind(itemId)
     .first<{
-      width: number;
-      height: number;
-      durationMs: number;
-      videoFormat: string | null;
       providerAssetId: string;
       videoProvider: string;
       assetId: string;
@@ -71,12 +63,6 @@ export async function GET(request: Request, context: RouteContext) {
     }>();
   if (
     !media?.providerAssetId ||
-    uploadStandardProblem(
-      media.videoFormat === "short_form" ? "story" : "film",
-      media.width,
-      media.height,
-      media.durationMs / 1000,
-    ) ||
     isExcludedMarketingVideo(media) ||
     !(await getVerifiedBrandChannel(media.channelSlug))
   ) {
