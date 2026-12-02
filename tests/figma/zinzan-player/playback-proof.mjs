@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
+import { launchBrowser } from "../../support/browser.mjs";
 import { PNG } from "pngjs";
 import { startCheckerWorker } from "../../../scripts/figma-worker.mjs";
 import { enterFilmState } from "./journey.mjs";
@@ -14,9 +15,7 @@ const mapping = {
   fixture: "docs/figma/fixtures/zinzan-film.sql",
 };
 const worker = await startCheckerWorker(process.cwd(), [mapping]);
-const browser = await chromium.launch({
-  executablePath: process.env.TNGO_CHROMIUM_PATH || "/usr/bin/chromium",
-});
+const browser = await launchBrowser(chromium);
 const results = [];
 function placement(page) {
   return page.locator("video").evaluate((v) => {

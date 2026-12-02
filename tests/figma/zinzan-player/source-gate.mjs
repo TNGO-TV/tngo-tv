@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { rm, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
+import { launchBrowser } from "../../support/browser.mjs";
 import { startCheckerWorker } from "../../../scripts/figma-worker.mjs";
 
 // Alter only the verified measurement, on a new migrated Worker for each case.
@@ -11,9 +12,7 @@ const base = {
   identity: { id: "figma_social", email: "social@tngo.test" },
   fixture: "docs/figma/fixtures/zinzan-film.sql",
 };
-const browser = await chromium.launch({
-  executablePath: process.env.TNGO_CHROMIUM_PATH || "/usr/bin/chromium",
-});
+const browser = await launchBrowser(chromium);
 try {
   for (const [width, height] of [
     [1920, 1080],
