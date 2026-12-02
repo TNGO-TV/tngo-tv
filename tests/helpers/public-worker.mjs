@@ -5,7 +5,12 @@ import { DatabaseSync } from "node:sqlite";
 import { createWorker, textBindings } from "../support/miniflare.mjs";
 
 // Mount the production bundle with its static assets and a disposable migrated D1.
-export async function publicWorker(t, bindings = {}, project = process.cwd()) {
+export async function publicWorker(
+  t,
+  bindings = {},
+  project = process.cwd(),
+  outbound = () => new Response(null, { status: 503 }),
+) {
   const state = await mkdtemp(join(tmpdir(), "tngo-public-worker-"));
   const dir = resolve(project, "dist/server");
   const config = JSON.parse(await readFile(join(dir, "wrangler.json"), "utf8"));
@@ -34,7 +39,7 @@ export async function publicWorker(t, bindings = {}, project = process.cwd()) {
       cf: false,
       resourcePersistencePath: state,
       dev: {
-        outboundService: { type: "fetcher", handler: () => new Response(null, { status: 503 }) },
+        outboundService: { type: "fetcher", handler: outbound },
       },
     },
   );
