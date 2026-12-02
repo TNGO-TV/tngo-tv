@@ -16,6 +16,7 @@ import layouts from "../../../figma-layouts/data/watch--films--_itemId.json";
 
 import { useState } from "react";
 import type { shopFrames, CheckoutPreview } from "./shop-frames";
+import { bindFilmSurfaces } from "./film-surfaces";
 export type FilmFrameFilm = {
   frameEligible?: boolean;
   id: string;
@@ -72,6 +73,7 @@ export function FilmFrame({
     bindFooter(tree, set);
     const slot = playerSlot(tree);
     slots[device] = slot?.id;
+    if (zinzan && shoppingLayouts) bindFilmSurfaces(tree, device, set);
     if (zinzan && slot) {
       // Keep the same video and modal mounted as the frame around them changes.
       let ancestor: LayoutNode | undefined = slot;

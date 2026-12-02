@@ -82,6 +82,10 @@ export type RouteLayouts = {
 export type NodeBinding = {
   /** Identity of a live subtree shared by successive interaction frames. */
   renderKey?: string;
+  /** Paint a fixed rounded surface using its fractional frame coordinates. */
+  surfaceAsset?: string;
+  /** Preserve fractional edge coverage within a fixed row or a horizontal swipe viewport. */
+  surfaceClip?: "row" | "swipe";
   /** Reserve the layout box for a native player control rendered in its own layer. */
   externalSlot?: boolean;
   /** Text supplied by a CMS record for this frame slot. */
@@ -527,6 +531,22 @@ const FrameView = React.memo(function FrameView({
             (children.get(node.id) ?? []).some(
               (child) => child.name === "Slot type" || child.name === "Size label",
             ))));
+    if (binding.surfaceClip === "row") {
+      css.overflow = "clip";
+      css.overflowClipMargin = "1px";
+    }
+    const scrollPaint = binding.surfaceClip === "swipe";
+    if (scrollPaint) {
+      css.overflowX = "visible";
+      css.overflowY = "visible";
+    }
+    const surface = !binding.image && !binding.element && !concealed && binding.surfaceAsset;
+    if (surface) {
+      css.background = undefined;
+      css.boxShadow = undefined;
+      // The native paint includes partial pixels on the outside of the layout box.
+      css.overflow = "visible";
+    }
     let content: ReactNode;
     if (isText) {
       const value = binding.text ?? node.text ?? "";
@@ -676,6 +696,22 @@ const FrameView = React.memo(function FrameView({
     } else {
       content = (
         <>
+          {surface && (
+            <img
+              src={surface}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                maxWidth: "none",
+                pointerEvents: "none",
+                transform: `translate(${Math.floor(grid(node.box[0])) - grid(node.box[0])}px, ${Math.floor(grid(node.box[1])) - grid(node.box[1])}px)`,
+              }}
+            />
+          )}
           {node.vector && (
             <img
               className="figmaExactVector"
@@ -1028,6 +1064,36 @@ const FrameView = React.memo(function FrameView({
               </form>
             ))}
         </>
+      );
+    }
+    if (scrollPaint) {
+      // Align the scroll compositor to a whole pixel. Its children retain their frame origin.
+      const inset = grid(node.box[1]) - Math.floor(grid(node.box[1]));
+      content = (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "100%",
+            height: Math.ceil(inset + grid(node.box[3])),
+            transform: `translateY(${-inset}px)`,
+            overflowX: "auto",
+            overflowY: "hidden",
+            scrollbarWidth: "none",
+          }}
+        >
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              height: "100%",
+              transform: `translateY(${inset}px)`,
+            }}
+          >
+            {content}
+          </div>
+        </div>
       );
     }
     const props = {

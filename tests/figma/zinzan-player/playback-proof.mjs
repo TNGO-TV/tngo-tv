@@ -98,7 +98,8 @@ try {
       const dialog = page.getByRole("dialog", { name: "Fishing float" });
       await dialog.waitFor();
       const opened = await placement(page);
-      await page.screenshot({ path: path.join(out, "panel-" + width + ".png"), fullPage: true });
+      // Keep the interaction viewport fixed while recording the open native dialog.
+      await page.screenshot({ path: path.join(out, "panel-" + width + ".png") });
       await dialog.getByRole("button", { name: "Back to video" }).click();
       await dialog.waitFor({ state: "detached" });
       const closed = await placement(page);
