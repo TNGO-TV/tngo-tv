@@ -1282,8 +1282,8 @@
           "width": 390,
           "frame": "362:7613",
           "status": "FAIL",
-          "differences": 67,
-          "pixels": 498903,
+          "differences": 43,
+          "pixels": 95421,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -1298,8 +1298,8 @@
           "width": 1440,
           "frame": "362:7677",
           "status": "FAIL",
-          "differences": 52,
-          "pixels": 1268234,
+          "differences": 28,
+          "pixels": 137828,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -1314,8 +1314,8 @@
           "width": 1920,
           "frame": "362:7726",
           "status": "FAIL",
-          "differences": 52,
-          "pixels": 1436337,
+          "differences": 28,
+          "pixels": 180548,
           "dimensionsDiffer": true,
           "reference": {
             "mode": "connected-tool-export",
@@ -1323,7 +1323,8 @@
             "exportedAt": "2026-11-29T13:12:17.862Z",
             "geometrySha256": "85e15d25a9c245fd969e6547f4cad8c3d9144af4e3091911a20a32bf51bab344",
             "pngSha256": "55707f17363231c83aafce687d21daf2ff235fb24283c224d0659c9ce4b180bf"
-          }
+          },
+          "comparison": "studio_templates-1920.webp"
         }
       ]
     }

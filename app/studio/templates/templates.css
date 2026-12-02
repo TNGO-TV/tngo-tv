@@ -79,9 +79,11 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.templateWorkspace:has(.templateArea[open] .templatePreview[open][data-has-sections])
+.templateWorkspace:has(
+    .templateBrowser[open] .templateArea[open] .templatePreview[open][data-has-sections]
+  )
   > [data-empty-guidance="sections"],
-.templateWorkspace:has(.templateArea[open] .templatePreview[open])
+.templateWorkspace:has(.templateBrowser[open] .templateArea[open] .templatePreview[open])
   > [data-empty-guidance="prompts"] {
   display: none;
 }
@@ -92,4 +94,48 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.templateWorkspace {
+  position: relative;
+}
+.templateOperatorTools:not([open]) {
+  position: absolute;
+  top: 28px;
+  right: 0;
+}
+.templateWorkspace .templateOperatorTools > summary,
+.templateWorkspace .templateBrowser > summary {
+  width: fit-content;
+  margin-left: auto;
+  color: var(--muted);
+  font:
+    500 14px/24px "Plus Jakarta Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.templateWorkspace > section:first-of-type {
+  position: relative;
+}
+.templateWorkspace .templateBrowser:not([open]) > summary {
+  position: absolute;
+  right: 16px;
+  top: 24px;
+}
+.templateWorkspace .templateRecord {
+  margin-top: 16px;
+  padding-block: 16px;
+  border: 1px solid var(--border);
+}
+.figmaPageFrame[data-frame-route] .templateWorkspace .templateRecord p {
+  width: calc(100% + 2px);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
+.figmaPageFrame[data-frame-route="/studio/templates"] .operationsStudio {
+  min-height: 0;
 }

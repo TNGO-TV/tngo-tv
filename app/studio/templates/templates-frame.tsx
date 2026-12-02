@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { StudioNavigation } from "../studio-navigation";
 import { useViewport } from "../../device-hint";
 import { frameTree, linkLine } from "../../figma-layouts/bind";
 import layouts from "../../figma-layouts/data/studio--templates.json";
@@ -18,6 +19,7 @@ export function TemplatesFrame({
   children: ReactNode;
 }) {
   const { device } = useViewport();
+  const [previews, setPreviews] = useState<string[]>([]);
   const tree = frameTree((layouts as unknown as RouteLayouts)[device]);
   const content = tree.section("Content")!;
   const [eyebrow, title, catalogue, sections, prompts, footer] = tree.children(content);
@@ -28,32 +30,70 @@ export function TemplatesFrame({
   return (
     <main className="studioDirectory templateWorkspace" data-figma-node={content.id}>
       <p data-figma-node={eyebrow.id}>{eyebrow.text}</p>
-      <h1 data-figma-node={title.id}>{title.text}</h1>
+      <details className="templateOperatorTools">
+        <summary>Studio navigation</summary>
+        <StudioNavigation inTemplates />
+      </details>
+      <h1 style={{ height: title.box?.[3] }} data-figma-node={title.id}>
+        {title.text}
+      </h1>
       <section aria-labelledby="templates-catalogue" data-figma-node={catalogue.id}>
-        <h2 id="templates-catalogue" data-figma-node={catalogueTitle.id}>
+        <h2
+          id="templates-catalogue"
+          style={{ minHeight: catalogueTitle.box?.[3] }}
+          data-figma-node={catalogueTitle.id}
+        >
           {catalogueTitle.text}
         </h2>
         <div data-figma-node={table.id}>
-          <p className="templateColumns" data-figma-node={columns.id}>
+          <p
+            className="templateColumns"
+            style={{ minHeight: columns.box?.[3] }}
+            data-figma-node={columns.id}
+          >
             {columns.text}
           </p>
-          {audiences.map((area, index) => {
+          {Array.from({ length: Math.max(rows.length, previews.length) }, (_, index) => {
             const row = rows[index];
             const line = row && tree.textIn(row);
             return (
-              <details key={area.audience} className="templateArea" data-figma-node={row?.id}>
-                <summary>
-                  <span data-figma-node={line?.id}>{area.label}</span>
-                </summary>
-                <div id={`${area.audience}-templates`} className="templateCardGrid">
-                  <p>{area.description}</p>
-                  {area.templates}
-                </div>
-              </details>
+              <div key={index} className="templateRecord" data-figma-node={row?.id}>
+                <p style={{ minHeight: line?.box?.[3] }} data-figma-node={line?.id}>
+                  {previews[index] ?? line?.text}
+                </p>
+              </div>
             );
           })}
         </div>
-        {children}
+        <details
+          className="templateBrowser"
+          onToggleCapture={(event) => {
+            const browser = event.currentTarget;
+            const open = browser.open
+              ? browser.querySelectorAll<HTMLDetailsElement>(
+                  ".templateArea[open] .templatePreview[open]",
+                )
+              : [];
+            setPreviews(
+              Array.from(open, (preview) => {
+                const audience = preview.closest<HTMLDetailsElement>(".templateArea")!;
+                return `Template · ${preview.dataset.template}  /  Audience · ${audience.dataset.audience}`;
+              }),
+            );
+          }}
+        >
+          <summary>Browse templates</summary>
+          {children}
+          {audiences.map((area) => (
+            <details key={area.audience} className="templateArea" data-audience={area.label}>
+              <summary>{area.label}</summary>
+              <div id={`${area.audience}-templates`} className="templateCardGrid">
+                <p>{area.description}</p>
+                {area.templates}
+              </div>
+            </details>
+          ))}
+        </details>
       </section>
       {[sections, prompts].map((panel) => {
         const [heading, placeholder] = tree.children(panel);
@@ -63,8 +103,12 @@ export function TemplatesFrame({
             data-empty-guidance={panel === sections ? "sections" : "prompts"}
             data-figma-node={panel.id}
           >
-            <h2 data-figma-node={heading.id}>{heading.text}</h2>
-            <p data-figma-node={placeholder.id}>{placeholder.text}</p>
+            <h2 style={{ minHeight: heading.box?.[3] }} data-figma-node={heading.id}>
+              {heading.text}
+            </h2>
+            <p style={{ minHeight: placeholder.box?.[3] }} data-figma-node={placeholder.id}>
+              {placeholder.text}
+            </p>
           </section>
         );
       })}

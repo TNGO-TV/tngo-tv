@@ -41,15 +41,12 @@ const fieldLabels: Record<string, string> = {
 function TemplateCard({ template }: { template: StudioTemplateDescriptor }) {
   const draft = createStudioTemplateDraft(template.id);
   return (
-    <article
-      className="templateCard"
-
-      aria-labelledby={`${template.id}-title`}
-    >
+    <article className="templateCard" aria-labelledby={`${template.id}-title`}>
       <h3 id={`${template.id}-title`}>{template.label}</h3>
       <p className="templateSummary">{template.summary}</p>
       <details
         className="templatePreview"
+        data-template={template.label}
         data-has-sections={draft.sections.length > 0 || undefined}
       >
         <summary>

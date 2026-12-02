@@ -11,10 +11,15 @@ import { bind, layout, load } from "./support/figma-layout-fixture.mjs";
 const { footerRoutes } = await load("app/figma-layouts/footer.ts", bind);
 
 async function renderHub(device = "desktop") {
+  const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
+    usePathname: () => "/studio/templates",
+  });
   const { TemplatesFrame } = await load("app/studio/templates/templates-frame.tsx", {
     ...bind,
     layouts: await layout("studio--templates"),
     useViewport: () => ({ device }),
+    useState: React.useState,
+    StudioNavigation,
     footerRoutes,
     Link: "a",
   });
@@ -30,6 +35,9 @@ test("the template catalogue, empty guidance panels and footer use each approved
   const frames = await layout("studio--templates");
   for (const device of ["phone", "desktop", "tv"]) {
     const html = await renderHub(device);
+    assert.equal((html.match(/Template · value/g) ?? []).length, 3);
+    assert.match(html, /Browse templates/);
+    assert.match(html, /Operations Studio areas/);
     const tree = bind.frameTree(frames[device]);
     for (const section of ["Page templates", "Starting sections", "Writing prompts", "Footer"]) {
       assert.ok(
