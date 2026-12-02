@@ -6,7 +6,7 @@
   padding: 32px 0 48px;
   font-family: "Plus Jakarta Sans", sans-serif;
 }
-.studioBrandsDirectory :is(p, h1, h2) {
+.figmaPageFrame[data-frame-route] .studioBrandsDirectory :is(p, h1, h2) {
   margin: 0;
 }
 .figmaPageFrame .studioBrandsDirectory > p {

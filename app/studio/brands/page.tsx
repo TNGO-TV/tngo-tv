@@ -46,7 +46,9 @@ export default function BrandsStudio() {
         const label = tree.textIn(button)!;
         return (
           <section key={section.id} data-figma-node={section.id}>
-            <h2 data-figma-node={title.id}>{title.text}</h2>
+            <h2 style={{ minHeight: title.box?.[3] }} data-figma-node={title.id}>
+              {title.text}
+            </h2>
             <div data-figma-node={actions.id}>
               <Link data-figma-node={button.id} href={destinations[label.text!]} prefetch={false}>
                 <span data-figma-node={label.id}>{label.text}</span>
