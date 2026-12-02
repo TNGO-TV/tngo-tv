@@ -93,16 +93,14 @@ export function useStudioOverview({
   artwork: (mediaId: string) => string | null;
 }) {
   const [data, setData] = useState<Overview | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loaded, setLoaded] = useState<{ endpoint: string; profile: Profile } | null>(null);
   const [description, setDescription] = useState("");
   const [query, setQuery] = useState("");
   const [save, setSave] = useState<"" | "saving" | "saved" | "failed" | "changed">("");
   const endpoint = profileEndpoint(slug, channelType);
+  const profile = loaded && loaded.endpoint === endpoint ? loaded.profile : null;
 
   useEffect(() => {
-    setProfile(null);
-    setDescription("");
-    setSave("");
     if (!slug) return;
     const abort = new AbortController();
     void readJson<Overview>(`/api/brand-studio/channels/${encodeURIComponent(slug)}/overview`, {
@@ -114,7 +112,8 @@ export function useStudioOverview({
       void readJson<{ profile: Profile }>(endpoint, { signal: abort.signal })
         .then(({ profile: value }) => {
           if (abort.signal.aborted) return;
-          setProfile(value);
+          setLoaded({ endpoint, profile: value });
+          setSave("");
           setDescription(value.draft.description ?? "");
         })
         .catch(() => undefined);
@@ -130,7 +129,7 @@ export function useStudioOverview({
         method: "POST",
         body: JSON.stringify({ ...profile.draft, description, expectedVersion: profile.version }),
       });
-      setProfile(value);
+      setLoaded({ endpoint, profile: value });
       setDescription(value.draft.description ?? "");
       setSave("saved");
     } catch (reason) {
@@ -227,7 +226,7 @@ export function useStudioOverview({
             className="studioField"
             aria-label="Description"
             maxLength={600}
-            value={description}
+            value={profile ? description : ""}
             readOnly={!endpoint || !canEdit || !profile || needsSetup}
             onChange={(event) => {
               setDescription(event.target.value);
