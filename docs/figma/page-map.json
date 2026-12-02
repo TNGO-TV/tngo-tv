@@ -1084,7 +1084,7 @@
     "/advertise": {
       "route": "/advertise",
       "source": "app/advertise/page.tsx",
-      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
+      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1111,7 +1111,7 @@
         "Home / enquiry / creator links"
       ],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "approvalStatus": "Redrawn 30 Nov 2026. Owner approval pending.",
       "mappingEvidence": [
         {
           "node": "228:339",
@@ -2664,7 +2664,7 @@
     "/legal": {
       "route": "/legal",
       "source": "app/legal/page.tsx",
-      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
+      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2684,7 +2684,7 @@
       ],
       "sections": ["Policies heading", "Policy links"],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "approvalStatus": "Redrawn 30 Nov 2026. Owner approval pending.",
       "mappingEvidence": [
         {
           "node": "228:159",
@@ -2807,7 +2807,7 @@
     "/search": {
       "route": "/search",
       "source": "app/search/page.tsx",
-      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
+      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2832,7 +2832,7 @@
         "TV focus navigation"
       ],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "approvalStatus": "Redrawn 30 Nov 2026. Owner approval pending.",
       "mappingEvidence": [
         {
           "node": "228:225",
@@ -2854,7 +2854,7 @@
     "/shooting-sports": {
       "route": "/shooting-sports",
       "source": "app/shooting-sports/page.tsx",
-      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
+      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2883,7 +2883,7 @@
         "Watch / Academy links"
       ],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "approvalStatus": "Redrawn 30 Nov 2026. Owner approval pending.",
       "mappingEvidence": [
         {
           "node": "228:384",
@@ -3803,7 +3803,7 @@
     "/studio/media-review": {
       "route": "/studio/media-review",
       "source": "app/studio/media-review/page.tsx",
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
