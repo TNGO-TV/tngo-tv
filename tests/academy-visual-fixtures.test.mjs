@@ -25,6 +25,13 @@ test("concrete Academy checker paths resolve to the published records, preview a
       )
       .get(course.id, path("courses/[slug]/preview/[lessonId]").at(-1)),
   );
+  const assessment = raw
+    .prepare(
+      "SELECT COUNT(*) AS choices, SUM(a.is_correct) AS correct FROM quizzes z JOIN quiz_questions q ON q.quiz_id=z.id JOIN quiz_answers a ON a.question_id=q.id WHERE z.lesson_id=?",
+    )
+    .get(path("courses/[slug]/preview/[lessonId]").at(-1));
+  assert.equal(assessment.choices, 2);
+  assert.equal(assessment.correct, 1);
   assert.equal(path("purchase/[courseId]").at(-1), course.id);
   assert.ok(course.price_minor > 0);
   assert.ok(published.get(path("upcoming/[slug]").at(-1)));
