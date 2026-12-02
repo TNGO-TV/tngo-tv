@@ -32,3 +32,12 @@ INSERT INTO channel_memberships
 SELECT 'figma_other_member', organization_id, channel_id, invited_email, 'clerk:user_figmabrandviewer', role,
        'active', id, invited_by, CURRENT_TIMESTAMP, invited_by, CURRENT_TIMESTAMP
 FROM channel_invitations WHERE id = 'figma_other_invite';
+
+-- The Overview frames show the editor for an existing draft. Version zero opens
+-- manufacturer setup instead. Give both local workspaces a valid private draft.
+INSERT INTO channel_public_profiles
+  (channel_id, organization_id, draft_json, updated_by, created_at, updated_at)
+SELECT id, organization_id,
+       '{"description":"Local profile description","officialContactUrl":"https://contact.example/office","recipients":[{"id":"office","label":"Office","email":"office@contact.example"}]}',
+       'owner@tngo.test', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM channels WHERE organization_id = 'org_tngo' AND slug IN ('pof-usa', 'local-other-brand');
