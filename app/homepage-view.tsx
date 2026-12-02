@@ -15,6 +15,19 @@ import { EditorialHeader, EditorialFooter } from "./editorial/public-shell";
 
 type HomeContentNode = { id: string; parent: string | null; name: string; text: string | null };
 export type HomeBinding = { media?: HomeMediaRecord; text?: string; href?: string };
+function indexHomeNodes<T extends HomeContentNode>(nodes: readonly T[]) {
+  const byId = new Map<string, T>();
+  const children = new Map<string, T[]>();
+  for (const node of nodes) {
+    byId.set(node.id, node);
+    if (!node.parent) continue;
+    const siblings = children.get(node.parent);
+    if (siblings) siblings.push(node);
+    else children.set(node.parent, [node]);
+  }
+  return { byId, children };
+}
+
 /** Published D1 records fill the approved slots. Empty slots retain their exact
  * frame labels; publication never changes which homepage sections exist. */
 export function homeBindings(
@@ -22,10 +35,10 @@ export function homeBindings(
   media: readonly HomeMediaRecord[],
   feed: HomeNewsFeed = emptyHomeNewsFeed(),
   events: readonly CalendarEvent[] = [],
+  { byId, children } = indexHomeNodes(nodes),
 ) {
   const result = new Map<string, HomeBinding>();
-  const byId = new Map(nodes.map((node) => [node.id, node]));
-  const kids = (node: HomeContentNode) => nodes.filter((child) => child.parent === node.id);
+  const kids = (node: HomeContentNode) => children.get(node.id) ?? [];
   const descendants = (node: HomeContentNode): HomeContentNode[] => [
     node,
     ...kids(node).flatMap(descendants),
@@ -402,11 +415,9 @@ function HomeFrame({
     viewport === frameWidth
       ? undefined
       : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
-  const bindings = homeBindings(layout.nodes, media, news, events);
-  const byId = new Map(layout.nodes.map((node) => [node.id, node]));
-  const children = new Map<string, LayoutNode[]>();
-  for (const node of layout.nodes)
-    if (node.parent) children.set(node.parent, [...(children.get(node.parent) ?? []), node]);
+  const index = indexHomeNodes(layout.nodes);
+  const bindings = homeBindings(layout.nodes, media, news, events, index);
+  const { byId, children } = index;
   function render(
     node: LayoutNode,
     inheritedAsset = false,
