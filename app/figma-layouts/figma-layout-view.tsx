@@ -818,8 +818,12 @@ const FrameView = React.memo(function FrameView({
                   direction === "column"
                     ? 0
                     : Math.min(...rows.map((row) => grid(row.box![0]) - grid(node.box![0])));
+                const horizontalTemplates =
+                  direction === "wrap" &&
+                  rows.length > 1 &&
+                  rows.every((row) => row.box![1] === rows[0].box![1]);
                 const gap =
-                  direction === "row"
+                  direction === "row" || horizontalTemplates
                     ? rows[1]
                       ? Math.max(
                           0,
@@ -894,7 +898,8 @@ const FrameView = React.memo(function FrameView({
                       ? below(siblings[at - 1], row)
                       : gap;
                 };
-                const spaced = direction !== "row" && !binding.listLayout?.fit;
+                const spaced =
+                  direction !== "row" && !horizontalTemplates && !binding.listLayout?.fit;
                 if (spaced) {
                   style.gap = undefined;
                   style.rowGap = 0;
