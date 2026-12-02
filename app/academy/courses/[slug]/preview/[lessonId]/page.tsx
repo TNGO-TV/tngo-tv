@@ -112,6 +112,7 @@ export default async function PreviewLesson({
       bindings={bindings}
       overlay={{
         nodes: players,
+        place: "rendered-slot",
         element: (
           <div
             id="lesson-preview"

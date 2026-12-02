@@ -1,0 +1,98 @@
+[
+  {
+    "title": "Field notes",
+    "width": 390,
+    "slot": {
+      "x": 32,
+      "y": 327,
+      "width": 326,
+      "height": 183.375
+    },
+    "player": {
+      "x": 32,
+      "y": 327,
+      "width": 326,
+      "height": 183.375
+    }
+  },
+  {
+    "title": "Field notes",
+    "width": 1440,
+    "slot": {
+      "x": 96,
+      "y": 327,
+      "width": 1248,
+      "height": 702
+    },
+    "player": {
+      "x": 96,
+      "y": 327,
+      "width": 1248,
+      "height": 702
+    }
+  },
+  {
+    "title": "Field notes",
+    "width": 1920,
+    "slot": {
+      "x": 336,
+      "y": 327,
+      "width": 1248,
+      "height": 702
+    },
+    "player": {
+      "x": 336,
+      "y": 327,
+      "width": 1248,
+      "height": 702
+    }
+  },
+  {
+    "title": "Understanding how seasonal changes influence freshwater habitats and their health",
+    "width": 390,
+    "slot": {
+      "x": 32,
+      "y": 437,
+      "width": 326,
+      "height": 183.375
+    },
+    "player": {
+      "x": 32,
+      "y": 437,
+      "width": 326,
+      "height": 183.375
+    }
+  },
+  {
+    "title": "Understanding how seasonal changes influence freshwater habitats and their health",
+    "width": 1440,
+    "slot": {
+      "x": 96,
+      "y": 327,
+      "width": 1248,
+      "height": 702
+    },
+    "player": {
+      "x": 96,
+      "y": 327,
+      "width": 1248,
+      "height": 702
+    }
+  },
+  {
+    "title": "Understanding how seasonal changes influence freshwater habitats and their health",
+    "width": 1920,
+    "slot": {
+      "x": 336,
+      "y": 327,
+      "width": 1248,
+      "height": 702
+    },
+    "player": {
+      "x": 336,
+      "y": 327,
+      "width": 1248,
+      "height": 702
+    }
+  }
+]
