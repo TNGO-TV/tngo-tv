@@ -1235,8 +1235,8 @@
       "source": "app/brand-studio/studio-app.tsx",
       "fixture": "docs/figma/fixtures/brand-studio.sql",
       "identity": {
-        "email": "viewer@tngo.test",
-        "id": "figma_brand_viewer"
+        "email": "owner@tngo.test",
+        "id": "figma_owner"
       },
       "approval": "Owner-approved Studio frames: switch off 476, switch on 529, Zin.Zan selected 485 (head ruling, 1 Dec 2026).",
       "frames": [
