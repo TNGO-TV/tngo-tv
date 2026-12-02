@@ -36,8 +36,12 @@
   color: var(--text);
 }
 .zinzanDetail[open] {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
+}
+.zinzanDetail > * {
+  flex: none;
 }
 .zinzanDetail img {
   width: 100%;
@@ -54,7 +58,7 @@
   cursor: pointer;
 }
 .zinzanDetail button:first-child {
-  justify-self: end;
+  align-self: end;
 }
 .zinzanDetail [role="status"]:empty {
   display: none;
@@ -62,9 +66,32 @@
 
 .zinzanMedia {
   aspect-ratio: 4 / 5;
-  background: var(--placeholder);
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--placeholder, #2a2e2b);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
   border-radius: 10px;
   overflow: hidden;
+}
+.zinzanImageBadge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--page);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.zinzanPrice {
+  font-size: 16px;
+  line-height: 1.5;
 }
 .zinzanDetail strong {
   font-size: 18px;
@@ -73,6 +100,13 @@
 .zinzanDetail button {
   font: inherit;
   font-weight: 700;
+}
+.zinzanDetail button:not(:first-child) {
+  min-height: 46px;
+  padding: 14px 24px;
+  color: var(--page);
+  font-size: 15px;
+  line-height: 18px;
 }
 .filmPlayer:has(.zinzanDots) {
   anchor-name: --zinzan-player;

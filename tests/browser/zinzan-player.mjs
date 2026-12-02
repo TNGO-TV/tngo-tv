@@ -108,6 +108,8 @@ try {
     else await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog");
     await dialog.waitFor();
+    await dialog.getByText("Image 4:5 · 1080×1350", { exact: true }).waitFor();
+    assert.equal(await dialog.getByText("IMAGE", { exact: true }).count(), 1);
     assert.ok(await dialog.evaluate((d) => d.contains(document.activeElement)));
     if (width === 1920) {
       await page.keyboard.press("ArrowDown");

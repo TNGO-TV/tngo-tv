@@ -170,11 +170,18 @@ export function ZinzanOverlay({
           </button>
           {cart !== "error" && (
             <div className="zinzanMedia">
-              {selected.product.image_url && <img src={selected.product.image_url} alt="" />}
+              {selected.product.image_url ? (
+                <img src={selected.product.image_url} alt="" />
+              ) : (
+                <>
+                  <span className="zinzanImageBadge">IMAGE</span>
+                  <span>Image 4:5 · 1080×1350</span>
+                </>
+              )}
             </div>
           )}
           <strong>{selected.product.name}</strong>
-          <span>
+          <span className="zinzanPrice">
             {selected.product.price.amount} {selected.product.price.currency}
           </span>
           <div role="status">
