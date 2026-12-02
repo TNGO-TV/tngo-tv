@@ -252,7 +252,7 @@ export function studioEditorBindings(
     imageAlt(type: CSSProperties): ReactNode;
     /** Quiz builder: the question's text field, an answer's text field (in the frame's type),
      * and the pass mark and attempts choosers over their pills. */
-    questionText(type: CSSProperties): ReactNode;
+    questionText(type: CSSProperties, placeholder: string): ReactNode;
     answerText(index: number, type: CSSProperties): ReactNode;
     passMark: ReactNode;
     attempts: ReactNode;
@@ -735,7 +735,7 @@ function quizBuilder(
   view: QuizBuilderView,
   actions: StudioActions,
   elements: {
-    questionText(type: CSSProperties): ReactNode;
+    questionText(type: CSSProperties, placeholder: string): ReactNode;
     answerText(index: number, type: CSSProperties): ReactNode;
     passMark: ReactNode;
     attempts: ReactNode;
@@ -817,8 +817,19 @@ function quizBuilder(
   const field = part("Field · Question");
   const input = field && tree.find(field, "Input")[0];
   const inputText = input && tree.textIn(input);
-  if (view.current?.type && input && inputText)
-    bind(input, { element: elements.questionText(textType(layout, inputText, input)) });
+  if (view.current?.type && input && inputText) {
+    const type = textType(layout, inputText, input);
+    const phone = layout.nodes[0].box?.[2] === 390;
+    if (phone)
+      Object.assign(type, {
+        fontFamily: '"Plus Jakarta Sans", sans-serif',
+        padding: "10px 12px",
+        lineHeight: "20px",
+      });
+    bind(input, {
+      element: elements.questionText(type, phone ? "Question · 2 lines" : "Question"),
+    });
+  }
   const buttons = part("Actions");
   for (const button of buttons ? tree.children(buttons) : []) {
     const label = tree.textIn(button)?.text ?? "";

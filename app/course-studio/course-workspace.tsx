@@ -956,11 +956,11 @@ export default function CourseWorkspace({
                     ))}
                 </>
               ) : null,
-              questionText: (type) => (
+              questionText: (type, placeholder) => (
                 <textarea
                   className="figmaStudioSlideText"
                   aria-label="Question"
-                  placeholder="Question"
+                  placeholder={placeholder}
                   maxLength={2000}
                   style={type}
                   value={question?.type ? question.text : ""}
