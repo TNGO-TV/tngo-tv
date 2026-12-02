@@ -6443,7 +6443,7 @@
     "/page-not-found": {
       "route": "/page-not-found",
       "source": "app/page-not-found/page.tsx",
-      "approval": "Not yet approved: drawn 29 Nov 2026 from the Search frames for the owner's review",
+      "approval": "Foundation headers and phone bottom bar verified; owner approval pending",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
