@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StudioNavigation } from "../studio-navigation";
 import { useViewport } from "../../device-hint";
 import { frameTree, linkLine } from "../../figma-layouts/bind";
@@ -20,6 +20,25 @@ export function TemplatesFrame({
 }) {
   const { device } = useViewport();
   const [previews, setPreviews] = useState<string[]>([]);
+  const browserRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const browser = browserRef.current;
+    if (!browser) return;
+    function updatePreviews() {
+      if (!browser) return;
+      const open = browser.open
+        ? browser.querySelectorAll<HTMLDetailsElement>(".templateArea[open] .templatePreview[open]")
+        : [];
+      setPreviews(
+        Array.from(open, (preview) => {
+          const audience = preview.closest<HTMLDetailsElement>(".templateArea")!;
+          return `Template · ${preview.dataset.template}  /  Audience · ${audience.dataset.audience}`;
+        }),
+      );
+    }
+    browser.addEventListener("toggle", updatePreviews, true);
+    return () => browser.removeEventListener("toggle", updatePreviews, true);
+  }, []);
   const tree = frameTree((layouts as unknown as RouteLayouts)[device]);
   const content = tree.section("Content")!;
   const [eyebrow, title, catalogue, sections, prompts, footer] = tree.children(content);
@@ -65,23 +84,7 @@ export function TemplatesFrame({
             );
           })}
         </div>
-        <details
-          className="templateBrowser"
-          onToggleCapture={(event) => {
-            const browser = event.currentTarget;
-            const open = browser.open
-              ? browser.querySelectorAll<HTMLDetailsElement>(
-                  ".templateArea[open] .templatePreview[open]",
-                )
-              : [];
-            setPreviews(
-              Array.from(open, (preview) => {
-                const audience = preview.closest<HTMLDetailsElement>(".templateArea")!;
-                return `Template · ${preview.dataset.template}  /  Audience · ${audience.dataset.audience}`;
-              }),
-            );
-          }}
-        >
+        <details className="templateBrowser" ref={browserRef}>
           <summary>Browse templates</summary>
           {children}
           {audiences.map((area) => (

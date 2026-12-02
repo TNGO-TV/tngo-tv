@@ -19,6 +19,8 @@ async function renderHub(device = "desktop") {
     layouts: await layout("studio--templates"),
     useViewport: () => ({ device }),
     useState: React.useState,
+    useEffect: React.useEffect,
+    useRef: React.useRef,
     StudioNavigation,
     footerRoutes,
     Link: "a",
