@@ -53,7 +53,12 @@ async function mockHandler(state = {}, user = profile) {
     createClerkClient: () => ({
       authenticateRequest: async (_request, options) => {
         assert.equal(options.acceptsToken, "session_token");
-        assert.deepEqual(options.authorizedParties, ["https://tngo.tv"]);
+        assert.deepEqual(options.authorizedParties, [
+          "https://tngo.tv",
+          "https://academy.tngo.tv",
+          "https://brands.tngo.tv",
+          "https://creators.tngo.tv",
+        ]);
         return {
           status: "signed-in",
           isAuthenticated: true,
