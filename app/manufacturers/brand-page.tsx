@@ -120,6 +120,8 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
       const action = tree.textIn(button)?.text;
       if (action !== "Website" && action !== "Contact") continue;
       set(button, {
+        // BrandContactAction owns these links. Suppress the frame’s default destination.
+        href: "",
         element: (
           <BrandContactAction
             action={action}
