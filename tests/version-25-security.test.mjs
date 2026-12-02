@@ -343,7 +343,8 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
 
   assert.match(stream, /requireSignedURLs:\s*true/);
   assert.match(stream, /allowedOrigins:\s*STREAM_ALLOWED_ORIGINS/);
-  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \["tngo\.tv", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/);
+  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \[\s*\.\.\.EXISTING_STREAM_ORIGINS,\s*"academy\.tngo\.tv",\s*"brands\.tngo\.tv",\s*"creators\.tngo\.tv",?\s*\]/);
+  assert.match(stream, /EXISTING_STREAM_ORIGINS = \["tngo\.tv", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/);
   assert.match(stream, /createStreamPlaybackToken/);
   assert.match(playback, /streamSignedHlsUrl\(token\)/);
   assert.match(playback, /stream_access_policy = 'signed_required'/);

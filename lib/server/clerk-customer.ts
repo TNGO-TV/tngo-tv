@@ -184,8 +184,14 @@ export async function handleCustomerAuthentication(
       headers.delete("authorization");
       authenticationRequest = new Request(request.url, { method: request.method, headers });
     }
+    // The shared sign-in issues apex sessions. A section can also authenticate its
+    // own session, but section-issued tokens do not authorize the apex or siblings.
+    const authorizedParties =
+      localDevelopment || url.origin === "https://tngo.tv"
+        ? [url.origin]
+        : ["https://tngo.tv", url.origin];
     const state = await client.authenticateRequest(authenticationRequest, {
-      authorizedParties: localDevelopment ? [url.origin] : CUSTOMER_ORIGINS,
+      authorizedParties,
       acceptsToken: "session_token",
     });
     if (state.status === "handshake") {
@@ -211,7 +217,7 @@ export async function handleCustomerAuthentication(
       auth?.userId &&
       auth.sessionStatus !== "pending" &&
       auth.sessionClaims.iss === config.issuer &&
-      (localDevelopment ? [url.origin] : CUSTOMER_ORIGINS).includes(auth.sessionClaims.azp ?? "")
+      authorizedParties.includes(auth.sessionClaims.azp ?? "")
     ) {
       try {
         user = await verifiedSessionProfile(client, config.issuer, auth.userId, auth.sessionId);
