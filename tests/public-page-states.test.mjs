@@ -351,10 +351,15 @@ test("the Watch frame prioritizes one poster and leaves lower rows lazy", async 
   const film = { ...tile, image: listedFilm.thumbnailPath };
   const story = { ...tile, image: stories[0].thumbnailPath + "&story=1" };
   const flare = { ...tile, image: "/flare.webp" };
-  for (const storyRows of [[story], []]) {
+  for (const [filmRows, storyRows, expected] of [
+    [[film], [story], film.image],
+    [[film], [], film.image],
+    [[], [story], story.image],
+    [[], [], flare.image],
+  ]) {
     const bindings = watchBindings(
       frames,
-      { films: [film], stories: storyRows, flares: [flare] },
+      { films: filmRows, stories: storyRows, flares: [flare] },
       "",
       {},
     );
@@ -362,7 +367,7 @@ test("the Watch frame prioritizes one poster and leaves lower rows lazy", async 
       const high = Object.values(bindings[device]).filter((entry) => entry.image?.priority);
       assert.deepEqual(
         high.map((entry) => entry.image.src),
-        [device === "phone" && storyRows.length ? story.image : film.image],
+        [expected],
       );
     }
   }

@@ -14,8 +14,10 @@ export function watchBindings(
   query: string,
   more: Record<string, string>,
 ) {
-  return bindDevices(layouts, (tree, set, device) => {
-    const leadingImageRow = device === "phone" && rows.stories.length ? "Stories" : "Films";
+  const leadingImageRow = ROWS.find(
+    (heading) => rows[heading.toLowerCase() as keyof WatchRows][0]?.image,
+  );
+  return bindDevices(layouts, (tree, set) => {
     const menu = tree.section("Section menu");
     if (menu)
       for (const tab of tree.find(menu, "Tab")) {
