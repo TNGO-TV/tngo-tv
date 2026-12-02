@@ -96,6 +96,7 @@ test("settings frame: email, password, the two checkboxes, Save changes, Sign ou
   assert.match(html, /<button[^>]*aria-label="Save changes"/);
   assert.match(html, /<button[^>]*aria-label="Sign out"/);
   assert.match(html, /data-extras="true"/);
+  assert.match(html, /aria-label="Additional account settings" tabindex="0"/i);
   const signedOut = renderToStaticMarkup(
     React.createElement(
       (
@@ -113,6 +114,10 @@ test("settings frame: email, password, the two checkboxes, Save changes, Sign ou
   );
   assert.match(signedOut, /href="\/sign-in\?return_to=%2Faccount%2Fsettings"/);
   assert.doesNotMatch(signedOut, /pat@tngo/);
+  assert.doesNotMatch(signedOut, />Sign out</);
+  assert.doesNotThrow(() =>
+    renderToStaticMarkup(React.createElement(SettingsFrame, { enabled: false })),
+  );
 });
 
 test("community frame: display name, chosen interests, the choices above Save profile and the review status", async () => {
