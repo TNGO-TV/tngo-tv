@@ -1,4 +1,4 @@
-.figmaPageFrame[data-frame-route] .studioBrandsDirectory {
+.figmaPageFrame[data-frame-route] .studioDirectory {
   display: grid;
   gap: 32px;
   width: min(1280px, calc(100% - 32px));
@@ -6,27 +6,27 @@
   padding: 32px 0 48px;
   font-family: "Plus Jakarta Sans", sans-serif;
 }
-.figmaPageFrame[data-frame-route] .studioBrandsDirectory :is(p, h1, h2) {
+.figmaPageFrame[data-frame-route] .studioDirectory :is(p, h1, h2) {
   margin: 0;
 }
-.figmaPageFrame .studioBrandsDirectory > p {
+.figmaPageFrame .studioDirectory > p {
   color: #a5ada5;
   font-size: 12px;
   font-weight: 700;
   line-height: 16px;
   letter-spacing: 1.2px;
 }
-.studioBrandsDirectory section {
+.studioDirectory section {
   padding: 24px 16px;
   background: #151816;
 }
-.figmaPageFrame[data-frame-route] .studioBrandsDirectory h2 {
+.figmaPageFrame[data-frame-route] .studioDirectory h2 {
   margin: 0 0 24px;
   font-size: 24px;
   font-weight: 700;
   line-height: 29px;
 }
-.studioBrandsDirectory section a {
+.studioDirectory section a {
   display: inline-flex;
   align-items: center;
   min-height: 46px;
@@ -39,12 +39,19 @@
   line-height: 18px;
   text-decoration: none;
 }
-.figmaPageFrame .studioBrandsDirectory footer p {
+.figmaPageFrame .studioDirectory footer p {
   color: #a5ada5;
   font-size: 14px;
   line-height: 20px;
   white-space: pre-wrap;
 }
-.studioBrandsDirectory footer a {
+.studioDirectory footer a {
   color: inherit;
+}
+
+@media (max-width: 900px) {
+  .figmaPageFrame[data-frame-route] .studioDirectory h1 {
+    font-weight: 700;
+    line-height: 1.15;
+  }
 }
