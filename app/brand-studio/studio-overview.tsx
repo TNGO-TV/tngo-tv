@@ -134,7 +134,9 @@ export function useStudioOverview({
       });
       if (authority !== authoritySequence.current) return;
       setLoaded({ endpoint, profile: value });
-      setDescription(value.draft.description ?? "");
+      setDescription((current) =>
+        current === description ? (value.draft.description ?? "") : current,
+      );
       setSave("saved");
     } catch (reason) {
       if (authority !== authoritySequence.current) return;
@@ -235,7 +237,7 @@ export function useStudioOverview({
             readOnly={!endpoint || !canEdit || !profile || needsSetup}
             onChange={(event) => {
               setDescription(event.target.value);
-              setSave("");
+              setSave((current) => (current === "saving" || current === "changed" ? current : ""));
             }}
           />
         ),
