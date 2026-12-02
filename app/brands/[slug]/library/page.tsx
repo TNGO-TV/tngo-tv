@@ -77,6 +77,7 @@ export default async function BrandVideoLibraryPage({ params, searchParams }: Pr
         items,
         fit: "contain",
         memberAction: true,
+        priorityFirst: panelName === "Video library",
         layout: { direction: "wrap", grow: true },
       });
     }

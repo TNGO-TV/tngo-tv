@@ -51,8 +51,11 @@ test("Video library lists the matching films, Films lists them all, in rows that
     const { bindings } = await render({ films, stories: [], flares: [] }, "rebel");
     const lists = Object.values(bindings[device]).filter((binding) => binding.list);
     const titles = (list) =>
-      list.list.map((entry) =>
-        Object.values(entry.bindings).find((binding) => binding.text && !binding.text.includes("POF"))?.text,
+      list.list.map(
+        (entry) =>
+          Object.values(entry.bindings).find(
+            (binding) => binding.text && !binding.text.includes("POF"),
+          )?.text,
       );
     // Two matches fill the Video library tiles in place (phone shows one tile, so it lists both).
     if (tiles === 1) {
@@ -61,7 +64,11 @@ test("Video library lists the matching films, Films lists them all, in rows that
     } else assert.equal(lists.length, 1, device);
     const all = lists.at(-1);
     assert.deepEqual(all.listLayout, { direction: "wrap", grow: true }, device);
-    assert.deepEqual(titles(all), films.map((film) => film.title), device);
+    assert.deepEqual(
+      titles(all),
+      films.map((film) => film.title),
+      device,
+    );
   }
 });
 
@@ -82,8 +89,34 @@ test("the library is scoped to an approved brand and keeps its canonical address
     channel,
     presentation: { films: [], stories: [], flares: [] },
   });
-  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/brands/pof-usa/library");
+  assert.equal(
+    (await page.generateMetadata(props)).alternates.canonical,
+    "/brands/pof-usa/library",
+  );
   const missing = (await brandLibraryPage({ channel: null })).page;
   await assert.rejects(() => missing.default(props), /notFound/);
   assert.deepEqual(await missing.generateMetadata(props), {});
+});
+
+test("only the first matching library poster is preloaded in fixed and expanding rows", async () => {
+  for (const query of ["rebel", "factory", "absent"]) {
+    const { html, bindings } = await render({ films, stories: [], flares: [] }, query);
+    const expected = films.filter((f) => f.title.toLowerCase().includes(query))[0]?.image;
+    for (const device of ["phone", "desktop", "tv"]) {
+      const all = Object.values(bindings[device]).flatMap((binding) => [
+        binding,
+        ...(binding.list ?? []).flatMap((row) => Object.values(row.bindings)),
+      ]);
+      assert.deepEqual(
+        all.filter((b) => b.image?.priority).map((b) => b.image.src),
+        expected ? [expected] : [],
+        device,
+      );
+    }
+    const preloads = [...html.matchAll(/<link[^>]+rel="preload"[^>]+as="image"[^>]*>/g)]
+      .map((match) => match[0])
+      .filter((tag) => tag.includes("/media/"));
+    assert.equal(preloads.length, expected ? 1 : 0);
+    if (expected) assert.ok(preloads[0].includes(expected));
+  }
 });
