@@ -12,6 +12,7 @@ import {
   brandStillPath,
   brandStillSet,
   exactMediaShape,
+  packagedImageSet,
   type BrandMediaTile,
 } from "../domain/brand-presentation";
 
@@ -102,7 +103,7 @@ export async function getBrandMedia(
       id: item.id,
       title: item.title,
       image: artwork ?? brandStillPath(slug, item.id, version),
-      srcSet: artwork ? undefined : brandStillSet(slug, item.id, version),
+      srcSet: artwork ? packagedImageSet(artwork) : brandStillSet(slug, item.id, version),
       width: row.width,
       height: row.height,
       href: item.watchPagePath!,
