@@ -479,7 +479,7 @@ const rowHeader = (
 };
 
 /* ---------- Feed and Bunker ---------- */
-/** /social, the feed (main TNGO TV file, FOR OWNER APPROVAL copy 470:9080: the /social frame
+/** /social, the feed (main TNGO TV file, owner-approved copy 470:9080: the /social frame
  * with the Social header and Flare actions). Flares from the people you follow, then Stories;
  * Search filters both. The Comments box belongs to an open Flare, so here it is switched off. */
 export function FeedFrame({ me }: { me: SocialProfile }) {
