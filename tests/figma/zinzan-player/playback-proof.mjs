@@ -50,13 +50,29 @@ try {
       await enterFilmState(page, "dots");
       // At TV width the approved slot extends below the initial viewport. Scroll the
       // complete slot into view before inspecting its painted edges.
-      await page
-        .locator("video")
-        .evaluate((v) => v.scrollIntoView({ block: "center", behavior: "instant" }));
+      const box = await page.locator("video").evaluate((v) => {
+        let r = v.getBoundingClientRect();
+        window.scrollTo({
+          top: scrollY + r.top - Math.max(0, (innerHeight - r.height) / 2),
+          behavior: "instant",
+        });
+        r = v.getBoundingClientRect();
+        return {
+          x: Math.round(r.x),
+          y: Math.round(r.y),
+          width: Math.round(r.width),
+          height: Math.round(r.height),
+        };
+      });
       const before = await placement(page);
-      const image = PNG.sync.read(
-        await page.locator("video").screenshot({ path: path.join(out, "film-" + width + ".png") }),
+      const screenshot = PNG.sync.read(await page.screenshot());
+      assert.ok(
+        box.y >= 0 && box.y + box.height <= screenshot.height,
+        "Complete film must fit in the visible browser",
       );
+      const image = new PNG({ width: box.width, height: box.height });
+      PNG.bitblt(screenshot, image, box.x, box.y, box.width, box.height, 0, 0);
+      await writeFile(path.join(out, "film-" + width + ".png"), PNG.sync.write(image));
       const at = (x, y) =>
         Array.from(
           image.data.subarray(
