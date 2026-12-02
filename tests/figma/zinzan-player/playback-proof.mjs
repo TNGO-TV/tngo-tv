@@ -48,6 +48,11 @@ try {
       const gate = page.getByRole("button", { name: /^I am 18 or older/ });
       if (await gate.isVisible()) await gate.click();
       await enterFilmState(page, "dots");
+      // At TV width the approved slot extends below the initial viewport. Scroll the
+      // complete slot into view before inspecting its painted edges.
+      await page
+        .locator("video")
+        .evaluate((v) => v.scrollIntoView({ block: "center", behavior: "instant" }));
       const before = await placement(page);
       const image = PNG.sync.read(
         await page.locator("video").screenshot({ path: path.join(out, "film-" + width + ".png") }),
