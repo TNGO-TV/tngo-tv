@@ -326,6 +326,19 @@ test("Watch filter and tiles use real approved titles and permanent links", asyn
   assert.match(html, />POF approved film</);
   assert.match(html, /▶ VIDEO/);
 });
+test("Watch film and story frames request the approved thumbnail at their drawn widths", async () => {
+  const markup = await watch([channel], "", false, { films: [listedFilm], stories: [stories[0]] });
+  for (const item of [listedFilm, stories[0]]) {
+    const tag = markup
+      .match(/<img[^>]*>/g)
+      .find((image) => image.includes(`src="${item.thumbnailPath}"`));
+    assert.ok(tag);
+    for (const width of [400, 800, 1280]) {
+      assert.ok(tag.includes(`${item.thumbnailPath}&amp;width=${width} ${width}w`));
+    }
+    assert.match(tag, /sizes="[^"]+"/);
+  }
+});
 test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VIDEO", async () => {
   const flare = {
     id: "flare1",
