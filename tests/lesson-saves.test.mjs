@@ -131,3 +131,64 @@ test("a change is saved shortly after the last edit", async () => {
   assert.equal(state.saves.length, 1);
   assert.equal(state.params.presentation.slides[0].keywords[0].main, "AB");
 });
+
+for (const source of ["opened from storage", "created this session", "legacy without an ID"]) {
+  test(`an incomplete rewrite retains the last saved video question (${source})`, async () => {
+    const existing = source !== "created this session";
+    const quiz = await load("app/course-studio/quiz-model.ts");
+    const { videoFrom, videoParams } = await load("app/course-studio/video-model.ts", quiz);
+    const format = { build: videoParams, read: videoFrom };
+    const { state, send } = server();
+    const question = { ...quiz.blankQuestion("truefalse"), text: "Opening text" };
+    if (existing) {
+      const action = quiz.questionAction(question);
+      if (source === "legacy without an ID") delete action.subContentId;
+      state.version = 1;
+      state.params = {
+        interactiveVideo: {
+          assets: {
+            interactions: [
+              {
+                duration: { from: 12, to: 20 },
+                displayType: "button",
+                pause: false,
+                x: 4,
+                y: 8,
+                width: 42,
+                height: 17,
+                action,
+              },
+            ],
+          },
+        },
+      };
+    }
+    const saves = new LessonSaves(send, format, 60_000);
+    const { value } = await saves.open("c", "l");
+    const item = existing ? value.questions[0] : { key: question.key, time: 45, question };
+    async function write(queue, lesson, item, text) {
+      queue.change(
+        "c",
+        "l",
+        { ...lesson, questions: [{ ...item, question: { ...item.question, text } }] },
+        "Lesson",
+      );
+      await queue.flush("c/l");
+    }
+    await write(saves, value, item, "First complete rewrite");
+    const last = structuredClone(state.params.interactiveVideo.assets.interactions);
+    assert.equal(last.length, 1);
+    assert.equal(last[0].action.params.question, "<p>First complete rewrite</p>");
+    if (source === "legacy without an ID") assert.equal("subContentId" in last[0].action, false);
+    await write(saves, value, item, "");
+    assert.deepEqual(state.params.interactiveVideo.assets.interactions, last);
+    const fresh = new LessonSaves(send, format, 60_000);
+    const { value: reopened } = await fresh.open("c", "l");
+    assert.equal(reopened.questions[0].question.text, "First complete rewrite");
+    await write(fresh, reopened, reopened.questions[0], "Finished rewrite");
+    assert.equal(
+      state.params.interactiveVideo.assets.interactions[0].action.params.question,
+      "<p>Finished rewrite</p>",
+    );
+  });
+}

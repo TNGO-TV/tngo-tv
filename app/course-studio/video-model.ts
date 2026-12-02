@@ -25,10 +25,16 @@ const object = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const QUESTION_LIBRARIES = new Set(["H5P.MultiChoice", "H5P.TrueFalse"]);
 
+// Legacy actions can lack a usable subContentId. Keep their builder identity across saves
+// without adding an ID to the teacher's stored interaction.
+const legacyKeys = new WeakMap<Record<string, unknown>, string>();
+function rememberKey(record: Record<string, unknown>, key: string) {
+  if (!object(record.action) || record.action.subContentId !== key) legacyKeys.set(record, key);
+}
+
 /** Keep saved H5P fields outside the builder’s edits. Only new questions get presentation defaults. */
 function interaction({ time, question, saved }: VideoQuestion) {
-  // A partial edit stays in the builder until complete. Keep the last saved interaction.
-  if (saved && (question === saved.question || !complete(question))) return saved.interaction;
+  if (saved && question === saved.question) return saved.interaction;
   const action = questionAction(question);
   if (saved) {
     const source = saved.interaction;
@@ -103,6 +109,27 @@ export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson)
   const iv = object(saved.interactiveVideo) ? saved.interactiveVideo : {};
   const video = object(iv.video) ? iv.video : {};
   const assets = object(iv.assets) ? iv.assets : {};
+  // LessonSaves advances these parameters only when the save succeeds. A question can
+  // have been saved several times since opening, or first created during this session.
+  const persisted = new Map<string, Record<string, unknown>>();
+  if (Array.isArray(assets.interactions)) {
+    for (const entry of assets.interactions) {
+      if (!object(entry) || !object(entry.action)) continue;
+      const key = legacyKeys.get(entry) ?? entry.action.subContentId;
+      if (typeof key === "string") persisted.set(key, entry);
+    }
+  }
+  const questions = [...lesson.questions]
+    .sort((a, b) => a.time - b.time)
+    .flatMap((item) => {
+      if (!complete(item.question)) {
+        const last = persisted.get(item.key);
+        return last ? [last] : [];
+      }
+      const record = interaction(item);
+      rememberKey(record, item.key);
+      return [record];
+    });
   return {
     ...saved,
     interactiveVideo: {
@@ -113,13 +140,7 @@ export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson)
       },
       assets: {
         ...assets,
-        interactions: [
-          ...lesson.kept,
-          ...lesson.questions
-            .filter((item) => item.saved || complete(item.question))
-            .sort((a, b) => a.time - b.time)
-            .map(interaction),
-        ],
+        interactions: [...lesson.kept, ...questions],
       },
     },
   };
@@ -140,14 +161,15 @@ export function videoFrom(params: unknown, lessonId: string): VideoLesson {
     const [question] = QUESTION_LIBRARIES.has(library)
       ? quizFrom({ questions: [action] }).questions
       : [];
-    if (question?.type && from !== null)
+    if (question?.type && from !== null) {
+      rememberKey(item, question.key);
       questions.push({
         key: question.key,
         time: from,
         question,
         saved: { interaction: item, question },
       });
-    else kept.push(item);
+    } else kept.push(item);
   }
   questions.sort((a, b) => a.time - b.time);
   return { lessonId, questions, kept };
