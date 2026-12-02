@@ -22,7 +22,12 @@ test("policy header artwork preserves the accessible search link and both live a
       const link = header.getByRole("link", { name, exact: true });
       assert.equal(await link.count(), 1);
       assert.equal(await link.getAttribute("href"), path);
-      if (name !== "Search") assert.equal((await link.innerText()).trim(), name);
+      if (name === "Search") {
+        const icon = link.locator("img.figmaExactAsset");
+        assert.equal(await icon.getAttribute("srcset"), `${await icon.getAttribute("src")} 1x`);
+      } else {
+        assert.equal((await link.innerText()).trim(), name);
+      }
     }
     assert.equal(await header.getByRole("img", { name: "TNGO", exact: true }).count(), 1);
   } finally {

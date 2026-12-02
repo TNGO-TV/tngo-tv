@@ -685,13 +685,11 @@ const FrameView = React.memo(function FrameView({
               className="figmaExactAsset"
               src={headerAsset}
               srcSet={
-                node.artwork === "header-search"
-                  ? undefined
-                  : node.artwork
-                    ? [1, 2, 3]
-                        .map((scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`)
-                        .join(", ")
-                    : `${headerAsset} 1x`
+                node.artwork && node.artwork !== "header-search"
+                  ? [1, 2, 3]
+                      .map((scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`)
+                      .join(", ")
+                  : `${headerAsset} 1x`
               }
               width={Math.ceil(node.box[2])}
               height={Math.ceil(node.box[3])}
