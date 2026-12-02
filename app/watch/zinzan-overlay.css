@@ -194,3 +194,71 @@
     max-height: calc(100dvh - max(0px, anchor(top)));
   }
 }
+.zinzanDetail {
+  letter-spacing: normal;
+}
+.zinzanPanelHeader {
+  position: relative;
+  color: var(--muted);
+  font-weight: 500;
+}
+.zinzanPanelHeader > span {
+  display: block;
+  width: 100%;
+}
+.zinzanPanelHeader > button {
+  position: absolute;
+  right: 0;
+}
+.zinzanMedia > span:last-child {
+  width: 152px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+}
+.zinzanImageBadge {
+  width: 64px;
+}
+.zinzanImageBadge > span {
+  display: block;
+  width: 44px;
+  height: 16px;
+  text-align: center;
+}
+.zinzanDetail strong {
+  line-height: 23px;
+}
+.zinzanDetail > button {
+  display: grid;
+  place-items: center;
+}
+.zinzanDetail > button > span {
+  display: block;
+  line-height: 18px;
+}
+.zinzanDetail [data-cart="added"] {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  line-height: 24px;
+}
+.zinzanDetail [data-cart="added"]::before {
+  content: none;
+}
+.zinzanCheck,
+.zinzanCheck > span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.zinzanDetail {
+  container-type: inline-size;
+}
+@supports (height: round(nearest, 125cqw, 1px)) {
+  .zinzanMedia {
+    height: round(nearest, 125cqw, 1px);
+  }
+}

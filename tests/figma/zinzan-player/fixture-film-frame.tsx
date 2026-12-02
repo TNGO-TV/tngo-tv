@@ -1,9 +1,7 @@
 "use client";
 import { useEffect, useState, type ComponentProps } from "react";
-import {
-  FilmFrame as PlayerFrame,
-  type CheckoutPreview,
-} from "../../../app/watch/films/[itemId]/film-frame";
+import { FilmFrame as PlayerFrame } from "../../../app/watch/films/[itemId]/film-frame";
+import { shopFrames, type CheckoutPreview } from "../../../app/watch/films/[itemId]/shop-frames";
 import type { ZinzanExperience } from "../../../app/watch/zinzan-overlay";
 
 const moments = [
@@ -41,6 +39,7 @@ export function FilmFrame(props: ComponentProps<typeof PlayerFrame>) {
   }, []);
   return (
     <PlayerFrame
+      shoppingLayouts={shopFrames}
       checkoutPreview={view}
       {...props}
       zinzan={props.film.id === "zinzan-isolated-fixture" ? experience : undefined}

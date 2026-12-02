@@ -15,30 +15,7 @@ import type { WatchTile } from "../../watch-ui";
 import layouts from "../../../figma-layouts/data/watch--films--_itemId.json";
 
 import { useState } from "react";
-import dotsFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-dots.json";
-import detailFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-detail.json";
-import addedFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-added.json";
-import cartErrorFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-cart-error.json";
-import nearestFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-dealer-nearest.json";
-import chosenFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-dealer-chosen.json";
-import sentFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-dealer-sent.json";
-import ageFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-age.json";
-import unavailableFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-state-unavailable.json";
-const shopFrames = {
-  dots: dotsFrame,
-  detail: detailFrame,
-  added: addedFrame,
-  "cart-error": cartErrorFrame,
-  "dealer-nearest": nearestFrame,
-  "dealer-chosen": chosenFrame,
-  "dealer-sent": sentFrame,
-  age: ageFrame,
-  "state-unavailable": unavailableFrame,
-};
-export type CheckoutPreview = Exclude<
-  keyof typeof shopFrames,
-  "dots" | "detail" | "added" | "cart-error"
->;
+import type { shopFrames, CheckoutPreview } from "./shop-frames";
 export type FilmFrameFilm = {
   id: string;
   title: string;
@@ -75,17 +52,19 @@ export function FilmFrame({
   more,
   zinzan,
   checkoutPreview,
+  shoppingLayouts,
 }: {
   film: FilmFrameFilm;
   more: WatchTile[];
   zinzan?: ZinzanExperience;
   checkoutPreview?: CheckoutPreview;
+  shoppingLayouts?: typeof shopFrames;
 }) {
   const path = `/watch/films/${encodeURIComponent(film.id)}`;
   const actions = useFilmActions({ title: film.title, path, filmId: film.id });
   const [shopState, setShopState] = useState<"dots" | "detail" | "added" | "cart-error">("dots");
-  const frames = (zinzan
-    ? shopFrames[checkoutPreview ?? shopState]
+  const frames = (zinzan && shoppingLayouts
+    ? shoppingLayouts[checkoutPreview ?? shopState]
     : layouts) as unknown as RouteLayouts;
   const slots: Record<string, string | undefined> = {};
   const bindings = bindDevices(frames, (tree, set, device) => {
@@ -119,6 +98,15 @@ export function FilmFrame({
     if (panel) {
       const heading = tree.children(panel).find((node) => node.name === "Label");
       if (heading) panelIds.heading = heading.id;
+      const badge = tree.find(panel, "Slot type")[0];
+      if (badge) panelIds.badgeLabel = tree.textIn(badge)?.id;
+      const check = tree.find(panel, "Icon/Check")[0];
+      if (check) {
+        panelIds.check = check.id;
+        const vectors = tree.find(check, "Vector");
+        panelIds.checkBox = vectors[0]?.id;
+        panelIds.checkPath = vectors[1]?.id;
+      }
     }
     set(slot, {
       element: (

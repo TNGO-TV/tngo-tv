@@ -178,8 +178,10 @@ export function ZinzanOverlay({
             if (resume.current) void media?.play().catch(() => {});
           }}
         >
-          <div className="zinzanPanelHeader" data-figma-node={panelNodes.heading}>
-            <span>Product details</span>
+          <div className="zinzanPanelHeader">
+            <span data-figma-node={panelNodes.heading} data-figma-bound-content="cms-text">
+              {selected.product.sku}
+            </span>
             <button
               type="button"
               ref={back}
@@ -197,7 +199,7 @@ export function ZinzanOverlay({
               ) : (
                 <>
                   <span className="zinzanImageBadge" data-figma-node={panelNodes["Slot type"]}>
-                    <span>IMAGE</span>
+                    <span data-figma-node={panelNodes.badgeLabel}>IMAGE</span>
                   </span>
                   <span data-figma-node={panelNodes["Image 4:5 · 1080×1350"]}>
                     Image 4:5 · 1080×1350
@@ -227,11 +229,27 @@ export function ZinzanOverlay({
                   : undefined
             }
           >
-            {cart === "error"
-              ? "The store’s cart could not be updated."
-              : cart === "added"
-                ? "Added to cart."
-                : ""}
+            {cart === "error" ? (
+              "The store’s cart could not be updated."
+            ) : cart === "added" ? (
+              <>
+                <span className="zinzanCheck" aria-hidden="true" data-figma-node={panelNodes.check}>
+                  <span data-figma-node={panelNodes.checkBox}>
+                    <svg
+                      data-figma-node={panelNodes.checkPath}
+                      width="14"
+                      height="10"
+                      viewBox="0 0 14 10"
+                    >
+                      <path d="m1 5 4 4 8-8" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                    </svg>
+                  </span>
+                </span>
+                <span data-figma-node={panelNodes["Added to cart."]}>Added to cart.</span>
+              </>
+            ) : (
+              ""
+            )}
           </div>
           {cart !== "added" && (
             <button
