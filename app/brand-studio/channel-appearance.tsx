@@ -1,5 +1,6 @@
 "use client";
 
+import "./studio-tools.css";
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CHANNEL_ARTWORK_SPECS,

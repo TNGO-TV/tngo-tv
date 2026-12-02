@@ -196,7 +196,7 @@ export default function BrandMediaPrivatePreview({
                   Close <i>×</i>
                 </button>
               </header>
-              <div className={`bsPreviewStage ${phase}`} ref={stageRef}>
+              <div className="bsPreviewStage" ref={stageRef}>
                 {phase !== "error" ? (
                   <>
                     <video

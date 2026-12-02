@@ -32,9 +32,9 @@
 .studioTool .bsSubmissionList li > button {
   align-items: start;
   background: transparent;
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   border-radius: 0;
-  color: #a5ada5;
+  color: var(--muted);
   display: grid;
   font:
     500 14px/1.4 "Plus Jakarta Sans",
@@ -46,30 +46,30 @@
   text-align: left;
 }
 .studioTool .bsSubmissionList li > button[aria-pressed="true"] {
-  border-color: #c5da20;
+  border-color: var(--accent);
 }
 .bsReadinessList li {
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   display: flex;
   gap: 16px;
   justify-content: space-between;
   padding: 16px;
 }
 .bsRevisionHistory li {
-  border-left: 2px solid #303630;
+  border-left: 2px solid var(--border);
   display: grid;
   gap: 8px;
   padding-left: 16px;
 }
 .bsRevisionHistory time {
-  color: #a5ada5;
+  color: var(--muted);
 }
 .bsSubmissionPreview {
   align-items: center;
   aspect-ratio: 16 / 9;
-  background: #2a2e2b;
+  background: var(--studio-placeholder);
   border-radius: 10px;
-  color: #707a72;
+  color: var(--subdued);
   display: flex;
   justify-content: center;
   position: relative;
@@ -79,7 +79,7 @@
   font-family: ui-monospace, monospace;
 }
 .bsCaptionSnapshot {
-  color: #a5ada5;
+  color: var(--muted);
   margin: 0;
   max-height: 400px;
   overflow: auto;

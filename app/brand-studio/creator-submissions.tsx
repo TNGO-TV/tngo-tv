@@ -1,4 +1,5 @@
 "use client";
+import "./studio-tools.css";
 import { CreatorReleasePanel } from "./creator-release-panel";
 
 import { useCallback, useEffect, useRef, useState } from "react";

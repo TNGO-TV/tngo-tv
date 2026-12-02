@@ -4,7 +4,7 @@
   background: transparent;
   border: 0;
   box-sizing: border-box;
-  color: #f4f5ef;
+  color: var(--text);
   display: block;
   font:
     400 16px/1.5 "Plus Jakarta Sans",
