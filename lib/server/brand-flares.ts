@@ -128,7 +128,7 @@ export async function listPublicFlares(
     JOIN channels channel ON channel.id = flare.channel_id AND channel.organization_id = flare.organization_id
     WHERE channel.organization_id = 'org_tngo' AND channel.slug = ?
       AND channel.verification_status = 'verified' AND channel.publishing_status = 'active'
-      AND flare.status = 'live'
+      AND flare.status = 'live' AND flare.image_width = 1080 AND flare.image_height = 1350
       ${options.id ? "AND flare.id = ?" : ""}
     ORDER BY ${options.all ? "" : "flare.sort_order ASC,"} flare.created_at DESC, flare.id DESC
     ${options.all ? "" : "LIMIT 24"}
@@ -175,7 +175,7 @@ export async function flareImage(slug: string, id: string) {
     SELECT flare.image_key AS imageKey
     FROM brand_flares flare
     JOIN channels channel ON channel.id = flare.channel_id AND channel.organization_id = flare.organization_id
-    WHERE flare.id = ? AND channel.slug = ? AND flare.organization_id = 'org_tngo' AND flare.status = 'live'
+    WHERE flare.id = ? AND channel.slug = ? AND flare.organization_id = 'org_tngo' AND flare.status = 'live' AND flare.image_width = 1080 AND flare.image_height = 1350
       AND channel.verification_status = 'verified' AND channel.publishing_status = 'active'
     LIMIT 1
   `,
@@ -211,7 +211,7 @@ export async function recordFlareReaction(
       `
     SELECT flare.id FROM brand_flares flare
     JOIN channels channel ON channel.id = flare.channel_id AND channel.organization_id = flare.organization_id
-    WHERE flare.id = ? AND channel.slug = ? AND flare.status = 'live' AND flare.organization_id = 'org_tngo'
+    WHERE flare.id = ? AND channel.slug = ? AND flare.status = 'live' AND flare.image_width = 1080 AND flare.image_height = 1350 AND flare.organization_id = 'org_tngo'
     LIMIT 1
   `,
     )
