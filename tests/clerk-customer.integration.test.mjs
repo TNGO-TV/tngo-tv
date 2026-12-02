@@ -1355,3 +1355,18 @@ test("recovery and capture handlers own bearer credentials across their route tr
     assert.equal(checks, before + 1);
   }
 });
+
+test("the three production section hosts use the existing verified session", async () => {
+  const handler = await mockHandler();
+  for (const name of ["academy", "creators", "brands"]) {
+    const response = await handler.handleCustomerAuthentication(
+      new Request("https://" + name + ".tngo.tv/api/account", {
+        headers: { cookie: "__session=fixture" },
+      }),
+      env,
+      showContext,
+    );
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).user.accountUserId, "clerk:" + profile.id);
+  }
+});

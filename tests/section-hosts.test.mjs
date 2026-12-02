@@ -9,7 +9,7 @@ const { outputFiles } = await build({
   format: "esm",
   platform: "browser",
 });
-const { sectionRequest, publicSectionLink } = await import(
+const { sectionRequest, publicSectionLink, sectionDocument } = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64")
 );
 for (const [section, deep] of [
@@ -54,4 +54,38 @@ test("creator signup stays in the section while shared sign-in reaches the apex"
   );
   assert.equal(write.status, 405);
   assert.equal(write.headers.get("location"), null);
+});
+
+test(
+  "built Worker serves section homepages on production hostnames",
+  { timeout: 120000 },
+  async (t) => {
+    const { publicWorker } = await import("./helpers/public-worker.mjs");
+    const runtime = await publicWorker(t);
+    for (const name of ["academy", "brands", "creators"]) {
+      const origin = "https://" + name + ".tngo.tv";
+      const response = await runtime.dispatchFetch(origin + "/?source=entry", {
+        headers: { accept: "text/html" },
+        redirect: "manual",
+      });
+      assert.equal(response.status, 200, origin);
+      const html = await response.text();
+      assert.ok(
+        html.includes('rel="canonical" href="' + origin + '/"') ||
+          html.includes('href="' + origin + '/" rel="canonical"'),
+        origin,
+      );
+    }
+  },
+);
+
+test("a join redirect from Creator sign-up reaches the account form without looping", () => {
+  const page = new URL("https://creators.tngo.tv/creators/sign-up");
+  const denied = Response.redirect(new URL("/sign-up?return_to=%2Fcreators%2Fsign-up", page), 307);
+  const routed = sectionDocument(denied, page);
+  assert.equal(routed.status, 307);
+  assert.equal(
+    routed.headers.get("location"),
+    "https://tngo.tv/sign-up?return_to=%2Fcreators%2Fsign-up",
+  );
 });

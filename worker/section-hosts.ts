@@ -1,10 +1,7 @@
 import { ROUTE_ACCESS, routeAccess } from "../lib/domain/access";
 
-export const sectionHosts = new Map([
-  ["https://academy.tngo.tv", "/academy"],
-  ["https://brands.tngo.tv", "/brands"],
-  ["https://creators.tngo.tv", "/creators"],
-]);
+import { publicSectionLink, sectionHosts } from "../lib/domain/section-urls";
+export { publicSectionLink };
 
 // Old application paths are still used internally for access checks and rendering.
 // Keep asset and API requests on their actual origin, including same-origin writes.
@@ -44,23 +41,19 @@ export function sectionRequest(request: Request): Request | Response {
   return new Request(url, request);
 }
 
-// Resolve the application's links against the rendered route, before changing its
-// public host. In particular, "/" in the shared navigation always means TNGO home.
-export function publicSectionLink(href: string, rendered: URL) {
-  if (!href || href.startsWith("#")) return href;
-  const url = new URL(href, rendered);
-  if (url.origin !== "https://tngo.tv" && url.origin !== rendered.origin) return href;
-  for (const [origin, prefix] of sectionHosts) {
-    if (url.pathname === prefix || url.pathname.startsWith(prefix + "/")) {
-      if (/\.[^/]+$/.test(url.pathname)) return href;
-      return origin + (url.pathname.slice(prefix.length) || "/") + url.search + url.hash;
-    }
-  }
-  url.hostname = "tngo.tv";
-  return url.href;
-}
-
 export function sectionDocument(response: Response, rendered: URL) {
+  const location = response.headers.get("location");
+  if (location && response.status >= 300 && response.status < 400) {
+    const destination = publicSectionLink(location, rendered);
+    if (destination === location) return response;
+    const headers = new Headers(response.headers);
+    headers.set("location", destination);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
   if (!response.headers.get("content-type")?.startsWith("text/html")) return response;
   return new HTMLRewriter()
     .on("a[href], link[rel=canonical]", {
@@ -73,6 +66,12 @@ export function sectionDocument(response: Response, rendered: URL) {
         // Next Link checks the target before intercepting the click for client routing.
         if (element.tagName === "a" && !element.hasAttribute("target"))
           element.setAttribute("target", "_top");
+      },
+    })
+    .on('meta[property="og:url"]', {
+      element(element) {
+        const url = element.getAttribute("content");
+        if (url) element.setAttribute("content", publicSectionLink(url, rendered));
       },
     })
     .transform(response);
