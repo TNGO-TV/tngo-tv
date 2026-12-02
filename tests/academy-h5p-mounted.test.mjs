@@ -502,22 +502,76 @@ test(
         params: { text: "<p>Kept</p>" },
       },
     };
-    const lesson = {
-      lessonId: "video",
-      questions: [
-        { key: truth.key, time: 42.5, question: truth },
-        { key: question.key, time: 12, question },
-      ],
-      kept: [kept],
+    const original = {
+      duration: { from: 12, to: 20 },
+      x: 4,
+      y: 8,
+      width: 42,
+      height: 17,
+      pause: false,
+      displayType: "button",
+      buttonOnMobile: true,
+      label: "Open question",
+      libraryTitle: "True/False Question",
+      action: {
+        ...quiz.questionAction(truth),
+        metadata: { title: "Existing title", license: "CC BY", contentType: "True/False Question" },
+        params: {
+          question: "<p><strong>The mirage shows the wind</strong></p>",
+          correct: "true",
+          behaviour: { enableRetry: false, feedbackOnCorrect: "Existing feedback" },
+        },
+      },
     };
-    const params = videoParams({ interactiveVideo: { assets: { bookmarks: [] } } }, lesson);
+    const initial = {
+      interactiveVideo: {
+        video: { files: [{ path: nativeVideo("video"), mime: "application/x-mpegURL" }] },
+        assets: { bookmarks: [], interactions: [kept, original] },
+      },
+    };
+    const seed = await post(
+      draft.id + "/save",
+      { params: initial, metadata: { title: "Video" } },
+      { "if-none-match": "*" },
+    );
+    assert.equal(seed.status, 200, await seed.clone().text());
+    const reopen = async () => {
+      const open = await post("drafts", { courseId: "course", lessonId: "video" });
+      assert.equal((await open.json()).id, draft.id);
+      const response = await f.fetch(root + draft.id + "/params/video");
+      assert.equal(response.status, 200);
+      return { params: (await response.json()).params.params, etag: response.headers.get("etag") };
+    };
+    const existing = await reopen();
+    const before = existing.params.interactiveVideo.assets.interactions[1];
+    assert.deepEqual(before.duration, original.duration);
+    for (const field of [
+      "x",
+      "y",
+      "width",
+      "height",
+      "pause",
+      "displayType",
+      "buttonOnMobile",
+      "label",
+    ])
+      assert.equal(before[field], original[field]);
+    const lesson = videoFrom(existing.params, "video");
+    lesson.questions.push({ key: question.key, time: 45, question });
+    const params = videoParams(existing.params, lesson);
     assert.equal(params.interactiveVideo.video.files[0].path, nativeVideo("video"));
     const saved = await post(
       draft.id + "/save",
       { params, metadata: { title: "Video" } },
-      { "if-none-match": "*" },
+      { "if-match": existing.etag },
     );
     assert.equal(saved.status, 200, await saved.clone().text());
+    const reopened = await reopen();
+    assert.deepEqual(reopened.params.interactiveVideo.assets.interactions[1], before);
+    const added = reopened.params.interactiveVideo.assets.interactions[2];
+    assert.deepEqual(added.duration, { from: 45, to: 45 });
+    assert.equal(added.displayType, "poster");
+    assert.equal(added.pause, true);
     const etag = saved.headers.get("etag");
     assert.equal((await post(draft.id + "/submit", {}, { "if-match": etag })).status, 200);
     const review = await post(draft.id + "/review", {}, { "if-match": etag }, "owner");
@@ -528,8 +582,8 @@ test(
     assert.deepEqual(
       back.questions.map((item) => [item.key, item.time, item.question.type, item.question.text]),
       [
-        [question.key, 12, "single", "Where is the wind coming from?"],
-        [truth.key, 42.5, "truefalse", "The mirage shows the wind"],
+        [truth.key, 12, "truefalse", "The mirage shows the wind"],
+        [question.key, 45, "single", "Where is the wind coming from?"],
       ],
     );
     assert.equal(back.kept.length, 1);

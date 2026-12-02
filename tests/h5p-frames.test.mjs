@@ -987,3 +987,44 @@ test("video questions save as Interactive Video interactions on the lesson's own
   assert.deepEqual(back.kept, [kept]);
   assert.deepEqual(videoFrom({}, "x"), { lessonId: "x", questions: [], kept: [] });
 });
+
+test("editing a saved video answer retains its feedback, metadata and omitted interaction settings", async () => {
+  const quiz = await quizModel();
+  const { load } = await import("./support/figma-layout-fixture.mjs");
+  const { videoFrom, videoParams } = await load("app/course-studio/video-model.ts", quiz);
+  const source = {
+    duration: { from: 2, to: 15 },
+    action: {
+      library: quiz.MULTI_CHOICE,
+      subContentId: "legacy",
+      metadata: { title: "Hand-written title", license: "CC BY" },
+      params: {
+        question: "<p><em>Which option?</em></p>",
+        behaviour: { type: "single", enableRetry: false },
+        answers: [
+          {
+            text: "<div><strong>First</strong></div>",
+            correct: true,
+            tipsAndFeedback: { tip: "First tip" },
+          },
+          {
+            text: "<div>Second</div>",
+            correct: false,
+            tipsAndFeedback: { chosenFeedback: "Second feedback" },
+          },
+        ],
+      },
+    },
+  };
+  const saved = { interactiveVideo: { assets: { interactions: [source] } } };
+  const lesson = videoFrom(saved, "v");
+  const item = lesson.questions[0];
+  item.question = {
+    ...item.question,
+    answers: item.question.answers.map((a, i) => (i === 1 ? { ...a, text: "Another" } : a)),
+  };
+  const result = videoParams(saved, lesson).interactiveVideo.assets.interactions;
+  const expected = structuredClone(source);
+  expected.action.params.answers[1].text = "<div>Another</div>";
+  assert.deepEqual(result, [expected]);
+});

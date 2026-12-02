@@ -2,12 +2,17 @@
  * player reads. The video is always the lesson's own course video (the native address that
  * publication requires). In this version the builder adds questions at moments of the video;
  * every other interaction and the chapters are kept as saved. */
-import { complete, quizFrom, questionSetParams, type Question } from "./quiz-model";
+import { complete, quizFrom, questionAction, type Question } from "./quiz-model";
 
 export const nativeVideo = (lessonId: string) =>
   `https://tngo.tv/api/academy/h5p-video/${lessonId}`;
 
-export type VideoQuestion = { key: string; time: number; question: Question };
+export type VideoQuestion = {
+  key: string;
+  time: number;
+  question: Question;
+  saved?: { interaction: Record<string, unknown>; question: Question };
+};
 export type VideoLesson = {
   lessonId: string;
   /** Questions the builder edits, in time order. */
@@ -20,9 +25,66 @@ const object = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const QUESTION_LIBRARIES = new Set(["H5P.MultiChoice", "H5P.TrueFalse"]);
 
-/** A question shown at its moment: the video pauses on it, centred over the picture. */
-function interaction({ time, question }: VideoQuestion) {
-  const [action] = questionSetParams({}, { questions: [question], passMark: null }).questions;
+/** Keep saved H5P fields outside the builder’s edits. Only new questions get presentation defaults. */
+function interaction({ time, question, saved }: VideoQuestion) {
+  // A partial edit stays in the builder until complete. Keep the last saved interaction.
+  if (saved && (question === saved.question || !complete(question))) return saved.interaction;
+  const action = questionAction(question);
+  if (saved) {
+    const source = saved.interaction;
+    const prior = saved.question;
+    const original = object(source.action) ? source.action : {};
+    const params = object(original.params) ? { ...original.params } : {};
+    if ((prior.type === "truefalse") !== (question.type === "truefalse")) {
+      // The answer schema belongs to the new library. The interaction and its identity stay.
+      return {
+        ...source,
+        libraryTitle: action.metadata.contentType,
+        action: {
+          ...original,
+          library: action.library,
+          params: action.params,
+          metadata: {
+            ...(object(original.metadata) ? original.metadata : {}),
+            contentType: action.metadata.contentType,
+          },
+        },
+      };
+    }
+    if (question.text !== prior.text) params.question = action.params.question;
+    if (question.type === "truefalse") {
+      if (question.answers[0].correct !== prior.answers[0].correct)
+        params.correct = action.params.correct;
+    } else {
+      if (question.type !== prior.type)
+        params.behaviour = {
+          ...(object(params.behaviour) ? params.behaviour : {}),
+          type: question.type === "single" ? "single" : "multi",
+        };
+      const answers = Array.isArray(params.answers) ? params.answers.filter(object) : [];
+      const encoded = action.params.answers ?? [];
+      let filled = 0;
+      params.answers = question.answers.flatMap((answer, index) => {
+        if (!answer.text.trim())
+          return answers[index] && answer.text === prior.answers[index]?.text
+            ? [answers[index]]
+            : [];
+        const replacement = encoded[filled++];
+        const old = answers[index];
+        if (!old) return [replacement];
+        return [
+          {
+            ...old,
+            ...(prior.answers[index]?.text !== answer.text ? { text: replacement.text } : {}),
+            ...(prior.answers[index]?.correct !== answer.correct
+              ? { correct: answer.correct }
+              : {}),
+          },
+        ];
+      });
+    }
+    return { ...source, action: { ...original, params } };
+  }
   return {
     x: 25,
     y: 15,
@@ -54,7 +116,7 @@ export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson)
         interactions: [
           ...lesson.kept,
           ...lesson.questions
-            .filter((item) => complete(item.question))
+            .filter((item) => item.saved || complete(item.question))
             .sort((a, b) => a.time - b.time)
             .map(interaction),
         ],
@@ -79,7 +141,12 @@ export function videoFrom(params: unknown, lessonId: string): VideoLesson {
       ? quizFrom({ questions: [action] }).questions
       : [];
     if (question?.type && from !== null)
-      questions.push({ key: question.key, time: from, question });
+      questions.push({
+        key: question.key,
+        time: from,
+        question,
+        saved: { interaction: item, question },
+      });
     else kept.push(item);
   }
   questions.sort((a, b) => a.time - b.time);
