@@ -106,6 +106,12 @@ test("Flight prefetches for other sections and shared routes retain same-origin 
     const r = new Request("https://creators.tngo.tv" + path);
     assert.equal(sectionRequest(r), r);
   }
+  const rootFlight = new Request("https://creators.tngo.tv/", { headers: { rsc: "1" } });
+  assert.equal(sectionRequest(rootFlight).url, "https://creators.tngo.tv/creators");
+  assert.equal(
+    sectionRequest(new Request("https://creators.tngo.tv/sign-up.rsc")).url,
+    "https://creators.tngo.tv/creators/sign-up.rsc",
+  );
   const shared = sectionRequest(new Request("https://creators.tngo.tv/search"));
   assert.equal(shared.headers.get("location"), "https://tngo.tv/search");
 });

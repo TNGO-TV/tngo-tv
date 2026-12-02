@@ -15,13 +15,9 @@ export function sectionRequest(request: Request): Request | Response {
 
   // Link prefetches ask for the original application path even when their anchor
   // navigates to another host. Render Flight data locally under the same access check.
-  if (
+  const flight =
     (request.method === "GET" || request.method === "HEAD") &&
-    (path.endsWith(".rsc") || request.headers.get("rsc") === "1") &&
-    routeAccess(path) !== undefined
-  )
-    return request;
-
+    (path.endsWith(".rsc") || request.headers.get("rsc") === "1");
   const redirect = (destination: URL) =>
     request.method !== "GET" && request.method !== "HEAD"
       ? new Response(null, { status: 405, headers: { allow: "GET, HEAD" } })
@@ -31,18 +27,20 @@ export function sectionRequest(request: Request): Request | Response {
         });
   for (const [origin, prefix] of sectionHosts) {
     if (path === prefix || path.startsWith(prefix + "/")) {
+      if (flight && routeAccess(path) !== undefined) return request;
       const destination = new URL(origin);
       destination.pathname = path.slice(prefix.length) || "/";
       destination.search = url.search;
       return redirect(destination);
     }
   }
-  const mapped = section + (path === "/" ? "" : path);
+  const mapped = section + (path === "/" ? "" : path === "/.rsc" ? ".rsc" : path);
   if (
     path !== "/" &&
     !Object.hasOwn(ROUTE_ACCESS, mapped.replace(/\.rsc$/, "").replace(/\/$/, "")) &&
     routeAccess(path) !== undefined
   ) {
+    if (flight) return request;
     url.hostname = "tngo.tv";
     return redirect(url);
   }
