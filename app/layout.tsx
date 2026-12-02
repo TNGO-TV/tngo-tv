@@ -15,6 +15,12 @@ import "./broadcast.css";
 import "./brand-typography.css";
 import "./figma-page-frame.css";
 
+// Use these paths directly in the head so every TNGO host serves its own icons.
+const siteIcons = {
+  icon: "/favicon.svg?v=20261008",
+  apple: "/icons/apple-touch-icon.png?v=20261008",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://tngo.tv"),
   title: "TNGO TV — Independent Firearms Media",
@@ -54,8 +60,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="/favicon.svg?v=20261008" />
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=20261008" />
+        <link rel="icon" href={siteIcons.icon} />
+        <link rel="apple-touch-icon" href={siteIcons.apple} />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link
           rel="preload"
