@@ -487,11 +487,13 @@ const FrameView = React.memo(function FrameView({
     }
     const headerMark = selected === "phone" ? "phone" : "desktop";
     const headerAsset =
-      node.artwork === "header-search"
-        ? "/homepage/desktop-imgVector.svg"
-        : node.artwork
-          ? `/homepage/${headerMark}-wordmark-1x.png`
-          : `/homepage/${selected}-imgTngoWordmark.png`;
+      node.artwork === "player-phone-wordmark"
+        ? "/figma-assets/player-phone-wordmark.png"
+        : node.artwork === "header-search"
+          ? "/homepage/desktop-imgVector.svg"
+          : node.artwork
+            ? `/homepage/${headerMark}-wordmark-1x.png`
+            : `/homepage/${selected}-imgTngoWordmark.png`;
     const isText = style.type === "TEXT";
     const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
     const directText = labelNode?.text ?? undefined;
@@ -698,7 +700,7 @@ const FrameView = React.memo(function FrameView({
               className="figmaExactAsset"
               src={headerAsset}
               srcSet={
-                node.artwork === "header-search"
+                node.artwork === "header-search" || node.artwork === "player-phone-wordmark"
                   ? undefined
                   : node.artwork
                     ? [1, 2, 3]
