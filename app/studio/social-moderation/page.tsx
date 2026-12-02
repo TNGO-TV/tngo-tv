@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { DataState, socialApi, useSocialData } from "../../social/social-app";
+import { DataState, socialApi, useSocialData } from "../../social/social-data";
 type Report = {
   id: string;
   target_type: string;

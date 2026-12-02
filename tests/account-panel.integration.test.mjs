@@ -40,7 +40,7 @@ async function load(relative, dependencies) {
     delete globalThis[key];
   }
 }
-const paths = await load("lib/auth/customer.ts", {});
+const paths = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
 const makeUser = (id = "user_a") => ({
   id,
   firstName: "Test",

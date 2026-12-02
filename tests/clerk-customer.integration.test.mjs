@@ -28,7 +28,7 @@ async function load(relative, dependencies = {}) {
 }
 const context = await load("lib/server/customer-context.ts", { AsyncLocalStorage });
 const configuration = await load("lib/server/clerk-configuration.ts");
-const paths = await load("lib/auth/customer.ts");
+const paths = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
 const env = {
   CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from("clerk.tngo.tv$").toString("base64")}`,
   CLERK_SECRET_KEY: "sk_live_testfixtureonly",

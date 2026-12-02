@@ -75,20 +75,69 @@ export async function creatorsPageDeps() {
   return { FigmaLayoutView, layouts: await layout("creators"), ...(await creatorsBindings()) };
 }
 export async function brandPageDeps() {
+  const linkIcons = await load("app/channels/channel-link-icons.tsx");
   return {
     FigmaLayoutView,
     layouts: await layout("brands--_slug"),
-    ...(await load("app/channels/channel-frame-bindings.tsx", {
-      ...bind,
-      ...(await load("app/channels/channel-link-icons.tsx")),
+    ...(await load("app/channels/channel-frame-bindings.tsx", { ...bind, ...linkIcons })),
+    // Brand-only bindings in brand-page.tsx: member rendering of the Website and Contact buttons.
+    ...bind,
+    ...(await load("app/brands/brand-contact-action.tsx", {
+      PublicAnchor: Link,
+      ChannelLinkIcons: linkIcons.ChannelLinkIcons,
     })),
     BrandFollow: () => React.createElement("button", { type: "button" }, "Follow"),
   };
+}
+export async function quizModel() {
+  return load("app/course-studio/quiz-model.ts");
+}
+export async function slideModel() {
+  return load("app/course-studio/slide-model.ts");
 }
 export async function learnerFrames() {
   return load("app/academy/learn/[courseId]/learner-frames.ts", { ...bind });
 }
 export async function studioFrames() {
   const footer = await load("app/figma-layouts/footer.ts", { ...bind });
-  return load("app/course-studio/studio-frames.ts", { ...bind, footerRoutes: footer.footerRoutes });
+  const slides = await load("app/course-studio/slide-model.ts");
+  const quiz = await load("app/course-studio/quiz-model.ts");
+  return load("app/course-studio/studio-frames.ts", {
+    ...bind,
+    ...slides,
+    ...quiz,
+    footerRoutes: footer.footerRoutes,
+  });
+}
+
+export async function articleFrameBindings() {
+  const images = await load("lib/domain/news-image.ts");
+  return load("app/news/article-exact-bindings.tsx", {
+    ...bind,
+    ...(await load("app/figma-layouts/footer.ts", bind)),
+    ...(await load("lib/domain/news.ts", images)),
+    ...images,
+  });
+}
+/** /brands/[slug]/library (page.tsx), with its data loaders supplied by the test. */
+export async function brandLibraryPage(data) {
+  const footer = await load("app/figma-layouts/footer.ts", { ...bind });
+  const linkIcons = await load("app/channels/channel-link-icons.tsx");
+  const rows = await load("app/channels/channel-frame-bindings.tsx", { ...bind, ...linkIcons });
+  const layouts = await layout("brands--_slug--library");
+  const page = await load("app/brands/[slug]/library/page.tsx", {
+    layouts,
+    ...bind,
+    bindFooter: footer.bindFooter,
+    bindMediaRow: rows.bindMediaRow,
+    brandDisplayName: (channel) => channel.name,
+    getVerifiedBrandChannel: async () => data.channel,
+    getBrandPresentation: async () => data.presentation,
+    notFound: () => {
+      throw new Error("notFound");
+    },
+    BrandLibraryFrame: ({ bindings }) =>
+      React.createElement(FigmaLayoutView, { layouts, bindings }),
+  });
+  return { page, layouts };
 }

@@ -25,7 +25,6 @@ const areas = [
       "accounts",
       "community-verification",
       "invitations",
-      "feedback",
     ],
   },
 ];

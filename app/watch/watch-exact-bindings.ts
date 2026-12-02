@@ -32,7 +32,7 @@ export function watchBindings(
         const item = items[index];
         if (!item) return;
         set(tile, { href: item.href, label: item.title });
-        set(tree.find(tile, "Media")[0], { image: { src: item.image, alt: "" } });
+        set(tree.find(tile, "Media")[0], { image: { src: item.image, srcSet: item.srcSet, alt: "" } });
         set(tree.textNamed(tile, "Title"), { text: item.title });
         set(tree.textNamed(tile, "Meta"), { text: item.channelName });
       });

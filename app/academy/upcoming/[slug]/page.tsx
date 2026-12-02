@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import "../../_ui/tiles.css";
 import AcademyCoursePage, {
   generateMetadata as publishedMetadata,
 } from "../../courses/[slug]/page";

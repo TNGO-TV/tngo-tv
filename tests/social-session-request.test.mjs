@@ -7,8 +7,13 @@ import ts from "typescript";
 
 test("Social requests the private profile only after Clerk has a signed-in user", async () => {
   const file = "app/social/social-app.tsx";
-  const source = await readFile(new URL("../" + file, import.meta.url), "utf8");
-  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  // The data hook, DataState and SocialLink live in social-data.tsx, which social-app imports.
+  const sources = await Promise.all(
+    [file, "app/social/social-data.tsx"].map((name) =>
+      readFile(new URL("../" + name, import.meta.url), "utf8"),
+    ),
+  );
+  const ast = ts.createSourceFile(file, sources.join("\n"), ts.ScriptTarget.Latest, true);
   const names = new Set([
     "SocialApp",
     "AuthenticatedSocialSession",

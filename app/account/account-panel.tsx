@@ -4,7 +4,6 @@
 // Keep browser components on Clerk's framework-independent React SDK.
 import { usePathname } from "next/navigation";
 import { publicBrowsingPage } from "../../lib/domain/public-browsing";
-import { PublicFeedback, FeedbackButton } from "../feedback/feedback-button";
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from "@clerk/react";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { hasCustomerSession, subscribeCustomerSession } from "../../lib/client/customer-session";
@@ -262,7 +261,6 @@ export function CustomerSession({
     return (
       <PublicAccountNavigationEnabled.Provider value={Boolean(publishableKey)}>
         {children}
-        <PublicFeedback />
       </PublicAccountNavigationEnabled.Provider>
     );
   return (
@@ -289,7 +287,6 @@ export function CustomerSession({
           }}
         >
           {children}
-          <FeedbackButton />
         </ClerkProvider>
       ) : (
         children

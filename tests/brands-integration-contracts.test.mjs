@@ -1,6 +1,8 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
+import { NOT_FOUND_PAGE, isDocumentRequest } from "./support/page-recovery-module.mjs";
 
 test("Worker preserves both publication caches and the authentication/recovery renderer", async () => {
   const watch = await load("worker/watch-cache.ts");
@@ -24,7 +26,7 @@ test("Worker preserves both publication caches and the authentication/recovery r
   Object.defineProperty(globalThis, "caches", { configurable: true, value: { default: cache } });
   try {
     const { default: worker } = await load("worker/index.ts", {
-      ...(await load("lib/domain/access.ts")),
+      ...(await loadD1Module("lib/domain/access.ts")),
       ...watch,
       ...brand,
       ...publicPages,
@@ -34,6 +36,8 @@ test("Worker preserves both publication caches and the authentication/recovery r
       ownerBackup: async () => null,
       triggersNewsSync: () => false,
       isIndexableNewsPath: () => false,
+      NOT_FOUND_PAGE,
+      isDocumentRequest,
       withPageRecovery: (request, render) => {
         recovered.push(request.url);
         return render();

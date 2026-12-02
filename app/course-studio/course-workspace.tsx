@@ -4,6 +4,8 @@ import type { studioCourse, studioAnalytics } from "../../lib/server/academy-d1-
 import "./course-workspace.css";
 import { H5pReview } from "./h5p-review";
 import { H5pLessonEditor } from "./h5p-editor";
+import { useSlideBuilder } from "./slide-builder";
+import { useQuizBuilder } from "./quiz-builder";
 import {
   FigmaLayoutView,
   type Device,
@@ -17,15 +19,22 @@ import {
   studioState,
   type EditorSession,
   type StudioState,
+  type StudioStudent,
 } from "./studio-frames";
 type Course = Awaited<ReturnType<typeof studioCourse>>;
 type Analytics = Awaited<ReturnType<typeof studioAnalytics>>;
-type Student = {
-  id: string;
-  partner_id: [string, string];
-  completion: number;
-  member_status: string;
-};
+type Student = StudioStudent;
+// The Analytics period: the number of days back from today ("All time" starts in 2020).
+/** Pass mark and attempts: 1 to 100. */
+const PERCENTS = Array.from({ length: 100 }, (_, index) => index + 1);
+const PERIODS: Array<[string, number]> = [
+  ["Last 30 days", 30],
+  ["Last 90 days", 90],
+  ["Last 12 months", 365],
+  ["All time", 0],
+];
+const periodStart = (days: number) =>
+  days ? new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) : "2020-01-01";
 async function api<T>(path: string, body?: object): Promise<T> {
   const response = await fetch(`/api/academy-studio/workspace${path}`, {
     method: body ? "POST" : "GET",
@@ -37,10 +46,20 @@ async function api<T>(path: string, body?: object): Promise<T> {
   if (!response.ok) throw new Error(result.message || "Course Studio unavailable");
   return result;
 }
-// Each approved lesson-editing frame loads when the editor first enters that state.
+// Each tabbed frame loads when the Studio first enters that state.
 const frames: Record<StudioState, () => Promise<{ default: unknown }>> = {
+  outline: () => import("../figma-layouts/data/course-studio--studio-outline.json"),
+  pricing: () => import("../figma-layouts/data/course-studio--studio-pricing.json"),
+  students: () => import("../figma-layouts/data/course-studio--studio-students.json"),
+  analytics: () => import("../figma-layouts/data/course-studio--studio-analytics.json"),
   slides: () => import("../figma-layouts/data/course-studio--studio-slides.json"),
+  slidesTitle: () => import("../figma-layouts/data/course-studio--studio-slidesTitle.json"),
+  slidesImageText: () => import("../figma-layouts/data/course-studio--studio-slidesImageText.json"),
+  slidesSteps: () => import("../figma-layouts/data/course-studio--studio-slidesSteps.json"),
+  slidesCompare: () => import("../figma-layouts/data/course-studio--studio-slidesCompare.json"),
   quiz: () => import("../figma-layouts/data/course-studio--studio-quiz.json"),
+  quizMultiple: () => import("../figma-layouts/data/course-studio--studio-quizMultiple.json"),
+  quizTrueFalse: () => import("../figma-layouts/data/course-studio--studio-quizTrueFalse.json"),
   interactiveVideo: () =>
     import("../figma-layouts/data/course-studio--studio-interactiveVideo.json"),
   imageUpload: () => import("../figma-layouts/data/course-studio--studio-imageUpload.json"),
@@ -77,29 +96,39 @@ const lengthOf = (kind: string, hours: number) =>
           ? "Questions"
           : kind;
 const idle: EditorSession = { state: "idle", upload: "none", message: "" };
+const LESSON_DRAG = "application/x-tngo-lesson";
 
+const STUDIO_TABS = ["Outline", "Lesson editor", "Pricing", "Students", "Analytics"];
 export default function CourseWorkspace({
   initialCourseId,
   initialLessonId = "",
+  initialTab = "",
   homeFrames,
 }: {
   initialCourseId: string;
   initialLessonId?: string;
+  initialTab?: string;
   homeFrames: RouteLayouts;
 }) {
   const [courses, setCourses] = useState<Array<{ id: string; name: string }>>([]);
   const [selected, setSelected] = useState(initialCourseId || "");
   const [course, setCourse] = useState<Course | null>(null);
   const [lessonId, setLessonId] = useState("");
-  const [tab, setTab] = useState(initialLessonId ? "Lesson editor" : "Outline");
+  const [tab, setTab] = useState(
+    STUDIO_TABS.includes(initialTab) ? initialTab : initialLessonId ? "Lesson editor" : "Outline",
+  );
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [working, setWorking] = useState(false);
   const [title, setTitle] = useState("");
+  const [sectionTitle, setSectionTitle] = useState("");
   const [price, setPrice] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
-  const [from, setFrom] = useState(new Date().toISOString().slice(0, 7) + "-01");
+  const [days, setDays] = useState(30);
+  const from = useMemo(() => periodStart(days), [days]);
   const [session, setSession] = useState<EditorSession>(idle);
+  const [imageOpen, setImageOpen] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
   const [addName, setAddName] = useState("");
   const [channel, setChannel] = useState("firearms-101");
@@ -110,10 +139,7 @@ export default function CourseWorkspace({
     let active = true;
     void api<{ courses: Array<{ id: string; name: string }> }>("")
       .then((result) => {
-        if (active) {
-          setCourses(result.courses);
-          setSelected((value) => value || result.courses[0]?.id || "");
-        }
+        if (active) setCourses(result.courses);
       })
       .catch((reason) => {
         if (active) setError(reason.message);
@@ -134,6 +160,9 @@ export default function CourseWorkspace({
             result.lessons.find((item) => item.id === initialLessonId) ?? result.lessons[0];
           setLessonId(first?.id ?? "");
           setTitle(first?.name ?? "");
+          setSectionTitle(
+            result.sections.find((section) => section.id === first?.sectionId)?.title ?? "",
+          );
           setError("");
         }
       })
@@ -241,9 +270,54 @@ export default function CourseWorkspace({
     void mutate({ action: "reorder", ids });
   };
   const choose = (id: string, source = course) => {
+    const chosen = source?.lessons.find((item) => item.id === id);
     setLessonId(id);
-    setTitle(source?.lessons.find((item) => item.id === id)?.name ?? "");
+    setTitle(chosen?.name ?? "");
+    setSectionTitle(source?.sections.find((s) => s.id === chosen?.sectionId)?.title ?? "");
     setSession(idle);
+    setImageOpen(false);
+  };
+  // A lesson dropped on another takes its place (and its section); the intro stays first.
+  const drop = async (from: string, to: string) => {
+    if (!course || from === to) return;
+    const target = course.lessons.find((item) => item.id === to);
+    const moving = course.lessons.find((item) => item.id === from);
+    if (!target || !moving || moving.tags.includes("intro")) return;
+    setWorking(true);
+    setError("");
+    try {
+      let current = course;
+      if (target.sectionId && target.sectionId !== moving.sectionId)
+        current = await api<Course>(`?course=${encodeURIComponent(selected)}`, {
+          action: "assign-section",
+          lessonId: from,
+          sectionId: target.sectionId,
+          version: current.version,
+        });
+      const ids = current.lessons.map((item) => item.id).filter((id) => id !== from);
+      ids.splice(ids.indexOf(to), 0, from);
+      setCourse(
+        await api<Course>(`?course=${encodeURIComponent(selected)}`, {
+          action: "reorder",
+          ids,
+          version: current.version,
+        }),
+      );
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Save failed");
+      reload();
+    } finally {
+      setWorking(false);
+    }
+  };
+  const leave = () => {
+    setSelected("");
+    setCourse(null);
+    setLessonId("");
+    setStudents([]);
+    setAnalytics(null);
+    setSession(idle);
+    setTab("Outline");
   };
   const intro = course?.lessons.find((lesson) => lesson.tags.includes("intro"));
   const lesson = course?.lessons.find((item) => item.id === lessonId);
@@ -253,8 +327,38 @@ export default function CourseWorkspace({
     (lesson.slide_category !== "video" || lesson.videoReady) &&
     !lesson.tags.includes("intro"),
   );
-  const editing = Boolean(course && lesson && !["Outline", "Pricing"].includes(tab));
-  const state = studioState(lesson?.slide_category, session);
+  const editing = Boolean(course);
+  // Slide and quiz lessons are built in their frames' own builders; interactive videos still
+  // open the embedded lesson editor.
+  const slideLesson = Boolean(editable && lesson?.slide_category === "slides");
+  const quizLesson = Boolean(editable && lesson?.slide_category === "quiz");
+  const builderLesson = slideLesson || quizLesson;
+  const reportBuilder = (next: Partial<EditorSession>) => {
+    // A save or upload that fails for any other reason is reported on the page.
+    if (next.state === "error" || next.upload === "failed") setError(next.message ?? "");
+    if (next.state === "saved") setError("");
+    setSession((value) => ({
+      state: next.state ?? value.state,
+      upload: next.upload ?? value.upload,
+      message: next.message ?? value.message,
+    }));
+  };
+  const open = (kind: boolean) =>
+    kind && lesson && tab === "Lesson editor"
+      ? { courseId: selected, lessonId: lesson.id, title: lesson.name }
+      : null;
+  const builder = useSlideBuilder(open(slideLesson), reportBuilder);
+  const quiz = useQuizBuilder(open(quizLesson), reportBuilder);
+  const policy = course?.quizzes.find((item) => item.lessonId === lesson?.id)?.policy;
+  const question = quiz.current;
+  const slide = builder.current;
+  const state = studioState(
+    lesson?.slide_category,
+    session,
+    tab,
+    slideLesson ? { layout: slide?.layout ?? null, imageOpen } : null,
+    quizLesson ? (question?.type ?? null) : null,
+  );
   useEffect(() => {
     let active = true;
     if (!editing || loaded[state]) return;
@@ -313,7 +417,7 @@ export default function CourseWorkspace({
         <LessonFileUpload courseId={selected} lessonId={lesson.id} onComplete={reload} />
       )}
       {lesson.slide_category === "video" && (
-        <IntroUpload asIntro={false} courseId={selected} lessonId={lesson.id} onComplete={reload} />
+        <LessonVideoUpload courseId={selected} lessonId={lesson.id} onComplete={reload} />
       )}
       {lesson.slide_category === "video" && (
         <button
@@ -332,139 +436,18 @@ export default function CourseWorkspace({
     </div>
   );
   const reviews = course?.pendingH5pReviews ?? [];
-  const panel =
-    tab === "Students" ? (
-      <div className="figmaPanel figmaStudioPanel">
-        <h2>Students</h2>
-        {students.length ? (
-          students.map((student) => (
-            <div key={student.id} className="osStudent">
-              <span>{student.partner_id[1]}</span>
-              <progress
-                max={100}
-                value={student.completion}
-                aria-label={`${student.partner_id[1]} progress`}
-              />
-              <span>{Math.round(student.completion)}%</span>
-            </div>
-          ))
-        ) : (
-          <p>No students yet.</p>
-        )}
-      </div>
-    ) : tab === "Analytics" ? (
-      <div className="figmaPanel figmaStudioPanel">
-        <label>
-          Period
-          <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-        </label>
-        {analytics && (
-          <>
-            <div className="osMetrics">
-              {analytics.currency && (
-                <article>
-                  <h3>Revenue · period</h3>
-                  <strong>
-                    {new Intl.NumberFormat("en", {
-                      style: "currency",
-                      currency: analytics.currency,
-                    }).format(analytics.revenue)}
-                  </strong>
-                </article>
-              )}
-              <article>
-                <h3>Enrolments · period</h3>
-                <strong>{analytics.enrolments}</strong>
-              </article>
-              <article>
-                <h3>Active students</h3>
-                <strong>{analytics.activeStudents}</strong>
-              </article>
-              {analytics.currency && (
-                <article>
-                  <h3>Refunds · period</h3>
-                  <strong>
-                    {new Intl.NumberFormat("en", {
-                      style: "currency",
-                      currency: analytics.currency,
-                    }).format(analytics.refunds)}
-                  </strong>
-                </article>
-              )}
-              {analytics.averageRating !== null && (
-                <article>
-                  <h3>Average rating · period</h3>
-                  <strong>{analytics.averageRating.toFixed(1)}</strong>
-                </article>
-              )}
-            </div>
-            <section className="osPanel osFunnel">
-              <h2>Funnel · period</h2>
-              <div>
-                <article>
-                  <h3>Intro views</h3>
-                  <strong>{analytics.introViews}</strong>
-                </article>
-                <article>
-                  <h3>Free lesson views</h3>
-                  <strong>{analytics.freeLessonViews}</strong>
-                  {analytics.introViews > 0 && (
-                    <p>
-                      {((analytics.freeLessonViews / analytics.introViews) * 100).toFixed(1)}%
-                      conversion
-                    </p>
-                  )}
-                </article>
-                <article>
-                  <h3>Purchases</h3>
-                  <strong>{analytics.purchases}</strong>
-                  {analytics.freeLessonViews > 0 && (
-                    <p>
-                      {((analytics.purchases / analytics.freeLessonViews) * 100).toFixed(1)}%
-                      conversion
-                    </p>
-                  )}
-                </article>
-              </div>
-            </section>
-            <div className="osAnalyticsRows">
-              <section className="osPanel">
-                <h2>Drop-off by lesson</h2>
-                {analytics.lessons.map((item) => (
-                  <div key={item.id} className="osMetricRow">
-                    <span>{item.title}</span>
-                    <progress
-                      value={item.completed}
-                      max={Math.max(1, item.viewed)}
-                      aria-label={item.title}
-                    />
-                    <span>
-                      {item.completed} / {item.viewed}
-                    </span>
-                  </div>
-                ))}
-              </section>
-              <section className="osPanel">
-                <h2>Quiz pass rate</h2>
-                {analytics.lessons
-                  .filter((item) => item.passRate !== null)
-                  .map((item) => (
-                    <div className="osMetricRow" key={item.id}>
-                      <span>{item.title}</span>
-                      <progress value={item.passRate!} max={100} aria-label={item.title} />
-                      <span>{Math.round(item.passRate!)}%</span>
-                    </div>
-                  ))}
-              </section>
-            </div>
-          </>
-        )}
-      </div>
-    ) : (
-      settings
-    );
+  const panel = settings;
+  const lessonReviews = reviews.filter((review) => review.lessonId === lesson?.id);
   const live =
-    mode === "editor" && lesson ? (
+    mode === "editor" && lesson && builderLesson ? (
+      lessonReviews.length ? (
+        <div className="figmaStudioLive">
+          {lessonReviews.map((review) => (
+            <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
+          ))}
+        </div>
+      ) : null
+    ) : mode === "editor" && lesson ? (
       <div className="figmaStudioLive">
         {reviews
           .filter((review) => review.lessonId === lesson.id)
@@ -565,33 +548,12 @@ export default function CourseWorkspace({
     () =>
       studioHomeBindings(
         homeFrames,
-        {
-          hasCourse: Boolean(course),
-          working,
-          lessonSelected: Boolean(lesson),
-          rows: (course?.lessons ?? []).map((item) => ({
-            id: item.id,
-            text: `${course?.sections.find((s) => s.id === item.sectionId)?.title ?? (item.tags.includes("intro") ? "Intro" : "Course")}  ·  ${item.name}  ·  ${KINDS[item.slide_category] ?? item.slide_category}  ·  ${item.is_preview ? "Free" : "Paid"}`,
-          })),
-        },
+        { working },
         {
           create: () => {
             setAdding("course");
             setAddName("");
           },
-          saveDraft: () => {
-            if (lesson && title.trim() && title !== lesson.name)
-              void mutate({ action: "rename", lessonId: lesson.id, name: title });
-          },
-          addSection: () => {
-            setAdding("section");
-            setAddName("");
-          },
-          addLesson: () => {
-            setAdding("lesson-kind");
-            setAddName("");
-          },
-          savePrice: () => void mutate({ action: "pricing", price: Number(price) }),
         },
         {
           course: (
@@ -618,132 +580,9 @@ export default function CourseWorkspace({
               ))}
             </select>
           ),
-          title: (
-            <input
-              className="figmaStudioInput"
-              aria-label="Lesson title"
-              maxLength={200}
-              disabled={!lesson}
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          ),
-          type: (
-            <select
-              className="figmaStudioInput"
-              aria-label="Lesson type"
-              disabled
-              value={lesson?.slide_category ?? ""}
-            >
-              <option value="">{lesson ? "" : "Choose a lesson"}</option>
-              {Object.entries(KINDS)
-                .filter(([id]) => id !== "section")
-                .map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label}
-                  </option>
-                ))}
-            </select>
-          ),
-          intro: (
-            <div className="figmaStudioInput">
-              {course ? (
-                <IntroUpload
-                  courseId={selected}
-                  lessonId={lesson?.slide_category === "video" ? lesson.id : undefined}
-                  onComplete={reload}
-                />
-              ) : null}
-              {intro && <span>{intro.name}</span>}
-            </div>
-          ),
-          media: settings ?? (
-            <div className="figmaPanel figmaStudioPanel">
-              <p>
-                {course
-                  ? "Choose a lesson from the outline."
-                  : "Create or choose a course to begin."}
-              </p>
-            </div>
-          ),
-          price: (
-            <input
-              className="figmaStudioInput"
-              aria-label="Price · USD"
-              type="number"
-              min={0}
-              step="0.01"
-              disabled={!course}
-              value={price}
-              onChange={(event) => setPrice(event.target.value)}
-            />
-          ),
-          paywall: (
-            <div className="figmaStudioInput figmaStudioChecks">
-              <label className="osCheck">
-                <input
-                  type="checkbox"
-                  disabled={!course || working}
-                  checked={Boolean(course?.channel.first_lesson_free)}
-                  onChange={(event) =>
-                    void mutate({ action: "first-free", free: event.target.checked })
-                  }
-                />
-                First lesson free
-              </label>
-              <label className="osCheck">
-                <input
-                  type="checkbox"
-                  disabled={!course || working}
-                  checked={Boolean(course?.channel.free_requires_signin)}
-                  onChange={(event) =>
-                    void mutate({ action: "signin", required: event.target.checked })
-                  }
-                />
-                Sign-in for free lessons
-              </label>
-            </div>
-          ),
-          row: (id: string, text: string) => {
-            const index = course?.lessons.findIndex((item) => item.id === id) ?? -1;
-            return (
-              <div className="figmaStudioRow">
-                <button
-                  type="button"
-                  className="figmaBoundButton"
-                  aria-current={id === lessonId ? "true" : undefined}
-                  onClick={() => {
-                    choose(id);
-                    setTab("Lesson editor");
-                  }}
-                >
-                  {text}
-                </button>
-                <span>
-                  <button
-                    type="button"
-                    disabled={working || index <= 0}
-                    aria-label="Move up"
-                    onClick={() => move(id, index - 1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    disabled={working || index < 0 || index === (course?.lessons.length ?? 0) - 1}
-                    aria-label="Move down"
-                    onClick={() => move(id, index + 1)}
-                  >
-                    ↓
-                  </button>
-                </span>
-              </div>
-            );
-          },
-          // eslint-disable-next-line react-hooks/exhaustive-deps
         },
       ),
-    [homeFrames, course, courses, selected, lesson, title, price, working, lessonId, intro],
+    [homeFrames, courses, selected, working],
   );
 
   const editorBindings = useMemo(
@@ -778,8 +617,46 @@ export default function CourseWorkspace({
                 selected: item.id === lessonId,
               })),
               session,
+              students: tab === "Students" ? students : null,
+              analytics: tab === "Analytics" ? analytics : null,
+              slides:
+                slideLesson && builder.ready
+                  ? {
+                      slides: builder.slides.map((item) => ({
+                        key: item.key,
+                        selected: item.key === slide?.key,
+                      })),
+                      layout: slide?.layout ?? null,
+                      image:
+                        slide?.layout && slide.image
+                          ? {
+                              src: builder.imageUrl(slide.image.file.path),
+                              alt: slide.image.alt,
+                            }
+                          : null,
+                      imageOpen,
+                    }
+                  : null,
+              quiz:
+                quizLesson && quiz.ready
+                  ? {
+                      questions: quiz.questions.map((item) => ({
+                        key: item.key,
+                        selected: item.key === question?.key,
+                      })),
+                      current: question
+                        ? {
+                            type: question.type,
+                            answers: question.type ? question.answers : [],
+                          }
+                        : null,
+                      passMark: quiz.passMark ?? policy?.passMark ?? 70,
+                      attempts: policy?.maxAttempts ?? 3,
+                    }
+                  : null,
             },
             {
+              home: leave,
               tab: setTab,
               select: choose,
               publish: () =>
@@ -796,14 +673,127 @@ export default function CourseWorkspace({
               },
               signIn: () =>
                 void mutate({ action: "signin", required: !course.channel.free_requires_signin }),
-              dismissUpload: () => setSession((value) => ({ ...value, upload: "none" })),
+              dismissUpload: () => {
+                setSession((value) => ({ ...value, upload: "none" }));
+                setImageOpen(false);
+              },
+              savePrice: () => void mutate({ action: "pricing", price: Number(price) }),
+              slide: builder.select,
+              addSlide: builder.add,
+              layout: builder.layout,
+              question: quiz.select,
+              addQuestion: quiz.add,
+              questionType: quiz.type,
+              markCorrect: quiz.correct,
+              openImage: () => setImageOpen(true),
             },
             {
               intro: (
                 <IntroUpload
                   courseId={selected}
-                  lessonId={lesson?.slide_category === "video" ? lesson.id : undefined}
+                  introId={intro?.id}
+                  addIntro={async (name: string) => {
+                    const result = await mutate({ action: "add", name, category: "video" });
+                    return result?.lessons.at(-1)?.id;
+                  }}
                   onComplete={reload}
+                  onMessage={(message, failed) => {
+                    setNotice(failed ? "" : message);
+                    setError(failed ? message : "");
+                  }}
+                />
+              ),
+              row: (item: { id: string; title: string; selected: boolean }) => {
+                const index = course.lessons.findIndex((entry) => entry.id === item.id);
+                const fixed = Boolean(course.lessons[index]?.tags.includes("intro"));
+                return (
+                  <button
+                    type="button"
+                    className="figmaStudioRowControl"
+                    aria-label={item.title}
+                    aria-pressed={item.selected}
+                    aria-keyshortcuts={fixed ? undefined : "Alt+ArrowUp Alt+ArrowDown"}
+                    draggable={!fixed && !working}
+                    onClick={() => choose(item.id)}
+                    onDragStart={(event) => {
+                      event.dataTransfer.setData(LESSON_DRAG, item.id);
+                      event.dataTransfer.effectAllowed = "move";
+                    }}
+                    onDragOver={(event) => {
+                      if (event.dataTransfer.types.includes(LESSON_DRAG)) event.preventDefault();
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      void drop(event.dataTransfer.getData(LESSON_DRAG), item.id);
+                    }}
+                    onKeyDown={(event) => {
+                      if (fixed || working || !event.altKey) return;
+                      const step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+                      const next = course.lessons[index + step];
+                      if (!step || !next || next.tags.includes("intro")) return;
+                      event.preventDefault();
+                      move(item.id, index + step);
+                    }}
+                  />
+                );
+              },
+              sectionTitle: (
+                <input
+                  className="figmaStudioInput"
+                  aria-label="Section title"
+                  maxLength={200}
+                  disabled={!lesson?.sectionId || working}
+                  value={sectionTitle}
+                  onChange={(event) => setSectionTitle(event.target.value)}
+                  onBlur={() => {
+                    const current = course.sections.find((s) => s.id === lesson?.sectionId);
+                    if (current && sectionTitle.trim() && sectionTitle !== current.title)
+                      void mutate({
+                        action: "rename-section",
+                        sectionId: current.id,
+                        name: sectionTitle,
+                      });
+                  }}
+                />
+              ),
+              lessonTitle: (
+                <input
+                  className="figmaStudioInput"
+                  aria-label="Lesson title"
+                  maxLength={200}
+                  disabled={!lesson || working}
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  onBlur={() => {
+                    if (lesson && title.trim() && title !== lesson.name)
+                      void mutate({ action: "rename", lessonId: lesson.id, name: title });
+                  }}
+                />
+              ),
+              period: (
+                <select
+                  className="figmaStudioSelectControl"
+                  aria-label="Period"
+                  value={days}
+                  onChange={(event) => setDays(Number(event.target.value))}
+                >
+                  {PERIODS.map(([label, value]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              ),
+              price: (
+                <input
+                  className="figmaStudioInput"
+                  aria-label="Price · USD"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  disabled={working}
+                  value={price}
+                  onChange={(event) => setPrice(event.target.value)}
                 />
               ),
               addButton: (label: string, kind: string | null) => (
@@ -822,6 +812,117 @@ export default function CourseWorkspace({
                   {label}
                 </button>
               ),
+              slideText: (label, type) => {
+                const value = slide?.layout ? (slide.text[label] ?? "") : "";
+                const field = {
+                  className: "figmaStudioSlideText",
+                  "aria-label": label,
+                  placeholder: label,
+                  maxLength: 5000,
+                  style: type,
+                  value,
+                };
+                return label === "Slide title" ? (
+                  <input {...field} onChange={(event) => builder.text(label, event.target.value)} />
+                ) : (
+                  <textarea
+                    {...field}
+                    onChange={(event) => builder.text(label, event.target.value)}
+                  />
+                );
+              },
+              imagePicker: (
+                <label
+                  className="figmaStudioFileControl"
+                  aria-busy={session.upload === "started" || undefined}
+                >
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label="Add image"
+                    disabled={session.upload === "started"}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (file) void builder.image(file);
+                    }}
+                  />
+                </label>
+              ),
+              imageAlt: (type) => (
+                <input
+                  className="figmaStudioSlideText"
+                  aria-label="Alternative text"
+                  placeholder="Alternative text"
+                  maxLength={500}
+                  style={type}
+                  disabled={!slide?.layout || !slide.image}
+                  value={slide?.layout ? (slide.image?.alt ?? "") : ""}
+                  onChange={(event) => builder.alt(event.target.value)}
+                />
+              ),
+              questionText: (type) => (
+                <textarea
+                  className="figmaStudioSlideText"
+                  aria-label="Question"
+                  placeholder="Question"
+                  maxLength={2000}
+                  style={type}
+                  value={question?.type ? question.text : ""}
+                  onChange={(event) => quiz.text(event.target.value)}
+                />
+              ),
+              answerText: (index, type) => {
+                const answer = question?.type ? question.answers[index] : undefined;
+                return (
+                  <input
+                    className="figmaStudioSlideText"
+                    aria-label={`Answer ${index + 1}`}
+                    placeholder="Answer"
+                    maxLength={2000}
+                    style={type}
+                    // True / false answers are the words True and False.
+                    readOnly={question?.type === "truefalse"}
+                    value={answer?.text ?? ""}
+                    onChange={(event) => quiz.answer(index, event.target.value)}
+                  />
+                );
+              },
+              passMark: (
+                <select
+                  className="figmaStudioSelectControl"
+                  aria-label="Pass mark %"
+                  value={quiz.passMark ?? policy?.passMark ?? 70}
+                  onChange={(event) => quiz.setPassMark(Number(event.target.value))}
+                >
+                  {PERCENTS.map((value) => (
+                    <option key={value} value={value}>
+                      {value}%
+                    </option>
+                  ))}
+                </select>
+              ),
+              attempts: (
+                <select
+                  className="figmaStudioSelectControl"
+                  aria-label="Attempts"
+                  value={policy?.maxAttempts ?? 3}
+                  onChange={(event) =>
+                    lesson &&
+                    void mutate({
+                      action: "attempts",
+                      lessonId: lesson.id,
+                      attempts: Number(event.target.value),
+                    })
+                  }
+                >
+                  {PERCENTS.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              ),
               inspector: settings ?? <div className="figmaPanel figmaStudioPanel" />,
               builders: (
                 <div className="figmaPanel figmaStudioPanel">
@@ -839,15 +940,44 @@ export default function CourseWorkspace({
                   </p>
                 </div>
               ),
-              // eslint-disable-next-line react-hooks/exhaustive-deps
             },
           ),
-    [editorFrames, course, lesson, lessonId, tab, working, session, reviews, selected],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      editorFrames,
+      course,
+      lesson,
+      lessonId,
+      tab,
+      working,
+      session,
+      reviews,
+      selected,
+      slideLesson,
+      builder,
+      slide,
+      imageOpen,
+      quizLesson,
+      quiz,
+      question,
+      policy,
+      intro,
+      title,
+      sectionTitle,
+      price,
+      students,
+      analytics,
+      days,
+    ],
   );
 
   const nodes = editorFrames
     ? (Object.fromEntries(
-        DEVICES.map((device) => [device, studioSlot(editorFrames, device, mode)]),
+        DEVICES.map((device) => [
+          device,
+          // A builder lesson's pending reviews sit below the builder, never over it.
+          studioSlot(editorFrames, device, builderLesson ? "panel" : mode),
+        ]),
       ) as Partial<Record<Device, string>>)
     : {};
   return (
@@ -856,89 +986,159 @@ export default function CourseWorkspace({
         <FigmaLayoutView
           layouts={editorFrames}
           bindings={editorBindings}
-          overlay={{ nodes, element: live, label: lesson?.name }}
+          overlay={
+            mode === "editor" && builderLesson
+              ? live
+                ? { nodes, element: live, label: "Lesson reviews", place: "below" }
+                : undefined
+              : { nodes, element: live, label: lesson?.name }
+          }
         />
       ) : (
         <FigmaLayoutView layouts={homeFrames} bindings={homeBindings} />
       )}
       {addDialog}
+      {quizLesson && !error && quiz.incomplete.length ? (
+        // Only complete questions are saved; the page says which are waiting.
+        <p className="figmaExactStatus" role="status">
+          {quiz.incomplete.length === 1
+            ? `Question ${quiz.incomplete[0]} saves once it has its question, two answers and a correct answer.`
+            : `Questions ${quiz.incomplete.join(", ")} save once each has its question, two answers and a correct answer.`}
+        </p>
+      ) : null}
       {error && (
         <p className="figmaExactStatus" role="alert">
           {error}
+        </p>
+      )}
+      {notice && (
+        <p className="figmaExactStatus" role="status">
+          {notice}
         </p>
       )}
     </>
   );
 }
 
+/** Uploads a video to a lesson and waits until it is ready to play; as the intro, it must be
+ * two minutes or less. */
+async function uploadVideo(courseId: string, lessonId: string, file: File, asIntro: boolean) {
+  const duration = await new Promise<number>((resolve, reject) => {
+    const video = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      resolve(video.duration);
+      URL.revokeObjectURL(url);
+    };
+    video.onerror = () => {
+      reject(new Error("Video unavailable"));
+      URL.revokeObjectURL(url);
+    };
+    video.src = url;
+  });
+  if (!(duration > 0)) throw new Error("Video unavailable");
+  if (asIntro && duration > 120) throw new Error("Intro must be two minutes or less");
+  const course = encodeURIComponent(courseId);
+  const created = await api<{ id: string; url: string }>(`/upload?course=${course}`, {
+    lessonId,
+    asIntro,
+  });
+  const sent = await fetch(created.url, { method: "PUT", body: file });
+  if (!sent.ok) throw new Error("Upload failed");
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const result = await api<{ ready: boolean }>(`/upload?course=${course}`, {
+      lessonId,
+      uploadId: created.id,
+      asIntro,
+    });
+    if (result.ready) return true;
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  return false;
+}
+
+/** The outline's "Upload intro" box: a file picker over the frame's own box and labels. */
 function IntroUpload({
   courseId,
-  lessonId,
+  introId,
+  addIntro,
   onComplete,
-  asIntro = true,
+  onMessage,
 }: {
   courseId: string;
-  lessonId?: string;
+  introId?: string;
+  addIntro(name: string): Promise<string | undefined>;
   onComplete: () => void;
-  asIntro?: boolean;
+  onMessage(message: string, failed?: boolean): void;
 }) {
-  const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
   const upload = async (file: File) => {
     setUploading(true);
-    setMessage("");
+    onMessage("Uploading intro");
     try {
-      const duration = await new Promise<number>((resolve, reject) => {
-        const video = document.createElement("video");
-        const url = URL.createObjectURL(file);
-        video.preload = "metadata";
-        video.onloadedmetadata = () => {
-          resolve(video.duration);
-          URL.revokeObjectURL(url);
-        };
-        video.onerror = () => {
-          reject(new Error("Video unavailable"));
-          URL.revokeObjectURL(url);
-        };
-        video.src = url;
-      });
-      if (!(duration > 0 && (!asIntro || duration <= 120)))
-        throw new Error("Intro must be two minutes or less");
-      const created = await api<{ id: string; url: string }>(`/upload?course=${courseId}`, {
-        lessonId,
-        asIntro,
-      });
-      const sent = await fetch(created.url, { method: "PUT", body: file });
-      if (!sent.ok) throw new Error("Upload failed");
-      for (let attempt = 0; attempt < 60; attempt++) {
-        const result = await api<{ ready: boolean }>(`/upload?course=${courseId}`, {
-          lessonId,
-          uploadId: created.id,
-          asIntro,
-        });
-        if (result.ready) {
-          onComplete();
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-      }
-      setMessage("Video processing");
+      const lessonId =
+        introId ?? (await addIntro(file.name.replace(/\.[^.]+$/, "").slice(0, 200) || "Intro"));
+      if (!lessonId) throw new Error("Upload failed");
+      const ready = await uploadVideo(courseId, lessonId, file, true);
+      onMessage(ready ? "" : "Video processing");
+      onComplete();
     } catch (reason) {
-      setMessage(reason instanceof Error ? reason.message : "Upload failed");
+      onMessage(reason instanceof Error ? reason.message : "Upload failed", true);
     } finally {
       setUploading(false);
     }
   };
   return (
-    <label>
-      {asIntro ? "Intro video · max 2:00" : "Upload video"}
+    <label className="figmaStudioFileControl" aria-busy={uploading}>
       <input
         type="file"
         accept="video/*"
-        disabled={uploading || !lessonId}
+        aria-label="Upload intro video, 16:9, two minutes or less"
+        disabled={uploading}
         onChange={(event) => {
           const file = event.target.files?.[0];
+          event.target.value = "";
           if (file) void upload(file);
+        }}
+      />
+    </label>
+  );
+}
+
+/** A lesson's own video, uploaded from the lesson's settings. */
+function LessonVideoUpload({
+  courseId,
+  lessonId,
+  onComplete,
+}: {
+  courseId: string;
+  lessonId: string;
+  onComplete: () => void;
+}) {
+  const [message, setMessage] = useState("");
+  const [uploading, setUploading] = useState(false);
+  return (
+    <label>
+      Upload video
+      <input
+        type="file"
+        accept="video/*"
+        disabled={uploading}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          setUploading(true);
+          setMessage("");
+          void uploadVideo(courseId, lessonId, file, false)
+            .then((ready) => {
+              if (!ready) setMessage("Video processing");
+              onComplete();
+            })
+            .catch((reason) =>
+              setMessage(reason instanceof Error ? reason.message : "Upload failed"),
+            )
+            .finally(() => setUploading(false));
         }}
       />
       {message && <span role="status">{message}</span>}
@@ -946,45 +1146,6 @@ function IntroUpload({
   );
 }
 
-function CreateCourse({ onCreate }: { onCreate: (id: string) => void }) {
-  const [name, setName] = useState(""),
-    [channel, setChannel] = useState("firearms-101"),
-    [error, setError] = useState("");
-  return (
-    <form
-      className="osPanel"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void api<Course>("", { action: "create", name, channel })
-          .then((c) => onCreate(c.channel.id))
-          .catch((e) => setError(e.message));
-      }}
-    >
-      <label>
-        Course title
-        <input required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <label>
-        Channel
-        <select value={channel} onChange={(e) => setChannel(e.target.value)}>
-          {[
-            ["firearms-101", "Firearms 101"],
-            ["skills-and-training", "Skills and Training"],
-            ["gunsmith", "Gunsmith"],
-            ["sport-shooting", "Sport Shooting"],
-            ["advanced-skills", "Advanced Skills"],
-          ].map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button>Create course</button>
-      {error && <p role="alert">{error}</p>}
-    </form>
-  );
-}
 function LessonFileUpload({
   courseId,
   lessonId,

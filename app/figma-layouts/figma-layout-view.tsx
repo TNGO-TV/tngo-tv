@@ -8,6 +8,7 @@ import "./figma-layout.css";
  * id, position and size; pages bind real records, links and controls onto named nodes. */
 export type Paint = {
   type: string;
+  imageHash?: string;
   color?: { r: number; g: number; b: number };
   opacity?: number;
   gradientStops?: Array<{
@@ -62,6 +63,8 @@ export type LayoutNode = {
   name: string;
   textCase?: string;
   segments?: Segment[];
+  /** Header symbol exported independently from its surrounding live control. */
+  artwork?: string;
   component?: string;
   vector?: [string, number, number, number, number];
 };
@@ -152,7 +155,8 @@ export type NodeBinding = {
    * the box, its ancestors and the frame grow, and the layers below move down. */
   grow?: boolean;
   /** Live content drawn over this node by the page (FigmaLayoutView `overlay`): the frame's
-   * children keep their geometry but are hidden, and no placeholder card is drawn. */
+   * children keep their geometry but are hidden, and no placeholder card is drawn. Set false
+   * when a transparent live control uses the frame’s original label. */
   covered?: boolean;
   /** A progress track: the frame's fill keeps its geometry but is hidden, and a fill of the
    * same paint is drawn at the record's value (0–100). */
@@ -165,6 +169,13 @@ export type NodeBinding = {
   /** A left-anchored text layer may extend to the right up to this width (px) when the record
    * is longer than the frame's sample (e.g. a channel name), then ends in an ellipsis. */
   widen?: number;
+  /** A right-anchored text layer (e.g. a time beside a name) may extend leftwards to this width
+   * (px) when the record is longer than the frame's sample, over empty space in its row. */
+  growLeft?: number;
+  /** A row of controls (buttons, tabs) whose labels are records or states longer than the
+   * frame's sample (e.g. "Following" for "Follow"): each control keeps the frame's height, paint,
+   * gap and label inset but sizes to its label, and the controls after it move along the row. */
+  flow?: boolean;
   /** Visible "pressed" state for tabs and toggles. */
   pressed?: boolean;
 };
@@ -328,6 +339,18 @@ function FrameSection({ draw }: { draw: () => ReactNode }) {
   return draw();
 }
 
+/** The width a frame box is drawn at, as a `sizes` value. The frame is zoomed to the viewport
+ * (see FigmaLayoutView): the phone frame up to 700 px wide, the computer frame up to 1919 px, so
+ * the box is drawn at its share of the viewport width, not at its width in the frame. At the
+ * frame's own width the value equals the box width, rounded down by under a hundredth of a pixel. */
+function drawnWidth(boxWidth: number, layout: FrameLayout, device: Device) {
+  const frameWidth = layout.nodes[0].box![2];
+  const box = Math.ceil(boxWidth);
+  const share = `${Math.floor((box / frameWidth) * 1e6) / 1e4}vw`;
+  const widest = device === "phone" ? 700 : device === "desktop" ? 1919 : 0;
+  return widest ? `min(${share}, ${Math.ceil((box * widest) / frameWidth)}px)` : share;
+}
+
 const FrameView = React.memo(function FrameView({
   layout,
   selected,
@@ -381,6 +404,55 @@ const FrameView = React.memo(function FrameView({
     const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
+    // Controls in a flow row size to their labels (see NodeBinding.flow).
+    const flowRow = parent ? scope[parent.id]?.flow : false;
+    const flowOwner = parent?.parent ? byId.get(parent.parent) : undefined;
+    const inFlowControl = Boolean(parent && flowOwner && scope[flowOwner.id]?.flow);
+    if (binding.flow) {
+      const items = (children.get(node.id) ?? []).filter((child) => child.visible && child.box);
+      Object.assign(css, {
+        display: "flex",
+        alignItems: "flex-start",
+        paddingLeft: items[0] ? grid(items[0].box![0]) - grid(node.box[0]) : 0,
+        gap: items[1]
+          ? Math.max(0, grid(items[1].box![0]) - grid(items[0].box![0]) - grid(items[0].box![2]))
+          : 0,
+      });
+    }
+    if (flowRow && parent?.box) {
+      const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
+      Object.assign(css, {
+        position: "relative",
+        transform: undefined,
+        left: undefined,
+        top: undefined,
+        flex: "none",
+        marginTop: grid(node.box[1]) - grid(parent.box[1]),
+        width: "auto",
+        minWidth: grid(node.box[2]),
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        paddingInline: labelNode?.box ? grid(labelNode.box[0]) - grid(node.box[0]) : 0,
+        paddingTop: labelNode?.box ? grid(labelNode.box[1]) - grid(node.box[1]) : 0,
+      });
+    } else if (inFlowControl && parent?.box) {
+      if (node.text !== null)
+        Object.assign(css, {
+          position: "relative",
+          transform: undefined,
+          left: undefined,
+          top: undefined,
+          width: "auto",
+          height: "auto",
+          whiteSpace: "pre",
+        });
+      else
+        Object.assign(css, {
+          left: "50%",
+          transform: `translate(-50%, ${grid(node.box[1]) - grid(parent.box[1])}px)`,
+        });
+    }
     if (copyRoot)
       Object.assign(css, {
         flex: "none",
@@ -400,6 +472,13 @@ const FrameView = React.memo(function FrameView({
       css.background = undefined;
       css.boxShadow = undefined;
     }
+    const headerMark = selected === "phone" ? "phone" : "desktop";
+    const headerAsset =
+      node.artwork === "header-search"
+        ? "/homepage/desktop-imgVector.svg"
+        : node.artwork
+          ? `/homepage/${headerMark}-wordmark-1x.png`
+          : `/homepage/${selected}-imgTngoWordmark.png`;
     const isText = style.type === "TEXT";
     const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
     const directText = labelNode?.text ?? undefined;
@@ -455,6 +534,7 @@ const FrameView = React.memo(function FrameView({
       const room = (() => {
         if (!hugging || !parent?.box) return undefined;
         if (binding.widen) return binding.widen;
+        if (anchoredRight && binding.growLeft) return binding.growLeft;
         const [x, y, w, h] = node.box;
         const beside = (children.get(parent.id) ?? []).filter(
           (other) =>
@@ -503,7 +583,22 @@ const FrameView = React.memo(function FrameView({
         ? binding.links.map((part, index) => (
             <React.Fragment key={index}>
               {part.href && !insideLink ? (
-                <Link prefetch={false} href={part.href}>
+                <Link
+                  prefetch={false}
+                  href={part.href}
+                  // On a baseline-drawn line (line-height 0) the link is padded back out to the full
+                  // line, so it stays a full-height target; equal negative margins keep the line itself
+                  // at zero height, so the text still sits on the frame baseline.
+                  style={
+                    singleLine && !inFlowControl && !binding.grow && !binding.element
+                      ? {
+                          display: "inline-block",
+                          padding: `${baseline}px 0 ${lineHeight - baseline}px`,
+                          margin: `${-baseline}px 0 ${baseline - lineHeight}px`,
+                        }
+                      : undefined
+                  }
+                >
                   {part.text}
                 </Link>
               ) : (
@@ -525,7 +620,9 @@ const FrameView = React.memo(function FrameView({
               </span>
             ))
           : value;
-      content = binding.element ? (
+      content = inFlowControl ? (
+        parts
+      ) : binding.element ? (
         <div className="figmaBoundElement" data-grow-content={binding.grow ? "true" : undefined}>
           {binding.element}
         </div>
@@ -533,7 +630,7 @@ const FrameView = React.memo(function FrameView({
         <span className="figmaGrowContent" data-grow-content="true">
           {parts}
         </span>
-      ) : singleLine && !binding.links ? (
+      ) : singleLine ? (
         <span
           className="figmaExactText"
           style={
@@ -583,15 +680,23 @@ const FrameView = React.memo(function FrameView({
               }}
             />
           )}
-          {node.name === "TNGO wordmark" && (
+          {(node.artwork || node.name === "TNGO wordmark") && !binding.image && (
             <img
               className="figmaExactAsset"
-              src={`/homepage/${selected}-imgTngoWordmark.png`}
-              srcSet={`/homepage/${selected}-imgTngoWordmark.png 1x`}
+              src={headerAsset}
+              srcSet={
+                node.artwork === "header-search"
+                  ? undefined
+                  : node.artwork
+                    ? [1, 2, 3]
+                        .map((scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`)
+                        .join(", ")
+                    : `${headerAsset} 1x`
+              }
               width={Math.ceil(node.box[2])}
               height={Math.ceil(node.box[3])}
               loading="lazy"
-              alt="TNGO"
+              alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
             />
           )}
           {binding.image && (
@@ -603,7 +708,7 @@ const FrameView = React.memo(function FrameView({
               srcSet={binding.image.srcSet ?? `${binding.image.src} 1x`}
               sizes={
                 binding.image.sizes ??
-                (binding.image.srcSet ? `${Math.ceil(node.box[2])}px` : undefined)
+                (binding.image.srcSet ? drawnWidth(node.box[2], layout, selected) : undefined)
               }
               width={Math.ceil(node.box[2])}
               height={Math.ceil(node.box[3])}
@@ -623,9 +728,10 @@ const FrameView = React.memo(function FrameView({
                 child,
                 insideLink || Boolean(href),
                 concealed ||
+                  Boolean(node.artwork) ||
                   (Boolean(binding.image) &&
                     (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) ||
-                  Boolean(binding.element) ||
+                  (Boolean(binding.element) && binding.covered !== false) ||
                   Boolean(binding.list) ||
                   Boolean(binding.covered) ||
                   Boolean(binding.meter) ||

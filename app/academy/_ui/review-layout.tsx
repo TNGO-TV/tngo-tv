@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./tiles.css";
 
 export function AcademyReviewHero({ title, home = false }: { title: string; home?: boolean }) {
   return (

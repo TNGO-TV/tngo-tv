@@ -40,12 +40,16 @@ const base = async (slug) => ({
   bindFooter: () => {},
 });
 
-test("sign up frame: email, password, confirm, terms with links, Create account and Sign in", async () => {
-  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
-    ...(await base("sign-up")),
+test("sign up frame: first and last name, email, password, confirm, terms with links, Create account and Sign in", async () => {
+  const { useEmailSignUp } = await load("app/account/email-sign-up.ts", {
     useState: React.useState,
     useSignUp: () => ({ isLoaded: true, signUp: {} }),
     useClerk: () => ({ setActive() {} }),
+    useUser: () => ({ isSignedIn: false }),
+  });
+  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+    ...(await base("sign-up")),
+    useEmailSignUp,
     useUser: () => ({ isSignedIn: false }),
     safeAccountReturnTo: (value) => value || "/account",
   });
@@ -53,11 +57,23 @@ test("sign up frame: email, password, confirm, terms with links, Create account 
     React.createElement(SignUpFrame, { returnTo: "/academy", enabled: true }),
   );
   for (const [name, type] of [
+    ["firstName", "text"],
+    ["lastName", "text"],
     ["email", "email"],
     ["password", "password"],
     ["confirm", "password"],
   ])
     assert.match(html, new RegExp(`form="tngo-sign-up" type="${type}"[^>]*name="${name}"`), name);
+  for (const name of ["firstName", "lastName"])
+    assert.match(
+      html,
+      new RegExp(`name="${name}"[^>]*required=""|required=""[^>]*name="${name}"`),
+      name,
+    );
+  assert.ok(
+    html.indexOf('name="lastName"') < html.indexOf('name="email"'),
+    "names come before email",
+  );
   assert.match(html, /type="checkbox"[^>]*form="tngo-sign-up"[^>]*required=""[^>]*name="terms"/);
   assert.match(html, /href="\/legal\/terms"[^>]*>Terms</);
   assert.match(html, /href="\/legal\/privacy"[^>]*>Privacy Policy</);
@@ -89,9 +105,7 @@ test("sign up frame never calls the account provider when account access is not 
   };
   const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
     ...(await base("sign-up")),
-    useState: React.useState,
-    useSignUp: boom,
-    useClerk: boom,
+    useEmailSignUp: boom,
     useUser: boom,
     safeAccountReturnTo: (value) => value || "/account",
   });
@@ -100,4 +114,26 @@ test("sign up frame never calls the account provider when account access is not 
   );
   assert.match(html, /Account access is unavailable\./);
   assert.match(html, /<button type="submit" form="tngo-sign-up"[^>]*disabled/);
+});
+
+test("sign up and join frames: the headline is the frame's Join TNGO, retitled by each join step", async () => {
+  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+    ...(await base("sign-up")),
+    useEmailSignUp: () => ({}),
+    useUser: () => ({}),
+    safeAccountReturnTo: (value) => value || "/account",
+  });
+  const signUp = renderToStaticMarkup(
+    React.createElement(SignUpFrame, { returnTo: "/account", enabled: false }),
+  );
+  assert.match(signUp, /<h1[^>]*>(?:<[^>]+>)*Join TNGO</);
+  assert.doesNotMatch(signUp, />Sign up</);
+  const { JoinFrame } = await load("app/sign-up/join-frame.tsx", {
+    ...(await base("sign-up")),
+  });
+  const join = renderToStaticMarkup(
+    React.createElement(JoinFrame, { title: "Membership" }, React.createElement("p", {}, "step")),
+  );
+  assert.match(join, /<h1[^>]*>(?:<[^>]+>)*Membership</);
+  assert.doesNotMatch(join, /<h1[^>]*>(?:<[^>]+>)*Join TNGO</);
 });

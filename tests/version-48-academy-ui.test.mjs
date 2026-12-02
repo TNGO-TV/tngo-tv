@@ -79,7 +79,10 @@ test("Academy catalogues use published inventory and the five approved channels"
 });
 
 test("Academy media tiles use the TNGO sizes and fill their frame", async () => {
-  const css = await read("../app/academy/_ui/academy-ui.css");
+  // The tile rules live in tiles.css, imported by the components that render them.
+  const css = (await read("../app/academy/_ui/tiles.css"))
+    .replace(/\s*([{};:,])\s*/g, "$1")
+    .replace(/;}/g, "}");
   assert.match(css, /\.taMedia\{aspect-ratio:16\/9;/);
   assert.match(css, /\.taMedia\.isStory\{aspect-ratio:9\/16\}/);
   assert.match(css, /\.taMedia\.isFlare\{aspect-ratio:4\/5\}/);

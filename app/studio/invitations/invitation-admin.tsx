@@ -109,7 +109,6 @@ export function InvitationAdmin() {
   return (
     <>
       <FunnelCard />
-      <a href="/studio/feedback">Feedback</a>
       <BulkInvites />
       <form className="invitationForm" onSubmit={submit}>
         <label>

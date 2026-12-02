@@ -19,7 +19,7 @@ export const ANALYTICS_FUNNELS = [
 ] as const;
 
 /** Session replay masks these account labels, including text already on the page. */
-export const ACCOUNT_TEXT_MASK = ".invitationPage, .feedbackDialog, .invitationIdentity, .ph-mask, .accountCard, .accountIdentity, .accountVisibleName, .newsletterEmail, [data-clerk-component], .cl-rootBox, .cl-card, .cl-userButtonPopoverCard";
+export const ACCOUNT_TEXT_MASK = ".invitationPage, .invitationIdentity, .ph-mask, .accountCard, .accountIdentity, .accountVisibleName, .newsletterEmail, [data-clerk-component], .cl-rootBox, .cl-card, .cl-userButtonPopoverCard";
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 

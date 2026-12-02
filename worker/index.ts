@@ -9,13 +9,18 @@ import {
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { serviceEntryRedirect } from "./site-origin";
-import { withPageRecovery } from "./page-recovery";
+import { NOT_FOUND_PAGE, isDocumentRequest, withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
 /** How long each data centre trusts the publication revision before asking the remote D1 primary again.
  * Without a remote primary (local runs) there is no round trip to save, so every request reads it. */
 const PUBLIC_REVISION_TTL_MS = 10_000;
 import type { OwnerBackupEnv } from "./owner-backup";
-import { handler, handleCustomerAuthentication, ownerBackup } from "./render-modules";
+import {
+  enforceRouteAccess,
+  handler,
+  handleCustomerAuthentication,
+  ownerBackup,
+} from "./render-modules";
 import { triggersNewsSync } from "../lib/server/news-sync";
 import { isIndexableNewsPath } from "../lib/domain/news";
 
@@ -108,10 +113,15 @@ const worker = {
     request = stripIdentityHeaders(request);
     const url = new URL(request.url);
     const publicPage = isPublicPageRequest(request);
-    // Decide before either HTML or Flight can read or populate a visitor cache.
-    const privatePage =
-      !anonymousPageRequest(request) ||
-      (PAYWALL_ENFORCED && routeAccess(url.pathname, request.method) !== "visitor");
+    // Anonymous cache candidates need the classification before lookup. All other requests
+    // resolve it inside authentication, and the same decision governs the response cache policy.
+    let required: ReturnType<typeof routeAccess> | null = null;
+    const requiredLevel = () => {
+      if (required === null) required = routeAccess(url.pathname, request.method);
+      return required;
+    };
+    const anonymous = anonymousPageRequest(request);
+    const privatePage = () => !anonymous || (PAYWALL_ENFORCED && requiredLevel() !== "visitor");
     // Preserve the news scheduling source contract.
     // prettier-ignore
     if (request.method === "GET" && triggersNewsSync(url.pathname)) ctx.waitUntil(syncNews(env, 15 * 60));
@@ -140,6 +150,15 @@ const worker = {
           renderRequest,
           env,
           async () => {
+            // An address outside the route map (or the not-found page itself) gets the designed
+            // not-found page with status 404; data, API and Flight requests keep the plain answer.
+            const missing =
+              isDocumentRequest(renderRequest) &&
+              (requiredLevel() === undefined || url.pathname.replace(/\/$/, "") === NOT_FOUND_PAGE);
+            if (PAYWALL_ENFORCED && !missing) {
+              const denied = await enforceRouteAccess(renderRequest, requiredLevel());
+              if (denied) return denied;
+            }
             const backup = await ownerBackup(renderRequest, env);
             if (backup) return backup;
 
@@ -162,7 +181,31 @@ const worker = {
               );
             }
 
+            const designedNotFound = async () => {
+              const page = await handler.fetch(
+                new Request(new URL(NOT_FOUND_PAGE, url), renderRequest),
+                env,
+                ctx,
+              );
+              if (page.status !== 200) return page;
+              return new Response(page.body, {
+                status: 404,
+                statusText: "Not Found",
+                headers: page.headers,
+              });
+            };
+            if (missing) return designedNotFound();
             const response = await handler.fetch(renderRequest, env, ctx);
+            // notFound() inside a listed route (an unknown policy, article or film) answers the
+            // framework's plain-text 404. A page gets the designed one; data requests keep the plain one.
+            if (
+              response.status === 404 &&
+              isDocumentRequest(renderRequest) &&
+              response.headers.get("content-type")?.startsWith("text/plain")
+            ) {
+              await response.body?.cancel();
+              return designedNotFound();
+            }
             return env.ASSETS
               ? inlineBrandStyles(renderRequest, response, env.ASSETS, build)
               : response;
@@ -188,7 +231,7 @@ const worker = {
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
     const response =
-      !publicPage || privatePage
+      !publicPage || privatePage()
         ? timing
           ? await timing.measure("render", render)
           : await render()
@@ -210,8 +253,8 @@ const worker = {
     const headers = new Headers(response.headers);
     const contentType = headers.get("content-type")?.split(";")[0].trim().toLowerCase();
     if (
-      privatePage &&
-      (publicPage || contentType === "text/html" || contentType === "text/x-component")
+      (publicPage || contentType === "text/html" || contentType === "text/x-component") &&
+      privatePage()
     )
       headers.set("cache-control", "private, no-store");
     if (timing) headers.set("server-timing", timing.header());

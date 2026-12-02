@@ -378,6 +378,13 @@ export async function mutateStudioCourse(
           current.sections.length,
         ),
     );
+  } else if (input.action === "rename-section") {
+    if (!current.sections.some((s) => s.id === input.sectionId)) return invalid();
+    writes.push(
+      db
+        .prepare("UPDATE course_sections SET title=? WHERE id=? AND course_id=?")
+        .bind(text(input.name), input.sectionId, id),
+    );
   } else if (input.action === "assign-section") {
     if (
       !lesson ||
@@ -462,6 +469,23 @@ export async function mutateStudioCourse(
         .prepare("UPDATE courses SET price_minor=?,currency='USD' WHERE id=?")
         .bind(Math.round(input.price * 100), id),
     );
+  } else if (input.action === "attempts") {
+    // How many tries a learner has at a quiz lesson (the Quiz builder's Attempts). Like the pass
+    // mark, it reaches learners with the lesson's next publication.
+    if (
+      !lesson ||
+      lesson.slide_category !== "quiz" ||
+      typeof input.attempts !== "number" ||
+      !Number.isInteger(input.attempts) ||
+      input.attempts < 1 ||
+      input.attempts > 100
+    )
+      return invalid("Choose one to 100 attempts.");
+    writes.push(
+      db
+        .prepare("UPDATE quizzes SET max_attempts=? WHERE lesson_id=?")
+        .bind(input.attempts, lesson.id),
+    );
   } else if (input.action === "question") {
     if (!lesson || lesson.slide_category !== "quiz") return invalid();
     await saveStudioQuiz(lesson.id, input.definition);
@@ -521,17 +545,28 @@ export async function studioStudents(p: AcademyStudioPrincipal, id: string) {
   return (
     await getD1()
       .prepare(
-        "SELECT e.id,e.account_user_id,e.status AS member_status,e.enrolled_at AS create_date,COALESCE((SELECT AVG(COALESCE(p.percent,0)) FROM lessons l LEFT JOIN lesson_progress p ON p.lesson_id=l.id AND p.enrolment_id=e.id WHERE l.course_id=e.course_id AND l.status='published'),0) completion FROM enrolments e WHERE e.course_id=? ORDER BY e.enrolled_at DESC LIMIT 1000",
+        "SELECT e.id,e.account_user_id,e.status AS member_status,e.enrolled_at AS create_date,COALESCE((SELECT AVG(COALESCE(p.percent,0)) FROM lessons l LEFT JOIN lesson_progress p ON p.lesson_id=l.id AND p.enrolment_id=e.id WHERE l.course_id=e.course_id AND l.status='published'),0) completion,(SELECT COUNT(*) FROM lessons l JOIN lesson_progress p ON p.lesson_id=l.id AND p.enrolment_id=e.id WHERE l.course_id=e.course_id AND l.status='published' AND p.percent>=100) lessons_complete,(SELECT COUNT(*) FROM lessons l WHERE l.course_id=e.course_id AND l.status='published') lessons_total,(SELECT m.display_name FROM community_member_profiles m WHERE m.account_user_id=e.account_user_id) display_name FROM enrolments e WHERE e.course_id=? ORDER BY e.enrolled_at DESC LIMIT 1000",
       )
       .bind(id)
       .all<{
         id: string;
         account_user_id: string;
         completion: number;
+        lessons_complete: number;
+        lessons_total: number;
+        display_name: string | null;
         member_status: string;
         create_date: string;
       }>()
-  ).results.map((e) => ({ ...e, partner_id: [e.id, e.account_user_id] as [string, string] }));
+  ).results.map((e) => ({
+    // The learner's member name; the account id stays on the server.
+    id: e.id,
+    name: e.display_name,
+    completion: Math.round(e.completion),
+    lessonsComplete: e.lessons_complete,
+    lessonsTotal: e.lessons_total,
+    status: e.member_status,
+  }));
 }
 export async function studioAnalytics(p: AcademyStudioPrincipal, id: string, from: string) {
   await studioScope(p, id);

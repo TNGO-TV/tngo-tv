@@ -1,4 +1,4 @@
-import { getPublicCreatorPlayback } from "./eligible";
+import { getPublicCreatorPlayback } from "../../../../../../lib/server/public-creator-film";
 import { logError } from "../../../../../../lib/server/log";
 import {
   createStreamPlaybackToken,
@@ -9,7 +9,6 @@ import { getD1 } from "../../../../../../db";
 type Context = { params: Promise<{ itemId: string }> };
 export async function GET(request: Request, context: Context) {
   const media = await getPublicCreatorPlayback((await context.params).itemId);
-  if (media instanceof Response) return media;
   if (!media)
     return Response.json(
       { error: "CREATOR_FILM_NOT_AVAILABLE" },

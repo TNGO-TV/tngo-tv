@@ -88,7 +88,6 @@ test("creator film index queries films only for a published profile", async () =
 test("business film endpoints consistently withhold media outside the public catalogue", async () => {
   for (const suffix of ["captions", "playback", "thumbnail"]) {
     const { GET } = await load(`app/api/v1/business-films/[itemId]/${suffix}/route.ts`, {
-      visitorPlaybackResponse: async () => null,
       getPublicBusinessPlayback: async (id) => {
         assert.equal(id, "withdrawn");
         return null;
@@ -107,7 +106,6 @@ test("archived episode GET and HEAD check a playback session before touching obj
   const { sha256Hex } = await load("lib/server/crypto.ts");
   const route = await load("app/api/v1/playback/content/[episodeId]/route.ts", {
     apiError,
-    visitorPlaybackResponse: async () => null,
     getD1: () => f.db,
     sha256Hex,
     getMediaBucket: () => assert.fail("invalid sessions must not read storage"),

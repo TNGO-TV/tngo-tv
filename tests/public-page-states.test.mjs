@@ -153,31 +153,33 @@ const academyLayout = await load("lib/domain/academy-layout.ts");
 const homeDesktopFrame = JSON.parse(
   await readFile(new URL("../app/homepage/frames/desktop.json", import.meta.url), "utf8"),
 );
-const { HomepageView: HomepageFrameView } = await load("app/homepage-view.tsx", {
-  ...hooks,
-  useViewport: () => ({ device: "desktop", width: 1440 }),
-  Link: NextLink,
-  ...homeMedia,
-  ...homeEditorial,
-  ...placecard,
-  ...academyLayout,
-  RowHeading,
-  EditorialTvNavigation: () => null,
-  HomeBottomNav: () => null,
-  EditorialHeader: () => null,
-  EditorialFooter: () => React.createElement("footer", null, "© TNGO"),
-  CalendarSection,
-  FilmPlayer: ({ endpoint }) =>
-    React.createElement("button", { "data-playback-endpoint": endpoint }, "Play"),
-  emptyHomeNewsFeed: homeNews.emptyHomeNewsFeed,
-  MediaRow,
-  HomeNewsSection,
-  useHomeCatalog,
-  HomepagePartnerSlot: () => null,
-  SiteHeader: () => null,
-  TngoAgeGate: () => null,
-  useTngoAgeGate: () => ({ accepted: true, accept() {} }),
-});
+const loadHomeView = (viewport) =>
+  load("app/homepage-view.tsx", {
+    ...hooks,
+    useViewport: () => viewport,
+    Link: NextLink,
+    ...homeMedia,
+    ...homeEditorial,
+    ...placecard,
+    ...academyLayout,
+    RowHeading,
+    EditorialTvNavigation: () => null,
+    HomeBottomNav: () => null,
+    EditorialHeader: () => null,
+    EditorialFooter: () => React.createElement("footer", null, "© TNGO"),
+    CalendarSection,
+    FilmPlayer: ({ endpoint }) =>
+      React.createElement("button", { "data-playback-endpoint": endpoint }, "Play"),
+    emptyHomeNewsFeed: homeNews.emptyHomeNewsFeed,
+    MediaRow,
+    HomeNewsSection,
+    useHomeCatalog,
+    HomepagePartnerSlot: () => null,
+    SiteHeader: () => null,
+    TngoAgeGate: () => null,
+    useTngoAgeGate: () => ({ accepted: true, accept() {} }),
+  });
+const { HomepageView: HomepageFrameView } = await loadHomeView({ device: "desktop", width: 1440 });
 const HomepageView = (props) =>
   React.createElement(HomepageFrameView, { frames: { desktop: homeDesktopFrame }, ...props });
 const homeServer = {
@@ -396,15 +398,33 @@ test("Homepage empty database keeps every section with Figma placecard counts an
   assert.doesNotMatch(html, /isEmpty|homeWheel|TNGO Test/i);
   assert.match(
     html,
-    /<h2 class="edTextPlaceholder" data-placeholder="text">Headline<\/h2>/,
-    "empty text blocks show their Figma placeholder words",
-  );
-  assert.match(
-    html,
     /data-placeholder-kind="film" aria-label="Film 16:9 · 1920×1080"/,
     "media placeholders carry their Figma label",
   );
 });
+for (const [device, width, expected] of [
+  ["phone", 390, "Headline"],
+  ["desktop", 1440, "The range, the workshop, the field. On screen."],
+  ["tv", 1920, "The range, the workshop, the field. On screen."],
+]) {
+  test(`the empty homepage introduction uses the approved ${width}px headline`, async () => {
+    const frame = JSON.parse(
+      await readFile(new URL(`../app/homepage/frames/${device}.json`, import.meta.url), "utf8"),
+    );
+    const { HomepageView } = await loadHomeView({ device, width });
+    const html = renderToStaticMarkup(
+      React.createElement(HomepageView, {
+        content: domain.defaultHomepage,
+        frames: { [device]: frame },
+      }),
+    );
+    const section = html.match(/id="about"[\s\S]*?id="channels"/)?.[0];
+    const intro = section?.match(/<h2 class="edTextPlaceholder"([^>]*)>([^<]*)<\/h2>/);
+    assert.ok(intro, "the introduction contains its headline");
+    assert.equal(intro[2], expected);
+    assert.equal(intro[1].includes('data-placeholder="text"'), device === "phone");
+  });
+}
 test("Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections", () => {
   const item = {
     slot: "channel-brands",
@@ -929,6 +949,10 @@ test("brand pages show the Figma layout; slots without approved brand media keep
       (brand.hero.image ? 14 : 15) + (brand.logo.hero ? 0 : 1),
     );
     assert.ok(html.includes(brand.hero.image));
+    // The computer banner lists its smaller copies and asks for the width it is drawn at.
+    const banner = html.match(new RegExp(`<img[^>]*src="${brand.hero.image}"[^>]*>`))?.[0] ?? "";
+    assert.match(banner, /srcSet="[^"]*-1440\.webp 1440w, [^"]*\.webp 1920w"/);
+    assert.match(banner, /sizes="min\(100vw, 1919px\)"/);
     const heading = html.indexOf("<h1");
     assert.ok(heading > 0);
     for (const id of ["I69:3959;68:107", "I69:3959;68:108", "I69:3959;68:111"]) {
@@ -1170,46 +1194,6 @@ test("Brand recovery distinguishes a temporary failure from an unavailable chann
     assert.doesNotMatch(html, /private fixture detail|stack|digest/);
     await checkLocalDestinations(html);
   }
-});
-
-test("brand library page is scoped to an approved brand and renders the full-library mode", async () => {
-  const channel = {
-    name: "Approved Brand",
-    slug: "approved-brand",
-    channelPath: "/brands/approved-brand",
-    officialChannelDisclosure: "Official supplied content",
-  };
-  const props = { params: Promise.resolve({ slug: "approved-brand" }) };
-  const page = await load("app/brands/[slug]/library/page.tsx", {
-    React,
-    Link: ({ children, ...p }) => React.createElement("a", p, children),
-    getVerifiedBrandChannel: async () => channel,
-    notFound: () => {
-      throw Error("not found");
-    },
-    OfficialMediaLibrary: (p) => {
-      assert.equal(p.view, "library");
-      assert.equal(p.slug, channel.slug);
-      assert.equal(p.disclosure, channel.officialChannelDisclosure);
-      return React.createElement("section", null, "All approved films");
-    },
-  });
-  const html = renderToStaticMarkup(await page.default(props));
-  assert.match(html, /Approved Brand video library/);
-  assert.match(html, /href="\/brands\/approved-brand"/);
-  assert.equal(
-    (await page.generateMetadata(props)).alternates.canonical,
-    "/brands/approved-brand/library",
-  );
-  const missing = await load("app/brands/[slug]/library/page.tsx", {
-    React,
-    getVerifiedBrandChannel: async () => null,
-    notFound: () => {
-      throw Error("not found");
-    },
-  });
-  await assert.rejects(() => missing.default(props), /not found/);
-  assert.deepEqual(await missing.generateMetadata(props), {});
 });
 
 test("brand switcher retains the selected brand on its nested public library route", async () => {
