@@ -163,8 +163,18 @@ test("the old Studio stylesheets are deleted", async () => {
 test("tools render in the frame's panel with the shared frame styles", async () => {
   assert.match(await read("app/brand-studio/studio-frame.tsx"), /import "\.\/studio-tools\.css";/);
   const shared = await read("app/brand-studio/studio-tools.css");
-  for (const value of ["#151816", "#303630", "#f4f5ef", "#a5ada5", "#c5da20", "#2a2e2b"])
-    assert.match(shared, new RegExp(value, "i"));
+  const foundation = await read("app/figma-page-frame.css");
+  for (const [token, color] of Object.entries({
+    panel: "#151816",
+    border: "#303630",
+    text: "#f4f5ef",
+    muted: "#a5ada5",
+    accent: "#c5da20",
+    placeholder: "#2a2e2b",
+  })) {
+    assert.ok(shared.includes(`var(--${token})`), `Studio uses the ${token} token`);
+    assert.ok(foundation.includes(`--${token}: ${color};`), `Approved ${token} colour`);
+  }
   assert.match(shared, /min-height: 48px/);
   assert.match(shared, /border-radius: 6px/);
   assert.match(shared, /min-height: 46px/);
