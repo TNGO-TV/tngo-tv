@@ -14,7 +14,7 @@
 .bsPlanWarning,
 .bsLiveNote {
   align-content: start;
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr);
@@ -45,7 +45,7 @@
   justify-content: space-between;
 }
 .bsConnectionManagerRow {
-  border-top: 1px solid #303630;
+  border-top: 1px solid var(--border);
   padding-top: 16px;
 }
 .bsDestinationStrip {
@@ -53,14 +53,14 @@
   gap: 16px;
 }
 .bsDestinationStrip > div {
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   padding: 16px;
 }
 .bsProviderMark {
   align-items: center;
-  background: #2a2e2b;
+  background: var(--studio-placeholder);
   border-radius: 999px;
-  color: #f4f5ef;
+  color: var(--text);
   display: inline-flex;
   flex: none;
   font:
@@ -72,7 +72,7 @@
 }
 .bsDestinationChoices > label {
   align-items: center;
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   display: flex;
   gap: 12px;
   padding: 16px;
@@ -91,7 +91,7 @@
 .bsPlan > header span,
 .bsPlanMeta small,
 .bsPlanDescription small {
-  color: #a5ada5;
+  color: var(--muted);
   display: block;
 }
 .bsPlanMeta {
@@ -107,27 +107,49 @@
 }
 .bsPlanStages > div,
 .bsLiveFlow > article {
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   display: grid;
   gap: 4px;
   padding: 16px;
 }
 .bsPlanStages > div.isComplete {
-  border-color: #c5da20;
+  border-color: var(--accent);
 }
 .bsPlanStages small {
-  color: #a5ada5;
+  color: var(--muted);
   display: block;
 }
 .bsLiveFlow > i {
   display: none;
 }
 .bsUnsentLabel {
-  color: #c5da20;
+  color: var(--accent);
   font-weight: 700;
 }
 .bsPlan > footer {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
+}
+
+.bsConnectionManagerHead {
+  display: grid;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+.bsManualConnection button {
+  width: 100%;
+}
+.bsPlanComposer > fieldset {
+  min-inline-size: 0;
+}
+.bsPlanQueue {
+  align-content: start;
+}
+.bsLive {
+  scroll-margin-top: var(--site-header-height);
+}
+.bsConnectionCard.isYouTube {
+  border-inline-start: 2px solid var(--accent);
 }

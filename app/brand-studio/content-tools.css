@@ -10,7 +10,7 @@
 .bsUploaderSafety,
 .bsActiveUploads,
 .bsUploadResults p {
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   display: grid;
   gap: 8px;
   margin: 0;
@@ -19,12 +19,12 @@
 .bsUploaderNotice span,
 .bsUploaderSafety span,
 .bsUploadResults span {
-  color: #a5ada5;
+  color: var(--muted);
 }
 .studioTool .bsUploadDrop {
   align-content: center;
   aspect-ratio: 16 / 9;
-  background: #2a2e2b;
+  background: var(--studio-placeholder);
   border-radius: 10px;
   cursor: pointer;
   justify-items: center;
@@ -39,14 +39,14 @@
   width: 1px;
 }
 .studioTool .bsUploadDrop span {
-  color: #707a72;
+  color: var(--subdued);
 }
 .bsUploadQueue {
   display: grid;
   gap: 16px;
 }
 .bsUploadQueue article {
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   display: grid;
   gap: 16px;
   padding: 16px;
@@ -59,9 +59,9 @@
 }
 .bsUploadQueue article > div:first-child > b {
   align-items: center;
-  background: #c5da20;
+  background: var(--accent);
   border-radius: 999px;
-  color: #0b0d0c;
+  color: var(--page);
   display: inline-flex;
   font-size: 12px;
   height: 26px;
@@ -72,25 +72,25 @@
   display: block;
 }
 .bsUploadProgress {
-  background: #2a2e2b;
+  background: var(--studio-placeholder);
   border-radius: 999px;
   height: 3px;
   position: relative;
 }
 .bsUploadProgress i {
-  background: #c5da20;
+  background: var(--accent);
   border-radius: 999px;
   display: block;
   height: 100%;
 }
 .bsUploadProgress span {
-  color: #a5ada5;
+  color: var(--muted);
   display: block;
   padding-top: 8px;
 }
 .bsActiveUploads article {
   align-items: center;
-  border-top: 1px solid #303630;
+  border-top: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -106,7 +106,7 @@
   padding: 0;
 }
 .bsManagement li {
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   display: grid;
   gap: 16px;
   padding: 16px;
@@ -124,13 +124,13 @@
     .bsUploadCancel
   ) {
   background: transparent;
-  border: 1.5px solid #303630;
-  color: #f4f5ef;
+  border: 1.5px solid var(--border);
+  color: var(--text);
 }
 .bsProcessingReceipt,
 .bsVideoCategory,
 .bsMediaRights {
-  border-top: 1px solid #303630;
+  border-top: 1px solid var(--border);
   display: grid;
   gap: 12px;
   padding-top: 12px;
@@ -148,7 +148,7 @@
 }
 .bsMediaRights summary,
 .bsProcessingReceipt summary {
-  color: #c5da20;
+  color: var(--accent);
   cursor: pointer;
   font-weight: 700;
 }
@@ -159,9 +159,9 @@
 /* Private preview: a play control over the tile's media, opening the frame-styled player. */
 .bsPrivatePlay {
   align-items: center;
-  background: #c5da20;
+  background: var(--accent);
   border-radius: 999px;
-  color: #0b0d0c;
+  color: var(--page);
   display: inline-flex;
   height: 46px;
   justify-content: center;
@@ -178,7 +178,7 @@
 }
 .bsPreviewScrim {
   align-items: center;
-  background: rgb(11 13 12 / 0.9);
+  background: color-mix(in srgb, var(--page) 90%, transparent);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -187,8 +187,8 @@
   z-index: 10000;
 }
 .bsPreview {
-  background: #151816;
-  color: #f4f5ef;
+  background: var(--panel);
+  color: var(--text);
   font:
     500 14px/1.4 "Plus Jakarta Sans",
     sans-serif;
@@ -213,7 +213,7 @@
 .bsPreview > header span,
 .bsPreview > footer p,
 .bsPreview > footer span {
-  color: #a5ada5;
+  color: var(--muted);
   margin: 0;
 }
 .bsPreview > footer h2 {
@@ -225,9 +225,9 @@
 .bsPreview button {
   align-items: center;
   background: transparent;
-  border: 1.5px solid #303630;
+  border: 1.5px solid var(--border);
   border-radius: 999px;
-  color: #f4f5ef;
+  color: var(--text);
   cursor: pointer;
   display: inline-flex;
   font:
@@ -242,7 +242,7 @@
 }
 .bsPreviewStage {
   aspect-ratio: 16 / 9;
-  background: #000;
+  background: black;
   overflow: hidden;
   position: relative;
 }
@@ -254,7 +254,7 @@
 .bsPreviewPhase,
 .bsPreviewError {
   align-content: center;
-  background: rgb(11 13 12 / 0.8);
+  background: color-mix(in srgb, var(--page) 80%, transparent);
   display: grid;
   gap: 8px;
   inset: 0;
@@ -262,11 +262,11 @@
   position: absolute;
 }
 .bsPreviewError span {
-  color: #a5ada5;
+  color: var(--muted);
 }
 .bsPreviewControls {
   align-items: center;
-  background: linear-gradient(transparent, rgb(11 13 12 / 0.95));
+  background: linear-gradient(transparent, color-mix(in srgb, var(--page) 95%, transparent));
   bottom: 0;
   display: grid;
   gap: 12px;
@@ -281,9 +281,9 @@
   padding: 0 12px;
 }
 .bsPreviewControls button:first-child {
-  background: #c5da20;
+  background: var(--accent);
   border: 0;
-  color: #0b0d0c;
+  color: var(--page);
   height: 36px;
   justify-content: center;
   padding: 0;
@@ -293,6 +293,22 @@
   white-space: nowrap;
 }
 .bsPreviewControls input {
-  accent-color: #c5da20;
+  accent-color: var(--accent);
   width: 100%;
+}
+
+.studioTool .bsUploadFormat,
+.studioTool .bsVideoCategorySelection {
+  max-width: 350px;
+}
+.studioTool .bsUploadStart {
+  justify-self: start;
+}
+.bsUploader .isError {
+  border-inline-start: 2px solid var(--red);
+  padding-inline-start: 12px;
+}
+.bsUploader .isSuccess {
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: 12px;
 }

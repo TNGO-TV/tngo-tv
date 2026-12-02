@@ -1,9 +1,9 @@
 /* Studio tools, drawn inside the Studio frame's tool panel (studio-frame.tsx) in the frame's
-   own styles: panel #151816, raised #2a2e2b, line #303630, text #f4f5ef, muted #a5ada5,
-   accent #c5da20; headings 24/700 and 18/700, labels 14/500, Input (48 px, radius 6,
+   own styles and Foundations colours; headings 24/700 and 18/700, labels 14/500, Input (48 px, radius 6,
    value 16/400), Button (46 px pill, 15/700), table rows (1 px line, 14/500 muted). */
 .studioTool {
-  color: #f4f5ef;
+  --studio-placeholder: var(--placeholder, #2a2e2b);
+  color: var(--text);
   display: grid;
   font:
     500 14px/1.4 "Plus Jakarta Sans",
@@ -29,18 +29,18 @@
   margin: 0;
 }
 .studioTool :where(p, small, dd, figcaption, li) {
-  color: #a5ada5;
+  color: var(--muted);
   font:
     500 14px/1.4 "Plus Jakarta Sans",
     sans-serif;
   margin: 0;
 }
 .studioTool :where(b, strong, dt) {
-  color: #f4f5ef;
+  color: var(--text);
   font-weight: 700;
 }
 .studioTool a {
-  color: #c5da20;
+  color: var(--accent);
 }
 .studioTool :where(ul, ol) {
   display: grid;
@@ -65,7 +65,7 @@
 
 /* Sections inside the tool: separated by the frame's line, no second panel colour. */
 .studioTool :where(section, article, form):not(:first-child) {
-  border-top: 1px solid #303630;
+  border-top: 1px solid var(--border);
   padding-top: 24px;
 }
 .studioTool :where(section, article, form, fieldset) {
@@ -75,14 +75,14 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .studioTool section :where(section, article, form):not(.studioTile) {
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 16px;
 }
 
 /* Fields: the frame's label above its Input. */
 .studioTool label {
-  color: #f4f5ef;
+  color: var(--text);
   display: grid;
   font:
     500 14px/1.4 "Plus Jakarta Sans",
@@ -91,11 +91,11 @@
   max-width: 100%;
 }
 .studioTool :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
-  background: #151816;
-  border: 1px solid #303630;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 6px;
   box-sizing: border-box;
-  color: #f4f5ef;
+  color: var(--text);
   font:
     400 16px/1.5 "Plus Jakarta Sans",
     sans-serif;
@@ -104,7 +104,7 @@
   width: min(100%, 350px);
 }
 .studioTool input[type="file"] {
-  color: #a5ada5;
+  color: var(--muted);
   max-width: 100%;
 }
 .studioTool textarea {
@@ -117,13 +117,13 @@
   gap: 12px;
 }
 .studioTool :is(input[type="checkbox"], input[type="radio"]) {
-  accent-color: #c5da20;
+  accent-color: var(--accent);
   height: 18px;
   margin: 1px 0 0;
   width: 18px;
 }
 .studioTool :where(input, select, textarea, button):focus-visible {
-  outline: 2px solid #c5da20;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -131,10 +131,10 @@
 .studioTool button,
 .studioTool :where(a.studioButton) {
   align-items: center;
-  background: #c5da20;
+  background: var(--accent);
   border: 0;
   border-radius: 999px;
-  color: #0b0d0c;
+  color: var(--page);
   cursor: pointer;
   display: inline-flex;
   font:
@@ -148,8 +148,8 @@
 }
 .studioTool :is(button.isQuiet, button[data-quiet]) {
   background: transparent;
-  border: 1.5px solid #303630;
-  color: #f4f5ef;
+  border: 1.5px solid var(--border);
+  color: var(--text);
 }
 .studioTool button:disabled {
   cursor: not-allowed;
@@ -170,8 +170,8 @@
 }
 .studioRow {
   align-items: center;
-  border: 1px solid #303630;
-  color: #a5ada5;
+  border: 1px solid var(--border);
+  color: var(--muted);
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
@@ -188,15 +188,15 @@
 
 /* Notices: a row with its state in bold. */
 .studioNotice {
-  border: 1px solid #303630;
+  border: 1px solid var(--border);
   display: grid;
   gap: 8px;
   padding: 16px;
 }
 .studioTool [role="alert"],
 .studioTool [role="status"]:not(:empty) {
-  border: 1px solid #303630;
-  color: #f4f5ef;
+  border: 1px solid var(--border);
+  color: var(--text);
   padding: 16px;
 }
 
@@ -213,15 +213,15 @@
 }
 .studioTile > .studioTileMedia {
   aspect-ratio: 16 / 9;
-  background: #2a2e2b;
+  background: var(--studio-placeholder);
   border-radius: 10px;
   overflow: hidden;
   position: relative;
 }
 .studioTile > .studioTileMedia .edPlacecard {
-  background: #2a2e2b;
+  background: var(--studio-placeholder);
   box-shadow: none;
-  color: #707a72;
+  color: var(--subdued);
   height: 100%;
 }
 /* The frame view hides placecard labels (it draws its own); a tool's tile shows the
@@ -249,13 +249,13 @@
 }
 .studioTag:not([data-state="good"]) {
   background: transparent;
-  box-shadow: inset 0 0 0 1px #303630;
-  color: #f4f5ef;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
 }
 .studioTag {
-  background: #c5da20;
+  background: var(--accent);
   border-radius: 999px;
-  color: #0b0d0c;
+  color: var(--page);
   display: inline-block;
   font:
     700 12px/1.3 "Plus Jakarta Sans",
