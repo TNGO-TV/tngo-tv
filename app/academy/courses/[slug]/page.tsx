@@ -63,6 +63,11 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
     duration,
   ].filter(Boolean);
   const allLessons = modules.flatMap((module) => module.lessons);
+  const videos = allLessons.filter((lesson) => lesson.lessonType === "video");
+  const videoDuration =
+    videos.length && videos.every((lesson) => (lesson.durationMs ?? 0) > 0)
+      ? formatLessonDuration(videos.reduce((sum, lesson) => sum + (lesson.durationMs ?? 0), 0))
+      : null;
   const intro = allLessons.find((lesson) => lesson.isIntro);
   const firstLesson = allLessons.find((lesson) => !lesson.isIntro);
   const previewHref = (lessonId: string) =>
@@ -228,6 +233,19 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
       });
     }
     const buy = tree.section("Buy card")!;
+    if (course.lessonCount > 0)
+      copy(
+        buy,
+        "Lessons · total_slides",
+        `${course.lessonCount} ${course.lessonCount === 1 ? "lesson" : "lessons"}`,
+      );
+    if (videoDuration) copy(buy, "Hours of video · total_time", `${videoDuration} of video`);
+    if (course.downloadCount)
+      copy(
+        buy,
+        "Downloads · resources",
+        `${course.downloadCount} ${course.downloadCount === 1 ? "download" : "downloads"}`,
+      );
     const media = tree.children(buy)[0];
     if (intro || course.hasTrailer) {
       const endpoint = intro

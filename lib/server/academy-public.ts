@@ -22,6 +22,7 @@ export type PublishedAcademyCourse = {
 export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
   faq?: Array<{ question: string; answer: string }>;
   reviews?: Array<{ id: string; rating: number; feedback: string; author: string }>;
+  downloadCount?: number;
   outcomes: string[];
   audience: string;
   prerequisites: string;
