@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 import type { frameTree } from "../figma-layouts/bind";
 import type { LayoutNode, NodeBinding } from "../figma-layouts/figma-layout-view";
 import "./studio-overview.css";
@@ -77,6 +77,9 @@ export function useStudioOverview({
   channels,
   changeChannel,
   openUpload,
+  openProfile,
+  profileRevision,
+  authoritySequence,
   artwork,
 }: {
   slug: string;
@@ -85,15 +88,19 @@ export function useStudioOverview({
   channels: Array<{ slug: string; name: string }>;
   changeChannel: (slug: string) => void;
   openUpload: () => void;
+  openProfile: () => void;
+  profileRevision: number;
+  authoritySequence: RefObject<number>;
   /** Same-origin artwork for a library item, when it has one. */
   artwork: (mediaId: string) => string | null;
 }) {
   const [data, setData] = useState<Overview | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loaded, setLoaded] = useState<{ endpoint: string; profile: Profile } | null>(null);
   const [description, setDescription] = useState("");
   const [query, setQuery] = useState("");
   const [save, setSave] = useState<"" | "saving" | "saved" | "failed" | "changed">("");
   const endpoint = profileEndpoint(slug, channelType);
+  const profile = loaded && loaded.endpoint === endpoint ? loaded.profile : null;
 
   useEffect(() => {
     if (!slug) return;
@@ -107,25 +114,32 @@ export function useStudioOverview({
       void readJson<{ profile: Profile }>(endpoint, { signal: abort.signal })
         .then(({ profile: value }) => {
           if (abort.signal.aborted) return;
-          setProfile(value);
+          setLoaded({ endpoint, profile: value });
+          setSave("");
           setDescription(value.draft.description ?? "");
         })
         .catch(() => undefined);
     return () => abort.abort();
-  }, [slug, endpoint]);
+  }, [slug, endpoint, profileRevision]);
 
+  const needsSetup = channelType === "manufacturer" && profile?.version === 0;
   const saveDraft = async () => {
-    if (!endpoint || !profile) return;
+    if (!canEdit || !endpoint || !profile || needsSetup) return;
+    const authority = authoritySequence.current;
     setSave("saving");
     try {
       const { profile: value } = await readJson<{ profile: Profile }>(endpoint, {
         method: "POST",
         body: JSON.stringify({ ...profile.draft, description, expectedVersion: profile.version }),
       });
-      setProfile(value);
-      setDescription(value.draft.description ?? "");
+      if (authority !== authoritySequence.current) return;
+      setLoaded({ endpoint, profile: value });
+      setDescription((current) =>
+        current === description ? (value.draft.description ?? "") : current,
+      );
       setSave("saved");
     } catch (reason) {
+      if (authority !== authoritySequence.current) return;
       setSave(reason instanceof Error && reason.message === "409" ? "changed" : "failed");
     }
   };
@@ -219,11 +233,11 @@ export function useStudioOverview({
             className="studioField"
             aria-label="Description"
             maxLength={600}
-            value={description}
-            readOnly={!endpoint || !canEdit || !profile}
+            value={profile ? description : ""}
+            readOnly={!endpoint || !canEdit || !profile || needsSetup}
             onChange={(event) => {
               setDescription(event.target.value);
-              setSave("");
+              setSave((current) => (current === "saving" || current === "changed" ? current : ""));
             }}
           />
         ),
@@ -239,6 +253,7 @@ export function useStudioOverview({
         ),
       });
       const button = tree.find(identity, "Button")[0];
+      const setup = canEdit && needsSetup;
       const label =
         save === "saving"
           ? "Saving…"
@@ -250,12 +265,13 @@ export function useStudioOverview({
                 ? "Reload to save"
                 : "Save draft";
       set(button, {
-        onClick: () => void saveDraft(),
+        onClick: setup ? openProfile : () => void saveDraft(),
         disabled:
-          !endpoint || !canEdit || !profile || save === "saving" || save === "changed" || !dirty,
-        label: "Save draft",
+          !setup &&
+          (!endpoint || !canEdit || !profile || save === "saving" || save === "changed" || !dirty),
+        label: setup ? "Set up profile" : "Save draft",
       });
-      set(tree.textIn(button), { text: label });
+      set(tree.textIn(button), { text: setup ? "Set up profile" : label });
     }
 
     const table = tree.section("Data table");
