@@ -6442,6 +6442,8 @@
     },
     "/page-not-found": {
       "route": "/page-not-found",
+      "checkPath": "/figma-check-missing-page",
+      "expectStatus": 404,
       "source": "app/page-not-found/page.tsx",
       "approval": "Foundation headers and phone bottom bar verified; owner approval pending",
       "frames": [
