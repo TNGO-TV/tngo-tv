@@ -35,6 +35,9 @@
   background: var(--panel);
   color: var(--text);
 }
+.zinzanDetail::backdrop {
+  background: transparent;
+}
 .zinzanDetail[open] {
   display: flex;
   flex-direction: column;
@@ -118,7 +121,7 @@
     inset: auto;
     top: max(12px, calc(anchor(top) + 24px));
     right: calc(anchor(right) + 24px);
-    max-height: min(calc(100dvh - 32px), calc(anchor-size(height) - 48px));
+    max-height: calc(100dvh - max(12px, calc(anchor(top) + 24px)) - 12px);
   }
   @media (min-width: 1800px) {
     .zinzanDetail {
@@ -131,7 +134,7 @@
       left: anchor(left);
       right: anchor(right);
       width: auto;
-      max-height: 52dvh;
+      max-height: calc(100dvh - min(calc(anchor(bottom) + 16px), 45dvh) - 16px);
     }
   }
 }
