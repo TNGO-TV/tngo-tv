@@ -933,6 +933,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
 
   const [profileRevision, setProfileRevision] = useState(0);
   const overview = useStudioOverview({
+    authoritySequence,
     profileRevision,
     openProfile: () => selectArea("appearance"),
     slug: selectedSlug,

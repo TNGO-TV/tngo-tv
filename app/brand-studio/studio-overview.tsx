@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 import type { frameTree } from "../figma-layouts/bind";
 import type { LayoutNode, NodeBinding } from "../figma-layouts/figma-layout-view";
 import "./studio-overview.css";
@@ -79,6 +79,7 @@ export function useStudioOverview({
   openUpload,
   openProfile,
   profileRevision,
+  authoritySequence,
   artwork,
 }: {
   slug: string;
@@ -89,6 +90,7 @@ export function useStudioOverview({
   openUpload: () => void;
   openProfile: () => void;
   profileRevision: number;
+  authoritySequence: RefObject<number>;
   /** Same-origin artwork for a library item, when it has one. */
   artwork: (mediaId: string) => string | null;
 }) {
@@ -123,16 +125,19 @@ export function useStudioOverview({
   const needsSetup = channelType === "manufacturer" && profile?.version === 0;
   const saveDraft = async () => {
     if (!canEdit || !endpoint || !profile || needsSetup) return;
+    const authority = authoritySequence.current;
     setSave("saving");
     try {
       const { profile: value } = await readJson<{ profile: Profile }>(endpoint, {
         method: "POST",
         body: JSON.stringify({ ...profile.draft, description, expectedVersion: profile.version }),
       });
+      if (authority !== authoritySequence.current) return;
       setLoaded({ endpoint, profile: value });
       setDescription(value.draft.description ?? "");
       setSave("saved");
     } catch (reason) {
+      if (authority !== authoritySequence.current) return;
       setSave(reason instanceof Error && reason.message === "409" ? "changed" : "failed");
     }
   };
