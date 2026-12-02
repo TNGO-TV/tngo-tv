@@ -1,6 +1,7 @@
 -- Source measurements belong to one provider asset. Replacing that asset invalidates the match.
 CREATE VIEW verified_studio_video_slots AS
 SELECT asset.id AS asset_id, asset.organization_id, asset.provider_asset_id,
+       measured.width, measured.height, measured.duration_ms,
        CASE WHEN measured.width = 1920 THEN 'film' ELSE 'story' END AS slot
 FROM media_assets asset
 JOIN media_asset_video_metadata measured

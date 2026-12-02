@@ -47,7 +47,11 @@ export function mobileBrandRows(items: readonly PublicMediaItem[]) {
     if (!SAFE_ID.test(item.id)) continue;
     if (isPlayableVideo(item) && item.orientation === "landscape" && item.shortForm !== true) {
       films.push(film(item, "films", "landscape"));
-    } else if (isPlayableVideo(item) && item.orientation === "portrait" && item.shortForm === true) {
+    } else if (
+      isPlayableVideo(item) &&
+      item.orientation === "portrait" &&
+      item.shortForm === true
+    ) {
       stories.push(film(item, "stories", "portrait"));
     } else if (item.mediaKind === "image" && isFourByFive(item)) {
       const imagePath = publicPath(item.localPreviewPath);
@@ -67,10 +71,18 @@ export function mobileBrandRows(items: readonly PublicMediaItem[]) {
 }
 
 function isPlayableVideo(item: PublicMediaItem) {
-  return item.mediaKind === "video" && item.playbackStatus === "ready" && item.playbackKind === "stream_hls";
+  return (
+    item.mediaKind === "video" &&
+    item.playbackStatus === "ready" &&
+    item.playbackKind === "stream_hls"
+  );
 }
 
-function film(item: PublicMediaItem, row: "films" | "stories", orientation: "landscape" | "portrait"): MobileFilm {
+function film(
+  item: PublicMediaItem,
+  row: "films" | "stories",
+  orientation: "landscape" | "portrait",
+): MobileFilm {
   return {
     id: item.id,
     title: clip(item.title, "Film", 160),
@@ -113,19 +125,19 @@ export function mobilePublishedFlares(items: readonly PublishedFlare[]) {
 
 /** A Flare is a real 4:5 photograph. Stories stay 9:16 video. Other photos are left out. */
 export function isFourByFive(item: Pick<PublicMediaItem, "aspectRatio" | "width" | "height">) {
-  if (item.aspectRatio === "4:5") return true;
-  const { width, height } = item;
-  if (typeof width !== "number" || typeof height !== "number") return false;
-  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1080 || height < 1350) return false;
-  return Math.abs(width / height - 4 / 5) < 0.02;
+  return item.width === 1080 && item.height === 1350;
 }
 
 function publicPath(value: string | null | undefined) {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("..")) return null;
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes(".."))
+    return null;
   return value;
 }
 
 function clip(value: string, fallback: string, maximum: number) {
-  const normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  const normalized = value
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return normalized.slice(0, maximum) || fallback;
 }

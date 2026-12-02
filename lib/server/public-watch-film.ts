@@ -264,10 +264,7 @@ export async function listPublicWatchFilms(
     1,
     Math.min(LONG_FORM_LIMIT, Math.floor(options.limit ?? LONG_FORM_LIMIT)),
   );
-  const clauses = [
-    `NOT (COALESCE(video_details.video_format,'standard')='short_form' AND ${shortFormEligibleSql("ma")})`,
-    `COALESCE((SELECT CASE WHEN dims.width>=dims.height THEN 1 ELSE 0 END FROM media_asset_video_metadata dims WHERE dims.asset_id=ma.id AND dims.organization_id=ma.organization_id AND dims.provider_asset_id=ma.provider_asset_id),1)=1`,
-  ];
+  const clauses = ["COALESCE(video_details.video_format,'standard') <> 'short_form'"];
   const values: string[] = [];
   const channelSlug = typeof options.channelSlug === "string" ? options.channelSlug.trim() : "";
   if (channelSlug) {
