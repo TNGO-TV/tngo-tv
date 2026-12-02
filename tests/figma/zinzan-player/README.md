@@ -21,3 +21,5 @@ The disposable Worker migrates and seeds its local database, authorizes the chec
 The owning services still need to authorize a timeline and cart for the same film, channel binding and store, and return a typed checkout step and transition result. The ordinary application build accepts no checker event and has no fixture shopper credential.
 
 After the shared Studio eligibility PR lands, run `node tests/figma/zinzan-player/source-gate.mjs` after the fixture build to compare valid, wrong-shape and same-ratio/wrong-size records through the authenticated Worker.
+
+At 00:03 both fixture products use the same normalized coordinates at every width. Production positions come from the selected film’s timed tracking data. Figma review covers the first dot’s 26.0%, 31.1% and 30.8% horizontal positions in the approved phone, desktop and TV exports.

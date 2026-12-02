@@ -113,6 +113,7 @@ export function FilmFrame({
       set(slot, {
         element: (
           <FilmPlayer
+            className="publishedFilm"
             zinzan={zinzan}
             panelNodes={panelIds}
             dotNodes={

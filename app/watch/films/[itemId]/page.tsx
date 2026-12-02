@@ -93,7 +93,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
         ) : (
           <main className="wxMain wxFilm">
             <FilmPlayer
-              className="wxPlayer"
+              className="wxPlayer publishedFilm"
               title={film.title}
               progressEndpoint={"/api/v1/watch/progress?film=" + encodeURIComponent(film.id)}
               captionsEndpoint={film.captionsEndpoint}

@@ -36,7 +36,8 @@ export function ZinzanOverlay({
     if (!media || !layer.current) return;
     const dots = Array.from(layer.current.querySelectorAll("button"));
     const place = () => {
-      const scale = Math.max(
+      // Use the same centered, fully visible source rectangle as the film element.
+      const scale = Math.min(
         media.clientWidth / media.videoWidth,
         media.clientHeight / media.videoHeight,
       );
