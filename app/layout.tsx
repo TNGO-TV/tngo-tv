@@ -20,8 +20,6 @@ export const metadata: Metadata = {
   title: "TNGO TV — Independent Firearms Media",
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
-  manifest: "/manifest.webmanifest",
-  icons: { icon: "/favicon.svg?v=20261008", apple: "/icons/apple-touch-icon.png?v=20261008" },
   robots: {
     index: false,
     follow: false,
@@ -56,6 +54,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href="/favicon.svg?v=20261008" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=20261008" />
+        <link rel="manifest" href="/manifest.webmanifest" />
         <link
           rel="preload"
           as="font"

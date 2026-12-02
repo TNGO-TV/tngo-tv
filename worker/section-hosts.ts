@@ -13,6 +13,15 @@ export function sectionRequest(request: Request): Request | Response {
   if (/^\/(api|assets|_vinext|_next)(\/|$)/.test(path)) return request;
   if (path !== "/" && /\.[^/]+$/.test(path) && !path.endsWith(".rsc")) return request;
 
+  // Link prefetches ask for the original application path even when their anchor
+  // navigates to another host. Render Flight data locally under the same access check.
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    (path.endsWith(".rsc") || request.headers.get("rsc") === "1") &&
+    routeAccess(path) !== undefined
+  )
+    return request;
+
   const redirect = (destination: URL) =>
     request.method !== "GET" && request.method !== "HEAD"
       ? new Response(null, { status: 405, headers: { allow: "GET, HEAD" } })
