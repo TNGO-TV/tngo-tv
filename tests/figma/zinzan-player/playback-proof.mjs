@@ -41,7 +41,10 @@ try {
     try {
       await worker.configure(ctx, mapping);
       const page = await ctx.newPage();
-      await page.goto(worker.origin + "/watch/films/zinzan-isolated-fixture");
+      await page.goto(worker.origin + "/watch/films/zinzan-isolated-fixture", {
+        waitUntil: "domcontentloaded",
+        timeout: 90000,
+      });
       const gate = page.getByRole("button", { name: /^I am 18 or older/ });
       if (await gate.isVisible()) await gate.click();
       await enterFilmState(page, "dots");
