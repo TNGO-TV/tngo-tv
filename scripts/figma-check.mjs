@@ -312,6 +312,9 @@ try {
                 (message) => parent.postMessage(message, location.origin),
                 step.message,
               );
+            } else if (step.film && mapping.fixture === "docs/figma/fixtures/zinzan-film.sql") {
+              const { enterFilmState } = await import("../tests/figma/zinzan-player/journey.mjs");
+              await enterFilmState(page, step.film);
             } else if (step.click)
               await page
                 .getByRole(step.click.role ?? "button", { name: step.click.name, exact: true })

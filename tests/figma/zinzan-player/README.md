@@ -1,0 +1,21 @@
+# Published-film Group B comparisons
+
+Use a disposable checkout with the repository dependencies, Chromium, FFmpeg and the approved main-file PNG and JSON exports. Build the signed-in film fixture in that checkout.
+
+```sh
+bash scripts/sites-env.sh -- node tests/figma/zinzan-player/build.mjs
+```
+
+Run the checker separately for each mapped state. It clears its output directory at startup. Copy each result before starting the next state.
+
+```sh
+for state in dots detail added cart-error dealer-nearest dealer-chosen dealer-sent age state-unavailable; do
+  node scripts/figma-check.mjs --page '/watch/films/[itemId]' --state "zinzan.$state" --references "$REFERENCE_DIR"
+  mkdir -p "$EVIDENCE_DIR/$state"
+  cp -R artifacts/figma-check/. "$EVIDENCE_DIR/$state/"
+done
+```
+
+The disposable Worker migrates and seeds its local database, authorizes the checker member for the film and signs its Mux manifest. Chromium decodes a segment generated from the checked-in clip. Only the checker build supplies fishing and fragrance moments. Playwright intercepts the fixture segment and cart response. The five checkout previews open independently against the selected approved layout. They exercise the presentation only. No external store, dealer lookup, transfer or payment runs in these comparisons.
+
+The owning services still need to authorize a timeline and cart for the same film, channel binding and store, and return a typed checkout step and transition result. The ordinary application build accepts no checker event and has no fixture shopper credential.

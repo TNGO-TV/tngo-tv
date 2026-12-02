@@ -11,9 +11,15 @@ export type ZinzanExperience = {
 export function ZinzanOverlay({
   mediaRef,
   experience,
+  onView,
+  panelNodes = {},
+  dotNodes,
 }: {
   mediaRef: RefObject<HTMLVideoElement | null>;
   experience: ZinzanExperience;
+  panelNodes?: Record<string, string>;
+  dotNodes?: string[][];
+  onView?: (view: "dots" | "detail" | "added" | "cart-error") => void;
 }) {
   const [selected, select] = useState<ZinzanMoment | null>(null);
   const [cart, setCart] = useState<"idle" | "pending" | "added" | "error">("idle");
@@ -85,6 +91,12 @@ export function ZinzanOverlay({
     if (cart === "added") back.current?.focus();
   }, [cart]);
 
+  useEffect(() => {
+    onView?.(
+      !selected ? "dots" : cart === "added" ? "added" : cart === "error" ? "cart-error" : "detail",
+    );
+  }, [onView, selected, cart]);
+
   async function add() {
     if (!selected || busy.current || cart === "added") return;
     const request = generation.current;
@@ -106,7 +118,7 @@ export function ZinzanOverlay({
   return (
     <>
       <div ref={layer} className="zinzanDots">
-        {experience.moments.map((moment) => (
+        {experience.moments.map((moment, index) => (
           <button
             key={moment.id}
             type="button"
@@ -121,11 +133,18 @@ export function ZinzanOverlay({
               select(moment);
               setCart("idle");
             }}
-          />
+          >
+            <span className="zinzanDotVisual" data-figma-node={dotNodes?.[index]?.[0]}>
+              <span className="zinzanDotRing" data-figma-node={dotNodes?.[index]?.[1]}>
+                <span className="zinzanDotCenter" data-figma-node={dotNodes?.[index]?.[2]} />
+              </span>
+            </span>
+          </button>
         ))}
       </div>
       {selected && (
         <dialog
+          data-figma-node={panelNodes.panel}
           ref={dialog}
           className="zinzanDetail"
           aria-label={selected.product.name}
@@ -159,32 +178,55 @@ export function ZinzanOverlay({
             if (resume.current) void media?.play().catch(() => {});
           }}
         >
-          <button
-            type="button"
-            ref={back}
-            aria-label="Back to video"
-            data-tv-focus=""
-            onClick={() => dialog.current?.close()}
-          >
-            ×
-          </button>
+          <div className="zinzanPanelHeader" data-figma-node={panelNodes.heading}>
+            <span>Product details</span>
+            <button
+              type="button"
+              ref={back}
+              aria-label="Back to video"
+              data-tv-focus=""
+              onClick={() => dialog.current?.close()}
+            >
+              ×
+            </button>
+          </div>
           {cart !== "error" && (
-            <div className="zinzanMedia">
+            <div className="zinzanMedia" data-figma-node={panelNodes.Media}>
               {selected.product.image_url ? (
                 <img src={selected.product.image_url} alt="" />
               ) : (
                 <>
-                  <span className="zinzanImageBadge">IMAGE</span>
-                  <span>Image 4:5 · 1080×1350</span>
+                  <span className="zinzanImageBadge" data-figma-node={panelNodes["Slot type"]}>
+                    <span>IMAGE</span>
+                  </span>
+                  <span data-figma-node={panelNodes["Image 4:5 · 1080×1350"]}>
+                    Image 4:5 · 1080×1350
+                  </span>
                 </>
               )}
             </div>
           )}
-          <strong>{selected.product.name}</strong>
-          <span className="zinzanPrice">
+          <strong data-figma-node={panelNodes.Title} data-figma-bound-content="cms-text">
+            {selected.product.name}
+          </strong>
+          <span
+            className="zinzanPrice"
+            data-figma-node={panelNodes.Price}
+            data-figma-bound-content="cms-text"
+          >
             {selected.product.price.amount} {selected.product.price.currency}
           </span>
-          <div role="status">
+          <div
+            role="status"
+            data-cart={cart}
+            data-figma-node={
+              cart === "error"
+                ? panelNodes["The store’s cart could not be updated."]
+                : cart === "added"
+                  ? panelNodes.Frame
+                  : undefined
+            }
+          >
             {cart === "error"
               ? "The store’s cart could not be updated."
               : cart === "added"
@@ -195,10 +237,13 @@ export function ZinzanOverlay({
             <button
               type="button"
               data-tv-focus=""
+              data-figma-node={panelNodes.Button}
               disabled={cart === "pending"}
               onClick={() => void add()}
             >
-              {cart === "error" ? "Try again" : "Add to cart"}
+              <span data-figma-node={panelNodes.Label}>
+                {cart === "error" ? "Try again" : "Add to cart"}
+              </span>
             </button>
           )}
         </dialog>

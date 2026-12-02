@@ -14,15 +14,28 @@
   pointer-events: auto;
   cursor: pointer;
 }
-.zinzanDots button::after {
-  content: "";
-  display: block;
+.zinzanDotVisual,
+.zinzanDotRing,
+.zinzanDotCenter {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.zinzanDotVisual {
+  position: absolute;
+  inset: 0;
   margin: auto;
+  width: 28px;
+  height: 28px;
+}
+.zinzanDotRing {
+  width: 100%;
+  height: 100%;
+  background: var(--text);
+}
+.zinzanDotCenter {
   width: 12px;
   height: 12px;
-  border: 8px solid var(--text);
-  box-sizing: content-box;
-  border-radius: 50%;
   background: var(--accent);
 }
 .zinzanDetail {
@@ -136,5 +149,48 @@
       width: auto;
       max-height: calc(100dvh - min(calc(anchor(bottom) + 16px), 45dvh) - 16px);
     }
+  }
+}
+
+#zinzan-tracked-layer {
+  pointer-events: none;
+}
+#zinzan-product-panel {
+  opacity: 0;
+  pointer-events: none;
+  anchor-name: --zinzan-panel;
+}
+.zinzanPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.zinzanPanelHeader button {
+  min-width: 32px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+.zinzanDetail [data-cart="added"]::before {
+  content: "✓";
+  color: var(--accent);
+  margin-inline-end: 8px;
+}
+.zinzanDetail [data-cart="error"] {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 23px;
+}
+@supports (top: anchor(top)) {
+  body:has(#zinzan-product-panel) .zinzanDetail {
+    position-anchor: --zinzan-panel;
+    inset: auto;
+    left: anchor(left);
+    top: max(0px, anchor(top));
+    width: anchor-size(width);
+    max-height: calc(100dvh - max(0px, anchor(top)));
   }
 }

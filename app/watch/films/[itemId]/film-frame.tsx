@@ -8,11 +8,37 @@ import {
 } from "../../../figma-layouts/figma-layout-view";
 import { bindDevices, type frameTree } from "../../../figma-layouts/bind";
 import { bindFooter } from "../../../figma-layouts/footer";
+import type { ZinzanExperience } from "../../zinzan-overlay";
 import { FilmPlayer } from "../../film-player";
 import { useFilmActions } from "../../film-actions";
 import type { WatchTile } from "../../watch-ui";
 import layouts from "../../../figma-layouts/data/watch--films--_itemId.json";
 
+import { useState } from "react";
+import dotsFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-dots.json";
+import detailFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-detail.json";
+import addedFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-added.json";
+import cartErrorFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-cart-error.json";
+import nearestFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-dealer-nearest.json";
+import chosenFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-dealer-chosen.json";
+import sentFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-dealer-sent.json";
+import ageFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-age.json";
+import unavailableFrame from "../../../figma-layouts/data/watch--films--_itemId--zinzan-state-unavailable.json";
+const shopFrames = {
+  dots: dotsFrame,
+  detail: detailFrame,
+  added: addedFrame,
+  "cart-error": cartErrorFrame,
+  "dealer-nearest": nearestFrame,
+  "dealer-chosen": chosenFrame,
+  "dealer-sent": sentFrame,
+  age: ageFrame,
+  "state-unavailable": unavailableFrame,
+};
+export type CheckoutPreview = Exclude<
+  keyof typeof shopFrames,
+  "dots" | "detail" | "added" | "cart-error"
+>;
 export type FilmFrameFilm = {
   id: string;
   title: string;
@@ -44,18 +70,69 @@ function video(slot: string | undefined) {
 /** /watch/films/[itemId] (Player frames): the film plays in the frame's 16:9 slot; title and
  * channel, Captions / Full screen, Flip · Hit · Miss · Bunker and the brand's other films bind
  * to the frame's own layers. */
-export function FilmFrame({ film, more }: { film: FilmFrameFilm; more: WatchTile[] }) {
+export function FilmFrame({
+  film,
+  more,
+  zinzan,
+  checkoutPreview,
+}: {
+  film: FilmFrameFilm;
+  more: WatchTile[];
+  zinzan?: ZinzanExperience;
+  checkoutPreview?: CheckoutPreview;
+}) {
   const path = `/watch/films/${encodeURIComponent(film.id)}`;
   const actions = useFilmActions({ title: film.title, path, filmId: film.id });
-  const frames = layouts as unknown as RouteLayouts;
+  const [shopState, setShopState] = useState<"dots" | "detail" | "added" | "cart-error">("dots");
+  const frames = (zinzan
+    ? shopFrames[checkoutPreview ?? shopState]
+    : layouts) as unknown as RouteLayouts;
   const slots: Record<string, string | undefined> = {};
   const bindings = bindDevices(frames, (tree, set, device) => {
     bindFooter(tree, set);
     const slot = playerSlot(tree);
     slots[device] = slot?.id;
+    if (zinzan && slot) {
+      // Keep the same video and modal mounted as the frame around them changes.
+      let ancestor: LayoutNode | undefined = slot;
+      while (ancestor) {
+        set(ancestor, { renderKey: ancestor.parent ? tree.base(ancestor) : "film-page" });
+        ancestor = ancestor.parent ? tree.byId.get(ancestor.parent) : undefined;
+      }
+      for (const dot of tree.sections("Zin.Zan dot")) set(dot, { externalSlot: true });
+      const layer = tree.section("Zin.Zan overlay");
+      set(layer, { anchor: "zinzan-tracked-layer" });
+      const panel = tree.section("Zin.Zan panel");
+      set(panel, {
+        externalSlot: !checkoutPreview,
+        anchor: checkoutPreview ? "zinzan-checkout-preview" : "zinzan-product-panel",
+      });
+    }
+    const panel = zinzan && tree.section("Zin.Zan panel");
+    const panelIds =
+      panel && !checkoutPreview
+        ? Object.fromEntries([
+            ["panel", panel.id],
+            ...tree.descendants(panel).map((node) => [node.name, node.id]),
+          ])
+        : {};
+    if (panel) {
+      const heading = tree.children(panel).find((node) => node.name === "Label");
+      if (heading) panelIds.heading = heading.id;
+    }
     set(slot, {
       element: (
         <FilmPlayer
+          zinzan={zinzan}
+          panelNodes={panelIds}
+          dotNodes={
+            zinzan
+              ? tree
+                  .sections("Zin.Zan dot")
+                  .map((dot) => [dot.id, ...tree.children(dot).map((child) => child.id)])
+              : undefined
+          }
+          onZinzanView={zinzan ? setShopState : undefined}
           priorityPoster
           title={film.title}
           endpoint={film.endpoint}
@@ -68,18 +145,22 @@ export function FilmFrame({ film, more }: { film: FilmFrameFilm; more: WatchTile
     const content = tree.section("Content") ?? tree.root;
     const tile = tree.children(content).find((node) => tree.base(node) === "Tile");
     if (tile) {
-      set(tree.textNamed(tile, "Title"), { text: film.title, heading: "h1" });
-      set(tree.textNamed(tile, "Meta"), { text: film.channelName, href: film.channelHref });
+      set(tree.textNamed(tile, "Title"), { cmsText: true, text: film.title, heading: "h1" });
+      set(tree.textNamed(tile, "Meta"), {
+        cmsText: true,
+        text: film.channelName,
+        href: film.channelHref,
+      });
     } else {
       set(
         tree
           .descendants(tree.root)
           .find((node) => node.text !== null && tree.base(node) === "Film title"),
-        { text: film.title, heading: "h1", grow: true },
+        { cmsText: true, text: film.title, heading: "h1", grow: true },
       );
       set(
         tree.descendants(content).find((node) => node.text === "TNGO TV"),
-        { text: film.channelName, href: film.channelHref },
+        { cmsText: true, text: film.channelName, href: film.channelHref },
       );
     }
     const button = (label: string) =>

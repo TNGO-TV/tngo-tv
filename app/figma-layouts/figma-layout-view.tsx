@@ -80,6 +80,10 @@ export type RouteLayouts = {
 
 /** Serializable bindings computed by the page on the server. */
 export type NodeBinding = {
+  /** Identity of a live subtree shared by successive interaction frames. */
+  renderKey?: string;
+  /** Reserve the layout box for a native player control rendered in its own layer. */
+  externalSlot?: boolean;
   /** Text supplied by a CMS record for this frame slot. */
   cmsText?: boolean;
   text?: string;
@@ -404,6 +408,15 @@ const FrameView = React.memo(function FrameView({
     const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
+    if (binding.externalSlot)
+      return (
+        <div
+          key={node.id}
+          id={binding.anchor}
+          aria-hidden="true"
+          style={{ ...css, opacity: 0, pointerEvents: "none" }}
+        />
+      );
     // Controls in a flow row size to their labels (see NodeBinding.flow).
     const flowRow = parent ? scope[parent.id]?.flow : false;
     const flowOwner = parent?.parent ? byId.get(parent.parent) : undefined;
@@ -1058,7 +1071,7 @@ const FrameView = React.memo(function FrameView({
     if (isText && binding.heading && binding.widen) {
       const Heading = binding.heading;
       return (
-        <div key={node.id} {...props}>
+        <div key={binding.renderKey ?? node.id} {...props}>
           <Heading
             style={{
               position: "relative",
@@ -1077,7 +1090,7 @@ const FrameView = React.memo(function FrameView({
     if (binding.submit)
       return (
         <button
-          key={node.id}
+          key={binding.renderKey ?? node.id}
           type="submit"
           form={binding.submit}
           {...props}
@@ -1092,7 +1105,7 @@ const FrameView = React.memo(function FrameView({
       const action = binding.onClick;
       return (
         <button
-          key={node.id}
+          key={binding.renderKey ?? node.id}
           type="button"
           {...props}
           aria-label={binding.label}
@@ -1108,7 +1121,7 @@ const FrameView = React.memo(function FrameView({
       const { target, direction } = binding.scroll;
       return (
         <button
-          key={node.id}
+          key={binding.renderKey ?? node.id}
           type="button"
           {...props}
           aria-label={binding.label ?? (direction < 0 ? "Previous" : "Next")}
@@ -1133,14 +1146,19 @@ const FrameView = React.memo(function FrameView({
     }
     if (href?.startsWith("#"))
       return (
-        <PublicAnchor key={node.id} {...props} href={href} forceJoin={binding.memberAction}>
+        <PublicAnchor
+          key={binding.renderKey ?? node.id}
+          {...props}
+          href={href}
+          forceJoin={binding.memberAction}
+        >
           {content}
         </PublicAnchor>
       );
     if (href)
       return (
         <Link
-          key={node.id}
+          key={binding.renderKey ?? node.id}
           {...props}
           prefetch={false}
           href={href}
@@ -1151,7 +1169,7 @@ const FrameView = React.memo(function FrameView({
         </Link>
       );
     return (
-      <Tag key={node.id} {...props}>
+      <Tag key={binding.renderKey ?? node.id} {...props}>
         {content}
       </Tag>
     );
