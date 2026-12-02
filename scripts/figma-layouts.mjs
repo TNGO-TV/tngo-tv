@@ -39,6 +39,12 @@ const exists = (file) =>
     () => false,
   );
 
+function copyStrokeDashes(node, target) {
+  // A dashed stroke's pattern: strokeDashes in a REST export, dashPattern in a plugin export.
+  const dashes = node.strokeDashes ?? node.dashPattern;
+  if (Array.isArray(dashes) && dashes.length) target.strokeDashes = dashes;
+}
+
 function styleOf(node) {
   const style = { type: node.type };
   for (const key of [
@@ -59,9 +65,7 @@ function styleOf(node) {
     if (node[key] !== undefined && node[key] !== null) style[key] = node[key];
   style.fills = node.fills ?? [];
   style.strokes = node.strokes ?? [];
-  // A dashed stroke's pattern: strokeDashes in a REST export, dashPattern in a plugin export.
-  const dashes = node.strokeDashes ?? node.dashPattern;
-  if (Array.isArray(dashes) && dashes.length) style.strokeDashes = dashes;
+  copyStrokeDashes(node, style);
   if (node.effects?.length) style.effects = node.effects;
   if (node.style) {
     const {
@@ -157,7 +161,6 @@ function referenceDocument(node) {
     "strokeBottomWeight",
     "strokeLeftWeight",
     "strokeRightWeight",
-    "strokeDashes",
     "characters",
     "segments",
     "characterStyleOverrides",
@@ -165,6 +168,7 @@ function referenceDocument(node) {
   ]) {
     if (node[key] !== undefined) result[key] = node[key];
   }
+  copyStrokeDashes(node, result);
   if (node.children) result.children = node.children.map(referenceDocument);
   return result;
 }
