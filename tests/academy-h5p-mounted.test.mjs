@@ -557,6 +557,19 @@ test(
     ])
       assert.equal(before[field], original[field]);
     const lesson = videoFrom(existing.params, "video");
+    lesson.hotspots.push({
+      key: "b59a6f0b-96b6-44e1-8cf6-5cd3fbb181bb",
+      time: 10,
+      end: 15,
+      x: 10,
+      y: 20,
+      width: 15,
+      height: 20,
+      label: "Equipment",
+      detail: "Check & record",
+      pause: true,
+    });
+    lesson.chapters.push({ key: "chapter", time: 20, label: "Next section" });
     lesson.questions.push({ key: question.key, time: 45, question });
     const params = videoParams(existing.params, lesson);
     assert.equal(params.interactiveVideo.video.files[0].path, nativeVideo("video"));
@@ -567,8 +580,12 @@ test(
     );
     assert.equal(saved.status, 200, await saved.clone().text());
     const reopened = await reopen();
-    assert.deepEqual(reopened.params.interactiveVideo.assets.interactions[1], before);
-    const added = reopened.params.interactiveVideo.assets.interactions[2];
+    const interactions = reopened.params.interactiveVideo.assets.interactions;
+    assert.deepEqual(
+      interactions.find((item) => item.action.subContentId === truth.key),
+      before,
+    );
+    const added = interactions.find((item) => item.action.subContentId === question.key);
     assert.deepEqual(added.duration, { from: 45, to: 45 });
     assert.equal(added.displayType, "poster");
     assert.equal(added.pause, true);
@@ -586,6 +603,10 @@ test(
         [question.key, 45, "single", "Where is the wind coming from?"],
       ],
     );
+    assert.equal(back.chapters[0].time, 20);
+    assert.equal(back.chapters[0].label, "Next section");
+    assert.equal(back.hotspots[0].detail, "Check & record");
+    assert.equal(back.hotspots[0].x, 10);
     assert.equal(back.kept.length, 1);
     assert.equal(back.kept[0].action.subContentId, "kept_text");
   },

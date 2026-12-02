@@ -138,3 +138,30 @@
 .figmaStudioReplaceVideo:focus-within {
   outline: 2px solid var(--accent);
 }
+
+.figmaStudioHotspot {
+  position: absolute;
+  touch-action: none;
+  cursor: move;
+  overflow: visible;
+  border: 3px dashed var(--accent, #c8d400);
+  border-radius: 50%;
+  background: rgba(198, 215, 32, 0.25);
+}
+.figmaStudioHotspotLabel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translateX(-20%);
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: #050605;
+  color: #f4f5ef;
+  font: inherit;
+  cursor: nwse-resize;
+}
+.figmaStudioHotspot:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
