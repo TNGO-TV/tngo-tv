@@ -33,6 +33,7 @@ function server() {
       return reply(200, {}, { etag: `"v${state.version}"` });
     }
     if (path.endsWith("/submit")) {
+      assert.equal(new Headers(init.headers).get("if-match"), `"v${state.version}"`);
       state.submits += 1;
       return reply(200, {});
     }
@@ -131,6 +132,108 @@ test("a change is saved shortly after the last edit", async () => {
   await new Promise((resolve) => setTimeout(resolve, 80));
   assert.equal(state.saves.length, 1);
   assert.equal(state.params.presentation.slides[0].keywords[0].main, "AB");
+});
+
+test("an interrupted submission is reconciled on open without another edit", async () => {
+  const { state, send } = server();
+  state.version = 1;
+  state.params = presentationParams({}, [titled("Existing")]);
+  const saves = new LessonSaves(send, slides);
+  await saves.open("c", "l");
+  assert.equal(state.submits, 1);
+  assert.equal(state.saves.length, 0);
+});
+test("leaving during a running save serializes the newer edit and retains the leave guard until submission", async () => {
+  const { state, send } = server();
+  let started, release;
+  const busy = new Promise((ok) => (started = ok)),
+    wait = new Promise((ok) => (release = ok));
+  const saves = new LessonSaves(
+    async (url, init) => {
+      if (String(url).endsWith("/save") && !state.saves.length) {
+        started();
+        await wait;
+      }
+      return send(url, init);
+    },
+    slides,
+    60000,
+  );
+  await saves.open("c", "l");
+  saves.change("c", "l", [titled("First")], "Lesson");
+  const first = saves.flush("c/l");
+  await busy;
+  assert.equal(saves.hasUnsavedChanges, true);
+  saves.change("c", "l", [titled("Second")], "Lesson");
+  saves.leavePage();
+  release();
+  await first;
+  await saves.flushAll();
+  assert.equal(saves.hasUnsavedChanges, false);
+  assert.equal(state.submits, 2);
+  assert.equal(state.params.presentation.slides[0].keywords[0].main, "Second");
+});
+test("an unsuccessful submission retries the saved version without rewriting the lesson", async () => {
+  const { state, send } = server();
+  let refuse = true;
+  const saves = new LessonSaves(
+    (url, init) =>
+      refuse && String(url).endsWith("/submit")
+        ? Promise.resolve(new Response("{}", { status: 503 }))
+        : send(url, init),
+    slides,
+    60000,
+  );
+  await saves.open("c", "l");
+  saves.change("c", "l", [titled("Retry")], "Lesson");
+  await saves.flushAll();
+  assert.equal(saves.hasUnsavedChanges, true);
+  refuse = false;
+  await saves.flushAll();
+  assert.equal(state.saves.length, 1);
+  assert.equal(state.submits, 1);
+  assert.equal(saves.hasUnsavedChanges, false);
+});
+
+test("restoring a cached page rechecks access before returning the saved lesson", async () => {
+  const { send } = server();
+  let revoked = false;
+  const saves = new LessonSaves(
+    (url, init) =>
+      revoked
+        ? Promise.resolve(Response.json({ message: "Access revoked." }, { status: 403 }))
+        : send(url, init),
+    slides,
+  );
+  await saves.open("c", "l");
+  saves.leavePage();
+  revoked = true;
+  await assert.rejects(saves.open("c", "l"), { message: "Access revoked." });
+});
+
+test("the closed-session and revoked-access frames receive distinct save outcomes", async () => {
+  for (const [code, state] of [
+    ["ACADEMY_H5P_SESSION_CLOSED", "closed"],
+    ["ACADEMY_H5P_UNAVAILABLE", "revoked"],
+  ]) {
+    const { send } = server();
+    const saves = new LessonSaves(
+      (url, init) =>
+        String(url).endsWith("/save")
+          ? Promise.resolve(Response.json({ error: code }, { status: 404 }))
+          : send(url, init),
+      slides,
+      60_000,
+    );
+    let outcome;
+    saves.addEventListener("report", (event) => {
+      outcome = event.result.state;
+    });
+    await saves.open("c", "l");
+    saves.change("c", "l", [titled("Pending")], "Lesson");
+    await saves.flush("c/l");
+    assert.equal(outcome, state);
+  }
 });
 
 for (const source of ["opened from storage", "created this session", "legacy without an ID"]) {

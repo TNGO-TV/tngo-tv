@@ -19,7 +19,7 @@ const items = (lesson: VideoLesson) => [
 /** One interactive video lesson in the builder: its questions at moments of the video and the
  * selected one (saving and the editing session: lesson-draft.tsx). */
 export function useVideoBuilder(lesson: OpenLesson, report: Report) {
-  const { draft, value, selected, select, change } = useLessonDraft<VideoLesson>(
+  const { draft, value, selected, select, change, retry } = useLessonDraft<VideoLesson>(
     lesson,
     report,
     VIDEO,
@@ -35,6 +35,7 @@ export function useVideoBuilder(lesson: OpenLesson, report: Report) {
       ),
     }));
   return {
+    retry,
     ready: Boolean(draft && value),
     hotspots: value?.hotspots ?? [],
     chapters: value?.chapters ?? [],
