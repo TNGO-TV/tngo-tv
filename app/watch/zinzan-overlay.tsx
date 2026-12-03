@@ -6,7 +6,12 @@ import "./zinzan-overlay.css";
 
 export type ZinzanExperience = {
   moments: ZinzanMoment[];
-  addProduct: (sku: string) => Promise<{ lines: { product_id: string; quantity: number }[] }>;
+  addProduct: (
+    sku: string,
+  ) => Promise<{
+    lines: { product_id: string; quantity: number }[];
+    startCheckout?: () => Promise<string>;
+  }>;
 };
 
 // Fractional raster origins supplied by the approved marker artwork. The track
@@ -53,8 +58,12 @@ export function ZinzanOverlay({
 }) {
   const [selected, select] = useState<ZinzanMoment | null>(null);
   const [cart, setCart] = useState<"idle" | "pending" | "added" | "error">("idle");
+  const [startCheckout, setStartCheckout] = useState<() => Promise<string>>();
+  const [checkoutState, setCheckoutState] = useState<"ready" | "pending" | "error">("ready");
+  const [checkoutUrl, setCheckoutUrl] = useState("");
   const layer = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const checkoutLink = useRef<HTMLAnchorElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const resume = useRef(false);
@@ -125,7 +134,31 @@ export function ZinzanOverlay({
   }, [mediaRef, experience]);
 
   useEffect(() => {
-    if (selected) dialog.current?.showModal();
+    const panel = dialog.current;
+    if (!selected || !panel) return;
+    panel.showModal();
+    const viewport = window.visualViewport;
+    function fitPanel() {
+      if (!panel) return;
+      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      const available = bottom - panel.getBoundingClientRect().top - 8;
+      panel.style.setProperty("--zinzan-available-height", Math.max(0, available) + "px");
+    }
+    fitPanel();
+    const observer = new ResizeObserver(fitPanel);
+    observer.observe(panel);
+    observer.observe(document.documentElement);
+    window.addEventListener("resize", fitPanel);
+    window.addEventListener("scroll", fitPanel);
+    viewport?.addEventListener("resize", fitPanel);
+    viewport?.addEventListener("scroll", fitPanel);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fitPanel);
+      window.removeEventListener("scroll", fitPanel);
+      viewport?.removeEventListener("resize", fitPanel);
+      viewport?.removeEventListener("scroll", fitPanel);
+    };
   }, [selected]);
 
   useEffect(() => {
@@ -138,6 +171,10 @@ export function ZinzanOverlay({
     );
   }, [onView, selected, cart]);
 
+  useEffect(() => {
+    if (checkoutUrl) checkoutLink.current?.focus();
+  }, [checkoutUrl]);
+
   async function add() {
     if (!selected || busy.current || cart === "added") return;
     const request = generation.current;
@@ -148,9 +185,27 @@ export function ZinzanOverlay({
       const added = result.lines.some(
         (line) => line.product_id === selected.product.sku && line.quantity > 0,
       );
-      if (request === generation.current) setCart(added ? "added" : "error");
+      if (request === generation.current) {
+        setStartCheckout(() => (added ? result.startCheckout : undefined));
+        setCart(added ? "added" : "error");
+      }
     } catch {
       if (request === generation.current) setCart("error");
+    } finally {
+      if (request === generation.current) busy.current = false;
+    }
+  }
+
+  async function checkout() {
+    if (!startCheckout || busy.current || checkoutUrl) return;
+    const request = generation.current;
+    busy.current = true;
+    setCheckoutState("pending");
+    try {
+      const url = await startCheckout();
+      if (request === generation.current) setCheckoutUrl(url);
+    } catch {
+      if (request === generation.current) setCheckoutState("error");
     } finally {
       if (request === generation.current) busy.current = false;
     }
@@ -173,6 +228,9 @@ export function ZinzanOverlay({
               media?.pause();
               select(moment);
               setCart("idle");
+              setStartCheckout(undefined);
+              setCheckoutState("ready");
+              setCheckoutUrl("");
             }}
           >
             <span className="zinzanDotVisual" data-figma-node={dotNodes?.[index]?.[0]}>
@@ -193,9 +251,9 @@ export function ZinzanOverlay({
             event.stopPropagation();
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               const controls = Array.from(
-                event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"),
+                event.currentTarget.querySelectorAll<HTMLElement>("button:enabled, a[href]"),
               );
-              const index = controls.indexOf(document.activeElement as HTMLButtonElement);
+              const index = controls.indexOf(document.activeElement as HTMLElement);
               event.preventDefault();
               controls[
                 Math.max(
@@ -313,6 +371,28 @@ export function ZinzanOverlay({
               ""
             )}
           </div>
+          {cart === "added" &&
+            startCheckout &&
+            (checkoutUrl ? (
+              <a ref={checkoutLink} href={checkoutUrl} data-tv-focus="">
+                Continue to checkout
+              </a>
+            ) : (
+              <button
+                type="button"
+                data-tv-focus=""
+                aria-disabled={checkoutState === "pending"}
+                onClick={() => void checkout()}
+              >
+                <span>
+                  {checkoutState === "error"
+                    ? "Retry checkout"
+                    : checkoutState === "pending"
+                      ? "Starting checkout…"
+                      : "Start checkout"}
+                </span>
+              </button>
+            ))}
           {cart !== "added" && (
             <button
               type="button"

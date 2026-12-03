@@ -33,3 +33,7 @@ python tests/figma/zinzan-player/visual-report.py "$EVIDENCE_DIR" "$REPORT_DIR"
 ```
 
 The checker still emits its original screenshot, geometry, typography, difference mask, counts and exit status. The optional Film probes additionally record browser marker geometry, video-only matte captures, ink-isolation captures and the complete replay of approved text in bound slots. The report requires all 27 states. It fails on any outstanding artwork pixel or unapproved geometry or typography difference.
+
+For the authorized hosted demo, run `node tests/figma/zinzan-player/hosted-demo.mjs` with the production PR build, Chromium’s normal trusted certificate store and outbound Mux access. The test substitutes the public 1080p demo URL in a successful member endpoint response. It counts hosted manifests, segments and decoded frames at each width. Account-specific Mux signing is a separate integration.
+
+On the disposable TNGO/Tank/Zin.Zan fragrance stack, call `verifyMemberCheckout(page, filmUrl)` from `member-checkout.mjs` once per width, using a new authenticated member and empty cart for each. Configure only the local film bytes, member identity and the offline Shopify adapter. The check requires the real reviewed timeline, scoped grants, cart and checkout responders. It forwards the first checkout to the service, drops its successful response and clicks Retry. It checks both checkout results and reads the cart before testing key rotation. The latter probe intercepts a separate intentional add before it reaches the service.

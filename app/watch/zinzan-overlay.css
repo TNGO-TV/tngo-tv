@@ -559,3 +559,17 @@
     top: 1.5px;
   }
 }
+
+@media (max-width: 767px), (max-height: 480px) {
+  body:has(#zinzan-product-panel) .zinzanDetail[open] {
+    box-sizing: border-box;
+    max-height: var(--zinzan-available-height, 85dvh);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  @supports (top: anchor(top)) {
+    body:has(#zinzan-product-panel) .zinzanDetail[open] {
+      top: clamp(0px, anchor(top), max(50dvh, calc(100dvh - 160px)));
+    }
+  }
+}
