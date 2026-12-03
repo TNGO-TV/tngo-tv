@@ -35,32 +35,37 @@ export function ZinzanOverlay({
     const media = mediaRef.current;
     if (!media || !layer.current) return;
     const dots = Array.from(layer.current.querySelectorAll("button"));
+    // Keep the content box in CSS pixels, including fractional 16:9 heights.
+    let width = 0;
+    let height = 0;
     const place = () => {
       // Use the same centered, fully visible source rectangle as the film element.
-      const scale = Math.min(
-        media.clientWidth / media.videoWidth,
-        media.clientHeight / media.videoHeight,
-      );
+      const scale = Math.min(width / media.videoWidth, height / media.videoHeight);
       const w = media.videoWidth * scale,
         h = media.videoHeight * scale;
       experience.moments.forEach((moment, index) => {
         const dot = dots[index],
           point = dotAt(moment, media.currentTime * 1000);
-        const x = point && (media.clientWidth - w) / 2 + point.x * w;
-        const y = point && (media.clientHeight - h) / 2 + point.y * h;
-        dot.hidden =
+        const x = point && (width - w) / 2 + point.x * w;
+        const y = point && (height - h) / 2 + point.y * h;
+        if (
+          !width ||
+          !height ||
           x === null ||
           y === null ||
           !Number.isFinite(x) ||
           !Number.isFinite(y) ||
           x < 0 ||
-          x > media.clientWidth ||
+          x > width ||
           y < 0 ||
-          y > media.clientHeight;
-        if (!dot.hidden) {
-          dot.style.left = x + "px";
-          dot.style.top = y + "px";
+          y > height
+        ) {
+          dot.hidden = true;
+          return;
         }
+        dot.hidden = false;
+        dot.style.left = Math.round(x * 64) / 64 + "px";
+        dot.style.top = Math.round(y * 64) / 64 + "px";
       });
     };
     let frame = 0;
@@ -74,7 +79,11 @@ export function ZinzanOverlay({
     };
     const events = ["play", "pause", "seeking", "seeked", "loadedmetadata", "timeupdate", "ended"];
     events.forEach((name) => media.addEventListener(name, update));
-    const resize = new ResizeObserver(update);
+    const resize = new ResizeObserver(([entry]) => {
+      width = entry.contentRect.width;
+      height = entry.contentRect.height;
+      update();
+    });
     resize.observe(media);
     update();
     return () => {

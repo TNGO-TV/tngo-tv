@@ -22,4 +22,4 @@ The owning services still need to authorize a timeline and cart for the same fil
 
 After the shared Studio eligibility PR lands, run `node tests/figma/zinzan-player/source-gate.mjs` after the fixture build to compare valid, wrong-shape and same-ratio/wrong-size records through the authenticated Worker.
 
-At 00:03 both fixture products use the same normalized coordinates at every width. Production positions come from the selected film’s timed tracking data. Figma review covers the first dot’s 26.0%, 31.1% and 30.8% horizontal positions in the approved phone, desktop and TV exports.
+At 00:03 both fixture products use the same normalized coordinates at every width. Production positions come from the selected film’s timed tracking data. The owner approved the two source centres (597, 399) and (904.5, 648) in the full 1920×1080 fixture. The three marker references are 611:12814, 611:12899 and 611:12988. The 27 mapped state exports retain their original node IDs and artwork. Report their raw results alongside the marker check against the corrected references.

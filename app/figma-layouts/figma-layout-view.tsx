@@ -84,6 +84,8 @@ export type NodeBinding = {
   renderKey?: string;
   /** Paint a fixed rounded surface using its fractional frame coordinates. */
   surfaceAsset?: string;
+  /** An independently exported symbol supplies the paint of its vector children. */
+  symbolAsset?: string;
   /** Preserve fractional edge coverage within a fixed row or a horizontal swipe viewport. */
   surfaceClip?: "row" | "swipe";
   /** Reserve the layout box for a native player control rendered in its own layer. */
@@ -540,7 +542,11 @@ const FrameView = React.memo(function FrameView({
       css.overflowX = "visible";
       css.overflowY = "visible";
     }
-    const surface = !binding.image && !binding.element && !concealed && binding.surfaceAsset;
+    const surface =
+      !binding.image &&
+      !binding.element &&
+      !concealed &&
+      (binding.surfaceAsset ?? binding.symbolAsset);
     if (surface) {
       css.background = undefined;
       css.boxShadow = undefined;
@@ -712,7 +718,7 @@ const FrameView = React.memo(function FrameView({
               }}
             />
           )}
-          {node.vector && (
+          {node.vector && !binding.symbolAsset && (
             <img
               className="figmaExactVector"
               src={`/figma-assets/${node.vector[0]}.svg`}
@@ -731,25 +737,29 @@ const FrameView = React.memo(function FrameView({
               }}
             />
           )}
-          {(node.artwork || node.name === "TNGO wordmark") && !binding.image && (
-            <img
-              className="figmaExactAsset"
-              src={headerAsset}
-              srcSet={
-                node.artwork === "header-search" || node.artwork === "player-phone-wordmark"
-                  ? undefined
-                  : node.artwork
-                    ? [1, 2, 3]
-                        .map((scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`)
-                        .join(", ")
-                    : `${headerAsset} 1x`
-              }
-              width={Math.ceil(node.box[2])}
-              height={Math.ceil(node.box[3])}
-              loading="lazy"
-              alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
-            />
-          )}
+          {(node.artwork || node.name === "TNGO wordmark") &&
+            !binding.image &&
+            !binding.symbolAsset && (
+              <img
+                className="figmaExactAsset"
+                src={headerAsset}
+                srcSet={
+                  node.artwork === "header-search" || node.artwork === "player-phone-wordmark"
+                    ? undefined
+                    : node.artwork
+                      ? [1, 2, 3]
+                          .map(
+                            (scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`,
+                          )
+                          .join(", ")
+                      : `${headerAsset} 1x`
+                }
+                width={Math.ceil(node.box[2])}
+                height={Math.ceil(node.box[3])}
+                loading="lazy"
+                alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
+              />
+            )}
           {binding.image && (
             <img
               className="figmaBoundImage"
@@ -779,7 +789,7 @@ const FrameView = React.memo(function FrameView({
                 child,
                 insideLink || Boolean(href),
                 concealed ||
-                  Boolean(node.artwork) ||
+                  Boolean(node.artwork || binding.symbolAsset) ||
                   (Boolean(binding.image) &&
                     (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) ||
                   (Boolean(binding.element) && binding.covered !== false) ||

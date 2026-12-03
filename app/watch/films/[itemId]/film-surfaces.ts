@@ -18,6 +18,21 @@ export function bindFilmSurfaces(
     const swipe = tree.section("Films — swipe");
     if (swipe) set(swipe, { surfaceClip: "swipe" });
   }
+  const symbol = (node: LayoutNode | undefined, name: string) =>
+    set(node, { symbolAsset: `/figma-assets/player-surfaces/${name}.png` });
+  symbol(tree.section("Icon/Search"), `${mode}-search`);
+  symbol(tree.section("Icon/Play"), `${mode}-play`);
+  if (device === "phone") {
+    symbol(tree.section("TNGO wordmark"), "phone-wordmark");
+    const bar = tree.section("Bottom bar / Phone");
+    if (bar) {
+      paint(bar, "phone-bar");
+      for (const item of tree.find(bar, "Bottom bar item")) {
+        const label = tree.textIn(item)?.text;
+        if (label) symbol(tree.find(item, "Icon")[0], `nav-${label.toLowerCase()}`);
+      }
+    }
+  }
   const watch = tree.sections("Tab").find((node) => tree.textIn(node)?.text === "Watch");
   if (watch) paint(tree.find(watch, "Underline")[0], `${mode}-underline`);
   const labels = [

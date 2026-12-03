@@ -36,11 +36,11 @@ test("shared film surface exports enclose their fractional boxes in all 27 appro
     const layout = JSON.parse(await readFile(`${directory}/${file}`, "utf8"));
     for (const device of ["phone", "desktop", "tv"]) {
       const bindings = new Map();
-      bindFilmSurfaces(frameTree(layout[device]), device, (node, { surfaceAsset }) => {
+      bindFilmSurfaces(frameTree(layout[device]), device, (node, { surfaceAsset, symbolAsset }) => {
         assert.ok(node, file);
-        if (surfaceAsset) bindings.set(node, surfaceAsset);
+        if (surfaceAsset || symbolAsset) bindings.set(node, surfaceAsset ?? symbolAsset);
       });
-      assert.equal(bindings.size, device === "phone" ? 13 : 15);
+      assert.equal(bindings.size, device === "phone" ? 23 : 17);
       for (const [{ box }, src] of bindings) {
         const png = await readFile(`public${src}`);
         const [x, y, width, height] = box.map((n) => Math.round(n * 64) / 64);
