@@ -83,7 +83,7 @@ export async function startCheckerWorker(root, pages, setup = {}) {
       // their approved frames show. They enter only this disposable database.
       for (const fixture of new Set(
         pages
-          .map(
+          .flatMap(
             (page) =>
               page.fixture ??
               (/^\/(channel|course|business|creator)-studio/.test(page.route)
