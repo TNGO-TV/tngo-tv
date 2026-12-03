@@ -18,3 +18,12 @@
 .figmaExact select.studioField {
   padding: 0 12px;
 }
+
+/* The idle picker has the frame's plain input surface. Keep native selection,
+   keyboard interaction and the operating system's focused picker affordance. */
+.figmaExact select.studioField:not(:focus-visible):not(:hover) {
+  appearance: none;
+}
+.figmaExact select.studioField {
+  cursor: pointer;
+}

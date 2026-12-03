@@ -328,6 +328,13 @@
   background-size: 150px 49px;
   background-position-y: 0;
 }
+/* Use the phone artwork from the offered Overview frame on its native pixel grid. */
+[data-figma-node="529:13421"] ~ [data-frame-decoration="studio-nav-fractional"] {
+  background-image: image-set(
+    url("./artwork/offered-nav-glyphs-1x.png") 1x,
+    url("./artwork/nav-glyphs-2x.png") 2x
+  );
+}
 [data-frame-decoration="studio-nav-fractional"] {
   height: 25px;
   background-position-y: -24px;
@@ -366,12 +373,15 @@
   background: bottom / 1px 1px repeat-x var(--panel-end);
 }
 [data-frame-decoration="studio-bar-start"] {
-  height: 1px;
-  background: top / 1px 1px repeat-x
-    image-set(
-      url("./artwork/navigation-edge-1x.png") 1x,
-      url("./artwork/navigation-edge-2x.png") 2x
-    );
+  height: calc(anchor-size(height) + 1px);
+  background:
+    top / 1px 1px repeat-x
+      image-set(
+        url("./artwork/navigation-edge-1x.png") 1x,
+        url("./artwork/navigation-edge-2x.png") 2x
+      ),
+    bottom / 1px 1px repeat-x
+      image-set(url("./artwork/bar-end-1x.png") 1x, url("./artwork/bar-end-2x.png") 2x);
 }
 
 [data-frame-decoration^="studio-tab"] {
