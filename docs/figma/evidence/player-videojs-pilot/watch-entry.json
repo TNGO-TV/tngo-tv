@@ -1,0 +1,15 @@
+{
+  "watchRoute": "/watch",
+  "watchLinks": 1,
+  "filmRoute": "/watch/films/zinzan-isolated-fixture",
+  "baseline": {
+    "requests": 1,
+    "phase": "loading",
+    "dialogs": 0
+  },
+  "videojs": {
+    "requests": 1,
+    "phase": "loading",
+    "dialogs": 0
+  }
+}

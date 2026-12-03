@@ -1,0 +1,53 @@
+{
+  "browser": "154.0.8037.57",
+  "runs": [
+    {
+      "engine": "baseline",
+      "firstFrameMs": 196.59999999995352,
+      "stalls": 0,
+      "stalledMs": 0,
+      "beforePlayBytes": 287817,
+      "afterPlayBytes": 176875
+    },
+    {
+      "engine": "videojs",
+      "firstFrameMs": 213.79999999990685,
+      "stalls": 0,
+      "stalledMs": 0,
+      "beforePlayBytes": 287817,
+      "afterPlayBytes": 225381
+    },
+    {
+      "engine": "videojs",
+      "firstFrameMs": 108.19999999995343,
+      "stalls": 0,
+      "stalledMs": 0,
+      "beforePlayBytes": 287817,
+      "afterPlayBytes": 225381
+    },
+    {
+      "engine": "baseline",
+      "firstFrameMs": 210.10000000013974,
+      "stalls": 0,
+      "stalledMs": 0,
+      "beforePlayBytes": 287817,
+      "afterPlayBytes": 176875
+    },
+    {
+      "engine": "baseline",
+      "firstFrameMs": 95.20000000009304,
+      "stalls": 0,
+      "stalledMs": 0,
+      "beforePlayBytes": 287817,
+      "afterPlayBytes": 176875
+    },
+    {
+      "engine": "videojs",
+      "firstFrameMs": 196.0999999999999,
+      "stalls": 0,
+      "stalledMs": 0,
+      "beforePlayBytes": 287817,
+      "afterPlayBytes": 225381
+    }
+  ]
+}

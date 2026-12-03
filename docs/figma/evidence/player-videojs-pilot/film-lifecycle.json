@@ -1,0 +1,662 @@
+[
+  {
+    "engine": "baseline",
+    "width": 390,
+    "beforeHydration": {
+      "width": 346.65625,
+      "height": 195,
+      "left": 21.666667938232422,
+      "top": 36.833335876464844,
+      "fit": "contain",
+      "picture": [
+        0,
+        0.0029296875,
+        346.65625,
+        194.994140625
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "afterHydration": {
+      "width": 350,
+      "height": 196.875,
+      "left": 20,
+      "top": 149,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        350,
+        196.875
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "initial": {
+      "width": 350,
+      "height": 196.875,
+      "left": 20,
+      "top": 149,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        350,
+        196.875
+      ],
+      "dots": [
+        [
+          597,
+          399
+        ],
+        [
+          904.5428571428572,
+          648
+        ]
+      ],
+      "time": 3
+    },
+    "resized": {
+      "width": 364.34375,
+      "height": 204.9375,
+      "left": 20.820512771606445,
+      "top": 155.11282348632812,
+      "fit": "contain",
+      "picture": [
+        0.005208333333342807,
+        0,
+        364.3333333333333,
+        204.9375
+      ],
+      "dots": [
+        [
+          596.9533293812185,
+          398.94784995425437
+        ],
+        [
+          904.4190201405964,
+          647.9505946935042
+        ]
+      ],
+      "time": 3
+    },
+    "fullscreen": {
+      "width": 406,
+      "height": 900,
+      "left": 0,
+      "top": 0,
+      "fit": "contain",
+      "picture": [
+        0,
+        335.8125,
+        406,
+        228.375
+      ],
+      "dots": [
+        [
+          596.9704433497537,
+          398.9408866995074
+        ],
+        [
+          904.5073891625616,
+          647.9556650246305
+        ]
+      ],
+      "time": 3
+    },
+    "captions": "showing",
+    "savedTime": 3.405687,
+    "resumedTime": 3.406,
+    "retry": true
+  },
+  {
+    "engine": "baseline",
+    "width": 1440,
+    "beforeHydration": {
+      "width": 1280,
+      "height": 720,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "afterHydration": {
+      "width": 1280,
+      "height": 720,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "initial": {
+      "width": 1280,
+      "height": 720,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "dots": [
+        [
+          597,
+          399
+        ],
+        [
+          904.5,
+          648
+        ]
+      ],
+      "time": 3
+    },
+    "resized": {
+      "width": 1294.21875,
+      "height": 728,
+      "left": 80.8888931274414,
+      "top": 137.5111083984375,
+      "fit": "contain",
+      "picture": [
+        0,
+        0.0009765625,
+        1294.21875,
+        727.998046875
+      ],
+      "dots": [
+        [
+          597.0010752444766,
+          398.996015936255
+        ],
+        [
+          904.483916606302,
+          647.9956537486418
+        ]
+      ],
+      "time": 3
+    },
+    "fullscreen": {
+      "width": 1456,
+      "height": 900,
+      "left": 0,
+      "top": 0,
+      "fit": "contain",
+      "picture": [
+        0,
+        40.5,
+        1456,
+        819
+      ],
+      "dots": [
+        [
+          596.9917582417582,
+          399.0041208791209
+        ],
+        [
+          904.4917582417582,
+          648.0082417582418
+        ]
+      ],
+      "time": 3
+    },
+    "captions": "showing",
+    "savedTime": 3.41041,
+    "resumedTime": 3.41,
+    "retry": true
+  },
+  {
+    "engine": "baseline",
+    "width": 1920,
+    "beforeHydration": {
+      "width": 1280,
+      "height": 720,
+      "left": 320,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "afterHydration": {
+      "width": 1760,
+      "height": 990,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1760,
+        990
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "initial": {
+      "width": 1760,
+      "height": 990,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1760,
+        990
+      ],
+      "dots": [
+        [
+          597,
+          399
+        ],
+        [
+          904.5,
+          648
+        ]
+      ],
+      "time": 3
+    },
+    "resized": {
+      "width": 1774.65625,
+      "height": 998.25,
+      "left": 80.66666412353516,
+      "top": 137.13333129882812,
+      "fit": "contain",
+      "picture": [
+        0,
+        0.0029296875,
+        1774.65625,
+        998.244140625
+      ],
+      "dots": [
+        [
+          596.988878237863,
+          398.9980288876367
+        ],
+        [
+          904.5019529530367,
+          647.9871431967458
+        ]
+      ],
+      "time": 3
+    },
+    "fullscreen": {
+      "width": 1936,
+      "height": 900,
+      "left": 0,
+      "top": 0,
+      "fit": "contain",
+      "picture": [
+        168,
+        0,
+        1600,
+        900
+      ],
+      "dots": [
+        [
+          597,
+          398.98125
+        ],
+        [
+          904.5,
+          647.9812499999999
+        ]
+      ],
+      "time": 3
+    },
+    "captions": "showing",
+    "savedTime": 3.410971,
+    "resumedTime": 3.411,
+    "retry": true
+  },
+  {
+    "engine": "videojs",
+    "width": 390,
+    "beforeHydration": {
+      "width": 346.65625,
+      "height": 195,
+      "left": 21.666667938232422,
+      "top": 36.833335876464844,
+      "fit": "contain",
+      "picture": [
+        0,
+        0.0029296875,
+        346.65625,
+        194.994140625
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "afterHydration": {
+      "width": 350,
+      "height": 196.875,
+      "left": 20,
+      "top": 149,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        350,
+        196.875
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "initial": {
+      "width": 350,
+      "height": 196.875,
+      "left": 20,
+      "top": 149,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        350,
+        196.875
+      ],
+      "dots": [
+        [
+          597,
+          399
+        ],
+        [
+          904.5428571428572,
+          648
+        ]
+      ],
+      "time": 3
+    },
+    "resized": {
+      "width": 364.34375,
+      "height": 204.9375,
+      "left": 20.820512771606445,
+      "top": 155.11282348632812,
+      "fit": "contain",
+      "picture": [
+        0.005208333333342807,
+        0,
+        364.3333333333333,
+        204.9375
+      ],
+      "dots": [
+        [
+          596.9533293812185,
+          398.94784995425437
+        ],
+        [
+          904.4190201405964,
+          647.9505946935042
+        ]
+      ],
+      "time": 3
+    },
+    "fullscreen": {
+      "width": 406,
+      "height": 900,
+      "left": 0,
+      "top": 0,
+      "fit": "contain",
+      "picture": [
+        0,
+        335.8125,
+        406,
+        228.375
+      ],
+      "dots": [
+        [
+          596.9704433497537,
+          398.9408866995074
+        ],
+        [
+          904.5073891625616,
+          647.9556650246305
+        ]
+      ],
+      "time": 3
+    },
+    "captions": "showing",
+    "savedTime": 3.409782,
+    "resumedTime": 3.41,
+    "retry": true
+  },
+  {
+    "engine": "videojs",
+    "width": 1440,
+    "beforeHydration": {
+      "width": 1280,
+      "height": 720,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "afterHydration": {
+      "width": 1280,
+      "height": 720,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "initial": {
+      "width": 1280,
+      "height": 720,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "dots": [
+        [
+          597,
+          399
+        ],
+        [
+          904.5,
+          648
+        ]
+      ],
+      "time": 3
+    },
+    "resized": {
+      "width": 1294.21875,
+      "height": 728,
+      "left": 80.8888931274414,
+      "top": 137.5111083984375,
+      "fit": "contain",
+      "picture": [
+        0,
+        0.0009765625,
+        1294.21875,
+        727.998046875
+      ],
+      "dots": [
+        [
+          597.0010752444766,
+          398.996015936255
+        ],
+        [
+          904.483916606302,
+          647.9956537486418
+        ]
+      ],
+      "time": 3
+    },
+    "fullscreen": {
+      "width": 1456,
+      "height": 900,
+      "left": 0,
+      "top": 0,
+      "fit": "contain",
+      "picture": [
+        0,
+        40.5,
+        1456,
+        819
+      ],
+      "dots": [
+        [
+          596.9917582417582,
+          399.0041208791209
+        ],
+        [
+          904.4917582417582,
+          648.0082417582418
+        ]
+      ],
+      "time": 3
+    },
+    "captions": "showing",
+    "savedTime": 3.424995,
+    "resumedTime": 3.425,
+    "retry": true
+  },
+  {
+    "engine": "videojs",
+    "width": 1920,
+    "beforeHydration": {
+      "width": 1280,
+      "height": 720,
+      "left": 320,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "afterHydration": {
+      "width": 1760,
+      "height": 990,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1760,
+        990
+      ],
+      "dots": [],
+      "time": 0
+    },
+    "initial": {
+      "width": 1760,
+      "height": 990,
+      "left": 80,
+      "top": 136,
+      "fit": "contain",
+      "picture": [
+        0,
+        0,
+        1760,
+        990
+      ],
+      "dots": [
+        [
+          597,
+          399
+        ],
+        [
+          904.5,
+          648
+        ]
+      ],
+      "time": 3
+    },
+    "resized": {
+      "width": 1774.65625,
+      "height": 998.25,
+      "left": 80.66666412353516,
+      "top": 137.13333129882812,
+      "fit": "contain",
+      "picture": [
+        0,
+        0.0029296875,
+        1774.65625,
+        998.244140625
+      ],
+      "dots": [
+        [
+          596.988878237863,
+          398.9980288876367
+        ],
+        [
+          904.5019529530367,
+          647.9871431967458
+        ]
+      ],
+      "time": 3
+    },
+    "fullscreen": {
+      "width": 1936,
+      "height": 900,
+      "left": 0,
+      "top": 0,
+      "fit": "contain",
+      "picture": [
+        168,
+        0,
+        1600,
+        900
+      ],
+      "dots": [
+        [
+          597,
+          398.98125
+        ],
+        [
+          904.5,
+          647.9812499999999
+        ]
+      ],
+      "time": 3
+    },
+    "captions": "showing",
+    "savedTime": 3.415585,
+    "resumedTime": 3.416,
+    "retry": true
+  }
+]

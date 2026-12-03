@@ -1,0 +1,28 @@
+[
+  {
+    "engine": "baseline",
+    "controls": [
+      "Play",
+      "Mute",
+      "Captions",
+      "Full screen"
+    ],
+    "seek": 5.9,
+    "muted": true,
+    "captionState": "showing",
+    "fsOverlay": true
+  },
+  {
+    "engine": "videojs",
+    "controls": [
+      "Play",
+      "Mute",
+      "Enable captions",
+      "Full screen"
+    ],
+    "seek": 5.896666,
+    "muted": true,
+    "captionState": "showing",
+    "fsOverlay": true
+  }
+]

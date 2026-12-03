@@ -1,0 +1,818 @@
+[
+  {
+    "initialPaint": {
+      "box": [
+        0,
+        75.33940972222223,
+        389.984375,
+        693.3055555555555
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          60,
+          57,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "resizePaint": {
+      "box": [
+        0,
+        44.450520833333314,
+        399.984375,
+        711.0833333333334
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          60,
+          58,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fullscreenPaint": {
+      "box": [
+        0,
+        44.44444444444446,
+        400,
+        711.1111111111111
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          139,
+          132,
+          3
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "width": 390,
+    "engine": "baseline",
+    "before": {
+      "width": 389.984375,
+      "height": 693.328125,
+      "fit": "contain"
+    },
+    "hydrated": {
+      "width": 389.984375,
+      "height": 693.328125,
+      "fit": "contain"
+    },
+    "decoded": [
+      1080,
+      1920
+    ],
+    "resized": {
+      "width": 399.984375,
+      "height": 711.109375,
+      "fit": "contain"
+    },
+    "fullscreen": {
+      "width": 400,
+      "height": 800,
+      "fit": "contain"
+    }
+  },
+  {
+    "initialPaint": {
+      "box": [
+        0,
+        75.33940972222223,
+        389.984375,
+        693.3055555555555
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          60,
+          57,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "resizePaint": {
+      "box": [
+        0,
+        44.450520833333314,
+        399.984375,
+        711.0833333333334
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          60,
+          58,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fullscreenPaint": {
+      "box": [
+        0,
+        44.44444444444446,
+        400,
+        711.1111111111111
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          139,
+          132,
+          3
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "width": 390,
+    "engine": "videojs",
+    "before": {
+      "width": 389.984375,
+      "height": 693.328125,
+      "fit": "contain"
+    },
+    "hydrated": {
+      "width": 389.984375,
+      "height": 693.328125,
+      "fit": "contain"
+    },
+    "decoded": [
+      1080,
+      1920
+    ],
+    "resized": {
+      "width": 399.984375,
+      "height": 711.109375,
+      "fit": "contain"
+    },
+    "fullscreen": {
+      "width": 400,
+      "height": 800,
+      "fit": "contain"
+    }
+  },
+  {
+    "initialPaint": {
+      "box": [
+        416.25,
+        0,
+        607.5,
+        1080
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          57,
+          55,
+          3
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "resizePaint": {
+      "box": [
+        500,
+        0,
+        450,
+        800
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          58,
+          56,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fullscreenPaint": {
+      "box": [
+        500,
+        0,
+        450,
+        800
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          58,
+          56,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "width": 1440,
+    "engine": "baseline",
+    "before": {
+      "width": 607.5,
+      "height": 1080,
+      "fit": "contain"
+    },
+    "hydrated": {
+      "width": 607.5,
+      "height": 1080,
+      "fit": "contain"
+    },
+    "decoded": [
+      1080,
+      1920
+    ],
+    "resized": {
+      "width": 450,
+      "height": 800,
+      "fit": "contain"
+    },
+    "fullscreen": {
+      "width": 1450,
+      "height": 800,
+      "fit": "contain"
+    }
+  },
+  {
+    "initialPaint": {
+      "box": [
+        416.25,
+        0,
+        607.5,
+        1080
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          57,
+          55,
+          3
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "resizePaint": {
+      "box": [
+        500,
+        0,
+        450,
+        800
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          58,
+          56,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fullscreenPaint": {
+      "box": [
+        500,
+        0,
+        450,
+        800
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          58,
+          56,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "width": 1440,
+    "engine": "videojs",
+    "before": {
+      "width": 607.5,
+      "height": 1080,
+      "fit": "contain"
+    },
+    "hydrated": {
+      "width": 607.5,
+      "height": 1080,
+      "fit": "contain"
+    },
+    "decoded": [
+      1080,
+      1920
+    ],
+    "resized": {
+      "width": 450,
+      "height": 800,
+      "fit": "contain"
+    },
+    "fullscreen": {
+      "width": 1450,
+      "height": 800,
+      "fit": "contain"
+    }
+  },
+  {
+    "initialPaint": {
+      "box": [
+        656.25,
+        0,
+        607.5,
+        1080
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          57,
+          55,
+          3
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "resizePaint": {
+      "box": [
+        740,
+        0,
+        450,
+        800
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          58,
+          56,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fullscreenPaint": {
+      "box": [
+        740,
+        0,
+        450,
+        800
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          58,
+          56,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "width": 1920,
+    "engine": "baseline",
+    "before": {
+      "width": 607.5,
+      "height": 1080,
+      "fit": "contain"
+    },
+    "hydrated": {
+      "width": 607.5,
+      "height": 1080,
+      "fit": "contain"
+    },
+    "decoded": [
+      1080,
+      1920
+    ],
+    "resized": {
+      "width": 450,
+      "height": 800,
+      "fit": "contain"
+    },
+    "fullscreen": {
+      "width": 1930,
+      "height": 800,
+      "fit": "contain"
+    }
+  },
+  {
+    "initialPaint": {
+      "box": [
+        656.25,
+        0,
+        607.5,
+        1080
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          57,
+          55,
+          3
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "resizePaint": {
+      "box": [
+        740,
+        0,
+        450,
+        800
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          58,
+          56,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fullscreenPaint": {
+      "box": [
+        740,
+        0,
+        450,
+        800
+      ],
+      "edges": [
+        [
+          0,
+          14,
+          253
+        ],
+        [
+          58,
+          56,
+          4
+        ],
+        [
+          0,
+          109,
+          2
+        ],
+        [
+          255,
+          24,
+          0
+        ]
+      ],
+      "visible": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "width": 1920,
+    "engine": "videojs",
+    "before": {
+      "width": 607.5,
+      "height": 1080,
+      "fit": "contain"
+    },
+    "hydrated": {
+      "width": 607.5,
+      "height": 1080,
+      "fit": "contain"
+    },
+    "decoded": [
+      1080,
+      1920
+    ],
+    "resized": {
+      "width": 450,
+      "height": 800,
+      "fit": "contain"
+    },
+    "fullscreen": {
+      "width": 1930,
+      "height": 800,
+      "fit": "contain"
+    }
+  }
+]
