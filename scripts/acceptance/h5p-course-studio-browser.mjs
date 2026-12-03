@@ -79,7 +79,7 @@ try {
   );
   withDb((db) =>
     db.exec(`INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,slug,title,status) VALUES('course','org_tngo','skills-and-training','clerk:user_instructor','course','Course','draft');
-    INSERT INTO lessons(id,course_id,title,kind,sequence,is_intro,is_free) VALUES('intro','course','Intro','video',0,1,1);
+    INSERT INTO lessons(id,course_id,title,kind,sequence,is_intro,is_free,duration_seconds) VALUES('intro','course','Intro','video',0,1,1,8);
     INSERT INTO lessons(id,course_id,title,kind,sequence,h5p_enabled) VALUES('slides','course','Slides','slides',1,1),('quiz','course','Quiz','quiz',2,1);`),
   );
   const teacher = await actor("instructor"),
@@ -173,10 +173,19 @@ try {
     () =>
       document
         .querySelector('[role=progressbar][aria-label="Course progress"]')
-        ?.getAttribute("aria-valuenow") === "50",
+        ?.getAttribute("aria-valuenow") === "33",
   );
   await quiz.page.screenshot({ path: resolve(output, "quiz-passed.png"), fullPage: true });
   await quiz.context.close();
+  const intro = await learner("intro");
+  const [watched] = await Promise.all([
+    intro.page.waitForResponse(
+      (r) => r.url().endsWith("/progress") && r.request().method() === "POST",
+    ),
+    button(intro.page, "Mark complete").click(),
+  ]);
+  assert.equal(watched.status(), 200);
+  await intro.context.close();
   const slides = await learner("slides");
   const [completion] = await Promise.all([
     slides.page.waitForResponse(
@@ -237,6 +246,7 @@ try {
   assert.deepEqual(
     report.progress.map((row) => ({ ...row })),
     [
+      { lesson_id: "intro", percent: 100 },
       { lesson_id: "quiz", percent: 100 },
       { lesson_id: "slides", percent: 100 },
     ],
