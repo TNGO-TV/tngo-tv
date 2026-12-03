@@ -389,18 +389,6 @@ body:has(.figmaExact) {
   font-size: 13px;
   white-space: nowrap;
 }
-.figmaStudioPanel button {
-  appearance: none;
-  border: 1px solid rgba(245, 246, 241, 0.3);
-  background: transparent;
-  color: inherit;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font:
-    600 13px/1.2 "Plus Jakarta Sans",
-    sans-serif;
-  cursor: pointer;
-}
 .figmaExact .figmaStudioText {
   border: 0;
   padding: 0;
@@ -409,43 +397,12 @@ body:has(.figmaExact) {
   width: 100%;
   height: 100%;
 }
-.figmaExact .figmaStudioPanel {
-  height: 100%;
-  box-sizing: border-box;
-  padding: 16px;
-  background: #0b0d0c;
-}
-.figmaExact .figmaStudioPanel label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-}
-.figmaExact .figmaStudioPanel label.osCheck {
-  flex-direction: row;
-  align-items: center;
-}
-.figmaExact .figmaStudioPanel select,
-.figmaExact .figmaStudioPanel input:not([type="checkbox"]) {
-  background: transparent;
-  color: inherit;
-  border: 1px solid rgba(245, 246, 241, 0.3);
-  border-radius: 12px;
-  padding: 8px 10px;
-  font: inherit;
-}
 .figmaExact .figmaStudioLive {
   display: flex;
   flex-direction: column;
   gap: 12px;
   overflow: auto;
   background: #0b0d0c;
-}
-.figmaExact .figmaStudioLive .figmaStudioEditor {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
 }
 .figmaExact .figmaStudioLive .osH5pEditor {
   flex: 1;

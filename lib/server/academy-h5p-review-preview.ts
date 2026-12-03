@@ -15,7 +15,7 @@ export async function h5pReviewPreview(
   if (!principal.isOwner)
     throw new AcademyStudioInputError(
       "ACADEMY_H5P_REVIEW_REQUIRED",
-      "TNGO review is required.",
+      "Only a TNGO owner can perform the illegal-content check.",
       403,
     );
   const draft = await getD1()
@@ -23,12 +23,14 @@ export async function h5pReviewPreview(
       `SELECT * FROM academy_h5p_drafts WHERE id=? AND organization_id=? AND release_id=? AND closed_at IS NULL AND expires_at>CURRENT_TIMESTAMP`,
     )
     .bind(id, principal.organizationId, academyH5pRelease.id)
-    .first<{ course_id: string; lesson_id: string }>();
+    .first<{ course_id: string; lesson_id: string; submitted_etag: string | null }>();
   if (!draft) return new Response(null, { status: 404 });
   await studioScope(principal, draft.course_id);
   const prefix = `academy/h5p/${principal.organizationId}/${draft.course_id}/${draft.lesson_id}/${id}/`;
   const object = await bucket.get(prefix + "manifest.json");
   if (!object || object.size > 2 * 1024 * 1024) return new Response(null, { status: 404 });
+  if (object.etag !== draft.submitted_etag)
+    return Response.json({ message: "The saved lesson is awaiting submission." }, { status: 409 });
   if (parts.length === 1 && parts[0] === "player")
     return new Response(null, {
       status: 302,

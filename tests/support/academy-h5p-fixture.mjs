@@ -1,3 +1,4 @@
+import { decodeHTMLStrict } from "entities";
 import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { createWorker, scriptManifest } from "./miniflare.mjs";
@@ -17,7 +18,11 @@ const H5PConfig = H5PConfigModule.default ?? H5PConfigModule;
 const InstalledLibrary = InstalledModule.default ?? InstalledModule;
 const content = await loadD1Module("lib/server/academy-h5p-content-storage.ts", { Readable });
 const attachments = await loadD1Module("lib/server/academy-h5p-save-attachments.ts", content);
-const atomic = await loadD1Module("lib/server/academy-h5p-atomic-storage.ts", content);
+const videoText = await loadD1Module("lib/server/academy-h5p-video-text.ts", { decodeHTMLStrict });
+const atomic = await loadD1Module("lib/server/academy-h5p-atomic-storage.ts", {
+  ...content,
+  ...videoText,
+});
 const temporary = await loadD1Module("lib/server/academy-h5p-temporary-storage.ts", {
   Readable,
   Buffer,

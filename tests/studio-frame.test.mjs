@@ -214,7 +214,7 @@ test("Zin.Zan: one switch per channel, set by TNGO's owner; never called a Flare
   for (const file of [
     "app/brand-studio/zinzan-access.tsx",
     "app/api/brand-studio/channels/[slug]/zinzan/route.ts",
-    "drizzle/0212_zinzan_access.sql",
+    "drizzle/0214_zinzan_access.sql",
   ])
     assert.doesNotMatch(await read(file), /flare/i, file);
 });

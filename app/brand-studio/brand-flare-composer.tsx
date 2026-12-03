@@ -66,7 +66,7 @@ export function BrandFlareComposer({
     <form onSubmit={(event) => void submit(event)}>
       <h2>Post a Flare</h2>
       <p>
-        Flares are the brand message board. Export the photo at 4:5, at least 1080×1350. Hit, Miss,
+        Flares are the brand message board. Export the photo at 4:5, exactly 1080×1350. Hit, Miss,
         Bunker and Flip are the words visitors see.
       </p>
       <label>

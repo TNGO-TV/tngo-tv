@@ -1,3 +1,4 @@
+import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { getD1 } from "../../../../../../../../db";
 import {
   BrandStudioInputError,
@@ -20,6 +21,7 @@ type RouteContext = { params: Promise<{ slug: string; uploadId: string }> };
 type CompleteInput = { providerAssetId?: string };
 
 type DirectRecord = {
+  orientation: string | null;
   uploadId: string;
   assetId: string;
   mediaId: string;
@@ -61,7 +63,7 @@ export async function POST(request: Request, context: RouteContext) {
     const record = await db
       .prepare(
         `
-        SELECT mu.id AS uploadId, mu.asset_id AS assetId,
+        SELECT media.orientation, mu.id AS uploadId, mu.asset_id AS assetId,
                mu.target_media_id AS mediaId, mu.byte_size AS byteSize,
                direct.status AS directStatus,
                direct.provider_asset_id AS providerAssetId,
@@ -271,6 +273,15 @@ export async function POST(request: Request, context: RouteContext) {
       ) {
         throw new Error("STREAM_PROVIDER_IDENTITY_MISMATCH");
       }
+      if (video.readyToStream) {
+        const problem = videoUploadProblem(
+          video.input?.width ?? null,
+          video.input?.height ?? null,
+          video.duration ?? null,
+          record.orientation,
+        );
+        if (problem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", problem, 422);
+      }
       const persisted = await persistStreamVideoState(
         db,
         {
@@ -286,7 +297,8 @@ export async function POST(request: Request, context: RouteContext) {
         "media.stream.reconciled",
       );
       state = persisted.jobStatus;
-    } catch {
+    } catch (error) {
+      if (error instanceof BrandStudioInputError) throw error;
       // The signed webhook remains authoritative if immediate provider reconciliation is unavailable.
     }
 

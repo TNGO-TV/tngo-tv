@@ -27,19 +27,11 @@ const bucket = (category: BrandVideoCategory, format: BrandVideoFormat = "standa
       : category === "product"
         ? "product"
         : "featured";
-const eligible = `EXISTS (
-  SELECT 1 FROM media_assets asset JOIN media_asset_video_metadata metadata
-    ON metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id
-      AND metadata.provider_asset_id=asset.provider_asset_id
-  WHERE asset.id=media.archive_asset_id AND asset.organization_id=media.organization_id
-    AND asset.status='ready' AND asset.video_provider IN ('cloudflare_stream','mux')
-    AND asset.stream_access_policy='signed_required'
-    AND metadata.width>0 AND metadata.height>0 AND metadata.width*16=metadata.height*9
-    AND metadata.duration_ms>0 AND metadata.duration_ms<=180000
-)`;
+const eligible = `EXISTS (SELECT 1 FROM verified_studio_video_slots slot
+  WHERE slot.asset_id=media.archive_asset_id AND slot.organization_id=media.organization_id AND slot.slot='story')`;
 
 // Selecting an existing release is not permission to publish a draft or to bypass playback rights.
-const selectable = `EXISTS (
+const selectableFor = (slot: "film" | "story") => `EXISTS (
   SELECT 1 FROM official_channel_media media
   JOIN channels channel ON channel.id=media.channel_id AND channel.organization_id=media.organization_id
   JOIN official_channel_media_playback playback ON playback.media_id=media.id
@@ -54,6 +46,7 @@ const selectable = `EXISTS (
           ON upload.asset_id=asset.id AND upload.organization_id=asset.organization_id
           AND upload.channel_id=media.channel_id AND upload.target_media_id=media.id
         WHERE asset.id=media.archive_asset_id AND asset.organization_id=media.organization_id
+          AND EXISTS (SELECT 1 FROM verified_studio_video_slots verified WHERE verified.asset_id=asset.id AND verified.slot='${slot}')
           AND asset.status='ready' AND asset.video_provider=playback.source_kind
           AND asset.stream_access_policy='signed_required' AND asset.provider_asset_id IS NOT NULL
           AND upload.rights_confirmed=1 AND upload.public_release_confirmed=1
@@ -86,7 +79,8 @@ export function shortFormPublicationReadySql(mediaAlias: string) {
       WHERE playback.media_id=${mediaAlias}.id AND playback.playback_status='stream_ready'
         AND playback.source_kind IN ('cloudflare_stream','mux'))`;
 }
-const shortFormSelectable = `${selectable} AND EXISTS (SELECT 1 FROM official_channel_media media
+const selectable = selectableFor("film");
+const shortFormSelectable = `${selectableFor("story")} AND EXISTS (SELECT 1 FROM official_channel_media media
   WHERE media.id=? AND media.channel_id=? AND media.organization_id='org_tngo'
     AND ${eligible} AND ${shortFormPublicationReadySql("media")})`;
 

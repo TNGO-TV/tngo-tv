@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import "./course-video.css";
 import { createAcademyResume, type ResumeStatus } from "../../lib/client/academy-resume";
 
 type Props = {
