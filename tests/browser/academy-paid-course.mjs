@@ -159,13 +159,33 @@ try {
   assert.ok(
     checkout.publishableKey.startsWith("pk_test_") && checkout.sessionId.startsWith("cs_test_"),
   );
-  const card = learner.frameLocator('iframe[title="Secure payment input frame"]');
-  await card.locator('input[autocomplete="cc-number"]').fill("4242424242424242");
-  await card.locator('input[autocomplete="cc-exp"]').fill("1235");
-  await card.locator('input[autocomplete="cc-csc"]').fill("123");
-  const zip = card.locator('input[autocomplete="postal-code"]');
+  // Stripe can mount more than one payment iframe and may initially collapse Card.
+  // Choose the Stripe-hosted frame that actually contains the visible card input.
+  let cardFrame;
+  const formDeadline = Date.now() + 30_000;
+  while (!cardFrame && Date.now() < formDeadline) {
+    for (const frame of learner
+      .frames()
+      .filter((f) => f.url().startsWith("https://js.stripe.com/"))) {
+      if (await frame.locator('input[autocomplete="cc-number"]').isVisible()) {
+        cardFrame = frame;
+        break;
+      }
+      const card = frame
+        .getByRole("radio", { name: "Card", exact: true })
+        .or(frame.getByRole("button", { name: "Card", exact: true }))
+        .first();
+      if (await card.isVisible()) await card.click();
+    }
+    if (!cardFrame) await delay(250);
+  }
+  assert.ok(cardFrame, "Stripe card form did not open");
+  await cardFrame.locator('input[autocomplete="cc-number"]').fill("4242424242424242");
+  await cardFrame.locator('input[autocomplete="cc-exp"]').fill("1235");
+  await cardFrame.locator('input[autocomplete="cc-csc"]').fill("123");
+  const zip = cardFrame.locator('input[autocomplete="postal-code"]');
   if (await zip.isVisible()) await zip.fill("10001");
-  await button(learner, "Pay $2.50").click();
+  await button(learner, "Pay $2.50").press("Enter");
   const start = learner.getByRole("link", { name: "Start course" });
   const deadline = Date.now() + 90_000;
   while (!(await start.isVisible()) && Date.now() < deadline) {
@@ -173,6 +193,13 @@ try {
     const check = button(learner, "Check payment");
     if ((await check.isVisible()) && (await check.isEnabled())) await check.click();
   }
+  await learner.getByRole("heading", { name: "Payment confirmed", exact: true }).waitFor();
+  assert.equal(
+    database
+      .prepare("SELECT count(*) AS n FROM academy_d1_payment_events WHERE checkout_id=?")
+      .get(checkout.order.id).n,
+    1,
+  );
   await start.click();
   const enrol = database
     .prepare(
@@ -180,6 +207,9 @@ try {
     )
     .get(course, checkout.sessionId);
   assert.ok(enrol);
+  await learner.goto(origin + "/academy/learn/" + course + "?lesson=" + lessons.Slides);
+  assert.equal((await learner.reload()).status(), 200);
+  await button(learner, "Complete lesson").waitFor();
 
   for (const [name, id] of Object.entries(lessons)) {
     stage = "complete " + name;
@@ -194,16 +224,15 @@ try {
       }
       if (name === "Interactive video") {
         await native.getByRole("button", { name: /^Play/i }).first().click();
-        await native.locator(".h5p-interaction-button:visible").first().click();
         await native.getByRole("radio", { name: /True$/ }).click();
         await native.getByRole("button", { name: /^Check/i }).click();
-        await native.getByRole("button", { name: /Continue/i }).click();
+        await native.getByRole("button", { name: /Continue/i }).press("Enter");
       }
       const finish =
         name === "Slides"
           ? button(learner, "Complete lesson")
           : native.getByRole("button", { name: name === "Quiz" ? /Finish/i : /Submit Answers/i });
-      const grade = await write(learner, "/results", () => finish.click());
+      const grade = await write(learner, "/results", () => finish.press("Enter"));
       const attempt = database
         .prepare(
           "SELECT a.score FROM quiz_attempts a JOIN quizzes q ON q.id=a.quiz_id WHERE a.enrolment_id=? AND q.lesson_id=?",
@@ -213,6 +242,12 @@ try {
       assert.equal(grade.score, attempt.score);
     }
   }
+  assert.equal(
+    database
+      .prepare("SELECT percent FROM lesson_progress WHERE enrolment_id=? AND lesson_id=?")
+      .get(enrol.id, lessons["Interactive video"]).percent,
+    100,
+  );
   stage = "certificate";
   const cert = database.prepare("SELECT id FROM certificates WHERE enrolment_id=?").get(enrol.id);
   assert.ok(cert);

@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createWorker, textBindings } from "../support/miniflare.mjs";
+import { EnvHttpProxyAgent } from "undici";
 import { fromBuffer } from "yauzl-promise";
 
 const roles = ["instructor", "owner", "learner"];
@@ -95,11 +96,13 @@ export async function startAcademyWorker() {
   const uploads = new Map();
   const directory = await mkdtemp(join(tmpdir(), "academy-paid-"));
   const video = join(directory, "clip.mp4");
+  const stripeDispatcher = new EnvHttpProxyAgent();
   let worker;
   async function close() {
     try {
       await worker?.dispose();
     } finally {
+      await stripeDispatcher.close();
       await rm(directory, { recursive: true, force: true });
     }
   }
@@ -192,9 +195,14 @@ export async function startAcademyWorker() {
             handler: async (req) => {
               const url = new URL(req.url);
               if (url.origin === "https://api.stripe.com" && STRIPE_TEST_SECRET_KEY) {
+                // The fetch client frames the buffered Worker body on the upstream connection.
+                const headers = new Headers(req.headers);
+                headers.delete("content-length");
+                headers.delete("transfer-encoding");
                 return fetch(url, {
+                  dispatcher: stripeDispatcher,
                   method: req.method,
-                  headers: req.headers,
+                  headers,
                   redirect: "error",
                   body: req.body ? await req.arrayBuffer() : undefined,
                 });

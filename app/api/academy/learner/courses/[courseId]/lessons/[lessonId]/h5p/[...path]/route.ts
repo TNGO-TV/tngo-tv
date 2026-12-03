@@ -8,6 +8,7 @@ import {
   learnerH5pSnapshot,
   submitH5pAnswers,
 } from "../../../../../../../../../../lib/server/academy-h5p-learner";
+import { withVideoSubmitScreen } from "../../../../../../../../../../lib/server/academy-h5p-assessment";
 import { h5pAssetResponse } from "../../../../../../../../../../lib/server/academy-h5p-assets";
 import { h5pFilePath } from "../../../../../../../../../../lib/server/academy-h5p-content-storage";
 import {
@@ -35,7 +36,7 @@ async function handle(request: Request, context: Context) {
         ),
       );
     }
-    const { publication, snapshot } = await learnerH5pSnapshot(
+    const { publication, snapshot, lesson } = await learnerH5pSnapshot(
       env.BUCKET,
       courseId,
       lessonId,
@@ -63,7 +64,7 @@ async function handle(request: Request, context: Context) {
                     Object.entries(value).map(([key, item]) => [key, replace(item)]),
                   )
                 : value;
-        return json(replace(parameters));
+        return json(replace(withVideoSubmitScreen(parameters, lesson.duration_seconds)));
       }
       return json(parameters);
     }
