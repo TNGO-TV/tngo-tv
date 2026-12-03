@@ -10,7 +10,7 @@ import { DatabaseSync } from "node:sqlite";
 import { chromium } from "playwright";
 import { startAcademyWorker } from "../../tests/browser/academy-local-worker.mjs";
 
-import { saveBuilderField } from "../../tests/support/academy-builder-edit.mjs";
+import { clearContentCheck, saveBuilderField } from "../../tests/support/academy-builder-edit.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = await startAcademyWorker();
 const output = resolve(root, process.argv[2] || ".sites-runtime/h5p-browser/report");
@@ -103,7 +103,7 @@ try {
   report.actions.push({ action: "Upload, save and reload project image", status: "PASS" });
   const stale = await studio(teacher);
   await field(stale, "Slide title").waitFor();
-  await saveBuilderField(first, "Slide title", "Updated slide heading");
+  const slidesSave = await saveBuilderField(first, "Slide title", "Updated slide heading");
   await saveBuilderField(stale, "Slide title", "Stale edit", 409);
   await stale.reload({ waitUntil: "domcontentloaded" });
   await field(stale, "Slide title").waitFor();
@@ -117,21 +117,13 @@ try {
     "A journal entry can include a date.",
   );
   const owner = await actor("owner");
-  for (const title of ["Slides", "Quiz"]) {
-    // Each pending review is shown with its lesson in the lesson editor.
+  for (const [title, save] of [
+    ["Slides", slidesSave],
+    ["Quiz", quizSave],
+  ]) {
     const review = await studio(owner, title.toLowerCase());
-    const panel = review
-      .locator("section.osPanel")
-      .filter({ has: review.locator(`iframe[title="Review ${title}"]`) });
-    await panel.waitFor();
-    const [response] = await Promise.all([
-      review.waitForResponse(
-        (response) => response.url().endsWith("/review") && response.request().method() === "POST",
-      ),
-      panel.getByRole("button", { name: "Approve reviewed lesson", exact: true }).click(),
-    ]);
-    assert.equal(response.status(), 200, await response.text());
-    report.actions.push({ action: "Owner approves " + title, status: 200 });
+    const check = await clearContentCheck(review, title, save, fixture.databasePath);
+    report.actions.push({ action: "Owner clears content check for " + title, ...check });
   }
   // Learner fixture setup only. Actual course publication correctly requires a
   // ready native Mux intro, which is outside this local fixture's capabilities.

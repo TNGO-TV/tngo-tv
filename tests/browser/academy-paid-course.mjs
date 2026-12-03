@@ -1,4 +1,4 @@
-import { saveBuilderField } from "../support/academy-builder-edit.mjs";
+import { clearContentCheck, saveBuilderField } from "../support/academy-builder-edit.mjs";
 import { launchBrowser } from "../support/browser.mjs";
 // After building, run node tests/browser/academy-paid-course.mjs.
 // Supply STRIPE_TEST_SECRET_KEY, STRIPE_TEST_PUBLISHABLE_KEY and the
@@ -115,6 +115,7 @@ try {
   await teacher.getByLabel("Price · USD").fill("2.50");
   await write(teacher, "/workspace", () => button(teacher, "Save price").click());
 
+  const saves = new Map();
   let captionPreview;
   for (const name of interactiveLessons) {
     stage = "author " + name;
@@ -169,6 +170,7 @@ try {
         data: { params, metadata: { title: name } },
       });
       assert.equal(saved.status(), 200, "Save caption: " + saved.status());
+      saves.set(name, saved);
       const revision = saved.headers().etag;
       const submitted = await teacher.request.post(base + "/submit", {
         headers: { origin, "if-match": revision },
@@ -180,17 +182,20 @@ try {
     }
     if (name === "Slides") {
       await button(teacher, "Add slide").click();
-      await saveBuilderField(teacher, "Slide title", "First slide");
+      saves.set(name, await saveBuilderField(teacher, "Slide title", "First slide"));
     } else {
       await button(
         teacher,
         name === "Quiz" ? "Add question" : "Add a question at the playhead",
       ).click();
       await button(teacher, "True / false").click();
-      await saveBuilderField(
-        teacher,
-        "Question",
-        name === "Quiz" ? "The slide comes first." : "The quiz follows the slides.",
+      saves.set(
+        name,
+        await saveBuilderField(
+          teacher,
+          "Question",
+          name === "Quiz" ? "The slide comes first." : "The quiz follows the slides.",
+        ),
       );
     }
   }
@@ -205,10 +210,8 @@ try {
   for (const name of interactiveLessons) {
     stage = "owner review of " + name;
     await owner.goto(studio(course, lessons[name]));
-    const panel = owner
-      .locator(".figmaStudioLive > section.osPanel")
-      .filter({ has: owner.getByTitle("Review " + name, { exact: true }) });
-    await write(owner, "/review", () => button(panel, "Approve reviewed lesson").click());
+    const check = await clearContentCheck(owner, name, saves.get(name), fixture.databasePath);
+    console.log("Cleared " + name + " at " + check.clearedVersion + " (HTTP " + check.status + ")");
   }
   stage = "owner publication";
   await write(owner, "/workspace", () => button(owner, "Publish course").click());
