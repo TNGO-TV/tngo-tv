@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import "./studio-tools.css";
 type Publication = {
   version: number;
   status: string;
@@ -131,7 +132,7 @@ export function CreatorReleasePanel({
     }
   }
   return (
-    <section className="bsPortalPanel">
+    <section>
       <h2>Public Creator release</h2>
       <p>
         Publication uses the approved submitted revision, its captions and the exact reviewed media
@@ -139,12 +140,7 @@ export function CreatorReleasePanel({
       </p>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
-      <button
-        type="button"
-        className="bsPortalTextButton"
-        disabled={busy}
-        onClick={() => void refresh()}
-      >
+      <button type="button" className="isQuiet" disabled={busy} onClick={() => void refresh()}>
         Refresh release status
       </button>
       {state && (
@@ -206,7 +202,6 @@ export function CreatorReleasePanel({
               release.
             </label>
             <button
-              className="bsPortalPrimary"
               type="button"
               disabled={!reviewed || !state.ready}
               onClick={() => void decide("publish")}
@@ -226,7 +221,7 @@ export function CreatorReleasePanel({
                 </label>
                 <button
                   type="button"
-                  className="bsPortalSecondary"
+                  className="isQuiet"
                   disabled={!withdraw}
                   onClick={() => void decide("withdraw")}
                 >

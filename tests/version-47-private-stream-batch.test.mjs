@@ -81,7 +81,7 @@ test("authenticated brand playback supports both R2 masters and direct Stream up
   const [playback, channel, page] = await Promise.all([
     read("../app/api/brand-studio/channels/[slug]/official-media/[mediaId]/playback/route.ts"),
     read("../app/api/brand-studio/channels/[slug]/route.ts"),
-    read("../app/brand-studio/page.tsx"),
+    read("../app/brand-studio/studio-app.tsx"),
   ]);
 
   assert.match(playback, /asset\.kind = 'video_master'/);
