@@ -598,6 +598,10 @@ test(
     const reopened = await reopen();
     const interactions = reopened.params.interactiveVideo.assets.interactions;
     assert.deepEqual(
+      interactions.slice(0, loadedAssets.interactions.length),
+      loadedAssets.interactions,
+    );
+    assert.deepEqual(
       interactions.find((item) => item.action.subContentId === truth.key),
       before,
     );
