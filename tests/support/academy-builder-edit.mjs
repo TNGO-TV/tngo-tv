@@ -26,7 +26,15 @@ export async function saveBuilderField(page, label, value, status = 200) {
     page.getByLabel(label, { exact: true }).fill(value),
   ]);
   assert.equal(save.status(), status, await save.text());
-  if (submission) assert.equal(submission.status(), 200, await submission.text());
+  if (submission) {
+    assert.equal(submission.status(), 200, await submission.text());
+    const lesson = (await save.json()).id;
+    const paramsUrl = save.url().replace(/\/save$/, "/params/" + encodeURIComponent(lesson));
+    const current = await page.request.get(paramsUrl);
+    assert.equal(current.status(), 200);
+    assert.equal(current.headers().etag, save.headers().etag);
+    assert.ok(JSON.stringify((await current.json()).params).includes(value));
+  }
   return save;
 }
 
