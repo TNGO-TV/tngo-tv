@@ -155,7 +155,7 @@ try {
                 buttonOnMobile: false,
                 libraryTitle: "Text",
                 action: {
-                  library: "H5P.AdvancedText 1.1",
+                  library: "H5P.Text 1.1",
                   subContentId: randomUUID(),
                   params: { text: "<p>Opening caption</p>" },
                 },
@@ -195,11 +195,12 @@ try {
     }
   }
 
+  stage = "caption preview";
   const owner = await actor("owner");
   const preview = await owner.request.get(captionPreview);
   assert.equal(preview.status(), 200);
   const previewAssets = (await preview.json()).interactiveVideo.assets;
-  assert.equal(previewAssets.interactions[0].action.library, "H5P.AdvancedText 1.1");
+  assert.equal(previewAssets.interactions[0].action.library, "H5P.Text 1.1");
   assert.equal(previewAssets.endscreens?.length ?? 0, 0);
   for (const name of interactiveLessons) {
     stage = "owner review of " + name;
@@ -217,9 +218,13 @@ try {
   await learner.goto(origin + "/academy/courses/" + created.channel.slug);
   const age = learner.getByRole("button", { name: /^I am 18 or older/ });
   if (await age.isVisible()) await age.click();
-  const checkout = await write(learner, "/payment", () =>
-    learner.getByRole("link", { name: "Buy course", exact: true }).click(),
-  );
+  const checkout = await write(learner, "/payment", async () => {
+    await learner.getByRole("link", { name: "Buy course", exact: true }).click();
+    await learner.locator(".acCheckoutPanel").waitFor();
+    // Integration's checkout still has a separate entry button until #292 lands.
+    const entry = button(learner, "Continue to payment");
+    if (await entry.isVisible()) await entry.click();
+  });
   assert.ok(
     checkout.publishableKey.startsWith("pk_test_") && checkout.sessionId.startsWith("cs_test_"),
   );
@@ -271,6 +276,12 @@ try {
     )
     .get(course, checkout.sessionId);
   assert.ok(enrol);
+  assert.equal(
+    database
+      .prepare("SELECT count(*) AS n FROM enrolments WHERE course_id=? AND stripe_session_id=?")
+      .get(course, checkout.sessionId).n,
+    1,
+  );
   await learner.goto(origin + "/academy/learn/" + course + "?lesson=" + lessons.Slides);
   assert.equal((await learner.reload()).status(), 200);
   await button(learner, "Complete lesson").waitFor();
@@ -297,9 +308,11 @@ try {
             .prepare("SELECT percent FROM lesson_progress WHERE enrolment_id=? AND lesson_id=?")
             .get(enrol.id, id)?.percent ?? 0;
         assert.ok(progress() < 100);
-        const grade = await write(learner, "/results", () =>
-          native.getByRole("button", { name: /^Play/i }).first().click(),
-        );
+        const grade = await write(learner, "/results", async () => {
+          await native.getByRole("button", { name: /^Play/i }).first().click();
+          await native.getByText("Opening caption", { exact: true }).waitFor();
+          assert.equal(await native.getByRole("button", { name: /Submit Answers/i }).count(), 0);
+        });
         assert.equal(grade.passed, true);
         assert.equal((await learner.reload()).status(), 200);
         assert.equal(progress(), 100);
@@ -350,6 +363,16 @@ try {
   assert.equal((await pdf.body()).subarray(0, 5).toString(), "%PDF-");
   console.log("Academy paid course walk passed");
 } catch (error) {
+  const line = error.stack?.match(/academy-paid-course\.mjs:(\d+)/)?.[1];
+  console.error(
+    "STAGE " +
+      stage +
+      " line " +
+      line +
+      (error.name === "AssertionError" && Number.isInteger(error.actual)
+        ? " actual " + error.actual
+        : ""),
+  );
   // Playwright call logs can contain checkout URLs or personal details.
   console.error("Academy paid course walk failed at " + stage + " (" + error.name + ")");
   process.exitCode = 1;
