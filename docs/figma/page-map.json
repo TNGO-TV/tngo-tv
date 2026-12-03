@@ -4735,10 +4735,10 @@
         }
       ],
       "identity": {
-        "email": "social@tngo.test",
-        "id": "figma_social"
+        "email": "discover@tngo.test",
+        "id": "figma_discover"
       },
-      "fixture": "docs/figma/fixtures/social.sql"
+      "fixture": ["docs/figma/fixtures/social.sql", "docs/figma/fixtures/social-discover.sql"]
     },
     "/social/flares/[flareId]": {
       "route": "/social/flares/[flareId]",
