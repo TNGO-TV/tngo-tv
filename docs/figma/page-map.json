@@ -60,11 +60,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Course catalogue",
-        "Skills and training",
-        "Teach on TNGO"
-      ]
+      "sections": ["Course catalogue", "Skills and training", "Teach on TNGO"]
     },
     "/academy/advanced-skills": {
       "route": "/academy/advanced-skills",
@@ -129,9 +125,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Certificate of completion"
-      ]
+      "sections": ["Certificate of completion"]
     },
     "/academy/courses/[slug]": {
       "route": "/academy/courses/[slug]",
@@ -158,9 +152,7 @@
       "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma",
       "designApproval": {
         "reference": "docs/handoff/decisions.md: 3 November 2026",
-        "explicitlyApprovedFrames": [
-          "132:3930"
-        ],
+        "explicitlyApprovedFrames": ["132:3930"],
         "additionalAcademyFrames": "Approved as drawn when conforming to Figma rules; conformance evidence is separate",
         "visualAcceptance": "OPEN"
       },
@@ -189,11 +181,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Free lesson preview",
-        "Lesson outline",
-        "Course"
-      ]
+      "sections": ["Free lesson preview", "Lesson outline", "Course"]
     },
     "/academy/firearms-101": {
       "route": "/academy/firearms-101",
@@ -300,10 +288,7 @@
       "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma",
       "designApproval": {
         "reference": "docs/handoff/decisions.md: 3 November 2026",
-        "explicitlyApprovedFrames": [
-          "134:4337",
-          "134:4179"
-        ],
+        "explicitlyApprovedFrames": ["134:4337", "134:4179"],
         "additionalAcademyFrames": "Approved as drawn when conforming to Figma rules; conformance evidence is separate",
         "visualAcceptance": "OPEN"
       },
@@ -564,9 +549,7 @@
       "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma",
       "designApproval": {
         "reference": "docs/handoff/decisions.md: 3 November 2026",
-        "explicitlyApprovedFrames": [
-          "183:12799"
-        ],
+        "explicitlyApprovedFrames": ["183:12799"],
         "additionalAcademyFrames": "Approved as drawn when conforming to Figma rules; conformance evidence is separate",
         "visualAcceptance": "OPEN"
       },
@@ -675,10 +658,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Teach on TNGO",
-        "Create instructor account"
-      ]
+      "sections": ["Teach on TNGO", "Create instructor account"]
     },
     "/academy/teach/onboarding": {
       "route": "/academy/teach/onboarding",
@@ -703,10 +683,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Account",
-        "Onboarding progress"
-      ]
+      "sections": ["Account", "Onboarding progress"]
     },
     "/academy/teach/onboarding/[step]": {
       "route": "/academy/teach/onboarding/[step]",
@@ -731,10 +708,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Profile · Channel · Payouts · Review",
-        "Application review"
-      ]
+      "sections": ["Profile · Channel · Payouts · Review", "Application review"]
     },
     "/academy/upcoming/[slug]": {
       "route": "/academy/upcoming/[slug]",
@@ -759,11 +733,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Upcoming course",
-        "Course outline",
-        "Stay informed"
-      ]
+      "sections": ["Upcoming course", "Course outline", "Stay informed"]
     },
     "/account": {
       "route": "/account",
@@ -805,9 +775,7 @@
       ],
       "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
       "figmaPage": "07 Shop & Account",
-      "sections": [
-        "AccountScreen: account mode"
-      ]
+      "sections": ["AccountScreen: account mode"]
     },
     "/account/advertising": {
       "route": "/account/advertising",
@@ -871,9 +839,7 @@
           "width": 1920
         }
       ],
-      "sections": [
-        "Course orders"
-      ],
+      "sections": ["Course orders"],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light"
     },
@@ -939,10 +905,7 @@
           "width": 1920
         }
       ],
-      "sections": [
-        "Community profile",
-        "Verification"
-      ],
+      "sections": ["Community profile", "Verification"],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light"
     },
@@ -1089,10 +1052,7 @@
           "width": 1920
         }
       ],
-      "sections": [
-        "Your pages & workspaces",
-        "Your private profile"
-      ],
+      "sections": ["Your pages & workspaces", "Your private profile"],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light"
     },
@@ -1119,10 +1079,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Television code",
-        "Device connected"
-      ]
+      "sections": ["Television code", "Device connected"]
     },
     "/advertise": {
       "route": "/advertise",
@@ -1196,10 +1153,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Channel invitation",
-        "Channel access"
-      ]
+      "sections": ["Channel invitation", "Channel access"]
     },
     "/brand-channel-guide": {
       "route": "/brand-channel-guide",
@@ -1224,11 +1178,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Start with the basics",
-        "Your artwork kit",
-        "Your channel"
-      ]
+      "sections": ["Start with the basics", "Your artwork kit", "Your channel"]
     },
     "/brand-studio": {
       "route": "/brand-studio",
@@ -1255,12 +1205,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Your channel",
-        "Channel library",
-        "Public identity",
-        "Submission review"
-      ]
+      "sections": ["Your channel", "Channel library", "Public identity", "Submission review"]
     },
     "/brands": {
       "route": "/brands",
@@ -1386,11 +1331,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
-      "sections": [
-        "Video library",
-        "Films",
-        "Stories"
-      ]
+      "sections": ["Video library", "Films", "Stories"]
     },
     "/business-studio": {
       "route": "/business-studio",
@@ -1413,11 +1354,7 @@
           "width": 1920
         }
       ],
-      "sections": [
-        "Your business channel",
-        "Content",
-        "Public identity"
-      ],
+      "sections": ["Your business channel", "Content", "Public identity"],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark"
     },
@@ -1462,12 +1399,7 @@
       ],
       "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/brand-frame-inspection.json",
       "approvalStatus": "Unverified; shared template instance is not approval",
-      "sections": [
-        "Site header",
-        "Channel banner",
-        "Channel content",
-        "Footer"
-      ]
+      "sections": ["Site header", "Channel banner", "Channel content", "Footer"]
     },
     "/calendar": {
       "route": "/calendar",
@@ -1633,12 +1565,7 @@
           ]
         }
       ],
-      "sections": [
-        "Header / Desktop",
-        "Event detail",
-        "Related events",
-        "Footer"
-      ],
+      "sections": ["Header / Desktop", "Event detail", "Related events", "Footer"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "figmaPage": "05 News",
       "checkPath": "/calendar/figma-check-event",
@@ -1667,10 +1594,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Channel invitation",
-        "Channel access"
-      ]
+      "sections": ["Channel invitation", "Channel access"]
     },
     "/channel-studio": {
       "route": "/channel-studio",
@@ -1695,11 +1619,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Your channel",
-        "Channel library",
-        "Appearance"
-      ]
+      "sections": ["Your channel", "Channel library", "Appearance"]
     },
     "/channel-studio/settlements": {
       "route": "/channel-studio/settlements",
@@ -1782,10 +1702,7 @@
           ]
         }
       ],
-      "sections": [
-        "Header / Desktop",
-        "Content"
-      ],
+      "sections": ["Header / Desktop", "Content"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
       "figmaPage": "09 Studios",
@@ -1814,9 +1731,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Courses & lessons"
-      ],
+      "sections": ["Courses & lessons"],
       "h5pStates": [
         {
           "state": "studio.outline",
@@ -2382,10 +2297,7 @@
           ]
         }
       ],
-      "sections": [
-        "Header / Desktop",
-        "Content"
-      ],
+      "sections": ["Header / Desktop", "Content"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
       "designMode": "Studio Dark"
@@ -2411,11 +2323,7 @@
           "width": 1920
         }
       ],
-      "sections": [
-        "Your creator channel",
-        "Content",
-        "Public identity"
-      ],
+      "sections": ["Your creator channel", "Content", "Public identity"],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark"
     },
@@ -2510,12 +2418,7 @@
       ],
       "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/brand-frame-inspection.json",
       "approvalStatus": "Owner lists 55:160; device sibling approval not inferred",
-      "sections": [
-        "Site header",
-        "Channel banner",
-        "Channel content",
-        "Footer"
-      ]
+      "sections": ["Site header", "Channel banner", "Channel content", "Footer"]
     },
     "/creators/onboarding": {
       "route": "/creators/onboarding",
@@ -2540,11 +2443,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Account",
-        "Profile",
-        "Channel"
-      ]
+      "sections": ["Account", "Profile", "Channel"]
     },
     "/creators/sign-up": {
       "route": "/creators/sign-up",
@@ -2610,10 +2509,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Your idea. Clear next steps.",
-        "Enquiry"
-      ]
+      "sections": ["Your idea. Clear next steps.", "Enquiry"]
     },
     "/install": {
       "route": "/install",
@@ -2669,10 +2565,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Instructor profile",
-        "Courses"
-      ]
+      "sections": ["Instructor profile", "Courses"]
     },
     "/instructors/book": {
       "route": "/instructors/book",
@@ -2738,10 +2631,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Invitation",
-        "Invitation status"
-      ]
+      "sections": ["Invitation", "Invitation status"]
     },
     "/invite/accept": {
       "route": "/invite/accept",
@@ -2766,10 +2656,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Accept invitation",
-        "Your invitation"
-      ]
+      "sections": ["Accept invitation", "Your invitation"]
     },
     "/legal": {
       "route": "/legal",
@@ -2792,10 +2679,7 @@
           "width": 1920
         }
       ],
-      "sections": [
-        "Policies heading",
-        "Policy links"
-      ],
+      "sections": ["Policies heading", "Policy links"],
       "figmaPage": "FOR OWNER APPROVAL",
       "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
       "mappingEvidence": [
@@ -2839,11 +2723,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Policy version",
-        "Policy document",
-        "Related policies"
-      ],
+      "sections": ["Policy version", "Policy document", "Related policies"],
       "checkPath": "/legal/terms"
     },
     "/news": {
@@ -2917,11 +2797,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
-      "sections": [
-        "Article",
-        "Article body",
-        "More news"
-      ],
+      "sections": ["Article", "Article body", "More news"],
       "checkPath": "/news/figma-check-article",
       "fixture": "docs/figma/fixtures/news-article.sql"
     },
@@ -3276,9 +3152,7 @@
           "children": []
         }
       ],
-      "sections": [
-        "AccountScreen: sign-in with validated return destination"
-      ],
+      "sections": ["AccountScreen: sign-in with validated return destination"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "figmaPage": "08 Sign in & Onboarding"
     },
@@ -3360,9 +3234,7 @@
           "children": []
         }
       ],
-      "sections": [
-        "AccountScreen: sign-up with validated return destination"
-      ],
+      "sections": ["AccountScreen: sign-up with validated return destination"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "figmaPage": "08 Sign in & Onboarding"
     },
@@ -3391,11 +3263,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
-      "sections": [
-        "Feed · Flares · Profile · Search",
-        "Stories",
-        "Comments"
-      ]
+      "sections": ["Feed · Flares · Profile · Search", "Stories", "Comments"]
     },
     "/studio": {
       "route": "/studio",
@@ -3420,11 +3288,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Content pipeline",
-        "Distribution readiness",
-        "Latest audit events"
-      ]
+      "sections": ["Content pipeline", "Distribution readiness", "Latest audit events"]
     },
     "/studio/academy": {
       "route": "/studio/academy",
@@ -3449,10 +3313,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Class paywalls",
-        "Courses & lessons"
-      ]
+      "sections": ["Class paywalls", "Courses & lessons"]
     },
     "/studio/accounts": {
       "route": "/studio/accounts",
@@ -3477,10 +3338,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Account access",
-        "What these counts mean"
-      ]
+      "sections": ["Account access", "What these counts mean"]
     },
     "/studio/advertising": {
       "route": "/studio/advertising",
@@ -3563,10 +3421,7 @@
           ]
         }
       ],
-      "sections": [
-        "Header / Desktop",
-        "Content"
-      ],
+      "sections": ["Header / Desktop", "Content"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
       "figmaPage": "09 Studios",
@@ -3655,10 +3510,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Brand capacity",
-        "Approved placements"
-      ]
+      "sections": ["Brand capacity", "Approved placements"]
     },
     "/studio/broadcasts": {
       "route": "/studio/broadcasts",
@@ -3683,11 +3535,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Official TNGO profiles",
-        "Secure destinations",
-        "Broadcasts and screenings"
-      ]
+      "sections": ["Official TNGO profiles", "Secure destinations", "Broadcasts and screenings"]
     },
     "/studio/calendar": {
       "route": "/studio/calendar",
@@ -3712,10 +3560,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Events",
-        "Event details"
-      ]
+      "sections": ["Events", "Event details"]
     },
     "/studio/channel-access": {
       "route": "/studio/channel-access",
@@ -3740,11 +3585,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Create a Channel Studio workspace",
-        "Create invitation",
-        "Channel members"
-      ]
+      "sections": ["Create a Channel Studio workspace", "Create invitation", "Channel members"]
     },
     "/studio/commerce": {
       "route": "/studio/commerce",
@@ -3769,11 +3610,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Revenue policy",
-        "Course orders",
-        "Reconciliation"
-      ]
+      "sections": ["Revenue policy", "Course orders", "Reconciliation"]
     },
     "/studio/community-verification": {
       "route": "/studio/community-verification",
@@ -3798,10 +3635,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Community members",
-        "Assisted identity check"
-      ]
+      "sections": ["Community members", "Assisted identity check"]
     },
     "/studio/enquiries": {
       "route": "/studio/enquiries",
@@ -3884,10 +3718,7 @@
           ]
         }
       ],
-      "sections": [
-        "Header / Desktop",
-        "Content"
-      ],
+      "sections": ["Header / Desktop", "Content"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
       "figmaPage": "09 Studios",
@@ -3916,11 +3747,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Section order",
-        "Section content",
-        "Image & attribution"
-      ]
+      "sections": ["Section order", "Section content", "Image & attribution"]
     },
     "/studio/intake": {
       "route": "/studio/intake",
@@ -3945,11 +3772,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Video and metadata",
-        "Rights & release",
-        "Master archive"
-      ]
+      "sections": ["Video and metadata", "Rights & release", "Master archive"]
     },
     "/studio/invitations": {
       "route": "/studio/invitations",
@@ -3974,10 +3797,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Create invitation",
-        "Invitations"
-      ]
+      "sections": ["Create invitation", "Invitations"]
     },
     "/studio/leads": {
       "route": "/studio/leads",
@@ -4002,9 +3822,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Academy leads"
-      ]
+      "sections": ["Academy leads"]
     },
     "/studio/media-review": {
       "route": "/studio/media-review",
@@ -4029,11 +3847,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Review queue",
-        "Film review",
-        "Rights and publication"
-      ]
+      "sections": ["Review queue", "Film review", "Rights and publication"]
     },
     "/studio/merchandise": {
       "route": "/studio/merchandise",
@@ -4124,10 +3938,7 @@
           ]
         }
       ],
-      "sections": [
-        "Header / Desktop",
-        "Content"
-      ],
+      "sections": ["Header / Desktop", "Content"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
       "figmaPage": "09 Studios",
@@ -4158,10 +3969,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Published articles",
-        "Newsroom"
-      ]
+      "sections": ["Published articles", "Newsroom"]
     },
     "/studio/partners": {
       "route": "/studio/partners",
@@ -4186,11 +3994,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Create placement",
-        "Placement preview",
-        "Managed placements"
-      ]
+      "sections": ["Create placement", "Placement preview", "Managed placements"]
     },
     "/studio/processing": {
       "route": "/studio/processing",
@@ -4215,10 +4019,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Recovery checks",
-        "Jobs to review"
-      ]
+      "sections": ["Recovery checks", "Jobs to review"]
     },
     "/studio/settlements": {
       "route": "/studio/settlements",
@@ -4297,10 +4098,7 @@
           ]
         }
       ],
-      "sections": [
-        "Header / Desktop",
-        "Content"
-      ],
+      "sections": ["Header / Desktop", "Content"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "colorScheme": "dark",
       "figmaPage": "09 Studios",
@@ -4329,10 +4127,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Reports",
-        "Report details"
-      ]
+      "sections": ["Reports", "Report details"]
     },
     "/studio/templates": {
       "route": "/studio/templates",
@@ -4357,11 +4152,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": [
-        "Page templates",
-        "Starting sections",
-        "Writing prompts"
-      ]
+      "sections": ["Page templates", "Starting sections", "Writing prompts"]
     },
     "/tv": {
       "route": "/tv",
@@ -4386,11 +4177,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
-      "sections": [
-        "Connect your television",
-        "Now playing",
-        "Films"
-      ]
+      "sections": ["Connect your television", "Now playing", "Films"]
     },
     "/viewers/[slug]": {
       "route": "/viewers/[slug]",
@@ -4413,9 +4200,7 @@
           "width": 1920
         }
       ],
-      "sections": [
-        "Private profile"
-      ],
+      "sections": ["Private profile"],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Light",
       "checkPath": "/viewers/someone",
@@ -4479,6 +4264,236 @@
     },
     "/watch/films/[itemId]": {
       "route": "/watch/films/[itemId]",
+      "checkPath": "/watch/films/zinzan-isolated-fixture",
+      "identity": { "id": "figma_social", "email": "social@tngo.test" },
+      "fixture": "docs/figma/fixtures/zinzan-film.sql",
+      "h5pStates": [
+        {
+          "state": "zinzan.dots",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:1781",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:608",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1194",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "dots"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.detail",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:1860",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:666",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1252",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "detail"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.added",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:1949",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:734",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1320",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "added"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-nearest",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2041",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:805",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1391",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "dealer-nearest"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-chosen",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2146",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:889",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1475",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "dealer-chosen"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-sent",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2251",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:973",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1559",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "dealer-sent"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.age",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2347",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:1048",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1634",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "age"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.state-unavailable",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2439",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:1119",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1705",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "state-unavailable"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.cart-error",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2530",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:1189",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1775",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "cart-error"
+            }
+          ]
+        }
+      ],
       "source": "app/watch/films/[itemId]/page.tsx",
       "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
@@ -4515,10 +4530,7 @@
       "approvalStatus": "Unverified; reference presence is not owner approval",
       "mappingBlocker": "Current phone frame missing. Archived phone 6:437 not substituted.",
       "designMode": "Dark",
-      "sections": [
-        "Film",
-        "Films"
-      ]
+      "sections": ["Film", "Films"]
     },
     "/watch/short-form": {
       "route": "/watch/short-form",
@@ -4543,10 +4555,7 @@
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
-      "sections": [
-        "Stories",
-        "Story details"
-      ]
+      "sections": ["Stories", "Story details"]
     },
     "/social": {
       "route": "/social",

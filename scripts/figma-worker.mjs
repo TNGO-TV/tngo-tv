@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
@@ -30,6 +31,17 @@ export async function startCheckerWorker(root, pages, setup = {}) {
     state = await mkdtemp(path.join(temporaryRoot, "tngo-figma-"));
     const identities = pages.map((page) => checkerIdentity(page)).filter(Boolean);
     const sessions = checkerSessions(identities);
+    const filmFixture = pages.some(
+      (page) => page.fixture === "docs/figma/fixtures/zinzan-film.sql",
+    );
+    const playbackBindings = filmFixture
+      ? {
+          MUX_SIGNING_KEY_ID: "CheckerSigning01",
+          MUX_SIGNING_PRIVATE_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })
+            .privateKey.export({ type: "pkcs8", format: "der" })
+            .toString("base64"),
+        }
+      : {};
     const databaseStarted = performance.now();
     execFileSync(
       process.execPath,
@@ -148,7 +160,7 @@ export async function startCheckerWorker(root, pages, setup = {}) {
           DB: { type: "d1", id: settings.d1_databases[0].database_id },
           BUCKET: { type: "r2", name: "figma-local" },
           ASSETS: { type: "assets" },
-          ...textBindings(sessions.bindings),
+          ...textBindings({ ...sessions.bindings, ...playbackBindings }),
         },
       },
       {

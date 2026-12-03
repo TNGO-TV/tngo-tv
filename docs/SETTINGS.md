@@ -58,6 +58,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `YOUTUBE_OAUTH_CLIENT_ID`              | Identify the OAuth client                            | YouTube connection            | Required              | Plain    |
 | `YOUTUBE_OAUTH_CLIENT_SECRET`          | Exchange OAuth authorization codes                   | YouTube connection            | Required              | Secret   |
 | `ZINZAN_OPEN_TO_ALL_CHANNELS`          | Offer Zin.Zan beyond the founding brands             | Zin.Zan in Brand Studio       | Optional              | Plain    |
+| `ZINZAN_SHOPPER_ORIGIN`                | HTTPS origin for authorized film shopping requests   | Zin.Zan member player         | Required for shopping | Plain    |
 | `ZINZAN_TANK_URL`                      | Address Tank's Zin.Zan service doors (HTTPS origin)  | Zin.Zan channel link          | Required              | Plain    |
 | `ZINZAN_TNGO_SERVICE_TOKEN`            | Authenticate Brand Studio to Tank's service doors    | Zin.Zan channel link          | Required              | Secret   |
 
