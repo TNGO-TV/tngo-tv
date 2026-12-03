@@ -1,5 +1,6 @@
 .courseCheckout {
   overflow: auto;
+  border-radius: 12px;
   background: #fff;
   color: #0b0d0c;
   font:
@@ -21,7 +22,7 @@
 }
 .courseCheckout .acCheckoutPanel {
   border: 1px solid #d7dacf;
-  border-radius: 12px;
+  border-radius: inherit;
   gap: 20px;
 }
 .courseCheckout .acCheckoutPanel h2 {
