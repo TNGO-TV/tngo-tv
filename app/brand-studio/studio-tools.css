@@ -271,3 +271,9 @@
   background: center / contain no-repeat
     image-set(url("./artwork/search-1x.png") 1x, url("./artwork/search-2x.png") 2x);
 }
+
+/* The header menu ends on the centre of a device pixel. Allow the active
+   underline's rounded edge to paint once at that boundary. */
+.figmaExact[data-figma-route="/brand-studio"] header > nav {
+  overflow: visible !important;
+}
