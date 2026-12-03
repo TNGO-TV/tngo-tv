@@ -128,7 +128,7 @@ const css = (
   await Promise.all(
     [
       "app/globals.css",
-      "app/brand-studio/studio-portal.css",
+      "app/brand-studio/studio-tools.css",
       "app/manufacturers/[slug]/official-channel.css",
       "app/manufacturers/brand-channel-standard.css",
       "app/manufacturers/brand-channel-masthead.css",

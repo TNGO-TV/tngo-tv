@@ -152,6 +152,7 @@ test("retained Mux original → review → publish → channel visibility → wi
   const review = await f.route("app/api/studio/media-upload-reviews/route.ts", {
     ...errors,
     ...mail,
+    ...(await load("lib/domain/content-check.ts")),
   });
   const decision = (body) =>
     new Request("https://tngo.local/review", {
@@ -162,7 +163,7 @@ test("retained Mux original → review → publish → channel visibility → wi
   const rejected = await review.POST(
     decision({
       mediaId: uploaded.mediaId,
-      status: "changes_requested",
+      status: "removed",
       note: "Review the label.",
       version: 0,
     }),
@@ -170,7 +171,7 @@ test("retained Mux original → review → publish → channel visibility → wi
   assert.equal(rejected.status, 200, await rejected.text());
   assert.ok(!(await publicItems()).some((item) => item.id === uploaded.mediaId));
   const approved = await review.POST(
-    decision({ mediaId: uploaded.mediaId, status: "approved", version: 1 }),
+    decision({ mediaId: uploaded.mediaId, status: "cleared", version: 1 }),
   );
   assert.equal(approved.status, 200, await approved.text());
   const { withBrandPageCache } = await load("worker/brand-page-cache.ts");

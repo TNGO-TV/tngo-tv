@@ -27,6 +27,7 @@ export function useSlideBuilder(lesson: OpenLesson, report: Report) {
     select: setSelected,
     change,
     reportRef,
+    retry,
   } = useLessonDraft<AnySlide[]>(lesson, report, SLIDES, items);
   const current = slides?.find((slide) => slide.key === selected) ?? null;
   const update = (next: (slide: Slide) => Slide) =>
@@ -34,6 +35,7 @@ export function useSlideBuilder(lesson: OpenLesson, report: Report) {
       list.map((slide) => (slide.key === selected && slide.layout ? next(slide) : slide)),
     );
   return {
+    retry,
     ready: Boolean(draft && slides),
     slides: slides ?? [],
     current,
@@ -64,7 +66,7 @@ export function useSlideBuilder(lesson: OpenLesson, report: Report) {
       reportRef.current({ upload: "started" });
       try {
         const uploaded = await lessonJson<SlideImage["file"]>(
-          await fetch(`${ROOT}${encodeURIComponent(draft)}/ajax?action=files`, {
+          await fetch(`${ROOT}${encodeURIComponent(draft)}/image`, {
             method: "POST",
             body: form,
             cache: "no-store",

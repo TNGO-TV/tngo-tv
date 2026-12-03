@@ -4,12 +4,10 @@ import {
   QUESTIONS,
   blankQuestion,
   complete,
-  markCorrect,
+  questionEdits,
   questionSetParams,
   quizFrom,
-  withType,
   type Question,
-  type QuestionType,
   type Quiz,
 } from "./quiz-model";
 
@@ -19,7 +17,7 @@ const items = (quiz: Quiz) => quiz.questions;
 /** One quiz lesson in the builder: its questions, the selected question and its pass mark
  * (saving and the editing session: lesson-draft.tsx). */
 export function useQuizBuilder(lesson: OpenLesson, report: Report) {
-  const { draft, value, selected, select, change } = useLessonDraft<Quiz>(
+  const { draft, value, selected, select, change, retry } = useLessonDraft<Quiz>(
     lesson,
     report,
     QUIZ,
@@ -35,6 +33,7 @@ export function useQuizBuilder(lesson: OpenLesson, report: Report) {
       ),
     }));
   return {
+    retry,
     ready: Boolean(draft && value),
     questions,
     current,
@@ -49,23 +48,7 @@ export function useQuizBuilder(lesson: OpenLesson, report: Report) {
       change((quiz) => ({ ...quiz, questions: [...quiz.questions, question] }));
       select(question.key);
     },
-    type(type: QuestionType) {
-      update((question) => withType(question, type));
-    },
-    text(text: string) {
-      update((question) => ({ ...question, text }));
-    },
-    answer(index: number, text: string) {
-      update((question) => ({
-        ...question,
-        answers: question.answers.map((answer, at) =>
-          at === index ? { ...answer, text } : answer,
-        ),
-      }));
-    },
-    correct(index: number) {
-      update((question) => markCorrect(question, index));
-    },
+    ...questionEdits(update),
     setPassMark(passMark: number) {
       change((quiz) => ({ ...quiz, passMark }));
     },

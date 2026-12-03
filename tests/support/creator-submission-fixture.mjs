@@ -141,6 +141,7 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
   );
   Object.assign(deps, await load("lib/server/brand-studio.ts", deps));
   Object.assign(deps, await load("lib/server/creator-entitlement.ts", deps));
+  Object.assign(deps, await load("lib/domain/content-check.ts", deps));
   Object.assign(deps, await load("lib/server/creator-submissions.ts", deps));
   const collection = await load("app/api/brand-studio/channels/[slug]/submissions/route.ts", deps);
   const detail = await load(

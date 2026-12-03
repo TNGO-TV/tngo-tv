@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { MediaRecord } from "./page";
+import type { MediaRecord } from "./studio-app";
+import "./content-tools.css";
 
 export default function MediaProcessingReceipt({
   media,
