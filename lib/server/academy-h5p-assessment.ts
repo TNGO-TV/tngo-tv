@@ -21,7 +21,8 @@ export function withVideoSubmitScreen(parameters: unknown, duration: number): un
     !object(assets) ||
     !Array.isArray(assets.interactions) ||
     !assets.interactions.length ||
-    (Array.isArray(assets.endscreens) && assets.endscreens.length)
+    (Array.isArray(assets.endscreens) && assets.endscreens.length) ||
+    !h5pQuestions(assets.interactions).length
   )
     return parameters;
   return {

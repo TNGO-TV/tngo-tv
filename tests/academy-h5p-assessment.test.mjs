@@ -61,7 +61,16 @@ test("native H5P grading ignores browser scores, requires unique complete raw an
 });
 
 test("interactive video delivery supplies the missing final submit screen and preserves authored screens", () => {
-  const assets = { interactions: [{ action: { library: "H5P.TrueFalse 1.8" } }] };
+  const caption = {
+    action: { library: "H5P.AdvancedText 1.1", params: { text: "<p>Caption</p>" } },
+  };
+  const displayOnly = { interactiveVideo: { assets: { interactions: [caption] } } };
+  assert.deepEqual(h5pQuestions(displayOnly), []);
+  assert.equal(withVideoSubmitScreen(displayOnly, 8), displayOnly);
+  const question = {
+    action: { library: "H5P.TrueFalse 1.8", subContentId: "q", params: { correct: "true" } },
+  };
+  const assets = { interactions: [caption, question] };
   const parameters = { interactiveVideo: { assets } };
   const delivered = withVideoSubmitScreen(parameters, 8);
   assert.deepEqual(delivered.interactiveVideo.assets, { ...assets, endscreens: [{ time: 8 }] });

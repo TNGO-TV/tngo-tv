@@ -99,10 +99,11 @@ try {
   lessons.Intro = database
     .prepare("SELECT id FROM lessons WHERE course_id=? AND is_intro=1")
     .get(course).id;
-  for (const name of ["Slides", "Quiz", "Interactive video"]) {
+  const interactiveLessons = ["Slides", "Quiz", "Interactive video", "Caption video"];
+  for (const name of interactiveLessons) {
     stage = "add " + name;
     await button(teacher, "Outline").click();
-    await button(teacher, "Add " + name)
+    await button(teacher, "Add " + (name === "Caption video" ? "Interactive video" : name))
       .first()
       .click();
     await dialog.getByLabel("Lesson title").fill(name);
@@ -114,10 +115,69 @@ try {
   await teacher.getByLabel("Price · USD").fill("2.50");
   await write(teacher, "/workspace", () => button(teacher, "Save price").click());
 
-  for (const name of ["Slides", "Quiz", "Interactive video"]) {
+  let captionPreview;
+  for (const name of interactiveLessons) {
     stage = "author " + name;
     await teacher.goto(studio(course, lessons[name]));
-    if (name === "Interactive video") await upload(teacher, "Upload video");
+    if (name.endsWith("video")) await upload(teacher, "Upload video");
+    if (name === "Caption video") {
+      const root = origin + "/api/academy-studio/h5p/";
+      const lessonId = lessons[name];
+      const headers = { origin };
+      const draft = await teacher.request.post(root + "drafts", {
+        headers,
+        data: { courseId: course, lessonId },
+      });
+      assert.ok(draft.ok(), "Open caption draft: " + draft.status());
+      const base = root + (await draft.json()).id;
+      const current = await teacher.request.get(base + "/params/" + lessonId);
+      const etag = current.headers().etag;
+      const params = {
+        interactiveVideo: {
+          video: {
+            files: [
+              {
+                path: "https://tngo.tv/api/academy/h5p-video/" + lessonId,
+                mime: "application/x-mpegURL",
+              },
+            ],
+          },
+          assets: {
+            interactions: [
+              {
+                x: 5,
+                y: 5,
+                width: 60,
+                height: 15,
+                duration: { from: 0, to: 6 },
+                pause: false,
+                displayType: "poster",
+                buttonOnMobile: false,
+                libraryTitle: "Text",
+                action: {
+                  library: "H5P.AdvancedText 1.1",
+                  subContentId: randomUUID(),
+                  params: { text: "<p>Opening caption</p>" },
+                },
+              },
+            ],
+          },
+        },
+      };
+      const saved = await teacher.request.post(base + "/save", {
+        headers: { origin, ...(etag ? { "if-match": etag } : { "if-none-match": "*" }) },
+        data: { params, metadata: { title: name } },
+      });
+      assert.equal(saved.status(), 200, "Save caption: " + saved.status());
+      const revision = saved.headers().etag;
+      const submitted = await teacher.request.post(base + "/submit", {
+        headers: { origin, "if-match": revision },
+        data: {},
+      });
+      assert.equal(submitted.status(), 200, "Submit caption: " + submitted.status());
+      captionPreview = base + "/review-preview/" + revision.slice(1, -1) + "/content/content.json";
+      continue;
+    }
     if (name === "Slides") {
       await button(teacher, "Add slide").click();
       await saveBuilderField(teacher, "Slide title", "First slide");
@@ -136,7 +196,12 @@ try {
   }
 
   const owner = await actor("owner");
-  for (const name of ["Slides", "Quiz", "Interactive video"]) {
+  const preview = await owner.request.get(captionPreview);
+  assert.equal(preview.status(), 200);
+  const previewAssets = (await preview.json()).interactiveVideo.assets;
+  assert.equal(previewAssets.interactions[0].action.library, "H5P.AdvancedText 1.1");
+  assert.equal(previewAssets.endscreens?.length ?? 0, 0);
+  for (const name of interactiveLessons) {
     stage = "owner review of " + name;
     await owner.goto(studio(course, lessons[name]));
     const panel = owner
@@ -152,9 +217,8 @@ try {
   await learner.goto(origin + "/academy/courses/" + created.channel.slug);
   const age = learner.getByRole("button", { name: /^I am 18 or older/ });
   if (await age.isVisible()) await age.click();
-  await learner.getByRole("link", { name: "Buy course", exact: true }).click();
   const checkout = await write(learner, "/payment", () =>
-    button(learner, "Continue to payment").click(),
+    learner.getByRole("link", { name: "Buy course", exact: true }).click(),
   );
   assert.ok(
     checkout.publishableKey.startsWith("pk_test_") && checkout.sessionId.startsWith("cs_test_"),
@@ -218,6 +282,29 @@ try {
       await write(learner, "/progress", () => button(learner, "Mark complete").click());
     } else {
       const native = player(learner);
+      if (name === "Caption video") {
+        const content = await learner.request.get(
+          origin +
+            "/api/academy/learner/courses/" +
+            course +
+            "/lessons/" +
+            id +
+            "/h5p/content/content.json",
+        );
+        assert.deepEqual((await content.json()).interactiveVideo.assets, previewAssets);
+        const progress = () =>
+          database
+            .prepare("SELECT percent FROM lesson_progress WHERE enrolment_id=? AND lesson_id=?")
+            .get(enrol.id, id)?.percent ?? 0;
+        assert.ok(progress() < 100);
+        const grade = await write(learner, "/results", () =>
+          native.getByRole("button", { name: /^Play/i }).first().click(),
+        );
+        assert.equal(grade.passed, true);
+        assert.equal((await learner.reload()).status(), 200);
+        assert.equal(progress(), 100);
+        continue;
+      }
       if (name === "Quiz") {
         await native.getByRole("radio", { name: /True$/ }).click();
         await native.getByRole("button", { name: /^Check the answers/ }).click();
