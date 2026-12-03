@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { PublicWatchFilm } from "../../lib/server/public-watch-film";
 import { FilmPlayer } from "./film-player";
 
-export function StoryViewer({ film }: { film: PublicWatchFilm }) {
+export function StoryViewer({ film, comparison }: { comparison?: boolean; film: PublicWatchFilm }) {
   const [queue, setQueue] = useState<{ id: string; watchPagePath: string }[]>([]);
   const returnToHistory = useRef(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -95,6 +95,7 @@ export function StoryViewer({ film }: { film: PublicWatchFilm }) {
         <button tabIndex={-1} aria-label="Next Story" disabled={!next} onClick={() => go(next)} />
       </div>
       <FilmPlayer
+        comparison={comparison}
         key={film.id}
         title={film.title}
         className="wxPlayer-story"

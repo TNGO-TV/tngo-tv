@@ -124,6 +124,8 @@
   position: absolute;
   width: 100%;
 }
+.wxStory .filmPlayerVideo,
+.filmPlayer:fullscreen .filmPlayerVideo,
 .publishedFilm .filmPlayerVideo,
 .filmPlayer:has(.zinzanDots) .filmPlayerVideo {
   object-fit: contain;
@@ -303,4 +305,26 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* A narrow browser may request HTML with a desktop device hint. Fit the server
+   frame until hydration selects the approved phone layout. */
+@media (max-width: 700px) {
+  .figmaExact[data-figma-route="/watch/films/[itemId]"][data-figma-device="desktop"] {
+    zoom: tan(atan2(100vw, 1440px));
+  }
+}
+
+.filmPlayerScrubber[role="slider"] {
+  position: relative;
+}
+.filmPlayerSeekThumb {
+  position: absolute;
+  top: 50%;
+  left: var(--media-slider-fill);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
 }

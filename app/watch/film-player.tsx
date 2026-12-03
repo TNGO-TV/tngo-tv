@@ -9,6 +9,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type VideoHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -20,6 +21,7 @@ import {
  * other browsers use hls.js.
  */
 export type FilmPlayerProps = {
+  comparison?: boolean;
   title: string;
   endpoint?: string;
   poster?: string;
@@ -96,7 +98,7 @@ function formatTime(seconds: number) {
     : `${m}:${String(s).padStart(2, "0")}`;
 }
 
-function Icon({
+export function FilmControlIcon({
   name,
 }: {
   name: "play" | "pause" | "sound" | "muted" | "captions" | "fullscreen" | "exit" | "back";
@@ -160,6 +162,7 @@ export function FilmPlayer(props: FilmPlayerProps) {
 }
 
 function Player({
+  comparison = false,
   title,
   endpoint,
   poster,
@@ -182,6 +185,11 @@ function Player({
   const destroy = useRef<(() => void) | null>(null);
   const controller = useRef<AbortController | null>(null);
   const resumeAt = useRef(0);
+  const [candidate, setCandidate] = useState<{
+    Player: typeof import("./videojs-film").VideojsFilm;
+    source: string;
+    attempt: number;
+  } | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -246,7 +254,7 @@ function Player({
       media.removeEventListener("ended", save);
       window.removeEventListener("pagehide", save);
     };
-  }, [progressEndpoint]);
+  }, [progressEndpoint, candidate]);
 
   const teardown = useCallback(() => {
     controller.current?.abort();
@@ -271,6 +279,16 @@ function Player({
     try {
       const source = await resolveFilmSource(endpoint, abort.signal);
       if (abort.signal.aborted) return;
+      if (comparison) {
+        const { VideojsFilm } = await import("./videojs-film");
+        if (!abort.signal.aborted)
+          setCandidate((previous) => ({
+            Player: VideojsFilm,
+            source,
+            attempt: (previous?.attempt ?? 0) + 1,
+          }));
+        return;
+      }
       if (prefersNativeHls(element)) {
         element.src = source;
       } else {
@@ -299,7 +317,7 @@ function Player({
     } catch {
       if (!abort.signal.aborted) setPhase("error");
     }
-  }, [endpoint, teardown, openJoin]);
+  }, [comparison, endpoint, teardown, openJoin]);
 
   useEffect(() => {
     if (!startOnMount) return;
@@ -394,7 +412,7 @@ function Player({
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
-    const onControl = target !== root.current && target.closest("button, input");
+    const onControl = target !== root.current && target.closest('button, input, [role="slider"]');
     const key = event.key;
     if (
       (key === "Escape" || key === "Backspace" || key === "GoBack" || key === "BrowserBack") &&
@@ -433,7 +451,7 @@ function Player({
     const changed = () => setHasCaptions(element.textTracks.length > 0);
     element.textTracks.addEventListener("addtrack", changed);
     return () => element.textTracks.removeEventListener("addtrack", changed);
-  }, []);
+  }, [candidate]);
 
   useEffect(() => {
     const landscape = window.matchMedia(
@@ -452,6 +470,51 @@ function Player({
     return () => landscape.removeEventListener("change", rotate);
   }, [playing]);
 
+  const showControls = phase === "ready" || (phase === "loading" && time > 0);
+  const mediaProps: VideoHTMLAttributes<HTMLVideoElement> = {
+    className: "filmPlayerVideo",
+    poster,
+    playsInline: true,
+    preload: "none",
+    crossOrigin: captionsEndpoint ? "anonymous" : undefined,
+    children: captionsEndpoint ? (
+      <track kind="captions" src={captionsEndpoint} srcLang="und" label="Captions" />
+    ) : null,
+    onClick: phase === "ready" ? toggle : undefined,
+    onLoadedMetadata: () => {
+      const element = video.current;
+      if (!element) return;
+      setDuration(Number.isFinite(element.duration) ? element.duration : 0);
+      setHasCaptions(element.textTracks.length > 0);
+      for (const track of Array.from(element.textTracks)) track.mode = "hidden";
+      if (resumeAt.current > 0 && Number.isFinite(element.duration))
+        element.currentTime = Math.min(resumeAt.current, element.duration);
+      resumeAt.current = 0;
+    },
+    onPlaying: () => {
+      setPhase("ready");
+      setPlaying(true);
+      if (!root.current?.contains(document.activeElement))
+        root.current?.focus({ preventScroll: true });
+    },
+    onPause: () => setPlaying(false),
+    onWaiting: () => {
+      if (phase === "ready" && !video.current?.paused) setPhase("loading");
+    },
+    onCanPlay: () => {
+      if (phase === "loading") setPhase("ready");
+    },
+    onTimeUpdate: () => setTime(video.current?.currentTime ?? 0),
+    onDurationChange: () => {
+      const d = video.current?.duration;
+      setDuration(d && Number.isFinite(d) ? d : 0);
+    },
+    onVolumeChange: () => setMuted(Boolean(video.current?.muted)),
+    onEnded: () => setPlaying(false),
+    onError: () => {
+      if (phase !== "idle") setPhase("error");
+    },
+  };
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
   return (
     <>
@@ -461,6 +524,7 @@ function Player({
       <div
         ref={root}
         className={`filmPlayer${className ? ` ${className}` : ""}`}
+        data-engine={candidate ? "videojs" : "native"}
         data-phase={phase}
         data-playing={playing ? "true" : "false"}
         data-fullscreen={fullscreen ? "true" : "false"}
@@ -483,52 +547,22 @@ function Player({
             height="32"
           />
         ) : null}
-        <video
-          ref={video}
-          className="filmPlayerVideo"
-          poster={poster}
-          playsInline
-          preload="none"
-          crossOrigin={captionsEndpoint ? "anonymous" : undefined}
-          onClick={phase === "ready" ? toggle : undefined}
-          onLoadedMetadata={() => {
-            const element = video.current;
-            if (!element) return;
-            setDuration(Number.isFinite(element.duration) ? element.duration : 0);
-            setHasCaptions(element.textTracks.length > 0);
-            for (const track of Array.from(element.textTracks)) track.mode = "hidden";
-            if (resumeAt.current > 0 && Number.isFinite(element.duration))
-              element.currentTime = Math.min(resumeAt.current, element.duration);
-            resumeAt.current = 0;
-          }}
-          onPlaying={() => {
-            setPhase("ready");
-            setPlaying(true);
-            if (!root.current?.contains(document.activeElement))
-              root.current?.focus({ preventScroll: true });
-          }}
-          onPause={() => setPlaying(false)}
-          onWaiting={() => {
-            if (phase === "ready") setPhase("loading");
-          }}
-          onCanPlay={() => {
-            if (phase === "loading" && video.current && !video.current.paused) setPhase("ready");
-          }}
-          onTimeUpdate={() => setTime(video.current?.currentTime ?? 0)}
-          onDurationChange={() => {
-            const d = video.current?.duration;
-            setDuration(d && Number.isFinite(d) ? d : 0);
-          }}
-          onVolumeChange={() => setMuted(Boolean(video.current?.muted))}
-          onEnded={() => setPlaying(false)}
-          onError={() => {
-            if (phase !== "idle") setPhase("error");
-          }}
-        >
-          {captionsEndpoint ? (
-            <track kind="captions" src={captionsEndpoint} srcLang="und" label="Captions" />
-          ) : null}
-        </video>
+        {candidate ? (
+          <candidate.Player
+            key={candidate.attempt}
+            source={candidate.source}
+            videoRef={video}
+            mediaProps={mediaProps}
+            playing={playing}
+            muted={muted}
+            hasCaptions={hasCaptions}
+            fullscreen={fullscreen}
+            toggleFullscreen={toggleFullscreen}
+            showControls={showControls}
+          />
+        ) : (
+          <video ref={video} {...mediaProps} />
+        )}
         {phase === "ready" && zinzan?.moments.length ? (
           <ZinzanOverlay
             panelNodes={panelNodes}
@@ -546,7 +580,7 @@ function Player({
             aria-label="Back"
             onClick={exitFullscreen}
           >
-            <Icon name="back" />
+            <FilmControlIcon name="back" />
           </button>
         ) : null}
         {phase === "idle" && !controlsBelow ? (
@@ -559,7 +593,7 @@ function Player({
               onClick={toggle}
               data-tv-focus=""
             >
-              <Icon name="play" />
+              <FilmControlIcon name="play" />
               Play
             </button>
           </div>
@@ -570,7 +604,7 @@ function Player({
             Retry
           </button>
         ) : null}
-        {phase === "ready" || (phase === "loading" && time > 0) ? (
+        {showControls && !candidate ? (
           <div className="filmPlayerControls">
             <input
               data-tv-focus=""
@@ -596,7 +630,7 @@ function Player({
                 aria-label={playing ? "Pause" : "Play"}
                 onClick={toggle}
               >
-                <Icon name={playing ? "pause" : "play"} />
+                <FilmControlIcon name={playing ? "pause" : "play"} />
               </button>
               <button
                 type="button"
@@ -605,7 +639,7 @@ function Player({
                 aria-pressed={muted}
                 onClick={toggleMute}
               >
-                <Icon name={muted ? "muted" : "sound"} />
+                <FilmControlIcon name={muted ? "muted" : "sound"} />
               </button>
               <span className="filmPlayerSpacer" />
               {hasCaptions ? (
@@ -616,7 +650,7 @@ function Player({
                   aria-pressed={captionsOn}
                   onClick={toggleCaptions}
                 >
-                  <Icon name="captions" />
+                  <FilmControlIcon name="captions" />
                 </button>
               ) : null}
               <button
@@ -625,7 +659,7 @@ function Player({
                 aria-label={fullscreen ? "Exit full screen" : "Full screen"}
                 onClick={toggleFullscreen}
               >
-                <Icon name={fullscreen ? "exit" : "fullscreen"} />
+                <FilmControlIcon name={fullscreen ? "exit" : "fullscreen"} />
               </button>
             </div>
           </div>
@@ -641,7 +675,7 @@ function Player({
             aria-label={playing ? "Pause" : "Play"}
             data-tv-focus=""
           >
-            <Icon name={playing ? "pause" : "play"} />
+            <FilmControlIcon name={playing ? "pause" : "play"} />
           </button>
           <button
             type="button"

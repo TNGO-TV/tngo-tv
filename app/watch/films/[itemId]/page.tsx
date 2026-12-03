@@ -19,7 +19,7 @@ const readFilm = React.cache(getPublicWatchFilm);
 export const dynamic = "force-dynamic";
 type FilmPageProps = {
   params: Promise<{ itemId: string }>;
-  searchParams?: Promise<{ tv?: string }>;
+  searchParams?: Promise<{ tv?: string; player?: string }>;
 };
 
 export async function generateMetadata({ params }: FilmPageProps): Promise<Metadata> {
@@ -67,7 +67,9 @@ async function moreFilms(id: string, channelSlug: string, creator: boolean) {
 
 export default async function PublicFilmPage({ params, searchParams }: FilmPageProps) {
   const { itemId } = await params;
-  const tv = (await searchParams)?.tv === "1";
+  const query = await searchParams;
+  const tv = query?.tv === "1";
+  const comparison = query?.player === "videojs";
   const film = await readFilm(itemId);
   if (!film) notFound();
   const frameEligible = !("frameEligible" in film && film.frameEligible === false);
@@ -89,10 +91,11 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       <WatchShell tv={tv}>
         <AgeGateBoundary />
         {film.shortForm ? (
-          <StoryViewer film={film} />
+          <StoryViewer film={film} comparison={comparison} />
         ) : (
           <main className="wxMain wxFilm">
             <FilmPlayer
+              comparison={comparison}
               className="wxPlayer publishedFilm"
               title={film.title}
               progressEndpoint={"/api/v1/watch/progress?film=" + encodeURIComponent(film.id)}
@@ -126,6 +129,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       <FilmFrame
         key={film.id}
         film={{
+          comparison,
           frameEligible,
           id: film.id,
           title: film.title,

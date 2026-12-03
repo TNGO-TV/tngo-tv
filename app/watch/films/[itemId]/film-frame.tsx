@@ -19,6 +19,7 @@ import { useState } from "react";
 import type { shopFrames, CheckoutPreview } from "./shop-frames";
 import { bindFilmSurfaces } from "./film-surfaces";
 export type FilmFrameFilm = {
+  comparison?: boolean;
   frameEligible?: boolean;
   id: string;
   title: string;
@@ -157,6 +158,7 @@ export function FilmFrame({
       set(slot, {
         element: (
           <FilmPlayer
+            comparison={film.comparison}
             className="publishedFilm"
             zinzan={zinzan}
             panelNodes={panelIds}
@@ -236,7 +238,9 @@ export function FilmFrame({
     act("Full screen", {
       onClick: () => {
         const element = video(slots[device]);
-        void (element?.requestFullscreen?.() ?? Promise.resolve()).catch(() => undefined);
+        void (element?.closest(".filmPlayer")?.requestFullscreen?.() ?? Promise.resolve()).catch(
+          () => undefined,
+        );
       },
     });
     act("Captions", {

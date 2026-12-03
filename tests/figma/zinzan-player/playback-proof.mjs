@@ -7,6 +7,7 @@ import { PNG } from "pngjs";
 import { startCheckerWorker } from "../../../scripts/figma-worker.mjs";
 import { enterFilmState } from "./journey.mjs";
 const out = process.argv[2];
+const candidate = process.argv[3] === "videojs";
 if (!out) throw Error("Supply an output directory for the screenshots and measurements");
 await mkdir(out, { recursive: true });
 const mapping = {
@@ -40,13 +41,22 @@ try {
     try {
       await worker.configure(ctx, mapping);
       const page = await ctx.newPage();
-      await page.goto(worker.origin + "/watch/films/zinzan-isolated-fixture", {
-        waitUntil: "domcontentloaded",
-        timeout: 90000,
-      });
+      await page.goto(
+        worker.origin +
+          "/watch/films/zinzan-isolated-fixture" +
+          (candidate ? "?player=videojs" : ""),
+        {
+          waitUntil: "domcontentloaded",
+          timeout: 90000,
+        },
+      );
       const gate = page.getByRole("button", { name: /^I am 18 or older/ });
       if (await gate.isVisible()) await gate.click();
       await enterFilmState(page, "dots");
+      assert.equal(
+        await page.locator(".filmPlayer").first().getAttribute("data-engine"),
+        candidate ? "videojs" : "native",
+      );
       // At TV width the approved slot extends below the initial viewport. Scroll the
       // complete slot into view before inspecting its painted edges.
       const box = await page.locator("video").evaluate((v) => {

@@ -272,3 +272,11 @@ test("visitor play controls and automatic start open the context prompt without 
   await start();
   assert.equal(opened, 2);
 });
+
+test("comparison arm renders the approved idle poster and defers media until authorized Play", () => {
+  const shared = { title: "Approved Film", poster: "/poster.webp", endpoint: "/film/playback" };
+  const render = (comparison) =>
+    renderToStaticMarkup(React.createElement(player.FilmPlayer, { ...shared, comparison }));
+  assert.equal(render(true), render(false));
+  assert.doesNotMatch(render(true), /m3u8|videojs|<video[^>]+src=/);
+});

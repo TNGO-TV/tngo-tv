@@ -11,7 +11,7 @@ export async function enterFilmState(page, state) {
   await page.mouse.move(0, 0);
 }
 
-async function exerciseFilmState(page, state) {
+export async function serveSignedFilm(page) {
   const film = fileURLToPath(new URL("./film-1920x1080.mp4", import.meta.url));
   const dir = await mkdtemp(path.join(tmpdir(), "tngo-checker-film-"));
   let manifest, segment;
@@ -58,6 +58,11 @@ async function exerciseFilmState(page, state) {
       return route.fulfill({ headers, contentType: "video/mp2t", body: segment });
     return route.abort();
   });
+  return () => signed;
+}
+
+async function exerciseFilmState(page, state) {
+  const signed = await serveSignedFilm(page);
   await page.route("**/__checker/cart", async (route) => {
     const { sku } = route.request().postDataJSON();
     assert.ok(["checker-float", "checker-fragrance"].includes(sku));
@@ -106,7 +111,7 @@ async function exerciseFilmState(page, state) {
       edges.right[1] > 200,
     "All four source edges must decode",
   );
-  assert.ok(signed, "The player must request its signed manifest");
+  assert.ok(signed(), "The player must request its signed manifest");
   const name = page.viewportSize().width === 1440 ? "Fragrance" : "Fishing float";
   const dot = page.getByRole("button", { name, exact: true });
   await dot.waitFor();
