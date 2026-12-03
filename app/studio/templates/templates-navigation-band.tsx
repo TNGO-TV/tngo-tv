@@ -16,6 +16,16 @@ const destinations: Record<string, string> = {
   "Join TNGO": "/sign-up",
 };
 
+const navigationIcons: Record<string, string> = {
+  "61:80": "/homepage/desktop-imgVector.svg",
+  "61:57": "/homepage/phone-imgVector.svg",
+  "61:60": "/homepage/phone-imgVector1.svg",
+  "61:64": "/homepage/phone-imgVector2.svg",
+  "61:68": "/homepage/phone-imgVector3.svg",
+  "61:72": "/homepage/phone-imgVector4.svg",
+  "61:76": "/homepage/phone-imgVector5.svg",
+};
+
 function colour(paint?: Paint) {
   if (!paint?.color) return undefined;
   const { r, g, b } = paint.color;
@@ -36,7 +46,7 @@ export function TemplatesNavigationBand({
   device: Device;
 }) {
   const tree = frameTree(layout);
-  function draw(node: LayoutNode, parent: LayoutNode): ReactNode {
+  function draw(node: LayoutNode, parent: LayoutNode, insideIcon = false): ReactNode {
     const [x, y, w, h] = node.box!;
     const style = layout.styles[node.style];
     const fill = colour(style.fills[0]);
@@ -52,8 +62,9 @@ export function TemplatesNavigationBand({
           : undefined;
     const css: CSSProperties = {
       position: "absolute",
-      left: grid(x) - grid(parent.box![0]),
-      top: grid(y) - grid(parent.box![1]),
+      left: 0,
+      top: 0,
+      transform: `translate(${grid(x) - grid(parent.box![0])}px, ${grid(y) - grid(parent.box![1])}px)`,
       width: w,
       height: h,
       background: node.text || node.vector ? undefined : fill,
@@ -72,8 +83,25 @@ export function TemplatesNavigationBand({
             : undefined,
       whiteSpace: "pre",
     };
-    const kids = tree.children(node).map((child) => draw(child, node));
-    if (node.vector) {
+    const navIcon = node.component && navigationIcons[node.component];
+    const kids = tree
+      .children(node)
+      .map((child) => draw(child, node, insideIcon || Boolean(navIcon)));
+    if (navIcon)
+      kids.push(
+        <svg
+          key="glyph"
+          aria-hidden="true"
+          focusable="false"
+          width={w}
+          height={h}
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <use href={`${navIcon}#Vector`} />
+        </svg>,
+      );
+    if (node.vector && !insideIcon && !navIcon) {
       const [id, left, top, width, height] = node.vector;
       kids.push(
         <img
@@ -120,7 +148,7 @@ export function TemplatesNavigationBand({
       </Link>
     ) : (
       <span key={node.id} {...props}>
-        {node.text ?? kids}
+        {node.text ? <span className="templateText">{node.text}</span> : kids}
       </span>
     );
   }

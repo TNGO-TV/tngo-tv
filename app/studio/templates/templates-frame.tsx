@@ -7,6 +7,7 @@ import { AccountNavigation } from "../../account/account-panel";
 import { StudioNavigation } from "../studio-navigation";
 import { useViewport } from "../../device-hint";
 import { frameTree, linkLine } from "../../figma-layouts/bind";
+import "../../figma-layouts/figma-layout.css";
 import layouts from "../../figma-layouts/data/studio--templates.json";
 import type { RouteLayouts } from "../../figma-layouts/figma-layout-view";
 import { footerRoutes } from "../../figma-layouts/footer";
@@ -54,45 +55,32 @@ export function TemplatesFrame({
     <>
       <TemplatesNavigationBand layout={layout} band={header} width={width} device={device} />
       <main className="studioDirectory templateWorkspace" data-figma-node={content.id}>
-        <p data-figma-node={eyebrow.id}>{eyebrow.text}</p>
         <details className="templateOperatorTools">
-          <summary>Studio navigation</summary>
+          <summary aria-label={`${eyebrow.text} — Studio navigation`} title="Studio navigation">
+            <span data-figma-node={eyebrow.id}>
+              <span className="templateText">{eyebrow.text}</span>
+            </span>
+          </summary>
           <StudioNavigation inTemplates />
           <AccountNavigation />
         </details>
         <h1 style={{ height: title.box?.[3] }} data-figma-node={title.id}>
-          {title.text}
+          <span className="templateText">{title.text}</span>
         </h1>
         <section aria-labelledby="templates-catalogue" data-figma-node={catalogue.id}>
-          <h2
-            id="templates-catalogue"
-            style={{ minHeight: catalogueTitle.box?.[3] }}
-            data-figma-node={catalogueTitle.id}
-          >
-            {catalogueTitle.text}
-          </h2>
-          <div data-figma-node={table.id}>
-            <p
-              className="templateColumns"
-              style={{ minHeight: columns.box?.[3] }}
-              data-figma-node={columns.id}
-            >
-              {columns.text}
-            </p>
-            {Array.from({ length: Math.max(rows.length, previews.length) }, (_, index) => {
-              const row = rows[index];
-              const line = row && tree.textIn(row);
-              return (
-                <div key={index} className="templateRecord" data-figma-node={row?.id}>
-                  <p style={{ minHeight: line?.box?.[3] }} data-figma-node={line?.id}>
-                    {previews[index] ?? line?.text}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
           <details className="templateBrowser" ref={browserRef}>
-            <summary>Browse templates</summary>
+            <summary
+              aria-label={`${catalogueTitle.text} — Browse templates`}
+              title="Browse templates"
+            >
+              <h2
+                id="templates-catalogue"
+                style={{ minHeight: catalogueTitle.box?.[3] }}
+                data-figma-node={catalogueTitle.id}
+              >
+                <span className="templateText">{catalogueTitle.text}</span>
+              </h2>
+            </summary>
             {children}
             {audiences.map((area) => (
               <details key={area.audience} className="templateArea" data-audience={area.label}>
@@ -104,6 +92,26 @@ export function TemplatesFrame({
               </details>
             ))}
           </details>
+          <div data-figma-node={table.id}>
+            <p
+              className="templateColumns"
+              style={{ minHeight: columns.box?.[3] }}
+              data-figma-node={columns.id}
+            >
+              <span className="templateText">{columns.text}</span>
+            </p>
+            {Array.from({ length: Math.max(rows.length, previews.length) }, (_, index) => {
+              const row = rows[index];
+              const line = row && tree.textIn(row);
+              return (
+                <div key={index} className="templateRecord" data-figma-node={row?.id}>
+                  <p style={{ minHeight: line?.box?.[3] }} data-figma-node={line?.id}>
+                    <span className="templateText">{previews[index] ?? line?.text}</span>
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </section>
         {[sections, prompts].map((panel) => {
           const [heading, placeholder] = tree.children(panel);
@@ -114,25 +122,27 @@ export function TemplatesFrame({
               data-figma-node={panel.id}
             >
               <h2 style={{ minHeight: heading.box?.[3] }} data-figma-node={heading.id}>
-                {heading.text}
+                <span className="templateText">{heading.text}</span>
               </h2>
               <p style={{ minHeight: placeholder.box?.[3] }} data-figma-node={placeholder.id}>
-                {placeholder.text}
+                <span className="templateText">{placeholder.text}</span>
               </p>
             </section>
           );
         })}
         <footer data-figma-node={footer.id}>
           <p data-figma-node={footerLine.id}>
-            {linkLine(footerLine.text ?? "", footerRoutes).map((part, index) =>
-              part.href ? (
-                <Link key={index} href={part.href}>
-                  {part.text}
-                </Link>
-              ) : (
-                part.text
-              ),
-            )}
+            <span className="templateText">
+              {linkLine(footerLine.text ?? "", footerRoutes).map((part, index) =>
+                part.href ? (
+                  <Link key={index} href={part.href}>
+                    {part.text}
+                  </Link>
+                ) : (
+                  part.text
+                ),
+              )}
+            </span>
           </p>
         </footer>
       </main>
