@@ -685,3 +685,26 @@ body:has(.figmaExact) {
     }
   }
 }
+
+/* At the export density, paint the native edge at its original pixel phase.
+   Other densities and scaled frames use the resolution-independent CSS stroke. */
+@media (resolution: 1dppx) {
+  /* Actions ends exactly on the stroke. Include its partially covered outer
+     pixel when clipping the independently rasterized decoration. */
+  .figmaExact [data-figma-outline-clip]:has(> [data-figma-outline="header-tv"]) {
+    overflow: clip !important;
+    overflow-clip-margin: 1px;
+  }
+  .figmaExact [data-figma-outline] {
+    box-shadow: none !important;
+  }
+  .figmaExact [data-figma-outline]::before {
+    content: var(--figma-outline) / "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: var(--figma-outline-offset);
+    line-height: 0;
+    pointer-events: none;
+  }
+}
