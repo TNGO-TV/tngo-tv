@@ -13,7 +13,7 @@
   padding: 24px;
 }
 .courseCheckout .acCheckoutPanel h2 {
-  margin: 0 0 24px;
+  margin: 0;
 }
 .acLight.courseCheckout {
   min-height: 0;
@@ -22,9 +22,10 @@
 .courseCheckout .acCheckoutPanel {
   border: 1px solid #d7dacf;
   border-radius: 12px;
-  gap: 16px;
+  gap: 10px;
 }
 .courseCheckout .acCheckoutPanel h2 {
+  line-height: 1.2;
   font-size: 32px;
   font-weight: 700;
 }
@@ -34,4 +35,23 @@
 }
 .courseCheckout .acCheckoutPanel > button:first-of-type {
   margin-top: auto;
+}
+
+.courseCheckout .acCheckoutPanel > div:empty {
+  display: none;
+}
+.checkoutEmail {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.checkoutEmail input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid #d7dacf;
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+  color: inherit;
 }

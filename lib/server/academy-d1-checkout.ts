@@ -128,6 +128,7 @@ export async function createD1Checkout(input: {
     .run();
   return {
     publishableKey,
+    email: input.email,
     clientSecret: s.client_secret,
     sessionId: s.id,
     adaptivePricingAllowed: false,
