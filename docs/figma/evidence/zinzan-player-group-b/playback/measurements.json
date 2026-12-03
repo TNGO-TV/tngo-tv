@@ -9,18 +9,18 @@
         0
       ],
       "bottom": [
-        4,
-        28,
-        4
+        2,
+        51,
+        3
       ],
       "left": [
         0,
-        12,
-        232
+        13,
+        239
       ],
       "right": [
-        234,
-        221,
+        241,
+        227,
         1
       ]
     },
@@ -69,6 +69,11 @@
         ]
       ]
     },
+    "activations": [
+      "pointer",
+      "keyboard",
+      "remote"
+    ],
     "resumed": true
   },
   {
@@ -81,9 +86,9 @@
         0
       ],
       "bottom": [
-        4,
-        27,
-        4
+        2,
+        63,
+        3
       ],
       "left": [
         0,
@@ -141,6 +146,11 @@
         ]
       ]
     },
+    "activations": [
+      "pointer",
+      "keyboard",
+      "remote"
+    ],
     "resumed": true
   },
   {
@@ -153,9 +163,9 @@
         0
       ],
       "bottom": [
-        4,
-        27,
-        4
+        1,
+        73,
+        2
       ],
       "left": [
         0,
@@ -213,6 +223,11 @@
         ]
       ]
     },
+    "activations": [
+      "pointer",
+      "keyboard",
+      "remote"
+    ],
     "resumed": true
   }
 ]

@@ -100,7 +100,35 @@ try {
       const opened = await placement(page);
       // Keep the interaction viewport fixed while recording the open native dialog.
       await page.screenshot({ path: path.join(out, "panel-" + width + ".png") });
-      await dialog.getByRole("button", { name: "Back to video" }).click();
+      const dismiss = dialog.getByRole("button", { name: "Back to video", exact: true });
+      assert.equal(await dismiss.innerText(), "×");
+      const activations = [];
+      for (const input of ["pointer", "keyboard", "remote"]) {
+        if (input !== "pointer") {
+          await dot.press("Enter");
+          await dialog.waitFor();
+        }
+        if (input === "pointer") {
+          await dismiss.click();
+        } else if (input === "keyboard") {
+          assert.ok(await dismiss.evaluate((el) => el === document.activeElement));
+          await page.keyboard.press("Space");
+        } else {
+          await page.keyboard.press("ArrowDown");
+          assert.ok(
+            await dialog
+              .getByRole("button", { name: "Add to cart" })
+              .evaluate((el) => el === document.activeElement),
+          );
+          await page.keyboard.press("ArrowUp");
+          assert.ok(await dismiss.evaluate((el) => el === document.activeElement));
+          await page.keyboard.press("Enter");
+        }
+        await dialog.waitFor({ state: "detached" });
+        assert.ok(await dot.evaluate((el) => el === document.activeElement));
+        assert.ok(await page.locator("video").evaluate((v) => v.paused && v.currentTime === 3));
+        activations.push(input);
+      }
       await dialog.waitFor({ state: "detached" });
       const closed = await placement(page);
       for (const measure of [before, opened, closed]) {
@@ -115,9 +143,16 @@ try {
           assert.ok(Math.abs(position[1] - measure.dots[i][1]) * measure.height <= 1 / 64);
         }
       }
+      await page.locator(".filmPlayer").hover({ position: { x: 40, y: 30 } });
       await page.getByRole("button", { name: "Play", exact: true }).first().click();
       await page.waitForFunction(() => document.querySelector("video").currentTime > 3.1);
-      results.push({ width, height, edges, before, opened, closed, resumed: true });
+      await dot.click();
+      await dialog.waitFor();
+      assert.ok(await page.locator("video").evaluate((v) => v.paused));
+      await dismiss.press("Enter");
+      await dialog.waitFor({ state: "detached" });
+      await page.waitForFunction(() => !document.querySelector("video").paused);
+      results.push({ width, height, edges, before, opened, closed, activations, resumed: true });
       console.log(width, "four edges, both tracked dots, modal and playback controls PASS");
     } finally {
       await ctx.close();

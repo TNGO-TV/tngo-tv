@@ -250,8 +250,16 @@ export function ZinzanOverlay({
                       width="14"
                       height="10"
                       viewBox="0 0 14 10"
+                      overflow="visible"
                     >
-                      <path d="m1 5 4 4 8-8" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                      <path
+                        d="M0 5 5 10 14 0"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
                     </svg>
                   </span>
                 </span>

@@ -4,9 +4,9 @@ The first count is the merged checker against each original state export. The ne
 
 | State | Width | Figma frame | Checker | Residual | Film and controls | Panel | Navigation | Related | Other | Brands icon |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [added](added-1440.png) | 1440 | 488:734 | 656105 | 1091 | 355 | 735 | 0 | 1 | 0 | — |
-| [added](added-1920.png) | 1920 | 489:1320 | 1376604 | 2098 | 1362 | 735 | 0 | 1 | 0 | — |
-| [added](added-390.png) | 390 | 490:1949 | 71117 | 3059 | 722 | 1944 | 390 | 3 | 0 | 0 |
+| [added](added-1440.png) | 1440 | 488:734 | 656082 | 1068 | 355 | 712 | 0 | 1 | 0 | — |
+| [added](added-1920.png) | 1920 | 489:1320 | 1376581 | 2075 | 1362 | 712 | 0 | 1 | 0 | — |
+| [added](added-390.png) | 390 | 490:1949 | 71099 | 3041 | 722 | 1926 | 390 | 3 | 0 | 0 |
 | [age](age-1440.png) | 1440 | 488:1048 | 743264 | 1849 | 354 | 1494 | 0 | 1 | 0 | — |
 | [age](age-1920.png) | 1920 | 489:1634 | 1549871 | 2565 | 1362 | 1202 | 0 | 1 | 0 | — |
 | [age](age-390.png) | 390 | 490:2347 | 71664 | 3606 | 722 | 2491 | 390 | 3 | 0 | 0 |
@@ -34,7 +34,7 @@ The first count is the merged checker against each original state export. The ne
 
 [Residuals by panel element and Figma node](panel-residuals.json) · [Redacted service receipt](published-film-contract.md)
 
-The film column includes the white and accent circle paint around the approved markers, the media-slot corners, the TV rightmost film column and the fractional bottom row of the phone film. Marker geometry stays at the signed-off coordinates. The panel column includes control edges, native glyph paint left by the checker, and the visible Back to video control in the live product detail states. The original product panel frames have no dismissal glyph in that location. The control remains available to pointer, remote and keyboard users.
+The film column includes the white and accent circle paint around the approved markers, the media-slot corners, the TV rightmost film column and the fractional bottom row of the phone film. Marker geometry stays at the signed-off coordinates. The panel column includes control edges, native glyph paint left by the checker, and the visible Back to video control in the live product detail states. The owner approved the visible × with the accessible name “Back to video”. Chromium verified pointer, Space and directional remote navigation with Enter at all three widths. Focus returned to the opening product, the paused film stayed paused, and dismissing during playback resumed the film. The supplied exports still omit the glyph, so its differences remain counted pending the updated Figma artwork. [Owner ruling](https://github.com/TNGO-TV/tngo-tv/pull/285#issuecomment-7373242600) · [Playback measurements](playback/measurements.json).
 
 The merged checker handles declared content-bound text slots and browser letter edges. At the identical paused moment, three additional captures changed only the video element: black, white and the approved media fill (#2a2e2b). The neutral capture moved the decoded object outside the video element using object-position while preserving all overlaid DOM. Black/white probes identified pixels to which decoded content contributed. Only inside the approved film slot, the neutral capture was compared to the native frame with the film-slot placeholder labels replaced by its solid fill and the two marker patches drawn from the approved same-width reference. The original state panel takes precedence. Opaque controls and boundaries remain compared. Outside that slot the merged checker mask is used unchanged. No colour tolerance or whole-panel exemption was applied.
 
