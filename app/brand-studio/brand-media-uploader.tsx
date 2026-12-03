@@ -418,16 +418,16 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
               disabled={working || inspectingFiles}
               onChange={(event) => setShortFormUpload(event.target.value === "story")}
             >
-              <option value="film">Film · 16:9, at least 1920×1080</option>
-              <option value="story">Story · 9:16, at least 1080×1920, up to 3 minutes</option>
+              <option value="film">Film · 16:9, exactly 1920×1080</option>
+              <option value="story">Story · 9:16, exactly 1080×1920, up to 3 minutes</option>
             </select>
           </label>
           <div className="bsUploaderNotice">
             <b>{shortFormUpload ? "Stories are portrait." : "Films are landscape."}</b>
             <span>
               {shortFormUpload
-                ? "Export 9:16, at least 1080×1920, and keep it to 3 minutes. Anything else is refused with the size you exported."
-                : "Export 16:9, at least 1920×1080. Anything else is refused with the size you exported."}
+                ? "Export 9:16, exactly 1080×1920, and keep it to 3 minutes. Anything else is refused with the size you exported."
+                : "Export 16:9, exactly 1920×1080. Anything else is refused with the size you exported."}
             </span>
           </div>
           <label className="bsUploadDrop">

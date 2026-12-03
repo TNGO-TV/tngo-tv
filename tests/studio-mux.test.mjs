@@ -51,6 +51,17 @@ test("Mux readiness rejects wrong identity, public playback and overlength Stori
     tracks: [{ type: "video", max_width: 1080, max_height: 1920 }],
     playback_ids: [{ id: "SignedPlayback123", policy: "signed" }],
   };
+  for (const [format, width, height] of [
+    ["film", 3840, 2160],
+    ["film", 1280, 720],
+    ["story", 2160, 3840],
+  ]) {
+    const wrong = { ...asset, tracks: [{ type: "video", max_width: width, max_height: height }] };
+    assert.throws(
+      () => studioMuxReady(wrong, original.originalId, assetId, format),
+      format === "film" ? /exactly 1920×1080/ : /exactly 1080×1920/,
+    );
+  }
   assert.equal(studioMuxReady(asset, original.originalId, assetId, "story").durationMs, 180000);
   assert.equal(
     studioMuxReady({ ...asset, status: "preparing" }, original.originalId, assetId, "story"),

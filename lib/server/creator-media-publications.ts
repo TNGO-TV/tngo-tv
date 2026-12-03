@@ -171,7 +171,7 @@ export async function reviewCreatorPublication(
     AND w.status='active' AND p.status='published' AND p.version=?)
    AND EXISTS(SELECT 1 FROM creator_submissions s WHERE s.id=? AND s.status='approved' AND s.submitted_revision=? AND s.submitted_media_fingerprint=?)
    AND EXISTS(SELECT 1 ${media.joins} WHERE media.id=? AND media.channel_id=? AND media.organization_id='org_tngo'
-    AND ${media.rightsSql} AND ${media.playbackSql} AND upload.public_release_confirmed=1 AND ${media.fingerprintSql}=? AND ${creatorRetainedOriginalSql} AND ${creatorPublicationFingerprintSql}=? ${format === "short_form" ? "AND " + shortFormEligibleSql("asset") : ""})
+    AND ${media.rightsSql} AND ${media.playbackSql} AND upload.public_release_confirmed=1 AND ${media.fingerprintSql}=? AND ${creatorRetainedOriginalSql} AND ${creatorPublicationFingerprintSql}=? ${format === "short_form" ? "AND " + shortFormEligibleSql("asset") : "AND EXISTS (SELECT 1 FROM verified_studio_video_slots slot WHERE slot.asset_id=asset.id AND slot.slot='film')"})
    AND ${creatorPaidEntitlementSql}`;
     guardBinds.push(
       scope.channelId,
