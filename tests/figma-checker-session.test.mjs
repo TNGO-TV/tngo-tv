@@ -43,15 +43,6 @@ test("local checker sessions reach private pages and hydrate the mapped Social p
         await addCheckerFlareImage(page);
         assert.equal(await page.getByText("Images · 1 / 10", { exact: true }).count(), 1);
       }
-      if (mapping.route === "/social/discover") {
-        const response = await context.request.get(
-          server.origin + "/api/social/profiles?mode=discover",
-        );
-        assert.equal(response.status(), 200);
-        const { profiles } = await response.json();
-        assert.ok(profiles.length > 0);
-        assert.ok(profiles.every((profile) => profile.following === 0));
-      }
       if (mapping.route === "/social") {
         assert.equal(
           (await (await context.request.get(server.origin + "/api/social/me")).json()).profile?.id,

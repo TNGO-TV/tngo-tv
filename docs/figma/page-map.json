@@ -4735,8 +4735,8 @@
         }
       ],
       "identity": {
-        "email": "discovery@tngo.test",
-        "id": "figma_discovery"
+        "email": "social@tngo.test",
+        "id": "figma_social"
       },
       "fixture": "docs/figma/fixtures/social.sql"
     },
