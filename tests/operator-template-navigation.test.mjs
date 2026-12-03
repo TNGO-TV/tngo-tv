@@ -39,16 +39,6 @@ test("the operator can open every template preview and follow each Academy desti
           await expect(
             workspace.locator(".templateRecord").filter({ hasText: template.label }),
           ).toBeVisible();
-          if (audience === "academy") {
-            const link = card.getByRole("link", { name: /Start in Course Studio/ });
-            const [destination] = await Promise.all([
-              context.waitForEvent("page"),
-              link.click({ button: "middle" }),
-            ]);
-            await destination.waitForURL(worker.origin + "/course-studio?template=" + template.id);
-            await expect(destination.locator("body")).not.toBeEmpty();
-            await destination.close();
-          }
           await preview.press("Enter");
           await expect(card.getByRole("heading", { name: "Writing prompts" })).toBeHidden();
         }
@@ -59,6 +49,21 @@ test("the operator can open every template preview and follow each Academy desti
         workspace.locator(".templateRecord").filter({ hasText: "Template · value" }),
       ).toHaveCount(3);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+      for (const template of listStudioTemplates({ audience: "academy" })) {
+        await browse.press("Enter");
+        await workspace.locator('.templateArea[data-audience="Academy"] > summary').press("Enter");
+        const card = workspace.getByRole("article", { name: template.label, exact: true });
+        const link = card.getByRole("link", { name: /Start in Course Studio/ });
+        await link.press("Enter");
+        await page.waitForURL(worker.origin + "/course-studio?template=" + template.id);
+        await expect(
+          page.getByRole("heading", { name: "Course Studio", exact: true }).first(),
+        ).toBeVisible();
+        expect(
+          await page.evaluate(() => performance.getEntriesByType("navigation")[0]?.responseStatus),
+        ).toBe(200);
+        await page.goto(worker.origin + "/studio/templates");
+      }
     });
   }
 });
