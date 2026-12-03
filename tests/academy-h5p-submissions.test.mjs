@@ -36,6 +36,15 @@ test(
       { "if-none-match": "*" },
     );
     assert.equal(saved.status, 200, await saved.clone().text());
+    assert.equal(
+      (await post(draft.id + "/review", {}, { "if-match": saved.headers.get("etag") }, "owner"))
+        .status,
+      409,
+    );
+    assert.equal(
+      (await post(draft.id + "/submit", {}, { "if-match": saved.headers.get("etag") })).status,
+      200,
+    );
     const reviewed = await post(
       draft.id + "/review",
       {},

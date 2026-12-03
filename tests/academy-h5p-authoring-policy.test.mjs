@@ -1,9 +1,10 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mountedH5pRuntime } from "./support/h5p-mounted-runtime.mjs";
 
 test(
-  "mounted real editor selectors offer only natively reviewable interactions and keep compatible scoring defaults",
+  "saved lesson formats offer only natively reviewable interactions and keep compatible scoring defaults",
   { timeout: 240000 },
   async (t) => {
     const f = await mountedH5pRuntime(t),
@@ -16,6 +17,16 @@ test(
       }
       return rows;
     }
+    const { h5pAuthoringSemantics } = await loadD1Module("lib/server/academy-h5p-editor.ts");
+    const semanticsFor = async (name) => {
+      const [key, library] = Object.entries(f.release.libraries).find(
+        ([, entry]) => entry.metadata.machineName === name,
+      );
+      const file = await f.bucket.get(
+        `academy/h5p/libraries/${f.release.id}/${key}/semantics.json`,
+      );
+      return fields(h5pAuthoringSemantics(library.metadata, await file.json()));
+    };
     for (const lessonId of ["slides", "quiz", "video"]) {
       const created = await f.fetch(root + "drafts", {
         method: "POST",
@@ -29,22 +40,9 @@ test(
         quiz: "H5P.QuestionSet",
         video: "H5P.InteractiveVideo",
       }[lessonId];
-      const library = Object.values(f.release.libraries).find(
-        (entry) => entry.metadata.machineName === machineName,
-      ).metadata;
-      const response = await f.fetch(
-        root +
-          draft.id +
-          "/ajax?" +
-          new URLSearchParams({
-            action: "libraries",
-            machineName,
-            majorVersion: String(library.majorVersion),
-            minorVersion: String(library.minorVersion),
-          }),
-      );
-      assert.equal(response.status, 200);
-      const semantics = fields((await response.json()).semantics);
+      const formerSelector = await f.fetch(root + draft.id + "/ajax?action=libraries");
+      assert.equal(formerSelector.status, 404);
+      const semantics = await semanticsFor(machineName);
       const offered = semantics
         .filter((field) => field.type === "library")
         .flatMap((field) => field.options);
@@ -60,18 +58,7 @@ test(
         assert.equal(semantics.find((field) => field.name === "poolSize").widget, "none");
         assert.equal(semantics.find((field) => field.name === "poolSize").default, 0);
         assert.equal(semantics.find((field) => field.name === "passPercentage").min, 1);
-        const choices = await f.fetch(
-          root +
-            draft.id +
-            "/ajax?" +
-            new URLSearchParams({
-              action: "libraries",
-              machineName: "H5P.MultiChoice",
-              majorVersion: "1",
-              minorVersion: "16",
-            }),
-        );
-        const scoring = fields((await choices.json()).semantics);
+        const scoring = await semanticsFor("H5P.MultiChoice");
         assert.equal(scoring.find((field) => field.name === "singlePoint").default, true);
         assert.equal(scoring.find((field) => field.name === "singlePoint").widget, "none");
         assert.equal(scoring.find((field) => field.name === "passPercentage").min, 100);

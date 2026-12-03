@@ -108,8 +108,7 @@ export function complete(question: AnyQuestion) {
   );
 }
 
-function questionParams(question: AnyQuestion) {
-  if (question.type === null) return question.raw;
+export function questionAction(question: Question) {
   const text = `<p>${escape(question.text.trim()).replaceAll("\n", "<br>")}</p>`;
   const title = question.text.trim().slice(0, 100);
   if (question.type === "truefalse")
@@ -146,7 +145,10 @@ function questionParams(question: AnyQuestion) {
 export function questionSetParams(saved: Record<string, unknown>, quiz: Quiz) {
   return {
     ...saved,
-    questions: quiz.questions.filter(complete).slice(0, QUESTIONS).map(questionParams),
+    questions: quiz.questions
+      .filter(complete)
+      .slice(0, QUESTIONS)
+      .map((question) => (question.type === null ? question.raw : questionAction(question))),
     ...(quiz.passMark === null ? {} : { passPercentage: quiz.passMark }),
   };
 }
@@ -206,4 +208,27 @@ export function quizFrom(params: unknown): Quiz {
     return { key, type: null, raw: entry };
   });
   return { questions, passMark };
+}
+
+/** The edits the builders make to the selected question (quiz lessons and video questions). */
+export function questionEdits(update: (next: (question: Question) => Question) => void) {
+  return {
+    type(type: QuestionType) {
+      update((question) => withType(question, type));
+    },
+    text(text: string) {
+      update((question) => ({ ...question, text }));
+    },
+    answer(index: number, text: string) {
+      update((question) => ({
+        ...question,
+        answers: question.answers.map((answer, at) =>
+          at === index ? { ...answer, text } : answer,
+        ),
+      }));
+    },
+    correct(index: number) {
+      update((question) => markCorrect(question, index));
+    },
+  };
 }
