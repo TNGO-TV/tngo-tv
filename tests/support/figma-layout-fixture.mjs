@@ -3,6 +3,7 @@ import { transpileFixture } from "./fixture-logger.mjs";
 // renderToStaticMarkup (imports are stripped by the page loaders, so they are injected).
 import { readFile } from "node:fs/promises";
 import React from "react";
+import { decodeHTMLStrict } from "entities";
 import ts from "typescript";
 
 const Link = ({ href, prefetch, children, ...props }) =>
@@ -140,4 +141,8 @@ export async function brandLibraryPage(data) {
       React.createElement(FigmaLayoutView, { layouts, bindings }),
   });
   return { page, layouts };
+}
+
+export function videoModel(quiz) {
+  return load("app/course-studio/video-model.ts", { ...quiz, decodeHTMLStrict });
 }
