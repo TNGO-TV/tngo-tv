@@ -39,6 +39,7 @@ async function sessionRequest(
     method: body ? "POST" : "GET",
     headers: {
       authorization: `Bearer ${secret}`,
+      "Stripe-Version": "2026-03-25.dahlia",
       ...(body ? { "content-type": "application/x-www-form-urlencoded" } : {}),
       ...(key ? { "idempotency-key": key } : {}),
     },
@@ -198,7 +199,7 @@ export async function fulfilD1PaymentEvent(
       object: string;
       livemode: boolean;
       latest_charge: { paid: boolean; amount_refunded: number; disputed: boolean } | null;
-    }>(`payment_intents/${encodeURIComponent(intent)}?expand%5B%5D=latest_charge`);
+    }>(`/v1/payment_intents/${encodeURIComponent(intent)}?expand%5B%5D=latest_charge`);
     if (pi.object !== "payment_intent" || pi.livemode !== false || !pi.latest_charge)
       return academyFailure("Payment evidence invalid.", 409);
     const status = pi.latest_charge.disputed
@@ -277,7 +278,7 @@ export async function fulfilD1PaymentEvent(
       amount_refunded: number;
       disputed: boolean;
     } | null;
-  }>(`payment_intents/${encodeURIComponent(intentId)}?expand%5B%5D=latest_charge`);
+  }>(`/v1/payment_intents/${encodeURIComponent(intentId)}?expand%5B%5D=latest_charge`);
   if (
     pi.object !== "payment_intent" ||
     pi.livemode !== false ||
