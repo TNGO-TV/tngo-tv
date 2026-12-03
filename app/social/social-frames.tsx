@@ -788,6 +788,30 @@ export function DiscoverFrame({
       ? { Scout: "discover", Scouting: "following", Squad: "followers" }
       : { Discover: "discover", Following: "following", Followers: "followers" };
     const items: ListItem[] = [];
+    const peopleSlots = k.tree
+      .children(k.content)
+      .filter((node) => k.tree.base(node) === "Full-width list row")
+      .flatMap((node) => k.tree.children(node));
+    const useFrameSlots =
+      discovery &&
+      !q.trim() &&
+      !type &&
+      mode === "discover" &&
+      profiles.length <= peopleSlots.length;
+    const bindPerson = (
+      slot: (typeof peopleSlots)[number],
+      profile: (typeof profiles)[number],
+      put: Put,
+    ) => {
+      const scouting = following[profile.id] ?? !!profile.following;
+      personItem(k, slot, put, profile, {
+        label: discovery ? (scouting ? "Scouting" : "Scout") : "Follow",
+        pressed: scouting,
+        busy: busy === profile.id,
+        onClick: () => void follow(profile),
+        report: () => actions.report("profile", profile.id),
+      });
+    };
     let gap: number | undefined,
       tabs = 0;
     for (const child of k.tree.children(k.content)) {
@@ -839,6 +863,17 @@ export function DiscoverFrame({
           }),
         );
       else if (base === "Full-width list row") {
+        if (useFrameSlots) {
+          items.push(
+            k.copy(child, child.id, (put) => {
+              for (const slot of k.tree.children(child)) {
+                const profile = profiles[peopleSlots.indexOf(slot)];
+                if (profile) bindPerson(slot, profile, put);
+              }
+            }),
+          );
+          continue;
+        }
         if (
           items.some((item) => item.key.startsWith("person:")) ||
           items.some((item) => item.key === "people-empty")
@@ -849,19 +884,7 @@ export function DiscoverFrame({
         if (!template) continue;
         for (const profile of profiles)
           items.push(
-            k.copy(template, "person:" + profile.id, (put) =>
-              personItem(k, template, put, profile, {
-                label: discovery
-                  ? (following[profile.id] ?? !!profile.following)
-                    ? "Scouting"
-                    : "Scout"
-                  : "Follow",
-                pressed: following[profile.id] ?? !!profile.following,
-                busy: busy === profile.id,
-                onClick: () => void follow(profile),
-                report: () => actions.report("profile", profile.id),
-              }),
-            ),
+            k.copy(template, "person:" + profile.id, (put) => bindPerson(template, profile, put)),
           );
         if (!profiles.length)
           items.push(
@@ -871,7 +894,25 @@ export function DiscoverFrame({
       } else if (base === "Row header")
         items.push(k.copy(child, "header", (put) => rowHeader(k, put, child, "/social")));
       else if (base === "Row / Flare") {
-        const template = k.tree.children(child)[0];
+        const slots = k.tree.children(child);
+        const template = slots[0];
+        const records = (flares.data?.items ?? []) as SocialFlare[];
+        if (discovery && records.length <= slots.length) {
+          items.push(
+            k.copy(child, "flares", (put) => {
+              records.forEach((flare, index) =>
+                bindTile(k, slots[index], put, {
+                  href: "/social/flares/" + flare.id,
+                  image: flareImage(flare),
+                  title: flare.name,
+                  meta: flare.caption || ago(flare.created_at),
+                  report: () => actions.report("flare", flare.id),
+                }),
+              );
+            }),
+          );
+          continue;
+        }
         items.push(
           k.copy(child, "flares", (put) =>
             rowOf(
@@ -887,7 +928,20 @@ export function DiscoverFrame({
         );
       } else items.push(k.copy(child, base + child.id));
     }
-    contentList(k, items, gap);
+    if (useFrameSlots) {
+      for (const item of items) {
+        for (const [id, binding] of Object.entries(item.bindings ?? {})) {
+          const node = k.tree.byId.get(id);
+          const parent = node?.parent ? k.tree.byId.get(node.parent) : undefined;
+          const recordText =
+            parent && ["Identity", "Identity slots", "Tile / Flare"].includes(k.tree.base(parent));
+          k.set(
+            node,
+            recordText && binding.text !== undefined ? { ...binding, cmsText: true } : binding,
+          );
+        }
+      }
+    } else contentList(k, items, gap);
   };
   return (
     <SocialFrame

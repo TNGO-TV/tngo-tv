@@ -1146,3 +1146,8 @@
     flex-shrink: 0;
   }
 }
+
+[data-figma-route="/social/discover"] .figmaSocialInput::placeholder {
+  color: #a5ada5;
+  opacity: 1;
+}
