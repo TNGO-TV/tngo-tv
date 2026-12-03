@@ -1,4 +1,5 @@
 import test from "node:test";
+import { PNG } from "pngjs";
 import { chromium, expect } from "playwright/test";
 import { startCheckerWorker } from "../scripts/figma-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
@@ -13,7 +14,8 @@ test("Appearance shows whole logos with a separate status and a square optional 
   t.after(() => context.close());
   await worker.configure(context, owner);
   const page = await context.newPage();
-  await page.route("**/channels/pof-usa/artwork", (route) =>
+  const artworkRoute = "**/channels/pof-usa/artwork";
+  await page.route(artworkRoute, (route) =>
     route.fulfill({
       json: {
         artwork: [
@@ -42,5 +44,52 @@ test("Appearance shows whole logos with a separate status and a square optional 
     expect(box.width).toBeCloseTo(box.height, 0);
     await expect(compact.getByText("Optional")).toBeVisible();
     await expect(compact.getByRole("img")).toHaveCount(0);
+  }
+
+  // Match each preview's aspect ratio so opaque artwork reaches the clipping boundary.
+  const slots = [
+    { slot: "compact_mark", width: 64, height: 64, color: 0x20b070ff },
+    { slot: "logo_on_light", width: 128, height: 72, color: 0x903040ff },
+    { slot: "logo_on_dark", width: 128, height: 72, color: 0x3070c0ff },
+  ];
+  const artwork = [];
+  for (const { slot, width, height, color } of slots) {
+    const png = new PNG({ width, height });
+    for (let i = 0; i < png.data.length; i += 4) png.data.writeUInt32BE(color, i);
+    const previewUrl = "/branding/" + slot + ".png";
+    await page.route("**" + previewUrl, (route) =>
+      route.fulfill({ contentType: "image/png", body: PNG.sync.write(png) }),
+    );
+    artwork.push({ slot, status: "approved", altText: slot, previewUrl });
+  }
+  await page.unroute(artworkRoute);
+  await page.route(artworkRoute, (route) => route.fulfill({ json: { artwork } }));
+  for (const width of [390, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(worker.origin + "/brand-studio?channel=pof-usa#appearance");
+    for (const fixture of slots) {
+      await t.test(fixture.slot + " at " + width + " px", async () => {
+        const group = page.locator('[data-logo-preview="' + fixture.slot + '"]');
+        const image = group.getByRole("img", { name: fixture.slot });
+        await expect(image).toHaveCSS("object-fit", "contain");
+        await image.evaluate((el) => el.decode());
+        await image.scrollIntoViewIfNeeded();
+        const box = await image.boundingBox();
+        const status = await group.getByText("Supplied", { exact: true }).boundingBox();
+        expect(status.y).toBeGreaterThanOrEqual(box.y + box.height);
+        expect(Math.abs(box.height - (box.width * fixture.height) / fixture.width)).toBeLessThan(1);
+        // Sample every fully covered device pixel along the four edges, including each corner.
+        const shot = PNG.sync.read(await page.screenshot({ scale: "css" }));
+        const left = Math.ceil(box.x);
+        const top = Math.ceil(box.y);
+        const right = Math.floor(box.x + box.width) - 1;
+        const bottom = Math.floor(box.y + box.height) - 1;
+        const pixel = (x, y) => shot.data.readUInt32BE(4 * (y * shot.width + x));
+        const perimeter = [];
+        for (let x = left; x <= right; x++) perimeter.push(pixel(x, top), pixel(x, bottom));
+        for (let y = top; y <= bottom; y++) perimeter.push(pixel(left, y), pixel(right, y));
+        expect(new Set(perimeter)).toEqual(new Set([fixture.color]));
+      });
+    }
   }
 });
