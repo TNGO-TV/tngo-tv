@@ -1329,7 +1329,7 @@ export function FigmaLayoutView({
     nodes: Partial<Record<Device, string>>;
     element: ReactNode;
     label?: string;
-    place?: "over" | "below";
+    place?: "over" | "below" | "rendered-slot";
   };
 }) {
   const { device: selected, width: viewport } = useViewport();
@@ -1339,6 +1339,38 @@ export function FigmaLayoutView({
     viewport === frameWidth
       ? undefined
       : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
+  const overlayRef = React.useRef<HTMLDivElement>(null);
+  const slotId = overlay?.place === "rendered-slot" ? overlay.nodes[selected] : undefined;
+  React.useLayoutEffect(() => {
+    const player = overlayRef.current;
+    const main = player?.parentElement;
+    if (!slotId || !main || !player) return;
+    const slot = main.querySelector<HTMLElement>(`[data-figma-node="${CSS.escape(slotId)}"]`);
+    if (!slot) return;
+    // Match the live slot after text reflow, including transforms on its ancestors.
+    // Keep the player mounted so changing viewport does not reset playback or answers.
+    const align = () => {
+      const box = slot.getBoundingClientRect();
+      const origin = main.getBoundingClientRect();
+      const scale = zoom ?? 1;
+      Object.assign(player.style, {
+        left: `${(box.left - origin.left) / scale}px`,
+        top: `${(box.top - origin.top) / scale}px`,
+        width: `${box.width / scale}px`,
+        height: `${box.height / scale}px`,
+      });
+    };
+    const movement = new MutationObserver(align);
+    for (let node: HTMLElement | null = slot; node && node !== main; node = node.parentElement)
+      movement.observe(node, { attributes: true, attributeFilter: ["style", "class"] });
+    const size = new ResizeObserver(align);
+    size.observe(slot);
+    align();
+    return () => {
+      movement.disconnect();
+      size.disconnect();
+    };
+  }, [layout, slotId, zoom]);
   return (
     <main
       className="figmaExact"
@@ -1377,6 +1409,7 @@ export function FigmaLayoutView({
                 : anchor;
             return (
               <div
+                ref={overlayRef}
                 className="figmaBoundOverlay"
                 data-place={overlay.place}
                 role="region"
