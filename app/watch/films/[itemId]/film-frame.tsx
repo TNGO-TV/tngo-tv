@@ -107,8 +107,14 @@ export function FilmFrame({
         }
       }
       for (const button of tree.find(panel, "Button")) {
-        if (Math.abs((frames[device].styles[button.style].opacity ?? 1) - 0.4) < 0.0001)
-          set(button, { anchor: "zinzan-muted-preview-button" });
+        if (!button.box) continue;
+        const height = button.box[3];
+        const muted = (frames[device].styles[button.style].opacity ?? 1) < 1;
+        const mode = height === 39 && device !== "phone" ? "wide" : device;
+        set(button, {
+          surfaceAsset: `/figma-assets/player-surfaces/${mode}-panel-button-${muted ? "muted" : height}.png`,
+          anchor: muted ? "zinzan-muted-preview-button" : undefined,
+        });
       }
     }
     const panelIds =
@@ -119,6 +125,10 @@ export function FilmFrame({
           ])
         : {};
     if (panel) {
+      if (shopState === "detail" && !checkoutPreview) {
+        panelIds.dismiss = { phone: "627:188", desktop: "627:191", tv: "627:194" }[device];
+        panelIds.dismissGlyph = { phone: "627:189", desktop: "627:192", tv: "627:195" }[device];
+      }
       const heading = tree.children(panel).find((node) => node.name === "Label");
       if (heading) panelIds.heading = heading.id;
       const badge = tree.find(panel, "Slot type")[0];

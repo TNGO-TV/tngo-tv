@@ -195,11 +195,18 @@ export function ZinzanOverlay({
             <button
               type="button"
               ref={back}
+              data-figma-node={panelNodes.dismiss}
               aria-label="Back to video"
               data-tv-focus=""
               onClick={() => dialog.current?.close()}
             >
-              ×
+              <span
+                aria-hidden="true"
+                className="zinzanDismissGlyph"
+                data-figma-node={panelNodes.dismissGlyph}
+              >
+                ×
+              </span>
             </button>
           </div>
           {cart !== "error" && (

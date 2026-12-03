@@ -168,10 +168,11 @@
   font-size: 14px;
   line-height: 20px;
 }
-.zinzanPanelHeader button {
-  min-width: 32px;
+.zinzanDetail .zinzanPanelHeader > button {
+  width: 56px;
+  height: 46px;
   padding: 0;
-  color: inherit;
+  color: var(--muted);
   background: transparent;
 }
 .zinzanDetail [data-cart="added"]::before {
@@ -297,7 +298,7 @@
 
 /* The approved muted accent and label composited on the solid panel surface. */
 #zinzan-muted-preview-button {
-  background: rgb(92 101 26) !important;
+  background: transparent !important;
   opacity: 1 !important;
 }
 #zinzan-muted-preview-button [data-figma-node] {
@@ -312,4 +313,92 @@
   .filmPlayerControls {
   opacity: 0;
   pointer-events: none;
+}
+
+/* Native dismissal artwork sits within the labelled, focusable 56 × 46 control. */
+.zinzanDismissGlyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #a5ada5;
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 700;
+  -webkit-text-fill-color: transparent;
+  background: url("/figma-assets/player-surfaces/wide-panel-dismiss.png") 24px 22px / 8px 7px
+    no-repeat;
+}
+@container (width: 318px) {
+  .zinzanDismissGlyph {
+    background-image: url("/figma-assets/player-surfaces/phone-panel-dismiss.png");
+  }
+}
+@media (forced-colors: active) {
+  .zinzanDismissGlyph {
+    -webkit-text-fill-color: ButtonText;
+    color: ButtonText;
+    background: none;
+  }
+}
+
+/* Native surfaces carry the fractional edge coverage of the approved product slot.
+   Keep the product image, slot labels and focusable cart action in their live layers. */
+@container (width: 318px) {
+  .zinzanMedia,
+  .zinzanDetail > button {
+    --zinzan-edge-top: -0.875px;
+    --zinzan-edge-height: 1px;
+    --zinzan-media-surface: url("/figma-assets/player-surfaces/phone-product-media.png");
+    --zinzan-badge-surface: url("/figma-assets/player-surfaces/phone-product-badge.png");
+    --zinzan-button-surface: url("/figma-assets/player-surfaces/phone-panel-button-46.png");
+  }
+}
+@container (width: 368px) {
+  .zinzanMedia,
+  .zinzanDetail > button {
+    --zinzan-media-surface: url("/figma-assets/player-surfaces/desktop-product-media.png");
+    --zinzan-badge-surface: url("/figma-assets/player-surfaces/desktop-product-badge.png");
+    --zinzan-button-surface: url("/figma-assets/player-surfaces/desktop-panel-button-46.png");
+  }
+}
+@container (width: 448px) {
+  .zinzanMedia,
+  .zinzanDetail > button {
+    --zinzan-media-surface: url("/figma-assets/player-surfaces/tv-product-media.png");
+    --zinzan-badge-surface: url("/figma-assets/player-surfaces/desktop-product-badge.png");
+    --zinzan-button-surface: url("/figma-assets/player-surfaces/tv-panel-button-46.png");
+  }
+}
+@container (width: 318px) or (width: 368px) or (width: 448px) {
+  .zinzanMedia:not(:has(img)),
+  .zinzanImageBadge,
+  .zinzanDetail > button {
+    background: transparent;
+    overflow: visible;
+  }
+  .zinzanDetail > button,
+  .zinzanDetail > button > span,
+  .zinzanImageBadge > span,
+  .zinzanMedia > span:last-child {
+    position: relative;
+  }
+  .zinzanMedia:not(:has(img))::before,
+  .zinzanImageBadge::before,
+  .zinzanDetail > button::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: var(--zinzan-edge-top, 0px);
+    width: 100%;
+    height: calc(100% + var(--zinzan-edge-height, 0px));
+    pointer-events: none;
+    background: var(--zinzan-media-surface) center / 100% 100% no-repeat;
+  }
+  .zinzanImageBadge::before {
+    background-image: var(--zinzan-badge-surface);
+  }
+  .zinzanDetail > button::before {
+    background-image: var(--zinzan-button-surface);
+  }
 }

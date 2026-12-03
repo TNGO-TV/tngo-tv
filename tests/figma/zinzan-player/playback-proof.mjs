@@ -102,6 +102,19 @@ try {
       await page.screenshot({ path: path.join(out, "panel-" + width + ".png") });
       const dismiss = dialog.getByRole("button", { name: "Back to video", exact: true });
       assert.equal(await dismiss.innerText(), "×");
+      const dismissal = await dismiss.evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        return {
+          node: el.dataset.figmaNode,
+          box: [b.x + scrollX, b.y + scrollY, b.width, b.height],
+        };
+      });
+      const approvedDismissals = {
+        390: { node: "627:188", box: [298, 455.875, 56, 46] },
+        1440: { node: "627:191", box: [1264, 171, 56, 46] },
+        1920: { node: "627:194", box: [1736, 179, 56, 46] },
+      };
+      assert.deepEqual(dismissal, approvedDismissals[width]);
       const activations = [];
       for (const input of ["pointer", "keyboard", "remote"]) {
         if (input !== "pointer") {
@@ -152,7 +165,17 @@ try {
       await dismiss.press("Enter");
       await dialog.waitFor({ state: "detached" });
       await page.waitForFunction(() => !document.querySelector("video").paused);
-      results.push({ width, height, edges, before, opened, closed, activations, resumed: true });
+      results.push({
+        width,
+        height,
+        edges,
+        before,
+        opened,
+        closed,
+        dismissal,
+        activations,
+        resumed: true,
+      });
       console.log(width, "four edges, both tracked dots, modal and playback controls PASS");
     } finally {
       await ctx.close();
