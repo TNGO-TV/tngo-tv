@@ -167,10 +167,6 @@ test("homepage film slots expose only a signed endpoint and recheck publication 
       )
       .run("film", "homeMuxAsset", playbackId, "ready");
     f.raw.prepare("UPDATE home_media SET mux_playback_id=? WHERE slot=?").run(playbackId, "hero");
-    const body = await (await f.home.GET()).json();
-    const endpoint = "/api/v1/homepage/slots/hero/playback";
-    assert.equal(body.media[0].playbackEndpoint, endpoint);
-    assert.doesNotMatch(JSON.stringify(body), /signedHomepageRendition|stream\.mux\.com/);
     const signer = await load("lib/server/mux-playback.ts", { env: {} });
     const key = await crypto.subtle.generateKey(
       {
@@ -185,10 +181,15 @@ test("homepage film slots expose only a signed endpoint and recheck publication 
     const encoded = Buffer.from(await crypto.subtle.exportKey("pkcs8", key.privateKey)).toString(
       "base64",
     );
+    let signingCalls = 0;
     const service = await load("lib/server/home-editorial.ts", {
       getD1: f.deps.getD1,
       visibleHomeMedia: media.visibleHomeMedia,
       ...signer,
+      signMuxPlaybackToken: (...args) => {
+        signingCalls++;
+        return signer.signMuxPlaybackToken(...args);
+      },
       muxPlaybackConfigured: () => true,
       muxSigningKey: () => ({ keyId: "homepageKey123", privateKeyPkcs8Base64: encoded }),
     });
@@ -199,17 +200,33 @@ test("homepage film slots expose only a signed endpoint and recheck publication 
       getAccess: async () => ({ level }),
     });
     const { routeAccess } = await loadD1Module("lib/domain/access.ts");
-    const play = async () => {
-      const req = request(endpoint);
+    const play = async (slot = "hero") => {
+      const req = request("/api/v1/homepage/slots/" + slot + "/playback");
       return (
         (await enforceRouteAccess(req, routeAccess(new URL(req.url).pathname, req.method))) ??
-        route.GET(req, { params: Promise.resolve({ slot: "hero" }) })
+        route.GET(req, { params: Promise.resolve({ slot }) })
       );
     };
     const denied = await play();
     assert.equal(denied.status, 403);
     assert.deepEqual(await denied.json(), { error: "MEMBERSHIP_REQUIRED" });
     level = "member_unverified";
+    async function assertPlaceholder(slot) {
+      const home = await (await f.home.GET()).json();
+      assert.ok(!home.media.some((media) => media.slot === slot));
+      const callsBefore = signingCalls;
+      assert.equal((await play(slot)).status, 404);
+      assert.equal(signingCalls, callsBefore);
+    }
+    await assertPlaceholder("hero");
+    f.raw.exec(
+      "INSERT INTO media_asset_video_metadata(asset_id,organization_id,provider_asset_id,width,height,duration_ms,verified_at) VALUES('film','org_tngo','homeMuxAsset',1280,720,30000,'now')",
+    );
+    await assertPlaceholder("hero");
+    f.raw.exec("UPDATE media_asset_video_metadata SET width=1920,height=1080");
+    const body = await (await f.home.GET()).json();
+    assert.equal(body.media[0].playbackEndpoint, "/api/v1/homepage/slots/hero/playback");
+    assert.doesNotMatch(JSON.stringify(body), /signedHomepageRendition|stream\.mux\.com/);
     const response = await play();
     assert.equal(response.status, 200);
     assert.match(response.headers.get("cache-control"), /no-store/);
@@ -225,6 +242,24 @@ test("homepage film slots expose only a signed endpoint and recheck publication 
         new TextEncoder().encode(head + "." + payload),
       ),
     );
+    f.homeMedia("flares", 1, 1080, 1350);
+    f.raw.prepare("UPDATE home_media SET mux_playback_id=? WHERE slot='flares'").run(playbackId);
+    await assertPlaceholder("flares");
+    f.homeMedia("stories", 1, 1080, 1920);
+    f.raw.prepare("UPDATE home_media SET mux_playback_id=? WHERE slot='stories'").run(playbackId);
+    await assertPlaceholder("stories");
+    f.raw.exec("UPDATE media_asset_video_metadata SET width=1080,height=1920");
+    await assertPlaceholder("hero");
+    const stories = await (await f.home.GET()).json();
+    assert.equal(
+      stories.media.find((m) => m.slot === "stories").playbackEndpoint,
+      "/api/v1/homepage/slots/stories/playback",
+    );
+    const storyResponse = await play("stories");
+    assert.equal(storyResponse.status, 200);
+    assert.ok(new URL((await storyResponse.json()).manifestUrl).searchParams.get("token"));
+    assert.equal(signingCalls, 2);
+    f.raw.exec("UPDATE media_asset_video_metadata SET width=1920,height=1080");
     f.raw.exec("UPDATE home_media SET published=0");
     assert.equal((await play()).status, 404);
     f.raw.exec(
