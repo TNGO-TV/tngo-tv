@@ -139,3 +139,33 @@
 .figmaPageFrame[data-frame-route="/studio/templates"] .operationsStudio {
   min-height: 0;
 }
+
+/* Templates supplies the public navigation from its device frame. */
+.figmaPageFrame[data-frame-route="/studio/templates"] > :is(.siteHeader, .figmaBottomBar) {
+  display: none;
+}
+body:has(.templateWorkspace) :is(.legalFooter, .siteFooterHelp) {
+  display: none;
+}
+/* The operator can still reach policy links, app help and update status. */
+body:has(.templateOperatorTools[open]) .legalFooter {
+  display: flex;
+}
+body:has(.templateOperatorTools[open]) .siteFooterHelp,
+body:has(.templateWorkspace) .siteFooterHelp:has([role="status"]) {
+  display: block;
+}
+.templateNavigationBand {
+  position: relative;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.templateNavigationBand a {
+  text-decoration: none;
+}
+.templateNavigationBand a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  z-index: 1;
+}

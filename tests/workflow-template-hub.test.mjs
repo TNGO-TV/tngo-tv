@@ -14,14 +14,20 @@ async function renderHub(device = "desktop") {
   const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
     usePathname: () => "/studio/templates",
   });
+  const { TemplatesNavigationBand } = await load(
+    "app/studio/templates/templates-navigation-band.tsx",
+    { ...bind, Link: "a" },
+  );
   const { TemplatesFrame } = await load("app/studio/templates/templates-frame.tsx", {
     ...bind,
     layouts: await layout("studio--templates"),
-    useViewport: () => ({ device }),
+    useViewport: () => ({ device, width: { phone: 390, desktop: 1440, tv: 1920 }[device] }),
     useState: React.useState,
     useEffect: React.useEffect,
     useRef: React.useRef,
     StudioNavigation,
+    TemplatesNavigationBand,
+    AccountNavigation: () => null,
     footerRoutes,
     Link: "a",
   });
