@@ -64,7 +64,7 @@ export function useSlideBuilder(lesson: OpenLesson, report: Report) {
       reportRef.current({ upload: "started" });
       try {
         const uploaded = await lessonJson<SlideImage["file"]>(
-          await fetch(`${ROOT}${encodeURIComponent(draft)}/ajax?action=files`, {
+          await fetch(`${ROOT}${encodeURIComponent(draft)}/image`, {
             method: "POST",
             body: form,
             cache: "no-store",

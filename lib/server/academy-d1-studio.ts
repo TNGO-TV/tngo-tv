@@ -1,7 +1,6 @@
 import { getD1 } from "../../db";
 import { AcademyStudioInputError, type AcademyStudioPrincipal } from "./academy-studio";
 import { d1Quiz } from "./academy-d1-learning";
-import { isQuizDefinition, type QuizDefinition } from "../domain/academy-assessment";
 import type { D1Course, D1Lesson } from "./academy-d1";
 const invalid = (message = "Invalid course change."): never => {
   throw new AcademyStudioInputError("ACADEMY_STUDIO_INVALID", message, 400);
@@ -190,87 +189,6 @@ export async function createStudioCourse(
     .bind(id, p.organizationId, channel, p.accountUserId, slug, title)
     .run();
   return studioCourse(p, id);
-}
-export async function saveStudioQuiz(lessonId: string, value: unknown) {
-  if (
-    await getD1()
-      .prepare("SELECT id FROM lessons WHERE id=? AND h5p_enabled=1")
-      .bind(lessonId)
-      .first()
-  )
-    return invalid("Use the interactive lesson editor.");
-  if (!isQuizDefinition(value)) return invalid("Invalid quiz.");
-  const d = value as QuizDefinition;
-  if (d.policy.maxAttempts < 1 || d.policy.maxAttempts > 100 || d.questions.length > 100)
-    return invalid("Choose one to 100 attempts.");
-  for (const q of d.questions) {
-    if (
-      !["single", "multiple", "true_false", "ordering"].includes(q.kind) ||
-      !q.title.trim() ||
-      q.title.length > 2000 ||
-      q.answers.length < 2 ||
-      q.answers.length > 20 ||
-      new Set(q.answers.map((a) => a.id)).size !== q.answers.length ||
-      q.answers.some((a) => !a.title.trim() || a.title.length > 2000) ||
-      !q.correct?.length ||
-      new Set(q.correct).size !== q.correct.length ||
-      q.correct.some((id) => !q.answers.some((a) => a.id === id)) ||
-      (["single", "true_false"].includes(q.kind) && q.correct.length !== 1) ||
-      (q.kind === "true_false" && q.answers.length !== 2) ||
-      (q.kind === "ordering" && q.correct.length !== q.answers.length)
-    )
-      return invalid("Complete each question and answer.");
-  }
-  const db = getD1(),
-    quiz = await db
-      .prepare("SELECT id FROM quizzes WHERE lesson_id=?")
-      .bind(lessonId)
-      .first<{ id: string }>();
-  if (!quiz) return invalid();
-  if (await db.prepare("SELECT 1 FROM quiz_attempts WHERE quiz_id=? LIMIT 1").bind(quiz.id).first())
-    return invalid("This quiz has attempts. Create a new lesson.");
-  const statements = [
-    db
-      .prepare(
-        "DELETE FROM quiz_answers WHERE question_id IN (SELECT id FROM quiz_questions WHERE quiz_id=?)",
-      )
-      .bind(quiz.id),
-    db.prepare("DELETE FROM quiz_questions WHERE quiz_id=?").bind(quiz.id),
-    db
-      .prepare("UPDATE quizzes SET pass_mark=?,max_attempts=?,version=version+1 WHERE id=?")
-      .bind(d.policy.passMark, d.policy.maxAttempts, quiz.id),
-  ];
-  d.questions.forEach((q, index) => {
-    const qid = `${quiz.id}:q:${index + 1}`;
-    statements.push(
-      db
-        .prepare(
-          "INSERT INTO quiz_questions(id,quiz_id,prompt,kind,sequence,points) VALUES(?,?,?,?,?,?)",
-        )
-        .bind(
-          qid,
-          quiz.id,
-          q.title,
-          q.kind === "true_false" ? "boolean" : q.kind === "ordering" ? "order" : q.kind,
-          index,
-          q.points,
-        ),
-    );
-    const answers =
-      q.kind === "ordering"
-        ? q.correct!.map((id) => q.answers.find((a) => a.id === id)!)
-        : q.answers;
-    answers.forEach((a, i) =>
-      statements.push(
-        db
-          .prepare(
-            "INSERT INTO quiz_answers(id,question_id,label,is_correct,sequence) VALUES(?,?,?,?,?)",
-          )
-          .bind(`${qid}:a:${i + 1}`, qid, a.title, q.correct!.includes(a.id) ? 1 : 0, i),
-      ),
-    );
-  });
-  await db.batch(statements);
 }
 function introWrites(courseId: string, lessonId: string) {
   const db = getD1();
@@ -486,9 +404,6 @@ export async function mutateStudioCourse(
         .prepare("UPDATE quizzes SET max_attempts=? WHERE lesson_id=?")
         .bind(input.attempts, lesson.id),
     );
-  } else if (input.action === "question") {
-    if (!lesson || lesson.slide_category !== "quiz") return invalid();
-    await saveStudioQuiz(lesson.id, input.definition);
   } else if (input.action === "publish") {
     if (!p.isOwner) return forbidden();
     const intro = current.lessons.find((l) => l.tags.includes("intro"));

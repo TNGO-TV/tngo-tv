@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { studioCourse, studioAnalytics } from "../../lib/server/academy-d1-studio";
 import "./course-workspace.css";
 import { H5pReview } from "./h5p-review";
-import { H5pLessonEditor } from "./h5p-editor";
 import { useSlideBuilder } from "./slide-builder";
 import { useQuizBuilder } from "./quiz-builder";
+import { useVideoBuilder } from "./video-builder";
+import { CourseVideo } from "../academy/course-video";
 import {
   FigmaLayoutView,
   type Device,
@@ -328,11 +329,9 @@ export default function CourseWorkspace({
     !lesson.tags.includes("intro"),
   );
   const editing = Boolean(course);
-  // Slide and quiz lessons are built in their frames' own builders; interactive videos still
-  // open the embedded lesson editor.
   const slideLesson = Boolean(editable && lesson?.slide_category === "slides");
   const quizLesson = Boolean(editable && lesson?.slide_category === "quiz");
-  const builderLesson = slideLesson || quizLesson;
+  const videoLesson = Boolean(editable && lesson?.slide_category === "video");
   const reportBuilder = (next: Partial<EditorSession>) => {
     // A save or upload that fails for any other reason is reported on the page.
     if (next.state === "error" || next.upload === "failed") setError(next.message ?? "");
@@ -349,8 +348,14 @@ export default function CourseWorkspace({
       : null;
   const builder = useSlideBuilder(open(slideLesson), reportBuilder);
   const quiz = useQuizBuilder(open(quizLesson), reportBuilder);
+  const video = useVideoBuilder(open(videoLesson), reportBuilder);
+  // The playhead (seconds) and a requested seek, for the video builder.
+  const [videoTime, setVideoTime] = useState(0);
+  const [seek, setSeek] = useState<number | undefined>(undefined);
   const policy = course?.quizzes.find((item) => item.lessonId === lesson?.id)?.policy;
-  const question = quiz.current;
+  // The question the Quiz builder panel edits: the quiz lesson's, or the video's selected one.
+  const question = quizLesson ? quiz.current : (video.current?.question ?? null);
+  const edits = quizLesson ? quiz : video;
   const slide = builder.current;
   const state = studioState(
     lesson?.slide_category,
@@ -372,54 +377,19 @@ export default function CourseWorkspace({
     };
   }, [editing, state, loaded]);
   const editorFrames = loaded[state] ?? (shown ? loaded[shown] : undefined);
-  const mode = editing && tab === "Lesson editor" && editable ? "editor" : "panel";
-
-  const settings = lesson && (
-    <div className="figmaPanel figmaStudioPanel">
-      <h2>{lesson.name}</h2>
-      {course!.sections.length > 0 && (
-        <label>
-          Section
-          <select
-            value={lesson.sectionId ?? ""}
-            disabled={working || lesson.tags.includes("intro")}
-            onChange={(e) =>
-              void mutate({
-                action: "assign-section",
-                lessonId: lesson.id,
-                sectionId: e.target.value,
-              })
-            }
-          >
-            <option value="" disabled>
-              Section
-            </option>
-            {course!.sections.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <label className="osCheck">
-        <input
-          type="checkbox"
-          checked={Boolean(lesson.is_preview)}
-          disabled={working || lesson.tags.includes("intro")}
-          onChange={(event) =>
-            void mutate({ action: "preview", lessonId: lesson.id, free: event.target.checked })
-          }
-        />
-        Free lesson
-      </label>
+  const lessonReviews =
+    course?.pendingH5pReviews.filter((review) => review.lessonId === lessonId) ?? [];
+  const live = tab === "Lesson editor" && lesson && (
+    <div className="figmaStudioLive">
       {["document", "download"].includes(lesson.slide_category) && (
-        <LessonFileUpload courseId={selected} lessonId={lesson.id} onComplete={reload} />
+        <LessonFileUpload
+          key={lesson.id}
+          courseId={selected}
+          lessonId={lesson.id}
+          onComplete={reload}
+        />
       )}
-      {lesson.slide_category === "video" && (
-        <LessonVideoUpload courseId={selected} lessonId={lesson.id} onComplete={reload} />
-      )}
-      {lesson.slide_category === "video" && (
+      {videoLesson && (
         <button
           type="button"
           disabled={working}
@@ -428,52 +398,11 @@ export default function CourseWorkspace({
           Use as intro
         </button>
       )}
-      {editable && tab !== "Lesson editor" && (
-        <button type="button" onClick={() => setTab("Lesson editor")}>
-          Open lesson editor
-        </button>
-      )}
+      {lessonReviews.map((review) => (
+        <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
+      ))}
     </div>
   );
-  const reviews = course?.pendingH5pReviews ?? [];
-  const panel = settings;
-  const lessonReviews = reviews.filter((review) => review.lessonId === lesson?.id);
-  const live =
-    mode === "editor" && lesson && builderLesson ? (
-      lessonReviews.length ? (
-        <div className="figmaStudioLive">
-          {lessonReviews.map((review) => (
-            <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
-          ))}
-        </div>
-      ) : null
-    ) : mode === "editor" && lesson ? (
-      <div className="figmaStudioLive">
-        {reviews
-          .filter((review) => review.lessonId === lesson.id)
-          .map((review) => (
-            <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
-          ))}
-        <H5pLessonEditor
-          key={lesson.id}
-          courseId={selected}
-          lessonId={lesson.id}
-          onState={(next: {
-            state?: EditorSession["state"];
-            upload?: EditorSession["upload"];
-            message?: string;
-          }) =>
-            setSession((value) => ({
-              state: next.state ?? value.state,
-              upload: next.upload === "started" ? "started" : (next.upload ?? value.upload),
-              message: next.message ?? value.message,
-            }))
-          }
-        />
-      </div>
-    ) : (
-      panel
-    );
   const addDialog = adding && (
     <form
       className="figmaSheet figmaStudioDialog"
@@ -637,6 +566,28 @@ export default function CourseWorkspace({
                       imageOpen,
                     }
                   : null,
+              video:
+                lesson?.slide_category === "video"
+                  ? {
+                      video: Boolean(lesson.videoReady),
+                      canAddQuestion: videoLesson && video.ready,
+                      duration: Math.round((lesson.completion_time ?? 0) * 3600),
+                      time: videoTime,
+                      questions: video.questions.map((item) => ({
+                        key: item.key,
+                        time: item.time,
+                        selected: item.key === video.current?.key,
+                      })),
+                      quiz: {
+                        questions: [],
+                        current: question
+                          ? { type: question.type, answers: question.type ? question.answers : [] }
+                          : null,
+                        passMark: null,
+                        attempts: null,
+                      },
+                    }
+                  : null,
               quiz:
                 quizLesson && quiz.ready
                   ? {
@@ -683,8 +634,14 @@ export default function CourseWorkspace({
               layout: builder.layout,
               question: quiz.select,
               addQuestion: quiz.add,
-              questionType: quiz.type,
-              markCorrect: quiz.correct,
+              questionType: edits.type,
+              markCorrect: edits.correct,
+              addVideoQuestion: () => video.add(Math.round(videoTime * 10) / 10),
+              videoQuestion: (key: string) => {
+                video.select(key);
+                const at = video.questions.find((item) => item.key === key)?.time;
+                if (at !== undefined) setSeek(at);
+              },
               openImage: () => setImageOpen(true),
             },
             {
@@ -861,6 +818,26 @@ export default function CourseWorkspace({
                   onChange={(event) => builder.alt(event.target.value)}
                 />
               ),
+              videoUpload:
+                lesson?.slide_category === "video" && !lesson.tags.includes("intro") ? (
+                  <LessonVideoUpload
+                    key={lesson.id}
+                    courseId={selected}
+                    lessonId={lesson.id}
+                    onComplete={reload}
+                    ready={Boolean(lesson.videoReady)}
+                    onMessage={setNotice}
+                  />
+                ) : null,
+              video: lesson ? (
+                <CourseVideo
+                  key={lesson.id}
+                  title={lesson.name}
+                  manifestUrl={`/api/academy/h5p-video/${encodeURIComponent(lesson.id)}`}
+                  onTimeChange={setVideoTime}
+                  seekTo={seek}
+                />
+              ) : null,
               questionText: (type) => (
                 <textarea
                   className="figmaStudioSlideText"
@@ -869,7 +846,7 @@ export default function CourseWorkspace({
                   maxLength={2000}
                   style={type}
                   value={question?.type ? question.text : ""}
-                  onChange={(event) => quiz.text(event.target.value)}
+                  onChange={(event) => edits.text(event.target.value)}
                 />
               ),
               answerText: (index, type) => {
@@ -884,7 +861,7 @@ export default function CourseWorkspace({
                     // True / false answers are the words True and False.
                     readOnly={question?.type === "truefalse"}
                     value={answer?.text ?? ""}
-                    onChange={(event) => quiz.answer(index, event.target.value)}
+                    onChange={(event) => edits.answer(index, event.target.value)}
                   />
                 );
               },
@@ -923,23 +900,6 @@ export default function CourseWorkspace({
                   ))}
                 </select>
               ),
-              inspector: settings ?? <div className="figmaPanel figmaStudioPanel" />,
-              builders: (
-                <div className="figmaPanel figmaStudioPanel">
-                  <h2>Lesson reviews</h2>
-                  {reviews.length ? (
-                    reviews.map((review) => (
-                      <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
-                    ))
-                  ) : (
-                    <p>No lessons are waiting for review.</p>
-                  )}
-                  <p>
-                    Add slides, questions, hotspots and a second video at any point in the video
-                    from the editor&apos;s toolbar.
-                  </p>
-                </div>
-              ),
             },
           ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -951,7 +911,6 @@ export default function CourseWorkspace({
       tab,
       working,
       session,
-      reviews,
       selected,
       slideLesson,
       builder,
@@ -961,6 +920,11 @@ export default function CourseWorkspace({
       quiz,
       question,
       policy,
+      videoLesson,
+      video,
+      edits,
+      videoTime,
+      seek,
       intro,
       title,
       sectionTitle,
@@ -976,7 +940,7 @@ export default function CourseWorkspace({
         DEVICES.map((device) => [
           device,
           // A builder lesson's pending reviews sit below the builder, never over it.
-          studioSlot(editorFrames, device, builderLesson ? "panel" : mode),
+          studioSlot(editorFrames, device, "panel"),
         ]),
       ) as Partial<Record<Device, string>>)
     : {};
@@ -987,23 +951,24 @@ export default function CourseWorkspace({
           layouts={editorFrames}
           bindings={editorBindings}
           overlay={
-            mode === "editor" && builderLesson
-              ? live
-                ? { nodes, element: live, label: "Lesson reviews", place: "below" }
-                : undefined
-              : { nodes, element: live, label: lesson?.name }
+            live &&
+            (lessonReviews.length ||
+              videoLesson ||
+              ["document", "download"].includes(lesson?.slide_category ?? ""))
+              ? { nodes, element: live, label: lesson?.name, place: "below" }
+              : undefined
           }
         />
       ) : (
         <FigmaLayoutView layouts={homeFrames} bindings={homeBindings} />
       )}
       {addDialog}
-      {quizLesson && !error && quiz.incomplete.length ? (
+      {(quizLesson || videoLesson) && !error && edits.incomplete.length ? (
         // Only complete questions are saved; the page says which are waiting.
         <p className="figmaExactStatus" role="status">
-          {quiz.incomplete.length === 1
-            ? `Question ${quiz.incomplete[0]} saves once it has its question, two answers and a correct answer.`
-            : `Questions ${quiz.incomplete.join(", ")} save once each has its question, two answers and a correct answer.`}
+          {edits.incomplete.length === 1
+            ? `Question ${edits.incomplete[0]} saves once it has its question, two answers and a correct answer.`
+            : `Questions ${edits.incomplete.join(", ")} save once each has its question, two answers and a correct answer.`}
         </p>
       ) : null}
       {error && (
@@ -1106,42 +1071,49 @@ function IntroUpload({
   );
 }
 
-/** A lesson's own video, uploaded from the lesson's settings. */
+/** The main video picker lives in the frame's Mux upload slot. */
 function LessonVideoUpload({
   courseId,
   lessonId,
   onComplete,
+  ready,
+  onMessage,
 }: {
   courseId: string;
   lessonId: string;
-  onComplete: () => void;
+  onComplete(): void;
+  ready: boolean;
+  onMessage(message: string): void;
 }) {
-  const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
   return (
-    <label>
-      Upload video
+    <label
+      className={ready ? "figmaStudioReplaceVideo" : "figmaStudioFileControl"}
+      aria-busy={uploading}
+    >
+      {ready && "Replace video"}
       <input
         type="file"
         accept="video/*"
+        aria-label={ready ? "Replace video" : "Upload video"}
         disabled={uploading}
-        onChange={(event) => {
+        onChange={async (event) => {
           const file = event.target.files?.[0];
+          event.target.value = "";
           if (!file) return;
           setUploading(true);
-          setMessage("");
-          void uploadVideo(courseId, lessonId, file, false)
-            .then((ready) => {
-              if (!ready) setMessage("Video processing");
-              onComplete();
-            })
-            .catch((reason) =>
-              setMessage(reason instanceof Error ? reason.message : "Upload failed"),
-            )
-            .finally(() => setUploading(false));
+          onMessage("Uploading video");
+          try {
+            const done = await uploadVideo(courseId, lessonId, file, false);
+            onMessage(done ? "Video uploaded" : "Video processing");
+            onComplete();
+          } catch (reason) {
+            onMessage(reason instanceof Error ? reason.message : "Upload failed");
+          } finally {
+            setUploading(false);
+          }
         }}
       />
-      {message && <span role="status">{message}</span>}
     </label>
   );
 }

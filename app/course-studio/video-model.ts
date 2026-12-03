@@ -1,0 +1,176 @@
+/** The interactive video builder's lesson and the H5P Interactive Video parameters the lesson
+ * player reads. The video is always the lesson's own course video (the native address that
+ * publication requires). In this version the builder adds questions at moments of the video;
+ * every other interaction and the chapters are kept as saved. */
+import { complete, quizFrom, questionAction, type Question } from "./quiz-model";
+
+export const nativeVideo = (lessonId: string) =>
+  `https://tngo.tv/api/academy/h5p-video/${lessonId}`;
+
+export type VideoQuestion = {
+  key: string;
+  time: number;
+  question: Question;
+  saved?: { interaction: Record<string, unknown>; question: Question };
+};
+export type VideoLesson = {
+  lessonId: string;
+  /** Questions the builder edits, in time order. */
+  questions: VideoQuestion[];
+  /** Interactions made outside the builder (other kinds), kept as saved. */
+  kept: Record<string, unknown>[];
+};
+
+const object = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const QUESTION_LIBRARIES = new Set(["H5P.MultiChoice", "H5P.TrueFalse"]);
+
+// Legacy actions can lack a usable subContentId. Keep their builder identity across saves
+// without adding an ID to the teacher's stored interaction.
+const legacyKeys = new WeakMap<Record<string, unknown>, string>();
+function rememberKey(record: Record<string, unknown>, key: string) {
+  if (!object(record.action) || record.action.subContentId !== key) legacyKeys.set(record, key);
+}
+
+/** Keep saved H5P fields outside the builder’s edits. Only new questions get presentation defaults. */
+function interaction({ time, question, saved }: VideoQuestion) {
+  if (saved && question === saved.question) return saved.interaction;
+  const action = questionAction(question);
+  if (saved) {
+    const source = saved.interaction;
+    const prior = saved.question;
+    const original = object(source.action) ? source.action : {};
+    const params = object(original.params) ? { ...original.params } : {};
+    if ((prior.type === "truefalse") !== (question.type === "truefalse")) {
+      // The answer schema belongs to the new library. The interaction and its identity stay.
+      return {
+        ...source,
+        libraryTitle: action.metadata.contentType,
+        action: {
+          ...original,
+          library: action.library,
+          params: action.params,
+          metadata: {
+            ...(object(original.metadata) ? original.metadata : {}),
+            contentType: action.metadata.contentType,
+          },
+        },
+      };
+    }
+    if (question.text !== prior.text) params.question = action.params.question;
+    if (question.type === "truefalse") {
+      if (question.answers[0].correct !== prior.answers[0].correct)
+        params.correct = action.params.correct;
+    } else {
+      if (question.type !== prior.type)
+        params.behaviour = {
+          ...(object(params.behaviour) ? params.behaviour : {}),
+          type: question.type === "single" ? "single" : "multi",
+        };
+      const answers = Array.isArray(params.answers) ? params.answers.filter(object) : [];
+      const encoded = action.params.answers ?? [];
+      let filled = 0;
+      params.answers = question.answers.flatMap((answer, index) => {
+        if (!answer.text.trim())
+          return answers[index] && answer.text === prior.answers[index]?.text
+            ? [answers[index]]
+            : [];
+        const replacement = encoded[filled++];
+        const old = answers[index];
+        if (!old) return [replacement];
+        return [
+          {
+            ...old,
+            ...(prior.answers[index]?.text !== answer.text ? { text: replacement.text } : {}),
+            ...(prior.answers[index]?.correct !== answer.correct
+              ? { correct: answer.correct }
+              : {}),
+          },
+        ];
+      });
+    }
+    return { ...source, action: { ...original, params } };
+  }
+  return {
+    x: 25,
+    y: 15,
+    width: 50,
+    height: 70,
+    duration: { from: time, to: time },
+    pause: true,
+    displayType: "poster",
+    buttonOnMobile: false,
+    libraryTitle: question.type === "truefalse" ? "True/False Question" : "Multiple Choice",
+    action,
+  };
+}
+
+export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson) {
+  const iv = object(saved.interactiveVideo) ? saved.interactiveVideo : {};
+  const video = object(iv.video) ? iv.video : {};
+  const assets = object(iv.assets) ? iv.assets : {};
+  // LessonSaves advances these parameters only when the save succeeds. A question can
+  // have been saved several times since opening, or first created during this session.
+  const persisted = new Map<string, Record<string, unknown>>();
+  if (Array.isArray(assets.interactions)) {
+    for (const entry of assets.interactions) {
+      if (!object(entry) || !object(entry.action)) continue;
+      const key = legacyKeys.get(entry) ?? entry.action.subContentId;
+      if (typeof key === "string") persisted.set(key, entry);
+    }
+  }
+  const questions = [...lesson.questions]
+    .sort((a, b) => a.time - b.time)
+    .flatMap((item) => {
+      if (!complete(item.question)) {
+        const last = persisted.get(item.key);
+        return last ? [last] : [];
+      }
+      const record = interaction(item);
+      rememberKey(record, item.key);
+      return [record];
+    });
+  return {
+    ...saved,
+    interactiveVideo: {
+      ...iv,
+      video: {
+        ...video,
+        files: [{ path: nativeVideo(lesson.lessonId), mime: "application/x-mpegURL" }],
+      },
+      assets: {
+        ...assets,
+        interactions: [...lesson.kept, ...questions],
+      },
+    },
+  };
+}
+
+/** The builder's lesson from saved parameters: questions it can edit, and everything else kept. */
+export function videoFrom(params: unknown, lessonId: string): VideoLesson {
+  const iv = object(params) && object(params.interactiveVideo) ? params.interactiveVideo : {};
+  const assets = object(iv.assets) ? iv.assets : {};
+  const interactions = Array.isArray(assets.interactions) ? assets.interactions.filter(object) : [];
+  const questions: VideoQuestion[] = [];
+  const kept: Record<string, unknown>[] = [];
+  for (const item of interactions) {
+    const action = object(item.action) ? item.action : {};
+    const library = typeof action.library === "string" ? action.library.split(" ")[0] : "";
+    const from =
+      object(item.duration) && typeof item.duration.from === "number" ? item.duration.from : null;
+    const [question] = QUESTION_LIBRARIES.has(library)
+      ? quizFrom({ questions: [action] }).questions
+      : [];
+    if (question?.type && from !== null) {
+      rememberKey(item, question.key);
+      questions.push({
+        key: question.key,
+        time: from,
+        question,
+        saved: { interaction: item, question },
+      });
+    } else kept.push(item);
+  }
+  questions.sort((a, b) => a.time - b.time);
+  return { lessonId, questions, kept };
+}

@@ -12,7 +12,7 @@ type Params = Record<string, unknown>;
 /** How a builder's value becomes the lesson's parameters, and back. */
 export type LessonFormat<V> = {
   build(saved: Params, value: V): Params;
-  read(params: Params): V;
+  read(params: Params, lessonId: string): V;
 };
 type Session<V> = {
   draft: string;
@@ -115,7 +115,7 @@ export class LessonSaves<V> extends EventTarget {
       lessonId,
       params,
       etag,
-      value: this.format.read(params),
+      value: this.format.read(params, lessonId),
       title: "",
       pending: null,
       timer: null,
