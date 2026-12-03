@@ -1393,7 +1393,7 @@ export function FigmaLayoutView({
       style={{ zoom }}
     >
       <FrameView
-        key={selected}
+        key={bindings[selected]?.[layout.nodes[0].id]?.renderKey ?? selected}
         brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}
         layout={layout}
         selected={selected}

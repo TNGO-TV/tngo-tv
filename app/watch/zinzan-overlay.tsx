@@ -9,6 +9,35 @@ export type ZinzanExperience = {
   addProduct: (sku: string) => Promise<{ lines: { product_id: string; quantity: number }[] }>;
 };
 
+// Fractional raster origins supplied by the approved marker artwork. The track
+// supplies the center independently on every frame, for every product.
+const markerOrigins = [
+  [0, 0],
+  [0.828125, 0.734375],
+  [0.8828125, 0.125],
+  [0.25, 0.75],
+  [0.125, 0],
+];
+function paintMarker(button: HTMLButtonElement, x: number, y: number) {
+  let nearest = 0;
+  let distance = Infinity;
+  for (const [index, [px, py]] of markerOrigins.entries()) {
+    const dx = x - px - Math.round(x - px);
+    const dy = y - py - Math.round(y - py);
+    const squared = dx * dx + dy * dy;
+    if (squared < distance) {
+      nearest = index;
+      distance = squared;
+    }
+  }
+  if (button.dataset.paint === String(nearest)) return;
+  button.dataset.paint = String(nearest);
+  const [px, py] = markerOrigins[nearest];
+  button.style.setProperty("--marker-origin-x", -2 - px + "px");
+  button.style.setProperty("--marker-origin-y", -2 - py + "px");
+  button.style.setProperty("--marker-sprite-x", -32 * nearest + "px");
+}
+
 export function ZinzanOverlay({
   mediaRef,
   experience,
@@ -65,6 +94,7 @@ export function ZinzanOverlay({
           return;
         }
         dot.hidden = false;
+        paintMarker(dot, x, y);
         dot.style.left = Math.round(x * 64) / 64 + "px";
         dot.style.top = Math.round(y * 64) / 64 + "px";
       });
@@ -191,7 +221,7 @@ export function ZinzanOverlay({
         >
           <div className="zinzanPanelHeader">
             <span data-figma-node={panelNodes.heading} data-figma-bound-content="cms-text">
-              {selected.product.sku}
+              <span className="zinzanPanelInk">{selected.product.sku}</span>
             </span>
             <button
               type="button"
@@ -229,14 +259,16 @@ export function ZinzanOverlay({
             </div>
           )}
           <strong data-figma-node={panelNodes.Title} data-figma-bound-content="cms-text">
-            {selected.product.name}
+            <span className="zinzanPanelInk">{selected.product.name}</span>
           </strong>
           <span
             className="zinzanPrice"
             data-figma-node={panelNodes.Price}
             data-figma-bound-content="cms-text"
           >
-            {selected.product.price.amount} {selected.product.price.currency}
+            <span className="zinzanPanelInk">
+              {selected.product.price.amount} {selected.product.price.currency}
+            </span>
           </span>
           <div
             role="status"
@@ -250,7 +282,7 @@ export function ZinzanOverlay({
             }
           >
             {cart === "error" ? (
-              "The store’s cart could not be updated."
+              <span className="zinzanPanelInk">The store’s cart could not be updated.</span>
             ) : cart === "added" ? (
               <>
                 <span className="zinzanCheck" aria-hidden="true" data-figma-node={panelNodes.check}>
@@ -273,7 +305,9 @@ export function ZinzanOverlay({
                     </svg>
                   </span>
                 </span>
-                <span data-figma-node={panelNodes["Added to cart."]}>Added to cart.</span>
+                <span data-figma-node={panelNodes["Added to cart."]}>
+                  <span className="zinzanPanelInk">Added to cart.</span>
+                </span>
               </>
             ) : (
               ""

@@ -23,3 +23,13 @@ The owning services still need to authorize a timeline and cart for the same fil
 After the shared Studio eligibility PR lands, run `node tests/figma/zinzan-player/source-gate.mjs` after the fixture build to compare valid, wrong-shape and same-ratio/wrong-size records through the authenticated Worker.
 
 At 00:03 both fixture products use the same normalized coordinates at every width. Production positions come from the selected film’s timed tracking data. The owner approved the two source centres (597, 399) and (904.5, 648) in the full 1920×1080 fixture. The three marker references are 611:12814, 611:12899 and 611:12988. The 27 mapped state exports retain their original node IDs and artwork. Report their raw results alongside the marker check against the corrected references.
+
+After building the fixture, run `node tests/figma/zinzan-player/breakpoints.mjs` to exercise the current published Film on one page through phone, desktop, TV and back to phone. It checks media identity, signing count, source integrity, visible tracking, focus and playback continuity in Chromium.
+
+To reproduce the reconciled artwork comparison, set `TNGO_FILM_VISUAL_PROBES=1` in the nine-state checker loop above. Store the output for each state in a separate directory under `EVIDENCE_DIR`. Then run the following command with Python, NumPy and Pillow installed.
+
+```sh
+python tests/figma/zinzan-player/visual-report.py "$EVIDENCE_DIR" "$REPORT_DIR"
+```
+
+The checker still emits its original screenshot, geometry, typography, difference mask, counts and exit status. The optional Film probes additionally record browser marker geometry, video-only matte captures, ink-isolation captures and the complete replay of approved text in bound slots. The report requires all 27 states. It fails on any outstanding artwork pixel or unapproved geometry or typography difference.

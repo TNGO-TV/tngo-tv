@@ -52,6 +52,13 @@ type WebkitDocument = Document & {
 };
 type WebkitElement = HTMLElement & { webkitRequestFullscreen?: () => void };
 
+export function enterFilmFullscreen(element: WebkitElement | null, media: WebkitVideo | null) {
+  if (element?.requestFullscreen)
+    void element.requestFullscreen().catch(() => media?.webkitEnterFullscreen?.());
+  else if (element?.webkitRequestFullscreen) element.webkitRequestFullscreen();
+  else media?.webkitEnterFullscreen?.();
+}
+
 export async function resolveFilmSource(endpoint: string | undefined, signal: AbortSignal) {
   if (!endpoint) throw new Error("FILM_SOURCE_MISSING");
   const response = await fetch(endpoint, { cache: "no-store", credentials: "same-origin", signal });
@@ -378,14 +385,12 @@ function Player({
     const element = root.current as WebkitElement | null;
     const media = video.current as WebkitVideo | null;
     if (!element) return;
-    if (fullscreen) {
+    const doc = document as WebkitDocument;
+    if ((doc.fullscreenElement ?? doc.webkitFullscreenElement) === element) {
       exitFullscreen();
       return;
     }
-    if (element.requestFullscreen)
-      void element.requestFullscreen().catch(() => media?.webkitEnterFullscreen?.());
-    else if (element.webkitRequestFullscreen) element.webkitRequestFullscreen();
-    else media?.webkitEnterFullscreen?.();
+    enterFilmFullscreen(element, media);
   };
   const retry = () => {
     resumeAt.current = video.current?.currentTime ?? resumeAt.current;
@@ -443,9 +448,7 @@ function Player({
       if (!landscape.matches || !playing || document.fullscreenElement) return;
       const media = video.current as WebkitVideo | null;
       const element = root.current;
-      if (element?.requestFullscreen)
-        void element.requestFullscreen().catch(() => media?.webkitEnterFullscreen?.());
-      else media?.webkitEnterFullscreen?.();
+      enterFilmFullscreen(element, media);
     };
     landscape.addEventListener("change", rotate);
     rotate();

@@ -1,56 +1,18 @@
 [
   {
     "state": "added",
-    "width": 1440,
-    "residualByContainingPanelNode": {
-      "Label (488:793)": 87,
-      "Vector (I488:801;127:108)": 42,
-      "Added to cart. (488:804)": 39,
-      "Price (488:799)": 21,
-      "Title (488:798)": 16,
-      "Vector (I488:801;127:107)": 10,
-      "Panel surface": 8
-    }
-  },
-  {
-    "state": "added",
-    "width": 1920,
-    "residualByContainingPanelNode": {
-      "Label (489:1379)": 87,
-      "Vector (I489:1387;127:108)": 41,
-      "Added to cart. (489:1390)": 39,
-      "Price (489:1385)": 21,
-      "Title (489:1384)": 16,
-      "Vector (I489:1387;127:107)": 11,
-      "Panel surface": 8
-    }
-  },
-  {
-    "state": "added",
     "width": 390,
-    "residualByContainingPanelNode": {
-      "Label (490:2029)": 76,
-      "Vector (I490:2037;127:108)": 44,
-      "Added to cart. (490:2040)": 11,
-      "Price (490:2035)": 9,
-      "Vector (I490:2037;127:107)": 8,
-      "Panel surface": 7,
-      "Title (490:2034)": 3
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "age",
+    "state": "added",
     "width": 1440,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "age",
+    "state": "added",
     "width": 1920,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52
-    }
+    "residualByContainingPanelNode": {}
   },
   {
     "state": "age",
@@ -58,159 +20,118 @@
     "residualByContainingPanelNode": {}
   },
   {
-    "state": "cart-error",
+    "state": "age",
     "width": 1440,
-    "residualByContainingPanelNode": {
-      "Label (488:1248)": 87,
-      "The store\u2019s cart could not be updated. (488:1251)": 69,
-      "Price (488:1250)": 21,
-      "Title (488:1249)": 16,
-      "Panel surface": 8
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "cart-error",
+    "state": "age",
     "width": 1920,
-    "residualByContainingPanelNode": {
-      "Label (489:1834)": 87,
-      "The store\u2019s cart could not be updated. (489:1837)": 69,
-      "Price (489:1836)": 21,
-      "Title (489:1835)": 16,
-      "Panel surface": 8
-    }
+    "residualByContainingPanelNode": {}
   },
   {
     "state": "cart-error",
     "width": 390,
-    "residualByContainingPanelNode": {
-      "The store\u2019s cart could not be updated. (490:2613)": 157,
-      "Label (490:2610)": 76,
-      "Price (490:2612)": 9,
-      "Panel surface": 7,
-      "Title (490:2611)": 3
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "dealer-chosen",
+    "state": "cart-error",
     "width": 1440,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "dealer-chosen",
+    "state": "cart-error",
     "width": 1920,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52
-    }
+    "residualByContainingPanelNode": {}
   },
   {
     "state": "dealer-chosen",
     "width": 390,
-    "residualByContainingPanelNode": {
-      "Button (490:2229)": 57
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "dealer-nearest",
+    "state": "dealer-chosen",
     "width": 1440,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52,
-      "Label (I488:887;60:7)": 2
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "dealer-nearest",
+    "state": "dealer-chosen",
     "width": 1920,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52,
-      "Label (I489:1473;60:7)": 2
-    }
+    "residualByContainingPanelNode": {}
   },
   {
     "state": "dealer-nearest",
     "width": 390,
-    "residualByContainingPanelNode": {
-      "Button (490:2124)": 57,
-      "Label (I490:2144;60:7)": 29
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "dealer-sent",
+    "state": "dealer-nearest",
     "width": 1440,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52,
-      "Vector (I488:1034;127:108)": 44,
-      "Vector (I488:1034;127:107)": 11
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "dealer-sent",
+    "state": "dealer-nearest",
     "width": 1920,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52,
-      "Vector (I489:1620;127:108)": 44,
-      "Vector (I489:1620;127:107)": 11
-    }
+    "residualByContainingPanelNode": {}
   },
   {
     "state": "dealer-sent",
     "width": 390,
-    "residualByContainingPanelNode": {
-      "Vector (I490:2333;127:108)": 48,
-      "Vector (I490:2333;127:107)": 9,
-      "Dealer confirmed. (490:2336)": 1
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "detail",
+    "state": "dealer-sent",
     "width": 1440,
-    "residualByContainingPanelNode": {
-      "Label (488:725)": 45,
-      "Price (488:731)": 21,
-      "Title (488:730)": 16,
-      "Panel surface": 8
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "detail",
+    "state": "dealer-sent",
     "width": 1920,
-    "residualByContainingPanelNode": {
-      "Label (489:1311)": 45,
-      "Price (489:1317)": 21,
-      "Title (489:1316)": 16,
-      "Panel surface": 8
-    }
+    "residualByContainingPanelNode": {}
   },
   {
     "state": "detail",
     "width": 390,
-    "residualByContainingPanelNode": {
-      "Label (490:1940)": 34,
-      "Price (490:1946)": 9,
-      "Panel surface": 7,
-      "Title (490:1945)": 3
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "state-unavailable",
+    "state": "detail",
     "width": 1440,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52
-    }
+    "residualByContainingPanelNode": {}
   },
   {
-    "state": "state-unavailable",
+    "state": "detail",
     "width": 1920,
-    "residualByContainingPanelNode": {
-      "Panel surface": 52
-    }
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dots",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dots",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dots",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
   },
   {
     "state": "state-unavailable",
     "width": 390,
-    "residualByContainingPanelNode": {
-      "Not available in your state (490:2519)": 1
-    }
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "state-unavailable",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "state-unavailable",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
   }
 ]

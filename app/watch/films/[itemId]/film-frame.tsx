@@ -9,7 +9,7 @@ import {
 import { bindDevices, type frameTree } from "../../../figma-layouts/bind";
 import { bindFooter } from "../../../figma-layouts/footer";
 import type { ZinzanExperience } from "../../zinzan-overlay";
-import { FilmPlayer } from "../../film-player";
+import { enterFilmFullscreen, FilmPlayer } from "../../film-player";
 import { useFilmActions } from "../../film-actions";
 import type { WatchTile } from "../../watch-ui";
 import layouts from "../../../figma-layouts/data/watch--films--_itemId.json";
@@ -78,13 +78,17 @@ export function FilmFrame({
     const slot = playerSlot(tree);
     slots[device] = slot?.id;
     if (zinzan && shoppingLayouts) bindFilmSurfaces(tree, device, set);
-    if (zinzan && slot) {
-      // Keep the same video and modal mounted as the frame around them changes.
+    if (slot && film.frameEligible !== false) {
+      // The phone may name the same media and tile differently. Match their
+      // positions in the player subtree across device and shopping layouts.
       let ancestor: LayoutNode | undefined = slot;
+      let depth = 0;
       while (ancestor) {
-        set(ancestor, { renderKey: ancestor.parent ? tree.base(ancestor) : "film-page" });
+        set(ancestor, { renderKey: `published-film-${depth++}` });
         ancestor = ancestor.parent ? tree.byId.get(ancestor.parent) : undefined;
       }
+    }
+    if (zinzan && slot) {
       for (const dot of tree.sections("Zin.Zan dot")) set(dot, { externalSlot: true });
       const layer = tree.section("Zin.Zan overlay");
       set(layer, { anchor: "zinzan-tracked-layer" });
@@ -110,6 +114,10 @@ export function FilmFrame({
           paintBorder(row, style.strokes?.length ? "selected-row" : "row");
         }
       }
+      for (const mark of tree.find(panel, "Icon/Check"))
+        set(mark, {
+          symbolAsset: `/figma-assets/player-surfaces/${device === "phone" ? "phone" : "wide"}-cart-check.png`,
+        });
       if (device !== "phone") {
         for (const input of tree.find(panel, "Input"))
           set(input, { anchor: "zinzan-input-" + input.id });
@@ -121,6 +129,8 @@ export function FilmFrame({
       for (const button of tree.find(panel, "Button")) {
         if (!button.box) continue;
         const height = button.box[3];
+        if (height === 39 && button.parent)
+          set(tree.byId.get(button.parent), { surfaceClip: "row" });
         const muted = (frames[device].styles[button.style].opacity ?? 1) < 1;
         const mode = height === 39 && device !== "phone" ? "wide" : device;
         set(button, {
@@ -236,7 +246,7 @@ export function FilmFrame({
     act("Full screen", {
       onClick: () => {
         const element = video(slots[device]);
-        void (element?.requestFullscreen?.() ?? Promise.resolve()).catch(() => undefined);
+        if (element) enterFilmFullscreen(element.closest(".filmPlayer"), element);
       },
     });
     act("Captions", {

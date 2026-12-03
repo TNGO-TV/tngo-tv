@@ -471,6 +471,11 @@ try {
             page.screenshot({ fullPage: true, animations: "disabled", caret: "hide", style });
           const actualBuffer = await capture();
           await writeFile(path.join(directory, "actual.png"), actualBuffer);
+          const filmProbes =
+            process.env.TNGO_FILM_VISUAL_PROBES === "1" && run.state?.startsWith("zinzan.")
+              ? await import("../tests/figma/zinzan-player/visual-probes.mjs")
+              : null;
+          await filmProbes?.captureFilmProbes(page, capture, directory);
           const observed = await page
             .locator("[data-figma-node]")
             .evaluateAll(inspectText, typography);
@@ -496,6 +501,7 @@ try {
           const noInk = await probeInk("transparent");
           const inkBlack = await probeInk("black");
           const inkWhite = await probeInk("white");
+          await filmProbes?.saveInkProbes(directory, capture, observed, { noInk, inkBlack, inkWhite });
           const mediaIds = await page
             .locator('img[data-figma-bound-media="true"]')
             .evaluateAll((images) =>

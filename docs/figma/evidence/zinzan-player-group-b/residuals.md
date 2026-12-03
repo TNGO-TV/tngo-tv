@@ -1,41 +1,50 @@
-# Group B residual pixels
+# Published Film artwork and breakpoint verification
 
-The first count is the merged checker against each approved state export, including the corrections at #300 (33545683). The next count compares the live panel and controls after neutralizing only the bound film picture and applying the approved marker art. Zero is required for visual sign-off. Screenshots show the approved export, the live player and the adjusted residual mask in red.
+All 27 Chromium comparisons have zero remaining non-exempt pixels under the recorded artwork, bound-copy and letter-edge rules. All 162 marker boxes matched the approved 1/64 CSS-pixel grid. The unchanged full-frame checker includes the decoded HLS film against a design placeholder. Its counts and the handoff calculation are reported alongside the reconciled results.
 
-| State | Width | Figma frame | Checker | Residual | Film and controls | Panel | Navigation | Related | Other | Brands icon |
-| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [added](added-1440.png) | 1440 | 488:734 | 655532 | 246 | 22 | 223 | 0 | 1 | 0 | — |
-| [added](added-1920.png) | 1920 | 489:1320 | 1376129 | 480 | 256 | 223 | 0 | 1 | 0 | — |
-| [added](added-390.png) | 390 | 490:1949 | 68939 | 443 | 282 | 158 | 0 | 3 | 0 | 0 |
-| [age](age-1440.png) | 1440 | 488:1048 | 741717 | 75 | 22 | 52 | 0 | 1 | 0 | — |
-| [age](age-1920.png) | 1920 | 489:1634 | 1548714 | 309 | 256 | 52 | 0 | 1 | 0 | — |
-| [age](age-390.png) | 390 | 490:2347 | 68781 | 285 | 282 | 0 | 0 | 3 | 0 | 0 |
-| [cart-error](cart-error-1440.png) | 1440 | 488:1189 | 821510 | 224 | 22 | 201 | 0 | 1 | 0 | — |
-| [cart-error](cart-error-1920.png) | 1920 | 489:1775 | 1623307 | 458 | 256 | 201 | 0 | 1 | 0 | — |
-| [cart-error](cart-error-390.png) | 390 | 490:2530 | 69033 | 537 | 282 | 252 | 0 | 3 | 0 | 0 |
-| [dealer-chosen](dealer-chosen-1440.png) | 1440 | 488:889 | 682517 | 75 | 22 | 52 | 0 | 1 | 0 | — |
-| [dealer-chosen](dealer-chosen-1920.png) | 1920 | 489:1475 | 1456554 | 309 | 256 | 52 | 0 | 1 | 0 | — |
-| [dealer-chosen](dealer-chosen-390.png) | 390 | 490:2146 | 68838 | 342 | 282 | 57 | 0 | 3 | 0 | 0 |
-| [dealer-nearest](dealer-nearest-1440.png) | 1440 | 488:805 | 684119 | 77 | 22 | 54 | 0 | 1 | 0 | — |
-| [dealer-nearest](dealer-nearest-1920.png) | 1920 | 489:1391 | 1458476 | 311 | 256 | 54 | 0 | 1 | 0 | — |
-| [dealer-nearest](dealer-nearest-390.png) | 390 | 490:2041 | 68867 | 371 | 282 | 86 | 0 | 3 | 0 | 0 |
-| [dealer-sent](dealer-sent-1440.png) | 1440 | 488:973 | 756172 | 130 | 22 | 107 | 0 | 1 | 0 | — |
-| [dealer-sent](dealer-sent-1920.png) | 1920 | 489:1559 | 1544929 | 364 | 256 | 107 | 0 | 1 | 0 | — |
-| [dealer-sent](dealer-sent-390.png) | 390 | 490:2251 | 68839 | 343 | 282 | 58 | 0 | 3 | 0 | 0 |
-| [detail](detail-1440.png) | 1440 | 488:666 | 646599 | 113 | 22 | 90 | 0 | 1 | 0 | — |
-| [detail](detail-1920.png) | 1920 | 489:1252 | 1365436 | 347 | 256 | 90 | 0 | 1 | 0 | — |
-| [detail](detail-390.png) | 390 | 490:1860 | 68834 | 338 | 282 | 53 | 0 | 3 | 0 | 0 |
-| [dots](dots-1440.png) | 1440 | 488:608 | 920401 | 23 | 22 | 0 | 0 | 1 | 0 | — |
-| [dots](dots-1920.png) | 1920 | 489:1194 | 1742038 | 257 | 256 | 0 | 0 | 1 | 0 | — |
-| [dots](dots-390.png) | 390 | 490:1781 | 68781 | 285 | 282 | 0 | 0 | 3 | 0 | 0 |
-| [state-unavailable](state-unavailable-1440.png) | 1440 | 488:1119 | 773717 | 75 | 22 | 52 | 0 | 1 | 0 | — |
-| [state-unavailable](state-unavailable-1920.png) | 1920 | 489:1705 | 1565994 | 309 | 256 | 52 | 0 | 1 | 0 | — |
-| [state-unavailable](state-unavailable-390.png) | 390 | 490:2439 | 68782 | 286 | 282 | 1 | 0 | 3 | 0 | 0 |
+| State | Width | Handoff head residual | Full-frame checker | Handoff calculation on this revision | Non-exempt |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [added](added-390.png) | 390 | 443 | 68,830 | 61 | 0 |
+| [added](added-1440.png) | 1440 | 246 | 655,359 | 43 | 0 |
+| [added](added-1920.png) | 1920 | 480 | 1,375,960 | 43 | 0 |
+| [age](age-390.png) | 390 | 285 | 68,783 | 14 | 0 |
+| [age](age-1440.png) | 1440 | 75 | 741,717 | 1 | 0 |
+| [age](age-1920.png) | 1920 | 309 | 1,548,718 | 1 | 0 |
+| [cart-error](cart-error-390.png) | 390 | 537 | 68,829 | 60 | 0 |
+| [cart-error](cart-error-1440.png) | 1440 | 224 | 821,359 | 43 | 0 |
+| [cart-error](cart-error-1920.png) | 1920 | 458 | 1,623,160 | 43 | 0 |
+| [dealer-chosen](dealer-chosen-390.png) | 390 | 342 | 68,783 | 14 | 0 |
+| [dealer-chosen](dealer-chosen-1440.png) | 1440 | 75 | 682,517 | 1 | 0 |
+| [dealer-chosen](dealer-chosen-1920.png) | 1920 | 309 | 1,456,558 | 1 | 0 |
+| [dealer-nearest](dealer-nearest-390.png) | 390 | 371 | 68,812 | 43 | 0 |
+| [dealer-nearest](dealer-nearest-1440.png) | 1440 | 77 | 684,119 | 3 | 0 |
+| [dealer-nearest](dealer-nearest-1920.png) | 1920 | 311 | 1,458,480 | 3 | 0 |
+| [dealer-sent](dealer-sent-390.png) | 390 | 343 | 68,784 | 15 | 0 |
+| [dealer-sent](dealer-sent-1440.png) | 1440 | 130 | 756,117 | 1 | 0 |
+| [dealer-sent](dealer-sent-1920.png) | 1920 | 364 | 1,544,878 | 1 | 0 |
+| [detail](detail-390.png) | 390 | 338 | 68,787 | 18 | 0 |
+| [detail](detail-1440.png) | 1440 | 113 | 646,517 | 1 | 0 |
+| [detail](detail-1920.png) | 1920 | 347 | 1,365,358 | 1 | 0 |
+| [dots](dots-390.png) | 390 | 285 | 68,783 | 14 | 0 |
+| [dots](dots-1440.png) | 1440 | 23 | 920,401 | 1 | 0 |
+| [dots](dots-1920.png) | 1920 | 257 | 1,742,042 | 1 | 0 |
+| [state-unavailable](state-unavailable-390.png) | 390 | 286 | 68,784 | 15 | 0 |
+| [state-unavailable](state-unavailable-1440.png) | 1440 | 75 | 773,717 | 1 | 0 |
+| [state-unavailable](state-unavailable-1920.png) | 1920 | 309 | 1,565,998 | 1 | 0 |
 
-[Residuals by panel element and Figma node](panel-residuals.json) · [Film and marker paint](film-residuals.json) · [Redacted service receipt](published-film-contract.md)
+Each image contains the original approved frame, the unmodified Chromium screenshot and the reconciled difference mask. The full-frame checker still reports the superseded marker coordinates in the original phone and TV layouts. The six measured boxes in every capture were compared independently to the replacement marker references. [Per-frame counts and actual boxes](comparison.json) · [Approved marker geometry](approved-markers.json)
 
-The film column measures the native marker paint, rounded media corners and film edges after applying a single rounded mask. Marker geometry stays at the signed-off coordinates. The panel column includes control edges, native glyph paint left by the checker, and placeholder labels. The approved 56 × 46 Back to video targets and their × glyphs are measured separately in the detail states.
+## Reconciliation
 
-The merged checker handles declared content-bound text slots and browser letter edges. At the identical paused moment, three additional captures changed only the video element: black, white and the approved media fill (#2a2e2b). The neutral capture moved the decoded object outside the video element using object-position while preserving all overlaid DOM. Black/white probes identified pixels to which decoded content contributed. Only inside the approved film slot, the neutral capture was compared to the native frame with the film-slot placeholder labels replaced by its solid fill and the two marker patches drawn from the approved same-width reference. The original state panel takes precedence. Opaque controls and boundaries remain compared. Outside that slot the merged checker mask is used unchanged. No colour tolerance or whole-panel exemption was applied.
+The handoff calculation leaves 1–61 pixels per frame after the artwork fixes. All 444 are accounted for. The original references, full-frame checker and earlier results remain available for review. [Handoff results](https://github.com/TNGO-TV/tngo-tv/blob/bb92065d9dcaa3340876c79faee07756262c5807/docs/figma/evidence/zinzan-player-group-b/residuals.md)
 
-The corrected phone navigation scanline is opaque. The navigation and Brands icon columns measure it and the icon against the updated phone exports. Related includes the remaining media size-label ink pixels that the checker did not exempt.
+- **99 placeholder pixels.** The original phone tracking reference has type under the second marker. An isolated native Figma export places the same marker at the approved fractional origin on the film fill. The report compares every pixel of both marker rectangles against the neutral film capture, including opaque centers and antialiased edges.
+- **252 dismissal pixels.** Added and Cart error each retain the visible × named Back to video. Their six older exports omit its 42 ink pixels. The comparison applies the owner-approved Product detail glyph at the matching 56 × 46 control position and checks every replacement pixel against the actual screenshot. [Dismissal ruling](https://github.com/TNGO-TV/tngo-tv/pull/285#issuecomment-7373242600)
+- **84 letter-edge pixels.** Independent native and Chromium glyph probes confirm a coverage transition in both renderings. At each pixel the native probe matches the original reference, and removing the glyph exposes the same substrate in both engines. At least one glyph has fractional coverage. Geometry and computed typography are checked separately.
+- **9 bound-copy pixels.** The bottom fractional row of a product-title box retains three pixels of real product copy in each of three phone captures. Replaying the approved title in the actual live binding reproduces the reference exactly at those pixels. The static artwork and typography remain compared. [Per-pixel text evidence](letter-and-copy-probes.json)
+
+## Scope
+
+The ordinary signed-in Film route issued one Mux playback authorization. Desktop Chromium decoded locally supplied HLS from the tracked 1920 × 1080 film. The same mounted media element and source survived the 390 → 1440 → 1920 → 390 sequence while paused, playing, and while product detail was open from either state. The tests check all four painted edges, both approved source centers, focus return and playback restoration. Both the frame control and the keyboard shortcut enter fullscreen with the overlay. Real iPhone Safari, real Android Chrome, a physical TV remote and hosted Mux delivery were not exercised in this run. The previous three-service fragrance receipt stands.
+
+[Test and reproduction instructions](../../../../tests/figma/zinzan-player/README.md) · [Native probes](probes) · [Prior service receipt](published-film-contract.md)
