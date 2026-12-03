@@ -853,7 +853,7 @@ export function DiscoverFrame({
                 element: (
                   <FrameInput
                     label="Search people"
-                    placeholder={discovery ? undefined : "Search people"}
+                    placeholder={discovery ? "" : "Search people"}
                     type="search"
                     maxLength={100}
                     value={q}
