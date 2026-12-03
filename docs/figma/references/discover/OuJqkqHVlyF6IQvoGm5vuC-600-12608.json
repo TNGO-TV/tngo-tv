@@ -2,7 +2,7 @@
   "file": "OuJqkqHVlyF6IQvoGm5vuC",
   "provenance": "connected-figma-export",
   "sessionId": "33c982ab-e391-4ecf-8fe2-126d35a74e38",
-  "exportedAt": "2026-12-03T21:33:49.789Z",
+  "exportedAt": "2026-12-03T21:46:34.401Z",
   "document": {
     "id": "600:12608",
     "type": "FRAME",
@@ -4291,7 +4291,7 @@
     ]
   },
   "geometrySha256": "f6ac57a153a3adefd7494e77b789e3ceeaa5266c7abb16b17d9309ee8dbac01e",
-  "pngSha256": "2fa9d81d0cee444b91294bc5d8f060c455676822df67b79aaef0b42071c15ca4",
+  "pngSha256": "996597c386e989d9db51b8d1e26085178de2deefecb96f4e63cd74c626120a29",
   "geometrySource": {
     "sessionId": "33c982ab-e391-4ecf-8fe2-126d35a74e38",
     "exportedAt": "2026-12-03T21:33:49.789Z"
@@ -4300,10 +4300,10 @@
     "nativePngSha256": "63c7884f7bf7e7fcb169d70f77292c8358df3acb8feee3c4a50bd3c21b3a5df2",
     "backdrop": "#0B0D0C",
     "scale": 1,
-    "method": "Native frame PNG composited in Figma at original pixel size on the opaque root fill"
+    "method": "Editable scene rendered directly in Figma at original coordinates on an integer-height viewport with the original opaque root fill"
   },
   "rasterReceipt": {
-    "sessionId": "06cc809d-ac8b-4885-8129-4f645b539cb0",
-    "exportedAt": "2026-12-03T20:57:50.607Z"
+    "sessionId": "33c982ab-e391-4ecf-8fe2-126d35a74e38",
+    "exportedAt": "2026-12-03T21:46:34.401Z"
   }
 }
