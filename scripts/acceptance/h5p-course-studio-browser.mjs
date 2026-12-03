@@ -47,6 +47,7 @@ async function actor(name) {
     viewport: { width: 1440, height: 1000 },
     serviceWorkers: "block",
   });
+  context.setDefaultTimeout(30_000);
   await fixture.configureContext(context, name);
   context.on("page", (page) => page.on("pageerror", (error) => report.errors.push(error.message)));
   return context;
@@ -78,6 +79,7 @@ try {
   );
   withDb((db) =>
     db.exec(`INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,slug,title,status) VALUES('course','org_tngo','skills-and-training','clerk:user_instructor','course','Course','draft');
+    INSERT INTO lessons(id,course_id,title,kind,sequence,is_intro,is_free) VALUES('intro','course','Intro','video',0,1,1);
     INSERT INTO lessons(id,course_id,title,kind,sequence,h5p_enabled) VALUES('slides','course','Slides','slides',1,1),('quiz','course','Quiz','quiz',2,1);`),
   );
   const teacher = await actor("instructor"),
