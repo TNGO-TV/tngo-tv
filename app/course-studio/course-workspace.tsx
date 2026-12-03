@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { studioCourse, studioAnalytics } from "../../lib/server/academy-d1-studio";
 import "./course-workspace.css";
 import { H5pReview } from "./h5p-review";
 import { useSlideBuilder } from "./slide-builder";
 import { useQuizBuilder } from "./quiz-builder";
 import { useVideoBuilder } from "./video-builder";
+import type { Hotspot } from "./video-model";
 import { CourseVideo } from "../academy/course-video";
 import {
   FigmaLayoutView,
@@ -277,6 +278,8 @@ export default function CourseWorkspace({
     setSectionTitle(source?.sections.find((s) => s.id === chosen?.sectionId)?.title ?? "");
     setSession(idle);
     setImageOpen(false);
+    setVideoTime(0);
+    setSeek(undefined);
   };
   // A lesson dropped on another takes its place (and its section); the intro stays first.
   const drop = async (from: string, to: string) => {
@@ -571,6 +574,14 @@ export default function CourseWorkspace({
                   ? {
                       video: Boolean(lesson.videoReady),
                       canAddQuestion: videoLesson && video.ready,
+                      hotspots: video.hotspots,
+                      chapters: video.chapters,
+                      selectedItem: video.selected,
+                      selectionKind: video.hotspot
+                        ? "Hotspot"
+                        : video.chapter
+                          ? "Chapter"
+                          : undefined,
                       duration: Math.round((lesson.completion_time ?? 0) * 3600),
                       time: videoTime,
                       questions: video.questions.map((item) => ({
@@ -579,6 +590,7 @@ export default function CourseWorkspace({
                         selected: item.key === video.current?.key,
                       })),
                       quiz: {
+                        canAdd: videoLesson && video.ready,
                         questions: [],
                         current: question
                           ? { type: question.type, answers: question.type ? question.answers : [] }
@@ -633,9 +645,21 @@ export default function CourseWorkspace({
               addSlide: builder.add,
               layout: builder.layout,
               question: quiz.select,
-              addQuestion: quiz.add,
+              addQuestion: videoLesson
+                ? () => video.add(Math.round(videoTime * 10) / 10)
+                : quiz.add,
               questionType: edits.type,
               markCorrect: edits.correct,
+              addHotspot: () =>
+                video.addHotspot(
+                  videoTime,
+                  Math.max(videoTime, (lesson?.completion_time ?? 0) * 3600),
+                ),
+              addChapter: () => video.addChapter(videoTime),
+              selectVideoItem: (key, time) => {
+                video.select(key);
+                setSeek(time);
+              },
               addVideoQuestion: () => video.add(Math.round(videoTime * 10) / 10),
               videoQuestion: (key: string) => {
                 video.select(key);
@@ -818,6 +842,83 @@ export default function CourseWorkspace({
                   onChange={(event) => builder.alt(event.target.value)}
                 />
               ),
+              inspectorField: (label) => {
+                const item = video.hotspot ?? video.chapter;
+                if (!item) return null;
+                if (label === "Label")
+                  return (
+                    <input
+                      className="figmaStudioInput"
+                      aria-label={label}
+                      value={item.label}
+                      maxLength={200}
+                      onChange={(e) =>
+                        video.hotspot
+                          ? video.updateHotspot({ label: e.target.value })
+                          : video.updateChapter({ label: e.target.value })
+                      }
+                    />
+                  );
+                if (label === "Appears" || (label === "Disappears" && video.hotspot)) {
+                  const end = label === "Disappears";
+                  return (
+                    <input
+                      key={item.key + label}
+                      className="figmaStudioInput"
+                      aria-label={label + " (minutes:seconds)"}
+                      defaultValue={formatMoment(end ? video.hotspot!.end : item.time)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.blur();
+                      }}
+                      onBlur={(e) => {
+                        const field = e.currentTarget;
+                        const match = /^(?:(\d+):([0-5]\d(?:\.\d+)?)|(\d+(?:\.\d+)?))$/.exec(
+                          field.value.trim(),
+                        );
+                        const t = match
+                          ? match[3] === undefined
+                            ? Number(match[1]) * 60 + Number(match[2])
+                            : Number(match[3])
+                          : NaN;
+                        const max =
+                          end || !video.hotspot
+                            ? (lesson?.completion_time ?? 0) * 3600
+                            : video.hotspot.end;
+                        if (!Number.isFinite(t) || t < (end ? item.time : 0) || t > max) {
+                          field.value = formatMoment(end ? video.hotspot!.end : item.time);
+                          setError("Choose a time within the selected interval.");
+                          return;
+                        }
+                        field.value = formatMoment(t);
+                        if (video.hotspot) video.updateHotspot(end ? { end: t } : { time: t });
+                        else video.updateChapter({ time: t });
+                      }}
+                    />
+                  );
+                }
+                if (label === "Detail card" && video.hotspot)
+                  return (
+                    <textarea
+                      className="figmaStudioInput"
+                      aria-label="Detail card"
+                      value={video.hotspot.detail}
+                      maxLength={2000}
+                      onChange={(e) => video.updateHotspot({ detail: e.target.value })}
+                    />
+                  );
+                if (label === "Pause video on click" && video.hotspot)
+                  return (
+                    <button
+                      className="figmaBoundButton"
+                      aria-label="Pause video"
+                      aria-pressed={video.hotspot.pause}
+                      onClick={() => video.updateHotspot({ pause: !video.hotspot?.pause })}
+                    >
+                      {video.hotspot.pause ? "On" : "Off"}
+                    </button>
+                  );
+                return null;
+              },
               videoUpload:
                 lesson?.slide_category === "video" && !lesson.tags.includes("intro") ? (
                   <LessonVideoUpload
@@ -830,19 +931,36 @@ export default function CourseWorkspace({
                   />
                 ) : null,
               video: lesson ? (
-                <CourseVideo
-                  key={lesson.id}
-                  title={lesson.name}
-                  manifestUrl={`/api/academy/h5p-video/${encodeURIComponent(lesson.id)}`}
-                  onTimeChange={setVideoTime}
-                  seekTo={seek}
-                />
+                <>
+                  <CourseVideo
+                    key={lesson.id}
+                    title={lesson.name}
+                    manifestUrl={`/api/academy/h5p-video/${encodeURIComponent(lesson.id)}`}
+                    onTimeChange={(time) => {
+                      setVideoTime(time);
+                      // Once the player moves, the same marker can request another seek.
+                      setSeek(undefined);
+                    }}
+                    seekTo={seek}
+                  />
+                  {video.hotspots
+                    .filter((h) => videoTime >= h.time && videoTime <= h.end)
+                    .map((h) => (
+                      <HotspotMarker
+                        key={h.key}
+                        hotspot={h}
+                        selected={video.selected === h.key}
+                        select={() => video.select(h.key)}
+                        update={(fields) => video.updateHotspot(fields, h.key)}
+                      />
+                    ))}
+                </>
               ) : null,
-              questionText: (type) => (
+              questionText: (type, placeholder) => (
                 <textarea
                   className="figmaStudioSlideText"
                   aria-label="Question"
-                  placeholder="Question"
+                  placeholder={placeholder}
                   maxLength={2000}
                   style={type}
                   value={question?.type ? question.text : ""}
@@ -1154,5 +1272,100 @@ function LessonFileUpload({
       />
       {message && <span role="status">{message}</span>}
     </label>
+  );
+}
+
+function formatMoment(seconds: number) {
+  const tenths = Math.round(seconds * 10);
+  return (
+    String(Math.floor(tenths / 600)).padStart(2, "0") +
+    ":" +
+    String(Math.floor(tenths / 10) % 60).padStart(2, "0") +
+    (tenths % 10 ? "." + (tenths % 10) : "")
+  );
+}
+
+/** Position and size are stored in H5P's percentage coordinates. */
+function HotspotMarker({
+  hotspot: h,
+  selected,
+  select,
+  update,
+}: {
+  hotspot: Hotspot;
+  selected: boolean;
+  select(): void;
+  update(fields: Partial<Hotspot>): void;
+}) {
+  const gesture = useRef<{
+    clientX: number;
+    clientY: number;
+    initial: Hotspot;
+    resize: boolean;
+  } | null>(null);
+  const clamp = (n: number, max: number, min = 0) => Math.min(max, Math.max(min, n));
+  return (
+    <button
+      type="button"
+      className="figmaStudioHotspot"
+      aria-label={h.label || "Hotspot"}
+      aria-pressed={selected}
+      title="Drag to move. Shift-drag to resize. Arrow keys also move or resize."
+      style={{ left: h.x + "%", top: h.y + "%", width: h.width + "%", height: h.height + "%" }}
+      onClick={select}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        select();
+        gesture.current = {
+          clientX: e.clientX,
+          clientY: e.clientY,
+          initial: h,
+          resize:
+            e.shiftKey || (e.target instanceof Element && !!e.target.closest("[data-resize]")),
+        };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onLostPointerCapture={() => {
+        gesture.current = null;
+      }}
+      onPointerMove={(e) => {
+        const start = gesture.current;
+        if (!start || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        const box = e.currentTarget.parentElement?.getBoundingClientRect();
+        if (!box?.width || !box.height) return;
+        const dx = ((e.clientX - start.clientX) * 100) / box.width,
+          dy = ((e.clientY - start.clientY) * 100) / box.height;
+        const base = start.initial;
+        update(
+          start.resize
+            ? {
+                width: clamp(base.width + dx, 100 - base.x, 2),
+                height: clamp(base.height + dy, 100 - base.y, 2),
+              }
+            : { x: clamp(base.x + dx, 100 - base.width), y: clamp(base.y + dy, 100 - base.height) },
+        );
+      }}
+      onKeyDown={(e) => {
+        const dx = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0,
+          dy = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+        if (!dx && !dy) return;
+        e.preventDefault();
+        select();
+        update(
+          e.shiftKey
+            ? {
+                width: clamp(h.width + dx, 100 - h.x, 2),
+                height: clamp(h.height + dy, 100 - h.y, 2),
+              }
+            : { x: clamp(h.x + dx, 100 - h.width), y: clamp(h.y + dy, 100 - h.height) },
+        );
+      }}
+    >
+      {selected && (
+        <span data-resize className="figmaStudioHotspotLabel">
+          {h.label || "Hotspot"} · drag to place, resize
+        </span>
+      )}
+    </button>
   );
 }

@@ -1,3 +1,4 @@
+import { videoModel } from "./support/figma-layout-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { load, slideModel } from "./support/figma-layout-fixture.mjs";
@@ -136,7 +137,7 @@ for (const source of ["opened from storage", "created this session", "legacy wit
   test(`an incomplete rewrite retains the last saved video question (${source})`, async () => {
     const existing = source !== "created this session";
     const quiz = await load("app/course-studio/quiz-model.ts");
-    const { videoFrom, videoParams } = await load("app/course-studio/video-model.ts", quiz);
+    const { videoFrom, videoParams } = await videoModel(quiz);
     const format = { build: videoParams, read: videoFrom };
     const { state, send } = server();
     const question = { ...quiz.blankQuestion("truefalse"), text: "Opening text" };
@@ -192,3 +193,57 @@ for (const source of ["opened from storage", "created this session", "legacy wit
     );
   });
 }
+
+test("adding a chapter preserves serialized hotspot and bookmark text through save and reopen", async () => {
+  const quiz = await load("app/course-studio/quiz-model.ts");
+  const { videoFrom, videoParams } = await videoModel(quiz);
+  const format = { build: videoParams, read: videoFrom };
+  const { state, send } = server();
+  const hotspot = {
+    x: 7,
+    y: 11,
+    width: 30,
+    height: 20,
+    duration: { from: 4, to: 12 },
+    pause: false,
+    label: "Teacher&#x27;s &amp; learner&#39;s",
+    displayType: "button",
+    action: {
+      library: "H5P.Text 1.1",
+      subContentId: "saved",
+      params: { text: "<p>Teacher&#39;s note &copy; &amp;#39;</p>" },
+    },
+  };
+  const bookmark = { time: 2, label: "Teacher&#39;s introduction" };
+  state.version = 1;
+  state.params = {
+    interactiveVideo: { assets: { interactions: [hotspot], bookmarks: [bookmark] } },
+  };
+  const saves = new LessonSaves(send, format, 60000);
+  const { value } = await saves.open("c", "l");
+  value.chapters.push({ key: "new", time: 35, label: "Next & last" });
+  saves.change("c", "l", value, "Video");
+  await saves.flush("c/l");
+  const assets = state.params.interactiveVideo.assets;
+  assert.deepEqual(assets.interactions, [hotspot]);
+  assert.deepEqual(assets.bookmarks, [bookmark, { time: 35, label: "Next &amp; last" }]);
+  const next = new LessonSaves(send, format, 60000);
+  const { value: reopened } = await next.open("c", "l");
+  assert.equal(reopened.hotspots[0].detail, "Teacher's note © &#39;");
+  assert.equal(reopened.hotspots[0].label, "Teacher's & learner's");
+  assert.equal(reopened.chapters[0].label, "Teacher's introduction");
+  reopened.hotspots[0].detail += " <edited>";
+  reopened.chapters[0].label += " & discussion";
+  next.change("c", "l", reopened, "Video");
+  await next.flush("c/l");
+  const edited = state.params.interactiveVideo.assets;
+  assert.equal(edited.interactions[0].label, hotspot.label);
+  assert.equal(
+    edited.interactions[0].action.params.text,
+    "<p>Teacher's note © &amp;#39; &lt;edited&gt;</p>",
+  );
+  assert.equal(edited.bookmarks[0].label, "Teacher's introduction &amp; discussion");
+  const fresh = await new LessonSaves(send, format, 60000).open("c", "l");
+  assert.equal(fresh.value.hotspots[0].detail, reopened.hotspots[0].detail);
+  assert.equal(fresh.value.chapters[0].label, reopened.chapters[0].label);
+});

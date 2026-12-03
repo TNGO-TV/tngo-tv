@@ -1,3 +1,4 @@
+import { videoModel } from "./support/figma-layout-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
@@ -450,10 +451,7 @@ test(
   async (t) => {
     const { load } = await import("./support/figma-layout-fixture.mjs");
     const quiz = await load("app/course-studio/quiz-model.ts");
-    const { videoParams, videoFrom, nativeVideo } = await load(
-      "app/course-studio/video-model.ts",
-      quiz,
-    );
+    const { videoParams, videoFrom, nativeVideo } = await videoModel(quiz);
     const f = await mountedH5pRuntime(t),
       root = "/api/academy-studio/h5p/";
     await f.db
@@ -523,10 +521,22 @@ test(
         },
       },
     };
+    const existingHotspot = {
+      ...kept,
+      label: "Teacher&#x27;s hotspot",
+      displayType: "button",
+      pause: false,
+      action: {
+        ...kept.action,
+        subContentId: "saved_hotspot",
+        params: { text: "<p>Teacher&#39;s note</p>" },
+      },
+    };
+    const bookmark = { time: 2, label: "Teacher&#39;s introduction" };
     const initial = {
       interactiveVideo: {
         video: { files: [{ path: nativeVideo("video"), mime: "application/x-mpegURL" }] },
-        assets: { bookmarks: [], interactions: [kept, original] },
+        assets: { bookmarks: [bookmark], interactions: [kept, original, existingHotspot] },
       },
     };
     const seed = await post(
@@ -543,7 +553,13 @@ test(
       return { params: (await response.json()).params.params, etag: response.headers.get("etag") };
     };
     const existing = await reopen();
-    const before = existing.params.interactiveVideo.assets.interactions[1];
+    const loadedAssets = existing.params.interactiveVideo.assets;
+    assert.deepEqual(loadedAssets.bookmarks, [bookmark]);
+    assert.equal(
+      loadedAssets.interactions[2].action.params.text,
+      existingHotspot.action.params.text,
+    );
+    const before = loadedAssets.interactions[1];
     assert.deepEqual(before.duration, original.duration);
     for (const field of [
       "x",
@@ -557,6 +573,19 @@ test(
     ])
       assert.equal(before[field], original[field]);
     const lesson = videoFrom(existing.params, "video");
+    lesson.hotspots.push({
+      key: "b59a6f0b-96b6-44e1-8cf6-5cd3fbb181bb",
+      time: 10,
+      end: 15,
+      x: 10,
+      y: 20,
+      width: 15,
+      height: 20,
+      label: "Equipment",
+      detail: "Check & record",
+      pause: true,
+    });
+    lesson.chapters.push({ key: "chapter", time: 20, label: "Next section" });
     lesson.questions.push({ key: question.key, time: 45, question });
     const params = videoParams(existing.params, lesson);
     assert.equal(params.interactiveVideo.video.files[0].path, nativeVideo("video"));
@@ -567,8 +596,17 @@ test(
     );
     assert.equal(saved.status, 200, await saved.clone().text());
     const reopened = await reopen();
-    assert.deepEqual(reopened.params.interactiveVideo.assets.interactions[1], before);
-    const added = reopened.params.interactiveVideo.assets.interactions[2];
+    const interactions = reopened.params.interactiveVideo.assets.interactions;
+    assert.deepEqual(
+      interactions.find((item) => item.action.subContentId === truth.key),
+      before,
+    );
+    assert.deepEqual(
+      interactions.find((h) => h.action.subContentId === "saved_hotspot"),
+      loadedAssets.interactions[2],
+    );
+    assert.deepEqual(reopened.params.interactiveVideo.assets.bookmarks[0], bookmark);
+    const added = interactions.find((item) => item.action.subContentId === question.key);
     assert.deepEqual(added.duration, { from: 45, to: 45 });
     assert.equal(added.displayType, "poster");
     assert.equal(added.pause, true);
@@ -586,6 +624,10 @@ test(
         [question.key, 45, "single", "Where is the wind coming from?"],
       ],
     );
+    assert.equal(back.chapters[1].time, 20);
+    assert.equal(back.chapters[1].label, "Next section");
+    assert.equal(back.hotspots[1].detail, "Check & record");
+    assert.equal(back.hotspots[1].x, 10);
     assert.equal(back.kept.length, 1);
     assert.equal(back.kept[0].action.subContentId, "kept_text");
   },
