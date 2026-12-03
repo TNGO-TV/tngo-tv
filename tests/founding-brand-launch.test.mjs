@@ -74,7 +74,7 @@ test("brand pages and the player can reach an older live Flare beyond the board 
     for (let i = 0; i < 26; i++) {
       add.run("older_fixture_" + i, channel.id, new Date(Date.UTC(2026, 0, i + 1)).toISOString());
     }
-    const { listPublicFlares } = await load("lib/server/brand-flares.ts", f.deps);
+    const { listPublicFlares } = await load("lib/server/brand-flares.ts", { ...f.deps, ...(await load("lib/domain/brand-presentation.ts")) });
     assert.equal((await listPublicFlares(channel.slug)).length, 24);
     const complete = await listPublicFlares(channel.slug, { all: true });
     assert.ok(complete.length >= 26);
