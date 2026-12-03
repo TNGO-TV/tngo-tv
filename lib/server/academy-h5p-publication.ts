@@ -20,8 +20,25 @@ export async function reviewH5pDraft(
   bucket: R2Bucket,
   principal: AcademyStudioPrincipal,
   draftId: string,
+  outcome: "cleared" | "removed_illegal" = "cleared",
 ) {
-  if (!principal.isOwner) return invalid("TNGO review is required.", 403);
+  if (!principal.isOwner)
+    return invalid("Only a TNGO owner can perform the illegal-content check.", 403);
+  const db = getD1();
+  const version = request.headers.get("if-match");
+  const prior = await db
+    .prepare(
+      `SELECT ck.outcome, ck.publication_id FROM course_lesson_content_checks ck
+    JOIN academy_h5p_drafts d ON d.id=ck.draft_id
+    WHERE d.organization_id=? AND d.id=? AND ck.submitted_etag=?`,
+    )
+    .bind(principal.organizationId, draftId, version?.slice(1, -1) ?? "")
+    .first<{ outcome: string; publication_id: string | null }>();
+  if (prior) {
+    if (prior.outcome !== outcome)
+      return invalid("This version already has a content check decision.");
+    return { reviewed: true, outcome, publicationId: prior.publication_id };
+  }
   const draft = await getD1()
     .prepare(
       `SELECT * FROM academy_h5p_drafts WHERE id=? AND organization_id=? AND release_id=? AND closed_at IS NULL AND expires_at>CURRENT_TIMESTAMP`,
@@ -42,17 +59,41 @@ export async function reviewH5pDraft(
   const object = await bucket.get(manifestKey);
   if (
     !object ||
+    draft.submitted_etag !== object.etag ||
     object.size > 2 * 1024 * 1024 ||
     request.headers.get("if-match") !== object.httpEtag
   )
-    return invalid("The saved lesson changed. Reload before review.");
+    return invalid("The saved lesson changed. Reload before checking it.");
+  const decision = (publicationId: string | null) =>
+    db
+      .prepare(
+        `INSERT INTO course_lesson_content_checks(draft_id,submitted_etag,outcome,checked_by,publication_id)
+    SELECT id, submitted_etag, ?, ?, ? FROM academy_h5p_drafts
+    WHERE id=? AND submitted_etag=? AND closed_at IS NULL AND expires_at>CURRENT_TIMESTAMP
+    ON CONFLICT(draft_id,submitted_etag) DO NOTHING`,
+      )
+      .bind(outcome, principal.accountUserId, publicationId, draftId, object.etag);
+  const guard = db.prepare("SELECT CASE WHEN changes()=0 THEN json('content check changed') END");
+  if (outcome === "removed_illegal") {
+    await db.batch([
+      decision(null),
+      guard,
+      db
+        .prepare(
+          "UPDATE academy_h5p_drafts SET closed_at=CURRENT_TIMESTAMP WHERE id=? AND submitted_etag=? AND closed_at IS NULL",
+        )
+        .bind(draftId, object.etag),
+    ]);
+
+    return { reviewed: true, outcome };
+  }
   const data = await object.json<{
     metadata: Record<string, unknown>;
     parameters: Record<string, unknown>;
   }>();
   const questions = h5pQuestions(data.parameters);
   if (draft.main_library === "H5P.QuestionSet" && !questions.length)
-    return invalid("Add assessed questions before review.", 422);
+    return invalid("Add assessed questions before submitting the quiz for checking.", 422);
   const lesson = await getD1()
     .prepare(
       "SELECT mux_asset_id,mux_playback_id FROM lessons WHERE id=? AND course_id=? AND status<>'archived'",
@@ -70,7 +111,10 @@ export async function reviewH5pDraft(
         `https://tngo.tv/api/academy/h5p-video/${draft.lesson_id}`,
       ))
   )
-    return invalid("Finish the native course video upload before review.", 422);
+    return invalid(
+      "Finish the course video upload before submitting the lesson for checking.",
+      422,
+    );
   const priorPolicy = await getD1()
     .prepare("SELECT pass_mark,max_attempts FROM quizzes WHERE lesson_id=?")
     .bind(draft.lesson_id)
@@ -122,17 +166,18 @@ export async function reviewH5pDraft(
   if (
     !(await getD1()
       .prepare(
-        "SELECT id FROM academy_h5p_drafts WHERE id=? AND closed_at IS NULL AND expires_at>CURRENT_TIMESTAMP",
+        "SELECT id FROM academy_h5p_drafts WHERE id=? AND submitted_etag=? AND closed_at IS NULL AND expires_at>CURRENT_TIMESTAMP",
       )
-      .bind(draftId)
+      .bind(draftId, object.etag)
       .first())
   )
-    return invalid("The editing session closed during review.");
+    return invalid("The editing session closed during the content check.");
   await studioScope(principal, draft.course_id);
   if ((await bucket.head(manifestKey))?.etag !== object.etag)
-    return invalid("The saved lesson changed during review.");
-  const db = getD1();
+    return invalid("The saved lesson changed during the content check.");
   await db.batch([
+    decision(id),
+    guard,
     db
       .prepare(
         `INSERT OR IGNORE INTO academy_h5p_publications(id,organization_id,course_id,lesson_id,release_id,manifest_sha256,object_prefix,draft_id,reviewed_by)
@@ -158,5 +203,5 @@ export async function reviewH5pDraft(
       .prepare("INSERT OR IGNORE INTO quizzes(id,lesson_id) VALUES(?,?)")
       .bind(`h5p_${draft.lesson_id}`, draft.lesson_id),
   ]);
-  return { publicationId: id, reviewed: true };
+  return { publicationId: id, reviewed: true, outcome };
 }
