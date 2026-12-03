@@ -4,9 +4,12 @@ import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 const { BrandStudioInputError: AcademyStudioInputError } = await loadD1Module(
   "lib/server/brand-studio.ts",
 );
-const { h5pQuestions, gradeH5p } = await loadD1Module("lib/server/academy-h5p-assessment.ts", {
-  AcademyStudioInputError,
-});
+const { h5pQuestions, gradeH5p, withVideoSubmitScreen } = await loadD1Module(
+  "lib/server/academy-h5p-assessment.ts",
+  {
+    AcademyStudioInputError,
+  },
+);
 test("native H5P grading ignores browser scores, requires unique complete raw answers and rejects unsupported automatic assessments", () => {
   const parameters = {
     questions: [
@@ -55,4 +58,16 @@ test("native H5P grading ignores browser scores, requires unique complete raw an
     () => h5pQuestions({ library: "H5P.Essay 1.5", subContentId: "essay", params: {} }),
     /native grading rule/,
   );
+});
+
+test("interactive video delivery supplies the missing final submit screen and preserves authored screens", () => {
+  const assets = { interactions: [{ action: { library: "H5P.TrueFalse 1.8" } }] };
+  const parameters = { interactiveVideo: { assets } };
+  const delivered = withVideoSubmitScreen(parameters, 8);
+  assert.deepEqual(delivered.interactiveVideo.assets, { ...assets, endscreens: [{ time: 8 }] });
+  assert.equal(assets.endscreens, undefined);
+  const authored = {
+    interactiveVideo: { assets: { ...assets, endscreens: [{ time: 4, label: "Review" }] } },
+  };
+  assert.equal(withVideoSubmitScreen(authored, 8), authored);
 });
