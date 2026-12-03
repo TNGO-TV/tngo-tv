@@ -8,7 +8,7 @@ test("private Studio playback is channel-scoped, signed and never releases media
   const [route, player, page] = await Promise.all([
     read("../app/api/brand-studio/channels/[slug]/official-media/[mediaId]/playback/route.ts"),
     read("../app/brand-studio/brand-media-private-preview.tsx"),
-    read("../app/brand-studio/page.tsx"),
+    read("../app/brand-studio/studio-app.tsx"),
   ]);
 
   assert.match(
@@ -81,7 +81,7 @@ test("unfinished direct uploads can be recovered or cancelled without resurrecti
 
 test("Channel Studio reports processing honestly and protects active transfers", async () => {
   const [page, uploader, reconcile] = await Promise.all([
-    read("../app/brand-studio/page.tsx"),
+    read("../app/brand-studio/studio-app.tsx"),
     read("../app/brand-studio/brand-media-uploader.tsx"),
     read("../app/api/brand-studio/channels/[slug]/stream-uploads/[uploadId]/reconcile/route.ts"),
   ]);

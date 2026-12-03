@@ -34,6 +34,8 @@ export type FrameStyle = {
   strokeBottomWeight?: number;
   strokeLeftWeight?: number;
   strokeRightWeight?: number;
+  /** A dashed stroke's pattern (Figma strokeDashes: dash, gap, ...). */
+  strokeDashes?: number[];
   cornerRadius?: number;
   topLeftRadius?: number;
   topRightRadius?: number;
@@ -146,7 +148,9 @@ export type NodeBinding = {
    * scrolling inside the frame's box: the frame, the list's ancestors and every layer below it
    * move down by the extra height (the approved geometry is kept whenever the records fit). */
   listLayout?: {
-    direction?: "column" | "row" | "wrap";
+    /** `place`: each copy keeps its template's place in the node, moved along it by its own
+     * `along` binding (markers on a timeline). */
+    direction?: "column" | "row" | "wrap" | "place";
     columnGap?: number;
     grow?: boolean;
     fit?: boolean;
@@ -178,6 +182,9 @@ export type NodeBinding = {
   flow?: boolean;
   /** Visible "pressed" state for tabs and toggles. */
   pressed?: boolean;
+  /** Places the node along its parent's width, 0 at the start and 1 at the end, keeping its own
+   * size and vertical place (a playhead or a marker at a moment of a timeline). */
+  along?: number;
 };
 export type DeviceBindings = Partial<Record<Device, Record<string, NodeBinding>>>;
 
@@ -240,7 +247,26 @@ function nodeStyle(
   const fill = style.fills[0];
   const shadows: string[] = [];
   const stroke = style.strokes[0];
-  if (stroke && !text) {
+  // A dashed stroke is drawn as the frame draws it: its own dash pattern along the box and its
+  // corner radius, as a vector the size of the box (CSS dashes have no settable length).
+  let dashes: string | undefined;
+  if (
+    stroke?.type === "SOLID" &&
+    !text &&
+    style.strokeAlign !== "OUTSIDE" &&
+    style.strokeDashes?.length &&
+    style.strokeWeight
+  ) {
+    const weight = style.strokeWeight,
+      inset = style.strokeAlign === "CENTER" ? 0 : weight / 2,
+      radius = Math.max((style.cornerRadius ?? 0) - inset, 0);
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
+      `<rect x="${inset}" y="${inset}" width="${Math.max(w - inset * 2, 0)}" height="${Math.max(h - inset * 2, 0)}" ` +
+      `rx="${radius}" fill="none" stroke="${paint(stroke)}" stroke-width="${weight}" ` +
+      `stroke-dasharray="${style.strokeDashes.join(" ")}"/></svg>`;
+    dashes = `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 100% 100% no-repeat`;
+  } else if (stroke && !text) {
     const color = paint(stroke);
     const sides = [
       style.strokeTopWeight,
@@ -281,7 +307,7 @@ function nodeStyle(
     padding: 0,
     border: 0,
     boxSizing: "border-box",
-    background,
+    background: dashes ? [dashes, background].filter(Boolean).join(", ") : background,
     color: text ? paint(fill) : undefined,
     borderRadius:
       radius ??
@@ -452,6 +478,11 @@ const FrameView = React.memo(function FrameView({
           left: "50%",
           transform: `translate(-50%, ${grid(node.box[1]) - grid(parent.box[1])}px)`,
         });
+    }
+    if (binding.along !== undefined && parent?.box) {
+      const span = grid(parent.box[2]) - grid(node.box[2]);
+      const at = Math.max(0, Math.min(1, binding.along));
+      css.transform = `translate(${at * span}px, ${grid(node.box[1]) - grid(parent.box[1])}px)`;
     }
     if (copyRoot)
       Object.assign(css, {
@@ -792,13 +823,31 @@ const FrameView = React.memo(function FrameView({
                   (child) => child.visible && child.box,
                 );
                 const direction = binding.listLayout?.direction ?? "column";
+                // Placed copies keep their template's geometry in this node (see `along`).
+                if (direction === "place")
+                  return (
+                    <div className="figmaBoundList" data-place="true">
+                      {binding.list.map((item) => {
+                        const template = byId.get(item.template);
+                        return template ? (
+                          <React.Fragment key={item.key}>
+                            {render(template, insideLink, false, item.bindings ?? {})}
+                          </React.Fragment>
+                        ) : null;
+                      })}
+                    </div>
+                  );
                 const top = rows[0] ? grid(rows[0].box![1]) - grid(node.box![1]) : 0;
                 const left =
                   direction === "column"
                     ? 0
                     : Math.min(...rows.map((row) => grid(row.box![0]) - grid(node.box![0])));
+                const horizontalTemplates =
+                  direction === "wrap" &&
+                  rows.length > 1 &&
+                  rows.every((row) => row.box![1] === rows[0].box![1]);
                 const gap =
-                  direction === "row"
+                  direction === "row" || horizontalTemplates
                     ? rows[1]
                       ? Math.max(
                           0,
@@ -873,7 +922,8 @@ const FrameView = React.memo(function FrameView({
                       ? below(siblings[at - 1], row)
                       : gap;
                 };
-                const spaced = direction !== "row" && !binding.listLayout?.fit;
+                const spaced =
+                  direction !== "row" && !horizontalTemplates && !binding.listLayout?.fit;
                 if (spaced) {
                   style.gap = undefined;
                   style.rowGap = 0;

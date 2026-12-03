@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
+import { chromium } from "playwright";
+import { launchBrowser } from "./support/browser.mjs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -967,6 +969,27 @@ test("brand pages show the Figma layout; slots without approved brand media keep
     assert.match(html, />Follow</);
   }
 });
+test("the desktop brand Contact button opens its links without an enclosing navigation link", async () => {
+  const channel = launchManufacturerChannels.find((item) => item.slug === "archon-firearms");
+  const html = renderToStaticMarkup(await BrandPage({ channel }));
+  const browser = await launchBrowser(chromium);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html);
+    const button = page.getByRole("button", { name: "Contact", exact: true });
+    assert.equal(await button.evaluate((element) => element.closest("a") === null), true);
+    await button.click();
+    const panel = page.locator(".brandContactPanel:popover-open");
+    assert.equal(await panel.count(), 1);
+    assert.equal(
+      await panel.locator("a").first().getAttribute("href"),
+      channel.contact.officialUrl,
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
 test("brand pages fill banner, Play and the Films row from approved brand films", async () => {
   const tile = (id, title) => ({
     id,

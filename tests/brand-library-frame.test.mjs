@@ -51,8 +51,11 @@ test("Video library lists the matching films, Films lists them all, in rows that
     const { bindings } = await render({ films, stories: [], flares: [] }, "rebel");
     const lists = Object.values(bindings[device]).filter((binding) => binding.list);
     const titles = (list) =>
-      list.list.map((entry) =>
-        Object.values(entry.bindings).find((binding) => binding.text && !binding.text.includes("POF"))?.text,
+      list.list.map(
+        (entry) =>
+          Object.values(entry.bindings).find(
+            (binding) => binding.text && !binding.text.includes("POF"),
+          )?.text,
       );
     // Two matches fill the Video library tiles in place (phone shows one tile, so it lists both).
     if (tiles === 1) {
@@ -61,7 +64,11 @@ test("Video library lists the matching films, Films lists them all, in rows that
     } else assert.equal(lists.length, 1, device);
     const all = lists.at(-1);
     assert.deepEqual(all.listLayout, { direction: "wrap", grow: true }, device);
-    assert.deepEqual(titles(all), films.map((film) => film.title), device);
+    assert.deepEqual(
+      titles(all),
+      films.map((film) => film.title),
+      device,
+    );
   }
 });
 
@@ -82,8 +89,30 @@ test("the library is scoped to an approved brand and keeps its canonical address
     channel,
     presentation: { films: [], stories: [], flares: [] },
   });
-  assert.equal((await page.generateMetadata(props)).alternates.canonical, "/brands/pof-usa/library");
+  assert.equal(
+    (await page.generateMetadata(props)).alternates.canonical,
+    "/brands/pof-usa/library",
+  );
   const missing = (await brandLibraryPage({ channel: null })).page;
   await assert.rejects(() => missing.default(props), /notFound/);
   assert.deepEqual(await missing.generateMetadata(props), {});
+});
+
+test("phone Film templates fit both panel insets with the full 16:9 poster", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { phone } = JSON.parse(
+    await readFile(
+      new URL("../app/figma-layouts/data/brands--_slug--library.json", import.meta.url),
+    ),
+  );
+  for (const track of phone.nodes.filter((node) => node.name === "film placeholders")) {
+    const panel = phone.nodes.find((node) => node.id === track.parent);
+    const tile = phone.nodes.find((node) => node.parent === track.id && node.name === "Tile");
+    const media = phone.nodes.find((node) => node.parent === tile.id && node.name === "Media");
+    for (const node of [track, tile, media]) {
+      assert.equal(node.box[0] - panel.box[0], 16);
+      assert.equal(panel.box[0] + panel.box[2] - node.box[0] - node.box[2], 16);
+    }
+    assert.equal(media.box[2] * 9, media.box[3] * 16);
+  }
 });

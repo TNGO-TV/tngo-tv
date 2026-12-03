@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BRAND_VIDEO_CATEGORIES, brandVideoCategory } from "../../lib/domain/brand-video-library";
+import "./content-tools.css";
 
 export function BrandVideoCategoryEditor({
   channelSlug,

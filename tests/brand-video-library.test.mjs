@@ -228,7 +228,7 @@ test("PATCH requires scoped editor and same origin before parsing or saving", as
   assert.equal(calls, 0);
 });
 
-function ready(f, id) {
+function ready(f, id, slot = "film") {
   if (!f.raw.prepare("SELECT id FROM official_channel_media WHERE id=?").get(id)) {
     insert(f.raw, "official_channel_media", {
       id,
@@ -261,6 +261,15 @@ function ready(f, id) {
     filename: id + ".mp4",
     mime_type: "video/mp4",
     created_by: "editor",
+  });
+  insert(f.raw, "media_asset_video_metadata", {
+    asset_id: "asset_" + id,
+    organization_id: "org_tngo",
+    provider_asset_id: "provider_" + id,
+    width: slot === "film" ? 1920 : 1080,
+    height: slot === "film" ? 1080 : 1920,
+    duration_ms: 30000,
+    verified_at: "now",
   });
   f.raw
     .prepare("UPDATE official_channel_media SET archive_asset_id=? WHERE id=?")
@@ -577,16 +586,7 @@ test("fourth short-form selection displaces only its oldest short-form, leaving 
       await select(f, id, 0, id.startsWith("i") ? "instructional" : "general");
     }
     for (const [index, id] of ["s1", "s2", "s3", "s4"].entries()) {
-      ready(f, id);
-      insert(f.raw, "media_asset_video_metadata", {
-        asset_id: "asset_" + id,
-        organization_id: "org_tngo",
-        provider_asset_id: "provider_" + id,
-        width: 1080,
-        height: 1920,
-        duration_ms: 30000,
-        verified_at: "now",
-      });
+      ready(f, id, "story");
       shortPublication(f, id);
       const saved = await f.helpers.saveCategory(f.channel, id, "editor", f.request, {
         expectedVersion: 0,
@@ -638,16 +638,7 @@ function approveEditorial(f, id, version = 1, title = "Approved " + id) {
   });
 }
 function shortReady(f, id, editorial = true) {
-  ready(f, id);
-  insert(f.raw, "media_asset_video_metadata", {
-    asset_id: "asset_" + id,
-    organization_id: "org_tngo",
-    provider_asset_id: "provider_" + id,
-    width: 1080,
-    height: 1920,
-    duration_ms: 30000,
-    verified_at: "now",
-  });
+  ready(f, id, "story");
   shortPublication(f, id, editorial);
 }
 test("short-form without approved editorial cannot evict a visible selection; private classification remains available", async () => {
@@ -672,7 +663,7 @@ test("short-form without approved editorial cannot evict a visible selection; pr
     assert.deepEqual(await f.helpers.getCategoryMap(f.channel), before);
     assert.equal(f.raw.prepare("SELECT COUNT(*) n FROM channel_audit_events").get().n, auditCount);
     const standard = await f.helpers.getVideoDetails(f.channel, "s4");
-    assert.equal(standard.standardSelectionReady, true);
+    assert.equal(standard.standardSelectionReady, false);
     assert.equal(standard.shortFormSelectionReady, false);
     await choose("s4", 0, false);
     assert.equal((await f.helpers.getVideoDetails(f.channel, "s4")).selectionReady, false);
@@ -715,7 +706,7 @@ test("latest blank authorship disclosure blocks short-form selection without cha
       status: "active",
     });
     const details = await f.helpers.getVideoDetails(f.channel, "s1");
-    assert.equal(details.standardSelectionReady, true);
+    assert.equal(details.standardSelectionReady, false);
     assert.equal(details.shortFormSelectionReady, false);
     await assert.rejects(
       f.helpers.saveCategory(f.channel, "s1", "editor", f.request, {

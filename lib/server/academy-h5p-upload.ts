@@ -77,10 +77,7 @@ export async function uploadAcademyH5pImage(
   try {
     const capability = await createAcademyH5pEditor(bucket, principal, revisionId, release);
     const url = new URL(request.url);
-    if (
-      url.pathname !== `${capability.editor.config.baseUrl}/ajax` ||
-      url.searchParams.get("action") !== "files"
-    )
+    if (url.pathname !== `${capability.editor.config.baseUrl}/image`)
       return invalid("Upload action unavailable.");
     const form = await imageForm(request);
     if (

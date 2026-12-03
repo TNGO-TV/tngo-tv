@@ -349,12 +349,9 @@ try {
       await page.goto(base + "/channel-studio?channel=pof-usa");
       await page.getByLabel("Your channel", { exact: true }).waitFor();
       await page.getByRole("heading", { name: "POF USA", exact: true }).waitFor();
-      await page.getByLabel("Your channel", { exact: true }).selectOption("hardy-rifles");
-      await page.getByRole("heading", { name: "Hardy Rifles", exact: true }).waitFor();
-      await page
-        .getByRole("navigation", { name: "Channel Studio areas" })
-        .getByRole("button", { name: "Appearance", exact: false })
-        .click();
+      await page.getByLabel("Channel", { exact: true }).selectOption("hardy-rifles");
+      await page.getByText("Hardy Rifles", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Appearance", exact: true }).click();
       await page.getByRole("heading", { name: "Artwork that fits everywhere." }).waitFor();
     },
   );

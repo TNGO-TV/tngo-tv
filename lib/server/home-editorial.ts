@@ -14,9 +14,11 @@ const publishedSlots = `SELECT home.slot, home.image, home.width, home.height, h
   FROM home_media home
   LEFT JOIN media_asset_mux_playback mux ON mux.playback_id = home.mux_playback_id
     AND mux.organization_id = 'org_tngo' AND mux.playback_policy = 'signed' AND mux.status = 'ready'
-    AND EXISTS (SELECT 1 FROM media_assets asset WHERE asset.id = mux.asset_id
-      AND asset.organization_id = mux.organization_id AND asset.kind='video'
-      AND asset.stream_access_policy='signed_required' AND asset.status='ready' AND asset.video_provider='mux' AND asset.provider_asset_id=mux.mux_asset_id)
+    AND EXISTS (SELECT 1 FROM verified_studio_video_slots source
+      JOIN media_assets asset ON asset.id = source.asset_id
+      WHERE source.asset_id = mux.asset_id AND source.organization_id = mux.organization_id
+        AND source.provider_asset_id = mux.mux_asset_id AND asset.kind = 'video' AND asset.video_provider = 'mux'
+        AND ABS(1.0 * source.width / source.height - 1.0 * home.width / NULLIF(home.height, 0)) < 0.002)
   WHERE home.published = 1`;
 
 type Slot = HomeMediaRecord & { signedPlaybackId: string | null };

@@ -275,6 +275,7 @@ export async function createAcademyH5pEditor(
             : new Set(),
         );
         validateAuthoringParameters(args[1], save?.onUnsupported);
+        contentStorage.rememberVideoText(args[1]);
         const result = await performSave(...args);
         await verifyAttachments();
         return result;

@@ -142,6 +142,7 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
   );
   Object.assign(deps, await load("lib/server/brand-studio.ts", deps));
   Object.assign(deps, await load("lib/server/creator-entitlement.ts", deps));
+  Object.assign(deps, await load("lib/domain/content-check.ts", deps));
   Object.assign(deps, await load("lib/server/creator-submissions.ts", deps));
   const collection = await load("app/api/brand-studio/channels/[slug]/submissions/route.ts", deps);
   const detail = await load(
@@ -292,14 +293,11 @@ test("manufacturer private submission revisions preserve immutable snapshots and
   assert.equal(item.submittedSnapshot.title, "First private title");
   assert.equal(item.submittedRevision, 2);
   assert.equal((await f.patch(item, "save", { title: "Hidden edit" })).response.status, 409);
-  assert.equal((await f.patch(item, "approve")).response.status, 403);
-  assert.equal(
-    (await f.patch(item, "request_changes", {}, { role: "owner" })).response.status,
-    400,
-  );
+  assert.equal((await f.patch(item, "clear")).response.status, 403);
+  assert.equal((await f.patch(item, "remove", {}, { role: "owner" })).response.status, 400);
   result = await f.patch(
     item,
-    "request_changes",
+    "remove",
     { reviewNote: "Shorten the introduction." },
     { role: "owner" },
   );
@@ -324,7 +322,7 @@ test("manufacturer private submission revisions preserve immutable snapshots and
   item = result.data.item;
   result = await f.patch(
     item,
-    "approve",
+    "clear",
     { reviewNote: "Ready for separate release review." },
     { role: "owner" },
   );
@@ -519,7 +517,7 @@ test("review binds exact submitted media/rights and submit rechecks readiness in
   f.raw.exec("UPDATE media_processing_jobs SET status='ready' WHERE id='film_job'");
   item = (await f.patch(item, "submit")).data.item;
   f.raw.exec("UPDATE media_uploads SET rights_owner='Another rights owner' WHERE id='film_upload'");
-  assert.equal((await f.patch(item, "approve", {}, { role: "owner" })).response.status, 409);
+  assert.equal((await f.patch(item, "clear", {}, { role: "owner" })).response.status, 409);
   assert.equal((await f.send("GET")).data.items[0].readiness.submittedMediaMatches, false);
   f.raw.exec("UPDATE media_uploads SET rights_owner='Fixture rights owner' WHERE id='film_upload'");
   f.beforeBatch(() =>
@@ -527,13 +525,13 @@ test("review binds exact submitted media/rights and submit rechecks readiness in
       "UPDATE media_assets SET provider_asset_id='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' WHERE id='film_asset'",
     ),
   );
-  assert.equal((await f.patch(item, "approve", {}, { role: "owner" })).response.status, 409);
+  assert.equal((await f.patch(item, "clear", {}, { role: "owner" })).response.status, 409);
   assert.equal(f.raw.prepare("SELECT status FROM creator_submissions").get().status, "submitted");
   assert.equal(
     (
       await f.patch(
         item,
-        "request_changes",
+        "remove",
         { reviewNote: "Reconfirm the replacement asset." },
         { role: "owner" },
       )
@@ -550,24 +548,24 @@ test("public release consent is separate from private submission and cannot chan
   assert.equal(item.readiness.readyToSubmit, true);
   assert.equal(item.readiness.releaseConsentReady, false);
   item = (await f.patch(item, "submit")).data.item;
-  assert.equal((await f.patch(item, "approve", {}, { role: "owner" })).response.status, 409);
+  assert.equal((await f.patch(item, "clear", {}, { role: "owner" })).response.status, 409);
   f.raw.exec("UPDATE media_uploads SET public_release_confirmed=1 WHERE id='film_upload'");
   assert.equal(
-    (await f.patch(item, "approve", {}, { role: "owner" })).response.status,
+    (await f.patch(item, "clear", {}, { role: "owner" })).response.status,
     409,
     "changed consent needs a fresh submitted snapshot",
   );
   item = (
     await f.patch(
       item,
-      "request_changes",
+      "remove",
       { reviewNote: "Public release consent was updated. Submit a fresh revision." },
       { role: "owner" },
     )
   ).data.item;
   item = await f.save(item, { revisionNotes: "Public release consent now recorded." });
   item = (await f.patch(item, "submit")).data.item;
-  assert.equal((await f.patch(item, "approve", {}, { role: "owner" })).response.status, 200);
+  assert.equal((await f.patch(item, "clear", {}, { role: "owner" })).response.status, 200);
 });
 
 test("unknown or action-inappropriate fields cannot assign authority and exact-asset uploads remain unique", async (t) => {
@@ -813,16 +811,11 @@ test("actual creator member uploads private media, creates a draft and completes
   assert.equal(item.status, "submitted");
   assert.equal(item.submittedSnapshot.title, "Creator first revision");
   assert.equal(
-    (await f.patch(item, "approve", {}, { role: "brand_admin" })).response.status,
+    (await f.patch(item, "clear", {}, { role: "brand_admin" })).response.status,
     403,
     "creator channel admin is not an owner reviewer",
   );
-  result = await f.patch(
-    item,
-    "request_changes",
-    { reviewNote: "Shorten the opening." },
-    { role: "owner" },
-  );
+  result = await f.patch(item, "remove", { reviewNote: "Shorten the opening." }, { role: "owner" });
   assert.equal(result.response.status, 200);
   item = result.data.item;
   assert.equal(
@@ -838,7 +831,7 @@ test("actual creator member uploads private media, creates a draft and completes
   item = (await f.patch(item, "submit")).data.item;
   result = await f.patch(
     item,
-    "approve",
+    "clear",
     { reviewNote: "Private revision reviewed." },
     { role: "owner" },
   );
@@ -938,7 +931,7 @@ test("direct Stream readiness requires its exact ready upload receipt; new right
     declaration_json: "{}",
     declaration_sha256: "d".repeat(64),
   });
-  assert.equal((await f.patch(item, "approve", {}, { role: "owner" })).response.status, 409);
+  assert.equal((await f.patch(item, "clear", {}, { role: "owner" })).response.status, 409);
   const list = await f.send("GET");
   assert.equal(list.data.items[0].readiness.submittedMediaMatches, false);
 });
@@ -953,12 +946,12 @@ function submissionRows(raw) {
 }
 
 test("actual creator workspace suspension denies create, draft saves, submission and both owner review actions", async (t) => {
-  for (const action of ["create", "save", "submit", "approve", "request_changes"])
+  for (const action of ["create", "save", "submit", "clear", "remove"])
     await t.test(action, async (t) => {
       const f = await fixture(t, { channelType: "creator" });
       f.media();
       let item = action === "create" ? null : await f.save(await f.create());
-      const review = ["approve", "request_changes"].includes(action);
+      const review = ["clear", "remove"].includes(action);
       if (review) item = (await f.patch(item, "submit")).data.item;
       const before = submissionRows(f.raw);
       f.beforeBatch(() =>
@@ -996,12 +989,12 @@ test("actual creator workspace suspension denies create, draft saves, submission
 });
 
 test("actual creator membership revocation denies editor mutations and owner review without partial receipts", async (t) => {
-  for (const action of ["create", "save", "submit", "approve", "request_changes"])
+  for (const action of ["create", "save", "submit", "clear", "remove"])
     await t.test(action, async (t) => {
       const f = await fixture(t, { channelType: "creator" });
       f.media();
       let item = action === "create" ? null : await f.save(await f.create());
-      const review = ["approve", "request_changes"].includes(action);
+      const review = ["clear", "remove"].includes(action);
       if (review) item = (await f.patch(item, "submit")).data.item;
       const before = submissionRows(f.raw);
       f.beforeBatch(() =>
@@ -1063,10 +1056,10 @@ test("malformed action values cannot coerce into an authorized review or create 
   for (const action of [
     ["save"],
     ["submit"],
-    ["approve"],
-    ["request_changes"],
-    { value: "approve" },
-    { toString: "approve" },
+    ["clear"],
+    ["remove"],
+    { value: "clear" },
+    { toString: "clear" },
     null,
     1,
     true,
@@ -1157,13 +1150,11 @@ test("history breaks equal timestamp ties by revision and workflow stage determi
     item = await f.create();
     item = await f.save(item, { revisionNotes: "Initial cut" });
     item = (await f.patch(item, "submit")).data.item;
-    item = (
-      await f.patch(item, "request_changes", { reviewNote: "Revise opening" }, { role: "owner" })
-    ).data.item;
+    item = (await f.patch(item, "remove", { reviewNote: "Revise opening" }, { role: "owner" })).data
+      .item;
     item = await f.save(item, { revisionNotes: "Revised opening" });
     item = (await f.patch(item, "submit")).data.item;
-    item = (await f.patch(item, "approve", { reviewNote: "Reviewed" }, { role: "owner" })).data
-      .item;
+    item = (await f.patch(item, "clear", { reviewNote: "Reviewed" }, { role: "owner" })).data.item;
   } finally {
     globalThis.Date = RealDate;
   }
