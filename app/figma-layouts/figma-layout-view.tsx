@@ -94,6 +94,8 @@ export type NodeBinding = {
   externalSlot?: boolean;
   /** Text supplied by a CMS record for this frame slot. */
   cmsText?: boolean;
+  /** Isolated decoration for a static frame node, painted on the root pixel grid. */
+  decoration?: { surface: string; offsetX?: number };
   text?: string;
   href?: string;
   memberAction?: boolean;
@@ -392,11 +394,13 @@ const FrameView = React.memo(function FrameView({
   selected,
   bindings,
   brandFrame,
+  roundLineHeight,
 }: {
   layout: FrameLayout;
   selected: Device;
   bindings: Record<string, NodeBinding>;
   brandFrame: boolean;
+  roundLineHeight: boolean;
 }) {
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
@@ -426,6 +430,8 @@ const FrameView = React.memo(function FrameView({
   };
   const label = (node: LayoutNode): string | undefined =>
     node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
+  const decorationAnchor = (node: LayoutNode) =>
+    "--frame-stroke-" + node.id.replace(/[^a-z0-9-]/gi, "-");
   function render(
     node: LayoutNode,
     insideLink: boolean,
@@ -449,6 +455,7 @@ const FrameView = React.memo(function FrameView({
           style={{ ...css, opacity: 0, pointerEvents: "none" }}
         />
       );
+    if (binding.decoration && !copy) css.anchorName = decorationAnchor(node);
     // Controls in a flow row size to their labels (see NodeBinding.flow).
     const flowRow = parent ? scope[parent.id]?.flow : false;
     const flowOwner = parent?.parent ? byId.get(parent.parent) : undefined;
@@ -650,7 +657,10 @@ const FrameView = React.memo(function FrameView({
         textOverflow: "ellipsis",
       };
       const fontSize = style.fontSize ?? 16;
-      const baseline = Math.round(lineHeight / 2 + (fontSize * (1.038 - 0.222)) / 2);
+      const baseline = Math.round(
+        (singleLine && roundLineHeight ? Math.round(lineHeight) : lineHeight) / 2 +
+          (fontSize * (1.038 - 0.222)) / 2,
+      );
       const parts: ReactNode = binding.links
         ? binding.links.map((part, index) => (
             <React.Fragment key={index}>
@@ -727,6 +737,8 @@ const FrameView = React.memo(function FrameView({
         >
           {parts}
         </span>
+      ) : roundLineHeight ? (
+        <span className="figmaWrappedFrameText">{parts}</span>
       ) : (
         parts
       );
@@ -1164,6 +1176,7 @@ const FrameView = React.memo(function FrameView({
         isText && binding.cmsText && binding.text ? "cms-text" : undefined,
       "aria-pressed": binding.pressed,
       className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined,
+      "data-decoration": copy || binding.disabled ? undefined : binding.decoration?.surface,
       "data-pin": binding.pin,
       "data-on": binding.switch === undefined ? undefined : String(binding.switch),
       "data-grow": binding.grow ? "true" : undefined,
@@ -1406,6 +1419,27 @@ const FrameView = React.memo(function FrameView({
   return (
     <div ref={root} className="figmaFrameHost">
       {render(layout.nodes[0], false)}
+      {Object.entries(bindings).map(([id, binding]) => {
+        const node = byId.get(id);
+        if (
+          !binding.decoration ||
+          binding.disabled ||
+          !node ||
+          (node.parent && bindings[node.parent]?.list)
+        )
+          return null;
+        return (
+          <i
+            key={id}
+            aria-hidden="true"
+            data-frame-decoration={binding.decoration.surface}
+            style={{
+              positionAnchor: decorationAnchor(node),
+              backgroundPositionX: binding.decoration.offsetX,
+            }}
+          />
+        );
+      })}
     </div>
   );
 });
@@ -1425,7 +1459,7 @@ export function FigmaLayoutView({
     nodes: Partial<Record<Device, string>>;
     element: ReactNode;
     label?: string;
-    place?: "over" | "below";
+    place?: "over" | "below" | "rendered-slot";
   };
 }) {
   const { device: selected, width: viewport } = useViewport();
@@ -1435,6 +1469,38 @@ export function FigmaLayoutView({
     viewport === frameWidth
       ? undefined
       : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
+  const overlayRef = React.useRef<HTMLDivElement>(null);
+  const slotId = overlay?.place === "rendered-slot" ? overlay.nodes[selected] : undefined;
+  React.useLayoutEffect(() => {
+    const player = overlayRef.current;
+    const main = player?.parentElement;
+    if (!slotId || !main || !player) return;
+    const slot = main.querySelector<HTMLElement>(`[data-figma-node="${CSS.escape(slotId)}"]`);
+    if (!slot) return;
+    // Match the live slot after text reflow, including transforms on its ancestors.
+    // Keep the player mounted so changing viewport does not reset playback or answers.
+    const align = () => {
+      const box = slot.getBoundingClientRect();
+      const origin = main.getBoundingClientRect();
+      const scale = zoom ?? 1;
+      Object.assign(player.style, {
+        left: `${(box.left - origin.left) / scale}px`,
+        top: `${(box.top - origin.top) / scale}px`,
+        width: `${box.width / scale}px`,
+        height: `${box.height / scale}px`,
+      });
+    };
+    const movement = new MutationObserver(align);
+    for (let node: HTMLElement | null = slot; node && node !== main; node = node.parentElement)
+      movement.observe(node, { attributes: true, attributeFilter: ["style", "class"] });
+    const size = new ResizeObserver(align);
+    size.observe(slot);
+    align();
+    return () => {
+      movement.disconnect();
+      size.disconnect();
+    };
+  }, [layout, slotId, zoom]);
   return (
     <main
       className="figmaExact"
@@ -1444,6 +1510,7 @@ export function FigmaLayoutView({
     >
       <FrameView
         key={bindings[selected]?.[layout.nodes[0].id]?.renderKey ?? selected}
+        roundLineHeight={layouts.route === "/brand-studio"}
         brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}
         layout={layout}
         selected={selected}
@@ -1473,6 +1540,7 @@ export function FigmaLayoutView({
                 : anchor;
             return (
               <div
+                ref={overlayRef}
                 className="figmaBoundOverlay"
                 data-place={overlay.place}
                 role="region"

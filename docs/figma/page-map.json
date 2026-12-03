@@ -1184,28 +1184,84 @@
       "route": "/brand-studio",
       "source": "app/brand-studio/studio-app.tsx",
       "fixture": "docs/figma/fixtures/brand-studio.sql",
-      "identity": { "email": "viewer@tngo.test", "id": "figma_brand_viewer" },
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "identity": {
+        "email": "owner@tngo.test",
+        "id": "figma_owner"
+      },
+      "approval": "Owner-approved Studio frames: switch off 476, switch on 529, Zin.Zan selected 485 (head ruling, 1 Dec 2026).",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5267",
+          "node": "476:10312",
           "width": 390
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5360",
+          "node": "476:10414",
           "width": 1440
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5452",
+          "node": "476:10503",
           "width": 1920
         }
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": ["Your channel", "Channel library", "Public identity", "Submission review"]
+      "sections": ["Your channel", "Channel library", "Public identity", "Submission review"],
+      "checkPath": "/brand-studio?channel=local-other-brand",
+      "h5pStates": [
+        {
+          "state": "studio.zinzanOffered",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "529:13421",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "529:13491",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "529:13583",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/brand-studio?channel=pof-usa"
+        },
+        {
+          "state": "studio.zinzanSelected",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "485:10682",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "485:10791",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "485:10887",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "click": {
+                "role": "button",
+                "name": "Zin.Zan"
+              }
+            }
+          ],
+          "checkPath": "/brand-studio?channel=pof-usa"
+        }
+      ]
     },
     "/brands": {
       "route": "/brands",
@@ -1599,21 +1655,21 @@
     "/channel-studio": {
       "route": "/channel-studio",
       "source": "app/channel-studio/page.tsx",
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
+      "approval": "Owner, 30 Nov 2026: Studio tab row copies approved (section 476:10311; claude/frame-approval-2026-11-30.md); Zin.Zan tab 485:10682 / 485:10791 / 485:10887",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5784",
+          "node": "476:10592",
           "width": 390
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5867",
+          "node": "476:10687",
           "width": 1440
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5949",
+          "node": "476:10769",
           "width": 1920
         }
       ],
@@ -4744,10 +4800,10 @@
         }
       ],
       "identity": {
-        "email": "social@tngo.test",
-        "id": "figma_social"
+        "email": "discover@tngo.test",
+        "id": "figma_discover"
       },
-      "fixture": "docs/figma/fixtures/social.sql"
+      "fixture": ["docs/figma/fixtures/social.sql", "docs/figma/fixtures/social-discover.sql"]
     },
     "/social/flares/[flareId]": {
       "route": "/social/flares/[flareId]",

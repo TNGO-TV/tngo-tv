@@ -685,3 +685,12 @@ body:has(.figmaExact) {
     }
   }
 }
+
+/* Wrapped labels keep normal flow. Set the first baseline from the same
+   hhea metrics as the renderer's single-line labels. */
+.figmaWrappedFrameText {
+  display: block;
+  position: relative;
+  font-family: "TNGO Exact Metrics", "Plus Jakarta Sans", sans-serif;
+  top: calc(round(nearest, round(nearest, 1lh, 1px) / 2 + 0.408em, 1px) - round(down, 0.5lh, 1px));
+}

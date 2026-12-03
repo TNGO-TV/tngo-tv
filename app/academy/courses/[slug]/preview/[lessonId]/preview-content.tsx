@@ -35,10 +35,16 @@ export function PreviewContent({
         <LessonDocument source={`${base}/file`} title={title} slides={lessonType === "slides"} />
       )}
       {lessonType === "infographic" && <LessonImage source={`${base}/file`} title={title} />}
+      {lessonType === "download" && content && (
+        <a href={base + "/file"} download>
+          {title}
+        </a>
+      )}
       {lessonType === "quiz" && content && (
         <LessonQuiz
           assessment={content.assessment}
           endpoint={`${base}/content`}
+          preview
           onPassed={() => {}}
         />
       )}

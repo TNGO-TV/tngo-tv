@@ -21,6 +21,18 @@ async function setup() {
   raw.exec(
     "CREATE TABLE audit_events(id TEXT,organization_id TEXT,actor_email TEXT,action TEXT,entity_type TEXT,entity_id TEXT,request_id TEXT,payload_json TEXT,created_at TEXT)",
   );
+  const revisions = await readFile(
+    new URL("../drizzle/0155_public_page_revisions.sql", import.meta.url),
+    "utf8",
+  );
+  for (const statement of revisions.split("--> statement-breakpoint")) {
+    if (
+      /CREATE TABLE public_page_revisions|INSERT INTO public_page_revisions|CREATE TRIGGER public_page_events_/.test(
+        statement,
+      )
+    )
+      raw.exec(statement);
+  }
   class S {
     constructor(sql, args = []) {
       this.sql = sql;
@@ -36,11 +48,10 @@ async function setup() {
       return { results: raw.prepare(this.sql).all(...this.args) };
     }
     async run() {
-      return {
-        meta: {
-          changes: Number(raw.prepare(this.sql).run(...this.args).changes),
-        },
-      };
+      const totalChanges = () => raw.prepare("SELECT total_changes() AS n").get().n;
+      const before = totalChanges();
+      const results = raw.prepare(this.sql).all(...this.args);
+      return { results, meta: { changes: totalChanges() - before } };
     }
   }
   const db = {
