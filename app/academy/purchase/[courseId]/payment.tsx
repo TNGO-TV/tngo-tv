@@ -142,7 +142,11 @@ export function EmbeddedPayment({
           wallets: { link: "never" },
         });
         payment.on("ready", () => setReady(true));
-        payment.on("loaderror", () => setError("Payment form unavailable"));
+        payment.on("loaderror", () => {
+          if (closed) return;
+          setReady(false);
+          setError("Payment form unavailable");
+        });
         payment.mount(mount.current);
         destroyers.current.push(() => payment.destroy());
       })
