@@ -89,7 +89,7 @@ export function EmbeddedPayment({
   useEffect(() => {
     if (!checkout) return;
     let closed = false;
-    void loadStripe(checkout.publishableKey)
+    void loadStripe(checkout.publishableKey, { developerTools: { assistant: { enabled: false } } })
       .then((client) => {
         if (closed || !mount.current) return;
         if (!client) throw new Error("Payment form unavailable");
