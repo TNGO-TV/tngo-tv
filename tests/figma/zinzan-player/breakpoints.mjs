@@ -203,10 +203,23 @@ try {
         const dialog = page.getByRole("dialog");
         const back = dialog.getByRole("button", { name: "Back to video" });
         assert.equal(await back.innerText(), "×");
+        assert.ok(
+          await back.evaluate((b) => b === document.activeElement),
+          state + " keeps remote focus",
+        );
+        if (state === "cart-error") {
+          await page.keyboard.press("ArrowDown");
+          assert.ok(
+            await dialog
+              .getByRole("button", { name: "Try again" })
+              .evaluate((b) => b === document.activeElement),
+          );
+          await page.keyboard.press("ArrowUp");
+          assert.ok(await back.evaluate((b) => b === document.activeElement));
+        }
         if (width === 390) await back.click();
         else {
-          await back.focus();
-          await back.press(width === 1440 ? "Space" : "Enter");
+          await page.keyboard.press(width === 1440 ? "Space" : "Enter");
         }
         await dialog.waitFor({ state: "detached" });
         assert.equal(

@@ -7,7 +7,9 @@ import {
   readZinzanLink,
   zinzanLinkSettings,
 } from "../../../../../../lib/server/zinzan/zinzan-link";
-import { GET as playback } from "../playback/route";
+import { muxPlaybackConfigured, muxPlaybackIdFor } from "../../../../../../lib/server/mux-playback";
+import { streamAssetPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
+import { findPlayableOfficialFilm } from "../playback/route";
 
 const issue = "/v1/services/tngo/zinzan/shopper";
 const fields: Record<string, string[]> = {
@@ -82,15 +84,19 @@ export async function POST(request: Request, context: { params: Promise<{ itemId
   )
     return answer({}, 400);
   try {
-    const access = await playback(request, context);
-    if (!access.ok) return answer({}, access.status);
-    const channel = await getD1()
-      .prepare(
-        "SELECT c.id,c.slug FROM official_channel_media f JOIN channels c ON c.id=f.channel_id AND c.organization_id=f.organization_id WHERE f.id=? AND f.organization_id='org_tngo'",
-      )
-      .bind(itemId)
-      .first<{ id: string; slug: string }>();
-    if (!channel) return answer({}, 404);
+    const film = await findPlayableOfficialFilm(itemId);
+    if (!film) return answer({}, 404);
+    if (
+      film.videoProvider === "mux" &&
+      (!muxPlaybackConfigured() || !(await muxPlaybackIdFor(getD1(), film.assetId)))
+    )
+      return answer({}, 503);
+    if (
+      film.videoProvider === "cloudflare_stream" &&
+      !streamAssetPlaybackConfigured(film.providerAssetId)
+    )
+      return answer({}, 503);
+    const channel = { id: film.channelId, slug: film.channelSlug };
     const transport = (url: string, init: RequestInit) =>
       fetch(url, { ...init, redirect: "manual" });
     const binding = await readZinzanLink(tank, channel, transport);

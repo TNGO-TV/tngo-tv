@@ -129,7 +129,7 @@ export function ZinzanOverlay({
   }, [selected]);
 
   useEffect(() => {
-    if (cart === "added") back.current?.focus();
+    if (cart === "added" || cart === "error") back.current?.focus();
   }, [cart]);
 
   useEffect(() => {

@@ -11,12 +11,11 @@ import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-b
 
 type RouteContext = { params: Promise<{ itemId: string }> };
 
-export async function GET(request: Request, context: RouteContext) {
-  const { itemId } = await context.params;
+export async function findPlayableOfficialFilm(itemId: string) {
   const media = await getD1()
     .prepare(
       `
-      SELECT ma.provider_asset_id AS providerAssetId, ma.video_provider AS videoProvider, ma.id AS assetId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
+      SELECT ma.provider_asset_id AS providerAssetId, ma.video_provider AS videoProvider, ma.id AS assetId, c.id AS channelId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
       FROM official_channel_media ocm
       LEFT JOIN official_channel_video_details details ON details.media_id=ocm.id AND details.organization_id=ocm.organization_id AND details.channel_id=ocm.channel_id
       JOIN channels c
@@ -56,6 +55,7 @@ export async function GET(request: Request, context: RouteContext) {
       providerAssetId: string;
       videoProvider: string;
       assetId: string;
+      channelId: string;
       channelSlug: string;
       id: string;
       sourcePath: string;
@@ -68,6 +68,15 @@ export async function GET(request: Request, context: RouteContext) {
     isExcludedMarketingVideo(media) ||
     !(await getVerifiedBrandChannel(media.channelSlug))
   ) {
+    return null;
+  }
+  return media;
+}
+
+export async function GET(request: Request, context: RouteContext) {
+  const { itemId } = await context.params;
+  const media = await findPlayableOfficialFilm(itemId);
+  if (!media) {
     return apiError(
       "OFFICIAL_MEDIA_NOT_PLAYABLE",
       "This official-channel film is still being prepared.",
