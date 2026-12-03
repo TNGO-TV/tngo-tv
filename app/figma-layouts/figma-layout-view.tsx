@@ -687,7 +687,7 @@ const FrameView = React.memo(function FrameView({
           {parts}
         </span>
       ) : roundLineHeight ? (
-        <span className="studioWrappedFrameText">{parts}</span>
+        <span className="figmaWrappedFrameText">{parts}</span>
       ) : (
         parts
       );
