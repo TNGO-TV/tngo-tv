@@ -521,10 +521,22 @@ test(
         },
       },
     };
+    const existingHotspot = {
+      ...kept,
+      label: "Teacher&#x27;s hotspot",
+      displayType: "button",
+      pause: false,
+      action: {
+        ...kept.action,
+        subContentId: "saved_hotspot",
+        params: { text: "<p>Teacher&#39;s note</p>" },
+      },
+    };
+    const bookmark = { time: 2, label: "Teacher&#39;s introduction" };
     const initial = {
       interactiveVideo: {
         video: { files: [{ path: nativeVideo("video"), mime: "application/x-mpegURL" }] },
-        assets: { bookmarks: [], interactions: [kept, original] },
+        assets: { bookmarks: [bookmark], interactions: [kept, original, existingHotspot] },
       },
     };
     const seed = await post(
@@ -541,7 +553,13 @@ test(
       return { params: (await response.json()).params.params, etag: response.headers.get("etag") };
     };
     const existing = await reopen();
-    const before = existing.params.interactiveVideo.assets.interactions[1];
+    const loadedAssets = existing.params.interactiveVideo.assets;
+    assert.deepEqual(loadedAssets.bookmarks, [bookmark]);
+    assert.equal(
+      loadedAssets.interactions[2].action.params.text,
+      existingHotspot.action.params.text,
+    );
+    const before = loadedAssets.interactions[1];
     assert.deepEqual(before.duration, original.duration);
     for (const field of [
       "x",
@@ -583,6 +601,11 @@ test(
       interactions.find((item) => item.action.subContentId === truth.key),
       before,
     );
+    assert.deepEqual(
+      interactions.find((h) => h.action.subContentId === "saved_hotspot"),
+      loadedAssets.interactions[2],
+    );
+    assert.deepEqual(reopened.params.interactiveVideo.assets.bookmarks[0], bookmark);
     const added = interactions.find((item) => item.action.subContentId === question.key);
     assert.deepEqual(added.duration, { from: 45, to: 45 });
     assert.equal(added.displayType, "poster");
@@ -601,10 +624,10 @@ test(
         [question.key, 45, "single", "Where is the wind coming from?"],
       ],
     );
-    assert.equal(back.chapters[0].time, 20);
-    assert.equal(back.chapters[0].label, "Next section");
-    assert.equal(back.hotspots[0].detail, "Check & record");
-    assert.equal(back.hotspots[0].x, 10);
+    assert.equal(back.chapters[1].time, 20);
+    assert.equal(back.chapters[1].label, "Next section");
+    assert.equal(back.hotspots[1].detail, "Check & record");
+    assert.equal(back.hotspots[1].x, 10);
     assert.equal(back.kept.length, 1);
     assert.equal(back.kept[0].action.subContentId, "kept_text");
   },
