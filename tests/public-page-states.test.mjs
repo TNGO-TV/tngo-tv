@@ -212,9 +212,13 @@ const listedFilm = {
   description: "",
   disclosure: "Official fixture channel",
 };
+const watchLayouts = await figma.layout("watch");
 const watchFrame = {
-  FigmaLayoutView: figma.FigmaLayoutView,
-  layouts: await figma.layout("watch"),
+  ...(await load("app/watch/watch-frame.tsx", {
+    FigmaLayoutView: figma.FigmaLayoutView,
+    layouts: watchLayouts,
+  })),
+  layouts: watchLayouts,
   ...(await figma.watchBindings()),
 };
 let flareCalls = 0;

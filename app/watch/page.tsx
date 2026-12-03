@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
 import { watchCatalogue, watchFlares } from "../../lib/server/watch-catalogue";
 import { filmTile, type WatchTile } from "./watch-ui";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/watch.json";
+import { WatchFrame } from "./watch-frame";
 import { watchBindings, type WatchRows } from "./watch-exact-bindings";
 
 export const metadata: Metadata = { title: "Watch | TNGO TV", alternates: { canonical: "/watch" } };
@@ -63,7 +64,7 @@ export default async function WatchPage({
   return (
     <>
       <AgeGateBoundary />
-      <FigmaLayoutView layouts={frames} bindings={watchBindings(frames, paged, query, more)} />
+      <WatchFrame bindings={watchBindings(frames, paged, query, more)} />
     </>
   );
 }
