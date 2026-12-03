@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { dotAt, type ZinzanMoment } from "./zinzan-moment";
+import "../figma-layouts/figma-layout.css";
 import "./zinzan-overlay.css";
 
 export type ZinzanExperience = {
