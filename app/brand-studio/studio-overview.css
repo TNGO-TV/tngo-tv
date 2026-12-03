@@ -2,7 +2,8 @@
    fill, line and radius; the control fills the box with the Input's 12 px inset. */
 .figmaExact .studioField {
   background: transparent;
-  border: 0;
+  /* The frame includes its inside stroke before the content padding. */
+  border: 1px solid transparent;
   box-sizing: border-box;
   color: var(--text);
   display: block;
