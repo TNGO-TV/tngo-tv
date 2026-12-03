@@ -464,17 +464,17 @@ function drawnWidth(boxWidth: number, layout: FrameLayout, device: Device) {
 }
 
 const FrameView = React.memo(function FrameView({
+  socialOutlines,
   layout,
   selected,
   bindings,
   brandFrame,
-  socialOutlines,
 }: {
+  socialOutlines: boolean;
   layout: FrameLayout;
   selected: Device;
   bindings: Record<string, NodeBinding>;
   brandFrame: boolean;
-  socialOutlines: boolean;
 }) {
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
@@ -522,6 +522,39 @@ const FrameView = React.memo(function FrameView({
     const flowRow = parent ? scope[parent.id]?.flow : false;
     const flowOwner = parent?.parent ? byId.get(parent.parent) : undefined;
     const inFlowControl = Boolean(parent && flowOwner && scope[flowOwner.id]?.flow);
+    const outline =
+      socialOutlines &&
+      !flowRow &&
+      binding.along === undefined &&
+      socialOutline(node, style, byId, layout);
+    const initialPaint = outline && outlinePaint(outline, node.box[0], node.box[1]);
+    if (initialPaint) Object.assign(css, initialPaint);
+    // A live record can reuse the first column's template in a later column.
+    // Read its placed position after React commits the list, keeping its geometry untouched.
+    const placeCopyOutline =
+      copy && outline
+        ? (element: HTMLElement | null) => {
+            if (!element) return;
+            const rect = element.getBoundingClientRect();
+            // Chromium snaps a flex item's paint origin before applying the
+            // transforms inside it. CSSOM still reports its fractional layout origin.
+            const column = element.closest(".figmaBoundList > *");
+            const columnX = column ? column.getBoundingClientRect().x + window.scrollX : 0;
+            const decoration = outlinePaint(
+              outline,
+              rect.x + window.scrollX,
+              rect.y + window.scrollY,
+              Math.round(columnX) - columnX,
+            );
+            if (decoration) {
+              element.dataset.figmaOutline = outline.asset;
+              for (const [key, value] of Object.entries(decoration))
+                element.style.setProperty(key, value);
+            } else {
+              delete element.dataset.figmaOutline;
+            }
+          }
+        : undefined;
     if (binding.flow) {
       const items = (children.get(node.id) ?? []).filter((child) => child.visible && child.box);
       Object.assign(css, {
@@ -1153,39 +1186,6 @@ const FrameView = React.memo(function FrameView({
         </>
       );
     }
-    const outline =
-      socialOutlines &&
-      !flowRow &&
-      binding.along === undefined &&
-      socialOutline(node, style, byId, layout);
-    const initialPaint = outline && outlinePaint(outline, node.box[0], node.box[1]);
-    if (initialPaint) Object.assign(css, initialPaint);
-    // A live record can reuse the first column's template in a later column.
-    // Read its placed position after React commits the list, keeping its geometry untouched.
-    const placeCopyOutline =
-      copy && outline
-        ? (element: HTMLElement | null) => {
-            if (!element) return;
-            const rect = element.getBoundingClientRect();
-            // Chromium snaps a flex item's paint origin before applying the
-            // transforms inside it. CSSOM still reports its fractional layout origin.
-            const column = element.closest(".figmaBoundList > *");
-            const columnX = column ? column.getBoundingClientRect().x + window.scrollX : 0;
-            const decoration = outlinePaint(
-              outline,
-              rect.x + window.scrollX,
-              rect.y + window.scrollY,
-              Math.round(columnX) - columnX,
-            );
-            if (decoration) {
-              element.dataset.figmaOutline = outline.asset;
-              for (const [key, value] of Object.entries(decoration))
-                element.style.setProperty(key, value);
-            } else {
-              delete element.dataset.figmaOutline;
-            }
-          }
-        : undefined;
     const props = {
       ref: placeCopyOutline,
       "data-figma-outline": outline && initialPaint ? outline.asset : undefined,
