@@ -16,14 +16,14 @@ const destinations: Record<string, string> = {
   "Join TNGO": "/sign-up",
 };
 
-const navigationIcons: Record<string, string> = {
-  "61:80": "/homepage/desktop-imgVector.svg",
-  "61:57": "/homepage/phone-imgVector.svg",
-  "61:60": "/homepage/phone-imgVector1.svg",
-  "61:64": "/homepage/phone-imgVector2.svg",
-  "61:68": "/homepage/phone-imgVector3.svg",
-  "61:72": "/homepage/phone-imgVector4.svg",
-  "61:76": "/homepage/phone-imgVector5.svg",
+const navigationIcons: Record<string, number> = {
+  "61:80": 0,
+  "61:57": 1,
+  "61:60": 2,
+  "61:64": 3,
+  "61:68": 4,
+  "61:72": 5,
+  "61:76": 6,
 };
 
 function colour(paint?: Paint) {
@@ -46,6 +46,8 @@ export function TemplatesNavigationBand({
   device: Device;
 }) {
   const tree = frameTree(layout);
+  const glyphs: ReactNode[] = [];
+  const controlSurfaces: ReactNode[] = [];
   function draw(node: LayoutNode, parent: LayoutNode, insideIcon = false): ReactNode {
     const [x, y, w, h] = node.box!;
     const style = layout.styles[node.style];
@@ -83,25 +85,53 @@ export function TemplatesNavigationBand({
             : undefined,
       whiteSpace: "pre",
     };
-    const navIcon = node.component && navigationIcons[node.component];
+    const surface =
+      node.name === "Button"
+        ? label === "Sign in"
+          ? "outline"
+          : label === "Join TNGO"
+            ? "join"
+            : undefined
+        : node.name === "Underline" && fill
+          ? "underline"
+          : undefined;
+    if (surface) {
+      css.background = undefined;
+      css.boxShadow = undefined;
+      controlSurfaces.push(
+        <span
+          key={node.id}
+          aria-hidden="true"
+          className="templateControlSurface"
+          data-surface={surface}
+          style={{
+            left: Math.floor(x - band.box![0]),
+            top: Math.floor(y - band.box![1]),
+            width: w,
+            height: Math.ceil(y - band.box![1] + h) - Math.floor(y - band.box![1]),
+          }}
+        />,
+      );
+    }
+    const iconIndex = node.component ? navigationIcons[node.component] : undefined;
     const kids = tree
       .children(node)
-      .map((child) => draw(child, node, insideIcon || Boolean(navIcon)));
-    if (navIcon)
-      kids.push(
-        <svg
-          key="glyph"
+      .map((child) => draw(child, node, insideIcon || iconIndex !== undefined));
+    if (iconIndex !== undefined)
+      glyphs.push(
+        <span
+          key={node.id}
           aria-hidden="true"
-          focusable="false"
-          width={w}
-          height={h}
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <use href={`${navIcon}#Vector`} />
-        </svg>,
+          className="templateNavigationGlyph"
+          style={{
+            left: Math.floor(x - band.box![0]),
+            top: Math.floor(y - band.box![1]),
+            width: iconIndex === 0 ? 24 : 25,
+            backgroundPositionX: -25 * iconIndex,
+          }}
+        />,
       );
-    if (node.vector && !insideIcon && !navIcon) {
+    if (node.vector && !insideIcon && iconIndex === undefined) {
       const [id, left, top, width, height] = node.vector;
       kids.push(
         <img
@@ -154,6 +184,7 @@ export function TemplatesNavigationBand({
   }
   const Tag = band.name.startsWith("Header") ? "header" : "nav";
   const [, , w, h] = band.box!;
+  const nodes = tree.children(band).map((child) => draw(child, band));
   return (
     <Tag
       className="templateNavigationBand"
@@ -166,7 +197,9 @@ export function TemplatesNavigationBand({
         background: colour(layout.styles[band.style].fills[0]),
       }}
     >
-      {tree.children(band).map((child) => draw(child, band))}
+      {controlSurfaces}
+      {nodes}
+      {glyphs}
     </Tag>
   );
 }

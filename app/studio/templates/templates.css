@@ -190,3 +190,39 @@ body:has(.templateWorkspace) .siteFooterHelp:has([role="status"]) {
   font-family: "TNGO Exact Metrics", "Plus Jakarta Sans", sans-serif;
   top: calc(round(nearest, 0.5lh + 0.408em, 1px) - 0.5lh);
 }
+
+/* Painted glyphs share the approved navigation surface. Their live links
+   keep the original fractional layout while each glyph paints on its pixel grid. */
+.templateNavigationGlyph {
+  position: absolute;
+  top: 0;
+  height: 24px;
+  pointer-events: none;
+  background-image: image-set(
+    url("./artwork/navigation-1x.png") 1x,
+    url("./artwork/navigation-2x.png") 2x
+  );
+  background-size: 175px 24px;
+  background-repeat: no-repeat;
+}
+
+.templateControlSurface {
+  position: absolute;
+  pointer-events: none;
+  background: no-repeat
+    image-set(url("./artwork/controls-1x.png") 1x, url("./artwork/controls-2x.png") 2x);
+  background-size: 108px 80px;
+}
+.templateControlSurface[data-surface="join"] {
+  background-position-y: -40px;
+}
+.templateControlSurface[data-surface="underline"] {
+  background-position-y: -76px;
+}
+
+/* Chromium floors the half-leading for this zero-ascent font. Position the
+   live line from that baseline, using the frame's rounded line height. */
+.templateWorkspace .templateText,
+nav.templateNavigationBand .templateText {
+  top: calc(round(nearest, round(nearest, 1lh, 1px) / 2 + 0.408em, 1px) - round(down, 0.5lh, 1px));
+}
