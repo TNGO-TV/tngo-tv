@@ -1,3 +1,5 @@
+For the latest 27 comparisons, including the film and panel residuals, see [Group B residual pixels](residuals.md). The measurements below describe revision `056da4c3`.
+
 # Group B shared control and tile comparisons
 
 The signed-in checker used the nine approved states on a disposable Worker. Each image shows the approved export, the rendered page and the checker diff. The raw column includes the entire frame, including the decoded film and native controls.

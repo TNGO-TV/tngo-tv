@@ -41,6 +41,15 @@ test("shared film surface exports enclose their fractional boxes in all 27 appro
         if (surfaceAsset || symbolAsset) bindings.set(node, surfaceAsset ?? symbolAsset);
       });
       assert.equal(bindings.size, device === "phone" ? 23 : 17);
+      if (device === "phone") {
+        const brands = [...bindings.values()].filter((url) => url.includes("/nav-brands"));
+        const alternate = ["age", "cart-error", "dealer-sent", "state-unavailable"].some(
+          (state) => file.endsWith(`-zinzan-${state}.json`),
+        );
+        assert.deepEqual(brands, [
+          `/figma-assets/player-surfaces/nav-brands${alternate ? "-204" : ""}.png`,
+        ]);
+      }
       for (const [{ box }, src] of bindings) {
         const png = await readFile(`public${src}`);
         const [x, y, width, height] = box.map((n) => Math.round(n * 64) / 64);

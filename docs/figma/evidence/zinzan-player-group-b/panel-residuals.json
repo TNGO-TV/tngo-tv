@@ -1,0 +1,308 @@
+[
+  {
+    "state": "added",
+    "width": 1440,
+    "residualByContainingPanelNode": {
+      "Image 4:5 \u00b7 1080\u00d71350 (488:797)": 194,
+      "Label (488:793)": 87,
+      "Slot type (488:795)": 85,
+      "Label (I488:795;80:96)": 83,
+      "Media (488:794)": 69,
+      "Panel surface": 66,
+      "Vector (I488:801;127:108)": 65,
+      "Added to cart. (488:804)": 39,
+      "Price (488:799)": 21,
+      "Title (488:798)": 16,
+      "Vector (I488:801;127:107)": 10
+    }
+  },
+  {
+    "state": "added",
+    "width": 1920,
+    "residualByContainingPanelNode": {
+      "Image 4:5 \u00b7 1080\u00d71350 (489:1383)": 194,
+      "Label (489:1379)": 87,
+      "Slot type (489:1381)": 85,
+      "Label (I489:1381;80:96)": 83,
+      "Media (489:1380)": 69,
+      "Panel surface": 66,
+      "Vector (I489:1387;127:108)": 65,
+      "Added to cart. (489:1390)": 39,
+      "Price (489:1385)": 21,
+      "Title (489:1384)": 16,
+      "Vector (I489:1387;127:107)": 10
+    }
+  },
+  {
+    "state": "added",
+    "width": 390,
+    "residualByContainingPanelNode": {
+      "Panel surface": 733,
+      "Media (490:2030)": 669,
+      "Slot type (490:2031)": 164,
+      "Image 4:5 \u00b7 1080\u00d71350 (490:2033)": 140,
+      "Label (490:2029)": 76,
+      "Label (I490:2031;80:96)": 69,
+      "Vector (I490:2037;127:108)": 64,
+      "Added to cart. (490:2040)": 11,
+      "Price (490:2035)": 9,
+      "Vector (I490:2037;127:107)": 6,
+      "Title (490:2034)": 3
+    }
+  },
+  {
+    "state": "age",
+    "width": 1440,
+    "residualByContainingPanelNode": {
+      "Button (488:1116)": 644,
+      "Asked once for this order. Label may ask for ID at delivery. (488:1118)": 375,
+      "An item in your cart is for ages Label and over. Please confirm your age to continue to checkout. (488:1108)": 203,
+      "Button (488:1114)": 166,
+      "Panel surface": 66,
+      "Row (488:1109)": 40
+    }
+  },
+  {
+    "state": "age",
+    "width": 1920,
+    "residualByContainingPanelNode": {
+      "Button (489:1702)": 724,
+      "An item in your cart is for ages Label and over. Please confirm your age to continue to checkout. (489:1694)": 203,
+      "Button (489:1700)": 169,
+      "Panel surface": 66,
+      "Row (489:1695)": 40
+    }
+  },
+  {
+    "state": "age",
+    "width": 390,
+    "residualByContainingPanelNode": {
+      "Button (490:2436)": 1413,
+      "Button (490:2434)": 716,
+      "Asked once for this order. Label may ask for ID at delivery. (490:2438)": 287,
+      "An item in your cart is for ages Label and over. Please confirm your age to continue to checkout. (490:2428)": 75
+    }
+  },
+  {
+    "state": "cart-error",
+    "width": 1440,
+    "residualByContainingPanelNode": {
+      "Button (488:1252)": 168,
+      "Label (488:1248)": 87,
+      "The store\u2019s cart could not be updated. (488:1251)": 69,
+      "Panel surface": 66,
+      "Price (488:1250)": 21,
+      "Title (488:1249)": 16
+    }
+  },
+  {
+    "state": "cart-error",
+    "width": 1920,
+    "residualByContainingPanelNode": {
+      "Button (489:1838)": 170,
+      "Label (489:1834)": 87,
+      "The store\u2019s cart could not be updated. (489:1837)": 69,
+      "Panel surface": 66,
+      "Price (489:1836)": 21,
+      "Title (489:1835)": 16
+    }
+  },
+  {
+    "state": "cart-error",
+    "width": 390,
+    "residualByContainingPanelNode": {
+      "Panel surface": 733,
+      "Button (490:2614)": 713,
+      "The store\u2019s cart could not be updated. (490:2613)": 157,
+      "Label (490:2610)": 76,
+      "Price (490:2612)": 9,
+      "Title (490:2611)": 3
+    }
+  },
+  {
+    "state": "dealer-chosen",
+    "width": 1440,
+    "residualByContainingPanelNode": {
+      "Button (488:951)": 298,
+      "Button (488:971)": 166,
+      "Row (488:956)": 67,
+      "Panel surface": 66,
+      "Input (488:954)": 65,
+      "Row (488:961)": 40,
+      "Row (488:966)": 40
+    }
+  },
+  {
+    "state": "dealer-chosen",
+    "width": 1920,
+    "residualByContainingPanelNode": {
+      "Button (489:1537)": 298,
+      "Button (489:1557)": 169,
+      "Row (489:1542)": 67,
+      "Panel surface": 66,
+      "Input (489:1540)": 65,
+      "Row (489:1547)": 40,
+      "Row (489:1552)": 40
+    }
+  },
+  {
+    "state": "dealer-chosen",
+    "width": 390,
+    "residualByContainingPanelNode": {
+      "Button (490:2249)": 716,
+      "Button (490:2229)": 465
+    }
+  },
+  {
+    "state": "dealer-nearest",
+    "width": 1440,
+    "residualByContainingPanelNode": {
+      "Button (488:867)": 298,
+      "Button (488:887)": 165,
+      "Panel surface": 66,
+      "Input (488:870)": 65,
+      "Row (488:872)": 40,
+      "Row (488:877)": 40,
+      "Row (488:882)": 40,
+      "Label (I488:887;60:7)": 2
+    }
+  },
+  {
+    "state": "dealer-nearest",
+    "width": 1920,
+    "residualByContainingPanelNode": {
+      "Button (489:1453)": 298,
+      "Button (489:1473)": 169,
+      "Panel surface": 66,
+      "Input (489:1456)": 65,
+      "Row (489:1458)": 40,
+      "Row (489:1463)": 40,
+      "Row (489:1468)": 40,
+      "Label (I489:1473;60:7)": 2
+    }
+  },
+  {
+    "state": "dealer-nearest",
+    "width": 390,
+    "residualByContainingPanelNode": {
+      "Button (490:2144)": 717,
+      "Button (490:2124)": 465,
+      "Label (I490:2144;60:7)": 29
+    }
+  },
+  {
+    "state": "dealer-sent",
+    "width": 1440,
+    "residualByContainingPanelNode": {
+      "Button (488:1046)": 644,
+      "Button (488:1044)": 166,
+      "The store sends this dealer your transfer request after you pay. (488:1043)": 164,
+      "Row (488:1038)": 67,
+      "Panel surface": 66,
+      "Vector (I488:1034;127:108)": 44,
+      "Vector (I488:1034;127:107)": 11
+    }
+  },
+  {
+    "state": "dealer-sent",
+    "width": 1920,
+    "residualByContainingPanelNode": {
+      "Button (489:1632)": 724,
+      "Button (489:1630)": 169,
+      "The store sends this dealer your transfer request after you pay. (489:1629)": 166,
+      "Row (489:1624)": 67,
+      "Panel surface": 66,
+      "Vector (I489:1620;127:108)": 43,
+      "Vector (I489:1620;127:107)": 11
+    }
+  },
+  {
+    "state": "dealer-sent",
+    "width": 390,
+    "residualByContainingPanelNode": {
+      "Button (490:2345)": 1413,
+      "Button (490:2343)": 718,
+      "The store sends this dealer your transfer request after you pay. (490:2342)": 72,
+      "Vector (I490:2333;127:108)": 48,
+      "Vector (I490:2333;127:107)": 9,
+      "Dealer confirmed. (490:2336)": 1
+    }
+  },
+  {
+    "state": "detail",
+    "width": 1440,
+    "residualByContainingPanelNode": {
+      "Image 4:5 \u00b7 1080\u00d71350 (488:729)": 194,
+      "Button (488:732)": 168,
+      "Label (488:725)": 87,
+      "Slot type (488:727)": 85,
+      "Label (I488:727;80:96)": 83,
+      "Media (488:726)": 69,
+      "Panel surface": 66,
+      "Price (488:731)": 21,
+      "Title (488:730)": 16
+    }
+  },
+  {
+    "state": "detail",
+    "width": 1920,
+    "residualByContainingPanelNode": {
+      "Image 4:5 \u00b7 1080\u00d71350 (489:1315)": 194,
+      "Button (489:1318)": 169,
+      "Label (489:1311)": 87,
+      "Slot type (489:1313)": 85,
+      "Label (I489:1313;80:96)": 83,
+      "Media (489:1312)": 69,
+      "Panel surface": 66,
+      "Price (489:1317)": 21,
+      "Title (489:1316)": 16
+    }
+  },
+  {
+    "state": "detail",
+    "width": 390,
+    "residualByContainingPanelNode": {
+      "Panel surface": 733,
+      "Button (490:1947)": 713,
+      "Media (490:1941)": 669,
+      "Slot type (490:1942)": 164,
+      "Image 4:5 \u00b7 1080\u00d71350 (490:1944)": 140,
+      "Label (490:1940)": 76,
+      "Label (I490:1942;80:96)": 69,
+      "Price (490:1946)": 9,
+      "Title (490:1945)": 3
+    }
+  },
+  {
+    "state": "state-unavailable",
+    "width": 1440,
+    "residualByContainingPanelNode": {
+      "Button (488:1187)": 644,
+      "This item can't be sold to a buyer in Label. Your cart is kept. Remove the item to continue. (488:1179)": 216,
+      "Button (488:1185)": 166,
+      "Panel surface": 66,
+      "Row (488:1180)": 40
+    }
+  },
+  {
+    "state": "state-unavailable",
+    "width": 1920,
+    "residualByContainingPanelNode": {
+      "Button (489:1773)": 724,
+      "This item can't be sold to a buyer in Label. Your cart is kept. Remove the item to continue. (489:1765)": 213,
+      "Button (489:1771)": 169,
+      "Panel surface": 66,
+      "Row (489:1766)": 40
+    }
+  },
+  {
+    "state": "state-unavailable",
+    "width": 390,
+    "residualByContainingPanelNode": {
+      "Button (490:2528)": 1413,
+      "Button (490:2526)": 716,
+      "This item can't be sold to a buyer in Label. Your cart is kept. Remove the item to continue. (490:2520)": 82,
+      "Not available in your state (490:2519)": 1
+    }
+  }
+]

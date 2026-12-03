@@ -6,6 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export async function enterFilmState(page, state) {
+  await exerciseFilmState(page, state);
+  // All approved stills depict the resting player, with the pointer off the film.
+  await page.mouse.move(0, 0);
+}
+
+async function exerciseFilmState(page, state) {
   const film = fileURLToPath(new URL("./film-1920x1080.mp4", import.meta.url));
   const dir = await mkdtemp(path.join(tmpdir(), "tngo-checker-film-"));
   let manifest, segment;

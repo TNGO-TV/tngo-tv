@@ -29,7 +29,12 @@ export function bindFilmSurfaces(
       paint(bar, "phone-bar");
       for (const item of tree.find(bar, "Bottom bar item")) {
         const label = tree.textIn(item)?.text;
-        if (label) symbol(tree.find(item, "Icon")[0], `nav-${label.toLowerCase()}`);
+        const icon = tree.find(item, "Icon")[0];
+        if (!label || !icon?.box) continue;
+        // The native Brands vector has two distinct fractional pixel origins.
+        const phase =
+          label === "Brands" && Math.round((icon.box[0] % 1) * 1024) === 204 ? "-204" : "";
+        symbol(icon, `nav-${label.toLowerCase()}${phase}`);
       }
     }
   }

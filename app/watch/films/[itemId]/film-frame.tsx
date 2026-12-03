@@ -91,6 +91,26 @@ export function FilmFrame({
       });
     }
     const panel = zinzan && tree.section("Zin.Zan panel");
+    if (checkoutPreview && panel) {
+      if (device === "phone") {
+        const paintBorder = (node: LayoutNode, name: string) => {
+          if (node.box)
+            set(node, {
+              surfaceAsset: `/figma-assets/player-surfaces/phone-${name}-${node.box[3]}.png`,
+            });
+        };
+        paintBorder(panel, "panel");
+        for (const input of tree.find(panel, "Input")) paintBorder(input, "input");
+        for (const row of tree.find(panel, "Row")) {
+          const style = frames[device].styles[row.style];
+          paintBorder(row, style.strokes?.length ? "selected-row" : "row");
+        }
+      }
+      for (const button of tree.find(panel, "Button")) {
+        if (Math.abs((frames[device].styles[button.style].opacity ?? 1) - 0.4) < 0.0001)
+          set(button, { anchor: "zinzan-muted-preview-button" });
+      }
+    }
     const panelIds =
       panel && !checkoutPreview
         ? Object.fromEntries([

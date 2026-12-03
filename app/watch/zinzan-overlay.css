@@ -294,3 +294,22 @@
     min-height: 46px;
   }
 }
+
+/* The approved muted accent and label composited on the solid panel surface. */
+#zinzan-muted-preview-button {
+  background: rgb(92 101 26) !important;
+  opacity: 1 !important;
+}
+#zinzan-muted-preview-button [data-figma-node] {
+  -webkit-text-fill-color: rgb(17 19 18);
+}
+
+/* The resting shoppable frame leaves the film clear. Pointer entry or keyboard
+   focus reveals the existing player controls, including when the film is paused. */
+.publishedFilm:has(.zinzanDots):not(:hover):not(:focus-visible):not(
+    :has(.filmPlayerControls :focus-visible)
+  )
+  .filmPlayerControls {
+  opacity: 0;
+  pointer-events: none;
+}

@@ -12,3 +12,19 @@ This is the proposed server interface for ordinary merchandise, including the fi
 TNGO verifies origin and member session on writes. Store credentials, service tokens and private tenant resolution stay on the servers. The browser receives display data, an opaque session reference if needed and the actions it can present. A channel slug, public landing URL or client-supplied store ID is insufficient authorization.
 
 **Evidence boundary.** A prior local TNGO-to-Tank test exercised the binding read with PostgreSQL and a rebind. The Group B disposable Worker serves a published film and issues a playback signature. Its browser fixture supplies the HLS bytes, timeline and shopper/cart responses. The five checkout presentations open independently. End-to-end acceptance needs an authorized published film, a current service-resolved binding, a matching service timeline, a confirmed cart line and a server-permitted transition. [Prior binding proof](https://github.com/TNGO-TV/tngo-tv/pull/285#issuecomment-7355586133)
+
+## Redacted non-production service receipt
+
+| Boundary exercised | Observed response |
+| --- | --- |
+| TNGO disposable Worker and migrated D1 | The account access request returned 401 as guest and 200 as the signed-in Viewer. The published checker film joined to one channel by its stored channel ID. Its playback endpoint returned 200 with a manifest URL for both callers because the film is a public preview. Account authentication alone does not establish shopping authorization. |
+| TNGO server binding client → Tank HTTPS and disposable PostgreSQL | Used that same database-derived channel in the Tank service test. TNGO read the current binding after rebind, matched its ID and returned unlinked for a separate channel. The binding test passed. Tank revision `5e01d9c9`. |
+| Zin.Zan local Worker and disposable D1 | Published a separate ordinary fragrance film against the offline upstream adapter. The reviewed timeline returned 200 with the fragrance SKU. A fresh cart session accepted one unit. An identical add with the same retry key returned 200 and quantity **2**. Reading the cart confirmed quantity **2**. The cart response supplied no typed next action. Zin.Zan Mux candidate `166409a3`. |
+
+The first two rows share the TNGO film’s channel. The fragrance service test uses its own catalog and shopper context. These are separate publications. No browser received shopper credentials in the service probe.
+
+| Owning repository | Operation still needed |
+| --- | --- |
+| Tervory-AI/tervory-tank | Authorize TNGO to obtain store-scoped shopper access for the published film under the current channel binding. The binding lookup returns binding ID, channel ID, slug and approval time. It supplies no usable downstream shopper authorization. |
+| Tervory-AI/tervory-zinzan | Accept that binding-scoped server authority for the film timeline and cart. Deduplicate a cart mutation by store, cart and retry key and replay the original confirmed line. The current add increments quantity on conflict. Expose the permitted next action for the current cart revision before any checkout side effect. |
+| TNGO-TV/tngo-tv | Join member authentication and film-derived channel resolution to these service operations in the member player. Return only display data and permitted actions. The existing checker timeline and cart adapter cannot establish this join. |

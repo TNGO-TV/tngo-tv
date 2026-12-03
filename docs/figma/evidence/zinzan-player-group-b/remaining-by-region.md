@@ -1,3 +1,5 @@
+For the latest 27 comparisons, including the film and panel residuals, see [Group B residual pixels](residuals.md). The measurements below describe revision `056da4c3`.
+
 Raw checker pixels by component region are below. Each pixel is counted once. The panel takes precedence where it overlaps the film. Header and bottom navigation include their boundary pixel. Film includes the decoded picture, native controls and tracked dots.
 
 | State | Width | Film & tracking | Product / checkout panel | Header | Bottom nav | Related films | Rest |
