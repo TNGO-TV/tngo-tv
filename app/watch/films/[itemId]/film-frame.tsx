@@ -15,7 +15,6 @@ import type { WatchTile } from "../../watch-ui";
 import layouts from "../../../figma-layouts/data/watch--films--_itemId.json";
 
 import { usePublishedShopping } from "./published-shopping";
-import { shopFrames as publishedFrames } from "./shop-frames";
 import { useState } from "react";
 import type { shopFrames, CheckoutPreview } from "./shop-frames";
 import { bindFilmSurfaces } from "./film-surfaces";
@@ -65,8 +64,8 @@ export function FilmFrame({
   shoppingLayouts?: typeof shopFrames;
 }) {
   const published = usePublishedShopping(film.id, !zinzan && film.frameEligible !== false);
-  zinzan ??= published;
-  if (published) shoppingLayouts ??= publishedFrames;
+  zinzan ??= published?.experience;
+  if (published) shoppingLayouts ??= published.layouts;
   const path = `/watch/films/${encodeURIComponent(film.id)}`;
   const actions = useFilmActions({ title: film.title, path, filmId: film.id });
   const [shopState, setShopState] = useState<"dots" | "detail" | "added" | "cart-error">("dots");
