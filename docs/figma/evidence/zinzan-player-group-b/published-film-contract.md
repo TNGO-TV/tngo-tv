@@ -34,3 +34,17 @@ The first two rows share the TNGO film’s channel. The fragrance service test u
 On December 3 the isolated fragrance test exercised the Zin.Zan Mux and reviewed #42 cart changes together (combined Git tree `2e1afe45f1bd27fbe7b1404372c4d6b88c09ed83`). The published timeline returned 200. The first add and its identical retry both returned 200 with identical confirmations, and a subsequent cart read found one unit. This supersedes the earlier quantity-two result. The test used the offline TNGO upstream adapter and a store-scoped test shopper session. The response supplied no typed next checkout action.
 
 Tank still needs to authorize a downstream shopper for the member, published film and active binding. Zin.Zan needs to accept that authority for the timeline and cart and expose the permitted next action for the confirmed cart revision. Starting checkout to discover what is permitted would cause a side effect. The receipt contains no credentials. [Dependency on #285](https://github.com/TNGO-TV/tngo-tv/pull/285#issuecomment-7375569541) · [Reviewed cart change](https://github.com/Tervory-AI/tervory-zinzan/pull/42)
+
+### Same-film service run with the revision-scoped checkout action
+
+The signed-in checker opened one published fragrance fixture on the member FilmPlayer. The TNGO Worker returned 401 to the guest account request and 200 to the member. The server harness read the published film’s channel from migrated TNGO D1. The same film appeared in the channel listing and received signed playback from TNGO.
+
+| Service that answered | Observation |
+| --- | --- |
+| TNGO Worker and D1 | Member account, published channel listing and playback returned 200. The identity provider and film bytes were local fixtures. |
+| Tank FastAPI and PostgreSQL, `5e01d9c9` | The authenticated service lookup returned the active binding for the database-derived channel. During publication and timeline reads, Zin.Zan’s signed tenant lookup resolved the same channel through Tank’s actual agent route. The test supplied the store owner to set up the binding. |
+| Zin.Zan Worker and D1 | The Mux and shopping revisions were exercised together on tree `0d04ade57be60d4e0c27fa4614f524ac8a87b614`. The reviewed timeline supplied the fragrance SKU. Add and same-key replay both returned 200 with identical one-unit confirmations at revision 1. The server emitted `start_store_checkout` for that revision. Submitting the action twice returned 200 and the same checkout. A fresh cart read confirmed one unit. |
+| Storefront | An offline Shopify adapter answered stock and unpaid checkout creation. No merchant order or payment was submitted. |
+| Independent tenant | A second installed store authenticated successfully and opened its own cart. Its timeline request for the fragrance film returned 404 and its attempt to add to the first cart returned 403. |
+
+The harness routed the service requests over loopback and supplied the primary store’s shopper credential server-side. Tank’s channel binding read returned only binding ID, channel ID, slug and approval time. The run therefore covers the same film across three real local services with a separate store credential. The remaining gate is Tank-issued shopper authority for the member and active film binding, accepted by Zin.Zan, including an unrelated-binding denial with that authority. The browser and receipt held no shopper credential. [Tank coordination](https://github.com/Tervory-AI/tervory-tank/issues/1285) · [Zin.Zan service change](https://github.com/Tervory-AI/tervory-zinzan/pull/42)

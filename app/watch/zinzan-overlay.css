@@ -456,3 +456,11 @@
     border-radius: 0;
   }
 }
+
+@media (min-width: 768px) and (forced-colors: none) {
+  body:has(#zinzan-product-panel) .zinzanDetail {
+    background: transparent;
+    border-image: url("/figma-assets/player-surfaces/wide-product-panel-edge.png") 12 fill / 12px
+      stretch;
+  }
+}

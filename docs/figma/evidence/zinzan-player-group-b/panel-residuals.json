@@ -4,12 +4,12 @@
     "width": 1440,
     "residualByContainingPanelNode": {
       "Label (488:793)": 87,
-      "Panel surface": 66,
       "Vector (I488:801;127:108)": 42,
       "Added to cart. (488:804)": 39,
       "Price (488:799)": 21,
       "Title (488:798)": 16,
-      "Vector (I488:801;127:107)": 10
+      "Vector (I488:801;127:107)": 10,
+      "Panel surface": 8
     }
   },
   {
@@ -17,12 +17,12 @@
     "width": 1920,
     "residualByContainingPanelNode": {
       "Label (489:1379)": 87,
-      "Panel surface": 66,
       "Vector (I489:1387;127:108)": 41,
       "Added to cart. (489:1390)": 39,
       "Price (489:1385)": 21,
       "Title (489:1384)": 16,
-      "Vector (I489:1387;127:107)": 11
+      "Vector (I489:1387;127:107)": 11,
+      "Panel surface": 8
     }
   },
   {
@@ -71,9 +71,9 @@
     "residualByContainingPanelNode": {
       "Label (488:1248)": 87,
       "The store\u2019s cart could not be updated. (488:1251)": 69,
-      "Panel surface": 66,
       "Price (488:1250)": 21,
-      "Title (488:1249)": 16
+      "Title (488:1249)": 16,
+      "Panel surface": 8
     }
   },
   {
@@ -82,9 +82,9 @@
     "residualByContainingPanelNode": {
       "Label (489:1834)": 87,
       "The store\u2019s cart could not be updated. (489:1837)": 69,
-      "Panel surface": 66,
       "Price (489:1836)": 21,
-      "Title (489:1835)": 16
+      "Title (489:1835)": 16,
+      "Panel surface": 8
     }
   },
   {
@@ -195,20 +195,20 @@
     "state": "detail",
     "width": 1440,
     "residualByContainingPanelNode": {
-      "Panel surface": 66,
       "Label (488:725)": 45,
       "Price (488:731)": 21,
-      "Title (488:730)": 16
+      "Title (488:730)": 16,
+      "Panel surface": 8
     }
   },
   {
     "state": "detail",
     "width": 1920,
     "residualByContainingPanelNode": {
-      "Panel surface": 66,
       "Label (489:1311)": 45,
       "Price (489:1317)": 21,
-      "Title (489:1316)": 16
+      "Title (489:1316)": 16,
+      "Panel surface": 8
     }
   },
   {
