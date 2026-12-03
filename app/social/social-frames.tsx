@@ -1,4 +1,5 @@
 "use client";
+import "./discover-control-surfaces.css";
 import { socialResponseError } from "./access-prompts";
 
 import { parseStoryEdit, storyPlacement } from "../../lib/domain/story-edit";
