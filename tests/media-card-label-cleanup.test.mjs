@@ -19,15 +19,16 @@ test("public official-media cards use a genuine compact play action without tech
 });
 
 test("Channel Studio separates image artwork from private video playback processing", async () => {
-  const page = await read("app/brand-studio/page.tsx");
+  const page = await read("app/brand-studio/studio-app.tsx");
   const cards = page.slice(page.indexOf("data.media.map((media)"), page.indexOf("{canAdminister", page.indexOf("data.media.map((media)")));
 
   assert.doesNotMatch(cards, /humanize\(media\.orientation|>IMAGE<|>FILM<|bsImageMark/);
   assert.match(cards, /isVideo && privatePlaybackReady/);
   assert.match(cards, /isVideo && formatDuration/);
-  assert.match(cards, /aria-label="Video coming soon">◷<\/i>/);
-  assert.doesNotMatch(cards, /aria-label="Video coming soon">▶<\/i>/);
-  assert.match(cards, /!isVideo\s*\? "Authentic channel artwork retained for review\. No video playback or processing applies\."/);
+  // Media without artwork shows the frame's labelled placeholder (Placecard), never a made-up mark.
+  assert.match(cards, /<Placecard kind=\{isVideo \? "film" : "image"\} \/>/);
+  assert.doesNotMatch(cards, /aria-label="Video coming soon"/);
+  assert.match(cards, /!isVideo\s*\? "Channel artwork\. No video processing applies\."/);
   assert.match(cards, /!isVideo\s*\? media\.releaseStatus \|\| "private_artwork"/);
 });
 

@@ -11,10 +11,16 @@ type Flare = {
   body: string;
   alt: string;
   imagePath: string;
+  srcSet?: string;
   width?: number;
   height?: number;
   counts: { hit: number; miss: number; bunker: number; flip: number };
 };
+
+/** Drawn widths: the Flare dialog's card (brand-flares.css: at most 500px inside 20px padding) and
+ * the brand row tile (official-media-library.css --brand-row-flare). */
+const FLARE_CARD_SIZES = "min(calc(100vw - 40px), 500px)";
+const FLARE_ROW_SIZES = "(min-width: 1680px) 336px, 318px";
 
 function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2 };
@@ -126,7 +132,7 @@ export function BrandFlares({
       <div className={embedded ? "flareGrid" : "brandRowTrack"}>
         {visible.map((item) => (
           <article data-member-action="flare" className={embedded ? "flareCard" : "flareCard brandRowTile"} id={`flare-${item.id}`} key={item.id}>
-            {embedded ? <img src={item.imagePath} srcSet={`${item.imagePath} 1x`} width={item.width} height={item.height} alt={item.alt} loading="lazy" /> : <div className="brandRowMedia"><img src={item.imagePath} srcSet={`${item.imagePath} 1x`} width={item.width} height={item.height} alt={item.alt} loading="lazy" /></div>}
+            {embedded ? <img src={item.imagePath} srcSet={item.srcSet ?? `${item.imagePath} 1x`} sizes={item.srcSet ? FLARE_CARD_SIZES : undefined} width={item.width} height={item.height} alt={item.alt} loading="lazy" /> : <div className="brandRowMedia"><img src={item.imagePath} srcSet={item.srcSet ?? `${item.imagePath} 1x`} sizes={item.srcSet ? FLARE_ROW_SIZES : undefined} width={item.width} height={item.height} alt={item.alt} loading="lazy" /></div>}
             <p className={embedded ? undefined : "brandRowTitle"}>{item.body}</p>
             <div className="flareActions" role="group" aria-label={`Reactions for ${item.body}`}>
               <button type="button" aria-pressed={mine[item.id]?.includes("hit") || false} onClick={() => void react(item.id, "hit")}><FlareIcon name="hit" />Hit</button>

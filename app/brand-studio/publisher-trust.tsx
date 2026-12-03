@@ -29,7 +29,7 @@ export function PublisherTrust({
     }
   }
   return (
-    <section className="bsPanel">
+    <section>
       <label>
         <input
           type="checkbox"

@@ -134,6 +134,7 @@ export type StudioView = {
   video?: VideoBuilderView | null;
 };
 export type QuizBuilderView = {
+  canAdd?: boolean;
   /** Every question of the lesson, in order. */
   questions: Array<{ key: string; selected: boolean }>;
   /** The selected question (type null: a question made outside the builder, kept as saved). */
@@ -146,6 +147,10 @@ export type VideoBuilderView = {
   /** The lesson has its own course video uploaded and ready. */
   video: boolean;
   canAddQuestion?: boolean;
+  hotspots?: Array<{ key: string; time: number; label: string }>;
+  chapters?: Array<{ key: string; time: number; label: string }>;
+  selectedItem?: string;
+  selectionKind?: "Hotspot" | "Chapter";
   /** The video's length and the playhead (seconds). */
   duration: number;
   time: number;
@@ -205,6 +210,9 @@ export type StudioActions = {
   addQuestion(): void;
   /** Interactive video: a question at the playhead, and a question selected on the timeline. */
   addVideoQuestion(): void;
+  addHotspot(): void;
+  addChapter(): void;
+  selectVideoItem(key: string, time: number): void;
   videoQuestion(key: string): void;
   questionType(type: QuestionType): void;
   markCorrect(index: number): void;
@@ -244,11 +252,12 @@ export function studioEditorBindings(
     imageAlt(type: CSSProperties): ReactNode;
     /** Quiz builder: the question's text field, an answer's text field (in the frame's type),
      * and the pass mark and attempts choosers over their pills. */
-    questionText(type: CSSProperties): ReactNode;
+    questionText(type: CSSProperties, placeholder: string): ReactNode;
     answerText(index: number, type: CSSProperties): ReactNode;
     passMark: ReactNode;
     attempts: ReactNode;
     /** Interactive video: the lesson's own video, in the main video slot. */
+    inspectorField(label: string): ReactNode;
     videoUpload: ReactNode;
     video: ReactNode;
   },
@@ -570,10 +579,8 @@ const clock = (seconds: number) => {
 };
 /** Insert tools and builder panels with nothing behind them yet: shown switched off. */
 const OFF = new Set([
-  "+ Hotspot (click in video)",
   "+ Picture-in-picture",
   "+ Slide",
-  "+ Chapter",
   "+ Pause point",
   "+ Product link",
   "Trim",
@@ -589,7 +596,11 @@ function videoBuilder(
   tree: ReturnType<typeof frameTree>,
   view: VideoBuilderView,
   actions: StudioActions,
-  elements: Parameters<typeof quizBuilder>[4] & { video: ReactNode; videoUpload: ReactNode },
+  elements: Parameters<typeof quizBuilder>[4] & {
+    video: ReactNode;
+    videoUpload: ReactNode;
+    inspectorField(label: string): ReactNode;
+  },
   layout: FrameLayout,
   set: (node: LayoutNode | undefined, binding: NodeBinding) => void,
 ) {
@@ -605,7 +616,14 @@ function videoBuilder(
           disabled: !(view.canAddQuestion ?? view.video),
           label: "Add a question at the playhead",
         });
-      else if (OFF.has(tool.name)) off(tool, tool.name);
+      else if (tool.name === "+ Hotspot (click in video)" || tool.name === "+ Chapter") {
+        const hotspot = tool.name.startsWith("+ Hotspot");
+        set(tool, {
+          onClick: hotspot ? actions.addHotspot : actions.addChapter,
+          disabled: !(view.canAddQuestion ?? view.video),
+          label: hotspot ? "Add hotspot at the playhead" : "Add chapter at the playhead",
+        });
+      } else if (OFF.has(tool.name)) off(tool, tool.name);
     }
     const slot = tree.children(region).find((node) => node.name.startsWith("16:9"));
     if (slot)
@@ -640,6 +658,31 @@ function videoBuilder(
           listLayout: { direction: "place" },
           label: "Questions",
         });
+      for (const [kind, items] of [
+        ["Hotspots", view.hotspots],
+        ["Chapters", view.chapters],
+      ] as const) {
+        const track = tree.children(timeline).find((node) => node.name === "Track · " + kind);
+        const lane = track && tree.find(track, "Lane")[0],
+          marker = lane && tree.children(lane)[0];
+        if (!lane || !marker || !items?.length) continue;
+        set(lane, {
+          list: items.map((item) => ({
+            key: item.key,
+            template: marker.id,
+            bindings: {
+              [marker.id]: {
+                along: item.time / view.duration,
+                onClick: () => actions.selectVideoItem(item.key, item.time),
+                pressed: view.selectedItem === item.key,
+                label: item.label + " at " + clock(item.time),
+              },
+            },
+          })),
+          listLayout: { direction: "place" },
+          label: kind,
+        });
+      }
       // The playhead sits over the lanes at the video's current moment.
       const playhead = tree.children(timeline).find((node) => node.name === "Playhead");
       if (playhead?.box && timeline.box && laneBox?.box) {
@@ -653,8 +696,18 @@ function videoBuilder(
   for (const field of inspector ? tree.children(inspector) : [])
     if (field.name.startsWith("Field · ")) {
       const input = tree.find(field, "Input")[0];
-      if (input) off(input, field.name.slice("Field · ".length));
+      if (input) {
+        const label = field.name.slice("Field · ".length);
+        const control = view.selectionKind && elements.inspectorField(label);
+        if (control) set(input, { element: control });
+        else {
+          off(input, label);
+          if (label === "Pause video on click") set(tree.textIn(input), { text: "Off" });
+        }
+      }
     }
+  if (inspector && view.selectionKind)
+    set(tree.textNamed(inspector, "Hotspot"), { text: view.selectionKind });
   const builders = tree.section("Builders");
   const slides =
     builders && tree.children(builders).find((node) => tree.base(node) === "Slide builder");
@@ -682,7 +735,7 @@ function quizBuilder(
   view: QuizBuilderView,
   actions: StudioActions,
   elements: {
-    questionText(type: CSSProperties): ReactNode;
+    questionText(type: CSSProperties, placeholder: string): ReactNode;
     answerText(index: number, type: CSSProperties): ReactNode;
     passMark: ReactNode;
     attempts: ReactNode;
@@ -764,15 +817,26 @@ function quizBuilder(
   const field = part("Field · Question");
   const input = field && tree.find(field, "Input")[0];
   const inputText = input && tree.textIn(input);
-  if (view.current?.type && input && inputText)
-    bind(input, { element: elements.questionText(textType(layout, inputText, input)) });
+  if (view.current?.type && input && inputText) {
+    const type = textType(layout, inputText, input);
+    const phone = layout.nodes[0].box?.[2] === 390;
+    if (phone)
+      Object.assign(type, {
+        fontFamily: '"Plus Jakarta Sans", sans-serif',
+        padding: "10px 12px",
+        lineHeight: "20px",
+      });
+    bind(input, {
+      element: elements.questionText(type, phone ? "Question · 2 lines" : "Question"),
+    });
+  }
   const buttons = part("Actions");
   for (const button of buttons ? tree.children(buttons) : []) {
     const label = tree.textIn(button)?.text ?? "";
     if (label === "+ Question")
       bind(button, {
         onClick: actions.addQuestion,
-        disabled: view.questions.length >= QUESTIONS,
+        disabled: view.canAdd === false || view.questions.length >= QUESTIONS,
         label: "Add question",
       });
     else

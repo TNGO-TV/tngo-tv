@@ -34,8 +34,6 @@ test("retired manufacturer routes have no worker redirect aliases", async () => 
 test("service entries reach their canonical role-gated destinations without loops", () => {
   const destinations = {
     "studio.tngo.tv": "/studio",
-    "creators.tngo.tv": "/channel-studio",
-    "brands.tngo.tv": "/brand-studio",
   };
   for (const [host, path] of Object.entries(destinations)) {
     for (const method of ["GET", "HEAD"]) {

@@ -36,7 +36,7 @@ export async function releasedFixture(t,options={}) {
  let item=await f.create();
  item=await f.save(item,{title:"Reviewed film",synopsis:"Reviewed public description"});
  item=(await f.patch(item,"submit")).data.item;
- item=(await f.patch(item,"approve",{reviewNote:"Ready for separate release."},{role:"owner"})).data.item;
+ item=(await f.patch(item,"clear",{reviewNote:"Ready for separate release."},{role:"owner"})).data.item;
  Object.assign(f.deps,await load("lib/server/creator-media-custody.ts",f.deps));
  const short=await load("lib/server/short-form-video.ts");
  const publication=await load("lib/server/creator-media-publications.ts",{...f.deps,...creators,...short});

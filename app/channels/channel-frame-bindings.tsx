@@ -14,7 +14,7 @@ export type ChannelFrameData = {
   phoneBanner?: BrandMediaTile;
   films: BrandMediaTile[];
   stories: BrandMediaTile[];
-  flares: Array<{ id: string; alt: string; imagePath: string; href: string; body: string }>;
+  flares: Array<{ id: string; alt: string; imagePath: string; srcSet?: string; href: string; body: string }>;
   news?: Array<{ href: string; image: string; title: string; label?: string; srcSet?: string }>;
   about?: string;
   links: { label: string; href: string }[];
@@ -159,6 +159,7 @@ export function channelFrameBindings(layouts: RouteLayouts, data: ChannelFrameDa
         data.flares.map((item) => ({
           href: item.href,
           image: item.imagePath,
+          srcSet: item.srcSet,
           title: item.body || item.alt,
           label: data.name,
         })),

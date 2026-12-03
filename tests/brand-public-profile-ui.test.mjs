@@ -176,3 +176,13 @@ test("non-JSON server failure keeps draft and offers a usable error", async () =
   assert.equal(ui.state[1].description, edited.description);
   assert.match(text(ui.render()), /Your changes remain in this form/);
 });
+
+test("new manufacturer can supply the required description before its first contact-route save", async () => {
+  const empty = { description: "", officialContactUrl: "", recipients: [] };
+  const ui = await harness({ value: { ...profile, version: 0, draft: empty }, localDraft: empty });
+  const input = ui.find((node) => node.type === "textarea" && node.props.required);
+  assert.equal(input.props.value, "");
+  input.props.onChange({ target: { value: "First description" } });
+  assert.equal(ui.state[1].description, "First description");
+  assert.equal(ui.find((node) => node.props.type === "submit").props.disabled, true);
+});

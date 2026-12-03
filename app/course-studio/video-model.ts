@@ -1,7 +1,8 @@
 /** The interactive video builder's lesson and the H5P Interactive Video parameters the lesson
  * player reads. The video is always the lesson's own course video (the native address that
- * publication requires). In this version the builder adds questions at moments of the video;
- * every other interaction and the chapters are kept as saved. */
+ * publication requires). The builder edits questions, hotspots and chapters and preserves
+ * the remaining interactions. */
+import { decodeHTMLStrict } from "entities";
 import { complete, quizFrom, questionAction, type Question } from "./quiz-model";
 
 export const nativeVideo = (lessonId: string) =>
@@ -13,12 +14,29 @@ export type VideoQuestion = {
   question: Question;
   saved?: { interaction: Record<string, unknown>; question: Question };
 };
+export type Hotspot = {
+  key: string;
+  label: string;
+  detail: string;
+  time: number;
+  end: number;
+  pause: boolean;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  source?: Record<string, unknown>;
+};
+export type Chapter = { key: string; time: number; label: string; serializedLabel?: string };
 export type VideoLesson = {
   lessonId: string;
   /** Questions the builder edits, in time order. */
   questions: VideoQuestion[];
   /** Interactions made outside the builder (other kinds), kept as saved. */
   kept: Record<string, unknown>[];
+  hotspots: Hotspot[];
+  chapters: Chapter[];
+  otherBookmarks: unknown[];
 };
 
 const object = (value: unknown): value is Record<string, unknown> =>
@@ -105,6 +123,40 @@ function interaction({ time, question, saved }: VideoQuestion) {
   };
 }
 
+const encode = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+// The editor works in plain text. Keep the author's original entity spelling for unchanged fields.
+function serializedText(value: string, original: unknown) {
+  return typeof original === "string" && decodeHTMLStrict(original) === value
+    ? original
+    : encode(value);
+}
+function hotspotInteraction(h: Hotspot) {
+  const action = object(h.source?.action) ? h.source.action : {};
+  const params = object(action.params) ? action.params : {};
+  const originalDetail = typeof params.text === "string" ? params.text.slice(3, -4) : undefined;
+  return {
+    ...h.source,
+    x: h.x,
+    y: h.y,
+    width: h.width,
+    height: h.height,
+    duration: { ...(object(h.source?.duration) ? h.source.duration : {}), from: h.time, to: h.end },
+    pause: h.pause,
+    displayType: "button",
+    ...(h.source ? {} : { buttonOnMobile: true, libraryTitle: "Text" }),
+    label: serializedText(h.label, h.source?.label),
+    action: {
+      ...action,
+      library: action.library ?? "H5P.Text 1.1",
+      subContentId: h.key,
+      params: {
+        ...params,
+        text: "<p>" + serializedText(h.detail, originalDetail) + "</p>",
+      },
+    },
+  };
+}
 export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson) {
   const iv = object(saved.interactiveVideo) ? saved.interactiveVideo : {};
   const video = object(iv.video) ? iv.video : {};
@@ -140,7 +192,22 @@ export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson)
       },
       assets: {
         ...assets,
-        interactions: [...lesson.kept, ...questions],
+        ...(lesson.chapters
+          ? {
+              bookmarks: [
+                ...lesson.otherBookmarks,
+                ...lesson.chapters.map(({ time, label, serializedLabel }) => ({
+                  time,
+                  label: serializedText(label, serializedLabel),
+                })),
+              ],
+            }
+          : {}),
+        interactions: [
+          ...lesson.kept,
+          ...(lesson.hotspots ?? []).map(hotspotInteraction),
+          ...questions,
+        ],
       },
     },
   };
@@ -153,6 +220,24 @@ export function videoFrom(params: unknown, lessonId: string): VideoLesson {
   const interactions = Array.isArray(assets.interactions) ? assets.interactions.filter(object) : [];
   const questions: VideoQuestion[] = [];
   const kept: Record<string, unknown>[] = [];
+  const hotspots: Hotspot[] = [];
+  const chapters: Chapter[] = [];
+  const otherBookmarks: unknown[] = [];
+  for (const mark of Array.isArray(assets.bookmarks) ? assets.bookmarks : []) {
+    if (
+      object(mark) &&
+      typeof mark.time === "number" &&
+      typeof mark.label === "string" &&
+      Object.keys(mark).every((k) => k === "time" || k === "label")
+    )
+      chapters.push({
+        key: crypto.randomUUID(),
+        time: mark.time,
+        serializedLabel: mark.label,
+        label: decodeHTMLStrict(mark.label),
+      });
+    else otherBookmarks.push(mark);
+  }
   for (const item of interactions) {
     const action = object(item.action) ? item.action : {};
     const library = typeof action.library === "string" ? action.library.split(" ")[0] : "";
@@ -169,8 +254,37 @@ export function videoFrom(params: unknown, lessonId: string): VideoLesson {
         question,
         saved: { interaction: item, question },
       });
-    } else kept.push(item);
+    } else if (
+      library === "H5P.Text" &&
+      item.displayType === "button" &&
+      typeof action.subContentId === "string" &&
+      object(action.params) &&
+      typeof action.params.text === "string" &&
+      /^<p>[^<>]*<\/p>$/.test(action.params.text) &&
+      from !== null &&
+      object(item.duration) &&
+      typeof item.duration.to === "number" &&
+      typeof item.label === "string" &&
+      typeof item.x === "number" &&
+      typeof item.y === "number" &&
+      typeof item.width === "number" &&
+      typeof item.height === "number"
+    )
+      hotspots.push({
+        key: action.subContentId,
+        label: decodeHTMLStrict(item.label),
+        detail: decodeHTMLStrict(action.params.text.slice(3, -4)),
+        time: from,
+        end: item.duration.to,
+        pause: item.pause === true,
+        x: item.x,
+        y: item.y,
+        width: item.width,
+        height: item.height,
+        source: item,
+      });
+    else kept.push(item);
   }
   questions.sort((a, b) => a.time - b.time);
-  return { lessonId, questions, kept };
+  return { lessonId, questions, kept, hotspots, chapters, otherBookmarks };
 }
