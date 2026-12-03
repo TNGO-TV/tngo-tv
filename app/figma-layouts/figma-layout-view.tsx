@@ -302,7 +302,8 @@ function outlinePaint(
   if (!decoration.phases.includes(phase)) return;
   return {
     "--figma-outline": `url("/figma-assets/social-outlines/${decoration.asset}-${phase}.png")`,
-    "--figma-outline-offset": `translate(${-dx - columnPaintOffset}px, ${-dy}px)`,
+    // The asset is sampled at the design coordinate; Chromium places its origin on the layout grid.
+    "--figma-outline-offset": `translate(${originX - grid(x) - columnPaintOffset}px, ${originY - grid(y)}px)`,
   };
 }
 
@@ -1157,7 +1158,7 @@ const FrameView = React.memo(function FrameView({
       !flowRow &&
       binding.along === undefined &&
       socialOutline(node, style, byId, layout);
-    const initialPaint = outline && outlinePaint(outline, grid(node.box[0]), grid(node.box[1]));
+    const initialPaint = outline && outlinePaint(outline, node.box[0], node.box[1]);
     if (initialPaint) Object.assign(css, initialPaint);
     // A live record can reuse the first column's template in a later column.
     // Read its placed position after React commits the list, keeping its geometry untouched.

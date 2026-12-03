@@ -40,7 +40,7 @@ function perimeter(png, [x, y, w, h]) {
   return hash.digest("hex");
 }
 
-test("Social inside strokes match the approved native perimeter at all six frame positions", async () => {
+test("Social inside strokes match the approved native perimeters across all six frames", async () => {
   const browser = await launchBrowser(chromium);
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 100 } });
@@ -57,13 +57,24 @@ test("Social inside strokes match the approved native perimeter at all six frame
     });
     for (const [surface, digests] of Object.entries(references)) {
       const layouts = await layout("social--" + surface);
-      for (const [i, device] of ["phone", "desktop", "tv"].entries()) {
+      const cases = ["phone", "desktop", "tv"].map((device, i) => ({
+        device,
+        expected: digests[i],
+      }));
+      // The connected TV frame's middle column falls between two 1/64 px grid points.
+      if (surface === "discover")
+        cases.push({
+          device: "tv",
+          sourceX: 1143.3359375,
+          expected: "b86472deeddbbbc8ead893768e6c90695495769b90fce3d379294b73e419db5d",
+        });
+      for (const { device, sourceX, expected } of cases) {
         const frame = layouts[device];
         const control = frame.nodes.find(
           (n) => n.name === (surface === "discover" ? "Report / Profile" : "Button / Save draft"),
         );
         const [x, y, w, h] = control.box;
-        const box = [1 + (x % 1), 1 + (y % 1), w, h];
+        const box = [1 + ((sourceX ?? x) % 1), 1 + (y % 1), w, h];
         const root = { ...frame.nodes[0], box: [0, 0, 1440, 100], style: frame.styles.length };
         const sample = {
           ...frame,
@@ -87,7 +98,7 @@ test("Social inside strokes match the approved native perimeter at all six frame
             html,
         );
         const png = PNG.sync.read(await page.screenshot());
-        assert.equal(perimeter(png, box), digests[i], surface + " " + device);
+        assert.equal(perimeter(png, box), expected, surface + " " + device);
       }
     }
   } finally {
