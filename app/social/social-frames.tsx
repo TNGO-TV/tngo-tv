@@ -849,10 +849,11 @@ export function DiscoverFrame({
             const input = inputIn(k, child);
             if (input)
               put(input, {
+                covered: discovery ? Boolean(q) : undefined,
                 element: (
                   <FrameInput
                     label="Search people"
-                    placeholder={discovery ? "Search" : "Search people"}
+                    placeholder={discovery ? undefined : "Search people"}
                     type="search"
                     maxLength={100}
                     value={q}
