@@ -55,11 +55,42 @@ export async function clearContentCheck(page, title, saved, databasePath) {
     const draftId = new URL(reviewUrl).pathname.split("/").at(-2);
     const check = database
       .prepare(
-        "SELECT submitted_etag,publication_id FROM course_lesson_content_checks WHERE draft_id=? AND submitted_etag=? AND outcome='cleared'",
+        `SELECT ck.submitted_etag, ck.publication_id, l.h5p_publication_id, c.status
+         FROM course_lesson_content_checks ck JOIN academy_h5p_drafts d ON d.id=ck.draft_id
+         JOIN lessons l ON l.id=d.lesson_id JOIN courses c ON c.id=l.course_id
+         WHERE ck.draft_id=? AND ck.submitted_etag=? AND ck.submitted_etag=d.submitted_etag AND ck.outcome='cleared'`,
       )
       .get(draftId, JSON.parse(etag));
     assert.equal(check?.publication_id, decision.publicationId);
+    assert.equal(check.h5p_publication_id, decision.publicationId);
+    assert.equal(check.status, "draft");
     return { status: response.status(), clearedVersion: check.submitted_etag };
+  } finally {
+    database.close();
+  }
+}
+
+export async function publishClearedCourse(teacher, origin, course, databasePath) {
+  await teacher.goto(origin + "/course-studio?course=" + encodeURIComponent(course));
+  await teacher.getByRole("button", { name: "Outline", exact: true }).click();
+  const [published] = await Promise.all([
+    teacher.waitForResponse(
+      (r) =>
+        new URL(r.url()).pathname === "/api/academy-studio/workspace" &&
+        r.request().method() === "POST" &&
+        r.request().postDataJSON()?.action === "publish",
+    ),
+    teacher.getByRole("button", { name: "Publish course", exact: true }).click(),
+  ]);
+  assert.equal(published.status(), 200);
+  assert.equal((await published.json()).isOwner, false);
+  await teacher.getByRole("button", { name: "Unpublish course", exact: true }).waitFor();
+  const database = new DatabaseSync(databasePath, { readOnly: true });
+  try {
+    assert.equal(
+      database.prepare("SELECT status FROM courses WHERE id=?").get(course).status,
+      "published",
+    );
   } finally {
     database.close();
   }

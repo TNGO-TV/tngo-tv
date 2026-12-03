@@ -1,4 +1,8 @@
-import { clearContentCheck, saveBuilderField } from "../support/academy-builder-edit.mjs";
+import {
+  clearContentCheck,
+  publishClearedCourse,
+  saveBuilderField,
+} from "../support/academy-builder-edit.mjs";
 import { launchBrowser } from "../support/browser.mjs";
 // After building, run node tests/browser/academy-paid-course.mjs.
 // Supply STRIPE_TEST_SECRET_KEY, STRIPE_TEST_PUBLISHABLE_KEY and the
@@ -213,8 +217,8 @@ try {
     const check = await clearContentCheck(owner, name, saves.get(name), fixture.databasePath);
     console.log("Cleared " + name + " at " + check.clearedVersion + " (HTTP " + check.status + ")");
   }
-  stage = "owner publication";
-  await write(owner, "/workspace", () => button(owner, "Publish course").click());
+  stage = "owning teacher publication";
+  await publishClearedCourse(teacher, origin, course, fixture.databasePath);
 
   stage = "Stripe payment";
   const learner = await actor("learner");

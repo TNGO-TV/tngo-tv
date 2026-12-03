@@ -10,7 +10,11 @@ import { DatabaseSync } from "node:sqlite";
 import { chromium } from "playwright";
 import { startAcademyWorker } from "../../tests/browser/academy-local-worker.mjs";
 
-import { clearContentCheck, saveBuilderField } from "../../tests/support/academy-builder-edit.mjs";
+import {
+  clearContentCheck,
+  publishClearedCourse,
+  saveBuilderField,
+} from "../../tests/support/academy-builder-edit.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = await startAcademyWorker();
 const output = resolve(root, process.argv[2] || ".sites-runtime/h5p-browser/report");
@@ -78,6 +82,22 @@ try {
   );
   const teacher = await actor("instructor"),
     first = await studio(teacher);
+  await button(first, "Outline").click();
+  const ready = first.waitForResponse(
+    async (r) =>
+      r.request().method() === "POST" &&
+      new URL(r.url()).pathname.endsWith("/workspace/upload") &&
+      (!r.ok() || (await r.json()).ready === true),
+    { timeout: 200_000 },
+  );
+  const [upload] = await Promise.all([
+    ready,
+    first
+      .getByLabel("Upload intro video, 16:9, two minutes or less", { exact: true })
+      .setInputFiles(fixture.video),
+  ]);
+  assert.equal(upload.status(), 200);
+  await first.goto(origin + "/course-studio?course=course&lesson=slides");
   await button(first, "Add slide").click();
   await button(first, "Image + text layout").click();
   await button(first, "Slide image").click();
@@ -125,17 +145,15 @@ try {
     const check = await clearContentCheck(review, title, save, fixture.databasePath);
     report.actions.push({ action: "Owner clears content check for " + title, ...check });
   }
-  // Learner fixture setup only. Actual course publication correctly requires a
-  // ready native Mux intro, which is outside this local fixture's capabilities.
+  await publishClearedCourse(first, origin, "course", fixture.databasePath);
+  report.actions.push({ action: "Owning teacher publishes the cleared course", status: 200 });
   withDb((db) =>
-    db.exec(
-      "UPDATE courses SET status='published' WHERE id='course';UPDATE lessons SET status='published' WHERE id IN('slides','quiz');INSERT INTO enrolments(id,course_id,account_user_id,source) VALUES('learner_enrolment','course','clerk:user_learner','free');",
-    ),
+    db
+      .prepare(
+        "INSERT INTO enrolments(id,course_id,account_user_id,source) VALUES('learner_enrolment','course','clerk:user_learner','free')",
+      )
+      .run(),
   );
-  report.actions.push({
-    action: "Local published-course and enrollment fixture setup; not UI publication acceptance",
-    status: "SETUP",
-  });
 
   const quiz = await learner("quiz"),
     questions = quiz.host.frameLocator("iframe.h5p-iframe");
