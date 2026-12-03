@@ -614,6 +614,19 @@ test(
     assert.equal((await post(draft.id + "/submit", {}, { "if-match": etag })).status, 200);
     const review = await post(draft.id + "/review", {}, { "if-match": etag }, "owner");
     assert.equal(review.status, 200, await review.clone().text());
+    const changed = await post(
+      draft.id + "/save",
+      { params, metadata: { title: "Later edit" } },
+      { "if-match": etag },
+    );
+    assert.equal(changed.status, 200);
+    const nextVersion = { "if-match": changed.headers.get("etag") };
+    assert.equal(
+      (await post(draft.id + "/review", { outcome: "removed_illegal" }, nextVersion, "owner"))
+        .status,
+      409,
+    );
+    assert.equal((await post(draft.id + "/submit", {}, nextVersion)).status, 200);
     const read = await f.fetch(root + draft.id + "/params/video");
     assert.equal(read.status, 200);
     const back = videoFrom((await read.json()).params.params, "video");
@@ -630,5 +643,30 @@ test(
     assert.equal(back.hotspots[1].x, 10);
     assert.equal(back.kept.length, 1);
     assert.equal(back.kept[0].action.subContentId, "kept_text");
+    assert.equal(
+      (await post(draft.id + "/review", { outcome: "removed_illegal" }, nextVersion, "instructor"))
+        .status,
+      403,
+    );
+    assert.equal(
+      (await post(draft.id + "/review", { outcome: "removed_illegal" }, nextVersion, "owner"))
+        .status,
+      200,
+    );
+    const receipt = await f.db
+      .prepare(
+        "SELECT outcome FROM course_lesson_content_checks WHERE draft_id=? AND submitted_etag=?",
+      )
+      .bind(draft.id, changed.headers.get("etag").slice(1, -1))
+      .first();
+    assert.equal(receipt.outcome, "removed_illegal");
+    const courseLesson = await f.db
+      .prepare("SELECT h5p_publication_id FROM lessons WHERE id='video'")
+      .first();
+    assert.equal(courseLesson.h5p_publication_id, (await review.json()).publicationId);
+    assert.ok((await f.fetch(root + draft.id + "/params/video")).status >= 400);
+    const nextDraft = await post("drafts", { courseId: "course", lessonId: "video" });
+    assert.equal(nextDraft.status, 200);
+    assert.equal((await nextDraft.json()).saved, false);
   },
 );

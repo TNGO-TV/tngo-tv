@@ -112,7 +112,6 @@ export type StudioLesson = {
 export type StudioView = {
   courseTitle: string;
   published: boolean;
-  owner: boolean;
   working: boolean;
   tab: string;
   firstLessonFree: boolean;
@@ -291,7 +290,10 @@ export function studioEditorBindings(
         if (label?.text === "Publish") {
           set(button, {
             onClick: actions.publish,
-            disabled: !view.owner || view.working,
+            disabled:
+              view.working ||
+              view.session.state === "revoked" ||
+              (!view.published && ["conflict", "closed", "error"].includes(view.session.state)),
             label: view.published ? "Unpublish course" : "Publish course",
           });
           set(label, { text: view.published ? "Unpublish" : "Publish" });

@@ -17,7 +17,7 @@ const items = (quiz: Quiz) => quiz.questions;
 /** One quiz lesson in the builder: its questions, the selected question and its pass mark
  * (saving and the editing session: lesson-draft.tsx). */
 export function useQuizBuilder(lesson: OpenLesson, report: Report) {
-  const { draft, value, selected, select, change } = useLessonDraft<Quiz>(
+  const { draft, value, selected, select, change, retry } = useLessonDraft<Quiz>(
     lesson,
     report,
     QUIZ,
@@ -33,6 +33,7 @@ export function useQuizBuilder(lesson: OpenLesson, report: Report) {
       ),
     }));
   return {
+    retry,
     ready: Boolean(draft && value),
     questions,
     current,

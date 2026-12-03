@@ -39,7 +39,7 @@ async function handle(request: Request, context: Context) {
       await studioScope(principal, body.courseId);
       const current = await getD1()
         .prepare(
-          `SELECT id FROM academy_h5p_drafts WHERE organization_id=? AND course_id=? AND lesson_id=? AND created_by=? AND release_id=? AND closed_at IS NULL AND expires_at>CURRENT_TIMESTAMP ORDER BY created_at DESC,id DESC LIMIT 1`,
+          `SELECT id,submitted_etag FROM academy_h5p_drafts WHERE organization_id=? AND course_id=? AND lesson_id=? AND created_by=? AND release_id=? AND closed_at IS NULL AND expires_at>CURRENT_TIMESTAMP ORDER BY created_at DESC,id DESC LIMIT 1`,
         )
         .bind(
           principal.organizationId,
@@ -48,7 +48,7 @@ async function handle(request: Request, context: Context) {
           principal.accountUserId,
           release.id,
         )
-        .first<{ id: string }>();
+        .first<{ id: string; submitted_etag: string | null }>();
       // `saved`: whether the session holds saved content yet, so an editor never asks for
       // parameters that do not exist.
       const saved = async (id: string) =>
@@ -68,12 +68,23 @@ async function handle(request: Request, context: Context) {
     if (path.length < 2) return new Response(null, { status: 404 });
     if (action === "review-preview" && ["GET", "HEAD"].includes(request.method))
       return h5pReviewPreview(request, bucket, principal, id, path.slice(2));
-    if (action === "review" && path.length === 2 && request.method === "POST")
-      return privateJson(await reviewH5pDraft(request, bucket, principal, id));
-    await authorizeH5pDraft(principal, id, release.id);
+    if (action === "review" && path.length === 2 && request.method === "POST") {
+      const { outcome = "cleared" } = await readAcademyStudioJson<{ outcome?: string }>(
+        request,
+        512,
+      );
+      if (outcome !== "cleared" && outcome !== "removed_illegal")
+        throw new AcademyStudioInputError(
+          "ACADEMY_H5P_REVIEW_INVALID",
+          "Choose a content check outcome.",
+          400,
+        );
+      return privateJson(await reviewH5pDraft(request, bucket, principal, id, outcome));
+    }
+    const authorizedDraft = await authorizeH5pDraft(principal, id, release.id);
     if (request.method === "POST" && path.length === 2) {
       if (action === "submit") {
-        const draft = await authorizeH5pDraft(principal, id, release.id);
+        const draft = authorizedDraft;
         const key = `academy/h5p/${draft.organization_id}/${draft.course_id}/${draft.lesson_id}/${draft.id}/manifest.json`;
         const saved = await bucket.head(key);
         if (!saved || saved.httpEtag !== request.headers.get("if-match"))
@@ -82,12 +93,18 @@ async function handle(request: Request, context: Context) {
             "The saved lesson changed. Reload before submitting.",
             409,
           );
-        await getD1()
+        const updated = await getD1()
           .prepare(
-            "UPDATE academy_h5p_drafts SET submitted_at=CURRENT_TIMESTAMP,submitted_etag=? WHERE id=? AND closed_at IS NULL",
+            "UPDATE academy_h5p_drafts SET submitted_at=CURRENT_TIMESTAMP,submitted_etag=? WHERE id=? AND closed_at IS NULL AND expires_at>CURRENT_TIMESTAMP AND (submitted_etag IS ? OR submitted_etag=?)",
           )
-          .bind(saved.etag, id)
+          .bind(saved.etag, id, draft.submitted_etag, saved.etag)
           .run();
+        if (!updated.meta.changes)
+          throw new AcademyStudioInputError(
+            "ACADEMY_H5P_SAVE_CONFLICT",
+            "The editing session changed. Reopen the lesson.",
+            409,
+          );
         return privateJson({ submitted: true });
       }
       if (action === "save") return saveAcademyH5pDraft(request, bucket, principal, id, release);

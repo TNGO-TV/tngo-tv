@@ -526,7 +526,6 @@ export default function CourseWorkspace({
             {
               courseTitle: course.channel.name,
               published: course.channel.is_published,
-              owner: course.isOwner,
               working,
               tab,
               firstLessonFree: Boolean(course.channel.first_lesson_free),
@@ -1092,6 +1091,16 @@ export default function CourseWorkspace({
       {error && (
         <p className="figmaExactStatus" role="alert">
           {error}
+          {session.state === "error" &&
+            tab === "Lesson editor" &&
+            (slideLesson || quizLesson || videoLesson) && (
+              <button
+                type="button"
+                onClick={() => void (slideLesson ? builder : quizLesson ? quiz : video).retry()}
+              >
+                Retry save
+              </button>
+            )}
         </p>
       )}
       {notice && (

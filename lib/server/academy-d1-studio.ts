@@ -1,5 +1,9 @@
 import { getD1 } from "../../db";
-import { AcademyStudioInputError, type AcademyStudioPrincipal } from "./academy-studio";
+import {
+  AcademyStudioInputError,
+  academyStudioAccessForIdentity,
+  type AcademyStudioPrincipal,
+} from "./academy-studio";
 import { d1Quiz } from "./academy-d1-learning";
 import type { D1Course, D1Lesson } from "./academy-d1";
 const invalid = (message = "Invalid course change."): never => {
@@ -106,7 +110,7 @@ export async function studioCourse(p: AcademyStudioPrincipal, id: string) {
     ? (
         await db
           .prepare(
-            `SELECT d.id,d.lesson_id AS lessonId,l.title FROM academy_h5p_drafts d JOIN lessons l ON l.id=d.lesson_id AND l.course_id=d.course_id WHERE d.course_id=? AND d.organization_id=? AND d.submitted_etag IS NOT NULL AND d.closed_at IS NULL AND d.expires_at>CURRENT_TIMESTAMP ORDER BY d.submitted_at DESC LIMIT 50`,
+            `SELECT d.id,d.lesson_id AS lessonId,l.title FROM academy_h5p_drafts d JOIN lessons l ON l.id=d.lesson_id AND l.course_id=d.course_id WHERE d.course_id=? AND d.organization_id=? AND d.submitted_etag IS NOT NULL AND NOT EXISTS (SELECT 1 FROM course_lesson_content_checks ck WHERE ck.draft_id=d.id AND ck.submitted_etag=d.submitted_etag) AND d.closed_at IS NULL AND d.expires_at>CURRENT_TIMESTAMP ORDER BY d.submitted_at DESC LIMIT 50`,
           )
           .bind(id, p.organizationId)
           .all<{ id: string; lessonId: string; title: string }>()
@@ -405,7 +409,29 @@ export async function mutateStudioCourse(
         .bind(input.attempts, lesson.id),
     );
   } else if (input.action === "publish") {
-    if (!p.isOwner) return forbidden();
+    // studioScope checks this course's instructor and the active verified instructor workspace.
+    if (course.status === "archived") return forbidden();
+    if (!p.isOwner) {
+      const active = await academyStudioAccessForIdentity(p.actor, p.accountUserId);
+      if (!active) return forbidden();
+      await studioScope(active, id);
+      // Recheck the database grants in the publishing transaction as well.
+      writes.push(
+        db
+          .prepare(
+            `SELECT CASE WHEN NOT EXISTS (
+        SELECT 1 FROM courses c JOIN channel_memberships m ON m.organization_id=c.organization_id
+        JOIN channels ch ON ch.id=m.channel_id AND ch.organization_id=m.organization_id
+        JOIN channel_studio_workspaces w ON w.channel_id=ch.id AND w.organization_id=ch.organization_id
+        WHERE c.id=? AND c.organization_id=? AND c.instructor_user_id=? AND c.status<>'archived'
+        AND m.account_user_id=c.instructor_user_id AND m.user_email=? AND m.status='active'
+        AND m.role IN ('brand_admin','brand_editor') AND w.status='active' AND ch.channel_type='instructor'
+        AND ch.verification_status='verified' AND ch.publishing_status='active'
+      ) THEN json('course version changed') END`,
+          )
+          .bind(id, p.organizationId, p.accountUserId, p.actor),
+      );
+    }
     const intro = current.lessons.find((l) => l.tags.includes("intro"));
     if (!intro?.videoReady) return invalid("Upload the course intro first.");
     const h5p = (
@@ -417,7 +443,9 @@ export async function mutateStudioCourse(
         .all<{ id: string; h5p_publication_id: string | null }>()
     ).results;
     if (h5p.some((l) => !l.h5p_publication_id))
-      return invalid("Review each interactive lesson before publication.");
+      return invalid(
+        "Each interactive lesson must clear the illegal-content check before publication.",
+      );
     if (
       current.lessons
         .filter((l) => !h5p.some((h) => h.id === l.id))
