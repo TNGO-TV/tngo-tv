@@ -3,6 +3,7 @@ import { type ReactNode, useMemo } from "react";
 import {
   FigmaLayoutView,
   type DeviceBindings,
+  type Device,
   type FrameLayout,
   type LayoutNode,
   type NodeBinding,
@@ -183,6 +184,110 @@ export function bindTabs(
   }
 }
 
+/** Bind isolated frame artwork while keeping the underlying controls in the live tree. */
+function bindStudioArtwork(
+  tree: ReturnType<typeof frameTree>,
+  set: (node: LayoutNode | undefined, binding: NodeBinding) => void,
+  device: Device,
+  area: StudioArea,
+  layout: FrameLayout,
+) {
+  set(tree.section("Icon/Search"), {
+    element: <span className="studioSearchArtwork" aria-hidden="true" />,
+  });
+  if (area === "overview") {
+    for (const field of tree.sections("Input")) {
+      if (field.box && Number.isInteger(field.box[1]))
+        set(field, { decoration: { surface: "studio-field-rim" } });
+    }
+    for (const button of tree.sections("Button")) {
+      if (button.box?.[3] === 46) {
+        const surface = Number.isInteger(button.box[1])
+          ? "studio-action"
+          : "studio-action-fractional";
+        set(button, { decoration: { surface } });
+      }
+    }
+  }
+  const tabRow = tree.section("Studio tabs");
+  if (tabRow && (area === "overview" || area === "zinzan")) {
+    for (const line of tree.find(tabRow, "Underline")) {
+      if (line.box && layout.styles[line.style].fills.length) {
+        const surface = line.box[0] % 1 === 0 ? "studio-tab" : "studio-tab-half";
+        set(line, { decoration: { surface } });
+      }
+    }
+  }
+  if (device !== "phone") {
+    const header = tree.children(tree.root).find((node) => node.name.startsWith("Header"));
+    if (header) {
+      for (const node of tree.descendants(header)) {
+        const label = node.name === "Button" ? tree.textIn(node)?.text : null;
+        if (label === "Sign in" || label === "Join TNGO")
+          set(node, {
+            decoration: { surface: label === "Sign in" ? "studio-sign-in" : "studio-join" },
+          });
+        if (node.name === "Underline" && layout.styles[node.style].fills.length)
+          set(node, { decoration: { surface: "studio-underline" } });
+      }
+    }
+  }
+  if (device === "phone") {
+    if (area === "overview") {
+      for (const name of ["Channel library", "Public identity", "Submission review"]) {
+        const panel = tree.section(name);
+        if (panel?.box && (panel.box[1] + panel.box[3]) % 1 === 0.375)
+          set(panel, {
+            decoration: {
+              surface: panel.box[1] % 1 === 0 ? "studio-panel-end" : "studio-panel",
+            },
+          });
+      }
+      const bar = tree.section("Bottom bar / Phone");
+      if (bar?.box && bar.box[1] % 1 === 0.375)
+        set(bar, { decoration: { surface: "studio-bar-start" } });
+      for (const field of tree.sections("Input")) {
+        if (field.box?.[2] === 326 && field.box[1] % 1 === 0.375) {
+          if (field.box[3] === 48) set(field, { decoration: { surface: "studio-input" } });
+          if (field.box[3] === 96) set(field, { decoration: { surface: "studio-description" } });
+        }
+      }
+    }
+    const table = tree.section("Data table");
+    if (table && area === "overview") {
+      for (const row of tree.children(table)) {
+        if (
+          row.name.startsWith("Record placeholder") &&
+          row.box?.[2] === 326 &&
+          row.box[3] === 74 &&
+          row.box[1] % 1 === 0.375
+        )
+          set(row, { decoration: { surface: "studio-record" } });
+      }
+    }
+    for (const item of tree.sections("Bottom bar item")) {
+      for (const child of tree.children(item)) {
+        const src = child.component && phoneNavArtwork[child.component];
+        if (src) {
+          const column = Object.keys(phoneNavArtwork).indexOf(child.component!);
+          const phase = child.box![1] % 1;
+          const surface =
+            phase === 0 ? "studio-nav" : phase === 0.375 ? "studio-nav-fractional" : undefined;
+          set(child, {
+            ...(surface ? { decoration: { surface, offsetX: -25 * column } } : {}),
+            element: (
+              <span
+                aria-hidden="true"
+                style={{ background: `center / contain no-repeat url(${src})` }}
+              />
+            ),
+          });
+        }
+      }
+    }
+  }
+}
+
 /** One Studio frame: the overview with its own bindings, or a tool in the tool panel. */
 export function StudioFrame({
   frames,
@@ -200,28 +305,8 @@ export function StudioFrame({
 }) {
   const layouts = useStudioLayouts(frames, tabs.area, Boolean(tool), tabs.zinzan);
   const bindings: DeviceBindings = bindDevices(layouts, (tree, set, device) => {
-    if (frames.route === "/brand-studio") {
-      set(tree.section("Icon/Search"), {
-        element: <span className="studioSearchArtwork" aria-hidden="true" />,
-      });
-      if (device === "phone") {
-        for (const item of tree.sections("Bottom bar item")) {
-          for (const child of tree.children(item)) {
-            const src = child.component && phoneNavArtwork[child.component];
-            if (src) {
-              set(child, {
-                element: (
-                  <span
-                    aria-hidden="true"
-                    style={{ background: `center / contain no-repeat url(${src})` }}
-                  />
-                ),
-              });
-            }
-          }
-        }
-      }
-    }
+    if (frames.route === "/brand-studio")
+      bindStudioArtwork(tree, set, device, tabs.area, layouts[device]);
     bindTabs(tree, set, tabs);
     if (tool) {
       const body = tree.descendants(tree.root).find((node) => node.name === TOOL_BODY);

@@ -84,6 +84,8 @@ export type RouteLayouts = {
 export type NodeBinding = {
   /** Text supplied by a CMS record for this frame slot. */
   cmsText?: boolean;
+  /** Isolated decoration for a static frame node, painted on the root pixel grid. */
+  decoration?: { surface: string; offsetX?: number };
   text?: string;
   href?: string;
   memberAction?: boolean;
@@ -377,11 +379,13 @@ const FrameView = React.memo(function FrameView({
   selected,
   bindings,
   brandFrame,
+  roundLineHeight,
 }: {
   layout: FrameLayout;
   selected: Device;
   bindings: Record<string, NodeBinding>;
   brandFrame: boolean;
+  roundLineHeight: boolean;
 }) {
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
@@ -411,6 +415,8 @@ const FrameView = React.memo(function FrameView({
   };
   const label = (node: LayoutNode): string | undefined =>
     node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
+  const decorationAnchor = (node: LayoutNode) =>
+    "--frame-stroke-" + node.id.replace(/[^a-z0-9-]/gi, "-");
   function render(
     node: LayoutNode,
     insideLink: boolean,
@@ -425,6 +431,7 @@ const FrameView = React.memo(function FrameView({
     const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
+    if (binding.decoration && !copy) css.anchorName = decorationAnchor(node);
     // Controls in a flow row size to their labels (see NodeBinding.flow).
     const flowRow = parent ? scope[parent.id]?.flow : false;
     const flowOwner = parent?.parent ? byId.get(parent.parent) : undefined;
@@ -599,7 +606,10 @@ const FrameView = React.memo(function FrameView({
         textOverflow: "ellipsis",
       };
       const fontSize = style.fontSize ?? 16;
-      const baseline = Math.round(lineHeight / 2 + (fontSize * (1.038 - 0.222)) / 2);
+      const baseline = Math.round(
+        (singleLine && roundLineHeight ? Math.round(lineHeight) : lineHeight) / 2 +
+          (fontSize * (1.038 - 0.222)) / 2,
+      );
       const parts: ReactNode = binding.links
         ? binding.links.map((part, index) => (
             <React.Fragment key={index}>
@@ -676,6 +686,8 @@ const FrameView = React.memo(function FrameView({
         >
           {parts}
         </span>
+      ) : roundLineHeight ? (
+        <span className="studioWrappedFrameText">{parts}</span>
       ) : (
         parts
       );
@@ -1049,6 +1061,7 @@ const FrameView = React.memo(function FrameView({
         isText && binding.cmsText && binding.text ? "cms-text" : undefined,
       "aria-pressed": binding.pressed,
       className: binding.switch !== undefined ? "figmaBoundSwitch" : undefined,
+      "data-decoration": copy || binding.disabled ? undefined : binding.decoration?.surface,
       "data-pin": binding.pin,
       "data-on": binding.switch === undefined ? undefined : String(binding.switch),
       "data-grow": binding.grow ? "true" : undefined,
@@ -1286,6 +1299,27 @@ const FrameView = React.memo(function FrameView({
   return (
     <div ref={root} className="figmaFrameHost">
       {render(layout.nodes[0], false)}
+      {Object.entries(bindings).map(([id, binding]) => {
+        const node = byId.get(id);
+        if (
+          !binding.decoration ||
+          binding.disabled ||
+          !node ||
+          (node.parent && bindings[node.parent]?.list)
+        )
+          return null;
+        return (
+          <i
+            key={id}
+            aria-hidden="true"
+            data-frame-decoration={binding.decoration.surface}
+            style={{
+              positionAnchor: decorationAnchor(node),
+              backgroundPositionX: binding.decoration.offsetX,
+            }}
+          />
+        );
+      })}
     </div>
   );
 });
@@ -1324,6 +1358,7 @@ export function FigmaLayoutView({
     >
       <FrameView
         key={selected}
+        roundLineHeight={layouts.route === "/brand-studio"}
         brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}
         layout={layout}
         selected={selected}
