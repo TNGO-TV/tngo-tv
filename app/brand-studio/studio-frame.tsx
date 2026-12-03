@@ -35,6 +35,17 @@ const labelForArea = new Map<StudioArea, string>(studioAreas.map(([id, label]) =
 
 const TOOL_BODY = "Tool body";
 
+// The phone bar uses the same six exported 24px components as the public navigation.
+// Paint each icon as a unit so its individual strokes share one coordinate system.
+const phoneNavArtwork: Record<string, string> = {
+  "61:57": "/homepage/phone-imgVector.svg",
+  "61:60": "/homepage/phone-imgVector1.svg",
+  "61:64": "/homepage/phone-imgVector2.svg",
+  "61:68": "/homepage/phone-imgVector3.svg",
+  "61:72": "/homepage/phone-imgVector4.svg",
+  "61:76": "/homepage/phone-imgVector5.svg",
+};
+
 function selectTab(layout: FrameLayout, label: string): FrameLayout {
   const tree = frameTree(layout);
   const row = tree.section("Studio tabs");
@@ -188,7 +199,29 @@ export function StudioFrame({
   tool?: { heading?: string; body: ReactNode };
 }) {
   const layouts = useStudioLayouts(frames, tabs.area, Boolean(tool), tabs.zinzan);
-  const bindings: DeviceBindings = bindDevices(layouts, (tree, set) => {
+  const bindings: DeviceBindings = bindDevices(layouts, (tree, set, device) => {
+    if (frames.route === "/brand-studio") {
+      set(tree.section("Icon/Search"), {
+        element: <span className="studioSearchArtwork" aria-hidden="true" />,
+      });
+      if (device === "phone") {
+        for (const item of tree.sections("Bottom bar item")) {
+          for (const child of tree.children(item)) {
+            const src = child.component && phoneNavArtwork[child.component];
+            if (src) {
+              set(child, {
+                element: (
+                  <span
+                    aria-hidden="true"
+                    style={{ background: `center / contain no-repeat url(${src})` }}
+                  />
+                ),
+              });
+            }
+          }
+        }
+      }
+    }
     bindTabs(tree, set, tabs);
     if (tool) {
       const body = tree.descendants(tree.root).find((node) => node.name === TOOL_BODY);

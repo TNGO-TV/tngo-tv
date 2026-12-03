@@ -265,3 +265,9 @@
   padding: 5px 10px;
   text-transform: uppercase;
 }
+
+/* Original 24px Search instance from the Studio frame, exported at both densities. */
+.studioSearchArtwork {
+  background: center / contain no-repeat
+    image-set(url("./artwork/search-1x.png") 1x, url("./artwork/search-2x.png") 2x);
+}
