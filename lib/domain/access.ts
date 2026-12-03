@@ -275,6 +275,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/news/latest": publicRead,
   "/api/v1/newsletter-preferences": "member_unverified",
   "/api/v1/official-channel-media/[itemId]/playback": "member_unverified",
+  "/api/v1/official-channel-media/[itemId]/shopping": "member_unverified",
   "/api/v1/official-channel-media/[itemId]/source": "studio",
   "/api/v1/partners/[messageId]/click": "member_unverified",
   "/api/v1/partners/[messageId]/impression": "member_unverified",

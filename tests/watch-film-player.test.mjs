@@ -156,7 +156,7 @@ test("player source wires keyboard/remote controls, Retry-only errors and no vis
     assert.ok(source.includes(key), key);
   assert.match(source, /canPlayType\("application\/vnd\.apple\.mpegurl"\)/);
   assert.match(source, /import\("hls\.js"\)/);
-  assert.match(source, /className="filmPlayerRetry"[^>]*>Retry<\/button>/);
+  assert.match(source, /className="filmPlayerRetry"[^>]*>\s*Retry\s*<\/button>/);
   assert.doesNotMatch(source, /temporarily unavailable|Preparing|Loading…|Reload video/);
 });
 

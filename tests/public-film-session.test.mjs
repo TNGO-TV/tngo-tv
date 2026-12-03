@@ -27,6 +27,9 @@ async function loadComponent(file, imports, globals = {}) {
 
 test("film layouts give progress and reactions only to authenticated viewers, including TV playback", async () => {
   const viewer = await loadComponent("film-viewer.tsx", {});
+  const overlay = await loadComponent("zinzan-overlay.tsx", {
+    "./zinzan-moment": await loadComponent("zinzan-moment.ts", {}),
+  });
   const film = { title: "Film", filmId: "film", path: "/watch/films/film" };
   const progress = "/api/v1/watch/progress?film=film";
   for (const user of [null, { accountUserId: "signed-in" }]) {
@@ -70,6 +73,7 @@ test("film layouts give progress and reactions only to authenticated viewers, in
         "../figma-layouts/visitor-navigation": { useOpenJoin: () => null },
         "./film-viewer": viewer,
         "./film-player-spinner": spinner,
+        "./zinzan-overlay": overlay,
         react: hooks,
         "react/jsx-runtime": {
           ...runtime,

@@ -82,6 +82,16 @@ export type RouteLayouts = {
 
 /** Serializable bindings computed by the page on the server. */
 export type NodeBinding = {
+  /** Identity of a live subtree shared by successive interaction frames. */
+  renderKey?: string;
+  /** Paint a fixed rounded surface using its fractional frame coordinates. */
+  surfaceAsset?: string;
+  /** An independently exported symbol supplies the paint of its vector children. */
+  symbolAsset?: string;
+  /** Preserve fractional edge coverage within a fixed row or a horizontal swipe viewport. */
+  surfaceClip?: "row" | "swipe";
+  /** Reserve the layout box for a native player control rendered in its own layer. */
+  externalSlot?: boolean;
   /** Text supplied by a CMS record for this frame slot. */
   cmsText?: boolean;
   /** Isolated decoration for a static frame node, painted on the root pixel grid. */
@@ -436,6 +446,15 @@ const FrameView = React.memo(function FrameView({
     const scope = copy ?? bindings;
     const binding = scope[node.id] ?? {};
     const css = nodeStyle(node, parent, style);
+    if (binding.externalSlot)
+      return (
+        <div
+          key={node.id}
+          id={binding.anchor}
+          aria-hidden="true"
+          style={{ ...css, opacity: 0, pointerEvents: "none" }}
+        />
+      );
     if (binding.decoration && !copy) css.anchorName = decorationAnchor(node);
     // Controls in a flow row size to their labels (see NodeBinding.flow).
     const flowRow = parent ? scope[parent.id]?.flow : false;
@@ -512,11 +531,13 @@ const FrameView = React.memo(function FrameView({
     }
     const headerMark = selected === "phone" ? "phone" : "desktop";
     const headerAsset =
-      node.artwork === "header-search"
-        ? "/homepage/desktop-imgVector.svg"
-        : node.artwork
-          ? `/homepage/${headerMark}-wordmark-1x.png`
-          : `/homepage/${selected}-imgTngoWordmark.png`;
+      node.artwork === "player-phone-wordmark"
+        ? "/figma-assets/player-phone-wordmark.png"
+        : node.artwork === "header-search"
+          ? "/homepage/desktop-imgVector.svg"
+          : node.artwork
+            ? `/homepage/${headerMark}-wordmark-1x.png`
+            : `/homepage/${selected}-imgTngoWordmark.png`;
     const isText = style.type === "TEXT";
     const labelNode = (children.get(node.id) ?? []).find((child) => child.text !== null);
     const directText = labelNode?.text ?? undefined;
@@ -550,6 +571,26 @@ const FrameView = React.memo(function FrameView({
             (children.get(node.id) ?? []).some(
               (child) => child.name === "Slot type" || child.name === "Size label",
             ))));
+    if (binding.surfaceClip === "row") {
+      css.overflow = "clip";
+      css.overflowClipMargin = "1px";
+    }
+    const scrollPaint = binding.surfaceClip === "swipe";
+    if (scrollPaint) {
+      css.overflowX = "visible";
+      css.overflowY = "visible";
+    }
+    const surface =
+      !binding.image &&
+      !binding.element &&
+      !concealed &&
+      (binding.surfaceAsset ?? binding.symbolAsset);
+    if (surface) {
+      css.background = undefined;
+      css.boxShadow = undefined;
+      // The native paint includes partial pixels on the outside of the layout box.
+      css.overflow = "visible";
+    }
     let content: ReactNode;
     if (isText) {
       const value = binding.text ?? node.text ?? "";
@@ -704,7 +745,23 @@ const FrameView = React.memo(function FrameView({
     } else {
       content = (
         <>
-          {node.vector && (
+          {surface && (
+            <img
+              src={surface}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                maxWidth: "none",
+                pointerEvents: "none",
+                transform: `translate(${Math.floor(grid(node.box[0])) - grid(node.box[0])}px, ${Math.floor(grid(node.box[1])) - grid(node.box[1])}px)`,
+              }}
+            />
+          )}
+          {node.vector && !binding.symbolAsset && (
             <img
               className="figmaExactVector"
               src={`/figma-assets/${node.vector[0]}.svg`}
@@ -723,25 +780,29 @@ const FrameView = React.memo(function FrameView({
               }}
             />
           )}
-          {(node.artwork || node.name === "TNGO wordmark") && !binding.image && (
-            <img
-              className="figmaExactAsset"
-              src={headerAsset}
-              srcSet={
-                node.artwork === "header-search"
-                  ? undefined
-                  : node.artwork
-                    ? [1, 2, 3]
-                        .map((scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`)
-                        .join(", ")
-                    : `${headerAsset} 1x`
-              }
-              width={Math.ceil(node.box[2])}
-              height={Math.ceil(node.box[3])}
-              loading="lazy"
-              alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
-            />
-          )}
+          {(node.artwork || node.name === "TNGO wordmark") &&
+            !binding.image &&
+            !binding.symbolAsset && (
+              <img
+                className="figmaExactAsset"
+                src={headerAsset}
+                srcSet={
+                  node.artwork === "header-search" || node.artwork === "player-phone-wordmark"
+                    ? undefined
+                    : node.artwork
+                      ? [1, 2, 3]
+                          .map(
+                            (scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`,
+                          )
+                          .join(", ")
+                      : `${headerAsset} 1x`
+                }
+                width={Math.ceil(node.box[2])}
+                height={Math.ceil(node.box[3])}
+                loading="lazy"
+                alt={node.name === "TNGO wordmark" ? "TNGO" : ""}
+              />
+            )}
           {binding.image && (
             <img
               className="figmaBoundImage"
@@ -771,7 +832,7 @@ const FrameView = React.memo(function FrameView({
                 child,
                 insideLink || Boolean(href),
                 concealed ||
-                  Boolean(node.artwork) ||
+                  Boolean(node.artwork || binding.symbolAsset) ||
                   (Boolean(binding.image) &&
                     (!binding.image?.behind || ["Size label", "Slot type"].includes(child.name))) ||
                   (Boolean(binding.element) && binding.covered !== false) ||
@@ -1077,6 +1138,36 @@ const FrameView = React.memo(function FrameView({
         </>
       );
     }
+    if (scrollPaint) {
+      // Align the scroll compositor to a whole pixel. Its children retain their frame origin.
+      const inset = grid(node.box[1]) - Math.floor(grid(node.box[1]));
+      content = (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "100%",
+            height: Math.ceil(inset + grid(node.box[3])),
+            transform: `translateY(${-inset}px)`,
+            overflowX: "auto",
+            overflowY: "hidden",
+            scrollbarWidth: "none",
+          }}
+        >
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              height: "100%",
+              transform: `translateY(${inset}px)`,
+            }}
+          >
+            {content}
+          </div>
+        </div>
+      );
+    }
     const props = {
       id: binding.anchor,
       style: css,
@@ -1121,7 +1212,7 @@ const FrameView = React.memo(function FrameView({
     if (isText && binding.heading && binding.widen) {
       const Heading = binding.heading;
       return (
-        <div key={node.id} {...props}>
+        <div key={binding.renderKey ?? node.id} {...props}>
           <Heading
             style={{
               position: "relative",
@@ -1140,7 +1231,7 @@ const FrameView = React.memo(function FrameView({
     if (binding.submit)
       return (
         <button
-          key={node.id}
+          key={binding.renderKey ?? node.id}
           type="submit"
           form={binding.submit}
           {...props}
@@ -1155,7 +1246,7 @@ const FrameView = React.memo(function FrameView({
       const action = binding.onClick;
       return (
         <button
-          key={node.id}
+          key={binding.renderKey ?? node.id}
           type="button"
           {...props}
           aria-label={binding.label}
@@ -1171,7 +1262,7 @@ const FrameView = React.memo(function FrameView({
       const { target, direction } = binding.scroll;
       return (
         <button
-          key={node.id}
+          key={binding.renderKey ?? node.id}
           type="button"
           {...props}
           aria-label={binding.label ?? (direction < 0 ? "Previous" : "Next")}
@@ -1196,14 +1287,19 @@ const FrameView = React.memo(function FrameView({
     }
     if (href?.startsWith("#"))
       return (
-        <PublicAnchor key={node.id} {...props} href={href} forceJoin={binding.memberAction}>
+        <PublicAnchor
+          key={binding.renderKey ?? node.id}
+          {...props}
+          href={href}
+          forceJoin={binding.memberAction}
+        >
           {content}
         </PublicAnchor>
       );
     if (href)
       return (
         <Link
-          key={node.id}
+          key={binding.renderKey ?? node.id}
           {...props}
           prefetch={false}
           href={href}
@@ -1214,7 +1310,7 @@ const FrameView = React.memo(function FrameView({
         </Link>
       );
     return (
-      <Tag key={node.id} {...props}>
+      <Tag key={binding.renderKey ?? node.id} {...props}>
         {content}
       </Tag>
     );
@@ -1413,7 +1509,7 @@ export function FigmaLayoutView({
       style={{ zoom }}
     >
       <FrameView
-        key={selected}
+        key={bindings[selected]?.[layout.nodes[0].id]?.renderKey ?? selected}
         roundLineHeight={layouts.route === "/brand-studio"}
         brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}
         layout={layout}

@@ -1,0 +1,188 @@
+{
+  "designRevision": "33545683d2a997324246700d4717d63f4c7960d6",
+  "comparisons": [
+    {
+      "state": "added",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "b9e5412c742601cc6ceb3bdac9eee48378889fd1b19ee38512c5e3371bd08704"
+    },
+    {
+      "state": "added",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "aa7601e078cde3eea07818ce74307b7e47514f9f38e25d78bdb677462e4e48db"
+    },
+    {
+      "state": "added",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "6e5b7aed9bd4f9da555bd9c39669db285766fe2252ef5f9922e67ee485e0a74f",
+      "lastNavigationRowDifferentPixels": 0
+    },
+    {
+      "state": "age",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "3495cea3674e29427b765eb465ffe8e9db02da74fffd3fd32d428e4d981b4d09"
+    },
+    {
+      "state": "age",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "882efe3df980a4be63ebc8b8b370684e8befff213ddf2393ceeae7c52c006461"
+    },
+    {
+      "state": "age",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "d5c28feaa94588938a4b917456ceca26de3b59863d433875fa0e32053714bd9a",
+      "lastNavigationRowDifferentPixels": 0
+    },
+    {
+      "state": "cart-error",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "77fdf0e69c07b3bcbc75cc003e648606cdf946d166c313ea7e7a6ae86c529d4d"
+    },
+    {
+      "state": "cart-error",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "74dd686cbcf91d8f6fd549f01c3e4f1d6eb7028a5fc3c751471411774fad4804"
+    },
+    {
+      "state": "cart-error",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "19186ef71964d8242fa553a4c140c1460f01e7e99e04fbe77f0c78786b7339fd",
+      "lastNavigationRowDifferentPixels": 0
+    },
+    {
+      "state": "dealer-chosen",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "385c7bafa8b9a86f90f6874b443a4cd5dfb2aef13f71113dab7ae515af3cb559"
+    },
+    {
+      "state": "dealer-chosen",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "0ac83780d28b320aba87ff86fff6a34b45909b39d274ca2c9ff52e6e1d8ffc6f"
+    },
+    {
+      "state": "dealer-chosen",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "f949df7305a2c8c783fb032fb1463e356d27bd6841c305d15a8db3ad44e2e22a",
+      "lastNavigationRowDifferentPixels": 0
+    },
+    {
+      "state": "dealer-nearest",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "79e9d45700b88c9a62dd1254e619d2929823ba7f778406a5251346f3654e6fd7"
+    },
+    {
+      "state": "dealer-nearest",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "a6bbf956346b5ca26659bc521f919990da0f0ae0b0b17018067adf83a2d1eb13"
+    },
+    {
+      "state": "dealer-nearest",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "14c01dd345168a4b09f877cabb3bd196599dd3b3ad0bec61a2356dde98aefc92",
+      "lastNavigationRowDifferentPixels": 0
+    },
+    {
+      "state": "dealer-sent",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "c4fead0112a11bd4930d87f3b67de94b5fef550a7a335559048dc6d0bb8e6276"
+    },
+    {
+      "state": "dealer-sent",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "a29757496bda1461e5331844682e8c53c3b794474d6d1fcb3469fa5662e74e41"
+    },
+    {
+      "state": "dealer-sent",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "c36b7c2180aa28ef667c1bf0af029de73759895b592e2eca4a2d92532c84d2f3",
+      "lastNavigationRowDifferentPixels": 0
+    },
+    {
+      "state": "detail",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "920d018890ff6d2f27b647c1e5d82803ea21b1b1e6ebe88854ce8322568d3910",
+      "dismissal": {
+        "node": "627:191",
+        "differentPixels": 0
+      }
+    },
+    {
+      "state": "detail",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "2fefbb9e76aa1e95aabaa7b38f2e540af23fdabfb2c4cb991fb14328d3b47a14",
+      "dismissal": {
+        "node": "627:194",
+        "differentPixels": 0
+      }
+    },
+    {
+      "state": "detail",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "17769b5ed0f530984a394510f199aabdb1f3f794e2cbbc6758b99a802e336f6f",
+      "lastNavigationRowDifferentPixels": 0,
+      "dismissal": {
+        "node": "627:188",
+        "differentPixels": 0
+      }
+    },
+    {
+      "state": "dots",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "5a453084004e58533300e860001252df6a9edc96ad933067c3c6ac6bcad8b8be"
+    },
+    {
+      "state": "dots",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "8c9c6aaee22dd14b7ef9764fcb707f0186a655a0e737fa8e939f11a957dadca5"
+    },
+    {
+      "state": "dots",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "742740c52ed2778cc106fbe7e4688750230ba8ffa3e853e00f6e7fafb41004a8",
+      "lastNavigationRowDifferentPixels": 0
+    },
+    {
+      "state": "state-unavailable",
+      "width": 1440,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "fa89d13bc0c5b4900dc8b40fcfdb23d59e13febe5593d04c2e50e4c9aa8d722b"
+    },
+    {
+      "state": "state-unavailable",
+      "width": 1920,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "ac7087bc86af380f9b19aa88092d08295728a82ab1f1a39bc0cc0703db4fe9c4"
+    },
+    {
+      "state": "state-unavailable",
+      "width": 390,
+      "approvedMarkerBoxesMatched": 6,
+      "referencePngSha256": "1352299a5fe93b5f3ce73d0248b194500992aa6d007aa1f9239f0f4b0bd0c374",
+      "lastNavigationRowDifferentPixels": 0
+    }
+  ]
+}
