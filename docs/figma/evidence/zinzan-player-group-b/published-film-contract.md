@@ -48,3 +48,19 @@ The signed-in checker opened one published fragrance fixture on the member FilmP
 | Independent tenant | A second installed store authenticated successfully and opened its own cart. Its timeline request for the fragrance film returned 404 and its attempt to add to the first cart returned 403. |
 
 The harness routed the service requests over loopback and supplied the primary store’s shopper credential server-side. Tank’s channel binding read returned only binding ID, channel ID, slug and approval time. The run therefore covers the same film across three real local services with a separate store credential. The remaining gate is Tank-issued shopper authority for the member and active film binding, accepted by Zin.Zan, including an unrelated-binding denial with that authority. The browser and receipt held no shopper credential. [Tank coordination](https://github.com/Tervory-AI/tervory-tank/issues/1285) · [Zin.Zan service change](https://github.com/Tervory-AI/tervory-zinzan/pull/42)
+### Reviewed fragrance film through the delegated shopper contract
+
+The signed-in Chromium request used the member shopping route on the disposable TNGO Worker with migrated D1. Guest account access returned 401. Member access, the published listing and signed playback returned 200. The member server checked playback again and derived the channel from the film on each operation. No shopper key or Tank grant reached Chromium.
+
+Tank FastAPI and PostgreSQL at `c1d58a1dd9a63260e5a7c824e8f5f8aadf952e56` resolved the active binding and issued fresh single-use grants under the TNGO service bearer and a signed member assertion. The Zin.Zan Worker consumed each through the signed edge verifier, rechecked the published film and read the reviewed fragrance SKU. These operations used loopback routing to the three services. Identity provisioning and film bytes were fixtures. The offline Shopify adapter answered stock and unpaid checkout creation.
+
+| Operation on the same film | Result |
+| --- | --- |
+| Authorized timeline | 200 with the published film ID and reviewed fragrance SKU |
+| Two concurrent adds with the same mutation key and distinct grants | Both 200 with identical confirmations, quantity one and revision one |
+| Retry with fresh authority and the original key | 200 with the original receipt |
+| Substitute an unrelated binding ID in fresh timeline and add grants | Both 403 |
+| Submit the offered `start_store_checkout` for revision one and repeat with fresh authority | Both 200 with the same unpaid checkout |
+| Read the authorized cart after these operations | 200 with one line at quantity one |
+
+The three-service journey exercised the member HTTP operation through Chromium. Focus, media-clock tracking and the Group B screenshots are separate playback checks. Head owns the Tank schema, migrations 0006 and 0007, merges and release. [Tank wire contract](https://github.com/Tervory-AI/tervory-tank/blob/c1d58a1dd9a63260e5a7c824e8f5f8aadf952e56/docs/zinzan-published-film-shopper.md)
