@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, rm, readdir, access } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
+import { addCheckerFlareImage } from "./figma-flare-image.mjs";
 import { startCheckerWorker } from "./figma-worker.mjs";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -163,7 +164,7 @@ try {
             state: null,
             frames: mapping.frames,
             target: mapping.checkPath ?? mapping.route,
-            steps: [],
+            steps: mapping.steps ?? [],
           },
         ];
     for (const entry of mapping.h5pStates ?? []) {
@@ -312,6 +313,8 @@ try {
                 (message) => parent.postMessage(message, location.origin),
                 step.message,
               );
+            } else if (step.uploadFlareImage) {
+              await addCheckerFlareImage(page);
             } else if (step.click)
               await page
                 .getByRole(step.click.role ?? "button", { name: step.click.name, exact: true })

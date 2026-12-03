@@ -7,7 +7,7 @@ INSERT INTO social_profiles(id,account_user_id,type,name,bio,privacy,onboarded,c
  ('figma_p2','figma_p2_account','viewer','Clay Club','Sporting clays every Sunday.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z'),
  ('figma_p3','figma_p3_account','brand','Kudu Optics','Optics for long range.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z'),
  ('figma_p4','figma_p4_account','instructor','Coach Naidoo','Defensive pistol coaching.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z'),
- ('figma_p5','figma_p5_account','viewer','Karoo Hunter','Ethical hunting.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z');
+ ('figma_p5','clerk:user_figmadiscovery','viewer','Karoo Hunter','Ethical hunting.','public',1,'2026-11-01T08:00:00Z','2026-11-01T08:00:00Z');
 INSERT INTO social_follows(follower_id,following_id,created_at) VALUES('figma_me','figma_peer','2026-11-02T08:00:00Z'),('figma_peer','figma_me','2026-11-02T08:00:00Z');
 INSERT INTO social_flares(id,profile_id,caption,status,visibility,created_at,updated_at) VALUES
  ('figma_flare_1','figma_peer','First group at 300 m with the new barrel.','published','public','2026-11-08T06:00:00Z','2026-11-08T06:00:00Z'),

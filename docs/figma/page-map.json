@@ -4735,8 +4735,8 @@
         }
       ],
       "identity": {
-        "email": "social@tngo.test",
-        "id": "figma_social"
+        "email": "discovery@tngo.test",
+        "id": "figma_discovery"
       },
       "fixture": "docs/figma/fixtures/social.sql"
     },
@@ -5223,6 +5223,7 @@
       "route": "/social/create",
       "source": "app/social/[[...path]]/page.tsx",
       "screen": "flareComposer",
+      "steps": [{ "uploadFlareImage": true }],
       "frames": [
         {
           "file": "GmK6DCo7cOCda91drHKmGT",
