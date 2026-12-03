@@ -1,3 +1,4 @@
+import { videoModel } from "./support/figma-layout-fixture.mjs";
 // H5P learner and Course Studio pages render their approved interaction-state frames.
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
@@ -925,11 +926,7 @@ test("the video builder draws the video's questions on the timeline at their mom
 
 test("video questions save as Interactive Video interactions on the lesson's own video", async () => {
   const quiz = await quizModel();
-  const { load } = await import("./support/figma-layout-fixture.mjs");
-  const { videoParams, videoFrom, nativeVideo } = await load(
-    "app/course-studio/video-model.ts",
-    quiz,
-  );
+  const { videoParams, videoFrom, nativeVideo } = await videoModel(quiz);
   const question = quiz.markCorrect(
     {
       ...quiz.blankQuestion("single"),
@@ -992,8 +989,7 @@ test("video questions save as Interactive Video interactions on the lesson's own
 
 test("editing a saved video answer retains its feedback, metadata and omitted interaction settings", async () => {
   const quiz = await quizModel();
-  const { load } = await import("./support/figma-layout-fixture.mjs");
-  const { videoFrom, videoParams } = await load("app/course-studio/video-model.ts", quiz);
+  const { videoFrom, videoParams } = await videoModel(quiz);
   const source = {
     duration: { from: 2, to: 15 },
     action: {

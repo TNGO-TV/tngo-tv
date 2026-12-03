@@ -1,3 +1,4 @@
+import { videoModel } from "./support/figma-layout-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
@@ -450,10 +451,7 @@ test(
   async (t) => {
     const { load } = await import("./support/figma-layout-fixture.mjs");
     const quiz = await load("app/course-studio/quiz-model.ts");
-    const { videoParams, videoFrom, nativeVideo } = await load(
-      "app/course-studio/video-model.ts",
-      quiz,
-    );
+    const { videoParams, videoFrom, nativeVideo } = await videoModel(quiz);
     const f = await mountedH5pRuntime(t),
       root = "/api/academy-studio/h5p/";
     await f.db

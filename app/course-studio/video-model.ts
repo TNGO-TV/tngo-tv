@@ -2,6 +2,7 @@
  * player reads. The video is always the lesson's own course video (the native address that
  * publication requires). The builder edits questions, hotspots and chapters and preserves
  * the remaining interactions. */
+import { decodeHTMLStrict } from "entities";
 import { complete, quizFrom, questionAction, type Question } from "./quiz-model";
 
 export const nativeVideo = (lessonId: string) =>
@@ -26,7 +27,7 @@ export type Hotspot = {
   height: number;
   source?: Record<string, unknown>;
 };
-export type Chapter = { key: string; time: number; label: string };
+export type Chapter = { key: string; time: number; label: string; serializedLabel?: string };
 export type VideoLesson = {
   lessonId: string;
   /** Questions the builder edits, in time order. */
@@ -124,10 +125,16 @@ function interaction({ time, question, saved }: VideoQuestion) {
 
 const encode = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-const decode = (text: string) =>
-  text.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
+// The editor works in plain text. Keep the author's original entity spelling for unchanged fields.
+function serializedText(value: string, original: unknown) {
+  return typeof original === "string" && decodeHTMLStrict(original) === value
+    ? original
+    : encode(value);
+}
 function hotspotInteraction(h: Hotspot) {
   const action = object(h.source?.action) ? h.source.action : {};
+  const params = object(action.params) ? action.params : {};
+  const originalDetail = typeof params.text === "string" ? params.text.slice(3, -4) : undefined;
   return {
     ...h.source,
     x: h.x,
@@ -138,14 +145,14 @@ function hotspotInteraction(h: Hotspot) {
     pause: h.pause,
     displayType: "button",
     ...(h.source ? {} : { buttonOnMobile: true, libraryTitle: "Text" }),
-    label: encode(h.label),
+    label: serializedText(h.label, h.source?.label),
     action: {
       ...action,
       library: action.library ?? "H5P.Text 1.1",
       subContentId: h.key,
       params: {
-        ...(object(action.params) ? action.params : {}),
-        text: "<p>" + encode(h.detail) + "</p>",
+        ...params,
+        text: "<p>" + serializedText(h.detail, originalDetail) + "</p>",
       },
     },
   };
@@ -189,7 +196,10 @@ export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson)
           ? {
               bookmarks: [
                 ...lesson.otherBookmarks,
-                ...lesson.chapters.map(({ time, label }) => ({ time, label: encode(label) })),
+                ...lesson.chapters.map(({ time, label, serializedLabel }) => ({
+                  time,
+                  label: serializedText(label, serializedLabel),
+                })),
               ],
             }
           : {}),
@@ -220,7 +230,12 @@ export function videoFrom(params: unknown, lessonId: string): VideoLesson {
       typeof mark.label === "string" &&
       Object.keys(mark).every((k) => k === "time" || k === "label")
     )
-      chapters.push({ key: crypto.randomUUID(), time: mark.time, label: decode(mark.label) });
+      chapters.push({
+        key: crypto.randomUUID(),
+        time: mark.time,
+        serializedLabel: mark.label,
+        label: decodeHTMLStrict(mark.label),
+      });
     else otherBookmarks.push(mark);
   }
   for (const item of interactions) {
@@ -257,8 +272,8 @@ export function videoFrom(params: unknown, lessonId: string): VideoLesson {
     )
       hotspots.push({
         key: action.subContentId,
-        label: decode(item.label),
-        detail: decode(action.params.text.slice(3, -4)),
+        label: decodeHTMLStrict(item.label),
+        detail: decodeHTMLStrict(action.params.text.slice(3, -4)),
         time: from,
         end: item.duration.to,
         pause: item.pause === true,
