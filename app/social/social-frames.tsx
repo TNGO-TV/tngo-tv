@@ -295,6 +295,7 @@ export function FrameInput({
   value,
   onChange,
   multiline,
+  placeholder = label,
   type = "text",
   maxLength = 500,
   id,
@@ -305,6 +306,7 @@ export function FrameInput({
   value: string;
   onChange: (value: string) => void;
   multiline?: boolean;
+  placeholder?: string;
   type?: string;
   maxLength?: number;
   id?: string;
@@ -316,7 +318,7 @@ export function FrameInput({
       id={id}
       className="figmaSocialInput"
       aria-label={label}
-      placeholder={label}
+      placeholder={placeholder}
       value={value}
       maxLength={maxLength}
       disabled={disabled}
@@ -327,7 +329,7 @@ export function FrameInput({
       id={id}
       className="figmaSocialInput"
       aria-label={label}
-      placeholder={label}
+      placeholder={placeholder}
       type={type}
       value={value}
       maxLength={maxLength}
@@ -749,6 +751,7 @@ export function DiscoverFrame({
     [mode, setMode] = useState(initialMode),
     [following, setFollowing] = useState<Record<string, boolean>>({}),
     [busy, setBusy] = useState("");
+  const discovery = initialMode === "discover";
   const people = useSocialData(
     "profiles?q=" + encodeURIComponent(q) + "&type=" + type + "&mode=" + mode,
   );
@@ -761,6 +764,7 @@ export function DiscoverFrame({
     try {
       await socialApi("profiles/" + profile.id + "/follow", { on });
       setFollowing((old) => ({ ...old, [profile.id]: on }));
+      people.reload();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -776,6 +780,13 @@ export function DiscoverFrame({
   };
   const bind = (k: Kit) => {
     if (!k.content) return;
+    if (discovery) {
+      const title = k.first(k.content, "Title bar");
+      if (title) k.set(k.texts(title)[0], { heading: "h1" });
+    }
+    const modes = discovery
+      ? { Scout: "discover", Scouting: "following", Squad: "followers" }
+      : { Discover: "discover", Following: "following", Followers: "followers" };
     const items: ListItem[] = [];
     let gap: number | undefined,
       tabs = 0;
@@ -790,11 +801,11 @@ export function DiscoverFrame({
               child,
               which === 0
                 ? Object.fromEntries(
-                    ["Discover", "Following", "Followers"].map((label) => [
+                    Object.entries(modes).map(([label, value]) => [
                       label,
                       {
-                        onClick: () => setMode(label.toLowerCase()),
-                        pressed: mode === label.toLowerCase(),
+                        onClick: () => setMode(value),
+                        pressed: mode === value,
                       },
                     ]),
                   )
@@ -817,6 +828,7 @@ export function DiscoverFrame({
                 element: (
                   <FrameInput
                     label="Search people"
+                    placeholder={discovery ? "Search" : "Search people"}
                     type="search"
                     maxLength={100}
                     value={q}
@@ -839,7 +851,11 @@ export function DiscoverFrame({
           items.push(
             k.copy(template, "person:" + profile.id, (put) =>
               personItem(k, template, put, profile, {
-                label: "Follow",
+                label: discovery
+                  ? (following[profile.id] ?? !!profile.following)
+                    ? "Scouting"
+                    : "Scout"
+                  : "Follow",
                 pressed: following[profile.id] ?? !!profile.following,
                 busy: busy === profile.id,
                 onClick: () => void follow(profile),
@@ -881,6 +897,9 @@ export function DiscoverFrame({
       bind={bind}
     >
       {dialogs}
+      {discovery && q.trim() && people.data && profiles.length === 0 && (
+        <p role="status">No matching profiles.</p>
+      )}
       <Status error={people.error} retry={people.reload} />
     </SocialFrame>
   );
