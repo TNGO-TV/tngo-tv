@@ -31,12 +31,22 @@
 .zinzanDotRing {
   width: 100%;
   height: 100%;
-  background: var(--text);
+  background: url("/figma-assets/player-surfaces/tracked-product-dot.png") center / contain
+    no-repeat;
+  border-radius: 0;
 }
 .zinzanDotCenter {
   width: 12px;
   height: 12px;
-  background: var(--accent);
+}
+@media (forced-colors: active) {
+  .zinzanDotRing {
+    border-radius: 50%;
+    background: CanvasText;
+  }
+  .zinzanDotCenter {
+    background: Highlight;
+  }
 }
 .zinzanDetail {
   width: min(400px, calc(100% - 32px));
@@ -400,5 +410,49 @@
   }
   .zinzanDetail > button::before {
     background-image: var(--zinzan-button-surface);
+  }
+}
+
+/* Use the frame font baseline for the two fixed placeholder labels. */
+.zinzanMedia > span:last-child,
+.zinzanImageBadge > span {
+  position: relative;
+}
+.zinzanSlotInk {
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 100%;
+  white-space: nowrap;
+  font-family: "TNGO Exact Metrics", "Plus Jakarta Sans", sans-serif;
+  line-height: 0;
+}
+.zinzanImageBadge .zinzanSlotInk {
+  top: 13px;
+  letter-spacing: 1.2px;
+  text-align: left;
+}
+@media (width: 390px) and (forced-colors: none) {
+  body:has(#zinzan-product-panel) .zinzanDetail {
+    background: transparent;
+    border-image: url("/figma-assets/player-surfaces/phone-product-panel-edge.png") 12 fill / 12px /
+      1px 0 0 stretch;
+  }
+}
+/* One native rounded clip covers the video and controls, including the fractional phone edge. */
+@supports (-webkit-mask-box-image: none) {
+  .figmaExact :has(> .figmaBoundElement > .publishedFilm .zinzanDots) {
+    background: transparent !important;
+    border-radius: 0 !important;
+    -webkit-mask-box-image: url("/figma-assets/player-surfaces/wide-film-clip.png") 12 fill / 12px
+      stretch;
+  }
+  @media (width: 390px) {
+    .figmaExact :has(> .figmaBoundElement > .publishedFilm .zinzanDots) {
+      -webkit-mask-box-image-source: url("/figma-assets/player-surfaces/phone-film-clip.png");
+    }
+  }
+  .figmaBoundElement > .publishedFilm:has(.zinzanDots) {
+    border-radius: 0;
   }
 }

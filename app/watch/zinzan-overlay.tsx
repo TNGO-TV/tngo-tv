@@ -216,10 +216,12 @@ export function ZinzanOverlay({
               ) : (
                 <>
                   <span className="zinzanImageBadge" data-figma-node={panelNodes["Slot type"]}>
-                    <span data-figma-node={panelNodes.badgeLabel}>IMAGE</span>
+                    <span data-figma-node={panelNodes.badgeLabel}>
+                      <span className="figmaExactText zinzanSlotInk">IMAGE</span>
+                    </span>
                   </span>
                   <span data-figma-node={panelNodes["Image 4:5 · 1080×1350"]}>
-                    Image 4:5 · 1080×1350
+                    <span className="figmaExactText zinzanSlotInk">Image 4:5 · 1080×1350</span>
                   </span>
                 </>
               )}

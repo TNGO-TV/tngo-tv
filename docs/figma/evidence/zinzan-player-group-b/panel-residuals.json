@@ -3,9 +3,7 @@
     "state": "added",
     "width": 1440,
     "residualByContainingPanelNode": {
-      "Image 4:5 \u00b7 1080\u00d71350 (488:797)": 194,
       "Label (488:793)": 87,
-      "Label (I488:795;80:96)": 83,
       "Panel surface": 66,
       "Vector (I488:801;127:108)": 42,
       "Added to cart. (488:804)": 39,
@@ -18,9 +16,7 @@
     "state": "added",
     "width": 1920,
     "residualByContainingPanelNode": {
-      "Image 4:5 \u00b7 1080\u00d71350 (489:1383)": 194,
       "Label (489:1379)": 87,
-      "Label (I489:1381;80:96)": 83,
       "Panel surface": 66,
       "Vector (I489:1387;127:108)": 41,
       "Added to cart. (489:1390)": 39,
@@ -33,14 +29,12 @@
     "state": "added",
     "width": 390,
     "residualByContainingPanelNode": {
-      "Panel surface": 733,
-      "Image 4:5 \u00b7 1080\u00d71350 (490:2033)": 140,
       "Label (490:2029)": 76,
-      "Label (I490:2031;80:96)": 69,
       "Vector (I490:2037;127:108)": 44,
       "Added to cart. (490:2040)": 11,
       "Price (490:2035)": 9,
       "Vector (I490:2037;127:107)": 8,
+      "Panel surface": 7,
       "Title (490:2034)": 3
     }
   },
@@ -97,10 +91,10 @@
     "state": "cart-error",
     "width": 390,
     "residualByContainingPanelNode": {
-      "Panel surface": 733,
       "The store\u2019s cart could not be updated. (490:2613)": 157,
       "Label (490:2610)": 76,
       "Price (490:2612)": 9,
+      "Panel surface": 7,
       "Title (490:2611)": 3
     }
   },
@@ -183,7 +177,7 @@
       "The store sends this dealer your transfer request after you pay. (489:1629)": 166,
       "Row (489:1624)": 67,
       "Panel surface": 66,
-      "Vector (I489:1620;127:108)": 43,
+      "Vector (I489:1620;127:108)": 44,
       "Vector (I489:1620;127:107)": 11
     }
   },
@@ -201,8 +195,6 @@
     "state": "detail",
     "width": 1440,
     "residualByContainingPanelNode": {
-      "Image 4:5 \u00b7 1080\u00d71350 (488:729)": 194,
-      "Label (I488:727;80:96)": 83,
       "Panel surface": 66,
       "Label (488:725)": 45,
       "Price (488:731)": 21,
@@ -213,8 +205,6 @@
     "state": "detail",
     "width": 1920,
     "residualByContainingPanelNode": {
-      "Image 4:5 \u00b7 1080\u00d71350 (489:1315)": 194,
-      "Label (I489:1313;80:96)": 83,
       "Panel surface": 66,
       "Label (489:1311)": 45,
       "Price (489:1317)": 21,
@@ -225,11 +215,9 @@
     "state": "detail",
     "width": 390,
     "residualByContainingPanelNode": {
-      "Panel surface": 733,
-      "Image 4:5 \u00b7 1080\u00d71350 (490:1944)": 140,
-      "Label (I490:1942;80:96)": 69,
       "Label (490:1940)": 34,
       "Price (490:1946)": 9,
+      "Panel surface": 7,
       "Title (490:1945)": 3
     }
   },
