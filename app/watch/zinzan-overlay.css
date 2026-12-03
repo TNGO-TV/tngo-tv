@@ -464,3 +464,31 @@
       stretch;
   }
 }
+
+/* Wrapped Figma copy uses the paragraph line box. Single-line labels have their
+   own baseline span. Align the wrapped 14px and 16px ink within its original box. */
+#zinzan-checkout-preview p > span:not(.figmaExactText) {
+  position: relative;
+  top: clamp(0px, calc(9px - 0.5em), 2px);
+}
+@media (forced-colors: none) {
+  [id^="zinzan-input-"] {
+    --zinzan-control-edge: url("/figma-assets/player-surfaces/wide-input-edge.png");
+  }
+  [id^="zinzan-row-"] {
+    --zinzan-control-edge: url("/figma-assets/player-surfaces/wide-row-edge.png");
+  }
+  [id^="zinzan-selected-row-"] {
+    --zinzan-control-edge: url("/figma-assets/player-surfaces/wide-selected-row-edge.png");
+  }
+  :is([id^="zinzan-input-"], [id^="zinzan-row-"], [id^="zinzan-selected-row-"]) {
+    border-image: var(--zinzan-control-edge) 8 fill / 8px stretch !important;
+  }
+}
+
+@media (min-width: 768px) and (forced-colors: none) {
+  #zinzan-checkout-preview {
+    border-image: url("/figma-assets/player-surfaces/wide-product-panel-edge.png") 12 fill / 12px
+      stretch !important;
+  }
+}

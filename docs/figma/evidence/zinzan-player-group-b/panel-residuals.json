@@ -42,28 +42,20 @@
     "state": "age",
     "width": 1440,
     "residualByContainingPanelNode": {
-      "Asked once for this order. Label may ask for ID at delivery. (488:1118)": 375,
-      "An item in your cart is for ages Label and over. Please confirm your age to continue to checkout. (488:1108)": 203,
-      "Panel surface": 66,
-      "Row (488:1109)": 40
+      "Panel surface": 52
     }
   },
   {
     "state": "age",
     "width": 1920,
     "residualByContainingPanelNode": {
-      "An item in your cart is for ages Label and over. Please confirm your age to continue to checkout. (489:1694)": 203,
-      "Panel surface": 66,
-      "Row (489:1695)": 40
+      "Panel surface": 52
     }
   },
   {
     "state": "age",
     "width": 390,
-    "residualByContainingPanelNode": {
-      "Asked once for this order. Label may ask for ID at delivery. (490:2438)": 287,
-      "An item in your cart is for ages Label and over. Please confirm your age to continue to checkout. (490:2428)": 75
-    }
+    "residualByContainingPanelNode": {}
   },
   {
     "state": "cart-error",
@@ -102,22 +94,14 @@
     "state": "dealer-chosen",
     "width": 1440,
     "residualByContainingPanelNode": {
-      "Row (488:956)": 67,
-      "Panel surface": 66,
-      "Input (488:954)": 65,
-      "Row (488:961)": 40,
-      "Row (488:966)": 40
+      "Panel surface": 52
     }
   },
   {
     "state": "dealer-chosen",
     "width": 1920,
     "residualByContainingPanelNode": {
-      "Row (489:1542)": 67,
-      "Panel surface": 66,
-      "Input (489:1540)": 65,
-      "Row (489:1547)": 40,
-      "Row (489:1552)": 40
+      "Panel surface": 52
     }
   },
   {
@@ -131,11 +115,7 @@
     "state": "dealer-nearest",
     "width": 1440,
     "residualByContainingPanelNode": {
-      "Panel surface": 66,
-      "Input (488:870)": 65,
-      "Row (488:872)": 40,
-      "Row (488:877)": 40,
-      "Row (488:882)": 40,
+      "Panel surface": 52,
       "Label (I488:887;60:7)": 2
     }
   },
@@ -143,11 +123,7 @@
     "state": "dealer-nearest",
     "width": 1920,
     "residualByContainingPanelNode": {
-      "Panel surface": 66,
-      "Input (489:1456)": 65,
-      "Row (489:1458)": 40,
-      "Row (489:1463)": 40,
-      "Row (489:1468)": 40,
+      "Panel surface": 52,
       "Label (I489:1473;60:7)": 2
     }
   },
@@ -163,9 +139,7 @@
     "state": "dealer-sent",
     "width": 1440,
     "residualByContainingPanelNode": {
-      "The store sends this dealer your transfer request after you pay. (488:1043)": 164,
-      "Row (488:1038)": 67,
-      "Panel surface": 66,
+      "Panel surface": 52,
       "Vector (I488:1034;127:108)": 44,
       "Vector (I488:1034;127:107)": 11
     }
@@ -174,9 +148,7 @@
     "state": "dealer-sent",
     "width": 1920,
     "residualByContainingPanelNode": {
-      "The store sends this dealer your transfer request after you pay. (489:1629)": 166,
-      "Row (489:1624)": 67,
-      "Panel surface": 66,
+      "Panel surface": 52,
       "Vector (I489:1620;127:108)": 44,
       "Vector (I489:1620;127:107)": 11
     }
@@ -185,7 +157,6 @@
     "state": "dealer-sent",
     "width": 390,
     "residualByContainingPanelNode": {
-      "The store sends this dealer your transfer request after you pay. (490:2342)": 72,
       "Vector (I490:2333;127:108)": 48,
       "Vector (I490:2333;127:107)": 9,
       "Dealer confirmed. (490:2336)": 1
@@ -225,25 +196,20 @@
     "state": "state-unavailable",
     "width": 1440,
     "residualByContainingPanelNode": {
-      "This item can't be sold to a buyer in Label. Your cart is kept. Remove the item to continue. (488:1179)": 216,
-      "Panel surface": 66,
-      "Row (488:1180)": 40
+      "Panel surface": 52
     }
   },
   {
     "state": "state-unavailable",
     "width": 1920,
     "residualByContainingPanelNode": {
-      "This item can't be sold to a buyer in Label. Your cart is kept. Remove the item to continue. (489:1765)": 213,
-      "Panel surface": 66,
-      "Row (489:1766)": 40
+      "Panel surface": 52
     }
   },
   {
     "state": "state-unavailable",
     "width": 390,
     "residualByContainingPanelNode": {
-      "This item can't be sold to a buyer in Label. Your cart is kept. Remove the item to continue. (490:2520)": 82,
       "Not available in your state (490:2519)": 1
     }
   }

@@ -110,6 +110,14 @@ export function FilmFrame({
           paintBorder(row, style.strokes?.length ? "selected-row" : "row");
         }
       }
+      if (device !== "phone") {
+        for (const input of tree.find(panel, "Input"))
+          set(input, { anchor: "zinzan-input-" + input.id });
+        for (const row of tree.find(panel, "Row")) {
+          const selected = frames[device].styles[row.style].strokes?.length;
+          set(row, { anchor: (selected ? "zinzan-selected-row-" : "zinzan-row-") + row.id });
+        }
+      }
       for (const button of tree.find(panel, "Button")) {
         if (!button.box) continue;
         const height = button.box[3];

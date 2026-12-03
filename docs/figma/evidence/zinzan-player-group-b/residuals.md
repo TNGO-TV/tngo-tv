@@ -4,33 +4,33 @@ The first count is the merged checker against each approved state export, includ
 
 | State | Width | Figma frame | Checker | Residual | Film and controls | Panel | Navigation | Related | Other | Brands icon |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [added](added-1440.png) | 1440 | 488:734 | 655532 | 262 | 38 | 223 | 0 | 1 | 0 | — |
-| [added](added-1920.png) | 1920 | 489:1320 | 1376129 | 484 | 260 | 223 | 0 | 1 | 0 | — |
-| [added](added-390.png) | 390 | 490:1949 | 68939 | 445 | 284 | 158 | 0 | 3 | 0 | 0 |
-| [age](age-1440.png) | 1440 | 488:1048 | 742351 | 723 | 38 | 684 | 0 | 1 | 0 | — |
-| [age](age-1920.png) | 1920 | 489:1634 | 1548973 | 570 | 260 | 309 | 0 | 1 | 0 | — |
-| [age](age-390.png) | 390 | 490:2347 | 69143 | 649 | 284 | 362 | 0 | 3 | 0 | 0 |
-| [cart-error](cart-error-1440.png) | 1440 | 488:1189 | 821510 | 240 | 38 | 201 | 0 | 1 | 0 | — |
-| [cart-error](cart-error-1920.png) | 1920 | 489:1775 | 1623307 | 462 | 260 | 201 | 0 | 1 | 0 | — |
-| [cart-error](cart-error-390.png) | 390 | 490:2530 | 69033 | 539 | 284 | 252 | 0 | 3 | 0 | 0 |
-| [dealer-chosen](dealer-chosen-1440.png) | 1440 | 488:889 | 682745 | 317 | 38 | 278 | 0 | 1 | 0 | — |
-| [dealer-chosen](dealer-chosen-1920.png) | 1920 | 489:1475 | 1456782 | 539 | 260 | 278 | 0 | 1 | 0 | — |
-| [dealer-chosen](dealer-chosen-390.png) | 390 | 490:2146 | 68838 | 344 | 284 | 57 | 0 | 3 | 0 | 0 |
-| [dealer-nearest](dealer-nearest-1440.png) | 1440 | 488:805 | 684320 | 292 | 38 | 253 | 0 | 1 | 0 | — |
-| [dealer-nearest](dealer-nearest-1920.png) | 1920 | 489:1391 | 1458677 | 514 | 260 | 253 | 0 | 1 | 0 | — |
-| [dealer-nearest](dealer-nearest-390.png) | 390 | 490:2041 | 68867 | 373 | 284 | 86 | 0 | 3 | 0 | 0 |
-| [dealer-sent](dealer-sent-1440.png) | 1440 | 488:973 | 756419 | 391 | 38 | 352 | 0 | 1 | 0 | — |
-| [dealer-sent](dealer-sent-1920.png) | 1920 | 489:1559 | 1545178 | 615 | 260 | 354 | 0 | 1 | 0 | — |
-| [dealer-sent](dealer-sent-390.png) | 390 | 490:2251 | 68911 | 417 | 284 | 130 | 0 | 3 | 0 | 0 |
-| [detail](detail-1440.png) | 1440 | 488:666 | 646599 | 129 | 38 | 90 | 0 | 1 | 0 | — |
-| [detail](detail-1920.png) | 1920 | 489:1252 | 1365436 | 351 | 260 | 90 | 0 | 1 | 0 | — |
-| [detail](detail-390.png) | 390 | 490:1860 | 68834 | 340 | 284 | 53 | 0 | 3 | 0 | 0 |
-| [dots](dots-1440.png) | 1440 | 488:608 | 920401 | 39 | 38 | 0 | 0 | 1 | 0 | — |
-| [dots](dots-1920.png) | 1920 | 489:1194 | 1742038 | 261 | 260 | 0 | 0 | 1 | 0 | — |
-| [dots](dots-390.png) | 390 | 490:1781 | 68781 | 287 | 284 | 0 | 0 | 3 | 0 | 0 |
-| [state-unavailable](state-unavailable-1440.png) | 1440 | 488:1119 | 773989 | 361 | 38 | 322 | 0 | 1 | 0 | — |
-| [state-unavailable](state-unavailable-1920.png) | 1920 | 489:1705 | 1566263 | 580 | 260 | 319 | 0 | 1 | 0 | — |
-| [state-unavailable](state-unavailable-390.png) | 390 | 490:2439 | 68864 | 370 | 284 | 83 | 0 | 3 | 0 | 0 |
+| [added](added-1440.png) | 1440 | 488:734 | 655532 | 246 | 22 | 223 | 0 | 1 | 0 | — |
+| [added](added-1920.png) | 1920 | 489:1320 | 1376129 | 480 | 256 | 223 | 0 | 1 | 0 | — |
+| [added](added-390.png) | 390 | 490:1949 | 68939 | 443 | 282 | 158 | 0 | 3 | 0 | 0 |
+| [age](age-1440.png) | 1440 | 488:1048 | 741717 | 75 | 22 | 52 | 0 | 1 | 0 | — |
+| [age](age-1920.png) | 1920 | 489:1634 | 1548714 | 309 | 256 | 52 | 0 | 1 | 0 | — |
+| [age](age-390.png) | 390 | 490:2347 | 68781 | 285 | 282 | 0 | 0 | 3 | 0 | 0 |
+| [cart-error](cart-error-1440.png) | 1440 | 488:1189 | 821510 | 224 | 22 | 201 | 0 | 1 | 0 | — |
+| [cart-error](cart-error-1920.png) | 1920 | 489:1775 | 1623307 | 458 | 256 | 201 | 0 | 1 | 0 | — |
+| [cart-error](cart-error-390.png) | 390 | 490:2530 | 69033 | 537 | 282 | 252 | 0 | 3 | 0 | 0 |
+| [dealer-chosen](dealer-chosen-1440.png) | 1440 | 488:889 | 682517 | 75 | 22 | 52 | 0 | 1 | 0 | — |
+| [dealer-chosen](dealer-chosen-1920.png) | 1920 | 489:1475 | 1456554 | 309 | 256 | 52 | 0 | 1 | 0 | — |
+| [dealer-chosen](dealer-chosen-390.png) | 390 | 490:2146 | 68838 | 342 | 282 | 57 | 0 | 3 | 0 | 0 |
+| [dealer-nearest](dealer-nearest-1440.png) | 1440 | 488:805 | 684119 | 77 | 22 | 54 | 0 | 1 | 0 | — |
+| [dealer-nearest](dealer-nearest-1920.png) | 1920 | 489:1391 | 1458476 | 311 | 256 | 54 | 0 | 1 | 0 | — |
+| [dealer-nearest](dealer-nearest-390.png) | 390 | 490:2041 | 68867 | 371 | 282 | 86 | 0 | 3 | 0 | 0 |
+| [dealer-sent](dealer-sent-1440.png) | 1440 | 488:973 | 756172 | 130 | 22 | 107 | 0 | 1 | 0 | — |
+| [dealer-sent](dealer-sent-1920.png) | 1920 | 489:1559 | 1544929 | 364 | 256 | 107 | 0 | 1 | 0 | — |
+| [dealer-sent](dealer-sent-390.png) | 390 | 490:2251 | 68839 | 343 | 282 | 58 | 0 | 3 | 0 | 0 |
+| [detail](detail-1440.png) | 1440 | 488:666 | 646599 | 113 | 22 | 90 | 0 | 1 | 0 | — |
+| [detail](detail-1920.png) | 1920 | 489:1252 | 1365436 | 347 | 256 | 90 | 0 | 1 | 0 | — |
+| [detail](detail-390.png) | 390 | 490:1860 | 68834 | 338 | 282 | 53 | 0 | 3 | 0 | 0 |
+| [dots](dots-1440.png) | 1440 | 488:608 | 920401 | 23 | 22 | 0 | 0 | 1 | 0 | — |
+| [dots](dots-1920.png) | 1920 | 489:1194 | 1742038 | 257 | 256 | 0 | 0 | 1 | 0 | — |
+| [dots](dots-390.png) | 390 | 490:1781 | 68781 | 285 | 282 | 0 | 0 | 3 | 0 | 0 |
+| [state-unavailable](state-unavailable-1440.png) | 1440 | 488:1119 | 773717 | 75 | 22 | 52 | 0 | 1 | 0 | — |
+| [state-unavailable](state-unavailable-1920.png) | 1920 | 489:1705 | 1565994 | 309 | 256 | 52 | 0 | 1 | 0 | — |
+| [state-unavailable](state-unavailable-390.png) | 390 | 490:2439 | 68782 | 286 | 282 | 1 | 0 | 3 | 0 | 0 |
 
 [Residuals by panel element and Figma node](panel-residuals.json) · [Film and marker paint](film-residuals.json) · [Redacted service receipt](published-film-contract.md)
 

@@ -2,163 +2,163 @@
   {
     "state": "added",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "added",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "added",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   },
   {
     "state": "age",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "age",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "age",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   },
   {
     "state": "cart-error",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "cart-error",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "cart-error",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   },
   {
     "state": "dealer-chosen",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "dealer-chosen",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "dealer-chosen",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   },
   {
     "state": "dealer-nearest",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "dealer-nearest",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "dealer-nearest",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   },
   {
     "state": "dealer-sent",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "dealer-sent",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "dealer-sent",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   },
   {
     "state": "detail",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "detail",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "detail",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   },
   {
     "state": "dots",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "dots",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "dots",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   },
   {
     "state": "state-unavailable",
     "width": 1440,
-    "withinApprovedMarkerRectangles": 16,
+    "withinApprovedMarkerRectangles": 0,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "state-unavailable",
     "width": 1920,
-    "withinApprovedMarkerRectangles": 238,
+    "withinApprovedMarkerRectangles": 234,
     "remainingFilmSlotPixels": 22
   },
   {
     "state": "state-unavailable",
     "width": 390,
-    "withinApprovedMarkerRectangles": 261,
+    "withinApprovedMarkerRectangles": 259,
     "remainingFilmSlotPixels": 23
   }
 ]
