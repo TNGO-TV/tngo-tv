@@ -34,6 +34,7 @@ test("a live Flare can be Hit once, and Miss replaces Hit", async () => {
     getD1: () => db,
     ...(await load("lib/server/crypto.ts")),
     ...(await load("lib/domain/vetted-publish.ts")),
+    ...(await load("lib/domain/brand-presentation.ts")),
   });
   const listed = await flares.listPublicFlares("pof-usa");
   assert.equal(listed.length, 1);
@@ -72,6 +73,7 @@ test("a browser-invented Flare key does not count, and one visitor is limited", 
     getD1: () => db,
     ...(await load("lib/server/crypto.ts")),
     ...(await load("lib/domain/vetted-publish.ts")),
+    ...(await load("lib/domain/brand-presentation.ts")),
   });
   const request = (cookie = "", ip = "203.0.113.8") => new Request("https://tngo.tv/api/v1/channels/pof-usa/flares", {
     headers: { cookie, "cf-connecting-ip": ip },
@@ -109,4 +111,21 @@ test("a browser-invented Flare key does not count, and one visitor is limited", 
   assert.equal(limited.limited, true);
   assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM brand_flare_reactions WHERE flare_id = ? AND kind = 'flip'").get("flare_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").n, 0);
   raw.close();
+});
+
+test("a Flare photo packaged with the site is listed with its own file and smaller copies", async () => {
+  const flares = await load("lib/server/brand-flares.ts", {
+    getD1: () => null,
+    ...(await load("lib/server/crypto.ts")),
+    ...(await load("lib/domain/vetted-publish.ts")),
+    ...(await load("lib/domain/brand-presentation.ts")),
+  });
+  assert.deepEqual(flares.publicFlareImage("pof-usa", "flare_1", "static:/brands/pof/flares/pof-welcome.webp"), {
+    imagePath: "/brands/pof/flares/pof-welcome.webp",
+    srcSet:
+      "/brands/pof/flares/pof-welcome-384.webp 384w, /brands/pof/flares/pof-welcome-640.webp 640w, /brands/pof/flares/pof-welcome-1080.webp 1080w, /brands/pof/flares/pof-welcome.webp 1440w",
+  });
+  assert.deepEqual(flares.publicFlareImage("pof-usa", "flare_1", "flares/pof-usa/upload.jpg"), {
+    imagePath: "/api/v1/channels/pof-usa/flares/flare_1/image",
+  });
 });

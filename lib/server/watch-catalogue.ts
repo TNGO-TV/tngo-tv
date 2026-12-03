@@ -4,7 +4,7 @@ import { listPublicWatchFilms } from "./public-watch-film";
 import { listPublicCreatorWatchFilms } from "./public-creator-film";
 import { getPublicFlaresPage } from "./public-flares";
 import type { WatchTile } from "../../app/watch/watch-ui";
-import { packagedImageSet, staticFlarePath } from "../domain/brand-presentation";
+import { publicFlareImage } from "./brand-flares";
 
 /** Each video source retains its existing approval, rights and signed-playback checks. */
 export async function watchCatalogue(
@@ -103,14 +103,9 @@ export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
   }));
 }
 
-/** A Flare packaged with the site is drawn from its own file and smaller copies; any other
- * Flare from its image route. */
+/** A packaged Flare photo keeps its own file and copies; any other is resized by its image route. */
 function flareTileImage(row: { id: string; slug: string; createdAt: string; imageKey: string }) {
-  const packaged = staticFlarePath(row.imageKey);
-  const srcSet = packagedImageSet(packaged);
-  if (packaged && srcSet) return { image: packaged, srcSet };
-  return {
-    responsive: true,
-    image: `/api/v1/channels/${encodeURIComponent(row.slug)}/flares/${encodeURIComponent(row.id)}/image?v=${encodeURIComponent(row.createdAt)}`,
-  };
+  const { imagePath, srcSet } = publicFlareImage(row.slug, row.id, row.imageKey);
+  if (srcSet) return { image: imagePath, srcSet };
+  return { responsive: true, image: `${imagePath}?v=${encodeURIComponent(row.createdAt)}` };
 }

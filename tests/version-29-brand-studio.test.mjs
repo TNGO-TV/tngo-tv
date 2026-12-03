@@ -996,7 +996,7 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
     read("app/api/brand-studio/channels/[slug]/connections/manual/route.ts"),
     read("app/api/brand-studio/channels/[slug]/plans/route.ts"),
     read("app/api/brand-studio/channels/[slug]/route.ts"),
-    read("app/brand-studio/page.tsx"),
+    read("app/brand-studio/studio-app.tsx"),
     readSourceTree("app/api/brand-studio"),
   ]);
 
@@ -1142,7 +1142,7 @@ test("exact plan approval remains owner-screened, brand-admin-confirmed, and vis
     read("app/api/brand-studio/channels/[slug]/plans/[planId]/final-confirm/route.ts"),
     read("app/api/brand-studio/channels/[slug]/route.ts"),
     read("app/api/brand-studio/session/route.ts"),
-    read("app/brand-studio/page.tsx"),
+    read("app/brand-studio/studio-app.tsx"),
     read("drizzle/0003_secret_absorbing_man.sql"),
     read("drizzle/0013_brand_studio_distribution.sql"),
   ]);

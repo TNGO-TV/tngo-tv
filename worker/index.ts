@@ -8,6 +8,7 @@ import {
 } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
+import { sectionDocument, sectionRequest } from "./section-hosts";
 import { serviceEntryRedirect } from "./site-origin";
 import { NOT_FOUND_PAGE, isDocumentRequest, withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
@@ -111,6 +112,12 @@ function publicPageTiming() {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     request = stripIdentityHeaders(request);
+    const originalUrl = request.url;
+    if (new URL(request.url).hostname.endsWith(".tngo.tv")) {
+      const routed = sectionRequest(request);
+      if (routed instanceof Response) return routed;
+      request = routed;
+    }
     const url = new URL(request.url);
     const publicPage = isPublicPageRequest(request);
     // Anonymous cache candidates need the classification before lookup. All other requests
@@ -267,7 +274,8 @@ const worker = {
       statusText: response.statusText,
       headers,
     });
-    return personalize ? personalize(delivery) : delivery;
+    const secured = personalize ? personalize(delivery) : delivery;
+    return request.url !== originalUrl ? sectionDocument(secured, url) : secured;
   },
 
   /** Monday-morning cron (configured on the live Worker): import newly approved articles. */

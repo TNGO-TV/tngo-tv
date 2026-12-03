@@ -71,6 +71,9 @@ const PACKAGED_IMAGES = new Map([
   ["/brands/pof/media/pof-rifle-mountain-rock-wide.webp", 1920],
   ["/brands/hardy/media/carbon-hunter-hero-wide.webp", 1920],
   ["/brands/archon/media/archon-pistol-lineup-red-wide.webp", 1920],
+  ["/brands/archon/media/archon-modular-grip-detail.webp", 1800],
+  ["/brands/archon/media/archon-type-b-slide-detail.webp", 1800],
+  ["/brands/archon/media/archon-pistol-lineup-red.webp", 1800],
   ["/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp", 1920],
   ["/brands/pof/flares/pof-welcome.webp", 1440],
   ["/brands/hardy/flares/hardy-welcome.webp", 1200],
@@ -95,5 +98,7 @@ export function packagedImageSet(src: string | undefined) {
  * the owner-approved welcome Flares) in the site's own brand folder: `static:/brands/<brand>/flares/<file>`.
  * Returns that site path, or undefined for a bucket key or an unknown static key. */
 export function staticFlarePath(imageKey: string) {
-  return /^static:(\/brands\/(?:archon|hardy|pof|grayboe)\/flares\/[a-z0-9-]+\.(?:webp|jpg|png))$/.exec(imageKey)?.[1];
+  return /^static:(\/brands\/(?:archon|hardy|pof|grayboe)\/flares\/[a-z0-9-]+\.(?:webp|jpg|png))$/.exec(
+    imageKey,
+  )?.[1];
 }

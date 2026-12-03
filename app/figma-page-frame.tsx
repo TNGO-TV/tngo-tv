@@ -40,17 +40,6 @@ export function RoutePageFrame({ route, children }: { route: string; children: R
   );
 }
 
-export function LegacyBrandStudioFrame({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const frame = pageFrameForPath(pathname);
-  if (!frame || pathname !== "/brand-studio") return children;
-  return (
-    <MappedPageFrame frame={frame} pathname={pathname}>
-      {children}
-    </MappedPageFrame>
-  );
-}
-
 function MappedPageFrame({
   children,
   frame,

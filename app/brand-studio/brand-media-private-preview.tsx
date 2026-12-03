@@ -3,6 +3,7 @@
 import Hls from "hls.js";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
+import "./content-tools.css";
 
 type Props = {
   channelSlug: string;
@@ -195,7 +196,7 @@ export default function BrandMediaPrivatePreview({
                   Close <i>×</i>
                 </button>
               </header>
-              <div className={`bsPreviewStage ${phase}`} ref={stageRef}>
+              <div className="bsPreviewStage" ref={stageRef}>
                 {phase !== "error" ? (
                   <>
                     <video
