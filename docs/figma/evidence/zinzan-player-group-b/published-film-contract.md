@@ -60,6 +60,7 @@ Tank FastAPI and PostgreSQL at `c1d58a1dd9a63260e5a7c824e8f5f8aadf952e56` resolv
 | Two concurrent adds with the same mutation key and distinct grants | Both 200 with identical confirmations, quantity one and revision one |
 | Retry with fresh authority and the original key | 200 with the original receipt |
 | Substitute an unrelated binding ID in fresh timeline and add grants | Both 403 |
+| Repeat with valid grants issued and consumed for a second enabled, installed store | Timeline and add both returned 404 for the original store’s film. The original cart stayed at quantity one. |
 | Submit the offered `start_store_checkout` for revision one and repeat with fresh authority | Both 200 with the same unpaid checkout |
 | Read the authorized cart after these operations | 200 with one line at quantity one |
 
