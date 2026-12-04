@@ -12,7 +12,7 @@ async function fixture() {
   let context = { user, canUseOwnerMembership: true };
   let membership = true;
   let failure;
-  let listed = [];
+  let listed = { requests: [], counts: { pending: 0, all: 0 }, total: 0, offset: 0, pageSize: 25 };
   const calls = [];
   const result = {
     status: "pending",
@@ -63,7 +63,7 @@ async function fixture() {
     },
     getCommunityVerification: service("get"),
     requestCommunityVerification: service("request"),
-    listCommunityVerificationRequests: service("list"),
+    verificationQueue: service("list"),
     reviewCommunityVerification: service("review"),
   };
   const member = await load("app/api/account/community-verification/route.ts", deps);
@@ -212,7 +212,13 @@ test("owner review forwards authenticated reviewer and decision separately, with
   const get = await f.owner.GET(f.request("GET"));
   assert.equal(get.status, 200);
   assert.equal(get.headers.get("cache-control"), "private, no-store");
-  assert.deepEqual(await get.json(), { requests: [], nextOffset: null, participationOpen: false });
+  assert.deepEqual(await get.json(), {
+    requests: [],
+    counts: { pending: 0, all: 0 },
+    total: 0,
+    offset: 0,
+    pageSize: 25,
+  });
   const decision = { version: 1, decision: "rejected" };
   const patch = await f.owner.PATCH(
     f.request("PATCH", { accountUserId: "clerk:user_Member", ...decision }),
@@ -247,27 +253,35 @@ test("API preserves expected domain errors and hides unexpected service details"
   }
 });
 
-test("owner pagination forwards numeric offsets, rejects malformed offsets, and exposes continuation only for full pages", async () => {
+test("owner pagination forwards numeric offsets, rejects malformed offsets, and returns the same page shape with or without an explicit status", async () => {
   const f = await fixture();
   const page = (offset) =>
     new Request(
       "https://tngo.tv/api/studio/community-verification?offset=" + encodeURIComponent(offset),
     );
   assert.equal((await f.owner.GET(page("100"))).status, 200);
-  assert.deepEqual(f.calls.at(-1), { name: "list", args: [100] });
+  assert.deepEqual(f.calls.at(-1), { name: "list", args: ["pending", 100] });
   const listCalls = () => f.calls.filter((call) => call.name === "list").length;
   const before = listCalls();
   for (const offset of ["", "-1", "1.5", "1e2", "NaN", " 100"]) {
     assert.equal((await f.owner.GET(page(offset))).status, 400);
   }
   assert.equal(listCalls(), before);
-  f.listed(Array.from({ length: 100 }, () => f.result));
-  assert.equal((await (await f.owner.GET(page("100"))).json()).nextOffset, 200);
-  assert.equal((await (await f.owner.GET(page("1000000"))).json()).nextOffset, null);
+  const approved = {
+    requests: [f.result],
+    counts: { approved: 101, all: 101 },
+    total: 101,
+    offset: 100,
+    pageSize: 25,
+  };
+  f.listed(approved);
+  const response = await f.owner.GET(new Request(page(100).url + "&status=approved"));
+  assert.deepEqual(await response.json(), approved);
+  assert.deepEqual(f.calls.at(-1), { name: "list", args: ["approved", 100] });
   // Numeric range validation remains the real service's responsibility.
   f.failure(
     new f.domain.CommunityVerificationError("VERIFICATION_INVALID", "Choose a valid review page."),
   );
   assert.equal((await f.owner.GET(page("1000001"))).status, 400);
-  assert.deepEqual(f.calls.at(-1), { name: "list", args: [1000001] });
+  assert.deepEqual(f.calls.at(-1), { name: "list", args: ["pending", 1000001] });
 });

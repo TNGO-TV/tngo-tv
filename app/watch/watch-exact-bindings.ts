@@ -14,6 +14,9 @@ export function watchBindings(
   query: string,
   more: Record<string, string>,
 ) {
+  const leadingImageRow = ROWS.find(
+    (heading) => rows[heading.toLowerCase() as keyof WatchRows][0]?.image,
+  );
   return bindDevices(layouts, (tree, set) => {
     const menu = tree.section("Section menu");
     if (menu)
@@ -32,7 +35,14 @@ export function watchBindings(
         const item = items[index];
         if (!item) return;
         set(tile, { href: item.href, label: item.title });
-        set(tree.find(tile, "Media")[0], { image: { src: item.image, alt: "" } });
+        set(tree.find(tile, "Media")[0], {
+          image: {
+            src: item.image,
+            srcSet: item.srcSet,
+            alt: "",
+            priority: index === 0 && heading === leadingImageRow,
+          },
+        });
         set(tree.textNamed(tile, "Title"), { text: item.title });
         set(tree.textNamed(tile, "Meta"), { text: item.channelName });
       });

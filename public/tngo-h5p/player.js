@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const el = document.getElementById('lesson'), status = document.getElementById('lesson-status'), answers = new Map();
+  const displayVideo = el.dataset.displayVideo === 'true';
   let sending = false, submission = null, presentation = null;
   // The host page draws the lesson's states (saving, result, retry, final slide) from the
   // approved frames; this document reports them and acts on the host's commands.
@@ -19,13 +20,18 @@
       if (!response.ok) throw new Error(result.message || 'Result unavailable.');
       current.saved = true;
       status.textContent = result.passed ? 'Completed' : 'Assessment not passed';
-      report({ save: 'saved', result: { passed: result.passed === true, score: result.score, passMark: result.passMark, attemptsRemaining: result.attemptsRemaining, assessed: !presentation } });
+      report({ save: 'saved', result: { passed: result.passed === true, score: result.score, passMark: result.passMark, attemptsRemaining: result.attemptsRemaining, assessed: !presentation && !displayVideo } });
       parent.postMessage({ type: 'tngo-lesson-result' }, location.origin);
     } catch (error) { status.textContent = error.message;report({ save: 'failed', message: error.message }); }
     finally {
       sending = false;
       if (submission && submission !== current) void deliver();
     }
+  }
+  function complete() {
+    if (el.dataset.readonly === 'true') return;
+    submission ??= { body: { publicationId: el.dataset.publication, submissionId: crypto.randomUUID(), answers: [...answers.values()] }, saved: false };
+    void deliver();
   }
   window.addEventListener('message', function (event) {
     if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'tngo-lesson-command') return;
@@ -53,9 +59,20 @@
       const verb = statement.verb?.id?.split('/').pop();
       const root = !id;
       if (!root || !['completed', 'passed', 'failed'].includes(verb)) return;
-      submission ??= { body: { publicationId: el.dataset.publication, submissionId: crypto.randomUUID(), answers: [...answers.values()] }, saved: false };
-      void deliver();
+      complete();
     });
+    if (displayVideo) {
+      // Native Interactive Video has no submission UI for a caption-only lesson.
+      // Capture the main video's non-bubbling ended event inside the H5P frame.
+      const watchPlayback = function () {
+        el.querySelector('iframe')?.contentDocument?.addEventListener('ended', onEnded, true);
+      };
+      function onEnded(event) {
+        if (event.target.matches?.('.h5p-video-wrapper video') && event.target.ended) complete();
+      }
+      window.H5P.externalDispatcher.on('initialized', watchPlayback);
+      watchPlayback();
+    }
     // A presentation with no assessed interactions has no native summary
     // screen. Let the learner explicitly complete its final slide, using the
     // presentation's own xAPI dispatcher and the same authoritative D1 path.

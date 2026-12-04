@@ -12,6 +12,7 @@ import {
 
 type PublishRow = {
   reviewAllowed: number;
+  orientation: string | null;
   width: number | null;
   height: number | null;
   durationMs: number | null;
@@ -54,7 +55,7 @@ export async function POST(
     const row = await getD1()
       .prepare(
         `
-      SELECT metadata.width AS width, metadata.height AS height, metadata.duration_ms AS durationMs,
+      SELECT ocm.orientation, metadata.width AS width, metadata.height AS height, metadata.duration_ms AS durationMs,
              ocm.release_status AS releaseStatus, ocm.inclusion_status AS inclusionStatus,
              ocm.automatic_publish AS automaticPublish, ocm.automatic_syndication AS automaticSyndication,
              mu.rights_confirmed AS rightsConfirmed, mu.public_release_confirmed AS publicReleaseConfirmed,
@@ -139,6 +140,7 @@ export async function POST(
       row.width,
       row.height,
       row.durationMs == null ? null : row.durationMs / 1000,
+      row.orientation,
     );
     if (formatProblem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", formatProblem);
     const db = getD1();
@@ -201,7 +203,7 @@ export async function POST(
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.official-media.publish-post", reason, {
         request,

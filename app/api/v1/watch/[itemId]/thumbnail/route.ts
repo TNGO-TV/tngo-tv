@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { watchImageResponse } from "../../../../../../lib/server/watch-image";
 import {
   createStreamPlaybackToken,
@@ -32,7 +33,7 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
       .first<{ assetId: string; provider: string; providerId: string }>();
     if (!asset) return new Response(null, { status: 404, headers });
     const requested = Number(new URL(request.url).searchParams.get("width") ?? 1280);
-    const width = [400, 800, 1280].includes(requested) ? requested : 1280;
+    const width = [400, 640, 800, 1280].includes(requested) ? requested : 1280;
     let url: string;
     if (asset.provider === "mux") {
       const playbackId = await muxPlaybackIdFor(db, asset.assetId),
@@ -59,7 +60,16 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
       request,
       width,
     );
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.watch.thumbnail", error, { request, status: 503 });
+    }
+
     return new Response(null, { status: 503, headers });
   }
 }

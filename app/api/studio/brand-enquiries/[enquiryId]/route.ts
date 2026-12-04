@@ -159,10 +159,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       { headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" } },
     );
   } catch (error) {
-    if (
-      !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.brand-enquiries.patch", error, { request, status: 503 });
     return apiError(
       "ENQUIRY_SAVE_FAILED",

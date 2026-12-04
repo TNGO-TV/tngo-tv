@@ -1,3 +1,4 @@
+import { launchBrowser } from "../support/browser.mjs";
 import { fixtureLoggerPlugin } from "../support/fixture-logger.mjs";
 // Local component preview only. Owner authorization is tested through the HTTP handler separately.
 import { build } from "esbuild";
@@ -109,7 +110,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const origin = "http://127.0.0.1:" + server.address().port,
-  browser = await chromium.launch({ args: ["--no-sandbox"] });
+  browser = await launchBrowser(chromium, { args: ["--no-sandbox"] });
 try {
   for (const width of [390, 1440, 1920]) {
     resolved = false;

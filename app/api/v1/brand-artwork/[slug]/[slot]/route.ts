@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import { BRAND_LOGO_WIDTHS } from "../../../../../../lib/domain/brand-presentation";
 import { getPublishedBrandArtwork } from "../../../../../../lib/server/brand-public-profiles";
@@ -60,7 +61,16 @@ export async function GET(request: Request, context: Context) {
       sha256: asset.sha256,
       metadata: { organization: "org_tngo", channel: asset.channelId, slot, sha256: asset.sha256 },
     });
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.brands.artwork", error, { request, status: 503 });
+    }
+
     return Response.json(
       { error: "ARTWORK_UNAVAILABLE" },
       {
@@ -92,7 +102,16 @@ export async function GET(request: Request, context: Context) {
             etag: `"${asset.sha256}-webp-${width}-90"`,
           },
         });
-      } catch {
+      } catch (error) {
+        const failure = error as { name?: string; status?: number } | null;
+        if (
+          !request?.signal?.aborted &&
+          failure?.name !== "AbortError" &&
+          !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+        ) {
+          logError("public.brands.resize", error, { request, status: 503 });
+        }
+
         return new Response(null, { status: 503, headers: { "cache-control": "no-store" } });
       }
   }

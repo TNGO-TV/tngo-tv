@@ -2,6 +2,7 @@ type LogContext = {
   request?: Request;
   requestId?: string;
   status?: number;
+  jobId?: string;
 };
 
 const errorNames = new Set([
@@ -15,6 +16,12 @@ const errorNames = new Set([
   "NetworkError",
   "AggregateError",
 ]);
+
+// Only IDs minted by the Academy, Studio upload and media processing paths may be logged.
+const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
+const jobIdPattern = new RegExp(
+  `^(?:(?:academy_upload|mux_upload|upload)_${uuid}|processing_asset_(?:${uuid}(?:_adaptive_package)?|[0-9a-f]{64}_adaptive_package))$`,
+);
 
 const maxBytes = 8192;
 const encoder = new TextEncoder();
@@ -54,6 +61,23 @@ function describe(error: unknown, depth = 0): Failure {
       stack: [],
     };
   }
+  // A JSON parser may include the input in its message and repeat it across stack lines.
+  if (error instanceof SyntaxError || error.name === "SyntaxError") {
+    const failure: Failure = { type: "SyntaxError", stack: [] };
+    const message = error.message;
+    if (message === "Invalid JSON" || message === "Invalid Stripe response JSON")
+      failure.message = message;
+    // The Stripe adapter supplies a sanitized message and a validated provider reference.
+    const reference = error.cause;
+    if (
+      message === "Invalid Stripe response JSON" &&
+      depth < 2 &&
+      typeof reference === "string" &&
+      /^req_[A-Za-z0-9]{1,64}$/.test(reference)
+    )
+      failure.cause = describe(reference, depth + 1);
+    return failure;
+  }
   const name = error.name;
   const type = errorNames.has(name) ? name : "Error";
   const stack =
@@ -76,6 +100,7 @@ function describe(error: unknown, depth = 0): Failure {
 function write(scope: string, context: LogContext, level: "error" | "event", error?: unknown) {
   try {
     const id = context.requestId ?? context.request?.headers.get("x-request-id");
+    const jobId = context.jobId;
     const failure = level === "error" ? describe(error) : undefined;
     const record = {
       level,
@@ -95,6 +120,7 @@ function write(scope: string, context: LogContext, level: "error" | "event", err
           .map((segment) => redact(segment, 256))
           .join("/")
           .slice(0, 256),
+      jobId: typeof jobId === "string" && jobIdPattern.test(jobId) ? jobId : undefined,
       status:
         Number.isInteger(context.status) && context.status! >= 100 && context.status! <= 599
           ? context.status

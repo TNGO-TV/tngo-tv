@@ -1,0 +1,54 @@
+.figmaPageFrame[data-frame-route] .studioAccounts .inventoryLabel,
+.studioAccounts .inventoryRow {
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+}
+.studioAccounts .inventoryRow {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+}
+.studioAccounts .inventoryRow dl {
+  display: grid;
+  gap: 12px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  margin: 0;
+}
+.studioAccounts .inventoryRow dl,
+.studioAccounts .inventoryGuidance {
+  color: var(--muted);
+}
+.studioAccounts .inventoryRow dd {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.studioAccounts .inventoryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+.studioAccounts .inventoryActions button {
+  min-height: 46px;
+  padding-inline: 24px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--panel);
+  cursor: pointer;
+}
+.studioAccounts .inventoryActions button:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+.studioAccounts .inventoryActions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.studioAccounts .inventoryGuidance {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}

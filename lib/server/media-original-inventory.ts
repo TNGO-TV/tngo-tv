@@ -82,10 +82,7 @@ export async function inspectOriginals(organizationId: string, after: string) {
             object.customMetadata?.scopeKind === row.originalScopeKind &&
             object.customMetadata?.scopeId === row.originalScopeId;
       } catch (error) {
-        if (!(
-          error instanceof Error &&
-          (error.name === "AbortError" || error.name === "SyntaxError")
-        ))
+        if (!(error instanceof Error && error.name === "AbortError"))
           logError("studio.originals.inspect", error);
 
         presence = "check_failed";

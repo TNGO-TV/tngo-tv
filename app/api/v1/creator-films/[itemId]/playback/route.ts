@@ -1,4 +1,5 @@
-import { getPublicCreatorPlayback } from "./eligible";
+import { getPublicCreatorPlayback } from "../../../../../../lib/server/public-creator-film";
+import { logError } from "../../../../../../lib/server/log";
 import {
   createStreamPlaybackToken,
   streamSignedHlsUrl,
@@ -7,8 +8,7 @@ import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
 import { getD1 } from "../../../../../../db";
 type Context = { params: Promise<{ itemId: string }> };
 export async function GET(request: Request, context: Context) {
-  const media = await getPublicCreatorPlayback((await context.params).itemId, request);
-  if (media instanceof Response) return media;
+  const media = await getPublicCreatorPlayback((await context.params).itemId);
   if (!media)
     return Response.json(
       { error: "CREATOR_FILM_NOT_AVAILABLE" },
@@ -44,7 +44,16 @@ export async function GET(request: Request, context: Context) {
         },
       },
     );
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.creators.playback", error, { request, status: 503 });
+    }
+
     return Response.json(
       { error: "CREATOR_PLAYBACK_UNAVAILABLE" },
       { status: 503, headers: { "cache-control": "no-store" } },

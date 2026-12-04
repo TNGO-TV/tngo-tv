@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
   currentSocialProfile,
@@ -27,9 +28,16 @@ async function handle(request: Request, context: { params: Promise<{ slug: strin
     const profile = await socialProfile(viewer.id, target.id);
     return Response.json({ following: Boolean(profile.following) }, { headers });
   } catch (error) {
+    const status = error instanceof SocialError ? error.status : 503;
+    if (
+      status >= 500 &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.account.follow-creators", error, { request, status });
     return Response.json(
       { error: error instanceof SocialError ? error.code : "FOLLOW_UNAVAILABLE" },
-      { status: error instanceof SocialError ? error.status : 503, headers },
+      { status, headers },
     );
   }
 }

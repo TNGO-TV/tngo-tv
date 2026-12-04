@@ -50,10 +50,7 @@ export function createStudioMediaAnalytics(
             counts.set(row[0], row[1]);
         return { available: true, counts };
       } catch (error) {
-        if (!(
-          error instanceof Error &&
-          (error.name === "AbortError" || error.name === "SyntaxError")
-        ))
+        if (!(error instanceof Error && error.name === "AbortError"))
           logError("studio.media.analytics", error);
 
         return unavailable;

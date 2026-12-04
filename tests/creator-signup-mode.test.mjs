@@ -187,7 +187,7 @@ test("onboarding requires sign-in, consent, a submission key, known fields and o
   assert.equal((await server.submitCreatorOnboarding(request(valid), failing.value)).status, 429);
 });
 
-test("Get started leads to the Clerk sign-up form only, then onboarding", async () => {
+test("Become a creator leads to the Clerk sign-up form only, then onboarding", async () => {
   const [home, bindings, signUp, customer] = await Promise.all(
     [
       "app/creators/page.tsx",
@@ -196,11 +196,11 @@ test("Get started leads to the Clerk sign-up form only, then onboarding", async 
       "lib/auth/customer.ts",
     ].map((file) => readFile(file, "utf8")),
   );
-  // Creator home frame 191:159: every "Get started" button opens the sign-up path.
+  // Creator home frame 191:159: every "Become a creator" button opens the sign-up path.
   assert.match(home, /creatorHomeBindings\(frames,CREATOR_SIGN_UP_PATH,/);
   assert.match(
     bindings,
-    /if \(tree\.textIn\(button\)\?\.text === "Get started"\) set\(button, \{ href: signUpPath \}\)/,
+    /if \(tree\.textIn\(button\)\?\.text === "Become a creator"\) set\(button, \{ href: signUpPath \}\)/,
   );
   assert.match(signUp, /<AccountPanel mode="sign-up" returnTo=\{CREATOR_ONBOARDING_PATH\} \/>/);
   assert.doesNotMatch(signUp, /AccountScreen|Your TNGO starts here|Explore the Academy/);

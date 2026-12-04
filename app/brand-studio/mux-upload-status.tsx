@@ -36,7 +36,7 @@ export function MuxUploadStatus({ slug }: { slug: string }) {
         <p key={row.id}>
           {index + 1} ·{" "}
           {row.errorCode === "MUX_STANDARD_REJECTED"
-            ? "Wrong shape rejected · Film 16:9; Story 9:16, maximum 3 minutes"
+            ? "Upload rejected · Film requires 1920×1080. Story requires 1080×1920 and up to 3 minutes."
             : row.status === "ready"
               ? "Ready"
               : row.status === "processing"

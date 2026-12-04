@@ -4,6 +4,7 @@ import type { CustomerUser } from "../auth/customer";
 export type CustomerContext = {
   user: CustomerUser | null;
   clerkSessionPresent: boolean;
+  db?: D1Database;
   canUseOwnerMembership?: boolean;
 };
 

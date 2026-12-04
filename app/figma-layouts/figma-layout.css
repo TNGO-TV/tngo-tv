@@ -1,6 +1,19 @@
 /* Approved Figma frames rendered at their exact node geometry (figma-layout-view.tsx). */
 @font-face {
   font-family: "TNGO Exact Metrics";
+  src: url("/fonts/PlusJakartaSans-LatinSymbols.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 0%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA-02DC, U+2000-206F, U+2074, U+20AC,
+    U+2122, U+2190-2199, U+2212-2215, U+2264-2265, U+25A0-25CF, U+2605-2606, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "TNGO Exact Metrics";
   src: url("/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
   font-weight: 200 800;
   font-style: normal;
@@ -8,6 +21,18 @@
   ascent-override: 0%;
   descent-override: 0%;
   line-gap-override: 0%;
+  unicode-range:
+    U+0100-0130, U+0132-0148, U+014A-0151, U+0154-017E, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0,
+    U+01C4-01CC, U+01E6-01E7, U+01EA-01EB, U+01FA-021B, U+022A-022D, U+0230-0233, U+0237, U+0259,
+    U+02C7, U+02D8-02D9, U+02DD, U+0300-0304, U+0306-030C, U+030F, U+0311-0312, U+031B, U+0323-0324,
+    U+0326-0328, U+032E, U+0331, U+0394, U+03A9, U+03C0, U+0E3F, U+1E08-1E09, U+1E0C-1E0F,
+    U+1E14-1E17, U+1E1C-1E1D, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37,
+    U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53, U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B,
+    U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EA0-1EF9, U+2070, U+2075-207E,
+    U+2080-208E, U+20A1, U+20A3-20A4, U+20A6-20AB, U+20AD-20AE, U+20B1-20B5, U+20B8-20BA,
+    U+20BC-20BF, U+2113, U+2116, U+2126, U+212E, U+2153-2154, U+215B-215E, U+21A9-21AA, U+21B0-21B3,
+    U+2202, U+2205-2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2B0E,
+    U+2B10, U+FB01-FB02;
 }
 .figmaExact {
   display: block;
@@ -26,6 +51,40 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+/* At the export density, paint the native edge at its original pixel phase.
+   Other densities and scaled frames use the resolution-independent CSS stroke. */
+@media (resolution: 1dppx) {
+  /* Actions ends exactly on the stroke. Include its partially covered outer
+     pixel when clipping the independently rasterized decoration. */
+  .figmaExact [data-figma-outline-clip]:has(> [data-figma-outline="header-tv"]) {
+    overflow: clip !important;
+    overflow-clip-margin: 1px;
+  }
+  .figmaExact [data-figma-outline] {
+    box-shadow: none !important;
+  }
+  .figmaExact [data-figma-outline]::before {
+    content: var(--figma-outline) / "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: var(--figma-outline-offset);
+    line-height: 0;
+    pointer-events: none;
+  }
+}
+
+/* Single-line Social phone headings center the Jakarta ink in the actual layer.
+   Its 37 px Figma box rounds differently from its 36.8 px CSS line height. */
+.figmaExact[data-figma-device="phone"]:is(
+    [data-figma-route="/social/discover"],
+    [data-figma-route="/social/create"]
+  )
+  h1
+  > .figmaExactText {
+  top: round(nearest, 50% + 0.408em, 1px) !important;
+}
+
 .figmaExact .figmaExactText {
   position: absolute;
   left: 0;
@@ -364,47 +423,6 @@ body:has(.figmaExact) {
   font-size: 13px;
   white-space: nowrap;
 }
-.figmaExact .figmaStudioChecks {
-  gap: 16px;
-}
-.figmaExact .figmaStudioRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  height: 100%;
-  font:
-    400 16px/20px "Plus Jakarta Sans",
-    sans-serif;
-}
-.figmaExact .figmaStudioRow > button {
-  flex: 1;
-  text-align: left;
-  border: 0;
-  padding: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.figmaExact .figmaStudioRow span {
-  display: flex;
-  gap: 6px;
-}
-.figmaExact .figmaStudioRow span button,
-.figmaStudioPanel button {
-  appearance: none;
-  border: 1px solid rgba(245, 246, 241, 0.3);
-  background: transparent;
-  color: inherit;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font:
-    600 13px/1.2 "Plus Jakarta Sans",
-    sans-serif;
-  cursor: pointer;
-}
 .figmaExact .figmaStudioText {
   border: 0;
   padding: 0;
@@ -413,43 +431,12 @@ body:has(.figmaExact) {
   width: 100%;
   height: 100%;
 }
-.figmaExact .figmaStudioPanel {
-  height: 100%;
-  box-sizing: border-box;
-  padding: 16px;
-  background: #0b0d0c;
-}
-.figmaExact .figmaStudioPanel label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-}
-.figmaExact .figmaStudioPanel label.osCheck {
-  flex-direction: row;
-  align-items: center;
-}
-.figmaExact .figmaStudioPanel select,
-.figmaExact .figmaStudioPanel input:not([type="checkbox"]) {
-  background: transparent;
-  color: inherit;
-  border: 1px solid rgba(245, 246, 241, 0.3);
-  border-radius: 12px;
-  padding: 8px 10px;
-  font: inherit;
-}
 .figmaExact .figmaStudioLive {
   display: flex;
   flex-direction: column;
   gap: 12px;
   overflow: auto;
   background: #0b0d0c;
-}
-.figmaExact .figmaStudioLive .figmaStudioEditor {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
 }
 .figmaExact .figmaStudioLive .osH5pEditor {
   flex: 1;
@@ -731,4 +718,13 @@ body:has(.figmaExact) {
       zoom: calc(100vw / 390px);
     }
   }
+}
+
+/* Wrapped labels keep normal flow. Set the first baseline from the same
+   hhea metrics as the renderer's single-line labels. */
+.figmaWrappedFrameText {
+  display: block;
+  position: relative;
+  font-family: "TNGO Exact Metrics", "Plus Jakarta Sans", sans-serif;
+  top: calc(round(nearest, round(nearest, 1lh, 1px) / 2 + 0.408em, 1px) - round(down, 0.5lh, 1px));
 }

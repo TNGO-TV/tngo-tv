@@ -108,7 +108,6 @@ import {
   SocialStoryScreen,
   SocialBar,
 } from "./social-screens.tsx";
-import { FeedbackButton } from "./native-feedback.tsx";
 import { NativeAccess } from "./native-access.ts";
 import { isCourseId } from "./academy-identifiers.ts";
 import { NativeFlareComposer } from "./flare-composer.tsx";
@@ -421,29 +420,6 @@ function Page({
     website: (path: string) => openSite(path),
   };
   const safeInsets = useSafeAreaInsets();
-  const feedbackPath =
-    route.name === "Home"
-      ? "/"
-      : route.name === "Brand"
-        ? `/brands/${(route.params as Routes["Brand"]).slug}`
-        : route.name === "SocialFlare"
-          ? `/social/flares/${(route.params as Routes["SocialFlare"]).id}`
-          : route.name === "SocialCreate"
-            ? "/social/create"
-            : route.name.startsWith("Social")
-              ? "/social"
-              : route.name === "Lesson"
-                ? `/academy/learn/${(route.params as Routes["Lesson"]).courseId}`
-                : route.name === "Player"
-                  ? `/watch/films/${(route.params as Routes["Player"]).id}`
-                  : route.name.startsWith("Academy") ||
-                      route.name === "MyLearning"
-                    ? "/academy"
-                    : route.name === "Brands"
-                      ? "/brands"
-                      : route.name === "News"
-                        ? "/news"
-                        : "/account";
   const screenHeight =
     useWindowDimensions().height - safeInsets.top - safeInsets.bottom;
   const [search, setSearch] = useState(false);
@@ -524,9 +500,6 @@ function Page({
             {social ? <SocialWordmark /> : <Mark />}
           </Pressable>
           <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-            {signedIn && (
-              <FeedbackButton api={api} path={feedbackPath} width={width} />
-            )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Search"

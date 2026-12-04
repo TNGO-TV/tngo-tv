@@ -545,3 +545,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The directory and leads frames end with a single inline row of footer links. */
+.operationsStudio :is(.studioDirectory, .studioLeads) > footer {
+  display: block;
+  padding: 0;
+  border: 0;
+}

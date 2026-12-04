@@ -13,7 +13,9 @@ export async function initializeH5pWorkingCopy(
   const draft = await authorizeH5pDraft(principal, id, academyH5pRelease.id);
   const earlier = await getD1()
     .prepare(
-      `SELECT id FROM academy_h5p_drafts WHERE organization_id=? AND course_id=? AND lesson_id=? AND created_by=? AND release_id=? AND main_library=? AND id<>? ORDER BY created_at DESC,id DESC LIMIT 10`,
+      `SELECT id FROM academy_h5p_drafts WHERE organization_id=? AND course_id=? AND lesson_id=? AND created_by=? AND release_id=? AND main_library=? AND id<>? AND NOT EXISTS (
+        SELECT 1 FROM course_lesson_content_checks ck WHERE ck.draft_id=academy_h5p_drafts.id AND ck.outcome='removed_illegal'
+      ) ORDER BY created_at DESC,id DESC LIMIT 10`,
     )
     .bind(
       draft.organization_id,

@@ -1,8 +1,12 @@
+import { logError } from "../../../../../../../../lib/server/log";
 import { watchImageResponse } from "../../../../../../../../lib/server/watch-image";
 import { flareImage } from "../../../../../../../../lib/server/brand-flares";
 import { getMediaBucket } from "../../../../../../../../lib/server/storage";
 import { env } from "cloudflare:workers";
-import { BRAND_IMAGE_WIDTHS } from "../../../../../../../../lib/domain/brand-presentation";
+import {
+  BRAND_IMAGE_WIDTHS,
+  staticFlarePath,
+} from "../../../../../../../../lib/domain/brand-presentation";
 type ImagesBinding = {
   input(stream: ReadableStream): {
     transform(options: { width: number; fit: string }): {
@@ -21,13 +25,13 @@ export async function GET(
   }
   const row = await flareImage(slug, flareId);
   if (!row) return new Response("Not found", { status: 404 });
-  const local = STATIC_FLARE.exec(row.imageKey);
+  const local = staticFlarePath(row.imageKey);
   if (row.imageKey.startsWith("static:"))
     return local
       ? new Response(null, {
           status: 302,
           headers: {
-            location: local[1],
+            location: local,
             "cache-control": "public, max-age=300",
             "x-content-type-options": "nosniff",
           },
@@ -54,12 +58,21 @@ export async function GET(
           "x-content-type-options": "nosniff",
         },
       });
-    } catch {
+    } catch (error) {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        !request?.signal?.aborted &&
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.flares.image", error, { request, status: 503 });
+      }
+
       return new Response(null, { status: 503, headers: { "cache-control": "no-store" } });
     }
   }
   const watchWidth = Number(new URL(request.url).searchParams.get("width"));
-  if ([400, 800, 1280].includes(watchWidth))
+  if ([400, 640, 800, 1280].includes(watchWidth))
     return watchImageResponse(
       object.body,
       object.httpMetadata?.contentType || "image/jpeg",
@@ -74,9 +87,3 @@ export async function GET(
     },
   });
 }
-
-/** A Flare photo lives in the private bucket, or (for brand photos the site already ships, e.g.
- * the owner-approved welcome Flares) in the site's own brand folder: `static:/brands/<brand>/flares/<file>`,
- * which this route redirects to. */
-const STATIC_FLARE =
-  /^static:(\/brands\/(?:archon|hardy|pof|grayboe)\/flares\/[a-z0-9-]+\.(?:webp|jpg|png))$/;

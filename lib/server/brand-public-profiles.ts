@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { CHANNEL_ARTWORK_SPECS } from "../domain/channel-studio";
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement, type BrandStudioRole } from "./brand-studio";
@@ -375,8 +376,9 @@ export async function saveBrandPublicProfile(
       binds: [channelId, expected + 1, actor, now, draftJson],
     },
   });
-  const result = await db.batch([write, audit]);
-  if (Number(result[0].meta.changes) !== 1)
+  const [, auditResult] = await db.batch([write, audit]);
+  // The audit guard checks the direct profile write with SQLite changes(). D1 also counts trigger writes in meta.changes.
+  if (!(auditResult.meta.changes > 0))
     fail("PROFILE_VERSION_CONFLICT", "The profile changed. Refresh before saving.");
   return getBrandPublicProfile(channelId, kind);
 }
@@ -654,7 +656,15 @@ function resolveSnapshot(
       channel,
       snapshot,
     };
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.brands.profile", error);
+    }
+
     return null;
   }
 }

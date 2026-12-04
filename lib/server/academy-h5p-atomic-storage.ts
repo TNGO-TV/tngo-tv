@@ -1,6 +1,8 @@
 import type { ContentParameters, IContentMetadata, IUser } from "@lumieducation/h5p-server";
 import { H5pR2ContentStorage, type H5pEditingScope } from "./academy-h5p-content-storage";
 
+import { captureVideoReferences } from "./academy-h5p-video-text";
+
 export class H5pDraftConflictError extends Error {
   constructor() {
     super("The saved lesson changed. Refresh before saving.");
@@ -28,6 +30,11 @@ export class H5pAtomicContentStorage extends H5pR2ContentStorage {
     )
       throw new Error("Invalid lesson save precondition");
   }
+  private restoreReferences?: (parameters: unknown) => void;
+  rememberVideoText(parameters: unknown) {
+    if (this.scope.mainLibrary === "H5P.InteractiveVideo")
+      this.restoreReferences = captureVideoReferences(parameters);
+  }
   override async addContent(
     metadata: IContentMetadata,
     parameters: ContentParameters,
@@ -35,6 +42,7 @@ export class H5pAtomicContentStorage extends H5pR2ContentStorage {
     contentId = this.scope.lessonId,
   ) {
     if (this.finished) throw new Error("Lesson save already finished");
+    this.restoreReferences?.(parameters);
     this.pending = this.contentBody(metadata, parameters, user, contentId);
     return contentId;
   }

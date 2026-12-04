@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getPublicWatchFilm, type PublicWatchFilm } from "./public-watch-film";
 import { listPublicFlares, type PublicFlare } from "./brand-flares";
 import type { NewsArticleRecord, NewsBlock } from "../domain/news";
@@ -59,9 +60,42 @@ export async function spotlightMedia(article: NewsArticleRecord): Promise<Spotli
     .filter((id): id is string => Boolean(id));
   const videoIds = [...new Set([...ids(article.storyIdsJson), ...linkedFilms])].slice(0, 20);
   const [review, stories, flares] = await Promise.all([
-    article.reviewFilmId ? getPublicWatchFilm(article.reviewFilmId).catch(() => null) : null,
-    Promise.all(videoIds.map((id) => getPublicWatchFilm(id).catch(() => null))),
-    listPublicFlares(slug).catch(() => []),
+    article.reviewFilmId
+      ? getPublicWatchFilm(article.reviewFilmId).catch((error) => {
+          const failure = error as { name?: string; status?: number } | null;
+          if (
+            failure?.name !== "AbortError" &&
+            !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+          ) {
+            logError("public.news.review", error);
+          }
+          return null;
+        })
+      : null,
+    Promise.all(
+      videoIds.map((id) =>
+        getPublicWatchFilm(id).catch((error) => {
+          const failure = error as { name?: string; status?: number } | null;
+          if (
+            failure?.name !== "AbortError" &&
+            !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+          ) {
+            logError("public.news.stories", error);
+          }
+          return null;
+        }),
+      ),
+    ),
+    listPublicFlares(slug).catch((error) => {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.news.flares", error);
+      }
+      return [];
+    }),
   ]);
   const flareIds = new Set([
     ...ids(article.flareIdsJson),

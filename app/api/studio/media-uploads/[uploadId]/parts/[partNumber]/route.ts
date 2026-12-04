@@ -258,10 +258,7 @@ export async function PUT(request: Request, context: RouteContext) {
       )
       .bind(new Date().toISOString(), uploadId, claim)
       .run();
-    if (
-      !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
-    ) {
+    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError")) {
       const context = { request, status: 500, jobId: uploadId };
       logError("studio.uploads.store-part", reason, context);
     }

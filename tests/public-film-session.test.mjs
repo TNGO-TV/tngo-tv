@@ -16,7 +16,8 @@ async function loadComponent(file, imports, globals = {}) {
   compileFunction(code, ["module", "require", ...Object.keys(globals)])(
     compiled,
     fixtureRequire(
-      (name) => imports[name] ?? require(name),
+      // Stylesheet imports carry no exports; tests/component-styles.test.mjs covers them.
+      (name) => imports[name] ?? (name.endsWith(".css") ? {} : require(name)),
       new URL("../app/watch/" + file, import.meta.url).pathname,
     ),
     ...Object.values(globals),
@@ -26,6 +27,9 @@ async function loadComponent(file, imports, globals = {}) {
 
 test("film layouts give progress and reactions only to authenticated viewers, including TV playback", async () => {
   const viewer = await loadComponent("film-viewer.tsx", {});
+  const overlay = await loadComponent("zinzan-overlay.tsx", {
+    "./zinzan-moment": await loadComponent("zinzan-moment.ts", {}),
+  });
   const film = { title: "Film", filmId: "film", path: "/watch/films/film" };
   const progress = "/api/v1/watch/progress?film=film";
   for (const user of [null, { accountUserId: "signed-in" }]) {
@@ -62,11 +66,14 @@ test("film layouts give progress and reactions only to authenticated viewers, in
       globals,
     );
     const runtime = require("react/jsx-runtime");
+    const spinner = await loadComponent("film-player-spinner.tsx", {});
     const player = await loadComponent(
       "film-player.tsx",
       {
         "../figma-layouts/visitor-navigation": { useOpenJoin: () => null },
         "./film-viewer": viewer,
+        "./film-player-spinner": spinner,
+        "./zinzan-overlay": overlay,
         react: hooks,
         "react/jsx-runtime": {
           ...runtime,

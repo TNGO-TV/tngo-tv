@@ -68,11 +68,17 @@ const playerStub = ({ endpoint, title, src, captionsEndpoint, poster, className,
     details,
   );
 };
+const { usePublishedShopping } = await load("app/watch/films/[itemId]/published-shopping.ts", {
+  useEffect: React.useEffect,
+  useState: React.useState,
+});
 const { FilmFrame } = await load("app/watch/films/[itemId]/film-frame.tsx", {
   FigmaLayoutView: figma.FigmaLayoutView,
   bindDevices: figma.bind.bindDevices,
   bindFooter: footer.bindFooter,
   FilmPlayer: playerStub,
+  usePublishedShopping,
+  useState: React.useState,
   layouts: filmLayouts,
   useFilmActions: () => ({
     state: { reaction: null, bunker: false, flipped: false },

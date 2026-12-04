@@ -2,12 +2,17 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
-import { createWorker } from "../support/miniflare.mjs";
+import { createWorker, textBindings } from "../support/miniflare.mjs";
 
 // Mount the production bundle with its static assets and a disposable migrated D1.
-export async function publicWorker(t) {
+export async function publicWorker(
+  t,
+  bindings = {},
+  project = process.cwd(),
+  outbound = () => new Response(null, { status: 503 }),
+) {
   const state = await mkdtemp(join(tmpdir(), "tngo-public-worker-"));
-  const dir = resolve("dist/server");
+  const dir = resolve(project, "dist/server");
   const config = JSON.parse(await readFile(join(dir, "wrangler.json"), "utf8"));
   const files = await readdir(dir, { recursive: true });
   const modules = Object.fromEntries(
@@ -23,17 +28,18 @@ export async function publicWorker(t) {
       compatibilityDate: config.compatibility_date,
       compatibilityFlags: config.compatibility_flags,
       env: {
+        ...textBindings(bindings),
         DB: { type: "d1", id: "DB" },
         BUCKET: { type: "r2", name: "BUCKET" },
         ASSETS: { type: "assets" },
       },
-      assets: { directory: resolve("dist/client"), hasUserWorker: true },
+      assets: { directory: resolve(project, "dist/client"), hasUserWorker: true },
     },
     {
       cf: false,
       resourcePersistencePath: state,
       dev: {
-        outboundService: { type: "fetcher", handler: () => new Response(null, { status: 503 }) },
+        outboundService: { type: "fetcher", handler: outbound },
       },
     },
   );
@@ -50,10 +56,10 @@ export async function publicWorker(t) {
   );
   const db = new DatabaseSync(join(state, file));
   try {
-    for (const migration of (await readdir("drizzle"))
+    for (const migration of (await readdir(join(project, "drizzle")))
       .filter((f) => /^\d.*\.sql$/.test(f))
       .sort()) {
-      db.exec(await readFile(join("drizzle", migration), "utf8"));
+      db.exec(await readFile(join(project, "drizzle", migration), "utf8"));
       if (migration.startsWith("0000_"))
         db.exec(
           "INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')",

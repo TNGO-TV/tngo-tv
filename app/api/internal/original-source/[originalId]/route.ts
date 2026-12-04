@@ -58,10 +58,7 @@ async function serve(request: Request, context: Context, includeBody: boolean) {
       headContentRange: true,
     });
   } catch (error) {
-    if (
-      !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.original-source.serve", error, { request, status: 503 });
     return apiError(
       "ORIGINAL_SOURCE_UNAVAILABLE",

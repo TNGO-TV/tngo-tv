@@ -12,6 +12,7 @@ import {
 } from "./brand-studio";
 import { sha256Hex } from "./crypto";
 import { actorUserId } from "./request";
+import { REMOVAL_REASON_REQUIRED, storedReviewStatus } from "../domain/content-check";
 
 export type CreatorSubmissionInput = {
   mediaId?: unknown;
@@ -65,7 +66,7 @@ export function creatorSubmissionResponse(value: unknown, status = 200) {
 }
 
 // Match the existing signed private player gate. No provider requests, public URLs, or
-// editorial mutations happen in this workflow; approval is only a Studio review receipt.
+// editorial mutations happen in this workflow; clearing is only a content-check receipt.
 const mediaJoins = `FROM official_channel_media media
  LEFT JOIN media_uploads upload ON upload.organization_id=media.organization_id AND upload.channel_id=media.channel_id
    AND upload.target_media_id=media.id AND upload.asset_id=media.archive_asset_id
@@ -348,7 +349,7 @@ function validateFields(payload: CreatorSubmissionInput, allowed: string[]) {
 }
 // Authorization can be revoked between route authentication and the D1 batch.
 // Bind the original authenticated account, role and workspace inside the write itself.
-function mutationAuthority(scope: Scope, request: Request) {
+function mutationAuthority(scope: Scope) {
   const workspace = `EXISTS (SELECT 1 FROM channel_studio_workspaces workspace
     WHERE workspace.organization_id='org_tngo' AND workspace.channel_id=? AND workspace.status='active')`;
   if (scope.principal.isOwner && scope.channel.role === "owner") {
@@ -368,7 +369,7 @@ function mutationAuthority(scope: Scope, request: Request) {
       scope.channel.id,
       scope.channel.id,
       scope.principal.actor,
-      actorUserId(request),
+      actorUserId(),
       scope.channel.role,
     ],
   };
@@ -464,7 +465,7 @@ export async function createCreatorSubmission(
     id = `submission_${crypto.randomUUID()}`,
     mutationId = crypto.randomUUID();
   const hash = await sha256Hex(JSON.stringify(data));
-  const authority = mutationAuthority(scope, request);
+  const authority = mutationAuthority(scope);
   const audit = await channelAuditStatement(db, {
     actor: scope.principal.actor,
     actorRole: scope.channel.role,
@@ -542,10 +543,7 @@ export async function mutateCreatorSubmission(
       409,
     );
   const action = payload.action;
-  if (
-    typeof action !== "string" ||
-    !["save", "submit", "request_changes", "approve"].includes(action)
-  )
+  if (typeof action !== "string" || !["save", "submit", "remove", "clear"].includes(action))
     throw new BrandStudioInputError(
       "SUBMISSION_ACTION_INVALID",
       "Choose a supported submission action.",
@@ -567,11 +565,12 @@ export async function mutateCreatorSubmission(
         ? ["action", "version"]
         : ["action", "version", "reviewNote"],
   );
-  const review = action === "approve" || action === "request_changes";
+  // TNGO's content check: "clear" or "remove" as illegal (lib/domain/content-check.ts).
+  const review = action === "clear" || action === "remove";
   if (review && (!scope.principal.isOwner || scope.channel.role !== "owner"))
     throw new BrandStudioInputError(
       "SUBMISSION_OWNER_REQUIRED",
-      "Only a TNGO owner can review submissions.",
+      "Only TNGO runs the content check.",
       403,
     );
   if (
@@ -582,22 +581,19 @@ export async function mutateCreatorSubmission(
   ) {
     throw new BrandStudioInputError(
       "SUBMISSION_STATE_CONFLICT",
-      "Save a new draft after feedback, and submit it before review.",
+      "Save a new draft, and submit it before the content check.",
       409,
     );
   }
   const now = new Date().toISOString(),
     mutationId = crypto.randomUUID();
   const statements: D1PreparedStatement[] = [];
-  const authority = mutationAuthority(scope, request);
+  const authority = mutationAuthority(scope);
   let nextRevision = row.draftRevision,
     hash = row.contentSha256;
-  const reviewNote = review ? text(payload.reviewNote, "Review note", 2000) : row.reviewNote;
-  if (action === "request_changes" && !reviewNote)
-    throw new BrandStudioInputError(
-      "SUBMISSION_FEEDBACK_REQUIRED",
-      "Explain the changes the creator needs to make.",
-    );
+  const reviewNote = review ? text(payload.reviewNote, "Reason for removal", 2000) : row.reviewNote;
+  if (action === "remove" && !reviewNote)
+    throw new BrandStudioInputError("SUBMISSION_FEEDBACK_REQUIRED", REMOVAL_REASON_REQUIRED);
   if (action === "save") {
     const data = content(payload, row);
     hash = await sha256Hex(JSON.stringify(data));
@@ -638,20 +634,20 @@ export async function mutateCreatorSubmission(
       ),
     );
   } else {
-    const mustBeReady = action === "submit" || action === "approve";
+    const mustBeReady = action === "submit" || action === "clear";
     if (mustBeReady && !item(row).readiness.readyToSubmit)
       throw new BrandStudioInputError(
         "SUBMISSION_NOT_READY",
         "Resolve playback, rights and caption readiness before continuing.",
         409,
       );
-    if (action === "approve" && !item(row).readiness.submittedMediaMatches)
+    if (action === "clear" && !item(row).readiness.submittedMediaMatches)
       throw new BrandStudioInputError(
         "SUBMISSION_MEDIA_CHANGED",
         "Media or rights changed after submission. Request a new revision.",
         409,
       );
-    if (action === "approve" && row.releaseConsentReady !== 1)
+    if (action === "clear" && row.releaseConsentReady !== 1)
       throw new BrandStudioInputError(
         "SUBMISSION_RELEASE_CONSENT_REQUIRED",
         "Record explicit public release consent on the upload before marking it ready for Studio release.",
@@ -675,8 +671,10 @@ export async function mutateCreatorSubmission(
       );
     }
     const status =
-      action === "submit" ? "submitted" : action === "approve" ? "approved" : "changes_requested";
-    const currentMedia = `EXISTS (SELECT 1 ${mediaJoins} WHERE media.id=creator_submissions.media_id AND media.organization_id=creator_submissions.organization_id AND media.channel_id=creator_submissions.channel_id AND ${rightsSql} AND ${playbackSql} ${action === "approve" ? "AND upload.public_release_confirmed=1" : ""} AND ${fingerprintSql}=?)`;
+      action === "submit"
+        ? "submitted"
+        : storedReviewStatus(action === "clear" ? "cleared" : "removed");
+    const currentMedia = `EXISTS (SELECT 1 ${mediaJoins} WHERE media.id=creator_submissions.media_id AND media.organization_id=creator_submissions.organization_id AND media.channel_id=creator_submissions.channel_id AND ${rightsSql} AND ${playbackSql} ${action === "clear" ? "AND upload.public_release_confirmed=1" : ""} AND ${fingerprintSql}=?)`;
     statements.push(
       db
         .prepare(

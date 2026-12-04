@@ -1,5 +1,7 @@
 import { BrandFrame as FigmaLayoutView } from "../brands/brand-frame";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
+import { bindDevices } from "../figma-layouts/bind";
+import { BrandContactAction } from "../brands/brand-contact-action";
 import { listNewsArticles } from "../../lib/server/news";
 import { homeNewsStory } from "../../lib/server/home-news";
 import layouts from "../figma-layouts/data/brands--_slug.json";
@@ -8,7 +10,7 @@ import { BrandFlareDialog } from "./brand-flare-dialog";
 import { ChannelPlay } from "../channels/channel-media";
 import { BrandFollow } from "../brands/visitor-brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
-import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
+import { optimizedBrandLogo, packagedImageSet } from "../../lib/domain/brand-presentation";
 import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-brand-channels";
 
 const frames = layouts as unknown as RouteLayouts;
@@ -17,8 +19,13 @@ const SQUARE_MARKS: Record<string, string> = {
   "archon-firearms": "/brands/logos/archon-mark-480.webp",
 };
 
+/** The name the brand's pages show (Grayboe's channel record carries its long legal name). */
+export function brandDisplayName(channel: VerifiedFoundingBrandChannel) {
+  return channel.slug === "grayboe-rifle-stocks" ? "Grayboe" : channel.name;
+}
+
 export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandChannel }) {
-  const name = channel.slug === "grayboe-rifle-stocks" ? "Grayboe" : channel.name;
+  const name = brandDisplayName(channel);
   const data = await getBrandPresentation(channel);
   const reviewedMark = channel.logo.compact.startsWith(
     `/api/v1/brand-artwork/${channel.slug}/compact_mark?`,
@@ -48,6 +55,7 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
         id: "channel-banner",
         title: name,
         image: channel.hero.image,
+        srcSet: packagedImageSet(channel.hero.image),
         href: channel.channelPath,
         width: 1920,
         height: 1080,
@@ -76,10 +84,11 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     news,
     logoPadding: !mark && channel.slug === "grayboe-rifle-stocks" ? 2 : undefined,
     banner: hero ?? data.banner,
+    // The phone banner is the portrait image, drawn at full size (phones are 2x or 3x).
     phoneBanner:
       hero && channel.hero.mobileImage
-        ? { ...hero, image: channel.hero.mobileImage, width: 780, height: 1387 }
-        : (data.phoneBanner ?? hero),
+        ? { ...hero, image: channel.hero.mobileImage, srcSet: undefined, width: 780, height: 1387 }
+        : (data.phoneBanner ?? (hero && { ...hero, srcSet: undefined })),
     films: data.films.map(label),
     stories: data.stories.map(label),
     flares: data.flares.map((flare) => ({ ...flare, href: `#flare-${flare.id}` })),
@@ -88,6 +97,51 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     follow: <BrandFollow slug={channel.slug} name={name} />,
     play,
   });
+  // Brand-only parts of the frame: the About heading names the brand, and the Contact actions
+  // are the frame's Website and Contact buttons rather than the channel pages' icon row.
+  const channelRow = new Set<string>();
+  const nameWidth = new Map<string, number>();
+  const brandBindings = bindDevices(frames, (tree, set) => {
+    // The name starts beside the mark (the frame's side) even when shorter than the frame copy.
+    const info = tree.section("Channel info");
+    const title = info ? tree.textNamed(info, "Name") : undefined;
+    if (title?.box) nameWidth.set(title.id, title.box[2]);
+    const about = tree.section("About");
+    if (about) {
+      const heading = tree.textNamed(about, "About");
+      set(heading, { text: `About ${name}` });
+      const body = tree
+        .descendants(about)
+        .find((node) => node.text !== null && node.id !== heading?.id);
+      if (body && data.about) set(body, { text: data.about });
+    }
+    const actions = tree.section("Contact actions");
+    for (const button of actions ? tree.find(actions, "Button") : []) {
+      const action = tree.textIn(button)?.text;
+      if (action !== "Website" && action !== "Contact") continue;
+      set(button, {
+        // BrandContactAction owns these links. Suppress the frame’s default destination.
+        href: "",
+        element: (
+          <BrandContactAction
+            action={action}
+            links={links}
+            owner={name}
+            panelId={`brand-contact-${button.id.replace(/[^a-z0-9]/gi, "-")}`}
+          />
+        ),
+      });
+    }
+    if (actions) channelRow.add(actions.id);
+  });
+  for (const [device, extra] of Object.entries(brandBindings)) {
+    const base = { ...bindings[device as keyof typeof bindings] };
+    for (const id of channelRow) delete base[id];
+    for (const [id, width] of nameWidth)
+      if (base[id]) base[id] = { ...base[id], widen: base[id].widen ?? width };
+    for (const [id, binding] of Object.entries(extra ?? {})) base[id] = { ...base[id], ...binding };
+    bindings[device as keyof typeof bindings] = base;
+  }
   const page = <FigmaLayoutView layouts={frames} bindings={bindings} />;
   if (!data.flares.length) return page;
   return (

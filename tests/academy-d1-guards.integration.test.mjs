@@ -94,9 +94,20 @@ async function paidCheckout(t, paymentIntent) {
     STRIPE_TEST_CHECKOUT_ENABLED: "true",
     STRIPE_TEST_WEBHOOK_SECRET: "whsec_fixture",
   };
-  const stripe = await loadD1Module("lib/server/stripe-academy.ts", { env });
+  const stripe = await loadD1Module("lib/server/stripe-academy.ts", {
+    env,
+    fetch: async (url, init) => {
+      assert.equal(init.method, "GET");
+      assert.equal(
+        url,
+        "https://api.stripe.com/v1/payment_intents/pi_guard?expand%5B%5D=latest_charge",
+      );
+      return Response.json(paymentIntent());
+    },
+  });
   let session, sent;
   const fetch = async (_url, init) => {
+    assert.equal(new Headers(init.headers).get("stripe-version"), "2026-03-25.dahlia");
     if (init.body) {
       const b = init.body;
       sent = b;
@@ -127,7 +138,6 @@ async function paidCheckout(t, paymentIntent) {
     env,
     fetch,
     sha256Hex: f.sha256Hex,
-    retrieveStripeTestObject: async () => paymentIntent(),
   });
   const checkout = await service.createD1Checkout({
     courseId: "course",

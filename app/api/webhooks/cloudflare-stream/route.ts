@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import {
   streamVideoPlaybackPolicyValid,
@@ -67,7 +68,9 @@ export async function POST(request: Request) {
   let verified = false;
   try {
     verified = await verifyStreamWebhook(rawBody, request.headers.get("webhook-signature"));
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("payments.stream.verify", error, { request, status: 503 });
     return apiError("STREAM_WEBHOOK_NOT_CONFIGURED", "The Stream webhook cannot be verified.", 503);
   }
   if (!verified)
@@ -222,7 +225,9 @@ export async function POST(request: Request) {
       receiptId,
       "media.stream.webhook",
     );
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("payments.stream.reconcile", error, { request, status: 503 });
     await db
       .prepare(
         `

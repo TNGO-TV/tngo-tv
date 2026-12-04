@@ -948,10 +948,10 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.match(ownerAccess, /\/channel-access#invite=/);
   assert.doesNotMatch(ownerAccess, /organization_memberships\s*\(/);
   assert.match(acceptance, /const tokenSha256 = await sha256Hex\(rawToken\)/);
-  assert.match(acceptance, /const accountUserId = actorUserId\(request\)/);
+  assert.match(acceptance, /const accountUserId = actorUserId\(\)/);
   assert.match(acceptance, /if \(!actor \|\| !accountUserId\)/);
   assert.match(acceptance, /user_email, account_user_id, role, status/);
-  assert.match(acceptance, /membershipId, accountUserId, actor, now/);
+  assert.match(acceptance, /membershipId,\s+accountUserId,\s+actor,\s+now/);
   assert.match(acceptance, /invitation\.invitedEmail !== actor/);
   assert.match(acceptance, /invited_email = \? AND token_sha256 = \?/);
   assert.match(acceptance, /status = 'pending' AND expires_at > \?/);
@@ -961,7 +961,7 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.match(brandStudioServer, /cm\.user_email = \?/);
   assert.match(brandStudioServer, /cm\.account_user_id = \?/);
   assert.match(brandStudioServer, /\.bind\(actor, accountUserId\)/);
-  assert.match(brandStudioServer, /brandStudioAccessForEmail\(actor, actorUserId\(request\)\)/);
+  assert.match(brandStudioServer, /brandStudioAccessForEmail\(actor, actorUserId\(\)\)/);
   assert.match(acceptancePage, /window\.location\.hash\.slice\(1\)/);
   assert.match(acceptancePage, /window\.history\.replaceState/);
   assert.match(acceptancePage, /sessionStorage\.removeItem\(storageKey\)/);
@@ -996,7 +996,7 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
     read("app/api/brand-studio/channels/[slug]/connections/manual/route.ts"),
     read("app/api/brand-studio/channels/[slug]/plans/route.ts"),
     read("app/api/brand-studio/channels/[slug]/route.ts"),
-    read("app/brand-studio/page.tsx"),
+    read("app/brand-studio/studio-app.tsx"),
     readSourceTree("app/api/brand-studio"),
   ]);
 
@@ -1142,7 +1142,7 @@ test("exact plan approval remains owner-screened, brand-admin-confirmed, and vis
     read("app/api/brand-studio/channels/[slug]/plans/[planId]/final-confirm/route.ts"),
     read("app/api/brand-studio/channels/[slug]/route.ts"),
     read("app/api/brand-studio/session/route.ts"),
-    read("app/brand-studio/page.tsx"),
+    read("app/brand-studio/studio-app.tsx"),
     read("drizzle/0003_secret_absorbing_man.sql"),
     read("drizzle/0013_brand_studio_distribution.sql"),
   ]);

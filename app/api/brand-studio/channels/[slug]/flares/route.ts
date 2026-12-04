@@ -120,7 +120,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.flares.post", reason, { request, status: failureResponse.status });
     return failureResponse;

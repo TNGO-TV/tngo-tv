@@ -39,15 +39,19 @@ async function fixture(t) {
           currency: "usd",
           status: "pending",
         });
-      return Response.json({
+      let amountTotal = 0;
+      for (let index = 0; b.has(`line_items[${index}][quantity]`); index++) {
+        amountTotal +=
+          Number(b.get(`line_items[${index}][price_data][unit_amount]`)) *
+          Number(b.get(`line_items[${index}][quantity]`));
+      }
+      const session = {
         id: "cs_test_shop",
         object: "checkout.session",
         livemode: false,
         status: "open",
         payment_status: "unpaid",
-        amount_total:
-          Number(b.get("line_items[0][price_data][unit_amount]")) *
-          Number(b.get("line_items[0][quantity]")),
+        amount_total: amountTotal,
         currency: "usd",
         client_reference_id: b.get("client_reference_id"),
         metadata: {
@@ -55,7 +59,9 @@ async function fixture(t) {
           shop_account_user_id: b.get("metadata[shop_account_user_id]"),
         },
         url: "https://checkout.stripe.com/c/pay/cs_test_shop",
-      });
+      };
+      objects.set(session.id, session);
+      return Response.json(session);
     },
   });
   const product = (id = "p", stock = 5, price = 2500, status = "published") =>
@@ -139,6 +145,7 @@ test("Stripe checkout uses immutable D1 lines and only canonical return addresse
   const result = await f.stripe.startShopCheckout("a", "a@fixture.test", "checkout-key");
   const b = f.calls[0].body;
   assert.equal(b.get("line_items[0][price_data][unit_amount]"), "2500");
+  assert.equal(b.get("line_items[0][price_data][currency]"), "usd");
   assert.equal(b.get("line_items[0][quantity]"), "2");
   assert.equal(b.get("success_url"), `https://tngo.tv/shop/orders/${result.orderId}`);
   assert.equal(b.get("cancel_url"), "https://tngo.tv/shop/cart");
@@ -149,6 +156,74 @@ test("Stripe checkout uses immutable D1 lines and only canonical return addresse
     (e) => e.status === 503,
   );
 });
+test("multi-item checkout and retries keep snapshot prices, USD and server-owned destinations", async (t) => {
+  const f = await fixture(t);
+  f.product("a", 5, 1750);
+  f.product("b", 5, 3200);
+  await f.shop.saveShopCart("buyer", { productId: "b", quantity: 1 });
+  await f.shop.saveShopCart("buyer", { productId: "a", quantity: 2 });
+  const key = "checkout-multi";
+  const order = await f.shop.prepareShopOrder("buyer", key);
+  f.raw.exec("UPDATE shop_products SET price_minor=9900");
+  const checkout = () => f.stripe.startShopCheckout("buyer", "buyer@fixture.test", key);
+  const first = await checkout();
+  const returnUrl = `https://tngo.tv/shop/orders/${order.id}`;
+  const body = f.calls[0].body;
+  for (const [index, price, quantity] of [
+    [0, "1750", "2"],
+    [1, "3200", "1"],
+  ]) {
+    assert.equal(body.get(`line_items[${index}][price_data][unit_amount]`), price);
+    assert.equal(body.get(`line_items[${index}][price_data][currency]`), "usd");
+    assert.equal(body.get(`line_items[${index}][quantity]`), quantity);
+  }
+  assert.equal(order.amount_minor, 6700);
+  assert.equal(body.get("success_url"), returnUrl);
+  assert.equal(body.get("cancel_url"), "https://tngo.tv/shop/cart");
+  assert.deepEqual(first, {
+    orderId: order.id,
+    url: "https://checkout.stripe.com/c/pay/cs_test_shop",
+  });
+  assert.deepEqual(await checkout(), first);
+  const session = f.objects.get("cs_test_shop");
+  session.url = "https://other.invalid/pay";
+  await assert.rejects(checkout, (error) => error.status === 409);
+  session.status = "complete";
+  assert.deepEqual(await checkout(), { orderId: order.id, url: returnUrl });
+  f.objects.delete(session.id);
+  f.raw.prepare("UPDATE shop_orders SET status='paid' WHERE id=?").run(order.id);
+  assert.deepEqual(await checkout(), { orderId: order.id, url: returnUrl });
+  assert.equal(f.calls.length, 1);
+});
+
+test("checkout retry requires the exact session recorded on the order", async (t) => {
+  const f = await fixture(t);
+  f.product();
+  await f.shop.saveShopCart("buyer", { productId: "p", quantity: 1 });
+  const checkout = () =>
+    f.stripe.startShopCheckout("buyer", "buyer@fixture.test", "checkout-retry");
+  const first = await checkout();
+  const storedId = "cs_test_shop";
+  const original = f.objects.get(storedId);
+  f.objects.set(storedId, {
+    ...original,
+    id: "cs_test_other",
+    url: "https://checkout.stripe.com/c/pay/cs_test_other",
+  });
+  await assert.rejects(
+    checkout,
+    (error) => error.code === "SHOP_PAYMENT_INVALID" && error.status === 409,
+  );
+  const stored = f.raw
+    .prepare("SELECT stripe_session_id,status FROM shop_orders WHERE id=?")
+    .get(first.orderId);
+  assert.equal(stored.stripe_session_id, storedId);
+  assert.equal(stored.status, "open");
+  f.objects.set(storedId, original);
+  assert.deepEqual(await checkout(), first);
+  assert.equal(f.calls.length, 1);
+});
+
 async function payment(f) {
   f.product();
   await f.shop.saveShopCart("a", { productId: "p", quantity: 1 });

@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { d1Fixture } from "./support/academy-d1-fixture.mjs";
 
-async function fixture(t, { priceConfigured = false } = {}) {
+async function fixture(t, { priceConfigured = false, pastDueGrace = 0 } = {}) {
   const f = await d1Fixture(t);
   f.db.withSession = () => f.db;
   const key = crypto.randomUUID();
@@ -35,15 +35,22 @@ async function fixture(t, { priceConfigured = false } = {}) {
       {
         name: "bindings",
         setup(builder) {
-          if (priceConfigured) {
-            builder.onLoad({ filter: /[\/]membership\.ts$/ }, async ({ path }) => {
+          if (priceConfigured || pastDueGrace) {
+            builder.onLoad({ filter: /[\/]membership(?:-state)?\.ts$/ }, async ({ path }) => {
               const source = await readFile(path, "utf8");
               return {
                 loader: "ts",
-                contents: source.replace(
-                  "MEMBERSHIP_PRICE_PENDING = true",
-                  "MEMBERSHIP_PRICE_PENDING = false",
-                ),
+                contents: source
+                  .replace(
+                    "MEMBERSHIP_PRICE_PENDING = true",
+                    priceConfigured
+                      ? "MEMBERSHIP_PRICE_PENDING = false"
+                      : "MEMBERSHIP_PRICE_PENDING = true",
+                  )
+                  .replace(
+                    "MEMBERSHIP_PAST_DUE_GRACE_MS = 0",
+                    "MEMBERSHIP_PAST_DUE_GRACE_MS = " + pastDueGrace,
+                  ),
               };
             });
           }
@@ -102,6 +109,20 @@ async function fixture(t, { priceConfigured = false } = {}) {
       subscription: "sub_fixture",
       status: "paid",
       amount_paid: 1234,
+      currency: "usd",
+      charge: {
+        id: "ch_fixture",
+        object: "charge",
+        customer: "cus_fixture",
+        payment_intent: "pi_fixture",
+        livemode: false,
+        paid: true,
+        captured: true,
+        amount_captured: 1234,
+        currency: "usd",
+        amount_refunded: 0,
+        disputed: false,
+      },
       lines: { data: [{ amount: 1234, period: { end }, price: { id: "price_fixture" } }] },
     },
   };
@@ -258,6 +279,9 @@ test("renewal follows the activated subscription through draft, failure and paym
   });
   f.sub.status = "past_due";
   await send("evt_Failed");
+  assert.equal((await f.api.getMembership(f.account)).active, false);
+  f.sub.status = "unpaid";
+  await send("evt_Unpaid");
   assert.equal((await f.api.getMembership(f.account)).active, false);
   f.sub.status = "active";
   f.sub.latest_invoice.status = "paid";
@@ -429,7 +453,7 @@ test("a competing paid subscription is canceled and a failed cancellation is ret
   );
 });
 
-test("active renewal tolerates one day of webhook delay while a past-due membership ends immediately", async (t) => {
+test("active renewal tolerates one day of webhook delay while an unpaid membership ends immediately", async (t) => {
   const f = await fixture(t);
   assert.equal((await f.deliver()).status, 200);
   const now = t.mock.method(Date, "now", () => (f.end + 1) * 1000);
@@ -437,8 +461,213 @@ test("active renewal tolerates one day of webhook delay while a past-due members
   now.mock.mockImplementation(() => (f.end + 86400 + 1) * 1000);
   assert.equal((await f.api.getMembership(f.account)).active, false);
   now.mock.restore();
-  f.sub.status = "past_due";
-  assert.equal((await f.deliver({ ...f.event, id: "evt_PastDue" })).status, 200);
+  f.sub.status = "unpaid";
+  assert.equal((await f.deliver({ ...f.event, id: "evt_Unpaid" })).status, 200);
   t.mock.method(Date, "now", () => (f.end + 1) * 1000);
   assert.equal((await f.api.getMembership(f.account)).active, false);
+});
+
+for (const [type, object] of [
+  [
+    "refund.created",
+    {
+      id: "re_fixture",
+      object: "refund",
+      charge: "ch_fixture",
+      payment_intent: "pi_fixture",
+      status: "succeeded",
+      amount: 1234,
+    },
+  ],
+  [
+    "charge.dispute.created",
+    { id: "dp_fixture", object: "dispute", charge: "ch_fixture", payment_intent: "pi_fixture" },
+  ],
+]) {
+  test(type + " ends membership immediately and later delivery cannot reactivate it", async (t) => {
+    const f = await fixture(t, { priceConfigured: true });
+    f.verify();
+    assert.equal((await f.deliver()).status, 200);
+    const charge = f.sub.latest_invoice.charge;
+    const dispute = type === "charge.dispute.created";
+    charge.amount_refunded = dispute ? 0 : 1234;
+    const next = structuredClone(f.sub);
+    next.id = "sub_rejoined";
+    next.latest_invoice.id = "in_rejoined";
+    next.latest_invoice.subscription = next.id;
+    Object.assign(next.latest_invoice.charge, {
+      id: "ch_rejoined",
+      payment_intent: "pi_rejoined",
+      amount_refunded: 0,
+    });
+    let cancellations = 0;
+    f.fetch.mock.mockImplementation(async (url, init) => {
+      const path = new URL(url).pathname;
+      if (path === "/v1/subscriptions/sub_rejoined") return Response.json(next);
+      if (path === "/v1/invoices")
+        return Response.json({ data: [f.sub.latest_invoice], has_more: false });
+      if (path === "/v1/charges/ch_fixture") return Response.json(charge);
+      if (path === "/v1/prices")
+        return Response.json({ data: [f.sub.items.data[0].price], has_more: false });
+      if (path === "/v1/checkout/sessions")
+        return Response.json({
+          id: "cs_test_rejoin",
+          object: "checkout.session",
+          livemode: false,
+          client_reference_id: f.account,
+          mode: "subscription",
+          status: "open",
+          url: "https://checkout.stripe.com/c/pay/cs_test_rejoin",
+        });
+      assert.equal(path, "/v1/subscriptions/sub_fixture");
+      if (init?.method === "DELETE") {
+        if (++cancellations === 1) return new Response(null, { status: 503 });
+        f.sub.status = "canceled";
+      }
+      return Response.json(f.sub);
+    });
+    const reversal = {
+      ...f.event,
+      id: "evt_Reversal",
+      type,
+      data: { object: { ...object, livemode: false } },
+    };
+    assert.equal((await f.deliver(reversal, false)).status, 401);
+    assert.equal((await f.api.getMembership(f.account)).active, true);
+    assert.ok((await f.deliver(reversal)).status >= 500);
+    assert.equal((await f.api.getMembership(f.account)).active, false);
+    assert.equal((await f.deliver(reversal)).status, 200);
+    assert.equal((await f.api.getMembership(f.account)).active, false);
+    assert.equal((await f.deliver(reversal)).status, 200);
+    assert.equal(
+      (await f.deliver({ ...f.event, id: "evt_Late", created: f.event.created + 1 })).status,
+      200,
+    );
+    assert.equal((await f.api.getMembership(f.account)).active, false);
+    assert.equal(f.sub.status, "canceled");
+    assert.equal(cancellations, 2);
+    assert.equal((await f.checkout({})).status, dispute ? 409 : 200);
+    if (!dispute) {
+      assert.equal(
+        (
+          await f.deliver({
+            ...f.event,
+            id: "evt_Rejoin",
+            created: f.event.created + 2,
+            data: { object: next },
+          })
+        ).status,
+        200,
+      );
+      assert.equal((await f.api.getMembership(f.account)).active, true);
+      assert.equal(
+        (await f.deliver({ ...f.event, id: "evt_OldCanceled", created: f.event.created + 3 }))
+          .status,
+        200,
+      );
+      assert.equal(
+        f.raw.prepare("SELECT stripe_subscription_id FROM memberships").get()
+          .stripe_subscription_id,
+        next.id,
+      );
+      assert.equal((await f.api.getMembership(f.account)).active, true);
+    }
+    assert.equal(
+      f.raw
+        .prepare("SELECT count(*) n FROM audit_events WHERE action=?")
+        .get(dispute ? "membership.disputed" : "membership.refunded").n,
+      1,
+    );
+  });
+}
+test("signed cancellation keeps verified access through the exact period end", async (t) => {
+  const f = await fixture(t);
+  f.verify();
+  f.sub.cancel_at_period_end = true;
+  assert.equal((await f.deliver()).status, 200);
+  f.raw.exec("UPDATE community_verifications SET expires_at='2100-01-01'");
+  assert.equal((await f.api.getMembership(f.account)).cancelAtPeriodEnd, true);
+  const clock = t.mock.method(Date, "now", () => f.end * 1000 - 1);
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+  clock.mock.mockImplementation(() => f.end * 1000);
+  assert.equal((await f.api.getMembership(f.account)).active, false);
+});
+for (const finalStatus of ["unpaid", "canceled"]) {
+  test(
+    "configured grace expires before Stripe marks the subscription " + finalStatus,
+    async (t) => {
+      const f = await fixture(t, { pastDueGrace: 1000 });
+      f.verify();
+      assert.equal((await f.deliver()).status, 200);
+      f.sub.status = "past_due";
+      f.sub.latest_invoice.status = "open";
+      f.sub.latest_invoice.amount_paid = 0;
+      const invoice = {
+        ...f.sub.latest_invoice,
+        parent: { subscription_details: { metadata: f.sub.metadata, subscription: f.sub.id } },
+      };
+      assert.equal(
+        (
+          await f.deliver({
+            ...f.event,
+            id: "evt_Failed",
+            type: "invoice.payment_failed",
+            data: { object: invoice },
+          })
+        ).status,
+        200,
+      );
+      f.raw.exec("UPDATE community_verifications SET expires_at='2100-01-01'");
+      const clock = t.mock.method(Date, "now", () => f.end * 1000 + 999);
+      assert.equal((await f.api.getMembership(f.account)).active, true);
+      clock.mock.mockImplementation(() => f.end * 1000 + 1000);
+      assert.equal((await f.api.getMembership(f.account)).active, false);
+      clock.mock.restore();
+      f.sub.status = finalStatus;
+      assert.equal(
+        (await f.deliver({ ...f.event, id: "evt_End", created: f.event.created + 1 })).status,
+        200,
+      );
+      assert.equal((await f.api.getMembership(f.account)).active, false);
+    },
+  );
+}
+
+test("partial refunds and full refunds of older payments record only the receipt", async (t) => {
+  const f = await fixture(t);
+  assert.equal((await f.deliver()).status, 200);
+  const charge = f.sub.latest_invoice.charge;
+  f.fetch.mock.mockImplementation(async (url) => {
+    if (new URL(url).pathname === "/v1/invoices")
+      return Response.json({ data: [{ ...f.sub.latest_invoice, id: "in_new" }], has_more: false });
+    assert.equal(new URL(url).pathname, "/v1/charges/ch_fixture");
+    return Response.json(charge);
+  });
+  charge.amount_refunded = 1;
+  const refund = {
+    ...f.event,
+    id: "evt_Part",
+    type: "refund.updated",
+    data: {
+      object: {
+        id: "re_test",
+        object: "refund",
+        livemode: false,
+        status: "succeeded",
+        charge: charge.id,
+        payment_intent: charge.payment_intent,
+        amount: 1,
+      },
+    },
+  };
+  assert.equal((await f.deliver(refund)).status, 200);
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+  f.raw.exec(
+    "INSERT INTO membership_payments SELECT 'ch_new','pi_new','in_new','2099-01-01',amount,stripe_subscription_id,account_user_id FROM membership_payments",
+  );
+  charge.amount_refunded = 1234;
+  assert.equal((await f.deliver({ ...refund, id: "evt_Old" })).status, 200);
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM membership_events").get().n, 3);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM membership_reversals").get().n, 0);
 });

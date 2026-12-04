@@ -1,14 +1,19 @@
+import { logError } from "../lib/server/log";
 // Each isolate serves one build. Only retain resolved strings across requests.
 let firstPaintStyles: Record<string, string> | undefined;
 
-async function readStyles(assets: Fetcher, url: URL, build: string) {
+async function readStyles(assets: Fetcher, request: Request, build: string) {
   if (firstPaintStyles) return firstPaintStyles;
   try {
-    const resource = await assets.fetch(new URL(`/assets/brands-first-paint-${build}.json`, url));
+    const resource = await assets.fetch(
+      new URL(`/assets/brands-first-paint-${build}.json`, request.url),
+    );
     if (resource.ok && resource.headers.get("content-type")?.includes("application/json")) {
       firstPaintStyles = await resource.json<Record<string, string>>();
     }
-  } catch {
+  } catch (error) {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.brands.styles", error, { request });
     // The normal external stylesheets remain available if the static binding fails.
   }
   return firstPaintStyles;
@@ -69,7 +74,7 @@ export async function inlineBrandStyles(
   )
     return response;
 
-  const styles = await readStyles(assets, url, build);
+  const styles = await readStyles(assets, request, build);
   if (!styles) return response;
 
   return new HTMLRewriter()

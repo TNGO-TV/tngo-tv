@@ -1,4 +1,4 @@
-import { visitorPlaybackResponse } from "../../../../../../lib/server/public-visitor";
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { getPublicBusinessPlayback } from "../../../../../../lib/server/public-business-film";
 import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
@@ -7,8 +7,6 @@ import {
   streamSignedHlsUrl,
 } from "../../../../../../lib/server/cloudflare-stream";
 export async function GET(request: Request, context: { params: Promise<{ itemId: string }> }) {
-  const denied = await visitorPlaybackResponse(request);
-  if (denied) return denied;
   const headers = {
     "cache-control": "no-store",
     "referrer-policy": "no-referrer",
@@ -26,7 +24,16 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
       { kind: "stream_hls", manifestUrl, mediaRevision: row.version },
       { headers },
     );
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.business.playback", error, { request, status: 503 });
+    }
+
     return Response.json({ error: "PLAYBACK_UNAVAILABLE" }, { status: 503, headers });
   }
 }

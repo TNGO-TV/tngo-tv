@@ -1,13 +1,11 @@
 import { logError } from "../../../../lib/server/log";
+import { verificationQueue } from "../../../../lib/server/studio-verification-queue";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { apiError } from "../../../../lib/server/request";
 import { readBoundedJson, BrandStudioInputError } from "../../../../lib/server/brand-studio";
 import { CommunityVerificationError } from "../../../../lib/domain/community-verification";
-import {
-  listCommunityVerificationRequests,
-  reviewCommunityVerification,
-} from "../../../../lib/server/community-verification";
+import { reviewCommunityVerification } from "../../../../lib/server/community-verification";
 const headers = { "cache-control": "private, no-store" };
 function errorResponse(error: unknown) {
   if (error instanceof CommunityVerificationError || error instanceof BrandStudioInputError)
@@ -28,21 +26,14 @@ export async function GET(request: Request) {
     if (!/^\d+$/.test(rawOffset))
       return apiError("VERIFICATION_INVALID", "Choose a valid review page.", 400);
     const offset = Number(rawOffset);
-    const requests = await listCommunityVerificationRequests(offset);
-    return Response.json(
-      {
-        requests,
-        nextOffset: requests.length === 100 && offset + 100 <= 1000000 ? offset + 100 : null,
-        participationOpen: false,
-      },
-      { headers },
-    );
+    const status = new URL(request.url).searchParams.get("status") ?? "pending";
+    return Response.json(await verificationQueue(status, offset), { headers });
   } catch (error) {
     const response = errorResponse(error);
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.community-verification.request", error, {
         request,
@@ -84,7 +75,7 @@ export async function PATCH(request: Request) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.community-verification.request", error, {
         request,

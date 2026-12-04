@@ -1,3 +1,4 @@
+import { getMembership as readMembership } from "./membership-state";
 import { getD1 } from "../../db";
 import {
   accountSiteOrigin,
@@ -6,8 +7,9 @@ import {
   stripeTestConfigurationStatus,
 } from "./stripe-academy";
 
+export { MEMBERSHIP_PAST_DUE_GRACE_MS, MEMBERSHIP_RENEWAL_GRACE_MS } from "./membership-state";
+
 export const MEMBERSHIP_PRICE_PENDING = true;
-const MEMBERSHIP_RENEWAL_GRACE_MS = 24 * 60 * 60 * 1000;
 export const membershipPlan = "tngo_membership";
 
 type MembershipPrice = { id: string; lookup_key: string; type: string; livemode: boolean };
@@ -36,32 +38,8 @@ async function membershipPriceId() {
   return prices.data[0].id;
 }
 
-export async function getMembership(
-  accountUserId: string,
-): Promise<{ active: boolean; periodEnd: string | null; cancelAtPeriodEnd: boolean }> {
-  const row = await getD1()
-    .withSession("first-primary")
-    .prepare(
-      `
-    SELECT status, current_period_end AS periodEnd, cancel_at_period_end AS cancelAtPeriodEnd
-    FROM memberships WHERE account_user_id=?`,
-    )
-    .bind(accountUserId)
-    .first<{
-      status: string;
-      periodEnd: string | null;
-      cancelAtPeriodEnd: number;
-    }>();
-  return {
-    active: Boolean(
-      row &&
-      row.status === "active" &&
-      Date.now() <
-        Date.parse(row.periodEnd ?? "") + (row.cancelAtPeriodEnd ? 0 : MEMBERSHIP_RENEWAL_GRACE_MS),
-    ),
-    periodEnd: row?.periodEnd ?? null,
-    cancelAtPeriodEnd: Boolean(row?.cancelAtPeriodEnd),
-  };
+export async function getMembership(accountUserId: string) {
+  return readMembership(getD1(), accountUserId);
 }
 
 type CheckoutAttempt = { id: string; session: string | null; expires: number };

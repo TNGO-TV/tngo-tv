@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { brandStudioAccessForEmail } from "../../../../lib/server/brand-studio";
 import { academyStudioAccessForIdentity } from "../../../../lib/server/academy-studio";
@@ -32,7 +33,9 @@ export async function GET(request: Request) {
       },
       { headers: { "cache-control": "private, no-store" } },
     );
-  } catch {
+  } catch (error) {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.account.permissions", error, { request, status: 503 });
     return apiError(
       "ACCOUNT_ACCESS_UNAVAILABLE",
       "Account permissions are temporarily unavailable.",

@@ -48,7 +48,7 @@ export async function socialReply(action: () => Promise<unknown>, status = 200, 
     if (
       failureStatus >= 500 &&
       !request?.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+      !(e instanceof Error && e.name === "AbortError")
     ) {
       logError("public.social.request", e, { request, status: failureStatus });
     }

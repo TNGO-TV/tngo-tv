@@ -65,7 +65,7 @@ try {
       if (path === "/style.css")
         return route.fulfill({
           contentType: "text/css",
-          body: await readFile(resolve(root, "app/brand-studio/brand-studio.css")),
+          body: await readFile(resolve(root, "app/brand-studio/studio-tools.css")),
         });
       if (path === "/fixture")
         return route.fulfill({

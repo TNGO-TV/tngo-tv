@@ -17,7 +17,7 @@ export async function GET(request: Request) {
             (SELECT COUNT(*) FROM programmes WHERE organization_id = ? AND status = 'draft') AS drafts,
             (SELECT COUNT(*) FROM programmes WHERE organization_id = ? AND status IN ('metadata_check', 'rights_review', 'safety_review', 'editorial_review')) AS "inReview",
             (SELECT COUNT(*) FROM live_events WHERE organization_id = ? AND status IN ('scheduled', 'provisioning', 'ready', 'live')) AS "liveEvents",
-            (SELECT COUNT(*) FROM media_assets WHERE organization_id = ? AND id = 'asset_system_test' AND status = 'ready') AS "systemTestReady",
+            (SELECT COUNT(*) FROM media_assets WHERE organization_id = ? AND id = 'asset_owner_playback_check' AND status = 'ready') AS "systemTestReady",
             (SELECT COUNT(*) FROM media_uploads WHERE organization_id = ?) AS "mediaUploads",
             (SELECT COUNT(*) FROM media_processing_jobs WHERE organization_id = ? AND status IN ('awaiting_provider', 'blocked_rights', 'queued', 'processing')) AS "processingQueue",
             (SELECT COUNT(*) FROM media_processing_jobs WHERE organization_id = ? AND status = 'processing') AS "streamProcessing",

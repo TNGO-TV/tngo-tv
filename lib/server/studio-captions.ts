@@ -63,10 +63,7 @@ export async function listStudioCaptions(scope: Scope, provider?: StudioCaptionP
           row.version = (row.version ?? 0) + 1;
         }
       } catch (error) {
-        if (!(
-          error instanceof Error &&
-          (error.name === "AbortError" || error.name === "SyntaxError")
-        ))
+        if (!(error instanceof Error && error.name === "AbortError"))
           logError("studio.captions.refresh", error);
 
         /* Keep the scoped receipt retryable; never expose provider errors or signed URLs. */
@@ -149,10 +146,7 @@ export async function saveStudioCaptions(
         .bind(row.mediaId, key)
         .run();
     } catch (error) {
-      if (!(
-        error instanceof Error &&
-        (error.name === "AbortError" || error.name === "SyntaxError")
-      ))
+      if (!(error instanceof Error && error.name === "AbortError"))
         logError("studio.captions.generate", error);
 
       await db

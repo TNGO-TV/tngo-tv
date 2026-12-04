@@ -1,9 +1,9 @@
 "use client";
+import { socialResponseError } from "./access-prompts";
+
 import { useAuth } from "@clerk/react";
 import { viewportWidth } from "../viewport";
-import Link from "next/link";
 import { nextFocusTarget } from "../watch/tv-focus";
-import { SOCIAL_COMMUNITY_ENABLED } from "../../lib/domain/social-features";
 import { useEffect, useRef, useState } from "react";
 import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
 import { REPORT_REASONS } from "../../lib/domain/social";
@@ -22,6 +22,7 @@ import {
 } from "./community-screens";
 import {
   DiscoverFrame,
+  BunkerFrame,
   FeedFrame,
   FlareFrame,
   MessagesFrame,
@@ -33,63 +34,8 @@ import {
   type AccountSecurity,
 } from "./social-frames";
 import { useCustomerSessionEnabled } from "../account/account-panel";
-function SocialLink(props: React.ComponentProps<typeof Link>) {
-  const href = typeof props.href === "string" ? props.href : "";
-  if (
-    !SOCIAL_COMMUNITY_ENABLED &&
-    (href.startsWith("/social/comments/") || href === "/social/notifications")
-  )
-    return (
-      <span className={props.className} aria-disabled="true">
-        {props.children}
-      </span>
-    );
-  return <Link {...props} />;
-}
-export async function socialApi(path: string, body?: unknown, signal?: AbortSignal) {
-  const response = await fetch("/api/social/" + path, {
-    method: body === undefined ? "GET" : "POST",
-    headers: body === undefined ? undefined : { "content-type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    cache: "no-store",
-    signal,
-  });
-  const data = (await response.json()) as {
-    error?: string;
-    flare: SocialFlare;
-    profile: SocialProfile;
-  };
-  if (!response.ok) throw new Error(data.error ?? "SOCIAL_UNAVAILABLE");
-  return data;
-}
-export function useSocialData(path: string | null) {
-  const [data, setData] = useState<Record<string, unknown> | null>(null),
-    [error, setError] = useState(""),
-    [version, setVersion] = useState(0);
-  useEffect(() => {
-    if (path === null) return;
-    const controller = new AbortController();
-    let active = true;
-    fetch("/api/social/" + path, { signal: controller.signal, cache: "no-store" })
-      .then(async (r) => {
-        const value = (await r.json()) as Record<string, unknown>;
-        if (!r.ok) throw new Error(String(value.error));
-        if (active) {
-          setData(value);
-          setError("");
-        }
-      })
-      .catch((e) => {
-        if (active) setError(e.message);
-      });
-    return () => {
-      active = false;
-      controller.abort();
-      setData(null);
-    };
-  }, [path, version]);
-  return { data, error, reload: () => setVersion((v) => v + 1) };
-}
+import { DataState, SocialLink, socialApi, useSocialData } from "./social-data";
+export { DataState, socialApi, useSocialData } from "./social-data";
 export function SocialModal({
   title,
   children,
@@ -672,7 +618,7 @@ function ProfileConnections({ id, mode }: { id: string; mode: string }) {
                   next: { name: string; id: string } | null;
                   error?: string;
                 };
-              if (!response.ok) throw new Error(result.error);
+              if (!response.ok) throw socialResponseError(response, result.error);
               setExtra((old) => [
                 ...old,
                 ...result.profiles.filter(
@@ -722,7 +668,7 @@ function ProfileFlares({ id, initial }: { id: string; initial: SocialFlare[] }) 
                   { cache: "no-store" },
                 ),
                 result = (await response.json()) as { items: SocialFlare[]; error?: string };
-              if (!response.ok) throw new Error(result.error);
+              if (!response.ok) throw socialResponseError(response, result.error);
               setExtra((old) => [
                 ...old,
                 ...result.items.filter(
@@ -888,7 +834,7 @@ function Feed({ mode = "discover", bunker = false }: { mode?: string; bunker?: b
         { cache: "no-store" },
       );
       const result = (await response.json()) as { items: SocialFlare[]; error?: string };
-      if (!response.ok) throw new Error(result.error);
+      if (!response.ok) throw socialResponseError(response, result.error);
       setExtra((old) => [
         ...old,
         ...result.items.filter((item) => !old.some((existing) => existing.id === item.id)),
@@ -957,34 +903,6 @@ function FlareView({ id }: { id: string }) {
       )}
     </>
   );
-}
-export function DataState({
-  error,
-  data,
-  retry,
-}: {
-  error: string;
-  data: unknown;
-  retry: () => void;
-}) {
-  return error ? (
-    <div role="alert">
-      <p>{error === "SIGN_IN_REQUIRED" ? "Sign in" : error.replaceAll("_", " ")}</p>
-      {error === "SIGN_IN_REQUIRED" ? (
-        <SocialLink className="socialPill primary" href="/sign-in?return_to=%2Fsocial">
-          Sign in
-        </SocialLink>
-      ) : (
-        <button className="socialPill" onClick={retry}>
-          Retry
-        </button>
-      )}
-    </div>
-  ) : !data ? (
-    <div className="socialLoading" role="status" aria-label="Loading">
-      <progress />
-    </div>
-  ) : null;
 }
 function AccountWarnings() {
   const { data, reload } = useSocialData("warnings"),
@@ -1149,7 +1067,7 @@ function SocialScreen({
       !page ? (
         <FeedFrame me={me} />
       ) : page === "bunker" ? (
-        <FeedFrame me={me} bunker />
+        <BunkerFrame me={me} />
       ) : page === "discover" ? (
         <DiscoverFrame me={me} />
       ) : page === "followers" ? (

@@ -667,9 +667,6 @@ function isPlayable(item: ReviewItem) {
     item.playback.sourceKind === "cloudflare_stream" &&
     item.stream.assetStatus === "ready" &&
     item.stream.accessPolicy === "signed_required"
-  ) || (
-    item.playback.status === "public_preview_ready" &&
-    item.playback.sourceKind === "public_site_asset"
   );
 }
 
@@ -721,7 +718,6 @@ function isPublic(item: ReviewItem) {
 
 function playbackLabel(item: ReviewItem) {
   if (isPlayable(item) && item.playback.sourceKind === "cloudflare_stream") return "Stream ready";
-  if (isPlayable(item) && item.playback.sourceKind === "public_site_asset") return "Site preview";
   if (needsAttention(item)) return "Stream attention";
   return "Playback preparing";
 }

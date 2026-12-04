@@ -34,7 +34,7 @@ export async function GET(
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+      !(e instanceof Error && e.name === "AbortError")
     )
       logError("academy.certificates.get", e, { request, status: failureResponse.status });
     return failureResponse;

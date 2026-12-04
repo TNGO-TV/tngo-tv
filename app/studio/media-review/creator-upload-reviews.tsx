@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { contentCheckLabel } from "../../../lib/domain/content-check";
 type Item = {
   id: string;
   version: number;
@@ -29,7 +30,7 @@ export function CreatorUploadReviews() {
       active = false;
     };
   }, []);
-  async function review(item: Item, action: "approve" | "request_changes") {
+  async function review(item: Item, action: "clear" | "remove") {
     setBusy(item.id);
     setError("");
     try {
@@ -58,14 +59,15 @@ export function CreatorUploadReviews() {
         <article key={item.id}>
           <h3>{item.title}</h3>
           <p>
-            {item.channelName} · {item.status.replaceAll("_", " ")}
+            {item.channelName} ·{" "}
+            {item.status === "submitted" ? "Awaiting check" : contentCheckLabel(item.status)}
           </p>
           {item.note && <p>{item.note}</p>}
           <a href={`/brand-studio?channel=${encodeURIComponent(item.slug)}#submissions`}>
-            Review upload
+            Open upload
           </a>
           <label>
-            Review note
+            Reason for removal
             <textarea
               maxLength={2000}
               value={notes[item.id] ?? ""}
@@ -77,16 +79,16 @@ export function CreatorUploadReviews() {
           <button
             type="button"
             disabled={Boolean(busy) || item.status !== "submitted"}
-            onClick={() => void review(item, "approve")}
+            onClick={() => void review(item, "clear")}
           >
-            Approve
+            Clear
           </button>
           <button
             type="button"
             disabled={Boolean(busy) || item.status !== "submitted" || !notes[item.id]?.trim()}
-            onClick={() => void review(item, "request_changes")}
+            onClick={() => void review(item, "remove")}
           >
-            Request changes
+            Remove as illegal
           </button>
         </article>
       ))}

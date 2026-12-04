@@ -1,3 +1,4 @@
+import { launchBrowser } from "../support/browser.mjs";
 import { chromium } from "../../.sites-runtime/browser/node_modules/playwright/index.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -5,7 +6,7 @@ const origin = process.env.TNGO_BROWSER_ORIGIN ?? "http://127.0.0.1:4311";
 const routes = (process.env.TNGO_SHOP_ROUTES ?? "/shop").split(",");
 const evidence = "docs/testing/evidence/BUILDER-A-SHOP";
 await mkdir(evidence, { recursive: true });
-const browser = await chromium.launch({
+const browser = await launchBrowser(chromium, {
   headless: true,
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });

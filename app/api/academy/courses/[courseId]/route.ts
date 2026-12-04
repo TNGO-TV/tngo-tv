@@ -15,7 +15,7 @@ export async function GET(request: Request, context: { params: Promise<{ courseI
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+      !(e instanceof Error && e.name === "AbortError")
     )
       logError("academy.courses.get", e, { request, status: failureResponse.status });
     return failureResponse;

@@ -99,8 +99,7 @@
 }
 
 /* Empty Figma calendar slots — feature 16:9 + event rows, no copy. */
-.edCalendarFeature .edMedia.edPlacecard,
-.edMedia.edPlacecard {
+.edCalendarFeature .edMedia.edPlacecard {
   background: color-mix(in srgb, var(--ink) 8%, var(--paper, #f4f5ef));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
 }

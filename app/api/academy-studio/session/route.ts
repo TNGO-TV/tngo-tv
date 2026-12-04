@@ -539,7 +539,7 @@ export async function GET(request: Request) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("academy.session.get", reason, { request, status: failureResponse.status });
     return failureResponse;

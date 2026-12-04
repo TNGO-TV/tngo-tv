@@ -20,7 +20,7 @@ export async function GET(
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+      !(e instanceof Error && e.name === "AbortError")
     )
       logError("academy.learner-courses-lessons.playback-get", e, {
         request,

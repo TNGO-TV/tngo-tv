@@ -398,15 +398,6 @@ export const pageFrames: PageFrameReference[] = [
     }
   },
   {
-    "route": "/studio/feedback",
-    "mode": "Studio Dark",
-    "nodes": {
-      "390": "361:6449",
-      "1440": "361:6519",
-      "1920": "361:6574"
-    }
-  },
-  {
     "route": "/studio/homepage",
     "mode": "Studio Dark",
     "nodes": {

@@ -49,20 +49,21 @@ test("a signed-out invite survives sign-up and email verification and returns to
   const signupUrl = new URL(await navigation.promise, origin);
   assert.equal(signupUrl.pathname, "/sign-up");
   assert.equal(signupUrl.searchParams.get("return_to"), "/invite/accept");
-  const { safeAccountReturnTo } = await load("lib/auth/customer.ts");
+  const { safeAccountReturnTo } = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
   const activated = t.mock.fn(),
     assigned = t.mock.fn(),
     prepare = t.mock.fn();
-  const states = [];
+  const states = [],
+    created = [];
   let cursor = 0;
-  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+  const hookDeps = {
     React,
     layouts: {},
     safeAccountReturnTo,
     useSignUp: () => ({
       isLoaded: true,
       signUp: {
-        create: async () => {},
+        create: async (details) => created.push(details),
         prepareEmailAddressVerification: prepare,
         attemptEmailAddressVerification: async () => ({
           status: "complete",
@@ -85,6 +86,11 @@ test("a signed-out invite survives sign-up and email verification and returns to
     sessionStorage: { setItem() {} },
     window: { location: { assign: assigned } },
     FormData: URLSearchParams,
+  };
+  const { useEmailSignUp } = await load("app/account/email-sign-up.ts", hookDeps);
+  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
+    ...hookDeps,
+    useEmailSignUp,
   });
   const { AccountScreen } = await load("app/account/account-screen.tsx", {
     React,
@@ -93,7 +99,11 @@ test("a signed-out invite survives sign-up and email verification and returns to
     env: {},
     clerkConfiguration: () => ({ enabled: true }),
   });
-  const { default: SignUpPage } = await load("app/sign-up/page.tsx", { React, AccountScreen });
+  const { default: SignUpPage } = await load("app/sign-up/page.tsx", {
+    React,
+    AccountScreen,
+    PAYWALL_ENFORCED: false,
+  });
   const page = await SignUpPage({
     searchParams: Promise.resolve(Object.fromEntries(signupUrl.searchParams)),
   });
@@ -105,8 +115,23 @@ test("a signed-out invite survives sign-up and email verification and returns to
   }
   await render().submit({
     preventDefault() {},
-    currentTarget: { email: "invitee@example.test", password: "fixture", confirm: "fixture" },
+    currentTarget: {
+      firstName: "Ada",
+      lastName: "Fixture",
+      email: "invitee@example.test",
+      password: "fixture",
+      confirm: "fixture",
+    },
   });
+  assert.deepEqual(created, [
+    {
+      firstName: "Ada",
+      lastName: "Fixture",
+      emailAddress: "invitee@example.test",
+      password: "fixture",
+      legalAccepted: true,
+    },
+  ]);
   assert.equal(prepare.mock.callCount(), 1);
   assert.equal(render().verify, true);
   await render().submit({ preventDefault() {}, currentTarget: { code: "123456" } });

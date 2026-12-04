@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { getCustomerContext } from "../../../../../lib/server/customer-context";
 import { membershipCheckout } from "../../../../../lib/server/membership";
 import { requireSameOrigin } from "../../../../../lib/server/request";
@@ -10,7 +11,9 @@ export async function POST(request: Request) {
   try {
     const result = await membershipCheckout(user.accountUserId);
     return Response.json(result.body, { status: result.status, headers });
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("payments.membership.checkout", error, { request, status: 503 });
     return Response.json({ code: "MEMBERSHIP_UNAVAILABLE" }, { status: 503, headers });
   }
 }

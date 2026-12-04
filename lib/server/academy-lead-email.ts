@@ -82,10 +82,7 @@ export function academyLeadEmail(): AcademyLeadEmail {
         });
         return response.ok;
       } catch (error) {
-        if (!(
-          error instanceof Error &&
-          (error.name === "AbortError" || error.name === "SyntaxError")
-        ))
+        if (!(error instanceof Error && error.name === "AbortError"))
           logError("academy.leads.send", error);
 
         return false;

@@ -19,7 +19,7 @@ export async function GET(request: Request, context: Context) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.creator-submissions.release-get", reason, {
         request,
@@ -49,7 +49,7 @@ export async function POST(request: Request, context: Context) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.creator-submissions.release-post", reason, {
         request,

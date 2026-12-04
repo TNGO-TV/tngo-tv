@@ -11,10 +11,7 @@ export async function GET(request: Request) {
       headers: { "cache-control": "private, no-store" },
     });
   } catch (error) {
-    if (
-      !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.calendar.get", error, { request, status: 503 });
     return apiError("CALENDAR_UNAVAILABLE", "Calendar unavailable.", 503);
   }
@@ -54,16 +51,13 @@ export async function POST(request: Request) {
       if (
         e.status >= 500 &&
         !request.signal.aborted &&
-        !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+        !(e instanceof Error && e.name === "AbortError")
       )
         logError("studio.calendar.post", e, { request, status: e.status });
       return apiError("EVENT_INPUT", e.message, e.status);
     }
     if (e instanceof SyntaxError) return apiError("INVALID_JSON", "Invalid event JSON.");
-    if (
-      !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(e instanceof Error && e.name === "AbortError"))
       logError("studio.calendar.post", e, { request, status: 503 });
     return apiError("EVENT_SAVE_FAILED", "Event could not save.", 503);
   }

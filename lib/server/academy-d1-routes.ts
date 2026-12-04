@@ -36,7 +36,7 @@ export async function d1EnrolRoute(
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+      !(e instanceof Error && e.name === "AbortError")
     )
       logError("academy.learner.request", e, { request, status: response.status });
     return response;
@@ -65,7 +65,7 @@ export async function d1ProgressRoute(request: Request, courseId?: string) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+      !(e instanceof Error && e.name === "AbortError")
     )
       logError("academy.learner.request", e, { request, status: response.status });
     return response;
@@ -181,7 +181,7 @@ export async function d1LessonRoute(
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+      !(e instanceof Error && e.name === "AbortError")
     )
       logError("academy.learner.request", e, { request, status: response.status });
     return response;

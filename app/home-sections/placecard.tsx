@@ -1,4 +1,6 @@
 import { FilmPlayer } from "../watch/film-player";
+import "../editorial/media-frame.css";
+import "./placecard.css";
 import type { HomeMediaRecord } from "../../lib/domain/home-editorial";
 import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
 import type { FigmaNodeIds } from "./figma-node";

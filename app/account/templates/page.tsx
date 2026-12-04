@@ -8,7 +8,6 @@ import {
 import { bindDevices } from "../../figma-layouts/bind";
 import { bindFooter } from "../../figma-layouts/footer";
 import layouts from "../../figma-layouts/data/account--templates.json";
-import "./templates.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -53,9 +52,8 @@ export default async function PageTemplatesPage() {
     const record =
       table && tree.children(table).find((node) => node.name.startsWith("Record placeholder"));
     const line = record && tree.children(record).find((node) => node.text !== null);
-    if (table && header && record && line)
+    if (rows.length && table && header && record && line)
       set(table, {
-        listLayout: { grow: true },
         list: [
           { key: "header", template: header.id },
           ...rows.map((row) => ({

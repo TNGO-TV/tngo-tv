@@ -47,30 +47,27 @@ test("untrusted Flares stay private until owner approval; notes and stale versio
     f.raw.prepare("SELECT status FROM brand_flares WHERE id=?").get(receipt.id).status,
     "removed",
   );
-  const review = await f.route(
-    "app/api/studio/flare-upload-reviews/route.ts",
-    await f.route("lib/server/brand-studio.ts"),
-  );
+  const review = await f.route("app/api/studio/flare-upload-reviews/route.ts", {
+    ...(await f.route("lib/server/brand-studio.ts")),
+    ...(await load("lib/domain/content-check.ts")),
+  });
   const request = (body) =>
     new Request("https://fixture.test/review", {
       method: "POST",
       headers: { origin: "https://fixture.test", "content-type": "application/json" },
       body: JSON.stringify({ mediaId: receipt.id, ...body }),
     });
-  assert.equal(
-    (await review.POST(request({ status: "changes_requested", version: 1 }))).status,
-    400,
-  );
+  assert.equal((await review.POST(request({ status: "removed", version: 1 }))).status, 400);
   assert.equal(
     (
       await review.POST(
-        request({ status: "changes_requested", note: "Use the supplied photograph.", version: 1 }),
+        request({ status: "removed", note: "Use the supplied photograph.", version: 1 }),
       )
     ).status,
     200,
   );
-  assert.equal((await review.POST(request({ status: "approved", version: 1 }))).status, 409);
-  assert.equal((await review.POST(request({ status: "approved", version: 2 }))).status, 200);
+  assert.equal((await review.POST(request({ status: "cleared", version: 1 }))).status, 409);
+  assert.equal((await review.POST(request({ status: "cleared", version: 2 }))).status, 200);
   assert.equal(
     f.raw.prepare("SELECT status FROM brand_flares WHERE id=?").get(receipt.id).status,
     "live",
@@ -79,8 +76,7 @@ test("untrusted Flares stay private until owner approval; notes and stale versio
   assert.equal((await (await submit()).json()).status, "live");
   f.auth.role = "viewer";
   assert.equal(
-    (await review.POST(request({ status: "changes_requested", note: "Denied", version: 3 })))
-      .status,
+    (await review.POST(request({ status: "removed", note: "Denied", version: 3 }))).status,
     403,
   );
 });

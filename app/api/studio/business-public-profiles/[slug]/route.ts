@@ -34,7 +34,7 @@ export async function POST(request: Request, context: Context) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.business-public-profiles.post", reason, {
         request,

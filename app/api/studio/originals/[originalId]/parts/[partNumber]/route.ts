@@ -17,7 +17,7 @@ export async function PUT(request: Request, context: Context) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.originals.parts-put", error, { request, status: failureResponse.status });
     return failureResponse;

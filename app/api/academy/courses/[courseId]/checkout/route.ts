@@ -23,7 +23,7 @@ export async function POST(request: Request, context: { params: Promise<{ course
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+      !(e instanceof Error && e.name === "AbortError")
     )
       logError("academy.courses.checkout-post", e, { request, status: failureResponse.status });
     return failureResponse;

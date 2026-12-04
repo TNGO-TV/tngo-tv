@@ -1,0 +1,1332 @@
+{
+  "checker": "D18 at 79559f36",
+  "fixture": "E15 at 79559f36",
+  "results": [
+    {
+      "route": "/studio",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:6533",
+          "status": "FAIL",
+          "differences": 81,
+          "pixels": 1931169,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:00:52.228Z",
+            "geometrySha256": "b5e9acfa9163f7d0c62226fd8c1ee0754d632b3ff3078c4ed16336e2825dea8d",
+            "pngSha256": "e237569dd5c345a41a4c5124e9a919cb93c8382cf6d73e79393f67f90ae19419"
+          },
+          "comparison": "studio-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:6614",
+          "status": "FAIL",
+          "differences": 66,
+          "pixels": 4294440,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:01:00.811Z",
+            "geometrySha256": "ef4ec70280e9059a45e5588e2bf520fe7d42987468227bdf76f00f450a159a00",
+            "pngSha256": "95f886f0b9148c4f7b27376aacaf1c2ada9268d769f24385dcdb351b3ad1ae65"
+          },
+          "comparison": "studio-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:6680",
+          "status": "FAIL",
+          "differences": 66,
+          "pixels": 5282025,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:01:16.852Z",
+            "geometrySha256": "722c4077ece8554548052c3dd6bcd1729a5573a2d1ad748ea27ccbdf86987fac",
+            "pngSha256": "e7c161f8289186e49da629dee085de687d02f7dd4ffe277aef1f3af93e303770"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/academy",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:6747",
+          "status": "FAIL",
+          "differences": 58,
+          "pixels": 387218,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:01:17.930Z",
+            "geometrySha256": "4e34c38c2773de10b0d230ddc1ebd3292a2fea3316c09e806ac166d819ecfc8c",
+            "pngSha256": "bb47330008670498c0f031c7a6b4880a8414496e926e7096cf796aed0f9c7586"
+          },
+          "comparison": "studio_academy-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:6805",
+          "status": "FAIL",
+          "differences": 43,
+          "pixels": 1040941,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:01:22.241Z",
+            "geometrySha256": "c3102e136a317a37bca8a59a655d48dc16b8d1bce1b0d8c3ed3ce198cee801e6",
+            "pngSha256": "d65e8cac553a0a6281707899ba54b6208e14481ca4e46f46ef0e27c6b5c3d61d"
+          },
+          "comparison": "studio_academy-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:6848",
+          "status": "FAIL",
+          "differences": 43,
+          "pixels": 1169607,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:01:35.671Z",
+            "geometrySha256": "aa9abc7760f1b93f61be00cbae845df7246b3cd6dc890e6ec1d694b0f4838ce2",
+            "pngSha256": "c2feabb93f91704ddd8f4c21269449a62041ace29612d8d09001c00fb2e1be10"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/accounts",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:6892",
+          "status": "FAIL",
+          "differences": 66,
+          "pixels": 789189,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:01:41.257Z",
+            "geometrySha256": "2d65a9d8cc51ee001c165f5519930ddc8b45dede603165e8b3a63d3da499cc19",
+            "pngSha256": "bf07a7ecaad577157be52a4c69e638f680108341cb02fa259c2d533cbd8e237b"
+          },
+          "comparison": "studio_accounts-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:6953",
+          "status": "FAIL",
+          "differences": 51,
+          "pixels": 1582272,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:02:02.190Z",
+            "geometrySha256": "d87604163efc98ead60a36a4c6456902824806bc87c6ac19607ae12b6b22daed",
+            "pngSha256": "7841207913cea8658278cf43449e23511d7702799c71b530a330db28a85bfa1e"
+          },
+          "comparison": "studio_accounts-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:6999",
+          "status": "FAIL",
+          "differences": 51,
+          "pixels": 1872322,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:02:08.428Z",
+            "geometrySha256": "a2fb94e95075a9d929c268d6afced6628c197f904b2ec8b3aca21859f93cbcf8",
+            "pngSha256": "4c9e05db9f8b405b09a9c3fbb1941aa4ae24eaabc520d7621c01af5c684ffcd4"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/advertising",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "229:2333",
+          "status": "FAIL",
+          "differences": 89,
+          "pixels": 406909,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:02:26.819Z",
+            "geometrySha256": "8c81f78be291d14dd5d02d308c574d448420b484915d33d5729e1ba7deadeb02",
+            "pngSha256": "f92e83132f6fe80f547db6a772aa7c9bf25456563adf7b67fb4a5bd19dd02ac0"
+          },
+          "comparison": "studio_advertising-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "229:2418",
+          "status": "FAIL",
+          "differences": 73,
+          "pixels": 811715,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:02:21.114Z",
+            "geometrySha256": "c30e386b74701c68ad5f824393c3958a3761919e15e72a33e700c3e10d375c1f",
+            "pngSha256": "f5542fa00060a229b44b464fdf7f4054f4822d693db26e30bfd94b21266fc259"
+          },
+          "comparison": "studio_advertising-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "229:2487",
+          "status": "FAIL",
+          "differences": 73,
+          "pixels": 851940,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:02:26.077Z",
+            "geometrySha256": "d6480e191877a67aa14ec868e20e56122a23abf70a8a461df7ac45b9da8f6d40",
+            "pngSha256": "fc4644cbfe8707194a0fa954353cf379fd4fdcb4529e3f99b948ffc5861dacc1"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/brand-access",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:7046",
+          "status": "FAIL",
+          "differences": 92,
+          "pixels": 1012573,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:02:51.060Z",
+            "geometrySha256": "adf963a58c2016896d2b66b0f833ccf3ff65e8945806b470dbf4bb43730a9d3f",
+            "pngSha256": "b9550e56d2a809048c777dbed735748d5b2bdc01718d0055660eb21562404873"
+          },
+          "comparison": "studio_brand-access-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:7138",
+          "status": "FAIL",
+          "differences": 77,
+          "pixels": 1664761,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:02:53.238Z",
+            "geometrySha256": "84f05557619f02f5cbf80fbb4a359284614ca109a95ef67c177917a3b62469df",
+            "pngSha256": "f5fb4773e4396da19f6f62150472ecd5fc10b51b872efc77bbc67805de13c589"
+          },
+          "comparison": "studio_brand-access-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:7215",
+          "status": "FAIL",
+          "differences": 77,
+          "pixels": 1867267,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:03:08.191Z",
+            "geometrySha256": "ac0ce1ab078d4a28cc7907c748737f2d7384a1b8140601e37764db3bdf96708e",
+            "pngSha256": "4f5bf6ecd61edd60070e7ea7556c2727b169542ac8ff80f8e328ae1aa6828c8b"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/brands",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:7293",
+          "status": "FAIL",
+          "differences": 73,
+          "pixels": 472909,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:03:08.117Z",
+            "geometrySha256": "516f5dd141ddef51809d1330da52d3663fce0e0baa868c09e4f9831a93bb5216",
+            "pngSha256": "f0f823bb70808fb23fcb80c13e89596cc48bf826c22af47ad0f688651eaa4789"
+          },
+          "comparison": "studio_brands-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:7366",
+          "status": "FAIL",
+          "differences": 58,
+          "pixels": 1332307,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:03:08.703Z",
+            "geometrySha256": "25b8973b7c12b75f09431fe627f8923e0347961472857c3d97716d1cb1e1a63e",
+            "pngSha256": "12f18c06d24146f9cc33d2cf1d1a649de05036d16c5441393d407b42c731fb02"
+          },
+          "comparison": "studio_brands-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:7424",
+          "status": "FAIL",
+          "differences": 58,
+          "pixels": 1379167,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:03:36.539Z",
+            "geometrySha256": "667e1e5499ebc1ba16dd7f25185937c2d4e43cc80ea52b49763a314984db173f",
+            "pngSha256": "c7f95638bc83a15c03834de0925f787ec5c50a50a5198320603c5229da4834b6"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/brands/capacity",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:7483",
+          "status": "FAIL",
+          "differences": 75,
+          "pixels": 393481,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:03:45.679Z",
+            "geometrySha256": "db1ce4641daf51b202ec5e29180fd67aac2eca1fd4864fce8790ecf94134ac06",
+            "pngSha256": "7b0e65063e5d6ca0e95c16b600caf5452a99f4d5c7679908f02581298ff38976"
+          },
+          "comparison": "studio_brands_capacity-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:7558",
+          "status": "FAIL",
+          "differences": 60,
+          "pixels": 1242533,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:03:54.998Z",
+            "geometrySha256": "ae07b91d2316390ba0fa16ff2339f218050adf2fa1db56ff511a1a0793a481b8",
+            "pngSha256": "4e3ba74789925bc06242c2e1b963797c615cea72781456b5a6ff1ae1f2702cc3"
+          },
+          "comparison": "studio_brands_capacity-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:7618",
+          "status": "FAIL",
+          "differences": 60,
+          "pixels": 1483267,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:03:47.219Z",
+            "geometrySha256": "b08258bbf5fa5c75af9d3eb919f393fae0252504c717a6d498b7d3fab54644d2",
+            "pngSha256": "6a1df6b7485a254c3ac336ace58d90611513cbc07c6d2c6e6b234a28c11d291d"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/broadcasts",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "360:7679",
+          "status": "FAIL",
+          "differences": 98,
+          "pixels": 644124,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:04:07.952Z",
+            "geometrySha256": "c96f41e07100627b893eefd4dbfc38d2a25d845338ab7660903675e27c52ed06",
+            "pngSha256": "28ad9b2436986211205ddffabfa87ee1dd4ce9cd48f9219c3a64d636a5c69dea"
+          },
+          "comparison": "studio_broadcasts-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "360:7777",
+          "status": "FAIL",
+          "differences": 83,
+          "pixels": 2002205,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:03:56.638Z",
+            "geometrySha256": "5ad79b5326fc29926d42370820faad3831469286fbf571ed31b8edec405422f9",
+            "pngSha256": "5cdae3ee55c59ea4a4d657eef872feb3e11220484ba7a29bdef55cfdbfcc624b"
+          },
+          "comparison": "studio_broadcasts-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "360:7860",
+          "status": "FAIL",
+          "differences": 83,
+          "pixels": 2117209,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:04:29.164Z",
+            "geometrySha256": "5b41ee4a3696973fdd72d16a837c3ef5e933eff397850abb22803742d490c792",
+            "pngSha256": "a5dcdcce929407906ac0d5a545783e892ccb4f332119d0e70d7f994db39856ed"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/calendar",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:5620",
+          "status": "FAIL",
+          "differences": 77,
+          "pixels": 569297,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:04:34.258Z",
+            "geometrySha256": "95c0100228f5c7609b59d24713fc17318552163593b8476edffcab0a3a2ab8f3",
+            "pngSha256": "b79c88b944fd96399d6fba9f600f05bd4d34115b7871bdb8e9b4793df9eaa990"
+          },
+          "comparison": "studio_calendar-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:5697",
+          "status": "FAIL",
+          "differences": 62,
+          "pixels": 1366137,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:04:54.480Z",
+            "geometrySha256": "e69a3e1402f64a28462951b27af9c0b24f07f020b0f8739ec485b51e910114eb",
+            "pngSha256": "51a642423ffbd5e862809e72b2dcdb9fd53bd24b83dd50940e9978f31ac7e4e6"
+          },
+          "comparison": "studio_calendar-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:5759",
+          "status": "FAIL",
+          "differences": 62,
+          "pixels": 1563704,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:04:54.361Z",
+            "geometrySha256": "157a84d4ea8dbf26e33f95ff8a767c1379e3e9e680b83e22df615b6fe4fed61a",
+            "pngSha256": "2bdc07e80c4c200f948d2379be1aecef249e4453dc81a26771d9c6e2337c5124"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/channel-access",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:5822",
+          "status": "FAIL",
+          "differences": 92,
+          "pixels": 1022500,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:04:59.566Z",
+            "geometrySha256": "844b230fc8a34c8584fd941744232fc41572ef07f787ec00e372b70eebe56c08",
+            "pngSha256": "adacc1fd372784ddd87ad47b363094814b86ea68c70a91ebe4789810b675365e"
+          },
+          "comparison": "studio_channel-access-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:5914",
+          "status": "FAIL",
+          "differences": 77,
+          "pixels": 1663253,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:04:54.046Z",
+            "geometrySha256": "0b04a3721e89854bf72fdd71ea0430cced2536d468a112ebc333b4621d00e436",
+            "pngSha256": "4f0aa07a303173c9c8d060fc5123d345bada6b6553e3f49abcd975830c97aac9"
+          },
+          "comparison": "studio_channel-access-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:5991",
+          "status": "FAIL",
+          "differences": 77,
+          "pixels": 1865272,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:05:18.422Z",
+            "geometrySha256": "a806601f08d39be8e0e49ec47c34eac8607bbe85ddedf74d9c5182f21d86b138",
+            "pngSha256": "f59c202276b43bed30914d22a15e6d7a91dde1b902d65e3325f7615b0cd8c57d"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/commerce",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:6069",
+          "status": "FAIL",
+          "differences": 71,
+          "pixels": 660180,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:05:16.941Z",
+            "geometrySha256": "671c139bebabfb4020655f83fc95ad5928cb0929d25756c4489f0417d74b6c99",
+            "pngSha256": "1a23bf43d1e8735908fffa338552fcdbd1f6112580cd71bf00dc2272ff98d5ae"
+          },
+          "comparison": "studio_commerce-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:6140",
+          "status": "FAIL",
+          "differences": 56,
+          "pixels": 1405628,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:05:28.870Z",
+            "geometrySha256": "955002804616dd58883aedf4b15cd5895ac5d72eef2fbc1ede7e95362ab76411",
+            "pngSha256": "ba2614c27e010c3239bd7d6344fb218dc97b202dcd4beab0ddfbf84b580ff984"
+          },
+          "comparison": "studio_commerce-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:6196",
+          "status": "FAIL",
+          "differences": 56,
+          "pixels": 1650674,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:05:33.404Z",
+            "geometrySha256": "2eaa533a8c50cc40023064d12a8b6ec51600dd397d8d2ddab5b4b4fd127fd5c4",
+            "pngSha256": "27cd36a829ea2d636497d4db7d2ad4eb9d46f6860b20fb57903b22d4b63bb0e6"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/community-verification",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:6253",
+          "status": "FAIL",
+          "differences": 75,
+          "pixels": 454043,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:05:30.165Z",
+            "geometrySha256": "3bdd5e2ab569ee7f2cfebfebcc1ef69e9d74826f23e9907a38d48b9f55ba0b10",
+            "pngSha256": "69d9051924917f44063a3aa934ac19bed5e358248b87f687e45a61c460dae836"
+          },
+          "comparison": "studio_community-verification-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:6328",
+          "status": "FAIL",
+          "differences": 60,
+          "pixels": 1462658,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:05:46.149Z",
+            "geometrySha256": "c1b4ca35cdbcf588ba772d83abfb252aed5362dc4af361029a3b4a3cca44a6cf",
+            "pngSha256": "dd8fff8adaa925c8b8dccd4ffdaa9f3be644c7d06760e024f0b40b47a1fedebc"
+          },
+          "comparison": "studio_community-verification-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:6388",
+          "status": "FAIL",
+          "differences": 60,
+          "pixels": 1700386,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:05:46.266Z",
+            "geometrySha256": "8fb0607676a9b7f7095abec6ac537c78277508d07d783d2e4880e248eca1a565",
+            "pngSha256": "26268cd9113de3ea2f8933a7eeedc703c06ca83a801761211d62325d98860cd3"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/enquiries",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "229:2734",
+          "status": "FAIL",
+          "differences": 66,
+          "pixels": 364535,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:05:44.745Z",
+            "geometrySha256": "28437d81482bc81c6c4e8adb8d7f9a27d5e682e258770cd78be8931e5fca5cad",
+            "pngSha256": "f0177ca4f4876789e5bf0727256d85dff488fbd62a5e6058511ce3d1305c07cd"
+          },
+          "comparison": "studio_enquiries-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "229:2800",
+          "status": "FAIL",
+          "differences": 50,
+          "pixels": 893046,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:06:11.354Z",
+            "geometrySha256": "222888d183d3c80e7fe07401922dfe2d4429062e86b4efe36f75769a507d4dbb",
+            "pngSha256": "ef70defcf7b5defba5379fd969ab3b38ebca756262c24bd18cad7afbb8eb0248"
+          },
+          "comparison": "studio_enquiries-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "229:2850",
+          "status": "FAIL",
+          "differences": 50,
+          "pixels": 958497,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:06:11.889Z",
+            "geometrySha256": "13c396b76de64ed2b20b1163ebfd6c50e422993462983cedc4fe3aaf744bf94d",
+            "pngSha256": "dd715cedca622458a0753663415e65a5c1ea8f47b3232f2a9128ddea408eab2e"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/homepage",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:6630",
+          "status": "FAIL",
+          "differences": 99,
+          "pixels": 811937,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:06:44.194Z",
+            "geometrySha256": "e50fcbf3789e7697599f26a9f3ca17543af758cc0703d6718ae9da011041a992",
+            "pngSha256": "5a50f7447178d3c67f0642ce14ccddfa8f1b49f511e619ac372a612e74684b80"
+          },
+          "comparison": "studio_homepage-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:6729",
+          "status": "FAIL",
+          "differences": 98,
+          "pixels": 2615631,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:06:54.209Z",
+            "geometrySha256": "bddb0ab54968d3e3cd09188c491268e351c48d6f87e82b87b04d33fdf1e4c039",
+            "pngSha256": "c96743861338bd32176c92716395d0cdd18907d54c6175188954ce2a7aa1aafb"
+          },
+          "comparison": "studio_homepage-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:6827",
+          "status": "FAIL",
+          "differences": 98,
+          "pixels": 2756208,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:07:05.020Z",
+            "geometrySha256": "b3819bb7a9c07d8bd9a057d5ad6d5681cae95a4441a8d0e3255ab4e381e76083",
+            "pngSha256": "1f43332c06a542f3072d001cded99853353f2cc6cf5228bbe7cecacc9ac5e48c"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/intake",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:6926",
+          "status": "FAIL",
+          "differences": 97,
+          "pixels": 1352911,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:07:09.960Z",
+            "geometrySha256": "5f2e615ce164bcd59ac2d6d3bc6106f4b873025fcca4c6b3fef24056e8506104",
+            "pngSha256": "523771c5c42bd46497e89c8094f5c42e6bb7de2f8a87489f8eacd514331d16ee"
+          },
+          "comparison": "studio_intake-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:7023",
+          "status": "FAIL",
+          "differences": 96,
+          "pixels": 2323829,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:07:19.192Z",
+            "geometrySha256": "bfd2466128f3a21e69235917207cf5e327cf16639f180ce8fe839c360004184c",
+            "pngSha256": "691777fc96e63f9e0a3097263f2359c549fa2bcf78bd0d1d85370f23342f0504"
+          },
+          "comparison": "studio_intake-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:7119",
+          "status": "FAIL",
+          "differences": 96,
+          "pixels": 2618635,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:07:50.926Z",
+            "geometrySha256": "a3d835fd44e98e376f06b4219f4191d9703449490f22d2abc9d2c83dc9e622bf",
+            "pngSha256": "3d665f4968c48e3b6c9a60ccb215626a1b36d46102175fc1ae4bf3584d2b1606"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/invitations",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:7216",
+          "status": "FAIL",
+          "differences": 72,
+          "pixels": 657267,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:07:50.680Z",
+            "geometrySha256": "7f5bae1379f1fde3e0d0654c5185f1df916444d69b7540f5218534796fbf13bf",
+            "pngSha256": "0dd1e9d38ac7e0ef93d2cc1757813fdc2c2a51dc11138c3b95d6b43323e04dae"
+          },
+          "comparison": "studio_invitations-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:7288",
+          "status": "FAIL",
+          "differences": 57,
+          "pixels": 2033328,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:07:59.137Z",
+            "geometrySha256": "f736230ce2abd4eea6ba0d464063b291f1414a859934ecf5739f5ed3d7c47739",
+            "pngSha256": "60668320f892ccb66d0290948b326fa1de2beca57c8c164eace0e8f3cfa046e6"
+          },
+          "comparison": "studio_invitations-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:7345",
+          "status": "FAIL",
+          "differences": 57,
+          "pixels": 2510992,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:07:59.930Z",
+            "geometrySha256": "9db0a288d18d38162632eef7534d0a48824e2f17c00f3f927c3bbb5b42256b5b",
+            "pngSha256": "73ebc51ed4006c3e54c631f5268e09132f88ba9229a4ccfb52fa205ce945555d"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/leads",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:7403",
+          "status": "FAIL",
+          "differences": 58,
+          "pixels": 378120,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:07:59.772Z",
+            "geometrySha256": "5a05edc1a16d036df91aeecfb175593b52b9d0ed6cdd6b6cd3e23b918b763357",
+            "pngSha256": "dfcb25fdc12827126c51d94d427bcb5c2b4dde08fcd07c22dde769b6e43bcf74"
+          },
+          "comparison": "studio_leads-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:7461",
+          "status": "FAIL",
+          "differences": 43,
+          "pixels": 1002319,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:08:12.599Z",
+            "geometrySha256": "80409e1cfe0eec892c912eb4bccd90bd8a7eb848134ce08b4b4a217397785dc7",
+            "pngSha256": "9fd0efaa36362f74c3d7074284371f777e855785d727a26c020e3cc5d60fbc61"
+          },
+          "comparison": "studio_leads-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:7504",
+          "status": "FAIL",
+          "differences": 43,
+          "pixels": 1033468,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:08:46.273Z",
+            "geometrySha256": "4a74f2d2c3b4db2fd4b0ff739cfe837248a2d4a66803e412f3d7db23f2b4c4b2",
+            "pngSha256": "b5889432627b2f4c6b30cb959af6b942914219ea2e3f6e8fbd511122fdbae81d"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/media-review",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "361:7548",
+          "status": "FAIL",
+          "differences": 93,
+          "pixels": 930591,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:08:45.940Z",
+            "geometrySha256": "ca96b9380db5a9b8d04da4e1060279f980e2a667651f2425bc18526a024c4103",
+            "pngSha256": "46aba13215784a58e284bd83903ed10036fff52f7339e51ca4c49f2a20b7379f"
+          },
+          "comparison": "studio_media-review-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "361:7641",
+          "status": "FAIL",
+          "differences": 78,
+          "pixels": 3486584,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:09:05.161Z",
+            "geometrySha256": "4c14b8acd373a261d5862c8a7fae67e9583e66be60f2cf5e69b5ef45e5078fc3",
+            "pngSha256": "ad4d32bd487bda6e3c2504a8dec0166dc902d081dd60477e8c94b8f49b27945f"
+          },
+          "comparison": "studio_media-review-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "361:7719",
+          "status": "FAIL",
+          "differences": 78,
+          "pixels": 3741194,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:09:31.817Z",
+            "geometrySha256": "5ec34d1b02aadee295b0c89025c2ac837f1fa565a0c0e9b7f2525307b71f2d94",
+            "pngSha256": "4a5dbad16269fa97df46f8565d8588b9c61db12cf51e57c28d90f68adb8d5702"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/merchandise",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "230:1502",
+          "status": "FAIL",
+          "differences": 94,
+          "pixels": 15175,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:09:25.779Z",
+            "geometrySha256": "db2976d3b621ccff9db53bdf1ce082356650a70cb05f335a347a727764a9c5f4",
+            "pngSha256": "2a1731bec7bb0b20986f1c0e51a439dfe3dd7d674ff4979bc88f5b48cc2a72de"
+          },
+          "comparison": "studio_merchandise-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "230:1596",
+          "status": "FAIL",
+          "differences": 79,
+          "pixels": 19652,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:09:37.411Z",
+            "geometrySha256": "227faa81e43e2ef7ba62fb5a27361f25e401ce63bfcfb94e0d7b1a9836cf58c6",
+            "pngSha256": "0852db49f263e1e8ea07b2ebd64821c1960e5d3b37bce16e92e763cbded6449c"
+          },
+          "comparison": "studio_merchandise-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "230:1675",
+          "status": "FAIL",
+          "differences": 79,
+          "pixels": 19652,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:09:31.534Z",
+            "geometrySha256": "b4288eb9ece0035613bdd57b36a76fba18d9689860c6727cc5eae1337fb0f6a1",
+            "pngSha256": "581b9c15e784ef32f393f227503b9a5580c2591d8242d0f3823f0602658ed30b"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/news",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "362:6798",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 15516,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:09:43.504Z",
+            "geometrySha256": "bb02997c3d6ca8175b2c421d38d514089d09ddd954abb3d2915f0141b678016c",
+            "pngSha256": "e1cd4cfb6fa7f3edf09940f1efc30115d205fc030d323ba4585156a4fa7210dc"
+          },
+          "comparison": "studio_news-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "362:6861",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 14698,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:10:02.924Z",
+            "geometrySha256": "3b4afe95dea44bda4f0ebae1b0066e34f770f0b5c5cae235a9d2e1a870989edf",
+            "pngSha256": "05345b4a38036a77e022b078e2945375decd7f2743344eedfd2aebb57ecad5f3"
+          },
+          "comparison": "studio_news-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "362:6909",
+          "status": "FAIL",
+          "differences": 2,
+          "pixels": 14697,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:10:03.328Z",
+            "geometrySha256": "fbf580d32ec3790e92fd19d75aaf445b7b84246a69177cec110bb992397308c3",
+            "pngSha256": "0c00abca0ae729f2bc38673c1290465be7b877b7ec5fc5b8fbfdbe8f7962fc70"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/partners",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "362:6958",
+          "status": "FAIL",
+          "differences": 97,
+          "pixels": 1679315,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:10:14.097Z",
+            "geometrySha256": "48f9427663857029d35d791c938421adaebab9ee49313c67f001e46f3fb96aed",
+            "pngSha256": "947cabee5a870ddd6f51f1ecce12a41390c8829fa6d11de598e2e9eb927c8d07"
+          },
+          "comparison": "studio_partners-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "362:7055",
+          "status": "FAIL",
+          "differences": 96,
+          "pixels": 2134726,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:10:38.841Z",
+            "geometrySha256": "f0c8deb533ef694f2351f80058e259f579b9a7083d8346136261249f607d659c",
+            "pngSha256": "e9dcba5e776da22ea1085ef890f97ba680033ec4d714aca7856890c21a6fe283"
+          },
+          "comparison": "studio_partners-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "362:7151",
+          "status": "FAIL",
+          "differences": 96,
+          "pixels": 2240873,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:10:44.487Z",
+            "geometrySha256": "d8164113b6745606b7c71597a226e413aabcce23cd85c9220cbac7bd06d7e96d",
+            "pngSha256": "788694efc2786810778c90537511502c5c89256c22f43febd91c09654df5564b"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/processing",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "362:7248",
+          "status": "FAIL",
+          "differences": 71,
+          "pixels": 608274,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:11:08.282Z",
+            "geometrySha256": "c00b504bc130d62d676e208829cbcfabaedc41e2ae621b21e2a26a3e995500e6",
+            "pngSha256": "fe3659b6eae40d7a141577f0a3437b1a5e215cfcb1a4355d03dd9fb9de7f02ce"
+          },
+          "comparison": "studio_processing-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "362:7319",
+          "status": "FAIL",
+          "differences": 56,
+          "pixels": 1340036,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:11:08.483Z",
+            "geometrySha256": "a5c03372c81ecf73b083d08eada5e48aca366d63812d278f928d40bdb0957878",
+            "pngSha256": "c010061e01d92eafee3c22df0ac46c1cf6091ab61d3e81bb7bad84af1c6897eb"
+          },
+          "comparison": "studio_processing-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "362:7375",
+          "status": "FAIL",
+          "differences": 56,
+          "pixels": 1522583,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:11:08.570Z",
+            "geometrySha256": "fae7a941b93e53fe9d963ec3efc80a5dc9bd51f96e622379976b806855c29e55",
+            "pngSha256": "c31ac1e7e51237353379ab82b340bb6d4c7a076bd44161fb80f5971eec99cf19"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/settlements",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "229:2556",
+          "status": "FAIL",
+          "differences": 70,
+          "pixels": 320300,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:11:33.616Z",
+            "geometrySha256": "21b91096af87993928bdef46cd9ea2c5a667ea5e45bf321d4ad3d9f7ec7c95f1",
+            "pngSha256": "b228b4879e554ed531ce3a98b1b6723d7502d4afb638e789d72c1ff92deb6dfd"
+          },
+          "comparison": "studio_settlements-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "229:2626",
+          "status": "FAIL",
+          "differences": 54,
+          "pixels": 718895,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:11:34.557Z",
+            "geometrySha256": "9d27260d36bedcd7f471e2b7ae324d55d2499d811fafa6c8925b1d29edf4367c",
+            "pngSha256": "8ee217cd01118a6310168dadd847bac85f0e45a2dc5184612011de34e4c5761b"
+          },
+          "comparison": "studio_settlements-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "229:2680",
+          "status": "FAIL",
+          "differences": 54,
+          "pixels": 721493,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:11:34.090Z",
+            "geometrySha256": "d4cbd6301369043428f9c7000a3dfe9c4dc5ba3e3b3f22edb8f0912724d9e8f1",
+            "pngSha256": "61adc6fe89e33b7f3b87aa9c2991ba148492a16c52da89e8d1bc4364ee037649"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/social-moderation",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "362:7432",
+          "status": "FAIL",
+          "differences": 70,
+          "pixels": 420219,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:11:33.629Z",
+            "geometrySha256": "581d6944fdc3d05d7fdfd13ec08d3a8ea34dcdaa4a83b9bd37aaa63895716225",
+            "pngSha256": "70a108febc3ab10040ab6dceb15dc6502b7982bf5e47606337cab69338b9f12a"
+          },
+          "comparison": "studio_social-moderation-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "362:7502",
+          "status": "FAIL",
+          "differences": 55,
+          "pixels": 1101210,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:11:51.944Z",
+            "geometrySha256": "ed98dec52da225573d16cec619833f239396b1ad373e5c7f74a717a1b8a698a8",
+            "pngSha256": "6cedade7aa152cd2d1d158ebab82e485ffa3822d7de8f3ad46ba1e2d89e030ab"
+          },
+          "comparison": "studio_social-moderation-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "362:7557",
+          "status": "FAIL",
+          "differences": 55,
+          "pixels": 1133771,
+          "dimensionsDiffer": true,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:12:06.496Z",
+            "geometrySha256": "f212ade0b792d36095137d1b208b10c329610829e281ee180d68361464f48bbb",
+            "pngSha256": "54192b8ff7c22d49e6b568cb5b64b934fd954b3350826d46c1393bb3f46b3882"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/studio/templates",
+      "state": null,
+      "viewports": [
+        {
+          "width": 390,
+          "frame": "362:7613",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 8,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:12:06.123Z",
+            "geometrySha256": "7906525806ff0e95d35e34174ef76ca2ad726d2b93aca001f4d62b2752d0d883",
+            "pngSha256": "1fcee95a2dad9c9c87a4f62387b9e3e56908604dcfa26a83387df13654d66ddf"
+          },
+          "comparison": "studio_templates-390.webp"
+        },
+        {
+          "width": 1440,
+          "frame": "362:7677",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 15,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:12:15.283Z",
+            "geometrySha256": "59e07f210e3bbf87dd9be4903e1c46ed5a69db6e48f8adfb1c33c00617f1e6e3",
+            "pngSha256": "4e52cfb1c9b582a36b7e73443d7e9a8ea8f021a61330ba3d458be3e81bea7537"
+          },
+          "comparison": "studio_templates-1440.webp"
+        },
+        {
+          "width": 1920,
+          "frame": "362:7726",
+          "status": "FAIL",
+          "differences": 0,
+          "pixels": 15,
+          "dimensionsDiffer": false,
+          "reference": {
+            "mode": "connected-tool-export",
+            "sessionId": "9d0c2a8b-db05-4a3c-b493-4f1fcb80d5ef",
+            "exportedAt": "2026-11-29T13:12:17.862Z",
+            "geometrySha256": "85e15d25a9c245fd969e6547f4cad8c3d9144af4e3091911a20a32bf51bab344",
+            "pngSha256": "55707f17363231c83aafce687d21daf2ff235fb24283c224d0659c9ce4b180bf"
+          },
+          "comparison": "studio_templates-1920.webp"
+        }
+      ]
+    }
+  ]
+}

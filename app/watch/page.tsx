@@ -1,9 +1,11 @@
+import { logError } from "../../lib/server/log";
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
 import { watchCatalogue, watchFlares } from "../../lib/server/watch-catalogue";
 import { filmTile, type WatchTile } from "./watch-ui";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
+import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/watch.json";
+import { WatchFrame } from "./watch-frame";
 import { watchBindings, type WatchRows } from "./watch-exact-bindings";
 
 export const metadata: Metadata = { title: "Watch | TNGO TV", alternates: { canonical: "/watch" } };
@@ -33,7 +35,16 @@ export default async function WatchPage({
   ];
   const query = channel ? `channel=${encodeURIComponent(channel)}&` : "";
   const flares = catalogue.deferFlares
-    ? await watchFlares(catalogue.channelSlug).catch(() => [])
+    ? await watchFlares(catalogue.channelSlug).catch((error) => {
+        const failure = error as { name?: string; status?: number } | null;
+        if (
+          failure?.name !== "AbortError" &&
+          !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+        ) {
+          logError("public.watch.index", error);
+        }
+        return [];
+      })
     : catalogue.flares;
   const all = { films: rows[0].items, stories: rows[1].items, flares };
   const more: Record<string, string> = {};
@@ -53,7 +64,7 @@ export default async function WatchPage({
   return (
     <>
       <AgeGateBoundary />
-      <FigmaLayoutView layouts={frames} bindings={watchBindings(frames, paged, query, more)} />
+      <WatchFrame bindings={watchBindings(frames, paged, query, more)} />
     </>
   );
 }

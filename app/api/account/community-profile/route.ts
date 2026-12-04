@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { apiError, requireSameOrigin } from "../../../../lib/server/request";
 import { readBoundedJson, BrandStudioInputError } from "../../../../lib/server/brand-studio";
@@ -8,7 +9,7 @@ import {
   saveCommunityProfile,
 } from "../../../../lib/server/community-profile";
 const headers = { "cache-control": "private, no-store" };
-export async function GET() {
+export async function GET(request?: Request) {
   const user = getCustomerContext()?.user;
   if (!user)
     return apiError("AUTHENTICATION_REQUIRED", "Sign in to manage your community profile.", 401);
@@ -20,7 +21,9 @@ export async function GET() {
       },
       { headers },
     );
-  } catch {
+  } catch (error) {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.account.read-profile", error, { request, status: 503 });
     return apiError(
       "PROFILE_UNAVAILABLE",
       "Your profile is temporarily unavailable. Please try again.",
@@ -49,8 +52,16 @@ export async function PUT(request: Request) {
       { headers },
     );
   } catch (error) {
-    if (error instanceof CommunityProfileError || error instanceof BrandStudioInputError)
-      return apiError(error.code, error.message, error.status);
+    const handled =
+      error instanceof CommunityProfileError || error instanceof BrandStudioInputError;
+    const status = handled ? error.status : 503;
+    if (
+      status >= 500 &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.account.save-profile", error, { request, status });
+    if (handled) return apiError(error.code, error.message, status);
     return apiError(
       "PROFILE_UNAVAILABLE",
       "Your profile could not be saved. Please try again.",

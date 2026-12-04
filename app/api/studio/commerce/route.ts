@@ -33,7 +33,7 @@ export async function GET(request: Request) {
       await getCommerceAccountingDashboard(
         getD1().withSession("first-primary"),
         auth.actor,
-        actorUserId(request),
+        actorUserId(),
       ),
       { headers },
     );
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.commerce.request", error, { request, status: response.status });
     return response;
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       getD1().withSession("first-primary"),
       await readJsonBody(request, 2048),
       auth.actor,
-      actorUserId(request),
+      actorUserId(),
     );
     return Response.json(result, { status: result.replayed ? 200 : 201, headers });
   } catch (error) {
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.commerce.request", error, { request, status: response.status });
     return response;

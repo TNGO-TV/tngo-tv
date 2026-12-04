@@ -62,6 +62,7 @@ test("signed Stripe test webhook is the only paid enrolment authority", async (t
     accountUserId: "learner",
     requestKey: "12345678-1234-1234-1234-123456789012",
   });
+  assert.equal(checkout.email, "learner@tngo.test");
   await assert.rejects(
     () => service.confirmD1Checkout(checkout.sessionId, "learner"),
     /processing/,

@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
 import { getCustomerContext } from "./customer-context";
@@ -177,9 +178,19 @@ export async function shopRoute(request: Request, parts: string[]) {
       });
     return json({ error: "SHOP_NOT_FOUND" }, 404);
   } catch (error) {
-    if (error instanceof ShopError) return json({ error: error.code }, error.status);
+    if (error instanceof ShopError) {
+      if (
+        error.status >= 500 &&
+        !request.signal.aborted &&
+        !(error instanceof Error && error.name === "AbortError")
+      )
+        logError("payments.shop.dispatch", error, { request, status: error.status });
+      return json({ error: error.code }, error.status);
+    }
     if (error instanceof JsonBodyError)
       return json({ error: error.code }, error.code === "PAYLOAD_TOO_LARGE" ? 413 : 400);
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("payments.shop.dispatch", error, { request, status: 503 });
     return json({ error: "SHOP_UNAVAILABLE" }, 503);
   }
 }

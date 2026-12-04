@@ -1,5 +1,6 @@
 import { logError } from "../../../../lib/server/log";
 import { notFound } from "next/navigation";
+import "../../_ui/tiles.css";
 import AcademyCoursePage, {
   generateMetadata as publishedMetadata,
 } from "../../courses/[slug]/page";
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   try {
     if (await getPublishedAcademyCourse(slug)) return publishedMetadata({ params });
   } catch (error) {
-    if (!(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError")))
+    if (!(error instanceof Error && error.name === "AbortError"))
       logError("academy.upcoming.metadata", error);
 
     /* fall back to the planned title */
@@ -33,7 +34,7 @@ export default async function UpcomingCoursePage({
   try {
     published = Boolean(await getPublishedAcademyCourse(slug));
   } catch (error) {
-    if (!(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError")))
+    if (!(error instanceof Error && error.name === "AbortError"))
       logError("academy.upcoming.render", error);
 
     /* show the planned outline */

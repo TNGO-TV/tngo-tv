@@ -11,10 +11,7 @@ export async function GET(request: Request) {
       headers: { "cache-control": "private, no-store" },
     });
   } catch (error) {
-    if (
-      !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.homepage.get", error, { request, status: 503 });
     return apiError(
       "HOMEPAGE_UNAVAILABLE",
@@ -62,16 +59,13 @@ export async function POST(request: Request) {
       if (
         e.status >= 500 &&
         !request.signal.aborted &&
-        !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
+        !(e instanceof Error && e.name === "AbortError")
       )
         logError("studio.homepage.post", e, { request, status: e.status });
       return apiError("HOMEPAGE_INPUT", e.message, e.status);
     }
     if (e instanceof SyntaxError) return apiError("INVALID_JSON", "The draft could not be read.");
-    if (
-      !request.signal.aborted &&
-      !(e instanceof Error && (e.name === "AbortError" || e.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(e instanceof Error && e.name === "AbortError"))
       logError("studio.homepage.post", e, { request, status: 503 });
     return apiError(
       "HOMEPAGE_SAVE_FAILED",

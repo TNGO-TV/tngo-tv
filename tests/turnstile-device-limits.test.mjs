@@ -1,3 +1,4 @@
+import { launchBrowser } from "./support/browser.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { load, studiosFixture } from "./helpers/studios-fixture.mjs";
@@ -31,7 +32,9 @@ for (const [path, action] of cases)
     assert.equal(await verifyTurnstile(request, action), null);
     for (const wrong of [{ action: "other" }, { hostname: "other.invalid" }, { success: false }]) {
       result = { success: true, action, hostname: "tngo.tv", ...wrong };
-      assert.equal((await route.POST(request)).status, 403);
+      const denied = await route.POST(request);
+      assert.equal(denied.status, 403);
+      assert.equal((await denied.json()).error, "BOT_CHECK_REQUIRED");
     }
     delete process.env.TURNSTILE_SECRET_KEY;
     assert.equal(await verifyTurnstile(request, action), null);
@@ -77,11 +80,7 @@ test("device requests count across device IDs, cap streamed bytes, expire after 
 test("the shared field loads only with a site key, returns the widget token and resets it between attempts", async (t) => {
   const { build } = await import("esbuild");
   const { chromium } = await import("playwright");
-  const { existsSync } = await import("node:fs");
-  const executablePath =
-    process.env.TNGO_CHROMIUM_PATH ||
-    ["/usr/bin/chromium", "/opt/google/chrome/chrome", "/usr/bin/google-chrome"].find(existsSync);
-  const browser = await chromium.launch({ executablePath });
+  const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
   for (const enabled of [false, true]) {
     const page = await browser.newPage();
@@ -89,7 +88,8 @@ test("the shared field loads only with a site key, returns the widget token and 
       stdin: {
         contents: `
    import {createRoot} from "react-dom/client";
-   import {TurnstileField,useTurnstile} from "./app/turnstile-field";
+   import {botCheckMessage,TurnstileField,useTurnstile} from "./app/turnstile-field";
+   window.botCheckMessage=botCheckMessage;
    const root=createRoot(document.querySelector("main"));
    function Form(){const verification=useTurnstile();return <><TurnstileField action="enquire" widget={verification.widget}/><button onClick={()=>{window.verificationHeaders=verification.headers();verification.reset();}}>Submit</button></>;}
    root.render(<Form/>);window.unmount=()=>root.unmount();
@@ -117,6 +117,14 @@ test("the shared field loads only with a site key, returns the widget token and 
     });
     await page.setContent("<main></main>");
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
+    assert.equal(
+      await page.evaluate(() => window.botCheckMessage("BOT_CHECK_REQUIRED")),
+      "Please complete the verification and try again.",
+    );
+    assert.equal(
+      await page.evaluate(() => window.botCheckMessage("VERIFICATION_REQUIRED")),
+      undefined,
+    );
     if (enabled) await page.waitForSelector('[data-action="enquire"]', { state: "attached" });
     await page.getByRole("button", { name: "Submit" }).click();
     assert.deepEqual(

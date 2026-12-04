@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { CommerceError } from "../domain/commerce-policy";
 /** Bound authenticated mutations even when a caller omits Content-Length. */
 export async function readBillingInput(request: Request): Promise<Record<string, unknown>> {
@@ -14,7 +15,10 @@ export async function readBillingInput(request: Request): Promise<Record<string,
       if (done) break;
       size += value.byteLength;
       if (size > 8192) {
-        await reader.cancel().catch(() => {});
+        await reader.cancel().catch((error) => {
+          if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+            logError("payments.billing.cancel-reader", error, { request });
+        });
         throw new CommerceError("INVALID_INPUT", 413);
       }
       chunks.push(value);

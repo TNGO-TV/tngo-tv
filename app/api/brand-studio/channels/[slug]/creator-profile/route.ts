@@ -33,7 +33,7 @@ export async function GET(request: Request, context: Context) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.creator-profile.get", reason, { request, status: failureResponse.status });
     return failureResponse;
@@ -70,7 +70,7 @@ export async function POST(request: Request, context: Context) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.creator-profile.post", reason, { request, status: failureResponse.status });
     return failureResponse;

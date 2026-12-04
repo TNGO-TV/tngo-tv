@@ -191,7 +191,7 @@ export default function StudioPage() {
         throw new Error(payload.message ?? "The playback check could not be installed.");
       await loadOverview();
       setNotice(
-        `Owned playback check archived and published. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
+        `Owned playback check archived privately. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
       );
     } catch (reason) {
       setError(
@@ -469,6 +469,14 @@ export default function StudioPage() {
                     <h2>Production boundaries</h2>
                   </div>
                 </div>
+                {Boolean(overview.stats.systemTestReady) && (
+                  <video
+                    controls
+                    preload="none"
+                    src="/api/studio/playback-test"
+                    aria-label="Owner playback check"
+                  />
+                )}
                 {setupComplete.map(([label, state]) => (
                   <div className="readinessRow" key={label}>
                     <span>{label}</span>
@@ -489,7 +497,7 @@ export default function StudioPage() {
                 </button>
                 <p className="panelFoot">
                   Copies the TNGO-owned H.264/AAC test master into the private R2 archive, records
-                  its SHA-256 digest and publishes one auditable catalogue item.
+                  its SHA-256 digest for owner playback.
                 </p>
               </div>
 

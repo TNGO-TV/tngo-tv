@@ -33,7 +33,7 @@ export async function POST(request: Request, context: Context) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.mux-uploads.post", error, { request, status: failureResponse.status });
     return failureResponse;
@@ -52,7 +52,7 @@ export async function GET(request: Request, context: Context) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.mux-uploads.get", error, { request, status: failureResponse.status });
     return failureResponse;

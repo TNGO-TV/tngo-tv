@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
 import {
+  logStripeFailure,
   requireStripeTestApiKey,
   accountSiteOrigin,
   retrieveStripeTestObject,
@@ -38,17 +39,23 @@ async function sessionRequest(
     method: body ? "POST" : "GET",
     headers: {
       authorization: `Bearer ${secret}`,
+      "Stripe-Version": "2026-03-25.dahlia",
       ...(body ? { "content-type": "application/x-www-form-urlencoded" } : {}),
       ...(key ? { "idempotency-key": key } : {}),
     },
     body,
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) return academyFailure("Payment unavailable.", 503);
-  const s = (await response.json()) as Session;
-  if (s.object !== "checkout.session" || s.livemode !== false)
-    return academyFailure("Payment unavailable.", 409);
-  return s;
+  try {
+    if (!response.ok) return academyFailure("Payment unavailable.", 503);
+    const s = (await response.json()) as Session;
+    if (s.object !== "checkout.session" || s.livemode !== false)
+      return academyFailure("Payment unavailable.", 409);
+    return s;
+  } catch (error) {
+    if ((error as { status?: number })?.status !== 409) logStripeFailure(response, error);
+    throw error;
+  }
 }
 export async function createD1Checkout(input: {
   courseId: string;
@@ -121,6 +128,7 @@ export async function createD1Checkout(input: {
     .run();
   return {
     publishableKey,
+    email: input.email,
     clientSecret: s.client_secret,
     sessionId: s.id,
     adaptivePricingAllowed: false,
@@ -192,7 +200,7 @@ export async function fulfilD1PaymentEvent(
       object: string;
       livemode: boolean;
       latest_charge: { paid: boolean; amount_refunded: number; disputed: boolean } | null;
-    }>(`payment_intents/${encodeURIComponent(intent)}?expand%5B%5D=latest_charge`);
+    }>(`/v1/payment_intents/${encodeURIComponent(intent)}?expand%5B%5D=latest_charge`);
     if (pi.object !== "payment_intent" || pi.livemode !== false || !pi.latest_charge)
       return academyFailure("Payment evidence invalid.", 409);
     const status = pi.latest_charge.disputed
@@ -271,7 +279,7 @@ export async function fulfilD1PaymentEvent(
       amount_refunded: number;
       disputed: boolean;
     } | null;
-  }>(`payment_intents/${encodeURIComponent(intentId)}?expand%5B%5D=latest_charge`);
+  }>(`/v1/payment_intents/${encodeURIComponent(intentId)}?expand%5B%5D=latest_charge`);
   if (
     pi.object !== "payment_intent" ||
     pi.livemode !== false ||

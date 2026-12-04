@@ -1,0 +1,16 @@
+/* The editorial media frame (.edMedia), moved from editorial.css. Imported by every component
+   that renders it, so it loads wherever one renders. */
+.edMedia {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.edMedia img,
+.edMedia video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}

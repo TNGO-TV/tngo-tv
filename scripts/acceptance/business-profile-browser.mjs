@@ -22,7 +22,7 @@ await mkdir(evidence, { recursive: true });
 await build({
   stdin: {
     contents:
-      'import React from "react";import{createRoot}from"react-dom/client";import Profile from "./app/brand-studio/brand-public-profile";import "./app/globals.css";import "./app/brand-studio/brand-studio.css";import "./app/brand-studio/studio-portal.css";createRoot(document.getElementById("root")).render(<main className="bsPage" style={{padding:16}}><Profile channelSlug="new-manufacturer" profileKind="business" canEdit={true} isOwner={true}/></main>);',
+      'import React from "react";import{createRoot}from"react-dom/client";import Profile from "./app/brand-studio/brand-public-profile";import "./app/globals.css";import "./app/brand-studio/studio-tools.css";import "./app/brand-studio/studio-tools.css";createRoot(document.getElementById("root")).render(<main className="bsPage" style={{padding:16}}><Profile channelSlug="new-manufacturer" profileKind="business" canEdit={true} isOwner={true}/></main>);',
     resolveDir: root,
     sourcefile: "business-fixture.tsx",
     loader: "tsx",

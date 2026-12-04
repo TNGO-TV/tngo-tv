@@ -66,10 +66,7 @@ export async function GET(request: Request, context: RouteContext) {
       },
     });
   } catch (error) {
-    if (
-      !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.artwork.get", error, { request, status: 503 });
     return apiError(
       "ARTWORK_ARCHIVE_UNAVAILABLE",
@@ -95,7 +92,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   const { slug, slot } = await context.params;
   const auth = await requireBrandChannel(request, slug, "owner", { sameOrigin: true });
   if (auth.response) return auth.response;
-  const accountUserId = actorUserId(request);
+  const accountUserId = actorUserId();
 
   try {
     if (!isChannelArtworkSlot(slot)) {
@@ -276,10 +273,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       if (
         failureResponse.status >= 500 &&
         !request.signal.aborted &&
-        !(
-          reason instanceof Error &&
-          (reason.name === "AbortError" || reason.name === "SyntaxError")
-        )
+        !(reason instanceof Error && reason.name === "AbortError")
       )
         logError("studio.artwork.patch", reason, { request, status: failureResponse.status });
       return failureResponse;
@@ -288,7 +282,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.artwork.patch", reason, { request, status: failureResponse.status });
     return failureResponse;

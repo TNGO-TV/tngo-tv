@@ -1,3 +1,4 @@
+import { launchBrowser } from "../support/browser.mjs";
 import { fixtureLoggerPlugin } from "../support/fixture-logger.mjs";
 // Actual StoryComposer and native Chromium MediaRecorder, using a local fake camera/audio source.
 // This fixture omits the shared Permissions Policy to isolate recording; the real app policy is tested separately.
@@ -72,7 +73,7 @@ const server = createServer(async (req, res) => {
   );
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const browser = await chromium.launch({
+const browser = await launchBrowser(chromium, {
   args: [
     "--no-sandbox",
     "--autoplay-policy=no-user-gesture-required",

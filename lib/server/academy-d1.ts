@@ -126,7 +126,7 @@ export async function getD1PublishedCourse(
     .bind(value)
     .first<CourseCardRow>();
   if (!row) return null;
-  const [lessons, sections, reviews] = await Promise.all([
+  const [lessons, sections, reviews, resources] = await Promise.all([
     rawLessons(row.id),
     getD1()
       .prepare("SELECT * FROM course_sections WHERE course_id=? ORDER BY sequence,id")
@@ -138,11 +138,25 @@ export async function getD1PublishedCourse(
       )
       .bind(row.id)
       .all<{ id: string; rating: number; feedback: string; author: string }>(),
+    getD1()
+      .prepare(
+        `
+        SELECT COUNT(*) AS count
+        FROM lesson_resources resource
+        JOIN lessons lesson ON lesson.id = resource.lesson_id
+        WHERE lesson.course_id = ? AND lesson.status = 'published' AND resource.file_key <> ''
+      `,
+      )
+      .bind(row.id)
+      .first<{ count: number }>(),
   ]);
   const first = lessons.find((l) => !l.is_intro);
   const groups = [{ id: "", title: "Course content", sequence: -1 }, ...sections.results];
   return {
     ...card(row),
+    downloadCount:
+      (resources?.count ?? 0) +
+      lessons.filter((lesson) => lesson.kind === "download" && lesson.file_key).length,
     outcomes: [],
     audience: "",
     prerequisites: "",

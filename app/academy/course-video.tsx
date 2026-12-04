@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import "./course-video.css";
 import { createAcademyResume, type ResumeStatus } from "../../lib/client/academy-resume";
 
 type Props = {
@@ -21,6 +22,10 @@ type Props = {
   autoPlay?: boolean;
   muted?: boolean;
   onPlaybackChange?: (playing: boolean) => void;
+  /** The approved learner frame's own player controls (desktop and TV) instead of the browser's:
+   * timeline with chapter breaks and note markers (seconds), then play, ±10 s, time, speed,
+   * slow motion, A–B loop, frame step, captions, quality, picture-in-picture and fullscreen. */
+  frame?: { notes?: number[] };
 };
 
 export function CourseVideo({
@@ -42,6 +47,7 @@ export function CourseVideo({
   autoPlay = false,
   muted = false,
   onPlaybackChange,
+  frame,
 }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const viewRecorded = useRef(false);
@@ -87,6 +93,9 @@ export function CourseVideo({
   const [attempt, setAttempt] = useState(0);
   const [resumeStatus, setResumeStatus] = useState<ResumeStatus | null>(null);
   const [duration, setDuration] = useState(0);
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(true);
+  const [captions, setCaptions] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -229,13 +238,13 @@ export function CourseVideo({
   };
 
   return (
-    <div className="academyCourseVideo">
+    <div className="academyCourseVideo" data-frame-player={frame ? "true" : undefined}>
       <video
         ref={video}
         poster={poster}
         autoPlay={autoPlay}
         muted={muted}
-        controls
+        controls={!frame}
         playsInline
         preload="metadata"
         aria-label={title}
@@ -261,6 +270,7 @@ export function CourseVideo({
             if (loop?.b !== null && loop?.b !== undefined && element.currentTime >= loop.b)
               element.currentTime = loop.a;
             onTimeChange?.(element.currentTime);
+            setCurrent(element.currentTime);
           }
           if (Date.now() - lastSaveAt.current >= 15000) record();
         }}
@@ -274,8 +284,12 @@ export function CourseVideo({
             }).catch(() => {});
           }
         }}
-        onPlay={() => onPlaybackChange?.(true)}
+        onPlay={() => {
+          setPaused(false);
+          onPlaybackChange?.(true);
+        }}
         onPause={() => {
+          setPaused(true);
           record();
           onPlaybackChange?.(false);
         }}
@@ -287,7 +301,7 @@ export function CourseVideo({
         onError={() => setError("Playback was interrupted. Reload the video to try again.")}
         style={{
           width: "100%",
-          aspectRatio: aspectRatio === "portrait" ? "9 / 16" : "16 / 9",
+          aspectRatio: frame ? undefined : aspectRatio === "portrait" ? "9 / 16" : "16 / 9",
           background: "var(--deep)",
         }}
       >
@@ -295,116 +309,143 @@ export function CourseVideo({
           <track kind="captions" src={captionsEndpoint} srcLang="und" label="Captions" default />
         )}
       </video>
-      <div className="acPlayerControls" role="group" aria-label="Playback controls">
-        <label>
-          Speed{" "}
-          <select
-            aria-label="Playback speed"
-            value={speed}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              setSpeed(value);
-              if (video.current) video.current.playbackRate = value;
+      {frame ? (
+        <FrameControls
+          video={video}
+          duration={duration}
+          current={current}
+          paused={paused}
+          speed={speed}
+          setSpeed={setSpeed}
+          loop={loop}
+          setLoop={setLoop}
+          step={step}
+          captions={captions}
+          setCaptions={setCaptions}
+          hasCaptions={Boolean(captionsEndpoint)}
+          qualities={qualities}
+          quality={quality}
+          setQuality={(level) => {
+            setQuality(level);
+            if (hlsPlayer.current) hlsPlayer.current.currentLevel = level;
+          }}
+          chapters={chapters}
+          notes={frame.notes ?? []}
+          fail={setError}
+        />
+      ) : (
+        <div className="acPlayerControls" role="group" aria-label="Playback controls">
+          <label>
+            Speed{" "}
+            <select
+              aria-label="Playback speed"
+              value={speed}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                setSpeed(value);
+                if (video.current) video.current.playbackRate = value;
+              }}
+            >
+              {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2].map((value) => (
+                <option key={value} value={value}>
+                  {value}×
+                </option>
+              ))}
+            </select>
+          </label>
+          {qualities.length > 0 && (
+            <label>
+              Quality{" "}
+              <select
+                value={quality}
+                onChange={(event) => {
+                  const level = Number(event.target.value);
+                  setQuality(level);
+                  if (hlsPlayer.current) hlsPlayer.current.currentLevel = level;
+                }}
+              >
+                <option value={-1}>Auto</option>
+                {qualities.map((level) => (
+                  <option key={level.index} value={level.index}>
+                    {level.height}p
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button type="button" onClick={() => step(-1)} aria-label="Previous frame">
+            ◀
+          </button>
+          <button type="button" onClick={() => step(1)} aria-label="Next frame">
+            ▶
+          </button>
+          <button
+            type="button"
+            aria-pressed={Boolean(loop)}
+            onClick={() => {
+              const time = video.current?.currentTime ?? 0;
+              if (!loop) setLoop({ a: time, b: null });
+              else if (loop.b === null && time > loop.a) setLoop({ ...loop, b: time });
+              else setLoop(null);
             }}
           >
-            {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2].map((value) => (
-              <option key={value} value={value}>
-                {value}×
-              </option>
-            ))}
-          </select>
-        </label>
-        {qualities.length > 0 && (
-          <label>
-            Quality{" "}
-            <select
-              value={quality}
-              onChange={(event) => {
-                const level = Number(event.target.value);
-                setQuality(level);
-                if (hlsPlayer.current) hlsPlayer.current.currentLevel = level;
-              }}
-            >
-              <option value={-1}>Auto</option>
-              {qualities.map((level) => (
-                <option key={level.index} value={level.index}>
-                  {level.height}p
+            {!loop ? "Set A" : loop.b === null ? "Set B" : "Clear A–B loop"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const element = video.current;
+              if (!element) return;
+              if (document.pictureInPictureElement)
+                void document
+                  .exitPictureInPicture()
+                  .catch(() => setError("Picture-in-picture unavailable"));
+              else if (document.pictureInPictureEnabled)
+                void element
+                  .requestPictureInPicture()
+                  .catch(() => setError("Picture-in-picture unavailable"));
+            }}
+          >
+            PiP
+          </button>
+          {chapters.length > 0 && (
+            <label>
+              Chapters{" "}
+              <select
+                defaultValue=""
+                onChange={(event) => {
+                  if (video.current) video.current.currentTime = Number(event.target.value);
+                }}
+              >
+                <option value="" disabled>
+                  Chapters
                 </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <button type="button" onClick={() => step(-1)} aria-label="Previous frame">
-          ◀
-        </button>
-        <button type="button" onClick={() => step(1)} aria-label="Next frame">
-          ▶
-        </button>
-        <button
-          type="button"
-          aria-pressed={Boolean(loop)}
-          onClick={() => {
-            const time = video.current?.currentTime ?? 0;
-            if (!loop) setLoop({ a: time, b: null });
-            else if (loop.b === null && time > loop.a) setLoop({ ...loop, b: time });
-            else setLoop(null);
-          }}
-        >
-          {!loop ? "Set A" : loop.b === null ? "Set B" : "Clear A–B loop"}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const element = video.current;
-            if (!element) return;
-            if (document.pictureInPictureElement)
-              void document
-                .exitPictureInPicture()
-                .catch(() => setError("Picture-in-picture unavailable"));
-            else if (document.pictureInPictureEnabled)
-              void element
-                .requestPictureInPicture()
-                .catch(() => setError("Picture-in-picture unavailable"));
-          }}
-        >
-          PiP
-        </button>
-        {chapters.length > 0 && (
-          <label>
-            Chapters{" "}
-            <select
-              defaultValue=""
-              onChange={(event) => {
-                if (video.current) video.current.currentTime = Number(event.target.value);
-              }}
-            >
-              <option value="" disabled>
-                Chapters
-              </option>
-              {chapters.map((chapter) => (
-                <option key={chapter.seconds} value={chapter.seconds}>
-                  {chapter.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <button
-          type="button"
-          onClick={() => {
-            const element = video.current;
-            if (!element) return;
-            const root = element.closest(".academyCourseVideo") as HTMLElement | null;
-            const target = root ?? element;
-            if (document.fullscreenElement)
-              void document.exitFullscreen().catch(() => setError("Fullscreen unavailable"));
-            else void target.requestFullscreen?.().catch(() => setError("Fullscreen unavailable"));
-          }}
-        >
-          Fullscreen
-        </button>
-      </div>
-      {chapters.length > 0 && duration > 0 && (
+                {chapters.map((chapter) => (
+                  <option key={chapter.seconds} value={chapter.seconds}>
+                    {chapter.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              const element = video.current;
+              if (!element) return;
+              const root = element.closest(".academyCourseVideo") as HTMLElement | null;
+              const target = root ?? element;
+              if (document.fullscreenElement)
+                void document.exitFullscreen().catch(() => setError("Fullscreen unavailable"));
+              else
+                void target.requestFullscreen?.().catch(() => setError("Fullscreen unavailable"));
+            }}
+          >
+            Fullscreen
+          </button>
+        </div>
+      )}
+      {!frame && chapters.length > 0 && duration > 0 && (
         <div className="acTimelineMarkers" role="group" aria-label="Timeline markers">
           {chapters.map((chapter) => {
             const pct = Math.max(0, Math.min(100, (chapter.seconds / duration) * 100));
@@ -453,6 +494,230 @@ export function CourseVideo({
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+const SPEEDS = [1, 1.25, 1.5, 2, 0.5, 0.75];
+
+/** The learner frame's player controls (frame 134:4179 "Player controls (Mux)"), drawn with
+ * ordinary CSS: a timeline over the foot of the video, then one row of pill controls. */
+function FrameControls({
+  video,
+  duration,
+  current,
+  paused,
+  speed,
+  setSpeed,
+  loop,
+  setLoop,
+  step,
+  captions,
+  setCaptions,
+  hasCaptions,
+  qualities,
+  quality,
+  setQuality,
+  chapters,
+  notes,
+  fail,
+}: {
+  video: React.RefObject<HTMLVideoElement | null>;
+  duration: number;
+  current: number;
+  paused: boolean;
+  speed: number;
+  setSpeed: (value: number) => void;
+  loop: { a: number; b: number | null } | null;
+  setLoop: (value: { a: number; b: number | null } | null) => void;
+  step: (direction: number) => void;
+  captions: boolean;
+  setCaptions: (value: boolean) => void;
+  hasCaptions: boolean;
+  qualities: Array<{ index: number; height: number }>;
+  quality: number;
+  setQuality: (level: number) => void;
+  chapters: Array<{ title: string; seconds: number }>;
+  notes: number[];
+  fail: (message: string) => void;
+}) {
+  const element = () => video.current;
+  const at = (seconds: number) =>
+    duration > 0 ? `${Math.max(0, Math.min(100, (seconds / duration) * 100))}%` : "0%";
+  const rate = (value: number) => {
+    setSpeed(value);
+    if (element()) element()!.playbackRate = value;
+  };
+  const jump = (delta: number) => {
+    const media = element();
+    if (media)
+      media.currentTime = Math.max(0, Math.min(duration || Infinity, media.currentTime + delta));
+  };
+  const levels = [-1, ...qualities.map((level) => level.index)];
+  const qualityLabel =
+    quality < 0
+      ? "Auto HD"
+      : `${qualities.find((level) => level.index === quality)?.height ?? ""}p`;
+  return (
+    <div className="acFrameControls" role="group" aria-label="Playback controls">
+      <div className="acFrameTimeline" style={{ "--played": at(current) } as React.CSSProperties}>
+        <input
+          type="range"
+          aria-label="Seek"
+          min={0}
+          max={duration || 0}
+          step={0.1}
+          value={Math.min(current, duration || 0)}
+          aria-valuetext={`${clock(current)} of ${clock(duration)}`}
+          onChange={(event) => {
+            const media = element();
+            if (media) media.currentTime = Number(event.target.value);
+          }}
+        />
+        {chapters
+          .filter((chapter) => chapter.seconds > 0)
+          .map((chapter) => (
+            <span
+              key={`c${chapter.seconds}`}
+              className="acFrameChapter"
+              style={{ left: at(chapter.seconds) }}
+              title={chapter.title}
+            />
+          ))}
+        {notes.map((seconds) => (
+          <button
+            key={`n${seconds}`}
+            type="button"
+            className="acFrameNote"
+            style={{ left: at(seconds) }}
+            aria-label={`Note at ${clock(seconds)}`}
+            onClick={() => {
+              const media = element();
+              if (media) media.currentTime = seconds;
+            }}
+          />
+        ))}
+      </div>
+      <div className="acFrameRow">
+        <button
+          type="button"
+          className="acFramePlay"
+          aria-label={paused ? "Play" : "Pause"}
+          onClick={() => {
+            const media = element();
+            if (!media) return;
+            if (media.paused) void media.play().catch(() => fail("Playback unavailable"));
+            else media.pause();
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            {paused ? (
+              <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+            ) : (
+              <path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor" />
+            )}
+          </svg>
+        </button>
+        <button type="button" onClick={() => jump(-10)} aria-label="Back 10 seconds">
+          −10s
+        </button>
+        <button type="button" onClick={() => jump(10)} aria-label="Forward 10 seconds">
+          +10s
+        </button>
+        <span className="acFrameTime">
+          {clock(current)} / {clock(duration)}
+        </span>
+        <span className="acFrameSpacer" />
+        <button
+          type="button"
+          aria-label={`Playback speed ${speed}×`}
+          onClick={() => rate(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1)}
+        >
+          Speed {speed === 0.25 ? 1 : speed}×
+        </button>
+        <button
+          type="button"
+          aria-pressed={speed === 0.25}
+          onClick={() => rate(speed === 0.25 ? 1 : 0.25)}
+        >
+          Slow-mo 0.25×
+        </button>
+        <button
+          type="button"
+          aria-pressed={Boolean(loop)}
+          aria-label={!loop ? "Set loop start" : loop.b === null ? "Set loop end" : "Clear loop"}
+          onClick={() => {
+            const time = element()?.currentTime ?? 0;
+            if (!loop) setLoop({ a: time, b: null });
+            else if (loop.b === null && time > loop.a) setLoop({ ...loop, b: time });
+            else setLoop(null);
+          }}
+        >
+          {!loop ? "Loop A–B" : loop.b === null ? "Set B" : "Clear A–B"}
+        </button>
+        <span className="acFrameStep" role="group" aria-label="Frame step">
+          Frame
+          <button type="button" onClick={() => step(-1)} aria-label="Previous frame">
+            ◂
+          </button>
+          <button type="button" onClick={() => step(1)} aria-label="Next frame">
+            ▸
+          </button>
+        </span>
+        <button
+          type="button"
+          aria-pressed={hasCaptions && captions}
+          disabled={!hasCaptions}
+          onClick={() => {
+            const track = element()?.textTracks[0];
+            if (track) track.mode = captions ? "hidden" : "showing";
+            setCaptions(!captions);
+          }}
+        >
+          CC
+        </button>
+        <button
+          type="button"
+          aria-label={`Quality ${qualityLabel}`}
+          disabled={qualities.length === 0}
+          onClick={() => setQuality(levels[(levels.indexOf(quality) + 1) % levels.length] ?? -1)}
+        >
+          {qualityLabel}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            const media = element();
+            if (!media) return;
+            if (document.pictureInPictureElement)
+              void document
+                .exitPictureInPicture()
+                .catch(() => fail("Picture-in-picture unavailable"));
+            else if (document.pictureInPictureEnabled)
+              void media
+                .requestPictureInPicture()
+                .catch(() => fail("Picture-in-picture unavailable"));
+          }}
+        >
+          PiP
+        </button>
+        <button
+          type="button"
+          aria-label="Fullscreen"
+          onClick={() => {
+            const media = element();
+            if (!media) return;
+            const target = (media.closest(".academyCourseVideo") as HTMLElement | null) ?? media;
+            if (document.fullscreenElement)
+              void document.exitFullscreen().catch(() => fail("Fullscreen unavailable"));
+            else void target.requestFullscreen?.().catch(() => fail("Fullscreen unavailable"));
+          }}
+        >
+          ⛶
+        </button>
+      </div>
     </div>
   );
 }

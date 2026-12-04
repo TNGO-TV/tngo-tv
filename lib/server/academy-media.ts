@@ -384,10 +384,7 @@ export async function inspectAcademyReservation(row: AcademyMedia) {
         : "The provider record needs identity or privacy review. Do not attach or publish it.",
     };
   } catch (reason) {
-    if (!(
-      reason instanceof Error &&
-      (reason.name === "AbortError" || reason.name === "SyntaxError")
-    )) {
+    if (!(reason instanceof Error && reason.name === "AbortError")) {
       const context = { requestId: crypto.randomUUID(), jobId: row.id };
       logError("academy.media.inspect", reason, context);
     }

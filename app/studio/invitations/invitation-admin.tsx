@@ -85,12 +85,20 @@ export function InvitationAdmin() {
       setBusy(false);
     }
   }
-  async function change(actionName: string, id: string) {
+  async function change(actionName: "resend" | "revoke", invite: Invite) {
+    if (busy) return;
+    const replacesLiveLink = actionName === "resend" && invite.status === "invited";
+    if (replacesLiveLink && !window.confirm("Resend this invitation and replace its current link?"))
+      return;
     setBusy(true);
     setMessage("");
     setLink("");
     try {
-      await action({ action: actionName, id });
+      await action({
+        action: actionName,
+        id: invite.id,
+        ...(replacesLiveLink ? { confirm: true } : {}),
+      });
       await load();
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "Please try again.");
@@ -101,7 +109,6 @@ export function InvitationAdmin() {
   return (
     <>
       <FunnelCard />
-      <a href="/studio/feedback">Feedback</a>
       <BulkInvites />
       <form className="invitationForm" onSubmit={submit}>
         <label>
@@ -163,12 +170,12 @@ export function InvitationAdmin() {
             </div>
             <div className="invitationActions">
               {["invited", "expired", "failed"].includes(invite.status) && (
-                <button disabled={busy} onClick={() => void change("resend", invite.id)}>
+                <button disabled={busy} onClick={() => void change("resend", invite)}>
                   Resend
                 </button>
               )}
               {invite.status === "invited" && (
-                <button disabled={busy} onClick={() => void change("revoke", invite.id)}>
+                <button disabled={busy} onClick={() => void change("revoke", invite)}>
                   Revoke
                 </button>
               )}

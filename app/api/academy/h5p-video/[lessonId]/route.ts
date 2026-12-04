@@ -60,7 +60,7 @@ export async function GET(request: Request, context: { params: Promise<{ lessonI
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("academy.h5p-video.get", error, { request, status: failureResponse.status });
     return failureResponse;

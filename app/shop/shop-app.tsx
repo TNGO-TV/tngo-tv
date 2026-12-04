@@ -1,5 +1,7 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../account/account-panel";
@@ -105,6 +107,7 @@ function ShopView({
   inAccount = false,
   initialProduct,
 }: Props & { account: string }) {
+  const router = useRouter();
   const [data, setData] = useState<Data>(initialProduct ? { product: initialProduct } : {}),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -212,7 +215,7 @@ function ShopView({
       if (!signedIn || !hasCustomerSession()) {
         try {
           sessionStorage.setItem("tngo-shop-pending-product", productId);
-          location.assign("/sign-in?return_to=%2Faccount%2Forders");
+          router.push("/sign-in?return_to=%2Faccount%2Forders");
         } catch {
           setError("Unavailable. Retry.");
         }
@@ -235,19 +238,19 @@ function ShopView({
         setCheckoutKey("");
         sessionStorage.removeItem(storageKey);
         if (mode === "cart") setData(cart);
-        else location.assign("/shop/cart");
+        else router.push("/shop/cart");
       } catch (e) {
         setError((e as Error).message);
       } finally {
         setBusy(false);
       }
     },
-    [signedIn, mode, storageKey, data.scope],
+    [router, signedIn, mode, storageKey, data.scope],
   );
   async function checkout() {
     if (!signedIn || !hasCustomerSession()) return;
     if (mode === "cart" && !data.items?.length && data.pendingOrderId) {
-      location.assign(`/shop/orders/${encodeURIComponent(data.pendingOrderId)}`);
+      router.push(`/shop/orders/${encodeURIComponent(data.pendingOrderId)}`);
       return;
     }
     setBusy(true);
@@ -514,10 +517,10 @@ function ProductTile({ product, detail = false }: { product: Product | null; det
   const content = (
     <>
       {product?.image ? (
-        <img
+        <Image
+          unoptimized
           className="shopPhoto"
           src={product.image}
-          srcSet={`${product.image} 1x`}
           alt={product.title}
           width="1080"
           height="1350"

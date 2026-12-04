@@ -1,12 +1,13 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { CONTENT_CHECK_LABELS, type ContentCheckOutcome } from "../../../lib/domain/content-check";
 type Item = {
   id: string;
   title: string;
   channelName: string;
   note: string | null;
   version: number;
-  status: string;
+  status: keyof typeof CONTENT_CHECK_LABELS;
 };
 export function UploadReviews({
   endpoint = "/api/studio/media-upload-reviews",
@@ -34,7 +35,7 @@ export function UploadReviews({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
-  async function review(item: Item, status: string) {
+  async function review(item: Item, status: ContentCheckOutcome) {
     setBusy(item.id);
     setError("");
     try {
@@ -65,11 +66,11 @@ export function UploadReviews({
         <article key={item.id}>
           <h3>{item.title}</h3>
           <p>
-            {item.channelName} · {item.status.replaceAll("_", " ")}
+            {item.channelName} · {CONTENT_CHECK_LABELS[item.status]}
           </p>
           {item.note && <p>{item.note}</p>}
           <label>
-            Review note
+            Reason for removal
             <textarea
               maxLength={2000}
               value={notes[item.id] ?? ""}
@@ -81,16 +82,16 @@ export function UploadReviews({
           <button
             type="button"
             disabled={Boolean(busy)}
-            onClick={() => void review(item, "approved")}
+            onClick={() => void review(item, "cleared")}
           >
-            Approve
+            Clear
           </button>
           <button
             type="button"
             disabled={Boolean(busy) || !notes[item.id]?.trim()}
-            onClick={() => void review(item, "changes_requested")}
+            onClick={() => void review(item, "removed")}
           >
-            Request changes
+            Remove as illegal
           </button>
         </article>
       ))}

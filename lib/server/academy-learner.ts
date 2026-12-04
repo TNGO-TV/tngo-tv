@@ -28,8 +28,8 @@ export async function requireAcademyLearner(
   }
 
   const context = getCustomerContext();
-  const actor = context?.user?.email ?? (context ? "" : actorEmail(request));
-  const accountUserId = context?.user?.accountUserId ?? (context ? "" : actorUserId(request));
+  const actor = context?.user?.email ?? (context ? "" : actorEmail());
+  const accountUserId = context?.user?.accountUserId ?? (context ? "" : actorUserId());
   if (!actor) {
     return {
       principal: null,

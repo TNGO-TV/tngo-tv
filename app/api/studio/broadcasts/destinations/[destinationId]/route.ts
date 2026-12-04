@@ -88,10 +88,7 @@ export async function DELETE(request: Request, context: Context) {
         throw new Error("BROADCAST_DESTINATION_STOP_PENDING");
     }
   } catch (error) {
-    if (
-      !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.broadcasts.stop", error, { request });
 
     await db

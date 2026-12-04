@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { accountRequestScope, accountScopeMatches } from "../../../../lib/server/account-scope";
 import { getD1 } from "../../../../db";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
@@ -38,6 +39,13 @@ export async function PATCH(request: Request) {
     else await saveAccountPreferences(getD1(), user.accountUserId, input);
     return Response.json({ saved: true });
   } catch (error) {
-    return brandStudioError(error);
+    const response = brandStudioError(error);
+    if (
+      response.status >= 500 &&
+      !request?.signal?.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.account.preferences", error, { request, status: response.status });
+    return response;
   }
 }

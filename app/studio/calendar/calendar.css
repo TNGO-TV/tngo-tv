@@ -1,0 +1,93 @@
+.figmaPageFrame[data-frame-route] .calendarStudio .calendarLine,
+.calendarStudio .calendarField > span {
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  min-height: 20px;
+  white-space: pre-wrap;
+}
+.calendarStudio .calendarRecord {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.calendarStudio .calendarRecord > p {
+  width: calc(100% + 2px);
+}
+.calendarStudio fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: grid;
+  gap: 24px;
+}
+.calendarStudio .calendarField {
+  display: grid;
+  gap: 24px;
+}
+.calendarStudio .calendarField input {
+  width: min(100%, 350px);
+  min-height: 48px;
+}
+.calendarStudio .calendarExtra,
+.calendarStudio .calendarOptionFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.calendarStudio .calendarExtra label {
+  display: grid;
+  gap: 8px;
+}
+.calendarStudio .calendarExtra label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.calendarStudio .calendarExtra input {
+  min-width: 0;
+}
+.calendarStudio .calendarActions {
+  display: flex;
+  gap: 16px;
+}
+.figmaPageFrame[data-frame-route] .calendarStudio .calendarActions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--text);
+  font:
+    700 15px/18px "Plus Jakarta Sans",
+    sans-serif;
+}
+.figmaPageFrame[data-frame-route] .calendarStudio .calendarActions button:first-child {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+@media (max-width: 700px) {
+  .calendarStudio .calendarActions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.calendarStudio .calendarOptions[open] {
+  grid-column: 1 / -1;
+}
+.calendarStudio .calendarOptions summary {
+  cursor: pointer;
+}
+.calendarStudio .calendarOptionFields {
+  margin-top: 16px;
+}

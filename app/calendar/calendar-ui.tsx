@@ -1,4 +1,5 @@
 import Link from "../figma-layouts/visitor-navigation";
+import "../editorial/media-frame.css";
 import { CalendarMonthFocus } from "./month-focus";
 import { eventHasImage, type CalendarEvent } from "../../lib/domain/calendar";
 import { RowHeading } from "../editorial/public-shell";

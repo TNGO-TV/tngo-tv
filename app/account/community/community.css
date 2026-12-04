@@ -1,95 +1,3 @@
-.communityProfilePage {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 44px 28px 72px;
-  color: var(--text);
-  font: 16px/1.6 var(--body);
-}
-.communityProfilePage * {
-  box-sizing: border-box;
-}
-.communityProfilePage a {
-  color: inherit;
-}
-.communityBack {
-  font-size: 13px;
-  color: var(--muted) !important;
-}
-.communityEyebrow {
-  margin: 40px 0 12px;
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-.communityProfilePage h1 {
-  font: 700 clamp(32px, 4vw, 48px)/1.12 var(--display);
-  letter-spacing: -1px;
-  max-width: 750px;
-  margin: 0;
-}
-.communityLead {
-  color: var(--muted);
-  margin: 20px 0 36px;
-}
-.communityProfileGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-.communityCard {
-  padding: 28px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  min-width: 0;
-}
-.communityCard h2 {
-  font: 600 22px/1.3 var(--display);
-  margin: 0 0 24px;
-}
-.communityCard > label {
-  display: block;
-  font-size: 14px;
-  margin: 24px 0 8px;
-}
-.communityCard label span,
-.communityCard legend span {
-  color: var(--muted);
-}
-.communityCard > input,
-.communityCard textarea {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--border);
-  background: var(--deep);
-  color: var(--text);
-  font: 16px/1.5 var(--body);
-  border-radius: 0;
-}
-.communityHint {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 8px 0;
-}
-.communityCard fieldset {
-  margin: 28px 0;
-  padding: 0;
-  border: 0;
-}
-.communityCard legend {
-  font-size: 14px;
-  margin-bottom: 14px;
-}
-.communityCard legend span {
-  display: block;
-  font-size: 12px;
-}
-.communityInterests {
-  display: grid;
-  gap: 8px;
-}
 .communityInterests label {
   display: flex;
   align-items: center;
@@ -107,127 +15,10 @@
   flex-shrink: 0;
   accent-color: var(--accent);
 }
-.communityCard .communityButton {
-  display: inline-block;
-  padding: 12px 18px;
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: var(--deep);
-  font: 700 14px/1.5 var(--body);
-  text-decoration: none;
-  cursor: pointer;
-}
-.communityCard button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.communityCard :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-.communityStatus {
-  font-size: 14px;
-  margin: 18px 0 0;
-}
-.communityPrivacy {
-  font-size: 14px;
-  color: var(--muted);
-}
-.communityPrivacy h2 {
-  margin-top: 20px;
-  color: var(--muted);
-}
-.communityPrivateLabel {
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: var(--accent);
-}
-.communityPrivacy a {
-  display: inline-block;
-  margin-top: 8px;
-  font-size: 13px;
-}
-.communityCard > button:not(.communityButton) {
-  display: block;
-  margin-top: 14px;
-  padding: 10px;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--border);
-}
-@media (max-width: 720px) {
-  .communityProfilePage {
-    padding: 28px 20px 48px;
-  }
-  .communityProfileGrid {
-    grid-template-columns: 1fr;
-  }
-  .communityCard {
-    padding: 22px;
-  }
-  .communityEyebrow {
-    margin-top: 28px;
-  }
-}
-.communityVerification {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 28px;
-  margin-top: 24px;
-  align-items: center;
-}
-.communityVerificationIntro {
-  max-width: 680px;
-}
-.communityVerificationIntro h2 {
-  margin: 12px 0;
-}
-.communityVerificationIntro > p {
-  margin: 12px 0;
-  font-size: 15px;
-}
-.communityVerificationIntro > .communityHint {
-  font-size: 13px;
-  line-height: 1.6;
-}
-.communityVerificationActions {
-  max-width: 270px;
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 12px;
-}
-.communityVerificationActions .communityButton {
-  white-space: normal;
-  text-align: left;
-}
-.communityVerificationRefresh {
-  padding: 8px 0;
-  min-height: 40px;
-  color: var(--muted);
-  font: 14px/1.5 var(--body);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-}
-.communityVerificationActions .communityStatus {
-  margin: 0;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 720px) {
-  .communityVerification {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .communityVerificationActions {
-    max-width: 100%;
-  }
-}
 
-/* Community profile frame (360:4938 family, light): live fields and the interest choices above Save profile. */
+.figmaExact .figmaBoundInput.communityFrameName {
+  color: #0b0d0c;
+}
 .figmaExact .communityFrameSummary {
   position: absolute;
   inset: 0;
@@ -345,4 +136,32 @@
   font-size: 13px;
   font-weight: 400;
   color: #545954;
+}
+
+.communityFramePicker {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+.communityFrameOptions {
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: 24px;
+  margin: auto;
+  background: white;
+  color: #0b0d0c;
+  border: 1px solid #d8dcd2;
+  border-radius: 8px;
+}
+.communityFrameOptions::backdrop {
+  background: rgb(11 13 12 / 42%);
+}
+.communityFrameOptions .communityFrameActions {
+  display: grid;
+  gap: 16px;
 }

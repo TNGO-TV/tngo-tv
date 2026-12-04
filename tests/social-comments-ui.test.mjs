@@ -16,7 +16,7 @@ async function commentsHarness() {
     return fn.getText(ast);
   };
   const source =
-    (await extract("app/social/social-app.tsx", "useSocialData")) +
+    (await extract("app/social/social-data.tsx", "useSocialData")) +
     "\n" +
     (await extract("app/social/community-screens.tsx", "CommentsScreen"));
   const hooks = [],

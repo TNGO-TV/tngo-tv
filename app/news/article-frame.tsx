@@ -1,16 +1,11 @@
 import { PublicAnchor } from "../figma-layouts/visitor-navigation";
+import { logError } from "../../lib/server/log";
 import { spotlightMedia } from "../../lib/server/news-spotlight";
 import { getPublicWatchFilm } from "../../lib/server/public-watch-film";
 import { publicNewsArticle } from "../../lib/server/home-news";
 import { relatedNews } from "../../lib/server/news";
-import {
-  parseBody,
-  findSeries,
-  canonicalArticleUrl,
-  type NewsArticleRecord,
-} from "../../lib/domain/news";
+import { parseBody, findSeries, type NewsArticleRecord } from "../../lib/domain/news";
 import { NewsStoryBody, SponsorLockup, NEWS_MORE_CARDS } from "./news-ui";
-import { FlipArticle } from "./flip-article";
 import { FilmPlayer } from "../watch/film-player";
 import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/news--_slug.json";
@@ -24,8 +19,26 @@ export async function ArticleFrame({
   preview?: boolean;
 }) {
   const [spotlight, articles] = await Promise.all([
-    spotlightMedia(article).catch(() => undefined),
-    relatedNews(article, NEWS_MORE_CARDS).catch(() => []),
+    spotlightMedia(article).catch((error) => {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.news.spotlight", error);
+      }
+      return undefined;
+    }),
+    relatedNews(article, NEWS_MORE_CARDS).catch((error) => {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.news.related", error);
+      }
+      return [];
+    }),
   ]);
   const related = articles.filter(publicNewsArticle);
   const blocks = parseBody(article.bodyJson).map((block) => {
@@ -96,7 +109,6 @@ export async function ArticleFrame({
           blocks,
           body,
           related,
-          share: <FlipArticle title={article.headline} url={canonicalArticleUrl(article.slug)} />,
           previewImage: preview
             ? "/api/studio/news/photo?slug=" + encodeURIComponent(article.slug)
             : undefined,

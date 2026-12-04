@@ -851,10 +851,59 @@
     },
     {
       "version": "6",
+      "when": 1795824001001,
+      "tag": "0181_membership_payments",
+      "breakpoints": true,
+      "idx": 121
+    },
+    {
+      "version": "6",
       "when": 1795824000001,
       "tag": "0190_device_request_limits",
       "breakpoints": true,
-      "idx": 121
+      "idx": 122
+    },
+    {
+      "version": "6",
+      "when": 1795824001000,
+      "tag": "0191_invitation_delivery_guards",
+      "breakpoints": true,
+      "idx": 123
+    },
+    {
+      "version": "6",
+      "when": 1795824001001,
+      "tag": "0210_retire_studio_playback_check",
+      "breakpoints": true,
+      "idx": 124
+    },
+    {
+      "version": "6",
+      "when": 1795824001002,
+      "tag": "0211_drop_member_feedback",
+      "breakpoints": true,
+      "idx": 125
+    },
+    {
+      "version": "6",
+      "when": 1795824001003,
+      "tag": "0212_course_lesson_content_checks",
+      "breakpoints": true,
+      "idx": 126
+    },
+    {
+      "version": "6",
+      "when": 1795824001004,
+      "tag": "0213_verified_studio_video_slots",
+      "breakpoints": true,
+      "idx": 127
+    },
+    {
+      "version": "6",
+      "when": 1795824001005,
+      "tag": "0214_zinzan_access",
+      "breakpoints": true,
+      "idx": 128
     }
   ]
 }

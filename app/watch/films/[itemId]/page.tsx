@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -51,7 +52,15 @@ async function moreFilms(id: string, channelSlug: string, creator: boolean) {
         ? listPublicCreatorWatchFilms(channelSlug)
         : listPublicWatchFilms({ channelSlug }))
     ).filter((film) => film.id !== id && film.channelSlug === channelSlug);
-  } catch {
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.watch.related", error);
+    }
+
     return [];
   }
 }
@@ -61,6 +70,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
   const tv = (await searchParams)?.tv === "1";
   const film = await readFilm(itemId);
   if (!film) notFound();
+  const frameEligible = !("frameEligible" in film && film.frameEligible === false);
   const channelHref = film.channelPath ?? `/brands/${encodeURIComponent(film.channelSlug)}`;
   const path = `/watch/films/${encodeURIComponent(film.id)}`;
   const endpoint =
@@ -74,7 +84,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
         Boolean(film.channelPath?.startsWith("/creators/")),
       );
   // The TV app keeps its focus-navigated shell; every browser gets the approved Player frame.
-  if (tv || film.shortForm)
+  if ((tv || film.shortForm) && frameEligible)
     return (
       <WatchShell tv={tv}>
         <AgeGateBoundary />
@@ -83,7 +93,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
         ) : (
           <main className="wxMain wxFilm">
             <FilmPlayer
-              className="wxPlayer"
+              className="wxPlayer publishedFilm"
               title={film.title}
               progressEndpoint={"/api/v1/watch/progress?film=" + encodeURIComponent(film.id)}
               captionsEndpoint={film.captionsEndpoint}
@@ -116,6 +126,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       <FilmFrame
         key={film.id}
         film={{
+          frameEligible,
           id: film.id,
           title: film.title,
           channelName: film.channelName,

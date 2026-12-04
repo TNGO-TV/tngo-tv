@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 test("build emits the Worker with the expected local resource bindings", async () => {
+  // Resource bindings and route code can live in separate emitted Worker modules.
+  const server = new URL("../dist/server/", import.meta.url);
+  const files = (await readdir(server, { recursive: true })).filter((file) => file.endsWith(".js"));
   const [worker, viteConfig, runtimeConfig] = await Promise.all([
-    readFile(new URL("../dist/server/index.js", import.meta.url), "utf8"),
+    Promise.all(files.map((file) => readFile(new URL(file, server), "utf8"))).then((sources) =>
+      sources.join("\n"),
+    ),
     readFile(new URL("../vite.config.ts", import.meta.url), "utf8"),
     readFile(new URL("../dist/server/wrangler.json", import.meta.url), "utf8"),
   ]);

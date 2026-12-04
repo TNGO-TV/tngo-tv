@@ -170,10 +170,7 @@ export async function recoverMediaJobs(
         if (
           code !== "RECOVERY_TRANSFER_INCOMPLETE" &&
           code !== "STREAM_STATE_CONFLICT" &&
-          !(
-            reason instanceof Error &&
-            (reason.name === "AbortError" || reason.name === "SyntaxError")
-          )
+          !(reason instanceof Error && reason.name === "AbortError")
         ) {
           const context = { requestId: crypto.randomUUID(), jobId: job.jobId };
           logError("studio.media.recover", reason, context);

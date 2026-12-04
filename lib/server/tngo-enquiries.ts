@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import { resolveTngoEnquiryRoute, TNGO_ENQUIRY_LIMITS } from "../domain/tngo-enquiries";
 import { sha256Hex } from "./crypto";
@@ -330,12 +331,12 @@ export async function submitTngoEnquiry(request: Request) {
             outboxPayload,
           ),
       ]);
-    } catch {
+    } catch (error) {
       // Concurrent identical submissions can both miss the initial lookup.
       // Reconcile the committed winner; never add a second audit or outbox entry.
       const winner = await replay(getD1().withSession("first-primary"), key, requestHash, routeId);
       if (winner) return winner;
-      throw new Error("enquiry transaction failed");
+      throw error;
     }
     if (!results.every((result) => result.success)) throw new Error("enquiry transaction failed");
     if (Number(results[0]?.meta?.changes ?? 0) !== 1) {
@@ -353,6 +354,14 @@ export async function submitTngoEnquiry(request: Request) {
     );
   } catch (error) {
     if (error instanceof InputError) return apiError(error.code, error.message, error.status);
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.enquiries.submit", error, { request, status: 500 });
+    }
     return apiError(
       "ENQUIRY_SAVE_FAILED",
       "The enquiry could not be saved. Retry with the same submission key.",

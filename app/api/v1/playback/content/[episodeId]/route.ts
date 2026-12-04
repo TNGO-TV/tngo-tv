@@ -1,4 +1,3 @@
-import { visitorPlaybackResponse } from "../../../../../../lib/server/public-visitor";
 import { getD1 } from "../../../../../../db";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError } from "../../../../../../lib/server/request";
@@ -39,8 +38,6 @@ function parseRange(value: string | null, size: number): ByteRange | null | "inv
 }
 
 async function serveMedia(request: Request, context: RouteContext, includeBody: boolean) {
-  const denied = await visitorPlaybackResponse(request);
-  if (denied) return denied;
   const { episodeId } = await context.params;
   const sessionToken = new URL(request.url).searchParams.get("session") ?? "";
   if (!episodeId || !sessionToken || sessionToken.length > 100) {

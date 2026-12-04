@@ -286,10 +286,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       await deleteStreamVideo(record.providerAssetId);
       return new Response(null, { status: 204 });
     } catch (error) {
-      if (
-        !request.signal.aborted &&
-        !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-      )
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
         logError("studio.stream.cleanup", error, logContext);
 
       return Response.json(
@@ -306,7 +303,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.stream-uploads.delete", reason, {
         ...logContext,

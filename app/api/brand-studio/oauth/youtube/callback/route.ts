@@ -30,14 +30,14 @@ type OauthStateRow = {
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const actor = actorEmail(request);
+  const actor = actorEmail();
   const code = requestUrl.searchParams.get("code")?.trim() ?? "";
   const rawState = requestUrl.searchParams.get("state")?.trim() ?? "";
   if (!actor || !code || !rawState || rawState.length > 256) {
     return redirectResult("/channel-studio", "youtube", "not_connected");
   }
 
-  const principal = await brandStudioAccessForEmail(actor, actorUserId(request));
+  const principal = await brandStudioAccessForEmail(actor, actorUserId());
   if (!principal) return redirectResult("/channel-studio", "youtube", "access_required");
   const stateSha256 = await sha256Hex(rawState);
   const now = new Date().toISOString();
@@ -214,7 +214,7 @@ export async function GET(request: Request) {
     if (
       !(reason instanceof YoutubeIntegrationError && reason.status < 500) &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.youtube.authorize", reason, { request });
     const errorCode =

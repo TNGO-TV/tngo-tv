@@ -1,8 +1,10 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import { listPublicWatchFilms } from "./public-watch-film";
 import { listPublicCreatorWatchFilms } from "./public-creator-film";
 import { getPublicFlaresPage } from "./public-flares";
 import type { WatchTile } from "../../app/watch/watch-ui";
+import { publicFlareImage } from "./brand-flares";
 
 /** Each video source retains its existing approval, rights and signed-playback checks. */
 export async function watchCatalogue(
@@ -18,6 +20,18 @@ export async function watchCatalogue(
     listPublicCreatorWatchFilms(slug),
     getPublicFlaresPage(slug, null),
   ]);
+  const scopes = ["public.watch.brand-films", "public.watch.creator-films", "public.watch.stories"];
+  results.forEach((result, index) => {
+    if (result.status !== "rejected") return;
+    const error = result.reason;
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError(scopes[index], error);
+    }
+  });
   const films = [
     ...(results[0].status === "fulfilled" ? results[0].value : []),
     ...(results[1].status === "fulfilled" ? results[1].value : []),
@@ -36,7 +50,15 @@ export async function watchCatalogue(
   let failed = results.some((result) => result.status === "rejected");
   const flares = deferFlares
     ? []
-    : await watchFlares(slug).catch(() => {
+    : await watchFlares(slug).catch((error) => {
+        const failure = error as { name?: string; status?: number } | null;
+        if (
+          failure?.name !== "AbortError" &&
+          !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+        ) {
+          logError("public.watch.flares", error);
+        }
+
         failed = true;
         return [];
       });
@@ -53,7 +75,7 @@ export async function watchCatalogue(
 export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
   const rows = await getD1()
     .prepare(
-      `SELECT f.id,f.body,f.created_at AS createdAt,f.image_alt AS alt,c.slug,c.name,c.channel_type AS kind
+      `SELECT f.id,f.body,f.created_at AS createdAt,f.image_alt AS alt,f.image_key AS imageKey,c.slug,c.name,c.channel_type AS kind
     FROM brand_flares f JOIN channels c ON c.id=f.channel_id AND c.organization_id=f.organization_id
     WHERE c.organization_id='org_tngo' AND c.verification_status='verified' AND c.publishing_status='active'
       AND c.channel_type IN ('manufacturer','creator') AND f.status='live'
@@ -69,6 +91,7 @@ export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
       name: string;
       kind: string;
       createdAt: string;
+      imageKey: string;
     }>();
   return rows.results.map((row) => ({
     id: row.id,
@@ -76,7 +99,13 @@ export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
     channelName: row.name,
     kind: "flare",
     href: `/${row.kind === "creator" ? "creators" : "brands"}/${encodeURIComponent(row.slug)}#flare-${encodeURIComponent(row.id)}`,
-    responsive: true,
-    image: `/api/v1/channels/${encodeURIComponent(row.slug)}/flares/${encodeURIComponent(row.id)}/image?v=${encodeURIComponent(row.createdAt)}`,
+    ...flareTileImage(row),
   }));
+}
+
+/** A packaged Flare photo keeps its own file and copies; any other is resized by its image route. */
+function flareTileImage(row: { id: string; slug: string; createdAt: string; imageKey: string }) {
+  const { imagePath, srcSet } = publicFlareImage(row.slug, row.id, row.imageKey);
+  if (srcSet) return { image: imagePath, srcSet };
+  return { responsive: true, image: `${imagePath}?v=${encodeURIComponent(row.createdAt)}` };
 }

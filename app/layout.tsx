@@ -15,13 +15,17 @@ import "./broadcast.css";
 import "./brand-typography.css";
 import "./figma-page-frame.css";
 
+// Use these paths directly in the head so every TNGO host serves its own icons.
+const siteIcons = {
+  icon: "/favicon.svg?v=20261008",
+  apple: "/icons/apple-touch-icon.png?v=20261008",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://tngo.tv"),
   title: "TNGO TV — Independent Firearms Media",
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
-  manifest: "/manifest.webmanifest",
-  icons: { icon: "/favicon.svg?v=20261008", apple: "/icons/apple-touch-icon.png?v=20261008" },
   robots: {
     index: false,
     follow: false,
@@ -56,12 +60,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href={siteIcons.icon} />
+        <link rel="apple-touch-icon" href={siteIcons.apple} />
+        <link rel="manifest" href="/manifest.webmanifest" />
         <link
           rel="preload"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
-          href="/fonts/PlusJakartaSans-Variable.woff2"
+          href="/fonts/PlusJakartaSans-LatinSymbols.woff2"
         />
       </head>
       <body>

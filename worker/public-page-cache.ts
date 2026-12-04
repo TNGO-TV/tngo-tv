@@ -1,3 +1,4 @@
+import { logError } from "../lib/server/log";
 import { deviceFromRequest } from "../app/viewport";
 
 export type PageMeasure = <T>(
@@ -270,7 +271,11 @@ export async function rememberedRevision(
   const local = recentRevisions.get(group);
   if (local && now - local.at >= 0 && now - local.at < ttlMs) return local.value;
   const key = new Request(`https://tngo.tv/__tngo_revision/${group}`);
-  const shared = await measure("edge", () => cache.match(key)).catch(() => undefined);
+  const shared = await measure("edge", () => cache.match(key)).catch((error) => {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.cache.read-revision", error, { request });
+    return undefined;
+  });
   if (shared) {
     const at = Number(shared.headers.get(STORED_AT) ?? 0);
     const value = await shared.text();
@@ -291,7 +296,11 @@ export async function rememberedRevision(
         },
       }),
     )
-    .catch(() => undefined);
+    .catch((error) => {
+      if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+        logError("public.cache.write-revision", error, { request });
+      return undefined;
+    });
   return value;
 }
 
@@ -324,7 +333,9 @@ export async function cachedPublicPage(
   if (db) {
     try {
       revision = await rememberedRevision(request, db, cache, revisionTtlMs, now, measure);
-    } catch {
+    } catch (error) {
+      if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+        logError("public.cache.revision", error, { request });
       return renderForeground();
     }
   }
@@ -337,7 +348,11 @@ export async function cachedPublicPage(
     await cache.put(key, new Response(response.body, { status: response.status, headers }));
     return true;
   };
-  const hit = await measure("edge", () => cache.match(key)).catch(() => undefined);
+  const hit = await measure("edge", () => cache.match(key)).catch((error) => {
+    if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+      logError("public.cache.read", error, { request });
+    return undefined;
+  });
   if (hit) {
     const age = now - Number(hit.headers.get(STORED_AT) ?? 0);
     if (Number.isFinite(age) && age >= 0 && age < KEEP_MS) {
@@ -345,7 +360,14 @@ export async function cachedPublicPage(
         waitUntil(
           render()
             .then(store)
-            .catch(() => false),
+            .catch((error) => {
+              if (
+                !request?.signal?.aborted &&
+                (error as { name?: string } | null)?.name !== "AbortError"
+              )
+                logError("public.cache.refresh", error, { request });
+              return false;
+            }),
         );
       return deliver(hit, age >= FRESH_MS ? "stale" : "hit");
     }
@@ -353,6 +375,12 @@ export async function cachedPublicPage(
   const response = await renderForeground();
   if (!storable(response, request)) return response;
   const copy = response.clone();
-  waitUntil(store(copy).catch(() => false));
+  waitUntil(
+    store(copy).catch((error) => {
+      if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
+        logError("public.cache.write", error, { request });
+      return false;
+    }),
+  );
   return deliver(response, "miss");
 }

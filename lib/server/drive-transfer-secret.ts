@@ -26,7 +26,7 @@ export function driveTransferSecretConfigured() {
   try {
     return masterKey().byteLength === 32;
   } catch (error) {
-    if (!(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError")))
+    if (!(error instanceof Error && error.name === "AbortError"))
       logError("studio.drive.configure", error);
 
     return false;

@@ -10,6 +10,7 @@ import {
 } from "../../../../lib/server/brand-studio";
 import { env } from "cloudflare:workers";
 import { sesConfigured, type SesEnvironment } from "../../../../lib/server/email/ses";
+import { queueInvitationResend } from "../../../../lib/server/invitation-delivery";
 export async function GET(request: Request) {
   const auth = await requireStudioOwner(request);
   if (auth.response) return auth.response;
@@ -33,7 +34,9 @@ export async function GET(request: Request) {
       .all(),
   ]);
   const delivery = await db
-    .prepare("SELECT state,count(*) total FROM invitation_delivery_queue GROUP BY state")
+    .prepare(
+      "SELECT state,count(*) total FROM invitation_delivery_queue WHERE superseded_at IS NULL GROUP BY state",
+    )
     .all<{ state: string; total: number }>();
   return Response.json(
     {
@@ -53,6 +56,7 @@ export async function POST(request: Request) {
     const input = await readBoundedJson<{
         action?: string;
         id?: string;
+        confirm?: boolean;
         email?: unknown;
         role?: unknown;
         brand?: unknown;
@@ -65,35 +69,12 @@ export async function POST(request: Request) {
     }
     if (!["send", "resend"].includes(input.action ?? ""))
       throw new BrandStudioInputError("ACTION_INVALID", "Choose an action.");
-    // Resend replaces an unused token. Accepted grants cannot be resent or revoked.
     if (input.action === "resend") {
-      const previous = await db
-        .prepare(
-          `SELECT email,role,ci.channel_id brand FROM invitations b LEFT JOIN channel_invitations ci ON ci.id=b.channel_invitation_id WHERE b.id=? AND b.status IN ('invited','expired','failed')`,
-        )
-        .bind(input.id ?? "")
-        .first<{ email: string; role: string; brand: string | null }>();
-      if (!previous)
-        throw new BrandStudioInputError(
-          "INVITATION_UNAVAILABLE",
-          "This invitation is unavailable.",
-          409,
-        );
-      await db
-        .prepare(
-          `UPDATE invitations SET status='revoked',updated_at=? WHERE id=? AND status IN ('invited','expired','failed')`,
-        )
-        .bind(new Date().toISOString(), input.id)
-        .run();
-      await db
-        .prepare(
-          "UPDATE invitation_delivery_queue SET state='failed',failure='Replaced by resend',updated_at=? WHERE invite_id=? AND state='sent'",
-        )
-        .bind(new Date().toISOString(), input.id)
-        .run();
-      input.email = previous.email;
-      input.role = previous.role;
-      input.brand = previous.brand;
+      await queueInvitationResend(db, input.id ?? "", auth.actor, input.confirm === true);
+      return Response.json(
+        { queued: true },
+        { status: 202, headers: { "cache-control": "private, no-store" } },
+      );
     }
     const email = invitationEmail(input.email),
       role = invitationRole(input.role);
@@ -123,7 +104,7 @@ export async function POST(request: Request) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.invitations.post", error, { request, status: failureResponse.status });
     return failureResponse;

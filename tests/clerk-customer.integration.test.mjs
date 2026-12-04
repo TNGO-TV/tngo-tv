@@ -28,7 +28,7 @@ async function load(relative, dependencies = {}) {
 }
 const context = await load("lib/server/customer-context.ts", { AsyncLocalStorage });
 const configuration = await load("lib/server/clerk-configuration.ts");
-const paths = await load("lib/auth/customer.ts");
+const paths = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
 const env = {
   CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from("clerk.tngo.tv$").toString("base64")}`,
   CLERK_SECRET_KEY: "sk_live_testfixtureonly",
@@ -48,11 +48,16 @@ const profile = {
 async function mockHandler(state = {}, user = profile) {
   return load("lib/server/clerk-customer.ts", {
     ...configuration,
+    ...(await load("lib/server/crypto.ts")),
     ...context,
     createClerkClient: () => ({
       authenticateRequest: async (_request, options) => {
         assert.equal(options.acceptsToken, "session_token");
-        assert.deepEqual(options.authorizedParties, ["https://tngo.tv"]);
+        const origin = new URL(_request.url).origin;
+        assert.deepEqual(
+          options.authorizedParties,
+          origin === "https://tngo.tv" ? [origin] : ["https://tngo.tv", origin],
+        );
         return {
           status: "signed-in",
           isAuthenticated: true,
@@ -98,6 +103,21 @@ test("verified Clerk identity is namespaced and never copied into owner headers"
   assert.equal(result.user.email, "viewer@example.com");
   assert.equal(req.headers.get("oai-authenticated-user-email"), "owner@example.com");
   assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.equal(context.getCustomerContext(), undefined);
+});
+
+test("verified requests bind their Worker database for access reads", async () => {
+  const handler = await mockHandler();
+  const db = { prepare: () => ({ bind: () => ({ first: async () => null }) }) };
+  const response = await handler.handleCustomerAuthentication(
+    request("/watch", { cookie: "__session=test" }),
+    { ...env, DB: db },
+    async () => {
+      assert.equal(context.getCustomerContext().db, db);
+      return new Response(null, { status: 204 });
+    },
+  );
+  assert.equal(response.status, 204);
   assert.equal(context.getCustomerContext(), undefined);
 });
 
@@ -419,10 +439,11 @@ test("Clerk-enabled signed-out requests cannot reuse old hosted identity headers
     "oai-authenticated-user-email": "owner@example.com",
     "oai-authenticated-user-id": "old_owner",
   });
-  context.withCustomerContext({ user: null, clerkSessionPresent: false }, () => {
-    assert.equal(helpers.actorEmail(req), "");
-    assert.equal(helpers.actorUserId(req), "");
-    assert.equal(helpers.requireActor(req).response.status, 401);
+  await context.withCustomerContext({ user: null, clerkSessionPresent: false }, async () => {
+    assert.equal(await helpers.resolveViewer(req), null);
+    assert.equal(helpers.actorEmail(), "");
+    assert.equal(helpers.actorUserId(), "");
+    assert.equal(helpers.requireActor().response.status, 401);
   });
 });
 
@@ -1331,5 +1352,20 @@ test("recovery and capture handlers own bearer credentials across their route tr
       showContext,
     );
     assert.equal(checks, before + 1);
+  }
+});
+
+test("the three production section hosts use the existing verified session", async () => {
+  const handler = await mockHandler();
+  for (const name of ["academy", "creators", "brands"]) {
+    const response = await handler.handleCustomerAuthentication(
+      new Request("https://" + name + ".tngo.tv/api/account", {
+        headers: { cookie: "__session=fixture" },
+      }),
+      env,
+      showContext,
+    );
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).user.accountUserId, "clerk:" + profile.id);
   }
 });

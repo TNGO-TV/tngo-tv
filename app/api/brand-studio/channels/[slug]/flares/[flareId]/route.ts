@@ -39,7 +39,7 @@ export async function DELETE(
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.flares.delete", reason, { request, status: failureResponse.status });
     return failureResponse;

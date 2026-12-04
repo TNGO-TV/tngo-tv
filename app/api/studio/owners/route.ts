@@ -79,7 +79,7 @@ export async function GET(request: Request) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.owners.request", error, { request, status: response.status });
     return response;
@@ -169,7 +169,7 @@ async function changeOwner(request: Request, grant: boolean) {
     if (
       response.status >= 500 &&
       !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
+      !(error instanceof Error && error.name === "AbortError")
     )
       logError("studio.owners.request", error, { request, status: response.status });
     return response;

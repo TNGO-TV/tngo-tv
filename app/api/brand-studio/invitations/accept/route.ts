@@ -19,8 +19,8 @@ const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
-  const actor = actorEmail(request);
-  const accountUserId = actorUserId(request);
+  const actor = actorEmail();
+  const accountUserId = actorUserId();
   if (!actor || !accountUserId) {
     return apiError(
       "INVITATION_AUTHENTICATION_REQUIRED",
@@ -108,7 +108,6 @@ export async function POST(request: Request) {
     });
     const auditPayloadSha256 = await sha256Hex(auditPayload);
 
-    const membershipFields = [membershipId, accountUserId, actor, now, now, now];
     let results;
     try {
       results = await db.batch([
@@ -142,7 +141,12 @@ export async function POST(request: Request) {
         `,
           )
           .bind(
-            ...membershipFields,
+            membershipId,
+            accountUserId,
+            actor,
+            now,
+            now,
+            now,
             invitation.id,
             invitation.channelId,
             actor,
@@ -227,7 +231,7 @@ export async function POST(request: Request) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.invitations.accept-post", reason, {
         request,

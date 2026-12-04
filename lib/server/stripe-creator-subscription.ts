@@ -1,5 +1,7 @@
+import { logError } from "./log";
 import {
   accountSiteOrigin,
+  logStripeFailure,
   requireStripeTestApiKey,
   stripeTestConfigurationStatus,
 } from "./stripe-academy";
@@ -30,17 +32,21 @@ export function creatorCheckoutUrl(value: unknown): string {
     throw new CommerceError("CREATOR_PROVIDER_INVALID", 502);
   return url.toString();
 }
+const providerPaths = [
+  /^\/v1\/checkout\/sessions(?:\/cs_test_[A-Za-z0-9_]+)?$/,
+  /^\/v1\/subscriptions\/sub_[A-Za-z0-9_]+$/,
+  /^\/v1\/invoices\/in_[A-Za-z0-9_]+$/,
+  /^\/v1\/payment_intents\/pi_[A-Za-z0-9_]+$/,
+  /^\/v1\/charges\/ch_[A-Za-z0-9_]+$/,
+  /^\/v1\/disputes\/dp_[A-Za-z0-9_]+$/,
+  /^\/v1\/invoice_payments\?invoice=in_[A-Za-z0-9_]+&limit=10&status=paid$/,
+];
 async function request(
   path: string,
   body?: URLSearchParams,
   idempotency?: string,
 ): Promise<ObjectValue> {
-  // Only fixed Stripe endpoints assembled from validated opaque IDs are allowed.
-  if (
-    !/^\/v1\/(?:checkout\/sessions(?:\/cs_test_[A-Za-z0-9_]+)?|subscriptions\/sub_[A-Za-z0-9_]+|invoices\/in_[A-Za-z0-9_]+|payment_intents\/pi_[A-Za-z0-9_]+|charges\/ch_[A-Za-z0-9_]+|disputes\/dp_[A-Za-z0-9_]+|invoice_payments\?invoice=in_[A-Za-z0-9_]+&limit=10&status=paid)$/.test(
-      path,
-    )
-  )
+  if (!providerPaths.some((pattern) => pattern.test(path)))
     throw new CommerceError("CREATOR_PROVIDER_PATH_INVALID", 500);
   const key = requireStripeTestApiKey();
   let response: Response;
@@ -59,11 +65,13 @@ async function request(
           : {}),
       },
     });
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("payments.creator.fetch", error, { status: 503 });
     throw new CommerceError("CREATOR_PROVIDER_UNAVAILABLE", 503);
   }
-  if (!response.ok) throw new CommerceError("CREATOR_PROVIDER_UNAVAILABLE", 503);
   try {
+    if (!response.ok) throw new CommerceError("CREATOR_PROVIDER_UNAVAILABLE", 503);
     const value = stripeObject(await response.json());
     if (
       path !== "/v1/checkout/sessions" &&
@@ -72,7 +80,9 @@ async function request(
     )
       throw new Error();
     return value;
-  } catch {
+  } catch (error) {
+    logStripeFailure(response, error);
+    if (!response.ok) throw error;
     throw new CommerceError("CREATOR_PROVIDER_INVALID", 502);
   }
 }

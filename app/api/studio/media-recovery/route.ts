@@ -13,10 +13,7 @@ export async function GET(request: Request) {
       headers: { "cache-control": "private, no-store" },
     });
   } catch (error) {
-    if (
-      !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.media-recovery.get", error, { request, status: 503 });
     return apiError("MEDIA_RECOVERY_UNAVAILABLE", "Processing health is unavailable.", 503);
   }
@@ -32,10 +29,7 @@ export async function POST(request: Request) {
       { status: result.busy ? 409 : 200, headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    if (
-      !request.signal.aborted &&
-      !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-    )
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.media-recovery.post", error, { request, status: 503 });
     return apiError("MEDIA_RECOVERY_UNAVAILABLE", "The recovery pass did not complete.", 503);
   }

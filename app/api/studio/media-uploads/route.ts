@@ -159,7 +159,7 @@ export async function POST(request: Request) {
     if (
       failureResponse.status >= 500 &&
       !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
+      !(reason instanceof Error && reason.name === "AbortError")
     )
       logError("studio.media-uploads.post", reason, { request, status: failureResponse.status });
     return failureResponse;
@@ -733,10 +733,7 @@ export async function POST(request: Request) {
     ]);
   } catch (reason) {
     await multipart.abort().catch((error) => {
-      if (
-        !request.signal.aborted &&
-        !(error instanceof Error && (error.name === "AbortError" || error.name === "SyntaxError"))
-      ) {
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError")) {
         const context = { request, jobId: uploadId };
         logError("studio.uploads.cleanup", error, context);
       }
@@ -770,10 +767,7 @@ export async function POST(request: Request) {
         { headers: { "cache-control": "no-store" } },
       );
     }
-    if (
-      !request.signal.aborted &&
-      !(reason instanceof Error && (reason.name === "AbortError" || reason.name === "SyntaxError"))
-    ) {
+    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError")) {
       const context = { request, status: 500, jobId: uploadId };
       logError("studio.uploads.reserve", reason, context);
     }

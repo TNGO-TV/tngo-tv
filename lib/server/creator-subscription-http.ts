@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import { getCustomerContext } from "./customer-context";
 import { requireSameOrigin } from "./request";
@@ -11,7 +12,7 @@ import {
 } from "./creator-subscriptions";
 type Options = { getDatabase?: () => D1DatabaseSession };
 const headers = { "cache-control": "private, no-store", "referrer-policy": "no-referrer" };
-function failure(error: unknown) {
+function failure(error: unknown, request: Request) {
   const code =
     error instanceof CommerceError || error instanceof JsonBodyError
       ? error.code
@@ -24,6 +25,12 @@ function failure(error: unknown) {
           ? 413
           : 400
         : 503;
+  if (
+    status >= 500 &&
+    !request.signal.aborted &&
+    !(error instanceof Error && error.name === "AbortError")
+  )
+    logError("payments.creator.subscription", error, { request, status });
   return Response.json({ code }, { status, headers });
 }
 export function createCreatorSubscriptionHttp(options: Options = {}) {
@@ -37,7 +44,7 @@ export function createCreatorSubscriptionHttp(options: Options = {}) {
       const db = database();
       return Response.json(await getCreatorSubscriptionBilling(db, user), { headers });
     } catch (error) {
-      return failure(error);
+      return failure(error, request);
     }
   }
   async function POST(request: Request) {
@@ -70,7 +77,7 @@ export function createCreatorSubscriptionHttp(options: Options = {}) {
         });
       throw new CommerceError("INVALID_SUBSCRIPTION_REQUEST");
     } catch (error) {
-      return failure(error);
+      return failure(error, request);
     }
   }
 
