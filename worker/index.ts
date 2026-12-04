@@ -262,7 +262,7 @@ const worker = {
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
     const response = embedOrigin
-      ? await embedRequest.run(true, render)
+      ? await embedRequest.run({}, render)
       : !publicPage || privatePage()
         ? timing
           ? await timing.measure("render", render)

@@ -1,7 +1,15 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import type { ProductMoment } from "../domain/product-moment";
+
+type EmbedMedia = {
+  title: string;
+  channel: string;
+  source?: string;
+  moments: Promise<ProductMoment[]>;
+};
 
 // Set only while the Worker renders an authorized iframe document.
-export const embedRequest = new AsyncLocalStorage<true>();
+export const embedRequest = new AsyncLocalStorage<{ media?: Promise<EmbedMedia | null> }>();
 
 export const EMBED_REFUSAL_MESSAGE = "This video isn't available here.";
 

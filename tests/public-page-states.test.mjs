@@ -84,7 +84,7 @@ test("public shell omits disabled account runtime and keeps configured children 
   enabled = true;
   assert.match(await render(), /page:true.*footer:true/);
   assert.equal(calls, 1);
-  const framed = await embedRequest.run(true, render);
+  const framed = await embedRequest.run({}, render);
   assert.match(framed, /page:false/);
   assert.doesNotMatch(framed, /footer:/);
   assert.equal(calls, 1);
