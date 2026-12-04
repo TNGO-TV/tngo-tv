@@ -1,6 +1,6 @@
-import { WatchShell } from "./watch-shell";
-import "./watch.css";
-import { FilmPlayerSpinner } from "./film-player-spinner";
+import { WatchShell } from "../watch-shell";
+import "../watch.css";
+import { FilmPlayerSpinner } from "../film-player-spinner";
 export default function Loading() {
   return (
     <WatchShell>

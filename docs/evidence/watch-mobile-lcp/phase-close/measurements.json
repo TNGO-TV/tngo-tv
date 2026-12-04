@@ -1,0 +1,887 @@
+{
+  "protocol": "Three fixed builds, fresh mobile Chromium Lighthouse 12.8.2 per visit, balanced order. pred includes #295, #274, #282 and #283. old adds prior #273. fix moves static geometry to the cached client module. render also scopes the player loading fallback to the player and short-form routes.",
+  "geometryOnlyTrial": [
+    {
+      "build": "pred",
+      "score": 83,
+      "lcp": 3536.0732000000007,
+      "bytes": 351885,
+      "posterBytes": 103300,
+      "htmlBytes": 20831,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" width=\"350\" height=\"197\" loading=\"lazy\" decoding=\"async\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 748.41,
+          "percent": "21%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 2050.637726947186,
+          "percent": "58%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 505.69961837261735,
+          "percent": "14%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 231.3258546801976,
+          "percent": "7%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1875.0366,
+        "largest-contentful-paint": 3536.0732000000007,
+        "total-blocking-time": 283.5000000000002,
+        "cumulative-layout-shift": 0,
+        "speed-index": 2640.222615279084
+      }
+    },
+    {
+      "build": "old",
+      "score": 90,
+      "lcp": 3479.2791000000016,
+      "bytes": 296189,
+      "posterBytes": 47389,
+      "htmlBytes": 21046,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:43177/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 683.704,
+          "percent": "20%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 1783.2369181199576,
+          "percent": "51%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 426.0313639047581,
+          "percent": "12%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 586.3068179752859,
+          "percent": "17%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1912.5194000000001,
+        "largest-contentful-paint": 3479.2791000000016,
+        "total-blocking-time": 51.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 2292.386460946649
+      }
+    },
+    {
+      "build": "fix",
+      "score": 89,
+      "lcp": 3627.415749999999,
+      "bytes": 295177,
+      "posterBytes": 47389,
+      "htmlBytes": 12073,
+      "jsBytes": 140303,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:40465/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 500.30525,
+          "percent": "14%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 0,
+          "percent": "0%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 1781.6165806299214,
+          "percent": "49%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1345.493919370078,
+          "percent": "37%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1150.6105,
+        "largest-contentful-paint": 3627.415749999999,
+        "total-blocking-time": 114.49999999999977,
+        "cumulative-layout-shift": 0,
+        "speed-index": 2261.1369861487983
+      }
+    },
+    {
+      "build": "fix",
+      "score": 92,
+      "lcp": 3207.3701500000016,
+      "bytes": 295411,
+      "posterBytes": 47389,
+      "htmlBytes": 12137,
+      "jsBytes": 140303,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:40465/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 469.29005,
+          "percent": "15%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 0,
+          "percent": "0%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 510.9640025816953,
+          "percent": "16%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 2227.1160974183063,
+          "percent": "69%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1767.5801,
+        "largest-contentful-paint": 3207.3701500000016,
+        "total-blocking-time": 83.00000000000023,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1802.834913672141
+      }
+    },
+    {
+      "build": "pred",
+      "score": 88,
+      "lcp": 3633.4882499999985,
+      "bytes": 351946,
+      "posterBytes": 103300,
+      "htmlBytes": 20892,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" width=\"350\" height=\"197\" loading=\"lazy\" decoding=\"async\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 461.16275,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 1628.7551846605302,
+          "percent": "45%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 751.7070384088211,
+          "percent": "21%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 791.8632769306473,
+          "percent": "22%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1912.3255,
+        "largest-contentful-paint": 3633.4882499999985,
+        "total-blocking-time": 65,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1912.3255
+      }
+    },
+    {
+      "build": "old",
+      "score": 90,
+      "lcp": 3490.835550000001,
+      "bytes": 296256,
+      "posterBytes": 47389,
+      "htmlBytes": 21113,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:43177/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 463.61185,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 428.21049114979564,
+          "percent": "12%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 853.8557384016456,
+          "percent": "24%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1745.15747044856,
+          "percent": "50%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1900.2237,
+        "largest-contentful-paint": 3490.835550000001,
+        "total-blocking-time": 36,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1900.2237
+      }
+    },
+    {
+      "build": "old",
+      "score": 89,
+      "lcp": 3481.6745999999994,
+      "bytes": 296253,
+      "posterBytes": 47389,
+      "htmlBytes": 21110,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:43177/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 460.5582,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 121.44573902977112,
+          "percent": "3%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 684.3865855833485,
+          "percent": "20%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 2215.2840753868795,
+          "percent": "64%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1932.1163999999999,
+        "largest-contentful-paint": 3481.6745999999994,
+        "total-blocking-time": 66.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1932.1163999999999
+      }
+    },
+    {
+      "build": "fix",
+      "score": 93,
+      "lcp": 3104.3330999999994,
+      "bytes": 295241,
+      "posterBytes": 47389,
+      "htmlBytes": 12137,
+      "jsBytes": 140303,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:40465/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 459.7777,
+          "percent": "15%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 198.54922727509881,
+          "percent": "6%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 660.8025821378426,
+          "percent": "21%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1785.203590587058,
+          "percent": "58%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1741.5553999999997,
+        "largest-contentful-paint": 3104.3330999999994,
+        "total-blocking-time": 31.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1741.5553999999997
+      }
+    },
+    {
+      "build": "pred",
+      "score": 89,
+      "lcp": 3633.5057999999995,
+      "bytes": 351949,
+      "posterBytes": 103300,
+      "htmlBytes": 20895,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" width=\"350\" height=\"197\" loading=\"lazy\" decoding=\"async\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 461.1686,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 1785.3106596423586,
+          "percent": "49%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 565.244419357829,
+          "percent": "16%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 821.7821209998119,
+          "percent": "23%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1906.3372,
+        "largest-contentful-paint": 3633.5057999999995,
+        "total-blocking-time": 53,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1906.3372
+      }
+    }
+  ],
+  "geometryOnlyDiagnostics": [
+    {
+      "build": "old",
+      "score": 89,
+      "lcp": 3477.701550000001,
+      "bytes": 296253,
+      "posterBytes": 47389,
+      "htmlBytes": 21110,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:43177/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 459.23385,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 867.6100932849715,
+          "percent": "25%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 643.2954738410501,
+          "percent": "18%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1507.5621328739794,
+          "percent": "43%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1977.7015500000002,
+        "largest-contentful-paint": 3477.701550000001,
+        "total-blocking-time": 54,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1977.7015500000002
+      }
+    },
+    {
+      "build": "fix",
+      "score": 91,
+      "lcp": 3335.0187000000005,
+      "bytes": 295419,
+      "posterBytes": 47389,
+      "htmlBytes": 12145,
+      "jsBytes": 140303,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:40465/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 461.6729,
+          "percent": "14%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 834.0627955908292,
+          "percent": "25%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 755.1448192534692,
+          "percent": "23%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1284.138185155702,
+          "percent": "39%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1769.3458,
+        "largest-contentful-paint": 3335.0187000000005,
+        "total-blocking-time": 30.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1769.3458
+      }
+    }
+  ],
+  "finalComparison": [
+    {
+      "build": "pred",
+      "score": 87,
+      "lcp": 3892.347,
+      "bytes": 351946,
+      "posterBytes": 103300,
+      "htmlBytes": 20892,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" width=\"350\" height=\"197\" loading=\"lazy\" decoding=\"async\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 466.83675,
+          "percent": "12%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 2798.297421777071,
+          "percent": "72%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 465.77137286888774,
+          "percent": "12%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 161.4414553540414,
+          "percent": "4%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1929.6735,
+        "largest-contentful-paint": 3892.347,
+        "total-blocking-time": 52.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 2218.7075925510726
+      }
+    },
+    {
+      "build": "old",
+      "score": 89,
+      "lcp": 3549.87345,
+      "bytes": 296084,
+      "posterBytes": 47389,
+      "htmlBytes": 21111,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:43177/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 460.79115,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 395.1546475749325,
+          "percent": "11%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 810.8468977651663,
+          "percent": "23%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1883.0807546599012,
+          "percent": "53%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1933.5823,
+        "largest-contentful-paint": 3549.87345,
+        "total-blocking-time": 54.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 2088.3569595103118
+      }
+    },
+    {
+      "build": "render",
+      "score": 93,
+      "lcp": 3100.50105,
+      "bytes": 284537,
+      "posterBytes": 47389,
+      "htmlBytes": 9689,
+      "jsBytes": 139796,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:35181/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 458.50035,
+          "percent": "15%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 481.936381682875,
+          "percent": "16%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 797.5600768617912,
+          "percent": "26%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1362.5042414553336,
+          "percent": "44%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1721.0007,
+        "largest-contentful-paint": 3100.50105,
+        "total-blocking-time": 50,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1721.0007
+      }
+    },
+    {
+      "build": "render",
+      "score": 93,
+      "lcp": 3110.00475,
+      "bytes": 284599,
+      "posterBytes": 47389,
+      "htmlBytes": 9751,
+      "jsBytes": 139796,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:35181/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 461.66825,
+          "percent": "15%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 344.3275206133265,
+          "percent": "11%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 863.328439067211,
+          "percent": "28%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1440.6805403194626,
+          "percent": "46%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1754.3365,
+        "largest-contentful-paint": 3110.00475,
+        "total-blocking-time": 49.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1754.3365
+      }
+    },
+    {
+      "build": "pred",
+      "score": 89,
+      "lcp": 3643.520199999998,
+      "bytes": 351939,
+      "posterBytes": 103300,
+      "htmlBytes": 20885,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" width=\"350\" height=\"197\" loading=\"lazy\" decoding=\"async\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 460.88005,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 2066.151960275859,
+          "percent": "57%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 789.2459947785355,
+          "percent": "22%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 327.2421949456034,
+          "percent": "9%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1897.7601,
+        "largest-contentful-paint": 3643.520199999998,
+        "total-blocking-time": 51.99999999999977,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1897.7601
+      }
+    },
+    {
+      "build": "old",
+      "score": 90,
+      "lcp": 3484.3842000000013,
+      "bytes": 296248,
+      "posterBytes": 47389,
+      "htmlBytes": 21105,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:43177/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 461.4614,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 326.4796292126905,
+          "percent": "9%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 886.7271811688964,
+          "percent": "25%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1809.7159896184144,
+          "percent": "52%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1874.9228,
+        "largest-contentful-paint": 3484.3842000000013,
+        "total-blocking-time": 54.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1874.9228
+      }
+    },
+    {
+      "build": "old",
+      "score": 89,
+      "lcp": 3481.2763500000015,
+      "bytes": 296244,
+      "posterBytes": 47389,
+      "htmlBytes": 21101,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:43177/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 460.42545,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 55.23613307012107,
+          "percent": "2%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 713.1862618741069,
+          "percent": "20%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 2252.4285050557737,
+          "percent": "65%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1891.8509,
+        "largest-contentful-paint": 3481.2763500000015,
+        "total-blocking-time": 74.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1891.8509
+      }
+    },
+    {
+      "build": "render",
+      "score": 93,
+      "lcp": 3112.3099499999994,
+      "bytes": 284604,
+      "posterBytes": 47389,
+      "htmlBytes": 9756,
+      "jsBytes": 139796,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"http://127.0.0.1:35181/api/v1/watch/official_media_8e2ecabc535cd6f581506fa\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" sizes=\"min(89.7435vw, 629px)\" width=\"350\" height=\"197\" loading=\"eager\" fetchpriority=\"high\" decoding=\"sync\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 462.43665,
+          "percent": "15%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 294.07035521693956,
+          "percent": "9%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 936.0465519928001,
+          "percent": "30%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 1419.7563927902597,
+          "percent": "46%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1770.8732999999997,
+        "largest-contentful-paint": 3112.3099499999994,
+        "total-blocking-time": 64.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1770.8732999999997
+      }
+    },
+    {
+      "build": "pred",
+      "score": 89,
+      "lcp": 3622.958250000001,
+      "bytes": 351951,
+      "posterBytes": 103300,
+      "htmlBytes": 20897,
+      "jsBytes": 132172,
+      "leadingElement": "<img class=\"figmaBoundImage\" data-figma-bound-media=\"true\" src=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" alt=\"\" srcset=\"/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail?v=benchpla\u2026\" width=\"350\" height=\"197\" loading=\"lazy\" decoding=\"async\" style=\"box-sizing:border-box\">",
+      "phases": [
+        {
+          "phase": "TTFB",
+          "timing": 457.65275,
+          "percent": "13%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing": 2080.6907905524276,
+          "percent": "57%"
+        },
+        {
+          "phase": "Load Time",
+          "timing": 480.30707352027457,
+          "percent": "13%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing": 604.3076359272986,
+          "percent": "17%"
+        }
+      ],
+      "metrics": {
+        "first-contentful-paint": 1949.3055,
+        "largest-contentful-paint": 3622.958250000001,
+        "total-blocking-time": 50.50000000000023,
+        "cumulative-layout-shift": 0,
+        "speed-index": 1949.3055
+      }
+    }
+  ],
+  "posterBounds": {
+    "390": [
+      {
+        "id": "I288:550;60:33",
+        "rect": [20, 271, 350, 196.875],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 349,
+        "priority": "high",
+        "loading": "eager"
+      },
+      {
+        "id": "I288:564;60:38",
+        "rect": [20, 603.875, 350, 622.21875],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 349,
+        "priority": "auto",
+        "loading": "lazy"
+      }
+    ],
+    "1440": [
+      {
+        "id": "I82:13154;60:33",
+        "rect": [80, 343, 410.671875, 231],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 410,
+        "priority": "high",
+        "loading": "eager"
+      },
+      {
+        "id": "I82:13161;60:33",
+        "rect": [514.671875, 343, 410.671875, 231],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 410,
+        "priority": "auto",
+        "loading": "lazy"
+      },
+      {
+        "id": "I82:13168;60:33",
+        "rect": [949.328125, 343, 410.671875, 231],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 410,
+        "priority": "auto",
+        "loading": "lazy"
+      },
+      {
+        "id": "I82:13184;60:38",
+        "rect": [80, 734, 236.796875, 420.984375],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 236,
+        "priority": "auto",
+        "loading": "lazy"
+      }
+    ],
+    "1920": [
+      {
+        "id": "I82:13479;60:33",
+        "rect": [80, 343, 570.671875, 321],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 570,
+        "priority": "high",
+        "loading": "eager"
+      },
+      {
+        "id": "I82:13486;60:33",
+        "rect": [674.671875, 343, 570.671875, 321],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 570,
+        "priority": "auto",
+        "loading": "lazy"
+      },
+      {
+        "id": "I82:13493;60:33",
+        "rect": [1269.328125, 343, 570.671875, 321],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 570,
+        "priority": "auto",
+        "loading": "lazy"
+      },
+      {
+        "id": "I82:13509;60:38",
+        "rect": [80, 824, 332.796875, 591.640625],
+        "clip": [0, 0, 0, 0],
+        "fit": "contain",
+        "width": 332,
+        "priority": "auto",
+        "loading": "lazy"
+      }
+    ]
+  }
+}

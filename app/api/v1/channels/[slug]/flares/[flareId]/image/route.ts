@@ -72,7 +72,7 @@ export async function GET(
     }
   }
   const watchWidth = Number(new URL(request.url).searchParams.get("width"));
-  if ([400, 800, 1280].includes(watchWidth))
+  if ([400, 640, 800, 1280].includes(watchWidth))
     return watchImageResponse(
       object.body,
       object.httpMetadata?.contentType || "image/jpeg",

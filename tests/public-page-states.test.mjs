@@ -214,9 +214,13 @@ const listedFilm = {
   description: "",
   disclosure: "Official fixture channel",
 };
+const watchLayouts = await figma.layout("watch");
 const watchFrame = {
-  FigmaLayoutView: figma.FigmaLayoutView,
-  layouts: await figma.layout("watch"),
+  ...(await load("app/watch/watch-frame.tsx", {
+    FigmaLayoutView: figma.FigmaLayoutView,
+    layouts: watchLayouts,
+  })),
+  layouts: watchLayouts,
   ...(await figma.watchBindings()),
 };
 let flareCalls = 0;
@@ -328,6 +332,53 @@ test("Watch filter and tiles use real approved titles and permanent links", asyn
   assert.match(html, />POF approved film</);
   assert.match(html, /▶ VIDEO/);
 });
+test("Watch film and story frames request the approved thumbnail at their drawn widths", async () => {
+  const markup = await watch([channel], "", false, { films: [listedFilm], stories: [stories[0]] });
+  const preload = markup
+    .match(/<link[^>]+as="image"[^>]*>/gi)
+    ?.find((link) => link.includes(listedFilm.thumbnailPath));
+  assert.match(preload ?? "", /imageSrcSet=/i);
+  assert.match(preload, /imageSizes=/i);
+  for (const item of [listedFilm, stories[0]]) {
+    const tag = markup
+      .match(/<img[^>]*>/g)
+      .find((image) => image.includes(`src="${item.thumbnailPath}"`));
+    assert.ok(tag);
+    for (const width of [400, 640, 800, 1280]) {
+      assert.ok(tag.includes(`${item.thumbnailPath}&amp;width=${width} ${width}w`));
+    }
+    assert.match(tag, /sizes="[^"]+"/);
+  }
+});
+test("the Watch frame prioritizes one poster and leaves lower rows lazy", async () => {
+  const { watchBindings } = await figma.watchBindings();
+  const frames = await figma.layout("watch");
+  const tile = { href: "/watch", title: "Film", channelName: "Channel" };
+  const film = { ...tile, image: listedFilm.thumbnailPath };
+  const story = { ...tile, image: stories[0].thumbnailPath + "&story=1" };
+  const flare = { ...tile, image: "/flare.webp" };
+  for (const [filmRows, storyRows, expected] of [
+    [[film], [story], film.image],
+    [[film], [], film.image],
+    [[], [story], story.image],
+    [[], [], flare.image],
+  ]) {
+    const bindings = watchBindings(
+      frames,
+      { films: filmRows, stories: storyRows, flares: [flare] },
+      "",
+      {},
+    );
+    for (const device of ["phone", "desktop", "tv"]) {
+      const high = Object.values(bindings[device]).filter((entry) => entry.image?.priority);
+      assert.deepEqual(
+        high.map((entry) => entry.image.src),
+        [expected],
+      );
+    }
+  }
+});
+
 test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VIDEO", async () => {
   const flare = {
     id: "flare1",
