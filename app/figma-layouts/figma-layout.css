@@ -527,6 +527,10 @@ body:has(.figmaExact) {
   color: currentColor;
   opacity: 0.55;
 }
+[data-figma-route="/social/create"] .figmaSocialInput:not([aria-label="Caption"])::placeholder {
+  color: #f4f5ef;
+  opacity: 1;
+}
 .figmaExact .figmaSocialInput:disabled {
   opacity: 0.7;
 }
