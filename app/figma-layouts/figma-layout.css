@@ -51,6 +51,40 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+/* At the export density, paint the native edge at its original pixel phase.
+   Other densities and scaled frames use the resolution-independent CSS stroke. */
+@media (resolution: 1dppx) {
+  /* Actions ends exactly on the stroke. Include its partially covered outer
+     pixel when clipping the independently rasterized decoration. */
+  .figmaExact [data-figma-outline-clip]:has(> [data-figma-outline="header-tv"]) {
+    overflow: clip !important;
+    overflow-clip-margin: 1px;
+  }
+  .figmaExact [data-figma-outline] {
+    box-shadow: none !important;
+  }
+  .figmaExact [data-figma-outline]::before {
+    content: var(--figma-outline) / "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: var(--figma-outline-offset);
+    line-height: 0;
+    pointer-events: none;
+  }
+}
+
+/* Single-line Social phone headings center the Jakarta ink in the actual layer.
+   Its 37 px Figma box rounds differently from its 36.8 px CSS line height. */
+.figmaExact[data-figma-device="phone"]:is(
+    [data-figma-route="/social/discover"],
+    [data-figma-route="/social/create"]
+  )
+  h1
+  > .figmaExactText {
+  top: round(nearest, 50% + 0.408em, 1px) !important;
+}
+
 .figmaExact .figmaExactText {
   position: absolute;
   left: 0;
@@ -684,4 +718,13 @@ body:has(.figmaExact) {
       zoom: calc(100vw / 390px);
     }
   }
+}
+
+/* Wrapped labels keep normal flow. Set the first baseline from the same
+   hhea metrics as the renderer's single-line labels. */
+.figmaWrappedFrameText {
+  display: block;
+  position: relative;
+  font-family: "TNGO Exact Metrics", "Plus Jakarta Sans", sans-serif;
+  top: calc(round(nearest, round(nearest, 1lh, 1px) / 2 + 0.408em, 1px) - round(down, 0.5lh, 1px));
 }

@@ -10,7 +10,7 @@ export type Put = (node: LayoutNode | undefined, binding: NodeBinding) => void;
 export type ListItem = NonNullable<NodeBinding["list"]>[number];
 
 const CONTROL =
-  /^(Button|Tab|Report \/|Input \/|Social navigation item|Viewed by|Move left|Move right|Checkbox)/;
+  /^(Button|Tab|Report \/|Input \/|Bottom bar item|Social navigation item|Viewed by|Move left|Move right|Checkbox)/;
 export function kit(tree: Tree, set: Put, device: Device) {
   const texts = (node: LayoutNode) => tree.descendants(node).filter((item) => item.text !== null);
   const textOf = (node: LayoutNode) => node.text ?? texts(node)[0]?.text ?? "";

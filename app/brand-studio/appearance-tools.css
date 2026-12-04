@@ -30,6 +30,20 @@
   overflow: hidden;
   position: relative;
 }
+[data-logo-preview] {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+[data-logo-preview] .bsArtworkPreview {
+  width: 100%;
+}
+.bsArtworkPreview.isLogo:has(img) {
+  border-radius: 0;
+}
+[data-logo-preview="compact_mark"] .bsArtworkPreview {
+  aspect-ratio: 1;
+}
 .bsArtworkPreview.isLogo.isLight {
   background: var(--text);
   color: var(--page);

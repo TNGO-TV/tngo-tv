@@ -359,17 +359,26 @@ export default function ChannelAppearance({
           const isLogo = spec.slot.startsWith("logo_") || spec.slot === "compact_mark";
           return (
             <article className="bsArtworkCard" key={spec.slot}>
-              <div
-                className={`bsArtworkPreview ${isLogo ? "isLogo" : ""} ${spec.slot === "logo_on_light" ? "isLight" : ""}`}
-              >
-                {preview ? (
-                  <img src={preview} alt={record?.altText || `${spec.title} preview`} />
-                ) : (
-                  <span>
-                    {spec.width} × {spec.height}
+              <div data-logo-preview={isLogo ? spec.slot : undefined}>
+                <div
+                  className={`bsArtworkPreview ${isLogo ? "isLogo" : ""} ${spec.slot === "logo_on_light" ? "isLight" : ""}`}
+                >
+                  {preview ? (
+                    <img src={preview} alt={record?.altText || `${spec.title} preview`} />
+                  ) : (
+                    <span>
+                      {spec.width} × {spec.height}
+                    </span>
+                  )}
+                  {!isLogo && (
+                    <i>{record ? "Supplied" : spec.required ? "Required" : "Optional"}</i>
+                  )}
+                </div>
+                {isLogo && (
+                  <span className="studioTag">
+                    {record ? "Supplied" : spec.required ? "Required" : "Optional"}
                   </span>
                 )}
-                <i>{record ? "Supplied" : spec.required ? "Required" : "Optional"}</i>
               </div>
               <div className="bsArtworkCopy">
                 <div>

@@ -3,16 +3,21 @@ import { type ReactNode, useMemo } from "react";
 import {
   FigmaLayoutView,
   type DeviceBindings,
+  type Device,
   type FrameLayout,
   type LayoutNode,
   type NodeBinding,
   type RouteLayouts,
 } from "../figma-layouts/figma-layout-view";
 import { bindDevices, DEVICES, frameTree } from "../figma-layouts/bind";
+import offeredLayouts from "../figma-layouts/data/brand-studio-zinzan-offered.json";
+import selectedLayouts from "../figma-layouts/data/brand-studio-zinzan-selected.json";
 import "./studio-tools.css";
 
-/** The Studio areas, in the order of the frame's tab row (FOR OWNER APPROVAL copy, Figma
- * section 476:10311). "Invoices and payouts" is a link, not an area. */
+/** The Studio areas, in the order of the frame's tab row (approved 30 Nov: Figma section
+ * 476:10311, and the Zin.Zan tab in 485:10682 / 485:10791 / 485:10887). "Invoices and
+ * payouts" is a link, not an area. Zin.Zan shows only for channels TNGO has switched it on
+ * for (channels.zinzan_enabled); its panel is filled by the Zin.Zan build, not by the shell. */
 export const studioAreas = [
   ["overview", "Overview"],
   ["content", "Content"],
@@ -21,6 +26,7 @@ export const studioAreas = [
   ["distribution", "Distribution"],
   ["team", "Team"],
   ["analytics", "Analytics"],
+  ["zinzan", "Zin.Zan"],
 ] as const;
 export type StudioArea = (typeof studioAreas)[number][0];
 export const isStudioArea = (value: string): value is StudioArea =>
@@ -30,8 +36,17 @@ const labelForArea = new Map<StudioArea, string>(studioAreas.map(([id, label]) =
 
 const TOOL_BODY = "Tool body";
 
-/** Draws the selected tab in the frame's Active tab style and every other tab in its Default
- * style (the Tab component's two variants, both drawn by the frame). */
+// The phone bar uses the same six exported 24px components as the public navigation.
+// Paint each icon as a unit so its individual strokes share one coordinate system.
+const phoneNavArtwork: Record<string, string> = {
+  "61:57": "/homepage/phone-imgVector.svg",
+  "61:60": "/homepage/phone-imgVector1.svg",
+  "61:64": "/homepage/phone-imgVector2.svg",
+  "61:68": "/homepage/phone-imgVector3.svg",
+  "61:72": "/homepage/phone-imgVector4.svg",
+  "61:76": "/homepage/phone-imgVector5.svg",
+};
+
 function selectTab(layout: FrameLayout, label: string): FrameLayout {
   const tree = frameTree(layout);
   const row = tree.section("Studio tabs");
@@ -115,16 +130,25 @@ function toolLayout(layout: FrameLayout): FrameLayout {
   return { ...layout, nodes };
 }
 
-function useStudioLayouts(frames: RouteLayouts, area: StudioArea, tool: boolean): RouteLayouts {
+function useStudioLayouts(
+  frames: RouteLayouts,
+  area: StudioArea,
+  tool: boolean,
+  zinzan: boolean,
+): RouteLayouts {
   return useMemo(() => {
+    const offered = frames.route === "/brand-studio" && zinzan;
+    if (offered && area === "zinzan") return selectedLayouts as unknown as RouteLayouts;
+    const overview = offered ? (offeredLayouts as unknown as RouteLayouts) : frames;
+    if (area === "overview") return overview;
     const label = labelForArea.get(area)!;
-    const result = { ...frames };
+    const result = { ...overview };
     for (const device of DEVICES) {
-      const selected = selectTab(frames[device], label);
+      const selected = selectTab(overview[device], label);
       result[device] = tool ? toolLayout(selected) : selected;
     }
     return result;
-  }, [frames, area, tool]);
+  }, [frames, area, tool, zinzan]);
 }
 
 export type StudioTabs = {
@@ -132,6 +156,9 @@ export type StudioTabs = {
   select: (area: StudioArea) => void;
   /** Where "Invoices and payouts" leads for this channel; null switches the tab off. */
   invoices: string | null;
+  /** The one Zin.Zan switch: on for TNGO's founding brands, and for any channel TNGO's owner
+   * switches it on for in Team (channels.zinzan_enabled). */
+  zinzan: boolean;
 };
 
 /** Binds the tab row: each tab opens its area; "Invoices and payouts" opens the settlements
@@ -157,6 +184,110 @@ export function bindTabs(
   }
 }
 
+/** Bind isolated frame artwork while keeping the underlying controls in the live tree. */
+function bindStudioArtwork(
+  tree: ReturnType<typeof frameTree>,
+  set: (node: LayoutNode | undefined, binding: NodeBinding) => void,
+  device: Device,
+  area: StudioArea,
+  layout: FrameLayout,
+) {
+  set(tree.section("Icon/Search"), {
+    element: <span className="studioSearchArtwork" aria-hidden="true" />,
+  });
+  if (area === "overview") {
+    for (const field of tree.sections("Input")) {
+      if (field.box && Number.isInteger(field.box[1]))
+        set(field, { decoration: { surface: "studio-field-rim" } });
+    }
+    for (const button of tree.sections("Button")) {
+      if (button.box?.[3] === 46) {
+        const surface = Number.isInteger(button.box[1])
+          ? "studio-action"
+          : "studio-action-fractional";
+        set(button, { decoration: { surface } });
+      }
+    }
+  }
+  const tabRow = tree.section("Studio tabs");
+  if (tabRow && (area === "overview" || area === "zinzan")) {
+    for (const line of tree.find(tabRow, "Underline")) {
+      if (line.box && layout.styles[line.style].fills.length) {
+        const surface = line.box[0] % 1 === 0 ? "studio-tab" : "studio-tab-half";
+        set(line, { decoration: { surface } });
+      }
+    }
+  }
+  if (device !== "phone") {
+    const header = tree.children(tree.root).find((node) => node.name.startsWith("Header"));
+    if (header) {
+      for (const node of tree.descendants(header)) {
+        const label = node.name === "Button" ? tree.textIn(node)?.text : null;
+        if (label === "Sign in" || label === "Join TNGO")
+          set(node, {
+            decoration: { surface: label === "Sign in" ? "studio-sign-in" : "studio-join" },
+          });
+        if (node.name === "Underline" && layout.styles[node.style].fills.length)
+          set(node, { decoration: { surface: "studio-underline" } });
+      }
+    }
+  }
+  if (device === "phone") {
+    if (area === "overview") {
+      for (const name of ["Channel library", "Public identity", "Submission review"]) {
+        const panel = tree.section(name);
+        if (panel?.box && (panel.box[1] + panel.box[3]) % 1 === 0.375)
+          set(panel, {
+            decoration: {
+              surface: panel.box[1] % 1 === 0 ? "studio-panel-end" : "studio-panel",
+            },
+          });
+      }
+      const bar = tree.section("Bottom bar / Phone");
+      if (bar?.box && bar.box[1] % 1 === 0.375)
+        set(bar, { decoration: { surface: "studio-bar-start" } });
+      for (const field of tree.sections("Input")) {
+        if (field.box?.[2] === 326 && field.box[1] % 1 === 0.375) {
+          if (field.box[3] === 48) set(field, { decoration: { surface: "studio-input" } });
+          if (field.box[3] === 96) set(field, { decoration: { surface: "studio-description" } });
+        }
+      }
+    }
+    const table = tree.section("Data table");
+    if (table && area === "overview") {
+      for (const row of tree.children(table)) {
+        if (
+          row.name.startsWith("Record placeholder") &&
+          row.box?.[2] === 326 &&
+          row.box[3] === 74 &&
+          row.box[1] % 1 === 0.375
+        )
+          set(row, { decoration: { surface: "studio-record" } });
+      }
+    }
+    for (const item of tree.sections("Bottom bar item")) {
+      for (const child of tree.children(item)) {
+        const src = child.component && phoneNavArtwork[child.component];
+        if (src) {
+          const column = Object.keys(phoneNavArtwork).indexOf(child.component!);
+          const phase = child.box![1] % 1;
+          const surface =
+            phase === 0 ? "studio-nav" : phase === 0.375 ? "studio-nav-fractional" : undefined;
+          set(child, {
+            ...(surface ? { decoration: { surface, offsetX: -25 * column } } : {}),
+            element: (
+              <span
+                aria-hidden="true"
+                style={{ background: `center / contain no-repeat url(${src})` }}
+              />
+            ),
+          });
+        }
+      }
+    }
+  }
+}
+
 /** One Studio frame: the overview with its own bindings, or a tool in the tool panel. */
 export function StudioFrame({
   frames,
@@ -172,8 +303,10 @@ export function StudioFrame({
   ) => void;
   tool?: { heading?: string; body: ReactNode };
 }) {
-  const layouts = useStudioLayouts(frames, tabs.area, Boolean(tool));
-  const bindings: DeviceBindings = bindDevices(layouts, (tree, set) => {
+  const layouts = useStudioLayouts(frames, tabs.area, Boolean(tool), tabs.zinzan);
+  const bindings: DeviceBindings = bindDevices(layouts, (tree, set, device) => {
+    if (frames.route === "/brand-studio")
+      bindStudioArtwork(tree, set, device, tabs.area, layouts[device]);
     bindTabs(tree, set, tabs);
     if (tool) {
       const body = tree.descendants(tree.root).find((node) => node.name === TOOL_BODY);

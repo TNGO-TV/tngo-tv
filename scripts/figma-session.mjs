@@ -122,7 +122,7 @@ export function checkerSessions(identities) {
   };
 }
 
-function browserProvider({ origin, id, sid, email, claims }) {
+export function browserProvider({ origin, id, sid, email, claims }) {
   if (location.origin !== origin) return;
   const user = {
     id,

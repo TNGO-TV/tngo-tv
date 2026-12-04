@@ -525,6 +525,12 @@ export async function secureStreamVideo(video: StreamVideo) {
   return secured;
 }
 
+export function streamAssetPlaybackConfigured(uid: string) {
+  if (!validStreamUid(uid)) return false;
+  streamConfiguration();
+  return /^[a-z0-9]{6,64}$/.test(env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "");
+}
+
 export async function createStreamPlaybackToken(uid: string) {
   if (!validStreamUid(uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
   // Long enough for feature programming, while remaining a short-lived token

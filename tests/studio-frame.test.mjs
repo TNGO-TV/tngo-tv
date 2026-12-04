@@ -41,12 +41,21 @@ async function load(file, deps = {}) {
 const bind = await load("app/figma-layouts/bind.ts");
 const studio = await load("app/brand-studio/studio-frame.tsx", {
   ...bind,
+  offeredLayouts: JSON.parse(await read("app/figma-layouts/data/brand-studio-zinzan-offered.json")),
+  selectedLayouts: JSON.parse(
+    await read("app/figma-layouts/data/brand-studio-zinzan-selected.json"),
+  ),
   useMemo: (fn) => fn(),
   FigmaLayoutView: () => null,
 });
 const render = (layouts, tabs, extra = {}) =>
   studio.StudioFrame({ frames: layouts, tabs, ...extra }).props;
-const tabs = (area, invoices = null) => ({ area, select: () => undefined, invoices });
+const tabs = (area, invoices = null, zinzan = false) => ({
+  area,
+  select: () => undefined,
+  invoices,
+  zinzan,
+});
 const node = (layout, name) => layout.nodes.find((item) => item.name === name);
 const tabRow = (layout) => {
   const row = node(layout, "Studio tabs");
@@ -160,4 +169,52 @@ test("one Studio for every channel: the founding read-only overview is gone", as
     await read("app/channel-studio/page.tsx"),
     /data\/channel-studio\.json[\s\S]*<StudioApp frames=/,
   );
+});
+
+test("Brand Studio selects complete approved exports for eligibility and the selected tab", () => {
+  const ids = [
+    ["phone", "476:10312", "529:13421", "485:10682"],
+    ["desktop", "476:10414", "529:13491", "485:10791"],
+    ["tv", "476:10503", "529:13583", "485:10887"],
+  ];
+  for (const [device, off, on, active] of ids) {
+    const disabled = render(frames.brand, tabs("overview")).layouts[device];
+    const enabled = render(frames.brand, tabs("overview", null, true)).layouts[device];
+    const selected = render(frames.brand, tabs("zinzan", null, true), { tool: { body: null } })
+      .layouts[device];
+    assert.deepEqual([disabled.id, enabled.id, selected.id], [off, on, active]);
+    assert.equal(
+      tabRow(disabled).some((item) => item.label === "Zin.Zan"),
+      false,
+    );
+    assert.equal(tabRow(enabled).at(-1).label, "Zin.Zan");
+    const panel = node(selected, "Zin.Zan panel");
+    assert.ok(panel);
+    assert.equal(selected.nodes.filter((item) => item.parent === panel.id).length, 0);
+    assert.equal(
+      tabRow(render(frames.channel, tabs("overview", null, true)).layouts[device]).some(
+        (item) => item.label === "Zin.Zan",
+      ),
+      false,
+    );
+  }
+});
+
+test("Zin.Zan: one switch per channel, set by TNGO's owner; never called a Flare", async () => {
+  const app = await read("app/brand-studio/studio-app.tsx");
+  assert.match(
+    app,
+    /const zinzan = frames\.route === "\/brand-studio" && Boolean\(selectedAccess\?\.zinzanEnabled\);/,
+  );
+  assert.match(app, /zinzan: null,/);
+  assert.match(
+    app,
+    /session\.isOwner && selectedAccess && selectedChannelType === "manufacturer" && \(\s*<ZinZanAccess/,
+  );
+  for (const file of [
+    "app/brand-studio/zinzan-access.tsx",
+    "app/api/brand-studio/channels/[slug]/zinzan/route.ts",
+    "drizzle/0214_zinzan_access.sql",
+  ])
+    assert.doesNotMatch(await read(file), /flare/i, file);
 });

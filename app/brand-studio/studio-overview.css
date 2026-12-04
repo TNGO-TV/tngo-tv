@@ -2,7 +2,8 @@
    fill, line and radius; the control fills the box with the Input's 12 px inset. */
 .figmaExact .studioField {
   background: transparent;
-  border: 0;
+  /* The frame includes its inside stroke before the content padding. */
+  border: 1px solid transparent;
   box-sizing: border-box;
   color: var(--text);
   display: block;
@@ -16,4 +17,13 @@
 }
 .figmaExact select.studioField {
   padding: 0 12px;
+}
+
+/* The idle picker has the frame's plain input surface. Keep native selection,
+   keyboard interaction and the operating system's focused picker affordance. */
+.figmaExact select.studioField:not(:focus-visible):not(:hover) {
+  appearance: none;
+}
+.figmaExact select.studioField {
+  cursor: pointer;
 }

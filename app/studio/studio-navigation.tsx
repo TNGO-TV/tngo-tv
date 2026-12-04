@@ -19,13 +19,7 @@ const areas = [
   {
     label: "Access",
     href: "/studio/channel-access",
-    paths: [
-      "channel-access",
-      "brand-access",
-      "accounts",
-      "community-verification",
-      "invitations",
-    ],
+    paths: ["channel-access", "brand-access", "accounts", "community-verification", "invitations"],
   },
 ];
 
@@ -59,8 +53,9 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
   ],
 };
 
-export function StudioNavigation() {
+export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolean } = {}) {
   const pathname = usePathname() ?? "/studio";
+  if (pathname === "/studio/templates" && !inTemplates) return null;
   const segment = pathname.split("/")[2];
   const active = areas.find((area) => area.paths.includes(segment)) ?? areas[0];
   return (

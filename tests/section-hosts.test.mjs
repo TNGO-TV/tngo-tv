@@ -70,6 +70,17 @@ test(
       });
       assert.equal(response.status, 200, origin);
       const html = await response.text();
+      for (const asset of [
+        "/favicon.svg?v=20261008",
+        "/icons/apple-touch-icon.png?v=20261008",
+        "/manifest.webmanifest",
+      ]) {
+        assert.ok(html.includes('href="' + asset + '"'), name + " owns " + asset);
+        assert.ok(
+          !html.includes('href="https://tngo.tv' + asset + '"'),
+          name + " does not request cross-origin icons",
+        );
+      }
       assert.ok(
         html.includes('rel="canonical" href="' + origin + '/"') ||
           html.includes('href="' + origin + '/" rel="canonical"'),
@@ -88,4 +99,19 @@ test("a join redirect from Creator sign-up reaches the account form without loop
     routed.headers.get("location"),
     "https://tngo.tv/sign-up?return_to=%2Fcreators%2Fsign-up",
   );
+});
+
+test("Flight prefetches for other sections and shared routes retain same-origin access checks", () => {
+  for (const path of ["/search.rsc", "/legal.rsc", "/academy/library.rsc"]) {
+    const r = new Request("https://creators.tngo.tv" + path);
+    assert.equal(sectionRequest(r), r);
+  }
+  const rootFlight = new Request("https://creators.tngo.tv/", { headers: { rsc: "1" } });
+  assert.equal(sectionRequest(rootFlight).url, "https://creators.tngo.tv/creators");
+  assert.equal(
+    sectionRequest(new Request("https://creators.tngo.tv/sign-up.rsc")).url,
+    "https://creators.tngo.tv/creators/sign-up.rsc",
+  );
+  const shared = sectionRequest(new Request("https://creators.tngo.tv/search"));
+  assert.equal(shared.headers.get("location"), "https://tngo.tv/search");
 });
