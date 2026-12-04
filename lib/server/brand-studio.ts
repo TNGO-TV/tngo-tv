@@ -13,6 +13,7 @@ export type BrandStudioChannel = {
   verificationStatus: string;
   publishingStatus: string;
   trustedPublisher?: number;
+  zinzanEnabled?: number;
   role: BrandStudioRole;
 };
 
@@ -59,12 +60,14 @@ export async function requireBrandMediaUpload(
   }
 
   const upload = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT channel_id AS channelId, initiated_by AS initiatedBy
       FROM media_uploads
       WHERE id = ? AND organization_id = 'org_tngo'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(uploadId)
     .first<{ channelId: string; initiatedBy: string }>();
   const channel = upload
@@ -91,24 +94,30 @@ export async function brandStudioAccessForEmail(
   if (!actor) return null;
 
   const db = getD1();
-  const owner = ownerIdentityAllowed(actor, accountUserId) ? await db
-    .prepare(`
+  const owner = ownerIdentityAllowed(actor, accountUserId)
+    ? await db
+        .prepare(
+          `
       SELECT 1 AS allowed
       FROM organization_memberships
       WHERE organization_id = 'org_tngo' AND user_email = ?
         AND status = 'active' AND role IN ('owner', 'platform_owner')
       LIMIT 1
-    `)
-    .bind(actor)
-    .first<{ allowed: number }>() : null;
+    `,
+        )
+        .bind(actor)
+        .first<{ allowed: number }>()
+    : null;
 
   let channels: BrandStudioChannel[];
   if (owner) {
     const rows = await db
-      .prepare(`
+      .prepare(
+        `
           SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
                  c.verification_status AS verificationStatus,
-                 c.publishing_status AS publishingStatus, c.trusted_publisher AS trustedPublisher
+                 c.publishing_status AS publishingStatus, c.trusted_publisher AS trustedPublisher,
+                 c.zinzan_enabled AS zinzanEnabled
           FROM channels c
           JOIN channel_studio_workspaces workspace
             ON workspace.channel_id = c.id
@@ -116,7 +125,8 @@ export async function brandStudioAccessForEmail(
            AND workspace.status = 'active'
           WHERE c.organization_id = 'org_tngo'
           ORDER BY c.name ASC
-        `)
+        `,
+      )
       .all<{
         id: string;
         slug: string;
@@ -128,10 +138,12 @@ export async function brandStudioAccessForEmail(
     channels = rows.results.map((row) => ({ ...row, role: "owner" }));
   } else if (accountUserId) {
     const rows = await db
-      .prepare(`
+      .prepare(
+        `
           SELECT c.id, c.slug, c.name, c.channel_type AS channelType,
                  c.verification_status AS verificationStatus,
-                 c.publishing_status AS publishingStatus, c.trusted_publisher AS trustedPublisher, cm.role
+                 c.publishing_status AS publishingStatus, c.trusted_publisher AS trustedPublisher,
+                 c.zinzan_enabled AS zinzanEnabled, cm.role
           FROM channel_memberships cm
           JOIN channels c
             ON c.id = cm.channel_id
@@ -145,7 +157,8 @@ export async function brandStudioAccessForEmail(
             AND cm.account_user_id = ?
             AND cm.status = 'active'
           ORDER BY c.name ASC
-        `)
+        `,
+      )
       .bind(actor, accountUserId)
       .all<{
         id: string;
@@ -171,24 +184,25 @@ export async function brandStudioAccessForEmail(
   };
 }
 
-export async function requireBrandStudio(
-  request: Request,
-  options: { sameOrigin?: boolean } = {},
-) {
+export async function requireBrandStudio(request: Request, options: { sameOrigin?: boolean } = {}) {
   if (options.sameOrigin) {
     const originError = requireSameOrigin(request);
     if (originError) return { principal: null, response: originError } as const;
   }
 
-  const actor = actorEmail(request);
+  const actor = actorEmail();
   if (!actor) {
     return {
       principal: null,
-      response: apiError("CHANNEL_STUDIO_AUTHENTICATION_REQUIRED", "Sign in to open Channel Studio.", 401),
+      response: apiError(
+        "CHANNEL_STUDIO_AUTHENTICATION_REQUIRED",
+        "Sign in to open Channel Studio.",
+        401,
+      ),
     } as const;
   }
 
-  const principal = await brandStudioAccessForEmail(actor, actorUserId(request));
+  const principal = await brandStudioAccessForEmail(actor, actorUserId());
   if (!principal) {
     return {
       principal: null,
@@ -225,7 +239,11 @@ export async function requireBrandChannel(
     return {
       principal: null,
       channel: null,
-      response: apiError("CHANNEL_ROLE_REQUIRED", "Your channel role cannot perform this action.", 403),
+      response: apiError(
+        "CHANNEL_ROLE_REQUIRED",
+        "Your channel role cannot perform this action.",
+        403,
+      ),
     } as const;
   }
 
@@ -285,7 +303,11 @@ export function brandStudioError(reason: unknown) {
   if (reason instanceof BrandStudioInputError) {
     return apiError(reason.code, reason.message, reason.status);
   }
-  return apiError("CHANNEL_STUDIO_REQUEST_FAILED", "Channel Studio could not complete the request.", 500);
+  return apiError(
+    "CHANNEL_STUDIO_REQUEST_FAILED",
+    "Channel Studio could not complete the request.",
+    500,
+  );
 }
 
 type ChannelAuditInput = {
@@ -309,13 +331,15 @@ export async function channelAuditStatement(db: D1Database, input: ChannelAuditI
   const payloadSha256 = await sha256Hex(payloadJson);
   const guardClause = input.guard ? ` WHERE ${input.guard.clause}` : "";
   const statement = db
-    .prepare(`
+    .prepare(
+      `
       INSERT INTO channel_audit_events
         (id, organization_id, channel_id, actor_email, actor_role, action,
          entity_type, entity_id, request_id, payload_json, payload_sha256,
          occurred_at, created_at)
       SELECT ?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${guardClause}
-    `)
+    `,
+    )
     .bind(
       `channel_audit_${crypto.randomUUID()}`,
       input.channelId,

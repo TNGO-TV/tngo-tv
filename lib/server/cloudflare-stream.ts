@@ -1,7 +1,14 @@
 import { env } from "cloudflare:workers";
 
 const encoder = new TextEncoder();
-export const STREAM_ALLOWED_ORIGINS = ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"] as const;
+const EXISTING_STREAM_ORIGINS = ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"] as const;
+
+export const STREAM_ALLOWED_ORIGINS = [
+  ...EXISTING_STREAM_ORIGINS,
+  "academy.tngo.tv",
+  "brands.tngo.tv",
+  "creators.tngo.tv",
+] as const;
 
 export type StreamVideo = {
   uid: string;
@@ -60,8 +67,11 @@ export function assertStreamProviderConfigured() {
 export function streamPlaybackConfigured() {
   const customerCode = env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "";
   const muxSigningKeyId = env.MUX_SIGNING_KEY_ID?.trim() ?? "";
-  return /^[a-z0-9]{6,64}$/.test(customerCode)
-    || (/^[A-Za-z0-9]{10,80}$/.test(muxSigningKeyId) && (env.MUX_SIGNING_PRIVATE_KEY?.trim().length ?? 0) > 100);
+  return (
+    /^[a-z0-9]{6,64}$/.test(customerCode) ||
+    (/^[A-Za-z0-9]{10,80}$/.test(muxSigningKeyId) &&
+      (env.MUX_SIGNING_PRIVATE_KEY?.trim().length ?? 0) > 100)
+  );
 }
 
 function streamRequestFailureCode(operation: StreamOperation, providerCode: unknown) {
@@ -111,7 +121,16 @@ export type StreamLiveInput = {
   uid: string;
   rtmps?: { url?: string; streamKey?: string };
   enabled?: boolean;
-  status?: "connected" | "reconnected" | "reconnecting" | "client_disconnect" | "ttl_exceeded" | "failed_to_connect" | "failed_to_reconnect" | "new_configuration_accepted" | null;
+  status?:
+    | "connected"
+    | "reconnected"
+    | "reconnecting"
+    | "client_disconnect"
+    | "ttl_exceeded"
+    | "failed_to_connect"
+    | "failed_to_reconnect"
+    | "new_configuration_accepted"
+    | null;
   meta?: Record<string, unknown>;
 };
 
@@ -126,7 +145,12 @@ export async function createDisabledStreamLiveInput(name: string, operationKey: 
       meta: { name: name.slice(0, 120), system: "tngo-broadcast-studio", operationKey },
       defaultCreator: "tngo-org_tngo",
       enabled: false,
-      recording: { mode: "automatic", timeoutSeconds: 0, requireSignedURLs: true, allowedOrigins: STREAM_ALLOWED_ORIGINS },
+      recording: {
+        mode: "automatic",
+        timeoutSeconds: 0,
+        requireSignedURLs: true,
+        allowedOrigins: STREAM_ALLOWED_ORIGINS,
+      },
     }),
   });
   if (input.enabled !== false) throw new Error("STREAM_LIVE_INPUT_NOT_DISABLED");
@@ -140,13 +164,17 @@ export async function getStreamLiveInput(uid: string) {
 
 export async function listStreamLiveInputs() {
   const result = await streamRequest<StreamLiveInputList>("LIVE", "/live_inputs");
-  if (!result || !Array.isArray(result.liveInputs)) throw new Error("STREAM_LIVE_INVALID_INPUT_LIST");
+  if (!result || !Array.isArray(result.liveInputs))
+    throw new Error("STREAM_LIVE_INVALID_INPUT_LIST");
   return result.liveInputs;
 }
 
 export async function listStreamLiveOutputs(inputUid: string) {
   if (!validStreamUid(inputUid)) throw new Error("STREAM_LIVE_INVALID_INPUT");
-  return streamRequest<StreamLiveOutput[]>("LIVE", `/live_inputs/${encodeURIComponent(inputUid)}/outputs`);
+  return streamRequest<StreamLiveOutput[]>(
+    "LIVE",
+    `/live_inputs/${encodeURIComponent(inputUid)}/outputs`,
+  );
 }
 
 export async function getStreamLiveInputLifecycle(inputUid: string) {
@@ -161,27 +189,52 @@ export async function getStreamLiveInputLifecycle(inputUid: string) {
 export async function setStreamLiveInputEnabled(uid: string, enabled: boolean) {
   if (!validStreamUid(uid)) throw new Error("STREAM_LIVE_INVALID_INPUT");
   return streamRequest<StreamLiveInput>("LIVE", `/live_inputs/${encodeURIComponent(uid)}`, {
-    method: "PUT", body: JSON.stringify({ enabled }),
+    method: "PUT",
+    body: JSON.stringify({ enabled }),
   });
 }
 
-export async function createDisabledStreamLiveOutput(inputUid: string, url: string, streamKey: string) {
-  if (!validStreamUid(inputUid) || !streamKey || streamKey.length > 500) throw new Error("STREAM_LIVE_INVALID_OUTPUT");
-  return streamRequest<StreamLiveOutput>("LIVE", `/live_inputs/${encodeURIComponent(inputUid)}/outputs`, {
-    method: "POST", body: JSON.stringify({ url, streamKey, enabled: false }),
-  });
+export async function createDisabledStreamLiveOutput(
+  inputUid: string,
+  url: string,
+  streamKey: string,
+) {
+  if (!validStreamUid(inputUid) || !streamKey || streamKey.length > 500)
+    throw new Error("STREAM_LIVE_INVALID_OUTPUT");
+  return streamRequest<StreamLiveOutput>(
+    "LIVE",
+    `/live_inputs/${encodeURIComponent(inputUid)}/outputs`,
+    {
+      method: "POST",
+      body: JSON.stringify({ url, streamKey, enabled: false }),
+    },
+  );
 }
 
-export async function setStreamLiveOutputEnabled(inputUid: string, outputUid: string, enabled: boolean) {
-  if (!validStreamUid(inputUid) || !/^[a-zA-Z0-9_-]{8,32}$/.test(outputUid)) throw new Error("STREAM_LIVE_INVALID_OUTPUT");
-  return streamRequest<StreamLiveOutput>("LIVE", `/live_inputs/${encodeURIComponent(inputUid)}/outputs/${encodeURIComponent(outputUid)}`, {
-    method: "PUT", body: JSON.stringify({ enabled }),
-  });
+export async function setStreamLiveOutputEnabled(
+  inputUid: string,
+  outputUid: string,
+  enabled: boolean,
+) {
+  if (!validStreamUid(inputUid) || !/^[a-zA-Z0-9_-]{8,32}$/.test(outputUid))
+    throw new Error("STREAM_LIVE_INVALID_OUTPUT");
+  return streamRequest<StreamLiveOutput>(
+    "LIVE",
+    `/live_inputs/${encodeURIComponent(inputUid)}/outputs/${encodeURIComponent(outputUid)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ enabled }),
+    },
+  );
 }
 
 export async function deleteStreamLiveOutput(inputUid: string, outputUid: string) {
   if (!validStreamUid(inputUid) || !/^[a-zA-Z0-9_-]{8,32}$/.test(outputUid)) return;
-  await streamRequest<unknown>("LIVE", `/live_inputs/${encodeURIComponent(inputUid)}/outputs/${encodeURIComponent(outputUid)}`, { method: "DELETE" });
+  await streamRequest<unknown>(
+    "LIVE",
+    `/live_inputs/${encodeURIComponent(inputUid)}/outputs/${encodeURIComponent(outputUid)}`,
+    { method: "DELETE" },
+  );
 }
 
 function base64Utf8(value: string) {
@@ -277,7 +330,9 @@ export async function createDirectStreamUpload(input: {
     throw new Error(streamRequestFailureCode("DIRECT", null));
   }
   if (!response.ok) {
-    throw new Error(streamRequestFailureCode("DIRECT", Number(response.headers.get("cf-error-code"))));
+    throw new Error(
+      streamRequestFailureCode("DIRECT", Number(response.headers.get("cf-error-code"))),
+    );
   }
   const uid = response.headers.get("stream-media-id")?.trim().toLowerCase() ?? "";
   if (!validStreamUid(uid)) throw new Error("STREAM_DIRECT_INVALID_ASSET");
@@ -333,11 +388,16 @@ export function streamVideoReady(video: StreamVideo) {
   );
 }
 
-export function streamVideoPlaybackPolicyValid(video: StreamVideo) {
+// Existing signed assets remain ready while new uploads and explicit reconciliation
+// use the full list of playback hosts.
+export function streamVideoPlaybackPolicyValid(
+  video: StreamVideo,
+  origins: readonly string[] = EXISTING_STREAM_ORIGINS,
+) {
   return (
     video.requireSignedURLs === true &&
     Array.isArray(video.allowedOrigins) &&
-    STREAM_ALLOWED_ORIGINS.every(origin => video.allowedOrigins!.includes(origin))
+    origins.every((origin) => video.allowedOrigins!.includes(origin))
   );
 }
 
@@ -360,41 +420,73 @@ export async function findExistingStreamVideo(assetId: string, attempt = 1) {
   );
 }
 
-export type StreamOriginalDelivery = {deliveryId:string;originalId:string;checksum:string;byteSize:number};
-function originalDeliveryMetadata(original:StreamOriginalDelivery) {
-  if(!/^delivery_[a-f0-9-]{36}$/.test(original.deliveryId)||!/^original_[a-f0-9-]{36}$/.test(original.originalId)
-    ||!/^[a-f0-9]{64}$/.test(original.checksum)||!Number.isSafeInteger(original.byteSize)||original.byteSize<1||original.byteSize>21474836480)
+export type StreamOriginalDelivery = {
+  deliveryId: string;
+  originalId: string;
+  checksum: string;
+  byteSize: number;
+};
+function originalDeliveryMetadata(original: StreamOriginalDelivery) {
+  if (
+    !/^delivery_[a-f0-9-]{36}$/.test(original.deliveryId) ||
+    !/^original_[a-f0-9-]{36}$/.test(original.originalId) ||
+    !/^[a-f0-9]{64}$/.test(original.checksum) ||
+    !Number.isSafeInteger(original.byteSize) ||
+    original.byteSize < 1 ||
+    original.byteSize > 21474836480
+  )
     throw new Error("STREAM_ORIGINAL_IDENTITY_INVALID");
-  return {tngoDeliveryId:original.deliveryId,tngoOriginalId:original.originalId,
-    tngoOriginalChecksum:original.checksum,tngoOriginalByteSize:String(original.byteSize)};
+  return {
+    tngoDeliveryId: original.deliveryId,
+    tngoOriginalId: original.originalId,
+    tngoOriginalChecksum: original.checksum,
+    tngoOriginalByteSize: String(original.byteSize),
+  };
 }
 
 /** A lost acknowledgement can only adopt one exact retained-original job.
  * No match is ambiguous, not permission to send another copy request. */
-export async function findOriginalStreamVideo(assetId:string,original:StreamOriginalDelivery) {
-  const metadata=originalDeliveryMetadata(original),name=streamAssetName(assetId,1);
-  const query=new URLSearchParams({video_name:name,creator:"tngo-org_tngo"});
-  const videos=await streamRequest<StreamVideo[]>("LIST",`?${query.toString()}`);
-  if(!Array.isArray(videos))throw new Error("STREAM_ORIGINAL_LOOKUP_INVALID");
-  const candidates=videos.filter(video=>video&&video.creator==="tngo-org_tngo"&&video.meta?.tngoAssetId===assetId);
-  if(candidates.length>1)throw new Error("STREAM_ORIGINAL_LOOKUP_AMBIGUOUS");
-  const video=candidates[0];
-  if(!video)return null;
-  if(!validStreamUid(video.uid)||video.meta?.name!==name||video.meta?.tngoAttempt!=="1"
-    ||Object.entries(metadata).some(([key,value])=>video.meta?.[key]!==value))
+export async function findOriginalStreamVideo(assetId: string, original: StreamOriginalDelivery) {
+  const metadata = originalDeliveryMetadata(original),
+    name = streamAssetName(assetId, 1);
+  const query = new URLSearchParams({ video_name: name, creator: "tngo-org_tngo" });
+  const videos = await streamRequest<StreamVideo[]>("LIST", `?${query.toString()}`);
+  if (!Array.isArray(videos)) throw new Error("STREAM_ORIGINAL_LOOKUP_INVALID");
+  const candidates = videos.filter(
+    (video) => video && video.creator === "tngo-org_tngo" && video.meta?.tngoAssetId === assetId,
+  );
+  if (candidates.length > 1) throw new Error("STREAM_ORIGINAL_LOOKUP_AMBIGUOUS");
+  const video = candidates[0];
+  if (!video) return null;
+  if (
+    !validStreamUid(video.uid) ||
+    video.meta?.name !== name ||
+    video.meta?.tngoAttempt !== "1" ||
+    Object.entries(metadata).some(([key, value]) => video.meta?.[key] !== value)
+  )
     throw new Error("STREAM_ORIGINAL_IDENTITY_MISMATCH");
   return video;
 }
 
-export async function copyAssetToStream(assetId: string, sourceUrl: string, attempt = 1, original?:StreamOriginalDelivery) {
+export async function copyAssetToStream(
+  assetId: string,
+  sourceUrl: string,
+  attempt = 1,
+  original?: StreamOriginalDelivery,
+) {
   const name = streamAssetName(assetId, attempt);
   const video = await streamRequest<StreamVideo>("COPY", "/copy", {
     method: "POST",
     body: JSON.stringify({
       input: sourceUrl,
       creator: "tngo-org_tngo",
-      meta: { name, tngoAssetId: assetId, tngoAttempt: String(attempt), system: "tngo-tv",
-        ...(original?originalDeliveryMetadata(original):{}) },
+      meta: {
+        name,
+        tngoAssetId: assetId,
+        tngoAttempt: String(attempt),
+        system: "tngo-tv",
+        ...(original ? originalDeliveryMetadata(original) : {}),
+      },
       allowedOrigins: STREAM_ALLOWED_ORIGINS,
       requireSignedURLs: true,
     }),
@@ -414,7 +506,7 @@ export async function getStreamVideo(uid: string) {
 
 export async function secureStreamVideo(video: StreamVideo) {
   if (!validStreamUid(video.uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
-  if (streamVideoPlaybackPolicyValid(video)) return video;
+  if (streamVideoPlaybackPolicyValid(video, STREAM_ALLOWED_ORIGINS)) return video;
   const secured = await streamRequest<StreamVideo>("EDIT", `/${encodeURIComponent(video.uid)}`, {
     method: "POST",
     body: JSON.stringify({
@@ -426,11 +518,17 @@ export async function secureStreamVideo(video: StreamVideo) {
   if (
     !validStreamUid(secured.uid) ||
     secured.uid.toLowerCase() !== video.uid.toLowerCase() ||
-    !streamVideoPlaybackPolicyValid(secured)
+    !streamVideoPlaybackPolicyValid(secured, STREAM_ALLOWED_ORIGINS)
   ) {
     throw new Error("STREAM_PROVIDER_SECURITY_POLICY_MISMATCH");
   }
   return secured;
+}
+
+export function streamAssetPlaybackConfigured(uid: string) {
+  if (!validStreamUid(uid)) return false;
+  streamConfiguration();
+  return /^[a-z0-9]{6,64}$/.test(env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "");
 }
 
 export async function createStreamPlaybackToken(uid: string) {
@@ -487,7 +585,11 @@ export async function createStreamSourceSignature(assetId: string, expiresAt: nu
   return hmacHex(sourceSigningSecret(), `${assetId}.${expiresAt}`);
 }
 
-export async function verifyStreamSourceSignature(assetId: string, expiresAt: number, signature: string) {
+export async function verifyStreamSourceSignature(
+  assetId: string,
+  expiresAt: number,
+  signature: string,
+) {
   const now = Math.floor(Date.now() / 1000);
   if (!Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + 48 * 60 * 60) {
     return false;
@@ -508,7 +610,10 @@ export async function verifyStreamWebhook(rawBody: string, signatureHeader: stri
   );
   const timestamp = Number(values.get("time"));
   const signature = values.get("sig1") ?? "";
-  if (!Number.isSafeInteger(timestamp) || Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) {
+  if (
+    !Number.isSafeInteger(timestamp) ||
+    Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300
+  ) {
     return false;
   }
   if (!/^[a-f0-9]{64}$/i.test(signature)) return false;

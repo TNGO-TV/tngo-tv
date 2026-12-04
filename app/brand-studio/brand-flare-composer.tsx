@@ -4,7 +4,13 @@ import { FormEvent, useState } from "react";
 import { readImageInfo } from "../../lib/domain/news-image";
 import { uploadStandardProblem } from "../../lib/domain/upload-standard";
 
-export function BrandFlareComposer({ channelSlug, canPost }: { channelSlug: string; canPost: boolean }) {
+export function BrandFlareComposer({
+  channelSlug,
+  canPost,
+}: {
+  channelSlug: string;
+  canPost: boolean;
+}) {
   const [body, setBody] = useState("");
   const [alt, setAlt] = useState("");
   const [rights, setRights] = useState(false);
@@ -30,13 +36,23 @@ export function BrandFlareComposer({ channelSlug, canPost }: { channelSlug: stri
       if (!info || !["image/jpeg", "image/png"].includes(info.type) || problem) {
         throw new Error(problem || "Choose a JPG or PNG.");
       }
-      const response = await fetch(`/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/flares`, { method: "POST", body: form });
-      const payload = await response.json().catch(() => null) as { status?:string; message?: string; error?: { message?: string } } | null;
-      if (!response.ok) throw new Error(payload?.error?.message || payload?.message || "The Flare could not be posted.");
+      const response = await fetch(
+        `/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/flares`,
+        { method: "POST", body: form },
+      );
+      const payload = (await response.json().catch(() => null)) as {
+        status?: string;
+        message?: string;
+        error?: { message?: string };
+      } | null;
+      if (!response.ok)
+        throw new Error(
+          payload?.error?.message || payload?.message || "The Flare could not be posted.",
+        );
       setBody("");
       setAlt("");
       setRights(false);
-      setMessage(payload?.status==="live" ? "Published" : "Submitted for review");
+      setMessage(payload?.status === "live" ? "Published" : "Submitted for review");
       formElement.reset();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The Flare could not be posted.");
@@ -47,16 +63,55 @@ export function BrandFlareComposer({ channelSlug, canPost }: { channelSlug: stri
 
   if (!canPost) return null;
   return (
-    <form className="bsPanel" onSubmit={(event) => void submit(event)}>
-      <div className="bsPanelHead"><div><p>FLARES</p><h2>Post a 4:5 photo.</h2></div></div>
-      <p>Flares are the brand message board. Export the photo at 4:5, at least 1080×1350. Hit, Miss, Bunker and Flip are the words visitors see.</p>
-      <label>Message<textarea name="body" value={body} onChange={(event) => setBody(event.target.value)} maxLength={500} required rows={3} /></label>
-      <label>Photo description<input name="alt" value={alt} onChange={(event) => setAlt(event.target.value)} maxLength={200} required /></label>
-      <label>Photo<input name="file" type="file" accept="image/jpeg,image/png" required /></label>
-      <label><input type="checkbox" checked={rights} onChange={(event) => setRights(event.target.checked)} /><span>The business has the rights to post this photo.</span></label>
-      <button type="submit" disabled={working || !rights || !body.trim() || !alt.trim()}>{working ? "Posting…" : "Post Flare"}</button>
+    <form onSubmit={(event) => void submit(event)}>
+      <h2>Post a Flare</h2>
+      <p>
+        Flares are the brand message board. Export the photo at 4:5, exactly 1080×1350. Hit, Miss,
+        Bunker and Flip are the words visitors see.
+      </p>
+      <label>
+        Message
+        <textarea
+          name="body"
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          maxLength={500}
+          required
+          rows={3}
+        />
+      </label>
+      <label>
+        Photo description
+        <input
+          name="alt"
+          value={alt}
+          onChange={(event) => setAlt(event.target.value)}
+          maxLength={200}
+          required
+        />
+      </label>
+      <label>
+        Photo
+        <input name="file" type="file" accept="image/jpeg,image/png" required />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={rights}
+          onChange={(event) => setRights(event.target.checked)}
+        />
+        <span>The business has the rights to post this photo.</span>
+      </label>
+      <button type="submit" disabled={working || !rights || !body.trim() || !alt.trim()}>
+        {working ? "Posting…" : "Post Flare"}
+      </button>
       {message && <p role="status">{message}</p>}
-      {error && <p role="alert"><b>{error.includes("must be") ? "Wrong shape rejected · " : ""}</b>{error}</p>}
+      {error && (
+        <p role="alert">
+          <b>{error.includes("must be") ? "Wrong shape rejected · " : ""}</b>
+          {error}
+        </p>
+      )}
     </form>
   );
 }

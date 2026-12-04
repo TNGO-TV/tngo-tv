@@ -170,7 +170,7 @@ Rules for all three:
 - Signed-out visitors make no account-only requests (use lib/client/customer-session.ts), so no 401 appears in the console.
 - New code gets tests in tests/*.test.mjs, run against the real D1 migrations (see tests/support/academy-d1-fixture.mjs).
 - Touch only your own files.
-  - Shared files (app/globals.css, the account menu, the Studio menu, db/schema.ts, drizzle/meta/_journal.json): add only your own lines. Never reformat or remove anyone else's.
+  - Shared files (app/globals.css, the account menu, the Studio menu, the SQL migrations, drizzle/meta/_journal.json): add only your own lines. Never reformat or remove anyone else's.
 
 == CHECKS BEFORE EVERY PUSH ==
 - Rebase on the latest claude/integrate-lanes-20261009 first.

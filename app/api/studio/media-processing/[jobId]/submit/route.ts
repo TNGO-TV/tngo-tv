@@ -32,15 +32,30 @@ type ProcessingRecord = {
   rightsConfirmed: number;
   musicRightsStatus: string;
   mediaId: string;
-  storageKey: string | null; uploadStorageKey: string; archiveEtag: string | null; byteSize: number | null; uploadByteSize: number;
+  storageKey: string | null;
+  uploadStorageKey: string;
+  archiveEtag: string | null;
+  byteSize: number | null;
+  uploadByteSize: number;
 };
 
-function matchesAttempt(video: StreamVideo, assetId: string, attempt: number, expectedUid?: string) {
+function matchesAttempt(
+  video: StreamVideo,
+  assetId: string,
+  attempt: number,
+  expectedUid?: string,
+) {
   const name = attempt <= 1 ? `tngo:${assetId}` : `tngo:${assetId}:attempt:${attempt}`;
-  return Number.isSafeInteger(attempt) && attempt > 0
-    && validStreamUid(video.uid) && (!expectedUid || video.uid === expectedUid)
-    && video.creator === "tngo-org_tngo" && video.meta?.tngoAssetId === assetId
-    && Number(video.meta?.tngoAttempt) === attempt && video.meta?.name === name;
+  return (
+    Number.isSafeInteger(attempt) &&
+    attempt > 0 &&
+    validStreamUid(video.uid) &&
+    (!expectedUid || video.uid === expectedUid) &&
+    video.creator === "tngo-org_tngo" &&
+    video.meta?.tngoAssetId === assetId &&
+    Number(video.meta?.tngoAttempt) === attempt &&
+    video.meta?.name === name
+  );
 }
 
 export async function POST(request: Request, context: RouteContext) {
@@ -49,7 +64,8 @@ export async function POST(request: Request, context: RouteContext) {
   const { jobId } = await context.params;
   const db = getD1();
   const job = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT mpj.id AS jobId, mpj.asset_id AS assetId, mpj.status AS jobStatus,
              mpj.provider, mpj.attempts, mpj.updated_at AS updatedAt,
              ma.provider_asset_id AS providerAssetId,
@@ -79,11 +95,16 @@ export async function POST(request: Request, context: RouteContext) {
         )
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
-    `)
+    `,
+    )
     .bind(jobId, auth.organizationId)
     .first<ProcessingRecord>();
   if (!job) {
-    return apiError("STREAM_JOB_NOT_FOUND", "Attach a completed R2 master to its canonical film first.", 404);
+    return apiError(
+      "STREAM_JOB_NOT_FOUND",
+      "Attach a completed R2 master to its canonical film first.",
+      404,
+    );
   }
   if (
     job.uploadStatus !== "archive_validated" ||
@@ -128,25 +149,58 @@ export async function POST(request: Request, context: RouteContext) {
               OR (media.inclusion_status='included_public' AND media.release_status='public_preview'))
         )`;
   const reconciliationTarget = {
-    jobId: job.jobId, assetId: job.assetId, mediaId: job.mediaId,
-    organizationId: auth.organizationId, previousProviderAssetId: job.providerAssetId,
-    expectedAttempt: Number(job.attempts), expectedClaimedAt: job.updatedAt,
+    jobId: job.jobId,
+    assetId: job.assetId,
+    mediaId: job.mediaId,
+    organizationId: auth.organizationId,
+    previousProviderAssetId: job.providerAssetId,
+    expectedAttempt: Number(job.attempts),
+    expectedClaimedAt: job.updatedAt,
   };
   const reconciliationActor = auth.actor;
   async function reconcile(video: StreamVideo) {
-    const state = await persistStreamVideoState(db, reconciliationTarget,
-      video, reconciliationActor, requestId(request), "media.stream.reconciled");
+    const state = await persistStreamVideoState(
+      db,
+      reconciliationTarget,
+      video,
+      reconciliationActor,
+      requestId(request),
+      "media.stream.reconciled",
+    );
     return Response.json(
-      { job: { id: reconciliationTarget.jobId, assetId: reconciliationTarget.assetId, status: state.jobStatus }, replayed: true },
+      {
+        job: {
+          id: reconciliationTarget.jobId,
+          assetId: reconciliationTarget.assetId,
+          status: state.jobStatus,
+        },
+        replayed: true,
+      },
       { headers: { "cache-control": "no-store" } },
     );
   }
-  let discoverCurrentAttempt = !job.providerAssetId && Number(job.attempts) > 0
-    && new Set(["awaiting_provider", "awaiting_public_approval", "submitting", "provider_error", "failed"]).has(job.jobStatus);
+  let discoverCurrentAttempt =
+    !job.providerAssetId &&
+    Number(job.attempts) > 0 &&
+    new Set([
+      "awaiting_provider",
+      "awaiting_public_approval",
+      "submitting",
+      "provider_error",
+      "failed",
+    ]).has(job.jobStatus);
   let confirmedAttemptFailed = false;
   if (
     job.providerAssetId &&
-    new Set(["awaiting_provider", "awaiting_public_approval", "submitting", "processing", "provider_error", "failed", "ready"]).has(job.jobStatus)
+    new Set([
+      "awaiting_provider",
+      "awaiting_public_approval",
+      "submitting",
+      "processing",
+      "provider_error",
+      "failed",
+      "ready",
+    ]).has(job.jobStatus)
   ) {
     try {
       const original = await getStreamVideo(job.providerAssetId);
@@ -154,11 +208,19 @@ export async function POST(request: Request, context: RouteContext) {
       // A new copy may have been accepted before its response was saved. The
       // retained UID then belongs to an earlier attempt; verify that failure,
       // and discover the current attempt without allocating another encode.
-      const earlierAttempt = Number.isSafeInteger(providerAttempt) && providerAttempt > 0
-        && providerAttempt < Number(job.attempts);
-      if ((!earlierAttempt && providerAttempt !== Number(job.attempts)) ||
-        !matchesAttempt(original, job.assetId, providerAttempt, job.providerAssetId)) {
-        return apiError("STREAM_PROVIDER_IDENTITY_MISMATCH", "The Stream asset does not match this processing attempt.", 409);
+      const earlierAttempt =
+        Number.isSafeInteger(providerAttempt) &&
+        providerAttempt > 0 &&
+        providerAttempt < Number(job.attempts);
+      if (
+        (!earlierAttempt && providerAttempt !== Number(job.attempts)) ||
+        !matchesAttempt(original, job.assetId, providerAttempt, job.providerAssetId)
+      ) {
+        return apiError(
+          "STREAM_PROVIDER_IDENTITY_MISMATCH",
+          "The Stream asset does not match this processing attempt.",
+          409,
+        );
       }
       const video = await secureStreamVideo(original);
       if (
@@ -173,7 +235,11 @@ export async function POST(request: Request, context: RouteContext) {
       }
       if (earlierAttempt) {
         if (video.status?.state !== "error") {
-          return apiError("STREAM_PROVIDER_IDENTITY_MISMATCH", "The stored Stream asset does not confirm the previous attempt failed.", 409);
+          return apiError(
+            "STREAM_PROVIDER_IDENTITY_MISMATCH",
+            "The stored Stream asset does not confirm the previous attempt failed.",
+            409,
+          );
         }
         discoverCurrentAttempt = true;
       } else if (video.status?.state !== "error") {
@@ -183,7 +249,11 @@ export async function POST(request: Request, context: RouteContext) {
       }
     } catch (reason) {
       if (reason instanceof Error && reason.message === "STREAM_STATE_CONFLICT") {
-        return apiError("STREAM_STATE_CONFLICT", "This processing attempt changed. Refresh before retrying.", 409);
+        return apiError(
+          "STREAM_STATE_CONFLICT",
+          "This processing attempt changed. Refresh before retrying.",
+          409,
+        );
       }
       // A local failure is not proof that the provider attempt failed. Preserve
       // the receipt until its exact asset can be read and secured successfully.
@@ -199,7 +269,11 @@ export async function POST(request: Request, context: RouteContext) {
       const foundAttempt = await findExistingStreamVideo(job.assetId, Number(job.attempts));
       if (foundAttempt) {
         if (!matchesAttempt(foundAttempt, job.assetId, Number(job.attempts))) {
-          return apiError("STREAM_PROVIDER_IDENTITY_MISMATCH", "The prior Stream asset does not match this processing attempt.", 409);
+          return apiError(
+            "STREAM_PROVIDER_IDENTITY_MISMATCH",
+            "The prior Stream asset does not match this processing attempt.",
+            409,
+          );
         }
         const previousAttempt = await secureStreamVideo(foundAttempt);
         if (
@@ -217,12 +291,19 @@ export async function POST(request: Request, context: RouteContext) {
         }
         confirmedAttemptFailed = true;
       } else {
-        return apiError("STREAM_PROVIDER_RECONCILE_FAILED",
-          "The current Stream attempt could not be confirmed. The master remains safe in R2; check processing again shortly.", 503);
+        return apiError(
+          "STREAM_PROVIDER_RECONCILE_FAILED",
+          "The current Stream attempt could not be confirmed. The master remains safe in R2; check processing again shortly.",
+          503,
+        );
       }
     } catch (reason) {
       if (reason instanceof Error && reason.message === "STREAM_STATE_CONFLICT") {
-        return apiError("STREAM_STATE_CONFLICT", "This processing attempt changed. Refresh before retrying.", 409);
+        return apiError(
+          "STREAM_STATE_CONFLICT",
+          "This processing attempt changed. Refresh before retrying.",
+          409,
+        );
       }
       return apiError(
         "STREAM_PROVIDER_RECONCILE_FAILED",
@@ -235,38 +316,76 @@ export async function POST(request: Request, context: RouteContext) {
   // Reconciliation above remains available for existing encodes. New allocation
   // requires the independently retained source to still match its verified identity.
   try {
-    if (!job.storageKey || job.uploadStorageKey !== job.storageKey || !job.archiveEtag ||
-        !Number.isSafeInteger(job.byteSize) || Number(job.byteSize) < 1 || Number(job.uploadByteSize) !== Number(job.byteSize)) {
-      return apiError("STREAM_ORIGINAL_UNVERIFIED", "The archived original needs a complete matching identity before another encode.", 409);
+    if (
+      !job.storageKey ||
+      job.uploadStorageKey !== job.storageKey ||
+      !job.archiveEtag ||
+      !Number.isSafeInteger(job.byteSize) ||
+      Number(job.byteSize) < 1 ||
+      Number(job.uploadByteSize) !== Number(job.byteSize)
+    ) {
+      return apiError(
+        "STREAM_ORIGINAL_UNVERIFIED",
+        "The archived original needs a complete matching identity before another encode.",
+        409,
+      );
     }
     const original = await getMediaBucket().head(job.storageKey);
-    if (!original || original.etag !== job.archiveEtag ||
-        archiveIdentityFailure(original,{organizationId:auth.organizationId,assetId:job.assetId,byteSize:Number(job.byteSize)})) {
-      return apiError("STREAM_ORIGINAL_MISSING_OR_CHANGED", "The retained original is missing or changed. Restore its verified bytes before another encode.", 409);
+    if (
+      !original ||
+      original.etag !== job.archiveEtag ||
+      archiveIdentityFailure(original, {
+        organizationId: auth.organizationId,
+        assetId: job.assetId,
+        byteSize: Number(job.byteSize),
+      })
+    ) {
+      return apiError(
+        "STREAM_ORIGINAL_MISSING_OR_CHANGED",
+        "The retained original is missing or changed. Restore its verified bytes before another encode.",
+        409,
+      );
     }
   } catch {
-    return apiError("STREAM_ORIGINAL_CHECK_UNAVAILABLE", "The original archive could not be checked. No new encode was requested.", 503);
+    return apiError(
+      "STREAM_ORIGINAL_CHECK_UNAVAILABLE",
+      "The original archive could not be checked. No new encode was requested.",
+      503,
+    );
   }
 
   const claimedAt = new Date().toISOString();
   const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const reuseStaleAttempt = job.jobStatus === "submitting" && !confirmedAttemptFailed;
-  const submissionAttempt =
-    reuseStaleAttempt
-      ? Math.max(1, Number(job.attempts))
-      : Number(job.attempts) + 1;
+  const submissionAttempt = reuseStaleAttempt
+    ? Math.max(1, Number(job.attempts))
+    : Number(job.attempts) + 1;
   await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE media_processing_jobs
       SET status = 'provider_error', last_error_code = 'STREAM_SUBMISSION_STALE', updated_at = ?
       WHERE id = ? AND organization_id = ? AND status = 'submitting' AND updated_at < ?
         AND attempts = ? AND updated_at = ? AND ${currentSourceGuard}
-    `)
-    .bind(claimedAt, jobId, auth.organizationId, staleBefore, Number(job.attempts),
-      job.updatedAt, job.providerAssetId, job.mediaId, job.storageKey, job.byteSize, job.archiveEtag)
+    `,
+    )
+    .bind(
+      claimedAt,
+      jobId,
+      auth.organizationId,
+      staleBefore,
+      Number(job.attempts),
+      job.updatedAt,
+      job.providerAssetId,
+      job.mediaId,
+      job.storageKey,
+      job.byteSize,
+      job.archiveEtag,
+    )
     .run();
   const claim = await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE media_processing_jobs
       SET provider = 'cloudflare_stream', status = 'submitting',
           attempts = CASE WHEN ? = 1 THEN attempts ELSE attempts + 1 END,
@@ -275,13 +394,28 @@ export async function POST(request: Request, context: RouteContext) {
         AND updated_at = ?
         AND status IN ('awaiting_provider', 'awaiting_public_approval', 'provider_error', 'failed')
         AND ${currentSourceGuard}
-    `)
-    .bind(reuseStaleAttempt ? 1 : 0, claimedAt, jobId, auth.organizationId,
-      Number(job.attempts), job.jobStatus === "submitting" ? claimedAt : job.updatedAt,
-      job.providerAssetId, job.mediaId, job.storageKey, job.byteSize, job.archiveEtag)
+    `,
+    )
+    .bind(
+      reuseStaleAttempt ? 1 : 0,
+      claimedAt,
+      jobId,
+      auth.organizationId,
+      Number(job.attempts),
+      job.jobStatus === "submitting" ? claimedAt : job.updatedAt,
+      job.providerAssetId,
+      job.mediaId,
+      job.storageKey,
+      job.byteSize,
+      job.archiveEtag,
+    )
     .run();
   if (Number(claim.meta.changes ?? 0) !== 1) {
-    return apiError("STREAM_JOB_BUSY", "This processing job is already being submitted or processed.", 409);
+    return apiError(
+      "STREAM_JOB_BUSY",
+      "This processing job is already being submitted or processed.",
+      409,
+    );
   }
 
   try {
@@ -295,7 +429,8 @@ export async function POST(request: Request, context: RouteContext) {
     sourceUrl.searchParams.set("sig", signature);
 
     const existing = await findExistingStreamVideo(job.assetId, submissionAttempt);
-    const submitted = existing ?? (await copyAssetToStream(job.assetId, sourceUrl.toString(), submissionAttempt));
+    const submitted =
+      existing ?? (await copyAssetToStream(job.assetId, sourceUrl.toString(), submissionAttempt));
     if (!matchesAttempt(submitted, job.assetId, submissionAttempt)) {
       throw new Error("STREAM_PROVIDER_IDENTITY_MISMATCH");
     }
@@ -324,24 +459,45 @@ export async function POST(request: Request, context: RouteContext) {
     );
 
     return Response.json(
-      { job: { id: jobId, assetId: job.assetId, status: state.jobStatus }, replayed: Boolean(existing) },
+      {
+        job: { id: jobId, assetId: job.assetId, status: state.jobStatus },
+        replayed: Boolean(existing),
+      },
       { status: existing ? 200 : 202, headers: { "cache-control": "no-store" } },
     );
   } catch (reason) {
     if (reason instanceof Error && reason.message === "STREAM_STATE_CONFLICT") {
-      return apiError("STREAM_STATE_CONFLICT", "This processing attempt changed. Refresh before retrying.", 409);
+      return apiError(
+        "STREAM_STATE_CONFLICT",
+        "This processing attempt changed. Refresh before retrying.",
+        409,
+      );
     }
     const rawCode = reason instanceof Error ? reason.message : "STREAM_PROVIDER_REQUEST_FAILED";
-    const errorCode = /^[A-Z0-9_]{3,80}$/.test(rawCode) ? rawCode : "STREAM_PROVIDER_REQUEST_FAILED";
-    const retryStatus = errorCode.includes("NOT_CONFIGURED") ? "awaiting_provider" : "provider_error";
+    const errorCode = /^[A-Z0-9_]{3,80}$/.test(rawCode)
+      ? rawCode
+      : "STREAM_PROVIDER_REQUEST_FAILED";
+    const retryStatus = errorCode.includes("NOT_CONFIGURED")
+      ? "awaiting_provider"
+      : "provider_error";
     await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE media_processing_jobs
         SET status = ?, last_error_code = ?, updated_at = ?
         WHERE id = ? AND organization_id = ? AND status = 'submitting'
           AND attempts = ? AND updated_at = ?
-      `)
-      .bind(retryStatus, errorCode, new Date().toISOString(), jobId, auth.organizationId, submissionAttempt, claimedAt)
+      `,
+      )
+      .bind(
+        retryStatus,
+        errorCode,
+        new Date().toISOString(),
+        jobId,
+        auth.organizationId,
+        submissionAttempt,
+        claimedAt,
+      )
       .run();
     return apiError(
       errorCode,

@@ -13,12 +13,21 @@ test("private Stream preparation requires rights but never requires a public-rel
     read("../app/api/internal/stream-source/[assetId]/route.ts"),
   ]);
 
-  assert.match(rights, /const rightsReady =\s*payload\.rightsConfirmed &&\s*new Set\(\["none", "owned", "licensed"\]\)\.has\(musicRightsStatus\)/);
+  assert.match(
+    rights,
+    /const rightsReady =\s*payload\.rightsConfirmed &&\s*new Set\(\["none", "owned", "licensed"\]\)\.has\(musicRightsStatus\)/,
+  );
   assert.match(rights, /publicReleaseConfirmed: payload\.publicReleaseConfirmed/);
   assert.match(rights, /automatic_publish = 0/);
   assert.match(rights, /automatic_syndication = 0/);
-  assert.match(verifyArchive, /const rightsReady =\s*Boolean\(upload\.rightsConfirmed\) &&\s*new Set\(\["none", "owned", "licensed"\]\)\.has\(upload\.musicRightsStatus\)/);
-  assert.match(complete, /const rightsReady =\s*Boolean\(upload\.rightsConfirmed\) &&\s*new Set\(\["none", "owned", "licensed"\]\)\.has\(upload\.musicRightsStatus\)/);
+  assert.match(
+    verifyArchive,
+    /const rightsReady =\s*Boolean\(upload\.rightsConfirmed\) &&\s*new Set\(\["none", "owned", "licensed"\]\)\.has\(upload\.musicRightsStatus\)/,
+  );
+  assert.match(
+    complete,
+    /const rightsReady =\s*Boolean\(upload\.rightsConfirmed\) &&\s*new Set\(\["none", "owned", "licensed"\]\)\.has\(upload\.musicRightsStatus\)/,
+  );
   assert.match(submit, /!job\.rightsConfirmed/);
   assert.match(submit, /\["none", "owned", "licensed"\]/);
   assert.doesNotMatch(submit, /job\.publicReleaseConfirmed/);
@@ -29,10 +38,7 @@ test("private Stream preparation requires rights but never requires a public-rel
 test("public Stream discovery and playback remain explicitly release-gated", async () => {
   const [library, playback, release] = await Promise.all([
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
-    Promise.all([
-      read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
-      read("../lib/server/published-film.ts"),
-    ]).then((sources) => sources.join("\n")),
+    read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
     read("../app/api/studio/official-channel-media/[mediaId]/release/route.ts"),
   ]);
 
@@ -75,7 +81,7 @@ test("authenticated brand playback supports both R2 masters and direct Stream up
   const [playback, channel, page] = await Promise.all([
     read("../app/api/brand-studio/channels/[slug]/official-media/[mediaId]/playback/route.ts"),
     read("../app/api/brand-studio/channels/[slug]/route.ts"),
-    read("../app/brand-studio/page.tsx"),
+    read("../app/brand-studio/studio-app.tsx"),
   ]);
 
   assert.match(playback, /asset\.kind = 'video_master'/);
@@ -118,11 +124,19 @@ test("rights revisions revoke any earlier owner public approval", async () => {
 });
 
 test("direct Stream reconciliation is editor-gated and recovers only complete transfers", async () => {
-  const reconcile = await read("../app/api/brand-studio/channels/[slug]/stream-uploads/[uploadId]/reconcile/route.ts");
+  const reconcile = await read(
+    "../app/api/brand-studio/channels/[slug]/stream-uploads/[uploadId]/reconcile/route.ts",
+  );
 
   assert.match(reconcile, /requireBrandMediaUpload\(request, uploadId, "brand_editor"/);
-  assert.match(reconcile, /upload\.status IN \('initiated', 'uploading', 'processing', 'complete', 'processing_failed'\)/);
-  assert.match(reconcile, /direct\.status IN \('provisioned', 'transferring', 'processing', 'ready', 'provider_error'\)/);
+  assert.match(
+    reconcile,
+    /upload\.status IN \('initiated', 'uploading', 'processing', 'complete', 'processing_failed'\)/,
+  );
+  assert.match(
+    reconcile,
+    /direct\.status IN \('provisioned', 'transferring', 'processing', 'ready', 'provider_error'\)/,
+  );
   assert.match(reconcile, /getDirectStreamUploadProgress\(record\.uploadUrl\)/);
   assert.match(reconcile, /providerProgress\.offset !== providerProgress\.length/);
 });

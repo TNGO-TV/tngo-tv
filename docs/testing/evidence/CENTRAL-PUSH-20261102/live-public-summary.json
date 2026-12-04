@@ -1,9 +1,0 @@
-{
-  "cases": 18,
-  "http200": 18,
-  "pageExceptions": 0,
-  "horizontalOverflowCases": 0,
-  "consoleErrorCases": 18,
-  "reviewStatus": "FAILED: console CSP violations and known visual mismatches",
-  "candidateDeployment": "Current local changes are not deployed. Browser capture does not establish live commit identity."
-}

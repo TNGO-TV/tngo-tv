@@ -1,11 +1,7 @@
 import { requireStudioOwner } from "../../../../../lib/server/studio";
 import { getD1 } from "../../../../../db";
 import { normalizeUserCode, sha256Hex } from "../../../../../lib/server/crypto";
-import {
-  apiError,
-  requireSameOrigin,
-  requestId,
-} from "../../../../../lib/server/request";
+import { apiError, requireSameOrigin, requestId } from "../../../../../lib/server/request";
 
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
@@ -20,7 +16,12 @@ export async function POST(request: Request) {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
 
-  if (!payload || typeof payload !== "object" || !("userCode" in payload) || typeof payload.userCode !== "string") {
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    !("userCode" in payload) ||
+    typeof payload.userCode !== "string"
+  ) {
     return apiError("INVALID_USER_CODE", "Enter the eight-character television code.");
   }
   const normalizedCode = normalizeUserCode(payload.userCode);
@@ -32,13 +33,15 @@ export async function POST(request: Request) {
   const db = getD1();
   const now = new Date();
   const activation = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, device_identifier AS deviceIdentifier, platform, device_name AS deviceName,
              device_token_hash AS deviceTokenHash, status, expires_at AS expiresAt
       FROM device_authorizations
       WHERE user_code_hash = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(userCodeHash)
     .first<{
       id: string;
@@ -50,9 +53,14 @@ export async function POST(request: Request) {
       expiresAt: string;
     }>();
 
-  if (!activation) return apiError("ACTIVATION_NOT_FOUND", "That television code was not found.", 404);
+  if (!activation)
+    return apiError("ACTIVATION_NOT_FOUND", "That television code was not found.", 404);
   if (activation.status !== "pending") {
-    return apiError("ACTIVATION_NOT_PENDING", "That television code has already been used or closed.", 409);
+    return apiError(
+      "ACTIVATION_NOT_PENDING",
+      "That television code has already been used or closed.",
+      409,
+    );
   }
   if (new Date(activation.expiresAt).getTime() <= now.getTime()) {
     await db
@@ -69,20 +77,17 @@ export async function POST(request: Request) {
 
   const results = await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         UPDATE device_authorizations
         SET status = 'approved', approved_by = ?, approved_at = ?, approval_marker = ?, updated_at = ?
         WHERE id = ? AND status = 'pending'
-      `)
-      .bind(
-        auth.actor,
-        now.toISOString(),
-        approvalMarker,
-        now.toISOString(),
-        activation.id,
-      ),
+      `,
+      )
+      .bind(auth.actor, now.toISOString(), approvalMarker, now.toISOString(), activation.id),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO devices
           (id, user_email, device_identifier, platform, device_name, token_hash,
            status, token_expires_at, created_at, updated_at)
@@ -98,7 +103,8 @@ export async function POST(request: Request) {
           status = 'active',
           token_expires_at = excluded.token_expires_at,
           updated_at = excluded.updated_at
-      `)
+      `,
+      )
       .bind(
         deviceId,
         auth.actor,
@@ -113,7 +119,8 @@ export async function POST(request: Request) {
         approvalMarker,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
@@ -122,7 +129,8 @@ export async function POST(request: Request) {
           SELECT 1 FROM device_authorizations
           WHERE id = ? AND status = 'approved' AND approval_marker = ?
         )
-      `)
+      `,
+      )
       .bind(
         auditId,
         auth.actor,

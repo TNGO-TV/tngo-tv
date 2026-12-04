@@ -53,13 +53,26 @@ export async function POST(request: Request, context: RouteContext) {
     const serverUrl = normalizeIngestUrl(payload.serverUrl, protocol);
     const streamKey = payload.streamKey ?? "";
     if (!allowedProviders.has(provider)) {
-      throw new BrandStudioInputError("LIVE_PROVIDER_INVALID", "Choose a supported live destination provider.");
+      throw new BrandStudioInputError(
+        "LIVE_PROVIDER_INVALID",
+        "Choose a supported live destination provider.",
+      );
     }
     if (name.length < 3 || name.length > 100) {
-      throw new BrandStudioInputError("LIVE_DESTINATION_NAME_INVALID", "Use a destination name between 3 and 100 characters.");
+      throw new BrandStudioInputError(
+        "LIVE_DESTINATION_NAME_INVALID",
+        "Use a destination name between 3 and 100 characters.",
+      );
     }
-    if (streamKey.length < 4 || streamKey.length > 1000 || /[\u0000-\u001f\u007f]/.test(streamKey)) {
-      throw new BrandStudioInputError("LIVE_SECRET_INVALID", "The provider stream key or passphrase is invalid.");
+    if (
+      streamKey.length < 4 ||
+      streamKey.length > 1000 ||
+      /[\u0000-\u001f\u007f]/.test(streamKey)
+    ) {
+      throw new BrandStudioInputError(
+        "LIVE_SECRET_INVALID",
+        "The provider stream key or passphrase is invalid.",
+      );
     }
 
     const connectionId = `channel_connection_${crypto.randomUUID()}`;
@@ -87,13 +100,15 @@ export async function POST(request: Request, context: RouteContext) {
     });
     await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_distribution_connections
             (id, organization_id, channel_id, provider, display_name, auth_mode,
              status, scopes_json, capabilities_json, created_by, updated_by,
              version, created_at, updated_at)
           VALUES (?, 'org_tngo', ?, ?, ?, 'manual_live', 'connected', '[]', ?, ?, ?, 1, ?, ?)
-        `)
+        `,
+        )
         .bind(
           connectionId,
           auth.channel.id,
@@ -106,14 +121,16 @@ export async function POST(request: Request, context: RouteContext) {
           now,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO channel_distribution_destinations
             (id, organization_id, channel_id, connection_id,
              external_destination_ref, destination_type, display_name,
              capabilities_json, secret_ref, status, created_by, updated_by,
              version, created_at, updated_at)
           VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, NULL, 'draft', ?, ?, 1, ?, ?)
-        `)
+        `,
+        )
         .bind(
           destinationId,
           auth.channel.id,
@@ -129,26 +146,27 @@ export async function POST(request: Request, context: RouteContext) {
         ),
       channelSecretInsertStatement(db, secret),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_distribution_destinations
           SET secret_ref = ?, status = 'ready', updated_by = ?,
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND connection_id = ? AND status = 'draft' AND secret_ref IS NULL
-        `)
-        .bind(
-          secret.id,
-          auth.principal.actor,
-          now,
-          destinationId,
-          auth.channel.id,
-          connectionId,
-        ),
+        `,
+        )
+        .bind(secret.id, auth.principal.actor, now, destinationId, auth.channel.id, connectionId),
       audit,
     ]);
     return Response.json(
       {
-        connection: { id: connectionId, provider, displayName: name, authMode: "manual_live", status: "connected" },
+        connection: {
+          id: connectionId,
+          provider,
+          displayName: name,
+          authMode: "manual_live",
+          status: "connected",
+        },
         destination: { id: destinationId, provider, name, status: "ready", connectionId },
       },
       { status: 201, headers: { "cache-control": "private, no-store" } },
@@ -164,13 +182,19 @@ function normalizeIngestUrl(value: string | undefined, protocol: string) {
   }
   const raw = value?.trim() ?? "";
   if (raw.length < 12 || raw.length > 1000) {
-    throw new BrandStudioInputError("LIVE_SERVER_URL_INVALID", "Enter the secure provider server URL.");
+    throw new BrandStudioInputError(
+      "LIVE_SERVER_URL_INVALID",
+      "Enter the secure provider server URL.",
+    );
   }
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    throw new BrandStudioInputError("LIVE_SERVER_URL_INVALID", "Enter a valid RTMPS or SRT server URL.");
+    throw new BrandStudioInputError(
+      "LIVE_SERVER_URL_INVALID",
+      "Enter a valid RTMPS or SRT server URL.",
+    );
   }
   if (url.protocol !== `${protocol}:` || url.username || url.password || !url.hostname) {
     throw new BrandStudioInputError(

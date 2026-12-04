@@ -1,14 +1,18 @@
 "use client";
+import { botCheckMessage, useTurnstile, TurnstileField } from "../../turnstile-field";
+import "../_ui/tiles.css";
 import { useState } from "react";
 import Link from "next/link";
 import { academyChannels } from "../../../lib/domain/academy-layout";
 
-type State = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string } | { kind: "done" };
+type State =
+  { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string } | { kind: "done" };
 
 const leadTokenKey = "tngo.teach.leadToken";
 
 /** Instructor sign-up. Field labels only; the API saves the application privately in D1. */
 export function TeachSignUpForm() {
+  const verification = useTurnstile();
   const [state, setState] = useState<State>({ kind: "idle" });
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -16,10 +20,16 @@ export function TeachSignUpForm() {
     try {
       const response = await fetch("/api/academy/instructor-applications", {
         method: "POST",
+        headers: verification.headers(),
         body: new FormData(event.currentTarget),
       });
-      const data = (await response.json().catch(() => ({}))) as { message?: string; leadToken?: string };
-      if (!response.ok) return setStatusError(data.message ?? "Try again.");
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+        leadToken?: string;
+      };
+      if (!response.ok)
+        return setStatusError(botCheckMessage(data.error) ?? data.message ?? "Try again.");
       if (data.leadToken) {
         try {
           sessionStorage.setItem(leadTokenKey, data.leadToken);
@@ -30,6 +40,8 @@ export function TeachSignUpForm() {
       setState({ kind: "done" });
     } catch {
       setStatusError("Try again.");
+    } finally {
+      verification.reset();
     }
   }
   function setStatusError(message: string) {
@@ -40,7 +52,7 @@ export function TeachSignUpForm() {
       <div className="taForm" role="status">
         <h2>Application sent</h2>
         <div className="taActions">
-          <Link className="taBtn" href="/academy/teach/onboarding/account">
+          <Link className="taBtn" href="/academy/teach/onboarding">
             Continue
           </Link>
         </div>
@@ -48,7 +60,12 @@ export function TeachSignUpForm() {
     );
   }
   return (
-    <form className="taForm" onSubmit={submit} encType="multipart/form-data" aria-labelledby="teach-title">
+    <form
+      className="taForm"
+      onSubmit={submit}
+      encType="multipart/form-data"
+      aria-labelledby="teach-title"
+    >
       <fieldset disabled={state.kind === "busy"}>
         <div className="taPair">
           <label>
@@ -63,11 +80,24 @@ export function TeachSignUpForm() {
         <div className="taPair">
           <label>
             Phone
-            <input name="phone" type="tel" autoComplete="tel" required minLength={5} maxLength={40} />
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              required
+              minLength={5}
+              maxLength={40}
+            />
           </label>
           <label>
             Country / region
-            <input name="country" autoComplete="country-name" required minLength={2} maxLength={120} />
+            <input
+              name="country"
+              autoComplete="country-name"
+              required
+              minLength={2}
+              maxLength={120}
+            />
           </label>
         </div>
         <fieldset className="taChips">
@@ -99,7 +129,12 @@ export function TeachSignUpForm() {
                 accept="application/pdf,image/jpeg,image/png,image/webp"
               />
             </label>
-            <input name="certificationLinks" aria-label="Certification links" inputMode="url" maxLength={4000} />
+            <input
+              name="certificationLinks"
+              aria-label="Certification links"
+              inputMode="url"
+              maxLength={4000}
+            />
           </div>
         </div>
         <label>
@@ -125,6 +160,7 @@ export function TeachSignUpForm() {
           </button>
         </div>
       </fieldset>
+      <TurnstileField action="instructor_application" widget={verification.widget} />
     </form>
   );
 }

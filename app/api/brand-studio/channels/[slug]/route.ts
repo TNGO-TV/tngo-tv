@@ -68,15 +68,22 @@ export async function GET(request: Request, context: RouteContext) {
     "CASE WHEN p.distribution_kind = 'vod_publish' THEN 'vod_upload' ELSE 'live_simulcast' END",
   );
 
-  const [mediaResult, socialResult, connectionResult, destinationResult, planResult, planDestinationResult] =
-    await Promise.all([
-      db
-        .prepare(`
+  const [
+    mediaResult,
+    socialResult,
+    connectionResult,
+    destinationResult,
+    planResult,
+    planDestinationResult,
+  ] = await Promise.all([
+    db
+      .prepare(
+        `
           SELECT ocm.id, ocm.title, ocm.media_kind AS mediaKind,
                  COALESCE(video_details.category, 'general') AS videoCategory,
                  COALESCE(video_details.video_format, 'standard') AS videoFormat,
-                 CASE WHEN ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortFormEligible,
-                 CASE WHEN ${shortFormEligibleSql('ma')} AND ${shortFormPublicationReadySql('ocm')}
+                 CASE WHEN ${shortFormEligibleSql("ma")} THEN 1 ELSE 0 END AS shortFormEligible,
+                 CASE WHEN ${shortFormEligibleSql("ma")} AND ${shortFormPublicationReadySql("ocm")}
                    AND ocm.inclusion_status='included_public' AND ocm.release_status='public_preview'
                    AND ocm.public_approved_at IS NOT NULL AND ocm.automatic_publish=0 AND ocm.automatic_syndication=0
                    AND mu.rights_confirmed=1 AND mu.public_release_confirmed=1
@@ -244,22 +251,26 @@ export async function GET(request: Request, context: RouteContext) {
             AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
           ORDER BY ocm.sort_order ASC, ocm.title ASC
           LIMIT 250
-        `)
-        .bind(auth.channel.id)
-        .all(),
-      db
-        .prepare(`
+        `,
+      )
+      .bind(auth.channel.id)
+      .all(),
+    db
+      .prepare(
+        `
           SELECT id, provider, label, handle, profile_url AS profileUrl,
                  visibility, version
           FROM channel_social_links
           WHERE organization_id = 'org_tngo' AND channel_id = ?
           ORDER BY sort_order ASC, created_at DESC
           LIMIT 50
-        `)
-        .bind(auth.channel.id)
-        .all(),
-      db
-        .prepare(`
+        `,
+      )
+      .bind(auth.channel.id)
+      .all(),
+    db
+      .prepare(
+        `
           SELECT id, provider, display_name AS displayName, auth_mode AS authMode,
                   CASE
                     WHEN auth_mode = 'oauth' AND status = 'connected'
@@ -274,11 +285,13 @@ export async function GET(request: Request, context: RouteContext) {
             AND status <> 'revoked'
           ORDER BY provider ASC, created_at DESC
           LIMIT 50
-        `)
-        .bind(auth.channel.id)
-        .all(),
-      db
-        .prepare(`
+        `,
+      )
+      .bind(auth.channel.id)
+      .all(),
+    db
+      .prepare(
+        `
           SELECT d.id, c.provider, d.display_name AS name, d.display_name AS label,
                   CASE
                     WHEN d.status <> 'ready' THEN d.status
@@ -299,11 +312,13 @@ export async function GET(request: Request, context: RouteContext) {
             AND d.status <> 'revoked' AND c.status <> 'revoked'
           ORDER BY c.provider ASC, d.display_name ASC
           LIMIT 100
-        `)
-        .bind(auth.channel.id)
-        .all<DestinationRow>(),
-      db
-        .prepare(`
+        `,
+      )
+      .bind(auth.channel.id)
+      .all<DestinationRow>(),
+    db
+      .prepare(
+        `
           SELECT p.id, p.status, p.version, pv.revision_number AS revisionNumber,
                  p.media_id AS mediaId,
                  ocm.title AS mediaTitle,
@@ -344,11 +359,13 @@ export async function GET(request: Request, context: RouteContext) {
             AND p.status NOT IN ('cancelled', 'revoked')
           ORDER BY p.updated_at DESC
           LIMIT 50
-        `)
-        .bind(auth.channel.id)
-        .all<PlanRow>(),
-      db
-        .prepare(`
+        `,
+      )
+      .bind(auth.channel.id)
+      .all<PlanRow>(),
+    db
+      .prepare(
+        `
           SELECT pvd.plan_version_id AS planVersionId, d.id, c.provider,
                   d.display_name AS name,
                   CASE
@@ -379,10 +396,11 @@ export async function GET(request: Request, context: RouteContext) {
           WHERE pvd.organization_id = 'org_tngo' AND pvd.channel_id = ?
           ORDER BY pvd.plan_version_id ASC, pvd.position ASC
           LIMIT 500
-        `)
-        .bind(auth.channel.id)
-        .all<PlanDestinationRow>(),
-    ]);
+        `,
+      )
+      .bind(auth.channel.id)
+      .all<PlanDestinationRow>(),
+  ]);
 
   const destinationsByVersion = new Map<string, PlanDestinationRow[]>();
   for (const destination of planDestinationResult.results) {
@@ -458,13 +476,13 @@ function readScreeningFindings(screeningResultJson: string) {
     if (!Array.isArray(parsed.findings)) return [];
     return parsed.findings.slice(0, 25).flatMap((finding) => {
       if (!finding || typeof finding.code !== "string") return [];
-      return [{
-        code: finding.code.slice(0, 100),
-        destinationId:
-          typeof finding.destinationId === "string"
-            ? finding.destinationId.slice(0, 200)
-            : null,
-      }];
+      return [
+        {
+          code: finding.code.slice(0, 100),
+          destinationId:
+            typeof finding.destinationId === "string" ? finding.destinationId.slice(0, 200) : null,
+        },
+      ];
     });
   } catch {
     return [];

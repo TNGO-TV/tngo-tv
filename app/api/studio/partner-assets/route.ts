@@ -36,7 +36,10 @@ export async function POST(request: Request) {
   const suppliedMime = supplied.type.trim().toLowerCase();
   const normalizedSuppliedMime = suppliedMime === "image/jpg" ? "image/jpeg" : suppliedMime;
   if (normalizedSuppliedMime && normalizedSuppliedMime !== detected.mimeType) {
-    return apiError("PARTNER_ARTWORK_MIME_MISMATCH", "The image type does not match its uploaded bytes.");
+    return apiError(
+      "PARTNER_ARTWORK_MIME_MISMATCH",
+      "The image type does not match its uploaded bytes.",
+    );
   }
 
   const sha256 = await sha256Hex(bytes);
@@ -45,31 +48,52 @@ export async function POST(request: Request) {
   const safeFilename = sanitizeFilename(supplied.name, detected.extension);
   const db = getD1();
   const existing = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, filename, mime_type AS mimeType, byte_size AS byteSize
       FROM media_assets
       WHERE id = ? AND organization_id = ?
         AND kind = 'partner_banner_image' AND status = 'ready'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(assetId, auth.organizationId)
     .first<{ id: string; filename: string; mimeType: string; byteSize: number }>();
 
   const bucket = getMediaBucket();
-  try { await retainImage(bucket,{key:storageKey,bytes,byteSize:bytes.byteLength,sha256,mimeType:detected.mimeType,
-    metadata:{organization:auth.organizationId,purpose:"first_party_partner_message",sha256}}); }
-  catch { return apiError("PARTNER_ORIGINAL_UNVERIFIED","The retained artwork bytes could not be verified. No placement artwork was accepted.",409); }
+  try {
+    await retainImage(bucket, {
+      key: storageKey,
+      bytes,
+      byteSize: bytes.byteLength,
+      sha256,
+      mimeType: detected.mimeType,
+      metadata: {
+        organization: auth.organizationId,
+        purpose: "first_party_partner_message",
+        sha256,
+      },
+    });
+  } catch {
+    return apiError(
+      "PARTNER_ORIGINAL_UNVERIFIED",
+      "The retained artwork bytes could not be verified. No placement artwork was accepted.",
+      409,
+    );
+  }
 
   if (!existing) {
     const now = new Date().toISOString();
     await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO media_assets
             (id, organization_id, kind, status, archive_provider, storage_key,
              filename, mime_type, byte_size, sha256, created_by, created_at, updated_at)
           VALUES (?, ?, 'partner_banner_image', 'ready', 'r2_owned', ?, ?, ?, ?, ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           assetId,
           auth.organizationId,
@@ -83,7 +107,8 @@ export async function POST(request: Request) {
           now,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO audit_events
             (id, organization_id, actor_email, action, entity_type, entity_id,
              request_id, payload_json, created_at)
@@ -92,7 +117,8 @@ export async function POST(request: Request) {
             SELECT 1 FROM media_assets
             WHERE id = ? AND organization_id = ? AND created_at = ?
           )
-        `)
+        `,
+        )
         .bind(
           `audit_${crypto.randomUUID()}`,
           auth.organizationId,
@@ -181,7 +207,9 @@ function jpegDimensions(bytes: Uint8Array) {
   ) {
     return null;
   }
-  const startOfFrame = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+  const startOfFrame = new Set([
+    0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+  ]);
   let offset = 2;
   let width = 0;
   let height = 0;
@@ -242,7 +270,14 @@ function webpDimensions(bytes: Uint8Array) {
 }
 
 function validDimensions(width: number, height: number) {
-  return Number.isSafeInteger(width) && Number.isSafeInteger(height) && width > 0 && height > 0 && width <= 16_384 && height <= 16_384;
+  return (
+    Number.isSafeInteger(width) &&
+    Number.isSafeInteger(height) &&
+    width > 0 &&
+    height > 0 &&
+    width <= 16_384 &&
+    height <= 16_384
+  );
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number) {
@@ -264,7 +299,7 @@ function readUint24Le(bytes: Uint8Array, offset: number) {
 
 function readUint32Be(bytes: Uint8Array, offset: number) {
   return (
-    ((bytes[offset] ?? 0) * 0x1000000) +
+    (bytes[offset] ?? 0) * 0x1000000 +
     ((bytes[offset + 1] ?? 0) << 16) +
     ((bytes[offset + 2] ?? 0) << 8) +
     (bytes[offset + 3] ?? 0)
@@ -276,15 +311,16 @@ function readUint32Le(bytes: Uint8Array, offset: number) {
     (bytes[offset] ?? 0) +
     ((bytes[offset + 1] ?? 0) << 8) +
     ((bytes[offset + 2] ?? 0) << 16) +
-    ((bytes[offset + 3] ?? 0) * 0x1000000)
+    (bytes[offset + 3] ?? 0) * 0x1000000
   );
 }
 
 function sanitizeFilename(filename: string, extension: string) {
-  const stem = filename
-    .replace(/\.[^.]+$/, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 100) || "partner-banner";
+  const stem =
+    filename
+      .replace(/\.[^.]+$/, "")
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 100) || "partner-banner";
   return `${stem}.${extension}`;
 }

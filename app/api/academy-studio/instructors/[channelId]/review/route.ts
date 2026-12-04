@@ -35,15 +35,11 @@ export async function POST(request: Request, context: RouteContext) {
   if (auth.response) return auth.response;
 
   const { channelId } = await context.params;
-  if (
-    !/^channel_instructor_[a-z0-9-]{20,100}$/i.test(channelId) ||
-    channelId.length > 140
-  ) {
+  if (!/^channel_instructor_[a-z0-9-]{20,100}$/i.test(channelId) || channelId.length > 140) {
     return instructorNotFound();
   }
 
-  const idempotencyKey =
-    request.headers.get("idempotency-key")?.trim() ?? "";
+  const idempotencyKey = request.headers.get("idempotency-key")?.trim() ?? "";
   if (idempotencyKey.length < 16 || idempotencyKey.length > 128) {
     return academyStudioError(
       new AcademyStudioInputError(
@@ -63,16 +59,12 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    const displayName = requiredString(
-      payload.displayName,
-      "displayName",
-      2,
-      120,
-    );
+    const displayName = requiredString(payload.displayName, "displayName", 2, 120);
     const headline = optionalString(payload.headline, "headline", 240);
     const db = getD1();
     const instructor = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT channel.id AS channelId,
                channel.name,
                channel.slug,
@@ -96,7 +88,8 @@ export async function POST(request: Request, context: RouteContext) {
           AND channel.organization_id = 'org_tngo'
           AND channel.channel_type = 'instructor'
         LIMIT 1
-      `)
+      `,
+      )
       .bind(channelId)
       .first<InstructorReviewRow>();
 
@@ -109,10 +102,7 @@ export async function POST(request: Request, context: RouteContext) {
       instructor.profileStatus === "active";
 
     if (alreadyApproved) {
-      if (
-        instructor.displayName !== displayName ||
-        (instructor.headline ?? "") !== headline
-      ) {
+      if (instructor.displayName !== displayName || (instructor.headline ?? "") !== headline) {
         throw new AcademyStudioInputError(
           "ACADEMY_INSTRUCTOR_ALREADY_APPROVED",
           "This instructor is already approved. Refresh before changing the profile.",
@@ -124,8 +114,7 @@ export async function POST(request: Request, context: RouteContext) {
 
     if (
       instructor.profileVerificationStatus !== null &&
-      (instructor.profileVerificationStatus !== "pending" ||
-        instructor.profileStatus !== "draft")
+      (instructor.profileVerificationStatus !== "pending" || instructor.profileStatus !== "draft")
     ) {
       throw new AcademyStudioInputError(
         "ACADEMY_INSTRUCTOR_REVIEW_CONFLICT",
@@ -157,36 +146,30 @@ export async function POST(request: Request, context: RouteContext) {
     const profileVersion = instructor.profileVersion ?? 1;
     const approvedProfileVersion = profileVersion + 1;
     const channelNeedsUpdate =
-      instructor.verificationStatus !== "verified" ||
-      instructor.publishingStatus !== "active";
+      instructor.verificationStatus !== "verified" || instructor.publishingStatus !== "active";
 
     const statements: D1PreparedStatement[] = [];
     if (instructor.profileVersion === null) {
       statements.push(
         db
-          .prepare(`
+          .prepare(
+            `
             INSERT OR IGNORE INTO academy_instructor_profiles
               (channel_id, organization_id, display_name, headline, biography,
                credentials_json, verification_status, status, created_by,
                updated_by, version, created_at, updated_at)
             VALUES (?, 'org_tngo', ?, ?, '', '[]', 'pending', 'draft', ?, ?, 1, ?, ?)
-          `)
-          .bind(
-            instructor.channelId,
-            displayName,
-            headline,
-            auth.actor,
-            auth.actor,
-            now,
-            now,
-          ),
+          `,
+          )
+          .bind(instructor.channelId, displayName, headline, auth.actor, auth.actor, now, now),
       );
     }
 
     if (channelNeedsUpdate) {
       statements.push(
         db
-          .prepare(`
+          .prepare(
+            `
             UPDATE channels
             SET verification_status = 'verified',
                 publishing_status = 'active',
@@ -203,14 +186,16 @@ export async function POST(request: Request, context: RouteContext) {
                   AND workspace.organization_id = channels.organization_id
                   AND workspace.status = 'active'
               )
-          `)
+          `,
+          )
           .bind(now, instructor.channelId, instructor.channelVersion),
       );
     }
 
     statements.push(
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE academy_instructor_profiles
           SET display_name = ?,
               headline = ?,
@@ -242,7 +227,8 @@ export async function POST(request: Request, context: RouteContext) {
                 AND channel.verification_status = 'verified'
                 AND channel.publishing_status = 'active'
             )
-        `)
+        `,
+        )
         .bind(
           displayName,
           headline,
@@ -294,11 +280,7 @@ export async function POST(request: Request, context: RouteContext) {
               AND channel.publishing_status = 'active'
           )
         `,
-        binds: [
-          instructor.channelId,
-          evidenceSha256,
-          approvedProfileVersion,
-        ],
+        binds: [instructor.channelId, evidenceSha256, approvedProfileVersion],
       },
     });
     statements.push(audit);
@@ -344,10 +326,7 @@ export async function POST(request: Request, context: RouteContext) {
   }
 }
 
-function assertExactKeys(
-  payload: ReviewInput,
-  allowed: readonly (keyof ReviewInput)[],
-) {
+function assertExactKeys(payload: ReviewInput, allowed: readonly (keyof ReviewInput)[]) {
   const allowedKeys = new Set<string>(allowed);
   const unknown = Object.keys(payload).find((key) => !allowedKeys.has(key));
   if (unknown) {
@@ -358,12 +337,7 @@ function assertExactKeys(
   }
 }
 
-function requiredString(
-  value: unknown,
-  field: string,
-  minimum: number,
-  maximum: number,
-) {
+function requiredString(value: unknown, field: string, minimum: number, maximum: number) {
   if (typeof value !== "string") {
     throw new AcademyStudioInputError(
       "ACADEMY_INSTRUCTOR_REVIEW_FIELD_INVALID",

@@ -205,7 +205,8 @@ export async function GET(request: Request) {
       isOwner ? statement : statement.bind(actor, accountUserId);
 
     const academyChannelsPromise = db
-      .prepare(`
+      .prepare(
+        `
         SELECT id, slug, name
         FROM channels
         WHERE organization_id = 'org_tngo'
@@ -213,14 +214,13 @@ export async function GET(request: Request) {
           AND slug IN ('firearms-101', 'skills-and-training', 'gunsmith', 'sport-shooting', 'advanced-skills')
           AND publishing_status = 'active'
         ORDER BY CASE slug WHEN 'academy' THEN 0 ELSE 1 END, name ASC
-      `)
+      `,
+      )
       .all<AcademyChannelRow>();
 
     const instructorStatement = db.prepare(instructorSql);
     const instructorsPromise = (
-      isOwner
-        ? instructorStatement
-        : instructorStatement.bind(actor, accountUserId)
+      isOwner ? instructorStatement : instructorStatement.bind(actor, accountUserId)
     ).all<InstructorRow>();
 
     const coursesPromise = bindIdentityScope(
@@ -414,13 +414,10 @@ export async function GET(request: Request) {
       slug: row.slug,
       verificationStatus: row.verificationStatus,
       publishingStatus: row.publishingStatus,
-      profileStatus: profileStatus(
-        row.profileVerificationStatus,
-        row.profileLifecycleStatus,
-      ),
+      profileStatus: profileStatus(row.profileVerificationStatus, row.profileLifecycleStatus),
       displayName: row.displayName,
       headline: row.headline,
-      role: isOwner ? ("owner" as const) : row.role ?? "brand_viewer",
+      role: isOwner ? ("owner" as const) : (row.role ?? "brand_viewer"),
     }));
 
     const courses = courseRows.results.map((row) => ({
@@ -432,7 +429,8 @@ export async function GET(request: Request) {
       outcomes: parseOutcomes(row.outcomesJson),
       audience: row.audience,
       prerequisites: row.prerequisites,
-          essentials: row.essentials, recommendedTools: row.recommendedTools,
+      essentials: row.essentials,
+      recommendedTools: row.recommendedTools,
       level: row.level,
       accessModel: row.accessModel === "paid" ? ("paid" as const) : ("free" as const),
       paywallEnabled: Boolean(row.paywallEnabled),
@@ -451,11 +449,7 @@ export async function GET(request: Request) {
         row.instructorVerificationStatus,
         row.instructorLifecycleStatus,
       ),
-      role: courseRole(
-        auth.principal.channels,
-        row.instructorChannelId,
-        isOwner,
-      ),
+      role: courseRole(auth.principal.channels, row.instructorChannelId, isOwner),
       moduleCount: Number(row.moduleCount),
       lessonCount: Number(row.lessonCount),
       readyLessonCount: Number(row.readyLessonCount),
@@ -463,13 +457,15 @@ export async function GET(request: Request) {
       submittedAt: row.submittedAt,
       approvedAt: row.reviewedAt,
       publishedAt: row.publishedAt,
-      commerce: row.commerceStatus ? {
-        status: row.commerceStatus === "active" ? "active" as const : "suspended" as const,
-        priceMinor: Number(row.commercePriceMinor),
-        currency: row.commerceCurrency,
-        version: Number(row.commerceVersion),
-        mode: "test" as const,
-      } : null,
+      commerce: row.commerceStatus
+        ? {
+            status: row.commerceStatus === "active" ? ("active" as const) : ("suspended" as const),
+            priceMinor: Number(row.commercePriceMinor),
+            currency: row.commerceCurrency,
+            version: Number(row.commerceVersion),
+            mode: "test" as const,
+          }
+        : null,
     }));
 
     const modules = moduleRows.results.map((row) => ({
@@ -491,8 +487,7 @@ export async function GET(request: Request) {
       description: row.description,
       lessonType: lessonType(row.lessonType),
       articleBody: row.articleBody ?? "",
-      durationMs:
-        row.durationSeconds > 0 ? row.durationSeconds * 1000 : null,
+      durationMs: row.durationSeconds > 0 ? row.durationSeconds * 1000 : null,
       previewAvailable: Boolean(row.previewAvailable),
       status:
         row.status === "ready" || row.status === "published"
@@ -543,14 +538,10 @@ export async function GET(request: Request) {
   }
 }
 
-function highestRole(
-  channels: AcademyStudioChannel[],
-  isOwner: boolean,
-): AcademyStudioRole {
+function highestRole(channels: AcademyStudioChannel[], isOwner: boolean): AcademyStudioRole {
   if (isOwner) return "owner";
   return channels.reduce<AcademyStudioRole>(
-    (highest, channel) =>
-      roleWeight[channel.role] > roleWeight[highest] ? channel.role : highest,
+    (highest, channel) => (roleWeight[channel.role] > roleWeight[highest] ? channel.role : highest),
     "brand_viewer",
   );
 }
@@ -564,18 +555,12 @@ function courseRole(
   return channels.find((channel) => channel.id === instructorChannelId)?.role ?? "brand_viewer";
 }
 
-function profileStatus(
-  verificationStatus: string | null,
-  lifecycleStatus: string | null,
-) {
+function profileStatus(verificationStatus: string | null, lifecycleStatus: string | null) {
   if (verificationStatus === "verified" && lifecycleStatus === "active") {
     return "approved";
   }
   if (lifecycleStatus === "archived") return "archived";
-  if (
-    verificationStatus === "suspended" ||
-    lifecycleStatus === "suspended"
-  ) {
+  if (verificationStatus === "suspended" || lifecycleStatus === "suspended") {
     return "suspended";
   }
   return verificationStatus;
@@ -586,8 +571,7 @@ function parseOutcomes(value: string) {
     const parsed = JSON.parse(value) as unknown;
     return Array.isArray(parsed)
       ? parsed.filter(
-          (outcome): outcome is string =>
-            typeof outcome === "string" && outcome.trim().length > 0,
+          (outcome): outcome is string => typeof outcome === "string" && outcome.trim().length > 0,
         )
       : [];
   } catch {

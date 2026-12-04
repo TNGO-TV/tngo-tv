@@ -11,5 +11,10 @@ export const metadata: Metadata = {
 
 /** The approved Shooting sports frame (228:384 family). */
 export default function ShootingSportsPage() {
-  return <><AgeGateBoundary /><FigmaLayoutView layouts={layouts as unknown as RouteLayouts} /></>;
+  return (
+    <>
+      <AgeGateBoundary />
+      <FigmaLayoutView layouts={layouts as unknown as RouteLayouts} />
+    </>
+  );
 }

@@ -1,5 +1,167 @@
-.osPage{background:var(--page);color:var(--text);padding:32px 64px 64px;min-height:100vh}.osHeader{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.osHeader h1{font-size:32px;margin-right:auto}.osPage label{display:flex;flex-direction:column;gap:8px;font-size:14px}.osPage :is(input,textarea,select){background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:12px;font:inherit;min-height:44px;max-width:100%;min-width:0}.osPage button{border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);padding:12px 16px;min-height:44px;font:inherit}.osPage button:disabled{opacity:.5}.osTabs{display:flex;gap:12px;overflow-x:auto;margin:24px 0}.osTabs button{white-space:nowrap}.osTabs [aria-current=page]{border-bottom:3px solid var(--accent)}.osWorkspace{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}.osPanel{border:1px solid var(--border);border-radius:12px;padding:24px;min-width:0}.osPanel h2{font-size:24px;margin-top:0}.osPanel h3{font-size:18px}.osPage form,.osOutline{display:flex;flex-direction:column;gap:20px}.osPage .osCheck{display:flex;flex-direction:row;align-items:center;gap:12px}.osCheck input{accent-color:var(--accent);padding:0;min-height:20px;width:20px;height:20px}.osOutline ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.osOutline li{border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;gap:8px}.osOutline li>button{text-align:left;flex:1;min-width:0;overflow-wrap:anywhere}.osMove{display:flex;flex-direction:column;gap:4px}.osOutline [aria-current=step]{border-color:var(--accent)}.osEditor{min-height:480px;display:flex;flex-direction:column;gap:24px}.osStudent,.osMetricRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,1fr) auto;gap:20px;align-items:center;border-bottom:1px solid var(--border);padding:16px 0}.osPage progress{width:100%;height:6px;accent-color:var(--accent)}.osAnalytics{display:flex;flex-direction:column;gap:24px}.osAnalytics>header{display:flex;justify-content:space-between;align-items:center}.osMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.osMetrics article{border:1px solid var(--border);padding:24px;border-radius:12px}.osMetrics h3{font-size:14px}.osMetrics strong{font-size:32px}.osAnalyticsRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.osPage :is(button,input,select,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:3px}@media(max-width:900px){.osPage{padding:24px 20px 48px}.osWorkspace{grid-template-columns:minmax(0,1fr)}.osAnalyticsRows{grid-template-columns:1fr}.osPanel{padding:20px}.osHeader h1{font-size:24px}.osStudent,.osMetricRow{grid-template-columns:1fr auto}.osStudent progress,.osMetricRow progress{grid-column:1/-1;grid-row:2}.osAnalytics>header{gap:16px;align-items:flex-start;flex-direction:column}}@media(min-width:1700px){.osWorkspace{grid-template-columns:400px minmax(0,1fr)}}
+.osPanel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+}
+.osPanel h2 {
+  font-size: 24px;
+  margin-top: 0;
+}
+.osPanel h3 {
+  font-size: 18px;
+}
+@media (max-width: 900px) {
+  .osPanel {
+    padding: 20px;
+  }
+}
 
-.osFunnel>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.osFunnel strong{font-size:32px}@media(max-width:600px){.osFunnel>div{grid-template-columns:1fr}}
+/* Keep the owner's review controls in the flow above the editable draft. */
+.figmaExact .figmaStudioLive > .osPanel {
+  flex: none;
+}
+.figmaExact .figmaStudioLive > .osPanel > iframe.osH5pEditor {
+  height: clamp(240px, 45vh, 560px);
+  min-height: 0;
+}
+/* Outline rows: the live control lies under the frame's row texts, which pass clicks through. */
+*:has(> .figmaBoundElement > .figmaStudioRowControl) {
+  isolation: isolate;
+}
+.figmaExact .figmaBoundElement:has(> .figmaStudioRowControl) {
+  z-index: -1;
+}
+*:has(> .figmaBoundElement > .figmaStudioRowControl) > :not(.figmaBoundElement) {
+  pointer-events: none;
+}
+.figmaStudioRowControl {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.figmaStudioRowControl[aria-pressed="true"] {
+  background: #1e221f;
+}
+.figmaStudioRowControl:focus-visible {
+  outline: 3px solid var(--accent, #c8f169);
+  outline-offset: 2px;
+}
+.figmaStudioRowControl[draggable="true"] {
+  cursor: grab;
+}
 
-.osOutline{min-width:0}.osPage input[type=file]{width:100%}.osEditor nav{display:flex;flex-wrap:wrap;gap:12px}
+/* The intro box: the picker covers the frame's dashed box; its labels stay visible. */
+.figmaStudioFileControl {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.figmaStudioFileControl input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.figmaStudioFileControl:focus-within {
+  outline: 3px solid var(--accent, #c8f169);
+  outline-offset: 2px;
+}
+.figmaStudioFileControl[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* The Analytics period chooser lies over the frame's own "Period" button and label. */
+.figmaStudioSelectControl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.figmaBoundElement:has(> .figmaStudioSelectControl:focus-visible) {
+  outline: 3px solid var(--accent, #c8f169);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* Slide builder: a text field fills its slot in the slot's own type; the frame's slot label is
+ * its placeholder. */
+.figmaStudioSlideText {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #f4f5ef;
+  font-family: inherit;
+  resize: none;
+  overflow: auto;
+}
+.figmaStudioSlideText::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+.figmaStudioSlideText:focus-visible {
+  outline: 3px solid var(--accent, #c8f169);
+  outline-offset: -3px;
+}
+
+.figmaStudioReplaceVideo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 12px;
+  background: var(--shop-dark-page, #101210);
+  color: white;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.figmaStudioReplaceVideo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.figmaStudioReplaceVideo:focus-within {
+  outline: 2px solid var(--accent);
+}
+
+.figmaStudioHotspot {
+  position: absolute;
+  touch-action: none;
+  cursor: move;
+  overflow: visible;
+  border: 3px dashed var(--accent, #c8d400);
+  border-radius: 50%;
+  background: rgba(198, 215, 32, 0.25);
+}
+.figmaStudioHotspotLabel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translateX(-20%);
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: #050605;
+  color: #f4f5ef;
+  font: inherit;
+  cursor: nwse-resize;
+}
+.figmaStudioHotspot:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}

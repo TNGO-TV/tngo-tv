@@ -1,26 +1,368 @@
-.invitationPage{min-height:calc(100vh - 88px);padding:48px 80px 100px;background:var(--page);color:var(--text)}
-.invitationPage h1{font-size:48px;line-height:1.05;letter-spacing:-1.5px;font-weight:800;margin:0 0 32px}
-.invitationPage h2{font-size:24px;margin:32px 0 24px}.invitationPage a{color:var(--text)}
-.invitationForm{display:flex;flex-direction:column;gap:24px;max-width:640px;margin-bottom:24px}
-.invitationForm label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;line-height:1.4}
-.invitationForm input,.invitationForm select,.invitationForm textarea{color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:6px;min-height:48px;padding:12px;font-size:16px;width:100%;box-sizing:border-box}
-.invitationPage button,.invitationButton{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:999px;padding:14px 24px;font-size:15px;line-height:1.2;font-weight:700;background:var(--accent);color:var(--page);width:fit-content;min-height:46px;text-decoration:none}
-.invitationPage button:disabled{opacity:.6;cursor:wait}.invitationPage :focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-.invitationList{display:grid;gap:16px}.invitationList article{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;overflow-wrap:anywhere}
-.invitationList article>div:first-child{flex:1;min-width:180px}.invitationList small{display:block;color:var(--muted);margin-top:8px}.invitationActions{display:flex;flex-wrap:wrap;gap:12px}.invitationDelivery{border:1px solid var(--border);padding:16px;max-width:640px;overflow-wrap:anywhere}
-@media(max-width:767px){.invitationPage{padding:32px 20px 100px}.invitationPage h1{font-size:48px}.invitationPage button{width:100%}.invitationActions{width:100%}.invitationList article{padding:20px}.invitationList article>div{width:100%}}
-@media(min-width:1920px){.invitationPage{padding-left:96px;padding-right:96px}}
+.invitationPage {
+  min-height: calc(100vh - 88px);
+  padding: 48px 80px 100px;
+  background: var(--page);
+  color: var(--text);
+}
+.invitationPage h1 {
+  font-size: 48px;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  font-weight: 800;
+  margin: 0 0 32px;
+}
+.invitationPage h2 {
+  font-size: 24px;
+  margin: 32px 0 24px;
+}
+.invitationPage a {
+  color: var(--text);
+}
+.invitationForm {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 640px;
+  margin-bottom: 24px;
+}
+.invitationForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.invitationForm input,
+.invitationForm select,
+.invitationForm textarea {
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-height: 48px;
+  padding: 12px;
+  font-size: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.invitationPage button,
+.invitationButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 24px;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--page);
+  width: fit-content;
+  min-height: 46px;
+  text-decoration: none;
+}
+.invitationPage button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.invitationPage :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.invitationList {
+  display: grid;
+  gap: 16px;
+}
+.invitationList article {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.invitationList article > div:first-child {
+  flex: 1;
+  min-width: 180px;
+}
+.invitationList small {
+  display: block;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.invitationActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.invitationDelivery {
+  border: 1px solid var(--border);
+  padding: 16px;
+  max-width: 640px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .invitationPage {
+    padding: 32px 20px 100px;
+  }
+  .invitationPage h1 {
+    font-size: 48px;
+  }
+  .invitationPage button {
+    width: 100%;
+  }
+  .invitationActions {
+    width: 100%;
+  }
+  .invitationList article {
+    padding: 20px;
+  }
+  .invitationList article > div {
+    width: 100%;
+  }
+}
+@media (min-width: 1920px) {
+  .invitationPage {
+    padding-left: 96px;
+    padding-right: 96px;
+  }
+}
 
-.invitationForm .invitationAgreement{display:flex;flex-direction:row;align-items:flex-start;gap:12px}.invitationForm .invitationAgreement input{min-height:16px;width:16px;height:16px;padding:0;margin:0;accent-color:var(--accent)}.invitationOutline{background:transparent;color:var(--text);border:1.5px solid var(--border)}
+.invitationForm .invitationAgreement {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+}
+.invitationForm .invitationAgreement input {
+  min-height: 16px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.invitationOutline {
+  background: transparent;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
 /* Foundations geometry is scoped here; other threads' header styles are untouched. */
-.invitationShell .siteHeader.foundationsHeader{height:88px;min-height:88px;padding:0 64px;gap:48px;flex-wrap:nowrap;background:var(--deep);border:0;backdrop-filter:none}
-.invitationShell .foundationsHeader .siteBrand{min-width:0;width:80px;flex:none}.invitationShell .foundationsHeader .siteBrand img{width:80px;height:60px;min-width:0;object-fit:contain}
-.invitationShell .foundationsMenu{display:flex;align-items:center;gap:32px;flex:1}.invitationShell .foundationsMenu a{color:var(--muted);font-size:15px;font-weight:600;line-height:1.2;text-decoration:none}.invitationShell .foundationsMenu a[aria-current]{color:var(--text)}
-.invitationShell .foundationsActions,.invitationShell .foundationsAccount{display:flex;align-items:center;gap:16px}.invitationShell .foundationsSearch{color:var(--text);display:flex}.invitationShell .foundationsIcon,.invitationIcon{display:block;width:24px;height:24px;flex:none;background:currentColor;mask-size:contain;mask-repeat:no-repeat;mask-position:center}
-.invitationShell .foundationsAccount a,.invitationShell .foundationsAccount button{border:1.5px solid var(--border);border-radius:999px;padding:9px 16px;background:transparent;color:var(--text);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}.invitationShell .foundationsAccount a:last-child{background:var(--accent);color:var(--on-accent)}
-.invitationBottomBar,.invitationAccountTabs{display:none}.invitationShell :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-.invitationAccountHome h1{font-size:32px;line-height:1.15;letter-spacing:-.5px;font-weight:700;margin-bottom:48px}.invitationIdentity{display:flex;flex-direction:column;gap:16px;margin-bottom:48px}.invitationIdentity h2,.invitationIdentity p{margin:0;overflow-wrap:anywhere}.invitationIdentity h2{font-size:24px;line-height:1.2}.invitationIdentity p{font-size:14px;line-height:1.4}.invitationAccountHome .invitationActions{margin-bottom:48px}.invitationAccountHome .invitationSecondary{background:var(--raised);color:var(--text)}.invitationPhoneOrder{display:none}
-@media(max-width:1023px){.invitationShell .foundationsMenu{gap:20px}.invitationShell .foundationsAccount{display:none}}
-@media(max-width:767px){.invitationShell .siteHeader.foundationsHeader{height:64px;min-height:64px;padding:0 20px;gap:0;justify-content:space-between}.invitationShell .foundationsHeader .siteBrand{width:53px}.invitationShell .foundationsHeader .siteBrand img{width:53px;height:40px}.invitationShell .foundationsMenu,.invitationShell .foundationsAccount{display:none}.invitationBottomBar{display:flex;position:fixed;bottom:0;left:0;right:0;height:76px;box-sizing:border-box;padding:10px 20px max(10px,env(safe-area-inset-bottom));z-index:90;background:var(--deep);justify-content:space-between;gap:4px}.invitationBottomBar a{display:flex;align-items:center;flex-direction:column;gap:4px;color:var(--muted);font-size:14px;font-weight:500;line-height:1.4;text-decoration:none}.invitationBottomBar a[aria-current]{color:var(--accent)}.invitationShellAccount .foundationsHeader .siteBrand img{content:url('/branding/tngo-icon.png')}.invitationAccountTabs{display:flex;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--deep);font-size:15px;line-height:29px}.invitationAccountTabs a{color:var(--muted);text-decoration:none}.invitationAccountHome{padding-top:24px}.invitationAccountHome h1,.invitationIdentity,.invitationAccountHome .invitationActions{margin-bottom:32px}.invitationAccountHome .invitationButton{width:100%;box-sizing:border-box}.invitationAccountHome .invitationPhoneOrder{display:flex}}
+.invitationShell .siteHeader.foundationsHeader {
+  height: 88px;
+  min-height: 88px;
+  padding: 0 64px;
+  gap: 48px;
+  flex-wrap: nowrap;
+  background: var(--deep);
+  border: 0;
+  backdrop-filter: none;
+}
+.invitationShell .foundationsHeader .siteBrand {
+  min-width: 0;
+  width: 80px;
+  flex: none;
+}
+.invitationShell .foundationsHeader .siteBrand img {
+  width: 80px;
+  height: 60px;
+  min-width: 0;
+  object-fit: contain;
+}
+.invitationShell .foundationsMenu {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex: 1;
+}
+.invitationShell .foundationsMenu a {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.invitationShell .foundationsMenu a[aria-current] {
+  color: var(--text);
+}
+.invitationShell .foundationsActions,
+.invitationShell .foundationsAccount {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.invitationShell .foundationsSearch {
+  color: var(--text);
+  display: flex;
+}
+.invitationShell .foundationsIcon,
+.invitationIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+.invitationShell .foundationsAccount a,
+.invitationShell .foundationsAccount button {
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.invitationShell .foundationsAccount a:last-child {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.invitationBottomBar,
+.invitationAccountTabs {
+  display: none;
+}
+.invitationShell :is(a, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.invitationAccountHome h1 {
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+  margin-bottom: 48px;
+}
+.invitationIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.invitationIdentity h2,
+.invitationIdentity p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.invitationIdentity h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.invitationIdentity p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.invitationAccountHome .invitationActions {
+  margin-bottom: 48px;
+}
+.invitationAccountHome .invitationSecondary {
+  background: var(--raised);
+  color: var(--text);
+}
+.invitationPhoneOrder {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .invitationShell .foundationsMenu {
+    gap: 20px;
+  }
+  .invitationShell .foundationsAccount {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .invitationShell .siteHeader.foundationsHeader {
+    height: 64px;
+    min-height: 64px;
+    padding: 0 20px;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .invitationShell .foundationsHeader .siteBrand {
+    width: 53px;
+  }
+  .invitationShell .foundationsHeader .siteBrand img {
+    width: 53px;
+    height: 40px;
+  }
+  .invitationShell .foundationsMenu,
+  .invitationShell .foundationsAccount {
+    display: none;
+  }
+  .invitationBottomBar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 76px;
+    box-sizing: border-box;
+    padding: 10px 20px max(10px, env(safe-area-inset-bottom));
+    z-index: 90;
+    background: var(--deep);
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .invitationBottomBar a {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .invitationBottomBar a[aria-current] {
+    color: var(--accent);
+  }
+  .invitationShellAccount .foundationsHeader .siteBrand img {
+    content: url("/branding/tngo-icon.png");
+  }
+  .invitationAccountTabs {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--deep);
+    font-size: 15px;
+    line-height: 29px;
+  }
+  .invitationAccountTabs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .invitationAccountHome {
+    padding-top: 24px;
+  }
+  .invitationAccountHome h1,
+  .invitationIdentity,
+  .invitationAccountHome .invitationActions {
+    margin-bottom: 32px;
+  }
+  .invitationAccountHome .invitationButton {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .invitationAccountHome .invitationPhoneOrder {
+    display: flex;
+  }
+}
 
-.invitationPage .invitationButton{color:var(--on-accent)}.invitationPage .invitationOutline,.invitationPage .invitationSecondary{color:var(--text)}
+.invitationPage .invitationButton {
+  color: var(--on-accent);
+}
+.invitationPage .invitationOutline,
+.invitationPage .invitationSecondary {
+  color: var(--text);
+}

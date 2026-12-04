@@ -1,40 +1,73 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {Readable} from "node:stream";
-import {rename} from "node:fs/promises";
+import { Readable } from "node:stream";
+import { rename } from "node:fs/promises";
 import path from "node:path";
-import {spawnSync} from "node:child_process";
-import {dispatchNextBroadcastCapture} from "../scripts/lib/broadcast-capture-dispatcher.mjs";
-import {captureBridgeFixture} from "./support/broadcast-capture-bridge-fixture.mjs";
-import {capturedBroadcastBackup,broadcastBackupPython,verifyCapturedBroadcastBackup} from "./support/broadcast-backup-fixture.mjs";
-async function captured(t,{lost=false}={}){
- const f=await captureBridgeFixture(t,{control:true});
- const run=dispatchNextBroadcastCapture({token:f.env.TNGO_BROADCAST_CAPTURE_TOKEN,spoolRoot:f.directory,
-  fetcher:async(url,init)=>{const response=await f.route.POST(new Request(url,init));if(lost&&JSON.parse(init.body).action==="ready")throw Error("lost response");return response;},
-  openIngress:async()=>({source:Readable.from([Buffer.alloc(1048576+37,59)]),close:async()=>{}}),
-  createSinkFactory:()=>async()=>({write:async()=>{},close:async()=>{},abort:async()=>{}})});
- if(lost)await assert.rejects(run);else await run;
- const backup=await capturedBroadcastBackup(f);
- await rename(path.join(f.directory,f.claim.sessionId),path.join(f.directory,"preserved-source-spool"));
- return {f,...backup};
+import { spawnSync } from "node:child_process";
+import { dispatchNextBroadcastCapture } from "../scripts/lib/broadcast-capture-dispatcher.mjs";
+import { captureBridgeFixture } from "./support/broadcast-capture-bridge-fixture.mjs";
+import {
+  capturedBroadcastBackup,
+  broadcastBackupPython,
+  verifyCapturedBroadcastBackup,
+} from "./support/broadcast-backup-fixture.mjs";
+async function captured(t, { lost = false } = {}) {
+  const f = await captureBridgeFixture(t, { control: true });
+  const run = dispatchNextBroadcastCapture({
+    token: f.env.TNGO_BROADCAST_CAPTURE_TOKEN,
+    spoolRoot: f.directory,
+    fetcher: async (url, init) => {
+      const response = await f.route.POST(new Request(url, init));
+      if (lost && JSON.parse(init.body).action === "ready") throw Error("lost response");
+      return response;
+    },
+    openIngress: async () => ({
+      source: Readable.from([Buffer.alloc(1048576 + 37, 59)]),
+      close: async () => {},
+    }),
+    createSinkFactory: () => async () => ({
+      write: async () => {},
+      close: async () => {},
+      abort: async () => {},
+    }),
+  });
+  if (lost) await assert.rejects(run);
+  else await run;
+  const backup = await capturedBroadcastBackup(f);
+  await rename(
+    path.join(f.directory, f.claim.sessionId),
+    path.join(f.directory, "preserved-source-spool"),
+  );
+  return { f, ...backup };
 }
-test("offline backup restores exact retained objects without source spool or provider copies",async t=>{
- const f=await captured(t),report=verifyCapturedBroadcastBackup(f.directory);
- assert.equal(report.broadcast_verified_sessions,1);assert.equal(report.broadcast_verified_bytes,1048613);
- assert.equal(report.broadcast_receipts[0].source_eof_observed,true);
- assert.equal(report.broadcast_receipts[0].verification_scope,"recorded_stream_bytes");
- assert.equal(report.live_capture_gaps[0].reason,"whole_event_capture_coverage_unverified");
- assert.equal(report.full_original_coverage,false);assert.equal(report.second_cloud_replication_verified,false);
+test("offline backup restores exact retained objects without source spool or provider copies", async (t) => {
+  const f = await captured(t),
+    report = verifyCapturedBroadcastBackup(f.directory);
+  assert.equal(report.broadcast_verified_sessions, 1);
+  assert.equal(report.broadcast_verified_bytes, 1048613);
+  assert.equal(report.broadcast_receipts[0].source_eof_observed, true);
+  assert.equal(report.broadcast_receipts[0].verification_scope, "recorded_stream_bytes");
+  assert.equal(report.live_capture_gaps[0].reason, "whole_event_capture_coverage_unverified");
+  assert.equal(report.full_original_coverage, false);
+  assert.equal(report.second_cloud_replication_verified, false);
 });
-test("lost-ready capture restores only committed remote prefix and keeps interruption visible",async t=>{
- const f=await captured(t,{lost:true}),report=verifyCapturedBroadcastBackup(f.directory);
- assert.equal(report.broadcast_verified_sessions,1);assert.equal(report.broadcast_verified_bytes,1048576);
- assert.equal(report.broadcast_receipts[0].source_eof_observed,false);
- assert.equal(report.broadcast_receipts[0].verification_scope,"committed_prefix_only");
+test("lost-ready capture restores only committed remote prefix and keeps interruption visible", async (t) => {
+  const f = await captured(t, { lost: true }),
+    report = verifyCapturedBroadcastBackup(f.directory);
+  assert.equal(report.broadcast_verified_sessions, 1);
+  assert.equal(report.broadcast_verified_bytes, 1048576);
+  assert.equal(report.broadcast_receipts[0].source_eof_observed, false);
+  assert.equal(report.broadcast_receipts[0].verification_scope, "committed_prefix_only");
 });
-test("backup custody rejects corrupt, missing, cross-session and contradictory evidence",async t=>{
- const f=await captured(t);
- const result=spawnSync("python3",["-B","-c",broadcastBackupPython+`
+test("backup custody rejects corrupt, missing, cross-session and contradictory evidence", async (t) => {
+  const f = await captured(t);
+  const result = spawnSync(
+    "python3",
+    [
+      "-B",
+      "-c",
+      broadcastBackupPython +
+        `
 def cell(s,table,column,value):
  t=next(t for t in s['tables'] if t['name']==table);names=[c['name'] for c in t['columns']]
  t['rows'][0][names.index(column)]=['integer',str(value)] if type(value) is int else ['text',value]
@@ -55,6 +88,11 @@ for field,value in [('file','../outside'),('file','/etc/passwd'),('sha256','f'*6
  bad=copy.deepcopy(manifest);bad[0][field]=value;rejects(o=bad);cases+=1
 file=source/manifest[0]['file'];original=file.read_bytes();file.write_bytes(b'corrupt');rejects();file.write_bytes(original);cases+=1
 print(json.dumps({'adversarialCases':cases}))
-`,f.directory],{encoding:"utf8"});
- assert.equal(result.status,0,result.stderr);assert.equal(JSON.parse(result.stdout).adversarialCases,21);
+`,
+      f.directory,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).adversarialCases, 21);
 });

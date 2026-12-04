@@ -1,1 +1,158 @@
-.activateShell{min-height:100vh;background:radial-gradient(circle at 78% 20%,var(--raised) 0,var(--panel) 32%,var(--page) 66%);color:var(--text);padding:34px clamp(22px,6vw,90px);font-family:var(--body)}.activateBrand{display:inline-flex;align-items:center;gap:9px;color:var(--text);text-decoration:none}.activateBrand img{width:145px;height:auto}.activateBrand span{background:var(--accent);padding:4px 6px;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--deep)}.activateCard{width:min(620px,100%);margin:8vh auto 0;border:1px solid var(--border);background:color-mix(in srgb, var(--panel) 92%, transparent);padding:clamp(30px,6vw,68px);box-shadow:0 35px 100px color-mix(in srgb, var(--deep) 45%, transparent)}.activateKicker{color:var(--accent);font-size:11px;font-weight:900;letter-spacing:.18em;margin:0 0 16px}.activateCard h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(42px,7vw,68px);line-height:.92;letter-spacing:-.055em;margin:0 0 24px}.activateIntro,.activateSuccess>p:not(.activateKicker){color:var(--muted);line-height:1.65;font-size:16px}.activateCard form{margin-top:34px}.activateCard label{display:block;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.activateCard input{display:block;width:100%;margin:10px 0 14px;border:1px solid var(--border);background:var(--deep);color:var(--text);font-size:clamp(36px,8vw,56px);font-weight:850;letter-spacing:.13em;padding:17px 20px;text-align:center;text-transform:uppercase;outline:none;font-family:var(--body)}.activateCard input:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent)}.activateCard button,.activateAction{display:block;width:100%;border:0;background:var(--accent);color:var(--deep);text-align:center;text-decoration:none;padding:17px 22px;font-size:14px;font-weight:900}.activateCard button:disabled{opacity:.42;cursor:not-allowed}.activateError{border:1px solid #8d3e31;background:#26120f;color:#ffc6bd;padding:12px 14px;margin:0 0 14px;font-size:13px}.activateFoot{border-top:1px solid var(--border);color:var(--muted);font-size:12px;line-height:1.55;margin:28px 0 0;padding-top:20px}.activateSuccess{text-align:center}.successMark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;margin:0 auto 25px;background:#d8ff55;color:#10150f;font-size:28px;font-weight:900}.activateSuccess .activateAction{margin-top:30px}@media(max-width:600px){.activateShell{padding:22px}.activateBrand img{width:118px}.activateCard{margin-top:7vh}.activateCard input{letter-spacing:.08em;padding-inline:10px;font-family:var(--body)}}
+.activateShell {
+  min-height: 100vh;
+  background: radial-gradient(
+    circle at 78% 20%,
+    var(--raised) 0,
+    var(--panel) 32%,
+    var(--page) 66%
+  );
+  color: var(--text);
+  padding: 34px clamp(22px, 6vw, 90px);
+  font-family: var(--body);
+}
+.activateBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  text-decoration: none;
+}
+.activateBrand img {
+  width: 145px;
+  height: auto;
+}
+.activateBrand span {
+  background: var(--accent);
+  padding: 4px 6px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--deep);
+}
+.activateCard {
+  width: min(620px, 100%);
+  margin: 8vh auto 0;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  padding: clamp(30px, 6vw, 68px);
+  box-shadow: 0 35px 100px color-mix(in srgb, var(--deep) 45%, transparent);
+}
+.activateKicker {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  margin: 0 0 16px;
+}
+.activateCard h1 {
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-size: clamp(42px, 7vw, 68px);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  margin: 0 0 24px;
+}
+.activateIntro,
+.activateSuccess > p:not(.activateKicker) {
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 16px;
+}
+.activateCard form {
+  margin-top: 34px;
+}
+.activateCard label {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.activateCard input {
+  display: block;
+  width: 100%;
+  margin: 10px 0 14px;
+  border: 1px solid var(--border);
+  background: var(--deep);
+  color: var(--text);
+  font-size: clamp(36px, 8vw, 56px);
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  padding: 17px 20px;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  font-family: var(--body);
+}
+.activateCard input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.activateCard button,
+.activateAction {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--accent);
+  color: var(--deep);
+  text-align: center;
+  text-decoration: none;
+  padding: 17px 22px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.activateCard button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.activateError {
+  border: 1px solid #8d3e31;
+  background: #26120f;
+  color: #ffc6bd;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+.activateFoot {
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 28px 0 0;
+  padding-top: 20px;
+}
+.activateSuccess {
+  text-align: center;
+}
+.successMark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 0 auto 25px;
+  background: #d8ff55;
+  color: #10150f;
+  font-size: 28px;
+  font-weight: 900;
+}
+.activateSuccess .activateAction {
+  margin-top: 30px;
+}
+@media (max-width: 600px) {
+  .activateShell {
+    padding: 22px;
+  }
+  .activateBrand img {
+    width: 118px;
+  }
+  .activateCard {
+    margin-top: 7vh;
+  }
+  .activateCard input {
+    letter-spacing: 0.08em;
+    padding-inline: 10px;
+    font-family: var(--body);
+  }
+}

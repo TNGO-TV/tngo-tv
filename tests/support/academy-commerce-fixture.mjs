@@ -8,7 +8,7 @@ export function seedPublishedPaidCourseWithCommerce(db, { legacyAcademyChannel =
     INSERT INTO channels
       (id, organization_id, slug, name, channel_type, verification_status, publishing_status)
     VALUES
-      ('stripe_academy_channel', 'org_tngo', '${legacyAcademyChannel ? 'academy' : 'firearms-101'}', '${legacyAcademyChannel ? 'Academy' : 'Firearms 101'}',
+      ('stripe_academy_channel', 'org_tngo', '${legacyAcademyChannel ? "academy" : "firearms-101"}', '${legacyAcademyChannel ? "Academy" : "Firearms 101"}',
        'platform', 'verified', 'active'),
       ('stripe_instructor_channel', 'org_tngo', 'stripe-instructor', 'Stripe Instructor',
        'instructor', 'verified', 'active');

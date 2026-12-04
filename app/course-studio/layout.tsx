@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Course Studio | TNGO Academy",
-  description: "Private curriculum, instructor review and course publishing workspace for TNGO Academy.",
+  description:
+    "Private curriculum, instructor review and course publishing workspace for TNGO Academy.",
 };
 
 export default async function CourseStudioLayout({ children }: { children: React.ReactNode }) {

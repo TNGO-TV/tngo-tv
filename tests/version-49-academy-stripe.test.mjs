@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHmac } from "node:crypto";
@@ -13,7 +14,15 @@ const migrationRoot = path.join(projectRoot, "drizzle");
 const read = (relative) => readFile(path.join(projectRoot, relative), "utf8");
 
 const stripeHelperSource = await read("lib/server/stripe-academy.ts");
-const stripeWebhookSource = await read("app/api/webhooks/stripe-academy/route.ts");
+const routeSource = await read("app/api/webhooks/stripe-academy/route.ts");
+const modules = Object.fromEntries(
+  await Promise.all(
+    (await readdir(path.join(projectRoot, "lib/server/stripe-webhook")))
+      .filter((name) => name.endsWith(".ts"))
+      .map(async (name) => [name.slice(0, -3), await read("lib/server/stripe-webhook/" + name)]),
+  ),
+);
+const stripeWebhookSource = [routeSource, ...Object.values(modules)].join("\n");
 const migrationSource = await read("drizzle/0023_academy_stripe_test_commerce.sql");
 
 const stripeTestEnv = {};
@@ -27,7 +36,7 @@ const testableStripeHelper = stripeHelperSource
     'import { applyStripeAdaptivePricing } from "./commerce-currency";',
     'const applyStripeAdaptivePricing = (body) => { body.set("adaptive_pricing[enabled]", "false"); return body; };',
   );
-const compiledStripeHelper = ts.transpileModule(testableStripeHelper, {
+const compiledStripeHelper = transpileFixture(testableStripeHelper, {
   compilerOptions: {
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ES2022,
@@ -51,7 +60,7 @@ async function openMigratedDatabase(maximumPrefix = "9999") {
     .sort();
   assert.ok(migrations.includes("0023_academy_stripe_test_commerce.sql"));
   assert.ok(migrations.includes("0025_tngo_originals_broadcast_audit.sql"));
-  for (const name of migrations.filter(name => name.slice(0, 4) <= maximumPrefix)) {
+  for (const name of migrations.filter((name) => name.slice(0, 4) <= maximumPrefix)) {
     const source = await readFile(path.join(migrationRoot, name), "utf8");
     const statements = source
       .split("--> statement-breakpoint")
@@ -106,20 +115,18 @@ test("Stripe Academy accepts test credentials only and rejects live events", () 
       error.status === 503,
   );
 
-  assert.match(stripeWebhookSource, /if \(value\.livemode === true\) return "live"/);
-  assert.match(stripeWebhookSource, /STRIPE_LIVE_EVENT_FORBIDDEN/);
-  assert.match(stripeWebhookSource, /session\.livemode === true/);
-  assert.match(stripeWebhookSource, /refund\.livemode === true/);
-  assert.match(stripeWebhookSource, /dispute\.livemode === true/);
+  assert.match(modules.signature, /if \(value\.livemode === true\) return "live"/);
+  assert.match(modules.signature, /STRIPE_LIVE_EVENT_FORBIDDEN/);
+  assert.match(modules["academy-orders"], /session\.livemode === true/);
+  assert.match(modules.refunds, /refund\.livemode === true/);
+  assert.match(modules.disputes, /dispute\.livemode === true/);
 });
 
 test("Stripe signatures bind the exact raw body and expire after five minutes", async () => {
   const secret = "whsec_raw_body_fixture";
   const timestamp = 1_800_000_000;
   const rawBody = '{"id":"evt_fixture","object":"event","livemode":false}';
-  const signature = createHmac("sha256", secret)
-    .update(`${timestamp}.${rawBody}`)
-    .digest("hex");
+  const signature = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
   setStripeTestEnv({ STRIPE_TEST_WEBHOOK_SECRET: secret });
 
   assert.equal(
@@ -152,33 +159,37 @@ test("Stripe signatures bind the exact raw body and expire after five minutes", 
 
 test("the webhook verifies before parsing and applies each entitlement intent exactly once", () => {
   assert.match(
-    stripeWebhookSource,
+    modules.signature + "\n" + routeSource,
     /rawBody = await readCappedRawBody[\s\S]*?verifyStripeTestWebhook\(\s*rawBody,[\s\S]*?JSON\.parse\(rawBody\)[\s\S]*?sha256Hex\(rawBody\)/,
   );
   assert.doesNotMatch(stripeWebhookSource, /request\.json\(|request\.text\(/);
-  assert.match(stripeWebhookSource, /MAXIMUM_WEBHOOK_BYTES = 256 \* 1024/);
-  assert.match(stripeWebhookSource, /const existing = await loadPaymentEvent\(db, event\.id\)/);
-  assert.match(stripeWebhookSource, /existing\.payloadSha256 !== payloadSha256/);
-  assert.match(stripeWebhookSource, /STRIPE_EVENT_PAYLOAD_CONFLICT/);
-  assert.match(stripeWebhookSource, /INSERT INTO academy_payment_events/);
-  assert.match(stripeWebhookSource, /VALUES \(\?, \?, \?, 'stripe', 'test',[\s\S]*?, 0, 'received'/);
-  assert.match(stripeWebhookSource, /retrieveStripeTestObject<CheckoutSession>/);
-  assert.match(stripeWebhookSource, /Number\(session\.amount_total\) !== Number\(order\.priceMinor\)/);
-  assert.match(stripeWebhookSource, /SET status = 'paid'/);
-  assert.match(stripeWebhookSource, /INSERT INTO academy_entitlements/);
-  assert.match(stripeWebhookSource, /'purchase', \?, 'active'/);
-  assert.match(stripeWebhookSource, /INSERT INTO academy_enrollments/);
-  assert.match(stripeWebhookSource, /runExactBatch\(/);
-  assert.match(stripeWebhookSource, /paid_entitlement_granted/);
-  assert.match(stripeWebhookSource, /SET status = 'revoked', revoked_by = \?/);
-  assert.match(stripeWebhookSource, /full_refund_revoked/);
+  assert.match(modules.signature, /MAXIMUM_WEBHOOK_BYTES = 256 \* 1024/);
+  assert.match(routeSource, /const existing = await loadPaymentEvent\(db, event\.id\)/);
+  assert.match(modules.shared, /existing\.payloadSha256 !== payloadSha256/);
+  assert.match(modules.shared, /STRIPE_EVENT_PAYLOAD_CONFLICT/);
+  assert.match(modules.shared, /INSERT INTO academy_payment_events/);
+  assert.match(modules.shared, /VALUES \(\?, \?, \?, 'stripe', 'test',[\s\S]*?, 0, 'received'/);
+  assert.match(modules["academy-orders"], /retrieveStripeTestObject<CheckoutSession>/);
+  assert.match(
+    modules["academy-orders"],
+    /Number\(session\.amount_total\) !== Number\(order\.priceMinor\)/,
+  );
+  assert.match(modules["academy-orders"], /SET status = 'paid'/);
+  assert.match(modules["academy-orders"], /INSERT INTO academy_entitlements/);
+  assert.match(modules["academy-orders"], /'purchase', \?, 'active'/);
+  assert.match(modules["academy-orders"], /INSERT INTO academy_enrollments/);
+  assert.match(modules["academy-orders"], /runExactBatch\(/);
+  assert.match(modules["academy-orders"], /paid_entitlement_granted/);
+  assert.match(modules.refunds, /SET status = 'revoked', revoked_by = \?/);
+  assert.match(modules.refunds, /full_refund_revoked/);
 });
 
 test("the commerce migration installs guarded test ledgers and idempotency markers", async () => {
   const db = await openMigratedDatabase("0033");
   try {
     const tables = new Set(
-      db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
         .all()
         .map((row) => row.name),
     );
@@ -189,17 +200,22 @@ test("the commerce migration installs guarded test ledgers and idempotency marke
     ]) {
       assert.ok(tables.has(table), `missing ${table}`);
       assert.ok(
-        db.prepare(
-          "SELECT count(*) AS count FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?",
-        ).get(table).count >= 3,
+        db
+          .prepare(
+            "SELECT count(*) AS count FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?",
+          )
+          .get(table).count >= 3,
         `${table} must have insert/lifecycle/delete guards`,
       );
     }
 
     const indexes = new Map(
-      db.prepare(
-        "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'academy_checkout_orders'",
-      ).all().map((row) => [row.name, row.sql]),
+      db
+        .prepare(
+          "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'academy_checkout_orders'",
+        )
+        .all()
+        .map((row) => [row.name, row.sql]),
     );
     assert.match(
       indexes.get("academy_checkout_orders_user_idempotency_unique"),
@@ -217,14 +233,14 @@ test("the commerce migration installs guarded test ledgers and idempotency marke
       indexes.get("academy_checkout_orders_charge_unique"),
       /UNIQUE INDEX[\s\S]*stripe_charge_id/i,
     );
-    const paymentEventColumns = db
-      .prepare("PRAGMA table_info('academy_payment_events')")
-      .all();
+    const paymentEventColumns = db.prepare("PRAGMA table_info('academy_payment_events')").all();
     assert.equal(paymentEventColumns.find((column) => column.name === "event_id")?.pk, 1);
     assert.ok(paymentEventColumns.some((column) => column.name === "payload_sha256"));
 
     const schemaBeforeReplay = db
-      .prepare("SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name")
+      .prepare(
+        "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+      )
       .all();
     for (const statement of migrationSource
       .split("--> statement-breakpoint")
@@ -233,14 +249,19 @@ test("the commerce migration installs guarded test ledgers and idempotency marke
       db.exec(statement);
     }
     const schemaAfterReplay = db
-      .prepare("SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name")
+      .prepare(
+        "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+      )
       .all();
     assert.deepEqual(schemaAfterReplay, schemaBeforeReplay, "migration 0023 must be replay-safe");
   } finally {
     db.close();
   }
 
-  assert.match(migrationSource, /academy_course_commerce_manual_check[\s\S]*automatic_activation` = 0/);
+  assert.match(
+    migrationSource,
+    /academy_course_commerce_manual_check[\s\S]*automatic_activation` = 0/,
+  );
   assert.match(migrationSource, /academy_payment_events_livemode_check[\s\S]*livemode` = 0/);
   assert.match(migrationSource, /academy_checkout_orders_hash_check/);
   assert.match(migrationSource, /academy_payment_events_hash_check/);

@@ -138,6 +138,8 @@ def exercise(browser, address, directory, width):
             (HOST, "film", "invalid.key", 403),
             (HOST, "other-film", "first", 404),
             (HOST, "draft", "first", 404),
+            (HOST, "wrong-size", "first", 404),
+            (HOST, "unmeasured", "first", 404),
         ]:
             frame = load(origin, video, key)
             assert loads[-1][0] == status, (video, key, loads[-1][0])
@@ -182,8 +184,8 @@ def exercise(browser, address, directory, width):
 def main():
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp)
-        subprocess.run(["ffmpeg", "-v", "error", "-stream_loop", "2", "-i", "public/tngo-system-test.mp4",
-                        "-c", "copy", "-f", "hls", "-hls_list_size", "0", str(directory / "video.m3u8")], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-stream_loop", "-1", "-i", "tests/figma/zinzan-player/film-1920x1080.mp4",
+                        "-t", "30", "-c", "copy", "-f", "hls", "-hls_list_size", "0", str(directory / "video.m3u8")], check=True)
         server = subprocess.Popen(["node", "tests/embed/worker.mjs"], stdout=subprocess.PIPE, text=True)
         try:
             address = server.stdout.readline().strip()
@@ -191,7 +193,7 @@ def main():
                 raise RuntimeError("Local Worker failed to start: " + address)
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=shutil.which("chromium"))
-                for width in (1440, 375):
+                for width in (390, 1440, 1920):
                     exercise(browser, address, directory, width)
                 browser.close()
         finally:

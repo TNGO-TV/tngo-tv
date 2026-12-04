@@ -1,4 +1,7 @@
-import { artworkMutationAuthority, artworkMutationAssertion } from "../../../../../../../lib/server/channel-artwork-mutations";
+import {
+  artworkMutationAuthority,
+  artworkMutationAssertion,
+} from "../../../../../../../lib/server/channel-artwork-mutations";
 import { getD1 } from "../../../../../../../db";
 import { isChannelArtworkSlot } from "../../../../../../../lib/domain/channel-studio";
 import {
@@ -24,7 +27,8 @@ export async function GET(request: Request, context: RouteContext) {
   }
 
   const asset = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT ma.storage_key AS storageKey, ma.filename, ma.mime_type AS mimeType,
              ma.byte_size AS byteSize, ma.sha256
       FROM channel_artwork_assets caa
@@ -35,7 +39,8 @@ export async function GET(request: Request, context: RouteContext) {
         AND ma.kind = 'channel_artwork' AND ma.archive_provider = 'r2_owned'
         AND ma.status = 'ready' AND ma.storage_key IS NOT NULL
       LIMIT 1
-    `)
+    `,
+    )
     .bind(auth.principal.organizationId, auth.channel.id, slot)
     .first<{
       storageKey: string;
@@ -49,11 +54,22 @@ export async function GET(request: Request, context: RouteContext) {
   let object;
   try {
     object = await readRetainedImage(getMediaBucket(), {
-      key: asset.storageKey, byteSize: Number(asset.byteSize), sha256: asset.sha256,
-      metadata: { organization: auth.principal.organizationId, channel: auth.channel.id, slot, sha256: asset.sha256 },
+      key: asset.storageKey,
+      byteSize: Number(asset.byteSize),
+      sha256: asset.sha256,
+      metadata: {
+        organization: auth.principal.organizationId,
+        channel: auth.channel.id,
+        slot,
+        sha256: asset.sha256,
+      },
     });
   } catch {
-    return apiError("ARTWORK_ARCHIVE_UNAVAILABLE", "The private artwork archive is unavailable.", 503);
+    return apiError(
+      "ARTWORK_ARCHIVE_UNAVAILABLE",
+      "The private artwork archive is unavailable.",
+      503,
+    );
   }
 
   return new Response(object.bytes, {
@@ -73,11 +89,15 @@ export async function PATCH(request: Request, context: RouteContext) {
   const { slug, slot } = await context.params;
   const auth = await requireBrandChannel(request, slug, "owner", { sameOrigin: true });
   if (auth.response) return auth.response;
-  const accountUserId = actorUserId(request);
+  const accountUserId = actorUserId();
 
   try {
     if (!isChannelArtworkSlot(slot)) {
-      throw new BrandStudioInputError("ARTWORK_NOT_FOUND", "The channel artwork was not found.", 404);
+      throw new BrandStudioInputError(
+        "ARTWORK_NOT_FOUND",
+        "The channel artwork was not found.",
+        404,
+      );
     }
     const payload = await readBoundedJson<{ status?: string; expectedVersion?: number }>(request);
     if (payload.status !== "approved" && payload.status !== "hidden") {
@@ -97,16 +117,22 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const db = getD1();
     const artwork = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT id, status, version, asset_id AS assetId
         FROM channel_artwork_assets
         WHERE organization_id = ? AND channel_id = ? AND slot = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(auth.principal.organizationId, auth.channel.id, slot)
       .first<{ id: string; status: string; version: number; assetId: string }>();
     if (!artwork) {
-      throw new BrandStudioInputError("ARTWORK_NOT_FOUND", "The channel artwork was not found.", 404);
+      throw new BrandStudioInputError(
+        "ARTWORK_NOT_FOUND",
+        "The channel artwork was not found.",
+        404,
+      );
     }
     if (Number(artwork.version) !== expectedVersion) {
       throw new BrandStudioInputError(
@@ -118,9 +144,17 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const now = new Date().toISOString();
     const nextVersion = expectedVersion + 1;
-    const authority = artworkMutationAuthority(auth.channel.id,auth.principal.actor,"owner",accountUserId);
+    const authority = artworkMutationAuthority(
+      auth.channel.id,
+      auth.principal.actor,
+      "owner",
+      accountUserId,
+    );
     const mutationToken = crypto.randomUUID();
-    const action = payload.status === "approved" ? "channel_artwork.owner_approved" : "channel_artwork.owner_hidden";
+    const action =
+      payload.status === "approved"
+        ? "channel_artwork.owner_approved"
+        : "channel_artwork.owner_hidden";
     const audit = await channelAuditStatement(db, {
       actor: auth.principal.actor,
       actorRole: "owner",
@@ -159,13 +193,15 @@ export async function PATCH(request: Request, context: RouteContext) {
     });
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE channel_artwork_assets
           SET status = ?, reviewed_by = ?, reviewed_at = ?,
               version = version + 1, updated_at = ?
           WHERE id = ? AND organization_id = ? AND channel_id = ? AND slot = ?
             AND version = ? AND ${authority.clause}
-        `)
+        `,
+        )
         .bind(
           payload.status,
           auth.principal.actor,
@@ -179,8 +215,19 @@ export async function PATCH(request: Request, context: RouteContext) {
           ...authority.binds,
         ),
       audit,
-      artworkMutationAssertion(db,{id:artwork.id,channelId:auth.channel.id,slot,assetId:artwork.assetId,version:nextVersion,
-        status:payload.status,actor:auth.principal.actor,at:now,action,mutationToken,authority}),
+      artworkMutationAssertion(db, {
+        id: artwork.id,
+        channelId: auth.channel.id,
+        slot,
+        assetId: artwork.assetId,
+        version: nextVersion,
+        status: payload.status,
+        actor: auth.principal.actor,
+        at: now,
+        action,
+        mutationToken,
+        authority,
+      }),
     ]);
     if (
       Number(results[0]?.meta.changes ?? 0) !== 1 ||
@@ -209,13 +256,27 @@ export async function PATCH(request: Request, context: RouteContext) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    if (reason instanceof Error && /malformed JSON|artwork mutation conflict/i.test(reason.message)) {
-      return brandStudioError(new BrandStudioInputError("ARTWORK_VERSION_CONFLICT","Artwork or owner access changed. Refresh before reviewing it.",409));
+    if (
+      reason instanceof Error &&
+      /malformed JSON|artwork mutation conflict/i.test(reason.message)
+    ) {
+      return brandStudioError(
+        new BrandStudioInputError(
+          "ARTWORK_VERSION_CONFLICT",
+          "Artwork or owner access changed. Refresh before reviewing it.",
+          409,
+        ),
+      );
     }
     return brandStudioError(reason);
   }
 }
 
 function safeHeaderFilename(value: string) {
-  return value.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 160) || "channel-artwork";
+  return (
+    value
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^[-.]+|[-.]+$/g, "")
+      .slice(0, 160) || "channel-artwork"
+  );
 }

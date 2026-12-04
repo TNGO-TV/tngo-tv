@@ -1,13 +1,11 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
 
-const source = await readFile(
-  new URL("../lib/server/r2-multipart.ts", import.meta.url),
-  "utf8",
-);
+const source = await readFile(new URL("../lib/server/r2-multipart.ts", import.meta.url), "utf8");
 const routeSource = await readFile(
   new URL("../app/api/studio/media-uploads/[uploadId]/complete/route.ts", import.meta.url),
   "utf8",
@@ -20,18 +18,15 @@ const intakePageSource = await readFile(
   new URL("../app/studio/intake/page.tsx", import.meta.url),
   "utf8",
 );
-const compiled = ts.transpileModule(source, {
+const compiled = transpileFixture(source, {
   compilerOptions: {
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ES2022,
   },
   fileName: "r2-multipart.ts",
 }).outputText;
-const {
-  archiveIdentityFailure,
-  canReverifyArchiveIdentity,
-  resolveMultipartArchive,
-} = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+const { archiveIdentityFailure, canReverifyArchiveIdentity, resolveMultipartArchive } =
+  await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 
 const expected = {
   byteSize: 10_754_363,
@@ -134,10 +129,7 @@ test("only the known metadata false-positive quarantine is eligible for re-verif
     canReverifyArchiveIdentity("integrity_quarantined", "archive_metadata_mismatch"),
     true,
   );
-  assert.equal(
-    canReverifyArchiveIdentity("integrity_quarantined", "archive_size_mismatch"),
-    false,
-  );
+  assert.equal(canReverifyArchiveIdentity("integrity_quarantined", "archive_size_mismatch"), false);
   assert.equal(canReverifyArchiveIdentity("uploading", "archive_metadata_mismatch"), false);
   assert.match(
     routeSource,

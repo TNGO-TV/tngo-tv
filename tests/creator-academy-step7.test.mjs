@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -8,13 +9,23 @@ import ts from "typescript";
 async function load(file, deps) {
   const source = await readFile(file, "utf8");
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
-  const body = ast.statements.filter((node) => !ts.isImportDeclaration(node)).map((node) => node.getFullText(ast)).join("\n");
+  const body = ast.statements
+    .filter((node) => !ts.isImportDeclaration(node))
+    .map((node) => node.getFullText(ast))
+    .join("\n");
   const key = "__step7_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = { React, ...deps };
-  const js = ts.transpileModule(`const {${Object.keys(globalThis[key]).join(",")}} = globalThis[${JSON.stringify(key)}];\n${body}`, {
-    fileName: file,
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React },
-  }).outputText;
+  const js = transpileFixture(
+    `const {${Object.keys(globalThis[key]).join(",")}} = globalThis[${JSON.stringify(key)}];\n${body}`,
+    {
+      fileName: file,
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        jsx: ts.JsxEmit.React,
+      },
+    },
+  ).outputText;
   try {
     return await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
   } finally {
@@ -35,7 +46,7 @@ const film = (id, title, shortForm = false) => ({
 test("creator films hide empty rows entirely and do not invent a player", async () => {
   const view = await load("app/creators/[slug]/creator-films.tsx", {
     Link: ({ children, ...props }) => React.createElement("a", props, children),
-    ...await load("app/creators/creator-rows.tsx", {}),
+    ...(await load("app/creators/creator-rows.tsx", {})),
   });
   const empty = renderToStaticMarkup(React.createElement(view.CreatorFilms, { films: [] }));
   assert.doesNotMatch(empty, /id="creator-films"|id="creator-stories"|data-placeholder/);
@@ -46,11 +57,17 @@ test("creator films hide empty rows entirely and do not invent a player", async 
 test("published creator films use a 16:9 feature and icon play, without Up next", async () => {
   const view = await load("app/creators/[slug]/creator-films.tsx", {
     Link: ({ children, ...props }) => React.createElement("a", props, children),
-    ...await load("app/creators/creator-rows.tsx", {}),
+    ...(await load("app/creators/creator-rows.tsx", {})),
   });
-  const html = renderToStaticMarkup(React.createElement(view.CreatorFilms, {
-    films: [film("one", "First film"), film("two", "Second film"), film("flare", "Short film", true)],
-  }));
+  const html = renderToStaticMarkup(
+    React.createElement(view.CreatorFilms, {
+      films: [
+        film("one", "First film"),
+        film("two", "Second film"),
+        film("flare", "Short film", true),
+      ],
+    }),
+  );
   assert.match(html, /First film/);
   assert.doesNotMatch(html, /Up next/);
   assert.match(html, /Second film/);
@@ -86,5 +103,4 @@ test("academy course page matches the published-course design", async () => {
   assert.doesNotMatch(enrollment, /checkout\.stripe\.com/);
   assert.doesNotMatch(enrollment, /TEST MODE/);
   assert.doesNotMatch(enrollment, /no real charge/i);
-
 });

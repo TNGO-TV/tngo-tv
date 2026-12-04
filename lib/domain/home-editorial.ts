@@ -2,6 +2,8 @@
 export type HomeMediaRecord = {
   slot: string;
   muxPlaybackId: string | null;
+  playbackEndpoint?: string;
+  srcSet?: string;
   image: string | null;
   width: number;
   height: number;
@@ -10,11 +12,7 @@ export type HomeMediaRecord = {
   href: string;
   published: number;
 };
-export const publicTitle = (value: string) =>
-  Boolean(value.trim()) &&
-  !/^(?:tngo\s+)?(?:test|demo|example|sample|fixture|placeholder)(?:[\s:_—-]|$)/i.test(
-    value.trim(),
-  );
+export const publicTitle = (value: string) => Boolean(value.trim());
 export function localOrHttps(value: string): boolean {
   return /^\/(?!\/)[^\s\\]*$/.test(value) || /^https:\/\/[^\s]+$/.test(value);
 }
@@ -31,9 +29,7 @@ export function mediaShape(slot: string) {
             ? 3
             : 16 / 9;
 }
-export function visibleHomeMedia(
-  items: readonly HomeMediaRecord[],
-): HomeMediaRecord[] {
+export function visibleHomeMedia(items: readonly HomeMediaRecord[]): HomeMediaRecord[] {
   return items.filter(
     (m) =>
       m.published === 1 &&
@@ -41,8 +37,11 @@ export function visibleHomeMedia(
       m.height > 0 &&
       Math.abs(m.width / m.height - mediaShape(m.slot)) < 0.002 &&
       (!m.href || localOrHttps(m.href)) &&
-      (Boolean(m.image && localOrHttps(m.image)) ||
-        Boolean(m.muxPlaybackId && /^[a-zA-Z0-9]+$/.test(m.muxPlaybackId))) &&
+      !m.muxPlaybackId &&
+      (!m.image || localOrHttps(m.image)) &&
+      (m.playbackEndpoint
+        ? m.playbackEndpoint === `/api/v1/homepage/slots/${encodeURIComponent(m.slot)}/playback`
+        : Boolean(m.image)) &&
       (!m.title || publicTitle(m.title)),
   );
 }

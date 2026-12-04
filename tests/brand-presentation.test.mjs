@@ -2,20 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {load,studiosFixture} from "./helpers/studios-fixture.mjs";
 const domain=await load("lib/domain/brand-presentation.ts");
-test("only exact media shapes and non-demo titles reach public presentation",()=>{
+test("only exact media shapes reach public presentation",()=>{
  for(const [w,h,shape] of [[1920,1080,"film"],[1080,1920,"story"],[1080,1350,"flare"]])assert.equal(domain.exactMediaShape(w,h,shape),true);
  for(const [w,h,shape] of [[676,1280,"story"],[1080,1080,"flare"],[0,0,"film"],[NaN,1080,"film"]])assert.equal(domain.exactMediaShape(w,h,shape),false);
- for(const text of ["TNGO Test","Demo","Example asset","Sample","fixture title","placeholder"])assert.equal(domain.realBrandText(text),"");
- assert.equal(domain.realBrandText("  Carbon Hunter  "),"Carbon Hunter");
 });
 test("presentation intersects publication authority with owned, ready metadata",async()=>{
  const item=id=>({id,title:"Carbon Hunter",showOnChannel:true,shortForm:false,playbackStatus:"ready",watchPagePath:"/watch/"+id,playbackEndpoint:"/play/"+id});
- const metadata=[{id:"approved",playbackId:"valid",width:1920,height:1080,durationMs:180000,version:"1"},{id:"wrong-shape",playbackId:"bad",width:1080,height:1080},{id:"hidden",width:1920,height:1080},{id:"demo",width:1920,height:1080}];
- const deps={...domain,officialMedia:async()=>Response.json({items:[item("approved"),item("wrong-shape"),{...item("hidden"),showOnChannel:false},{...item("demo"),title:"TNGO Test"},item("missing")]}),
+ const metadata=[{id:"approved",playbackId:"valid",width:1920,height:1080,durationMs:180000,version:"1"},{id:"wrong-shape",playbackId:"bad",width:1080,height:1080},{id:"hidden",width:1920,height:1080},{id:"accuracy",width:1920,height:1080}];
+ const deps={...domain,officialMedia:async()=>Response.json({items:[item("approved"),item("wrong-shape"),{...item("hidden"),showOnChannel:false},{...item("accuracy"),title:"Accuracy test: Type B"},item("missing")]}),
  getD1:()=>({prepare:sql=>{assert.match(sql,/mux_asset_id=a.provider_asset_id/);assert.match(sql,/dims.provider_asset_id=a.provider_asset_id/);return{bind:()=>({all:async()=>({results:metadata})})};}})};
  const {getBrandMedia}=await load("lib/server/brand-presentation.ts",deps);
  const result=await getBrandMedia("hardy-rifles");
- assert.deepEqual(result.tiles.map(x=>x.id),["approved"]);assert.equal(result.stills[0].time,1);
+ assert.deepEqual(result.tiles.map(x=>x.id),["approved","accuracy"]);assert.equal(result.tiles[1].title,"Accuracy test: Type B");assert.equal(result.stills[0].time,1);
  assert.match(result.tiles[0].srcSet,/2560w/);
  // A film's reviewed card artwork, when chosen, is its tile image instead of the opening still.
  const withArt={...deps,officialMedia:async()=>Response.json({items:[{...item("approved"),cardArtworkPath:"/brands/hardy/media/card.webp"}]})};
@@ -134,3 +132,36 @@ test("Flare derivatives keep the whole source and recheck takedowns before readi
   assert.equal((await get()).status,404);const replacement=await get("?v=approved%3A8&w=240");assert.equal(replacement.status,200);assert.notEqual(replacement.headers.get("etag"),response.headers.get("etag"));
   const before=reads;asset=null;assert.equal((await get("?w=240")).status,404);assert.equal(reads,before);
  });
+test("packaged brand stills and welcome Flares offer smaller copies that exist and match the original's shape", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const src = "/brands/pof/media/pof-rifle-mountain-rock-wide.webp";
+  const set = domain.packagedImageSet(src);
+  assert.equal(
+    set,
+    "/brands/pof/media/pof-rifle-mountain-rock-wide-384.webp 384w, /brands/pof/media/pof-rifle-mountain-rock-wide-640.webp 640w, /brands/pof/media/pof-rifle-mountain-rock-wide-1080.webp 1080w, /brands/pof/media/pof-rifle-mountain-rock-wide-1440.webp 1440w, /brands/pof/media/pof-rifle-mountain-rock-wide.webp 1920w",
+  );
+  assert.equal(
+    domain.packagedImageSet("/brands/grayboe/flares/grayboe-welcome.webp"),
+    "/brands/grayboe/flares/grayboe-welcome-384.webp 384w, /brands/grayboe/flares/grayboe-welcome-640.webp 640w, /brands/grayboe/flares/grayboe-welcome.webp 1080w",
+  );
+  for (const still of [
+    src,
+    "/brands/hardy/media/carbon-hunter-hero-wide.webp",
+    "/brands/archon/media/archon-pistol-lineup-red-wide.webp",
+    "/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp",
+    "/brands/pof/flares/pof-welcome.webp",
+    "/brands/hardy/flares/hardy-welcome.webp",
+    "/brands/archon/flares/archon-welcome.webp",
+    "/brands/grayboe/flares/grayboe-welcome.webp",
+  ])
+    for (const [file, width] of domain.packagedImageSet(still).split(", ").map((entry) => entry.split(" "))) {
+      const bytes = await readFile(new URL("../public" + file, import.meta.url));
+      // VP8 / VP8L / VP8X headers carry the pixel width; check it against the descriptor.
+      const kind = bytes.toString("ascii", 12, 16);
+      const w =
+        kind === "VP8X" ? 1 + bytes.readUIntLE(24, 3) : kind === "VP8L" ? 1 + (bytes.readUInt16LE(21) & 0x3fff) : bytes.readUInt16LE(26) & 0x3fff;
+      assert.equal(`${w}w`, width, file);
+    }
+  assert.equal(domain.packagedImageSet("/brands/pof/pof-horizontal-white.png"), undefined);
+  assert.equal(domain.packagedImageSet(undefined), undefined);
+});

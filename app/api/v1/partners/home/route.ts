@@ -1,5 +1,8 @@
 import { getD1 } from "../../../../../db";
-import { isPartnerSlot, normalizePartnerDestination } from "../../../../../lib/domain/partner-messages";
+import {
+  isPartnerSlot,
+  normalizePartnerDestination,
+} from "../../../../../lib/domain/partner-messages";
 import { apiError } from "../../../../../lib/server/request";
 
 type LivePartnerRow = {

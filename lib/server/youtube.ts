@@ -33,9 +33,7 @@ export class YoutubeIntegrationError extends Error {
 }
 
 export function youtubeOauthConfigured() {
-  return Boolean(
-    env.YOUTUBE_OAUTH_CLIENT_ID?.trim() && env.YOUTUBE_OAUTH_CLIENT_SECRET?.trim(),
-  );
+  return Boolean(env.YOUTUBE_OAUTH_CLIENT_ID?.trim() && env.YOUTUBE_OAUTH_CLIENT_SECRET?.trim());
 }
 
 export function youtubeScopes() {

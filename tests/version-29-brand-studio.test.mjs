@@ -77,9 +77,7 @@ const requiredTriggers = [
 ];
 
 async function migrationFiles() {
-  return (await readdir(migrationRoot))
-    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
-    .sort();
+  return (await readdir(migrationRoot)).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
 }
 
 async function applyMigration(db, name) {
@@ -121,18 +119,22 @@ function expectDatabaseRejection(action, pattern) {
 }
 
 function insertOrganization(db, id, slug) {
-  db.prepare(
-    "INSERT INTO organizations (id, slug, name, kind) VALUES (?, ?, ?, 'platform')",
-  ).run(id, slug, slug);
+  db.prepare("INSERT INTO organizations (id, slug, name, kind) VALUES (?, ?, ?, 'platform')").run(
+    id,
+    slug,
+    slug,
+  );
 }
 
 function insertBrandChannel(db, id, organizationId, slug) {
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO channels
       (id, organization_id, slug, name, channel_type,
        verification_status, publishing_status)
     VALUES (?, ?, ?, ?, 'manufacturer', 'verified', 'active')
-  `).run(id, organizationId, slug, slug);
+  `,
+  ).run(id, organizationId, slug, slug);
 }
 
 async function readSourceTree(relativeRoot) {
@@ -156,12 +158,18 @@ test("Version 29 applies the fresh migration chain, replays safely, and installs
   ]);
   try {
     const tables = new Set(
-      db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name),
+      db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .all()
+        .map((row) => row.name),
     );
     for (const table of brandStudioTables) assert.ok(tables.has(table), `missing ${table}`);
 
     const triggers = new Set(
-      db.prepare("SELECT name FROM sqlite_master WHERE type = 'trigger'").all().map((row) => row.name),
+      db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'trigger'")
+        .all()
+        .map((row) => row.name),
     );
     for (const trigger of requiredTriggers) assert.ok(triggers.has(trigger), `missing ${trigger}`);
     for (const table of brandStudioTables) {
@@ -173,12 +181,17 @@ test("Version 29 applies the fresh migration chain, replays safely, and installs
 
     assert.ok(!tables.has("media_distribution_jobs"));
     assert.doesNotMatch(migration, /media_distribution_jobs|distribution_execution|dispatch_jobs/i);
-    assert.doesNotMatch(migration, /provider\s*=\s*['\"]tngo['\"]|['\"]tngo['\"]\s*,\s*['\"]owned['\"]/i);
-    assert.doesNotMatch(migration, /INSERT\s+(?:OR\s+\w+\s+)?INTO/i, "0013 must not seed providers or jobs");
+    assert.doesNotMatch(
+      migration,
+      /provider\s*=\s*['\"]tngo['\"]|['\"]tngo['\"]\s*,\s*['\"]owned['\"]/i,
+    );
+    assert.doesNotMatch(
+      migration,
+      /INSERT\s+(?:OR\s+\w+\s+)?INTO/i,
+      "0013 must not seed providers or jobs",
+    );
 
-    const membershipColumns = db
-      .prepare("PRAGMA table_info(channel_memberships)")
-      .all();
+    const membershipColumns = db.prepare("PRAGMA table_info(channel_memberships)").all();
     const accountUserIdColumn = membershipColumns.find((row) => row.name === "account_user_id");
     assert.ok(accountUserIdColumn, "channel memberships must bind the authenticated account id");
     assert.equal(accountUserIdColumn.notnull, 1);
@@ -230,210 +243,300 @@ test("invitation activation is hashed, exact-email, single-use, channel-only, an
 
     const rawToken = "A".repeat(43);
     const tokenSha256 = createHash("sha256").update(rawToken).digest("hex");
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO channel_invitations
         (id, organization_id, channel_id, invited_email, role, token_sha256,
          status, expires_at, invited_by)
       VALUES ('v29_invite', 'v29_org', 'v29_channel_a', 'admin@example.com',
               'brand_admin', ?, 'pending', '2099-01-01T00:00:00.000Z', 'owner@example.com')
-    `).run(tokenSha256);
+    `,
+    ).run(tokenSha256);
     const storedInvitation = db
-      .prepare("SELECT token_sha256 AS tokenSha256 FROM channel_invitations WHERE id = 'v29_invite'")
+      .prepare(
+        "SELECT token_sha256 AS tokenSha256 FROM channel_invitations WHERE id = 'v29_invite'",
+      )
       .get();
     assert.equal(storedInvitation.tokenSha256, tokenSha256);
     assert.notEqual(storedInvitation.tokenSha256, rawToken);
 
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         UPDATE channel_invitations
         SET status = 'accepted', accepted_by = 'wrong@example.com',
             accepted_at = '2026-08-31T00:00:00.000Z'
         WHERE id = 'v29_invite' AND status = 'pending'
-      `).run(),
+      `,
+          )
+          .run(),
       /channel_invitations_resolution_check|constraint failed/i,
     );
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_memberships
           (id, organization_id, channel_id, user_email, account_user_id, role, status,
            invitation_id, invited_by, invited_at, activated_by, activated_at)
         VALUES ('v29_too_early', 'v29_org', 'v29_channel_a', 'admin@example.com', 'acct_admin',
                 'brand_admin', 'active', 'v29_invite', 'owner@example.com',
                 '2026-08-31T00:00:00.000Z', 'admin@example.com', '2026-08-31T00:00:00.000Z')
-      `).run(),
+      `,
+          )
+          .run(),
       /membership tenant or invitation mismatch/i,
     );
 
     const acceptedAt = "2026-08-31T00:00:00.000Z";
-    const firstUse = db.prepare(`
+    const firstUse = db
+      .prepare(
+        `
       UPDATE channel_invitations
       SET status = 'accepted', accepted_by = 'admin@example.com', accepted_at = ?,
           version = version + 1, updated_at = ?
       WHERE id = 'v29_invite' AND invited_email = 'admin@example.com'
         AND token_sha256 = ? AND status = 'pending' AND expires_at > ?
-    `).run(acceptedAt, acceptedAt, tokenSha256, acceptedAt);
+    `,
+      )
+      .run(acceptedAt, acceptedAt, tokenSha256, acceptedAt);
     assert.equal(Number(firstUse.changes), 1);
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO channel_memberships
         (id, organization_id, channel_id, user_email, account_user_id, role, status,
          invitation_id, invited_by, invited_at, activated_by, activated_at)
       VALUES ('v29_member', 'v29_org', 'v29_channel_a', 'admin@example.com', 'acct_admin',
               'brand_admin', 'active', 'v29_invite', 'owner@example.com',
               ?, 'admin@example.com', ?)
-    `).run(acceptedAt, acceptedAt);
+    `,
+    ).run(acceptedAt, acceptedAt);
     assert.deepEqual(
-      { ...db.prepare(`
+      {
+        ...db
+          .prepare(
+            `
         SELECT user_email AS userEmail, account_user_id AS accountUserId
         FROM channel_memberships WHERE id = 'v29_member'
-      `).get() },
+      `,
+          )
+          .get(),
+      },
       { userEmail: "admin@example.com", accountUserId: "acct_admin" },
     );
 
-    const secondUse = db.prepare(`
+    const secondUse = db
+      .prepare(
+        `
       UPDATE channel_invitations
       SET status = 'accepted', accepted_by = 'admin@example.com', accepted_at = ?
       WHERE id = 'v29_invite' AND token_sha256 = ? AND status = 'pending'
-    `).run(acceptedAt, tokenSha256);
+    `,
+      )
+      .run(acceptedAt, tokenSha256);
     assert.equal(Number(secondUse.changes), 0);
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_memberships
           (id, organization_id, channel_id, user_email, account_user_id, role, status,
            invitation_id, invited_by, invited_at, activated_by, activated_at)
         VALUES ('v29_member_again', 'v29_org', 'v29_channel_a', 'admin@example.com', 'acct_admin',
                 'brand_admin', 'active', 'v29_invite', 'owner@example.com',
                 ?, 'admin@example.com', ?)
-      `).run(acceptedAt, acceptedAt),
+      `,
+          )
+          .run(acceptedAt, acceptedAt),
       /UNIQUE constraint failed/i,
     );
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_memberships
           (id, organization_id, channel_id, user_email, account_user_id, role, status,
            invitation_id, invited_by, invited_at, activated_by, activated_at)
         VALUES ('v29_cross_member', 'v29_org', 'v29_channel_b', 'admin@example.com', 'acct_admin',
                 'brand_admin', 'active', 'v29_invite', 'owner@example.com',
                 ?, 'admin@example.com', ?)
-      `).run(acceptedAt, acceptedAt),
+      `,
+          )
+          .run(acceptedAt, acceptedAt),
       /membership tenant or invitation mismatch/i,
     );
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO channel_invitations
         (id, organization_id, channel_id, invited_email, role, token_sha256,
          status, expires_at, invited_by, accepted_by, accepted_at)
       VALUES ('v29_alias_invite', 'v29_org', 'v29_channel_a', 'alias@example.com',
               'brand_viewer', ?, 'accepted', '2099-01-01T00:00:00.000Z',
               'owner@example.com', 'alias@example.com', ?)
-    `).run("2".repeat(64), acceptedAt);
+    `,
+    ).run("2".repeat(64), acceptedAt);
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_memberships
           (id, organization_id, channel_id, user_email, account_user_id, role, status,
            invitation_id, invited_by, invited_at, activated_by, activated_at)
         VALUES ('v29_alias_member', 'v29_org', 'v29_channel_a', 'alias@example.com',
                 'acct_admin', 'brand_viewer', 'active', 'v29_alias_invite',
                 'owner@example.com', ?, 'alias@example.com', ?)
-      `).run(acceptedAt, acceptedAt),
+      `,
+          )
+          .run(acceptedAt, acceptedAt),
       /UNIQUE constraint failed/i,
     );
 
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_social_links
           (id, organization_id, channel_id, provider, label, profile_url, created_by, updated_by)
         VALUES ('v29_cross_social', 'v29_org', 'v29_channel_other', 'website',
                 'Official site', 'https://example.com', 'owner@example.com', 'owner@example.com')
-      `).run(),
+      `,
+          )
+          .run(),
       /social link tenant mismatch/i,
     );
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO channel_distribution_connections
         (id, organization_id, channel_id, provider, display_name, auth_mode,
          status, external_account_ref, capabilities_json, created_by, updated_by)
       VALUES ('v29_connection', 'v29_org', 'v29_channel_a', 'facebook',
               'Facebook Live', 'manual_live', 'connected', 'facebook-account-42',
               '["live_simulcast"]', 'admin@example.com', 'admin@example.com')
-    `).run();
+    `,
+    ).run();
     assert.deepEqual(
-      { ...db.prepare(`
+      {
+        ...db
+          .prepare(
+            `
         SELECT provider, auth_mode AS authMode, capabilities_json AS capabilitiesJson
         FROM channel_distribution_connections WHERE id = 'v29_connection'
-      `).get() },
+      `,
+          )
+          .get(),
+      },
       { provider: "facebook", authMode: "manual_live", capabilitiesJson: '["live_simulcast"]' },
     );
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_distribution_connections
           (id, organization_id, channel_id, provider, display_name, auth_mode,
            status, external_account_ref, created_by, updated_by)
         VALUES ('v29_duplicate_identity', 'v29_org', 'v29_channel_b', 'facebook',
                 'Same external account', 'manual_live', 'connected', 'facebook-account-42',
                 'admin@example.com', 'admin@example.com')
-      `).run(),
+      `,
+          )
+          .run(),
       /UNIQUE constraint failed/i,
     );
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO channel_distribution_connections
         (id, organization_id, channel_id, provider, display_name, auth_mode,
          status, external_account_ref, created_by, updated_by)
       VALUES ('v29_other_org_identity', 'v29_other_org', 'v29_channel_other', 'facebook',
               'Other tenant account', 'manual_live', 'connected', 'facebook-account-42',
               'owner@example.com', 'owner@example.com')
-    `).run();
+    `,
+    ).run();
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_distribution_destinations
           (id, organization_id, channel_id, connection_id, external_destination_ref,
            destination_type, display_name, status, created_by, updated_by)
         VALUES ('v29_cross_destination', 'v29_org', 'v29_channel_b', 'v29_connection',
                 'manual:wrong', 'live_endpoint', 'Wrong channel', 'ready',
                 'admin@example.com', 'admin@example.com')
-      `).run(),
+      `,
+          )
+          .run(),
       /destination (?:tenant, connection, or secret mismatch|readiness requires active credentials)/i,
     );
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO channel_distribution_destinations
         (id, organization_id, channel_id, connection_id, external_destination_ref,
          destination_type, display_name, status, created_by, updated_by)
       VALUES ('v29_destination', 'v29_org', 'v29_channel_a', 'v29_connection',
                'manual:v29_destination', 'live_endpoint', 'Secure destination', 'draft',
               'admin@example.com', 'admin@example.com')
-    `).run();
+    `,
+    ).run();
 
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO channel_secret_versions
           (id, organization_id, channel_id, subject_type, subject_id, purpose,
            secret_version, key_version, kdf_salt, iv, aad_sha256, ciphertext, created_by)
         VALUES ('v29_cross_secret', 'v29_org', 'v29_channel_b',
                 'distribution_destination', 'v29_destination', 'rtmp_stream_key',
                 1, 1, 'salt', 'iv', ?, 'sealed', 'admin@example.com')
-      `).run("a".repeat(64)),
+      `,
+          )
+          .run("a".repeat(64)),
       /secret tenant or subject mismatch/i,
     );
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO official_channel_media
         (id, organization_id, channel_id, source_file_id, source_path,
          title, media_kind, mime_type)
       VALUES ('v29_media', 'v29_org', 'v29_channel_a', 'file-v29',
               'Brand/video.mp4', 'Exact film', 'video', 'video/mp4')
-    `).run();
+    `,
+    ).run();
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO media_distribution_plans
           (id, organization_id, channel_id, media_id, distribution_kind, created_by, updated_by)
         VALUES ('v29_cross_plan', 'v29_org', 'v29_channel_b', 'v29_media',
                 'vod_publish', 'admin@example.com', 'admin@example.com')
-      `).run(),
+      `,
+          )
+          .run(),
       /plan tenant or source mismatch/i,
     );
 
     assert.equal(
-      db.prepare("SELECT COUNT(*) AS count FROM organization_memberships WHERE organization_id = 'v29_org'").get().count,
+      db
+        .prepare(
+          "SELECT COUNT(*) AS count FROM organization_memberships WHERE organization_id = 'v29_org'",
+        )
+        .get().count,
       0,
       "channel invitation acceptance must not grant organization or Site membership",
     );
@@ -447,22 +550,27 @@ test("sealed destination credentials and exact distribution decisions stay non-d
   try {
     insertOrganization(db, "v29_plan_org", "v29-plan-org");
     insertBrandChannel(db, "v29_plan_channel", "v29_plan_org", "v29-plan");
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO channel_distribution_connections
         (id, organization_id, channel_id, provider, display_name, auth_mode,
          status, created_by, updated_by)
       VALUES ('v29_plan_connection', 'v29_plan_org', 'v29_plan_channel', 'custom_rtmp',
               'RTMPS hub', 'manual_live', 'connected', 'brand@example.com', 'brand@example.com')
-    `).run();
-    db.prepare(`
+    `,
+    ).run();
+    db.prepare(
+      `
       INSERT INTO channel_distribution_destinations
         (id, organization_id, channel_id, connection_id, external_destination_ref,
          destination_type, display_name, status, created_by, updated_by)
       VALUES ('v29_plan_destination', 'v29_plan_org', 'v29_plan_channel',
               'v29_plan_connection', 'manual:v29_plan_destination', 'custom_rtmp',
                'RTMPS hub', 'draft', 'brand@example.com', 'brand@example.com')
-    `).run();
-    db.prepare(`
+    `,
+    ).run();
+    db.prepare(
+      `
       INSERT INTO channel_secret_versions
         (id, organization_id, channel_id, subject_type, subject_id, purpose,
          secret_version, key_version, kdf_salt, iv, aad_sha256, ciphertext, created_by)
@@ -470,80 +578,113 @@ test("sealed destination credentials and exact distribution decisions stay non-d
               'distribution_destination', 'v29_plan_destination', 'rtmp_stream_key',
               1, 1, 'base64url-salt', 'base64url-iv', ?, 'sealed-ciphertext-only',
               'brand@example.com')
-    `).run("a".repeat(64));
-    db.prepare(`
+    `,
+    ).run("a".repeat(64));
+    db.prepare(
+      `
       UPDATE channel_distribution_destinations
       SET secret_ref = 'v29_plan_secret', status = 'ready'
       WHERE id = 'v29_plan_destination' AND status = 'draft' AND secret_ref IS NULL
-    `).run();
+    `,
+    ).run();
 
     const destination = db
-      .prepare("SELECT secret_ref AS secretRef FROM channel_distribution_destinations WHERE id = 'v29_plan_destination'")
+      .prepare(
+        "SELECT secret_ref AS secretRef FROM channel_distribution_destinations WHERE id = 'v29_plan_destination'",
+      )
       .get();
     assert.equal(destination.secretRef, "v29_plan_secret");
     const secret = db
-      .prepare("SELECT ciphertext, algorithm, kdf FROM channel_secret_versions WHERE id = 'v29_plan_secret'")
+      .prepare(
+        "SELECT ciphertext, algorithm, kdf FROM channel_secret_versions WHERE id = 'v29_plan_secret'",
+      )
       .get();
-    assert.deepEqual({ ...secret }, {
-      ciphertext: "sealed-ciphertext-only",
-      algorithm: "AES-256-GCM",
-      kdf: "HKDF-SHA-256",
-    });
+    assert.deepEqual(
+      { ...secret },
+      {
+        ciphertext: "sealed-ciphertext-only",
+        algorithm: "AES-256-GCM",
+        kdf: "HKDF-SHA-256",
+      },
+    );
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO official_channel_media
         (id, organization_id, channel_id, source_file_id, source_path,
          title, media_kind, mime_type)
       VALUES ('v29_plan_media', 'v29_plan_org', 'v29_plan_channel', 'file-plan',
               'Brand/exact.mp4', 'Exact programme', 'video', 'video/mp4')
-    `).run();
-    const publicationFlags = db.prepare(`
+    `,
+    ).run();
+    const publicationFlags = db
+      .prepare(
+        `
       SELECT automatic_publish AS automaticPublish,
              automatic_syndication AS automaticSyndication
       FROM official_channel_media WHERE id = 'v29_plan_media'
-    `).get();
-    assert.deepEqual(
-      { ...publicationFlags },
-      { automaticPublish: 0, automaticSyndication: 0 },
-    );
+    `,
+      )
+      .get();
+    assert.deepEqual({ ...publicationFlags }, { automaticPublish: 0, automaticSyndication: 0 });
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO live_events
         (id, organization_id, channel_id, title, scheduled_start,
          status, ingest_provider, created_by)
       VALUES ('v29_live_event', 'v29_plan_org', 'v29_plan_channel', 'Exact live programme',
               '2099-01-01T00:00:00.000Z', 'draft', 'cloudflare_stream', 'brand@example.com')
-    `).run();
+    `,
+    ).run();
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO media_distribution_plans
           (id, organization_id, channel_id, media_id, distribution_kind, created_by, updated_by)
         VALUES ('v29_live_with_media', 'v29_plan_org', 'v29_plan_channel', 'v29_plan_media',
                 'live_simulcast', 'brand@example.com', 'brand@example.com')
-      `).run(),
+      `,
+          )
+          .run(),
       /distribution plan tenant or source mismatch|media_distribution_plans_source_check|constraint failed/i,
     );
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO media_distribution_plans
           (id, organization_id, channel_id, live_event_id, distribution_kind, created_by, updated_by)
         VALUES ('v29_vod_with_live_event', 'v29_plan_org', 'v29_plan_channel', 'v29_live_event',
                 'vod_publish', 'brand@example.com', 'brand@example.com')
-      `).run(),
+      `,
+          )
+          .run(),
       /distribution plan tenant or source mismatch|media_distribution_plans_source_check|constraint failed/i,
     );
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO media_distribution_plans
         (id, organization_id, channel_id, live_event_id, distribution_kind, created_by, updated_by)
       VALUES ('v29_live_plan', 'v29_plan_org', 'v29_plan_channel', 'v29_live_event',
               'live_simulcast', 'brand@example.com', 'brand@example.com')
-    `).run();
+    `,
+    ).run();
     assert.deepEqual(
-      { ...db.prepare(`
+      {
+        ...db
+          .prepare(
+            `
         SELECT distribution_kind AS distributionKind, media_id AS mediaId,
                live_event_id AS liveEventId, automatic_dispatch AS automaticDispatch
         FROM media_distribution_plans WHERE id = 'v29_live_plan'
-      `).get() },
+      `,
+          )
+          .get(),
+      },
       {
         distributionKind: "live_simulcast",
         mediaId: null,
@@ -553,30 +694,42 @@ test("sealed destination credentials and exact distribution decisions stay non-d
     );
 
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO media_distribution_plans
           (id, organization_id, channel_id, media_id, distribution_kind,
            automatic_dispatch, created_by, updated_by)
         VALUES ('v29_auto_plan', 'v29_plan_org', 'v29_plan_channel', 'v29_plan_media',
                 'vod_publish', 1, 'brand@example.com', 'brand@example.com')
-      `).run(),
+      `,
+          )
+          .run(),
       /media_distribution_plans_manual_dispatch_check|constraint failed/i,
     );
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO media_distribution_plans
         (id, organization_id, channel_id, media_id, distribution_kind,
          current_version_number, created_by, updated_by)
       VALUES ('v29_plan', 'v29_plan_org', 'v29_plan_channel', 'v29_plan_media',
               'vod_publish', 1, 'brand@example.com', 'brand@example.com')
-    `).run();
+    `,
+    ).run();
     assert.equal(
-      db.prepare("SELECT automatic_dispatch AS value FROM media_distribution_plans WHERE id = 'v29_plan'").get().value,
+      db
+        .prepare(
+          "SELECT automatic_dispatch AS value FROM media_distribution_plans WHERE id = 'v29_plan'",
+        )
+        .get().value,
       0,
     );
 
     const snapshotSha256 = "b".repeat(64);
     const destinationSetSha256 = "c".repeat(64);
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO media_distribution_plan_versions
         (id, organization_id, channel_id, plan_id, revision_number,
          destination_title, screening_status, screening_policy_version,
@@ -585,35 +738,48 @@ test("sealed destination credentials and exact distribution decisions stay non-d
       VALUES ('v29_plan_version', 'v29_plan_org', 'v29_plan_channel', 'v29_plan', 1,
               'Exact programme', 'passed', 'tngo-social-preflight-v1', '{}', '{}',
               ?, ?, 'brand@example.com')
-    `).run(snapshotSha256, destinationSetSha256);
-    db.prepare(`
+    `,
+    ).run(snapshotSha256, destinationSetSha256);
+    db.prepare(
+      `
       INSERT INTO media_distribution_plan_version_destinations
         (id, organization_id, channel_id, plan_version_id, destination_id, position)
       VALUES ('v29_plan_version_destination', 'v29_plan_org', 'v29_plan_channel',
               'v29_plan_version', 'v29_plan_destination', 0)
-    `).run();
+    `,
+    ).run();
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO media_distribution_approval_events
           (id, organization_id, channel_id, plan_id, plan_version_id, event_type,
            actor_email, actor_role, policy_version, evidence_sha256, request_id)
         VALUES ('v29_brand_approval', 'v29_plan_org', 'v29_plan_channel', 'v29_plan',
                 'v29_plan_version', 'approved', 'brand@example.com', 'brand_admin',
                 'tngo-social-preflight-v1', ?, 'v29-brand-approval-request')
-      `).run("3".repeat(64)),
+      `,
+          )
+          .run("3".repeat(64)),
       /media_distribution_approval_events_role_check|constraint failed/i,
     );
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO media_distribution_approval_events
         (id, organization_id, channel_id, plan_id, plan_version_id, event_type,
          actor_email, actor_role, policy_version, evidence_sha256, request_id)
       VALUES ('v29_approval', 'v29_plan_org', 'v29_plan_channel', 'v29_plan',
               'v29_plan_version', 'approved', 'owner@example.com', 'platform_owner',
               'tngo-social-preflight-v1', ?, 'v29-approval-request')
-    `).run("d".repeat(64));
+    `,
+    ).run("d".repeat(64));
 
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO media_distribution_final_confirmations
           (id, organization_id, channel_id, plan_id, plan_version_id,
            approval_event_id, actor_email, actor_role, snapshot_sha256,
@@ -621,11 +787,16 @@ test("sealed destination credentials and exact distribution decisions stay non-d
         VALUES ('v29_owner_confirmation', 'v29_plan_org', 'v29_plan_channel', 'v29_plan',
                 'v29_plan_version', 'v29_approval', 'another-owner@example.com', 'platform_owner',
                 ?, ?, NULL, ?, 'v29-owner-confirm-request')
-      `).run(snapshotSha256, destinationSetSha256, "4".repeat(64)),
+      `,
+          )
+          .run(snapshotSha256, destinationSetSha256, "4".repeat(64)),
       /media_distribution_final_confirmations_role_check|constraint failed/i,
     );
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO media_distribution_final_confirmations
           (id, organization_id, channel_id, plan_id, plan_version_id,
            approval_event_id, actor_email, actor_role, snapshot_sha256,
@@ -633,12 +804,17 @@ test("sealed destination credentials and exact distribution decisions stay non-d
         VALUES ('v29_same_actor_confirmation', 'v29_plan_org', 'v29_plan_channel', 'v29_plan',
                 'v29_plan_version', 'v29_approval', 'owner@example.com', 'brand_admin',
                 ?, ?, NULL, ?, 'v29-same-actor-confirm-request')
-      `).run(snapshotSha256, destinationSetSha256, "5".repeat(64)),
+      `,
+          )
+          .run(snapshotSha256, destinationSetSha256, "5".repeat(64)),
       /final confirmation tenant, snapshot, or approval mismatch/i,
     );
 
     expectDatabaseRejection(
-      () => db.prepare(`
+      () =>
+        db
+          .prepare(
+            `
         INSERT INTO media_distribution_final_confirmations
           (id, organization_id, channel_id, plan_id, plan_version_id,
            approval_event_id, actor_email, actor_role, snapshot_sha256,
@@ -646,10 +822,13 @@ test("sealed destination credentials and exact distribution decisions stay non-d
         VALUES ('v29_bad_confirmation', 'v29_plan_org', 'v29_plan_channel', 'v29_plan',
                 'v29_plan_version', 'v29_approval', 'brand@example.com', 'brand_admin',
                 ?, ?, '2099-01-01T00:00:00.000Z', ?, 'v29-bad-confirm-request')
-      `).run(snapshotSha256, destinationSetSha256, "e".repeat(64)),
+      `,
+          )
+          .run(snapshotSha256, destinationSetSha256, "e".repeat(64)),
       /final confirmation tenant, snapshot, or approval mismatch/i,
     );
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO media_distribution_final_confirmations
         (id, organization_id, channel_id, plan_id, plan_version_id,
          approval_event_id, actor_email, actor_role, snapshot_sha256,
@@ -657,8 +836,10 @@ test("sealed destination credentials and exact distribution decisions stay non-d
       VALUES ('v29_confirmation', 'v29_plan_org', 'v29_plan_channel', 'v29_plan',
               'v29_plan_version', 'v29_approval', 'brand@example.com', 'brand_admin',
               ?, ?, NULL, ?, 'v29-confirm-request')
-    `).run(snapshotSha256, destinationSetSha256, "f".repeat(64));
-    db.prepare(`
+    `,
+    ).run(snapshotSha256, destinationSetSha256, "f".repeat(64));
+    db.prepare(
+      `
       INSERT INTO channel_audit_events
         (id, organization_id, channel_id, actor_email, actor_role, action,
          entity_type, entity_id, request_id, payload_sha256, occurred_at)
@@ -666,32 +847,53 @@ test("sealed destination credentials and exact distribution decisions stay non-d
               'brand_admin', 'media_distribution_plan.brand_confirmed',
               'media_distribution_plan', 'v29_plan', 'v29-audit-request', ?,
               '2026-08-31T00:00:00.000Z')
-    `).run("1".repeat(64));
+    `,
+    ).run("1".repeat(64));
 
     for (const [label, statement] of [
-      ["plan version", "UPDATE media_distribution_plan_versions SET destination_title = 'changed' WHERE id = 'v29_plan_version'"],
-      ["destination set", "DELETE FROM media_distribution_plan_version_destinations WHERE id = 'v29_plan_version_destination'"],
-      ["approval", "UPDATE media_distribution_approval_events SET notes = 'changed' WHERE id = 'v29_approval'"],
-      ["final confirmation", "DELETE FROM media_distribution_final_confirmations WHERE id = 'v29_confirmation'"],
+      [
+        "plan version",
+        "UPDATE media_distribution_plan_versions SET destination_title = 'changed' WHERE id = 'v29_plan_version'",
+      ],
+      [
+        "destination set",
+        "DELETE FROM media_distribution_plan_version_destinations WHERE id = 'v29_plan_version_destination'",
+      ],
+      [
+        "approval",
+        "UPDATE media_distribution_approval_events SET notes = 'changed' WHERE id = 'v29_approval'",
+      ],
+      [
+        "final confirmation",
+        "DELETE FROM media_distribution_final_confirmations WHERE id = 'v29_confirmation'",
+      ],
       ["audit event", "UPDATE channel_audit_events SET action = 'changed' WHERE id = 'v29_audit'"],
     ]) {
       expectDatabaseRejection(() => db.exec(statement), /immutable/i);
       assert.ok(label);
     }
 
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE channel_secret_versions
       SET kdf_salt = NULL, iv = NULL, ciphertext = NULL,
           destroyed_by = 'brand@example.com',
           destroyed_at = '2026-08-31T01:00:00.000Z',
           destruction_reason = 'destination_revoked'
       WHERE id = 'v29_plan_secret'
-    `).run();
+    `,
+    ).run();
     assert.deepEqual(
-      { ...db.prepare(`
+      {
+        ...db
+          .prepare(
+            `
         SELECT ciphertext, kdf_salt AS kdfSalt, iv, destroyed_at AS destroyedAt
         FROM channel_secret_versions WHERE id = 'v29_plan_secret'
-      `).get() },
+      `,
+          )
+          .get(),
+      },
       {
         ciphertext: null,
         kdfSalt: null,
@@ -700,7 +902,12 @@ test("sealed destination credentials and exact distribution decisions stay non-d
       },
     );
     expectDatabaseRejection(
-      () => db.prepare("UPDATE channel_secret_versions SET ciphertext = 'restored' WHERE id = 'v29_plan_secret'").run(),
+      () =>
+        db
+          .prepare(
+            "UPDATE channel_secret_versions SET ciphertext = 'restored' WHERE id = 'v29_plan_secret'",
+          )
+          .run(),
       /immutable except one-way destruction/i,
     );
   } finally {
@@ -709,17 +916,25 @@ test("sealed destination credentials and exact distribution decisions stay non-d
 });
 
 test("owner Studio and public profile boundaries stay separate from invited Brand Studio access", async () => {
-  const [studioLayout, studioServer, brandStudioServer, requestAuth, ownerAccess, acceptance, acceptancePage, publicLinks] =
-    await Promise.all([
-      read("app/studio/layout.tsx"),
-      read("lib/server/studio.ts"),
-      read("lib/server/brand-studio.ts"),
-      read("lib/server/request.ts"),
-      read("app/api/studio/brand-access/route.ts"),
-      read("app/api/brand-studio/invitations/accept/route.ts"),
-      read("app/brand-access/access-client.tsx"),
-      read("app/api/v1/channels/[slug]/social-links/route.ts"),
-    ]);
+  const [
+    studioLayout,
+    studioServer,
+    brandStudioServer,
+    requestAuth,
+    ownerAccess,
+    acceptance,
+    acceptancePage,
+    publicLinks,
+  ] = await Promise.all([
+    read("app/studio/layout.tsx"),
+    read("lib/server/studio.ts"),
+    read("lib/server/brand-studio.ts"),
+    read("lib/server/request.ts"),
+    read("app/api/studio/brand-access/route.ts"),
+    read("app/api/brand-studio/invitations/accept/route.ts"),
+    read("app/brand-access/access-client.tsx"),
+    read("app/api/v1/channels/[slug]/social-links/route.ts"),
+  ]);
 
   assert.match(studioLayout, /organization_memberships/);
   assert.match(studioLayout, /role IN \('owner', 'platform_owner'\)/);
@@ -733,19 +948,20 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.match(ownerAccess, /\/channel-access#invite=/);
   assert.doesNotMatch(ownerAccess, /organization_memberships\s*\(/);
   assert.match(acceptance, /const tokenSha256 = await sha256Hex\(rawToken\)/);
-  assert.match(acceptance, /const accountUserId = actorUserId\(request\)/);
+  assert.match(acceptance, /const accountUserId = actorUserId\(\)/);
   assert.match(acceptance, /if \(!actor \|\| !accountUserId\)/);
   assert.match(acceptance, /user_email, account_user_id, role, status/);
-  assert.match(acceptance, /membershipId, accountUserId, actor, now/);
+  assert.match(acceptance, /membershipId,\s+accountUserId,\s+actor,\s+now/);
   assert.match(acceptance, /invitation\.invitedEmail !== actor/);
   assert.match(acceptance, /invited_email = \? AND token_sha256 = \?/);
   assert.match(acceptance, /status = 'pending' AND expires_at > \?/);
   assert.doesNotMatch(acceptance, /INSERT INTO organization_memberships|site_memberships/i);
-  assert.match(requestAuth, /oai-authenticated-user-id/);
+  assert.doesNotMatch(requestAuth, /oai-authenticated-user-id/);
+  assert.match(requestAuth, /getCustomerContext\(\)\?\.user\?\.accountUserId/);
   assert.match(brandStudioServer, /cm\.user_email = \?/);
   assert.match(brandStudioServer, /cm\.account_user_id = \?/);
   assert.match(brandStudioServer, /\.bind\(actor, accountUserId\)/);
-  assert.match(brandStudioServer, /brandStudioAccessForEmail\(actor, actorUserId\(request\)\)/);
+  assert.match(brandStudioServer, /brandStudioAccessForEmail\(actor, actorUserId\(\)\)/);
   assert.match(acceptancePage, /window\.location\.hash\.slice\(1\)/);
   assert.match(acceptancePage, /window\.history\.replaceState/);
   assert.match(acceptancePage, /sessionStorage\.removeItem\(storageKey\)/);
@@ -770,20 +986,19 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
     channelApi,
     studioUi,
     apiSources,
-  ] =
-    await Promise.all([
-      read("lib/server/channel-secret-envelope.ts"),
-      read("lib/server/channel-secret-store.ts"),
-      read("app/api/brand-studio/channels/[slug]/youtube/start/route.ts"),
-      read("app/api/brand-studio/oauth/youtube/callback/route.ts"),
-      read("lib/server/youtube.ts"),
-      read("app/api/brand-studio/channels/[slug]/destinations/[destinationId]/review/route.ts"),
-      read("app/api/brand-studio/channels/[slug]/connections/manual/route.ts"),
-      read("app/api/brand-studio/channels/[slug]/plans/route.ts"),
-      read("app/api/brand-studio/channels/[slug]/route.ts"),
-      read("app/brand-studio/page.tsx"),
-      readSourceTree("app/api/brand-studio"),
-    ]);
+  ] = await Promise.all([
+    read("lib/server/channel-secret-envelope.ts"),
+    read("lib/server/channel-secret-store.ts"),
+    read("app/api/brand-studio/channels/[slug]/youtube/start/route.ts"),
+    read("app/api/brand-studio/oauth/youtube/callback/route.ts"),
+    read("lib/server/youtube.ts"),
+    read("app/api/brand-studio/channels/[slug]/destinations/[destinationId]/review/route.ts"),
+    read("app/api/brand-studio/channels/[slug]/connections/manual/route.ts"),
+    read("app/api/brand-studio/channels/[slug]/plans/route.ts"),
+    read("app/api/brand-studio/channels/[slug]/route.ts"),
+    read("app/brand-studio/studio-app.tsx"),
+    readSourceTree("app/api/brand-studio"),
+  ]);
 
   assert.match(envelope, /AES-256-GCM-HKDF-SHA256/);
   assert.match(envelope, /name: "AES-GCM"/);
@@ -820,17 +1035,24 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
   assert.match(youtube, /const missing = YOUTUBE_SCOPES\.filter/);
   assert.match(youtube, /YOUTUBE_SCOPE_INCOMPLETE/);
   assert.match(youtube, /return \["vod_upload"\] as const/);
-  assert.match(youtube, /expiresAt: new Date\(Date\.now\(\) \+ expiresIn \* 1000\)\.toISOString\(\)/);
+  assert.match(
+    youtube,
+    /expiresAt: new Date\(Date\.now\(\) \+ expiresIn \* 1000\)\.toISOString\(\)/,
+  );
   assert.doesNotMatch(youtube, /youtube\.force-ssl|live_simulcast|live_streaming/);
 
   assert.match(youtubeCallback, /const stateSha256 = await sha256Hex\(rawState\)/);
   assert.match(youtubeCallback, /os\.initiated_by = \?/);
   assert.match(youtubeCallback, /dc\.organization_id = os\.organization_id/);
   assert.match(youtubeCallback, /dc\.channel_id = os\.channel_id/);
-  assert.match(youtubeCallback, /principal\.channels\.find\(\(channel\) => channel\.id === state\.channelId\)/);
+  assert.match(
+    youtubeCallback,
+    /principal\.channels\.find\(\(channel\) => channel\.id === state\.channelId\)/,
+  );
   assert.match(youtubeCallback, /new Set\(\["owner", "brand_admin"\]\)/);
   assert.ok(
-    youtubeCallback.indexOf("SET status = 'consumed'") < youtubeCallback.indexOf("readChannelSecret<"),
+    youtubeCallback.indexOf("SET status = 'consumed'") <
+      youtubeCallback.indexOf("readChannelSecret<"),
     "the callback must consume the one-time state before opening PKCE or exchanging a code",
   );
   assert.match(youtubeCallback, /expectedSubjectType: "oauth_state"/);
@@ -847,11 +1069,17 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
   assert.match(destinationReview, /requireBrandChannel\(request, slug, "owner"/);
   assert.match(destinationReview, /destination\.status !== "pending_review"/);
   assert.match(destinationReview, /destination\.authMode !== "oauth"/);
-  assert.match(destinationReview, /destination\.externalDestinationRef !== destination\.externalAccountRef/);
+  assert.match(
+    destinationReview,
+    /destination\.externalDestinationRef !== destination\.externalAccountRef/,
+  );
   assert.match(destinationReview, /SET status = 'ready', last_verified_at = \?/);
   assert.match(destinationReview, /dispatch: \{ enabled: false, state: "not_sent" \}/);
 
-  assert.match(channelApi, /token_expires_at IS NULL OR datetime\(token_expires_at\) <= datetime\('now'\)/);
+  assert.match(
+    channelApi,
+    /token_expires_at IS NULL OR datetime\(token_expires_at\) <= datetime\('now'\)/,
+  );
   assert.match(channelApi, /THEN 'reauthorization_required'/);
   assert.match(createPlan, /c\.token_expires_at IS NOT NULL/);
   assert.match(createPlan, /datetime\(c\.token_expires_at\) > datetime\(\?\)/);
@@ -869,7 +1097,10 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
   ]) {
     assert.ok(manual.includes(`"${provider}"`), `manual live provider ${provider} is missing`);
   }
-  assert.match(manual, /const provider = providerInput === "custom" \? "custom_rtmp" : providerInput/);
+  assert.match(
+    manual,
+    /const provider = providerInput === "custom" \? "custom_rtmp" : providerInput/,
+  );
   assert.match(manual, /authMode: "manual_live"/);
   assert.match(manual, /JSON\.stringify\(\["live_simulcast"\]\)/);
   assert.match(manual, /provider === "custom_rtmp" \? "custom_rtmp" : "live_endpoint"/);
@@ -887,22 +1118,34 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
   assert.doesNotMatch(manualAudit, /streamKey|serverUrl|ciphertext/);
   assert.doesNotMatch(channelApi, /ciphertext|kdf_salt|\biv\b|token_secret|stream_key/i);
   assert.doesNotMatch(apiSources, /\bconsole\.(?:log|info|warn|error|debug)\s*\(/);
-  assert.match(studioUi, /Secrets are encrypted when saved, never returned by the API and never shown again\./);
+  assert.match(
+    studioUi,
+    /Secrets are encrypted when saved, never returned by the API and never shown again\./,
+  );
 });
 
 test("exact plan approval remains owner-screened, brand-admin-confirmed, and visibly not sent", async () => {
-  const [createPlan, submitPlan, approvePlan, confirmPlan, channelApi, session, studioUi, schema, migration] =
-    await Promise.all([
-      read("app/api/brand-studio/channels/[slug]/plans/route.ts"),
-      read("app/api/brand-studio/channels/[slug]/plans/[planId]/submit/route.ts"),
-      read("app/api/brand-studio/channels/[slug]/plans/[planId]/owner-approve/route.ts"),
-      read("app/api/brand-studio/channels/[slug]/plans/[planId]/final-confirm/route.ts"),
-      read("app/api/brand-studio/channels/[slug]/route.ts"),
-      read("app/api/brand-studio/session/route.ts"),
-      read("app/brand-studio/page.tsx"),
-      read("db/schema.ts"),
-      read("drizzle/0013_brand_studio_distribution.sql"),
-    ]);
+  const [
+    createPlan,
+    submitPlan,
+    approvePlan,
+    confirmPlan,
+    channelApi,
+    session,
+    studioUi,
+    mediaMigration,
+    migration,
+  ] = await Promise.all([
+    read("app/api/brand-studio/channels/[slug]/plans/route.ts"),
+    read("app/api/brand-studio/channels/[slug]/plans/[planId]/submit/route.ts"),
+    read("app/api/brand-studio/channels/[slug]/plans/[planId]/owner-approve/route.ts"),
+    read("app/api/brand-studio/channels/[slug]/plans/[planId]/final-confirm/route.ts"),
+    read("app/api/brand-studio/channels/[slug]/route.ts"),
+    read("app/api/brand-studio/session/route.ts"),
+    read("app/brand-studio/studio-app.tsx"),
+    read("drizzle/0003_secret_absorbing_man.sql"),
+    read("drizzle/0013_brand_studio_distribution.sql"),
+  ]);
 
   assert.match(createPlan, /ocm\.organization_id = 'org_tngo'/);
   assert.match(createPlan, /ocm\.channel_id = \?/);
@@ -910,8 +1153,14 @@ test("exact plan approval remains owner-screened, brand-admin-confirmed, and vis
   assert.match(createPlan, /!media\.automaticSyndication/);
   assert.match(createPlan, /new Set\(\["vod", "live"\]\)\.has\(mode\)/);
   assert.match(createPlan, /PLAN_MODE_INVALID/);
-  assert.match(createPlan, /const requiredCapability = mode === "vod" \? "vod_upload" : "live_simulcast"/);
-  assert.match(createPlan, /const distributionKind = mode === "vod" \? "vod_publish" : "live_simulcast"/);
+  assert.match(
+    createPlan,
+    /const requiredCapability = mode === "vod" \? "vod_upload" : "live_simulcast"/,
+  );
+  assert.match(
+    createPlan,
+    /const distributionKind = mode === "vod" \? "vod_publish" : "live_simulcast"/,
+  );
   assert.match(createPlan, /distributionKind === "live_simulcast" && !scheduledFor/);
   assert.match(createPlan, /LIVE_PLAN_SCHEDULE_REQUIRED/);
   assert.match(createPlan, /distributionKind === "vod_publish" \? media\.id : null/);
@@ -953,10 +1202,13 @@ test("exact plan approval remains owner-screened, brand-admin-confirmed, and vis
   assert.match(studioUi, /Screened and ready — not sent/);
   assert.match(studioUi, /Nothing is posted, syndicated or made live automatically\./);
   assert.match(studioUi, /No automatic posting/);
-  assert.match(schema, /automaticPublish:[\s\S]*?\.default\(false\)/);
-  assert.match(schema, /automaticSyndication:[\s\S]*?\.default\(false\)/);
-  assert.match(schema, /automaticDispatch:[\s\S]*?\.default\(false\)/);
-  assert.match(migration, /media_distribution_plans_manual_dispatch_check[^\n]*CHECK\(`automatic_dispatch` = 0\)/);
+  assert.match(mediaMigration, /`automatic_publish` integer DEFAULT false NOT NULL/i);
+  assert.match(mediaMigration, /`automatic_syndication` integer DEFAULT false NOT NULL/i);
+  assert.match(migration, /`automatic_dispatch` integer DEFAULT 0 NOT NULL/i);
+  assert.match(
+    migration,
+    /media_distribution_plans_manual_dispatch_check[^\n]*CHECK\(`automatic_dispatch` = 0\)/,
+  );
   for (const route of [createPlan, submitPlan, approvePlan, confirmPlan]) {
     assert.match(route, /dispatch: \{ enabled: false/);
     assert.doesNotMatch(route, /media_distribution_jobs|enqueue|dispatchMedia|publishVideo/i);
@@ -983,7 +1235,11 @@ test("the age gate remains usable on short screens and TNGO icon assets are wire
   assert.match(globalCss, /@media\(max-height:640px\)/);
   assert.match(globalCss, /@media\(max-height:640px\)\{\.age\{place-items:start center\}/);
   assert.match(layout, /icon: "\/favicon\.svg\?v=20261008"/);
-  assert.ok(JSON.parse(manifest).icons.some(icon => icon.src === "/icons/install-512.png" && icon.sizes === "512x512"));
+  assert.ok(
+    JSON.parse(manifest).icons.some(
+      (icon) => icon.src === "/icons/install-512.png" && icon.sizes === "512x512",
+    ),
+  );
   assert.ok(logoStats.size > 0);
   assert.ok(faviconStats.size > 0);
   const { createHash } = await import("node:crypto");
@@ -993,10 +1249,15 @@ test("the age gate remains usable on short screens and TNGO icon assets are wire
     readAsset(path.join(projectRoot, "public/branding/tngo-icon.png")),
     readAsset(path.join(projectRoot, "public/favicon.svg"), "utf8"),
   ]);
-  assert.equal(createHash("sha256").update(white).digest("hex"), "a500aef8365447748f23d79362a65fea4d264c9e1570f87e45757c0b7a362497");
-  assert.equal(createHash("sha256").update(icon).digest("hex"), "8dd4ba16e328a74447fb3488c58cdc8aad32e08e27d8cf8f4de6d64119ebcc45");
+  assert.equal(
+    createHash("sha256").update(white).digest("hex"),
+    "a500aef8365447748f23d79362a65fea4d264c9e1570f87e45757c0b7a362497",
+  );
+  assert.equal(
+    createHash("sha256").update(icon).digest("hex"),
+    "8dd4ba16e328a74447fb3488c58cdc8aad32e08e27d8cf8f4de6d64119ebcc45",
+  );
   const embedded = favicon.match(/data:image\/png;base64,([^"]+)/)?.[1];
   assert.ok(embedded, "Favicon must preserve the complete supplied icon bytes");
   assert.deepEqual(Buffer.from(embedded, "base64"), icon);
-
 });

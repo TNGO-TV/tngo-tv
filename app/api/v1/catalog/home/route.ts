@@ -34,7 +34,8 @@ export async function GET(request: Request) {
   if (auth.response) return auth.response;
 
   const rows = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT e.id AS episodeId, e.title, p.title AS programmeTitle,
              p.synopsis, p.classification, p.disclosure,
              c.name AS channelName, ma.duration_ms AS durationMs,
@@ -59,7 +60,8 @@ export async function GET(request: Request) {
       WHERE e.status = 'published' AND p.status = 'published'
         AND p.organization_id = e.organization_id AND p.rights_confirmed = 1
       ORDER BY e.updated_at DESC, e.created_at DESC
-    `)
+    `,
+    )
     .bind(auth.principal.userEmail)
     .all<CatalogRow>();
 

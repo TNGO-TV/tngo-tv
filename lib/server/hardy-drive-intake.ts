@@ -73,20 +73,23 @@ export function publicHardyManifestSummary() {
 export async function getHardyIntakeOverview(organizationId: string) {
   const db = getD1();
   const source = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, status, manifest_sha256 AS manifestSha256,
              manifest_item_count AS manifestItemCount, manifest_bytes AS manifestBytes,
              last_scanned_at AS lastScannedAt
       FROM drive_intake_sources
       WHERE id = ? AND organization_id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(HARDY_SOURCE_ID, organizationId)
     .first<Record<string, unknown>>();
 
   const run = source
     ? await db
-        .prepare(`
+        .prepare(
+          `
           SELECT id, status, cursor, discovered_items AS discoveredItems,
                  classified_items AS classifiedItems, queued_items AS queuedItems,
                  copied_items AS copiedItems, deduplicated_items AS deduplicatedItems,
@@ -96,27 +99,31 @@ export async function getHardyIntakeOverview(organizationId: string) {
           WHERE source_id = ?
           ORDER BY created_at DESC
           LIMIT 1
-        `)
+        `,
+        )
         .bind(HARDY_SOURCE_ID)
         .first<IntakeRun>()
     : null;
 
   const itemStats = source
     ? await db
-        .prepare(`
+        .prepare(
+          `
           SELECT COUNT(*) AS total,
                  SUM(CASE WHEN status = 'copied_draft_unverified' THEN 1 ELSE 0 END) AS copied,
                  SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed
           FROM drive_intake_items
           WHERE source_id = ?
-        `)
+        `,
+        )
         .bind(HARDY_SOURCE_ID)
         .first<{ total: number | null; copied: number | null; failed: number | null }>()
     : null;
 
   const items = source
     ? await db
-        .prepare(`
+        .prepare(
+          `
           SELECT source_file_id AS sourceFileId, source_path AS path, title, mime_type AS mimeType,
                  byte_size AS byteSize, classification, collection,
                  model_tags_json AS modelTagsJson, status
@@ -124,7 +131,8 @@ export async function getHardyIntakeOverview(organizationId: string) {
           WHERE source_id = ?
           ORDER BY source_path ASC
           LIMIT 50
-        `)
+        `,
+        )
         .bind(HARDY_SOURCE_ID)
         .all<Record<string, unknown>>()
     : { results: [] };
@@ -149,25 +157,29 @@ export async function getHardyIntakeOverview(organizationId: string) {
 
 async function getRun(runId: string) {
   return getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT id, status, cursor, discovered_items AS discoveredItems,
              classified_items AS classifiedItems, queued_items AS queuedItems,
              copied_items AS copiedItems, deduplicated_items AS deduplicatedItems,
              failed_items AS failedItems, last_error_code AS lastErrorCode,
              started_at AS startedAt, paused_at AS pausedAt, completed_at AS completedAt
       FROM drive_intake_runs WHERE id = ? AND source_id = ? LIMIT 1
-    `)
+    `,
+    )
     .bind(runId, HARDY_SOURCE_ID)
     .first<IntakeRun>();
 }
 
 async function recordEvent(runId: string, actor: string, eventType: string, payload: object) {
   await getD1()
-    .prepare(`
+    .prepare(
+      `
       INSERT INTO drive_intake_events
         (id, source_id, run_id, item_id, event_type, payload_json, actor_email, created_at)
       VALUES (?, ?, ?, NULL, ?, ?, ?, ?)
-    `)
+    `,
+    )
     .bind(
       `drive_event_${crypto.randomUUID()}`,
       HARDY_SOURCE_ID,
@@ -190,7 +202,8 @@ export async function prepareHardyIntake(organizationId: string, actor: string) 
 
   await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO drive_intake_sources
           (id, organization_id, channel_id, provider, root_folder_id, root_path,
            allowlist_json, exclusions_json, access_mode, archive_visibility,
@@ -207,7 +220,8 @@ export async function prepareHardyIntake(organizationId: string, actor: string) 
           automatic_syndication = 0, manifest_sha256 = excluded.manifest_sha256,
           manifest_item_count = excluded.manifest_item_count,
           manifest_bytes = excluded.manifest_bytes, updated_at = excluded.updated_at
-      `)
+      `,
+      )
       .bind(
         HARDY_SOURCE_ID,
         organizationId,
@@ -224,13 +238,15 @@ export async function prepareHardyIntake(organizationId: string, actor: string) 
         now,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR IGNORE INTO drive_intake_runs
           (id, source_id, mode, idempotency_key, status, cursor,
            discovered_items, classified_items, queued_items, copied_items,
            deduplicated_items, failed_items, started_by, started_at, created_at, updated_at)
         VALUES (?, ?, 'recursive_dry_run', ?, 'queued', 0, 0, 0, 0, 0, 0, 0, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(runId, HARDY_SOURCE_ID, idempotencyKey, actor, now, now, now),
   ]);
 
@@ -238,7 +254,9 @@ export async function prepareHardyIntake(organizationId: string, actor: string) 
   if (!run) throw new Error("HARDY_INTAKE_PREPARE_FAILED");
   if (run.cursor === 0 && run.status === "queued") {
     const existingEvent = await db
-      .prepare("SELECT id FROM drive_intake_events WHERE run_id = ? AND event_type = 'run.prepared' LIMIT 1")
+      .prepare(
+        "SELECT id FROM drive_intake_events WHERE run_id = ? AND event_type = 'run.prepared' LIMIT 1",
+      )
       .bind(runId)
       .first<{ id: string }>();
     if (!existingEvent) await recordEvent(runId, actor, "run.prepared", { manifestSha256: digest });
@@ -257,7 +275,8 @@ async function processManifestBatch(run: IntakeRun, actor: string) {
   const statements = batch.map((item) => {
     if (!isAllowlistedHardyPath(item.path)) throw new Error("DRIVE_PATH_NOT_ALLOWLISTED");
     return db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO drive_intake_items
           (id, source_id, source_file_id, source_path, title, mime_type, byte_size,
            source_modified_at, classification, collection, model_tags_json,
@@ -270,7 +289,8 @@ async function processManifestBatch(run: IntakeRun, actor: string) {
           classification = excluded.classification, collection = excluded.collection,
           model_tags_json = excluded.model_tags_json, dedup_key = excluded.dedup_key,
           updated_at = excluded.updated_at
-      `)
+      `,
+      )
       .bind(
         `drive_item_${item.sourceFileId}`,
         HARDY_SOURCE_ID,
@@ -292,12 +312,14 @@ async function processManifestBatch(run: IntakeRun, actor: string) {
   const results = await db.batch([
     ...statements,
     db
-      .prepare(`
+      .prepare(
+        `
         UPDATE drive_intake_runs
         SET cursor = ?, discovered_items = ?, classified_items = ?, queued_items = ?,
             status = ?, completed_at = ?, updated_at = ?
         WHERE id = ? AND source_id = ? AND status = 'running' AND cursor = ?
-      `)
+      `,
+      )
       .bind(
         nextCursor,
         nextCursor,
@@ -311,11 +333,13 @@ async function processManifestBatch(run: IntakeRun, actor: string) {
         run.cursor,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO drive_intake_events
           (id, source_id, run_id, item_id, event_type, payload_json, actor_email, created_at)
         VALUES (?, ?, ?, NULL, ?, ?, ?, ?)
-      `)
+      `,
+      )
       .bind(
         `drive_event_${crypto.randomUUID()}`,
         HARDY_SOURCE_ID,
@@ -328,10 +352,12 @@ async function processManifestBatch(run: IntakeRun, actor: string) {
     ...(complete
       ? [
           db
-            .prepare(`
+            .prepare(
+              `
               UPDATE drive_intake_sources SET status = 'scan_complete', last_scanned_at = ?, updated_at = ?
               WHERE id = ?
-            `)
+            `,
+            )
             .bind(now, now, HARDY_SOURCE_ID),
         ]
       : []),
@@ -344,7 +370,11 @@ async function processManifestBatch(run: IntakeRun, actor: string) {
   return getRun(run.id);
 }
 
-export async function controlHardyIntake(runId: string, action: Exclude<HardyIntakeAction, "prepare">, actor: string) {
+export async function controlHardyIntake(
+  runId: string,
+  action: Exclude<HardyIntakeAction, "prepare">,
+  actor: string,
+) {
   const db = getD1();
   const run = await getRun(runId);
   if (!run) throw new Error("HARDY_INTAKE_RUN_NOT_FOUND");
@@ -352,10 +382,12 @@ export async function controlHardyIntake(runId: string, action: Exclude<HardyInt
 
   if (action === "pause") {
     const result = await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE drive_intake_runs SET status = 'paused', paused_at = ?, updated_at = ?
         WHERE id = ? AND source_id = ? AND status = 'running'
-      `)
+      `,
+      )
       .bind(now, now, runId, HARDY_SOURCE_ID)
       .run();
     if (Number(result.meta.changes ?? 0) !== 1) throw new Error("INVALID_INTAKE_TRANSITION");
@@ -363,14 +395,23 @@ export async function controlHardyIntake(runId: string, action: Exclude<HardyInt
     return getRun(runId);
   }
 
-  const requiredStatus = action === "start" ? "queued" : action === "resume" ? "paused" : action === "retry" ? "failed" : "running";
+  const requiredStatus =
+    action === "start"
+      ? "queued"
+      : action === "resume"
+        ? "paused"
+        : action === "retry"
+          ? "failed"
+          : "running";
   if (action !== "advance") {
     const result = await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE drive_intake_runs
         SET status = 'running', paused_at = NULL, last_error_code = NULL, updated_at = ?
         WHERE id = ? AND source_id = ? AND status = ?
-      `)
+      `,
+      )
       .bind(now, runId, HARDY_SOURCE_ID, requiredStatus)
       .run();
     if (Number(result.meta.changes ?? 0) !== 1) throw new Error("INVALID_INTAKE_TRANSITION");

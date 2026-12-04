@@ -22,10 +22,14 @@
 
 @media (max-width: 900px) {
   .brandChannelArtwork,
-  .setupPreviewBanner { aspect-ratio: 16 / 7; }
+  .setupPreviewBanner {
+    aspect-ratio: 16 / 7;
+  }
 }
 
 @media (max-width: 600px) {
   .brandChannelArtwork,
-  .setupPreviewBanner { aspect-ratio: 4 / 3; }
+  .setupPreviewBanner {
+    aspect-ratio: 4 / 3;
+  }
 }

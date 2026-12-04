@@ -1,14 +1,6 @@
 import { getCustomerContext } from "./customer-context";
-import {
-  BrandStudioInputError,
-  readBoundedJson,
-} from "./brand-studio";
-import {
-  apiError,
-  actorEmail,
-  actorUserId,
-  requireSameOrigin,
-} from "./request";
+import { BrandStudioInputError, readBoundedJson } from "./brand-studio";
+import { apiError, actorEmail, actorUserId, requireSameOrigin } from "./request";
 
 export {
   BrandStudioInputError as AcademyLearnerInputError,
@@ -24,8 +16,7 @@ export type AcademyLearnerPrincipal = {
 type AcademyLearnerOptions = { sameOrigin?: boolean };
 
 type AcademyLearnerResult =
-  | { principal: AcademyLearnerPrincipal; response: null }
-  | { principal: null; response: Response };
+  { principal: AcademyLearnerPrincipal; response: null } | { principal: null; response: Response };
 
 export async function requireAcademyLearner(
   request: Request,
@@ -37,8 +28,8 @@ export async function requireAcademyLearner(
   }
 
   const context = getCustomerContext();
-  const actor = context?.user?.email ?? (context ? "" : actorEmail(request));
-  const accountUserId = context?.user?.accountUserId ?? (context ? "" : actorUserId(request));
+  const actor = context?.user?.email ?? (context ? "" : actorEmail());
+  const accountUserId = context?.user?.accountUserId ?? (context ? "" : actorUserId());
   if (!actor) {
     return {
       principal: null,
@@ -68,9 +59,7 @@ export async function requireAcademyLearner(
 
 export function academyLearnerId(value: string) {
   const normalized = value.trim();
-  return normalized.length > 0 && normalized.length <= 200
-    ? normalized
-    : null;
+  return normalized.length > 0 && normalized.length <= 200 ? normalized : null;
 }
 
 export function academyLearnerError(reason: unknown) {
@@ -85,9 +74,5 @@ export function academyLearnerError(reason: unknown) {
 }
 
 export function academyLearnerCourseNotFound() {
-  return apiError(
-    "ACADEMY_COURSE_NOT_FOUND",
-    "The course was not found.",
-    404,
-  );
+  return apiError("ACADEMY_COURSE_NOT_FOUND", "The course was not found.", 404);
 }

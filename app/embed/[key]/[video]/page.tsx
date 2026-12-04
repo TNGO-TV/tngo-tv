@@ -11,15 +11,28 @@ import { EmbedPlayer } from "../../embed-player";
 
 export const dynamic = "force-dynamic";
 
-export default async function EmbedPage({ params }: { params: Promise<{ key: string; video: string }> }) {
+export default async function EmbedPage({
+  params,
+}: {
+  params: Promise<{ key: string; video: string }>;
+}) {
   const { key, video } = await params;
   const client = embedClient(env.TNGO_EMBED_CLIENTS, key, await headers());
   if (!client) notFound();
   const film = await publishedFilm(video, client.channelId);
   if (!film) notFound();
   const moments = confirmedMoments(video, client);
-  const source = await (film.videoProvider === "mux"
-    ? issueMuxPlayback(getD1(), film.assetId)
-    : createStreamPlaybackToken(film.providerAssetId).then(streamSignedHlsUrl)).catch(() => null);
-  return <EmbedPlayer title={film.title} channel={film.channelName} source={source ?? undefined} moments={moments} />;
+  const source = await (
+    film.videoProvider === "mux"
+      ? issueMuxPlayback(getD1(), film.assetId)
+      : createStreamPlaybackToken(film.providerAssetId).then(streamSignedHlsUrl)
+  ).catch(() => null);
+  return (
+    <EmbedPlayer
+      title={film.title}
+      channel={film.channelName}
+      source={source ?? undefined}
+      moments={moments}
+    />
+  );
 }

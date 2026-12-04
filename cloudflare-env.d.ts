@@ -40,6 +40,11 @@ declare global {
       TNGO_GEO_CURRENCY_ENABLED?: string;
       /** Optional override for Stripe Checkout adaptive_pricing[enabled]. null/unset follows TNGO_GEO_CURRENCY_ENABLED. */
       TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED?: string;
+      /** Exactly "true" offers Zin.Zan to every channel; unset keeps it to the founding brands. */
+      ZINZAN_OPEN_TO_ALL_CHANNELS?: string;
+      ZINZAN_SHOPPER_ORIGIN?: string;
+      ZINZAN_TANK_URL?: string;
+      ZINZAN_TNGO_SERVICE_TOKEN?: string;
     }
   }
 }

@@ -1,8 +1,4 @@
 /* Empty Figma media slots on /news — 16:9 panel tiles, no editorial copy. */
-.edMedia.edPlacecard {
-  background: color-mix(in srgb, var(--ink) 8%, var(--paper, #f4f5ef));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
-}
 .edPlacecardCopy {
   display: flex;
   flex-direction: column;
@@ -38,4 +34,23 @@
     grid-template-columns: 128px minmax(0, 1fr);
     gap: 12px;
   }
+}
+
+.newsBodyHeading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.newsBodyHeading button,
+.newsBodyHeading output {
+  font:
+    500 0.875rem/1.3 "Plus Jakarta Sans",
+    sans-serif;
+}
+.newsBodyHeading button {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from 'next/navigation';
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 export function AppLifecycle() {
   const pathname = usePathname();
@@ -20,17 +20,13 @@ export function AppLifecycle() {
           const worker = registration.installing;
           if (worker) {
             worker.addEventListener("statechange", inspect);
-            removers.push(() =>
-              worker.removeEventListener("statechange", inspect),
-            );
+            removers.push(() => worker.removeEventListener("statechange", inspect));
           }
         };
         inspect();
         watch();
         registration.addEventListener("updatefound", watch);
-        removers.push(() =>
-          registration.removeEventListener("updatefound", watch),
-        );
+        removers.push(() => registration.removeEventListener("updatefound", watch));
       })
       .catch(() => {
         /* Browser use remains available if registration is unavailable. */
@@ -40,14 +36,14 @@ export function AppLifecycle() {
       removers.forEach((remove) => remove());
     };
   }, []);
-  if (pathname === '/social' || pathname?.startsWith('/social/')) return null;
+  if (pathname === "/social" || pathname?.startsWith("/social/")) return null;
   return (
     <aside aria-label="TNGO app" className="siteFooterHelp">
       <Link href="/install">Install TNGO TV / app help</Link>
       {updateReady && (
         <p role="status">
-          An update is ready. Finish playback and save your work, then close all
-          TNGO windows and reopen.
+          An update is ready. Finish playback and save your work, then close all TNGO windows and
+          reopen.
         </p>
       )}
     </aside>

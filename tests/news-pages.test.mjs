@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -14,7 +15,7 @@ async function load(file, deps = {}) {
       .join("\n"),
     key = "__news_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = { React, ...deps };
-  const js = ts.transpileModule(
+  const js = transpileFixture(
     `const {${Object.keys(globalThis[key]).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,
     {
       fileName: file,
@@ -26,9 +27,7 @@ async function load(file, deps = {}) {
     },
   ).outputText;
   try {
-    return await import(
-      "data:text/javascript;base64," + Buffer.from(js).toString("base64")
-    );
+    return await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
   } finally {
     delete globalThis[key];
   }
@@ -44,10 +43,13 @@ const RowHeading = ({ title, href, children }) =>
     children,
     React.createElement("a", { href }, "More"),
   );
-const FilmPlayer = () =>
-  React.createElement("div", { "data-review-player": true });
-const placecard = await load("app/home-sections/placecard.tsx", { FilmPlayer, ...(await loadTs("lib/domain/media-placeholders.ts")) });
+const FilmPlayer = () => React.createElement("div", { "data-review-player": true });
+const placecard = await load("app/home-sections/placecard.tsx", {
+  FilmPlayer,
+  ...(await loadTs("lib/domain/media-placeholders.ts")),
+});
 const ui = await load("app/news/news-ui.tsx", {
+  PublicAnchor: ({ children, ...props }) => React.createElement("a", props, children),
   ...placecard,
   ...news,
   ...images,
@@ -55,10 +57,11 @@ const ui = await load("app/news/news-ui.tsx", {
   FilmPlayer,
   Link: ({ children, ...props }) => React.createElement("a", props, children),
 });
-const { HomeNewsSection } = await load(
-  "app/home-sections/home-news-section.tsx",
-  { ...placecard, ...home, RowHeading },
-);
+const { HomeNewsSection } = await load("app/home-sections/home-news-section.tsx", {
+  ...placecard,
+  ...home,
+  RowHeading,
+});
 const article = {
   slug: "monday-muse-2026-10-12",
   series: "monday-muse",
@@ -82,10 +85,14 @@ const story = (id) => ({
   alt: "Photo",
 });
 test("empty News is never hidden: every Figma slot shows its labeled placeholder", () => {
-  const html = render(
-    React.createElement(HomeNewsSection, { feed: home.emptyHomeNewsFeed() }),
-  );
-  for (const id of ['id="news"', 'id="feature"', 'id="sport"', 'id="brand-spotlight"', 'id="industry-watch"'])
+  const html = render(React.createElement(HomeNewsSection, { feed: home.emptyHomeNewsFeed() }));
+  for (const id of [
+    'id="news"',
+    'id="feature"',
+    'id="sport"',
+    'id="brand-spotlight"',
+    'id="industry-watch"',
+  ])
     assert.ok(html.includes(id), id);
   assert.ok((html.match(/data-placeholder-kind="image"/g) || []).length >= 8);
   assert.equal((html.match(/edNewsEmptyCard/g) || []).length, 14);
@@ -106,19 +113,17 @@ test("News feature has four distinct latest stories; rows follow Sport, Spotligh
   feed.categories["industry-watch"] = [story("Industry")];
   const html = render(React.createElement(HomeNewsSection, { feed }));
   assert.equal((html.match(/is-side/g) || []).length, 4);
-  const positions = [
-    'id="sport"',
-    'id="brand-spotlight"',
-    'id="industry-watch"',
-  ].map((x) => html.indexOf(x));
-  assert.ok(
-    positions.every((x, i) => x >= 0 && (i === 0 || x > positions[i - 1])),
+  const positions = ['id="sport"', 'id="brand-spotlight"', 'id="industry-watch"'].map((x) =>
+    html.indexOf(x),
   );
+  assert.ok(positions.every((x, i) => x >= 0 && (i === 0 || x > positions[i - 1])));
   for (const id of ["feature", "sport", "brand-spotlight", "industry-watch"])
     assert.ok(html.includes('href="/news#' + id + '"'));
   assert.match(html, /ShotBonus/);
   assert.doesNotMatch(html, /isEmpty/);
-  const publishedCards = html.match(/<article class="edCard edNewsCard is-(?:lead|side|row)">[\s\S]*?<\/article>/g) ?? [];
+  const publishedCards =
+    html.match(/<article class="edCard edNewsCard is-(?:lead|side|row)">[\s\S]*?<\/article>/g) ??
+    [];
   assert.equal(publishedCards.length, 10);
   for (const card of publishedCards) assert.doesNotMatch(card, /Placeholder|data-placecard/);
   assert.equal((html.match(/edNewsEmptyCard/g) || []).length, 4);
@@ -188,18 +193,14 @@ test("Photo standard rejects every ratio that would require cropping or letterbo
     [1080, 1920],
   ])
     assert.ok(images.heroProblem({ type: "image/jpeg", width, height }, 10000));
-  assert.equal(
-    images.heroProblem(
-      { type: "image/jpeg", width: 1920, height: 1080 },
-      10000,
-    ),
-    null,
-  );
+  assert.equal(images.heroProblem({ type: "image/jpeg", width: 1920, height: 1080 }, 10000), null);
 });
 test("nonconforming published photos stay out of tiles and structured data", () => {
   const original = { ...article, heroWidth: 6000, heroHeight: 4000 };
   assert.equal(news.hasNewsPhoto(original), false);
-  const tile = render(React.createElement(ui.NewsTile, { article: original, sizes: "100vw", className: "newsLead" }));
+  const tile = render(
+    React.createElement(ui.NewsTile, { article: original, sizes: "100vw", className: "newsLead" }),
+  );
   assert.match(tile, /data-placeholder-kind="image"/);
   assert.match(tile, /aria-label="Image 16:9 · 1920×1080"/);
   assert.match(tile, /aspect-ratio:16 \/ 9/);
@@ -211,10 +212,7 @@ test("nonconforming published photos stay out of tiles and structured data", () 
 });
 test("native phone gutters and full tile swipe use Foundations typography and two-line titles", async () => {
   const css = (
-    await readFile(
-      new URL("../app/editorial/editorial.css", import.meta.url),
-      "utf8",
-    )
+    await readFile(new URL("../app/editorial/editorial.css", import.meta.url), "utf8")
   ).replace(/:\s+/g, ":");
   assert.match(css, /padding:40px 20px/);
   assert.match(css, /flex:0 0 100%/);
@@ -227,7 +225,10 @@ const { NewsIndexSection } = await load("app/news/news-index.tsx", {
   ...home,
   RowHeading,
 });
-const calendarDomain = await loadTs("lib/domain/calendar.ts", await loadTs("lib/domain/home-editorial.ts"));
+const calendarDomain = await loadTs(
+  "lib/domain/calendar.ts",
+  await loadTs("lib/domain/home-editorial.ts"),
+);
 const { CalendarSection } = await load("app/calendar/calendar-ui.tsx", {
   ...placecard,
   ...calendarDomain,
@@ -236,9 +237,7 @@ const { CalendarSection } = await load("app/calendar/calendar-ui.tsx", {
   Link: ({ children, ...props }) => React.createElement("a", props, children),
 });
 test("/news empty feed keeps Figma placecard structure and ShotBonus on Sport", () => {
-  const html = render(
-    React.createElement(NewsIndexSection, { feed: home.emptyHomeNewsFeed() }),
-  );
+  const html = render(React.createElement(NewsIndexSection, { feed: home.emptyHomeNewsFeed() }));
   assert.match(html, /id="feature"/);
   assert.match(html, /id="sport"/);
   assert.match(html, /id="brand-spotlight"/);
@@ -277,15 +276,22 @@ test("empty homepage calendar links advance consecutive months across month ends
     ["2026-12-31T23:30:00Z", ["2026-12", "2027-01", "2027-02"]],
   ]) {
     class CalendarDate extends Date {
-      constructor(...args) { super(...(args.length ? args : [now])); }
+      constructor(...args) {
+        super(...(args.length ? args : [now]));
+      }
     }
     const { CalendarSection: MonthEndCalendar } = await load("app/calendar/calendar-ui.tsx", {
-      ...placecard, ...calendarDomain, RowHeading,
-      Date: CalendarDate, CalendarMonthFocus: () => null,
+      ...placecard,
+      ...calendarDomain,
+      RowHeading,
+      Date: CalendarDate,
+      CalendarMonthFocus: () => null,
       Link: ({ children, ...props }) => React.createElement("a", props, children),
     });
     const html = render(React.createElement(MonthEndCalendar, { events: [] }));
-    const destinations = [...html.matchAll(/href="\/calendar\?month=(\d{4}-\d{2})"/g)].map(match => match[1]);
+    const destinations = [...html.matchAll(/href="\/calendar\?month=(\d{4}-\d{2})"/g)].map(
+      (match) => match[1],
+    );
     assert.deepEqual(destinations, expected, now);
   }
 });

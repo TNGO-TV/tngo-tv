@@ -35,9 +35,8 @@ type MediaItem = {
   channelSection: string | null;
   artworkDisclosure: string | null;
   playbackStatus: "ready" | "preparing";
-  playbackKind: "static_mp4" | "stream_hls" | null;
+  playbackKind: "stream_hls" | null;
   playbackEndpoint: string | null;
-  previewPlaybackPath: string | null;
   watchPagePath?: string | null;
   shortForm?: boolean;
   videoCategory?: string;
@@ -202,58 +201,50 @@ export function OfficialMediaLibrary({
     playerPlayIntentRef.current = true;
 
     const attachSource = async () => {
-      let source = activeVideo.item.previewPlaybackPath;
-      if (activeVideo.item.playbackKind === "stream_hls") {
-        if (!activeVideo.item.playbackEndpoint) throw new Error("missing playback endpoint");
-        const response = await fetch(activeVideo.item.playbackEndpoint, {
-          cache: "no-store",
-          signal: controller.signal,
-          headers: { accept: "application/json" },
-        });
-        if (!response.ok) throw new Error("playback unavailable");
-        const descriptor = (await response.json()) as { kind?: string; manifestUrl?: string };
-        if (descriptor.kind !== "stream_hls" || !(descriptor.manifestUrl?.startsWith("https://customer-") || descriptor.manifestUrl?.startsWith("https://stream.mux.com/"))) {
-          throw new Error("invalid playback descriptor");
-        }
-        source = descriptor.manifestUrl;
+      if (!activeVideo.item.playbackEndpoint) throw new Error("missing playback endpoint");
+      const response = await fetch(activeVideo.item.playbackEndpoint, {
+        cache: "no-store",
+        signal: controller.signal,
+        headers: { accept: "application/json" },
+      });
+      if (!response.ok) throw new Error("playback unavailable");
+      const descriptor = (await response.json()) as { kind?: string; manifestUrl?: string };
+      if (descriptor.kind !== "stream_hls" || !(descriptor.manifestUrl?.startsWith("https://customer-") || descriptor.manifestUrl?.startsWith("https://stream.mux.com/"))) {
+        throw new Error("invalid playback descriptor");
       }
+      const source = descriptor.manifestUrl;
       if (disposed) return;
-      if (!source) throw new Error("missing playback source");
 
       // Chrome can report that it "maybe" plays a playlist and then reject the
       // file. Use hls.js whenever it can manage the stream. Native playback is
       // only for browsers that actually play HLS themselves, such as Safari.
-      if (activeVideo.item.playbackKind === "stream_hls") {
-        const Hls = (await import("hls.js")).default;
-        if (activeVideo.item.playbackKind === "stream_hls" && Hls.isSupported()) {
-          const hls = new Hls({ enableWorker: true });
-          hlsRef.current = hls;
-          let mediaRecovered = false;
-          hls.on(Hls.Events.ERROR, (_event, data) => {
-            if (data.fatal && !disposed) {
-              if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
-                mediaRecovered = true;
-                hls.recoverMediaError();
-                return;
-              }
-              failPlayer();
+      const Hls = (await import("hls.js")).default;
+      if (disposed) return;
+      if (Hls.isSupported()) {
+        const hls = new Hls({ enableWorker: true });
+        hlsRef.current = hls;
+        let mediaRecovered = false;
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal && !disposed) {
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+              mediaRecovered = true;
+              hls.recoverMediaError();
+              return;
             }
-          });
-          hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source as string));
-          hls.attachMedia(video);
-          return;
-        }
+            failPlayer();
+          }
+        });
+        hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source));
+        hls.attachMedia(video);
+        return;
       }
 
-      if (activeVideo.item.playbackKind === "stream_hls" && video.canPlayType("application/vnd.apple.mpegurl")) {
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = source;
         video.load();
         return;
       }
-      if (activeVideo.item.playbackKind === "stream_hls") throw new Error("hls unsupported");
-
-      video.src = source;
-      video.load();
+      throw new Error("hls unsupported");
     };
 
     void attachSource().catch((reason: unknown) => {
@@ -357,7 +348,7 @@ export function OfficialMediaLibrary({
       sections.set(section, [...(sections.get(section) ?? []), item]);
     }
     return [...sections.entries()].map(([section, items]) => ({ section, items, kind: "library" as "featured" | "product" | "instructional" | "experiences" | "library" }));
-  }, [videos, filmGroups, query, sectionFilter, categoryFilter, browseAll, view]);
+  }, [videos, filmGroups, query, sectionFilter, categoryFilter, view]);
 
   const channelFilms = view === "channel" ? videos.filter((item) => isPlaybackReady(item) && !item.shortForm && item.orientation !== "portrait") : [];
   const channelStories = view === "channel" ? videos.filter((item) => isPlaybackReady(item) && (item.shortForm || item.orientation === "portrait")) : [];
@@ -410,7 +401,7 @@ export function OfficialMediaLibrary({
               const playbackReady = isPlaybackReady(item);
               const visual = (
                 <>
-                  {artwork ? <img src={artwork} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
+                  {artwork ? <img src={artwork} srcSet={`${artwork} 1x`} width={1920} height={1080} loading="lazy" alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
                   {playbackReady
                     ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
                     : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Processing</em></span>}
@@ -422,7 +413,7 @@ export function OfficialMediaLibrary({
                     <button
                       className="officialMediaVisual"
                       type="button"
-                      onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)}
+                      data-member-action="play" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)}
                       aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}
                     >
                       {visual}
@@ -440,7 +431,7 @@ export function OfficialMediaLibrary({
                     {group && group.variants.length > 1 && <details className="officialFilmVersions">
                       <summary>{group.variants.length} versions</summary>
                       <ul>{group.variants.map(variant => <li key={variant.id}>
-                        <button type="button" disabled={!isPlaybackReady(variant)} onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}{!isPlaybackReady(variant) ? " — unavailable" : ""}</button>
+                        <button type="button" disabled={!isPlaybackReady(variant)} data-member-action="play" onClick={event => openVideo(variant, variant.cardArtworkPath, event.currentTarget)}>{cleanTitle(variant.title)}{!isPlaybackReady(variant) ? " — unavailable" : ""}</button>
                       </li>)}</ul>
                     </details>}
                     <small className={`officialPlaybackState ${playbackReady ? "ready" : "pending"}`}>{playbackReady ? "Play in TNGO" : "Processing"}</small>
@@ -464,7 +455,7 @@ export function OfficialMediaLibrary({
             {images.map((item) => (
               <article key={item.id}>
                 <a className="officialStillVisual" href={item.localPreviewPath!} target="_blank" rel="noopener noreferrer" aria-label={`Open full photograph: ${item.description || cleanTitle(item.title)} (new tab)`}>
-                  <img src={item.localPreviewPath!} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" />
+                  <img src={item.localPreviewPath!} alt={`${brandName}: ${item.description || cleanTitle(item.title)}`} loading="lazy" width={1080} height={1350} srcSet={`${item.localPreviewPath} 1x`} />
                 </a>
               </article>
             ))}
@@ -504,7 +495,10 @@ export function OfficialMediaLibrary({
                     onLoadStart={() => {
                       if (!playerStoppingRef.current && !playerCanPlay) setPlayerPhase("loading");
                     }}
-                    onLoadedMetadata={(event) => { setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0); setPlayerPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth); }}
+                    onLoadedMetadata={(event) => {
+                      setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0);
+                      setPlayerPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth);
+                    }}
                     onCanPlay={(event) => {
                       if (playerStoppingRef.current) return;
                       setPlayerCanPlay(true);
@@ -602,7 +596,7 @@ export function OfficialMediaLibrary({
                 </>
               ) : (
                 <>
-                  {activeVideo.artwork && <img src={activeVideo.artwork} alt="" />}
+                  {activeVideo.artwork && <img src={activeVideo.artwork} srcSet={`${activeVideo.artwork} 1x`} width={1920} height={1080} alt="" />}
                   <div className="officialPlayerError" role="status">
                     <span>Playback unavailable</span>
                     <strong>This film could not be loaded</strong>
@@ -662,7 +656,7 @@ function FormatRow({
           const artwork = item.cardArtworkPath;
           return (
             <article className="brandRowTile" key={item.id}>
-              <button className="brandRowMedia" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
+              <button className="brandRowMedia" type="button" data-member-action="play" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
                 <RowArtwork item={item} ratio={kind === "films" ? 16 / 9 : 9 / 16} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} />
                 <span className="brandRowPlay" aria-hidden="true"><i>▶</i></span>
               </button>
@@ -684,19 +678,8 @@ export function fitsRowRatio(width: number, height: number, ratio: number) {
   return Math.abs(width / height - ratio) / ratio <= ROW_RATIO_TOLERANCE;
 }
 
-/** The poster stored beside a site-hosted film, e.g. /hardy/carbon-hunter.mp4 → /hardy/carbon-hunter-poster.jpg. */
-export function filmPosterPath(item: Pick<MediaItem, "playbackKind" | "previewPlaybackPath">) {
-  if (item.playbackKind !== "static_mp4" || !item.previewPlaybackPath?.startsWith("/")) return null;
-  return /\.(mp4|m4v|mov|webm)$/i.test(item.previewPlaybackPath) ? item.previewPlaybackPath.replace(/\.(mp4|m4v|mov|webm)$/i, "-poster.jpg") : null;
-}
-
-/**
- * Shows the first source that already has the tile's shape: the API poster, the poster stored beside
- * the film, then the card artwork. A source of another shape is skipped rather than cropped into the
- * tile; when nothing fits, the tile keeps its plain surface.
- */
 function RowArtwork({ item, ratio, alt }: { item: MediaItem; ratio: number; alt: string }) {
-  const sources = [item.posterPath, filmPosterPath(item), item.cardArtworkPath].filter((path, index, all): path is string => Boolean(path) && all.indexOf(path) === index);
+  const sources = [item.posterPath, item.cardArtworkPath].filter((path, index, all): path is string => Boolean(path) && all.indexOf(path) === index);
   const [attempt, setAttempt] = useState(0);
   const [fits, setFits] = useState(false);
   if (attempt >= sources.length) return null;
@@ -708,7 +691,7 @@ function RowArtwork({ item, ratio, alt }: { item: MediaItem; ratio: number; alt:
   };
   // Hidden until its shape is confirmed, so a wrong-shaped source never shows cropped.
   // An image already in the cache can finish before hydration, so the ref checks it as well as onLoad.
-  return <img key={sources[attempt]} ref={check} src={sources[attempt]} alt={alt} loading="lazy" data-fits={fits ? "true" : "false"} onLoad={(event) => check(event.currentTarget)} onError={next} />;
+  return <img key={sources[attempt]} ref={check} src={sources[attempt]} srcSet={`${sources[attempt]} 1x`} width={Math.round(1080 * ratio)} height={1080} alt={alt} loading="lazy" data-fits={fits ? "true" : "false"} onLoad={(event) => check(event.currentTarget)} onError={next} />;
 }
 
 /** A tile at the row's Figma shape with its Figma label. It stands in for media that has not arrived. */
@@ -742,7 +725,6 @@ function sectionId(section: string) {
 function isPlaybackReady(item: MediaItem) {
   if (item.playbackStatus !== "ready") return false;
   if (item.playbackKind === "stream_hls") return Boolean(item.playbackEndpoint);
-  if (item.playbackKind === "static_mp4") return Boolean(item.previewPlaybackPath);
   return false;
 }
 

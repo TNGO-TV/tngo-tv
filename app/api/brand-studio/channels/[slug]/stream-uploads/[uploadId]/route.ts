@@ -43,7 +43,8 @@ export async function DELETE(request: Request, context: RouteContext) {
   try {
     const db = getD1();
     const record = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT upload.id AS uploadId, upload.status AS uploadStatus,
                direct.status AS directStatus, asset.id AS assetId,
                asset.status AS assetStatus, media.id AS mediaId,
@@ -84,7 +85,8 @@ export async function DELETE(request: Request, context: RouteContext) {
           AND media.public_approved_at IS NULL
           AND media.public_approved_by IS NULL
         LIMIT 1
-      `)
+      `,
+      )
       .bind(uploadId, auth.channel.id)
       .first<CancelRecord>();
 
@@ -139,17 +141,20 @@ export async function DELETE(request: Request, context: RouteContext) {
     });
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE stream_direct_uploads
           SET status = 'expired', failure_code = 'USER_CANCELLED',
               updated_at = ?, version = version + 1
           WHERE upload_id = ? AND organization_id = 'org_tngo'
             AND channel_id = ? AND provider_asset_id = ?
             AND status IN ('provisioned', 'transferring')
-        `)
+        `,
+        )
         .bind(now, uploadId, auth.channel.id, record.providerAssetId),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_uploads
           SET status = 'aborted', failure_code = 'USER_CANCELLED',
               updated_at = ?, version = version + 1
@@ -163,10 +168,12 @@ export async function DELETE(request: Request, context: RouteContext) {
                 AND direct.status = 'expired'
                 AND direct.failure_code = 'USER_CANCELLED'
             )
-        `)
+        `,
+        )
         .bind(now, uploadId, auth.channel.id, record.assetId),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_assets
           SET status = 'upload_aborted', updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo'
@@ -178,10 +185,12 @@ export async function DELETE(request: Request, context: RouteContext) {
                 AND direct.status = 'expired'
                 AND direct.failure_code = 'USER_CANCELLED'
             )
-        `)
+        `,
+        )
         .bind(now, record.assetId, record.providerAssetId),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_processing_jobs
           SET status = 'cancelled', last_error_code = 'USER_CANCELLED', updated_at = ?
           WHERE asset_id = ? AND organization_id = 'org_tngo'
@@ -194,10 +203,12 @@ export async function DELETE(request: Request, context: RouteContext) {
                 AND direct.status = 'expired'
                 AND direct.failure_code = 'USER_CANCELLED'
             )
-        `)
+        `,
+        )
         .bind(now, record.assetId),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE official_channel_media_playback
           SET playback_status = 'stream_cancelled', version = version + 1, updated_at = ?
           WHERE media_id = ? AND playback_status = 'stream_processing'
@@ -208,10 +219,12 @@ export async function DELETE(request: Request, context: RouteContext) {
                 AND direct.status = 'expired'
                 AND direct.failure_code = 'USER_CANCELLED'
             )
-        `)
+        `,
+        )
         .bind(now, record.mediaId),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE official_channel_media
           SET inclusion_status = 'excluded', updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
@@ -226,10 +239,12 @@ export async function DELETE(request: Request, context: RouteContext) {
                 AND direct.status = 'expired'
                 AND direct.failure_code = 'USER_CANCELLED'
             )
-        `)
+        `,
+        )
         .bind(now, record.mediaId, auth.channel.id),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_asset_events
             (id, organization_id, asset_id, upload_id, from_status, to_status,
              actor_email, reason_code, payload_json, created_at)
@@ -240,13 +255,17 @@ export async function DELETE(request: Request, context: RouteContext) {
             WHERE direct.upload_id = ? AND direct.organization_id = 'org_tngo'
               AND direct.status = 'expired' AND direct.failure_code = 'USER_CANCELLED'
           )
-        `)
+        `,
+        )
         .bind(
           `asset_event_${crypto.randomUUID()}`,
           record.assetId,
           uploadId,
           auth.principal.actor,
-          JSON.stringify({ provider: "cloudflare_stream", providerAssetId: record.providerAssetId }),
+          JSON.stringify({
+            provider: "cloudflare_stream",
+            providerAssetId: record.providerAssetId,
+          }),
           now,
           uploadId,
         ),

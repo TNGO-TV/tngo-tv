@@ -9,11 +9,16 @@ test("Hardy uses the standard verified brand page and preserves disclosures", as
   assert.doesNotMatch(wrapper, /hardyHero|<main|showHardyJourney/);
   // Approved channels use the shared layout; data filtering happens in the presentation adapter.
   assert.match(source, /<BrandPage channel=\{channel\}/);
-  assert.doesNotMatch(source, /OfficialMediaLibrary|BrandContactForm|channel\.description|Disclosure/);
+  assert.doesNotMatch(
+    source,
+    /OfficialMediaLibrary|BrandContactForm|channel\.description|Disclosure/,
+  );
 });
 
 test("Hardy manifest is allowlisted, draft-only and permanently excludes strategy", async () => {
-  const manifest = JSON.parse(await readFile(new URL("../data/hardy-drive-manifest.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(
+    await readFile(new URL("../data/hardy-drive-manifest.json", import.meta.url), "utf8"),
+  );
   assert.equal(manifest.summary.filesDiscovered, 277);
   assert.equal(manifest.summary.videos, 21);
   assert.equal(manifest.summary.images, 256);
@@ -23,17 +28,26 @@ test("Hardy manifest is allowlisted, draft-only and permanently excludes strateg
   assert.equal(manifest.policy.automaticSyndication, false);
   assert.equal(manifest.exclusions.permanent, true);
   assert.equal(manifest.exclusions.folders[0].path, "Hardy Rifles/01. Strategy");
-  assert.ok(manifest.items.every((item) => item.path.startsWith("Hardy Rifles/") && !item.path.includes("/01. Strategy/")));
-  assert.ok(manifest.items.every((item) => item.publicationStatus === "draft_only" && item.automaticPublish === false));
+  assert.ok(
+    manifest.items.every(
+      (item) => item.path.startsWith("Hardy Rifles/") && !item.path.includes("/01. Strategy/"),
+    ),
+  );
+  assert.ok(
+    manifest.items.every(
+      (item) => item.publicationStatus === "draft_only" && item.automaticPublish === false,
+    ),
+  );
 });
 
-test("Hardy playback assets are real, bounded and captioned", async () => {
-  const video = await stat(new URL("../public/hardy/carbon-hunter.mp4", import.meta.url));
+test("Hardy artwork and captions remain available", async () => {
   const hero = await stat(new URL("../public/hardy/carbon-hunter-hero.webp", import.meta.url));
   const logoBlack = await stat(new URL("../public/hardy/hardy-logo-black.png", import.meta.url));
   const logoWhite = await stat(new URL("../public/hardy/hardy-logo-white.png", import.meta.url));
-  const captions = await readFile(new URL("../public/hardy/carbon-hunter.vtt", import.meta.url), "utf8");
-  assert.ok(video.size > 1_000_000 && video.size < 10_000_000);
+  const captions = await readFile(
+    new URL("../public/hardy/carbon-hunter.vtt", import.meta.url),
+    "utf8",
+  );
   assert.ok(hero.size > 10_000);
   assert.ok(logoBlack.size > 1_000);
   assert.ok(logoWhite.size > 1_000);
@@ -42,7 +56,9 @@ test("Hardy playback assets are real, bounded and captioned", async () => {
 });
 
 test("Hardy logo and short-form format retain internal Drive provenance", async () => {
-  const provenance = JSON.parse(await readFile(new URL("../data/hardy-asset-provenance.json", import.meta.url), "utf8"));
+  const provenance = JSON.parse(
+    await readFile(new URL("../data/hardy-asset-provenance.json", import.meta.url), "utf8"),
+  );
   const logo = provenance.assets.find((asset) => asset.role === "hardy_official_logo");
   const short = provenance.assets.find((asset) => asset.role === "hardy_archive_short");
   assert.equal(logo.sourceFileId, "1ofy1EGOmMpP3t622iOTgfBSMr00vrfbP");
@@ -54,7 +70,10 @@ test("Hardy logo and short-form format retain internal Drive provenance", async 
 });
 
 test("Drive intake migration contains resumable and fail-closed controls", async () => {
-  const sql = await readFile(new URL("../drizzle/0003_secret_absorbing_man.sql", import.meta.url), "utf8");
+  const sql = await readFile(
+    new URL("../drizzle/0003_secret_absorbing_man.sql", import.meta.url),
+    "utf8",
+  );
   assert.match(sql, /CREATE TABLE `drive_intake_sources`/);
   assert.match(sql, /`access_mode` text DEFAULT 'read_only' NOT NULL/);
   assert.match(sql, /`automatic_publish` integer DEFAULT false NOT NULL/);
@@ -63,7 +82,9 @@ test("Drive intake migration contains resumable and fail-closed controls", async
 });
 
 test("Drive intake planner skips duplicates and never mutates the source", async () => {
-  const manifest = JSON.parse(await readFile(new URL("../data/hardy-drive-manifest.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(
+    await readFile(new URL("../data/hardy-drive-manifest.json", import.meta.url), "utf8"),
+  );
   const domain = await import(new URL("../lib/domain/drive-intake.ts", import.meta.url));
   const first = manifest.items[0];
   const plan = domain.buildResumableCopyPlan(manifest.items, 0, new Set([first.dedupKey]), 5);
@@ -89,12 +110,17 @@ test("Hardy Studio uses owner-only persistent intake controls", async () => {
   assert.match(service, /status = 'paused'/);
   assert.match(service, /dedup_key/);
   assert.match(page, /Official Channel Intake/);
-  await assert.rejects(readFile(new URL("../app/studio/hardy/page.tsx", import.meta.url), "utf8"), { code: "ENOENT" });
+  await assert.rejects(readFile(new URL("../app/studio/hardy/page.tsx", import.meta.url), "utf8"), {
+    code: "ENOENT",
+  });
 });
 
 test("Private archive attachment requires validated bytes and remains draft-only", async () => {
   const route = await readFile(
-    new URL("../app/api/studio/hardy-intake/items/[sourceFileId]/attach-upload/route.ts", import.meta.url),
+    new URL(
+      "../app/api/studio/hardy-intake/items/[sourceFileId]/attach-upload/route.ts",
+      import.meta.url,
+    ),
     "utf8",
   );
   assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);

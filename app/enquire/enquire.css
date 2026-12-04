@@ -1,8 +1,57 @@
 /* /enquire frame: the consent and Send enquiry row (button drawn as the frame's Button 356:1425). */
-.figmaExact select.figmaBoundInput.enquireSelect{appearance:none;cursor:pointer;color:#0b0d0c;opacity:1}
-.figmaExact .figmaBoundElement>.enquireActions{position:relative;height:auto;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:min(560px,calc(100vw - 64px));padding-bottom:0}
-.figmaExact .enquireConsent{display:flex;gap:10px;align-items:flex-start;color:#0b0d0c;font:500 14px/1.45 "Plus Jakarta Sans",sans-serif;cursor:pointer}
-.figmaExact .enquireConsent input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#c5da20}
-.figmaExact .enquireSend{appearance:none;border:0;border-radius:999px;background:#c5da20;color:#0b0d0c;width:144px;height:46px;font:700 15px/18px "Plus Jakarta Sans",sans-serif;cursor:pointer}
-.figmaExact .enquireSend:disabled{opacity:.55;cursor:default}
-.figmaExact .enquireSend:focus-visible,.figmaExact .enquireConsent input:focus-visible{outline:2px solid #0b0d0c;outline-offset:2px}
+.figmaExact select.figmaBoundInput.enquireSelect {
+  appearance: none;
+  cursor: pointer;
+  color: #0b0d0c;
+  opacity: 1;
+}
+.figmaExact .figmaBoundElement > .enquireActions {
+  position: relative;
+  height: auto;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: min(560px, calc(100vw - 64px));
+  padding-bottom: 0;
+}
+.figmaExact .enquireConsent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: #0b0d0c;
+  font:
+    500 14px/1.45 "Plus Jakarta Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.figmaExact .enquireConsent input {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  flex: none;
+  accent-color: #c5da20;
+}
+.figmaExact .enquireSend {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #c5da20;
+  color: #0b0d0c;
+  width: 144px;
+  height: 46px;
+  font:
+    700 15px/18px "Plus Jakarta Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.figmaExact .enquireSend:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.figmaExact .enquireSend:focus-visible,
+.figmaExact .enquireConsent input:focus-visible {
+  outline: 2px solid #0b0d0c;
+  outline-offset: 2px;
+}

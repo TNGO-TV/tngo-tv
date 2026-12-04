@@ -1,5 +1,12 @@
-import { brandStudioError, readBoundedJson, requireBrandChannel } from "../../../../../../lib/server/brand-studio";
-import { getBusinessPublicProfile, saveBusinessPublicProfile } from "../../../../../../lib/server/business-public-profiles";
+import {
+  brandStudioError,
+  readBoundedJson,
+  requireBrandChannel,
+} from "../../../../../../lib/server/brand-studio";
+import {
+  getBusinessPublicProfile,
+  saveBusinessPublicProfile,
+} from "../../../../../../lib/server/business-public-profiles";
 type Context = {
   params: Promise<{
     slug: string;
@@ -8,41 +15,49 @@ type Context = {
 export async function GET(request: Request, context: Context) {
   const { slug } = await context.params;
   const auth = await requireBrandChannel(request, slug);
-  if (auth.response)
-    return auth.response;
+  if (auth.response) return auth.response;
   try {
-    return Response.json({
-      profile: await getBusinessPublicProfile(auth.channel.id)
-    }, {
-      headers: {
-        "cache-control": "private, no-store"
-      }
-    });
-  }
-  catch (reason) {
+    return Response.json(
+      {
+        profile: await getBusinessPublicProfile(auth.channel.id),
+      },
+      {
+        headers: {
+          "cache-control": "private, no-store",
+        },
+      },
+    );
+  } catch (reason) {
     return brandStudioError(reason);
   }
 }
 export async function POST(request: Request, context: Context) {
   const { slug } = await context.params;
   const auth = await requireBrandChannel(request, slug, "brand_editor", {
-    sameOrigin: true
+    sameOrigin: true,
   });
-  if (auth.response)
-    return auth.response;
+  if (auth.response) return auth.response;
   try {
     const input = await readBoundedJson<{
       expectedVersion?: unknown;
     }>(request);
-    return Response.json({
-      profile: await saveBusinessPublicProfile(auth.channel.id, auth.principal.actor, request, input, auth.channel.role)
-    }, {
-      headers: {
-        "cache-control": "private, no-store"
-      }
-    });
-  }
-  catch (reason) {
+    return Response.json(
+      {
+        profile: await saveBusinessPublicProfile(
+          auth.channel.id,
+          auth.principal.actor,
+          request,
+          input,
+          auth.channel.role,
+        ),
+      },
+      {
+        headers: {
+          "cache-control": "private, no-store",
+        },
+      },
+    );
+  } catch (reason) {
     return brandStudioError(reason);
   }
 }

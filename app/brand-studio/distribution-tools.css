@@ -1,0 +1,155 @@
+/* Distribution tab (studio-app.tsx): connections, destinations, plans and the live flow in the
+   Studio frame's styles; fields, buttons, tags and sections come from studio-tools.css. */
+.bsConnectionGrid,
+.bsDistribution {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 384px), 1fr));
+  align-items: start;
+}
+.bsConnectionCard,
+.bsPlan,
+.bsConnectionManager,
+.bsPlanSafety,
+.bsPlanWarning,
+.bsLiveNote {
+  align-content: start;
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
+}
+.bsConnectionTitle,
+.bsConnectionState,
+.bsConnectionManagerRow,
+.bsDestinationStrip > div,
+.bsPlan > header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.bsConnectionTitle > div,
+.bsConnectionManagerRow > span,
+.bsDestinationStrip > div > span,
+.bsPlan > header > div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.bsConnectionState,
+.bsConnectionManagerRow,
+.bsPlan > header {
+  justify-content: space-between;
+}
+.bsConnectionManagerRow {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.bsDestinationStrip {
+  display: grid;
+  gap: 16px;
+}
+.bsDestinationStrip > div {
+  border: 1px solid var(--border);
+  padding: 16px;
+}
+.bsProviderMark {
+  align-items: center;
+  background: var(--studio-placeholder);
+  border-radius: 999px;
+  color: var(--text);
+  display: inline-flex;
+  flex: none;
+  font:
+    700 12px/1 "Plus Jakarta Sans",
+    sans-serif;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+.bsDestinationChoices > label {
+  align-items: center;
+  border: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+}
+.bsDestinationChoices > label > span {
+  display: grid;
+  gap: 4px;
+}
+.bsDestinationChoices > label.isUnavailable {
+  opacity: 0.5;
+}
+.bsPlans {
+  display: grid;
+  gap: 16px;
+}
+.bsPlan > header span,
+.bsPlanMeta small,
+.bsPlanDescription small {
+  color: var(--muted);
+  display: block;
+}
+.bsPlanMeta {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.bsPlanStages,
+.bsLiveFlow {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+.bsPlanStages > div,
+.bsLiveFlow > article {
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+}
+.bsPlanStages > div.isComplete {
+  border-color: var(--accent);
+}
+.bsPlanStages small {
+  color: var(--muted);
+  display: block;
+}
+.bsLiveFlow > i {
+  display: none;
+}
+.bsUnsentLabel {
+  color: var(--accent);
+  font-weight: 700;
+}
+.bsPlan > footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.bsConnectionManagerHead {
+  display: grid;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+.bsManualConnection button {
+  width: 100%;
+}
+.bsPlanComposer > fieldset {
+  min-inline-size: 0;
+}
+.bsPlanQueue {
+  align-content: start;
+}
+.bsLive {
+  scroll-margin-top: var(--site-header-height);
+}
+.bsConnectionCard.isYouTube {
+  border-inline-start: 2px solid var(--accent);
+}

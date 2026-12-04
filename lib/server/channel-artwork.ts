@@ -8,8 +8,7 @@ export type ChannelArtworkImage = {
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const JPEG_START_OF_FRAME = new Set([
-  0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7,
-  0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+  0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
 ]);
 
 export function inspectChannelArtwork(bytes: Uint8Array): ChannelArtworkImage | null {
@@ -27,19 +26,24 @@ export function artworkFilenameMatches(filename: string, image: ChannelArtworkIm
   return extension === image.extension;
 }
 
-export function safeChannelArtworkFilename(filename: string, extension: ChannelArtworkImage["extension"]) {
-  const stem = filename
-    .normalize("NFKC")
-    .replace(/\.[^.]+$/, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^[-.]+|[-.]+$/g, "")
-    .slice(0, 120) || "channel-artwork";
+export function safeChannelArtworkFilename(
+  filename: string,
+  extension: ChannelArtworkImage["extension"],
+) {
+  const stem =
+    filename
+      .normalize("NFKC")
+      .replace(/\.[^.]+$/, "")
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^[-.]+|[-.]+$/g, "")
+      .slice(0, 120) || "channel-artwork";
   return `${stem}.${extension}`;
 }
 
 function inspectPng(bytes: Uint8Array): ChannelArtworkImage | null {
-  if (bytes.length < 45 || PNG_SIGNATURE.some((value, index) => bytes[index] !== value)) return null;
+  if (bytes.length < 45 || PNG_SIGNATURE.some((value, index) => bytes[index] !== value))
+    return null;
 
   let offset = 8;
   let width = 0;
@@ -50,7 +54,8 @@ function inspectPng(bytes: Uint8Array): ChannelArtworkImage | null {
   while (offset + 12 <= bytes.length) {
     const length = readUint32Be(bytes, offset);
     const chunkEnd = offset + 12 + length;
-    if (!Number.isSafeInteger(length) || length > bytes.length || chunkEnd > bytes.length) return null;
+    if (!Number.isSafeInteger(length) || length > bytes.length || chunkEnd > bytes.length)
+      return null;
     const type = ascii(bytes, offset + 4, 4);
     if (firstChunk && (type !== "IHDR" || length !== 13)) return null;
     if (type === "IHDR") {
@@ -61,7 +66,12 @@ function inspectPng(bytes: Uint8Array): ChannelArtworkImage | null {
       const compression = bytes[offset + 18] ?? -1;
       const filter = bytes[offset + 19] ?? -1;
       const interlace = bytes[offset + 20] ?? -1;
-      if (!validPngBitDepth(bitDepth, colorType) || compression !== 0 || filter !== 0 || ![0, 1].includes(interlace)) {
+      if (
+        !validPngBitDepth(bitDepth, colorType) ||
+        compression !== 0 ||
+        filter !== 0 ||
+        ![0, 1].includes(interlace)
+      ) {
         return null;
       }
     } else if (type === "tRNS") {
@@ -156,7 +166,8 @@ function inspectWebp(bytes: Uint8Array): ChannelArtworkImage | null {
     height = readUint16Le(bytes, 28) & 0x3fff;
   } else if (chunkType === "VP8L" && chunkLength >= 5 && bytes[20] === 0x2f) {
     width = 1 + (bytes[21] ?? 0) + (((bytes[22] ?? 0) & 0x3f) << 8);
-    height = 1 + ((bytes[22] ?? 0) >> 6) + ((bytes[23] ?? 0) << 2) + (((bytes[24] ?? 0) & 0x0f) << 10);
+    height =
+      1 + ((bytes[22] ?? 0) >> 6) + ((bytes[23] ?? 0) << 2) + (((bytes[24] ?? 0) & 0x0f) << 10);
     hasAlpha = true;
   }
   return validDimensions(width, height)
@@ -172,7 +183,14 @@ function validPngBitDepth(bitDepth: number, colorType: number) {
 }
 
 function validDimensions(width: number, height: number) {
-  return Number.isSafeInteger(width) && Number.isSafeInteger(height) && width > 0 && height > 0 && width <= 16_384 && height <= 16_384;
+  return (
+    Number.isSafeInteger(width) &&
+    Number.isSafeInteger(height) &&
+    width > 0 &&
+    height > 0 &&
+    width <= 16_384 &&
+    height <= 16_384
+  );
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number) {
@@ -194,7 +212,7 @@ function readUint24Le(bytes: Uint8Array, offset: number) {
 
 function readUint32Be(bytes: Uint8Array, offset: number) {
   return (
-    ((bytes[offset] ?? 0) * 0x1000000) +
+    (bytes[offset] ?? 0) * 0x1000000 +
     ((bytes[offset + 1] ?? 0) << 16) +
     ((bytes[offset + 2] ?? 0) << 8) +
     (bytes[offset + 3] ?? 0)
@@ -206,6 +224,6 @@ function readUint32Le(bytes: Uint8Array, offset: number) {
     (bytes[offset] ?? 0) +
     ((bytes[offset + 1] ?? 0) << 8) +
     ((bytes[offset + 2] ?? 0) << 16) +
-    ((bytes[offset + 3] ?? 0) * 0x1000000)
+    (bytes[offset + 3] ?? 0) * 0x1000000
   );
 }

@@ -8,9 +8,7 @@ export function EditorialTvNavigation() {
     const screen = window.matchMedia("(min-width:1600px)");
     const update = () =>
       document
-        .querySelectorAll<HTMLElement>(
-          "#ed-surface a[href],#ed-surface button:not(:disabled)",
-        )
+        .querySelectorAll<HTMLElement>("#ed-surface a[href],#ed-surface button:not(:disabled)")
         .forEach((node) => {
           if (screen.matches) node.setAttribute("data-tv-focus", "");
           else node.removeAttribute("data-tv-focus");
@@ -19,5 +17,10 @@ export function EditorialTvNavigation() {
     screen.addEventListener("change", update);
     return () => screen.removeEventListener("change", update);
   }, []);
-  return <><TvFocus rootId="ed-surface" /><ResponsiveFigmaNodes rootId="ed-surface" /></>;
+  return (
+    <>
+      <TvFocus rootId="ed-surface" />
+      <ResponsiveFigmaNodes rootId="ed-surface" />
+    </>
+  );
 }

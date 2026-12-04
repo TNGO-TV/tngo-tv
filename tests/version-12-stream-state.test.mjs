@@ -1,3 +1,4 @@
+import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { DatabaseSync } from "node:sqlite";
@@ -26,9 +27,13 @@ const streamVideoPlaybackPolicyValid = (video) =>
   Array.isArray(video.allowedOrigins) &&
   ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"].every(origin => video.allowedOrigins.includes(origin));`,
 );
-assert.notEqual(runnableStreamState, streamStateSource, "the runtime harness must replace only the Worker import");
+assert.notEqual(
+  runnableStreamState,
+  streamStateSource,
+  "the runtime harness must replace only the Worker import",
+);
 
-const compiledStreamState = ts.transpileModule(runnableStreamState, {
+const compiledStreamState = transpileFixture(runnableStreamState, {
   compilerOptions: {
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ES2022,
@@ -157,26 +162,32 @@ function createStreamStateHarness({
   `);
   const now = new Date(0).toISOString();
   database
-    .prepare(`
+    .prepare(
+      `
       INSERT INTO media_assets
         (id, organization_id, video_provider, provider_asset_id, status, updated_at)
       VALUES ('asset_test', 'org_tngo', 'cloudflare_stream', ?, ?, ?)
-    `)
+    `,
+    )
     .run(providerAssetId, assetStatus, now);
   database
-    .prepare(`
+    .prepare(
+      `
       INSERT INTO media_processing_jobs
         (id, organization_id, asset_id, provider, status, last_error_code, updated_at)
       VALUES ('job_test', 'org_tngo', 'asset_test', 'cloudflare_stream', ?, NULL, ?)
-    `)
+    `,
+    )
     .run(jobStatus, now);
   if (playbackStatus) {
     database
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO official_channel_media_playback
           (media_id, playback_status, preview_path, source_kind, version, created_at, updated_at)
         VALUES ('media_test', ?, NULL, 'cloudflare_stream', 1, ?, ?)
-      `)
+      `,
+      )
       .run(playbackStatus, now, now);
   }
 
@@ -190,7 +201,8 @@ function createStreamStateHarness({
   const d1 = new SqliteD1(database);
   const state = () => ({
     ...database
-      .prepare(`
+      .prepare(
+        `
         SELECT ma.status AS assetStatus, ma.provider_asset_id AS providerAssetId,
                mpj.status AS jobStatus, mpj.last_error_code AS errorCode,
                playback.playback_status AS playbackStatus
@@ -198,7 +210,8 @@ function createStreamStateHarness({
         JOIN media_processing_jobs mpj ON mpj.asset_id = ma.id
         LEFT JOIN official_channel_media_playback playback ON playback.media_id = 'media_test'
         WHERE ma.id = 'asset_test'
-      `)
+      `,
+      )
       .get(),
   });
   return { database, d1, target, state };
@@ -263,7 +276,11 @@ test("ready below 100 stays processing and reconciliation at 100 becomes playabl
   const harness = createStreamStateHarness();
   const uid = "22222222222222222222222222222222";
   try {
-    const premature = await persist(harness, providerVideo(uid, "ready", 99), "media.stream.submitted");
+    const premature = await persist(
+      harness,
+      providerVideo(uid, "ready", 99),
+      "media.stream.submitted",
+    );
     assert.equal(premature.ready, false);
     assert.deepEqual(harness.state(), {
       assetStatus: "processing",
@@ -273,7 +290,11 @@ test("ready below 100 stays processing and reconciliation at 100 becomes playabl
       playbackStatus: "stream_processing",
     });
 
-    const complete = await persist(harness, providerVideo(uid, "ready", 100), "media.stream.reconciled");
+    const complete = await persist(
+      harness,
+      providerVideo(uid, "ready", 100),
+      "media.stream.reconciled",
+    );
     assert.equal(complete.ready, true);
     assert.deepEqual(harness.state(), {
       assetStatus: "ready",
@@ -318,8 +339,14 @@ function webhookTargetsCurrentAttempt(current, event) {
 }
 
 test("a webhook from an old Stream attempt is ignored after retry advances the lease", () => {
-  assert.match(streamStateSource, /AND mpj\.attempts = \?[\s\S]*?ma\.provider_asset_id = \?[\s\S]*?ma\.status <> 'ready'/);
-  assert.match(webhookSource, /\.bind\(payload\.uid, payload\.uid, payload\.uid, metadataAttempt, payload\.uid, metadataAssetId\)/);
+  assert.match(
+    streamStateSource,
+    /AND mpj\.attempts = \?[\s\S]*?ma\.provider_asset_id = \?[\s\S]*?ma\.status <> 'ready'/,
+  );
+  assert.match(
+    webhookSource,
+    /\.bind\(payload\.uid, payload\.uid, payload\.uid, metadataAttempt, payload\.uid, metadataAssetId\)/,
+  );
   assert.match(webhookSource, /target\.assetId !== metadataAssetId/);
 
   const oldUid = "33333333333333333333333333333333";
@@ -357,7 +384,10 @@ function staleSubmissionPlan(jobStatus, attempts) {
 
 test("a stale submitting lease reuses its attempt number instead of creating a duplicate", () => {
   assert.match(submitSource, /const reuseStaleAttempt = job\.jobStatus === "submitting"/);
-  assert.match(submitSource, /job\.jobStatus === "submitting"[\s\S]*?Math\.max\(1, Number\(job\.attempts\)\)/);
+  assert.match(
+    submitSource,
+    /job\.jobStatus === "submitting"[\s\S]*?Math\.max\(1, Number\(job\.attempts\)\)/,
+  );
   assert.match(submitSource, /attempts = CASE WHEN \? = 1 THEN attempts ELSE attempts \+ 1 END/);
 
   assert.deepEqual(staleSubmissionPlan("submitting", 3), {
@@ -372,17 +402,32 @@ test("a stale submitting lease reuses its attempt number instead of creating a d
 
 function claimReceipt(receipt, now) {
   if (receipt.status === "processed") return { outcome: "replayed", receipt };
-  const stale = receipt.status === "processing" && receipt.processedAt !== null && now - receipt.processedAt > 5 * 60_000;
+  const stale =
+    receipt.status === "processing" &&
+    receipt.processedAt !== null &&
+    now - receipt.processedAt > 5 * 60_000;
   const reset = stale ? { status: "received", processedAt: null } : receipt;
   if (reset.status !== "received") return { outcome: "in_progress", receipt: reset };
   return { outcome: "claimed", receipt: { status: "processing", processedAt: now } };
 }
 
 test("webhook receipt leases recover stale work and make failed application retryable", () => {
-  assert.match(webhookSource, /status = 'processing'[\s\S]*?processed_at IS NOT NULL AND processed_at < \?/);
-  assert.match(webhookSource, /SET status = 'processing', processed_at = \?[\s\S]*?status = 'received'/);
-  assert.match(webhookSource, /SET status = 'received', processed_at = NULL[\s\S]*?status = 'processing'/);
-  assert.match(streamStateSource, /SET status = 'processed', processed_at = \?[\s\S]*?status = 'processing'/);
+  assert.match(
+    webhookSource,
+    /status = 'processing'[\s\S]*?processed_at IS NOT NULL AND processed_at < \?/,
+  );
+  assert.match(
+    webhookSource,
+    /SET status = 'processing', processed_at = \?[\s\S]*?status = 'received'/,
+  );
+  assert.match(
+    webhookSource,
+    /SET status = 'received', processed_at = NULL[\s\S]*?status = 'processing'/,
+  );
+  assert.match(
+    streamStateSource,
+    /SET status = 'processed', processed_at = \?[\s\S]*?status = 'processing'/,
+  );
 
   const now = 1_000_000;
   const first = claimReceipt({ status: "received", processedAt: null }, now);
@@ -394,7 +439,10 @@ test("webhook receipt leases recover stale work and make failed application retr
 
   const stale = claimReceipt({ status: "processing", processedAt: now }, now + 5 * 60_000 + 1);
   assert.equal(stale.outcome, "claimed");
-  assert.equal(claimReceipt({ status: "processed", processedAt: now }, now + 10_000).outcome, "replayed");
+  assert.equal(
+    claimReceipt({ status: "processed", processedAt: now }, now + 10_000).outcome,
+    "replayed",
+  );
 });
 
 function ambiguousCopyRecovery(job, foundExactAttempt) {
@@ -417,38 +465,54 @@ test("ambiguous copy recovery searches the exact attempt before issuing another 
   assert.ok(staleClaim < copy);
 
   assert.deepEqual(
-    ambiguousCopyRecovery(
-      { status: "submitting", attempts: 2, providerAssetId: null },
-      true,
-    ),
+    ambiguousCopyRecovery({ status: "submitting", attempts: 2, providerAssetId: null }, true),
     { action: "persist_existing", searchAttempt: 2, copy: false },
   );
 });
 
-test('only ready current-provider dimensions become trusted metadata; fractional runtime rounds up', async () => {
+test("only ready current-provider dimensions become trusted metadata; fractional runtime rounds up", async () => {
   const harness = createStreamStateHarness();
   harness.database.exec(`CREATE TABLE media_asset_video_metadata (
     asset_id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, provider_asset_id TEXT NOT NULL,
     width INTEGER, height INTEGER, duration_ms INTEGER, verified_at TEXT NOT NULL
   )`);
-  const uid = '11111111111111111111111111111111';
-  const metadata = () => harness.database.prepare('SELECT * FROM media_asset_video_metadata').get();
+  const uid = "11111111111111111111111111111111";
+  const metadata = () => harness.database.prepare("SELECT * FROM media_asset_video_metadata").get();
   try {
-    await persist(harness, { ...providerVideo(uid, 'inprogress', 40), input: { width:1080,height:1920 }, duration:30 });
+    await persist(harness, {
+      ...providerVideo(uid, "inprogress", 40),
+      input: { width: 1080, height: 1920 },
+      duration: 30,
+    });
     assert.equal(metadata(), undefined);
-    await persist(harness, { ...providerVideo(uid, 'ready', 100), input: { width:1080,height:1920 }, duration:180.0001 });
+    await persist(harness, {
+      ...providerVideo(uid, "ready", 100),
+      input: { width: 1080, height: 1920 },
+      duration: 180.0001,
+    });
     assert.equal(metadata().duration_ms, 180001);
     assert.equal(metadata().width, 1080);
     assert.equal(metadata().height, 1920);
     assert.equal(metadata().provider_asset_id, uid);
-    for (const input of [undefined, {width:'1080',height:1920}, {width:0,height:1920}, {width:1080.5,height:1920}]) {
-      await persist(harness, { ...providerVideo(uid, 'ready', 100), input, duration:10 });
+    for (const input of [
+      undefined,
+      { width: "1080", height: 1920 },
+      { width: 0, height: 1920 },
+      { width: 1080.5, height: 1920 },
+    ]) {
+      await persist(harness, { ...providerVideo(uid, "ready", 100), input, duration: 10 });
       assert.equal(metadata().duration_ms, 180001);
     }
     // An obsolete ready response cannot attach dimensions to a newer asset.
-    const stale = { ...providerVideo('22222222222222222222222222222222', 'ready', 100), input:{width:720,height:1280},duration:12 };
+    const stale = {
+      ...providerVideo("22222222222222222222222222222222", "ready", 100),
+      input: { width: 720, height: 1280 },
+      duration: 12,
+    };
     await persist(harness, stale);
     assert.equal(metadata().provider_asset_id, uid);
-    assert.equal(metadata().width,1080);
-  } finally { harness.database.close(); }
+    assert.equal(metadata().width, 1080);
+  } finally {
+    harness.database.close();
+  }
 });

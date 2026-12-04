@@ -322,7 +322,6 @@ def capture(args):
   for attempt in range(3):
    try:return opener.open(urllib.request.Request(args.url,data=json.dumps({'action':action,**fields}).encode(),headers={'User-Agent':'TNGO-Owner-Recovery/1.0','Content-Type':'application/json','x-owner-backup-token':control['token']}),timeout=60)
    except urllib.error.HTTPError as error:
-    (source/f'{action}-error-{attempt}.txt').write_bytes(error.read())
     print(action,'HTTP',error.code,'attempt',attempt+1,flush=True)
     if error.code not in (500,502,503,504) or attempt==2:raise
    except TimeoutError:
@@ -343,9 +342,7 @@ def capture(args):
    seen.add(cursor)
   if len(result)!=len({o['key'] for o in result}):raise RuntimeError('Duplicate object keys')
   return sorted(result,key=lambda o:o['key'])
- read('health');runtime=read('runtime');save('runtime.json',runtime)
- if set(runtime['values'])!=set(control['configuration_keys']):raise RuntimeError('Configuration coverage mismatch')
- print('Runtime configuration captured',flush=True)
+ read('health')
  objects=inventory();save('inventory-before.json',objects);print('Inventory:',len(objects),'objects,',sum(o['size'] for o in objects),'bytes',flush=True)
  (source/'objects').mkdir();manifest=[]
  for index,obj in enumerate(objects):
@@ -385,7 +382,7 @@ def capture(args):
     if key not in by_key:missing.append(record)
     elif row.get('sha256') and row['sha256'].lower()!=by_key[key]['sha256']:hash_mismatches.append(record)
  save('database-file-references.json',references)
- verification.update(objects=len(objects),object_bytes=sum(o['size'] for o in objects),missing_ready_objects=len(missing),media_hash_mismatches=len(hash_mismatches),runtime_keys=sorted(runtime['values']),excluded_provider_internal=snapshot.get('excluded_provider_internal',[]))
+ verification.update(objects=len(objects),object_bytes=sum(o['size'] for o in objects),missing_ready_objects=len(missing),media_hash_mismatches=len(hash_mismatches),excluded_provider_internal=snapshot.get('excluded_provider_internal',[]))
  save('APPLICATION-VERIFICATION.json',verification)
  if missing or hash_mismatches:raise RuntimeError('Application media references failed verification')
  verification['encrypted_archive']=seal(source,args.output/'TNGO-Application-Recovery.tar.gpg',args.key)

@@ -12,7 +12,8 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
   }
   const now = new Date().toISOString();
   const asset = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT DISTINCT ma.storage_key AS storageKey, ma.mime_type AS mimeType, ma.byte_size AS byteSize, ma.sha256 AS sha256
       FROM media_assets ma
       JOIN partner_messages pm
@@ -27,7 +28,8 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
         AND (pm.starts_at IS NULL OR pm.starts_at <= ?)
         AND (pm.ends_at IS NULL OR pm.ends_at > ?)
       LIMIT 1
-    `)
+    `,
+    )
     .bind(assetId, now, now)
     .first<{ storageKey: string | null; mimeType: string; byteSize: number; sha256: string }>();
   if (!asset?.storageKey) {
@@ -36,9 +38,24 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
 
   const bucket = getMediaBucket();
   let object;
-  try { object=await readRetainedImage(bucket,{key:asset.storageKey,byteSize:asset.byteSize,sha256:asset.sha256,
-    metadata:{organization:"org_tngo",purpose:"first_party_partner_message",sha256:asset.sha256}}); }
-  catch { return apiError("PARTNER_ASSET_NOT_FOUND","The verified placement artwork was not found.",404); }
+  try {
+    object = await readRetainedImage(bucket, {
+      key: asset.storageKey,
+      byteSize: asset.byteSize,
+      sha256: asset.sha256,
+      metadata: {
+        organization: "org_tngo",
+        purpose: "first_party_partner_message",
+        sha256: asset.sha256,
+      },
+    });
+  } catch {
+    return apiError(
+      "PARTNER_ASSET_NOT_FOUND",
+      "The verified placement artwork was not found.",
+      404,
+    );
+  }
 
   const headers = new Headers({
     "cache-control": "private, max-age=900",

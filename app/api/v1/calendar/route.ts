@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { listCalendarEvents } from "../../../../lib/server/calendar";
 import { publicCalendarEvent } from "../../../../lib/domain/public-home-api";
 export const dynamic = "force-dynamic";
@@ -15,8 +16,20 @@ export async function GET(request: Request) {
     return Response.json({ error: "INVALID_UPCOMING" }, { status: 400, headers });
   try {
     const events = await listCalendarEvents({ month, limit, upcoming: upcoming === "true" });
-    return Response.json({ events: events.map(publicCalendarEvent).filter(event => event !== null) }, { headers });
-  } catch {
+    return Response.json(
+      { events: events.map(publicCalendarEvent).filter((event) => event !== null) },
+      { headers },
+    );
+  } catch (error) {
+    const failure = error as { name?: string; status?: number } | null;
+    if (
+      !request?.signal?.aborted &&
+      failure?.name !== "AbortError" &&
+      !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+    ) {
+      logError("public.calendar.list", error, { request, status: 503 });
+    }
+
     return Response.json({ error: "CALENDAR_UNAVAILABLE" }, { status: 503, headers });
   }
 }

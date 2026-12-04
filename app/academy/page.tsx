@@ -4,7 +4,10 @@ import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layou
 import layouts from "../figma-layouts/data/academy.json";
 import { academyHomeBindings } from "./academy-exact-bindings";
 
-export const metadata: Metadata = { title: "Academy | TNGO TV", alternates: { canonical: "/academy" } };
+export const metadata: Metadata = {
+  title: "Academy | TNGO TV",
+  alternates: { canonical: "/academy" },
+};
 export default async function AcademyHomePage() {
   const courses = await listPublishedAcademyCourses();
   const frames = layouts as unknown as RouteLayouts;

@@ -7,7 +7,7 @@ import { load } from './helpers/studios-fixture.mjs';
 async function fixture() {
  const raw=new DatabaseSync(':memory:');raw.exec(await readFile('drizzle/0040_community_member_profiles.sql','utf8'));
  const db={prepare(sql){return {bind(...args){return {async first(){return raw.prepare(sql).get(...args)??null;},async run(){return {meta:{changes:Number(raw.prepare(sql).run(...args).changes)}};}};}};}};
- const domain=await load('lib/domain/community-profile.ts');
+ const limits=await load('lib/domain/content-limits.ts');const domain=await load('lib/domain/community-profile.ts',limits);
  const cryptoHelpers=await load('lib/server/crypto.ts');
  const service=await load('lib/server/community-profile.ts',{getD1:()=>db,...domain,...cryptoHelpers});
  let user={accountUserId:'clerk:user_A',email:'private@example.test'};
@@ -47,7 +47,7 @@ test('authentication, same-origin and bounded request body enforced',async()=>{
 });
 test('rejects identity grants, foreign account IDs, invalid interests and malformed profiles',async()=>{
  const f=await fixture();try {
- for(const change of [{verified:true},{accountUserId:'clerk:user_B'},{membership:'paid'},{interests:['unknown']},{interests:['precision','precision']},{displayName:'x'},{displayName:'Invisible\u200bName'},{bio:'x'.repeat(301)},{version:-1}])assert.equal((await f.route.PUT(f.request({...f.input,...change}))).status,400);
+ for(const change of [{verified:true},{accountUserId:'clerk:user_B'},{membership:'paid'},{interests:['unknown']},{interests:['precision','precision']},{displayName:'x'},{displayName:'Invisible\u200bName'},{bio:'x'.repeat(301)},{displayName:'x'.repeat(31)},{version:-1}])assert.equal((await f.route.PUT(f.request({...f.input,...change}))).status,400);
  assert.equal(f.raw.prepare('SELECT count(*) AS n FROM community_member_profiles').get().n,0);
  }finally{f.raw.close();}
 });

@@ -12,7 +12,10 @@ export async function POST(request: Request) {
   }
   try {
     const result = await recoverMediaJobs(getD1(), "media-recovery@system.tngo.tv");
-    return Response.json({ ...result, academy: result.busy ? null : await recoverAcademyMedia() }, { status: result.busy ? 409 : 200, headers: { "cache-control": "no-store" } });
+    return Response.json(
+      { ...result, academy: result.busy ? null : await recoverAcademyMedia() },
+      { status: result.busy ? 409 : 200, headers: { "cache-control": "no-store" } },
+    );
   } catch {
     return apiError("MEDIA_RECOVERY_UNAVAILABLE", "The recovery pass did not complete.", 503);
   }
@@ -23,7 +26,9 @@ export async function GET(request: Request) {
     return apiError("MEDIA_RECOVERY_UNAUTHORIZED", "Recovery authorization is required.", 401);
   }
   try {
-    return Response.json(await mediaRecoveryHealth(getD1()), { headers: { "cache-control": "no-store" } });
+    return Response.json(await mediaRecoveryHealth(getD1()), {
+      headers: { "cache-control": "no-store" },
+    });
   } catch {
     return apiError("MEDIA_RECOVERY_UNAVAILABLE", "Processing health is unavailable.", 503);
   }

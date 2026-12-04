@@ -19,12 +19,17 @@ export async function POST(request: Request, context: RouteContext) {
     const payload = await readBoundedJson<{ version?: number }>(request);
     const expectedVersion = Number(payload.version);
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
-      throw new BrandStudioInputError("PLAN_VERSION_REQUIRED", "Refresh this plan before submitting it.", 409);
+      throw new BrandStudioInputError(
+        "PLAN_VERSION_REQUIRED",
+        "Refresh this plan before submitting it.",
+        409,
+      );
     }
     const db = getD1();
     const selectedDestinationsReady = exactPlanDestinationsReadySql("p");
     const plan = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT p.id, p.status, p.version, pv.id AS planVersionId,
                pv.screening_status AS screeningStatus,
                pv.snapshot_sha256 AS snapshotSha256,
@@ -44,7 +49,8 @@ export async function POST(request: Request, context: RouteContext) {
         WHERE p.id = ? AND p.organization_id = 'org_tngo' AND p.channel_id = ?
           AND p.automatic_dispatch = 0
         LIMIT 1
-      `)
+      `,
+      )
       .bind(planId, auth.channel.id)
       .first<{
         id: string;
@@ -61,7 +67,11 @@ export async function POST(request: Request, context: RouteContext) {
       throw new BrandStudioInputError("PLAN_NOT_FOUND", "This plan is outside the channel.", 404);
     }
     if (plan.version !== expectedVersion || plan.status !== "draft") {
-      throw new BrandStudioInputError("PLAN_VERSION_CONFLICT", "This plan changed. Refresh before submitting it.", 409);
+      throw new BrandStudioInputError(
+        "PLAN_VERSION_CONFLICT",
+        "This plan changed. Refresh before submitting it.",
+        409,
+      );
     }
     if (!new Set(["passed", "warning"]).has(plan.screeningStatus) || plan.destinationCount < 1) {
       throw new BrandStudioInputError(
@@ -100,20 +110,16 @@ export async function POST(request: Request, context: RouteContext) {
             AND status = 'pending_review' AND version = ? AND automatic_dispatch = 0
             AND updated_by = ? AND updated_at = ?
         )`,
-        binds: [
-          plan.id,
-          auth.channel.id,
-          expectedVersion + 1,
-          auth.principal.actor,
-          now,
-        ],
+        binds: [plan.id, auth.channel.id, expectedVersion + 1, auth.principal.actor, now],
       },
     });
     let results;
     try {
       const atomicDestinationsReady = exactPlanDestinationsReadySql("media_distribution_plans");
       results = await db.batch([
-        db.prepare(`
+        db
+          .prepare(
+            `
           UPDATE media_distribution_plans
           SET status = CASE
                 WHEN ${atomicDestinationsReady} THEN 'pending_review'
@@ -122,12 +128,16 @@ export async function POST(request: Request, context: RouteContext) {
               version = version + 1, updated_by = ?, updated_at = ?
           WHERE id = ? AND organization_id = 'org_tngo' AND channel_id = ?
             AND status = 'draft' AND version = ? AND automatic_dispatch = 0
-        `)
+        `,
+          )
           .bind(auth.principal.actor, now, plan.id, auth.channel.id, expectedVersion),
         audit,
       ]);
     } catch (reason) {
-      if (String(reason).includes("invalid distribution plan transition") || String(reason).includes("media_distribution_plans_status_check")) {
+      if (
+        String(reason).includes("invalid distribution plan transition") ||
+        String(reason).includes("media_distribution_plans_status_check")
+      ) {
         throw new BrandStudioInputError(
           "PLAN_DESTINATION_NOT_READY",
           "A destination changed while this plan was being submitted. Reconnect it and refresh before trying again.",
@@ -140,7 +150,11 @@ export async function POST(request: Request, context: RouteContext) {
       Number(results[0]?.meta.changes ?? 0) !== 1 ||
       Number(results[1]?.meta.changes ?? 0) !== 1
     ) {
-      throw new BrandStudioInputError("PLAN_VERSION_CONFLICT", "This plan changed. Refresh before submitting it.", 409);
+      throw new BrandStudioInputError(
+        "PLAN_VERSION_CONFLICT",
+        "This plan changed. Refresh before submitting it.",
+        409,
+      );
     }
     return Response.json(
       {

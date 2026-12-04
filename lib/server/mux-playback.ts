@@ -30,7 +30,9 @@ function pkcs8Bytes(base64: string) {
 export function muxSigningKey(): MuxSigningKey | null {
   const keyId = env.MUX_SIGNING_KEY_ID?.trim() ?? "";
   const privateKeyPkcs8Base64 = env.MUX_SIGNING_PRIVATE_KEY?.trim() ?? "";
-  return KEY_ID.test(keyId) && privateKeyPkcs8Base64.length > 100 ? { keyId, privateKeyPkcs8Base64 } : null;
+  return KEY_ID.test(keyId) && privateKeyPkcs8Base64.length > 100
+    ? { keyId, privateKeyPkcs8Base64 }
+    : null;
 }
 
 export function muxPlaybackConfigured() {
@@ -38,15 +40,45 @@ export function muxPlaybackConfigured() {
 }
 
 /** Audience "v" = video manifest, "t" = thumbnail image. */
-export async function signMuxPlaybackToken(playbackId: string, key: MuxSigningKey, audience: "v" | "t" = "v", now = Date.now(), imageOptions?: { width: number; fit_mode?: "preserve"; time?: number }, ttlSeconds = TOKEN_SECONDS) {
+export async function signMuxPlaybackToken(
+  playbackId: string,
+  key: MuxSigningKey,
+  audience: "v" | "t" = "v",
+  now = Date.now(),
+  imageOptions?: { width: number; fit_mode?: "preserve"; time?: number },
+  ttlSeconds = TOKEN_SECONDS,
+) {
   if (!PLAYBACK_ID.test(playbackId)) throw new Error("MUX_PLAYBACK_ID_INVALID");
   if (!KEY_ID.test(key.keyId)) throw new Error("MUX_SIGNING_KEY_INVALID");
-  const cryptoKey = await crypto.subtle.importKey("pkcs8", pkcs8Bytes(key.privateKeyPkcs8Base64),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const cryptoKey = await crypto.subtle.importKey(
+    "pkcs8",
+    pkcs8Bytes(key.privateKeyPkcs8Base64),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
   const header = base64Url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: key.keyId }));
   const ttl = Math.max(30, Math.min(TOKEN_SECONDS, Math.floor(ttlSeconds)));
-  const payload = base64Url(JSON.stringify({ ...(audience === "t" && imageOptions ? { width: imageOptions.width, ...(imageOptions.time === undefined ? {} : { time: imageOptions.time }), fit_mode: "preserve" } : {}), sub: playbackId, aud: audience, exp: Math.floor(now / 1000) + ttl, kid: key.keyId }));
-  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", cryptoKey, encoder.encode(`${header}.${payload}`));
+  const payload = base64Url(
+    JSON.stringify({
+      ...(audience === "t" && imageOptions
+        ? {
+            width: imageOptions.width,
+            ...(imageOptions.time === undefined ? {} : { time: imageOptions.time }),
+            fit_mode: "preserve",
+          }
+        : {}),
+      sub: playbackId,
+      aud: audience,
+      exp: Math.floor(now / 1000) + ttl,
+      kid: key.keyId,
+    }),
+  );
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    cryptoKey,
+    encoder.encode(`${header}.${payload}`),
+  );
   return `${header}.${payload}.${base64Url(new Uint8Array(signature))}`;
 }
 
@@ -60,16 +92,29 @@ export function isMuxManifestUrl(value: unknown) {
   if (typeof value !== "string") return false;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === "stream.mux.com" && /^\/[A-Za-z0-9]{10,80}\.m3u8$/.test(url.pathname);
-  } catch { return false; }
+    return (
+      url.protocol === "https:" &&
+      url.hostname === "stream.mux.com" &&
+      /^\/[A-Za-z0-9]{10,80}\.m3u8$/.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
 }
 
-type Db = { prepare(sql: string): { bind(...values: unknown[]): { first<T>(): Promise<T | null> } } };
+type Db = {
+  prepare(sql: string): { bind(...values: unknown[]): { first<T>(): Promise<T | null> } };
+};
 
 /** The ready, signed Mux playback id recorded for a TNGO media asset. */
 export async function muxPlaybackIdFor(db: Db, assetId: string) {
-  const row = await db.prepare(`SELECT playback_id AS playbackId FROM media_asset_mux_playback
-    WHERE asset_id = ? AND status = 'ready' AND playback_policy = 'signed' LIMIT 1`).bind(assetId).first<{ playbackId: string }>();
+  const row = await db
+    .prepare(
+      `SELECT playback_id AS playbackId FROM media_asset_mux_playback
+    WHERE asset_id = ? AND status = 'ready' AND playback_policy = 'signed' LIMIT 1`,
+    )
+    .bind(assetId)
+    .first<{ playbackId: string }>();
   return row && PLAYBACK_ID.test(row.playbackId) ? row.playbackId : null;
 }
 

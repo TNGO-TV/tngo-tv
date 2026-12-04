@@ -1,3 +1,4 @@
+import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { getD1 } from "../../../../../../../../db";
 import {
   BrandStudioInputError,
@@ -20,6 +21,7 @@ type RouteContext = { params: Promise<{ slug: string; uploadId: string }> };
 type CompleteInput = { providerAssetId?: string };
 
 type DirectRecord = {
+  orientation: string | null;
   uploadId: string;
   assetId: string;
   mediaId: string;
@@ -59,8 +61,9 @@ export async function POST(request: Request, context: RouteContext) {
 
     const db = getD1();
     const record = await db
-      .prepare(`
-        SELECT mu.id AS uploadId, mu.asset_id AS assetId,
+      .prepare(
+        `
+        SELECT media.orientation, mu.id AS uploadId, mu.asset_id AS assetId,
                mu.target_media_id AS mediaId, mu.byte_size AS byteSize,
                direct.status AS directStatus,
                direct.provider_asset_id AS providerAssetId,
@@ -89,7 +92,8 @@ export async function POST(request: Request, context: RouteContext) {
         WHERE mu.id = ? AND mu.organization_id = 'org_tngo'
           AND mu.channel_id = ?
         LIMIT 1
-      `)
+      `,
+      )
       .bind(uploadId, auth.channel.id)
       .first<DirectRecord>();
     if (!record || record.providerAssetId !== requestedProviderAssetId) {
@@ -164,7 +168,8 @@ export async function POST(request: Request, context: RouteContext) {
     });
     const completionResults = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE stream_direct_uploads
           SET status = CASE
                 WHEN status IN ('ready', 'provider_error') THEN status
@@ -174,10 +179,12 @@ export async function POST(request: Request, context: RouteContext) {
           WHERE upload_id = ? AND organization_id = 'org_tngo'
             AND provider_asset_id = ?
             AND status <> 'expired'
-        `)
+        `,
+        )
         .bind(now, now, uploadId, record.providerAssetId),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_uploads
           SET status = CASE
                 WHEN status IN ('complete', 'processing_failed') THEN status
@@ -194,10 +201,12 @@ export async function POST(request: Request, context: RouteContext) {
                 AND direct.organization_id = media_uploads.organization_id
                 AND direct.status <> 'expired'
             )
-        `)
+        `,
+        )
         .bind(now, now, uploadId, record.assetId, `stream-tus:${record.providerAssetId}`),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_assets
           SET status = CASE
                 WHEN status IN ('ready', 'processing_failed') THEN status
@@ -212,10 +221,12 @@ export async function POST(request: Request, context: RouteContext) {
                 AND direct.organization_id = media_assets.organization_id
                 AND direct.status <> 'expired'
             )
-        `)
+        `,
+        )
         .bind(now, record.assetId, record.providerAssetId),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT OR IGNORE INTO media_asset_events
             (id, organization_id, asset_id, upload_id, from_status, to_status,
              actor_email, reason_code, payload_json, created_at)
@@ -226,7 +237,8 @@ export async function POST(request: Request, context: RouteContext) {
             WHERE direct.upload_id = ? AND direct.organization_id = 'org_tngo'
               AND direct.status <> 'expired'
           )
-        `)
+        `,
+        )
         .bind(
           `asset_event_${uploadId}_stream_received`,
           record.assetId,
@@ -261,6 +273,15 @@ export async function POST(request: Request, context: RouteContext) {
       ) {
         throw new Error("STREAM_PROVIDER_IDENTITY_MISMATCH");
       }
+      if (video.readyToStream) {
+        const problem = videoUploadProblem(
+          video.input?.width ?? null,
+          video.input?.height ?? null,
+          video.duration ?? null,
+          record.orientation,
+        );
+        if (problem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", problem, 422);
+      }
       const persisted = await persistStreamVideoState(
         db,
         {
@@ -276,7 +297,8 @@ export async function POST(request: Request, context: RouteContext) {
         "media.stream.reconciled",
       );
       state = persisted.jobStatus;
-    } catch {
+    } catch (error) {
+      if (error instanceof BrandStudioInputError) throw error;
       // The signed webhook remains authoritative if immediate provider reconciliation is unavailable.
     }
 

@@ -4,8 +4,10 @@ import test from "node:test";
 import ts from "typescript";
 
 async function load(relative) {
-  const source = (await readFile(new URL(relative, import.meta.url), "utf8"))
-    .replace('import { env } from "cloudflare:workers";', "export const env = {};");
+  const source = (await readFile(new URL(relative, import.meta.url), "utf8")).replace(
+    'import { env } from "cloudflare:workers";',
+    "export const env = {};",
+  );
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   });
@@ -14,7 +16,9 @@ async function load(relative) {
 const { embedClient } = await load("../lib/server/embed-client.ts");
 const { confirmedMoments, env } = await load("../lib/server/zinzan-timeline.ts");
 const client = {
-  channelId: "channel", origin: "https://client.example", storeOrigin: "https://store.example",
+  channelId: "channel",
+  origin: "https://client.example",
+  storeOrigin: "https://store.example",
   zinzanKeySetting: "ZINZAN_CLIENT_KEY",
 };
 const registry = JSON.stringify({ first: { ...client, origins: [client.origin] } });
@@ -23,8 +27,11 @@ const headers = { referer: client.origin + "/watch", "sec-fetch-dest": "iframe" 
 test("embed authorization requires the configured key and the iframe's exact HTTPS referrer origin", () => {
   assert.deepEqual(embedClient(registry, "first", new Headers(headers)), client);
   for (const changes of [
-    { referer: "" }, { referer: "http://client.example" }, { referer: "https://client.example:8443" },
-    { referer: "https://client.example.other.example" }, { "sec-fetch-dest": "document" },
+    { referer: "" },
+    { referer: "http://client.example" },
+    { referer: "https://client.example:8443" },
+    { referer: "https://client.example.other.example" },
+    { "sec-fetch-dest": "document" },
     { origin: "https://other.example" },
   ]) {
     assert.equal(embedClient(registry, "first", new Headers({ ...headers, ...changes })), null);
@@ -34,24 +41,43 @@ test("embed authorization requires the configured key and the iframe's exact HTT
   }
 });
 
-test("shopping contacts the configured endpoint only for literal true and a provisioned store", async t => {
-  Object.assign(env, { ZINZAN_TIMELINE_URL: "https://timeline.example", ZINZAN_CLIENT_KEY: "ZINZAN_CLIENT_KEY" });
+test("shopping contacts the configured endpoint only for literal true and a provisioned store", async (t) => {
+  Object.assign(env, {
+    ZINZAN_TIMELINE_URL: "https://timeline.example",
+    ZINZAN_CLIENT_KEY: "ZINZAN_CLIENT_KEY",
+  });
   const calls = t.mock.method(globalThis, "fetch", () => Response.json({}));
   for (const flag of [undefined, "", "TRUE", "True", " true", true, "false"]) {
     env.TNGO_ZINZAN_ENABLED = flag;
     assert.deepEqual(await confirmedMoments("film", client), []);
   }
   env.TNGO_ZINZAN_ENABLED = "true";
-  assert.deepEqual(await confirmedMoments("film", { ...client, zinzanKeySetting: "ZINZAN_MISSING_KEY" }), []);
+  assert.deepEqual(
+    await confirmedMoments("film", { ...client, zinzanKeySetting: "ZINZAN_MISSING_KEY" }),
+    [],
+  );
   assert.equal(calls.mock.callCount(), 0);
 });
 
-test("timeline rejects foreign video, malformed intervals and off-store cart destinations", async t => {
-  Object.assign(env, { TNGO_ZINZAN_ENABLED: "true", ZINZAN_TIMELINE_URL: "https://timeline.example", ZINZAN_CLIENT_KEY: "ZINZAN_CLIENT_KEY" });
+test("timeline rejects foreign video, malformed intervals and off-store cart destinations", async (t) => {
+  Object.assign(env, {
+    TNGO_ZINZAN_ENABLED: "true",
+    ZINZAN_TIMELINE_URL: "https://timeline.example",
+    ZINZAN_CLIENT_KEY: "ZINZAN_CLIENT_KEY",
+  });
   const moment = {
-    id: "tripod", start_ms: 12000, end_ms: 18000, add_to_cart_url: client.storeOrigin + "/rig/cart/CT-01",
-    product: { sku: "CT-01", name: "COMPACT TRIPOD", price: { amount: "120.00", currency: "USD" },
-      delivery: "2–3 business days", image_url: null, detail_url: null },
+    id: "tripod",
+    start_ms: 12000,
+    end_ms: 18000,
+    add_to_cart_url: client.storeOrigin + "/rig/cart/CT-01",
+    product: {
+      sku: "CT-01",
+      name: "COMPACT TRIPOD",
+      price: { amount: "120.00", currency: "USD" },
+      delivery: "2–3 business days",
+      image_url: null,
+      detail_url: null,
+    },
   };
   const body = { video_id: "another-film", version: "1", moments: [moment] };
   t.mock.method(globalThis, "fetch", (url, init) => {
@@ -62,7 +88,12 @@ test("timeline rejects foreign video, malformed intervals and off-store cart des
   });
   assert.deepEqual(await confirmedMoments("film", client), []);
   body.video_id = "film";
-  body.moments.push(null, moment, { ...moment, id: "foreign", add_to_cart_url: "https://other.example/cart" },
-    { ...moment, id: "bad-time", end_ms: moment.start_ms }, { ...moment, id: "bad-price", product: {} });
+  body.moments.push(
+    null,
+    moment,
+    { ...moment, id: "foreign", add_to_cart_url: "https://other.example/cart" },
+    { ...moment, id: "bad-time", end_ms: moment.start_ms },
+    { ...moment, id: "bad-price", product: {} },
+  );
   assert.deepEqual(await confirmedMoments("film", client), [moment]);
 });

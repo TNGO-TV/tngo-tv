@@ -39,13 +39,9 @@ export async function PATCH(request: Request, context: RouteContext) {
     return opportunityNotFound();
   }
 
-  const idempotencyKey =
-    request.headers.get("idempotency-key")?.trim() ?? "";
+  const idempotencyKey = request.headers.get("idempotency-key")?.trim() ?? "";
   if (!validAcademyIdempotencyKey(idempotencyKey)) {
-    return apiError(
-      "ACADEMY_IDEMPOTENCY_KEY_REQUIRED",
-      "A valid retry key is required.",
-    );
+    return apiError("ACADEMY_IDEMPOTENCY_KEY_REQUIRED", "A valid retry key is required.");
   }
 
   try {
@@ -90,7 +86,9 @@ export async function PATCH(request: Request, context: RouteContext) {
     const nextVersion = expectedVersion + 1;
     // Academy subjects have no channel Studio workspace; keep their audit in
     // the platform ledger without weakening the channel ledger's tenant guard.
-    const audit = db.prepare(`
+    const audit = db
+      .prepare(
+        `
       INSERT INTO audit_events
         (id, organization_id, actor_email, action, entity_type, entity_id,
          request_id, payload_json)
@@ -122,19 +120,37 @@ export async function PATCH(request: Request, context: RouteContext) {
               AND event.entity_id = ?
           )
 
-    `).bind(
-      `audit_academy_opportunity_${crypto.randomUUID()}`, auth.actor,
-      openAuditAction, opportunity.id, requestId(request),
-      JSON.stringify({ idempotencyKey, academyChannelId: opportunity.academyChannelId,
-        previousStatus: "draft", status: "open", expectedVersion, version: nextVersion,
-        automaticActivation: false, brandAssigned: false, reservationCreated: false }),
-      opportunity.id, opportunity.academyChannelId, nextVersion, auth.actor, now,
-      opportunity.id,
-    );
+    `,
+      )
+      .bind(
+        `audit_academy_opportunity_${crypto.randomUUID()}`,
+        auth.actor,
+        openAuditAction,
+        opportunity.id,
+        requestId(request),
+        JSON.stringify({
+          idempotencyKey,
+          academyChannelId: opportunity.academyChannelId,
+          previousStatus: "draft",
+          status: "open",
+          expectedVersion,
+          version: nextVersion,
+          automaticActivation: false,
+          brandAssigned: false,
+          reservationCreated: false,
+        }),
+        opportunity.id,
+        opportunity.academyChannelId,
+        nextVersion,
+        auth.actor,
+        now,
+        opportunity.id,
+      );
 
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE academy_marketing_opportunities
           SET status = 'open',
               updated_by = ?,
@@ -150,7 +166,8 @@ export async function PATCH(request: Request, context: RouteContext) {
             AND activated_by IS NULL
             AND activated_at IS NULL
             AND automatic_activation = 0
-        `)
+        `,
+        )
         .bind(auth.actor, now, opportunity.id, expectedVersion),
       audit,
     ]);
@@ -172,10 +189,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       throw opportunityConflict();
     }
 
-    return opportunityResponse(
-      { ...opportunity, status: "open", version: nextVersion },
-      false,
-    );
+    return opportunityResponse({ ...opportunity, status: "open", version: nextVersion }, false);
   } catch (reason) {
     return academyStudioError(reason);
   }
@@ -183,7 +197,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 
 async function findOpportunity(db: D1Database, opportunityId: string) {
   return db
-    .prepare(`
+    .prepare(
+      `
       SELECT id,
              academy_channel_id AS academyChannelId,
              title,
@@ -194,14 +209,21 @@ async function findOpportunity(db: D1Database, opportunityId: string) {
       FROM academy_marketing_opportunities
       WHERE organization_id = 'org_tngo' AND id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(opportunityId)
     .first<OpportunityRow>();
 }
 
-async function hasOpenAudit(db: D1Database, opportunityId: string, idempotencyKey: string, actor: string) {
+async function hasOpenAudit(
+  db: D1Database,
+  opportunityId: string,
+  idempotencyKey: string,
+  actor: string,
+) {
   const audit = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT 1 AS recorded
       FROM (
         SELECT organization_id, action, entity_type, entity_id, actor_email, payload_json FROM audit_events
@@ -215,16 +237,14 @@ async function hasOpenAudit(db: D1Database, opportunityId: string, idempotencyKe
         AND actor_email = ?
         AND json_extract(payload_json, '$.idempotencyKey') = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(openAuditAction, opportunityId, actor, idempotencyKey)
     .first<{ recorded: number }>();
   return Boolean(audit);
 }
 
-function assertExactKeys(
-  payload: Input,
-  allowed: readonly (keyof Input)[],
-) {
+function assertExactKeys(payload: Input, allowed: readonly (keyof Input)[]) {
   const allowedKeys = new Set<string>(allowed);
   const unknown = Object.keys(payload).find((key) => !allowedKeys.has(key));
   if (unknown) {
@@ -244,11 +264,7 @@ function opportunityConflict() {
 }
 
 function opportunityNotFound() {
-  return apiError(
-    "ACADEMY_OPPORTUNITY_NOT_FOUND",
-    "The Academy opportunity was not found.",
-    404,
-  );
+  return apiError("ACADEMY_OPPORTUNITY_NOT_FOUND", "The Academy opportunity was not found.", 404);
 }
 
 function opportunityResponse(opportunity: OpportunityRow, replayed: boolean) {

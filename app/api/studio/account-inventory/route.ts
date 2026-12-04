@@ -9,7 +9,9 @@ export async function GET(request: Request) {
   try {
     // This Site has a dedicated D1 database. Legacy device/history tables have
     // no organization column; scoped membership and Academy tables do.
-    const counts = await getD1().prepare(`
+    const counts = await getD1()
+      .prepare(
+        `
       SELECT
         (SELECT COUNT(*) FROM organization_memberships WHERE organization_id = ? AND status = 'active') AS organizationAccess,
         (SELECT COUNT(*) FROM organization_memberships WHERE organization_id = ? AND status = 'active' AND role IN ('owner', 'platform_owner')) AS owners,
@@ -22,12 +24,31 @@ export async function GET(request: Request) {
         (SELECT COUNT(*) FROM playback_progress_events) AS progressReceipts,
         (SELECT COUNT(*) FROM academy_enrollments WHERE organization_id = ?) AS enrollments,
         (SELECT COUNT(*) FROM academy_checkout_orders WHERE organization_id = ?) AS checkoutOrders
-    `).bind(auth.organizationId, auth.organizationId, auth.organizationId, auth.organizationId,
-      checkedAt, checkedAt, checkedAt, checkedAt, auth.organizationId, auth.organizationId)
+    `,
+      )
+      .bind(
+        auth.organizationId,
+        auth.organizationId,
+        auth.organizationId,
+        auth.organizationId,
+        checkedAt,
+        checkedAt,
+        checkedAt,
+        checkedAt,
+        auth.organizationId,
+        auth.organizationId,
+      )
       .first<Record<string, number>>();
     if (!counts) throw new Error("Inventory unavailable");
-    return Response.json({ checkedAt, counts }, { headers: { "cache-control": "private, no-store" } });
+    return Response.json(
+      { checkedAt, counts },
+      { headers: { "cache-control": "private, no-store" } },
+    );
   } catch {
-    return apiError("ACCOUNT_INVENTORY_UNAVAILABLE", "Account access counts could not be loaded. Please try again.", 503);
+    return apiError(
+      "ACCOUNT_INVENTORY_UNAVAILABLE",
+      "Account access counts could not be loaded. Please try again.",
+      503,
+    );
   }
 }

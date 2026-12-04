@@ -95,20 +95,26 @@ export async function PATCH(request: Request, context: RouteContext) {
   const input = validated.value;
   const releaseReview = input.status === "active" || input.status === "scheduled";
   if (releaseReview && payload.publicationConfirmed !== true) {
-    return apiError("PUBLICATION_REVIEW_REQUIRED", "Review the exact copy, artwork, destination, disclosure and rights before activating or scheduling this revision.");
+    return apiError(
+      "PUBLICATION_REVIEW_REQUIRED",
+      "Review the exact copy, artwork, destination, disclosure and rights before activating or scheduling this revision.",
+    );
   }
 
   if (input.desktopAssetId) {
     const asset = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT id FROM media_assets
         WHERE id = ? AND organization_id = ?
           AND kind = 'partner_banner_image' AND status = 'ready'
         LIMIT 1
-      `)
+      `,
+      )
       .bind(input.desktopAssetId, auth.organizationId)
       .first<{ id: string }>();
-    if (!asset) return apiError("PARTNER_ASSET_NOT_FOUND", "Select a ready first-party banner image.", 404);
+    if (!asset)
+      return apiError("PARTNER_ASSET_NOT_FOUND", "Select a ready first-party banner image.", 404);
   }
 
   const now = new Date().toISOString();
@@ -119,7 +125,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   const rid = requestId(request);
   const results = await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         UPDATE partner_messages SET
           internal_name = ?, partner_name = ?, disclosure_label = ?,
           headline = ?, body = ?, cta_label = ?, desktop_asset_id = ?, alt_text = ?,
@@ -132,7 +139,8 @@ export async function PATCH(request: Request, context: RouteContext) {
             WHERE om.organization_id = partner_messages.organization_id AND om.user_email = ?
               AND om.status = 'active' AND om.role IN ('owner', 'platform_owner')
           )
-      `)
+      `,
+      )
       .bind(
         input.internalName,
         input.partnerName,
@@ -160,7 +168,8 @@ export async function PATCH(request: Request, context: RouteContext) {
         auth.actor,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
@@ -169,7 +178,8 @@ export async function PATCH(request: Request, context: RouteContext) {
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND updated_at = ?
         )
-      `)
+      `,
+      )
       .bind(
         `audit_${crypto.randomUUID()}`,
         auth.organizationId,
@@ -184,7 +194,14 @@ export async function PATCH(request: Request, context: RouteContext) {
           destinationHost: input.destinationHost,
           assetId: input.desktopAssetId,
           version: nextVersion,
-          publicationReview: releaseReview ? { version: nextVersion, contentSha256: reviewedContentSha256, rightsConfirmed: true, disclosureConfirmed: true } : null,
+          publicationReview: releaseReview
+            ? {
+                version: nextVersion,
+                contentSha256: reviewedContentSha256,
+                rightsConfirmed: true,
+                disclosureConfirmed: true,
+              }
+            : null,
         }),
         now,
         messageId,
@@ -193,7 +210,8 @@ export async function PATCH(request: Request, context: RouteContext) {
         now,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO outbox_events
           (id, organization_id, topic, aggregate_type, aggregate_id,
            payload_json, available_at, attempts, created_at)
@@ -202,7 +220,8 @@ export async function PATCH(request: Request, context: RouteContext) {
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND updated_at = ?
         )
-      `)
+      `,
+      )
       .bind(
         `outbox_${crypto.randomUUID()}`,
         auth.organizationId,
@@ -247,7 +266,7 @@ export async function DELETE(request: Request, context: RouteContext) {
   let payload: Record<string, unknown> = {};
   try {
     const body = await request.text();
-    payload = body ? JSON.parse(body) as Record<string, unknown> : {};
+    payload = body ? (JSON.parse(body) as Record<string, unknown>) : {};
   } catch {
     return apiError("INVALID_JSON", "The request body must be valid JSON.");
   }
@@ -265,7 +284,8 @@ export async function DELETE(request: Request, context: RouteContext) {
   const rid = requestId(request);
   const results = await db.batch([
     db
-      .prepare(`
+      .prepare(
+        `
         UPDATE partner_messages SET
           status = 'deleted', version = ?, updated_by = ?, updated_at = ?, deleted_at = ?
         WHERE id = ? AND organization_id = ? AND version = ? AND status != 'deleted'
@@ -274,7 +294,8 @@ export async function DELETE(request: Request, context: RouteContext) {
             WHERE om.organization_id = partner_messages.organization_id AND om.user_email = ?
               AND om.status = 'active' AND om.role IN ('owner', 'platform_owner')
           )
-      `)
+      `,
+      )
       .bind(
         nextVersion,
         auth.actor,
@@ -286,7 +307,8 @@ export async function DELETE(request: Request, context: RouteContext) {
         auth.actor,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO audit_events
           (id, organization_id, actor_email, action, entity_type, entity_id,
            request_id, payload_json, created_at)
@@ -295,7 +317,8 @@ export async function DELETE(request: Request, context: RouteContext) {
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND deleted_at = ?
         )
-      `)
+      `,
+      )
       .bind(
         `audit_${crypto.randomUUID()}`,
         auth.organizationId,
@@ -310,7 +333,8 @@ export async function DELETE(request: Request, context: RouteContext) {
         now,
       ),
     db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO outbox_events
           (id, organization_id, topic, aggregate_type, aggregate_id,
            payload_json, available_at, attempts, created_at)
@@ -319,7 +343,8 @@ export async function DELETE(request: Request, context: RouteContext) {
           SELECT 1 FROM partner_messages
           WHERE id = ? AND organization_id = ? AND version = ? AND deleted_at = ?
         )
-      `)
+      `,
+      )
       .bind(
         `outbox_${crypto.randomUUID()}`,
         auth.organizationId,

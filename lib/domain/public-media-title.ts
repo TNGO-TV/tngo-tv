@@ -10,6 +10,9 @@ export function publicMediaTitle(value: unknown) {
 
 export function publicText(value: unknown, fallback = "", maximum = 500) {
   if (typeof value !== "string") return fallback;
-  const normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  const normalized = value
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return normalized.slice(0, maximum) || fallback;
 }

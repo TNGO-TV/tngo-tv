@@ -1,5 +1,23 @@
-import { getD1 } from '../../../../../db';
-import { requireInvitationOwner as requireStudioOwner } from '../../../../../lib/server/invitations-auth';
-import { brandStudioError,readBoundedJson } from '../../../../../lib/server/brand-studio';
-import { importInvitationInvites } from '../../../../../lib/server/invitation-delivery';
-export async function POST(request:Request){const auth=await requireStudioOwner(request,{sameOrigin:true});if(auth.response)return auth.response;try{const body=await readBoundedJson<{csv?:unknown;commit?:boolean}>(request,600000);const rows=await importInvitationInvites(getD1(),typeof body.csv==='string'?body.csv:'',auth.actor,body.commit===true);return Response.json({rows,queued:body.commit===true},{headers:{'cache-control':'private, no-store'}});}catch(error){return brandStudioError(error);}}
+import { getD1 } from "../../../../../db";
+import { requireInvitationOwner as requireStudioOwner } from "../../../../../lib/server/invitations-auth";
+import { brandStudioError, readBoundedJson } from "../../../../../lib/server/brand-studio";
+import { importInvitationInvites } from "../../../../../lib/server/invitation-delivery";
+export async function POST(request: Request) {
+  const auth = await requireStudioOwner(request, { sameOrigin: true });
+  if (auth.response) return auth.response;
+  try {
+    const body = await readBoundedJson<{ csv?: unknown; commit?: boolean }>(request, 600000);
+    const rows = await importInvitationInvites(
+      getD1(),
+      typeof body.csv === "string" ? body.csv : "",
+      auth.actor,
+      body.commit === true,
+    );
+    return Response.json(
+      { rows, queued: body.commit === true },
+      { headers: { "cache-control": "private, no-store" } },
+    );
+  } catch (error) {
+    return brandStudioError(error);
+  }
+}

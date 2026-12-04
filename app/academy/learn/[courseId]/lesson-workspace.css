@@ -1,17 +1,669 @@
 /* Approved learning workspace, Figma 14:7994. Shared fonts/tokens are integrated by Public/Central. */
-.academyLearnPage:has(.academyLessonInvitation){background:var(--page)}.academyLearnPage .academyLearnStatus{background:var(--page);color:var(--text)}.academyLearnPage .academyLearnStatus>span{color:var(--accent)}.academyLearnPage .academyLearnStatus button{border:1px solid var(--border);background:var(--raised);color:var(--text);border-radius:4px;padding:12px 20px;cursor:pointer}
-.academyLessonInvitation{--lesson-accent:var(--accent);--lesson-page:var(--page);--lesson-deep:var(--deep);--lesson-panel:var(--panel);--lesson-raised:var(--raised);--lesson-border:var(--border);--lesson-text:var(--text);--lesson-muted:var(--muted);--lesson-subdued:var(--subdued);background:var(--lesson-page);color:var(--lesson-text);font-family:var(--body);padding:28px 64px 48px;min-height:70vh}
-.academyLessonInvitation *{box-sizing:border-box}.academyLessonInvitation button,.academyLessonInvitation textarea{font:inherit}.academyLessonInvitation button,.academyLessonInvitation summary{cursor:pointer}.academyLessonInvitation button:disabled{opacity:.55;cursor:not-allowed}.academyLessonInvitation a{color:inherit;text-decoration:none}.academyLessonInvitation :is(button,a,summary,textarea,[tabindex]):focus-visible{outline:2px solid var(--lesson-accent);outline-offset:4px}.academyLessonInvitation [hidden]{display:none!important}
-.invitationCourseContext{margin:0 0 24px}.invitationBreadcrumbs{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--lesson-muted);margin-bottom:14px}.invitationCourseHeading{display:flex;align-items:center;justify-content:space-between;gap:24px}.invitationCourseHeading>div:first-child{min-width:0}.invitationCourseHeading p{color:var(--lesson-accent);font-size:11px;font-weight:700;text-transform:uppercase;margin:0 0 8px}.academyLessonInvitation .invitationCourseHeading h1{font-family:var(--display);font-size:43px;font-weight:600;line-height:1.1;text-transform:uppercase;margin:0;overflow-wrap:anywhere}.invitationCourseLinks{display:flex;align-items:center;gap:20px;flex-shrink:0;font-size:13px;color:var(--lesson-muted)}
-.academyLessonInvitation .invitationSecondaryAction,.academyLessonInvitation .invitationPrimaryAction{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border:1px solid var(--lesson-border);border-radius:4px;padding:12px 20px;background:var(--lesson-raised);color:var(--lesson-text);font-size:14px;font-weight:600;line-height:1.4;text-align:center}.academyLessonInvitation .invitationPrimaryAction{background:var(--lesson-accent);color:var(--lesson-deep);border-color:var(--lesson-accent)}.invitationLessonIcon{display:block;flex-shrink:0;max-width:none}.invitationLessonGrid{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:32px;align-items:start}
-.academyLessonInvitation .academyLessonPane{display:flex;flex-direction:column;gap:24px;width:auto;min-width:0;min-height:0;background:none;border:0;padding:0;color:var(--lesson-text)}.academyLessonInvitation .academyArticleBody{background:var(--lesson-panel);border:1px solid var(--lesson-border);border-radius:8px;padding:32px;white-space:pre-wrap;font-size:16px;line-height:1.85;margin:0;color:var(--lesson-text);max-height:65vh;overflow:auto;overflow-wrap:anywhere}.academyLessonInvitation .academyCourseVideo{margin:0;border:0;overflow:hidden;border-radius:8px;background:var(--lesson-deep);width:100%}.academyLessonInvitation .academyCourseVideo video{display:block}.academyLessonInvitation .academyCourseVideo>p,.academyLessonInvitation .academyCourseVideo>div{padding:16px;margin:0;font-size:13px;color:var(--lesson-muted)}.academyLessonInvitation .academyCourseVideo button{padding:10px 16px;border:1px solid var(--lesson-border);background:var(--lesson-raised);color:var(--lesson-text);border-radius:4px}
-.invitationLessonHeading{display:flex;justify-content:space-between;align-items:start;gap:20px}.invitationLessonHeading>div:first-child{min-width:0}.invitationLessonHeading p:first-child{color:var(--lesson-accent);font-size:11px;margin:0 0 7px}.invitationLessonHeading h2{font:400 26px/1.3 var(--display);overflow-wrap:anywhere;margin:0}.invitationProgressControls{flex:0 0 auto;max-width:270px;text-align:right}.invitationProgressControls summary{font-size:11px;color:var(--lesson-muted);margin-top:10px}.invitationManualProgress{padding:16px;border:1px solid var(--lesson-border);border-radius:4px;background:var(--lesson-panel);text-align:left;margin-top:12px}.invitationManualProgress label{display:flex;justify-content:space-between;font-size:12px}.invitationManualProgress input{width:100%;accent-color:var(--lesson-accent);margin:16px 0}.invitationManualProgress p{font-size:11px;color:var(--lesson-muted);line-height:1.6}.invitationCompleted{display:flex;align-items:center;gap:10px;background:var(--lesson-accent);color:var(--lesson-deep)!important;border-radius:4px;padding:14px 20px;font-size:14px!important;white-space:nowrap;margin:0!important}
-.invitationLessonTabs{display:flex;gap:28px;border-bottom:1px solid var(--lesson-border);height:42px}.invitationLessonTabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--lesson-muted);font-size:13px;padding:0 0 16px}.invitationLessonTabs button[aria-selected=true]{color:var(--lesson-accent);border-bottom-color:var(--lesson-accent)}.invitationLessonDetail{font-size:14px;line-height:1.65;min-width:0}.invitationLessonDetail>p{margin:0;color:var(--lesson-muted)}.invitationInstructor{margin-top:24px;padding:20px;background:var(--lesson-panel);border-radius:8px}.invitationInstructor span{font-size:11px;color:var(--lesson-accent)}.invitationInstructor h3{font-size:15px;font-weight:400;margin:6px 0 0}.invitationNextLesson{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:24px;border-top:1px solid var(--lesson-border)}.invitationNextLesson p{font-size:11px;color:var(--lesson-muted);margin:0 0 7px}.invitationNextLesson h3{font-size:16px;font-weight:400;margin:0}.invitationNextLesson .invitationSecondaryAction{flex-shrink:0}
-.academyLessonInvitation .academyLearnOutline{position:static;max-height:none;display:flex;flex-direction:column;gap:20px;width:auto;padding:0;background:none;border:0;margin:0;color:var(--lesson-text)}.invitationCurriculum{background:var(--lesson-panel);border:1px solid var(--lesson-border);border-radius:8px;overflow:hidden;width:100%}.invitationCurriculum>header{padding:24px}.invitationCurriculum h2{font-size:17px;font-weight:400;margin:0}.invitationCurriculum>header p{font-size:12px;color:var(--lesson-muted);line-height:1.5;margin:14px 0}.invitationCurriculum progress{display:block;height:4px;border:0;width:100%;background:var(--lesson-border);accent-color:var(--lesson-accent);appearance:none}.invitationCurriculum progress::-webkit-progress-bar{background:var(--lesson-border)}.invitationCurriculum progress::-webkit-progress-value{background:var(--lesson-accent)}.invitationCurriculum progress::-moz-progress-bar{background:var(--lesson-accent)}.invitationCurriculum>header small{display:block;font-size:11px;color:var(--lesson-muted);margin-top:14px}
-.academyLessonInvitation .invitationCurriculum nav{display:block}.academyLessonInvitation .invitationCurriculum nav section{margin:0;padding:0;border:0}.invitationModule h3{font:600 11px/1.5 var(--body);color:var(--lesson-muted);margin:0;padding:12px 20px;border-top:1px solid var(--lesson-border)}.academyLessonInvitation .invitationModule ol{list-style:none;padding:0;margin:0}.academyLessonInvitation .invitationModule li{margin:0}.academyLessonInvitation .invitationModule button{display:flex;gap:14px;align-items:center;width:100%;padding:16px 20px;min-height:76px;border:0;border-top:1px solid var(--lesson-border);border-left:3px solid transparent;border-radius:0;text-align:left;background:var(--lesson-panel);color:var(--lesson-text)}.academyLessonInvitation .invitationModule button:hover{background:var(--lesson-raised)}.academyLessonInvitation .invitationModule button[aria-current=step]{background:color-mix(in srgb, var(--accent) 8%, transparent);border-left-color:var(--lesson-accent);color:var(--lesson-accent)}.academyLessonInvitation .invitationModule button>span:last-child{min-width:0;display:flex;flex-direction:column;gap:6px}.academyLessonInvitation .invitationModule b{font-size:12px;font-weight:400;line-height:1.4;overflow-wrap:anywhere}.academyLessonInvitation .invitationModule small{font-size:10px;line-height:1.4;font-weight:400;text-transform:none;color:var(--lesson-muted)}.academyLessonInvitation .invitationLessonNumber{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--lesson-raised);color:var(--lesson-muted);font-size:11px;width:25px;height:25px;flex-shrink:0}.academyLessonInvitation .invitationLessonNumber.isComplete{background:var(--lesson-accent);color:var(--lesson-deep)}
-.invitationCoursePreparation,.invitationResponsibility{padding:22px;border-radius:8px;border:1px solid var(--lesson-border);width:100%}.invitationCoursePreparation h2{font-size:15px;margin:0 0 14px}.invitationCoursePreparation details+details{margin-top:14px}.invitationCoursePreparation summary{font-size:12px;color:var(--lesson-text)}.invitationCoursePreparation p{white-space:pre-line;color:var(--lesson-muted);font-size:12px;line-height:1.6}.invitationResponsibility{background:var(--lesson-panel);border:0}.invitationResponsibility h2{display:flex;align-items:center;gap:9px;font-size:12px;margin:0 0 12px}.invitationResponsibility p{color:var(--lesson-muted);font-size:12px;line-height:1.6;margin:0}.invitationLearnerIdentity{font-size:11px;color:var(--lesson-muted);line-height:1.6;margin:0}.invitationLearnerIdentity a{color:var(--lesson-accent)}
-.invitationNotes label{display:block;color:var(--lesson-text);font-weight:600}.invitationNotes>p{font-size:12px;color:var(--lesson-muted);margin:6px 0 14px}.invitationNotes textarea{display:block;width:100%;resize:vertical;min-height:180px;background:var(--lesson-panel);color:var(--lesson-text);border:1px solid var(--lesson-border);border-radius:4px;padding:16px;line-height:1.6}.invitationNotesActions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.invitationNotesActions>span,.invitationNotes>[role=status]{font-size:12px;color:var(--lesson-muted)}.invitationSavedNote{margin-top:16px;border-top:1px solid var(--lesson-border);padding-top:16px}.invitationSavedNote p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--lesson-muted)}.invitationLessonError{margin-top:14px;border:1px solid var(--lesson-border);padding:14px;text-align:left;font-size:12px;line-height:1.6}.invitationLessonError p{margin:0 0 10px;color:var(--lesson-text)}.invitationLessonError button{background:var(--lesson-raised);color:var(--lesson-text);border:1px solid var(--lesson-border);padding:10px 14px;border-radius:4px}.invitationLessonUnavailable{background:var(--lesson-panel);border:1px solid var(--lesson-border);padding:32px;border-radius:8px}.invitationLessonUnavailable h2{font-size:22px}.invitationLessonUnavailable p{color:var(--lesson-muted);line-height:1.65}
-@media(min-width:1700px){.academyLessonInvitation{padding-left:max(64px,calc((100vw - 1572px)/2));padding-right:max(64px,calc((100vw - 1572px)/2))}}
-@media(max-width:1150px){.academyLessonInvitation{padding:28px 32px 48px}.invitationLessonGrid{grid-template-columns:minmax(0,1fr) 300px;gap:24px}.invitationCourseLinks{gap:14px}.invitationLessonHeading{flex-direction:column}.invitationProgressControls{text-align:left;max-width:none}.invitationNextLesson{align-items:start;flex-direction:column}}
-@media(max-width:850px){.invitationLessonGrid{grid-template-columns:minmax(0,1fr)}.invitationCourseHeading{align-items:start;flex-direction:column}.invitationCourseLinks{flex-wrap:wrap}.academyLessonInvitation .academyLearnOutline{margin-top:8px}.invitationLessonHeading{flex-direction:row}.invitationCourseSidebar{max-width:none}.invitationNextLesson{flex-direction:row}.invitationProgressControls{max-width:240px}}
-@media(max-width:540px){.academyLessonInvitation{padding:24px 20px 36px}.academyLessonInvitation .invitationCourseHeading h1{font-size:34px}.invitationLessonHeading,.invitationNextLesson{align-items:start;flex-direction:column}.invitationLessonHeading h2{font-size:24px}.invitationProgressControls{max-width:none}.invitationLessonTabs{gap:24px}.academyLessonInvitation .academyArticleBody{padding:20px}.invitationCourseLinks{width:100%;justify-content:space-between}.academyLessonInvitation .invitationSecondaryAction{padding:12px 14px}}
+.academyLearnPage:has(.academyLessonInvitation) {
+  background: var(--page);
+}
+.academyLearnPage .academyLearnStatus {
+  background: var(--page);
+  color: var(--text);
+}
+.academyLearnPage .academyLearnStatus > span {
+  color: var(--accent);
+}
+.academyLearnPage .academyLearnStatus button {
+  border: 1px solid var(--border);
+  background: var(--raised);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+.academyLessonInvitation {
+  --lesson-accent: var(--accent);
+  --lesson-page: var(--page);
+  --lesson-deep: var(--deep);
+  --lesson-panel: var(--panel);
+  --lesson-raised: var(--raised);
+  --lesson-border: var(--border);
+  --lesson-text: var(--text);
+  --lesson-muted: var(--muted);
+  --lesson-subdued: var(--subdued);
+  background: var(--lesson-page);
+  color: var(--lesson-text);
+  font-family: var(--body);
+  padding: 28px 64px 48px;
+  min-height: 70vh;
+}
+.academyLessonInvitation * {
+  box-sizing: border-box;
+}
+.academyLessonInvitation button,
+.academyLessonInvitation textarea {
+  font: inherit;
+}
+.academyLessonInvitation button,
+.academyLessonInvitation summary {
+  cursor: pointer;
+}
+.academyLessonInvitation button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.academyLessonInvitation a {
+  color: inherit;
+  text-decoration: none;
+}
+.academyLessonInvitation :is(button, a, summary, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--lesson-accent);
+  outline-offset: 4px;
+}
+.academyLessonInvitation [hidden] {
+  display: none !important;
+}
+.invitationCourseContext {
+  margin: 0 0 24px;
+}
+.invitationBreadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--lesson-muted);
+  margin-bottom: 14px;
+}
+.invitationCourseHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.invitationCourseHeading > div:first-child {
+  min-width: 0;
+}
+.invitationCourseHeading p {
+  color: var(--lesson-accent);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+.academyLessonInvitation .invitationCourseHeading h1 {
+  font-family: var(--display);
+  font-size: 43px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.invitationCourseLinks {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--lesson-muted);
+}
+.academyLessonInvitation .invitationSecondaryAction,
+.academyLessonInvitation .invitationPrimaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  border: 1px solid var(--lesson-border);
+  border-radius: 4px;
+  padding: 12px 20px;
+  background: var(--lesson-raised);
+  color: var(--lesson-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.academyLessonInvitation .invitationPrimaryAction {
+  background: var(--lesson-accent);
+  color: var(--lesson-deep);
+  border-color: var(--lesson-accent);
+}
+.invitationLessonIcon {
+  display: block;
+  flex-shrink: 0;
+  max-width: none;
+}
+.invitationLessonGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  gap: 32px;
+  align-items: start;
+}
+.academyLessonInvitation .academyLessonPane {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--lesson-text);
+}
+.academyLessonInvitation .academyArticleBody {
+  background: var(--lesson-panel);
+  border: 1px solid var(--lesson-border);
+  border-radius: 8px;
+  padding: 32px;
+  white-space: pre-wrap;
+  font-size: 16px;
+  line-height: 1.85;
+  margin: 0;
+  color: var(--lesson-text);
+  max-height: 65vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.academyLessonInvitation .academyCourseVideo {
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--lesson-deep);
+  width: 100%;
+}
+.academyLessonInvitation .academyCourseVideo video {
+  display: block;
+}
+.academyLessonInvitation .academyCourseVideo > p,
+.academyLessonInvitation .academyCourseVideo > div {
+  padding: 16px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--lesson-muted);
+}
+.academyLessonInvitation .academyCourseVideo button {
+  padding: 10px 16px;
+  border: 1px solid var(--lesson-border);
+  background: var(--lesson-raised);
+  color: var(--lesson-text);
+  border-radius: 4px;
+}
+.invitationLessonHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 20px;
+}
+.invitationLessonHeading > div:first-child {
+  min-width: 0;
+}
+.invitationLessonHeading p:first-child {
+  color: var(--lesson-accent);
+  font-size: 11px;
+  margin: 0 0 7px;
+}
+.invitationLessonHeading h2 {
+  font: 400 26px/1.3 var(--display);
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.invitationProgressControls {
+  flex: 0 0 auto;
+  max-width: 270px;
+  text-align: right;
+}
+.invitationProgressControls summary {
+  font-size: 11px;
+  color: var(--lesson-muted);
+  margin-top: 10px;
+}
+.invitationManualProgress {
+  padding: 16px;
+  border: 1px solid var(--lesson-border);
+  border-radius: 4px;
+  background: var(--lesson-panel);
+  text-align: left;
+  margin-top: 12px;
+}
+.invitationManualProgress label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.invitationManualProgress input {
+  width: 100%;
+  accent-color: var(--lesson-accent);
+  margin: 16px 0;
+}
+.invitationManualProgress p {
+  font-size: 11px;
+  color: var(--lesson-muted);
+  line-height: 1.6;
+}
+.invitationCompleted {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--lesson-accent);
+  color: var(--lesson-deep) !important;
+  border-radius: 4px;
+  padding: 14px 20px;
+  font-size: 14px !important;
+  white-space: nowrap;
+  margin: 0 !important;
+}
+.invitationLessonTabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--lesson-border);
+  height: 42px;
+}
+.invitationLessonTabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--lesson-muted);
+  font-size: 13px;
+  padding: 0 0 16px;
+}
+.invitationLessonTabs button[aria-selected="true"] {
+  color: var(--lesson-accent);
+  border-bottom-color: var(--lesson-accent);
+}
+.invitationLessonDetail {
+  font-size: 14px;
+  line-height: 1.65;
+  min-width: 0;
+}
+.invitationLessonDetail > p {
+  margin: 0;
+  color: var(--lesson-muted);
+}
+.invitationInstructor {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--lesson-panel);
+  border-radius: 8px;
+}
+.invitationInstructor span {
+  font-size: 11px;
+  color: var(--lesson-accent);
+}
+.invitationInstructor h3 {
+  font-size: 15px;
+  font-weight: 400;
+  margin: 6px 0 0;
+}
+.invitationNextLesson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--lesson-border);
+}
+.invitationNextLesson p {
+  font-size: 11px;
+  color: var(--lesson-muted);
+  margin: 0 0 7px;
+}
+.invitationNextLesson h3 {
+  font-size: 16px;
+  font-weight: 400;
+  margin: 0;
+}
+.invitationNextLesson .invitationSecondaryAction {
+  flex-shrink: 0;
+}
+.academyLessonInvitation .academyLearnOutline {
+  position: static;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  margin: 0;
+  color: var(--lesson-text);
+}
+.invitationCurriculum {
+  background: var(--lesson-panel);
+  border: 1px solid var(--lesson-border);
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+}
+.invitationCurriculum > header {
+  padding: 24px;
+}
+.invitationCurriculum h2 {
+  font-size: 17px;
+  font-weight: 400;
+  margin: 0;
+}
+.invitationCurriculum > header p {
+  font-size: 12px;
+  color: var(--lesson-muted);
+  line-height: 1.5;
+  margin: 14px 0;
+}
+.invitationCurriculum progress {
+  display: block;
+  height: 4px;
+  border: 0;
+  width: 100%;
+  background: var(--lesson-border);
+  accent-color: var(--lesson-accent);
+  appearance: none;
+}
+.invitationCurriculum progress::-webkit-progress-bar {
+  background: var(--lesson-border);
+}
+.invitationCurriculum progress::-webkit-progress-value {
+  background: var(--lesson-accent);
+}
+.invitationCurriculum progress::-moz-progress-bar {
+  background: var(--lesson-accent);
+}
+.invitationCurriculum > header small {
+  display: block;
+  font-size: 11px;
+  color: var(--lesson-muted);
+  margin-top: 14px;
+}
+.academyLessonInvitation .invitationCurriculum nav {
+  display: block;
+}
+.academyLessonInvitation .invitationCurriculum nav section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.invitationModule h3 {
+  font: 600 11px/1.5 var(--body);
+  color: var(--lesson-muted);
+  margin: 0;
+  padding: 12px 20px;
+  border-top: 1px solid var(--lesson-border);
+}
+.academyLessonInvitation .invitationModule ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.academyLessonInvitation .invitationModule li {
+  margin: 0;
+}
+.academyLessonInvitation .invitationModule button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 16px 20px;
+  min-height: 76px;
+  border: 0;
+  border-top: 1px solid var(--lesson-border);
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  text-align: left;
+  background: var(--lesson-panel);
+  color: var(--lesson-text);
+}
+.academyLessonInvitation .invitationModule button:hover {
+  background: var(--lesson-raised);
+}
+.academyLessonInvitation .invitationModule button[aria-current="step"] {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-left-color: var(--lesson-accent);
+  color: var(--lesson-accent);
+}
+.academyLessonInvitation .invitationModule button > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.academyLessonInvitation .invitationModule b {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.academyLessonInvitation .invitationModule small {
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 400;
+  text-transform: none;
+  color: var(--lesson-muted);
+}
+.academyLessonInvitation .invitationLessonNumber {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--lesson-raised);
+  color: var(--lesson-muted);
+  font-size: 11px;
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+}
+.academyLessonInvitation .invitationLessonNumber.isComplete {
+  background: var(--lesson-accent);
+  color: var(--lesson-deep);
+}
+.invitationCoursePreparation,
+.invitationResponsibility {
+  padding: 22px;
+  border-radius: 8px;
+  border: 1px solid var(--lesson-border);
+  width: 100%;
+}
+.invitationCoursePreparation h2 {
+  font-size: 15px;
+  margin: 0 0 14px;
+}
+.invitationCoursePreparation details + details {
+  margin-top: 14px;
+}
+.invitationCoursePreparation summary {
+  font-size: 12px;
+  color: var(--lesson-text);
+}
+.invitationCoursePreparation p {
+  white-space: pre-line;
+  color: var(--lesson-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.invitationResponsibility {
+  background: var(--lesson-panel);
+  border: 0;
+}
+.invitationResponsibility h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+.invitationResponsibility p {
+  color: var(--lesson-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+.invitationLearnerIdentity {
+  font-size: 11px;
+  color: var(--lesson-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+.invitationLearnerIdentity a {
+  color: var(--lesson-accent);
+}
+.invitationNotes label {
+  display: block;
+  color: var(--lesson-text);
+  font-weight: 600;
+}
+.invitationNotes > p {
+  font-size: 12px;
+  color: var(--lesson-muted);
+  margin: 6px 0 14px;
+}
+.invitationNotes textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 180px;
+  background: var(--lesson-panel);
+  color: var(--lesson-text);
+  border: 1px solid var(--lesson-border);
+  border-radius: 4px;
+  padding: 16px;
+  line-height: 1.6;
+}
+.invitationNotesActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.invitationNotesActions > span,
+.invitationNotes > [role="status"] {
+  font-size: 12px;
+  color: var(--lesson-muted);
+}
+.invitationSavedNote {
+  margin-top: 16px;
+  border-top: 1px solid var(--lesson-border);
+  padding-top: 16px;
+}
+.invitationSavedNote p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--lesson-muted);
+}
+.invitationLessonError {
+  margin-top: 14px;
+  border: 1px solid var(--lesson-border);
+  padding: 14px;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.invitationLessonError p {
+  margin: 0 0 10px;
+  color: var(--lesson-text);
+}
+.invitationLessonError button {
+  background: var(--lesson-raised);
+  color: var(--lesson-text);
+  border: 1px solid var(--lesson-border);
+  padding: 10px 14px;
+  border-radius: 4px;
+}
+.invitationLessonUnavailable {
+  background: var(--lesson-panel);
+  border: 1px solid var(--lesson-border);
+  padding: 32px;
+  border-radius: 8px;
+}
+.invitationLessonUnavailable h2 {
+  font-size: 22px;
+}
+.invitationLessonUnavailable p {
+  color: var(--lesson-muted);
+  line-height: 1.65;
+}
+@media (min-width: 1700px) {
+  .academyLessonInvitation {
+    padding-left: max(64px, calc((100vw - 1572px) / 2));
+    padding-right: max(64px, calc((100vw - 1572px) / 2));
+  }
+}
+@media (max-width: 1150px) {
+  .academyLessonInvitation {
+    padding: 28px 32px 48px;
+  }
+  .invitationLessonGrid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 24px;
+  }
+  .invitationCourseLinks {
+    gap: 14px;
+  }
+  .invitationLessonHeading {
+    flex-direction: column;
+  }
+  .invitationProgressControls {
+    text-align: left;
+    max-width: none;
+  }
+  .invitationNextLesson {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 850px) {
+  .invitationLessonGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invitationCourseHeading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .invitationCourseLinks {
+    flex-wrap: wrap;
+  }
+  .academyLessonInvitation .academyLearnOutline {
+    margin-top: 8px;
+  }
+  .invitationLessonHeading {
+    flex-direction: row;
+  }
+  .invitationCourseSidebar {
+    max-width: none;
+  }
+  .invitationNextLesson {
+    flex-direction: row;
+  }
+  .invitationProgressControls {
+    max-width: 240px;
+  }
+}
+@media (max-width: 540px) {
+  .academyLessonInvitation {
+    padding: 24px 20px 36px;
+  }
+  .academyLessonInvitation .invitationCourseHeading h1 {
+    font-size: 34px;
+  }
+  .invitationLessonHeading,
+  .invitationNextLesson {
+    align-items: start;
+    flex-direction: column;
+  }
+  .invitationLessonHeading h2 {
+    font-size: 24px;
+  }
+  .invitationProgressControls {
+    max-width: none;
+  }
+  .invitationLessonTabs {
+    gap: 24px;
+  }
+  .academyLessonInvitation .academyArticleBody {
+    padding: 20px;
+  }
+  .invitationCourseLinks {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .academyLessonInvitation .invitationSecondaryAction {
+    padding: 12px 14px;
+  }
+}

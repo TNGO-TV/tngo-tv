@@ -1,3 +1,4 @@
+import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { getD1 } from "../../../../../../../../db";
 import {
   BrandStudioInputError,
@@ -17,6 +18,7 @@ import { persistStreamVideoState } from "../../../../../../../../lib/server/stre
 type RouteContext = { params: Promise<{ slug: string; uploadId: string }> };
 
 type DirectRecord = {
+  orientation: string | null;
   trustedMetadataReady: number;
   uploadId: string;
   assetId: string;
@@ -50,8 +52,9 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const db = getD1();
     const record = await db
-      .prepare(`
-        SELECT upload.id AS uploadId, upload.asset_id AS assetId,
+      .prepare(
+        `
+        SELECT media.orientation, upload.id AS uploadId, upload.asset_id AS assetId,
                upload.target_media_id AS mediaId,
                direct.provider_asset_id AS providerAssetId,
                upload.byte_size AS byteSize,
@@ -60,9 +63,10 @@ export async function POST(request: Request, context: RouteContext) {
                direct.status AS directStatus,
                job.id AS jobId, job.status AS jobStatus,
                playback.playback_status AS playbackStatus,
-               CASE WHEN EXISTS (SELECT 1 FROM media_asset_video_metadata metadata
+               CASE WHEN EXISTS (SELECT 1 FROM verified_studio_video_slots metadata
                  WHERE metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id
-                   AND metadata.provider_asset_id=asset.provider_asset_id) THEN 1 ELSE 0 END AS trustedMetadataReady
+                   AND metadata.provider_asset_id=asset.provider_asset_id
+                   AND (media.orientation IS NULL OR metadata.slot=CASE WHEN media.orientation='portrait' THEN 'story' ELSE 'film' END)) THEN 1 ELSE 0 END AS trustedMetadataReady
         FROM media_uploads upload
         JOIN stream_direct_uploads direct
           ON direct.upload_id = upload.id
@@ -107,7 +111,8 @@ export async function POST(request: Request, context: RouteContext) {
           AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error')
           AND job.status IN ('processing', 'ready', 'provider_error', 'failed')
         LIMIT 1
-      `)
+      `,
+      )
       .bind(uploadId, auth.channel.id)
       .first<DirectRecord>();
     if (!record || !validStreamUid(record.providerAssetId)) {
@@ -170,6 +175,15 @@ export async function POST(request: Request, context: RouteContext) {
         "The Cloudflare asset does not match this private TNGO upload.",
         409,
       );
+    }
+    if (video.readyToStream) {
+      const problem = videoUploadProblem(
+        video.input?.width ?? null,
+        video.input?.height ?? null,
+        video.duration ?? null,
+        record.orientation,
+      );
+      if (problem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", problem, 422);
     }
     const state = await persistStreamVideoState(
       db,

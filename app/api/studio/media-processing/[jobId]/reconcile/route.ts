@@ -37,7 +37,8 @@ export async function POST(request: Request, context: RouteContext) {
 
   const db = getD1();
   const record = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT mpj.id AS jobId, mpj.status AS jobStatus, mpj.attempts AS providerAttempt,
              ma.id AS assetId, ma.provider_asset_id AS providerAssetId,
              ocm.id AS mediaId
@@ -66,7 +67,8 @@ export async function POST(request: Request, context: RouteContext) {
         )
         AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
       LIMIT 1
-    `)
+    `,
+    )
     .bind(jobId, auth.organizationId)
     .first<ReconciliationRecord>();
   if (!record) {

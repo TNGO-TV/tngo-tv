@@ -9,7 +9,8 @@ export async function GET(request: Request) {
   const allowedStatus = new Set(["new", "reviewed", "forwarded", "closed", "spam"]);
   const filterStatus = allowedStatus.has(status) ? status : "";
   const result = await getD1()
-    .prepare(`
+    .prepare(
+      `
       SELECT be.id, be.public_reference AS publicReference,
              be.recipient_label AS recipientLabel,
              be.recipient_email AS recipientEmail,
@@ -24,7 +25,8 @@ export async function GET(request: Request) {
       WHERE be.organization_id = ? AND (? = '' OR be.status = ?)
       ORDER BY CASE be.status WHEN 'new' THEN 0 ELSE 1 END, be.created_at DESC
       LIMIT 100
-    `)
+    `,
+    )
     .bind(auth.organizationId, filterStatus, filterStatus)
     .all();
   return Response.json(

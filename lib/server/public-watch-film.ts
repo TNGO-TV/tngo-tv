@@ -4,7 +4,10 @@ import { getD1 } from "../../db";
 import { isExcludedMarketingVideo } from "../domain/original-video-selection";
 import { isAllowedFoundingBrandArtwork } from "../domain/founding-brand-media-review";
 import { streamPlaybackConfigured } from "./cloudflare-stream";
-import { getVerifiedBrandChannel, getVerifiedFoundingBrandChannels } from "./founding-brand-channels";
+import {
+  getVerifiedBrandChannel,
+  getVerifiedFoundingBrandChannels,
+} from "./founding-brand-channels";
 
 export type PublicWatchFilm = {
   id: string;
@@ -17,11 +20,14 @@ export type PublicWatchFilm = {
   thumbnailPath?: string;
   durationMs?: number;
   shortForm: boolean;
-  channelPath?: string; playbackEndpoint?: string; captionsEndpoint?: string; catalogueEndpoint?: string;
+  channelPath?: string;
+  playbackEndpoint?: string;
+  captionsEndpoint?: string;
+  catalogueEndpoint?: string;
 };
 
 const publicFilmSelect = `
-    SELECT DISTINCT ocm.id, ocm.public_approved_at AS publishedAt, CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql('ma')} THEN 1 ELSE 0 END AS shortForm, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
+    SELECT DISTINCT ocm.id, ocm.public_approved_at AS publishedAt, CASE WHEN video_details.video_format='short_form' AND ${shortFormEligibleSql("ma")} THEN 1 ELSE 0 END AS shortForm, ocm.title AS sourceFilename, ocm.source_path AS sourcePath,
            ocm.mime_type AS mimeType, ocm.duration_ms AS durationMs,
            (SELECT duration_ms FROM media_asset_video_metadata verified_video WHERE verified_video.asset_id=ma.id AND verified_video.organization_id=ma.organization_id AND verified_video.provider_asset_id=ma.provider_asset_id) AS trustedDurationMs,
            ma.id AS assetId, ma.video_provider AS videoProvider,
@@ -69,7 +75,8 @@ const publicFilmSelect = `
      AND upload.target_media_id = ocm.id AND upload.asset_id = ocm.archive_asset_id
      AND upload.rights_confirmed = 1 AND upload.public_release_confirmed = 1
      AND upload.music_rights_status IN ('none', 'owned', 'licensed')
-    WHERE ocm.organization_id = 'org_tngo'
+    WHERE EXISTS (SELECT 1 FROM verified_studio_video_slots slot WHERE slot.asset_id=ma.id AND slot.slot=CASE WHEN video_details.video_format='short_form' THEN 'story' ELSE 'film' END)
+      AND ocm.organization_id = 'org_tngo'
       AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
       AND ocm.release_status = 'public_preview' AND ocm.public_approved_at IS NOT NULL
       AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
@@ -78,91 +85,168 @@ const publicFilmSelect = `
 /** Public page metadata only. Playback credentials remain in the playback endpoint. */
 export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFilm | null> {
   if (!itemId || itemId.length > 200 || !streamPlaybackConfigured()) return null;
-  const row = await getD1().prepare(`${publicFilmSelect} AND ocm.id=? LIMIT 1`).bind(itemId).first<Record<string, unknown>>();
+  const row = await getD1()
+    .prepare(`${publicFilmSelect} AND ocm.id=? LIMIT 1`)
+    .bind(itemId)
+    .first<Record<string, unknown>>();
   return row ? projectPublicWatchFilm(row, getVerifiedBrandChannel) : getPublicCreatorFilm(itemId);
 }
 
-async function projectPublicWatchFilm(row: Record<string, unknown> | null, resolveChannel: typeof getVerifiedBrandChannel): Promise<PublicWatchFilm | null> {
+async function projectPublicWatchFilm(
+  row: Record<string, unknown> | null,
+  resolveChannel: typeof getVerifiedBrandChannel,
+): Promise<PublicWatchFilm | null> {
   if (!row || isExcludedMarketingVideo(row)) return null;
-  const filename = typeof row.archiveFilename === "string" ? row.archiveFilename : row.sourceFilename;
-  if (typeof row.mimeType !== "string" || !row.mimeType.startsWith("video/") ||
-      typeof filename !== "string" || !/\.(?:m4v|mkv|mov|mp4|webm)$/i.test(filename)) return null;
+  const filename =
+    typeof row.archiveFilename === "string" ? row.archiveFilename : row.sourceFilename;
+  if (
+    typeof row.mimeType !== "string" ||
+    !row.mimeType.startsWith("video/") ||
+    typeof filename !== "string" ||
+    !/\.(?:m4v|mkv|mov|mp4|webm)$/i.test(filename)
+  )
+    return null;
   const title = publicText(row.title, 160);
   const disclosure = publicText(row.disclosure, 500);
   if (!title || !disclosure) return null;
   const channelSlug = String(row.channelSlug);
   const channel = await resolveChannel(channelSlug);
   if (!channel) return null;
-  const approvedProfileHero = channel.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(channelSlug)}/channel_hero`
-    ? channel.hero.image : null;
+  const approvedProfileHero =
+    channel.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(channelSlug)}/channel_hero`
+      ? channel.hero.image
+      : null;
   const durationMs = Number(Number(row.shortForm) === 1 ? row.trustedDurationMs : row.durationMs);
   return {
-    captionsEndpoint: `/api/v1/watch/${encodeURIComponent(String(row.id))}/captions`, id: String(row.id), shortForm: Number(row.shortForm) === 1, title, description: publicText(row.description, 4_000),
-    channelSlug, channelName: publicText(channel.name, 160), disclosure: channel.officialChannelDisclosure,
-    artworkPath: typeof row.artworkPath === "string" &&
-      (isAllowedFoundingBrandArtwork(channelSlug, row.artworkPath) || row.artworkPath === approvedProfileHero)
-      ? row.artworkPath : approvedProfileHero,
-    ...((row.videoProvider === "cloudflare_stream" || row.videoProvider === "mux" && row.muxPlaybackId) && Math.abs(Number(row.videoWidth) / Number(row.videoHeight) - (Number(row.shortForm) === 1 ? 9 / 16 : 16 / 9)) < 0.005
-      ? { thumbnailPath: `/api/v1/watch/${encodeURIComponent(String(row.id))}/thumbnail?v=${encodeURIComponent(String(row.muxPlaybackId ?? row.assetId))}` } : {}),
+    captionsEndpoint: `/api/v1/watch/${encodeURIComponent(String(row.id))}/captions`,
+    id: String(row.id),
+    shortForm: Number(row.shortForm) === 1,
+    title,
+    description: publicText(row.description, 4_000),
+    channelSlug,
+    channelName: publicText(channel.name, 160),
+    disclosure: channel.officialChannelDisclosure,
+    artworkPath:
+      typeof row.artworkPath === "string" &&
+      (isAllowedFoundingBrandArtwork(channelSlug, row.artworkPath) ||
+        row.artworkPath === approvedProfileHero)
+        ? row.artworkPath
+        : approvedProfileHero,
+    ...((row.videoProvider === "cloudflare_stream" ||
+      (row.videoProvider === "mux" && row.muxPlaybackId)) &&
+    Math.abs(
+      Number(row.videoWidth) / Number(row.videoHeight) -
+        (Number(row.shortForm) === 1 ? 9 / 16 : 16 / 9),
+    ) < 0.005
+      ? {
+          thumbnailPath: `/api/v1/watch/${encodeURIComponent(String(row.id))}/thumbnail?v=${encodeURIComponent(String(row.muxPlaybackId ?? row.assetId))}`,
+        }
+      : {}),
     ...(Number.isSafeInteger(durationMs) && durationMs > 0 ? { durationMs } : {}),
   };
 }
 
 function publicText(value: unknown, maximum: number) {
   return typeof value === "string"
-    ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maximum)
+    ? value
+        .replace(/[\u0000-\u001f\u007f]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, maximum)
     : "";
 }
 
 export type ShortFormCursor = { publishedAt: string; id: string };
-export async function getPublicShortFormPage(channelSlug: string | null, cursor: ShortFormCursor | null) {
+export async function getPublicShortFormPage(
+  channelSlug: string | null,
+  cursor: ShortFormCursor | null,
+) {
   if (!streamPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
   const clauses = ["video_details.video_format='short_form'", shortFormEligibleSql("ma")];
   const values: string[] = [];
-  if (channelSlug) { clauses.push("c.slug=?"); values.push(channelSlug); }
+  if (channelSlug) {
+    clauses.push("c.slug=?");
+    values.push(channelSlug);
+  }
   if (cursor) {
     clauses.push("(ocm.public_approved_at<? OR (ocm.public_approved_at=? AND ocm.id<?))");
-    values.push(cursor.publishedAt,cursor.publishedAt,cursor.id);
+    values.push(cursor.publishedAt, cursor.publishedAt, cursor.id);
   }
-  const rows = (await getD1().prepare(`${publicFilmSelect} AND ${clauses.join(" AND ")} ORDER BY ocm.public_approved_at DESC,ocm.id DESC LIMIT 49`).bind(...values).all<Record<string, unknown>>()).results;
+  const rows = (
+    await getD1()
+      .prepare(
+        `${publicFilmSelect} AND ${clauses.join(" AND ")} ORDER BY ocm.public_approved_at DESC,ocm.id DESC LIMIT 49`,
+      )
+      .bind(...values)
+      .all<Record<string, unknown>>()
+  ).results;
   if (!rows.length) return { items: [], next: null };
   // Resolve the approved brand catalogue in a bounded number of queries, not once per film.
-  const channels = new Map((await getVerifiedFoundingBrandChannels()).map(channel => [channel.slug, channel]));
+  const channels = new Map(
+    (await getVerifiedFoundingBrandChannels()).map((channel) => [channel.slug, channel]),
+  );
   const resolveChannel = async (slug: string) => channels.get(slug) ?? null;
   const items: PublicWatchFilm[] = [];
   let scanned = 0;
   // A bounded scan prevents unpublished profiles or excluded sources from causing unbounded work.
-  for (const row of rows.slice(0,48)) {
+  for (const row of rows.slice(0, 48)) {
     const film = await projectPublicWatchFilm(row, resolveChannel);
     scanned++;
     if (film?.shortForm) items.push(film);
     if (items.length === 24) break;
   }
-  const last = rows[scanned-1];
-  const next = last && scanned < rows.length ? { publishedAt: String(last.publishedAt), id: String(last.id) } : null;
+  const last = rows[scanned - 1];
+  const next =
+    last && scanned < rows.length
+      ? { publishedAt: String(last.publishedAt), id: String(last.id) }
+      : null;
   return { items, next };
 }
 
 /** Internal bounded candidates for the shared Flares feed. Null films keep scan cursors honest. */
-export async function getPublicBrandShortFormCandidates(channelSlug: string | null, cursor: ShortFormCursor | null) {
+export async function getPublicBrandShortFormCandidates(
+  channelSlug: string | null,
+  cursor: ShortFormCursor | null,
+) {
   if (!streamPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
   const published = "strftime('%Y-%m-%dT%H:%M:%fZ',ocm.public_approved_at)";
-  const clauses = ["video_details.video_format='short_form'", shortFormEligibleSql("ma"), published + " IS NOT NULL"];
+  const clauses = [
+    "video_details.video_format='short_form'",
+    shortFormEligibleSql("ma"),
+    published + " IS NOT NULL",
+  ];
   const values: string[] = [];
-  if (channelSlug) { clauses.push("c.slug=?"); values.push(channelSlug); }
+  if (channelSlug) {
+    clauses.push("c.slug=?");
+    values.push(channelSlug);
+  }
   if (cursor) {
     clauses.push(`(${published}<? OR (${published}=? AND ocm.id<?))`);
     values.push(cursor.publishedAt, cursor.publishedAt, cursor.id);
   }
-  const query = publicFilmSelect.replace("ocm.public_approved_at AS publishedAt", published + " AS publishedAt");
-  const rows = (await getD1().prepare(`${query} AND ${clauses.join(" AND ")} ORDER BY ${published} DESC,ocm.id DESC LIMIT 49`)
-    .bind(...values).all<Record<string, unknown>>()).results;
+  const query = publicFilmSelect.replace(
+    "ocm.public_approved_at AS publishedAt",
+    published + " AS publishedAt",
+  );
+  const rows = (
+    await getD1()
+      .prepare(
+        `${query} AND ${clauses.join(" AND ")} ORDER BY ${published} DESC,ocm.id DESC LIMIT 49`,
+      )
+      .bind(...values)
+      .all<Record<string, unknown>>()
+  ).results;
   if (!rows.length) return [];
-  const channels = new Map((await getVerifiedFoundingBrandChannels()).map(channel => [channel.slug, channel]));
-  return Promise.all(rows.map(async row => ({
-    id: String(row.id), publishedAt: String(row.publishedAt),
-    film: await projectPublicWatchFilm(row, async slug => channels.get(slug) ?? null),
-  })));
+  const channels = new Map(
+    (await getVerifiedFoundingBrandChannels()).map((channel) => [channel.slug, channel]),
+  );
+  return Promise.all(
+    rows.map(async (row) => ({
+      id: String(row.id),
+      publishedAt: String(row.publishedAt),
+      film: await projectPublicWatchFilm(row, async (slug) => channels.get(slug) ?? null),
+    })),
+  );
 }
 
 const LONG_FORM_LIMIT = 24;
@@ -172,26 +256,37 @@ const LONG_FORM_LIMIT = 24;
  * signed-playback and approval gates as the single-film lookup; short-form (9:16) films are
  * excluded and so is any film whose trusted dimensions are portrait.
  */
-export async function listPublicWatchFilms(options: { channelSlug?: string | null; limit?: number } = {}): Promise<PublicWatchFilm[]> {
+export async function listPublicWatchFilms(
+  options: { channelSlug?: string | null; limit?: number } = {},
+): Promise<PublicWatchFilm[]> {
   if (!streamPlaybackConfigured()) return [];
-  const limit = Math.max(1, Math.min(LONG_FORM_LIMIT, Math.floor(options.limit ?? LONG_FORM_LIMIT)));
-  const clauses = [
-    `NOT (COALESCE(video_details.video_format,'standard')='short_form' AND ${shortFormEligibleSql("ma")})`,
-    `COALESCE((SELECT CASE WHEN dims.width>=dims.height THEN 1 ELSE 0 END FROM media_asset_video_metadata dims WHERE dims.asset_id=ma.id AND dims.organization_id=ma.organization_id AND dims.provider_asset_id=ma.provider_asset_id),1)=1`,
-  ];
+  const limit = Math.max(
+    1,
+    Math.min(LONG_FORM_LIMIT, Math.floor(options.limit ?? LONG_FORM_LIMIT)),
+  );
+  const clauses = ["COALESCE(video_details.video_format,'standard') <> 'short_form'"];
   const values: string[] = [];
   const channelSlug = typeof options.channelSlug === "string" ? options.channelSlug.trim() : "";
   if (channelSlug) {
     if (channelSlug.length > 120) return [];
-    clauses.push("c.slug=?"); values.push(channelSlug);
+    clauses.push("c.slug=?");
+    values.push(channelSlug);
   }
-  const rows = (await getD1().prepare(`${publicFilmSelect} AND ${clauses.join(" AND ")} ORDER BY ocm.public_approved_at DESC,ocm.id DESC LIMIT ${limit * 2}`)
-    .bind(...values).all<Record<string, unknown>>()).results;
+  const rows = (
+    await getD1()
+      .prepare(
+        `${publicFilmSelect} AND ${clauses.join(" AND ")} ORDER BY ocm.public_approved_at DESC,ocm.id DESC LIMIT ${limit * 2}`,
+      )
+      .bind(...values)
+      .all<Record<string, unknown>>()
+  ).results;
   if (!rows.length) return [];
-  const channels = new Map((await getVerifiedFoundingBrandChannels()).map(channel => [channel.slug, channel]));
+  const channels = new Map(
+    (await getVerifiedFoundingBrandChannels()).map((channel) => [channel.slug, channel]),
+  );
   const films: PublicWatchFilm[] = [];
   for (const row of rows) {
-    const film = await projectPublicWatchFilm(row, async slug => channels.get(slug) ?? null);
+    const film = await projectPublicWatchFilm(row, async (slug) => channels.get(slug) ?? null);
     if (film && !film.shortForm) films.push(film);
     if (films.length === limit) break;
   }

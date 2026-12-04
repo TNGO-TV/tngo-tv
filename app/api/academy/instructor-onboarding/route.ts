@@ -6,13 +6,13 @@ import {
   submitInstructorOnboarding,
 } from "../../../../lib/server/academy-instructor-applications";
 
-
 export async function GET(request: Request) {
   const auth = await requireAcademyLearner(request);
   if (auth.response) return auth.response;
   try {
     const url = new URL(request.url);
-    const leadToken = url.searchParams.get("leadToken") || request.headers.get("x-academy-lead-token");
+    const leadToken =
+      url.searchParams.get("leadToken") || request.headers.get("x-academy-lead-token");
     const application = await findInstructorApplication({
       accountUserId: auth.principal.accountUserId,
       email: auth.principal.actor,
@@ -21,7 +21,12 @@ export async function GET(request: Request) {
     return Response.json(
       {
         application: application
-          ? { id: application.id, leadId: application.leadId, status: application.status, stageName: application.stageName }
+          ? {
+              id: application.id,
+              leadId: application.leadId,
+              status: application.status,
+              stageName: application.stageName,
+            }
           : null,
       },
       { headers: { "cache-control": "no-store" } },
@@ -36,8 +41,13 @@ export async function POST(request: Request) {
   if (auth.response) return auth.response;
   try {
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-    if (!body || typeof body !== "object") throw new InstructorApplicationError("body", "Invalid request.");
-    const result = await submitInstructorOnboarding(auth.principal.accountUserId, auth.principal.actor, body);
+    if (!body || typeof body !== "object")
+      throw new InstructorApplicationError("body", "Invalid request.");
+    const result = await submitInstructorOnboarding(
+      auth.principal.accountUserId,
+      auth.principal.actor,
+      body,
+    );
     return Response.json(result, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     if (error instanceof InstructorApplicationError) {

@@ -1,6 +1,8 @@
 // TNGO News: index and article building blocks (Figma "TNGO TV", page 05 News).
 // Published editorial content; absent or incompatible media keeps its Figma slot.
-import Link from "next/link";
+import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
+import "../editorial/media-frame.css";
+import "../home-sections/placecard.css";
 import "../watch/watch.css";
 import "./news-placecards.css";
 import { FilmPlayer } from "../watch/film-player";
@@ -38,7 +40,8 @@ export function NewsTile({
   eager?: boolean;
   className?: string;
 }) {
-  if (!article?.heroImageKey || !hasNewsPhoto(article)) return <Placecard kind="image" className={className} />;
+  if (!article?.heroImageKey || !hasNewsPhoto(article))
+    return <Placecard kind="image" className={className} />;
   return (
     <span className={className ? `edMedia ${className}` : "edMedia"}>
       <img
@@ -54,40 +57,31 @@ export function NewsTile({
     </span>
   );
 }
-export function NewsCard({
-  article,
-  sizes,
-}: {
-  article: NewsArticleRecord;
-  sizes: string;
-}) {
+export function NewsCard({ article, sizes }: { article: NewsArticleRecord; sizes: string }) {
   return (
-    <a className="edCard" href={articlePath(article.slug)}>
+    <PublicAnchor className="edCard" href={articlePath(article.slug)}>
       <NewsTile article={article} sizes={sizes} />
       <h3>{article.headline}</h3>
       <time className="edMeta" dateTime={article.editionDate}>
         {displayEditionDate(article.editionDate)}
       </time>
-    </a>
+    </PublicAnchor>
   );
 }
-export function SponsorLockup({
-  sponsor,
-}: {
-  sponsor: NewsSponsor;
-  className?: string;
-}) {
+export function SponsorLockup({ sponsor }: { sponsor: NewsSponsor; className?: string }) {
   return (
     <span className="edSponsor">
       <span>Sponsored by</span>
-      <a href={sponsor.url} rel="sponsored noopener" target="_blank">
+      <PublicAnchor href={sponsor.url} rel="sponsored noopener" target="_blank">
         <img
           src={sponsor.logo}
+          srcSet={`${sponsor.logo} 1x`}
+          loading="lazy"
           width={sponsor.logoWidth}
           height={sponsor.logoHeight}
           alt="ShotBonus"
         />
-      </a>
+      </PublicAnchor>
     </span>
   );
 }
@@ -102,9 +96,9 @@ function Spans({ spans }: { spans: NewsSpan[] }) {
         if (span.b) node = <strong>{node}</strong>;
         if (span.href)
           node = (
-            <a href={span.href} rel="noopener" target="_blank">
+            <PublicAnchor href={span.href} rel="noopener" target="_blank">
               {node}
-            </a>
+            </PublicAnchor>
           );
         return <span key={index}>{node}</span>;
       })}
@@ -115,7 +109,7 @@ function Spans({ spans }: { spans: NewsSpan[] }) {
 export const isItalicLine = (spans: NewsSpan[]) =>
   spans.length > 0 && spans.every((span) => span.i || !span.t.trim());
 
-/** Roles for paragraphs: the opening italic line is the date line; after a story heading the first italic paragraph is the standfirst and the next the dateline. */
+/** After the opening date line, each story heading may have an italic standfirst and dateline. */
 export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
   const roles: Array<string | undefined> = [];
   let afterHeading = -1;
@@ -138,8 +132,7 @@ export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
             ? "nwDateline"
             : undefined,
       );
-      afterHeading =
-        italic && afterHeading >= 0 && afterHeading < 2 ? afterHeading + 1 : -1;
+      afterHeading = italic && afterHeading >= 0 && afterHeading < 2 ? afterHeading + 1 : -1;
       return;
     }
     afterHeading = -1;
@@ -148,7 +141,13 @@ export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
   return roles;
 }
 
-export function NewsStoryBody({ blocks }: { blocks: NewsBlock[] }) {
+export function NewsStoryBody({
+  blocks,
+  films = {},
+}: {
+  blocks: NewsBlock[];
+  films?: Record<string, React.ReactNode>;
+}) {
   const roles = paragraphRoles(blocks);
   return (
     <div className="edBody nwBody">
@@ -180,8 +179,21 @@ export function NewsStoryBody({ blocks }: { blocks: NewsBlock[] }) {
               <Spans spans={block.spans} />
             </blockquote>
           );
-        if (block.type !== "ul" && block.type !== "ol")
-          return <hr key={index} />;
+        if (block.type === "image")
+          return (
+            <figure key={index}>
+              <img
+                src={block.src}
+                alt={block.alt}
+                loading="lazy"
+                style={{ maxWidth: "100%", height: "auto" }}
+              />
+              {block.credit && <figcaption>{block.credit}</figcaption>}
+            </figure>
+          );
+        if (block.type === "film")
+          return <div key={index}>{films[block.id] ?? <Placecard kind="film" />}</div>;
+        if (block.type !== "ul" && block.type !== "ol") return <hr key={index} />;
         const List = block.type;
         return (
           <List key={index}>
@@ -200,7 +212,6 @@ export function NewsStoryBody({ blocks }: { blocks: NewsBlock[] }) {
 const MORE_SIZES = "(max-width:700px) calc(100vw - 40px),33vw";
 export function NewsArticleView({
   article,
-  series,
   blocks,
   related,
   spotlight,
@@ -234,22 +245,24 @@ export function NewsArticleView({
           {displayEditionDate(article.editionDate)}
         </time>
         {!review && <NewsTile article={article} sizes="100vw" eager />}
-        {!review && hasNewsPhoto(article) && article.imageCredit && <p className="edMeta">{article.imageCredit}</p>}
+        {!review && hasNewsPhoto(article) && article.imageCredit && (
+          <p className="edMeta">{article.imageCredit}</p>
+        )}
         <NewsStoryBody blocks={blocks} />
         {spotlight?.brandHref && (
           <nav className="edArticleLinks" aria-label="Brand Spotlight">
             {review && (
-              <a href={`/watch/films/${encodeURIComponent(review.id)}`}>
+              <PublicAnchor href={`/watch/films/${encodeURIComponent(review.id)}`}>
                 Review film
-              </a>
+              </PublicAnchor>
             )}
             {spotlight.stories.length > 0 && (
-              <a href="#spotlight-stories">Stories</a>
+              <PublicAnchor href="#spotlight-stories">Stories</PublicAnchor>
             )}
             {spotlight.flares.length > 0 && (
-              <a href="#spotlight-flares">Flares</a>
+              <PublicAnchor href="#spotlight-flares">Flares</PublicAnchor>
             )}
-            <a href={spotlight.brandHref}>Brand channel</a>
+            <PublicAnchor href={spotlight.brandHref}>Brand channel</PublicAnchor>
           </nav>
         )}
       </article>
@@ -258,14 +271,14 @@ export function NewsArticleView({
           <h2>Stories</h2>
           <div className="edGrid">
             {spotlight.stories.map((s) => (
-              <a
+              <PublicAnchor
                 className="edCard"
                 href={`/watch/films/${encodeURIComponent(s.id)}`}
                 key={s.id}
               >
                 {/* The public reader can return a 16:9 channel hero, not a verified 9:16 Story poster. */}
                 <h3>{s.title}</h3>
-              </a>
+              </PublicAnchor>
             ))}
           </div>
         </section>
@@ -275,14 +288,12 @@ export function NewsArticleView({
           <h2>Flares</h2>
           <div className="edGrid">
             {spotlight.flares.map((f) => (
-              <a
-                className="edCard"
-                href={`${spotlight.brandHref}#flares`}
-                key={f.id}
-              >
+              <PublicAnchor className="edCard" href={`${spotlight.brandHref}#flares`} key={f.id}>
                 <span className="edMedia">
                   <img
                     src={f.imagePath}
+                    srcSet={f.srcSet ?? `${f.imagePath} 1x`}
+                    sizes={f.srcSet ? "100vw" : undefined}
                     alt={f.alt}
                     width={f.width}
                     height={f.height}
@@ -290,7 +301,7 @@ export function NewsArticleView({
                   />
                 </span>
                 {f.body && <h3>{f.body}</h3>}
-              </a>
+              </PublicAnchor>
             ))}
           </div>
         </section>
@@ -304,8 +315,15 @@ export function NewsArticleView({
           {Array.from({ length: Math.max(0, 3 - related.length) }, (_, i) => (
             <div key={`related-empty-${i}`} className="edCard edPlacecardCard" aria-hidden="true">
               <span className="edMedia edPlacecard" data-placeholder-kind="image" />
-              <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
-              <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>
+              <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">
+                Title
+              </span>
+              <span
+                className="edTextPlaceholder edPlacecardText edPlacecardMetaText"
+                data-placeholder="text"
+              >
+                Label
+              </span>
             </div>
           ))}
         </div>

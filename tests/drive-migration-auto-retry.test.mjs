@@ -30,11 +30,27 @@ test("only one isolated generic transfer interruption is eligible for automatic 
   });
   assert.equal(driveMigrationAutoRetryCandidate(snapshot({ runStatus: "running" })), null);
   assert.equal(driveMigrationAutoRetryCandidate(snapshot({ retryActionAllowed: false })), null);
-  assert.equal(driveMigrationAutoRetryCandidate(snapshot({ connectionStatus: "reauthorization_required" })), null);
+  assert.equal(
+    driveMigrationAutoRetryCandidate(snapshot({ connectionStatus: "reauthorization_required" })),
+    null,
+  );
   assert.equal(driveMigrationAutoRetryCandidate(snapshot({ needsConnection: true })), null);
-  assert.equal(driveMigrationAutoRetryCandidate(snapshot({ items: [{ ...interruption, retryable: false }] })), null);
-  assert.equal(driveMigrationAutoRetryCandidate(snapshot({ items: [{ ...interruption, errorCode: "DRIVE_RATE_LIMITED" }] })), null);
-  assert.equal(driveMigrationAutoRetryCandidate(snapshot({ items: [{ ...interruption }, { ...interruption, id: "another" }] })), null);
+  assert.equal(
+    driveMigrationAutoRetryCandidate(snapshot({ items: [{ ...interruption, retryable: false }] })),
+    null,
+  );
+  assert.equal(
+    driveMigrationAutoRetryCandidate(
+      snapshot({ items: [{ ...interruption, errorCode: "DRIVE_RATE_LIMITED" }] }),
+    ),
+    null,
+  );
+  assert.equal(
+    driveMigrationAutoRetryCandidate(
+      snapshot({ items: [{ ...interruption }, { ...interruption, id: "another" }] }),
+    ),
+    null,
+  );
 });
 
 test("automatic retry backoff is bounded to two attempts at one checkpoint", () => {

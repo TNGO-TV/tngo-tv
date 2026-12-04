@@ -1,7 +1,9 @@
 import { getD1 } from "../../../../db";
 
 export async function GET() {
-  const profiles = await getD1().prepare(`
+  const profiles = await getD1()
+    .prepare(
+      `
     WITH approved(provider,label,handle,profile_url,sort_order) AS (
       VALUES ('youtube','YouTube','@tngotv','https://www.youtube.com/@tngotv',0),
         ('instagram','Instagram','@tngo.tv','https://www.instagram.com/tngo.tv',1),
@@ -35,6 +37,11 @@ export async function GET() {
           AND channel.publishing_status='active'
       )
     ORDER BY link.sort_order,link.provider
-  `).all();
-  return Response.json({ profiles: profiles.results }, { headers: { "cache-control": "public, max-age=300" } });
+  `,
+    )
+    .all();
+  return Response.json(
+    { profiles: profiles.results },
+    { headers: { "cache-control": "public, max-age=300" } },
+  );
 }

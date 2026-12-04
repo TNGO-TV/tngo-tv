@@ -23,19 +23,21 @@ export function selectPublicGalleryImages<T extends PublicGalleryImage>(
 ): T[] {
   const excludedPaths = new Set(
     view === "channel"
-      ? excludeImagePaths.flatMap(path => path?.trim() ? [path.trim()] : [])
+      ? excludeImagePaths.flatMap((path) => (path?.trim() ? [path.trim()] : []))
       : [],
   );
   // An alternative preview of the same stable media ID is still the banner.
-  const excludedIds = new Set(items.flatMap(item =>
-    item.mediaKind === "image" && excludedPaths.has(item.localPreviewPath?.trim() ?? "")
-      ? [item.id]
-      : [],
-  ));
+  const excludedIds = new Set(
+    items.flatMap((item) =>
+      item.mediaKind === "image" && excludedPaths.has(item.localPreviewPath?.trim() ?? "")
+        ? [item.id]
+        : [],
+    ),
+  );
   const seenIds = new Set<string>();
   const seenPaths = new Set<string>();
 
-  return items.filter(item => {
+  return items.filter((item) => {
     const path = item.localPreviewPath?.trim();
     if (item.mediaKind !== "image" || !path || excludedIds.has(item.id)) return false;
     const duplicate = seenIds.has(item.id) || seenPaths.has(path);

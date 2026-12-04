@@ -3,8 +3,8 @@ import type { CustomerUser } from "../auth/customer";
 
 export type CustomerContext = {
   user: CustomerUser | null;
-  /** Never silently switch to a legacy account after a failed Clerk session. */
   clerkSessionPresent: boolean;
+  db?: D1Database;
   canUseOwnerMembership?: boolean;
 };
 
@@ -16,11 +16,24 @@ export function getCustomerContext(): CustomerContext | undefined {
   return customerContext.getStore();
 }
 
-/** Owner rights require an explicitly bound Clerk subject, never email alone. */
-export function ownerIdentityAllowed(email: string, accountUserId = ""): boolean {
+export function isHttpLoopback(request?: Request): boolean {
+  if (!request) return false;
+  const url = new URL(request.url);
+  return url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+}
+
+/** Owner rights require an explicitly bound customer identity, never email alone. */
+export function ownerIdentityAllowed(
+  email: string,
+  accountUserId = "",
+  request?: Request,
+): boolean {
   const context = getCustomerContext();
-  if (!context) return !accountUserId.startsWith("clerk:");
-  return Boolean(context.user && context.canUseOwnerMembership
-    && context.user.email === email.trim().toLowerCase()
-    && (!accountUserId || context.user.accountUserId === accountUserId));
+  if (!context) return isHttpLoopback(request) && !accountUserId.startsWith("clerk:");
+  return Boolean(
+    context.user &&
+    context.canUseOwnerMembership &&
+    context.user.email === email.trim().toLowerCase() &&
+    (!accountUserId || context.user.accountUserId === accountUserId),
+  );
 }

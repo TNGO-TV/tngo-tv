@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { verifyToken } from "@clerk/backend";
 import { env } from "cloudflare:workers";
 import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration";
@@ -22,7 +23,25 @@ export async function readMobileSession(request: Request): Promise<{ signedIn: b
   try {
     const verified = await verifyToken(token, { secretKey: config.secretKey });
     return { signedIn: /^user_[A-Za-z0-9]+$/.test(sessionSubject(verified)) };
-  } catch {
+  } catch (error) {
+    // Invalid, expired and incorrectly signed tokens are normal signed-out results.
+    const reason = (error as { reason?: string } | null)?.reason;
+    const providerFailure =
+      !reason ||
+      [
+        "secret-key-invalid",
+        "jwk-local-missing",
+        "jwk-remote-failed-to-load",
+        "jwk-remote-invalid",
+        "jwk-failed-to-resolve",
+      ].includes(reason);
+    if (
+      providerFailure &&
+      !request.signal.aborted &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    ) {
+      logError("public.clerk.mobile-session", error, { request });
+    }
     return { signedIn: false };
   }
 }

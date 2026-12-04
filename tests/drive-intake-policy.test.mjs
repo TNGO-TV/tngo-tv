@@ -24,7 +24,9 @@ test("all Strategy paths and both Grayboe legal-demand files are permanently exc
     true,
   );
   assert.equal(
-    drive.isPermanentlyExcludedDriveItem({ path: "Grayboe Rifle Stocks/01. strategy/forecast.xlsx" }),
+    drive.isPermanentlyExcludedDriveItem({
+      path: "Grayboe Rifle Stocks/01. strategy/forecast.xlsx",
+    }),
     true,
   );
   assert.equal(
@@ -36,7 +38,9 @@ test("all Strategy paths and both Grayboe legal-demand files are permanently exc
     true,
   );
   assert.equal(
-    drive.isPermanentlyExcludedDriveItem({ title: "  Letter   of Demand Edco Services (Pty) Ltd .pdf  " }),
+    drive.isPermanentlyExcludedDriveItem({
+      title: "  Letter   of Demand Edco Services (Pty) Ltd .pdf  ",
+    }),
     true,
   );
   assert.equal(
@@ -46,7 +50,9 @@ test("all Strategy paths and both Grayboe legal-demand files are permanently exc
     true,
   );
   assert.equal(
-    drive.isPermanentlyExcludedDriveItem({ path: "Grayboe Rifle Stocks/Official/New Grayboe Logo, Black.png" }),
+    drive.isPermanentlyExcludedDriveItem({
+      path: "Grayboe Rifle Stocks/Official/New Grayboe Logo, Black.png",
+    }),
     false,
   );
 });
@@ -81,7 +87,10 @@ test("Hardy allowlisting is preserved and the planner fails closed for permanent
     new Set(),
     1,
   );
-  assert.deepEqual(plan.batch.map(({ sourceFileId }) => sourceFileId), ["safe"]);
+  assert.deepEqual(
+    plan.batch.map(({ sourceFileId }) => sourceFileId),
+    ["safe"],
+  );
   assert.equal(plan.outputStatus, "draft_only");
   assert.equal(plan.sourceMutation, false);
   assert.equal(plan.automaticPublish, false);
@@ -133,17 +142,23 @@ test("new POF videos are authentic owner-only previews and remain private drafts
       (item) =>
         item.reviewStatus === "unreviewed" &&
         item.publicationStatus === "draft_only" &&
-        item.storageStatus === "owner_only_site_preview_ingested" &&
+        item.storageStatus === "awaiting_private_archive" &&
         item.canDownload === true &&
         item.video.orientation === drive.mediaOrientation(item.video.width, item.video.height),
     ),
   );
 
   for (const item of previews.items) {
-    const bytes = await readFile(new URL(`../public${item.path}`, import.meta.url));
-    assert.equal(bytes.byteLength, item.byteSize, item.path);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), item.sha256, item.path);
-    assert.ok(manifest.items.some((candidate) => candidate.sourceFileId === item.sourceFileId && candidate.previewPath === item.path && candidate.sha256 === item.sha256));
+    assert.equal(item.path, undefined);
+    assert.ok(
+      manifest.items.some(
+        (candidate) =>
+          candidate.sourceFileId === item.sourceFileId &&
+          candidate.previewPath === undefined &&
+          candidate.byteSize === item.byteSize &&
+          candidate.sha256 === item.sha256,
+      ),
+    );
   }
 });
 
@@ -157,7 +172,9 @@ test("founding-brand provenance records only authentic supplied logo bytes", asy
   assert.equal(provenance.policy.automaticPublish, false);
   assert.equal(provenance.policy.automaticSyndication, false);
   assert.equal(provenance.policy.videoIngestion, "none");
-  assert.deepEqual(provenance.permanentExclusions.fileIds, [...drive.GRAYBOE_LEGAL_DEMAND_FILE_IDS]);
+  assert.deepEqual(provenance.permanentExclusions.fileIds, [
+    ...drive.GRAYBOE_LEGAL_DEMAND_FILE_IDS,
+  ]);
   assert.deepEqual(
     provenance.assets.map((asset) => asset.brand),
     [
@@ -186,7 +203,10 @@ test("transparent brand lockups remain authentic PNG derivatives with recorded p
     await readFile(new URL("../data/brand-logo-presentations.json", import.meta.url), "utf8"),
   );
 
-  assert.match(provenance.method, /no generative editing, redrawing, tracing, or text substitution/i);
+  assert.match(
+    provenance.method,
+    /no generative editing, redrawing, tracing, or text substitution/i,
+  );
   assert.equal(provenance.sourcePolicy.accessMode, "read_only");
   assert.equal(provenance.sourcePolicy.sourceMutation, false);
   assert.equal(provenance.outputs.length, 3);
@@ -197,6 +217,10 @@ test("transparent brand lockups remain authentic PNG derivatives with recorded p
     const bytes = await readFile(new URL(`../public${output.outputPath}`, import.meta.url));
     assert.equal(bytes.byteLength, output.byteSize, output.outputPath);
     assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", output.outputPath);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), output.sha256, output.outputPath);
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      output.sha256,
+      output.outputPath,
+    );
   }
 });

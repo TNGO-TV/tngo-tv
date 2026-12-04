@@ -1,9 +1,0 @@
-{
-  "source": "actual ShopApp with substituted session and intercepted HTTP in isolated harness; no deployed or provider writes",
-  "emptySessionStorage": true,
-  "recoveredOrder": "fixture_order",
-  "checkoutKeyFromD1Response": "recovery-key-123",
-  "browserMoneyBody": null,
-  "providerNavigation": "intercepted and aborted before transport",
-  "pageErrors": []
-}

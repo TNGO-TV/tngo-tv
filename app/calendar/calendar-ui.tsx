@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Link from "../figma-layouts/visitor-navigation";
+import "../editorial/media-frame.css";
 import { CalendarMonthFocus } from "./month-focus";
 import { eventHasImage, type CalendarEvent } from "../../lib/domain/calendar";
 import { RowHeading } from "../editorial/public-shell";
@@ -29,8 +30,15 @@ function CalendarEventPlacecard({ index }: { index: number }) {
           <span>MON</span>
         </time>
         <span className="edEventText">
-          <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
-          <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>
+          <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">
+            Title
+          </span>
+          <span
+            className="edTextPlaceholder edPlacecardText edPlacecardMetaText"
+            data-placeholder="text"
+          >
+            Label
+          </span>
         </span>
         <span className="edButton edOutline edEventDetails edEventDetailsPlacecard">Details</span>
       </div>
@@ -59,7 +67,13 @@ export function CalendarSection({
   const showFeaturePlacecard = keepStructure && !feature;
   const showEventPlacecards = keepStructure && events.length === 0;
   return (
-    <section className={`edSection edCalendar${full ? "" : " edCalendarHome"}`} id="sporting-calendar" data-figma-phone={figma?.[0]} data-figma-desktop={figma?.[1]} data-figma-tv={figma?.[2]}>
+    <section
+      className={`edSection edCalendar${full ? "" : " edCalendarHome"}`}
+      id="sporting-calendar"
+      data-figma-phone={figma?.[0]}
+      data-figma-desktop={figma?.[1]}
+      data-figma-tv={figma?.[2]}
+    >
       {full ? (
         <>
           <Link prefetch={false} href="/calendar">
@@ -72,32 +86,30 @@ export function CalendarSection({
       )}
       <nav className="edTabs edMonthTabs" aria-label="Months">
         {(full
-          ? Array.from(
-              { length: 12 },
-              (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`,
-            )
+          ? Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`)
           : keepStructure && !events.length
-            ? Array.from(
-                { length: 3 },
-                (_, i) => {
-                  const d = new Date();
-                  d.setUTCDate(1);
-                  d.setUTCMonth(d.getUTCMonth() + i);
-                  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-                },
-              )
+            ? Array.from({ length: 3 }, (_, i) => {
+                const d = new Date();
+                d.setUTCDate(1);
+                d.setUTCMonth(d.getUTCMonth() + i);
+                return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+              })
             : [...new Set(events.map((e) => e.date.slice(0, 7)))].slice(0, 3)
         ).map((value, index) => (
           <Link
             prefetch={false}
             href={`/calendar?month=${value}`}
             key={value}
-            aria-current={value === month || (!full && showEventPlacecards && index === 0) ? "page" : undefined}
+            aria-current={
+              value === month || (!full && showEventPlacecards && index === 0) ? "page" : undefined
+            }
           >
-            {!full && showEventPlacecards ? "Month" : new Date(value + "-01T12:00:00Z").toLocaleDateString("en-GB", {
-              month: "short",
-              timeZone: "UTC",
-            })}
+            {!full && showEventPlacecards
+              ? "Month"
+              : new Date(value + "-01T12:00:00Z").toLocaleDateString("en-GB", {
+                  month: "short",
+                  timeZone: "UTC",
+                })}
           </Link>
         ))}
         {!full && (
@@ -107,9 +119,7 @@ export function CalendarSection({
         )}
       </nav>
       {full && <CalendarMonthFocus month={month} />}
-      <div
-        className={`edCalendarBody${feature || showFeaturePlacecard ? "" : " edNoFeature"}`}
-      >
+      <div className={`edCalendarBody${feature || showFeaturePlacecard ? "" : " edNoFeature"}`}>
         {feature && (
           <Link
             prefetch={false}
@@ -119,6 +129,7 @@ export function CalendarSection({
             <span className="edMedia">
               <img
                 src={feature.image}
+                srcSet={`${feature.image} 1x`}
                 alt={feature.name}
                 width="1920"
                 height="1080"
@@ -127,9 +138,7 @@ export function CalendarSection({
             </span>
             <h2 className="edTwoLines">{feature.name}</h2>
             <p className="edMeta">
-              {[feature.discipline, feature.location]
-                .filter(Boolean)
-                .join(" · ")}
+              {[feature.discipline, feature.location].filter(Boolean).join(" · ")}
             </p>
           </Link>
         )}
@@ -138,18 +147,14 @@ export function CalendarSection({
           <ol className="edEventList">
             {events.map((e) => (
               <li key={e.id}>
-                <Link
-                  prefetch={false}
-                  href={`/calendar/${e.id}`}
-                  className="edEventRow"
-                >
+                <Link prefetch={false} href={`/calendar/${e.id}`} className="edEventRow">
                   <time className="edDate" dateTime={e.date}>
                     <b>{e.date.slice(8, 10)}</b>
                     <span>
-                      {new Date(e.date + "T12:00:00Z").toLocaleDateString(
-                        "en-GB",
-                        { month: "short", timeZone: "UTC" },
-                      )}
+                      {new Date(e.date + "T12:00:00Z").toLocaleDateString("en-GB", {
+                        month: "short",
+                        timeZone: "UTC",
+                      })}
                     </span>
                   </time>
                   <span className="edEventText">
@@ -158,9 +163,7 @@ export function CalendarSection({
                       {[e.discipline, e.location].filter(Boolean).join(" · ")}
                     </span>
                   </span>
-                  <span className="edButton edOutline edEventDetails">
-                    Details
-                  </span>
+                  <span className="edButton edOutline edEventDetails">Details</span>
                 </Link>
               </li>
             ))}

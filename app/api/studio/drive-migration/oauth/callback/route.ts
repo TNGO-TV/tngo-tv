@@ -15,8 +15,7 @@ import { requestId } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
 const redirectUri = "https://tngo.tv/api/studio/drive-migration/oauth/callback";
-const clearCookie =
-  "__Host-tngo_drive_oauth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+const clearCookie = "__Host-tngo_drive_oauth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 
 type StateRow = {
   id: string;
@@ -46,14 +45,16 @@ export async function GET(request: Request) {
   const now = new Date().toISOString();
   const db = getD1();
   const state = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, initiated_by AS initiatedBy
       FROM drive_transfer_oauth_states
       WHERE id = ? AND organization_id = ? AND connection_id = ?
         AND state_sha256 = ? AND initiated_by = ?
         AND status = 'pending' AND expires_at > ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(
       cookie.stateId,
       auth.organizationId,
@@ -66,20 +67,15 @@ export async function GET(request: Request) {
   if (!state) return redirect("state_expired");
 
   const consumed = await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE drive_transfer_oauth_states
       SET status = 'consumed', consumed_at = ?
       WHERE id = ? AND organization_id = ? AND connection_id = ?
         AND status = 'pending' AND expires_at > ? AND initiated_by = ?
-    `)
-    .bind(
-      now,
-      state.id,
-      auth.organizationId,
-      FOUNDING_DRIVE_CONNECTION_ID,
-      now,
-      auth.actor,
+    `,
     )
+    .bind(now, state.id, auth.organizationId, FOUNDING_DRIVE_CONNECTION_ID, now, auth.actor)
     .run();
   if (Number(consumed.meta.changes ?? 0) !== 1) return redirect("state_used");
 
@@ -102,13 +98,15 @@ export async function GET(request: Request) {
     await db.batch([
       driveTokenSecretInsertStatement(db, secret),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE drive_transfer_connections
           SET status = 'connected', account_label = ?, current_secret_ref = ?,
               token_expires_at = ?, last_verified_at = ?, last_error_code = NULL,
               updated_by = ?, updated_at = ?, version = version + 1
           WHERE id = ? AND organization_id = ? AND provider = 'google_drive'
-        `)
+        `,
+        )
         .bind(
           accountLabel,
           secret.id,
@@ -120,13 +118,15 @@ export async function GET(request: Request) {
           auth.organizationId,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO audit_events
             (id, organization_id, actor_email, action, entity_type, entity_id,
              request_id, payload_json, created_at)
           VALUES (?, ?, ?, 'drive_transfer.oauth_connected',
                   'drive_transfer_connection', ?, ?, ?, ?)
-        `)
+        `,
+        )
         .bind(
           `audit_drive_oauth_connected_${state.id}`,
           auth.organizationId,
@@ -142,12 +142,14 @@ export async function GET(request: Request) {
     const codeValue =
       reason instanceof GoogleDriveTransferError ? reason.code : "DRIVE_OAUTH_FAILED";
     await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE drive_transfer_connections
         SET status = 'error', last_error_code = ?, updated_by = ?,
             updated_at = ?, version = version + 1
         WHERE id = ? AND organization_id = ?
-      `)
+      `,
+      )
       .bind(
         codeValue,
         auth.actor,

@@ -1,8 +1,6 @@
 /** Canonical entry points share the existing application's authentication and role gates. */
 const SERVICE_ENTRY_PATHS: Readonly<Record<string, string>> = {
   "studio.tngo.tv": "/studio",
-  "creators.tngo.tv": "/channel-studio",
-  "brands.tngo.tv": "/brand-studio",
 };
 
 export function serviceEntryRedirect(request: Request): Response | null {
@@ -24,4 +22,3 @@ export function serviceEntryRedirect(request: Request): Response | null {
     headers: { location: url.toString(), "cache-control": "no-store" },
   });
 }
-

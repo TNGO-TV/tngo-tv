@@ -24,14 +24,16 @@ export async function PUT(request: Request, context: RouteContext) {
 
   const db = getD1();
   const upload = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT id, storage_key AS storageKey, provider_upload_id AS providerUploadId,
              byte_size AS byteSize, part_size AS partSize, total_parts AS totalParts,
              status, expires_at AS expiresAt
       FROM media_uploads
       WHERE id = ? AND organization_id = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(uploadId, auth.organizationId)
     .first<{
       id: string;
@@ -72,12 +74,14 @@ export async function PUT(request: Request, context: RouteContext) {
   const sha256 = await sha256Hex(bytes);
 
   const existing = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT etag, sha256, byte_size AS byteSize
       FROM media_upload_parts
       WHERE upload_id = ? AND part_number = ?
       LIMIT 1
-    `)
+    `,
+    )
     .bind(uploadId, partNumber)
     .first<{ etag: string; sha256: string; byteSize: number }>();
   if (existing) {
@@ -89,10 +93,12 @@ export async function PUT(request: Request, context: RouteContext) {
       );
     }
     const totals = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT COALESCE(SUM(byte_size), 0) AS uploadedBytes
         FROM media_upload_parts WHERE upload_id = ?
-      `)
+      `,
+      )
       .bind(uploadId)
       .first<{ uploadedBytes: number }>();
     return Response.json(
@@ -112,7 +118,8 @@ export async function PUT(request: Request, context: RouteContext) {
   const claimedAt = new Date().toISOString();
   const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const claimResult = await db
-    .prepare(`
+    .prepare(
+      `
       UPDATE media_uploads
       SET active_part_number = ?, active_part_claim = ?, active_part_claimed_at = ?,
           status = 'uploading', updated_at = ?
@@ -122,16 +129,9 @@ export async function PUT(request: Request, context: RouteContext) {
           active_part_number IS NULL OR
           (active_part_number > 0 AND active_part_claimed_at < ?)
         )
-    `)
-    .bind(
-      partNumber,
-      claim,
-      claimedAt,
-      claimedAt,
-      uploadId,
-      auth.organizationId,
-      staleBefore,
+    `,
     )
+    .bind(partNumber, claim, claimedAt, claimedAt, uploadId, auth.organizationId, staleBefore)
     .run();
   if (Number(claimResult.meta.changes ?? 0) === 0) {
     return apiError(
@@ -149,11 +149,13 @@ export async function PUT(request: Request, context: RouteContext) {
     const uploadedPart = await multipart.uploadPart(partNumber, bytes);
     const now = new Date().toISOString();
     const renewed = await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE media_uploads SET active_part_claimed_at = ?, updated_at = ?
         WHERE id = ? AND organization_id = ? AND active_part_claim = ?
           AND active_part_number = ? AND status = 'uploading'
-      `)
+      `,
+      )
       .bind(now, now, uploadId, auth.organizationId, claim, partNumber)
       .run();
     if (Number(renewed.meta.changes ?? 0) !== 1) {
@@ -166,7 +168,8 @@ export async function PUT(request: Request, context: RouteContext) {
 
     const results = await db.batch([
       db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO media_upload_parts
             (id, upload_id, part_number, etag, sha256, byte_size,
              uploaded_by, created_at, updated_at)
@@ -176,7 +179,8 @@ export async function PUT(request: Request, context: RouteContext) {
             WHERE id = ? AND organization_id = ? AND status = 'uploading'
               AND active_part_claim = ? AND active_part_number = ?
           )
-        `)
+        `,
+        )
         .bind(
           `upload_part_${uploadId}_${partNumber}`,
           uploadId,
@@ -193,7 +197,8 @@ export async function PUT(request: Request, context: RouteContext) {
           partNumber,
         ),
       db
-        .prepare(`
+        .prepare(
+          `
           UPDATE media_uploads
           SET uploaded_bytes = (
                 SELECT COALESCE(SUM(byte_size), 0)
@@ -204,10 +209,14 @@ export async function PUT(request: Request, context: RouteContext) {
               status = 'uploading', updated_at = ?, version = version + 1
           WHERE id = ? AND organization_id = ? AND active_part_claim = ?
             AND active_part_number = ? AND status = 'uploading'
-        `)
+        `,
+        )
         .bind(uploadId, now, uploadId, auth.organizationId, claim, partNumber),
     ]);
-    if (Number(results[0]?.meta.changes ?? 0) !== 1 || Number(results[1]?.meta.changes ?? 0) !== 1) {
+    if (
+      Number(results[0]?.meta.changes ?? 0) !== 1 ||
+      Number(results[1]?.meta.changes ?? 0) !== 1
+    ) {
       return apiError(
         "UPLOAD_PART_BUSY",
         "The part lease changed during transfer. Retry this part shortly.",
@@ -216,10 +225,12 @@ export async function PUT(request: Request, context: RouteContext) {
     }
 
     const totals = await db
-      .prepare(`
+      .prepare(
+        `
         SELECT uploaded_bytes AS uploadedBytes
         FROM media_uploads WHERE id = ?
-      `)
+      `,
+      )
       .bind(uploadId)
       .first<{ uploadedBytes: number }>();
 
@@ -235,13 +246,15 @@ export async function PUT(request: Request, context: RouteContext) {
     );
   } catch (reason) {
     await db
-      .prepare(`
+      .prepare(
+        `
         UPDATE media_uploads
         SET active_part_number = NULL, active_part_claim = NULL,
             active_part_claimed_at = NULL,
             failure_code = 'part_upload_failed', updated_at = ?
         WHERE id = ? AND active_part_claim = ?
-      `)
+      `,
+      )
       .bind(new Date().toISOString(), uploadId, claim)
       .run();
     throw reason;

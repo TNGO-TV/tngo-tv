@@ -1,0 +1,80 @@
+.deskDialog {
+  width: min(42rem, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  margin: auto;
+  color: var(--text, #fff);
+  background: var(--surface, #17191b);
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--border, #555);
+  border-radius: 12px;
+}
+.deskDialog::backdrop {
+  background: #000a;
+}
+.deskDialog fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.deskDialog label {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.8rem 0;
+}
+.deskDialog input,
+.deskDialog select,
+.deskDialog textarea {
+  width: 100%;
+  box-sizing: border-box;
+  color: inherit;
+  background: var(--surface, #202226);
+  border: 1px solid var(--border, #666);
+  border-radius: 0.3rem;
+  padding: 0.6rem;
+}
+.deskDialog textarea {
+  min-height: 5rem;
+}
+.deskDialog .deskBlock {
+  padding: 0.6rem;
+  margin: 0.8rem 0;
+  border: 1px solid var(--border, #666);
+}
+.deskPair,
+.deskActions,
+.deskWorkflow {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.deskActions h1 {
+  flex: 1;
+}
+.deskActions button,
+.deskDialog button {
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 1.5rem;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  cursor: pointer;
+}
+.deskWorkflow {
+  margin: 1rem 0;
+}
+.deskPhoto {
+  width: 100%;
+  max-height: 15rem;
+  object-fit: contain;
+}
+.deskNotice {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  background: #17191b;
+  color: white;
+  padding: 0.7rem;
+}

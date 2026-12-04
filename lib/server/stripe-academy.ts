@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { env } from "cloudflare:workers";
 import { applyStripeAdaptivePricing } from "./commerce-currency";
 
@@ -80,8 +81,7 @@ function isStripeWebhookSecret(value: string) {
 }
 
 export function stripeTestConfigurationStatus(): StripeTestConfigurationStatus {
-  const enabled =
-    (env.STRIPE_TEST_CHECKOUT_ENABLED?.trim().toLowerCase() ?? "") === "true";
+  const enabled = (env.STRIPE_TEST_CHECKOUT_ENABLED?.trim().toLowerCase() ?? "") === "true";
   const apiKeyConfigured = isStripeTestApiKey(configuredStripeApiKey());
   const webhookConfigured = isStripeWebhookSecret(configuredStripeWebhookSecret());
   return {
@@ -178,7 +178,8 @@ function stripeApiUrl(path: string) {
   let url: URL;
   try {
     url = new URL(path, STRIPE_API_ORIGIN);
-  } catch {
+  } catch (error) {
+    logError("payments.stripe.endpoint", error, { status: 500 });
     throw new StripeAcademyError(
       "STRIPE_TEST_PATH_INVALID",
       "The Stripe API path is invalid.",
@@ -210,7 +211,7 @@ function stripeRequestError(responseStatus: number) {
   );
 }
 
-async function stripeRequest<T>(path: string, init?: RequestInit) {
+export async function stripeRequest<T>(path: string, init?: RequestInit) {
   const apiKey = requireStripeTestApiKey();
   let response: Response;
   try {
@@ -226,6 +227,8 @@ async function stripeRequest<T>(path: string, init?: RequestInit) {
     });
   } catch (reason) {
     if (reason instanceof StripeAcademyError) throw reason;
+    if (!(reason instanceof Error && reason.name === "AbortError"))
+      logError("payments.stripe.fetch", reason, { status: 503 });
     throw new StripeAcademyError(
       "STRIPE_TEST_REQUEST_FAILED",
       "Checkout is temporarily unavailable.",
@@ -236,10 +239,12 @@ async function stripeRequest<T>(path: string, init?: RequestInit) {
   let result: T | null = null;
   try {
     result = (await response.json()) as T;
-  } catch {
-    // Provider response bodies are deliberately never reflected to callers.
+    if (!response.ok || result === null) throw stripeRequestError(response.status);
+  } catch (error) {
+    logStripeFailure(response, error);
+    if (error instanceof StripeAcademyError) throw error;
+    throw stripeRequestError(response.status);
   }
-  if (!response.ok || result === null) throw stripeRequestError(response.status);
   return result;
 }
 
@@ -271,8 +276,7 @@ export async function createStripeTestCheckoutSession(
   const successUrl =
     `https://tngo.tv/academy/checkout/${encodeURIComponent(orderId)}` +
     "?session_id={CHECKOUT_SESSION_ID}";
-  const cancelUrl =
-    `https://tngo.tv/academy/courses/${encodeURIComponent(courseSlug)}`;
+  const cancelUrl = `https://tngo.tv/academy/courses/${encodeURIComponent(courseSlug)}`;
   const body = new URLSearchParams({
     mode: "payment",
     success_url: successUrl,
@@ -292,20 +296,16 @@ export async function createStripeTestCheckoutSession(
   });
   applyStripeAdaptivePricing(body);
 
-  const result = await stripeRequest<StripeCheckoutSessionEnvelope>(
-    "/v1/checkout/sessions",
-    {
-      method: "POST",
-      body,
-      headers: {
-        "content-type": "application/x-www-form-urlencoded",
-        "idempotency-key": `tngo-academy-checkout:${orderId}`,
-      },
+  const result = await stripeRequest<StripeCheckoutSessionEnvelope>("/v1/checkout/sessions", {
+    method: "POST",
+    body,
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      "idempotency-key": `tngo-academy-checkout:${orderId}`,
     },
-  );
+  });
 
-  const paymentIntent =
-    typeof result.payment_intent === "string" ? result.payment_intent : null;
+  const paymentIntent = typeof result.payment_intent === "string" ? result.payment_intent : null;
   if (
     result.object !== "checkout.session" ||
     result.livemode !== false ||
@@ -328,13 +328,12 @@ export async function createStripeTestCheckoutSession(
     id: result.id,
     url: result.url,
     status: typeof result.status === "string" ? result.status : null,
-    payment_status:
-      typeof result.payment_status === "string" ? result.payment_status : null,
+    payment_status: typeof result.payment_status === "string" ? result.payment_status : null,
     payment_intent: paymentIntent,
   };
 }
 
-function isStripeCheckoutUrl(value: string) {
+export function isStripeCheckoutUrl(value: string) {
   let url: URL;
   try {
     url = new URL(value);
@@ -350,9 +349,7 @@ function isStripeCheckoutUrl(value: string) {
 }
 
 function bytesToHex(value: ArrayBuffer) {
-  return Array.from(new Uint8Array(value), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+  return Array.from(new Uint8Array(value), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 async function stripeHmacHex(secret: string, value: string) {
@@ -412,4 +409,30 @@ export async function verifyStripeTestWebhook(
     matched |= constantTimeEqual(expected, signature) ? 1 : 0;
   }
   return matched === 1;
+}
+
+export function logStripeFailure(response: Response, error: unknown) {
+  if (
+    (!response.ok && response.status < 500) ||
+    (error instanceof Error && error.name === "AbortError")
+  )
+    return;
+  const context = { status: response.ok ? 502 : response.status };
+  // Stripe references are not UUIDs. Use the logger's cause field, preserving the
+  // original exception, stack and any cause that the provider already supplied.
+  const id = response.headers.get("request-id");
+  const attachId =
+    error instanceof Error &&
+    Object.isExtensible(error) &&
+    !("cause" in error) &&
+    id !== null &&
+    /^req_[A-Za-z0-9]{1,64}$/.test(id);
+  if (attachId) Object.defineProperty(error, "cause", { value: id, configurable: true });
+  // Native JSON parser messages can quote the response body.
+  if (error instanceof SyntaxError) error.message = "Invalid Stripe response JSON";
+  try {
+    logError("payments.stripe.response", error, context);
+  } finally {
+    if (attachId) delete error.cause;
+  }
 }

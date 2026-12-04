@@ -9,6 +9,8 @@ import {
   type HomeNewsStory,
 } from "../../lib/domain/home-news";
 import { RowHeading } from "../editorial/public-shell";
+import "../editorial/media-frame.css";
+import "../home-sections/placecard.css";
 import "./news-placecards.css";
 
 function MediaPlacecard() {
@@ -18,8 +20,17 @@ function MediaPlacecard() {
 function TitleBars({ short = false }: { short?: boolean }) {
   return (
     <span className="edPlacecardCopy" aria-hidden="true">
-      <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">Title</span>
-      {!short && <span className="edTextPlaceholder edPlacecardText edPlacecardMetaText" data-placeholder="text">Label</span>}
+      <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">
+        Title
+      </span>
+      {!short && (
+        <span
+          className="edTextPlaceholder edPlacecardText edPlacecardMetaText"
+          data-placeholder="text"
+        >
+          Label
+        </span>
+      )}
     </span>
   );
 }
@@ -46,8 +57,11 @@ function StoryOrPlacecard({
           <span className="edMedia">
             <img
               src={story.image}
+              srcSet={story.srcSet ?? `${story.image} 1x`}
+              sizes="(max-width: 700px) 100vw, 50vw"
               alt={story.alt}
               loading={size === "lead" ? "eager" : "lazy"}
+              fetchPriority={size === "lead" ? "high" : undefined}
               width="1920"
               height="1080"
             />
@@ -95,13 +109,11 @@ export function NewsIndexSection({ feed }: { feed: HomeNewsFeed }) {
             {c.sponsor && (
               <span className="edSponsor">
                 <span>Sponsored by</span>
-                <a
-                  href={c.sponsor.href}
-                  rel="sponsored noopener"
-                  target="_blank"
-                >
+                <a href={c.sponsor.href} rel="sponsored noopener" target="_blank">
                   <img
                     src={c.sponsor.logo.src}
+                    srcSet={`${c.sponsor.logo.src} 1x`}
+                    loading="lazy"
                     width={c.sponsor.logo.width}
                     height={c.sponsor.logo.height}
                     alt="ShotBonus"
@@ -111,14 +123,9 @@ export function NewsIndexSection({ feed }: { feed: HomeNewsFeed }) {
             )}
           </RowHeading>
           <div className="edGrid">
-            {slots(feed.categories[c.id] ?? [], HOME_NEWS_ROW_SIZE).map(
-              (story, index) => (
-                <StoryOrPlacecard
-                  key={story?.slug ?? `${c.id}-empty-${index}`}
-                  story={story}
-                />
-              ),
-            )}
+            {slots(feed.categories[c.id] ?? [], HOME_NEWS_ROW_SIZE).map((story, index) => (
+              <StoryOrPlacecard key={story?.slug ?? `${c.id}-empty-${index}`} story={story} />
+            ))}
           </div>
         </section>
       ))}

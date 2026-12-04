@@ -1,4 +1,5 @@
 "use client";
+import "./brand-flares.css";
 
 import { useEffect, useState } from "react";
 import { captureProductEvent } from "../../lib/client/product-analytics";
@@ -10,10 +11,16 @@ type Flare = {
   body: string;
   alt: string;
   imagePath: string;
+  srcSet?: string;
   width?: number;
   height?: number;
   counts: { hit: number; miss: number; bunker: number; flip: number };
 };
+
+/** Drawn widths: the Flare dialog's card (brand-flares.css: at most 500px inside 20px padding) and
+ * the brand row tile (official-media-library.css --brand-row-flare). */
+const FLARE_CARD_SIZES = "min(calc(100vw - 40px), 500px)";
+const FLARE_ROW_SIZES = "(min-width: 1680px) 336px, 318px";
 
 function FlareIcon({ name }: { name: "hit" | "miss" | "bunker" | "flip" }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2 };
@@ -27,7 +34,6 @@ export function BrandFlares({
   slug,
   brandName,
   embedded = false,
-  showPlaceholders = false,
   placeholderTiles = 0,
   selectedId,
 }: {
@@ -65,14 +71,18 @@ export function BrandFlares({
   useEffect(() => {
     if (rollout === false) return;
     let active = true;
-    fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares`, { cache: "no-store", credentials: "same-origin" })
+    const query = selectedId ? `?id=${encodeURIComponent(selectedId)}` : "";
+    fetch(`/api/v1/channels/${encodeURIComponent(slug)}/flares${query}`, { cache: "no-store", credentials: "same-origin" })
       .then(async (response) => response.ok ? response.json() as Promise<{ items?: Flare[] }> : { items: [] })
       .then((payload) => { if (active) setItems(payload.items ?? []); })
       .catch(() => { if (active) setItems([]); });
     return () => { active = false; };
-  }, [slug, rollout]);
+  }, [slug, rollout, selectedId]);
 
-  const visible = rollout === false ? [] : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) })).filter(item => !selectedId || item.id === selectedId) ?? []);
+  const visible = rollout === false
+    ? []
+    : (items?.filter((item) => isFourByFive({ width: Number(item.width), height: Number(item.height) }))
+        .filter((item) => !selectedId || item.id === selectedId) ?? []);
 
   useEffect(() => {
     if (rollout === false || visible.length === 0) return;
@@ -121,8 +131,8 @@ export function BrandFlares({
       {embedded ? null : <header className="brandRowHead"><h2>Flares</h2></header>}
       <div className={embedded ? "flareGrid" : "brandRowTrack"}>
         {visible.map((item) => (
-          <article className={embedded ? "flareCard" : "flareCard brandRowTile"} id={`flare-${item.id}`} key={item.id}>
-            {embedded ? <img src={item.imagePath} alt={item.alt} /> : <div className="brandRowMedia"><img src={item.imagePath} alt={item.alt} loading="lazy" /></div>}
+          <article data-member-action="flare" className={embedded ? "flareCard" : "flareCard brandRowTile"} id={`flare-${item.id}`} key={item.id}>
+            {embedded ? <img src={item.imagePath} srcSet={item.srcSet ?? `${item.imagePath} 1x`} sizes={item.srcSet ? FLARE_CARD_SIZES : undefined} width={item.width} height={item.height} alt={item.alt} loading="lazy" /> : <div className="brandRowMedia"><img src={item.imagePath} srcSet={item.srcSet ?? `${item.imagePath} 1x`} sizes={item.srcSet ? FLARE_ROW_SIZES : undefined} width={item.width} height={item.height} alt={item.alt} loading="lazy" /></div>}
             <p className={embedded ? undefined : "brandRowTitle"}>{item.body}</p>
             <div className="flareActions" role="group" aria-label={`Reactions for ${item.body}`}>
               <button type="button" aria-pressed={mine[item.id]?.includes("hit") || false} onClick={() => void react(item.id, "hit")}><FlareIcon name="hit" />Hit</button>

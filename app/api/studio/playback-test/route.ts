@@ -1,13 +1,12 @@
 import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
-import {
-  apiError,
-  requestId,
-} from "../../../../lib/server/request";
+import { apiError, requestId } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
-import { getMediaBucket, getStaticAssets } from "../../../../lib/server/storage";
+import { getMediaBucket } from "../../../../lib/server/storage";
 
-const TEST_STORAGE_KEY = "tngo/system-tests/v1/tngo-system-test.mp4";
+import master from "../../../../lib/server/studio-playback-master.json";
+const TEST_STORAGE_KEY = "tngo/private-checks/owner/playback-v2.mp4";
+const assetId = "asset_owner_playback_check";
 
 export async function POST(request: Request) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
@@ -15,29 +14,12 @@ export async function POST(request: Request) {
 
   const db = getD1();
 
-  const sourceUrl = new URL("/tngo-system-test.mp4", request.url);
-  const sourceResponse = await getStaticAssets().fetch(new Request(sourceUrl));
-  if (!sourceResponse.ok) {
-    return apiError(
-      "SYSTEM_TEST_SOURCE_UNAVAILABLE",
-      "The owned playback-test master could not be read from this build.",
-      503,
-    );
-  }
-
-  const bytes = await sourceResponse.arrayBuffer();
-  const sha256 = await sha256Hex(bytes);
-  const snapshot = JSON.stringify({
-    episodeId: "episode_system_test",
-    title: "TNGO Playback System Test",
-    classification: "tngo_original",
-    disclosure: "Owned and produced by TNGO solely to validate the playback system.",
-    mediaSha256: sha256,
-  });
-  const snapshotSha256 = await sha256Hex(snapshot);
+  const bytes = Uint8Array.from(atob(master), (character) => character.charCodeAt(0));
+  const sha256 = await sha256Hex(bytes.buffer);
   const now = new Date().toISOString();
 
-  await getMediaBucket().put(TEST_STORAGE_KEY, bytes, {
+  const bucket = getMediaBucket();
+  await bucket.put(TEST_STORAGE_KEY, bytes, {
     httpMetadata: {
       contentType: "video/mp4",
       cacheControl: "private, no-store",
@@ -49,113 +31,61 @@ export async function POST(request: Request) {
     },
   });
 
+  await bucket.delete("tngo/system-tests/v1/tngo-system-test.mp4");
+
   await db.batch([
     db
-      .prepare(`
-        INSERT OR IGNORE INTO programmes
-          (id, organization_id, channel_id, slug, title, synopsis, classification,
-           status, rights_confirmed, disclosure, version, created_by, created_at, updated_at)
-        VALUES
-          ('programme_system_test', 'org_tngo', 'channel_tngo_originals',
-           'tngo-playback-system-test', 'TNGO Playback System Test',
-           'A short owned master used to validate archive, delivery, captions and resume.',
-           'tngo_original', 'published', 1,
-           'Owned and produced by TNGO. No sponsor or manufacturer supplied this media.',
-           1, 'system', ?, ?)
-      `)
-      .bind(now, now),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO episodes
-          (id, organization_id, programme_id, slug, title, season_number, episode_number,
-           status, published_revision_id, version, created_by, created_at, updated_at)
-        VALUES
-          ('episode_system_test', 'org_tngo', 'programme_system_test',
-           'playback-system-test', 'TNGO Playback System Test', 1, 1,
-           'published', 'revision_system_test_episode_1', 1, 'system', ?, ?)
-      `)
-      .bind(now, now),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO media_assets
-          (id, organization_id, kind, status, archive_provider, storage_key,
-           filename, mime_type, byte_size, sha256, duration_ms, created_by, created_at, updated_at)
-        VALUES
-          ('asset_system_test', 'org_tngo', 'video_master', 'ready', 'r2_private_test', ?,
-           'tngo-system-test.mp4', 'video/mp4', ?, ?, 10000, 'system', ?, ?)
-      `)
-      .bind(TEST_STORAGE_KEY, bytes.byteLength, sha256, now, now),
-    db
-      .prepare(`
-        UPDATE media_assets
-        SET status = 'ready', archive_provider = 'r2_private_test', storage_key = ?,
-            byte_size = ?, sha256 = ?, duration_ms = 10000, updated_at = ?
-        WHERE id = 'asset_system_test'
-      `)
-      .bind(TEST_STORAGE_KEY, bytes.byteLength, sha256, now),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO media_bindings
-          (id, organization_id, asset_id, episode_id, role, language, ordinal, created_at)
-        VALUES
-          ('binding_system_test_primary', 'org_tngo', 'asset_system_test',
-           'episode_system_test', 'primary_video', 'en', 0, ?)
-      `)
-      .bind(now),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO content_revisions
-          (id, organization_id, subject_type, subject_id, revision_number,
-           snapshot_json, snapshot_sha256, status, created_by, submitted_at, created_at)
-        VALUES
-          ('revision_system_test_episode_1', 'org_tngo', 'episode', 'episode_system_test', 1,
-           ?, ?, 'approved', 'system', ?, ?)
-      `)
-      .bind(snapshot, snapshotSha256, now, now),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO editorial_decisions
-          (id, organization_id, revision_id, reviewer_email, decision,
-           reason_codes_json, notes, created_at)
-        VALUES
-          ('decision_system_test_episode_1', 'org_tngo', 'revision_system_test_episode_1', ?,
-           'approved', '["owned_system_test","rights_confirmed"]',
-           'Approved for private technical validation only.', ?)
-      `)
-      .bind(auth.actor, now),
-    db
-      .prepare(`
-        INSERT OR IGNORE INTO outbox_events
-          (id, organization_id, topic, aggregate_type, aggregate_id,
-           payload_json, available_at, attempts, created_at)
-        VALUES
-          ('outbox_system_test_ready', 'org_tngo', 'media.system_test.ready',
-           'episode', 'episode_system_test', ?, ?, 0, ?)
-      `)
-      .bind(JSON.stringify({ storageKey: TEST_STORAGE_KEY, sha256 }), now, now),
-    db
-      .prepare(`
-        INSERT INTO audit_events
-          (id, organization_id, actor_email, action, entity_type, entity_id,
-           request_id, payload_json, created_at)
-        VALUES (?, 'org_tngo', ?, 'media.system_test.installed', 'episode',
-                'episode_system_test', ?, ?, ?)
-      `)
+      .prepare(
+        `INSERT INTO media_assets (id,organization_id,kind,status,archive_provider,storage_key,filename,mime_type,byte_size,sha256,duration_ms,created_by,created_at,updated_at)
+      VALUES(?,?,'video_master','ready','r2_private_test',?,'playback-check.mp4','video/mp4',?,?,10000,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET byte_size=excluded.byte_size,sha256=excluded.sha256,updated_at=excluded.updated_at`,
+      )
       .bind(
-        `audit_${crypto.randomUUID()}`,
+        assetId,
+        auth.organizationId,
+        TEST_STORAGE_KEY,
+        bytes.byteLength,
+        sha256,
         auth.actor,
+        now,
+        now,
+      ),
+    db
+      .prepare(
+        `INSERT INTO audit_events (id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json,created_at)
+      VALUES(?,?,?,'media.system_test.installed','media_asset',?,?,?,?)`,
+      )
+      .bind(
+        "audit_" + crypto.randomUUID(),
+        auth.organizationId,
+        auth.actor,
+        assetId,
         requestId(request),
-        JSON.stringify({ byteSize: bytes.byteLength, sha256, archiveProvider: "r2_private_test" }),
+        JSON.stringify({ byteSize: bytes.byteLength, sha256 }),
         now,
       ),
   ]);
-
   return Response.json(
     {
       ready: true,
-      episodeId: "episode_system_test",
+      playbackUrl: "/api/studio/playback-test",
       archive: { provider: "r2_private_test", byteSize: bytes.byteLength, sha256 },
     },
     { status: 201, headers: { "cache-control": "no-store" } },
   );
+}
+
+export async function GET(request: Request) {
+  const auth = await requireStudioOwner(request);
+  if (auth.response) return auth.response;
+  const object = await getMediaBucket().get(TEST_STORAGE_KEY);
+  if (!object) return apiError("PLAYBACK_CHECK_MISSING", "Install the playback check first.", 404);
+  return new Response(object.body, {
+    headers: {
+      "content-type": "video/mp4",
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+      "content-length": String(object.size),
+    },
+  });
 }

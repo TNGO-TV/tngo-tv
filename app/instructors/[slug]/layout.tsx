@@ -6,5 +6,12 @@ import "../../academy/academy.css";
 import "../../academy/_ui/academy-ui.css";
 import "./instructor.css";
 export default function InstructorLayout({ children }: { children: ReactNode }) {
- return <><AgeGateBoundary /><SiteHeader /><AcademyNav />{children}</>;
+  return (
+    <>
+      <AgeGateBoundary />
+      <SiteHeader />
+      <AcademyNav />
+      {children}
+    </>
+  );
 }

@@ -139,7 +139,10 @@ function localOrPrivateHost(hostname: string) {
   }
 
   const octets = normalized.split(".").map(Number);
-  if (octets.length !== 4 || octets.some((value) => !Number.isInteger(value) || value < 0 || value > 255)) {
+  if (
+    octets.length !== 4 ||
+    octets.some((value) => !Number.isInteger(value) || value < 0 || value > 255)
+  ) {
     return normalized.includes(":");
   }
   return (
@@ -171,8 +174,15 @@ export function normalizePartnerDestination(value: unknown) {
   } catch {
     return null;
   }
-  if (["https://tngo.tv"].includes(destination.origin) && !destination.username && !destination.password) {
-    return { destinationUrl: `${destination.pathname}${destination.search}${destination.hash}`, destinationHost: "tngo.tv" };
+  if (
+    ["https://tngo.tv"].includes(destination.origin) &&
+    !destination.username &&
+    !destination.password
+  ) {
+    return {
+      destinationUrl: `${destination.pathname}${destination.search}${destination.hash}`,
+      destinationHost: "tngo.tv",
+    };
   }
   if (
     destination.protocol !== "https:" ||
@@ -195,23 +205,24 @@ function normalizedDate(value: unknown) {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-export function validatePartnerMessageInput(payload: Record<string, unknown>):
-  | { value: PartnerMessageInput; error: null }
-  | { value: null; error: string } {
+export function validatePartnerMessageInput(
+  payload: Record<string, unknown>,
+): { value: PartnerMessageInput; error: null } | { value: null; error: string } {
   const internalName = typeof payload.internalName === "string" ? payload.internalName.trim() : "";
   const partnerName = typeof payload.partnerName === "string" ? payload.partnerName.trim() : "";
-  const disclosureLabel = typeof payload.disclosureLabel === "string" ? payload.disclosureLabel.trim() : "";
+  const disclosureLabel =
+    typeof payload.disclosureLabel === "string" ? payload.disclosureLabel.trim() : "";
   const headline = typeof payload.headline === "string" ? payload.headline.trim() : "";
   const body = typeof payload.body === "string" ? payload.body.trim() : "";
   const ctaLabel = typeof payload.ctaLabel === "string" ? payload.ctaLabel.trim() : "";
-  const desktopAssetId = typeof payload.desktopAssetId === "string" && payload.desktopAssetId.trim()
-    ? payload.desktopAssetId.trim()
-    : null;
+  const desktopAssetId =
+    typeof payload.desktopAssetId === "string" && payload.desktopAssetId.trim()
+      ? payload.desktopAssetId.trim()
+      : null;
   const altText = typeof payload.altText === "string" ? payload.altText.trim() : "";
   const slotKey = typeof payload.slotKey === "string" ? payload.slotKey.trim() : "";
-  const presentationTheme = typeof payload.presentationTheme === "string"
-    ? payload.presentationTheme.trim()
-    : "";
+  const presentationTheme =
+    typeof payload.presentationTheme === "string" ? payload.presentationTheme.trim() : "";
   const status = typeof payload.status === "string" ? payload.status.trim() : "";
   const position = Number(payload.position);
   const startsAt = normalizedDate(payload.startsAt);
@@ -229,7 +240,10 @@ export function validatePartnerMessageInput(payload: Record<string, unknown>):
     ctaLabel.length > 60 ||
     altText.length > 240
   ) {
-    return { value: null, error: "One or more partner-message fields exceed their maximum length." };
+    return {
+      value: null,
+      error: "One or more partner-message fields exceed their maximum length.",
+    };
   }
   if (!isPartnerDisclosure(disclosureLabel)) {
     return { value: null, error: "Select a supported disclosure label." };

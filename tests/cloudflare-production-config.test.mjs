@@ -16,5 +16,8 @@ test("production config points at tngo.tv's own database, bucket and images, wit
   assert.deepEqual(out.images, { binding: "IMAGES" });
   assert.equal(out.routes, undefined);
   assert.deepEqual(out.vars, {});
+  // Each deploy replaces dashboard settings, so Smart Placement must be in the config.
+  assert.deepEqual(out.placement, { mode: "smart" });
+  assert.throws(() => assertProduction({ ...out, placement: undefined }), /Smart Placement/);
 });
 

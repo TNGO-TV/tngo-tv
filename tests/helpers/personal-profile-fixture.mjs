@@ -22,7 +22,21 @@ export async function personalProfileFixture() {
  const db={withSession:()=>db,prepare:sql=>new Statement(sql),batch(statements){const task=tail.then(async()=>{raw.exec('BEGIN IMMEDIATE');try{const results=[];for(const s of statements)results.push(await s.run());raw.exec('COMMIT');return results;}catch(e){raw.exec('ROLLBACK');throw e;}});tail=task.catch(()=>{});return task;}};
  const context=await load('lib/server/customer-context.ts',{AsyncLocalStorage});
  const deps={getD1:()=>db,...context};
- for(const path of ['lib/server/crypto.ts','lib/server/request.ts','lib/server/brand-studio.ts','lib/domain/community-profile.ts','lib/server/community-profile.ts','lib/domain/community-verification.ts','lib/server/community-verification.ts','lib/domain/newsletter-preferences.ts','lib/server/newsletter-preferences.ts','lib/server/json-body.ts'])Object.assign(deps,await load(path,deps));
+ for (const path of [
+   "lib/server/crypto.ts",
+   "lib/server/request.ts",
+   "lib/server/brand-studio.ts",
+   "lib/domain/content-limits.ts",
+   "lib/domain/community-profile.ts",
+   "lib/server/community-profile.ts",
+   "lib/domain/community-verification.ts",
+   "lib/server/community-verification-state.ts",
+   "lib/server/community-verification.ts",
+   "lib/domain/newsletter-preferences.ts",
+   "lib/server/newsletter-preferences.ts",
+   "lib/server/json-body.ts",
+ ])
+   Object.assign(deps, await load(path, deps));
  const profiles=await load('app/api/account/community-profile/route.ts',deps);
  const verifications=await load('app/api/account/community-verification/route.ts',deps);
  const newsletter=await load('app/api/v1/newsletter-preferences/route.ts',deps);

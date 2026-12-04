@@ -14,8 +14,18 @@ export const metadata: Metadata = {
 export default function AdvertisePage() {
   const frames = layouts as unknown as RouteLayouts;
   const bindings = bindDevices(frames, (tree, set) => {
-    const intro = tree.descendants(tree.root).find(node => node.text?.includes("Contact the TNGO team"));
-    set(intro, { href: "/enquire?intent=advertising", label: "Contact the TNGO team about advertising" });
+    const intro = tree
+      .descendants(tree.root)
+      .find((node) => node.text?.startsWith("Reach shooters with independent media."));
+    set(intro, {
+      href: "/enquire?intent=advertising",
+      label: "Contact the TNGO team about advertising",
+    });
   });
-  return <><AgeGateBoundary /><FigmaLayoutView layouts={frames} bindings={bindings} /></>;
+  return (
+    <>
+      <AgeGateBoundary />
+      <FigmaLayoutView layouts={frames} bindings={bindings} />
+    </>
+  );
 }

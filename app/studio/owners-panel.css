@@ -1,0 +1,42 @@
+.studioOwners {
+  margin-top: 10px;
+}
+.studioOwners ul {
+  list-style: none;
+  padding: 0;
+}
+.studioOwners li,
+.studioOwners form,
+.studioOwners .ownerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.studioOwners li {
+  border-bottom: 1px solid var(--studio-line);
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.studioOwners li strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.studioOwners li span {
+  color: var(--studio-muted);
+}
+.studioOwners form {
+  margin: 18px 0;
+}
+.studioOwners input,
+.studioOwners button {
+  max-width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: var(--deep);
+}
+.studioOwners button:disabled {
+  opacity: 0.5;
+}

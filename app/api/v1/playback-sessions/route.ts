@@ -1,10 +1,12 @@
 import { getD1 } from "../../../../db";
 import { randomToken, sha256Hex } from "../../../../lib/server/crypto";
-import { apiError, requireViewer } from "../../../../lib/server/request";
+import { apiError, requireSameOrigin, requireViewer } from "../../../../lib/server/request";
 
 type PlaybackRequest = { episodeId?: string };
 
 export async function POST(request: Request) {
+  const originFailure = requireSameOrigin(request);
+  if (originFailure) return originFailure;
   const auth = await requireViewer(request);
   if (auth.response) return auth.response;
 
@@ -22,7 +24,8 @@ export async function POST(request: Request) {
 
   const db = getD1();
   const playable = await db
-    .prepare(`
+    .prepare(
+      `
       SELECT e.id
       FROM episodes e
       JOIN programmes p
@@ -43,7 +46,8 @@ export async function POST(request: Request) {
        AND ma.status = 'ready'
       WHERE e.id = ? AND e.status = 'published'
       LIMIT 1
-    `)
+    `,
+    )
     .bind(episodeId)
     .first<{ id: string }>();
 
@@ -62,11 +66,13 @@ export async function POST(request: Request) {
   const expiresAt = new Date(now.getTime() + 2 * 60 * 60 * 1000);
 
   await db
-    .prepare(`
+    .prepare(
+      `
       INSERT INTO playback_sessions
         (id, user_email, device_id, episode_id, token_hash, expires_at, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `)
+    `,
+    )
     .bind(
       sessionId,
       auth.principal.userEmail,
