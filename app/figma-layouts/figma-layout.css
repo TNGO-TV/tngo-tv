@@ -527,13 +527,6 @@ body:has(.figmaExact) {
   color: currentColor;
   opacity: 0.55;
 }
-[data-figma-route="/social/create"] .figmaSocialInput::placeholder {
-  opacity: 0;
-}
-[data-figma-route="/social/create"] [data-decoration="flare-media-badge"] {
-  z-index: 2;
-  pointer-events: none;
-}
 .figmaExact .figmaSocialInput:disabled {
   opacity: 0.7;
 }

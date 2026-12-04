@@ -1,4 +1,5 @@
 "use client";
+import "./flare-control-surfaces.css";
 import { socialResponseError } from "./access-prompts";
 
 import { flareCropRect } from "../../lib/domain/social-crop";
@@ -148,6 +149,19 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       dy: Math.max(0, (h * scale - height) / 2),
     };
   };
+  function imageStyle(item: Picture, viewportWidth: number) {
+    const { w, h, scale } = geometry(item);
+    const ratio = viewportWidth / width;
+    const x = ((width - w * scale) / 2 + item.x * width) * ratio;
+    const y = ((height - h * scale) / 2 + item.y * width) * ratio;
+    return {
+      left: 0,
+      top: 0,
+      width: w * scale * ratio,
+      height: h * scale * ratio,
+      transform: `translate(${x}px, ${y}px)`,
+    };
+  }
   const move = (x: number, y: number, zoom = picture?.zoom ?? 1) => {
     if (saving.current || mode === "view" || !picture) return;
     const crop = flareCropRect(
@@ -322,17 +336,6 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
           }
         : null;
   };
-  function cropImageStyle(item: Picture, frameWidth: number) {
-    const { w, h, scale } = geometry(item);
-    const imageWidth = (w * scale * frameWidth) / width;
-    const imageHeight = (h * scale * frameWidth) / width;
-    return {
-      width: imageWidth,
-      height: imageHeight,
-      left: (frameWidth - imageWidth) / 2 + item.x * frameWidth,
-      top: ((frameWidth * 5) / 4 - imageHeight) / 2 + item.y * frameWidth,
-    };
-  }
   const field = (
     label: string,
     value: string,
@@ -344,13 +347,6 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       <textarea
         className="figmaSocialInput"
         aria-label={label}
-        placeholder={
-          label === "Caption"
-            ? "Caption · 2 lines"
-            : label.startsWith("Alt text")
-              ? "Alt text"
-              : label
-        }
         maxLength={maxLength}
         value={value}
         disabled={busy || mode === "view"}
@@ -360,13 +356,6 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       <input
         className="figmaSocialInput"
         aria-label={label}
-        placeholder={
-          label === "Caption"
-            ? "Caption · 2 lines"
-            : label.startsWith("Alt text")
-              ? "Alt text"
-              : label
-        }
         maxLength={maxLength}
         value={value}
         disabled={busy || mode === "view"}
@@ -397,16 +386,11 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
     const tile = k.first(k.content, "Tile / Flare");
     const media =
       tile && (k.tree.children(tile).find((node) => k.tree.base(node) === "Media") ?? tile);
-    const bindMedia = (node: typeof media, element: React.ReactNode, populated: boolean) => {
-      if (!node) return;
-      k.set(node, { element, covered: !populated });
-      if (populated)
-        k.set(k.first(node, "Slot type"), { decoration: { surface: "flare-media-badge" } });
-    };
-    bindMedia(media, SURFACE, Boolean(picture));
+    if (media) k.set(media, { element: SURFACE, covered: false });
     const strip = k.first(k.content, "Picture strip");
     if (strip) {
-      k.set(strip, { scroller: true });
+      const swipe = { scroller: true, surfaceClip: "swipe" } as const;
+      k.set(strip, swipe);
       const row = k.first(strip, "Reorder images");
       if (row) {
         const [addSlot, ...slots] = k.tree.children(row);
@@ -418,7 +402,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
         for (const [index, slot] of slots.entries()) {
           const item = pictures[index];
           const thumb = k.first(slot, "Media");
-          if (item && thumb) bindMedia(thumb, thumbnail(item, index), true);
+          if (item && thumb) k.set(thumb, { element: thumbnail(item, index), covered: false });
           for (const [name, direction] of [
             ["left", -1],
             ["right", 1],
@@ -446,17 +430,17 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
         label: "Crop: drag to position, pinch or plus/minus to zoom",
       },
     });
-    const input = (name: string, populated: boolean, element: React.ReactNode) => {
+    const input = (name: string, value: string, element: React.ReactNode) => {
       const node =
         k.controls(k.content!).find((item) => k.tree.base(item) === "Input / " + name) ??
         k.tree
           .descendants(k.first(k.content, name) ?? k.content!)
           .find((item) => k.tree.base(item) === "Input / " + name);
-      if (node) k.set(node, { element, covered: populated });
+      if (node) k.set(node, { element, covered: Boolean(value) });
     };
     input(
       "Caption",
-      Boolean(caption),
+      caption,
       field(
         "Caption",
         caption,
@@ -471,7 +455,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
     for (const type of ["brand", "product", "people"] as const)
       input(
         "Tag " + type,
-        Boolean(tags[type]),
+        tags[type],
         field("Tag " + type, tags[type], (value) => {
           setTags({ ...tags, [type]: value });
           setSaved(false);
@@ -479,7 +463,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       );
     input(
       "Alt text",
-      Boolean(picture?.alt),
+      picture?.alt ?? "",
       field(
         picture ? "Alt text for image " + (selected + 1) : "Alt text",
         picture?.alt ?? "",
@@ -513,10 +497,13 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
           ? "Crop picture: drag or pinch. Arrow keys position; plus and minus zoom."
           : "Upload images"
       }
+      onClick={() => {
+        if (!picture && !busy && mode === "create") picker.current?.click();
+      }}
       onKeyDown={(e) => {
-        if (!picture && !busy && (e.key === "Enter" || e.key === " ")) {
+        if (!picture && !busy && mode === "create" && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
-          e.currentTarget.querySelector<HTMLInputElement>("input[type=file]")?.click();
+          picker.current?.click();
           return;
         }
         if (saving.current || mode === "view" || !picture) return;
@@ -586,24 +573,14 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
         resetGesture();
       }}
     >
-      {picture ? (
+      {picture && (
         <img
+          data-figma-bound-media="true"
           src={picture.url}
           alt={picture.alt}
           draggable={false}
-          style={cropImageStyle(picture, width)}
+          style={imageStyle(picture, width)}
         />
-      ) : (
-        <label className="socialPill">
-          Upload
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            disabled={busy || mode === "view"}
-            onChange={(e) => add(e.target.files)}
-          />
-        </label>
       )}
     </div>
   );
@@ -632,10 +609,11 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
           onClick={() => setSelected(index)}
         >
           <img
+            data-figma-bound-media="true"
             src={item.url}
             alt={item.alt}
             draggable={false}
-            style={cropImageStyle(item, 128)}
+            style={imageStyle(item, 128)}
           />
         </button>
         {mode === "create" && (
