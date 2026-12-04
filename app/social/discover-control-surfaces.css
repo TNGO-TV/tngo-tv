@@ -1,0 +1,556 @@
+@import "./social-phone-nav-art.css";
+
+/* Paint exported control surfaces beneath the live content at the approved 1× sizes. */
+
+@media (width: 390px) and (resolution: 1dppx) {
+  .figmaExact[data-figma-route="/social/discover"] {
+    :is([data-figma-node="600:12624"]) {
+      --social-control-art: url("/figma-assets/discover-controls/input-2c14a150d1.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is(
+      [data-figma-node="600:12651"],
+      [data-figma-node="600:12664"],
+      [data-figma-node="600:12677"],
+      [data-figma-node="600:12690"],
+      [data-figma-node="600:12703"],
+      [data-figma-node="600:12716"]
+    ) {
+      --social-control-art: url("/figma-assets/discover-controls/button-38220b1aff.png");
+      --social-control-offset: translate(-0px, -0.5px);
+    }
+    :is([data-figma-node="600:12727"]) {
+      --social-control-art: url("/figma-assets/discover-controls/media-f97d4e98c6.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:12729"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-429d760965.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    [data-figma-node]:has(> .figmaBoundElement img, > .figmaBoundImage)
+      > :is([data-figma-node="600:12729"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-9ef7d2e2c7.png");
+    }
+    :is(
+      [data-figma-node="600:12624"],
+      [data-figma-node="600:12651"],
+      [data-figma-node="600:12664"],
+      [data-figma-node="600:12677"],
+      [data-figma-node="600:12690"],
+      [data-figma-node="600:12703"],
+      [data-figma-node="600:12716"],
+      [data-figma-node="600:12727"],
+      [data-figma-node="600:12729"]
+    ) {
+      background-color: transparent !important;
+      box-shadow: none !important;
+      overflow: clip !important;
+      overflow-clip-margin: 2px;
+      &:not(:has(> .figmaBoundImage, > .figmaBoundElement img)) {
+        border-radius: 0 !important;
+      }
+      &::before {
+        content: var(--social-control-art) / "" !important;
+        position: absolute;
+        inset: 0 auto auto 0;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transform: var(--social-control-offset);
+        font-size: 0;
+        line-height: 0;
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+@media (width: 1440px) and (resolution: 1dppx) {
+  .figmaExact[data-figma-route="/social/discover"] {
+    :is([data-figma-node="I600:12934;61:120"]) {
+      --social-control-art: url("/figma-assets/discover-controls/button-40e9f54cb7.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:12796"]) {
+      --social-control-art: url("/figma-assets/discover-controls/input-95889f7469.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is(
+      [data-figma-node="600:12823"],
+      [data-figma-node="600:12835"],
+      [data-figma-node="600:12848"],
+      [data-figma-node="600:12860"],
+      [data-figma-node="600:12873"],
+      [data-figma-node="600:12885"]
+    ) {
+      --social-control-art: url("/figma-assets/discover-controls/button-38220b1aff.png");
+      --social-control-offset: translate(-0px, -0.5px);
+    }
+    :is(
+      [data-figma-node="600:12896"],
+      [data-figma-node="600:12906"],
+      [data-figma-node="600:12916"],
+      [data-figma-node="600:12926"]
+    ) {
+      --social-control-art: url("/figma-assets/discover-controls/media-99b9f724ad.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is(
+      [data-figma-node="600:12898"],
+      [data-figma-node="600:12908"],
+      [data-figma-node="600:12918"],
+      [data-figma-node="600:12928"]
+    ) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-429d760965.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    [data-figma-node]:has(> .figmaBoundElement img, > .figmaBoundImage)
+      > :is(
+        [data-figma-node="600:12898"],
+        [data-figma-node="600:12908"],
+        [data-figma-node="600:12918"],
+        [data-figma-node="600:12928"]
+      ) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-9ef7d2e2c7.png");
+    }
+    :is(
+      [data-figma-node="I600:12934;61:120"],
+      [data-figma-node="600:12796"],
+      [data-figma-node="600:12823"],
+      [data-figma-node="600:12835"],
+      [data-figma-node="600:12848"],
+      [data-figma-node="600:12860"],
+      [data-figma-node="600:12873"],
+      [data-figma-node="600:12885"],
+      [data-figma-node="600:12896"],
+      [data-figma-node="600:12906"],
+      [data-figma-node="600:12916"],
+      [data-figma-node="600:12926"],
+      [data-figma-node="600:12898"],
+      [data-figma-node="600:12908"],
+      [data-figma-node="600:12918"],
+      [data-figma-node="600:12928"]
+    ) {
+      background-color: transparent !important;
+      box-shadow: none !important;
+      overflow: clip !important;
+      overflow-clip-margin: 2px;
+      &:not(:has(> .figmaBoundImage, > .figmaBoundElement img)) {
+        border-radius: 0 !important;
+      }
+      &::before {
+        content: var(--social-control-art) / "" !important;
+        position: absolute;
+        inset: 0 auto auto 0;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transform: var(--social-control-offset);
+        font-size: 0;
+        line-height: 0;
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+@media (width: 1920px) and (resolution: 1dppx) {
+  .figmaExact[data-figma-route="/social/discover"] {
+    :is([data-figma-node="I600:13121;73:3953"]) {
+      --social-control-art: url("/figma-assets/discover-controls/button-40e9f54cb7.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:12974"]) {
+      --social-control-art: url("/figma-assets/discover-controls/input-f51c059f65.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:13001"], [data-figma-node="600:13038"]) {
+      --social-control-art: url("/figma-assets/discover-controls/button-01e9154380.png");
+      --social-control-offset: translate(-0.671875px, -0.5px);
+    }
+    :is([data-figma-node="600:13013"], [data-figma-node="600:13050"]) {
+      --social-control-art: url("/figma-assets/discover-controls/button-1a44c3bf18.png");
+      --social-control-offset: translate(-0.34375px, -0.5px);
+    }
+    :is([data-figma-node="600:13025"], [data-figma-node="600:13062"]) {
+      --social-control-art: url("/figma-assets/discover-controls/button-38220b1aff.png");
+      --social-control-offset: translate(-0px, -0.5px);
+    }
+    :is([data-figma-node="600:13073"]) {
+      --social-control-art: url("/figma-assets/discover-controls/media-28634ec627.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:13075"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-429d760965.png");
+      --social-control-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:13083"]) {
+      --social-control-art: url("/figma-assets/discover-controls/media-81cca5c21c.png");
+      --social-control-offset: translate(-0.796875px, -0px);
+    }
+    :is([data-figma-node="600:13085"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-7fd509ae2f.png");
+      --social-control-offset: translate(-0.796875px, -0px);
+    }
+    :is([data-figma-node="600:13093"]) {
+      --social-control-art: url("/figma-assets/discover-controls/media-49e2b8d33d.png");
+      --social-control-offset: translate(-0.609375px, -0px);
+    }
+    :is([data-figma-node="600:13095"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-238c099035.png");
+      --social-control-offset: translate(-0.609375px, -0px);
+    }
+    :is([data-figma-node="600:13103"]) {
+      --social-control-art: url("/figma-assets/discover-controls/media-7fed42f604.png");
+      --social-control-offset: translate(-0.40625px, -0px);
+    }
+    :is([data-figma-node="600:13105"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-86db94750d.png");
+      --social-control-offset: translate(-0.40625px, -0px);
+    }
+    :is([data-figma-node="600:13113"]) {
+      --social-control-art: url("/figma-assets/discover-controls/media-2f174f5813.png");
+      --social-control-offset: translate(-0.203125px, -0px);
+    }
+    :is([data-figma-node="600:13115"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-dbdef4f1ae.png");
+      --social-control-offset: translate(-0.203125px, -0px);
+    }
+    [data-figma-node]:has(> .figmaBoundElement img, > .figmaBoundImage)
+      > :is([data-figma-node="600:13075"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-9ef7d2e2c7.png");
+    }
+    [data-figma-node]:has(> .figmaBoundElement img, > .figmaBoundImage)
+      > :is([data-figma-node="600:13085"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-7fbe388342.png");
+    }
+    [data-figma-node]:has(> .figmaBoundElement img, > .figmaBoundImage)
+      > :is([data-figma-node="600:13095"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-1a0d9cb497.png");
+    }
+    [data-figma-node]:has(> .figmaBoundElement img, > .figmaBoundImage)
+      > :is([data-figma-node="600:13105"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-63951fdfc9.png");
+    }
+    [data-figma-node]:has(> .figmaBoundElement img, > .figmaBoundImage)
+      > :is([data-figma-node="600:13115"]) {
+      --social-control-art: url("/figma-assets/discover-controls/slot-type-1851bb29a6.png");
+    }
+    :is(
+      [data-figma-node="I600:13121;73:3953"],
+      [data-figma-node="600:12974"],
+      [data-figma-node="600:13001"],
+      [data-figma-node="600:13038"],
+      [data-figma-node="600:13013"],
+      [data-figma-node="600:13050"],
+      [data-figma-node="600:13025"],
+      [data-figma-node="600:13062"],
+      [data-figma-node="600:13073"],
+      [data-figma-node="600:13075"],
+      [data-figma-node="600:13083"],
+      [data-figma-node="600:13085"],
+      [data-figma-node="600:13093"],
+      [data-figma-node="600:13095"],
+      [data-figma-node="600:13103"],
+      [data-figma-node="600:13105"],
+      [data-figma-node="600:13113"],
+      [data-figma-node="600:13115"]
+    ) {
+      background-color: transparent !important;
+      box-shadow: none !important;
+      overflow: clip !important;
+      overflow-clip-margin: 2px;
+      &:not(:has(> .figmaBoundImage, > .figmaBoundElement img)) {
+        border-radius: 0 !important;
+      }
+      &::before {
+        content: var(--social-control-art) / "" !important;
+        position: absolute;
+        inset: 0 auto auto 0;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transform: var(--social-control-offset);
+        font-size: 0;
+        line-height: 0;
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+/* Independently exported vector artwork; interactions and glyph layers stay live. */
+@media (width: 390px) and (resolution: 1dppx) {
+  .figmaExact[data-figma-route="/social/discover"] {
+    :is([data-figma-node="I600:12745;61:127"]) {
+      --social-detail: url("/figma-assets/social-control-details/icon-search-4778a7b757.png");
+      --social-detail-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:12615"], [data-figma-node="600:12629"]) {
+      --social-detail: url("/figma-assets/social-control-details/underline-fa0d54d31e.png");
+      --social-detail-offset: translate(-0px, -0px);
+    }
+    :is(
+      [data-figma-node="600:12643"],
+      [data-figma-node="600:12656"],
+      [data-figma-node="600:12669"],
+      [data-figma-node="600:12682"],
+      [data-figma-node="600:12695"],
+      [data-figma-node="600:12708"]
+    ) {
+      --social-detail: url("/figma-assets/social-control-details/list-item-0b9b3e14eb.png");
+      --social-detail-offset: translate(-0px, -0px);
+    }
+    :is(
+      [data-figma-node="600:12644"],
+      [data-figma-node="600:12657"],
+      [data-figma-node="600:12670"],
+      [data-figma-node="600:12683"],
+      [data-figma-node="600:12696"],
+      [data-figma-node="600:12709"]
+    ) {
+      --social-detail: url("/figma-assets/social-control-details/icon-account-53f775dd31.png");
+      --social-detail-offset: translate(-0px, -0.5px);
+    }
+    :is(
+        [data-figma-node="I600:12745;61:127"],
+        [data-figma-node="600:12644"],
+        [data-figma-node="600:12657"],
+        [data-figma-node="600:12670"],
+        [data-figma-node="600:12683"],
+        [data-figma-node="600:12696"],
+        [data-figma-node="600:12709"]
+      )
+      .figmaExactVector {
+      visibility: hidden;
+    }
+    :is(
+      [data-figma-node="I600:12745;61:127"],
+      [data-figma-node="600:12615"],
+      [data-figma-node="600:12629"],
+      [data-figma-node="600:12643"],
+      [data-figma-node="600:12656"],
+      [data-figma-node="600:12669"],
+      [data-figma-node="600:12682"],
+      [data-figma-node="600:12695"],
+      [data-figma-node="600:12708"],
+      [data-figma-node="600:12644"],
+      [data-figma-node="600:12657"],
+      [data-figma-node="600:12670"],
+      [data-figma-node="600:12683"],
+      [data-figma-node="600:12696"],
+      [data-figma-node="600:12709"]
+    ):not(:has(> .figmaBoundImage)) {
+      background-color: transparent !important;
+      box-shadow: none !important;
+      overflow: clip !important;
+      overflow-clip-margin: 2px;
+      &:not(:has(> .figmaBoundImage, > .figmaBoundElement img)) {
+        border-radius: 0 !important;
+      }
+      &::before {
+        content: var(--social-detail) / "";
+        position: absolute;
+        inset: 0 auto auto 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transform: var(--social-detail-offset);
+        font-size: 0;
+        line-height: 0;
+        pointer-events: none;
+      }
+    }
+  }
+}
+@media (width: 1440px) and (resolution: 1dppx) {
+  .figmaExact[data-figma-route="/social/discover"] {
+    :is([data-figma-node="I600:12934;61:101;60:24"]) {
+      --social-detail: url("/figma-assets/social-control-details/underline-ac69636865.png");
+      --social-detail-offset: translate(-0px, -0.5px);
+    }
+    :is([data-figma-node="600:12787"], [data-figma-node="600:12801"]) {
+      --social-detail: url("/figma-assets/social-control-details/underline-fa0d54d31e.png");
+      --social-detail-offset: translate(-0px, -0px);
+    }
+    :is(
+      [data-figma-node="600:12815"],
+      [data-figma-node="600:12827"],
+      [data-figma-node="600:12840"],
+      [data-figma-node="600:12852"],
+      [data-figma-node="600:12865"],
+      [data-figma-node="600:12877"]
+    ) {
+      --social-detail: url("/figma-assets/social-control-details/list-item-658f30ad88.png");
+      --social-detail-offset: translate(-0px, -0px);
+    }
+    :is(
+      [data-figma-node="600:12816"],
+      [data-figma-node="600:12828"],
+      [data-figma-node="600:12841"],
+      [data-figma-node="600:12853"],
+      [data-figma-node="600:12866"],
+      [data-figma-node="600:12878"]
+    ) {
+      --social-detail: url("/figma-assets/social-control-details/icon-account-53f775dd31.png");
+      --social-detail-offset: translate(-0px, -0.5px);
+    }
+    :is(
+        [data-figma-node="600:12816"],
+        [data-figma-node="600:12828"],
+        [data-figma-node="600:12841"],
+        [data-figma-node="600:12853"],
+        [data-figma-node="600:12866"],
+        [data-figma-node="600:12878"]
+      )
+      .figmaExactVector {
+      visibility: hidden;
+    }
+    :is(
+      [data-figma-node="I600:12934;61:101;60:24"],
+      [data-figma-node="600:12787"],
+      [data-figma-node="600:12801"],
+      [data-figma-node="600:12815"],
+      [data-figma-node="600:12827"],
+      [data-figma-node="600:12840"],
+      [data-figma-node="600:12852"],
+      [data-figma-node="600:12865"],
+      [data-figma-node="600:12877"],
+      [data-figma-node="600:12816"],
+      [data-figma-node="600:12828"],
+      [data-figma-node="600:12841"],
+      [data-figma-node="600:12853"],
+      [data-figma-node="600:12866"],
+      [data-figma-node="600:12878"]
+    ):not(:has(> .figmaBoundImage)) {
+      background-color: transparent !important;
+      box-shadow: none !important;
+      overflow: clip !important;
+      overflow-clip-margin: 2px;
+      &:not(:has(> .figmaBoundImage, > .figmaBoundElement img)) {
+        border-radius: 0 !important;
+      }
+      &::before {
+        content: var(--social-detail) / "";
+        position: absolute;
+        inset: 0 auto auto 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transform: var(--social-detail-offset);
+        font-size: 0;
+        line-height: 0;
+        pointer-events: none;
+      }
+    }
+  }
+}
+@media (width: 1920px) and (resolution: 1dppx) {
+  .figmaExact[data-figma-route="/social/discover"] {
+    :is([data-figma-node="I600:13121;73:3946;60:24"]) {
+      --social-detail: url("/figma-assets/social-control-details/underline-ac69636865.png");
+      --social-detail-offset: translate(-0px, -0.5px);
+    }
+    :is([data-figma-node="600:12965"], [data-figma-node="600:12979"]) {
+      --social-detail: url("/figma-assets/social-control-details/underline-fa0d54d31e.png");
+      --social-detail-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:12993"], [data-figma-node="600:13030"]) {
+      --social-detail: url("/figma-assets/social-control-details/list-item-4f99ed413f.png");
+      --social-detail-offset: translate(-0px, -0px);
+    }
+    :is([data-figma-node="600:12994"], [data-figma-node="600:13031"]) {
+      --social-detail: url("/figma-assets/social-control-details/icon-account-53f775dd31.png");
+      --social-detail-offset: translate(-0px, -0.5px);
+    }
+    :is([data-figma-node="600:13005"], [data-figma-node="600:13042"]) {
+      --social-detail: url("/figma-assets/social-control-details/list-item-2a29ebd4dc.png");
+      --social-detail-offset: translate(-0.671875px, -0px);
+    }
+    :is([data-figma-node="600:13006"], [data-figma-node="600:13043"]) {
+      --social-detail: url("/figma-assets/social-control-details/icon-account-c0e78ea623.png");
+      --social-detail-offset: translate(-0.671875px, -0.5px);
+    }
+    :is([data-figma-node="600:13017"], [data-figma-node="600:13054"]) {
+      --social-detail: url("/figma-assets/social-control-details/list-item-a0f43b88ab.png");
+      --social-detail-offset: translate(-0.328125px, -0px);
+    }
+    :is([data-figma-node="600:13018"], [data-figma-node="600:13055"]) {
+      --social-detail: url("/figma-assets/social-control-details/icon-account-b89b367944.png");
+      --social-detail-offset: translate(-0.328125px, -0.5px);
+    }
+    :is(
+        [data-figma-node="600:12994"],
+        [data-figma-node="600:13006"],
+        [data-figma-node="600:13018"],
+        [data-figma-node="600:13031"],
+        [data-figma-node="600:13043"],
+        [data-figma-node="600:13055"]
+      )
+      .figmaExactVector {
+      visibility: hidden;
+    }
+    :is(
+      [data-figma-node="I600:13121;73:3946;60:24"],
+      [data-figma-node="600:12965"],
+      [data-figma-node="600:12979"],
+      [data-figma-node="600:12993"],
+      [data-figma-node="600:13030"],
+      [data-figma-node="600:12994"],
+      [data-figma-node="600:13031"],
+      [data-figma-node="600:13005"],
+      [data-figma-node="600:13042"],
+      [data-figma-node="600:13006"],
+      [data-figma-node="600:13043"],
+      [data-figma-node="600:13017"],
+      [data-figma-node="600:13054"],
+      [data-figma-node="600:13018"],
+      [data-figma-node="600:13055"]
+    ):not(:has(> .figmaBoundImage)) {
+      background-color: transparent !important;
+      box-shadow: none !important;
+      overflow: clip !important;
+      overflow-clip-margin: 2px;
+      &:not(:has(> .figmaBoundImage, > .figmaBoundElement img)) {
+        border-radius: 0 !important;
+      }
+      &::before {
+        content: var(--social-detail) / "";
+        position: absolute;
+        inset: 0 auto auto 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transform: var(--social-detail-offset);
+        font-size: 0;
+        line-height: 0;
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+@media (width: 1440px) and (resolution: 1dppx), (width: 1920px) and (resolution: 1dppx) {
+  .figmaExact[data-figma-route="/social/discover"]
+    :is(
+      [data-figma-node="I600:12934;61:97"],
+      [data-figma-node="I600:12934;61:101"],
+      [data-figma-node="I600:13121;73:3946"],
+      [data-figma-node]:has(> [data-figma-node="I600:13121;73:3946"])
+    ) {
+    overflow: clip !important;
+    overflow-clip-margin: 1px;
+  }
+}

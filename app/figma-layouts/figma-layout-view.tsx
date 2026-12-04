@@ -1119,7 +1119,7 @@ const FrameView = React.memo(function FrameView({
                 const spaced =
                   direction !== "row" && !horizontalTemplates && !binding.listLayout?.fit;
                 if (spaced) {
-                  style.gap = undefined;
+                  delete style.gap;
                   style.rowGap = 0;
                 }
                 return (
