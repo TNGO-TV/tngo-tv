@@ -386,7 +386,13 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
     const tile = k.first(k.content, "Tile / Flare");
     const media =
       tile && (k.tree.children(tile).find((node) => k.tree.base(node) === "Media") ?? tile);
-    if (media) k.set(media, { element: SURFACE });
+    const bindMedia = (node: typeof media, element: React.ReactNode, populated: boolean) => {
+      if (!node) return;
+      k.set(node, { element, covered: !populated });
+      if (populated)
+        k.set(k.first(node, "Slot type"), { decoration: { surface: "flare-media-badge" } });
+    };
+    bindMedia(media, SURFACE, Boolean(picture));
     const strip = k.first(k.content, "Picture strip");
     if (strip) {
       k.set(strip, { scroller: true });
@@ -401,7 +407,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
         for (const [index, slot] of slots.entries()) {
           const item = pictures[index];
           const thumb = k.first(slot, "Media");
-          if (item && thumb) k.set(thumb, { element: thumbnail(item, index) });
+          if (item && thumb) bindMedia(thumb, thumbnail(item, index), true);
           for (const [name, direction] of [
             ["left", -1],
             ["right", 1],
@@ -429,16 +435,17 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
         label: "Crop: drag to position, pinch or plus/minus to zoom",
       },
     });
-    const input = (name: string, element: React.ReactNode) => {
+    const input = (name: string, populated: boolean, element: React.ReactNode) => {
       const node =
         k.controls(k.content!).find((item) => k.tree.base(item) === "Input / " + name) ??
         k.tree
           .descendants(k.first(k.content, name) ?? k.content!)
           .find((item) => k.tree.base(item) === "Input / " + name);
-      if (node) k.set(node, { element });
+      if (node) k.set(node, { element, covered: populated });
     };
     input(
       "Caption",
+      Boolean(caption),
       field(
         "Caption",
         caption,
@@ -453,6 +460,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
     for (const type of ["brand", "product", "people"] as const)
       input(
         "Tag " + type,
+        Boolean(tags[type]),
         field("Tag " + type, tags[type], (value) => {
           setTags({ ...tags, [type]: value });
           setSaved(false);
@@ -460,6 +468,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       );
     input(
       "Alt text",
+      Boolean(picture?.alt),
       field(
         picture ? "Alt text for image " + (selected + 1) : "Alt text",
         picture?.alt ?? "",
