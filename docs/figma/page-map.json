@@ -5290,23 +5290,23 @@
       "screen": "flareComposer",
       "frames": [
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "20:433",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "635:13019",
           "width": 390
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "20:514",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "635:13262",
           "width": 1440
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "20:580",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "635:13486",
           "width": 1920
         }
       ],
-      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
-      "figmaPage": "TNGO SOCIAL",
+      "approval": "Owner approved all three Create Flare layouts on #174: https://github.com/TNGO-TV/tngo-tv/pull/174#issuecomment-7381363791",
+      "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
       "visualAcceptance": "OPEN",
       "variants": [
@@ -5314,18 +5314,18 @@
           "state": "Create Flare",
           "frames": [
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "20:433",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "635:13019",
               "width": 390
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "20:514",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "635:13262",
               "width": 1440
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "20:580",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "635:13486",
               "width": 1920
             }
           ],
