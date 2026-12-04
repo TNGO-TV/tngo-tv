@@ -908,9 +908,9 @@ const FrameView = React.memo(function FrameView({
                 className="figmaExactAsset"
                 src={headerAsset}
                 srcSet={
-                  node.artwork === "header-search" || node.artwork === "player-phone-wordmark"
+                  node.artwork === "player-phone-wordmark"
                     ? undefined
-                    : node.artwork
+                    : node.artwork && node.artwork !== "header-search"
                       ? [1, 2, 3]
                           .map(
                             (scale) => `/homepage/${headerMark}-wordmark-${scale}x.png ${scale}x`,

@@ -1,0 +1,122 @@
+[
+  {
+    "viewport": 390,
+    "image": "tv",
+    "differentPixels": 0,
+    "renderedDevicePixels": [360, 360],
+    "integration": {
+      "present": true,
+      "selected": true,
+      "descriptor": null,
+      "w": 180,
+      "h": 180
+    },
+    "candidate": {
+      "present": true,
+      "selected": true,
+      "descriptor": "2x",
+      "w": 180,
+      "h": 180
+    }
+  },
+  {
+    "viewport": 390,
+    "image": "search",
+    "differentPixels": 0,
+    "renderedDevicePixels": [48, 48],
+    "integration": {
+      "present": true,
+      "selected": true,
+      "descriptor": null,
+      "w": 24,
+      "h": 24
+    },
+    "candidate": {
+      "present": true,
+      "selected": true,
+      "descriptor": "1x",
+      "w": 24,
+      "h": 24
+    }
+  },
+  {
+    "viewport": 1440,
+    "image": "tv",
+    "differentPixels": 0,
+    "renderedDevicePixels": [360, 360],
+    "integration": {
+      "present": true,
+      "selected": true,
+      "descriptor": null,
+      "w": 180,
+      "h": 180
+    },
+    "candidate": {
+      "present": true,
+      "selected": true,
+      "descriptor": "2x",
+      "w": 180,
+      "h": 180
+    }
+  },
+  {
+    "viewport": 1440,
+    "image": "search",
+    "differentPixels": 0,
+    "renderedDevicePixels": [48, 48],
+    "integration": {
+      "present": true,
+      "selected": true,
+      "descriptor": null,
+      "w": 24,
+      "h": 24
+    },
+    "candidate": {
+      "present": true,
+      "selected": true,
+      "descriptor": "1x",
+      "w": 24,
+      "h": 24
+    }
+  },
+  {
+    "viewport": 1920,
+    "image": "tv",
+    "differentPixels": 0,
+    "renderedDevicePixels": [360, 360],
+    "integration": {
+      "present": true,
+      "selected": true,
+      "descriptor": null,
+      "w": 180,
+      "h": 180
+    },
+    "candidate": {
+      "present": true,
+      "selected": true,
+      "descriptor": "2x",
+      "w": 180,
+      "h": 180
+    }
+  },
+  {
+    "viewport": 1920,
+    "image": "search",
+    "differentPixels": 0,
+    "renderedDevicePixels": [48, 48],
+    "integration": {
+      "present": true,
+      "selected": true,
+      "descriptor": null,
+      "w": 24,
+      "h": 24
+    },
+    "candidate": {
+      "present": true,
+      "selected": true,
+      "descriptor": "1x",
+      "w": 24,
+      "h": 24
+    }
+  }
+]
