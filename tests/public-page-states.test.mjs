@@ -1,4 +1,5 @@
 import { transpileFixture } from "./support/fixture-logger.mjs";
+import { embedRequest } from "../lib/server/embed-client.ts";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -56,6 +57,7 @@ test("public shell omits disabled account runtime and keeps configured children 
     React.createElement("span", null, `${label}:${React.useContext(Enabled)}`);
   const { default: Root } = await load("app/layout.tsx", {
     env: {},
+    embedRequest,
     clerkConfiguration: () => ({ enabled, publishableKey: "pk_test_fixture" }),
     CustomerSession: ({ publishableKey, children }) => {
       calls++;
@@ -81,6 +83,10 @@ test("public shell omits disabled account runtime and keeps configured children 
   assert.equal(calls, 0);
   enabled = true;
   assert.match(await render(), /page:true.*footer:true/);
+  assert.equal(calls, 1);
+  const framed = await embedRequest.run(true, render);
+  assert.match(framed, /page:false/);
+  assert.doesNotMatch(framed, /footer:/);
   assert.equal(calls, 1);
 });
 const { HomeMediaPlayer } = await load("app/home-media-player.tsx", hooks);
