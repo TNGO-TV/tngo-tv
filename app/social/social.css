@@ -1189,3 +1189,25 @@
   > div:last-child {
   background: #c5da20 !important;
 }
+
+/* The phone fields start halfway down a device pixel. The exported perimeter
+   sits behind the live input, which retains its native focus and editing. */
+@media (width: 390px) and (resolution: 1dppx) {
+  [data-figma-route="/social/create"]
+    [data-figma-node]:has(> .figmaBoundElement > .figmaSocialInput) {
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    &::before {
+      content: url("/figma-assets/flare-controls/input-phone.png") / "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      transform: translateY(-0.5px);
+      line-height: 0;
+      pointer-events: none;
+    }
+    &:has(> .figmaBoundElement > textarea[aria-label^="Alt text"])::before {
+      content: url("/figma-assets/flare-controls/textarea-phone.png") / "";
+    }
+  }
+}
