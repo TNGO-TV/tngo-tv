@@ -157,6 +157,10 @@ function hotspotInteraction(h: Hotspot) {
     },
   };
 }
+// Existing items keep their source object as their identity, including legacy items without IDs.
+// A new item's builder key follows it across autosaves until the next reopen.
+const sourceSlots = new WeakMap<Record<string, unknown>, object | string>();
+
 export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson) {
   const iv = object(saved.interactiveVideo) ? saved.interactiveVideo : {};
   const video = object(iv.video) ? iv.video : {};
@@ -171,17 +175,28 @@ export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson)
       if (typeof key === "string") persisted.set(key, entry);
     }
   }
-  const questions = [...lesson.questions]
-    .sort((a, b) => a.time - b.time)
-    .flatMap((item) => {
-      if (!complete(item.question)) {
-        const last = persisted.get(item.key);
-        return last ? [last] : [];
-      }
-      const record = interaction(item);
-      rememberKey(record, item.key);
-      return [record];
-    });
+  const slots = new Map<object | string, Record<string, unknown> | undefined>();
+  for (const entry of Array.isArray(assets.interactions) ? assets.interactions : []) {
+    if (object(entry)) slots.set(sourceSlots.get(entry) ?? entry, undefined);
+  }
+  function place(
+    record: Record<string, unknown>,
+    source: Record<string, unknown> | undefined,
+    key: string,
+  ) {
+    const slot = source ? (sourceSlots.get(source) ?? source) : key;
+    slots.set(slot, record);
+    sourceSlots.set(record, slot);
+  }
+  for (const entry of lesson.kept) slots.set(sourceSlots.get(entry) ?? entry, entry);
+  for (const hotspot of lesson.hotspots ?? [])
+    place(hotspotInteraction(hotspot), hotspot.source, hotspot.key);
+  for (const item of [...lesson.questions].sort((a, b) => a.time - b.time)) {
+    const record = complete(item.question) ? interaction(item) : persisted.get(item.key);
+    if (!record) continue;
+    rememberKey(record, item.key);
+    place(record, item.saved?.interaction, item.key);
+  }
   return {
     ...saved,
     interactiveVideo: {
@@ -203,11 +218,7 @@ export function videoParams(saved: Record<string, unknown>, lesson: VideoLesson)
               ],
             }
           : {}),
-        interactions: [
-          ...lesson.kept,
-          ...(lesson.hotspots ?? []).map(hotspotInteraction),
-          ...questions,
-        ],
+        interactions: [...slots.values()].filter((entry) => entry !== undefined),
       },
     },
   };

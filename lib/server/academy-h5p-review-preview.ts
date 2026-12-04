@@ -2,6 +2,7 @@ import { getD1 } from "../../db";
 import { studioScope } from "./academy-d1-studio";
 import { AcademyStudioInputError, type AcademyStudioPrincipal } from "./academy-studio";
 import { academyH5pRelease } from "./academy-h5p-release";
+import { withVideoSubmitScreen } from "./academy-h5p-assessment";
 import { h5pAssetResponse } from "./academy-h5p-assets";
 import { h5pFilePath } from "./academy-h5p-content-storage";
 import { muxSigningKey, signMuxPlaybackToken, muxSignedHlsUrl } from "./mux-playback";
@@ -54,9 +55,9 @@ export async function h5pReviewPreview(
   if (action === "h5p.json") return json(data.metadata);
   if (action === "content/content.json") {
     const media = await getD1()
-      .prepare("SELECT mux_playback_id FROM lessons WHERE id=? AND course_id=?")
+      .prepare("SELECT mux_playback_id,duration_seconds FROM lessons WHERE id=? AND course_id=?")
       .bind(draft.lesson_id, draft.course_id)
-      .first<{ mux_playback_id: string | null }>();
+      .first<{ mux_playback_id: string | null; duration_seconds: number }>();
     const key = muxSigningKey();
     const signed =
       media?.mux_playback_id && key
@@ -74,7 +75,7 @@ export async function h5pReviewPreview(
           ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, replace(entry)]))
           : value;
     }
-    return json(replace(data.parameters));
+    return json(replace(withVideoSubmitScreen(data.parameters, media?.duration_seconds ?? 0)));
   }
   if (parts[1] === "libraries") return h5pAssetResponse(request, bucket, parts.slice(1).join("/"));
   if (parts[1] === "content") {

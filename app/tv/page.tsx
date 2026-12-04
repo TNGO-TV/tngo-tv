@@ -307,6 +307,7 @@ export default function TelevisionPage() {
                 <>
                   <img
                     src={activation.qrDataUrl}
+                    srcSet={`${activation.qrDataUrl} 2x`}
                     alt="QR code to approve this television"
                     width={180}
                     height={180}

@@ -49,5 +49,7 @@ test("the account frame shows the member's own name and email, never the frame's
   assert.doesNotMatch(html, />(Title|Label|Signed out)</);
   assert.doesNotMatch(html, /href="\/sign-in/);
   assert.match(html, /aria-label="Signed in"/);
+  assert.match(html, />Signed in</);
+  assert.doesNotMatch(html, />Sign in</);
   assert.match(html, /aria-label="Sign out"/);
 });

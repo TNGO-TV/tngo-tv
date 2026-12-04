@@ -15,20 +15,14 @@ const frames = layouts as unknown as RouteLayouts;
  * manager; Email notifications and Private profile are live; Save changes and Sign out act.
  * The settings the frame has no layer for follow in its open space below. */
 export function SettingsFrame({ enabled }: { enabled: boolean }) {
+  return enabled ? <ConnectedSettings /> : <SettingsView settings={null} />;
+}
+function ConnectedSettings() {
   const settings = useAccountSettings();
-  const {
-    user,
-    isLoaded,
-    isSignedIn,
-    data,
-    busy,
-    notice,
-    preferences,
-    manageProfile,
-    save,
-    signOutNow,
-    retry,
-  } = settings;
+  return <SettingsView settings={settings} />;
+}
+function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSettings> | null }) {
+  const { user, isLoaded, isSignedIn, data, busy, notice } = settings ?? {};
   const bindings = bindDevices(frames, (tree, set) => {
     const row = (name: string) =>
       tree
@@ -42,13 +36,13 @@ export function SettingsFrame({ enabled }: { enabled: boolean }) {
       const container = row(name);
       return container ? tree.find(container, "Checkbox")[0] : undefined;
     };
-    const signedIn = enabled && isLoaded && isSignedIn && user;
+    const signedIn = settings && isLoaded && isSignedIn && user;
     set(field("Email address"), {
       element: (
         <button
           type="button"
           className="settingsFrameField"
-          onClick={manageProfile}
+          onClick={settings?.manageProfile}
           disabled={!signedIn}
         >
           {signedIn
@@ -62,7 +56,7 @@ export function SettingsFrame({ enabled }: { enabled: boolean }) {
         <button
           type="button"
           className="settingsFrameField"
-          onClick={manageProfile}
+          onClick={settings?.manageProfile}
           disabled={!signedIn}
         >
           {signedIn ? "Change password" : "••••••••"}
@@ -79,7 +73,7 @@ export function SettingsFrame({ enabled }: { enabled: boolean }) {
           disabled={!data || busy}
           onChange={(event) => {
             const on = event.target.checked;
-            preferences((value) => ({
+            settings?.preferences((value) => ({
               ...value,
               notifications: { ...value.notifications, email: on },
             }));
@@ -97,7 +91,7 @@ export function SettingsFrame({ enabled }: { enabled: boolean }) {
           disabled={!data || busy}
           onChange={(event) => {
             const privacy = event.target.checked ? "private" : "public";
-            preferences((value) => ({ ...value, privacy }));
+            settings?.preferences((value) => ({ ...value, privacy }));
           }}
         />
       ),
@@ -105,21 +99,33 @@ export function SettingsFrame({ enabled }: { enabled: boolean }) {
     for (const button of tree.find(tree.root, "Button")) {
       const label = tree.textIn(button)?.text;
       if (label === "Save changes")
-        set(button, { onClick: () => void save(), disabled: !data || busy, label });
-      if (label === "Sign out")
+        set(button, { onClick: () => void settings?.save(), disabled: !data || busy, label });
+      if (label === "Sign out") {
+        if (!signedIn) set(tree.textIn(button), { text: "Sign in" });
         set(
           button,
           signedIn
-            ? { onClick: signOutNow, label }
+            ? { onClick: settings.signOutNow, label }
             : { href: "/sign-in?return_to=%2Faccount%2Fsettings", label: "Sign in" },
         );
+      }
     }
     const space = tree.descendants(tree.root).find((node: LayoutNode) => node.name === "Space");
     if (space && signedIn)
-      set(space, { grow: true, element: <SettingsExtras settings={settings} /> });
+      set(space, {
+        element: (
+          <section
+            className="settingsFrameExtras"
+            aria-label="Additional account settings"
+            tabIndex={0}
+          >
+            <SettingsExtras settings={settings} />
+          </section>
+        ),
+      });
     bindFooter(tree, set);
   });
-  const status = !enabled
+  const status = !settings
     ? "Account access is unavailable."
     : notice || (isLoaded && isSignedIn && !data ? "Loading settings…" : "");
   return (
@@ -128,7 +134,7 @@ export function SettingsFrame({ enabled }: { enabled: boolean }) {
         <div className="figmaExactStatus" role="status">
           {status}
           {notice && !data ? (
-            <button type="button" onClick={retry}>
+            <button type="button" onClick={settings?.retry}>
               Retry
             </button>
           ) : null}

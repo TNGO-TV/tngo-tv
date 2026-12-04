@@ -190,6 +190,15 @@ export function useStudioOverview({
     const library = tree.section("Channel library");
     const row = library && tree.find(library, "film placeholders")[0];
     const template = row && tree.children(row)[0];
+    if (row && media.length === 0) {
+      for (const slot of tree.find(row, "Media")) {
+        if (!slot.box) continue;
+        const surface = Number.isInteger(slot.box[3]) ? "studio-media" : "studio-media-phone";
+        set(slot, { decoration: { surface } });
+        for (const chip of tree.find(slot, "Slot type"))
+          set(chip, { decoration: { surface: "studio-media-chip" } });
+      }
+    }
     if (row && template && media.length) {
       const title = tree.textNamed(template, "Title")!;
       const meta = tree.textNamed(template, "Meta")!;
