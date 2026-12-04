@@ -322,6 +322,17 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
           }
         : null;
   };
+  function cropImageStyle(item: Picture, frameWidth: number) {
+    const { w, h, scale } = geometry(item);
+    const imageWidth = (w * scale * frameWidth) / width;
+    const imageHeight = (h * scale * frameWidth) / width;
+    return {
+      width: imageWidth,
+      height: imageHeight,
+      left: (frameWidth - imageWidth) / 2 + item.x * frameWidth,
+      top: ((frameWidth * 5) / 4 - imageHeight) / 2 + item.y * frameWidth,
+    };
+  }
   const field = (
     label: string,
     value: string,
@@ -580,11 +591,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
           src={picture.url}
           alt={picture.alt}
           draggable={false}
-          style={{
-            width: geometry(picture).w * geometry(picture).scale,
-            height: geometry(picture).h * geometry(picture).scale,
-            transform: `translate(calc(-50% + ${picture.x * width}px),calc(-50% + ${picture.y * width}px))`,
-          }}
+          style={cropImageStyle(picture, width)}
         />
       ) : (
         <label className="socialPill">
@@ -628,11 +635,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
             src={item.url}
             alt={item.alt}
             draggable={false}
-            style={{
-              width: (geometry(item).w * geometry(item).scale * 128) / width,
-              height: (geometry(item).h * geometry(item).scale * 128) / width,
-              transform: `translate(calc(-50% + ${item.x * 128}px),calc(-50% + ${item.y * 128}px))`,
-            }}
+            style={cropImageStyle(item, 128)}
           />
         </button>
         {mode === "create" && (
