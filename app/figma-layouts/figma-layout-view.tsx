@@ -233,6 +233,92 @@ function paint(value?: Paint) {
   if (value.type.startsWith("GRADIENT") && value.gradientStops)
     return `linear-gradient(${value.gradientStops.map((stop) => `${rgba(stop.color, stop.color.a)} ${stop.position * 100}%`).join(",")})`;
 }
+// Each transparent decoration contains only the independently exported Figma stroke.
+// The fractional position determines how the native export covers the pixel grid.
+const socialOutlinesByName: Record<
+  string,
+  {
+    asset: string;
+    width: number;
+    backdrop: string;
+    phases: string[];
+  }
+> = {
+  "Report / Profile": {
+    asset: "report-profile",
+    width: 86,
+    backdrop: "rgba(21,24,22,1)",
+    phases: ["0-0", "5-0", "11-0"],
+  },
+  "Report / Flare": {
+    asset: "report-flare",
+    width: 86,
+    backdrop: "rgba(11,13,12,1)",
+    phases: ["0-0", "3-0", "6-0", "10-0", "13-0", "0-8"],
+  },
+  "Button / Save draft": {
+    asset: "save-draft",
+    width: 111,
+    backdrop: "rgba(21,24,22,1)",
+    phases: ["0-0", "0-8"],
+  },
+  Button: { asset: "header-tv", width: 101, backdrop: "rgba(5,6,5,1)", phases: ["0-8"] },
+};
+
+function socialOutline(
+  node: LayoutNode,
+  style: FrameStyle,
+  byId: Map<string, LayoutNode>,
+  layout: FrameLayout,
+) {
+  const decoration = socialOutlinesByName[node.name];
+  if (
+    !decoration ||
+    style.cornerRadius !== 999 ||
+    style.strokeWeight !== 1.5 ||
+    style.strokeAlign !== "INSIDE" ||
+    [
+      style.strokeTopWeight,
+      style.strokeRightWeight,
+      style.strokeBottomWeight,
+      style.strokeLeftWeight,
+    ].some((weight) => weight !== undefined && weight !== style.strokeWeight) ||
+    style.fills.length ||
+    style.effects?.length ||
+    style.strokeDashes?.length ||
+    style.strokes.length !== 1 ||
+    paint(style.strokes[0]) !== "rgba(48,54,48,1)"
+  )
+    return;
+  const [, , width, height] = node.box!;
+  if (height !== 39 || width !== decoration.width) return;
+  let ancestor = node.parent ? byId.get(node.parent) : undefined;
+  while (ancestor && !layout.styles[ancestor.style].fills.length)
+    ancestor = ancestor.parent ? byId.get(ancestor.parent) : undefined;
+  if (!ancestor || paint(layout.styles[ancestor.style].fills[0]) !== decoration.backdrop) return;
+  return decoration;
+}
+
+function outlinePaint(
+  decoration: (typeof socialOutlinesByName)[string],
+  x: number,
+  y: number,
+  columnPaintOffset = 0,
+) {
+  // A repeated fractional-width column can end up one layout unit shy of a whole pixel.
+  const originX = Math.floor(x + 1 / 32);
+  const originY = Math.floor(y + 1 / 32);
+  const dx = x - originX;
+  const dy = y - originY;
+  const phase = `${Math.round(dx * 16)}-${Math.round(dy * 16)}`;
+  if (!decoration.phases.includes(phase)) return;
+  return {
+    "--figma-outline": `url("/figma-assets/social-outlines/${decoration.asset}-${phase}.png")`,
+    // The asset is sampled at the design coordinate; Chromium places its origin on the layout grid.
+    "--figma-outline-offset": `translate(${originX - grid(x) - columnPaintOffset}px, ${originY - grid(y)}px)`,
+  };
+}
+
 function textCase(value?: string): CSSProperties["textTransform"] {
   return value === "UPPER"
     ? "uppercase"
@@ -390,12 +476,14 @@ function drawnWidth(boxWidth: number, layout: FrameLayout, device: Device) {
 }
 
 const FrameView = React.memo(function FrameView({
+  socialOutlines,
   layout,
   selected,
   bindings,
   brandFrame,
   roundLineHeight,
 }: {
+  socialOutlines: boolean;
   layout: FrameLayout;
   selected: Device;
   bindings: Record<string, NodeBinding>;
@@ -460,6 +548,39 @@ const FrameView = React.memo(function FrameView({
     const flowRow = parent ? scope[parent.id]?.flow : false;
     const flowOwner = parent?.parent ? byId.get(parent.parent) : undefined;
     const inFlowControl = Boolean(parent && flowOwner && scope[flowOwner.id]?.flow);
+    const outline =
+      socialOutlines &&
+      !flowRow &&
+      binding.along === undefined &&
+      socialOutline(node, style, byId, layout);
+    const initialPaint = outline && outlinePaint(outline, node.box[0], node.box[1]);
+    if (initialPaint) Object.assign(css, initialPaint);
+    // A live record can reuse the first column's template in a later column.
+    // Read its placed position after React commits the list, keeping its geometry untouched.
+    const placeCopyOutline =
+      copy && outline
+        ? (element: HTMLElement | null) => {
+            if (!element) return;
+            const rect = element.getBoundingClientRect();
+            // Chromium snaps a flex item's paint origin before applying the
+            // transforms inside it. CSSOM still reports its fractional layout origin.
+            const column = element.closest(".figmaBoundList > *");
+            const columnX = column ? column.getBoundingClientRect().x + window.scrollX : 0;
+            const decoration = outlinePaint(
+              outline,
+              rect.x + window.scrollX,
+              rect.y + window.scrollY,
+              Math.round(columnX) - columnX,
+            );
+            if (decoration) {
+              element.dataset.figmaOutline = outline.asset;
+              for (const [key, value] of Object.entries(decoration))
+                element.style.setProperty(key, value);
+            } else {
+              delete element.dataset.figmaOutline;
+            }
+          }
+        : undefined;
     if (binding.flow) {
       const items = (children.get(node.id) ?? []).filter((child) => child.visible && child.box);
       Object.assign(css, {
@@ -1169,6 +1290,10 @@ const FrameView = React.memo(function FrameView({
       );
     }
     const props = {
+      ref: placeCopyOutline,
+      "data-figma-outline": outline && initialPaint ? outline.asset : undefined,
+      "data-figma-outline-clip":
+        socialOutlines && node.name === "Actions" && style.clipsContent ? "" : undefined,
       id: binding.anchor,
       style: css,
       "data-figma-node": copy ? undefined : node.id,
@@ -1512,6 +1637,9 @@ export function FigmaLayoutView({
         key={bindings[selected]?.[layout.nodes[0].id]?.renderKey ?? selected}
         roundLineHeight={layouts.route === "/brand-studio"}
         brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}
+        socialOutlines={
+          zoom === undefined && ["/social/discover", "/social/create"].includes(layouts.route)
+        }
         layout={layout}
         selected={selected}
         bindings={bindings[selected] ?? {}}
