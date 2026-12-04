@@ -33,8 +33,8 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
     [width, setWidth] = useState(350),
     [mode, setMode] = useState<"view" | "create">("create");
   const saving = useRef(false);
-  const surface = useRef<HTMLDivElement>(null),
-    pointers = useRef(
+  const picker = useRef<HTMLInputElement>(null);
+  const pointers = useRef(
       new Map<
         number,
         {
@@ -56,13 +56,14 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
   useEffect(() => {
     livePictures.current = pictures;
   }, [pictures]);
+  const [cropSurface, setCropSurface] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    const el = surface.current;
+    const el = cropSurface;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [cropSurface]);
   useEffect(() => {
     const id = new URLSearchParams(location.search).get("draft");
     if (!id) return;
@@ -206,7 +207,8 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
     if (next < 0 || next >= pictures.length) return;
     setPictures((old) => {
       const copy = [...old];
-      [copy[index], copy[next]] = [copy[next], copy[index]];
+      const [item] = copy.splice(index, 1);
+      copy.splice(next, 0, item);
       return copy;
     });
     setSelected(next);
@@ -288,7 +290,12 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
         }),
       );
       if (status === "published") location.assign("/social/flares/" + flare.id);
-      else setSaved(true);
+      else {
+        const url = new URL(location.href);
+        url.searchParams.set("draft", flare.id);
+        history.replaceState(history.state, "", url);
+        setSaved(true);
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -326,7 +333,13 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       <textarea
         className="figmaSocialInput"
         aria-label={label}
-        placeholder={label}
+        placeholder={
+          label === "Caption"
+            ? "Caption · 2 lines"
+            : label.startsWith("Alt text")
+              ? "Alt text"
+              : label
+        }
         maxLength={maxLength}
         value={value}
         disabled={busy || mode === "view"}
@@ -336,7 +349,13 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       <input
         className="figmaSocialInput"
         aria-label={label}
-        placeholder={label}
+        placeholder={
+          label === "Caption"
+            ? "Caption · 2 lines"
+            : label.startsWith("Alt text")
+              ? "Alt text"
+              : label
+        }
         maxLength={maxLength}
         value={value}
         disabled={busy || mode === "view"}
@@ -345,36 +364,67 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
     );
   const bind = (k: Kit) => {
     if (!k.content) return;
-    bindLabels(k, k.content, {
-      Cancel: { href: "/social" },
-      View: { onClick: () => setMode("view"), pressed: mode === "view" },
-      Create: { onClick: () => setMode("create"), pressed: mode === "create" },
-      Public: {
-        onClick: () => {
-          setVisibility("public");
-          setSaved(false);
-        },
-        pressed: visibility === "public",
-      },
-      Followers: {
-        onClick: () => {
-          setVisibility("followers");
-          setSaved(false);
-        },
-        pressed: visibility === "followers",
-      },
-    });
+    bindLabels(k, k.content, { Cancel: { href: "/social" } });
+    for (const tab of k.named(k.content, "Tab")) {
+      const label = k.textOf(tab);
+      if (label === "View" || label === "Create") {
+        const value = label === "View" ? "view" : "create";
+        k.set(tab, { label, pressed: mode === value, onClick: () => setMode(value) });
+      } else if (label === "Public" || label === "Squad") {
+        const value = label === "Public" ? "public" : "followers";
+        k.set(tab, {
+          label,
+          pressed: visibility === value,
+          disabled: busy || mode === "view",
+          onClick: () => {
+            setVisibility(value);
+            setSaved(false);
+          },
+        });
+      }
+    }
     const tile = k.first(k.content, "Tile / Flare");
     const media =
       tile && (k.tree.children(tile).find((node) => k.tree.base(node) === "Media") ?? tile);
     if (media) k.set(media, { element: SURFACE });
     const strip = k.first(k.content, "Picture strip");
-    if (strip) k.set(strip, { element: STRIP });
+    if (strip) {
+      k.set(strip, { scroller: true });
+      const row = k.first(strip, "Reorder images");
+      if (row) {
+        const [addSlot, ...slots] = k.tree.children(row);
+        k.set(addSlot, {
+          label: "Add image",
+          onClick: () => picker.current?.click(),
+          disabled: busy || mode === "view" || pictures.length >= 10,
+        });
+        for (const [index, slot] of slots.entries()) {
+          const item = pictures[index];
+          const thumb = k.first(slot, "Media");
+          if (item && thumb) k.set(thumb, { element: thumbnail(item, index) });
+          for (const [name, direction] of [
+            ["left", -1],
+            ["right", 1],
+          ] as const) {
+            k.set(k.first(slot, "Move " + name), {
+              label: "Move image " + (index + 1) + " " + name,
+              onClick: () => reorder(index, direction),
+              disabled:
+                busy ||
+                mode === "view" ||
+                !item ||
+                index + direction < 0 ||
+                index + direction >= pictures.length,
+            });
+          }
+        }
+      }
+    }
     const count = k.texts(k.content).find((node) => node.text?.startsWith("Images ·"));
     if (count) k.set(count, { text: `Images · ${pictures.length} / 10` });
     bindLabels(k, k.content, {
       "Drag · Pinch": {
-        onClick: () => surface.current?.focus(),
+        onClick: () => cropSurface?.focus(),
         disabled: !picture || mode === "view",
         label: "Crop: drag to position, pinch or plus/minus to zoom",
       },
@@ -434,7 +484,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
   };
   const SURFACE = (
     <div
-      ref={surface}
+      ref={setCropSurface}
       className="socialCrop"
       tabIndex={0}
       role={picture ? "img" : "button"}
@@ -534,106 +584,81 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
             type="file"
             accept="image/*"
             multiple
-            disabled={busy}
+            disabled={busy || mode === "view"}
             onChange={(e) => add(e.target.files)}
           />
         </label>
       )}
-      {picture && mode === "create" && <span className="socialCropHint">Drag · Pinch</span>}
     </div>
   );
-  const STRIP = (
-    <div className="socialImageStrip figmaSocialStrip">
-      <label className="socialAddImage">
-        <span className="socialAdd">+</span>
-        <span>Add image</span>
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          disabled={busy || pictures.length >= 10}
-          onChange={(e) => add(e.target.files)}
-        />
-      </label>
-      {pictures.map((p, i) => (
-        <div
-          key={p.key}
-          draggable={!busy}
-          onDragStart={(e) => {
-            if (saving.current) {
-              e.preventDefault();
-              return;
-            }
-            e.dataTransfer.setData("text/plain", String(i));
-          }}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (saving.current) return;
-            const from = Number(e.dataTransfer.getData("text/plain"));
-            if (!Number.isInteger(from) || from < 0 || from >= pictures.length) return;
-            setPictures((old) => {
-              const copy = [...old];
-              const [item] = copy.splice(from, 1);
-              copy.splice(i, 0, item);
-              return copy;
-            });
-            setSelected(i);
-            setSaved(false);
-          }}
+  function thumbnail(item: Picture, index: number) {
+    return (
+      <div
+        className="flareThumb"
+        draggable={!busy && mode === "create"}
+        onDragStart={(e) => e.dataTransfer.setData("text/plain", String(index))}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          if (busy || mode === "view") return;
+          const raw = e.dataTransfer.getData("text/plain");
+          if (!/^\d+$/.test(raw)) return;
+          const from = Number(raw);
+          if (from >= pictures.length) return;
+          reorder(from, index - from);
+        }}
+      >
+        <button
+          type="button"
+          className="socialThumb"
+          aria-label={"Select image " + (index + 1)}
+          aria-pressed={selected === index}
+          onClick={() => setSelected(index)}
         >
+          <img
+            src={item.url}
+            alt={item.alt}
+            draggable={false}
+            style={{
+              width: (geometry(item).w * geometry(item).scale * 128) / width,
+              height: (geometry(item).h * geometry(item).scale * 128) / width,
+              transform: `translate(calc(-50% + ${item.x * 128}px),calc(-50% + ${item.y * 128}px))`,
+            }}
+          />
+        </button>
+        {mode === "create" && (
           <button
-            className="socialThumb"
-            aria-pressed={i === selected}
-            aria-label={"Select image " + (i + 1)}
-            onClick={() => setSelected(i)}
+            type="button"
+            className="flareRemove"
+            disabled={busy}
+            aria-label={"Remove image " + (index + 1)}
+            onClick={() => {
+              setPictures((old) => old.filter((_, n) => n !== index));
+              setSelected(0);
+              setSaved(false);
+              if (item.url.startsWith("blob:")) URL.revokeObjectURL(item.url);
+              item.bitmap?.close();
+            }}
           >
-            <img
-              src={p.url}
-              alt={p.alt}
-              style={{
-                width: (geometry(p).w * geometry(p).scale * 128) / width,
-                height: (geometry(p).h * geometry(p).scale * 128) / width,
-                transform: `translate(calc(-50% + ${p.x * 128}px),calc(-50% + ${p.y * 128}px))`,
-              }}
-            />
+            ×
           </button>
-          <div className="socialActions">
-            <button
-              className="socialPill"
-              disabled={i === 0}
-              aria-label={"Move image " + (i + 1) + " left"}
-              onClick={() => reorder(i, -1)}
-            >
-              ‹
-            </button>
-            <button
-              className="socialPill"
-              disabled={i === pictures.length - 1}
-              aria-label={"Move image " + (i + 1) + " right"}
-              onClick={() => reorder(i, 1)}
-            >
-              ›
-            </button>
-            <button
-              className="socialPill"
-              aria-label={"Remove image " + (i + 1)}
-              onClick={() => {
-                if (saving.current) return;
-                setSaved(false);
-                setPictures((old) => old.filter((_, n) => n !== i));
-                setSelected(0);
-              }}
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+        )}
+      </div>
+    );
+  }
   return (
     <SocialFrame route="/social/create" me={me} active="New Flare" bind={bind}>
+      <input
+        type="file"
+        hidden
+        ref={picker}
+        accept="image/*"
+        multiple
+        onChange={(e) => {
+          void add(e.target.files);
+          e.target.value = "";
+        }}
+      />
       {error && (
         <p className="figmaExactStatus" role="alert">
           {error.replaceAll("_", " ")}

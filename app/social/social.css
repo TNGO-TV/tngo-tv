@@ -1146,3 +1146,38 @@
     flex-shrink: 0;
   }
 }
+
+.flareThumb {
+  position: relative;
+}
+.flareRemove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+[data-figma-route="/social/create"][data-figma-device="phone"] .figmaPinned:last-child {
+  bottom: 76px !important;
+}
+
+[data-figma-route="/social/create"]
+  button:is([aria-label="View"], [aria-label="Create"], [aria-label="Public"], [aria-label="Squad"])
+  > div:last-child {
+  background: transparent !important;
+}
+[data-figma-route="/social/create"]
+  button[aria-pressed="true"]:is(
+    [aria-label="View"],
+    [aria-label="Create"],
+    [aria-label="Public"],
+    [aria-label="Squad"]
+  )
+  > div:last-child {
+  background: #c5da20 !important;
+}
