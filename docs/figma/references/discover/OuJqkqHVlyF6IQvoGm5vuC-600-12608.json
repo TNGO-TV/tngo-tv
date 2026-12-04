@@ -1,8 +1,8 @@
 {
   "file": "OuJqkqHVlyF6IQvoGm5vuC",
   "provenance": "connected-figma-export",
-  "sessionId": "a9989ab8-1ba9-4f90-add0-c370c1920324",
-  "exportedAt": "2026-12-03T14:12:47.777Z",
+  "sessionId": "33c982ab-e391-4ecf-8fe2-126d35a74e38",
+  "exportedAt": "2026-12-03T21:46:34.401Z",
   "document": {
     "id": "600:12608",
     "type": "FRAME",
@@ -1105,7 +1105,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 536,
-                          "width": 38,
+                          "width": 79,
                           "height": 23
                         },
                         "strokeWeight": 1,
@@ -1147,7 +1147,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 563,
-                          "width": 37,
+                          "width": 79,
                           "height": 20
                         },
                         "strokeWeight": 1,
@@ -1432,7 +1432,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 647,
-                          "width": 38,
+                          "width": 79,
                           "height": 23
                         },
                         "strokeWeight": 1,
@@ -1474,7 +1474,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 674,
-                          "width": 37,
+                          "width": 79,
                           "height": 20
                         },
                         "strokeWeight": 1,
@@ -1759,7 +1759,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 758,
-                          "width": 38,
+                          "width": 79,
                           "height": 23
                         },
                         "strokeWeight": 1,
@@ -1801,7 +1801,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 785,
-                          "width": 37,
+                          "width": 79,
                           "height": 20
                         },
                         "strokeWeight": 1,
@@ -2086,7 +2086,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 869,
-                          "width": 38,
+                          "width": 79,
                           "height": 23
                         },
                         "strokeWeight": 1,
@@ -2128,7 +2128,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 896,
-                          "width": 37,
+                          "width": 79,
                           "height": 20
                         },
                         "strokeWeight": 1,
@@ -2413,7 +2413,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 980,
-                          "width": 38,
+                          "width": 79,
                           "height": 23
                         },
                         "strokeWeight": 1,
@@ -2455,7 +2455,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 1007,
-                          "width": 37,
+                          "width": 79,
                           "height": 20
                         },
                         "strokeWeight": 1,
@@ -2740,7 +2740,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 1091,
-                          "width": 38,
+                          "width": 79,
                           "height": 23
                         },
                         "strokeWeight": 1,
@@ -2782,7 +2782,7 @@
                         "absoluteBoundingBox": {
                           "x": 39736,
                           "y": 1118,
-                          "width": 37,
+                          "width": 79,
                           "height": 20
                         },
                         "strokeWeight": 1,
@@ -3289,7 +3289,7 @@
                         "absoluteBoundingBox": {
                           "x": 39680,
                           "y": 1731.5,
-                          "width": 37,
+                          "width": 350,
                           "height": 20
                         },
                         "strokeWeight": 1,
@@ -3594,7 +3594,7 @@
                         "absoluteBoundingBox": {
                           "x": 40054,
                           "y": 1731.5,
-                          "width": 37,
+                          "width": 350,
                           "height": 20
                         },
                         "strokeWeight": 1,
@@ -4290,6 +4290,20 @@
       }
     ]
   },
-  "geometrySha256": "269a5d914f9e60bb5fa46de2286ab6cd6fe6b71527fedf4286a0655e15b691d0",
-  "pngSha256": "63c7884f7bf7e7fcb169d70f77292c8358df3acb8feee3c4a50bd3c21b3a5df2"
+  "geometrySha256": "f6ac57a153a3adefd7494e77b789e3ceeaa5266c7abb16b17d9309ee8dbac01e",
+  "pngSha256": "996597c386e989d9db51b8d1e26085178de2deefecb96f4e63cd74c626120a29",
+  "geometrySource": {
+    "sessionId": "33c982ab-e391-4ecf-8fe2-126d35a74e38",
+    "exportedAt": "2026-12-03T21:33:49.789Z"
+  },
+  "rasterSource": {
+    "nativePngSha256": "63c7884f7bf7e7fcb169d70f77292c8358df3acb8feee3c4a50bd3c21b3a5df2",
+    "backdrop": "#0B0D0C",
+    "scale": 1,
+    "method": "Editable scene rendered directly in Figma at original coordinates on an integer-height viewport with the original opaque root fill"
+  },
+  "rasterReceipt": {
+    "sessionId": "33c982ab-e391-4ecf-8fe2-126d35a74e38",
+    "exportedAt": "2026-12-03T21:46:34.401Z"
+  }
 }
