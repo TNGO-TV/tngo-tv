@@ -1162,6 +1162,14 @@
   height: 24px;
   cursor: pointer;
 }
+/* Reveal the removal action when the member interacts with its thumbnail. */
+.flareThumb:not(:focus-within):not(:hover) .flareRemove {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-figma-route="/social/create"] button:disabled[aria-label^="Move image "] {
+  opacity: 1;
+}
 [data-figma-route="/social/create"][data-figma-device="phone"] .figmaPinned:last-child {
   bottom: 76px !important;
 }
