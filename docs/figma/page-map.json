@@ -4694,42 +4694,42 @@
       "screen": "discover",
       "frames": [
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "21:61",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "600:12608",
           "width": 390
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "21:221",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "600:12780",
           "width": 1440
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "21:373",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "600:12958",
           "width": 1920
         }
       ],
-      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
-      "figmaPage": "TNGO SOCIAL",
+      "approval": "Owner approved all three Discover layouts on #174: https://github.com/TNGO-TV/tngo-tv/pull/174#issuecomment-7376518331. Selected navigation and exports: https://github.com/TNGO-TV/tngo-tv/pull/174#issuecomment-7377333245",
+      "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
       "visualAcceptance": "OPEN",
       "variants": [
         {
-          "state": "Follow & Discover",
+          "state": "Discover",
           "frames": [
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "21:61",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "600:12608",
               "width": 390
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "21:221",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "600:12780",
               "width": 1440
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "21:373",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "600:12958",
               "width": 1920
             }
           ],
