@@ -1,0 +1,450 @@
+/* Studio tools, drawn inside the Studio frame's tool panel (studio-frame.tsx) in the frame's
+   own styles and Foundations colours; headings 24/700 and 18/700, labels 14/500, Input (48 px, radius 6,
+   value 16/400), Button (46 px pill, 15/700), table rows (1 px line, 14/500 muted). */
+.studioTool {
+  --studio-placeholder: var(--placeholder);
+  color: var(--text);
+  display: grid;
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.studioTool :where(section, article, form, fieldset, div, ul, ol, dl) {
+  min-width: 0;
+}
+.studioTool :where(h1, h2) {
+  font:
+    700 18px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+  margin: 0;
+}
+.studioTool :where(h3, h4) {
+  font:
+    700 16px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+  margin: 0;
+}
+.studioTool :where(p, small, dd, figcaption, li) {
+  color: var(--muted);
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  margin: 0;
+}
+.studioTool :where(b, strong, dt) {
+  color: var(--text);
+  font-weight: 700;
+}
+.studioTool a {
+  color: var(--accent);
+}
+.studioTool :where(ul, ol) {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+.studioTool fieldset {
+  border: 0;
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+}
+.studioTool legend {
+  font:
+    700 16px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+  margin-bottom: 24px;
+  padding: 0;
+}
+
+/* Sections inside the tool: separated by the frame's line, no second panel colour. */
+.studioTool :where(section, article, form):not(:first-child) {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+.studioTool :where(section, article, form, fieldset) {
+  align-content: start;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.studioTool section :where(section, article, form):not(.studioTile) {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+
+/* Fields: the frame's label above its Input. */
+.studioTool label {
+  color: var(--text);
+  display: grid;
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  gap: 12px;
+  max-width: 100%;
+}
+.studioTool :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: var(--text);
+  font:
+    400 16px/1.5 "Plus Jakarta Sans",
+    sans-serif;
+  min-height: 48px;
+  padding: 11px 12px;
+  width: min(100%, 350px);
+}
+.studioTool input[type="file"] {
+  color: var(--muted);
+  max-width: 100%;
+}
+.studioTool textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.studioTool label:has(> :is(input[type="checkbox"], input[type="radio"])) {
+  align-items: start;
+  display: flex;
+  gap: 12px;
+}
+.studioTool :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--accent);
+  height: 18px;
+  margin: 1px 0 0;
+  width: 18px;
+}
+.studioTool :where(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Buttons: the frame's primary pill; quiet actions use its outline pill. */
+.studioTool button,
+.studioTool :where(a.studioButton) {
+  align-items: center;
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  color: var(--page);
+  cursor: pointer;
+  display: inline-flex;
+  font:
+    700 15px/1.2 "Plus Jakarta Sans",
+    sans-serif;
+  justify-content: center;
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 24px;
+  text-decoration: none;
+}
+.studioTool :is(button.isQuiet, button[data-quiet]) {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+.studioTool button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Two fields side by side on wide frames, stacked on phones. */
+.studioSplit {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+}
+
+/* Rows: the frame's Submission review rows. */
+.studioRows {
+  display: grid;
+  gap: 16px;
+}
+.studioRow {
+  align-items: center;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 8px 16px;
+}
+.studioActions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Notices: a row with its state in bold. */
+.studioNotice {
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+}
+.studioTool [role="alert"],
+.studioTool [role="status"]:not(:empty) {
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 16px;
+}
+
+/* Media tiles: the frame's Tile (16:9 media, title 18/700, meta 14/500). */
+.studioTiles {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 384px), 384px));
+}
+.studioTile {
+  align-content: start;
+  display: grid;
+  gap: 12px;
+}
+.studioTile > .studioTileMedia {
+  aspect-ratio: 16 / 9;
+  background: var(--studio-placeholder);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.studioTile > .studioTileMedia .edPlacecard {
+  background: var(--studio-placeholder);
+  box-shadow: none;
+  color: var(--subdued);
+  height: 100%;
+}
+/* The frame view hides placecard labels (it draws its own); a tool's tile shows the
+   placeholder's own label (Placecard's aria-label, from lib/domain/media-placeholders). */
+.figmaExact .studioTileMedia [data-placecard] {
+  display: grid;
+  place-items: center;
+}
+.figmaExact .studioTileMedia [data-placecard]::after {
+  content: attr(aria-label);
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+}
+.studioTile > .studioTileMedia img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.studioTile h3 {
+  font:
+    700 18px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+}
+.studioTag:not([data-state="good"]) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+}
+.studioTag {
+  background: var(--accent);
+  border-radius: 999px;
+  color: var(--page);
+  display: inline-block;
+  font:
+    700 12px/1.3 "Plus Jakarta Sans",
+    sans-serif;
+  justify-self: start;
+  letter-spacing: 0.6px;
+  padding: 5px 10px;
+  text-transform: uppercase;
+}
+
+/* The approved Search silhouette on the Studio header surface, at both densities. */
+.studioSearchArtwork {
+  background: center / contain no-repeat
+    image-set(url("./artwork/search-1x.png") 1x, url("./artwork/search-2x.png") 2x);
+}
+
+/* The header menu ends on the centre of a device pixel. Allow the active
+   underline's rounded edge to paint once at that boundary. */
+.figmaExact[data-figma-route="/brand-studio"] header > nav {
+  overflow: visible !important;
+}
+
+/* Figma's inside edge spans two device-pixel rows at this fractional phase.
+   The decoration paints independently of the text and the live row's bounds. */
+[data-frame-decoration^="studio-"] {
+  display: none;
+}
+@supports (top: round(down, anchor(top, -10000px), 1px)) {
+  [data-decoration^="studio-"] {
+    box-shadow: none !important;
+  }
+  [data-frame-decoration^="studio-"] {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    left: round(down, anchor(left, -10000px), 1px);
+    top: round(down, anchor(top, -10000px), 1px);
+    width: anchor-size(width);
+    height: calc(anchor-size(height) + 1px);
+    background: center / 100% 100% no-repeat
+      image-set(url("./artwork/record-edge-1x.png") 1x, url("./artwork/record-edge-2x.png") 2x);
+  }
+}
+
+[data-frame-decoration="studio-input"] {
+  background-image: image-set(
+    url("./artwork/input-edge-1x.png") 1x,
+    url("./artwork/input-edge-2x.png") 2x
+  );
+}
+[data-frame-decoration="studio-description"] {
+  background-image: image-set(
+    url("./artwork/description-edge-1x.png") 1x,
+    url("./artwork/description-edge-2x.png") 2x
+  );
+}
+
+@supports (top: round(down, anchor(top, -10000px), 1px)) {
+  [data-decoration^="studio-nav"] .figmaBoundElement {
+    visibility: hidden;
+  }
+}
+[data-frame-decoration^="studio-nav"] {
+  width: 25px;
+  height: 24px;
+  background-image: image-set(
+    url("./artwork/nav-glyphs-1x.png") 1x,
+    url("./artwork/nav-glyphs-2x.png") 2x
+  );
+  background-size: 150px 49px;
+  background-position-y: 0;
+}
+/* Use the phone artwork from the offered Overview frame on its native pixel grid. */
+[data-figma-node="529:13421"] ~ [data-frame-decoration="studio-nav-fractional"] {
+  background-image: image-set(
+    url("./artwork/offered-nav-glyphs-1x.png") 1x,
+    url("./artwork/nav-glyphs-2x.png") 2x
+  );
+}
+[data-frame-decoration="studio-nav-fractional"] {
+  height: 25px;
+  background-position-y: -24px;
+}
+:is(
+  [data-frame-decoration="studio-sign-in"],
+  [data-frame-decoration="studio-join"],
+  [data-frame-decoration="studio-underline"]
+) {
+  background-image: image-set(
+    url("./artwork/header-edges-1x.png") 1x,
+    url("./artwork/header-edges-2x.png") 2x
+  );
+  background-size: 108px 80px;
+  background-position: 0 0;
+}
+[data-frame-decoration="studio-join"] {
+  height: anchor-size(height);
+  background-position-y: -40px;
+}
+[data-frame-decoration="studio-underline"] {
+  background-position-y: -76px;
+}
+
+/* The library ends partway through a pixel; the two following panels have
+   the same phase at both edges. Repeat only the isolated surface transition. */
+[data-frame-decoration^="studio-panel"] {
+  --panel-end: image-set(url("./artwork/end-edge-1x.png") 1x, url("./artwork/end-edge-2x.png") 2x);
+  background:
+    top / 1px 1px repeat-x
+      image-set(url("./artwork/start-edge-1x.png") 1x, url("./artwork/start-edge-2x.png") 2x),
+    bottom / 1px 1px repeat-x var(--panel-end);
+}
+[data-frame-decoration="studio-panel-end"] {
+  height: round(up, anchor-size(height), 1px);
+  background: bottom / 1px 1px repeat-x var(--panel-end);
+}
+[data-frame-decoration="studio-bar-start"] {
+  height: calc(anchor-size(height) + 1px);
+  background:
+    top / 1px 1px repeat-x
+      image-set(
+        url("./artwork/navigation-edge-1x.png") 1x,
+        url("./artwork/navigation-edge-2x.png") 2x
+      ),
+    bottom / 1px 1px repeat-x
+      image-set(url("./artwork/bar-end-1x.png") 1x, url("./artwork/bar-end-2x.png") 2x);
+}
+
+[data-frame-decoration^="studio-tab"] {
+  height: 3px;
+  background: left top / 25px 6px no-repeat
+    image-set(url("./artwork/tab-accent-1x.png") 1x, url("./artwork/tab-accent-2x.png") 2x);
+}
+[data-frame-decoration="studio-tab-half"] {
+  width: 25px;
+  background-position-y: -3px;
+}
+
+[data-frame-decoration="studio-field-rim"] {
+  height: anchor-size(height);
+  background: none;
+  border-image: image-set(
+      url("./artwork/field-rim-1x.png") 1x,
+      url("./artwork/field-rim-2x.png") 2x
+    )
+    7 / 7px stretch;
+}
+[data-frame-decoration^="studio-action"] {
+  height: anchor-size(height);
+  background: none;
+  border-image: image-set(
+      url("./artwork/action-rim-1x.png") 1x,
+      url("./artwork/action-rim-2x.png") 2x
+    )
+    0 24 fill / 0 24px stretch;
+}
+[data-frame-decoration="studio-action-fractional"] {
+  height: calc(anchor-size(height) + 1px);
+  border-image-source: image-set(
+    url("./artwork/action-fractional-rim-1x.png") 1x,
+    url("./artwork/action-fractional-rim-2x.png") 2x
+  );
+}
+
+[data-frame-decoration="studio-media"],
+[data-frame-decoration="studio-media-phone"] {
+  height: round(up, anchor-size(height), 1px);
+  background: none;
+  border-image: image-set(
+      url("./artwork/media-rim-1x.png") 1x,
+      url("./artwork/media-rim-2x.png") 2x
+    )
+    10 fill / 10px stretch;
+}
+[data-frame-decoration="studio-media-phone"] {
+  border-image-source: image-set(
+    url("./artwork/media-phone-rim-1x.png") 1x,
+    url("./artwork/media-phone-rim-2x.png") 2x
+  );
+}
+[data-frame-decoration="studio-media-chip"] {
+  height: anchor-size(height);
+  background: none;
+  border-image: image-set(url("./artwork/chip-rim-1x.png") 1x, url("./artwork/chip-rim-2x.png") 2x)
+    0 13 fill / 0 13px stretch;
+}
+
+/* Include the one-pixel exterior of the rounded field in the composited rim. */
+:is([data-frame-decoration="studio-input"], [data-frame-decoration="studio-description"]) {
+  left: calc(round(down, anchor(left, -10000px), 1px) - 1px);
+  width: calc(anchor-size(width) + 2px);
+}

@@ -21,6 +21,7 @@ type Draft = {
   main_library: string;
   release_id: string | null;
   closed_at: string | null;
+  submitted_etag: string | null;
   expires_at: string;
 };
 
@@ -85,14 +86,11 @@ export async function authorizeH5pDraft(
     .prepare("SELECT * FROM academy_h5p_drafts WHERE id=? AND organization_id=? AND created_by=?")
     .bind(revisionId, principal.organizationId, principal.accountUserId)
     .first<Draft>();
-  if (
-    !draft ||
-    draft.closed_at ||
-    Date.parse(draft.expires_at.replace(" ", "T") + "Z") <= Date.now()
-  )
-    return denied();
+  if (!draft) return denied();
   const course = await studioScope(principal, draft.course_id);
   if (course.status === "archived") return denied();
+  if (draft.closed_at || Date.parse(draft.expires_at.replace(" ", "T") + "Z") <= Date.now())
+    throw new AcademyStudioInputError("ACADEMY_H5P_SESSION_CLOSED", "Editing session closed", 404);
   const lesson = await getD1()
     .prepare(
       "SELECT kind,mux_asset_id,mux_playback_id,title FROM lessons WHERE id=? AND course_id=? AND status<>'archived'",

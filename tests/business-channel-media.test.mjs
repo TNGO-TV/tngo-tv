@@ -16,7 +16,7 @@ test("Business media uses published identity, exact shapes, rights and retained 
   insert(f.raw,"media_processing_jobs",{id:"business_job",organization_id:"org_tngo",asset_id:"business_asset",job_type:"adaptive_package",provider:"cloudflare_stream",status:"ready"});
   insert(f.raw,"official_channel_media_playback",{media_id:"business_film",playback_status:"stream_ready",source_kind:"cloudflare_stream"});
   insert(f.raw,"media_asset_video_metadata",{asset_id:"business_asset",organization_id:"org_tngo",provider_asset_id:uid,width:1920,height:1080,duration_ms:10000,verified_at:at});
-  const submissions=await load("lib/server/creator-submissions.ts",f.deps);
+  const submissions=await load("lib/server/creator-submissions.ts",{...f.deps,...(await load("lib/domain/content-check.ts"))});
   const custody=await load("lib/server/creator-media-custody.ts",{...f.deps,...submissions});
   const profiles=await load("lib/server/business-public-profiles.ts",{...f.deps,...f.helpers});
   const service=await load("lib/server/public-business-film.ts",{...f.deps,...submissions,...custody,...profiles,...await load("lib/domain/brand-presentation.ts"),streamPlaybackConfigured:()=>true});

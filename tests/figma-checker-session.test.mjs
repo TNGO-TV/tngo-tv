@@ -34,6 +34,16 @@ test("local checker sessions reach private pages and hydrate the mapped Social p
         assert.equal(owners.status(), 200);
         assert.ok((await owners.json()).owners.some((row) => row.configured));
       }
+      if (mapping.route === "/social/discover" || mapping.route === "/social") {
+        const response = await context.request.get(server.origin + "/api/social/profiles");
+        assert.equal(response.status(), 200);
+        const { profiles } = await response.json();
+        assert.equal(profiles.length, 5);
+        assert.deepEqual(
+          profiles.filter((profile) => profile.following).map((profile) => profile.id),
+          mapping.route === "/social/discover" ? [] : ["figma_peer"],
+        );
+      }
       if (mapping.route === "/social") {
         assert.equal(
           (await (await context.request.get(server.origin + "/api/social/me")).json()).profile?.id,

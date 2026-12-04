@@ -145,10 +145,17 @@ const rows = {
     music_rights_status: "licensed",
   },
 };
+const slotView = await readFile(
+  new URL("../drizzle/0213_verified_studio_video_slots.sql", import.meta.url),
+  "utf8",
+);
 function fixture(changes = {}) {
   const raw = new DatabaseSync(":memory:");
   for (const [table, base] of Object.entries(rows)) {
-    const row = { ...base, ...changes[table] };
+    const film =
+      table === "media_asset_video_metadata" &&
+      changes.official_channel_video_details?.video_format !== "short_form";
+    const row = { ...base, ...(film ? { width: 1920, height: 1080 } : {}), ...changes[table] };
     raw.exec(
       `CREATE TABLE ${table} (${Object.keys(base)
         .map((key) => `${key} ${typeof base[key] === "number" ? "INTEGER" : "TEXT"}`)
@@ -162,6 +169,7 @@ function fixture(changes = {}) {
       )
       .run(...Object.keys(base).map((key) => row[key]));
   }
+  raw.exec(slotView);
   globalThis.__watchFixture = {
     signing: true,
     channel: async (slug) => ({
@@ -202,6 +210,7 @@ test("public watch returns only approved metadata and no private delivery fields
       captionsEndpoint: "/api/v1/watch/film/captions",
       id: "film",
       shortForm: false,
+      thumbnailPath: "/api/v1/watch/film/thumbnail?v=MuxPlaybackId123",
       title: "Approved film",
       description: "Approved synopsis",
       channelSlug: "hardy-rifles",
@@ -373,11 +382,11 @@ test("short-form public projection requires explicit format and current trusted 
         .prepare(`SELECT ${column} AS value FROM media_asset_video_metadata`)
         .get().value;
       db.prepare(`UPDATE media_asset_video_metadata SET ${column}=?`).run(value);
-      assert.equal((await getPublicWatchFilm("film")).shortForm, false);
+      assert.equal(await getPublicWatchFilm("film"), null);
       db.prepare(`UPDATE media_asset_video_metadata SET ${column}=?`).run(original);
     }
     db.exec("DELETE FROM media_asset_video_metadata");
-    assert.equal((await getPublicWatchFilm("film")).shortForm, false);
+    assert.equal(await getPublicWatchFilm("film"), null);
   } finally {
     db.close();
   }
@@ -522,14 +531,14 @@ test("long-form list excludes short-form (9:16) and portrait films", async () =>
   } finally {
     shortForm.close();
   }
-  const portrait = fixture();
+  const portrait = fixture({ media_asset_video_metadata: { width: 1080, height: 1920 } });
   try {
     assert.deepEqual(await listPublicWatchFilms(), []);
     portrait.exec("DELETE FROM media_asset_video_metadata");
     assert.equal(
       (await listPublicWatchFilms()).length,
-      1,
-      "films without trusted dimensions stay listed as landscape",
+      0,
+      "films without trusted dimensions keep the placeholder",
     );
   } finally {
     portrait.close();

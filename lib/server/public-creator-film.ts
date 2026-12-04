@@ -38,6 +38,7 @@ const select = `SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) A
  ${media.joins}
  JOIN creator_media_publications publication ON publication.media_id=media.id AND publication.organization_id=media.organization_id AND publication.channel_id=media.channel_id
   AND publication.status='published' AND publication.media_release_version=media.release_version
+ JOIN verified_studio_video_slots slot ON slot.asset_id=asset.id AND slot.slot=CASE WHEN publication.video_format='short_form' THEN 'story' ELSE 'film' END
  JOIN creator_submission_revisions revision ON revision.submission_id=publication.submission_id AND revision.revision=publication.submission_revision AND revision.content_sha256=publication.content_sha256
  JOIN channels c ON c.id=media.channel_id AND c.organization_id=media.organization_id
   AND c.channel_type='creator' AND c.verification_status='verified' AND c.publishing_status='active'

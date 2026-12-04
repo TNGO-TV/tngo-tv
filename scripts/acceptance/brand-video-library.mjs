@@ -22,7 +22,7 @@ const styles = [
   "app/v11.css",
   "app/broadcast.css",
   "app/manufacturers/official-media-library.css",
-  "app/brand-studio/brand-studio.css",
+  "app/brand-studio/studio-tools.css",
   "app/brand-typography.css",
 ];
 const client =

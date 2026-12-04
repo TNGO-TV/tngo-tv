@@ -92,6 +92,7 @@ test("upload review is owner-only, versioned and bound to the current upload", a
   const route = await f.route("app/api/studio/media-upload-reviews/route.ts", {
     ...(await f.route("lib/server/brand-studio.ts")),
     ...(await load("lib/server/studio-media-mail.ts")),
+    ...(await load("lib/domain/content-check.ts")),
   });
   const request = (body) =>
     new Request("https://fixture.test/api/studio/media-upload-reviews", {
@@ -103,16 +104,12 @@ test("upload review is owner-only, versioned and bound to the current upload", a
   f.auth.role = "viewer";
   assert.equal((await read()).status, 403);
   assert.equal(
-    (await route.POST(request({ mediaId: "media_review", status: "approved", version: 0 }))).status,
+    (await route.POST(request({ mediaId: "media_review", status: "cleared", version: 0 }))).status,
     403,
   );
   f.auth.role = "owner";
   assert.equal(
-    (
-      await route.POST(
-        request({ mediaId: "media_review", status: "changes_requested", version: 0 }),
-      )
-    ).status,
+    (await route.POST(request({ mediaId: "media_review", status: "removed", version: 0 }))).status,
     400,
   );
   assert.equal(
@@ -120,7 +117,7 @@ test("upload review is owner-only, versioned and bound to the current upload", a
       await route.POST(
         request({
           mediaId: "media_review",
-          status: "changes_requested",
+          status: "removed",
           note: "Replace the soundtrack.",
           version: 0,
         }),
@@ -131,19 +128,19 @@ test("upload review is owner-only, versioned and bound to the current upload", a
   const { deliverStudioMediaMail } = await load("lib/server/studio-media-mail.ts");
   const sent = [];
   assert.equal((await deliverStudioMediaMail(f.db, async (message) => sent.push(message))).sent, 1);
-  assert.equal(sent[0].event, "needs_changes");
+  assert.equal(sent[0].event, "removed");
   assert.match(sent[0].text, /Replace the soundtrack/);
   assert.equal(
-    (await route.POST(request({ mediaId: "media_review", status: "approved", version: 0 }))).status,
+    (await route.POST(request({ mediaId: "media_review", status: "cleared", version: 0 }))).status,
     409,
   );
   assert.equal(
-    (await route.POST(request({ mediaId: "media_review", status: "approved", version: 1 }))).status,
+    (await route.POST(request({ mediaId: "media_review", status: "cleared", version: 1 }))).status,
     200,
   );
   assert.equal(
     (await (await read()).json()).items.find((item) => item.id === "media_review").status,
-    "approved",
+    "cleared",
   );
   f.raw.exec("UPDATE media_uploads SET version=2 WHERE id='upload_review'");
   assert.equal(

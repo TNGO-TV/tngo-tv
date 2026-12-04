@@ -9,8 +9,13 @@ import {
   type QuizResult,
 } from "../../../../lib/domain/academy-assessment";
 
-type Props = { assessment: QuizDefinition | null; endpoint: string; onPassed: () => void };
-export function LessonQuiz({ assessment, endpoint, onPassed }: Props) {
+type Props = {
+  assessment: QuizDefinition | null;
+  endpoint: string;
+  onPassed: () => void;
+  preview?: boolean;
+};
+export function LessonQuiz({ assessment, endpoint, onPassed, preview = false }: Props) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, QuizAnswer>>({});
   const [result, setResult] = useState<QuizResult | null>(null);
@@ -83,7 +88,8 @@ export function LessonQuiz({ assessment, endpoint, onPassed }: Props) {
         {!result.passed && !result.canRetry && <p role="status">Attempt limit reached</p>}
       </section>
     );
-  if (!question) return null;
+  if (!question)
+    return preview ? <p role="status">No questions are available for this preview.</p> : null;
   return (
     <section className="acQuiz">
       <p>
@@ -117,6 +123,8 @@ export function LessonQuiz({ assessment, endpoint, onPassed }: Props) {
           >
             Next
           </button>
+        ) : preview ? (
+          <p>Enrol in the course to submit your answers.</p>
         ) : (
           <button
             disabled={

@@ -11,6 +11,26 @@ function fail(message: string): never {
 }
 const object = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
+/** Supply the native H5P submit screen for assessed videos published without one. */
+export function withVideoSubmitScreen(parameters: unknown, duration: number): unknown {
+  if (!object(parameters) || !object(parameters.interactiveVideo) || !(duration > 0))
+    return parameters;
+  const video = parameters.interactiveVideo;
+  const assets = video.assets;
+  if (
+    !object(assets) ||
+    !Array.isArray(assets.interactions) ||
+    !assets.interactions.length ||
+    (Array.isArray(assets.endscreens) && assets.endscreens.length) ||
+    !h5pQuestions(assets.interactions).length
+  )
+    return parameters;
+  return {
+    ...parameters,
+    interactiveVideo: { ...video, assets: { ...assets, endscreens: [{ time: duration }] } },
+  };
+}
+
 /** Compile authority from the reviewed parameters. Browser scores, pass flags,
  * correct-response patterns and xAPI identities never enter this definition. */
 export function h5pQuestions(parameters: unknown): H5pQuestion[] {
