@@ -300,7 +300,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(player, /homePlayerPosterArtwork/);
   assert.match(player, /source && artwork/);
   assert.match(player, /homePlayerPlayCue/);
-  assert.match(player, /role="group" aria-label="TNGO player controls"/);
+  assert.match(player, /role="group"\s+aria-label="TNGO player controls"/);
   assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);

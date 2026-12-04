@@ -370,6 +370,8 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/studio/templates": "studio",
   "/tv": "member_unverified",
   "/viewers/[slug]": "member_unverified",
+  // The embed Worker and route both verify the client, exact origin and released channel film.
+  "/embed/[key]/[video]": "visitor",
   "/watch": "member_unverified",
   "/watch/films/[itemId]": "member_unverified",
   "/watch/short-form": "member_unverified",

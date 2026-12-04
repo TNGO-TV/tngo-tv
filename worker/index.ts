@@ -1,3 +1,4 @@
+import { embedClient, embedRequest, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client";
 import { inlineBrandStyles } from "./brand-first-paint";
 import { PAYWALL_ENFORCED, routeAccess } from "../lib/domain/access";
 import {
@@ -28,6 +29,7 @@ import { isIndexableNewsPath } from "../lib/domain/news";
 import type { ClerkEnvironment } from "../lib/server/clerk-configuration";
 
 interface Env extends OwnerBackupEnv, ClerkEnvironment {
+  TNGO_EMBED_CLIENTS?: string;
   ASSETS: Fetcher;
   DB: D1Database;
   BUCKET: R2Bucket;
@@ -119,6 +121,28 @@ const worker = {
       request = routed;
     }
     const url = new URL(request.url);
+    let embedOrigin: string | undefined;
+    if (url.pathname.startsWith("/embed/")) {
+      const match = /^\/embed\/([\w-]+)\/([\w-]+)\/?$/.exec(url.pathname);
+      const client = match && embedClient(env.TNGO_EMBED_CLIENTS, match[1], request.headers);
+      if (!client || request.method !== "GET") {
+        // Only this inert refusal can be framed by an unapproved site.
+        return new Response(
+          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>TNGO PLAYER</title><p role="status">${EMBED_REFUSAL_MESSAGE}</p></html>`,
+          {
+            status: 403,
+            headers: {
+              "content-type": "text/html; charset=utf-8",
+              "content-security-policy": "default-src 'none'; sandbox",
+              "cache-control": "private, no-store",
+              "x-robots-tag": "noindex, nofollow, noarchive",
+            },
+          },
+        );
+      }
+      embedOrigin = client.origin;
+    }
+
     const publicPage = isPublicPageRequest(request);
     // Anonymous cache candidates need the classification before lookup. All other requests
     // resolve it inside authentication, and the same decision governs the response cache policy.
@@ -237,8 +261,9 @@ const worker = {
     const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
-    const response =
-      !publicPage || privatePage()
+    const response = embedOrigin
+      ? await embedRequest.run({}, render)
+      : !publicPage || privatePage()
         ? timing
           ? await timing.measure("render", render)
           : await render()
@@ -268,7 +293,8 @@ const worker = {
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     // prettier-ignore
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
-    const personalize = applySecurityHeaders(headers, request);
+    if (embedOrigin) headers.set("cache-control", "private, no-store");
+    const personalize = applySecurityHeaders(headers, request, embedOrigin);
     const delivery = new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

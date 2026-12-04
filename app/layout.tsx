@@ -6,6 +6,7 @@ import { SiteAnalytics } from "./analytics/site-analytics";
 import { PolicyFooter } from "./legal/policy-footer";
 import { AppLifecycle } from "./install/app-lifecycle";
 import { FigmaPageFrame } from "./figma-layouts/public-frame";
+import { embedRequest } from "../lib/server/embed-client";
 import { headers } from "next/headers";
 import { DeviceHintProvider } from "./device-hint";
 import { deviceFromRequest } from "./viewport";
@@ -44,6 +45,12 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  if (embedRequest.getStore())
+    return (
+      <html lang="en">
+        <body>{children}</body>
+      </html>
+    );
   const config = clerkConfiguration(env as ClerkEnvironment);
   // Phones get the phone frame in the first HTML; the browser corrects any wrong guess.
   const device = deviceFromRequest(await headers());
