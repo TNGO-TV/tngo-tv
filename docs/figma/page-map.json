@@ -5288,6 +5288,7 @@
       "route": "/social/create",
       "source": "app/social/[[...path]]/page.tsx",
       "screen": "flareComposer",
+      "steps": [{ "uploadFlareImage": true }],
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { chromium } from "playwright";
 import { launchBrowser } from "./support/browser.mjs";
+import { addCheckerFlareImage } from "../scripts/figma-flare-image.mjs";
 import { startCheckerWorker } from "../scripts/figma-worker.mjs";
 test("local checker sessions reach private pages and hydrate the mapped Social profile", async (t) => {
   const map = JSON.parse(await readFile("docs/figma/page-map.json", "utf8")).pages;
@@ -43,6 +44,14 @@ test("local checker sessions reach private pages and hydrate the mapped Social p
           profiles.filter((profile) => profile.following).map((profile) => profile.id),
           mapping.route === "/social/discover" ? [] : ["figma_peer"],
         );
+      }
+      if (mapping.route === "/social/create") {
+        assert.deepEqual(mapping.steps, [{ uploadFlareImage: true }]);
+        const age = page.getByRole("button", { name: /^I am 18 or older/ });
+        await page.waitForLoadState("networkidle");
+        if (await age.isVisible()) await age.click();
+        await addCheckerFlareImage(page);
+        assert.equal(await page.getByText("Images · 1 / 10", { exact: true }).count(), 1);
       }
       if (mapping.route === "/social") {
         assert.equal(
