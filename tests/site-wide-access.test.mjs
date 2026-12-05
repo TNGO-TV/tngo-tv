@@ -1,5 +1,6 @@
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import { NOT_FOUND_PAGE, isDocumentRequest } from "./support/page-recovery-module.mjs";
+import { embedClient, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getCustomerContext, withCustomerContext } from "../lib/server/customer-context.ts";
@@ -49,6 +50,8 @@ for (const enforced of [false, true]) {
     const handled = () => new Response(null, { status: 204 });
     const { default: worker } = await load("worker/index.ts", {
       PAYWALL_ENFORCED: enforced,
+      embedClient,
+      EMBED_REFUSAL_MESSAGE,
       routeAccess: (...args) => {
         assert.ok(
           enforced && getCustomerContext(),
@@ -93,6 +96,12 @@ for (const enforced of [false, true]) {
             checksBefore = checks;
           const res = await worker.fetch(req, {}, {});
           const label = [identity, method, path].join(" ");
+          if (path.startsWith("/embed/")) {
+            assert.equal(res.status, 403, label);
+            assert.equal(reads, readBefore, label);
+            assert.equal(checks, checksBefore, label);
+            continue;
+          }
           assert.equal(checks - checksBefore, Number(enforced), label);
           assert.equal(
             reads - readBefore,

@@ -1,3 +1,4 @@
+import { videoModel } from "./support/figma-layout-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
@@ -51,8 +52,7 @@ test(
       assert.equal(created.status, 200, await created.clone().text());
       const draft = await created.json();
       const document = await f.fetch(root + draft.id + "/editor");
-      assert.equal(document.status, 200, await document.clone().text());
-      assert.match(await document.text(), /TNGO lesson|Lesson editor \| TNGO/);
+      assert.equal(document.status, 404);
       const main = Object.values(f.release.libraries).find(
         (entry) =>
           entry.metadata.machineName ===
@@ -93,7 +93,7 @@ test(
     form.set("file", new File([image], "image.png", { type: "image/png" }));
     form.set("field", JSON.stringify({ type: "image" }));
     form.set("contentId", "slides");
-    const upload = await f.fetch(root + draft.id + "/ajax?action=files", {
+    const upload = await f.fetch(root + draft.id + "/image", {
       method: "POST",
       body: form,
     });
@@ -304,7 +304,7 @@ test(
     form.set("file", new File([image], "image.png", { type: "image/png" }));
     form.set("field", JSON.stringify({ type: "image" }));
     form.set("contentId", "slides");
-    const upload = await f.fetch(root + draft.id + "/ajax?action=files", {
+    const upload = await f.fetch(root + draft.id + "/image", {
       method: "POST",
       body: form,
     });
@@ -442,5 +442,235 @@ test(
       back.questions[1].answers.map((answer) => answer.correct),
       [true, true, false, false],
     );
+  },
+);
+
+test(
+  "video builder questions survive the real Interactive Video save, pass the owner's review and reload the same",
+  { timeout: 240000 },
+  async (t) => {
+    const { load } = await import("./support/figma-layout-fixture.mjs");
+    const quiz = await load("app/course-studio/quiz-model.ts");
+    const { videoParams, videoFrom, nativeVideo } = await videoModel(quiz);
+    const f = await mountedH5pRuntime(t),
+      root = "/api/academy-studio/h5p/";
+    await f.db
+      .prepare(
+        "UPDATE lessons SET mux_asset_id='asset_v',mux_playback_id='playback_v',status='ready' WHERE id='video'",
+      )
+      .run();
+    const post = (path, body, headers = {}, actor = "instructor") =>
+      f.fetch(
+        root + path,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", ...headers },
+          body: JSON.stringify(body),
+        },
+        actor,
+      );
+    const draft = await (await post("drafts", { courseId: "course", lessonId: "video" })).json();
+    const question = quiz.markCorrect(
+      {
+        ...quiz.blankQuestion("single"),
+        text: "Where is the wind coming from?",
+        answers: [
+          { text: "Left", correct: false },
+          { text: "Right", correct: false },
+          { text: "", correct: false },
+          { text: "", correct: false },
+        ],
+      },
+      1,
+    );
+    const truth = quiz.markCorrect(
+      { ...quiz.withType(quiz.blankQuestion(), "truefalse"), text: "The mirage shows the wind" },
+      0,
+    );
+    const kept = {
+      x: 1,
+      y: 1,
+      width: 10,
+      height: 10,
+      duration: { from: 3, to: 6 },
+      libraryTitle: "Text",
+      action: {
+        library: "H5P.Text 1.1",
+        subContentId: "kept_text",
+        params: { text: "<p>Kept</p>" },
+      },
+    };
+    const original = {
+      duration: { from: 12, to: 20 },
+      x: 4,
+      y: 8,
+      width: 42,
+      height: 17,
+      pause: false,
+      displayType: "button",
+      buttonOnMobile: true,
+      label: "Open question",
+      libraryTitle: "True/False Question",
+      action: {
+        ...quiz.questionAction(truth),
+        metadata: { title: "Existing title", license: "CC BY", contentType: "True/False Question" },
+        params: {
+          question: "<p><strong>The mirage shows the wind</strong></p>",
+          correct: "true",
+          behaviour: { enableRetry: false, feedbackOnCorrect: "Existing feedback" },
+        },
+      },
+    };
+    const existingHotspot = {
+      ...kept,
+      label: "Teacher&#x27;s hotspot",
+      displayType: "button",
+      pause: false,
+      action: {
+        ...kept.action,
+        subContentId: "saved_hotspot",
+        params: { text: "<p>Teacher&#39;s note</p>" },
+      },
+    };
+    const bookmark = { time: 2, label: "Teacher&#39;s introduction" };
+    const initial = {
+      interactiveVideo: {
+        video: { files: [{ path: nativeVideo("video"), mime: "application/x-mpegURL" }] },
+        assets: { bookmarks: [bookmark], interactions: [kept, original, existingHotspot] },
+      },
+    };
+    const seed = await post(
+      draft.id + "/save",
+      { params: initial, metadata: { title: "Video" } },
+      { "if-none-match": "*" },
+    );
+    assert.equal(seed.status, 200, await seed.clone().text());
+    const reopen = async () => {
+      const open = await post("drafts", { courseId: "course", lessonId: "video" });
+      assert.equal((await open.json()).id, draft.id);
+      const response = await f.fetch(root + draft.id + "/params/video");
+      assert.equal(response.status, 200);
+      return { params: (await response.json()).params.params, etag: response.headers.get("etag") };
+    };
+    const existing = await reopen();
+    const loadedAssets = existing.params.interactiveVideo.assets;
+    assert.deepEqual(loadedAssets.bookmarks, [bookmark]);
+    assert.equal(
+      loadedAssets.interactions[2].action.params.text,
+      existingHotspot.action.params.text,
+    );
+    const before = loadedAssets.interactions[1];
+    assert.deepEqual(before.duration, original.duration);
+    for (const field of [
+      "x",
+      "y",
+      "width",
+      "height",
+      "pause",
+      "displayType",
+      "buttonOnMobile",
+      "label",
+    ])
+      assert.equal(before[field], original[field]);
+    const lesson = videoFrom(existing.params, "video");
+    lesson.hotspots.push({
+      key: "b59a6f0b-96b6-44e1-8cf6-5cd3fbb181bb",
+      time: 10,
+      end: 15,
+      x: 10,
+      y: 20,
+      width: 15,
+      height: 20,
+      label: "Equipment",
+      detail: "Check & record",
+      pause: true,
+    });
+    lesson.chapters.push({ key: "chapter", time: 20, label: "Next section" });
+    lesson.questions.push({ key: question.key, time: 45, question });
+    const params = videoParams(existing.params, lesson);
+    assert.equal(params.interactiveVideo.video.files[0].path, nativeVideo("video"));
+    const saved = await post(
+      draft.id + "/save",
+      { params, metadata: { title: "Video" } },
+      { "if-match": existing.etag },
+    );
+    assert.equal(saved.status, 200, await saved.clone().text());
+    const reopened = await reopen();
+    const interactions = reopened.params.interactiveVideo.assets.interactions;
+    assert.deepEqual(
+      interactions.slice(0, loadedAssets.interactions.length),
+      loadedAssets.interactions,
+    );
+    assert.deepEqual(
+      interactions.find((item) => item.action.subContentId === truth.key),
+      before,
+    );
+    assert.deepEqual(
+      interactions.find((h) => h.action.subContentId === "saved_hotspot"),
+      loadedAssets.interactions[2],
+    );
+    assert.deepEqual(reopened.params.interactiveVideo.assets.bookmarks[0], bookmark);
+    const added = interactions.find((item) => item.action.subContentId === question.key);
+    assert.deepEqual(added.duration, { from: 45, to: 45 });
+    assert.equal(added.displayType, "poster");
+    assert.equal(added.pause, true);
+    const etag = saved.headers.get("etag");
+    assert.equal((await post(draft.id + "/submit", {}, { "if-match": etag })).status, 200);
+    const review = await post(draft.id + "/review", {}, { "if-match": etag }, "owner");
+    assert.equal(review.status, 200, await review.clone().text());
+    const changed = await post(
+      draft.id + "/save",
+      { params, metadata: { title: "Later edit" } },
+      { "if-match": etag },
+    );
+    assert.equal(changed.status, 200);
+    const nextVersion = { "if-match": changed.headers.get("etag") };
+    assert.equal(
+      (await post(draft.id + "/review", { outcome: "removed_illegal" }, nextVersion, "owner"))
+        .status,
+      409,
+    );
+    assert.equal((await post(draft.id + "/submit", {}, nextVersion)).status, 200);
+    const read = await f.fetch(root + draft.id + "/params/video");
+    assert.equal(read.status, 200);
+    const back = videoFrom((await read.json()).params.params, "video");
+    assert.deepEqual(
+      back.questions.map((item) => [item.key, item.time, item.question.type, item.question.text]),
+      [
+        [truth.key, 12, "truefalse", "The mirage shows the wind"],
+        [question.key, 45, "single", "Where is the wind coming from?"],
+      ],
+    );
+    assert.equal(back.chapters[1].time, 20);
+    assert.equal(back.chapters[1].label, "Next section");
+    assert.equal(back.hotspots[1].detail, "Check & record");
+    assert.equal(back.hotspots[1].x, 10);
+    assert.equal(back.kept.length, 1);
+    assert.equal(back.kept[0].action.subContentId, "kept_text");
+    assert.equal(
+      (await post(draft.id + "/review", { outcome: "removed_illegal" }, nextVersion, "instructor"))
+        .status,
+      403,
+    );
+    assert.equal(
+      (await post(draft.id + "/review", { outcome: "removed_illegal" }, nextVersion, "owner"))
+        .status,
+      200,
+    );
+    const receipt = await f.db
+      .prepare(
+        "SELECT outcome FROM course_lesson_content_checks WHERE draft_id=? AND submitted_etag=?",
+      )
+      .bind(draft.id, changed.headers.get("etag").slice(1, -1))
+      .first();
+    assert.equal(receipt.outcome, "removed_illegal");
+    const courseLesson = await f.db
+      .prepare("SELECT h5p_publication_id FROM lessons WHERE id='video'")
+      .first();
+    assert.equal(courseLesson.h5p_publication_id, (await review.json()).publicationId);
+    assert.ok((await f.fetch(root + draft.id + "/params/video")).status >= 400);
+    const nextDraft = await post("drafts", { courseId: "course", lessonId: "video" });
+    assert.equal(nextDraft.status, 200);
+    assert.equal((await nextDraft.json()).saved, false);
   },
 );

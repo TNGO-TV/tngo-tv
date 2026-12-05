@@ -1,3 +1,5 @@
+import { logError } from "../../../../../../../../lib/server/log";
+import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { getD1 } from "../../../../../../../../db";
 import {
   BrandStudioInputError,
@@ -20,6 +22,7 @@ type RouteContext = { params: Promise<{ slug: string; uploadId: string }> };
 type CompleteInput = { providerAssetId?: string };
 
 type DirectRecord = {
+  orientation: string | null;
   uploadId: string;
   assetId: string;
   mediaId: string;
@@ -47,6 +50,7 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
+  const logContext: { request: Request; jobId?: string } = { request };
   try {
     const payload = await readBoundedJson<CompleteInput>(request, 4 * 1024);
     const requestedProviderAssetId = payload.providerAssetId?.trim().toLowerCase() ?? "";
@@ -61,7 +65,7 @@ export async function POST(request: Request, context: RouteContext) {
     const record = await db
       .prepare(
         `
-        SELECT mu.id AS uploadId, mu.asset_id AS assetId,
+        SELECT media.orientation, mu.id AS uploadId, mu.asset_id AS assetId,
                mu.target_media_id AS mediaId, mu.byte_size AS byteSize,
                direct.status AS directStatus,
                direct.provider_asset_id AS providerAssetId,
@@ -94,6 +98,7 @@ export async function POST(request: Request, context: RouteContext) {
       )
       .bind(uploadId, auth.channel.id)
       .first<DirectRecord>();
+    logContext.jobId = record?.jobId;
     if (!record || record.providerAssetId !== requestedProviderAssetId) {
       throw new BrandStudioInputError(
         "STREAM_ASSET_MISMATCH",
@@ -271,6 +276,15 @@ export async function POST(request: Request, context: RouteContext) {
       ) {
         throw new Error("STREAM_PROVIDER_IDENTITY_MISMATCH");
       }
+      if (video.readyToStream) {
+        const problem = videoUploadProblem(
+          video.input?.width ?? null,
+          video.input?.height ?? null,
+          video.duration ?? null,
+          record.orientation,
+        );
+        if (problem) throw new BrandStudioInputError("UPLOAD_STANDARD_REJECTED", problem, 422);
+      }
       const persisted = await persistStreamVideoState(
         db,
         {
@@ -286,7 +300,11 @@ export async function POST(request: Request, context: RouteContext) {
         "media.stream.reconciled",
       );
       state = persisted.jobStatus;
-    } catch {
+    } catch (error) {
+      if (error instanceof BrandStudioInputError) throw error;
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+        logError("studio.stream.reconcile", error, logContext);
+
       // The signed webhook remains authoritative if immediate provider reconciliation is unavailable.
     }
 
@@ -306,6 +324,16 @@ export async function POST(request: Request, context: RouteContext) {
       { status: state === "ready" ? 200 : 202, headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.stream-uploads.complete-post", reason, {
+        ...logContext,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

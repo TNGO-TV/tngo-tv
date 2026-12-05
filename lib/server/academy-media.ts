@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { requireOriginalReceipt } from "./media-originals";
 import { submitOriginalToStream } from "./video-provider-adapters";
 import { findScreening, recoverAcademyScreenings } from "./academy-moderation";
@@ -383,6 +384,11 @@ export async function inspectAcademyReservation(row: AcademyMedia) {
         : "The provider record needs identity or privacy review. Do not attach or publish it.",
     };
   } catch (reason) {
+    if (!(reason instanceof Error && reason.name === "AbortError")) {
+      const context = { requestId: crypto.randomUUID(), jobId: row.id };
+      logError("academy.media.inspect", reason, context);
+    }
+
     const message = reason instanceof Error ? reason.message : "";
     const code = /^STREAM_(?:LIST_(?:[0-9]+|REQUEST_FAILED)|PROVIDER_NOT_CONFIGURED)$/.test(message)
       ? message

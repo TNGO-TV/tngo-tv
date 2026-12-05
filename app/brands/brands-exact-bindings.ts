@@ -45,10 +45,11 @@ export function brandsDirectoryBindings(layouts: RouteLayouts, brands: Directory
                 }
               : {}),
           });
-        for (const logo of tree.find(slide, "Carousel logo"))
-          set(logo, {
-            image: { src: brand.logo, srcSet: brand.logoSet, alt: brand.name, eager: true },
-          });
+        if (brand.logo)
+          for (const logo of tree.find(slide, "Carousel logo"))
+            set(logo, {
+              image: { src: brand.logo, srcSet: brand.logoSet, alt: brand.name, eager: true },
+            });
       });
     }
     const list = tree.section("Brands list");
@@ -63,7 +64,7 @@ export function brandsDirectoryBindings(layouts: RouteLayouts, brands: Directory
       if (!brand) return;
       set(row, { href: brand.href, label: brand.name });
       set(tree.textNamed(row, "Name"), { text: brand.name });
-      if (logos[index])
+      if (logos[index] && brand.logo)
         set(logos[index], { image: { src: brand.logo, srcSet: brand.logoSet, alt: "" } });
     });
     bindFooter(tree, set);

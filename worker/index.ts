@@ -1,3 +1,4 @@
+import { embedClient, embedRequest, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client";
 import { inlineBrandStyles } from "./brand-first-paint";
 import { PAYWALL_ENFORCED, routeAccess } from "../lib/domain/access";
 import {
@@ -8,6 +9,7 @@ import {
 } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
+import { sectionDocument, sectionRequest } from "./section-hosts";
 import { serviceEntryRedirect } from "./site-origin";
 import { NOT_FOUND_PAGE, isDocumentRequest, withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
@@ -27,6 +29,7 @@ import { isIndexableNewsPath } from "../lib/domain/news";
 import type { ClerkEnvironment } from "../lib/server/clerk-configuration";
 
 interface Env extends OwnerBackupEnv, ClerkEnvironment {
+  TNGO_EMBED_CLIENTS?: string;
   ASSETS: Fetcher;
   DB: D1Database;
   BUCKET: R2Bucket;
@@ -63,10 +66,10 @@ interface ExecutionContext {
 /** Imports approved TNGO News from Notion in the background, at most once per interval. */
 async function syncNews(env: Env, minIntervalSeconds: number) {
   if (!env.NOTION_TOKEN) return;
-  const [
-    { syncNewsFromNotion },
-    { prepareNewsPhoto, backfillNewsPhoto, prepareLaunchDraftPhotos },
-  ] = await Promise.all([import("../lib/server/news-sync"), import("../lib/server/news-photo")]);
+  const [{ syncNewsFromNotion }, { prepareNewsPhoto, backfillNewsPhoto }] = await Promise.all([
+    import("../lib/server/news-sync"),
+    import("../lib/server/news-photo"),
+  ]);
   return syncNewsFromNotion({
     db: env.DB,
     token: env.NOTION_TOKEN,
@@ -77,7 +80,7 @@ async function syncNews(env: Env, minIntervalSeconds: number) {
       await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } });
     },
   }).then(async (result) => {
-    if (result.ran) await Promise.all([backfillNewsPhoto(env), prepareLaunchDraftPhotos(env)]);
+    if (result.ran) await backfillNewsPhoto(env);
   });
 }
 
@@ -111,7 +114,35 @@ function publicPageTiming() {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     request = stripIdentityHeaders(request);
+    const originalUrl = request.url;
+    if (new URL(request.url).hostname.endsWith(".tngo.tv")) {
+      const routed = sectionRequest(request);
+      if (routed instanceof Response) return routed;
+      request = routed;
+    }
     const url = new URL(request.url);
+    let embedOrigin: string | undefined;
+    if (url.pathname.startsWith("/embed/")) {
+      const match = /^\/embed\/([\w-]+)\/([\w-]+)\/?$/.exec(url.pathname);
+      const client = match && embedClient(env.TNGO_EMBED_CLIENTS, match[1], request.headers);
+      if (!client || request.method !== "GET") {
+        // Only this inert refusal can be framed by an unapproved site.
+        return new Response(
+          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>TNGO PLAYER</title><p role="status">${EMBED_REFUSAL_MESSAGE}</p></html>`,
+          {
+            status: 403,
+            headers: {
+              "content-type": "text/html; charset=utf-8",
+              "content-security-policy": "default-src 'none'; sandbox",
+              "cache-control": "private, no-store",
+              "x-robots-tag": "noindex, nofollow, noarchive",
+            },
+          },
+        );
+      }
+      embedOrigin = client.origin;
+    }
+
     const publicPage = isPublicPageRequest(request);
     // Anonymous cache candidates need the classification before lookup. All other requests
     // resolve it inside authentication, and the same decision governs the response cache policy.
@@ -230,8 +261,9 @@ const worker = {
     const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
-    const response =
-      !publicPage || privatePage()
+    const response = embedOrigin
+      ? await embedRequest.run({}, render)
+      : !publicPage || privatePage()
         ? timing
           ? await timing.measure("render", render)
           : await render()
@@ -261,13 +293,15 @@ const worker = {
     // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
     // prettier-ignore
     if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
-    const personalize = applySecurityHeaders(headers, request);
+    if (embedOrigin) headers.set("cache-control", "private, no-store");
+    const personalize = applySecurityHeaders(headers, request, embedOrigin);
     const delivery = new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers,
     });
-    return personalize ? personalize(delivery) : delivery;
+    const secured = personalize ? personalize(delivery) : delivery;
+    return request.url !== originalUrl ? sectionDocument(secured, url) : secured;
   },
 
   /** Monday-morning cron (configured on the live Worker): import newly approved articles. */

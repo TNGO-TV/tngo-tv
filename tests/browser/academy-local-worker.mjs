@@ -1,6 +1,7 @@
 // A fresh instance of the compiled application for each paid-course walk.
 // Only Stripe uses a remote service. Session verification, video uploads and
 // signed playback run against disposable identity and media provider fixtures.
+import { browserProvider } from "../../scripts/figma-session.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign, verify } from "node:crypto";
@@ -9,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createWorker, textBindings } from "../support/miniflare.mjs";
+import { EnvHttpProxyAgent } from "undici";
 import { fromBuffer } from "yauzl-promise";
 
 const roles = ["instructor", "owner", "learner"];
@@ -94,11 +96,13 @@ export async function startAcademyWorker() {
   const uploads = new Map();
   const directory = await mkdtemp(join(tmpdir(), "academy-paid-"));
   const video = join(directory, "clip.mp4");
+  const stripeDispatcher = new EnvHttpProxyAgent();
   let worker;
   async function close() {
     try {
       await worker?.dispose();
     } finally {
+      await stripeDispatcher.close();
       await rm(directory, { recursive: true, force: true });
     }
   }
@@ -191,9 +195,14 @@ export async function startAcademyWorker() {
             handler: async (req) => {
               const url = new URL(req.url);
               if (url.origin === "https://api.stripe.com" && STRIPE_TEST_SECRET_KEY) {
+                // The fetch client frames the buffered Worker body on the upstream connection.
+                const headers = new Headers(req.headers);
+                headers.delete("content-length");
+                headers.delete("transfer-encoding");
                 return fetch(url, {
+                  dispatcher: stripeDispatcher,
                   method: req.method,
-                  headers: req.headers,
+                  headers,
                   redirect: "error",
                   body: req.body ? await req.arrayBuffer() : undefined,
                 });
@@ -317,6 +326,13 @@ export async function startAcademyWorker() {
           sameSite: "Lax",
         })),
       );
+      await context.addInitScript(browserProvider, {
+        origin,
+        id: "user_" + role,
+        sid: "sess_" + role,
+        email: role + "@tngo.test",
+        claims: JSON.parse(Buffer.from(claims, "base64url")),
+      });
       await context.route("https://" + issuer + "/**", (route) => route.abort());
       await context.route(origin + "/local-video-upload/*", async (route) => {
         const upload = uploads.get(new URL(route.request().url()).pathname.split("/").at(-1));

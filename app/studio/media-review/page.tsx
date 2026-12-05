@@ -553,7 +553,7 @@ export default function MediaReviewPage() {
                     onClick={() => setBrand(channel.slug)}
                     aria-label={`Filter ${channel.name} films`}
                   >
-                    <img src={channel.logo.path} alt={channel.logo.alt} />
+                    {channel.logo.path && (<img src={channel.logo.path} alt={channel.logo.alt} />)}
                   </button>
                 ))}
               </div>
@@ -578,7 +578,7 @@ export default function MediaReviewPage() {
                         onClick={() => selectReviewItem(item)}
                       >
                         <span className="mediaReviewFilmArt">
-                          <img src={item.editorial.cardArtworkPath} alt="" />
+                          {item.editorial.cardArtworkPath && <img src={item.editorial.cardArtworkPath} alt="" />}
                           <i className="mediaReviewPlayCue" aria-hidden="true">▶</i>
                         </span>
                         <span className="mediaReviewFilmCopy">
@@ -603,10 +603,10 @@ export default function MediaReviewPage() {
                 {selectedItem && selectedChannel ? (
                   <>
                     <div className={`mediaReviewEditorBrand ${selectedChannel.logo.surface}`}>
-                      <img src={selectedChannel.logo.path} alt={selectedChannel.logo.alt} />
+                      {selectedChannel.logo.path && (<img src={selectedChannel.logo.path} alt={selectedChannel.logo.alt} />)}
                       <div><b>TNGO VERIFIED BRAND</b><span>{selectedChannel.disclosure}</span></div>
                     </div>
-                    <div className="mediaReviewEditorPoster"><img src={draft.cardArtworkPath} alt="Selected authentic brand artwork" /><i className="mediaReviewPlayCue" aria-hidden="true">▶</i></div>
+                    <div className="mediaReviewEditorPoster">{draft.cardArtworkPath && <img src={draft.cardArtworkPath} alt="Selected authentic brand artwork" />}<i className="mediaReviewPlayCue" aria-hidden="true">▶</i></div>
                     <div className="mediaReviewEditorSource"><span>Canonical source</span><b>{selectedItem.source.filename}</b></div>
 
                     <label>Public title<input disabled={Boolean(busyAction)} value={draft.curatedTitle} maxLength={160} onChange={(event) => setDraft((current) => ({ ...current, curatedTitle: event.target.value }))} /></label>

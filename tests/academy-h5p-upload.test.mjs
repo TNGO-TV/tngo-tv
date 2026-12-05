@@ -41,7 +41,7 @@ async function setup(t) {
     h5pFilePath: storageHelpers.h5pFilePath,
     parseByteRange: range.parseByteRange,
   });
-  const url = `https://tngo.tv/api/academy-studio/h5p/${f.draft.id}/ajax?action=files`;
+  const url = `https://tngo.tv/api/academy-studio/h5p/${f.draft.id}/image`;
   const form = (options = {}) => {
     const data = new FormData();
     data.set(
@@ -168,7 +168,7 @@ test("private image delivery supports exact byte ranges, HEAD and dropped tempor
   const f = await setup(t),
     uploaded = await (await f.upload()).json(),
     filename = uploaded.path.slice(0, -4);
-  const base = f.url.split("/ajax?")[0];
+  const base = f.url.split("/image")[0];
   for (const path of [
     `temp-files/${filename}`,
     `content/0/${filename}`,
@@ -222,7 +222,7 @@ test("image reads never escape an authorized draft and expired uploads cannot be
   const f = await setup(t),
     uploaded = await (await f.upload()).json(),
     filename = uploaded.path.slice(0, -4),
-    base = f.url.split("/ajax?")[0];
+    base = f.url.split("/image")[0];
   for (const path of [
     "temp-files/%2e%2e%2fsecret.png",
     "temp-files/image.svg",
@@ -272,7 +272,7 @@ test("a draft content image takes precedence over its temporary upload without c
   const f = await setup(t),
     uploaded = await (await f.upload()).json(),
     filename = uploaded.path.slice(0, -4),
-    base = f.url.split("/ajax?")[0];
+    base = f.url.split("/image")[0];
   const capability = await f.createAcademyH5pEditor(f.bucket, principal, f.draft.id, release);
   const replacement = await sharp({
     create: { width: 32, height: 18, channels: 3, background: "#000000" },

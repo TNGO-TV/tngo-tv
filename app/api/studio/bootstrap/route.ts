@@ -362,7 +362,9 @@ export async function POST(request: Request) {
 
   await db.batch(statements);
 
-  const mediaStatements = officialChannelMedia.items.map((item) => {
+  // Only POF remains eligible in this historical seed manifest. Other brands supply new packs.
+  const launchMedia = officialChannelMedia.items.filter((item) => item.channelSlug === "pof-usa");
+  const mediaStatements = launchMedia.map((item) => {
     const publicLaunch = isVersion25PublicMedia(item);
     return db
       .prepare(
@@ -410,7 +412,7 @@ export async function POST(request: Request) {
     await db.batch(mediaStatements.slice(index, index + 40));
   }
 
-  const presentationStatements = officialChannelMedia.items
+  const presentationStatements = launchMedia
     .filter((item) => item.mediaKind === "video" && item.cardArtworkPath && item.channelSection)
     .map((item) =>
       db
@@ -434,7 +436,7 @@ export async function POST(request: Request) {
     await db.batch(presentationStatements.slice(index, index + 40));
   }
 
-  const playbackStatements = officialChannelMedia.items
+  const playbackStatements = launchMedia
     .filter((item) => item.mediaKind === "video")
     .map((item) => {
       return db

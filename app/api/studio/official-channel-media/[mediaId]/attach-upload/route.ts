@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
   brandStudioError,
@@ -51,7 +52,17 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     payload = await readBoundedJson<{ uploadId?: string }>(request);
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.official-channel-media.attach-upload-post", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
   const uploadId = payload.uploadId?.trim() ?? "";
   if (!mediaId || !uploadId) {

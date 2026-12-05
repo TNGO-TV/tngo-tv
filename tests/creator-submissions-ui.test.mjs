@@ -5,6 +5,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import { CONTENT_CHECK_LABELS } from "../lib/domain/content-check.ts";
 
 // Executes the actual component's event handlers with deterministic hook state and transport.
 // Browser rendering/keyboard acceptance is distinct from this local state-transition test.
@@ -19,6 +20,7 @@ async function harness(initial, permissions = {}) {
   let item = structuredClone(initial);
   const hooks = {
     React,
+    CONTENT_CHECK_LABELS,
     BrandMediaPrivatePreview: (props) =>
       React.createElement("button", { "data-private-preview": props.mediaId }, "Private preview"),
     useState(value) {
@@ -263,14 +265,12 @@ test("viewer cannot edit; submitted revision is locked; changed media prevents o
   select(owner);
   assert.equal(find(owner.render(), (el) => el.type === "fieldset").props.disabled, true);
   assert.equal(
-    find(
-      owner.render(),
-      (el) => el.type === "button" && el.props.children === "Approve for Studio release",
-    ).props.disabled,
+    find(owner.render(), (el) => el.type === "button" && el.props.children === "Clear").props
+      .disabled,
     true,
   );
   assert.equal(
-    find(owner.render(), (el) => el.type === "button" && el.props.children === "Request changes")
+    find(owner.render(), (el) => el.type === "button" && el.props.children === "Remove as illegal")
       .props.disabled,
     true,
   );

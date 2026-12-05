@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import {
   MEDIA_UPLOAD_MAX_BYTES,
@@ -154,7 +155,14 @@ export async function POST(request: Request) {
   try {
     payload = await readBoundedJson<CreateUploadRequest>(request);
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.media-uploads.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 
   const requestedChannelId = payload.channelId?.trim() ?? "";
@@ -724,7 +732,12 @@ export async function POST(request: Request) {
       channelAudit,
     ]);
   } catch (reason) {
-    await multipart.abort().catch(() => undefined);
+    await multipart.abort().catch((error) => {
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError")) {
+        const context = { request, jobId: uploadId };
+        logError("studio.uploads.cleanup", error, context);
+      }
+    });
     const winner = await db
       .prepare(
         `
@@ -753,6 +766,10 @@ export async function POST(request: Request) {
         { upload: safeWinner, replayed: true },
         { headers: { "cache-control": "no-store" } },
       );
+    }
+    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError")) {
+      const context = { request, status: 500, jobId: uploadId };
+      logError("studio.uploads.reserve", reason, context);
     }
     throw reason;
   }

@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { SocialError } from "../domain/social";
 export async function socialJson(request: Request, max = 32768): Promise<Record<string, unknown>> {
   if (!request.headers.get("content-type")?.includes("application/json"))
@@ -36,13 +37,21 @@ export async function boundedBody(request: Request, max: number) {
   }
   return all;
 }
-export async function socialReply(action: () => Promise<unknown>, status = 200) {
+export async function socialReply(action: () => Promise<unknown>, status = 200, request?: Request) {
   try {
     return Response.json(await action(), {
       status,
       headers: { "cache-control": "private, no-store" },
     });
   } catch (e) {
+    const failureStatus = e instanceof SocialError ? e.status : 503;
+    if (
+      failureStatus >= 500 &&
+      !request?.signal.aborted &&
+      !(e instanceof Error && e.name === "AbortError")
+    ) {
+      logError("public.social.request", e, { request, status: failureStatus });
+    }
     if (e instanceof SocialError)
       return Response.json(
         { error: e.code },

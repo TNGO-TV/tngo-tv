@@ -1,8 +1,5 @@
-import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
-import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -10,38 +7,95 @@ import {
   listStudioTemplates,
 } from "../lib/domain/studio-templates/index.js";
 
-// Render the actual page with its real template library. Only CSS imports are
-// omitted; there is no service mock, fabricated course or external call.
-async function renderHub() {
-  const file = "app/studio/templates/page.tsx";
-  const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
-  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
-  const body = ast.statements
-    .filter((node) => !ts.isImportDeclaration(node))
-    .map((node) => node.getFullText(ast))
-    .join("\n");
-  const key = "__template_hub_" + crypto.randomUUID().replaceAll("-", "");
-  globalThis[key] = { React, createStudioTemplateDraft, listStudioTemplates };
-  const js = transpileFixture(
-    `const {React,createStudioTemplateDraft,listStudioTemplates}=globalThis[${JSON.stringify(key)}];\n${body}`,
-    {
-      fileName: file,
-      compilerOptions: {
-        target: ts.ScriptTarget.ES2022,
-        module: ts.ModuleKind.ESNext,
-        jsx: ts.JsxEmit.React,
-      },
-    },
-  ).outputText;
-  try {
-    const { default: Page } = await import(
-      `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
-    );
-    return renderToStaticMarkup(React.createElement(Page));
-  } finally {
-    delete globalThis[key];
-  }
+import { bind, layout, load } from "./support/figma-layout-fixture.mjs";
+const { footerRoutes } = await load("app/figma-layouts/footer.ts", bind);
+
+async function renderHub(device = "desktop") {
+  const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
+    Link: ({ href, children, className, ...props }) =>
+      React.createElement(
+        "a",
+        { href, className, "aria-current": props["aria-current"] },
+        children,
+      ),
+    usePathname: () => "/studio/templates",
+  });
+  const { TemplatesNavigationBand } = await load(
+    "app/studio/templates/templates-navigation-band.tsx",
+    { ...bind, Link: "a" },
+  );
+  const { TemplatesFrame } = await load("app/studio/templates/templates-frame.tsx", {
+    ...bind,
+    layouts: await layout("studio--templates"),
+    useViewport: () => ({ device, width: { phone: 390, desktop: 1440, tv: 1920 }[device] }),
+    useState: React.useState,
+    useEffect: React.useEffect,
+    useRef: React.useRef,
+    StudioNavigation,
+    TemplatesNavigationBand,
+    AccountNavigation: () => null,
+    footerRoutes,
+    Link: "a",
+  });
+  const { default: Page } = await load("app/studio/templates/page.tsx", {
+    TemplatesFrame,
+    createStudioTemplateDraft,
+    listStudioTemplates,
+    getCustomerContext: () => undefined,
+  });
+  return renderToStaticMarkup(React.createElement(Page));
 }
+
+test("Studio tabs use client navigation and respect dirty editors", async () => {
+  const guards = new Map();
+  const browser = new EventTarget();
+  let confirmations = 0;
+  browser.confirm = () => {
+    confirmations++;
+    return false;
+  };
+  const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
+    usePathname: () => "/studio/brand-access",
+    window: browser,
+    Link: ({ href, onNavigate }) => {
+      guards.set(href, onNavigate);
+      return null;
+    },
+  });
+  renderToStaticMarkup(React.createElement(StudioNavigation));
+  for (const path of ["/studio", "/studio/accounts", "/studio/brand-access"]) {
+    const navigation = new Event("navigate", { cancelable: true });
+    guards.get(path)(navigation);
+    assert.equal(navigation.defaultPrevented, false);
+  }
+  assert.equal(confirmations, 0);
+  browser.addEventListener("beforeunload", (event) => event.preventDefault());
+  const blocked = new Event("navigate", { cancelable: true });
+  guards.get("/studio/accounts")(blocked);
+  assert.equal(blocked.defaultPrevented, true);
+  assert.equal(confirmations, 1);
+  browser.confirm = () => true;
+  const allowed = new Event("navigate", { cancelable: true });
+  guards.get("/studio/accounts")(allowed);
+  assert.equal(allowed.defaultPrevented, false);
+});
+
+test("the template catalogue, empty guidance panels and footer use each approved frame", async () => {
+  const frames = await layout("studio--templates");
+  for (const device of ["phone", "desktop", "tv"]) {
+    const html = await renderHub(device);
+    assert.equal((html.match(/Template · value/g) ?? []).length, 3);
+    assert.match(html, /Browse templates/);
+    assert.match(html, /Operations Studio areas/);
+    const tree = bind.frameTree(frames[device]);
+    for (const section of ["Page templates", "Starting sections", "Writing prompts", "Footer"]) {
+      assert.ok(
+        html.includes(`data-figma-node="${tree.section(section).id}"`),
+        `${device} ${section}`,
+      );
+    }
+  }
+});
 
 test("hub renders all approved templates with keyboard-native, initially closed guidance previews", async () => {
   const html = await renderHub();
@@ -49,7 +103,8 @@ test("hub renders all approved templates with keyboard-native, initially closed 
     (match) => match[1],
   );
   assert.equal(cards.length, 9);
-  assert.equal((html.match(/<details\b/g) ?? []).length, 9);
+  assert.equal((html.match(/<details class="templatePreview"/g) ?? []).length, 9);
+  assert.equal((html.match(/<details class="templateArea"/g) ?? []).length, 3);
   assert.doesNotMatch(html, /<details\b[^>]*\bopen(?:=|\s|>)/);
   for (const template of listStudioTemplates()) {
     const card = cards.find((value) => value.includes(`id="${template.id}-title"`));

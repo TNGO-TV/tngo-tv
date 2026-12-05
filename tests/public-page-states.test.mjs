@@ -1,8 +1,11 @@
 import { transpileFixture } from "./support/fixture-logger.mjs";
+import { embedRequest } from "../lib/server/embed-client.ts";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
+import { chromium } from "playwright";
+import { launchBrowser } from "./support/browser.mjs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -54,6 +57,7 @@ test("public shell omits disabled account runtime and keeps configured children 
     React.createElement("span", null, `${label}:${React.useContext(Enabled)}`);
   const { default: Root } = await load("app/layout.tsx", {
     env: {},
+    embedRequest,
     clerkConfiguration: () => ({ enabled, publishableKey: "pk_test_fixture" }),
     CustomerSession: ({ publishableKey, children }) => {
       calls++;
@@ -79,6 +83,10 @@ test("public shell omits disabled account runtime and keeps configured children 
   assert.equal(calls, 0);
   enabled = true;
   assert.match(await render(), /page:true.*footer:true/);
+  assert.equal(calls, 1);
+  const framed = await embedRequest.run({}, render);
+  assert.match(framed, /page:false/);
+  assert.doesNotMatch(framed, /footer:/);
   assert.equal(calls, 1);
 });
 const { HomeMediaPlayer } = await load("app/home-media-player.tsx", hooks);
@@ -212,9 +220,13 @@ const listedFilm = {
   description: "",
   disclosure: "Official fixture channel",
 };
+const watchLayouts = await figma.layout("watch");
 const watchFrame = {
-  FigmaLayoutView: figma.FigmaLayoutView,
-  layouts: await figma.layout("watch"),
+  ...(await load("app/watch/watch-frame.tsx", {
+    FigmaLayoutView: figma.FigmaLayoutView,
+    layouts: watchLayouts,
+  })),
+  layouts: watchLayouts,
   ...(await figma.watchBindings()),
 };
 let flareCalls = 0;
@@ -326,6 +338,53 @@ test("Watch filter and tiles use real approved titles and permanent links", asyn
   assert.match(html, />POF approved film</);
   assert.match(html, /▶ VIDEO/);
 });
+test("Watch film and story frames request the approved thumbnail at their drawn widths", async () => {
+  const markup = await watch([channel], "", false, { films: [listedFilm], stories: [stories[0]] });
+  const preload = markup
+    .match(/<link[^>]+as="image"[^>]*>/gi)
+    ?.find((link) => link.includes(listedFilm.thumbnailPath));
+  assert.match(preload ?? "", /imageSrcSet=/i);
+  assert.match(preload, /imageSizes=/i);
+  for (const item of [listedFilm, stories[0]]) {
+    const tag = markup
+      .match(/<img[^>]*>/g)
+      .find((image) => image.includes(`src="${item.thumbnailPath}"`));
+    assert.ok(tag);
+    for (const width of [400, 640, 800, 1280]) {
+      assert.ok(tag.includes(`${item.thumbnailPath}&amp;width=${width} ${width}w`));
+    }
+    assert.match(tag, /sizes="[^"]+"/);
+  }
+});
+test("the Watch frame prioritizes one poster and leaves lower rows lazy", async () => {
+  const { watchBindings } = await figma.watchBindings();
+  const frames = await figma.layout("watch");
+  const tile = { href: "/watch", title: "Film", channelName: "Channel" };
+  const film = { ...tile, image: listedFilm.thumbnailPath };
+  const story = { ...tile, image: stories[0].thumbnailPath + "&story=1" };
+  const flare = { ...tile, image: "/flare.webp" };
+  for (const [filmRows, storyRows, expected] of [
+    [[film], [story], film.image],
+    [[film], [], film.image],
+    [[], [story], story.image],
+    [[], [], flare.image],
+  ]) {
+    const bindings = watchBindings(
+      frames,
+      { films: filmRows, stories: storyRows, flares: [flare] },
+      "",
+      {},
+    );
+    for (const device of ["phone", "desktop", "tv"]) {
+      const high = Object.values(bindings[device]).filter((entry) => entry.image?.priority);
+      assert.deepEqual(
+        high.map((entry) => entry.image.src),
+        [expected],
+      );
+    }
+  }
+});
+
 test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VIDEO", async () => {
   const flare = {
     id: "flare1",
@@ -948,11 +1007,14 @@ test("brand pages show the Figma layout; slots without approved brand media keep
       (html.match(/data-placecard="true"/g) || []).length,
       (brand.hero.image ? 14 : 15) + (brand.logo.hero ? 0 : 1),
     );
-    assert.ok(html.includes(brand.hero.image));
-    // The computer banner lists its smaller copies and asks for the width it is drawn at.
-    const banner = html.match(new RegExp(`<img[^>]*src="${brand.hero.image}"[^>]*>`))?.[0] ?? "";
-    assert.match(banner, /srcSet="[^"]*-1440\.webp 1440w, [^"]*\.webp 1920w"/);
-    assert.match(banner, /sizes="min\(100vw, 1919px\)"/);
+    if (brand.hero.image) {
+      // The computer banner lists its smaller copies and asks for the width it is drawn at.
+      const banner = html.match(new RegExp(`<img[^>]*src="${brand.hero.image}"[^>]*>`))?.[0] ?? "";
+      assert.match(banner, /srcSet="[^"]*-1440\.webp 1440w, [^"]*\.webp 1920w"/);
+      assert.match(banner, /sizes="min\(100vw, 1919px\)"/);
+    } else {
+      assert.doesNotMatch(html, /<img[^>]+src="(?:\/hardy\/|\/brands\/(?:archon|grayboe|hardy)\/)/);
+    }
     const heading = html.indexOf("<h1");
     assert.ok(heading > 0);
     for (const id of ["I69:3959;68:107", "I69:3959;68:108", "I69:3959;68:111"]) {
@@ -967,6 +1029,27 @@ test("brand pages show the Figma layout; slots without approved brand media keep
     assert.match(html, />Follow</);
   }
 });
+test("the desktop brand Contact button opens its links without an enclosing navigation link", async () => {
+  const channel = launchManufacturerChannels.find((item) => item.slug === "archon-firearms");
+  const html = renderToStaticMarkup(await BrandPage({ channel }));
+  const browser = await launchBrowser(chromium);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html);
+    const button = page.getByRole("button", { name: "Contact", exact: true });
+    assert.equal(await button.evaluate((element) => element.closest("a") === null), true);
+    await button.click();
+    const panel = page.locator(".brandContactPanel:popover-open");
+    assert.equal(await panel.count(), 1);
+    assert.equal(
+      await panel.locator("a").first().getAttribute("href"),
+      channel.contact.officialUrl,
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
 test("brand pages fill banner, Play and the Films row from approved brand films", async () => {
   const tile = (id, title) => ({
     id,

@@ -1,0 +1,23 @@
+[
+  {
+    "width": 390,
+    "fixtureTimeSeconds": 3,
+    "restingOpacity": 0,
+    "pointerOpacity": 1,
+    "keyboardOpacity": 1
+  },
+  {
+    "width": 1440,
+    "fixtureTimeSeconds": 3,
+    "restingOpacity": 0,
+    "pointerOpacity": 1,
+    "keyboardOpacity": 1
+  },
+  {
+    "width": 1920,
+    "fixtureTimeSeconds": 3,
+    "restingOpacity": 0,
+    "pointerOpacity": 1,
+    "keyboardOpacity": 1
+  }
+]

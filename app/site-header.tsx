@@ -21,7 +21,7 @@ export function SiteHeader({ home = false, eventsAvailable = false, foundations 
     if (discover.current) discover.current.open = false;
   }
 
-  if (foundations || pageFrameForPath(pathname)) return <FoundationsHeader accountNavigation={<AccountNavigation/>}/>;
+  if (foundations || pathname?.startsWith("/social/") || pageFrameForPath(pathname)) return <FoundationsHeader accountNavigation={<AccountNavigation/>}/>;
 
   return (
     <header className={home ? "siteHeader homeFrameHeader" : foundations ? "siteHeader foundationsHeader" : "siteHeader"} onKeyDown={(event) => {

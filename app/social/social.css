@@ -1146,3 +1146,113 @@
     flex-shrink: 0;
   }
 }
+
+.flareThumb {
+  position: relative;
+}
+.flareRemove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+[data-figma-route="/social/create"][data-figma-device="phone"]
+  .figmaPinned:has([aria-label="Publish Flare"]) {
+  bottom: 76px !important;
+}
+
+[data-figma-route="/social/create"]
+  button:is([aria-label="View"], [aria-label="Create"], [aria-label="Public"], [aria-label="Squad"])
+  > div:last-child {
+  background: transparent !important;
+}
+[data-figma-route="/social/create"]
+  button[aria-pressed="true"]:is(
+    [aria-label="View"],
+    [aria-label="Create"],
+    [aria-label="Public"],
+    [aria-label="Squad"]
+  )
+  > div:last-child {
+  background: #c5da20 !important;
+}
+
+[data-figma-route="/social/create"] .figmaSocialInput:not([aria-label="Caption"]) {
+  padding: 13px;
+}
+
+[data-figma-route="/social/create"] .figmaBoundButton[aria-label^="Move image "]:disabled {
+  opacity: 1;
+}
+
+[data-figma-route="/social/create"] .socialCrop {
+  background: transparent;
+}
+
+[data-figma-route="/social/create"]
+  [data-placeholder-kind]:has(> .figmaBoundElement :is(.socialCrop, .flareThumb))
+  > [data-figma-node]:has(> [data-figma-node]) {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.flareThumb:not(:hover, :focus-within) .flareRemove {
+  opacity: 0;
+}
+
+/* Keep the frame's one-pixel media perimeter visible while the photo pans or zooms. */
+[data-figma-route="/social/create"] :is(.socialCrop:has(> img), .flareThumb) {
+  clip-path: inset(1px round 9px);
+}
+
+/* A native border paints the inside edge without moving the text or input target. */
+[data-figma-route="/social/create"]
+  [data-figma-node]:has(> .figmaBoundElement > .figmaSocialInput) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+[data-figma-route="/social/create"]
+  [data-figma-node]:has(> .figmaBoundElement > .figmaSocialInput)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid #303630;
+  border-radius: inherit;
+  background: #151816;
+  pointer-events: none;
+}
+
+/* Native inside-stroke artwork includes the half-covered row below each phone field. */
+@media (width: 390px) and (resolution: 1dppx) {
+  /* The two clipping groups share their bottom edge with the field inside. */
+  [data-figma-route="/social/create"]
+    :is(
+      [data-figma-node="635:13191"],
+      [data-figma-node="635:13192"],
+      [data-figma-node="635:13194"]
+    ) {
+    overflow: clip !important;
+    overflow-clip-margin: 1px;
+  }
+  [data-figma-route="/social/create"]
+    [data-figma-node]:has(> .figmaBoundElement > .figmaSocialInput)::before {
+    inset: 0 auto auto 0;
+    transform: translateY(-0.5px);
+    line-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    content: url("/figma-assets/flare-composer/composer-350x48.png") / "";
+  }
+  [data-figma-route="/social/create"]
+    [data-figma-node]:has(> .figmaBoundElement > textarea[aria-label^="Alt text"])::before {
+    content: url("/figma-assets/flare-composer/composer-350x96.png") / "";
+  }
+}

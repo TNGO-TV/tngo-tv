@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { ChannelIdentityReviewPanel } from "./channel-identity-review";
 import { CHANNEL_ARTWORK_SPECS } from "../../lib/domain/channel-studio";
+import "./studio-tools.css";
 
 type Recipient = { id: string; label: string; email: string };
 type Draft = {
@@ -61,6 +62,7 @@ export default function BrandPublicProfile({
   officialChannelDisclosure = "",
   profileKind = "brand",
   identityVerified = false,
+  onDraftSaved,
 }: {
   channelSlug: string;
   canEdit: boolean;
@@ -68,6 +70,7 @@ export default function BrandPublicProfile({
   officialChannelDisclosure?: string;
   profileKind?: "brand" | "creator" | "business";
   identityVerified?: boolean;
+  onDraftSaved?: () => void;
 }) {
   const isCreator = profileKind === "creator";
   const isBusiness = profileKind === "business";
@@ -250,6 +253,7 @@ export default function BrandPublicProfile({
       });
       setProfile(value);
       setDraft(value.draft);
+      onDraftSaved?.();
       setNotice("Draft saved. The owner can review this version for publication.");
     } catch (reason) {
       failed(reason);
@@ -296,28 +300,16 @@ export default function BrandPublicProfile({
   }
 
   return (
-    <section
-      className="bsPanel bsPlanComposer bsForm"
-      aria-labelledby="brand-public-profile-heading"
-    >
-      <div className="bsPanelHead">
-        <div>
-          <p>PUBLIC CHANNEL PROFILE</p>
-          <h2 id="brand-public-profile-heading">
-            {isBusiness
-              ? "Prepare the business’s public details"
-              : isCreator
-                ? "Prepare the creator’s public details"
-                : "Prepare the brand’s public details"}
-          </h2>
-        </div>
-        <span>
+    <section aria-labelledby="brand-public-profile-heading">
+      <div className="studioActions">
+        <h2 id="brand-public-profile-heading">Public profile</h2>
+        <p>
           {profile
             ? `${profile.status} · version ${profile.version}`
             : busy
               ? "Loading profile"
               : "Profile unavailable"}
-        </span>
+        </p>
       </div>
       <p>
         {isIndependent
@@ -333,20 +325,17 @@ export default function BrandPublicProfile({
         <>
           <form onSubmit={save}>
             <fieldset disabled={!canEdit || Boolean(busy)}>
-              <label>
-                {isBusiness
-                  ? "Business introduction"
-                  : isCreator
-                    ? "Creator introduction"
-                    : "Brand description"}
-                <textarea
-                  rows={4}
-                  maxLength={600}
-                  required
-                  value={draft.description}
-                  onChange={(event) => change({ ...draft, description: event.target.value })}
-                />
-              </label>
+              {!isIndependent && profile.version === 0 && (
+                <label>
+                  Description
+                  <textarea
+                    required
+                    maxLength={600}
+                    value={draft.description}
+                    onChange={(event) => change({ ...draft, description: event.target.value })}
+                  />
+                </label>
+              )}
               <label>
                 {isIndependent ? "Public contact page (optional)" : "Official contact page"}
                 <input
@@ -411,7 +400,7 @@ export default function BrandPublicProfile({
                 <fieldset>
                   <legend>Products &amp; services</legend>
                   {(draft.services ?? []).map((service, index) => (
-                    <div className="bsPanel" key={index}>
+                    <div className="studioNotice" key={index}>
                       <label>
                         Product or service title
                         <input
@@ -501,7 +490,7 @@ export default function BrandPublicProfile({
                       : "News, launches and specials"}
                 </legend>
                 {(draft.updates ?? []).map((update, index) => (
-                  <div className="bsPanel" key={index}>
+                  <div className="studioNotice" key={index}>
                     <label>
                       Type
                       <select
@@ -606,7 +595,7 @@ export default function BrandPublicProfile({
                   </p>
                 )}
                 {draft.recipients.map((item, index) => (
-                  <div className="bsFormSplit" key={index}>
+                  <div className="studioSplit" key={index}>
                     <label>
                       Route identifier
                       <input

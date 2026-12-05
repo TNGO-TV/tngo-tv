@@ -16,7 +16,6 @@ import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-bra
 const frames = layouts as unknown as RouteLayouts;
 const SQUARE_MARKS: Record<string, string> = {
   "pof-usa": "/brands/pof/pof-mark.webp",
-  "archon-firearms": "/brands/logos/archon-mark-480.webp",
 };
 
 /** The name the brand's pages show (Grayboe's channel record carries its long legal name). */
@@ -120,6 +119,8 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
       const action = tree.textIn(button)?.text;
       if (action !== "Website" && action !== "Contact") continue;
       set(button, {
+        // BrandContactAction owns these links. Suppress the frame’s default destination.
+        href: "",
         element: (
           <BrandContactAction
             action={action}

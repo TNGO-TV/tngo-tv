@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
@@ -234,6 +235,16 @@ export async function PATCH(request: Request, context: RouteContext) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.brand-access.memberships-patch", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

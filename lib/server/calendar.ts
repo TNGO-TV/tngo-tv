@@ -59,12 +59,12 @@ export async function saveCalendarEvent(input: unknown, actor: string) {
     e.expectedVersion === 0
       ? db
           .prepare(
-            "INSERT OR IGNORE INTO events(date,name,discipline,location,image,image_width,image_height,link,published,updated_at,updated_by,id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT OR IGNORE INTO events(date,name,discipline,location,image,image_width,image_height,link,published,updated_at,updated_by,id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id",
           )
           .bind(...values, e.id)
       : db
           .prepare(
-            "UPDATE events SET date=?,name=?,discipline=?,location=?,image=?,image_width=?,image_height=?,link=?,published=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND version=?",
+            "UPDATE events SET date=?,name=?,discipline=?,location=?,image=?,image_width=?,image_height=?,link=?,published=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND version=? RETURNING id",
           )
           .bind(...values, e.id, e.expectedVersion);
   const result = await db.batch([
@@ -85,7 +85,7 @@ export async function saveCalendarEvent(input: unknown, actor: string) {
         now,
       ),
   ]);
-  if (Number(result[0]?.meta?.changes) !== 1)
+  if (result[0]?.results.length !== 1)
     throw new CalendarInputError("This event changed. Reload before saving.", 409);
   return listCalendarEvents({ studio: true });
 }

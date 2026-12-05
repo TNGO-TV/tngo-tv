@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../lib/server/log";
 import {
   brandStudioError,
   readBoundedJson,
@@ -31,7 +32,17 @@ export async function PATCH(request: Request, context: Context) {
     );
     return Response.json({ videoDetails }, { headers: { "cache-control": "private, no-store" } });
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.official-media.library-patch", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }
 
@@ -47,6 +58,16 @@ export async function GET(request: Request, context: Context) {
       },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.official-media.library-get", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

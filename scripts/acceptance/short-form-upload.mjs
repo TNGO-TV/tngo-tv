@@ -37,7 +37,7 @@ await build({
 });
 const css = (
   await Promise.all(
-    ["app/globals.css", "app/brand-studio/brand-studio.css", "app/brand-typography.css"].map((p) =>
+    ["app/globals.css", "app/brand-studio/studio-tools.css", "app/brand-typography.css"].map((p) =>
       readFile(resolve(root, p), "utf8"),
     ),
   )

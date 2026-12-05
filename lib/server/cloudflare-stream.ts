@@ -1,7 +1,14 @@
 import { env } from "cloudflare:workers";
 
 const encoder = new TextEncoder();
-export const STREAM_ALLOWED_ORIGINS = ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"] as const;
+const EXISTING_STREAM_ORIGINS = ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"] as const;
+
+export const STREAM_ALLOWED_ORIGINS = [
+  ...EXISTING_STREAM_ORIGINS,
+  "academy.tngo.tv",
+  "brands.tngo.tv",
+  "creators.tngo.tv",
+] as const;
 
 export type StreamVideo = {
   uid: string;
@@ -381,11 +388,16 @@ export function streamVideoReady(video: StreamVideo) {
   );
 }
 
-export function streamVideoPlaybackPolicyValid(video: StreamVideo) {
+// Existing signed assets remain ready while new uploads and explicit reconciliation
+// use the full list of playback hosts.
+export function streamVideoPlaybackPolicyValid(
+  video: StreamVideo,
+  origins: readonly string[] = EXISTING_STREAM_ORIGINS,
+) {
   return (
     video.requireSignedURLs === true &&
     Array.isArray(video.allowedOrigins) &&
-    STREAM_ALLOWED_ORIGINS.every((origin) => video.allowedOrigins!.includes(origin))
+    origins.every((origin) => video.allowedOrigins!.includes(origin))
   );
 }
 
@@ -494,7 +506,7 @@ export async function getStreamVideo(uid: string) {
 
 export async function secureStreamVideo(video: StreamVideo) {
   if (!validStreamUid(video.uid)) throw new Error("STREAM_PROVIDER_INVALID_ASSET");
-  if (streamVideoPlaybackPolicyValid(video)) return video;
+  if (streamVideoPlaybackPolicyValid(video, STREAM_ALLOWED_ORIGINS)) return video;
   const secured = await streamRequest<StreamVideo>("EDIT", `/${encodeURIComponent(video.uid)}`, {
     method: "POST",
     body: JSON.stringify({
@@ -506,11 +518,17 @@ export async function secureStreamVideo(video: StreamVideo) {
   if (
     !validStreamUid(secured.uid) ||
     secured.uid.toLowerCase() !== video.uid.toLowerCase() ||
-    !streamVideoPlaybackPolicyValid(secured)
+    !streamVideoPlaybackPolicyValid(secured, STREAM_ALLOWED_ORIGINS)
   ) {
     throw new Error("STREAM_PROVIDER_SECURITY_POLICY_MISMATCH");
   }
   return secured;
+}
+
+export function streamAssetPlaybackConfigured(uid: string) {
+  if (!validStreamUid(uid)) return false;
+  streamConfiguration();
+  return /^[a-z0-9]{6,64}$/.test(env.CLOUDFLARE_STREAM_CUSTOMER_CODE?.trim().toLowerCase() ?? "");
 }
 
 export async function createStreamPlaybackToken(uid: string) {

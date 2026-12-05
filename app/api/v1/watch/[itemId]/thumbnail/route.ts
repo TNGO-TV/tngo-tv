@@ -33,7 +33,7 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
       .first<{ assetId: string; provider: string; providerId: string }>();
     if (!asset) return new Response(null, { status: 404, headers });
     const requested = Number(new URL(request.url).searchParams.get("width") ?? 1280);
-    const width = [400, 800, 1280].includes(requested) ? requested : 1280;
+    const width = [400, 640, 800, 1280].includes(requested) ? requested : 1280;
     let url: string;
     if (asset.provider === "mux") {
       const playbackId = await muxPlaybackIdFor(db, asset.assetId),

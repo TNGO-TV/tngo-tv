@@ -53,7 +53,11 @@ async function mockHandler(state = {}, user = profile) {
     createClerkClient: () => ({
       authenticateRequest: async (_request, options) => {
         assert.equal(options.acceptsToken, "session_token");
-        assert.deepEqual(options.authorizedParties, ["https://tngo.tv"]);
+        const origin = new URL(_request.url).origin;
+        assert.deepEqual(
+          options.authorizedParties,
+          origin === "https://tngo.tv" ? [origin] : ["https://tngo.tv", origin],
+        );
         return {
           status: "signed-in",
           isAuthenticated: true,
@@ -1150,6 +1154,19 @@ test("RSC page guards retain verified users and redirect anonymous or invalid se
       assert.equal(response.headers.get("cache-control"), "private, no-store", path);
     }
   }
+  for (const suffix of ["?panel=workspace", ".rsc?panel=workspace&_rsc=flight"]) {
+    const response = await signedOut.handleCustomerAuthentication(
+      request("/studio/brand-access" + suffix),
+      env,
+      async () => {
+        await assert.rejects(() => page.requireCustomerUser("/studio"), {
+          message: paths.customerSignInPath("/studio/brand-access?panel=workspace"),
+        });
+        return new Response();
+      },
+    );
+    assert.equal(response.status, 200);
+  }
   assert.equal(legacyReads, 0);
 });
 
@@ -1348,5 +1365,20 @@ test("recovery and capture handlers own bearer credentials across their route tr
       showContext,
     );
     assert.equal(checks, before + 1);
+  }
+});
+
+test("the three production section hosts use the existing verified session", async () => {
+  const handler = await mockHandler();
+  for (const name of ["academy", "creators", "brands"]) {
+    const response = await handler.handleCustomerAuthentication(
+      new Request("https://" + name + ".tngo.tv/api/account", {
+        headers: { cookie: "__session=fixture" },
+      }),
+      env,
+      showContext,
+    );
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).user.accountUserId, "clerk:" + profile.id);
   }
 });

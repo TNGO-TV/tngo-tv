@@ -1,0 +1,389 @@
+[
+  {
+    "build": "current",
+    "score": 89,
+    "lcp": 3567.2662499999997,
+    "bytes": 328550,
+    "posterBytes": 79829,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 302.24899999797344,
+        "end": 388.5959999933839,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 302.9109999984503,
+        "end": 389.516999989748,
+        "priority": "High"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 464.08875,
+        "percent": "13%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 1712.8486370369496,
+        "percent": "48%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 619.2395151639712,
+        "percent": "17%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 771.089347799079,
+        "percent": "22%"
+      }
+    ]
+  },
+  {
+    "build": "273",
+    "score": 90,
+    "lcp": 3472.112550000001,
+    "bytes": 296618,
+    "posterBytes": 48057,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 125.75699999928474,
+        "end": 194.03199999779463,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 244.3399999961257,
+        "end": 287.0029999911785,
+        "priority": "High"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 457.37085,
+        "percent": "13%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 1686.4394174171186,
+        "percent": "49%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 372.37397015963506,
+        "percent": "11%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 955.9283124232475,
+        "percent": "28%"
+      }
+    ]
+  },
+  {
+    "build": "watchfix",
+    "score": 91,
+    "lcp": 3252.9943500000018,
+    "bytes": 296556,
+    "posterBytes": 48058,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 787.4749999940395,
+        "end": 915.5469999983907,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 917.9499999955297,
+        "end": 971.4649999961257,
+        "priority": "High"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 763.5550000076294,
+        "percent": "23%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 1663.823937663518,
+        "percent": "51%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 394.21168298172233,
+        "percent": "12%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 431.40372934713196,
+        "percent": "13%"
+      }
+    ]
+  },
+  {
+    "build": "watchfix",
+    "score": 90,
+    "lcp": 3416.5004,
+    "bytes": 296617,
+    "posterBytes": 48058,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 42.7749999910593,
+        "end": 104.78799999505281,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 146.0410000011325,
+        "end": 189.96299999952316,
+        "priority": "Low"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 460.1668,
+        "percent": "13%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 19.317489982721554,
+        "percent": "1%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 667.196052637054,
+        "percent": "20%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 2269.820057380224,
+        "percent": "66%"
+      }
+    ]
+  },
+  {
+    "build": "current",
+    "score": 89,
+    "lcp": 3607.109700000001,
+    "bytes": 328541,
+    "posterBytes": 79829,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 445.51299999654293,
+        "end": 522.7480000033975,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 445.7449999973178,
+        "end": 523.1570000052452,
+        "priority": "High"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 457.8699,
+        "percent": "13%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 2372.3572787677044,
+        "percent": "66%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 489.0619495836495,
+        "percent": "14%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 287.8205716486468,
+        "percent": "8%"
+      }
+    ]
+  },
+  {
+    "build": "273",
+    "score": 91,
+    "lcp": 3400.915949999999,
+    "bytes": 296630,
+    "posterBytes": 48057,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 63.96400000154972,
+        "end": 142.24799999594688,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 209.1089999973774,
+        "end": 243.54699999839067,
+        "priority": "Low"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 458.63865,
+        "percent": "13%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 1315.6599796300152,
+        "percent": "39%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 288.96868906343866,
+        "percent": "8%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 1337.6486313065452,
+        "percent": "39%"
+      }
+    ]
+  },
+  {
+    "build": "273",
+    "score": 90,
+    "lcp": 3482.6120999999985,
+    "bytes": 296622,
+    "posterBytes": 48057,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 40.71299999207258,
+        "end": 112.80899999290705,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 157.51699999719858,
+        "end": 194.6389999985695,
+        "priority": "High"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 460.8707,
+        "percent": "13%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 1499.8636292892943,
+        "percent": "43%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 458.79166313908854,
+        "percent": "13%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 1063.0861075716157,
+        "percent": "31%"
+      }
+    ]
+  },
+  {
+    "build": "watchfix",
+    "score": 90,
+    "lcp": 3475.414049999999,
+    "bytes": 296628,
+    "posterBytes": 48058,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 55.239000000059605,
+        "end": 120.98300000280142,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 183.22399999946356,
+        "end": 226.3880000039935,
+        "priority": "High"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 458.47135000000003,
+        "percent": "13%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 187.38382130080765,
+        "percent": "5%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 752.6562507213335,
+        "percent": "22%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 2076.9026279778577,
+        "percent": "60%"
+      }
+    ]
+  },
+  {
+    "build": "current",
+    "score": 89,
+    "lcp": 3548.2233000000006,
+    "bytes": 328552,
+    "posterBytes": 79829,
+    "requests": [
+      {
+        "path": "/api/v1/watch/official_media_8e2ecabc535cd6f581506faf/thumbnail",
+        "start": 223.82499999552965,
+        "end": 274.12699999660254,
+        "priority": "High"
+      },
+      {
+        "path": "/api/v1/watch/official_media_091803bdc965588b82f4c84e/thumbnail",
+        "start": 224.75999999791384,
+        "end": 274.38499999791384,
+        "priority": "High"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "TTFB",
+        "timing": 457.7411,
+        "percent": "13%"
+      },
+      {
+        "phase": "Load Delay",
+        "timing": 1718.74046155777,
+        "percent": "48%"
+      },
+      {
+        "phase": "Load Time",
+        "timing": 486.0071626699678,
+        "percent": "14%"
+      },
+      {
+        "phase": "Render Delay",
+        "timing": 885.7345757722628,
+        "percent": "25%"
+      }
+    ]
+  }
+]

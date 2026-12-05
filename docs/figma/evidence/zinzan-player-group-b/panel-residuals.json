@@ -1,0 +1,137 @@
+[
+  {
+    "state": "added",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "added",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "added",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "age",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "age",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "age",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "cart-error",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "cart-error",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "cart-error",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-chosen",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-chosen",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-chosen",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-nearest",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-nearest",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-nearest",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-sent",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-sent",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dealer-sent",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "detail",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "detail",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "detail",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dots",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dots",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "dots",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "state-unavailable",
+    "width": 390,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "state-unavailable",
+    "width": 1440,
+    "residualByContainingPanelNode": {}
+  },
+  {
+    "state": "state-unavailable",
+    "width": 1920,
+    "residualByContainingPanelNode": {}
+  }
+]

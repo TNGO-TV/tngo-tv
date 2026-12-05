@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { homepageWorkspace, mutateHomepage } from "../../../../lib/server/homepage";
 import { HomepageInputError } from "../../../../lib/domain/homepage-validation";
@@ -9,7 +10,9 @@ export async function GET(request: Request) {
     return Response.json(await homepageWorkspace(), {
       headers: { "cache-control": "private, no-store" },
     });
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.homepage.get", error, { request, status: 503 });
     return apiError(
       "HOMEPAGE_UNAVAILABLE",
       "The homepage workspace could not load. Please retry.",
@@ -52,8 +55,18 @@ export async function POST(request: Request) {
       headers: { "cache-control": "private, no-store" },
     });
   } catch (e) {
-    if (e instanceof HomepageInputError) return apiError("HOMEPAGE_INPUT", e.message, e.status);
+    if (e instanceof HomepageInputError) {
+      if (
+        e.status >= 500 &&
+        !request.signal.aborted &&
+        !(e instanceof Error && e.name === "AbortError")
+      )
+        logError("studio.homepage.post", e, { request, status: e.status });
+      return apiError("HOMEPAGE_INPUT", e.message, e.status);
+    }
     if (e instanceof SyntaxError) return apiError("INVALID_JSON", "The draft could not be read.");
+    if (!request.signal.aborted && !(e instanceof Error && e.name === "AbortError"))
+      logError("studio.homepage.post", e, { request, status: 503 });
     return apiError(
       "HOMEPAGE_SAVE_FAILED",
       "Your draft could not be saved. Keep this page open and retry.",

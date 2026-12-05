@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { getD1 } from "../../../../../db";
 import { verifyStreamSourceSignature } from "../../../../../lib/server/cloudflare-stream";
 import { apiError } from "../../../../../lib/server/request";
@@ -18,7 +19,9 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
   let authorized = false;
   try {
     authorized = await verifyStreamSourceSignature(assetId, expiresAt, signature);
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.stream-source.serve", error, { request, status: 503 });
     return apiError("STREAM_SOURCE_UNAVAILABLE", "The Stream source is not configured.", 503);
   }
   if (!authorized) {
@@ -89,7 +92,9 @@ async function serve(request: Request, context: RouteContext, includeBody: boole
         "The independently retained source is missing or changed.",
         409,
       );
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.stream-source.serve", error, { request, status: 503 });
     return apiError("STREAM_SOURCE_UNAVAILABLE", "The retained source could not be checked.", 503);
   }
   return serveR2Range({

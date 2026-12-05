@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../lib/server/log";
 import {
   artworkMutationAuthority,
   artworkMutationAssertion,
@@ -64,7 +65,9 @@ export async function GET(request: Request, context: RouteContext) {
         sha256: asset.sha256,
       },
     });
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.artwork.get", error, { request, status: 503 });
     return apiError(
       "ARTWORK_ARCHIVE_UNAVAILABLE",
       "The private artwork archive is unavailable.",
@@ -260,15 +263,29 @@ export async function PATCH(request: Request, context: RouteContext) {
       reason instanceof Error &&
       /malformed JSON|artwork mutation conflict/i.test(reason.message)
     ) {
-      return brandStudioError(
+      const failureResponse = brandStudioError(
         new BrandStudioInputError(
           "ARTWORK_VERSION_CONFLICT",
           "Artwork or owner access changed. Refresh before reviewing it.",
           409,
         ),
       );
+      if (
+        failureResponse.status >= 500 &&
+        !request.signal.aborted &&
+        !(reason instanceof Error && reason.name === "AbortError")
+      )
+        logError("studio.artwork.patch", reason, { request, status: failureResponse.status });
+      return failureResponse;
     }
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.artwork.patch", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 

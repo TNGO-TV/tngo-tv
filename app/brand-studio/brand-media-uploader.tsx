@@ -1,5 +1,6 @@
 "use client";
 
+import "./studio-tools.css";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   titleFromVideoFilename,
@@ -9,6 +10,7 @@ import { uploadStudioMuxQueue as uploadDirectStreamQueue } from "../../lib/clien
 import { MuxUploadStatus } from "./mux-upload-status";
 import type { UploadProgress } from "../../lib/client/media-upload-pipeline";
 import { uploadStandardProblem } from "../../lib/domain/upload-standard";
+import "./content-tools.css";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
 
@@ -372,13 +374,8 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
   };
 
   return (
-    <form className="bsPanel bsUploader" id="upload" onSubmit={submit}>
-      <div className="bsPanelHead">
-        <div>
-          <p>PRIVATE MEDIA INTAKE</p>
-          <h2>Upload</h2>
-        </div>
-      </div>
+    <form className="bsUploader" id="upload" onSubmit={submit}>
+      <h2>Upload media</h2>
       <MuxUploadStatus key={`${channel.slug}:${working}:${results.length}`} slug={channel.slug} />
 
       {activeUploads.length > 0 && (
@@ -408,7 +405,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       )}
 
       {!canUpload ? (
-        <div className="bsEmpty">
+        <div className="bsUploaderNotice">
           <b>Viewer access is read-only.</b>
           <span>A channel editor, channel administrator or TNGO owner can add original media.</span>
         </div>
@@ -421,16 +418,16 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
               disabled={working || inspectingFiles}
               onChange={(event) => setShortFormUpload(event.target.value === "story")}
             >
-              <option value="film">Film · 16:9, at least 1920×1080</option>
-              <option value="story">Story · 9:16, at least 1080×1920, up to 3 minutes</option>
+              <option value="film">Film · 16:9, exactly 1920×1080</option>
+              <option value="story">Story · 9:16, exactly 1080×1920, up to 3 minutes</option>
             </select>
           </label>
           <div className="bsUploaderNotice">
             <b>{shortFormUpload ? "Stories are portrait." : "Films are landscape."}</b>
             <span>
               {shortFormUpload
-                ? "Export 9:16, at least 1080×1920, and keep it to 3 minutes. Anything else is refused with the size you exported."
-                : "Export 16:9, at least 1920×1080. Anything else is refused with the size you exported."}
+                ? "Export 9:16, exactly 1080×1920, and keep it to 3 minutes. Anything else is refused with the size you exported."
+                : "Export 16:9, exactly 1920×1080. Anything else is refused with the size you exported."}
             </span>
           </div>
           <label className="bsUploadDrop">
@@ -578,7 +575,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
             </div>
           )}
 
-          <div className="bsFormSplit">
+          <div className="studioSplit">
             <label>
               Category
               <select value={category} onChange={(event) => setCategory(event.target.value)}>
@@ -715,7 +712,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
         </div>
       )}
       {error && (
-        <div className="bsAlert isError" role="alert">
+        <div className="bsUploaderNotice" role="alert">
           <b>{error.includes("must be") ? "Wrong shape rejected" : "Upload stopped"}</b>
           <span>{error}</span>
         </div>

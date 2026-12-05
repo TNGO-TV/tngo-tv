@@ -4,6 +4,9 @@ declare global {
       ASSETS: Fetcher;
       DB: D1Database;
       BUCKET: R2Bucket;
+      TNGO_EMBED_CLIENTS?: string;
+      TNGO_ZINZAN_ENABLED?: string;
+      ZINZAN_TIMELINE_URL?: string;
       TNGO_BOOTSTRAP_OWNER_EMAIL?: string;
       TNGO_MEDIA_SOURCE_SIGNING_SECRET?: string;
       TNGO_MEDIA_RECOVERY_TOKEN?: string;
@@ -39,6 +42,7 @@ declare global {
       TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED?: string;
       /** Exactly "true" offers Zin.Zan to every channel; unset keeps it to the founding brands. */
       ZINZAN_OPEN_TO_ALL_CHANNELS?: string;
+      ZINZAN_SHOPPER_ORIGIN?: string;
       ZINZAN_TANK_URL?: string;
       ZINZAN_TNGO_SERVICE_TOKEN?: string;
     }

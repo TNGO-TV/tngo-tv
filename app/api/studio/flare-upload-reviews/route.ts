@@ -1,5 +1,12 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { requireStudioOwner } from "../../../../lib/server/studio";
+import {
+  REMOVAL_REASON_REQUIRED,
+  contentCheckState,
+  isContentCheckOutcome,
+  storedReviewStatus,
+} from "../../../../lib/domain/content-check";
 import {
   BrandStudioInputError,
   brandStudioError,
@@ -18,7 +25,12 @@ export async function GET(request: Request) {
     .bind(auth.organizationId)
     .all();
   return Response.json(
-    { items: rows.results },
+    {
+      items: rows.results.map((item) => ({
+        ...item,
+        status: contentCheckState(item.status as string),
+      })),
+    },
     { headers: { "cache-control": "private, no-store" } },
   );
 }
@@ -34,11 +46,12 @@ export async function POST(request: Request) {
     }>(request);
     if (typeof body.mediaId !== "string" || !/^flare_[a-f0-9]{32}$/.test(body.mediaId))
       throw new BrandStudioInputError("FLARE_INVALID", "Select a Flare.");
-    if (body.status !== "approved" && body.status !== "changes_requested")
-      throw new BrandStudioInputError("REVIEW_INVALID", "Choose a review decision.");
+    if (!isContentCheckOutcome(body.status))
+      throw new BrandStudioInputError("REVIEW_INVALID", "Clear it or remove it as illegal.");
+    const outcome = body.status;
     const note = typeof body.note === "string" ? body.note.trim() : "";
-    if (note.length > 2000 || (body.status === "changes_requested" && !note))
-      throw new BrandStudioInputError("REVIEW_NOTE_REQUIRED", "Add a note.");
+    if (note.length > 2000 || (outcome === "removed" && !note))
+      throw new BrandStudioInputError("REVIEW_NOTE_REQUIRED", REMOVAL_REASON_REQUIRED);
     if (!Number.isSafeInteger(body.version) || Number(body.version) < 1)
       throw new BrandStudioInputError("REVIEW_VERSION_REQUIRED", "Refresh this review.", 409);
     const db = getD1();
@@ -51,7 +64,7 @@ export async function POST(request: Request) {
         AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))`,
         )
         .bind(
-          body.status,
+          storedReviewStatus(outcome),
           note,
           auth.actor,
           now,
@@ -68,8 +81,8 @@ export async function POST(request: Request) {
           AND review.organization_id=brand_flares.organization_id AND review.version=? AND review.reviewed_by=? AND review.reviewed_at=?)`,
         )
         .bind(
-          body.status === "approved" ? "live" : "removed",
-          body.status === "approved" ? null : now,
+          outcome === "cleared" ? "live" : "removed",
+          outcome === "cleared" ? null : now,
           body.mediaId,
           auth.organizationId,
           Number(body.version) + 1,
@@ -80,10 +93,20 @@ export async function POST(request: Request) {
     if (!results[0]?.meta.changes)
       throw new BrandStudioInputError("REVIEW_CONFLICT", "Flare or review changed. Refresh.", 409);
     return Response.json(
-      { status: body.status, version: Number(body.version) + 1 },
+      { status: outcome, version: Number(body.version) + 1 },
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.flare-upload-reviews.post", error, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import { issueRecordedVideoPlayback } from "./recorded-video-playback";
 import { apiError } from "./request";
@@ -69,7 +70,9 @@ export async function academyPlaybackResponse(courseId: string, lessonId: string
       { ...playback, ...(mediaRevision ? { mediaRevision } : {}) },
       { headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" } },
     );
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("academy.video.playback", error, { status: 503 });
     return apiError("ACADEMY_VIDEO_UNAVAILABLE", "This video is temporarily unavailable.", 503);
   }
 }

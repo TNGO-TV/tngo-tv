@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { getCustomerUser } from "../../customer-auth";
 import { Media } from "../_ui/media";
 import { TeachFrame } from "./teach-frame";
-import { APPLICATION_PATH } from "./teach-paths";
 import { TeachSignUpForm } from "./teach-sign-up-form";
 import { RoutePageFrame } from "../../figma-page-frame";
+
+// Account state and the application query select different responses on this URL.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Teach on TNGO | TNGO Academy",
@@ -22,8 +23,7 @@ export default async function TeachOnTngoPage({
   const application = (await searchParams).application === "1";
   if (!application) {
     const user = await getCustomerUser().catch(() => null);
-    if (user) redirect(APPLICATION_PATH);
-    return <TeachFrame />;
+    if (!user) return <TeachFrame />;
   }
   return (
     <RoutePageFrame route="/academy/teach">

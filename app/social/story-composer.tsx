@@ -263,7 +263,7 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
           }
         : !draft
           ? {
-              label: camera ? "Record" : "Save draft",
+              label: camera ? "Record" : source ? "Save draft" : "Publish Story",
               run: create,
               disabled: busy || !shapeValid || (!source && !camera),
             }

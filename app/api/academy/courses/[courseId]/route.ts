@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { getD1PublishedCourse } from "../../../../../lib/server/academy-d1";
 import {
   academyLearnerError,
@@ -10,6 +11,13 @@ export async function GET(request: Request, context: { params: Promise<{ courseI
       ? Response.json({ course: c }, { headers: { "cache-control": "no-store" } })
       : academyLearnerCourseNotFound();
   } catch (e) {
-    return academyLearnerError(e);
+    const failureResponse = academyLearnerError(e);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(e instanceof Error && e.name === "AbortError")
+    )
+      logError("academy.courses.get", e, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

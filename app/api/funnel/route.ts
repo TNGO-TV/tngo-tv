@@ -1,3 +1,4 @@
+import { logError } from "../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../db";
 import { getCustomerContext } from "../../../lib/server/customer-context";
@@ -27,6 +28,13 @@ export async function POST(request: Request) {
     );
     return Response.json({ received: true });
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.funnel.post", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

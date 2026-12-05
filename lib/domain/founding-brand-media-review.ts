@@ -39,108 +39,15 @@ const optionsBySlug = {
   },
   "hardy-rifles": {
     sectionOptions: ["Meet the line up", "How it’s made", "Class Hardy"],
-    artworkOptions: [
-      {
-        path: "/brands/hardy/media/hardy-hybrid-receiver-detail.webp",
-        label: "Premium carbon receiver and scope detail",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/hardy/media/hardy-hybrid-studio-rifles.webp",
-        label: "Dark studio product pairing",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/hardy/media/hardy-project-x-key-art.webp",
-        label: "Project X branded key art",
-        orientation: "portrait",
-      },
-      {
-        path: "/brands/hardy/media/hardy-founders-dan-kaytie.webp",
-        label: "Black-and-white founder portrait",
-        orientation: "portrait",
-      },
-      {
-        path: "/brands/hardy/media/hardy-founder-dan-portrait.webp",
-        label: "Warm founder portrait",
-        orientation: "portrait",
-      },
-      {
-        path: "/brands/hardy/media/hardy-hunter-forest.webp",
-        label: "Forest field-use scene",
-        orientation: "landscape",
-      },
-    ],
+    artworkOptions: [],
   },
   "archon-firearms": {
     sectionOptions: ["Archon in motion", "Control", "Versatility"],
-    artworkOptions: [
-      {
-        path: "/brands/archon/media/archon-pistol-lineup-red.webp",
-        label: "Four-pistol lineup hero",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/archon/media/archon-type-b-slide-detail.webp",
-        label: "Cinematic Type B detail",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/archon/media/archon-type-b-handling-portrait.webp",
-        label: "Atmospheric handling portrait",
-        orientation: "portrait",
-      },
-      {
-        path: "/brands/archon/media/archon-type-b-black-profile.webp",
-        label: "Minimal profile with negative space",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/archon/media/archon-three-pistol-configurations.webp",
-        label: "Three-pistol configuration layout",
-        orientation: "portrait",
-      },
-      {
-        path: "/brands/archon/media/archon-modular-grip-detail.webp",
-        label: "Modular grip texture detail",
-        orientation: "landscape",
-      },
-    ],
+    artworkOptions: [],
   },
   "grayboe-rifle-stocks": {
     sectionOptions: ["Meet the line up"],
-    artworkOptions: [
-      {
-        path: "/brands/grayboe/media/grayboe-flagstaff-mountain-binos.webp",
-        label: "Flagstaff mountain field scene",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/grayboe/media/grayboe-flagstaff-mountain-rifle.webp",
-        label: "Mountain product landscape",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/grayboe/media/grayboe-halo-stock-stump.webp",
-        label: "Halo stock product profile",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/grayboe/media/grayboe-phoenix-2-forest.webp",
-        label: "Phoenix 2 forest lifestyle image",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/grayboe/media/grayboe-phoenix-2-mountains.webp",
-        label: "Phoenix 2 mountain product image",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/grayboe/media/grayboe-eagle-product-profile.webp",
-        label: "Wide Eagle product profile",
-        orientation: "landscape",
-      },
-    ],
+    artworkOptions: [],
   },
 } as const satisfies Record<
   string,

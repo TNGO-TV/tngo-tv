@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../db";
 import { studioScope } from "../../../../lib/server/academy-d1-studio";
@@ -52,6 +53,13 @@ export async function POST(request: Request) {
       .run();
     return Response.json({ ok: true }, { headers: { "cache-control": "private, no-store" } });
   } catch (e) {
-    return academyStudioError(e);
+    const failureResponse = academyStudioError(e);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(e instanceof Error && e.name === "AbortError")
+    )
+      logError("academy.files.post", e, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

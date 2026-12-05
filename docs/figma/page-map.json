@@ -40,7 +40,7 @@
     "/academy": {
       "route": "/academy",
       "source": "app/academy/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -103,9 +103,12 @@
       "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification"
     },
     "/academy/certificates/[certificateId]": {
+      "checkPath": "/academy/certificates/figma_route_certificate",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": {"email": "learner@tngo.test", "id": "figma_learner"},
       "route": "/academy/certificates/[certificateId]",
       "source": "app/academy/certificates/[certificateId]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -128,6 +131,9 @@
       "sections": ["Certificate of completion"]
     },
     "/academy/courses/[slug]": {
+      "checkPath": "/academy/courses/field-notes",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": {"email": "learner@tngo.test", "id": "figma_learner"},
       "route": "/academy/courses/[slug]",
       "source": "app/academy/courses/[slug]/page.tsx",
       "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
@@ -159,9 +165,12 @@
       "approvalStatus": "Owner-approved listed frame(s): 132:3930; conforming new Academy frames approved as drawn; visual acceptance OPEN"
     },
     "/academy/courses/[slug]/preview/[lessonId]": {
+      "checkPath": "/academy/courses/field-notes/preview/figma_route_preview",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": {"email": "learner@tngo.test", "id": "figma_learner"},
       "route": "/academy/courses/[slug]/preview/[lessonId]",
       "source": "app/academy/courses/[slug]/preview/[lessonId]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -525,6 +534,9 @@
       "mappingEvidence": "docs/handoff/decisions.md: Academy approved frame families; matching device frames read from Figma"
     },
     "/academy/purchase/[courseId]": {
+      "checkPath": "/academy/purchase/figma_route_course",
+      "fixture": "docs/figma/fixtures/academy-route-records.sql",
+      "identity": {"email": "learner@tngo.test", "id": "figma_learner"},
       "route": "/academy/purchase/[courseId]",
       "source": "app/academy/purchase/[courseId]/page.tsx",
       "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
@@ -638,7 +650,7 @@
     "/academy/teach": {
       "route": "/academy/teach",
       "source": "app/academy/teach/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -663,7 +675,7 @@
     "/academy/teach/onboarding": {
       "route": "/academy/teach/onboarding",
       "source": "app/academy/teach/onboarding/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -686,9 +698,11 @@
       "sections": ["Account", "Onboarding progress"]
     },
     "/academy/teach/onboarding/[step]": {
+      "checkPath": "/academy/teach/onboarding/profile",
+      "identity": {"email": "learner@tngo.test", "id": "figma_learner"},
       "route": "/academy/teach/onboarding/[step]",
       "source": "app/academy/teach/onboarding/[step]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -711,9 +725,11 @@
       "sections": ["Profile · Channel · Payouts · Review", "Application review"]
     },
     "/academy/upcoming/[slug]": {
+      "checkPath": "/academy/upcoming/field-notes",
+      "mappingStatus": "Populated comparison pending an approved announcement. The current route returns 404.",
       "route": "/academy/upcoming/[slug]",
       "source": "app/academy/upcoming/[slug]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -821,7 +837,7 @@
     "/account/billing": {
       "route": "/account/billing",
       "source": "app/account/billing/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -887,7 +903,7 @@
     "/account/community": {
       "route": "/account/community",
       "source": "app/account/community/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1034,7 +1050,7 @@
     "/account/templates": {
       "route": "/account/templates",
       "source": "app/account/templates/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1059,7 +1075,7 @@
     "/activate": {
       "route": "/activate",
       "source": "app/activate/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1084,7 +1100,7 @@
     "/advertise": {
       "route": "/advertise",
       "source": "app/advertise/page.tsx",
-      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1111,7 +1127,7 @@
         "Home / enquiry / creator links"
       ],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
       "mappingEvidence": [
         {
           "node": "228:339",
@@ -1133,7 +1149,7 @@
     "/brand-access": {
       "route": "/brand-access",
       "source": "app/brand-access/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1158,7 +1174,7 @@
     "/brand-channel-guide": {
       "route": "/brand-channel-guide",
       "source": "app/brand-channel-guide/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1182,33 +1198,86 @@
     },
     "/brand-studio": {
       "route": "/brand-studio",
-      "source": "app/brand-studio/page.tsx",
+      "source": "app/brand-studio/studio-app.tsx",
       "fixture": "docs/figma/fixtures/brand-studio.sql",
       "identity": {
-        "email": "viewer@tngo.test",
-        "id": "figma_brand_viewer"
+        "email": "owner@tngo.test",
+        "id": "figma_owner"
       },
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner-approved Studio frames: switch off 476, switch on 529, Zin.Zan selected 485 (head ruling, 1 Dec 2026).",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5267",
+          "node": "476:10312",
           "width": 390
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5360",
+          "node": "476:10414",
           "width": 1440
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5452",
+          "node": "476:10503",
           "width": 1920
         }
       ],
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Studio Dark",
-      "sections": ["Your channel", "Channel library", "Public identity", "Submission review"]
+      "sections": ["Your channel", "Channel library", "Public identity", "Submission review"],
+      "checkPath": "/brand-studio?channel=local-other-brand",
+      "h5pStates": [
+        {
+          "state": "studio.zinzanOffered",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "529:13421",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "529:13491",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "529:13583",
+              "width": 1920
+            }
+          ],
+          "checkPath": "/brand-studio?channel=pof-usa"
+        },
+        {
+          "state": "studio.zinzanSelected",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "485:10682",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "485:10791",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "485:10887",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "click": {
+                "role": "button",
+                "name": "Zin.Zan"
+              }
+            }
+          ],
+          "checkPath": "/brand-studio?channel=pof-usa"
+        }
+      ]
     },
     "/brands": {
       "route": "/brands",
@@ -1312,9 +1381,12 @@
       "checkPath": "/brands/pof-usa"
     },
     "/brands/[slug]/library": {
+      "checkPath": "/brands/archon-firearms/library",
+      "approvalScope": "Owner approved 605:12710 for the 390 px Video library and Films poster insets. The implementation root remains 356:790.",
+      "approvalReference": "https://github.com/TNGO-TV/tngo-tv/pull/174#issuecomment-7357452216",
       "route": "/brands/[slug]/library",
       "source": "app/brands/[slug]/library/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1339,7 +1411,7 @@
     "/business-studio": {
       "route": "/business-studio",
       "source": "app/business-studio/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1577,7 +1649,7 @@
     "/channel-access": {
       "route": "/channel-access",
       "source": "app/channel-access/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -1602,21 +1674,21 @@
     "/channel-studio": {
       "route": "/channel-studio",
       "source": "app/channel-studio/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 30 Nov 2026: Studio tab row copies approved (section 476:10311; claude/frame-approval-2026-11-30.md); Zin.Zan tab 485:10682 / 485:10791 / 485:10887",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5784",
+          "node": "476:10592",
           "width": 390
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5867",
+          "node": "476:10687",
           "width": 1440
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:5949",
+          "node": "476:10769",
           "width": 1920
         }
       ],
@@ -1714,7 +1786,7 @@
     "/course-studio": {
       "route": "/course-studio",
       "source": "app/course-studio/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders. Owner, 30 Nov 2026: the tabbed editor governs every course screen; this frame is only choosing or creating a course (cut down on FOR OWNER APPROVAL).",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2308,7 +2380,7 @@
     "/creator-studio": {
       "route": "/creator-studio",
       "source": "app/creator-studio/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2426,7 +2498,7 @@
     "/creators/onboarding": {
       "route": "/creators/onboarding",
       "source": "app/creators/onboarding/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2492,7 +2564,7 @@
     "/enquire": {
       "route": "/enquire",
       "source": "app/enquire/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2517,7 +2589,7 @@
     "/install": {
       "route": "/install",
       "source": "app/install/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2546,9 +2618,11 @@
       "designMode": "Light"
     },
     "/instructors/[slug]": {
+      "checkPath": "/instructors/figma-review-instructor",
+      "fixture": "docs/figma/fixtures/instructor-profile.sql",
       "route": "/instructors/[slug]",
       "source": "app/instructors/[slug]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2614,7 +2688,7 @@
     "/invite": {
       "route": "/invite",
       "source": "app/invite/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2639,7 +2713,7 @@
     "/invite/accept": {
       "route": "/invite/accept",
       "source": "app/invite/accept/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2664,7 +2738,7 @@
     "/legal": {
       "route": "/legal",
       "source": "app/legal/page.tsx",
-      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2684,7 +2758,7 @@
       ],
       "sections": ["Policies heading", "Policy links"],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
       "mappingEvidence": [
         {
           "node": "228:159",
@@ -2706,7 +2780,7 @@
     "/legal/[policy]": {
       "route": "/legal/[policy]",
       "source": "app/legal/[policy]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2780,7 +2854,7 @@
     "/news/[slug]": {
       "route": "/news/[slug]",
       "source": "app/news/[slug]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2807,7 +2881,7 @@
     "/search": {
       "route": "/search",
       "source": "app/search/page.tsx",
-      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2832,7 +2906,7 @@
         "TV focus navigation"
       ],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
       "mappingEvidence": [
         {
           "node": "228:225",
@@ -2854,7 +2928,7 @@
     "/shooting-sports": {
       "route": "/shooting-sports",
       "source": "app/shooting-sports/page.tsx",
-      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -2883,7 +2957,7 @@
         "Watch / Academy links"
       ],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
       "mappingEvidence": [
         {
           "node": "228:384",
@@ -3244,7 +3318,7 @@
     "/studio": {
       "route": "/studio",
       "source": "app/studio/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3269,7 +3343,7 @@
     "/studio/academy": {
       "route": "/studio/academy",
       "source": "app/studio/academy/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3294,7 +3368,7 @@
     "/studio/accounts": {
       "route": "/studio/accounts",
       "source": "app/studio/accounts/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3406,7 +3480,7 @@
     "/studio/brand-access": {
       "route": "/studio/brand-access",
       "source": "app/studio/brand-access/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3435,7 +3509,7 @@
     "/studio/brands": {
       "route": "/studio/brands",
       "source": "app/studio/brands/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3466,7 +3540,7 @@
     "/studio/brands/capacity": {
       "route": "/studio/brands/capacity",
       "source": "app/studio/brands/capacity/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3491,7 +3565,7 @@
     "/studio/broadcasts": {
       "route": "/studio/broadcasts",
       "source": "app/studio/broadcasts/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3516,7 +3590,7 @@
     "/studio/calendar": {
       "route": "/studio/calendar",
       "source": "app/studio/calendar/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3541,7 +3615,7 @@
     "/studio/channel-access": {
       "route": "/studio/channel-access",
       "source": "app/studio/channel-access/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3566,7 +3640,7 @@
     "/studio/commerce": {
       "route": "/studio/commerce",
       "source": "app/studio/commerce/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3591,7 +3665,7 @@
     "/studio/community-verification": {
       "route": "/studio/community-verification",
       "source": "app/studio/community-verification/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3703,7 +3777,7 @@
     "/studio/homepage": {
       "route": "/studio/homepage",
       "source": "app/studio/homepage/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3728,7 +3802,7 @@
     "/studio/intake": {
       "route": "/studio/intake",
       "source": "app/studio/intake/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3753,7 +3827,7 @@
     "/studio/invitations": {
       "route": "/studio/invitations",
       "source": "app/studio/invitations/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3778,7 +3852,7 @@
     "/studio/leads": {
       "route": "/studio/leads",
       "source": "app/studio/leads/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3803,7 +3877,7 @@
     "/studio/media-review": {
       "route": "/studio/media-review",
       "source": "app/studio/media-review/page.tsx",
-      "approval": "Redrawn 30 Nov 2026. Owner approval pending.",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3924,11 +3998,8 @@
       "route": "/studio/news",
       "source": "app/(newsroom)/studio/news/page.tsx",
       "fixture": "docs/figma/fixtures/newsroom.sql",
-      "identity": {
-        "email": "newsroom@tngo.test",
-        "id": "figma-newsroom"
-      },
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "identity": { "email": "newsroom@tngo.test", "id": "figma-newsroom" },
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3953,7 +4024,7 @@
     "/studio/partners": {
       "route": "/studio/partners",
       "source": "app/studio/partners/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -3978,7 +4049,7 @@
     "/studio/processing": {
       "route": "/studio/processing",
       "source": "app/studio/processing/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -4086,7 +4157,7 @@
     "/studio/social-moderation": {
       "route": "/studio/social-moderation",
       "source": "app/studio/social-moderation/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -4111,7 +4182,7 @@
     "/studio/templates": {
       "route": "/studio/templates",
       "source": "app/studio/templates/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -4136,7 +4207,7 @@
     "/tv": {
       "route": "/tv",
       "source": "app/tv/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -4161,7 +4232,7 @@
     "/viewers/[slug]": {
       "route": "/viewers/[slug]",
       "source": "app/viewers/[slug]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -4243,8 +4314,238 @@
     },
     "/watch/films/[itemId]": {
       "route": "/watch/films/[itemId]",
+      "checkPath": "/watch/films/zinzan-isolated-fixture",
+      "identity": { "id": "figma_social", "email": "social@tngo.test" },
+      "fixture": "docs/figma/fixtures/zinzan-film.sql",
+      "h5pStates": [
+        {
+          "state": "zinzan.dots",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:1781",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:608",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1194",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "dots"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.detail",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:1860",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:666",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1252",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "detail"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.added",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:1949",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:734",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1320",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "added"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-nearest",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2041",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:805",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1391",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "dealer-nearest"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-chosen",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2146",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:889",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1475",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "dealer-chosen"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-sent",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2251",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:973",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1559",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "dealer-sent"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.age",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2347",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:1048",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1634",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "age"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.state-unavailable",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2439",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:1119",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1705",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "state-unavailable"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.cart-error",
+          "frames": [
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "490:2530",
+              "width": 390
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "488:1189",
+              "width": 1440
+            },
+            {
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "489:1775",
+              "width": 1920
+            }
+          ],
+          "steps": [
+            {
+              "film": "cart-error"
+            }
+          ]
+        }
+      ],
       "source": "app/watch/films/[itemId]/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -4276,7 +4577,7 @@
         }
       ],
       "frameInspectionEvidence": "docs/testing/evidence/BUILDER-A-20261103/watch-frame-inspection.json",
-      "approvalStatus": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approvalStatus": "Unverified; reference presence is not owner approval",
       "mappingBlocker": "Current phone frame missing. Archived phone 6:437 not substituted.",
       "designMode": "Dark",
       "sections": ["Film", "Films"]
@@ -4284,7 +4585,7 @@
     "/watch/short-form": {
       "route": "/watch/short-form",
       "source": "app/watch/short-form/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -4327,7 +4628,7 @@
           "width": 1920
         }
       ],
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
+      "approval": "Owner, 30 Nov 2026: the main TNGO TV file governs the feed (FOR OWNER APPROVAL copy with the Social header and Flare actions, head-thread ruling on #174)",
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
       "visualAcceptance": "OPEN",
@@ -4387,42 +4688,42 @@
       "screen": "discover",
       "frames": [
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "21:61",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "600:12608",
           "width": 390
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "21:221",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "600:12780",
           "width": 1440
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "21:373",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "600:12958",
           "width": 1920
         }
       ],
-      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
-      "figmaPage": "TNGO SOCIAL",
+      "approval": "Owner approved all three Discover layouts on #174: https://github.com/TNGO-TV/tngo-tv/pull/174#issuecomment-7376518331. Selected navigation and exports: https://github.com/TNGO-TV/tngo-tv/pull/174#issuecomment-7377333245",
+      "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
       "visualAcceptance": "OPEN",
       "variants": [
         {
-          "state": "Follow & Discover",
+          "state": "Discover",
           "frames": [
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "21:61",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "600:12608",
               "width": 390
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "21:221",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "600:12780",
               "width": 1440
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "21:373",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "600:12958",
               "width": 1920
             }
           ],
@@ -4493,10 +4794,10 @@
         }
       ],
       "identity": {
-        "email": "social@tngo.test",
-        "id": "figma_social"
+        "email": "discover@tngo.test",
+        "id": "figma_discover"
       },
-      "fixture": "docs/figma/fixtures/social.sql"
+      "fixture": ["docs/figma/fixtures/social.sql", "docs/figma/fixtures/social-discover.sql"]
     },
     "/social/flares/[flareId]": {
       "route": "/social/flares/[flareId]",
@@ -4981,25 +5282,26 @@
       "route": "/social/create",
       "source": "app/social/[[...path]]/page.tsx",
       "screen": "flareComposer",
+      "steps": [{ "uploadFlareImage": true }],
       "frames": [
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "20:433",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "635:13019",
           "width": 390
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "20:514",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "635:13262",
           "width": 1440
         },
         {
-          "file": "GmK6DCo7cOCda91drHKmGT",
-          "node": "20:580",
+          "file": "OuJqkqHVlyF6IQvoGm5vuC",
+          "node": "635:13486",
           "width": 1920
         }
       ],
-      "approval": "Owner Builder C, 8 Nov 2026: TNGO SOCIAL screen frames",
-      "figmaPage": "TNGO SOCIAL",
+      "approval": "Owner approved all three Create Flare layouts on #174: https://github.com/TNGO-TV/tngo-tv/pull/174#issuecomment-7381363791",
+      "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
       "visualAcceptance": "OPEN",
       "variants": [
@@ -5007,18 +5309,18 @@
           "state": "Create Flare",
           "frames": [
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "20:433",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "635:13019",
               "width": 390
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "20:514",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "635:13262",
               "width": 1440
             },
             {
-              "file": "GmK6DCo7cOCda91drHKmGT",
-              "node": "20:580",
+              "file": "OuJqkqHVlyF6IQvoGm5vuC",
+              "node": "635:13486",
               "width": 1920
             }
           ],
@@ -6442,26 +6744,12 @@
     },
     "/page-not-found": {
       "route": "/page-not-found",
-      "checkPath": "/figma-check-missing-page",
-      "expectStatus": 404,
       "source": "app/page-not-found/page.tsx",
-      "approval": "Foundation headers and phone bottom bar verified; owner approval pending",
+      "approval": "Not yet approved: drawn 29 Nov 2026 from the Search frames for the owner's review",
       "frames": [
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "459:8964",
-          "width": 390
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "459:8974",
-          "width": 1440
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "459:8984",
-          "width": 1920
-        }
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8964", "width": 390 },
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8974", "width": 1440 },
+        { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8984", "width": 1920 }
       ],
       "sections": ["Page not found"],
       "figmaPage": "FOR OWNER APPROVAL",

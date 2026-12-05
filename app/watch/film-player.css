@@ -124,6 +124,10 @@
   position: absolute;
   width: 100%;
 }
+.publishedFilm .filmPlayerVideo,
+.filmPlayer:has(.zinzanDots) .filmPlayerVideo {
+  object-fit: contain;
+}
 .filmPlayer:fullscreen,
 .filmPlayer[data-fullscreen="true"] {
   aspect-ratio: auto;

@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import {
   requireAcademyLearner,
   readAcademyLearnerJson,
@@ -23,6 +24,13 @@ export async function POST(request: Request) {
       { status: 201, headers: { "cache-control": "no-store" } },
     );
   } catch (e) {
-    return academyLearnerError(e);
+    const failureResponse = academyLearnerError(e);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(e instanceof Error && e.name === "AbortError")
+    )
+      logError("academy.enquiries.post", e, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

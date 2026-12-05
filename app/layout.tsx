@@ -6,6 +6,7 @@ import { SiteAnalytics } from "./analytics/site-analytics";
 import { PolicyFooter } from "./legal/policy-footer";
 import { AppLifecycle } from "./install/app-lifecycle";
 import { FigmaPageFrame } from "./figma-layouts/public-frame";
+import { embedRequest } from "../lib/server/embed-client";
 import { headers } from "next/headers";
 import { DeviceHintProvider } from "./device-hint";
 import { deviceFromRequest } from "./viewport";
@@ -15,13 +16,17 @@ import "./broadcast.css";
 import "./brand-typography.css";
 import "./figma-page-frame.css";
 
+// Use these paths directly in the head so every TNGO host serves its own icons.
+const siteIcons = {
+  icon: "/favicon.svg?v=20261008",
+  apple: "/icons/apple-touch-icon.png?v=20261008",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://tngo.tv"),
   title: "TNGO TV — Independent Firearms Media",
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
-  manifest: "/manifest.webmanifest",
-  icons: { icon: "/favicon.svg?v=20261008", apple: "/icons/apple-touch-icon.png?v=20261008" },
   robots: {
     index: false,
     follow: false,
@@ -40,6 +45,12 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  if (embedRequest.getStore())
+    return (
+      <html lang="en">
+        <body>{children}</body>
+      </html>
+    );
   const config = clerkConfiguration(env as ClerkEnvironment);
   // Phones get the phone frame in the first HTML; the browser corrects any wrong guess.
   const device = deviceFromRequest(await headers());
@@ -56,6 +67,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href={siteIcons.icon} />
+        <link rel="apple-touch-icon" href={siteIcons.apple} />
+        <link rel="manifest" href="/manifest.webmanifest" />
         <link
           rel="preload"
           as="font"

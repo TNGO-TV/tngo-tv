@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import {
   brandStudioError,
   readBoundedJson,
@@ -18,7 +19,14 @@ export async function GET(request: Request, context: RouteContext) {
   try {
     return creatorSubmissionResponse(await listCreatorSubmissions(auth.channel.id));
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.submissions.get", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 export async function POST(request: Request, context: RouteContext) {
@@ -31,6 +39,13 @@ export async function POST(request: Request, context: RouteContext) {
       return creatorSubmissionResponse({ message: "A submission object is required." }, 400);
     return creatorSubmissionResponse(await createCreatorSubmission(auth, request, payload), 201);
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.submissions.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

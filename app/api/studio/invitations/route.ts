@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { invitationEmail, invitationRole } from "../../../../lib/domain/invitations";
 import { getD1 } from "../../../../db";
 import { requireInvitationOwner as requireStudioOwner } from "../../../../lib/server/invitations-auth";
@@ -99,6 +100,13 @@ export async function POST(request: Request) {
       { status: 202, headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.invitations.post", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

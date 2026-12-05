@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LessonError, LessonSaves, type LessonFormat, type SaveEvent } from "./lesson-saves";
+import { lessonErrorReport, LessonSaves, type LessonFormat, type SaveEvent } from "./lesson-saves";
 import type { EditorSession } from "./studio-frames";
 
 export type Report = (next: Partial<EditorSession>) => void;
@@ -48,7 +48,8 @@ export function useLessonDraft<V>(
   });
   useEffect(() => {
     const listen = (event: Event) => {
-      const { result } = event as SaveEvent;
+      const { result, lessonId: savedLesson } = event as SaveEvent;
+      if (savedLesson !== lessonId) return;
       reportRef.current(
         result.state === "saved"
           ? { state: "saved", message: "" }
@@ -57,17 +58,28 @@ export function useLessonDraft<V>(
     };
     saves.addEventListener("report", listen);
     return () => saves.removeEventListener("report", listen);
-  }, [saves]);
+  }, [saves, lessonId]);
   // A page restored from the browser's cache opens its lesson again.
   const [restored, setRestored] = useState(0);
   useEffect(() => {
+    const confirmLeave = (event: BeforeUnloadEvent) => {
+      if (saves.hasUnsavedChanges) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
     const leave = () => saves.leavePage();
     const back = (event: PageTransitionEvent) => {
-      if (event.persisted) setRestored((count) => count + 1);
+      if (event.persisted) {
+        setOpen(null);
+        setRestored((count) => count + 1);
+      }
     };
+    window.addEventListener("beforeunload", confirmLeave);
     window.addEventListener("pagehide", leave);
     window.addEventListener("pageshow", back);
     return () => {
+      window.removeEventListener("beforeunload", confirmLeave);
       window.removeEventListener("pagehide", leave);
       window.removeEventListener("pageshow", back);
       void saves.flushAll();
@@ -95,12 +107,7 @@ export function useLessonDraft<V>(
       })
       .catch((error) => {
         if (abort.signal.aborted) return;
-        const status = error instanceof LessonError ? error.status : 0;
-        reportRef.current({
-          state:
-            status === 409 ? "conflict" : status === 401 || status === 403 ? "revoked" : "error",
-          message: error instanceof Error ? error.message : "The lesson is unavailable.",
-        });
+        reportRef.current(lessonErrorReport(error));
       });
     return () => {
       abort.abort();
@@ -127,5 +134,9 @@ export function useLessonDraft<V>(
     select,
     change,
     reportRef,
+    retry: () => {
+      if (draft) return saves.flush(key);
+      setRestored((count) => count + 1);
+    },
   };
 }
