@@ -1,5 +1,7 @@
 /** Public presentation accepts real, correctly shaped assets only. */
 export const BRAND_IMAGE_WIDTHS = [320, 640, 960, 1280, 1920, 2560] as const;
+// The 326px phone card and 384px desktop card need intermediate stills at 1× and higher densities.
+export const BRAND_STILL_WIDTHS = [320, 384, 608, 640, 768, 960, 1024, 1280, 1920, 2560] as const;
 export const BRAND_LOGO_WIDTHS = [96, 160, 240, 480, 720] as const;
 /** Published artwork uses the same reviewed-asset route for every signed brand. */
 export function optimizedBrandLogo(source: string) {
@@ -43,7 +45,7 @@ export function brandStillPath(slug: string, id: string, version: string, width 
   return `/api/v1/brand-still/${encodeURIComponent(slug)}?item=${encodeURIComponent(id)}&v=${encodeURIComponent(version)}&width=${width}`;
 }
 export function brandStillSet(slug: string, id: string, version: string) {
-  return BRAND_IMAGE_WIDTHS.map(
+  return BRAND_STILL_WIDTHS.map(
     (width) => `${brandStillPath(slug, id, version, width)} ${width}w`,
   ).join(", ");
 }

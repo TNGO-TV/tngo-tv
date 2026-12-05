@@ -1,5 +1,5 @@
 import { logError } from "../../../../../lib/server/log";
-import { BRAND_IMAGE_WIDTHS } from "../../../../../lib/domain/brand-presentation";
+import { BRAND_STILL_WIDTHS } from "../../../../../lib/domain/brand-presentation";
 import { resolveBrandStill } from "../../../../../lib/server/brand-presentation";
 import { muxSigningKey, signMuxPlaybackToken } from "../../../../../lib/server/mux-playback";
 
@@ -9,7 +9,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     width = Number(url.searchParams.get("width") || 2560);
   const unavailable = (status: number) =>
     new Response(null, { status, headers: { "cache-control": "no-store" } });
-  if (!/^[a-z0-9-]{1,100}$/.test(slug) || !BRAND_IMAGE_WIDTHS.some((size) => size === width))
+  if (!/^[a-z0-9-]{1,100}$/.test(slug) || !BRAND_STILL_WIDTHS.some((size) => size === width))
     return unavailable(400);
   const still = await resolveBrandStill(
     slug,

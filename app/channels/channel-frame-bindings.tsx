@@ -69,6 +69,10 @@ export function bindMediaRow(
           alt: "",
           fit: options.fit,
           eager: options.eagerFirst && item === items[0],
+          fetchPriority:
+            options.eagerFirst !== undefined && !(options.eagerFirst && item === items[0])
+              ? "low"
+              : undefined,
         },
       });
     put(tree.textNamed(tile, "Title"), { text: item.title });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { load } from "./helpers/studios-fixture.mjs";
 import { brandLibraryPage } from "./support/figma-layout-fixture.mjs";
 
 const tile = (id, title) => ({
@@ -131,11 +132,22 @@ test("only the first matching library poster loads eagerly in fixed and expandin
         expected ? [expected] : [],
         device,
       );
+      for (const { image } of all) {
+        if (image) assert.equal(image.fetchPriority, image.eager ? undefined : "low", device);
+      }
     }
     const preloads = [...html.matchAll(/<link[^>]+rel="preload"[^>]+as="image"[^>]*>/g)]
       .map((match) => match[0])
       .filter((tag) => tag.includes("/media/"));
     assert.equal(preloads.length, expected ? 1 : 0);
     if (expected) assert.ok(preloads[0].includes(expected));
+  }
+});
+
+test("still candidates preserve the library card resolution at phone and desktop densities", async () => {
+  const { brandStillSet } = await load("lib/domain/brand-presentation.ts");
+  const srcSet = brandStillSet("example", "film", "v1");
+  for (const width of [384, 608, 768, 1024]) {
+    assert.ok(srcSet.includes(`width=${width} ${width}w`));
   }
 });
