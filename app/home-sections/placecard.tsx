@@ -1,4 +1,4 @@
-import { FilmPlayer } from "../watch/film-player";
+import { FilmPlayer } from "../homepage/film-player";
 import "../editorial/media-frame.css";
 import "./placecard.css";
 import type { HomeMediaRecord } from "../../lib/domain/home-editorial";

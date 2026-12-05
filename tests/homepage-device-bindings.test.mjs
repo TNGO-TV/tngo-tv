@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
+import React from "react";
 import { load } from "./helpers/studios-fixture.mjs";
 
 const media = await load("lib/domain/home-editorial.ts");
@@ -15,9 +16,9 @@ async function homepageBindings(clock = Date) {
     .map((node) => node.getFullText(ast))
     .join("\n");
   const key = "__home_bindings_" + crypto.randomUUID().replaceAll("-", "");
-  globalThis[key] = { ...media, ...news, Date: clock };
+  globalThis[key] = { ...media, ...news, Date: clock, React };
   const js = transpileFixture(
-    `const {visibleHomeMedia,emptyHomeNewsFeed,Date}=globalThis[${JSON.stringify(key)}];\n${body}`,
+    `const {visibleHomeMedia,emptyHomeNewsFeed,Date,React}=globalThis[${JSON.stringify(key)}];\n${body}`,
     {
       fileName: "homepage-view.tsx",
       compilerOptions: {
