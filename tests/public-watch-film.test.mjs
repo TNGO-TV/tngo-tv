@@ -216,7 +216,7 @@ test("public watch returns only approved metadata and no private delivery fields
       channelSlug: "hardy-rifles",
       channelName: "Hardy Rifles",
       disclosure: "From Hardy Rifles’ official channel.",
-      artworkPath: "/brands/hardy/media/hardy-hunter-forest.webp",
+      artworkPath: null,
       durationMs: 123000,
     });
     assert.equal(await getPublicWatchFilm("unknown"), null);

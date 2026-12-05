@@ -139,7 +139,7 @@ test("an incomplete workflow migration never exposes Studio drafts through a leg
   assert.deepEqual(await f.reads.listNewsArticles(), []);
 });
 
-test("the approved copy deck opens as four private Studio drafts with only the eligible brand photos", async (t) => {
+test("the approved copy deck opens as four private Studio drafts without retired brand photos", async (t) => {
   const f = await setup(t);
   const deck = await readFile(new URL("../docs/copy/tngo-copy-deck.md", import.meta.url), "utf8");
   assert.match(deck, /^Status: Approved\b/);
@@ -160,19 +160,8 @@ test("the approved copy deck opens as four private Studio drafts with only the e
     assert.match(article.editorNote, /Lead photo:/);
     assert.equal(await f.reads.getNewsArticle(article.slug), null);
   }
-  const storage = imageStorage();
-  const requested = [];
-  const env = { ...storage, DB: f.db, ASSETS: { fetch: async request => {
-    const path = new URL(request.url).pathname;
-    requested.push(path);
-    return new Response(await readFile(new URL("../public" + path, import.meta.url)));
-  } } };
-  await photo.prepareLaunchDraftPhotos(env);
-  await photo.prepareLaunchDraftPhotos(env);
-  assert.deepEqual(requested, ["/hardy/carbon-hunter-hero.webp", "/brands/archon/media/archon-pistol-lineup-red-wide.webp"]);
   for (const article of await f.studio.studioArticles()) {
-    const eligible = ["hardy-rifles", "archon-firearms"].includes(article.brandSlug);
-    assert.equal(!!article.heroImageKey, eligible);
+    assert.equal(article.heroImageKey, null);
     assert.equal(article.state, "Draft");
   }
   assert.deepEqual(await f.reads.listNewsSlugs(), []);

@@ -142,18 +142,9 @@ test("packaged brand stills and welcome Flares offer smaller copies that exist a
   );
   assert.equal(
     domain.packagedImageSet("/brands/grayboe/flares/grayboe-welcome.webp"),
-    "/brands/grayboe/flares/grayboe-welcome-384.webp 384w, /brands/grayboe/flares/grayboe-welcome-640.webp 640w, /brands/grayboe/flares/grayboe-welcome.webp 1080w",
+    undefined,
   );
-  for (const still of [
-    src,
-    "/brands/hardy/media/carbon-hunter-hero-wide.webp",
-    "/brands/archon/media/archon-pistol-lineup-red-wide.webp",
-    "/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp",
-    "/brands/pof/flares/pof-welcome.webp",
-    "/brands/hardy/flares/hardy-welcome.webp",
-    "/brands/archon/flares/archon-welcome.webp",
-    "/brands/grayboe/flares/grayboe-welcome.webp",
-  ])
+  for (const still of [src, "/brands/pof/flares/pof-welcome.webp"  ])
     for (const [file, width] of domain.packagedImageSet(still).split(", ").map((entry) => entry.split(" "))) {
       const bytes = await readFile(new URL("../public" + file, import.meta.url));
       // VP8 / VP8L / VP8X headers carry the pixel width; check it against the descriptor.

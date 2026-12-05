@@ -16,7 +16,6 @@ import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-bra
 const frames = layouts as unknown as RouteLayouts;
 const SQUARE_MARKS: Record<string, string> = {
   "pof-usa": "/brands/pof/pof-mark.webp",
-  "archon-firearms": "/brands/logos/archon-mark-480.webp",
 };
 
 /** The name the brand's pages show (Grayboe's channel record carries its long legal name). */

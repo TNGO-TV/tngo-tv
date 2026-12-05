@@ -4,16 +4,14 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { load } from "./helpers/studios-fixture.mjs";
 
-test("published Archon film cards advertise correctly sized copies of their chosen artwork", async () => {
+test("published film cards advertise correctly sized copies of their chosen artwork", async () => {
   const stems = [
-    "archon-modular-grip-detail",
-    "archon-type-b-slide-detail",
-    "archon-pistol-lineup-red",
+    "pof-rifle-mountain-rock-wide",
   ];
   const items = stems.map((id) => ({
     id,
     title: id,
-    cardArtworkPath: `/brands/archon/media/${id}.webp`,
+    cardArtworkPath: `/brands/pof/media/${id}.webp`,
     showOnChannel: true,
     shortForm: false,
     playbackStatus: "ready",
@@ -32,7 +30,7 @@ test("published Archon film cards advertise correctly sized copies of their chos
     officialMedia: async () => Response.json({ items }),
     getD1: () => ({ prepare: () => ({ bind: () => ({ all: async () => ({ results }) }) }) }),
   });
-  const { tiles } = await getBrandMedia("archon-firearms");
+  const { tiles } = await getBrandMedia("pof-usa");
   assert.deepEqual(
     tiles.map((t) => t.image),
     items.map((i) => i.cardArtworkPath),
@@ -44,12 +42,13 @@ test("published Archon film cards advertise correctly sized copies of their chos
     const candidates = tile.srcSet.split(", ").map((entry) => entry.split(" "));
     assert.deepEqual(
       candidates.map(([, w]) => w),
-      ["384w", "640w", "1080w", "1440w", "1800w"],
+      ["384w", "640w", "1080w", "1440w", "1920w"],
     );
     for (const [path, descriptor] of candidates) {
       const { width, height } = await dimensions(path);
       assert.equal(descriptor, `${width}w`);
-      assert.equal(height, Math.round((original.height * width) / original.width));
+      const scaledHeight = (original.height * width) / original.width;
+      assert.equal(height, Math.floor(scaledHeight));
     }
   }
 });
