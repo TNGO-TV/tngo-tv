@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { bind, layout, load } from "./support/figma-layout-fixture.mjs";
 
 test("empty Story rows retain the approved tiles and populated rows link only to returned records", async () => {
-  const frames = await layout("social");
+  const frames = await layout("social--bunker");
   const { bindTileRow, kit } = await load("app/social/frame-kit.ts");
   for (const device of bind.DEVICES) {
     const changes = new Map();
