@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Page not found (frames 459:8964 family, FOR OWNER APPROVAL). The Worker renders this page,
+ * Page not found (approved frames 459:8964, 459:8974 and 459:8984). The Worker renders this page,
  * with status 404, for any document request whose address is not in the route map.
  */
 export default function PageNotFound() {

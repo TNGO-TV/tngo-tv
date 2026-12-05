@@ -14,7 +14,7 @@ import { NOT_FOUND_PAGE, isDocumentRequest } from "./support/page-recovery-modul
 const origin = "https://tngo.tv";
 const html = { accept: "text/html" };
 
-test("the page shows only copy-deck wording and one link home", async () => {
+test("the page shows the copy-deck wording, one recovery link and the Foundation header home links", async () => {
   const frames = await layout("page-not-found");
   const bindings = bind.bindDevices(frames, (tree, set) => {
     set(
@@ -28,7 +28,15 @@ test("the page shows only copy-deck wording and one link home", async () => {
   for (const text of ["Off target.", "This page doesn&#x27;t exist.", "Go home"])
     assert.ok(markup.includes(text), text);
   assert.ok(!markup.includes("PAGE NOT FOUND"));
-  assert.equal([...markup.matchAll(/<a [^>]*href="\/"/g)].length, 1);
+  const homeLinks = [...markup.matchAll(/<a [^>]*href="\/"[^>]*>/g)].map(([tag]) => tag);
+  assert.equal(homeLinks.length, 3);
+  assert.equal(homeLinks.filter((tag) => tag.includes('aria-label="Go home"')).length, 1);
+  for (const node of ["I510:11247;61:96", "I510:11247;61:98", "459:8982"]) {
+    assert.ok(
+      homeLinks.some((tag) => tag.includes(`data-figma-node="${node}"`)),
+      node,
+    );
+  }
   const page = await readFile("app/page-not-found/page.tsx", "utf8");
   assert.match(page, /robots: \{ index: false, follow: false \}/);
 });
