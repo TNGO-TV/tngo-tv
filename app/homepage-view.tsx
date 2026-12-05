@@ -6,8 +6,7 @@ import { visibleHomeMedia, type HomeMediaRecord } from "../lib/domain/home-edito
 import { emptyHomeNewsFeed, type HomeNewsFeed } from "../lib/domain/home-news";
 import type { CalendarEvent } from "../lib/domain/calendar";
 import type { HomepageContent } from "../lib/domain/homepage";
-import { FilmPlayer } from "./watch/film-player";
-import "./watch/watch.css";
+import { FilmPlayer } from "./homepage/film-player";
 import "./homepage/approved-homepage.css";
 import { HomeNewsSection } from "./home-sections/home-news-section";
 import { CalendarSection } from "./calendar/calendar-ui";
@@ -377,31 +376,32 @@ function ApprovedHomepage({
   const { device: wanted, width: viewport } = useViewport();
   const layout = useHomeFrame(wanted, frames);
   if (!layout) return <main id="home-exact" aria-label="TNGO TV" aria-busy="true" />;
-  return (
-    <HomeFrame layout={layout} media={media} news={news} events={events} viewport={viewport} />
-  );
-}
-function HomeFrame({
-  layout,
-  media,
-  news,
-  events,
-  viewport,
-}: {
-  layout: Layout;
-  media: readonly HomeMediaRecord[];
-  news?: HomeNewsFeed;
-  events: readonly CalendarEvent[];
-  viewport: number;
-}) {
-  const frameWidth0 = layout.nodes[0].box![2];
-  const selected: Device = frameWidth0 <= 700 ? "phone" : frameWidth0 >= 1920 ? "tv" : "desktop";
-  // Phones narrower or wider than the 390px frame (and desktops between frames) see it scaled to fit.
   const frameWidth = layout.nodes[0].box![2];
+  const selected: Device = frameWidth <= 700 ? "phone" : frameWidth >= 1920 ? "tv" : "desktop";
+  // A width change scales the same frame until the next device breakpoint.
   const zoom =
     viewport === frameWidth
       ? undefined
       : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
+  return (
+    <main id="home-exact" aria-label="TNGO TV" data-figma-device={selected} style={{ zoom }}>
+      <HomeFrame layout={layout} selected={selected} media={media} news={news} events={events} />
+    </main>
+  );
+}
+const HomeFrame = React.memo(function HomeFrame({
+  layout,
+  selected,
+  media,
+  news,
+  events,
+}: {
+  layout: Layout;
+  selected: Device;
+  media: readonly HomeMediaRecord[];
+  news?: HomeNewsFeed;
+  events: readonly CalendarEvent[];
+}) {
   const bindings = homeBindings(layout.nodes, media, news, events);
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
@@ -577,13 +577,11 @@ function HomeFrame({
           text
         )}
         {(!published || hero) &&
-          (node.id === layout.id ? (
-            <HomeComposition />
-          ) : (
-            (children.get(node.id) ?? [])
-              .filter((child) => !published || child.name === "Hero copy")
-              .map((child) => render(child, inheritedAsset || Boolean(source)))
-          ))}
+          (node.id === layout.id
+            ? renderComposition()
+            : (children.get(node.id) ?? [])
+                .filter((child) => !published || child.name === "Hero copy")
+                .map((child) => render(child, inheritedAsset || Boolean(source))))}
       </>
     );
     const css = nodeStyle(node, node.parent ? byId.get(node.parent) : undefined, style);
@@ -673,43 +671,28 @@ function HomeFrame({
       </Tag>
     );
   }
-  function HomeSection({
-    node,
-    id,
-    className,
-  }: {
-    node: LayoutNode;
-    id?: string;
-    className?: string;
-  }) {
-    return render(node, false, id, className);
-  }
-  function HomeComposition() {
+  function renderComposition() {
     const sections = children.get(layout.id)!;
     return (
       <>
         <EditorialHeader active="Home" frame={render(sections[0])} />
-        <HomeSection node={sections[1]} className="edHomeHero" />
-        <HomeSection node={sections[2]} id="about" />
-        <HomeSection node={sections[3]} id="channels" />
-        <HomeSection node={sections[4]} id="how-it-works" />
-        <HomeSection node={sections[5]} id="flares-app" />
+        {render(sections[1], false, undefined, "edHomeHero")}
+        {render(sections[2], false, "about")}
+        {render(sections[3], false, "channels")}
+        {render(sections[4], false, "how-it-works")}
+        {render(sections[5], false, "flares-app")}
         <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} frame={render(sections[6])} />
         <CalendarSection events={events} frame={render(sections[7])} />
-        <HomeSection node={sections[8]} id="opportunities" />
-        <HomeSection node={sections[9]} id="academy" />
-        <HomeSection node={sections[10]} className="edJoin" />
+        {render(sections[8], false, "opportunities")}
+        {render(sections[9], false, "academy")}
+        {render(sections[10], false, undefined, "edJoin")}
         <EditorialFooter home frame={render(sections[11])} />
         {sections[12] && render(sections[12])}
       </>
     );
   }
-  return (
-    <main id="home-exact" aria-label="TNGO TV" data-figma-device={selected} style={{ zoom }}>
-      {render(layout.nodes[0])}
-    </main>
-  );
-}
+  return render(layout.nodes[0]);
+});
 
 export function HomepageView(props: {
   content: HomepageContent;

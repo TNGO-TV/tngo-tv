@@ -1294,23 +1294,26 @@ test("brand switcher retains the selected brand on its nested public library rou
 });
 
 test("Homepage uses the approved master section order without the superseded wheel", async () => {
-  const source = await readFile(new URL("../app/homepage-view.tsx", import.meta.url), "utf8");
+  const html = renderToStaticMarkup(
+    React.createElement(HomepageView, { content: domain.defaultHomepage }),
+  );
   const order = [
     "edHomeHero",
     'id="about"',
     'id="channels"',
     'id="how-it-works"',
     'id="flares-app"',
-    "<HomeNewsSection",
-    "<CalendarSection",
+    'id="news"',
+    'id="sporting-calendar"',
     'id="opportunities"',
     'id="academy"',
     "edJoin",
-    "<EditorialFooter",
-  ].map((x) => source.lastIndexOf(x));
+    "<footer",
+  ].map((marker) => html.indexOf(marker));
   assert.ok(
-    order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])),
+    order.every((at, i) => at >= 0 && (!i || at > order[i - 1])),
     order.join(),
   );
+  const source = await readFile(new URL("../app/homepage-view.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /<CardWheel|<HomeFeatures|<FeaturedEvents/);
 });
