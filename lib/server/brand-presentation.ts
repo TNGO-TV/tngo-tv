@@ -114,9 +114,17 @@ export async function getBrandMedia(
   return { tiles, stills };
 }
 
+export async function getBrandLibraryMedia(channel: VerifiedFoundingBrandChannel) {
+  const media = await getBrandMedia([channel]);
+  const storyIds = new Set(media.stills.filter((item) => item.shortForm).map((item) => item.id));
+  const films = media.tiles.filter((item) => !storyIds.has(item.id));
+  const stories = media.tiles.filter((item) => storyIds.has(item.id));
+  return { films, stories };
+}
+
 export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel) {
-  const [media, board, selection] = await Promise.all([
-    getBrandMedia(channel.slug),
+  const [{ films, stories }, board, selection] = await Promise.all([
+    getBrandLibraryMedia(channel),
     listPublicFlares(channel.slug, { all: true }),
     getD1()
       .prepare(
@@ -125,9 +133,6 @@ export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel
       .bind(channel.id)
       .first<{ id: string | null }>(),
   ]);
-  const storyIds = new Set(media.stills.filter((item) => item.shortForm).map((item) => item.id));
-  const films = media.tiles.filter((item) => !storyIds.has(item.id));
-  const stories = media.tiles.filter((item) => storyIds.has(item.id));
   const flares = board.filter((item) => exactMediaShape(item.width, item.height, "flare"));
   const featured = selection?.id ? films.find((item) => item.id === selection.id) : undefined;
   return {
@@ -145,8 +150,9 @@ export async function getBrandPresentation(channel: VerifiedFoundingBrandChannel
 }
 
 export async function resolveBrandStill(slug: string, itemId?: string | null, portrait = false) {
-  if (!(await getVerifiedBrandChannel(slug))) return null;
-  const { stills } = await getBrandMedia(slug);
+  const channel = await getVerifiedBrandChannel(slug);
+  if (!channel) return null;
+  const { stills } = await getBrandMedia([channel]);
   return itemId
     ? (stills.find((item) => item.id === itemId) ?? null)
     : (stills.find((item) => item.shortForm === portrait) ?? null);

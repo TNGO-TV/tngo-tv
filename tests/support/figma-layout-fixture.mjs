@@ -133,7 +133,7 @@ export async function brandLibraryPage(data) {
     bindMediaRow: rows.bindMediaRow,
     brandDisplayName: (channel) => channel.name,
     getVerifiedBrandChannel: async () => data.channel,
-    getBrandPresentation: async () => data.presentation,
+    getBrandLibraryMedia: async () => data.presentation,
     notFound: () => {
       throw new Error("notFound");
     },
