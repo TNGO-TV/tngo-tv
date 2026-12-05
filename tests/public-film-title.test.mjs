@@ -90,7 +90,7 @@ test("Accuracy test: Type B follows publication and withdrawal on its brand, Wat
   const { getBrandPresentation } = await load("lib/server/brand-presentation.ts", {
     ...deps,
     ...(await load("lib/domain/brand-presentation.ts")),
-    officialMedia: official.GET,
+    officialMediaForChannels: official.officialMediaForChannels,
   });
   const { getPublicWatchFilm } = await load("lib/server/public-watch-film.ts", deps);
   const { searchPublished } = await load("lib/server/search.ts", {

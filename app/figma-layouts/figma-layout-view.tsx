@@ -110,6 +110,7 @@ export type NodeBinding = {
     padding?: number;
     behind?: boolean;
     eager?: boolean;
+    fetchPriority?: "high" | "auto" | "low";
     priority?: boolean;
   };
   /** A text field over the frame's Input. With `form`, it belongs to a page-level form (by id). */
@@ -938,7 +939,7 @@ const FrameView = React.memo(function FrameView({
               width={Math.ceil(node.box[2])}
               height={Math.ceil(node.box[3])}
               loading={binding.image.priority || binding.image.eager ? "eager" : "lazy"}
-              fetchPriority={binding.image.priority ? "high" : undefined}
+              fetchPriority={binding.image.priority ? "high" : binding.image.fetchPriority}
               decoding={binding.image.priority ? "sync" : "async"}
               style={{
                 objectFit: binding.image.fit,

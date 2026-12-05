@@ -7,7 +7,7 @@ import { bindFooter } from "../../../figma-layouts/footer";
 import { bindMediaRow, type MediaRowItem } from "../../../channels/channel-frame-bindings";
 import { brandDisplayName } from "../../../manufacturers/brand-page";
 import { getVerifiedBrandChannel } from "../../../../lib/server/founding-brand-channels";
-import { getBrandPresentation } from "../../../../lib/server/brand-presentation";
+import { getBrandLibraryMedia } from "../../../../lib/server/brand-presentation";
 import { BrandLibraryFrame } from "./library-frame";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +34,7 @@ export default async function BrandVideoLibraryPage({ params, searchParams }: Pr
   const raw = (await searchParams).q;
   const query = (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";
   const name = brandDisplayName(channel);
-  const data = await getBrandPresentation(channel);
+  const data = await getBrandLibraryMedia(channel);
   const item = (tile: (typeof data.films)[number]): MediaRowItem => ({
     href: tile.href,
     image: tile.image,
@@ -77,6 +77,7 @@ export default async function BrandVideoLibraryPage({ params, searchParams }: Pr
         items,
         fit: "contain",
         memberAction: true,
+        eagerFirst: panelName === "Video library",
         layout: { direction: "wrap", grow: true },
       });
     }
