@@ -240,6 +240,7 @@ type LayoutNode = {
   style: number;
   text: string | null;
   name: string;
+  displayText?: string;
   textCase?: string;
 };
 type Layout = { id: string; styles: FrameStyle[]; nodes: LayoutNode[] };
@@ -273,14 +274,19 @@ function nodeStyle(
   style: FrameStyle,
 ): CSSProperties {
   const grid = (value: number) => Math.round(value * 64) / 64;
-  const [x, y, width, height] = node.box!.map(grid);
+  const [x, y, width, frameHeight] = node.box!.map(grid);
+  // Page sections start and end on whole pixels so neighbouring sections meet
+  // without an anti-aliased seam showing the page background between them.
+  const section = Boolean(parent && !parent.parent);
+  const top = section ? Math.round(y) : y;
+  const height = section ? Math.round(y + frameHeight) - top : frameHeight;
   const text = style.type === "TEXT";
   return {
     position: parent ? "absolute" : "relative",
     left: parent ? 0 : undefined,
     top: parent ? 0 : undefined,
     transform: parent
-      ? `translate(${x - grid(parent.box![0])}px, ${y - grid(parent.box![1])}px)`
+      ? `translate(${x - grid(parent.box![0])}px, ${top - grid(parent.box![1])}px)`
       : undefined,
     width,
     height,
@@ -322,7 +328,8 @@ function nodeStyle(
   };
 }
 function asset(node: LayoutNode, device: Device) {
-  if (node.name === "TNGO wordmark") return `/homepage/${device}-imgTngoWordmark.png`;
+  if (node.name === "TNGO wordmark")
+    return `/homepage/${device === "phone" ? "phone" : "desktop"}-wordmark-1x.png`;
   if (node.id.endsWith(";61:81"))
     return `/homepage/${device}-${device === "phone" ? "imgVector6" : "imgVector"}.svg`;
   if (device === "phone") {
@@ -465,6 +472,7 @@ function HomeFrame({
             : "film";
     const footer = node.text?.startsWith("Terms · Privacy · Contact");
     const Heading = section.name.startsWith("1 ·") ? "h1" : "h2";
+    const headline = binding?.text ?? node.displayText;
     const textContent = footer ? (
       <>
         <Link href="/legal/terms">Terms</Link>
@@ -475,25 +483,33 @@ function HomeFrame({
         {" · © TNGO"}
       </>
     ) : node.text === "Headline" ? (
-      <Heading className="edTextPlaceholder" data-placeholder={binding?.text ? undefined : "text"}>
-        {binding?.text ?? node.text}
+      <Heading className="edTextPlaceholder" data-placeholder={headline ? undefined : "text"}>
+        {headline ?? node.text}
       </Heading>
     ) : (
-      (binding?.text ?? node.text)
+      (binding?.text ?? node.displayText ?? node.text)
     );
-    // Figma rounds the local baseline, whereas CSS line boxes round font
-    // ascent and descent independently. Use the bundled font's hhea metrics
+    // Single-line labels use a rounded baseline. Paragraphs retain fractional font
+    // metrics between lines. Use the bundled font's hhea metrics
     // (1038 / -222 units per 1000 em) to preserve the approved text baseline.
     const fontSize = style.fontSize ?? 16;
     const lineHeight =
       style.lineHeight?.unit === "PERCENT"
         ? (fontSize * style.lineHeight.value!) / 100
         : (style.lineHeight?.value ?? fontSize * 1.26);
-    const baseline = Math.round(lineHeight / 2 + (fontSize * (1.038 - 0.222)) / 2);
+    const multiline = style.type === "TEXT" && node.box[3] > Math.ceil(lineHeight) + 1;
+    const baselineHeight = multiline ? lineHeight : Math.round(lineHeight);
+    const fontBaseline = baselineHeight / 2 + (fontSize * (1.038 - 0.222)) / 2;
+    const baseline = multiline ? fontBaseline : Math.round(fontBaseline);
     const text =
       style.type === "TEXT" ? (
         footer ? (
-          <div className="homeExactFooterText">{textContent}</div>
+          <span
+            className="homeExactParagraph homeExactFooterText"
+            style={{ top: baseline - lineHeight / 2, lineHeight: `${lineHeight}px` }}
+          >
+            {textContent}
+          </span>
         ) : node.text?.includes("▶") ? (
           <svg className="homeExactGlyphText" role="img" aria-label="Video">
             <text x="0" y={baseline} fill="currentColor">
@@ -501,7 +517,14 @@ function HomeFrame({
             </text>
           </svg>
         ) : (
-          <span className="homeExactText" style={{ top: baseline }}>
+          <span
+            className={multiline ? "homeExactParagraph" : "homeExactText"}
+            style={
+              multiline
+                ? { top: baseline - lineHeight / 2, lineHeight: `${lineHeight}px` }
+                : { top: baseline }
+            }
+          >
             {textContent}
           </span>
         )
@@ -514,7 +537,13 @@ function HomeFrame({
           <img
             className="homeExactAsset"
             src={source}
-            srcSet={`${source} 1x`}
+            srcSet={
+              node.name === "TNGO wordmark"
+                ? [1, 2, 3]
+                    .map((scale) => `${source.replace("1x.png", scale + "x.png")} ${scale}x`)
+                    .join(", ")
+                : `${source} 1x`
+            }
             width={Math.ceil(node.box[2])}
             height={Math.ceil(node.box[3])}
             loading="lazy"

@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { env } from "cloudflare:workers";
 import { createStudioMediaAnalytics } from "../../../../../../lib/server/studio-media-analytics";
@@ -196,6 +197,13 @@ export async function PATCH(request: Request, context: Context) {
       throw new BrandStudioInputError("MEDIA_CONFLICT", "Media changed. Refresh.", 409);
     return Response.json({ saved: true }, { headers: { "cache-control": "private, no-store" } });
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.media-management.patch", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

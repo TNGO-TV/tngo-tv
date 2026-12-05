@@ -6,7 +6,13 @@ import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration
 import { isPublicPageRequest } from "../../worker/public-page-cache";
 import { withCustomerContext } from "./customer-context";
 
-const CUSTOMER_ORIGINS = ["https://tngo.tv"];
+const CUSTOMER_ORIGINS = [
+  "https://tngo.tv",
+  "https://studio.tngo.tv",
+  "https://academy.tngo.tv",
+  "https://brands.tngo.tv",
+  "https://creators.tngo.tv",
+];
 
 // Entries never outlive the lookup's original 60-second window.
 const PROFILE_TTL_MS = 60_000;
@@ -33,7 +39,7 @@ export function isCustomerPath(pathname: string) {
     /^\/(?:sign-in|sign-up|invite|account|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(
       pathname,
     ) ||
-    /^\/api\/(?:invitations|feedback|funnel|academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(
+    /^\/api\/(?:invitations|funnel|academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(
       pathname,
     )
   );
@@ -124,7 +130,19 @@ export async function handleCustomerAuthentication(
   const url = new URL(request.url);
   const config = clerkConfiguration(env);
   const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
-  const anonymous = () => withCustomerContext({ user: null, clerkSessionPresent: false }, next);
+  const path = url.pathname.replace(/\.rsc\/?$/, "");
+  let studioReturnTo: string | undefined;
+  if (path === "/studio" || path.startsWith("/studio/")) {
+    const search = new URLSearchParams(url.search);
+    search.delete("_rsc");
+    studioReturnTo = path + (search.size ? "?" + search.toString() : "");
+  }
+  const studioHost = url.origin === "https://studio.tngo.tv";
+  const anonymous = () =>
+    withCustomerContext(
+      { user: null, clerkSessionPresent: false, studioReturnTo, studioHost },
+      next,
+    );
   if (!config.enabled) {
     if (!loopback && !isPublicPageRequest(request)) {
       return Response.json(
@@ -179,8 +197,14 @@ export async function handleCustomerAuthentication(
       headers.delete("authorization");
       authenticationRequest = new Request(request.url, { method: request.method, headers });
     }
+    // The shared sign-in issues apex sessions. A section can also authenticate its
+    // own session, but section-issued tokens do not authorize the apex or siblings.
+    const authorizedParties =
+      localDevelopment || url.origin === "https://tngo.tv"
+        ? [url.origin]
+        : ["https://tngo.tv", url.origin];
     const state = await client.authenticateRequest(authenticationRequest, {
-      authorizedParties: localDevelopment ? [url.origin] : CUSTOMER_ORIGINS,
+      authorizedParties,
       acceptsToken: "session_token",
     });
     if (state.status === "handshake") {
@@ -206,7 +230,7 @@ export async function handleCustomerAuthentication(
       auth?.userId &&
       auth.sessionStatus !== "pending" &&
       auth.sessionClaims.iss === config.issuer &&
-      (localDevelopment ? [url.origin] : CUSTOMER_ORIGINS).includes(auth.sessionClaims.azp ?? "")
+      authorizedParties.includes(auth.sessionClaims.azp ?? "")
     ) {
       try {
         user = await verifiedSessionProfile(client, config.issuer, auth.userId, auth.sessionId);
@@ -232,7 +256,7 @@ export async function handleCustomerAuthentication(
       user && configuredOwnerSubjects(env.TNGO_CLERK_OWNER_USER_ID).has(auth?.userId ?? ""),
     );
     const response = await withCustomerContext(
-      { user, clerkSessionPresent, canUseOwnerMembership, db: env.DB },
+      { user, clerkSessionPresent, canUseOwnerMembership, db: env.DB, studioReturnTo, studioHost },
       next,
     );
     const headers = new Headers(response.headers);

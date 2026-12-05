@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fixture } from "./support/creator-submission-fixture.mjs";
 import { payCreatorChannel } from "./support/creator-paid-subscription-fixture.mjs";
-import { releasedFixture } from "./helpers/creator-release-fixture.mjs";
+import { verifiedFilmReleaseFixture } from "./helpers/verified-film-release-fixture.mjs";
 import { insert } from "./helpers/studios-fixture.mjs";
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -113,7 +113,7 @@ test("non-Creator channels are not subscription gated", async (t) => {
 });
 
 test("release requires a paid current period and reports it in readiness", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   const ready = await f.publication.getCreatorPublication(f.item.id);
   assert.equal(ready.subscriptionActive, true);
   f.raw.exec("UPDATE creator_subscription_invoices SET disputed=1,version=version+1");
@@ -134,7 +134,7 @@ test("release requires a paid current period and reports it in readiness", async
 });
 
 test("withdrawing an existing release stays possible after payment lapses", async (t) => {
-  const f = await releasedFixture(t);
+  const f = await verifiedFilmReleaseFixture(t);
   await f.call("publish");
   f.raw.exec("UPDATE creator_subscription_invoices SET disputed=1,version=version+1");
   const withdrawn = await f.call("withdraw");

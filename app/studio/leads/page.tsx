@@ -1,3 +1,5 @@
+import { LeadsContent } from "./leads-content";
+import "./leads.css";
 import { getD1 } from "../../../db";
 import { requireCustomerUser } from "../../customer-auth";
 import { ownerIdentityAllowed } from "../../../lib/server/customer-context";
@@ -30,30 +32,33 @@ export default async function AcademyLeads() {
       }>()
   ).results;
   return (
-    <main className="operationsWorkspace">
-      <h1>Academy leads</h1>
-      <table>
-        <thead>
-          <tr>
-            <th>Email</th>
-            <th>Kind</th>
-            <th>Message</th>
-            <th>Status</th>
-            <th>Email status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((l) => (
-            <tr key={l.id}>
-              <td>{l.email}</td>
-              <td>{l.kind}</td>
-              <td>{l.message}</td>
-              <td>{l.status}</td>
-              <td>{l.email_status}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </main>
+    <LeadsContent>
+      {rows.length > 0 ? (
+        <div className="studioLeadsTable" role="region" aria-label="Academy leads" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Kind</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Email status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((l) => (
+                <tr key={l.id}>
+                  <td>{l.email}</td>
+                  <td>{l.kind}</td>
+                  <td>{l.message}</td>
+                  <td>{l.status}</td>
+                  <td>{l.email_status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+    </LeadsContent>
   );
 }

@@ -23,7 +23,6 @@ async function fixture() {
  INSERT INTO channel_memberships VALUES('clerk:user_one','active',NULL,NULL,NULL,1,'now');
  INSERT INTO organization_memberships VALUES('one@fixture.invalid','active');`);
   raw.exec(await readFile(new URL("../drizzle/0103_member_accounts.sql", import.meta.url), "utf8"));
-  raw.exec(await readFile(new URL("../drizzle/0102_member_feedback.sql", import.meta.url), "utf8"));
   raw.exec(
     await readFile(
       new URL("../drizzle/0105_account_profile_preferences.sql", import.meta.url),
@@ -140,43 +139,18 @@ test("deletion disables access before Clerk acknowledgement and retries without 
   );
   f.raw.close();
 });
-test("30-day private purge removes owned PII and screenshots, preserves other accounts and never falsely marks full purge", async () => {
+test("30-day private purge removes owned PII, preserves other accounts and never falsely marks full purge", async () => {
   const f = await fixture();
   await f.deletion.requestAccountDeletion(f.db, user, async () => {});
-  const values = [
-    "one",
-    user.accountUserId,
-    "viewer",
-    "/account",
-    390,
-    "Personal message",
-    "private-key",
-    "image/png",
-    "now",
-    "now",
-  ];
-  f.raw
-    .prepare(
-      "INSERT INTO member_feedback(id,account_user_id,role,url,width,message,screenshot_key,screenshot_type,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-    )
-    .run(...values);
   f.raw.prepare("INSERT INTO community_member_profiles VALUES(?)").run(user.accountUserId);
-  const removed = [],
-    bucket = { delete: async (keys) => removed.push(...(Array.isArray(keys) ? keys : [keys])) };
-  assert.equal(
-    (await f.deletion.purgeAccountPrivateData(f.db, bucket, user.accountUserId)).purged,
-    false,
-  );
-  assert.equal(removed.length, 0);
+  assert.equal((await f.deletion.purgeAccountPrivateData(f.db, user.accountUserId)).purged, false);
   const result = await f.deletion.purgeAccountPrivateData(
     f.db,
-    bucket,
     user.accountUserId,
     new Date(Date.now() + 31 * 86400000).toISOString(),
   );
   assert.equal(result.privateDataPurged, true);
-  assert.equal(f.raw.prepare("SELECT count(*) n FROM member_feedback").get().n, 0);
-  assert.deepEqual(removed, ["private-key"]);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM community_member_profiles").get().n, 0);
   assert.equal(f.raw.prepare("SELECT name FROM social_profiles").get().name, "Other");
   assert.equal(f.raw.prepare("SELECT purged_at FROM account_deletions").get().purged_at, null);
   assert.ok(result.pendingDomains.includes("channel_memberships"));
@@ -202,7 +176,6 @@ test("ordinary invited member purge removes raw identity and completes after Cle
   await f.deletion.requestAccountDeletion(f.db, user, async () => {});
   const result = await f.deletion.purgeAccountPrivateData(
     f.db,
-    { delete: async () => {} },
     user.accountUserId,
     new Date(Date.now() + 31 * 86400000).toISOString(),
   );
@@ -251,7 +224,6 @@ test("new Academy learner export and erasure cover related rows without exposing
   await f.deletion.requestAccountDeletion(f.db, user, async () => {});
   const result = await f.deletion.purgeAccountPrivateData(
     f.db,
-    { delete: async () => {} },
     user.accountUserId,
     new Date(Date.now() + 31 * 86400000).toISOString(),
   );
@@ -278,7 +250,6 @@ test("unknown domain JSON containing personal data prevents a false completed pu
   await f.deletion.requestAccountDeletion(f.db, user, async () => {});
   const result = await f.deletion.purgeAccountPrivateData(
     f.db,
-    { delete: async () => {} },
     user.accountUserId,
     new Date(Date.now() + 31 * 86400000).toISOString(),
   );
@@ -296,7 +267,6 @@ test("purge batch retries a lost Clerk acknowledgement and treats an already del
   let retried;
   const result = await f.deletion.runAccountPurgeBatch(
     f.db,
-    { delete: async () => {} },
     async (id) => {
       retried = id;
       throw Object.assign(Error("already deleted"), { status: 404 });
@@ -378,7 +348,6 @@ test("account erasure completes against every real base migration and preserves 
     await deletion.requestAccountDeletion(f.db, member, async () => {});
     const result = await deletion.purgeAccountPrivateData(
       f.db,
-      bucket,
       member.accountUserId,
       new Date(Date.now() + 31 * 86400000).toISOString(),
     );

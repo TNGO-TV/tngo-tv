@@ -1,4 +1,6 @@
+import { logError } from "../../../../lib/server/log";
 import { notFound } from "next/navigation";
+import "../../_ui/tiles.css";
 import AcademyCoursePage, {
   generateMetadata as publishedMetadata,
 } from "../../courses/[slug]/page";
@@ -11,7 +13,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const course = plannedAcademyCourses.find((item) => item.slug === slug);
   try {
     if (await getPublishedAcademyCourse(slug)) return publishedMetadata({ params });
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("academy.upcoming.metadata", error);
+
     /* fall back to the planned title */
   }
   return { title: `${course?.title ?? "Academy"} | TNGO Academy` };
@@ -28,7 +33,10 @@ export default async function UpcomingCoursePage({
   let published = false;
   try {
     published = Boolean(await getPublishedAcademyCourse(slug));
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("academy.upcoming.render", error);
+
     /* show the planned outline */
   }
   if (published) return <AcademyCoursePage params={params} />;

@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import {
   FOUNDING_DRIVE_CONNECTION_ID,
@@ -155,6 +156,12 @@ export async function GET(request: Request) {
     });
   } catch (reason) {
     const failure = migrationErrorDetails(reason);
+    if (
+      failure.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.drive-migration.get", reason, { request, status: failure.status });
     return apiError(failure.code, failure.message, failure.status);
   }
 }
@@ -192,6 +199,12 @@ export async function POST(request: Request) {
     });
   } catch (reason) {
     const failure = migrationErrorDetails(reason);
+    if (
+      failure.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.drive-migration.post", reason, { request, status: failure.status });
     return apiError(failure.code, failure.message, failure.status);
   }
 }
@@ -286,24 +299,18 @@ async function startMigration(request: Request, actor: string) {
   try {
     await db.batch(statements);
   } catch (reason) {
-    const failure = reason instanceof Error ? reason : null;
-    console.error("drive transfer ledger initialization failed", {
-      requestId: transferRequestId,
-      phase: "ledger_init",
-      name: failure?.name ?? "UnknownError",
-      code:
-        typeof reason === "object" && reason && "code" in reason
-          ? String(reason.code).slice(0, 120)
-          : null,
-      message: failure?.message.slice(0, 512) ?? "Non-error rejection",
-    });
     let winner: { id: string } | null = null;
     try {
       winner = await db
         .prepare(`SELECT id FROM drive_transfer_runs WHERE id = ? LIMIT 1`)
         .bind(FOUNDING_DRIVE_RUN_ID)
         .first<{ id: string }>();
-    } catch {
+    } catch (lookupError) {
+      if (
+        !request.signal.aborted &&
+        !(lookupError instanceof Error && lookupError.name === "AbortError")
+      )
+        logError("studio.drive.lookup-ledger", lookupError, { request });
       throw reason;
     }
     if (!winner) throw reason;
@@ -650,6 +657,12 @@ async function advanceMigration(request: Request, actor: string) {
     }
   } catch (reason) {
     const failure = migrationErrorDetails(reason);
+    if (
+      failure.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.drive.checkpoint", reason, { request, status: failure.status });
     const needsReauthorization = driveReauthorizationCodes.has(failure.code);
     if (needsReauthorization) {
       await markGoogleDriveConnectionForReauthorization(actor, failure.code);

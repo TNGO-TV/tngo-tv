@@ -31,38 +31,17 @@ test("retired manufacturer routes have no worker redirect aliases", async () => 
   assert.doesNotMatch(worker, /legacyWebsiteRedirect/);
 });
 
-test("service entries reach their canonical role-gated destinations without loops", () => {
-  const destinations = {
-    "studio.tngo.tv": "/studio",
-    "creators.tngo.tv": "/channel-studio",
-    "brands.tngo.tv": "/brand-studio",
-  };
-  for (const [host, path] of Object.entries(destinations)) {
+test("old Studio bookmarks redirect only documents to the matching workspace URL", () => {
+  for (const path of ["/studio", "/studio/", "/studio/brand-access", "/studio/brands/capacity"]) {
+    const url = new URL(path + "?tab=one", "https://tngo.tv");
     for (const method of ["GET", "HEAD"]) {
-      const response = serviceEntryRedirect(
-        new Request(`https://${host}/?source=entry`, { method }),
-      );
-      assert.equal(response.status, 302);
-      assert.equal(response.headers.get("location"), `https://tngo.tv${path}?source=entry`);
-      assert.equal(serviceEntryRedirect(new Request(response.headers.get("location"))), null);
+      const res = serviceEntryRedirect(new Request(url, { method }));
+      assert.equal(res.status, 307);
+      const destination = "https://studio.tngo.tv" + (path.slice(7) || "/") + "?tab=one";
+      assert.equal(res.headers.get("location"), destination);
+      assert.equal(serviceEntryRedirect(new Request(destination)), null);
     }
-    const nested = serviceEntryRedirect(
-      new Request(`https://${host}/sign-in?redirect_url=%2Fstudio`),
-    );
-    assert.equal(nested.headers.get("location"), "https://tngo.tv/sign-in?redirect_url=%2Fstudio");
-    assert.equal(
-      serviceEntryRedirect(
-        new Request(`https://${host}/api/write`, { method: "POST", body: "private" }),
-      ).status,
-      405,
-    );
-  }
-  for (const host of [
-    "tngo.tv",
-    "tngo-tv-other.zenas-capetown.chatgpt.site",
-    "studio.tngo.tv.evil.test",
-    "ads.tngo.tv",
-  ]) {
-    assert.equal(serviceEntryRedirect(new Request(`https://${host}/`)), null);
+    assert.equal(serviceEntryRedirect(new Request(url, { method: "POST" })), null);
+    assert.equal(serviceEntryRedirect(new Request(url, { headers: { rsc: "1" } })), null);
   }
 });

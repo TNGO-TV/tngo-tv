@@ -1,5 +1,6 @@
 "use client";
 import { botCheckMessage, useTurnstile, TurnstileField } from "../../turnstile-field";
+import "../_ui/tiles.css";
 import { useState } from "react";
 import Link from "next/link";
 import { academyChannels } from "../../../lib/domain/academy-layout";
@@ -51,7 +52,7 @@ export function TeachSignUpForm() {
       <div className="taForm" role="status">
         <h2>Application sent</h2>
         <div className="taActions">
-          <Link className="taBtn" href="/academy/teach/onboarding/account">
+          <Link className="taBtn" href="/academy/teach/onboarding">
             Continue
           </Link>
         </div>

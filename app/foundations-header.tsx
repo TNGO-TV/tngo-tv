@@ -1,6 +1,7 @@
 "use client";
 
 import { PublicAnchor } from "./figma-layouts/visitor-navigation";
+import "./foundations-header.css";
 import type { ReactNode } from "react";
 import Link from "./figma-layouts/visitor-navigation";
 import { usePathname } from "next/navigation";

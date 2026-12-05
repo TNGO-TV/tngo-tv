@@ -39,8 +39,8 @@ test('one migrated database and actual account context connect private review an
     await patch('creator', 'submit', {}, 402);
     payCreatorChannel(f.raw, 'journey_creator');
     item = (await patch('creator', 'submit')).item;
-    await patch('creator', 'approve', { reviewNote: 'A creator cannot self approve.' }, 403);
-    item = (await patch('owner', 'approve', { reviewNote: 'Private exact revision review; separate release required.' })).item;
+    await patch('creator', 'clear', {}, 403);
+    item = (await patch('owner', 'clear')).item;
     assert.equal(item.status, 'approved');
     const approved = f.raw.prepare('SELECT * FROM creator_submission_revisions WHERE submission_id=? AND revision=?').get(item.id, item.submittedRevision);
     const approval = f.raw.prepare("SELECT * FROM creator_submission_events WHERE submission_id=? AND action='approved'").get(item.id);

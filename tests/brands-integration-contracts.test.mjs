@@ -1,6 +1,8 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
+import { NOT_FOUND_PAGE, isDocumentRequest } from "./support/page-recovery-module.mjs";
 
 test("Worker preserves both publication caches and the authentication/recovery renderer", async () => {
   const watch = await load("worker/watch-cache.ts");
@@ -24,7 +26,7 @@ test("Worker preserves both publication caches and the authentication/recovery r
   Object.defineProperty(globalThis, "caches", { configurable: true, value: { default: cache } });
   try {
     const { default: worker } = await load("worker/index.ts", {
-      ...(await load("lib/domain/access.ts")),
+      ...(await loadD1Module("lib/domain/access.ts")),
       ...watch,
       ...brand,
       ...publicPages,
@@ -34,6 +36,8 @@ test("Worker preserves both publication caches and the authentication/recovery r
       ownerBackup: async () => null,
       triggersNewsSync: () => false,
       isIndexableNewsPath: () => false,
+      NOT_FOUND_PAGE,
+      isDocumentRequest,
       withPageRecovery: (request, render) => {
         recovered.push(request.url);
         return render();
@@ -167,7 +171,7 @@ test("shared Flare endpoint retains Brands w and Watch width derivatives and pub
   assert.equal(reads, beforeInvalid, "withdrawn media never reaches storage for either caller");
 });
 test("a Flare photo shipped in the brand folder is served from the site; other static paths never are", async () => {
-  let key = "static:/brands/archon/flares/archon-welcome.webp",
+  let key = "static:/brands/pof/flares/pof-welcome.webp",
     reads = 0;
   const { GET } = await load("app/api/v1/channels/[slug]/flares/[flareId]/image/route.ts", {
     ...(await load("lib/domain/brand-presentation.ts")),
@@ -182,15 +186,16 @@ test("a Flare photo shipped in the brand folder is served from the site; other s
     }),
   });
   const context = {
-    params: Promise.resolve({ slug: "archon-firearms", flareId: "flare_" + "b".repeat(32) }),
+    params: Promise.resolve({ slug: "pof-usa", flareId: "flare_" + "b".repeat(32) }),
   };
   for (const query of ["", "?w=640"]) {
     const response = await GET(new Request("https://fixture.test/image" + query), context);
     assert.equal(response.status, 302);
-    assert.equal(response.headers.get("location"), "/brands/archon/flares/archon-welcome.webp");
+    assert.equal(response.headers.get("location"), "/brands/pof/flares/pof-welcome.webp");
   }
   for (key of [
-    "static:/brands/archon/media/x.webp",
+    "static:/brands/archon/flares/archon-welcome.webp",
+    "static:/brands/pof/media/x.webp",
     "static:/../secrets.webp",
     "static:/brands/other/flares/x.webp",
   ]) {
@@ -200,6 +205,8 @@ test("a Flare photo shipped in the brand folder is served from the site; other s
   }
   assert.equal(reads, 0, "static keys never reach the private bucket");
   const { statSync } = await import("node:fs");
-  for (const brand of ["archon", "hardy", "pof", "grayboe"])
-    assert.ok(statSync(`public/brands/${brand}/flares/${brand}-welcome.webp`).size > 10_000, brand);
+  assert.ok(statSync("public/brands/pof/flares/pof-welcome.webp").size > 10_000);
+  for (const brand of ["archon", "hardy", "grayboe"]) {
+    assert.throws(() => statSync(`public/brands/${brand}/flares/${brand}-welcome.webp`), { code: "ENOENT" });
+  }
 });

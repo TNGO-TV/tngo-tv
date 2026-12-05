@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../../../db";
 import { requireBrandChannel } from "../../../../../../../../lib/server/brand-studio";
 import {
@@ -47,7 +48,9 @@ export async function POST(request: Request, context: RouteContext) {
           },
         },
       );
-    } catch {
+    } catch (error) {
+      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+        logError("studio.official-media.playback-post", error, { request, status: 503 });
       return apiError(
         "PRIVATE_MEDIA_PLAYBACK_UNAVAILABLE",
         "This private film is temporarily unavailable.",
@@ -150,7 +153,9 @@ export async function POST(request: Request, context: RouteContext) {
         },
       },
     );
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.official-media.playback-post", error, { request, status: 503 });
     return apiError(
       "PRIVATE_MEDIA_PLAYBACK_UNAVAILABLE",
       "This private film is temporarily unavailable.",

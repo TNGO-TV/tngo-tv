@@ -1,4 +1,3 @@
-import { visitorPlaybackResponse } from "../../../../../../lib/server/public-visitor";
 import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { getPublicBusinessPlayback } from "../../../../../../lib/server/public-business-film";
@@ -8,8 +7,6 @@ import {
   streamSignedHlsUrl,
 } from "../../../../../../lib/server/cloudflare-stream";
 export async function GET(request: Request, context: { params: Promise<{ itemId: string }> }) {
-  const denied = await visitorPlaybackResponse();
-  if (denied) return denied;
   const headers = {
     "cache-control": "no-store",
     "referrer-policy": "no-referrer",

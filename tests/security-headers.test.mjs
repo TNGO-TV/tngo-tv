@@ -89,7 +89,7 @@ test("HSTS is only added on the public HTTPS sites", () => {
 });
 
 test("the worker applies the headers without dropping the news robots rule", () => {
-  assert.match(worker, /applySecurityHeaders\(headers, request\)/);
+  assert.match(worker, /applySecurityHeaders\(headers, request, embedOrigin\)/);
   assert.match(
     worker,
     /if \(!isIndexableNewsPath\(url\.hostname, url\.pathname\)\) headers\.set\("x-robots-tag", "noindex, nofollow, noarchive, noimageindex"\)/,

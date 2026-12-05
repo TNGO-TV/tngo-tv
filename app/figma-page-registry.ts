@@ -119,12 +119,12 @@ export const pageFrames: PageFrameReference[] = [
     }
   },
   {
-    "route": "/social/[[...path]]",
+    "route": "/social",
     "mode": "Dark",
     "nodes": {
-      "390": "360:2086",
-      "1440": "360:2167",
-      "1920": "360:2261"
+      "390": "470:9081",
+      "1440": "470:9106",
+      "1920": "470:9134"
     }
   },
   {
@@ -395,15 +395,6 @@ export const pageFrames: PageFrameReference[] = [
       "390": "361:6253",
       "1440": "361:6328",
       "1920": "361:6388"
-    }
-  },
-  {
-    "route": "/studio/feedback",
-    "mode": "Studio Dark",
-    "nodes": {
-      "390": "361:6449",
-      "1440": "361:6519",
-      "1920": "361:6574"
     }
   },
   {

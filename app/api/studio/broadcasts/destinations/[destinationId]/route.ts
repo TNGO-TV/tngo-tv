@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { channelAuditStatement } from "../../../../../../lib/server/brand-studio";
 import {
@@ -86,7 +87,10 @@ export async function DELETE(request: Request, context: Context) {
       if (verified.some((item) => item.uid === output.outputUid))
         throw new Error("BROADCAST_DESTINATION_STOP_PENDING");
     }
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.broadcasts.stop", error, { request });
+
     await db
       .prepare(
         `UPDATE broadcast_event_destinations SET status='stop_pending',version=version+1,updated_at=? WHERE destination_id=? AND status<>'revoked'`,

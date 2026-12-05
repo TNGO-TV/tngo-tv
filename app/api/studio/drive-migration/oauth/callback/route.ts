@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { FOUNDING_DRIVE_CONNECTION_ID } from "../../../../../../lib/domain/founding-drive-transfer";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
@@ -139,6 +140,12 @@ export async function GET(request: Request) {
     ]);
     return redirect("connected");
   } catch (reason) {
+    if (
+      !(reason instanceof GoogleDriveTransferError && reason.status < 500) &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.drive.authorize", reason, { request });
     const codeValue =
       reason instanceof GoogleDriveTransferError ? reason.code : "DRIVE_OAUTH_FAILED";
     await db

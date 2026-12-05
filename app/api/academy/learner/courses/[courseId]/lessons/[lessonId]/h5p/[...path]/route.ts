@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import {
   requireAcademyLearner,
@@ -8,6 +9,10 @@ import {
   learnerH5pSnapshot,
   submitH5pAnswers,
 } from "../../../../../../../../../../lib/server/academy-h5p-learner";
+import {
+  h5pQuestions,
+  withVideoSubmitScreen,
+} from "../../../../../../../../../../lib/server/academy-h5p-assessment";
 import { h5pAssetResponse } from "../../../../../../../../../../lib/server/academy-h5p-assets";
 import { h5pFilePath } from "../../../../../../../../../../lib/server/academy-h5p-content-storage";
 import {
@@ -35,7 +40,7 @@ async function handle(request: Request, context: Context) {
         ),
       );
     }
-    const { publication, snapshot } = await learnerH5pSnapshot(
+    const { publication, snapshot, lesson } = await learnerH5pSnapshot(
       env.BUCKET,
       courseId,
       lessonId,
@@ -63,7 +68,7 @@ async function handle(request: Request, context: Context) {
                     Object.entries(value).map(([key, item]) => [key, replace(item)]),
                   )
                 : value;
-        return json(replace(parameters));
+        return json(replace(withVideoSubmitScreen(parameters, lesson.duration_seconds)));
       }
       return json(parameters);
     }
@@ -95,7 +100,7 @@ async function handle(request: Request, context: Context) {
     }
     if (action === "player")
       return new Response(
-        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson | TNGO</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/tngo-h5p/theme.css"><script src="/tngo-h5p/standalone/main.bundle.js"></script><script src="/tngo-h5p/hls.min.js"></script><script src="/tngo-h5p/video.js"></script></head><body><main id="lesson" data-base="${base}" data-publication="${publication.id}"></main><p id="lesson-status" role="status"></p><script src="/tngo-h5p/player.js"></script></body></html>`,
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson | TNGO</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/tngo-h5p/theme.css"><script src="/tngo-h5p/standalone/main.bundle.js"></script><script src="/tngo-h5p/hls.min.js"></script><script src="/tngo-h5p/video.js"></script></head><body><main id="lesson" data-base="${base}" data-publication="${publication.id}" data-display-video="${Boolean(snapshot.video) && h5pQuestions(snapshot.parameters).length === 0}"></main><p id="lesson-status" role="status"></p><script src="/tngo-h5p/player.js"></script></body></html>`,
         {
           headers: {
             "content-type": "text/html; charset=utf-8",
@@ -106,6 +111,12 @@ async function handle(request: Request, context: Context) {
     return new Response(null, { status: 404 });
   } catch (error) {
     const response = academyLearnerError(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.h5p.player", error, { request, status: response.status });
     const { path } = await context.params;
     if (request.method !== "GET" || path.join("/") !== "player") return response;
     // The player is a framed document: show its message as a page, not as raw JSON.

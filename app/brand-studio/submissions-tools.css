@@ -1,0 +1,88 @@
+/* Submissions tab (creator-submissions.tsx) in the Studio frame's styles; fields, buttons and
+   sections come from studio-tools.css. */
+.bsSubmissions {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bsSubmissionColumns {
+  align-items: start;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 384px;
+}
+@media (max-width: 900px) {
+  .bsSubmissionColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.bsSubmissionStack {
+  display: grid;
+  gap: 24px;
+}
+.bsSubmissionList,
+.bsReadinessList,
+.bsRevisionHistory {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.studioTool .bsSubmissionList li > button {
+  align-items: start;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--muted);
+  display: grid;
+  font:
+    500 14px/1.4 "Plus Jakarta Sans",
+    sans-serif;
+  gap: 8px;
+  justify-self: stretch;
+  min-height: 54px;
+  padding: 16px;
+  text-align: left;
+}
+.studioTool .bsSubmissionList li > button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.bsReadinessList li {
+  border: 1px solid var(--border);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 16px;
+}
+.bsRevisionHistory li {
+  border-left: 2px solid var(--border);
+  display: grid;
+  gap: 8px;
+  padding-left: 16px;
+}
+.bsRevisionHistory time {
+  color: var(--muted);
+}
+.bsSubmissionPreview {
+  align-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--studio-placeholder);
+  border-radius: 10px;
+  color: var(--subdued);
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+.bsCaptionText,
+.bsCaptionSnapshot {
+  font-family: ui-monospace, monospace;
+}
+.bsCaptionSnapshot {
+  color: var(--muted);
+  margin: 0;
+  max-height: 400px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

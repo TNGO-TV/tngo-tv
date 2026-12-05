@@ -300,7 +300,7 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(player, /homePlayerPosterArtwork/);
   assert.match(player, /source && artwork/);
   assert.match(player, /homePlayerPlayCue/);
-  assert.match(player, /role="group" aria-label="TNGO player controls"/);
+  assert.match(player, /role="group"\s+aria-label="TNGO player controls"/);
   assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
   assert.doesNotMatch(player, /autoPlay|autoplay/);
@@ -646,12 +646,17 @@ test("source imports stay private while approved brand libraries are public and 
   assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
 });
 
-test("selected official stills are present and match their recorded hashes", async () => {
+test("retained official stills match their recorded hashes and retired files are absent", async () => {
   const selected = JSON.parse(await read("../data/selected-brand-media.json"));
   assert.equal(selected.items.length, 23);
 
   for (const item of selected.items) {
-    const bytes = await readFile(new URL(`..${item.outputPath}`, import.meta.url));
+    const file = new URL(`..${item.outputPath}`, import.meta.url);
+    if (/^\/public\/brands\/(?:archon|grayboe|hardy)\//.test(item.outputPath)) {
+      await assert.rejects(readFile(file), { code: "ENOENT" });
+      continue;
+    }
+    const bytes = await readFile(file);
     assert.equal(bytes.byteLength, item.outputBytes, item.outputPath);
     assert.equal(createHash("sha256").update(bytes).digest("hex"), item.sha256, item.outputPath);
     assert.match(

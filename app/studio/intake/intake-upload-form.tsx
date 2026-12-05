@@ -88,7 +88,7 @@ export function IntakeUploadForm({
             aria-pressed={channel.id === channelId}
           >
             <span className={`launchLogo ${channel.logo.surface}`}>
-              <img src={channel.logo.compact} alt={channel.logo.alt} />
+              {channel.logo.compact && <img src={channel.logo.compact} alt={channel.logo.alt} />}
             </span>
             <span>
               <b>{channel.name}</b>
@@ -196,7 +196,9 @@ export function IntakeUploadForm({
         <span>VIEWER IDENTITY PREVIEW</span>
         <div className="brandIdentity">
           <span className={`brandIdentityLogo ${selectedChannel.logo.surface}`}>
-            <img src={selectedChannel.logo.compact} alt={selectedChannel.logo.alt} />
+            {selectedChannel.logo.compact && (
+              <img src={selectedChannel.logo.compact} alt={selectedChannel.logo.alt} />
+            )}
           </span>
           <b>{selectedChannel.name}</b>
           <em>✓ TNGO VERIFIED BRAND</em>

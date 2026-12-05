@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { readImageInfo } from "../../../../../../lib/domain/news-image";
 import { uploadStandardProblem } from "../../../../../../lib/domain/upload-standard";
 import { vettedFlareChannel } from "../../../../../../lib/server/brand-flares";
@@ -115,6 +116,13 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
       { status: 201, headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.flares.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

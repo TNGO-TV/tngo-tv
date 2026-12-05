@@ -10,8 +10,6 @@ for (const [file, methods] of [
   ["app/api/studio/invitations/route.ts", ["GET", "POST"]],
   ["app/api/studio/invitations/import/route.ts", ["POST"]],
   ["app/api/studio/invitations/dispatch/route.ts", ["GET", "POST"]],
-  ["app/api/studio/feedback/route.ts", ["GET", "PATCH"]],
-  ["app/api/studio/feedback/[id]/screenshot/route.ts", ["GET"]],
   ["app/api/studio/funnel/route.ts", ["GET", "POST"]],
   ["app/api/studio/invitations/purge/route.ts", ["POST"]],
 ])
@@ -33,7 +31,6 @@ for (const [file, methods] of [
     }
   });
 for (const [file, methods] of [
-  ["app/api/feedback/route.ts", ["POST"]],
   ["app/api/funnel/route.ts", ["POST"]],
   ["app/api/invitations/accept/route.ts", ["POST"]],
   ["app/api/account/preferences/route.ts", ["GET", "PATCH"]],
@@ -65,13 +62,13 @@ for (const [file, methods] of [
     }
   });
 test("invitation/account settings returns survive sign-in safely; off-site and token routes stay rejected", async () => {
-  const { safeAccountReturnTo } = await load("lib/auth/customer.ts");
+  const { safeAccountReturnTo } = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
   assert.equal(safeAccountReturnTo("/invite/accept"), "/invite/accept");
   assert.equal(safeAccountReturnTo("/account/settings"), "/account/settings");
   for (const path of ["//attacker.invalid", "/invite#invite=secret", "/account/settings/unknown"])
     assert.equal(safeAccountReturnTo(path), "/account");
   const clerk = await load("lib/server/clerk-customer.ts");
-  for (const path of ["/api/feedback", "/api/invitations/accept", "/api/funnel"])
+  for (const path of ["/api/invitations/accept", "/api/funnel"])
     assert.equal(clerk.isCustomerPath(path), true);
 });
 test("SES delivery event endpoint rejects missing credentials without reading body or D1", async () => {
@@ -130,7 +127,7 @@ test("deleted Clerk account is denied before downstream", async () => {
     withCustomerContext: async (_ctx, next) => next(),
   });
   const response = await route.handleCustomerAuthentication(
-    new Request("https://tngo.tv/api/feedback", { headers: { cookie: "__session=fixture" } }),
+    new Request("https://tngo.tv/api/funnel", { headers: { cookie: "__session=fixture" } }),
     env,
     async () => {
       downstream = true;

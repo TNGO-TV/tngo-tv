@@ -1,4 +1,5 @@
-export const PAYWALL_ENFORCED = false;
+import { PAYWALL_ENFORCED } from "./paywall";
+export { PAYWALL_ENFORCED };
 export type RouteLevel =
   "visitor" | "signed_in" | "member_unverified" | "member" | "studio" | "machine";
 
@@ -22,6 +23,8 @@ function socialAccess(path: string, read: boolean): RouteLevel {
 
 // Keys are App Router patterns. Handlers retain responsibility for studio roles and machine credentials.
 export const ROUTE_ACCESS: Record<string, RouteRule> = {
+  // Infrastructure endpoint served outside app/: the image optimizer.
+  "/_vinext/image": "visitor",
   "/": "visitor",
   "/academy": "visitor",
   "/academy/advanced-skills": "member_unverified",
@@ -50,6 +53,8 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/account/templates": "member_unverified",
   "/activate": "signed_in",
   "/advertise": "visitor",
+  // Rendered by the Worker, with status 404, for document requests to unlisted addresses.
+  "/page-not-found": "visitor",
   "/api/academy-studio/files": "studio",
   "/api/academy-studio/h5p/[...path]": "studio",
   "/api/academy-studio/instructors/[channelId]/review": "studio",
@@ -144,11 +149,12 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/brand-studio/channels/[slug]/submissions": "studio",
   "/api/brand-studio/channels/[slug]/submissions/[submissionId]": "studio",
   "/api/brand-studio/channels/[slug]/trust": "studio",
+  "/api/brand-studio/channels/[slug]/zinzan": "studio",
   "/api/brand-studio/channels/[slug]/youtube/start": "studio",
+  "/api/brand-studio/channels/[slug]/zinzan/link": "studio",
   "/api/brand-studio/invitations/accept": "signed_in",
   "/api/brand-studio/oauth/youtube/callback": "studio",
   "/api/brand-studio/session": "studio",
-  "/api/feedback": "member_unverified",
   "/api/funnel": "member_unverified",
   "/api/internal/broadcast-capture": "machine",
   "/api/internal/email/delivery-events": "machine",
@@ -196,8 +202,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/drive-migration": "studio",
   "/api/studio/drive-migration/oauth/callback": "studio",
   "/api/studio/drive-migration/oauth/start": "studio",
-  "/api/studio/feedback": "studio",
-  "/api/studio/feedback/[id]/screenshot": "studio",
   "/api/studio/flare-upload-reviews": "studio",
   "/api/studio/funnel": "studio",
   "/api/studio/hardy-intake": "studio",
@@ -271,6 +275,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/news/latest": publicRead,
   "/api/v1/newsletter-preferences": "member_unverified",
   "/api/v1/official-channel-media/[itemId]/playback": "member_unverified",
+  "/api/v1/official-channel-media/[itemId]/shopping": "member_unverified",
   "/api/v1/official-channel-media/[itemId]/source": "studio",
   "/api/v1/partners/[messageId]/click": "member_unverified",
   "/api/v1/partners/[messageId]/impression": "member_unverified",
@@ -335,6 +340,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/shop/orders/[orderId]": "member_unverified",
   "/sign-in": "visitor",
   "/sign-up": "visitor",
+  "/sign-up/checkout": "signed_in",
   "/sitemap.xml": "visitor",
   "/social/[[...path]]": "member_unverified",
   "/studio": "studio",
@@ -350,7 +356,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/studio/commerce": "studio",
   "/studio/community-verification": "studio",
   "/studio/enquiries": "studio",
-  "/studio/feedback": "studio",
   "/studio/homepage": "studio",
   "/studio/intake": "studio",
   "/studio/invitations": "studio",
@@ -365,6 +370,8 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/studio/templates": "studio",
   "/tv": "member_unverified",
   "/viewers/[slug]": "member_unverified",
+  // The embed Worker and route both verify the client, exact origin and released channel film.
+  "/embed/[key]/[video]": "visitor",
   "/watch": "member_unverified",
   "/watch/films/[itemId]": "member_unverified",
   "/watch/short-form": "member_unverified",

@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import {
   brandStudioError,
   readBoundedJson,
@@ -28,7 +29,14 @@ export async function GET(request: Request, context: Context) {
       },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.public-profile.get", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 export async function POST(request: Request, context: Context) {
@@ -58,6 +66,13 @@ export async function POST(request: Request, context: Context) {
       },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.public-profile.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

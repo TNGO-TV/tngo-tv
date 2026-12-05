@@ -300,9 +300,12 @@ function ChannelFlaresContent({
           >
             <img
               src={item.imagePath}
-              srcSet={BRAND_IMAGE_WIDTHS.filter((width) => width <= item.width)
-                .map((width) => `${item.imagePath}?w=${width} ${width}w`)
-                .join(", ")}
+              srcSet={
+                item.srcSet ??
+                BRAND_IMAGE_WIDTHS.filter((width) => width <= item.width)
+                  .map((width) => `${item.imagePath}?w=${width} ${width}w`)
+                  .join(", ")
+              }
               sizes="(max-width:767px) calc(100vw - 40px), (max-width:1199px) 45vw, 25vw"
               alt={item.alt}
               width={item.width}

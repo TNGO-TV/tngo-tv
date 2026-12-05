@@ -37,7 +37,7 @@ test("a reviewed retained Mux original can pass Creator review and gets Mux-only
   let response = await f.patch(item, "submit");
   assert.equal(response.response.status, 200, JSON.stringify(response.data));
   item = response.data.item;
-  response = await f.patch(item, "approve", { reviewNote: "Approved" }, { role: "owner" });
+  response = await f.patch(item, "clear", {}, { role: "owner" });
   assert.equal(response.response.status, 200, JSON.stringify(response.data));
   const published = await f.call();
   assert.equal(published.status, "published");

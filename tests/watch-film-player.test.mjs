@@ -113,7 +113,14 @@ test("idle player renders poster and Play without public size labels or a source
 });
 
 test("media fills tile shape (no letterbox) and phone rails snap to complete tiles", async () => {
-  const css = await readFile(new URL("../app/watch/watch.css", import.meta.url), "utf8");
+  // The player's own rules live in film-player.css, imported by film-player.tsx.
+  const css = (
+    await Promise.all(
+      ["../app/watch/watch.css", "../app/watch/film-player.css"].map((file) =>
+        readFile(new URL(file, import.meta.url), "utf8"),
+      ),
+    )
+  ).join("\n");
   assert.match(css, /\.filmPlayerVideo \{[^}]*object-fit: cover/);
   assert.match(css, /\.wxMedia img \{[^}]*object-fit: cover/);
   // Figma App masters Watch Phone 390 82:13256 — Title 18, maxLines 1 ending truncate.
@@ -149,7 +156,7 @@ test("player source wires keyboard/remote controls, Retry-only errors and no vis
     assert.ok(source.includes(key), key);
   assert.match(source, /canPlayType\("application\/vnd\.apple\.mpegurl"\)/);
   assert.match(source, /import\("hls\.js"\)/);
-  assert.match(source, /className="filmPlayerRetry"[^>]*>Retry<\/button>/);
+  assert.match(source, /className="filmPlayerRetry"[^>]*>\s*Retry\s*<\/button>/);
   assert.doesNotMatch(source, /temporarily unavailable|Preparing|Loading…|Reload video/);
 });
 

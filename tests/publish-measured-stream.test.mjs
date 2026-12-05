@@ -13,7 +13,7 @@ function database() {
     CREATE TABLE studio_media_mail (id TEXT PRIMARY KEY,media_id TEXT,organization_id TEXT,event TEXT,recipient_email TEXT,note TEXT,created_at TEXT);
     CREATE TABLE official_channel_media (
       id TEXT PRIMARY KEY, organization_id TEXT, channel_id TEXT, media_kind TEXT,
-      width INTEGER, height INTEGER, duration_ms INTEGER, archive_asset_id TEXT,
+      width INTEGER, height INTEGER, duration_ms INTEGER, orientation TEXT, archive_asset_id TEXT,
       inclusion_status TEXT, release_status TEXT, automatic_publish INTEGER, automatic_syndication INTEGER,
       public_approved_at TEXT, public_approved_by TEXT, updated_at TEXT
     );

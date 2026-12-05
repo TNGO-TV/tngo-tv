@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { ContentMetadata } from "@lumieducation/h5p-server/build/src/ContentMetadata";
 import type { ContentParameters, IContentMetadata, IUser } from "@lumieducation/h5p-server";
 import {
@@ -130,7 +131,14 @@ export async function saveAcademyH5pDraft(
       return academyStudioError(
         new AcademyStudioInputError("ACADEMY_H5P_SAVE_INVALID", "Check the lesson settings.", 400),
       );
-    return academyStudioError(error);
+    const response = academyStudioError(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.h5p.save", error, { request, status: response.status });
+    return response;
   }
 }
 
@@ -204,6 +212,13 @@ export async function readAcademyH5pDraft(
       { headers: { ...headers, etag: stored.httpEtag } },
     );
   } catch (error) {
-    return academyStudioError(error);
+    const response = academyStudioError(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.h5p.save", error, { request, status: response.status });
+    return response;
   }
 }

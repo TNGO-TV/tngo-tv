@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
@@ -531,6 +532,8 @@ export async function POST(request: Request, context: RouteContext) {
       reason instanceof Error && /^[A-Z0-9_]{3,80}$/.test(reason.message)
         ? reason.message
         : "ARCHIVE_VERIFICATION_FAILED";
+    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+      logError("studio.media-uploads.verify-archive-post", reason, { request, status: 503 });
     return apiError(code, "Archive validation was interrupted. Retrying is safe.", 503);
   }
 }

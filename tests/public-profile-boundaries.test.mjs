@@ -179,7 +179,9 @@ test("shared Creator editor uses its scoped save route, has optional contact and
     isOwner: false,
   });
   const html = renderToStaticMarkup(element);
-  assert.match(html, /Creator introduction/);
+  // The introduction is edited once, in the overview's Public identity / Appearance panel
+  // (studio-overview.tsx); this form keeps it in the saved draft without a second field.
+  assert.doesNotMatch(html, /Creator introduction/);
   assert.match(html, /Public contact page \(optional\)/);
   assert.doesNotMatch(html, /User Experiences|Shop Now destination|Publish reviewed profile/);
   const find = (node, type) => {
@@ -197,4 +199,5 @@ test("shared Creator editor uses its scoped save route, has optional contact and
   assert.equal(calls[0].body.expectedVersion, 1);
   assert.equal(calls[0].body.kind, undefined);
   assert.deepEqual(calls[0].body.recipients, []);
+  assert.equal(calls[0].body.description, "Creator introduction");
 });

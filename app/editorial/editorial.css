@@ -174,20 +174,6 @@
   line-height: 1.25;
   max-height: 2.5em;
 }
-.edMedia {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16/9;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.edMedia img,
-.edMedia video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-}
 .edMeta {
   font-size: 14px;
   line-height: 1.4;
@@ -434,38 +420,8 @@
     font-size: 18px;
   }
 }
-.edBottom {
-  display: none;
-}
 @media (max-width: 700px) {
   /* TNGO TV Figma 78:560 Bottom bar / Phone — 390×76 */
-  .edBottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 76px;
-    width: 100%;
-    max-width: 100%;
-    padding: 0 20px;
-    box-sizing: border-box;
-    background: var(--deep);
-    color: var(--muted);
-    font: 500 12px/1.4 var(--body);
-  }
-  .edBottom a {
-    color: inherit;
-    text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    min-height: 44px;
-    min-width: 44px;
-    justify-content: center;
-  }
-  .edBottom a[aria-current] {
-    color: var(--accent);
-  }
 }
 /* Player geometry stays inside the explicitly shaped editorial media slot. */
 .edPage .wxPlayer {
@@ -511,8 +467,7 @@
 .edHomeAcademy:has(> .edCard:nth-child(4):last-child) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.edFooter a:focus-visible,
-.edBottom a:focus-visible {
+.edFooter a:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
 }

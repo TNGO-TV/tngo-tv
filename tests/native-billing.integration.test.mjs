@@ -470,7 +470,7 @@ test("new account and booking routes survive sign-in returns without permitting 
 });
 
 test("billing login bridge survives the existing account return policy", async () => {
-  const legacy = await loadD1Module("lib/auth/customer.ts");
+  const legacy = await loadD1Module("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
   const billing = await loadD1Module("lib/auth/billing-return.ts", {
     accountReturnTo: legacy.safeAccountReturnTo,
   });

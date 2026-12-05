@@ -1079,6 +1079,31 @@
         }
       ],
       "strokes": []
+    },
+    {
+      "type": "TEXT",
+      "strokeWeight": 1,
+      "strokeAlign": "OUTSIDE",
+      "opacity": 1,
+      "fontSize": 32,
+      "fontName": {
+        "family": "Plus Jakarta Sans",
+        "style": "Bold",
+        "variationSettings": { "wght": 700 }
+      },
+      "fontWeight": 700,
+      "lineHeight": { "unit": "PERCENT", "value": 114.99999761581421 },
+      "letterSpacing": { "unit": "PIXELS", "value": -0.5 },
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "fills": [
+        {
+          "type": "SOLID",
+          "color": { "r": 0.95686274766922, "g": 0.9607843160629272, "b": 0.9372549057006836 },
+          "opacity": 1
+        }
+      ],
+      "strokes": []
     }
   ],
   "nodes": [
@@ -1357,7 +1382,7 @@
       "id": "116:11901",
       "parent": "116:11899",
       "visible": true,
-      "box": [80, 898, 820, 190],
+      "box": [80, 898, 820, 242],
       "style": 3,
       "text": null,
       "name": "Hero copy"
@@ -1366,27 +1391,29 @@
       "id": "116:11902",
       "parent": "116:11901",
       "visible": true,
-      "box": [80, 898, 820, 72],
-      "style": 16,
+      "box": [80, 898, 820, 100],
+      "style": 35,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Built for Freedom. Built for Independence. Built for Shooters."
     },
     {
       "id": "116:11903",
       "parent": "116:11901",
       "visible": true,
-      "box": [80, 994, 620, 24],
+      "box": [80, 1022, 620, 48],
       "style": 17,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Films, stories and news from the brands, shooters and instructors who know the craft."
     },
     {
       "id": "116:11904",
       "parent": "116:11901",
       "visible": true,
-      "box": [80, 1042, 232, 46],
+      "box": [80, 1094, 266, 46],
       "style": 3,
       "text": null,
       "name": "Actions"
@@ -1395,7 +1422,7 @@
       "id": "116:11905",
       "parent": "116:11904",
       "visible": true,
-      "box": [80, 1042, 124, 46],
+      "box": [80, 1094, 124, 46],
       "style": 12,
       "text": null,
       "name": "Button"
@@ -1404,7 +1431,7 @@
       "id": "I116:11905;60:7",
       "parent": "116:11905",
       "visible": true,
-      "box": [104, 1056, 76, 18],
+      "box": [104, 1108, 76, 18],
       "style": 13,
       "text": "Join TNGO",
       "name": "Label"
@@ -1413,7 +1440,7 @@
       "id": "116:11906",
       "parent": "116:11904",
       "visible": true,
-      "box": [216, 1042, 96, 46],
+      "box": [216, 1094, 130, 46],
       "style": 18,
       "text": null,
       "name": "Button"
@@ -1422,10 +1449,11 @@
       "id": "I116:11906;60:11",
       "parent": "116:11906",
       "visible": true,
-      "box": [240, 1056, 48, 18],
+      "box": [240, 1108, 82, 18],
       "style": 11,
       "text": "Watch",
-      "name": "Label"
+      "name": "Label",
+      "displayText": "Watch now"
     },
     {
       "id": "116:11907",
@@ -1467,7 +1495,7 @@
       "id": "116:11911",
       "parent": "116:11910",
       "visible": true,
-      "box": [80, 1412.173095703125, 815.3846435546875, 199],
+      "box": [80, 1370.673095703125, 815.3846435546875, 282],
       "style": 3,
       "text": null,
       "name": "Text"
@@ -1476,7 +1504,7 @@
       "id": "116:11912",
       "parent": "116:11911",
       "visible": true,
-      "box": [80, 1412.173095703125, 92, 16],
+      "box": [80, 1370.673095703125, 92, 16],
       "style": 20,
       "text": "About TNGO",
       "name": "About TNGO",
@@ -1486,27 +1514,29 @@
       "id": "116:11913",
       "parent": "116:11911",
       "visible": true,
-      "box": [80, 1448.173095703125, 815.3846435546875, 50],
-      "style": 21,
+      "box": [80, 1406.673095703125, 815.3846435546875, 37],
+      "style": 26,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "The range, the workshop, the field. On screen."
     },
     {
       "id": "116:11914",
       "parent": "116:11911",
       "visible": true,
-      "box": [80, 1518.173095703125, 560, 24],
+      "box": [80, 1463.673095703125, 560, 120],
       "style": 22,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "TNGO is where firearms media lives. Brands show their work on their own channels. Creators film what happens at the range and in the field. Instructors teach courses you can take at your own pace. Everything is made for adults who shoot, and every member is verified: no bots, no faceless accounts."
     },
     {
       "id": "116:11915",
       "parent": "116:11911",
       "visible": true,
-      "box": [80, 1562.173095703125, 144, 49],
+      "box": [80, 1603.673095703125, 144, 49],
       "style": 23,
       "text": null,
       "name": "Button"
@@ -1515,7 +1545,7 @@
       "id": "I116:11915;60:15",
       "parent": "116:11915",
       "visible": true,
-      "box": [105.5, 1577.673095703125, 93, 18],
+      "box": [105.5, 1619.173095703125, 93, 18],
       "style": 13,
       "text": "About TNGO",
       "name": "Label"
@@ -1584,7 +1614,8 @@
       "style": 26,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Four ways in"
     },
     {
       "id": "116:11923",
@@ -1743,7 +1774,8 @@
       "style": 22,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Range days, hunts and builds, filmed by shooters."
     },
     {
       "id": "116:11937",
@@ -1827,7 +1859,8 @@
       "style": 22,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Courses from instructors who do it for a living."
     },
     {
       "id": "116:11944",
@@ -1958,7 +1991,8 @@
       "style": 26,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Watch it three ways"
     },
     {
       "id": "116:11959",
@@ -2033,7 +2067,8 @@
       "style": 30,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Full stories in 16:9. Sit back and watch the build, the hunt, the match."
     },
     {
       "id": "116:11966",
@@ -2099,7 +2134,8 @@
       "style": 30,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Quick vertical cuts from the range. Tap through."
     },
     {
       "id": "116:11972",
@@ -2165,7 +2201,8 @@
       "style": 30,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Posts from the TNGO community. Photos, wins, gear on the bench."
     },
     {
       "id": "116:11978",
@@ -2226,7 +2263,7 @@
       "id": "116:11983",
       "parent": "116:11979",
       "visible": true,
-      "box": [496, 3580.47119140625, 640, 333],
+      "box": [496, 3574.97119140625, 640, 344],
       "style": 3,
       "text": null,
       "name": "Text"
@@ -2235,7 +2272,7 @@
       "id": "116:11984",
       "parent": "116:11983",
       "visible": true,
-      "box": [496, 3580.47119140625, 51, 16],
+      "box": [496, 3574.97119140625, 51, 16],
       "style": 34,
       "text": "Flares",
       "name": "Flares",
@@ -2245,27 +2282,29 @@
       "id": "116:11985",
       "parent": "116:11983",
       "visible": true,
-      "box": [496, 3620.47119140625, 640, 50],
-      "style": 35,
+      "box": [496, 3614.97119140625, 640, 37],
+      "style": 53,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Post your Flares from the range"
     },
     {
       "id": "116:11986",
       "parent": "116:11983",
       "visible": true,
-      "box": [496, 3694.47119140625, 560, 24],
+      "box": [496, 3675.97119140625, 560, 48],
       "style": 17,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Share your groups, your builds and your match days. Follow brands and creators, and keep what you like in your Bunker."
     },
     {
       "id": "116:11987",
       "parent": "116:11983",
       "visible": true,
-      "box": [496, 3742.47119140625, 608, 83],
+      "box": [496, 3747.97119140625, 608, 83],
       "style": 3,
       "text": null,
       "name": "Actions explained"
@@ -2274,7 +2313,7 @@
       "id": "116:11988",
       "parent": "116:11987",
       "visible": true,
-      "box": [496, 3742.47119140625, 140, 83],
+      "box": [496, 3747.97119140625, 140, 83],
       "style": 36,
       "text": null,
       "name": "Hit"
@@ -2283,7 +2322,7 @@
       "id": "116:11989",
       "parent": "116:11988",
       "visible": true,
-      "box": [516, 3758.47119140625, 26, 23],
+      "box": [516, 3763.97119140625, 26, 23],
       "style": 37,
       "text": "Hit",
       "name": "Hit",
@@ -2293,17 +2332,18 @@
       "id": "116:11990",
       "parent": "116:11988",
       "visible": true,
-      "box": [516, 3789.47119140625, 100, 20],
+      "box": [516, 3794.97119140625, 100, 20],
       "style": 38,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "if it lands."
     },
     {
       "id": "116:11991",
       "parent": "116:11987",
       "visible": true,
-      "box": [652, 3742.47119140625, 140, 83],
+      "box": [652, 3747.97119140625, 140, 83],
       "style": 36,
       "text": null,
       "name": "Miss"
@@ -2312,7 +2352,7 @@
       "id": "116:11992",
       "parent": "116:11991",
       "visible": true,
-      "box": [672, 3758.47119140625, 40, 23],
+      "box": [672, 3763.97119140625, 40, 23],
       "style": 37,
       "text": "Miss",
       "name": "Miss",
@@ -2322,17 +2362,18 @@
       "id": "116:11993",
       "parent": "116:11991",
       "visible": true,
-      "box": [672, 3789.47119140625, 100, 20],
+      "box": [672, 3794.97119140625, 100, 20],
       "style": 38,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "if it doesn't."
     },
     {
       "id": "116:11994",
       "parent": "116:11987",
       "visible": true,
-      "box": [808, 3742.47119140625, 140, 83],
+      "box": [808, 3747.97119140625, 140, 83],
       "style": 36,
       "text": null,
       "name": "Flip"
@@ -2341,7 +2382,7 @@
       "id": "116:11995",
       "parent": "116:11994",
       "visible": true,
-      "box": [828, 3758.47119140625, 32, 23],
+      "box": [828, 3763.97119140625, 32, 23],
       "style": 37,
       "text": "Flip",
       "name": "Flip",
@@ -2351,17 +2392,18 @@
       "id": "116:11996",
       "parent": "116:11994",
       "visible": true,
-      "box": [828, 3789.47119140625, 100, 20],
+      "box": [828, 3794.97119140625, 100, 20],
       "style": 38,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "it to a friend."
     },
     {
       "id": "116:11997",
       "parent": "116:11987",
       "visible": true,
-      "box": [964, 3742.47119140625, 140, 83],
+      "box": [964, 3747.97119140625, 140, 83],
       "style": 36,
       "text": null,
       "name": "Bunker"
@@ -2370,7 +2412,7 @@
       "id": "116:11998",
       "parent": "116:11997",
       "visible": true,
-      "box": [984, 3758.47119140625, 62, 23],
+      "box": [984, 3763.97119140625, 62, 23],
       "style": 37,
       "text": "Bunker",
       "name": "Bunker",
@@ -2380,17 +2422,18 @@
       "id": "116:11999",
       "parent": "116:11997",
       "visible": true,
-      "box": [984, 3789.47119140625, 100, 20],
+      "box": [984, 3794.97119140625, 100, 20],
       "style": 38,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "it for later."
     },
     {
       "id": "116:12000",
       "parent": "116:11983",
       "visible": true,
-      "box": [496, 3849.47119140625, 400, 64],
+      "box": [496, 3854.97119140625, 400, 64],
       "style": 3,
       "text": null,
       "name": "App"
@@ -2399,7 +2442,7 @@
       "id": "116:12001",
       "parent": "116:12000",
       "visible": true,
-      "box": [496, 3849.47119140625, 64, 64],
+      "box": [496, 3854.97119140625, 64, 64],
       "style": 24,
       "text": null,
       "name": "Media slot"
@@ -2408,7 +2451,7 @@
       "id": "116:12002",
       "parent": "116:12001",
       "visible": true,
-      "box": [497.5, 3858.47119140625, 61, 26],
+      "box": [497.5, 3863.97119140625, 61, 26],
       "style": 39,
       "text": null,
       "name": "Slot type"
@@ -2417,7 +2460,7 @@
       "id": "I116:12002;80:98",
       "parent": "116:12002",
       "visible": true,
-      "box": [507.5, 3863.47119140625, 41, 16],
+      "box": [507.5, 3868.97119140625, 41, 16],
       "style": 19,
       "text": "LOGO",
       "name": "Label"
@@ -2426,7 +2469,7 @@
       "id": "116:12003",
       "parent": "116:12001",
       "visible": true,
-      "box": [519.5, 3888.47119140625, 17, 16],
+      "box": [519.5, 3893.97119140625, 17, 16],
       "style": 19,
       "text": "1:1",
       "name": "1:1",
@@ -2436,7 +2479,7 @@
       "id": "116:12004",
       "parent": "116:12000",
       "visible": true,
-      "box": [572, 3855.47119140625, 156, 52],
+      "box": [572, 3860.97119140625, 156, 52],
       "style": 24,
       "text": null,
       "name": "Media slot"
@@ -2445,7 +2488,7 @@
       "id": "116:12005",
       "parent": "116:12004",
       "visible": true,
-      "box": [607.5, 3873.47119140625, 20, 16],
+      "box": [607.5, 3878.97119140625, 20, 16],
       "style": 19,
       "text": "3:1",
       "name": "3:1",
@@ -2455,7 +2498,7 @@
       "id": "116:12006",
       "parent": "116:12004",
       "visible": true,
-      "box": [631.5, 3868.47119140625, 61, 26],
+      "box": [631.5, 3873.97119140625, 61, 26],
       "style": 39,
       "text": null,
       "name": "Slot type"
@@ -2464,7 +2507,7 @@
       "id": "I116:12006;80:98",
       "parent": "116:12006",
       "visible": true,
-      "box": [641.5, 3873.47119140625, 41, 16],
+      "box": [641.5, 3878.97119140625, 41, 16],
       "style": 19,
       "text": "LOGO",
       "name": "Label"
@@ -2473,7 +2516,7 @@
       "id": "116:12007",
       "parent": "116:12000",
       "visible": true,
-      "box": [740, 3855.47119140625, 156, 52],
+      "box": [740, 3860.97119140625, 156, 52],
       "style": 24,
       "text": null,
       "name": "Media slot"
@@ -2482,7 +2525,7 @@
       "id": "116:12008",
       "parent": "116:12007",
       "visible": true,
-      "box": [775.5, 3873.47119140625, 20, 16],
+      "box": [775.5, 3878.97119140625, 20, 16],
       "style": 19,
       "text": "3:1",
       "name": "3:1",
@@ -2492,7 +2535,7 @@
       "id": "116:12009",
       "parent": "116:12007",
       "visible": true,
-      "box": [799.5, 3868.47119140625, 61, 26],
+      "box": [799.5, 3873.97119140625, 61, 26],
       "style": 39,
       "text": null,
       "name": "Slot type"
@@ -2501,7 +2544,7 @@
       "id": "I116:12009;80:98",
       "parent": "116:12009",
       "visible": true,
-      "box": [809.5, 3873.47119140625, 41, 16],
+      "box": [809.5, 3878.97119140625, 41, 16],
       "style": 19,
       "text": "LOGO",
       "name": "Label"
@@ -2945,7 +2988,7 @@
       "id": "I116:12043;60:51",
       "parent": "116:12043",
       "visible": true,
-      "box": [80, 5096.7236328125, 366, 32],
+      "box": [80, 5096.7236328125, 401, 32],
       "style": 3,
       "text": null,
       "name": "Left"
@@ -2963,16 +3006,17 @@
       "id": "I116:12043;60:53",
       "parent": "I116:12043;60:51",
       "visible": true,
-      "box": [163, 5102.7236328125, 171, 20],
+      "box": [163, 5102.7236328125, 206, 20],
       "style": 43,
       "text": "Sponsored by ShotBonus",
-      "name": "Sponsor"
+      "name": "Sponsor",
+      "displayText": "Sponsored by ShotBonus.com"
     },
     {
       "id": "I116:12043;60:54",
       "parent": "I116:12043;60:51",
       "visible": true,
-      "box": [350, 5096.7236328125, 96, 32],
+      "box": [385, 5096.7236328125, 96, 32],
       "style": 44,
       "text": null,
       "name": "Sponsor logo"
@@ -2981,7 +3025,7 @@
       "id": "I116:12043;92:14300",
       "parent": "I116:12043;60:54",
       "visible": true,
-      "box": [353.5, 5099.7236328125, 61, 26],
+      "box": [388.5, 5099.7236328125, 61, 26],
       "style": 39,
       "text": null,
       "name": "Slot type"
@@ -2990,7 +3034,7 @@
       "id": "I116:12043;92:14300;80:98",
       "parent": "I116:12043;92:14300",
       "visible": true,
-      "box": [363.5, 5104.7236328125, 41, 16],
+      "box": [398.5, 5104.7236328125, 41, 16],
       "style": 19,
       "text": "LOGO",
       "name": "Label"
@@ -2999,7 +3043,7 @@
       "id": "I116:12043;60:55",
       "parent": "I116:12043;60:54",
       "visible": true,
-      "box": [422.5, 5104.7236328125, 20, 16],
+      "box": [457.5, 5104.7236328125, 20, 16],
       "style": 45,
       "text": "3:1",
       "name": "3:1"
@@ -4387,7 +4431,8 @@
       "style": 26,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Bring your work to TNGO"
     },
     {
       "id": "116:12210",
@@ -4462,7 +4507,8 @@
       "style": 22,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Your own channel, your films and Flares, and the TNGO audience."
     },
     {
       "id": "116:12217",
@@ -4507,7 +4553,7 @@
       "id": "116:12221",
       "parent": "116:12211",
       "visible": true,
-      "box": [105, 8394.931640625, 184, 46],
+      "box": [105, 8394.931640625, 207, 46],
       "style": 12,
       "text": null,
       "name": "Button"
@@ -4516,10 +4562,11 @@
       "id": "I116:12221;60:7",
       "parent": "116:12221",
       "visible": true,
-      "box": [129, 8408.931640625, 136, 18],
+      "box": [129, 8408.931640625, 159, 18],
       "style": 13,
       "text": "Partner with TNGO",
-      "name": "Label"
+      "name": "Label",
+      "displayText": "Open a brand channel"
     },
     {
       "id": "116:12222",
@@ -4585,7 +4632,8 @@
       "style": 22,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Teach on TNGO. Build a course once, teach shooters everywhere."
     },
     {
       "id": "116:12228",
@@ -4708,7 +4756,8 @@
       "style": 22,
       "text": "Label",
       "name": "Label",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Film what you love. Build a following that follows you."
     },
     {
       "id": "116:12239",
@@ -4789,7 +4838,7 @@
       "id": "I116:12248;60:51",
       "parent": "116:12248",
       "visible": true,
-      "box": [80, 8561.931640625, 112, 29],
+      "box": [80, 8561.931640625, 377, 29],
       "style": 3,
       "text": null,
       "name": "Left"
@@ -4798,10 +4847,11 @@
       "id": "I116:12248;60:52",
       "parent": "I116:12248;60:51",
       "visible": true,
-      "box": [80, 8561.931640625, 112, 29],
+      "box": [80, 8561.931640625, 377, 29],
       "style": 29,
       "text": "Academy",
-      "name": "Title"
+      "name": "Title",
+      "displayText": "Learn from the people who do it."
     },
     {
       "id": "I116:12248;60:56",
@@ -5114,11 +5164,12 @@
       "id": "116:12281",
       "parent": "116:12280",
       "visible": true,
-      "box": [861, 9019.1318359375, 198, 50],
+      "box": [714, 9019.1318359375, 492, 50],
       "style": 35,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Your seat at the range."
     },
     {
       "id": "116:12282",

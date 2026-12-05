@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import {
   brandStudioError,
@@ -28,7 +29,14 @@ export async function POST(request: Request, context: Context) {
       { status: 201, headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.mux-uploads.post", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 export async function GET(request: Request, context: Context) {
@@ -40,6 +48,13 @@ export async function GET(request: Request, context: Context) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.mux-uploads.get", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

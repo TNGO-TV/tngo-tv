@@ -1,3 +1,4 @@
+import { publicSectionLink } from "../lib/domain/section-urls";
 import { applyPublicHtmlHeaders } from "./public-document";
 
 /**
@@ -40,7 +41,13 @@ const PERMISSIONS_POLICY = [
 
 const HSTS_HOSTS = new Set(["tngo.tv", "www.tngo.tv"]);
 
-export function applySecurityHeaders(headers: Headers, request: Request) {
+export function applySecurityHeaders(headers: Headers, request: Request, embedOrigin?: string) {
+  const policy = embedOrigin
+    ? CONTENT_SECURITY_POLICY.replace(
+        "frame-ancestors 'self'",
+        `frame-ancestors ${embedOrigin}`,
+      ).replace("img-src 'self'", "img-src https: 'self'")
+    : CONTENT_SECURITY_POLICY;
   const storedNonce = headers.get("x-tngo-render-nonce");
   headers.delete("x-tngo-render-nonce");
   const ownPolicy = !headers.has("content-security-policy");
@@ -48,9 +55,8 @@ export function applySecurityHeaders(headers: Headers, request: Request) {
   if (!headers.has("referrer-policy"))
     headers.set("referrer-policy", "strict-origin-when-cross-origin");
   if (!headers.has("permissions-policy")) headers.set("permissions-policy", PERMISSIONS_POLICY);
-  if (!headers.has("x-frame-options")) headers.set("x-frame-options", "SAMEORIGIN");
-  if (!headers.has("content-security-policy"))
-    headers.set("content-security-policy", CONTENT_SECURITY_POLICY);
+  if (!embedOrigin && !headers.has("x-frame-options")) headers.set("x-frame-options", "SAMEORIGIN");
+  if (!headers.has("content-security-policy")) headers.set("content-security-policy", policy);
   const url = new URL(request.url);
   if (headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "text/html") {
     applyPublicHtmlHeaders(headers, request);
@@ -72,17 +78,29 @@ export function applySecurityHeaders(headers: Headers, request: Request) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
   headers.set(
     "content-security-policy",
-    CONTENT_SECURITY_POLICY.replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'"),
+    policy.replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'"),
   );
   // The Cache API retains the render copy; downstream caches must not replay a delivered nonce.
   headers.set("cache-control", "private, no-store, no-transform");
   for (const name of ["content-length", "etag", "last-modified"]) headers.delete(name);
-  return (response: Response) =>
-    new HTMLRewriter()
-      .on("script[nonce]", {
-        element(script) {
-          if (script.getAttribute("nonce") === storedNonce) script.setAttribute("nonce", nonce);
+  return (response: Response) => {
+    const rewriter = new HTMLRewriter().on("script[nonce]", {
+      element(script) {
+        if (script.getAttribute("nonce") === storedNonce) script.setAttribute("nonce", nonce);
+      },
+    });
+    if (url.origin === "https://tngo.tv") {
+      rewriter.on('a[href^="/academy"], a[href^="/brands"], a[href^="/creators"]', {
+        element(anchor) {
+          const href = anchor.getAttribute("href");
+          if (!href) return;
+          const destination = publicSectionLink(href, url);
+          if (new URL(destination, url).origin === url.origin) return;
+          anchor.setAttribute("href", destination);
+          if (!anchor.hasAttribute("target")) anchor.setAttribute("target", "_top");
         },
-      })
-      .transform(response);
+      });
+    }
+    return rewriter.transform(response);
+  };
 }

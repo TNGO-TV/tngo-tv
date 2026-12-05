@@ -748,13 +748,25 @@ test("direct Stream accepts the Cloudflare upload host, verifies identity and en
       if (options?.method === "POST") {
         const body = JSON.parse(options.body);
         assert.equal(body.requireSignedURLs, true);
-        assert.deepEqual(body.allowedOrigins, ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"]);
+        assert.deepEqual(body.allowedOrigins, [
+          "tngo.tv",
+          "tngo-tv.zenas-capetown.chatgpt.site",
+          "academy.tngo.tv",
+          "brands.tngo.tv",
+          "creators.tngo.tv",
+        ]);
         return Response.json({
           success: true,
           result: {
             uid,
             requireSignedURLs: true,
-            allowedOrigins: ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"],
+            allowedOrigins: [
+              "tngo.tv",
+              "tngo-tv.zenas-capetown.chatgpt.site",
+              "academy.tngo.tv",
+              "brands.tngo.tv",
+              "creators.tngo.tv",
+            ],
           },
         });
       }
@@ -820,7 +832,13 @@ test("direct Stream refuses untrusted upload destinations before any follow-up f
 
 test("Stream requires signed playback on all TNGO origins and repairs legacy policy on explicit secure", async () => {
   const uid = "c".repeat(32),
-    origins = ["tngo.tv", "tngo-tv.zenas-capetown.chatgpt.site"];
+    origins = [
+      "tngo.tv",
+      "tngo-tv.zenas-capetown.chatgpt.site",
+      "academy.tngo.tv",
+      "brands.tngo.tv",
+      "creators.tngo.tv",
+    ];
   let edits = 0;
   const service = await load("lib/server/cloudflare-stream.ts", {
     env: {

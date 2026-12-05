@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import {
@@ -40,6 +41,13 @@ export async function POST(request: Request) {
     else return Response.json({ message: "Invalid change." }, { status: 400 });
     return Response.json({ saved: true }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
-    return academyLearnerError(e);
+    const failureResponse = academyLearnerError(e);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(e instanceof Error && e.name === "AbortError")
+    )
+      logError("studio.leads.post", e, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

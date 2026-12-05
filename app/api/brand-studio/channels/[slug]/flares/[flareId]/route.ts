@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../lib/server/log";
 import {
   BrandStudioInputError,
   brandStudioError,
@@ -34,6 +35,13 @@ export async function DELETE(
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.flares.delete", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

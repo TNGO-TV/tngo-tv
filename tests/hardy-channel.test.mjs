@@ -40,19 +40,9 @@ test("Hardy manifest is allowlisted, draft-only and permanently excludes strateg
   );
 });
 
-test("Hardy artwork and captions remain available", async () => {
-  const hero = await stat(new URL("../public/hardy/carbon-hunter-hero.webp", import.meta.url));
-  const logoBlack = await stat(new URL("../public/hardy/hardy-logo-black.png", import.meta.url));
-  const logoWhite = await stat(new URL("../public/hardy/hardy-logo-white.png", import.meta.url));
-  const captions = await readFile(
-    new URL("../public/hardy/carbon-hunter.vtt", import.meta.url),
-    "utf8",
-  );
-  assert.ok(hero.size > 10_000);
-  assert.ok(logoBlack.size > 1_000);
-  assert.ok(logoWhite.size > 1_000);
-  assert.match(captions, /^WEBVTT/);
-  assert.match(captions, /Project X Carbon Hunter/);
+test("retired brand artwork and captions are absent from the public bundle", async () => {
+  for (const dir of ["hardy", "brands/hardy", "brands/archon", "brands/grayboe"])
+    await assert.rejects(stat(new URL("../public/" + dir, import.meta.url)), {code: "ENOENT"});
 });
 
 test("Hardy logo and short-form format retain internal Drive provenance", async () => {

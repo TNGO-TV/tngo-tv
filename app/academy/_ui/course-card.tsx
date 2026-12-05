@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./tiles.css";
 import type { PublishedAcademyCourse } from "../../../lib/server/academy-public";
 import { formatCourseDuration, humanize } from "../academy-components";
 import { Media, formatCoursePrice } from "./media";

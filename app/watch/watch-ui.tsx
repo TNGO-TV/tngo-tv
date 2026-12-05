@@ -11,6 +11,8 @@ export type WatchTile = {
   image: string;
   kind: TileKind;
   responsive?: boolean;
+  /** Width variants of the approved tile image. */
+  srcSet?: string;
 };
 
 /** Desktop Figma 82:13101 / 82:13581 visible columns. CSS still collapses on tablet/phone. */
@@ -21,6 +23,13 @@ export const PLACECARD_SIZE: Record<TileKind, string> = {
   flare: "4:5 · 1080×1350",
 };
 export const headingKind = { Films: "film", Stories: "story", Flares: "flare" } as const;
+
+function thumbnailSrcSet(image: string) {
+  const separator = image.includes("?") ? "&" : "?";
+  return [400, 640, 800, 1280]
+    .map((width) => `${image}${separator}width=${width} ${width}w`)
+    .join(", ");
+}
 
 /** Foundations Tile, with reviewed content replacing Figma's size/title slots. */
 export function Tile({ item, priority = false }: { item: WatchTile; priority?: boolean }) {
@@ -46,13 +55,11 @@ export function Tile({ item, priority = false }: { item: WatchTile; priority?: b
         <img
           src={item.image}
           srcSet={
-            item.responsive
-              ? [400, 800, 1280].map((width) => `${item.image}&width=${width} ${width}w`).join(", ")
-              : `${item.image} 1x`
+            item.srcSet ?? (item.responsive ? thumbnailSrcSet(item.image) : `${item.image} 1x`)
           }
           width={item.kind === "film" ? 1920 : 1080}
           height={item.kind === "film" ? 1080 : item.kind === "story" ? 1920 : 1350}
-          sizes={item.responsive ? sizes : undefined}
+          sizes={item.responsive || item.srcSet ? sizes : undefined}
           alt=""
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
@@ -82,6 +89,7 @@ export function filmTile(film: PublicWatchFilm): WatchTile | null {
     channelName: film.channelName,
     href: `/watch/films/${encodeURIComponent(film.id)}`,
     image: film.thumbnailPath,
+    srcSet: thumbnailSrcSet(film.thumbnailPath),
     kind: film.shortForm ? "story" : "film",
     responsive: true,
   };

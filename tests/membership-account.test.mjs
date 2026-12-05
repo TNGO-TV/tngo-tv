@@ -108,6 +108,16 @@ test("membership management scopes invoices, cancellation and resumption to the 
   portalCustomer = "cus_A";
   portalUrl = "https://other.invalid/session";
   assert.equal((await post({ action: "payment_method", version: 1 })).status, 503);
+  for (portalUrl of [
+    "blob:https://billing.stripe.com/opaque",
+    "http://billing.stripe.com/p/session",
+    "https://user@billing.stripe.com/p/session",
+    "/p/session",
+  ]) {
+    const response = await post({ action: "payment_method", version: 1 });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { code: "MEMBERSHIP_UNAVAILABLE" });
+  }
   assert.equal(
     (await post({ action: "cancel", version: 1 }, "https://fixture.invalid")).status,
     403,

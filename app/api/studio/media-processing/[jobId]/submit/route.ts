@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 import { archiveIdentityFailure } from "../../../../../../lib/server/r2-multipart";
@@ -120,9 +121,12 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
+  const failureContext = { request, status: 503, jobId: job.jobId };
   try {
     assertStreamProviderConfigured();
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.media-processing.submit", error, failureContext);
     return apiError(
       "STREAM_PROVIDER_NOT_CONFIGURED",
       "Connect the complete Cloudflare Stream account, webhook and playback configuration first.",
@@ -257,6 +261,8 @@ export async function POST(request: Request, context: RouteContext) {
       }
       // A local failure is not proof that the provider attempt failed. Preserve
       // the receipt until its exact asset can be read and secured successfully.
+      if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+        logError("studio.media-processing.submit", reason, failureContext);
       return apiError(
         "STREAM_PROVIDER_RECONCILE_FAILED",
         "Cloudflare Stream status could not be refreshed. The master remains safe in R2 and processing can be checked again.",
@@ -305,6 +311,8 @@ export async function POST(request: Request, context: RouteContext) {
           409,
         );
       }
+      if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+        logError("studio.media-processing.submit", reason, failureContext);
       return apiError(
         "STREAM_PROVIDER_RECONCILE_FAILED",
         "The prior Cloudflare Stream attempt could not be checked safely. The master remains in R2; retry the status check shortly.",
@@ -346,7 +354,9 @@ export async function POST(request: Request, context: RouteContext) {
         409,
       );
     }
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.media-processing.submit", error, failureContext);
     return apiError(
       "STREAM_ORIGINAL_CHECK_UNAVAILABLE",
       "The original archive could not be checked. No new encode was requested.",
@@ -499,6 +509,8 @@ export async function POST(request: Request, context: RouteContext) {
         claimedAt,
       )
       .run();
+    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+      logError("studio.media-processing.submit", reason, failureContext);
     return apiError(
       errorCode,
       retryStatus === "awaiting_provider"

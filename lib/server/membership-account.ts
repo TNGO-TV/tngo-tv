@@ -139,11 +139,12 @@ export async function membershipPaymentMethod(account: string, version: unknown)
       "flow_data[after_completion][redirect][return_url]": returnUrl,
     }),
   });
-  const url = new URL(session.url);
+  const url = URL.parse(session.url);
   if (
     session.object !== "billing_portal.session" ||
     session.customer !== row.customer ||
     session.livemode !== false ||
+    url?.protocol !== "https:" ||
     url.origin !== "https://billing.stripe.com" ||
     url.username ||
     url.password

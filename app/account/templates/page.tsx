@@ -8,7 +8,6 @@ import {
 import { bindDevices } from "../../figma-layouts/bind";
 import { bindFooter } from "../../figma-layouts/footer";
 import layouts from "../../figma-layouts/data/account--templates.json";
-import "./templates.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = {

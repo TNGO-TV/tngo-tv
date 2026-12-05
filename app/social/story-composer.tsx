@@ -329,7 +329,8 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
     const tile = k.first(k.content, "Tile / Story");
     const media =
       tile && (k.tree.children(tile).find((node) => k.tree.base(node) === "Media") ?? tile);
-    if (media) k.set(media, { element: STAGE });
+    // Until there is a video or a camera, the frame's own Story placeholder shows.
+    if (media && (source || camera || draft)) k.set(media, { element: STAGE });
     const input = (name: string, element: React.ReactNode) => {
       for (const node of k
         .controls(k.content!)
@@ -385,12 +386,7 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
     input("Zoom", range("Zoom", zoom, 1, 3, 0.01, setZoom, zoom.toFixed(2) + "×"));
     input(
       "Position",
-      <input
-        className="figmaSocialInput"
-        aria-label="Location"
-        placeholder="Location (optional, not shared yet)"
-        disabled
-      />,
+      <input className="figmaSocialInput" aria-label="Position" placeholder="Position" disabled />,
     );
     const captionLayer = k.first(k.content, "Caption");
     const captionInput =

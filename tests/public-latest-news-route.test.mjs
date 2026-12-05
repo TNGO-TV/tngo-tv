@@ -1,9 +1,10 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
 
 test("a signed-out reader following the latest-news link reaches the published article or the news page", async () => {
-  const { routeAccess } = await load("lib/domain/access.ts");
+  const { routeAccess } = await loadD1Module("lib/domain/access.ts");
   const { articlePath } = await load("lib/domain/news.ts");
   const request = new Request("https://tngo.tv/news/latest");
   assert.equal(routeAccess(new URL(request.url).pathname, "GET"), "visitor");

@@ -75,7 +75,8 @@ const publicFilmSelect = `
      AND upload.target_media_id = ocm.id AND upload.asset_id = ocm.archive_asset_id
      AND upload.rights_confirmed = 1 AND upload.public_release_confirmed = 1
      AND upload.music_rights_status IN ('none', 'owned', 'licensed')
-    WHERE ocm.organization_id = 'org_tngo'
+    WHERE EXISTS (SELECT 1 FROM verified_studio_video_slots slot WHERE slot.asset_id=ma.id AND slot.slot=CASE WHEN video_details.video_format='short_form' THEN 'story' ELSE 'film' END)
+      AND ocm.organization_id = 'org_tngo'
       AND ocm.media_kind = 'video' AND ocm.inclusion_status = 'included_public'
       AND ocm.release_status = 'public_preview' AND ocm.public_approved_at IS NOT NULL
       AND ocm.automatic_publish = 0 AND ocm.automatic_syndication = 0
@@ -263,10 +264,7 @@ export async function listPublicWatchFilms(
     1,
     Math.min(LONG_FORM_LIMIT, Math.floor(options.limit ?? LONG_FORM_LIMIT)),
   );
-  const clauses = [
-    `NOT (COALESCE(video_details.video_format,'standard')='short_form' AND ${shortFormEligibleSql("ma")})`,
-    `COALESCE((SELECT CASE WHEN dims.width>=dims.height THEN 1 ELSE 0 END FROM media_asset_video_metadata dims WHERE dims.asset_id=ma.id AND dims.organization_id=ma.organization_id AND dims.provider_asset_id=ma.provider_asset_id),1)=1`,
-  ];
+  const clauses = ["COALESCE(video_details.video_format,'standard') <> 'short_form'"];
   const values: string[] = [];
   const channelSlug = typeof options.channelSlug === "string" ? options.channelSlug.trim() : "";
   if (channelSlug) {

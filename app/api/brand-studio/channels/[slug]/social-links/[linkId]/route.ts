@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../lib/server/log";
 import { actorUserId } from "../../../../../../../lib/server/request";
 import {
   socialMutationAuthority,
@@ -127,14 +128,28 @@ export async function PATCH(request: Request, context: RouteContext) {
       reason instanceof Error &&
       /malformed JSON|social mutation conflict/i.test(reason.message)
     ) {
-      return brandStudioError(
+      const failureResponse = brandStudioError(
         new BrandStudioInputError(
           "SOCIAL_VERSION_CONFLICT",
           "This profile link or owner access changed. Refresh before reviewing.",
           409,
         ),
       );
+      if (
+        failureResponse.status >= 500 &&
+        !request.signal.aborted &&
+        !(reason instanceof Error && reason.name === "AbortError")
+      )
+        logError("studio.social-links.patch", reason, { request, status: failureResponse.status });
+      return failureResponse;
     }
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.social-links.patch", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

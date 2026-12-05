@@ -1,8 +1,11 @@
 import { transpileFixture } from "./support/fixture-logger.mjs";
+import { embedRequest } from "../lib/server/embed-client.ts";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
+import { chromium } from "playwright";
+import { launchBrowser } from "./support/browser.mjs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -54,6 +57,7 @@ test("public shell omits disabled account runtime and keeps configured children 
     React.createElement("span", null, `${label}:${React.useContext(Enabled)}`);
   const { default: Root } = await load("app/layout.tsx", {
     env: {},
+    embedRequest,
     clerkConfiguration: () => ({ enabled, publishableKey: "pk_test_fixture" }),
     CustomerSession: ({ publishableKey, children }) => {
       calls++;
@@ -79,6 +83,10 @@ test("public shell omits disabled account runtime and keeps configured children 
   assert.equal(calls, 0);
   enabled = true;
   assert.match(await render(), /page:true.*footer:true/);
+  assert.equal(calls, 1);
+  const framed = await embedRequest.run({}, render);
+  assert.match(framed, /page:false/);
+  assert.doesNotMatch(framed, /footer:/);
   assert.equal(calls, 1);
 });
 const { HomeMediaPlayer } = await load("app/home-media-player.tsx", hooks);
@@ -153,31 +161,33 @@ const academyLayout = await load("lib/domain/academy-layout.ts");
 const homeDesktopFrame = JSON.parse(
   await readFile(new URL("../app/homepage/frames/desktop.json", import.meta.url), "utf8"),
 );
-const { HomepageView: HomepageFrameView } = await load("app/homepage-view.tsx", {
-  ...hooks,
-  useViewport: () => ({ device: "desktop", width: 1440 }),
-  Link: NextLink,
-  ...homeMedia,
-  ...homeEditorial,
-  ...placecard,
-  ...academyLayout,
-  RowHeading,
-  EditorialTvNavigation: () => null,
-  HomeBottomNav: () => null,
-  EditorialHeader: () => null,
-  EditorialFooter: () => React.createElement("footer", null, "© TNGO"),
-  CalendarSection,
-  FilmPlayer: ({ endpoint }) =>
-    React.createElement("button", { "data-playback-endpoint": endpoint }, "Play"),
-  emptyHomeNewsFeed: homeNews.emptyHomeNewsFeed,
-  MediaRow,
-  HomeNewsSection,
-  useHomeCatalog,
-  HomepagePartnerSlot: () => null,
-  SiteHeader: () => null,
-  TngoAgeGate: () => null,
-  useTngoAgeGate: () => ({ accepted: true, accept() {} }),
-});
+const loadHomeView = (viewport) =>
+  load("app/homepage-view.tsx", {
+    ...hooks,
+    useViewport: () => viewport,
+    Link: NextLink,
+    ...homeMedia,
+    ...homeEditorial,
+    ...placecard,
+    ...academyLayout,
+    RowHeading,
+    EditorialTvNavigation: () => null,
+    HomeBottomNav: () => null,
+    EditorialHeader: () => null,
+    EditorialFooter: () => React.createElement("footer", null, "© TNGO"),
+    CalendarSection,
+    FilmPlayer: ({ endpoint }) =>
+      React.createElement("button", { "data-playback-endpoint": endpoint }, "Play"),
+    emptyHomeNewsFeed: homeNews.emptyHomeNewsFeed,
+    MediaRow,
+    HomeNewsSection,
+    useHomeCatalog,
+    HomepagePartnerSlot: () => null,
+    SiteHeader: () => null,
+    TngoAgeGate: () => null,
+    useTngoAgeGate: () => ({ accepted: true, accept() {} }),
+  });
+const { HomepageView: HomepageFrameView } = await loadHomeView({ device: "desktop", width: 1440 });
 const HomepageView = (props) =>
   React.createElement(HomepageFrameView, { frames: { desktop: homeDesktopFrame }, ...props });
 const homeServer = {
@@ -210,9 +220,13 @@ const listedFilm = {
   description: "",
   disclosure: "Official fixture channel",
 };
+const watchLayouts = await figma.layout("watch");
 const watchFrame = {
-  FigmaLayoutView: figma.FigmaLayoutView,
-  layouts: await figma.layout("watch"),
+  ...(await load("app/watch/watch-frame.tsx", {
+    FigmaLayoutView: figma.FigmaLayoutView,
+    layouts: watchLayouts,
+  })),
+  layouts: watchLayouts,
   ...(await figma.watchBindings()),
 };
 let flareCalls = 0;
@@ -324,6 +338,53 @@ test("Watch filter and tiles use real approved titles and permanent links", asyn
   assert.match(html, />POF approved film</);
   assert.match(html, /▶ VIDEO/);
 });
+test("Watch film and story frames request the approved thumbnail at their drawn widths", async () => {
+  const markup = await watch([channel], "", false, { films: [listedFilm], stories: [stories[0]] });
+  const preload = markup
+    .match(/<link[^>]+as="image"[^>]*>/gi)
+    ?.find((link) => link.includes(listedFilm.thumbnailPath));
+  assert.match(preload ?? "", /imageSrcSet=/i);
+  assert.match(preload, /imageSizes=/i);
+  for (const item of [listedFilm, stories[0]]) {
+    const tag = markup
+      .match(/<img[^>]*>/g)
+      .find((image) => image.includes(`src="${item.thumbnailPath}"`));
+    assert.ok(tag);
+    for (const width of [400, 640, 800, 1280]) {
+      assert.ok(tag.includes(`${item.thumbnailPath}&amp;width=${width} ${width}w`));
+    }
+    assert.match(tag, /sizes="[^"]+"/);
+  }
+});
+test("the Watch frame prioritizes one poster and leaves lower rows lazy", async () => {
+  const { watchBindings } = await figma.watchBindings();
+  const frames = await figma.layout("watch");
+  const tile = { href: "/watch", title: "Film", channelName: "Channel" };
+  const film = { ...tile, image: listedFilm.thumbnailPath };
+  const story = { ...tile, image: stories[0].thumbnailPath + "&story=1" };
+  const flare = { ...tile, image: "/flare.webp" };
+  for (const [filmRows, storyRows, expected] of [
+    [[film], [story], film.image],
+    [[film], [], film.image],
+    [[], [story], story.image],
+    [[], [], flare.image],
+  ]) {
+    const bindings = watchBindings(
+      frames,
+      { films: filmRows, stories: storyRows, flares: [flare] },
+      "",
+      {},
+    );
+    for (const device of ["phone", "desktop", "tv"]) {
+      const high = Object.values(bindings[device]).filter((entry) => entry.image?.priority);
+      assert.deepEqual(
+        high.map((entry) => entry.image.src),
+        [expected],
+      );
+    }
+  }
+});
+
 test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VIDEO", async () => {
   const flare = {
     id: "flare1",
@@ -396,15 +457,33 @@ test("Homepage empty database keeps every section with Figma placecard counts an
   assert.doesNotMatch(html, /isEmpty|homeWheel|TNGO Test/i);
   assert.match(
     html,
-    /<h2 class="edTextPlaceholder" data-placeholder="text">Headline<\/h2>/,
-    "empty text blocks show their Figma placeholder words",
-  );
-  assert.match(
-    html,
     /data-placeholder-kind="film" aria-label="Film 16:9 · 1920×1080"/,
     "media placeholders carry their Figma label",
   );
 });
+for (const [device, width, expected] of [
+  ["phone", 390, "Headline"],
+  ["desktop", 1440, "The range, the workshop, the field. On screen."],
+  ["tv", 1920, "The range, the workshop, the field. On screen."],
+]) {
+  test(`the empty homepage introduction uses the approved ${width}px headline`, async () => {
+    const frame = JSON.parse(
+      await readFile(new URL(`../app/homepage/frames/${device}.json`, import.meta.url), "utf8"),
+    );
+    const { HomepageView } = await loadHomeView({ device, width });
+    const html = renderToStaticMarkup(
+      React.createElement(HomepageView, {
+        content: domain.defaultHomepage,
+        frames: { [device]: frame },
+      }),
+    );
+    const section = html.match(/id="about"[\s\S]*?id="channels"/)?.[0];
+    const intro = section?.match(/<h2 class="edTextPlaceholder"([^>]*)>([^<]*)<\/h2>/);
+    assert.ok(intro, "the introduction contains its headline");
+    assert.equal(intro[2], expected);
+    assert.equal(intro[1].includes('data-placeholder="text"'), device === "phone");
+  });
+}
 test("Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections", () => {
   const item = {
     slot: "channel-brands",
@@ -928,7 +1007,14 @@ test("brand pages show the Figma layout; slots without approved brand media keep
       (html.match(/data-placecard="true"/g) || []).length,
       (brand.hero.image ? 14 : 15) + (brand.logo.hero ? 0 : 1),
     );
-    assert.ok(html.includes(brand.hero.image));
+    if (brand.hero.image) {
+      // The computer banner lists its smaller copies and asks for the width it is drawn at.
+      const banner = html.match(new RegExp(`<img[^>]*src="${brand.hero.image}"[^>]*>`))?.[0] ?? "";
+      assert.match(banner, /srcSet="[^"]*-1440\.webp 1440w, [^"]*\.webp 1920w"/);
+      assert.match(banner, /sizes="min\(100vw, 1919px\)"/);
+    } else {
+      assert.doesNotMatch(html, /<img[^>]+src="(?:\/hardy\/|\/brands\/(?:archon|grayboe|hardy)\/)/);
+    }
     const heading = html.indexOf("<h1");
     assert.ok(heading > 0);
     for (const id of ["I69:3959;68:107", "I69:3959;68:108", "I69:3959;68:111"]) {
@@ -943,6 +1029,27 @@ test("brand pages show the Figma layout; slots without approved brand media keep
     assert.match(html, />Follow</);
   }
 });
+test("the desktop brand Contact button opens its links without an enclosing navigation link", async () => {
+  const channel = launchManufacturerChannels.find((item) => item.slug === "archon-firearms");
+  const html = renderToStaticMarkup(await BrandPage({ channel }));
+  const browser = await launchBrowser(chromium);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html);
+    const button = page.getByRole("button", { name: "Contact", exact: true });
+    assert.equal(await button.evaluate((element) => element.closest("a") === null), true);
+    await button.click();
+    const panel = page.locator(".brandContactPanel:popover-open");
+    assert.equal(await panel.count(), 1);
+    assert.equal(
+      await panel.locator("a").first().getAttribute("href"),
+      channel.contact.officialUrl,
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
 test("brand pages fill banner, Play and the Films row from approved brand films", async () => {
   const tile = (id, title) => ({
     id,
@@ -1170,46 +1277,6 @@ test("Brand recovery distinguishes a temporary failure from an unavailable chann
     assert.doesNotMatch(html, /private fixture detail|stack|digest/);
     await checkLocalDestinations(html);
   }
-});
-
-test("brand library page is scoped to an approved brand and renders the full-library mode", async () => {
-  const channel = {
-    name: "Approved Brand",
-    slug: "approved-brand",
-    channelPath: "/brands/approved-brand",
-    officialChannelDisclosure: "Official supplied content",
-  };
-  const props = { params: Promise.resolve({ slug: "approved-brand" }) };
-  const page = await load("app/brands/[slug]/library/page.tsx", {
-    React,
-    Link: ({ children, ...p }) => React.createElement("a", p, children),
-    getVerifiedBrandChannel: async () => channel,
-    notFound: () => {
-      throw Error("not found");
-    },
-    OfficialMediaLibrary: (p) => {
-      assert.equal(p.view, "library");
-      assert.equal(p.slug, channel.slug);
-      assert.equal(p.disclosure, channel.officialChannelDisclosure);
-      return React.createElement("section", null, "All approved films");
-    },
-  });
-  const html = renderToStaticMarkup(await page.default(props));
-  assert.match(html, /Approved Brand video library/);
-  assert.match(html, /href="\/brands\/approved-brand"/);
-  assert.equal(
-    (await page.generateMetadata(props)).alternates.canonical,
-    "/brands/approved-brand/library",
-  );
-  const missing = await load("app/brands/[slug]/library/page.tsx", {
-    React,
-    getVerifiedBrandChannel: async () => null,
-    notFound: () => {
-      throw Error("not found");
-    },
-  });
-  await assert.rejects(() => missing.default(props), /not found/);
-  assert.deepEqual(await missing.generateMetadata(props), {});
 });
 
 test("brand switcher retains the selected brand on its nested public library route", async () => {

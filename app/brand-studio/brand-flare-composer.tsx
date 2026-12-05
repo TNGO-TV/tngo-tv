@@ -63,15 +63,10 @@ export function BrandFlareComposer({
 
   if (!canPost) return null;
   return (
-    <form className="bsPanel" onSubmit={(event) => void submit(event)}>
-      <div className="bsPanelHead">
-        <div>
-          <p>FLARES</p>
-          <h2>Post a 4:5 photo.</h2>
-        </div>
-      </div>
+    <form onSubmit={(event) => void submit(event)}>
+      <h2>Post a Flare</h2>
       <p>
-        Flares are the brand message board. Export the photo at 4:5, at least 1080×1350. Hit, Miss,
+        Flares are the brand message board. Export the photo at 4:5, exactly 1080×1350. Hit, Miss,
         Bunker and Flip are the words visitors see.
       </p>
       <label>

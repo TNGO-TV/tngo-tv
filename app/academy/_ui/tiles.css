@@ -1,0 +1,281 @@
+/* Academy course tiles, media, rows, teach band and buttons, moved from academy-ui.css and
+   course-style.css. Imported by every module that renders these classes (media.tsx,
+   media-image.tsx, course-card.tsx and the Academy pages and forms using .taBtn), so they load
+   wherever one renders. Page rules that compete with them (hero, review page) sit here in
+   their original order. */
+.taTeach {
+  min-width: 0;
+  max-width: 100%;
+}
+.taRow {
+  max-width: 100%;
+  min-width: 0;
+}
+.taTile {
+  min-width: 0;
+}
+.taTitle {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.taMedia {
+  aspect-ratio: 16/9;
+  background: linear-gradient(150deg, var(--raised), var(--panel));
+  border-radius: 8px;
+  display: block;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+.taMedia.isStory {
+  aspect-ratio: 9/16;
+}
+.taMedia.isFlare {
+  aspect-ratio: 4/5;
+}
+.taMedia img {
+  display: block;
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+  position: absolute;
+  width: 100%;
+}
+.taHero .taMedia {
+  border-radius: 12px;
+}
+.taRow {
+  --n: 4;
+  --gap: clamp(12px, 1.1vw, 20px);
+  display: grid;
+  gap: var(--gap);
+  grid-auto-columns: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.taRow::-webkit-scrollbar {
+  display: none;
+}
+.taRow > * {
+  scroll-snap-align: start;
+}
+.taGrid {
+  display: grid;
+  gap: clamp(20px, 1.8vw, 32px) clamp(12px, 1.1vw, 20px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.taTile {
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+}
+.taTile:hover .taMedia,
+.taTile:focus-visible .taMedia {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.taTile:focus-visible {
+  outline: none;
+}
+.taTitle {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  font-size: clamp(14px, 1.05vw, 19px);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.taMeta {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.taBtn {
+  align-items: center;
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: var(--deep);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 22px;
+  text-decoration: none;
+}
+.taBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.taBtn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.taTeach {
+  align-items: center;
+  background: var(--panel);
+  border-radius: 12px;
+  display: grid;
+  gap: clamp(20px, 3vw, 56px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  padding: clamp(16px, 1.6vw, 28px);
+}
+.taTeach > div {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+}
+.taTeach h2 {
+  font-size: clamp(26px, 2.6vw, 48px);
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 0;
+}
+@media (max-width: 1000px) {
+  .taGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .taRow {
+    --n: 2.4;
+  }
+  .taTeach {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .taGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .taRow {
+    --n: 1.3;
+  }
+}
+.taReviewPage .taMedia {
+  aspect-ratio: 410/231;
+  border-radius: 12px;
+  background: var(--raised);
+}
+@media (max-width: 600px) {
+  .taReviewPage .taMedia {
+    aspect-ratio: 16/9;
+  }
+}
+
+.acCourseCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.acCourseCard .taTitle {
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 0;
+}
+.acCourseCard .taMeta {
+  font-size: 14px;
+  font-weight: 400;
+}
+.acCourseCard .taMedia {
+  background: none;
+  border-radius: 8px;
+}
+.acPlacecard .taMedia {
+  background: linear-gradient(150deg, #dce1d7, #e8ebe3);
+  border: 1px solid #bcc4b7;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.acCourseCard .taBtn {
+  margin-top: auto;
+}
+
+.acVerifiedMedia {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.acVerifiedMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Social's Courses row restyles these tiles. Kept after the tile rules, as on the live site,
+   so the row wins whatever order the two stylesheets load in. Moved from social.css. */
+
+.socialCourses .taRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.socialCourses .taTile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.socialCourses .taMedia {
+  display: block;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.socialCourses .taMedia:empty {
+  display: none;
+}
+.socialCourses .taMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.socialCourses .taTitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+}
+.socialCourses .taMeta {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  .socialCourses .taRow {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .socialCourses .taTile {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+}
+
+.socialCourses .taTile:not(:has(.taMedia))::before {
+  content: "";
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 10px;
+  background: var(--panel) url("/branding/tngo-icon.png") center/32px 32px no-repeat;
+}

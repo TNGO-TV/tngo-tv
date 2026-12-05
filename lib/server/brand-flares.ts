@@ -1,6 +1,7 @@
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 import { isVettedBusiness } from "../domain/vetted-publish";
+import { packagedImageSet, staticFlarePath } from "../domain/brand-presentation";
 
 export type FlareCounts = { hit: number; miss: number; bunker: number; flip: number };
 export type PublicFlare = {
@@ -8,6 +9,8 @@ export type PublicFlare = {
   body: string;
   alt: string;
   imagePath: string;
+  /** Smaller copies, for a Flare photo packaged with the site (packagedImageSet). */
+  srcSet?: string;
   width: number;
   height: number;
   counts: FlareCounts;
@@ -17,6 +20,7 @@ type FlareRow = {
   id: string;
   body: string;
   alt: string;
+  imageKey: string;
   width: number;
   height: number;
   hit: number;
@@ -97,6 +101,16 @@ export function flareImagePath(slug: string, id: string) {
   return `/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/image`;
 }
 
+/** A Flare photo packaged with the site is drawn from its own file and smaller copies; any other
+ * Flare photo from its image route. */
+export function publicFlareImage(slug: string, id: string, imageKey: string) {
+  const packaged = staticFlarePath(imageKey);
+  const srcSet = packagedImageSet(packaged);
+  return packaged && srcSet
+    ? { imagePath: packaged, srcSet }
+    : { imagePath: flareImagePath(slug, id) };
+}
+
 export async function listPublicFlares(
   slug: string,
   options: { all?: boolean; id?: string } = {},
@@ -105,7 +119,7 @@ export async function listPublicFlares(
   const rows = await getD1()
     .prepare(
       `
-    SELECT flare.id, flare.body, flare.image_alt AS alt, flare.image_width AS width, flare.image_height AS height,
+    SELECT flare.id, flare.body, flare.image_alt AS alt, flare.image_key AS imageKey, flare.image_width AS width, flare.image_height AS height,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'hit') AS hit,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'miss') AS miss,
       (SELECT COUNT(*) FROM brand_flare_reactions reaction WHERE reaction.flare_id = flare.id AND reaction.kind = 'bunker') AS bunker,
@@ -114,7 +128,7 @@ export async function listPublicFlares(
     JOIN channels channel ON channel.id = flare.channel_id AND channel.organization_id = flare.organization_id
     WHERE channel.organization_id = 'org_tngo' AND channel.slug = ?
       AND channel.verification_status = 'verified' AND channel.publishing_status = 'active'
-      AND flare.status = 'live'
+      AND flare.status = 'live' AND flare.image_width=1080 AND flare.image_height=1350
       ${options.id ? "AND flare.id = ?" : ""}
     ORDER BY ${options.all ? "" : "flare.sort_order ASC,"} flare.created_at DESC, flare.id DESC
     ${options.all ? "" : "LIMIT 24"}
@@ -128,7 +142,7 @@ export async function listPublicFlares(
     alt: row.alt,
     width: row.width,
     height: row.height,
-    imagePath: flareImagePath(slug, row.id),
+    ...publicFlareImage(slug, row.id, row.imageKey),
     counts: {
       hit: Number(row.hit),
       miss: Number(row.miss),
@@ -146,7 +160,7 @@ export async function creatorDirectoryFlares(slugs: string[]) {
     ON c.id=f.channel_id AND c.organization_id=f.organization_id
     WHERE c.organization_id='org_tngo' AND c.channel_type='creator' AND c.verification_status='verified'
     AND c.publishing_status='active' AND f.status='live' AND c.slug IN (SELECT value FROM json_each(?))
-    AND f.image_width >= 1080 AND f.image_height >= 1350 AND abs(1.0 * f.image_width / f.image_height - 0.8) < 0.02
+    AND f.image_width=1080 AND f.image_height=1350
     ORDER BY f.sort_order, f.created_at DESC, f.id DESC LIMIT 12`,
     )
     .bind(JSON.stringify(slugs))
@@ -161,7 +175,7 @@ export async function flareImage(slug: string, id: string) {
     SELECT flare.image_key AS imageKey
     FROM brand_flares flare
     JOIN channels channel ON channel.id = flare.channel_id AND channel.organization_id = flare.organization_id
-    WHERE flare.id = ? AND channel.slug = ? AND flare.organization_id = 'org_tngo' AND flare.status = 'live'
+    WHERE flare.id = ? AND channel.slug = ? AND flare.organization_id = 'org_tngo' AND flare.status = 'live' AND flare.image_width=1080 AND flare.image_height=1350
       AND channel.verification_status = 'verified' AND channel.publishing_status = 'active'
     LIMIT 1
   `,
@@ -197,7 +211,7 @@ export async function recordFlareReaction(
       `
     SELECT flare.id FROM brand_flares flare
     JOIN channels channel ON channel.id = flare.channel_id AND channel.organization_id = flare.organization_id
-    WHERE flare.id = ? AND channel.slug = ? AND flare.status = 'live' AND flare.organization_id = 'org_tngo'
+    WHERE flare.id = ? AND channel.slug = ? AND flare.status = 'live' AND flare.image_width=1080 AND flare.image_height=1350 AND flare.organization_id = 'org_tngo'
     LIMIT 1
   `,
     )

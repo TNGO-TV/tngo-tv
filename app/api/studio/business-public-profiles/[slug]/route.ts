@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { brandStudioError, readBoundedJson } from "../../../../../lib/server/brand-studio";
 import { reviewBusinessPublicProfile } from "../../../../../lib/server/business-public-profiles";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
@@ -29,6 +30,16 @@ export async function POST(request: Request, context: Context) {
       },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.business-public-profiles.post", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

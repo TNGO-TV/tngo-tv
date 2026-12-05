@@ -1,9 +1,11 @@
+import { studioSsr } from "./build/studio-ssr";
 import vinext from "vinext";
 import { brandsFirstPaint } from "./build/brands-first-paint";
 import { defineConfig } from "vite";
 import { localBindings } from "./build/local-bindings";
 import { sites } from "./build/sites-vite-plugin";
 import { h5pWorkerCompatibility } from "./build/h5p-worker-compat.mjs";
+import { ROUTE_STYLES_NAMED_PRIORITY, routeStyles } from "./build/route-styles";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID = "00000000-0000-4000-8000-000000000000";
 
@@ -47,6 +49,7 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   const build = String(Date.now());
+  const styles = routeStyles(process.cwd());
   return {
     // Preserve the existing RSC layout boundaries in the server bundle. Otherwise
     // the CSS resource manifest assigns every route's styles to the same index
@@ -59,24 +62,30 @@ export default defineConfig(async () => {
             output: {
               codeSplitting: {
                 groups: [
-                  { name: "site-layout", test: /[/\\]app[/\\]layout\.tsx$/, priority: 2 },
+                  {
+                    name: "site-layout",
+                    test: /[/\\]app[/\\]layout\.tsx$/,
+                    priority: ROUTE_STYLES_NAMED_PRIORITY + 2,
+                  },
                   {
                     name: "brands-layout",
                     test: /[/\\]app[/\\]brands[/\\]layout\.tsx$/,
-                    priority: 1,
+                    priority: ROUTE_STYLES_NAMED_PRIORITY + 1,
                   },
                   // Shared channel CSS must follow detail pages, not the index chunk.
                   {
                     name: "channel-page",
                     test: /[/\\]app[/\\]channels[/\\]channel-page\.tsx$/,
-                    priority: 1,
+                    priority: ROUTE_STYLES_NAMED_PRIORITY + 1,
                   },
                   // React preloads rendered fallback resources even before an error.
                   {
                     name: "brand-recovery",
                     test: /[/\\]app[/\\]manufacturers[/\\]not-found\.tsx$/,
-                    priority: 1,
+                    priority: ROUTE_STYLES_NAMED_PRIORITY + 1,
                   },
+                  // Every other page module in its own chunk: see build/route-styles.ts.
+                  ...styles.groups,
                 ],
               },
             },
@@ -92,7 +101,9 @@ export default defineConfig(async () => {
     },
     plugins: [
       h5pWorkerCompatibility(),
+      studioSsr(),
       vinext(),
+      styles.plugin,
       sites(),
       brandsFirstPaint(build),
       cloudflare({

@@ -193,7 +193,12 @@ test("founding-brand provenance records only authentic supplied logo bytes", asy
   assert.equal(outputs.length, 9);
   assert.ok(outputs.every((output) => output.path.endsWith(".png")));
   for (const output of outputs) {
-    const bytes = await readFile(new URL(`../public${output.path}`, import.meta.url));
+    const file = new URL(`../public${output.path}`, import.meta.url);
+    if (/^\/(?:hardy\/|brands\/(?:hardy|archon|grayboe)\/)/.test(output.path)) {
+      await assert.rejects(readFile(file), { code: "ENOENT" });
+      continue;
+    }
+    const bytes = await readFile(file);
     assert.equal(createHash("sha256").update(bytes).digest("hex"), output.sha256, output.path);
   }
 });
@@ -214,7 +219,12 @@ test("transparent brand lockups remain authentic PNG derivatives with recorded p
   for (const output of provenance.outputs) {
     assert.match(output.sourcePath, /\.png$/);
     assert.match(output.outputPath, /\.png$/);
-    const bytes = await readFile(new URL(`../public${output.outputPath}`, import.meta.url));
+    const file = new URL(`../public${output.outputPath}`, import.meta.url);
+    if (/^\/(?:hardy\/|brands\/(?:hardy|archon|grayboe)\/)/.test(output.outputPath)) {
+      await assert.rejects(readFile(file), { code: "ENOENT" });
+      continue;
+    }
+    const bytes = await readFile(file);
     assert.equal(bytes.byteLength, output.byteSize, output.outputPath);
     assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", output.outputPath);
     assert.equal(

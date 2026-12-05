@@ -9,9 +9,19 @@ async function catalogue({
   stories = [story],
   creatorFilms = [],
   failStories = false,
+  imageKey = "flares/approved-channel/flare.jpg",
 } = {}) {
   let flareQueries = 0;
+  const { packagedImageSet, staticFlarePath } = await load("lib/domain/brand-presentation.ts");
+  const { publicFlareImage } = await load("lib/server/brand-flares.ts", {
+    getD1: () => null,
+    sha256Hex: async () => "",
+    isVettedBusiness: () => false,
+    packagedImageSet,
+    staticFlarePath,
+  });
   const catalogueModule = await load("lib/server/watch-catalogue.ts", {
+    publicFlareImage,
     listPublicWatchFilms: async () => films,
     listPublicCreatorWatchFilms: async () => creatorFilms,
     getPublicFlaresPage: async () => {
@@ -33,6 +43,7 @@ async function catalogue({
                   name: "Approved channel",
                   kind: "manufacturer",
                   createdAt: "2026-10-23",
+                  imageKey,
                 },
               ],
             };
@@ -140,4 +151,19 @@ test("invalid deferred queries do not read data and outages produce a retryable 
   assert.equal(response.status, 503);
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(calls, 1);
+});
+
+test("a packaged welcome Flare is drawn from its own file with smaller copies; others from the image route", async () => {
+  const packaged = await catalogue({ imageKey: "static:/brands/pof/flares/pof-welcome.webp" });
+  const [welcome] = await packaged.module.watchFlares(null);
+  assert.equal(welcome.image, "/brands/pof/flares/pof-welcome.webp");
+  assert.equal(
+    welcome.srcSet,
+    "/brands/pof/flares/pof-welcome-384.webp 384w, /brands/pof/flares/pof-welcome-640.webp 640w, /brands/pof/flares/pof-welcome-1080.webp 1080w, /brands/pof/flares/pof-welcome.webp 1440w",
+  );
+  assert.equal(welcome.responsive, undefined);
+  const [uploaded] = await (await catalogue()).module.watchFlares(null);
+  assert.equal(uploaded.image, "/api/v1/channels/approved-channel/flares/flare/image?v=2026-10-23");
+  assert.equal(uploaded.srcSet, undefined);
+  assert.equal(uploaded.responsive, true);
 });

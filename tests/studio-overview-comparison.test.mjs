@@ -1,0 +1,33 @@
+import test from "node:test";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright/test";
+import { startCheckerWorker } from "../scripts/figma-worker.mjs";
+import { launchBrowser } from "./support/browser.mjs";
+import { editStudioOverview } from "./support/studio-overview-comparison.mjs";
+
+test("selected channel and unsaved Description determine the Overview comparison state", async (t) => {
+  const map = JSON.parse(
+    await readFile(new URL("../docs/figma/page-map.json", import.meta.url), "utf8"),
+  );
+  const owner = map.pages["/brand-studio"];
+  const worker = await startCheckerWorker(process.cwd(), [owner]);
+  t.after(() => worker.close());
+  const browser = await launchBrowser(chromium);
+  t.after(() => browser.close());
+  for (const width of [390, 1440, 1920]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    try {
+      await worker.configure(context, owner);
+      const page = await context.newPage();
+      for (const [channel, offersZinzan] of [
+        ["local-other-brand", false],
+        ["pof-usa", true],
+      ]) {
+        await page.goto(worker.origin + "/brand-studio?channel=" + channel);
+        await editStudioOverview(page, channel, offersZinzan);
+      }
+    } finally {
+      await context.close();
+    }
+  }
+});

@@ -287,9 +287,13 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
     try {
       return await storySource(request, opaqueId(target));
     } catch (e) {
-      return socialReply(async () => {
-        throw e;
-      });
+      return socialReply(
+        async () => {
+          throw e;
+        },
+        200,
+        request,
+      );
     }
   }
   if (area === "export" && !write) {
@@ -302,223 +306,231 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
         },
       });
     } catch (e) {
-      return socialReply(async () => {
-        throw e;
-      });
+      return socialReply(
+        async () => {
+          throw e;
+        },
+        200,
+        request,
+      );
     }
   }
-  return socialReply(async () => {
-    const viewer = await currentSocialProfile(request),
-      db = getD1();
-    if (area === "stories") {
-      if (!write && !target)
-        return {
-          stories: await listSocialStories(viewer.id, url.searchParams.get("mode") ?? "discover"),
-        };
-      if (write && target && operation === "status")
-        return reconcileStory(viewer.id, opaqueId(target));
-      if (!write && target && operation === "views") {
-        await ownStory(viewer.id, opaqueId(target));
-        const before = url.searchParams.get("before") ?? "",
-          beforeId = url.searchParams.get("beforeId") ?? "";
-        const rows = await db
-          .prepare(
-            `WITH viewer AS(SELECT ? id) SELECT p.id,p.name,v.created_at FROM social_story_views v JOIN social_profiles p ON p.id=v.profile_id WHERE v.story_id=? AND ${visibleProfile}
+  return socialReply(
+    async () => {
+      const viewer = await currentSocialProfile(request),
+        db = getD1();
+      if (area === "stories") {
+        if (!write && !target)
+          return {
+            stories: await listSocialStories(viewer.id, url.searchParams.get("mode") ?? "discover"),
+          };
+        if (write && target && operation === "status")
+          return reconcileStory(viewer.id, opaqueId(target));
+        if (!write && target && operation === "views") {
+          await ownStory(viewer.id, opaqueId(target));
+          const before = url.searchParams.get("before") ?? "",
+            beforeId = url.searchParams.get("beforeId") ?? "";
+          const rows = await db
+            .prepare(
+              `WITH viewer AS(SELECT ? id) SELECT p.id,p.name,v.created_at FROM social_story_views v JOIN social_profiles p ON p.id=v.profile_id WHERE v.story_id=? AND ${visibleProfile}
       AND (?='' OR v.created_at<? OR (v.created_at=? AND p.id<?)) ORDER BY v.created_at DESC,p.id DESC LIMIT 200`,
-          )
-          .bind(viewer.id, target, before, before, before, beforeId)
-          .all<{ id: string; name: string; created_at: string }>();
-        const views = rows.results ?? [],
-          last = views.at(-1);
-        return {
-          views,
-          next:
-            views.length === 200 && last ? { before: last.created_at, beforeId: last.id } : null,
-        };
-      }
-      if (!write && target)
-        return { story: await describeSocialStory(viewer.id, opaqueId(target)) };
-      if (write && target && operation === "play")
-        return { story: await playSocialStory(viewer.id, opaqueId(target)) };
-      if (write && !target)
-        return createStory(
-          viewer.id,
-          await boundedBody(request, 20 * 1024 * 1024),
-          url.origin,
-          request.headers.get("idempotency-key") ?? undefined,
-        );
-      if (write && target && operation === "publish")
-        return publishStory(viewer.id, opaqueId(target), await socialJson(request));
-      if (write && target && operation === "reaction") {
-        const story = await visibleSocialStory(viewer.id, opaqueId(target));
-        await socialLimit(viewer.id, "reaction", 120);
-        const input = await socialJson(request),
-          kind = String(input.action);
-        if (!["hit", "miss", "flip", "bunker"].includes(kind))
-          throw new SocialError("INVALID_REACTION");
-        const stmts = [];
-        if (input.on === true) {
-          if (kind === "hit" || kind === "miss")
+            )
+            .bind(viewer.id, target, before, before, before, beforeId)
+            .all<{ id: string; name: string; created_at: string }>();
+          const views = rows.results ?? [],
+            last = views.at(-1);
+          return {
+            views,
+            next:
+              views.length === 200 && last ? { before: last.created_at, beforeId: last.id } : null,
+          };
+        }
+        if (!write && target)
+          return { story: await describeSocialStory(viewer.id, opaqueId(target)) };
+        if (write && target && operation === "play")
+          return { story: await playSocialStory(viewer.id, opaqueId(target)) };
+        if (write && !target)
+          return createStory(
+            viewer.id,
+            await boundedBody(request, 20 * 1024 * 1024),
+            url.origin,
+            request.headers.get("idempotency-key") ?? undefined,
+          );
+        if (write && target && operation === "publish")
+          return publishStory(viewer.id, opaqueId(target), await socialJson(request));
+        if (write && target && operation === "reaction") {
+          const story = await visibleSocialStory(viewer.id, opaqueId(target));
+          await socialLimit(viewer.id, "reaction", 120);
+          const input = await socialJson(request),
+            kind = String(input.action);
+          if (!["hit", "miss", "flip", "bunker"].includes(kind))
+            throw new SocialError("INVALID_REACTION");
+          const stmts = [];
+          if (input.on === true) {
+            if (kind === "hit" || kind === "miss")
+              stmts.push(
+                db
+                  .prepare(
+                    "DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?",
+                  )
+                  .bind(target, viewer.id, kind === "hit" ? "miss" : "hit"),
+              );
+            stmts.push(
+              db
+                .prepare(
+                  "INSERT INTO social_story_reactions(story_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
+                )
+                .bind(target, viewer.id, kind, now()),
+            );
+          } else
             stmts.push(
               db
                 .prepare(
                   "DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?",
                 )
-                .bind(target, viewer.id, kind === "hit" ? "miss" : "hit"),
+                .bind(target, viewer.id, kind),
             );
-          stmts.push(
-            db
-              .prepare(
-                "INSERT INTO social_story_reactions(story_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
-              )
-              .bind(target, viewer.id, kind, now()),
-          );
-        } else
-          stmts.push(
-            db
-              .prepare(
-                "DELETE FROM social_story_reactions WHERE story_id=? AND profile_id=? AND kind=?",
-              )
-              .bind(target, viewer.id, kind),
-          );
-        const results = await db.batch(stmts);
-        if (
-          input.on === true &&
-          kind !== "bunker" &&
-          results[results.length - 1].meta.changes === 1
-        )
-          await notify(story.profile_id, viewer.id, kind, target, "story");
-        return { ok: true };
-      }
-    }
-    if (area === "comments") {
-      if (!write && target)
-        return {
-          comments: await listSocialComments(
-            viewer.id,
-            url.searchParams.get("type") ?? "flare",
-            opaqueId(target),
-          ),
-        };
-      if (write && !target) return addSocialComment(viewer.id, await socialJson(request));
-      if (write && target && operation === "delete") {
-        const result = await db
-          .prepare(
-            "UPDATE social_comments SET status='deleted',body='',updated_at=? WHERE id=? AND profile_id=? AND status='active'",
+          const results = await db.batch(stmts);
+          if (
+            input.on === true &&
+            kind !== "bunker" &&
+            results[results.length - 1].meta.changes === 1
           )
-          .bind(now(), opaqueId(target), viewer.id)
-          .run();
-        if (!result.meta.changes) throw new SocialError("NOT_FOUND", 404);
-        return { ok: true };
+            await notify(story.profile_id, viewer.id, kind, target, "story");
+          return { ok: true };
+        }
       }
-      if (write && target && operation === "reaction") {
-        await getSocialComment(viewer.id, opaqueId(target));
-        await socialLimit(viewer.id, "reaction", 120);
-        const input = await socialJson(request),
-          kind = String(input.action);
-        if (!["hit", "miss"].includes(kind)) throw new SocialError("INVALID_REACTION");
-        if (input.on === true)
-          await db
+      if (area === "comments") {
+        if (!write && target)
+          return {
+            comments: await listSocialComments(
+              viewer.id,
+              url.searchParams.get("type") ?? "flare",
+              opaqueId(target),
+            ),
+          };
+        if (write && !target) return addSocialComment(viewer.id, await socialJson(request));
+        if (write && target && operation === "delete") {
+          const result = await db
             .prepare(
-              "INSERT INTO social_comment_reactions(comment_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT(comment_id,profile_id) DO UPDATE SET kind=excluded.kind,created_at=excluded.created_at",
+              "UPDATE social_comments SET status='deleted',body='',updated_at=? WHERE id=? AND profile_id=? AND status='active'",
             )
-            .bind(target, viewer.id, kind, now())
+            .bind(now(), opaqueId(target), viewer.id)
+            .run();
+          if (!result.meta.changes) throw new SocialError("NOT_FOUND", 404);
+          return { ok: true };
+        }
+        if (write && target && operation === "reaction") {
+          await getSocialComment(viewer.id, opaqueId(target));
+          await socialLimit(viewer.id, "reaction", 120);
+          const input = await socialJson(request),
+            kind = String(input.action);
+          if (!["hit", "miss"].includes(kind)) throw new SocialError("INVALID_REACTION");
+          if (input.on === true)
+            await db
+              .prepare(
+                "INSERT INTO social_comment_reactions(comment_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT(comment_id,profile_id) DO UPDATE SET kind=excluded.kind,created_at=excluded.created_at",
+              )
+              .bind(target, viewer.id, kind, now())
+              .run();
+          else
+            await db
+              .prepare("DELETE FROM social_comment_reactions WHERE comment_id=? AND profile_id=?")
+              .bind(target, viewer.id)
+              .run();
+          return { ok: true };
+        }
+      }
+      if (area === "notifications") {
+        if (!write) {
+          const kind = url.searchParams.get("kind") ?? "",
+            before = url.searchParams.get("before") ?? "",
+            beforeId = url.searchParams.get("beforeId") ?? "";
+          const result = await db
+            .prepare(
+              `WITH viewer AS(SELECT ? id) SELECT n.id,n.actor_id,n.kind,n.target_id,n.target_type,n.read_at,n.created_at,p.name FROM social_notifications n JOIN social_profiles p ON p.id=n.actor_id WHERE n.profile_id=(SELECT id FROM viewer) AND (?='' OR n.kind=? OR (?='comment' AND n.kind='reply')) AND ${visibleProfile} AND (?='' OR n.created_at<? OR (n.created_at=? AND n.id<?)) ORDER BY n.created_at DESC,n.id DESC LIMIT 100`,
+            )
+            .bind(viewer.id, kind, kind, kind, before, before, before, beforeId)
+            .all<{ id: string; created_at: string }>();
+          const notifications = result.results ?? [],
+            last = notifications.at(-1);
+          return {
+            notifications,
+            next:
+              notifications.length === 100 && last
+                ? { before: last.created_at, beforeId: last.id }
+                : null,
+          };
+        }
+        const input = await socialJson(request);
+        if (input.id)
+          await db
+            .prepare("UPDATE social_notifications SET read_at=? WHERE id=? AND profile_id=?")
+            .bind(now(), opaqueId(input.id), viewer.id)
             .run();
         else
           await db
-            .prepare("DELETE FROM social_comment_reactions WHERE comment_id=? AND profile_id=?")
-            .bind(target, viewer.id)
+            .prepare(
+              "UPDATE social_notifications SET read_at=? WHERE profile_id=? AND read_at IS NULL",
+            )
+            .bind(now(), viewer.id)
             .run();
         return { ok: true };
       }
-    }
-    if (area === "notifications") {
-      if (!write) {
-        const kind = url.searchParams.get("kind") ?? "",
-          before = url.searchParams.get("before") ?? "",
-          beforeId = url.searchParams.get("beforeId") ?? "";
-        const result = await db
-          .prepare(
-            `WITH viewer AS(SELECT ? id) SELECT n.id,n.actor_id,n.kind,n.target_id,n.target_type,n.read_at,n.created_at,p.name FROM social_notifications n JOIN social_profiles p ON p.id=n.actor_id WHERE n.profile_id=(SELECT id FROM viewer) AND (?='' OR n.kind=? OR (?='comment' AND n.kind='reply')) AND ${visibleProfile} AND (?='' OR n.created_at<? OR (n.created_at=? AND n.id<?)) ORDER BY n.created_at DESC,n.id DESC LIMIT 100`,
-          )
-          .bind(viewer.id, kind, kind, kind, before, before, before, beforeId)
-          .all<{ id: string; created_at: string }>();
-        const notifications = result.results ?? [],
-          last = notifications.at(-1);
+      if (area === "settings") {
+        if (write) return saveSocialSettings(viewer.id, await socialJson(request));
+        const settings = await db
+            .prepare("SELECT settings_json FROM social_profiles WHERE id=?")
+            .bind(viewer.id)
+            .first<{ settings_json: string }>(),
+          blocks = await db
+            .prepare(
+              "SELECT p.id,p.name FROM social_blocks b JOIN social_profiles p ON p.id=b.blocked_id WHERE b.blocker_id=? ORDER BY p.name",
+            )
+            .bind(viewer.id)
+            .all();
         return {
-          notifications,
-          next:
-            notifications.length === 100 && last
-              ? { before: last.created_at, beforeId: last.id }
-              : null,
+          deletionReady: socialDeletionConfigured(),
+          privacy: viewer.privacy,
+          settings: JSON.parse(settings?.settings_json ?? "{}"),
+          blocks: blocks.results ?? [],
         };
       }
-      const input = await socialJson(request);
-      if (input.id)
-        await db
-          .prepare("UPDATE social_notifications SET read_at=? WHERE id=? AND profile_id=?")
-          .bind(now(), opaqueId(input.id), viewer.id)
-          .run();
-      else
-        await db
-          .prepare(
-            "UPDATE social_notifications SET read_at=? WHERE profile_id=? AND read_at IS NULL",
+      if (area === "onboarding") {
+        if (write) {
+          const input = await socialJson(request),
+            interests = input.interests,
+            allowed = new Set<string>(COMMUNITY_INTERESTS.map((i) => i.id));
+          if (
+            !Array.isArray(interests) ||
+            interests.length > 5 ||
+            interests.some((i) => typeof i !== "string" || !allowed.has(i)) ||
+            new Set(interests).size !== interests.length
           )
-          .bind(now(), viewer.id)
-          .run();
-      return { ok: true };
-    }
-    if (area === "settings") {
-      if (write) return saveSocialSettings(viewer.id, await socialJson(request));
-      const settings = await db
-          .prepare("SELECT settings_json FROM social_profiles WHERE id=?")
-          .bind(viewer.id)
-          .first<{ settings_json: string }>(),
-        blocks = await db
+            throw new SocialError("INVALID_INTERESTS");
+          await db
+            .prepare(
+              "UPDATE social_profiles SET interests_json=?,onboarded=?,updated_at=? WHERE id=?",
+            )
+            .bind(JSON.stringify(interests), input.done === true ? 1 : 0, now(), viewer.id)
+            .run();
+          return { ok: true };
+        }
+        const profiles = await db
           .prepare(
-            "SELECT p.id,p.name FROM social_blocks b JOIN social_profiles p ON p.id=b.blocked_id WHERE b.blocker_id=? ORDER BY p.name",
+            `WITH viewer AS(SELECT ? id) SELECT p.id,p.name,p.type,p.verified,EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id) following FROM social_profiles p WHERE ${visibleProfile} AND p.id<>(SELECT id FROM viewer) ORDER BY EXISTS(SELECT 1 FROM json_each(p.interests_json) a JOIN json_each(?) b ON a.value=b.value) DESC,p.name,p.id LIMIT 24`,
           )
-          .bind(viewer.id)
+          .bind(viewer.id, viewer.interests_json)
           .all();
-      return {
-        deletionReady: socialDeletionConfigured(),
-        privacy: viewer.privacy,
-        settings: JSON.parse(settings?.settings_json ?? "{}"),
-        blocks: blocks.results ?? [],
-      };
-    }
-    if (area === "onboarding") {
-      if (write) {
-        const input = await socialJson(request),
-          interests = input.interests,
-          allowed = new Set<string>(COMMUNITY_INTERESTS.map((i) => i.id));
-        if (
-          !Array.isArray(interests) ||
-          interests.length > 5 ||
-          interests.some((i) => typeof i !== "string" || !allowed.has(i)) ||
-          new Set(interests).size !== interests.length
-        )
-          throw new SocialError("INVALID_INTERESTS");
-        await db
-          .prepare(
-            "UPDATE social_profiles SET interests_json=?,onboarded=?,updated_at=? WHERE id=?",
-          )
-          .bind(JSON.stringify(interests), input.done === true ? 1 : 0, now(), viewer.id)
-          .run();
-        return { ok: true };
+        return {
+          interests: COMMUNITY_INTERESTS,
+          selected: JSON.parse(viewer.interests_json),
+          profiles: profiles.results ?? [],
+        };
       }
-      const profiles = await db
-        .prepare(
-          `WITH viewer AS(SELECT ? id) SELECT p.id,p.name,p.type,p.verified,EXISTS(SELECT 1 FROM social_follows WHERE follower_id=(SELECT id FROM viewer) AND following_id=p.id) following FROM social_profiles p WHERE ${visibleProfile} AND p.id<>(SELECT id FROM viewer) ORDER BY EXISTS(SELECT 1 FROM json_each(p.interests_json) a JOIN json_each(?) b ON a.value=b.value) DESC,p.name,p.id LIMIT 24`,
-        )
-        .bind(viewer.id, viewer.interests_json)
-        .all();
-      return {
-        interests: COMMUNITY_INTERESTS,
-        selected: JSON.parse(viewer.interests_json),
-        profiles: profiles.results ?? [],
-      };
-    }
-    throw new SocialError("NOT_FOUND", 404);
-  });
+      throw new SocialError("NOT_FOUND", 404);
+    },
+    200,
+    request,
+  );
 }

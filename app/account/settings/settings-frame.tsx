@@ -100,13 +100,15 @@ function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSett
       const label = tree.textIn(button)?.text;
       if (label === "Save changes")
         set(button, { onClick: () => void settings?.save(), disabled: !data || busy, label });
-      if (label === "Sign out")
+      if (label === "Sign out") {
+        if (!signedIn) set(tree.textIn(button), { text: "Sign in" });
         set(
           button,
           signedIn
             ? { onClick: settings.signOutNow, label }
             : { href: "/sign-in?return_to=%2Faccount%2Fsettings", label: "Sign in" },
         );
+      }
     }
     const space = tree.descendants(tree.root).find((node: LayoutNode) => node.name === "Space");
     if (space && signedIn)

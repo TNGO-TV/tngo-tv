@@ -4,14 +4,8 @@ import { spotlightMedia } from "../../lib/server/news-spotlight";
 import { getPublicWatchFilm } from "../../lib/server/public-watch-film";
 import { publicNewsArticle } from "../../lib/server/home-news";
 import { relatedNews } from "../../lib/server/news";
-import {
-  parseBody,
-  findSeries,
-  canonicalArticleUrl,
-  type NewsArticleRecord,
-} from "../../lib/domain/news";
+import { parseBody, findSeries, type NewsArticleRecord } from "../../lib/domain/news";
 import { NewsStoryBody, SponsorLockup, NEWS_MORE_CARDS } from "./news-ui";
-import { FlipArticle } from "./flip-article";
 import { FilmPlayer } from "../watch/film-player";
 import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/news--_slug.json";
@@ -115,7 +109,6 @@ export async function ArticleFrame({
           blocks,
           body,
           related,
-          share: <FlipArticle title={article.headline} url={canonicalArticleUrl(article.slug)} />,
           previewImage: preview
             ? "/api/studio/news/photo?slug=" + encodeURIComponent(article.slug)
             : undefined,

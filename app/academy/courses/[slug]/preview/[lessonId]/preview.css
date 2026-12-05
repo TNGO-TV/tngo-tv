@@ -1,0 +1,22 @@
+.courseLessonPreview {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  font:
+    500 16px/1.5 "Plus Jakarta Sans",
+    sans-serif;
+  color: #0b0d0c;
+  background: #f4f5ef;
+}
+.courseLessonPreview > section {
+  padding: 16px;
+}
+.courseLessonPreview video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+[data-figma-route="/academy/courses/[slug]/preview/[lessonId]"] h1 .figmaGrowContent {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

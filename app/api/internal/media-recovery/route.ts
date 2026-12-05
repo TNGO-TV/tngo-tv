@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { recoverAcademyMedia } from "../../../../lib/server/academy-media";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../db";
@@ -16,7 +17,9 @@ export async function POST(request: Request) {
       { ...result, academy: result.busy ? null : await recoverAcademyMedia() },
       { status: result.busy ? 409 : 200, headers: { "cache-control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.media-recovery.post", error, { request, status: 503 });
     return apiError("MEDIA_RECOVERY_UNAVAILABLE", "The recovery pass did not complete.", 503);
   }
 }
@@ -29,7 +32,9 @@ export async function GET(request: Request) {
     return Response.json(await mediaRecoveryHealth(getD1()), {
       headers: { "cache-control": "no-store" },
     });
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.media-recovery.get", error, { request, status: 503 });
     return apiError("MEDIA_RECOVERY_UNAVAILABLE", "Processing health is unavailable.", 503);
   }
 }

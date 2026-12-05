@@ -443,7 +443,10 @@
   z-index: 30;
 }
 
-/* The phone Account frame uses the vertical TNGO mark. */
-[data-figma-route="/account"][data-figma-device="phone"] .figmaExactAsset {
-  content: url("/branding/tngo-icon.png");
+.figmaExact .figmaBoundElement > .accountSessionLabel {
+  width: max-content;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }

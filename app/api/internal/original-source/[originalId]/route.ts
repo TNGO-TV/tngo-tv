@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { getD1 } from "../../../../../db";
 import { verifyStreamSourceSignature } from "../../../../../lib/server/cloudflare-stream";
 import { getMediaBucket } from "../../../../../lib/server/storage";
@@ -56,7 +57,9 @@ async function serve(request: Request, context: Context, includeBody: boolean) {
       cacheControl: "private, no-store",
       headContentRange: true,
     });
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.original-source.serve", error, { request, status: 503 });
     return apiError(
       "ORIGINAL_SOURCE_UNAVAILABLE",
       "The original source is temporarily unavailable.",

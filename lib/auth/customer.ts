@@ -1,3 +1,4 @@
+import { PAYWALL_ENFORCED } from "../domain/paywall";
 /** Verified TNGO identity; workspace privileges are resolved separately. */
 export type CustomerUser = {
   accountUserId: string;
@@ -21,6 +22,7 @@ export function safeAccountReturnTo(value: unknown): string {
     if (url.pathname === "/account/orders") return url.pathname + url.search + url.hash;
     // Return only to recognised pages; workspace routes enforce their own permissions.
     if (
+      !(PAYWALL_ENFORCED && url.pathname === "/sign-up") &&
       url.pathname !== "/account" &&
       url.pathname !== "/account/settings" &&
       url.pathname !== "/invite/accept" &&

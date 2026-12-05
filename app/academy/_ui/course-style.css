@@ -37,13 +37,6 @@ body:has(.acLight) {
   scroll-snap-type: x mandatory;
   overscroll-behavior-inline: contain;
 }
-.acCourseCard {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  scroll-snap-align: start;
-}
 .acCourseLink {
   color: inherit;
   text-decoration: none;
@@ -51,33 +44,16 @@ body:has(.acLight) {
   flex-direction: column;
   gap: 16px;
 }
-.acCourseCard .taTitle {
-  font-size: 18px;
-  line-height: 1.5;
-  margin: 0;
-}
-.acCourseCard .taMeta {
-  font-size: 14px;
-  font-weight: 400;
-}
 .acCourseCard .taPrice {
   font-size: 24px;
   margin-top: auto;
 }
-.acCourseCard .taMedia {
-  background: none;
-  border-radius: 8px;
-}
-.acPlacecard .taMedia,
 .acLight .taTile .taMedia {
   background: linear-gradient(150deg, #dce1d7, #e8ebe3);
   border: 1px solid #bcc4b7;
   border-radius: 8px;
   width: 100%;
   box-sizing: border-box;
-}
-.acCourseCard .taBtn {
-  margin-top: auto;
 }
 .acProgress {
   appearance: none;
@@ -329,14 +305,6 @@ body:has(.acLight) {
   }
 }
 
-.acPlayerControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding-block: 12px;
-}
-.acPlayerControls :is(button, select, a),
 .acLesson button {
   background: var(--panel);
   color: var(--text);
@@ -345,18 +313,6 @@ body:has(.acLight) {
   min-height: 44px;
   padding: 10px 16px;
   text-decoration: none;
-}
-.acPlayerControls label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.acPlayerControls input {
-  width: 70px;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  min-height: 44px;
 }
 .acLesson {
   padding: 32px 64px 64px;
@@ -523,19 +479,6 @@ body:has(.acLight) {
     grid-template-columns: minmax(0, 1fr) 440px;
   }
 }
-
-.acVerifiedMedia {
-  display: block;
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-}
-.acVerifiedMedia img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
 .acTranscript input {
   display: block;
   background: var(--panel);
@@ -548,6 +491,9 @@ body:has(.acLight) {
 
 .acInteractiveVideo {
   position: relative;
+}
+.acInteractiveVideo[data-frame-player] {
+  height: 100%;
 }
 .acHotspot {
   position: absolute;
@@ -723,30 +669,4 @@ body:has(.acLight) {
 }
 .acQuiz legend {
   margin-bottom: 16px;
-}
-
-.acTimelineMarkers {
-  position: relative;
-  height: 16px;
-  margin: 0 0 8px;
-  background: color-mix(in srgb, var(--border) 60%, transparent);
-  border-radius: 999px;
-}
-.acTimelineMarker {
-  position: absolute;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  min-height: 10px;
-  padding: 0;
-  margin: 0;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--accent);
-  border: 1px solid var(--deep);
-  cursor: pointer;
-}
-.acTimelineMarker:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
 }

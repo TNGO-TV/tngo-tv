@@ -30,6 +30,8 @@ function load(relative) {
         },
       };
     if (!specifier.startsWith(".")) return nodeRequire(specifier);
+    // Stylesheet imports carry no exports; the build test covers which styles load.
+    if (specifier.endsWith(".css")) return {};
     const base = resolve(dirname(filename), specifier);
     return load(
       base +

@@ -13,6 +13,11 @@ test("founding artwork is readable, brand owned and exported at both delivery si
   assert.deepEqual(launchManufacturerChannels.map(item => item.slug), [...expected.keys()]);
   for (const channel of launchManufacturerChannels) {
     const folder = expected.get(channel.slug);
+    if (folder !== "pof") {
+      assert.deepEqual([channel.hero.image, channel.hero.mobileImage, channel.logo.hero, channel.logo.compact, channel.logo.card], ["", "", "", "", ""]);
+      assert.deepEqual(channel.featuredVideoIds, []);
+      continue;
+    }
     for (const [path, width, height] of [[channel.hero.image, 1920, 1080], [channel.hero.mobileImage, 780, 1387]]) {
       assert.ok(path.startsWith("/brands/" + folder + "/"), path);
       const image = await sharp(await readFile("public" + path)).metadata();
@@ -37,7 +42,7 @@ test("all directory devices bind links in the owner order", async () => {
   }
 });
 
-test("the private overview scopes media, review and aggregate follower counts to the authorized channel", async () => {
+test("the private overview scopes media and review (with rights and update date) to the authorized channel", async () => {
   const f = await studiosFixture();
   try {
     const [pof, hardy] = f.deps.launchManufacturerChannels;
@@ -52,9 +57,13 @@ test("the private overview scopes media, review and aggregate follower counts to
     const res = await request(pof.slug);
     assert.equal(res.headers.get("cache-control"), "private, no-store");
     const data = await res.json();
-    assert.equal(data.followers, 1);
+    // The frame's Public identity shows the official website; no follower count is sent.
+    assert.equal("followers" in data, false);
+    assert.equal(data.website, pof.websiteUrl ?? null);
     assert.equal(data.path, pof.channelPath);
-    assert.ok(data.media.some(m => m.id === "media_ui_fixture" && m.status === "awaiting_review"));
+    const item = data.media.find(m => m.id === "media_ui_fixture");
+    assert.equal(item?.status, "awaiting_review");
+    assert.ok("rights" in item && item.updated, "rights and updated date for the review row");
     assert.equal(JSON.stringify(data).includes("clerk:user_private"), false);
     assert.equal((await request(hardy.slug)).status, 403);
   } finally { f.close(); }
@@ -70,7 +79,7 @@ test("brand pages and the player can reach an older live Flare beyond the board 
     for (let i = 0; i < 26; i++) {
       add.run("older_fixture_" + i, channel.id, new Date(Date.UTC(2026, 0, i + 1)).toISOString());
     }
-    const { listPublicFlares } = await load("lib/server/brand-flares.ts", f.deps);
+    const { listPublicFlares } = await load("lib/server/brand-flares.ts", { ...f.deps, ...(await load("lib/domain/brand-presentation.ts")) });
     assert.equal((await listPublicFlares(channel.slug)).length, 24);
     const complete = await listPublicFlares(channel.slug, { all: true });
     assert.ok(complete.length >= 26);

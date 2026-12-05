@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { verificationQueue } from "../../../../lib/server/studio-verification-queue";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { requireStudioOwner } from "../../../../lib/server/studio";
@@ -28,7 +29,17 @@ export async function GET(request: Request) {
     const status = new URL(request.url).searchParams.get("status") ?? "pending";
     return Response.json(await verificationQueue(status, offset), { headers });
   } catch (error) {
-    return errorResponse(error);
+    const response = errorResponse(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.community-verification.request", error, {
+        request,
+        status: response.status,
+      });
+    return response;
   }
 }
 export async function PATCH(request: Request) {
@@ -60,6 +71,16 @@ export async function PATCH(request: Request) {
       { headers },
     );
   } catch (error) {
-    return errorResponse(error);
+    const response = errorResponse(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.community-verification.request", error, {
+        request,
+        status: response.status,
+      });
+    return response;
   }
 }

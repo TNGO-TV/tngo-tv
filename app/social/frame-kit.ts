@@ -6,14 +6,11 @@ import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
  * Every Social frame is drawn from the same parts: header / phone bottom bar, title bar, tabs,
  * search, list items, identity rows, Flare and Story tiles, Flare cards, comments and inputs. */
 export type Tree = ReturnType<typeof frameTree>;
-export type Put = (
-  node: LayoutNode | undefined,
-  binding: NodeBinding & { cmsText?: boolean },
-) => void;
+export type Put = (node: LayoutNode | undefined, binding: NodeBinding) => void;
 export type ListItem = NonNullable<NodeBinding["list"]>[number];
 
 const CONTROL =
-  /^(Button|Tab|Report \/|Input \/|Social navigation item|Viewed by|Move left|Move right|Checkbox)/;
+  /^(Button|Tab|Report \/|Input \/|Bottom bar item|Social navigation item|Viewed by|Move left|Move right|Checkbox)/;
 export function kit(tree: Tree, set: Put, device: Device) {
   const texts = (node: LayoutNode) => tree.descendants(node).filter((item) => item.text !== null);
   const textOf = (node: LayoutNode) => node.text ?? texts(node)[0]?.text ?? "";
@@ -52,15 +49,19 @@ export function bindChrome(k: Kit, me: SocialProfile | null | undefined, active:
     "TNGO TV": "/",
     "New Flare": "/social/create",
   };
+  // TNGO SOCIAL frames name them "Header" and "Phone bottom bar"; main-file frames "Header / …"
+  // and "Bottom bar / Phone".
+  const isHeader = (name: string) => name === "Header" || name.startsWith("Header / ");
+  const isBar = (name: string) => name === "Phone bottom bar" || name.startsWith("Bottom bar / ");
   for (const bar of k.tree
     .children(k.tree.root)
-    .filter((node) => ["Header", "Phone bottom bar"].includes(k.tree.base(node)))) {
+    .filter((node) => isHeader(k.tree.base(node)) || isBar(k.tree.base(node)))) {
     for (const node of k.controls(bar)) {
       const label = k.textOf(node);
       if (routes[label])
         k.set(node, { href: routes[label], label, pressed: label === active || undefined });
     }
-    if (k.tree.base(bar) === "Phone bottom bar") k.set(bar, { pin: "bottom" });
+    if (isBar(k.tree.base(bar))) k.set(bar, { pin: "bottom" });
   }
 }
 
@@ -122,7 +123,8 @@ export function bindIdentity(
     cmsText: who.label === undefined && Boolean(who.type),
   });
   const time = k.texts(identity).find((node) => /^\d+ h$/.test(node.name));
-  if (time) put(time, { text: who.time ?? "", cmsText: Boolean(who.time) });
+  // "Nov 6" is longer than the frame's "2 h" sample; it extends left over the empty row.
+  if (time) put(time, { text: who.time ?? "", cmsText: Boolean(who.time), growLeft: 80 });
 }
 function tree(k: Kit, scope: LayoutNode, name: string) {
   return k.tree.base(scope) === name ? scope : k.first(scope, name);
@@ -143,7 +145,7 @@ export function bindTile(
     label?: string;
   },
 ) {
-  const inner = k.tree.base(scope).startsWith("Tile /")
+  const inner = /^Tile( \/|$)/.test(k.tree.base(scope))
     ? scope
     : (k.named(scope, "Tile / Flare")[0] ??
       k.named(scope, "Tile / Story")[0] ??
@@ -216,7 +218,23 @@ export function bindFlareCard(
     });
   const caption = k.first(scope, "Caption");
   if (caption) put(k.texts(caption)[0] ?? caption, { text: flare.caption, cmsText: true });
-  const bar = k.named(scope, "Actions").find((node) => k.control(node, "Hit").length);
+  bindFlareActions(
+    k,
+    k.named(scope, "Actions").find((node) => k.control(node, "Hit").length),
+    put,
+    flare,
+    actions,
+  );
+}
+
+/** A Flare's Hit · Miss · Reply · Flip · Bunker controls (counts beside their labels). */
+export function bindFlareActions(
+  k: Kit,
+  bar: LayoutNode | undefined,
+  put: Put,
+  flare: SocialFlare,
+  actions: FlareActions,
+) {
   const live = flare.status === "published";
   bindLabels(
     k,
@@ -271,10 +289,11 @@ export function contentList(k: Kit, items: ListItem[], columnGap?: number) {
   if (!k.content) return;
   k.set(k.content, { list: items, listLayout: { direction: "wrap", grow: true, columnGap } });
 }
+// An empty row keeps the frame's own tiles as its placeholders (owner rule: nothing is hidden
+// when empty; empty sections show their Figma placeholders).
 export const bindTileRow = (put: Put, row: ReturnType<Kit["first"]>, items: ListItem[]) => {
   if (row && items.length) put(row, { list: items, listLayout: { direction: "row" } });
 };
-
 /** The horizontal gap between the first two children of a row layer. */
 export function rowGap(k: Kit, row: LayoutNode | undefined) {
   const [a, b] = row ? k.tree.children(row) : [];
