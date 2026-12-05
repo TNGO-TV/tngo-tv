@@ -137,6 +137,21 @@ export async function studiosFixture() {
     "lib/domain/manufacturer-channels.ts",
   ])
     Object.assign(deps, await load(file, deps));
+  // Exercise the enquiry flow using test addresses and the migrated channel identity.
+  const enquiryChannel = raw.prepare(
+    "SELECT id, slug, name FROM channels WHERE slug = 'pof-usa'",
+  ).get();
+  const disclosure = raw.prepare(
+    "SELECT disclosure_text FROM channel_relationship_disclosures WHERE channel_id = ? AND disclosure_kind = 'official_channel_authorship' AND status = 'active' ORDER BY version DESC LIMIT 1",
+  ).get(enquiryChannel.id);
+  deps.launchManufacturerChannels = [{
+    ...enquiryChannel,
+    channelPath: "/brands/" + enquiryChannel.slug,
+    officialChannelDisclosure: disclosure.disclosure_text,
+    contact: { officialUrl: "https://example.test", recipients: [{ id: "sales", label: "Sales", email: "sales@fixture.test" }] },
+    hero: { image: "", alt: "", position: "center" },
+    logo: { card: "", hero: "", compact: "", alt: "", surface: "light" },
+  }];
   const profileStudio = await load("lib/server/brand-studio.ts", deps);
   Object.assign(
     deps,

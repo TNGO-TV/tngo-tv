@@ -28,45 +28,7 @@ export type HomeBrand = {
   logo: string;
 };
 
-/** The four official brand channels, in homepage order. Images are the brands' own repo media. */
-export const HOME_BRANDS: readonly HomeBrand[] = Object.freeze([
-  {
-    id: "pof",
-    slug: "pof-usa",
-    name: "POF USA",
-    href: "/brands/pof-usa",
-    wheelImage: "/brands/pof/media/pof-rifle-industrial.webp",
-    cardImage: "/brands/pof/media/pof-rifle-mountain-rock.webp",
-    logo: "/brands/pof/pof-horizontal-white.png",
-  },
-  {
-    id: "hardy",
-    slug: "hardy-rifles",
-    name: "Hardy Rifles",
-    href: "/brands/hardy-rifles",
-    wheelImage: "",
-    cardImage: "",
-    logo: "",
-  },
-  {
-    id: "archon",
-    slug: "archon-firearms",
-    name: "Archon Firearms",
-    href: "/brands/archon-firearms",
-    wheelImage: "",
-    cardImage: "",
-    logo: "",
-  },
-  {
-    id: "grayboe",
-    slug: "grayboe-rifle-stocks",
-    name: "Grayboe",
-    href: "/brands/grayboe-rifle-stocks",
-    wheelImage: "",
-    cardImage: "",
-    logo: "",
-  },
-]);
+export const HOME_BRANDS: readonly HomeBrand[] = [];
 
 export const homeBrand = (idOrSlug: string) =>
   HOME_BRANDS.find((brand) => brand.id === idOrSlug || brand.slug === idOrSlug);

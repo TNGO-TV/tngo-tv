@@ -169,6 +169,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
   if (auth.response) return auth.response;
+  if (FOUNDING_DRIVE_CANONICAL_COUNT === 0) return new Response(null, { status: 410 });
   let payload: ActionRequest;
   try {
     payload = await readBoundedJson<ActionRequest>(request);

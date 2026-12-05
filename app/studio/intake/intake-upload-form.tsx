@@ -67,6 +67,7 @@ export function IntakeUploadForm({
   | "canPause"
   | "requestPause"
 >) {
+  if (!selectedChannel) return null;
   return (
     <form className="intakePanel intakeForm" onSubmit={beginUpload}>
       <div className="intakePanelHead">

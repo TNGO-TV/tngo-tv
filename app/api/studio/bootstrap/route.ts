@@ -1,7 +1,6 @@
 import { ownerIdentityAllowed } from "../../../../lib/server/customer-context";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../db";
-import officialChannelMedia from "../../../../data/official-channel-media.json";
 import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import { housePartnerMessages } from "../../../../lib/domain/partner-messages";
 import { sha256Hex } from "../../../../lib/server/crypto";
@@ -56,17 +55,6 @@ const destinations = [
   ],
   ["destination_x", "X Live", "x", "operator_assisted", "not_connected", "manual_review"],
 ] as const;
-
-const VERSION_25_LAST_CURATED_SORT_ORDER = 76;
-const GRAYBOE_EAGLE_DRAFT_ID = "official_media_3b077ccb673b6de06f4c89b7";
-
-function isVersion25PublicMedia(item: (typeof officialChannelMedia.items)[number]) {
-  return (
-    item.inclusionStatus === "included_private" &&
-    item.sortOrder <= VERSION_25_LAST_CURATED_SORT_ORDER &&
-    item.id !== GRAYBOE_EAGLE_DRAFT_ID
-  );
-}
 
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
@@ -353,7 +341,6 @@ export async function POST(request: Request) {
           channels: 3 + launchManufacturerChannels.length,
           platform: "Academy",
           channel: "Firearms 101",
-          officialChannelMedia: officialChannelMedia.summary,
           partnerMessages: partnerSeeds.length,
         }),
         now,
@@ -362,107 +349,8 @@ export async function POST(request: Request) {
 
   await db.batch(statements);
 
-  // Only POF remains eligible in this historical seed manifest. Other brands supply new packs.
-  const launchMedia = officialChannelMedia.items.filter((item) => item.channelSlug === "pof-usa");
-  const mediaStatements = launchMedia.map((item) => {
-    const publicLaunch = isVersion25PublicMedia(item);
-    return db
-      .prepare(
-        `
-        INSERT OR IGNORE INTO official_channel_media
-          (id, organization_id, channel_id, source_provider, source_file_id,
-           source_path, title, description, media_kind, mime_type, byte_size,
-           width, height, rotation_degrees, orientation, duration_ms, collection,
-           local_preview_path, archive_asset_id, inclusion_status, release_status,
-           automatic_publish, automatic_syndication, sort_order,
-           release_version, public_approved_at, public_approved_by,
-           created_at, updated_at)
-        VALUES (?, 'org_tngo', ?, 'google_drive', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                NULL, ?, ?, 0, 0, ?, 1, ?, ?, ?, ?)
-      `,
-      )
-      .bind(
-        item.id,
-        item.channelId,
-        item.sourceFileId,
-        item.sourcePath,
-        item.title,
-        item.description,
-        item.mediaKind,
-        item.mimeType,
-        item.byteSize,
-        item.width,
-        item.height,
-        item.rotationDegrees,
-        item.orientation,
-        item.durationMs,
-        item.collection,
-        item.localPreviewPath,
-        publicLaunch ? "included_public" : item.inclusionStatus,
-        publicLaunch ? "public_preview" : "draft_only",
-        item.sortOrder,
-        publicLaunch ? now : null,
-        publicLaunch ? "system@tngo.tv" : null,
-        now,
-        now,
-      );
-  });
-
-  for (let index = 0; index < mediaStatements.length; index += 40) {
-    await db.batch(mediaStatements.slice(index, index + 40));
-  }
-
-  const presentationStatements = launchMedia
-    .filter((item) => item.mediaKind === "video" && item.cardArtworkPath && item.channelSection)
-    .map((item) =>
-      db
-        .prepare(
-          `
-          INSERT INTO official_channel_media_presentation
-            (media_id, card_artwork_path, channel_section, artwork_disclosure,
-             version, created_at, updated_at)
-          VALUES (?, ?, ?, ?, 1, ?, ?)
-          ON CONFLICT(media_id) DO UPDATE SET
-            card_artwork_path = excluded.card_artwork_path,
-            channel_section = excluded.channel_section,
-            artwork_disclosure = excluded.artwork_disclosure,
-            updated_at = excluded.updated_at
-        `,
-        )
-        .bind(item.id, item.cardArtworkPath, item.channelSection, item.artworkDisclosure, now, now),
-    );
-
-  for (let index = 0; index < presentationStatements.length; index += 40) {
-    await db.batch(presentationStatements.slice(index, index + 40));
-  }
-
-  const playbackStatements = launchMedia
-    .filter((item) => item.mediaKind === "video")
-    .map((item) => {
-      return db
-        .prepare(
-          `
-          INSERT INTO official_channel_media_playback
-            (media_id, playback_status, preview_path, source_kind,
-             version, created_at, updated_at)
-          VALUES (?, 'awaiting_private_archive', NULL, 'none', 1, ?, ?)
-          ON CONFLICT(media_id) DO UPDATE SET
-            playback_status = excluded.playback_status,
-            preview_path = excluded.preview_path,
-            source_kind = excluded.source_kind,
-            updated_at = excluded.updated_at
-          WHERE official_channel_media_playback.source_kind IN ('none', 'owner_only_site_asset')
-        `,
-        )
-        .bind(item.id, now, now);
-    });
-
-  for (let index = 0; index < playbackStatements.length; index += 40) {
-    await db.batch(playbackStatements.slice(index, index + 40));
-  }
-
   return Response.json(
-    { initialized: true, officialChannelMedia: officialChannelMedia.summary },
+    { initialized: true },
     { status: 201 },
   );
 }

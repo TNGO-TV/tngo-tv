@@ -35,17 +35,17 @@ export function useMediaIntake(
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [channelId, setChannelId] = useState<string>(launchManufacturerChannels[0].id);
+  const [channelId, setChannelId] = useState<string>(launchManufacturerChannels[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [synopsis, setSynopsis] = useState("");
   const [contentCategory, setContentCategory] = useState("product_overview");
   const [modelNames, setModelNames] = useState("");
-  const [rightsOwner, setRightsOwner] = useState<string>(launchManufacturerChannels[0].name);
+  const [rightsOwner, setRightsOwner] = useState<string>(launchManufacturerChannels[0]?.name ?? "");
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [musicRightsStatus, setMusicRightsStatus] = useState("unconfirmed");
   const [publicReleaseConfirmed, setPublicReleaseConfirmed] = useState(false);
   const [commercialDisclosure, setCommercialDisclosure] = useState<string>(
-    launchManufacturerChannels[0].defaultDisclosure,
+    launchManufacturerChannels[0]?.defaultDisclosure ?? "",
   );
 
   const selectedChannel = launchManufacturerById(channelId) ?? launchManufacturerChannels[0];

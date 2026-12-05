@@ -204,8 +204,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/drive-migration/oauth/start": "studio",
   "/api/studio/flare-upload-reviews": "studio",
   "/api/studio/funnel": "studio",
-  "/api/studio/hardy-intake": "studio",
-  "/api/studio/hardy-intake/items/[sourceFileId]/attach-upload": "studio",
   "/api/studio/homepage": "studio",
   "/api/studio/invitations": "studio",
   "/api/studio/invitations/dispatch": "studio",

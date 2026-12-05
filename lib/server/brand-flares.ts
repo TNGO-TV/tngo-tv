@@ -1,7 +1,6 @@
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 import { isVettedBusiness } from "../domain/vetted-publish";
-import { packagedImageSet, staticFlarePath } from "../domain/brand-presentation";
 
 export type FlareCounts = { hit: number; miss: number; bunker: number; flip: number };
 export type PublicFlare = {
@@ -101,16 +100,6 @@ export function flareImagePath(slug: string, id: string) {
   return `/api/v1/channels/${encodeURIComponent(slug)}/flares/${encodeURIComponent(id)}/image`;
 }
 
-/** A Flare photo packaged with the site is drawn from its own file and smaller copies; any other
- * Flare photo from its image route. */
-export function publicFlareImage(slug: string, id: string, imageKey: string) {
-  const packaged = staticFlarePath(imageKey);
-  const srcSet = packagedImageSet(packaged);
-  return packaged && srcSet
-    ? { imagePath: packaged, srcSet }
-    : { imagePath: flareImagePath(slug, id) };
-}
-
 export async function listPublicFlares(
   slug: string,
   options: { all?: boolean; id?: string } = {},
@@ -142,7 +131,7 @@ export async function listPublicFlares(
     alt: row.alt,
     width: row.width,
     height: row.height,
-    ...publicFlareImage(slug, row.id, row.imageKey),
+    imagePath: flareImagePath(slug, row.id),
     counts: {
       hit: Number(row.hit),
       miss: Number(row.miss),
