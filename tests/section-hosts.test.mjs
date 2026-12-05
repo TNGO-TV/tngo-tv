@@ -144,3 +144,27 @@ test("Studio tools win path collisions and preserve origin, query and access cla
     "https://tngo.tv/sign-in?return_to=%2Fstudio%2Fbrand-access",
   );
 });
+
+test("short section URLs select the same account provider as their rendered application routes", async () => {
+  const { outputFiles } = await build({
+    entryPoints: ["lib/domain/public-browsing.ts"],
+    bundle: true,
+    write: false,
+    format: "esm",
+  });
+  const { publicBrowsingPage } = await import(
+    "data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64")
+  );
+  for (const [host, path, expected] of [
+    ["brands", "/hardy-rifles", true],
+    ["brands", "/grayboe-rifle-stocks/library", true],
+    ["studio", "/", false],
+    ["studio", "/brands", false],
+    ["academy", "/teach", false],
+    ["academy", "/courses/one", true],
+    ["creators", "/onboarding", false],
+  ]) {
+    assert.equal(publicBrowsingPage(path, "https://" + host + ".tngo.tv"), expected);
+    assert.equal(publicBrowsingPage("/" + host + (path === "/" ? "" : path), ""), expected);
+  }
+});
