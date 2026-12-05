@@ -66,15 +66,17 @@ async function load(relative, dependencies) {
 }
 
 const intake = await load("lib/domain/drive-intake.ts", {});
-const domain = await load("lib/domain/founding-drive-transfer.ts", {
-  ...intake,
-  officialMediaManifest: JSON.parse(
-    await readFile(new URL("../data/official-channel-media.json", import.meta.url), "utf8"),
-  ),
-});
+const domain = {
+  ...await load("lib/domain/founding-drive-transfer.ts", intake),
+  FOUNDING_DRIVE_RUN_ID: "drive_transfer_fixture",
+  FOUNDING_DRIVE_MANIFEST_SHA256: "a".repeat(64),
+  FOUNDING_DRIVE_CANONICAL_COUNT: 1,
+  FOUNDING_DRIVE_PENDING_COUNT: 2,
+  FOUNDING_DRIVE_PENDING_BYTES: 200,
+};
 const google = await load("lib/server/google-drive-transfer.ts", {});
 const mediaIntake = await load("lib/domain/media-intake.ts", {});
-const manufacturers = await load("lib/domain/manufacturer-channels.ts", {});
+const manufacturers = { launchManufacturerById: id => ({id, name: "Fixture Brand"}) };
 const cryptoHelpers = await load("lib/server/crypto.ts", {});
 const { migrationErrorDetails, assertDriveMetadataMatches, driveSourceSnapshotSha256 } = await load(
   "lib/server/drive-migration.ts",

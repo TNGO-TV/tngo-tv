@@ -20,17 +20,8 @@ export default function ChannelPageShell({ kind, name, description }: ChannelPag
         <Link prefetch={false} href="/">
           TNGO
         </Link>
-        <Link prefetch={false} href="/brands/pof-usa">
-          POF USA
-        </Link>
-        <Link prefetch={false} href="/brands/hardy-rifles">
-          Hardy Rifles
-        </Link>
-        <Link prefetch={false} href="/brands/archon-firearms">
-          Archon Firearms
-        </Link>
-        <Link prefetch={false} href="/brands/grayboe-rifle-stocks">
-          Grayboe Rifle Stocks
+        <Link prefetch={false} href="/brands">
+          Brands
         </Link>
         <Link prefetch={false} href="/academy">
           Academy

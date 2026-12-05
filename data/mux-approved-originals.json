@@ -1,18 +1,4 @@
 {
   "schemaVersion": 1,
-  "note": "Founding-brand films cleared to go to Mux for tngo.tv: the brand's own original, with no Custom Nation or Tactical Nation edit, logo, card or text. Add a media id only after its review contact sheet has been checked.",
-  "reviewedAt": "2026-10-11",
-  "review": "Frames at start, middle and end plus on-screen text and speech-to-text checked: only the brands' own titles, logos and end cards; no Custom Nation or Tactical Nation. Approved by the owner. Hardy Project X Carbon Hunter is the smaller web copy (676x1280) until the full original is supplied.",
-  "approved": [
-    "official_media_6024ac34408be47c4bf9206f",
-    "official_media_2c2bdd092e7c4f331a94d80d",
-    "official_media_ec3af987a91644f536e934b6",
-    "official_media_c5b23e171b1e035b473bf173",
-    "official_media_93be5815878deaf09e3eb97a",
-    "official_media_a986adfae8063612b406d420",
-    "official_media_091803bdc965588b82f4c84e",
-    "official_media_676bc2ec5992524f3fafcd9c",
-    "official_media_b7051ff07af1b6cf4afeb860",
-    "official_media_3b077ccb673b6de06f4c89b7"
-  ]
+  "approved": []
 }

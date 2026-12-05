@@ -4,7 +4,7 @@ import { listPublicWatchFilms } from "./public-watch-film";
 import { listPublicCreatorWatchFilms } from "./public-creator-film";
 import { getPublicFlaresPage } from "./public-flares";
 import type { WatchTile } from "../../app/watch/watch-ui";
-import { publicFlareImage } from "./brand-flares";
+import { flareImagePath } from "./brand-flares";
 
 /** Each video source retains its existing approval, rights and signed-playback checks. */
 export async function watchCatalogue(
@@ -103,9 +103,7 @@ export async function watchFlares(slug: string | null): Promise<WatchTile[]> {
   }));
 }
 
-/** A packaged Flare photo keeps its own file and copies; any other is resized by its image route. */
 function flareTileImage(row: { id: string; slug: string; createdAt: string; imageKey: string }) {
-  const { imagePath, srcSet } = publicFlareImage(row.slug, row.id, row.imageKey);
-  if (srcSet) return { image: imagePath, srcSet };
+  const imagePath = flareImagePath(row.slug, row.id);
   return { responsive: true, image: `${imagePath}?v=${encodeURIComponent(row.createdAt)}` };
 }

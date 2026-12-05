@@ -64,7 +64,7 @@ test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
   assert.match(bootstrap, /TNGO_BOOTSTRAP_OWNER_EMAIL/);
   assert.match(bootstrap, /BOOTSTRAP_OWNER_FORBIDDEN/);
   assert.match(bootstrap, /auth\.actor !== bootstrapOwner/);
-  assert.match(bootstrap, /source_kind IN \('none', 'owner_only_site_asset'\)/);
+  assert.doesNotMatch(bootstrap, /INSERT INTO official_channel_media_playback/);
   assert.doesNotMatch(bootstrap, /public_site_asset/);
   assert.match(overview, /await requireStudioOwner\(request\)/);
   assert.match(programmes, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
@@ -72,13 +72,9 @@ test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
 });
 
 test("the Hardy Drive manifest is not imported into a public client component", async () => {
-  const [hardyClient, hardyServer] = await Promise.all([
-    read("../app/studio/intake/page.tsx"),
-    read("../lib/server/hardy-drive-intake.ts"),
-  ]);
-  assert.doesNotMatch(hardyClient, /hardy-drive-manifest\.json/);
-  assert.match(hardyClient, /Official Channel Intake/);
-  assert.match(hardyServer, /hardy-drive-manifest\.json/);
+  const client = await read("../app/studio/intake/page.tsx");
+  assert.doesNotMatch(client, /hardy-drive-manifest/);
+  await assert.rejects(read("../lib/server/hardy-drive-intake.ts"), { code: "ENOENT" });
 });
 
 test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndicate", async () => {

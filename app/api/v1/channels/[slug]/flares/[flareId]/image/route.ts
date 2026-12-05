@@ -5,7 +5,6 @@ import { getMediaBucket } from "../../../../../../../../lib/server/storage";
 import { env } from "cloudflare:workers";
 import {
   BRAND_IMAGE_WIDTHS,
-  staticFlarePath,
 } from "../../../../../../../../lib/domain/brand-presentation";
 type ImagesBinding = {
   input(stream: ReadableStream): {
@@ -24,19 +23,7 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
   const row = await flareImage(slug, flareId);
-  if (!row) return new Response("Not found", { status: 404 });
-  const local = staticFlarePath(row.imageKey);
-  if (row.imageKey.startsWith("static:"))
-    return local
-      ? new Response(null, {
-          status: 302,
-          headers: {
-            location: local,
-            "cache-control": "public, max-age=300",
-            "x-content-type-options": "nosniff",
-          },
-        })
-      : new Response("Not found", { status: 404 });
+  if (!row || row.imageKey.startsWith("static:")) return new Response("Not found", { status: 404 });
   const width = Number(new URL(request.url).searchParams.get("w") || 0);
   if (width && !(BRAND_IMAGE_WIDTHS as readonly number[]).includes(width))
     return new Response(null, { status: 400 });

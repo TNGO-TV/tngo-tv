@@ -46,7 +46,7 @@ test("Version 25 migrations expose 62 curated items and safely recover exact leg
     for (const migration of migrationFiles.slice(4, -2)) {
       db.exec((await read(migration)).replaceAll("--> statement-breakpoint", ""));
     }
-    const manifest = JSON.parse(await read("../data/official-channel-media.json"));
+    const rows = JSON.parse(await read("./support/legacy-media-migration-rows.json"));
     const insertMedia = db.prepare(`
       INSERT INTO official_channel_media
         (id, organization_id, channel_id, source_file_id, source_path, title,
@@ -54,18 +54,10 @@ test("Version 25 migrations expose 62 curated items and safely recover exact leg
          automatic_publish, automatic_syndication, sort_order)
       VALUES (?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)
     `);
-    for (const item of manifest.items) {
+    for (const [index, [id, channelId, kind, inclusion]] of rows.entries()) {
       insertMedia.run(
-        item.id,
-        item.channelId,
-        item.sourceFileId,
-        item.sourcePath,
-        item.title,
-        item.mediaKind,
-        item.mimeType,
-        item.inclusionStatus,
-        item.releaseStatus,
-        item.sortOrder,
+        id, channelId, "fixture-"+index, "fixture/"+index, "Fixture "+index,
+        kind, kind === "video" ? "video/mp4" : "image/png", inclusion, "draft_only", index,
       );
     }
     db.exec((await read(migrationFiles.at(-2))).replaceAll("--> statement-breakpoint", ""));

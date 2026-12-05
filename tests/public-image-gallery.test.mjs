@@ -93,16 +93,10 @@ test("selection leaves source records, URLs and exclusion inputs unchanged", () 
   assert.deepEqual(excludeImagePaths, ["/photos/banner.webp"]);
 });
 
-test("the existing POF banner photograph is omitted from homepage slots and retained in the library", async () => {
-  const manifest = JSON.parse(
-    await readFile(new URL("../data/official-channel-media.json", import.meta.url), "utf8"),
-  );
-  const rows = manifest.items.filter((item) => item.channelSlug === "pof-usa");
-  const heroPath = "/brands/pof/media/pof-rifle-mountain-rock.webp";
-  const hero = rows.find(
-    (item) => item.mediaKind === "image" && item.localPreviewPath === heroPath,
-  );
-  assert.ok(hero, "fixture must contain the actual repeated POF banner image");
+test("a banner is omitted from homepage slots and retained in its library", () => {
+  const heroPath = "/photos/banner.webp";
+  const hero = image("banner", heroPath);
+  const rows = [hero];
   const options = { excludeImagePaths: [heroPath] };
   assert.ok(!selectPublicGalleryImages(rows, { ...options, view: "channel" }).includes(hero));
   assert.ok(selectPublicGalleryImages(rows, { ...options, view: "library" }).includes(hero));

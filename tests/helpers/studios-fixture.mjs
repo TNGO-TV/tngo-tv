@@ -137,6 +137,24 @@ export async function studiosFixture() {
     "lib/domain/manufacturer-channels.ts",
   ])
     Object.assign(deps, await load(file, deps));
+  // Exercise the enquiry flow using test addresses and the migrated channel identity.
+  const enquiryChannel = raw.prepare(
+    "SELECT id, slug, name FROM channels WHERE slug = 'pof-usa'",
+  ).get();
+  const disclosure = raw.prepare(
+    "SELECT disclosure_text FROM channel_relationship_disclosures WHERE channel_id = ? AND disclosure_kind = 'official_channel_authorship' AND status = 'active' ORDER BY version DESC LIMIT 1",
+  ).get(enquiryChannel.id);
+  deps.launchManufacturerChannels = [{
+    ...enquiryChannel,
+    channelPath: "/brands/" + enquiryChannel.slug,
+    officialChannelDisclosure: disclosure.disclosure_text,
+    contact: { officialUrl: "https://example.test", recipients: [{ id: "sales", label: "Sales", email: "sales@fixture.test" }] },
+    hero: { image: "/brands/pof/media/synthetic-fixture.webp", alt: "Fixture artwork", position: "center" },
+    logo: { card: "", hero: "", compact: "", alt: "", surface: "light" },
+  }];
+  const second = raw.prepare("SELECT id, slug, name FROM channels WHERE slug='hardy-rifles'").get();
+  const secondDisclosure = raw.prepare("SELECT disclosure_text FROM channel_relationship_disclosures WHERE channel_id=? AND disclosure_kind='official_channel_authorship' AND status='active' ORDER BY version DESC LIMIT 1").get(second.id);
+  deps.launchManufacturerChannels.push({...deps.launchManufacturerChannels[0], ...second, channelPath: "/brands/"+second.slug, officialChannelDisclosure: secondDisclosure.disclosure_text});
   const profileStudio = await load("lib/server/brand-studio.ts", deps);
   Object.assign(
     deps,
@@ -166,6 +184,8 @@ export async function studiosFixture() {
     ),
   };
   Object.assign(deps, await load("lib/domain/founding-brand-media-review.ts", deps));
+  // The deployed catalogue is empty. Review choices come from the verified channel.
+  deps.foundingBrandMediaReviewChannels = [];
   Object.assign(deps, await load("lib/server/media-review-channels.ts", deps));
   Object.assign(deps, await load("lib/server/media-review.ts", deps));
   routes.review = await route("app/api/studio/media-review/route.ts");

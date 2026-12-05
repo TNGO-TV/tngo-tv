@@ -15,13 +15,12 @@ export const sectionNames: Record<string,string> = { hero:'Card wheel', brands:'
 export const legacySectionIds: readonly string[] = Object.freeze(['explore','watch','shooting-sports','coming-up','charter','footer']);
 export const emptyImage: HomeImage = {src:'',alt:'',credit:'',creditUrl:'',license:'',licenseUrl:''};
 export const newItem = (values: Partial<HomeItem> = {}): HomeItem => ({id:values.id ?? crypto.randomUUID(),title:'New story',label:'',text:'',href:'',date:'',endDate:'',source:'',location:'',status:'scheduled',coverage:'external',liveUntil:'',image:{...emptyImage},...values});
-const image = (src:string,alt:string,credit='',creditUrl='',license='',licenseUrl=''):HomeImage => ({src,alt,credit,creditUrl,license,licenseUrl});
 const section=(id:string,values:Partial<HomeSection>):HomeSection=>({id,enabled:true,label:'',title:'',text:'',detail:'',image:{...emptyImage},actions:[],items:[],video:'',captions:'',...values});
 // Home v3.1 edition: the media for the card wheel and the four Features blocks, and News on or off.
 // Names, buttons, rows, Featured Events and the footer are fixed by the brief and drawn by HomepageView.
 export const defaultHomepage: HomepageContent = {schemaVersion:1,sections:[
  section('hero',{title:'Card wheel'}),
- section('brands',{title:'Brands',image:image('/brands/pof/media/pof-compact-rifle-sunset.webp','POF USA rifle at sunset')}),
+ section('brands',{title:'Brands'}),
  section('academy',{title:'Academy'}),
  section('creators',{title:'Creators'}),
  section('events',{title:'Events'}),

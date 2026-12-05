@@ -167,7 +167,7 @@ test("manual editorial decisions preserve immutable versions and never release a
           expectedVersion: version,
           status,
           curatedTitle: title,
-          channelSection: "Meet the line up",
+          channelSection: "Official films",
         },
         "PATCH",
       ),

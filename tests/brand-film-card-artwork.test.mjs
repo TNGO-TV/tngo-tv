@@ -1,17 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
-import sharp from "sharp";
 import { load } from "./helpers/studios-fixture.mjs";
 
-test("published film cards advertise correctly sized copies of their chosen artwork", async () => {
+test("published film cards retain the chosen artwork without a bundled derivative", async () => {
   const stems = [
-    "pof-rifle-mountain-rock-wide",
+    "test-film",
   ];
   const items = stems.map((id) => ({
     id,
     title: id,
-    cardArtworkPath: `/brands/pof/media/${id}.webp`,
+    cardArtworkPath: `/test-art/${id}.webp`,
     showOnChannel: true,
     shortForm: false,
     playbackStatus: "ready",
@@ -30,25 +28,10 @@ test("published film cards advertise correctly sized copies of their chosen artw
     officialMedia: async () => Response.json({ items }),
     getD1: () => ({ prepare: () => ({ bind: () => ({ all: async () => ({ results }) }) }) }),
   });
-  const { tiles } = await getBrandMedia("pof-usa");
+  const { tiles } = await getBrandMedia("test-channel");
   assert.deepEqual(
     tiles.map((t) => t.image),
     items.map((i) => i.cardArtworkPath),
   );
-  const dimensions = (path) =>
-    sharp(fileURLToPath(new URL("../public" + path, import.meta.url))).metadata();
-  for (const tile of tiles) {
-    const original = await dimensions(tile.image);
-    const candidates = tile.srcSet.split(", ").map((entry) => entry.split(" "));
-    assert.deepEqual(
-      candidates.map(([, w]) => w),
-      ["384w", "640w", "1080w", "1440w", "1920w"],
-    );
-    for (const [path, descriptor] of candidates) {
-      const { width, height } = await dimensions(path);
-      assert.equal(descriptor, `${width}w`);
-      const scaledHeight = (original.height * width) / original.width;
-      assert.equal(height, Math.floor(scaledHeight));
-    }
-  }
+  for (const tile of tiles) assert.equal(tile.srcSet, undefined);
 });

@@ -405,50 +405,8 @@ test("the set-based ledger initializer rolls back every row on canonical-scope f
   }
 });
 
-test("the pinned canonical manifest is exact and the pending transfer is the non-POF 37", async () => {
-  const bytes = await readFile(path.join(projectRoot, "data/official-channel-media.json"));
-  // This digest pins the sanitized catalogue. Existing transfer runs retain their original identity.
-  assert.equal(
-    createHash("sha256").update(bytes).digest("hex"),
-    "c41fcdd35942377e6b3b342245ae7404f7dac64d676d64bde06218a31859a3a8",
-  );
-  const manifest = JSON.parse(bytes.toString("utf8"));
-  const canonical = manifest.items.filter(
-    (item) =>
-      item.mediaKind === "video" &&
-      ["included_private", "included_public"].includes(item.inclusionStatus),
-  );
-  assert.equal(canonical.length, 40);
-  assert.equal(new Set(canonical.map((item) => item.sourceFileId)).size, 40);
-  assert.equal(
-    canonical.reduce((total, item) => total + item.byteSize, 0),
-    5007016635,
-  );
-  assert.deepEqual(
-    Object.fromEntries(
-      ["hardy-rifles", "pof-usa", "archon-firearms", "grayboe-rifle-stocks"].map((slug) => [
-        slug,
-        canonical.filter((item) => item.channelSlug === slug).length,
-      ]),
-    ),
-    { "hardy-rifles": 21, "pof-usa": 3, "archon-firearms": 10, "grayboe-rifle-stocks": 6 },
-  );
-  const pending = canonical.filter((item) => item.channelSlug !== "pof-usa");
-  assert.equal(pending.length, 37);
-  assert.equal(
-    pending.reduce((total, item) => total + item.byteSize, 0),
-    4969533398,
-  );
-  assert.equal(
-    manifest.items.filter((item) => item.inclusionStatus === "source_alias_private").length,
-    13,
-  );
-  assert.equal(
-    canonical.some((item) =>
-      /01\. Strategy|Letter of Demand Edco/i.test(`${item.sourcePath} ${item.title}`),
-    ),
-    false,
-  );
+test("the release omits the retired file data/official-channel-media.json", async () => {
+  await assert.rejects(readFile(new URL("../data/official-channel-media.json", import.meta.url)), { code: "ENOENT" });
 });
 
 test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or release", async () => {

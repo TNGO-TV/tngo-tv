@@ -1,73 +1,27 @@
-import officialMediaManifest from "../../data/official-channel-media.json";
-import { isPermanentlyExcludedDriveItem } from "./drive-intake";
-
-export const FOUNDING_DRIVE_MANIFEST_SHA256 =
-  "578979dac311364adb2ba322292270aded39dbe8200adfdb9246fae922d0af2c";
-export const FOUNDING_DRIVE_RUN_ID =
-  `drive_transfer_${FOUNDING_DRIVE_MANIFEST_SHA256.slice(0, 24)}`;
-export const FOUNDING_DRIVE_CANONICAL_COUNT = 40;
-export const FOUNDING_DRIVE_CANONICAL_BYTES = 5_007_016_635;
-export const FOUNDING_DRIVE_PENDING_COUNT = 37;
-export const FOUNDING_DRIVE_PENDING_BYTES = 4_969_533_398;
+export const FOUNDING_DRIVE_MANIFEST_SHA256 = "";
+export const FOUNDING_DRIVE_RUN_ID = "retired";
+export const FOUNDING_DRIVE_CANONICAL_COUNT = 0;
+export const FOUNDING_DRIVE_CANONICAL_BYTES = 0;
+export const FOUNDING_DRIVE_PENDING_COUNT = 0;
+export const FOUNDING_DRIVE_PENDING_BYTES = 0;
 export const FOUNDING_DRIVE_CONNECTION_ID = "drive_connection_founding_library_v1";
 
-type ManifestItem = (typeof officialMediaManifest.items)[number];
+export type FoundingDriveCanonicalItem = {
+  id: string;
+  channelId: string;
+  channelSlug: string;
+  brandName: string;
+  sourceFileId: string;
+  sourcePath: string;
+  title: string;
+  mimeType: string;
+  byteSize: number;
+  collection: string;
+  inclusionStatus: string;
+  releaseStatus: string;
+};
 
-export type FoundingDriveCanonicalItem = Pick<
-  ManifestItem,
-  | "id"
-  | "channelId"
-  | "channelSlug"
-  | "brandName"
-  | "sourceFileId"
-  | "sourcePath"
-  | "title"
-  | "mimeType"
-  | "byteSize"
-  | "collection"
-  | "inclusionStatus"
-  | "releaseStatus"
->;
-
-export const foundingDriveCanonicalItems: readonly FoundingDriveCanonicalItem[] =
-  officialMediaManifest.items
-    .filter(
-      (item) =>
-        item.mediaKind === "video" &&
-        (item.inclusionStatus === "included_private" ||
-          item.inclusionStatus === "included_public"),
-    )
-    .map((item) => ({
-      id: item.id,
-      channelId: item.channelId,
-      channelSlug: item.channelSlug,
-      brandName: item.brandName,
-      sourceFileId: item.sourceFileId,
-      sourcePath: item.sourcePath,
-      title: item.title,
-      mimeType: item.mimeType,
-      byteSize: item.byteSize,
-      collection: item.collection,
-      inclusionStatus: item.inclusionStatus,
-      releaseStatus: item.releaseStatus,
-    }));
-
-if (
-  foundingDriveCanonicalItems.length !== FOUNDING_DRIVE_CANONICAL_COUNT ||
-  foundingDriveCanonicalItems.reduce((total, item) => total + Number(item.byteSize), 0) !==
-    FOUNDING_DRIVE_CANONICAL_BYTES ||
-  new Set(foundingDriveCanonicalItems.map((item) => item.id)).size !==
-    FOUNDING_DRIVE_CANONICAL_COUNT ||
-  new Set(foundingDriveCanonicalItems.map((item) => item.sourceFileId)).size !==
-    FOUNDING_DRIVE_CANONICAL_COUNT ||
-  foundingDriveCanonicalItems.some((item) => isPermanentlyExcludedDriveItem({
-    sourceFileId: item.sourceFileId,
-    path: item.sourcePath,
-    title: item.title,
-  }))
-) {
-  throw new Error("FOUNDING_DRIVE_MANIFEST_INVALID");
-}
+export const foundingDriveCanonicalItems: readonly FoundingDriveCanonicalItem[] = [];
 
 const itemById = new Map(foundingDriveCanonicalItems.map((item) => [item.id, item]));
 

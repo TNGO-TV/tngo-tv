@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
-import { optimizedBrandLogo, packagedImageSet } from "../../lib/domain/brand-presentation";
+import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
 import { BrandFrame as FigmaLayoutView } from "./brand-frame";
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import layouts from "../figma-layouts/data/brands.json";
@@ -16,12 +16,11 @@ export default async function BrandDirectoryPage() {
     const logo = optimizedBrandLogo(channel.logo.hero);
     return {
       slug: channel.slug,
-      name: channel.slug === "grayboe-rifle-stocks" ? "Grayboe" : channel.name,
+      name: channel.name,
       href: channel.channelPath,
       logo: logo.src,
       logoSet: logo.srcSet,
       still: channel.hero.image,
-      stillSet: packagedImageSet(channel.hero.image),
     };
   });
   const frames = layouts as unknown as RouteLayouts;

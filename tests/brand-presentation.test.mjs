@@ -103,7 +103,7 @@ test("Flare derivatives keep the whole source and recheck takedowns before readi
   assert.equal(domain.optimizedBrandLogo("https://outside.invalid/logo.png").srcSet,undefined);
  });
  test("logo derivatives recheck approval, version and retained bytes before using the existing image binding",async()=>{
-  const bytes=await (await import("node:fs/promises")).readFile("public/brands/logos/pof-240.webp");
+  const bytes=Buffer.from("test-image-bytes");
   let asset={channelId:"owned",storageKey:"private/logo",mimeType:"image/png",byteSize:bytes.length,sha256:"a".repeat(64),version:"approved:7"};
   let reads=0,transforms=0,integrity=true;
   const binding={input:stream=>({transform:options=>{
@@ -132,27 +132,3 @@ test("Flare derivatives keep the whole source and recheck takedowns before readi
   assert.equal((await get()).status,404);const replacement=await get("?v=approved%3A8&w=240");assert.equal(replacement.status,200);assert.notEqual(replacement.headers.get("etag"),response.headers.get("etag"));
   const before=reads;asset=null;assert.equal((await get("?w=240")).status,404);assert.equal(reads,before);
  });
-test("packaged brand stills and welcome Flares offer smaller copies that exist and match the original's shape", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const src = "/brands/pof/media/pof-rifle-mountain-rock-wide.webp";
-  const set = domain.packagedImageSet(src);
-  assert.equal(
-    set,
-    "/brands/pof/media/pof-rifle-mountain-rock-wide-384.webp 384w, /brands/pof/media/pof-rifle-mountain-rock-wide-640.webp 640w, /brands/pof/media/pof-rifle-mountain-rock-wide-1080.webp 1080w, /brands/pof/media/pof-rifle-mountain-rock-wide-1440.webp 1440w, /brands/pof/media/pof-rifle-mountain-rock-wide.webp 1920w",
-  );
-  assert.equal(
-    domain.packagedImageSet("/brands/grayboe/flares/grayboe-welcome.webp"),
-    undefined,
-  );
-  for (const still of [src, "/brands/pof/flares/pof-welcome.webp"  ])
-    for (const [file, width] of domain.packagedImageSet(still).split(", ").map((entry) => entry.split(" "))) {
-      const bytes = await readFile(new URL("../public" + file, import.meta.url));
-      // VP8 / VP8L / VP8X headers carry the pixel width; check it against the descriptor.
-      const kind = bytes.toString("ascii", 12, 16);
-      const w =
-        kind === "VP8X" ? 1 + bytes.readUIntLE(24, 3) : kind === "VP8L" ? 1 + (bytes.readUInt16LE(21) & 0x3fff) : bytes.readUInt16LE(26) & 0x3fff;
-      assert.equal(`${w}w`, width, file);
-    }
-  assert.equal(domain.packagedImageSet("/brands/pof/pof-horizontal-white.png"), undefined);
-  assert.equal(domain.packagedImageSet(undefined), undefined);
-});

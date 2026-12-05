@@ -30,14 +30,18 @@ test(
     const browser = await launchBrowser(chromium);
     t.after(() => browser.close());
     const page = await browser.newPage();
-    const brands = ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-stocks"];
+    for (const slug of ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-stocks", "keltec-usa"]) {
+      const response = await page.request.get(origin + "/brands/" + slug);
+      assert.equal(response.status(), 404, slug);
+    }
     const paths = [
       "/",
       "/news",
       "/news/latest",
       "/news/figma-check-article",
       "/brands",
-      ...brands.flatMap((s) => ["/brands/" + s, "/brands/" + s + "/library"]),
+      "/brands/visitor-test",
+      "/brands/visitor-test/library",
       "/academy",
       "/creators",
       "/calendar",
@@ -93,7 +97,7 @@ test(
     assert.equal(machine.status(), 401);
     assert.equal((await machine.json()).error, "INVALID_PLAYBACK_SESSION");
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(origin + "/brands/hardy-rifles", { waitUntil: "networkidle" });
+    await page.goto(origin + "/brands/visitor-test", { waitUntil: "networkidle" });
     await page.locator("dialog.age[open]").waitFor();
     const fitsViewport = () => document.documentElement.scrollWidth <= window.innerWidth;
     assert.equal(
@@ -104,7 +108,7 @@ test(
     await page.getByRole("button", { name: /^I am 18 or older/i }).click();
     await page.locator('[data-figma-device="phone"]').waitFor();
     assert.equal(await page.evaluate(fitsViewport), true, "the hydrated phone frame still fits");
-    await page.goto(origin + "/brands/pof-usa", { waitUntil: "networkidle" });
+    await page.goto(origin + "/brands/visitor-test", { waitUntil: "networkidle" });
     const age = page.getByRole("button", { name: /^I am 18 or older/i });
     if (await age.isVisible()) await age.click();
     await page.waitForFunction(() => !document.querySelector("dialog.age"));
@@ -171,12 +175,12 @@ test(
         { href: "/news/figma-check-article", "aria-label": "Range day notes" },
       ],
       [
-        "/brands/pof-usa",
+        "/brands/visitor-test",
         'a[title="Contact"]',
         {
-          href: "https://www.pof-usa.com/contact/",
+          href: "https://fixture.test/contact",
           title: "Contact",
-          "aria-label": "POF USA: Contact",
+          "aria-label": "Fixture visitor-test: Contact",
           target: "_blank",
           rel: "noopener noreferrer",
         },

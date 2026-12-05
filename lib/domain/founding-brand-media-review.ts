@@ -6,65 +6,14 @@ export type FoundingBrandArtworkOption = {
   orientation: "landscape" | "portrait" | "square";
 };
 
-const optionsBySlug = {
-  "pof-usa": {
-    sectionOptions: ["Meet the line up"],
-    artworkOptions: [
-      {
-        path: "/brands/pof/media/pof-rifle-lakeside.webp",
-        label: "Lakeside product hero",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/pof/media/pof-rifle-mountain-rock.webp",
-        label: "Mountain product landscape",
-        orientation: "landscape",
-      },
-      {
-        path: "/brands/pof/media/pof-compact-rifle-sunset.webp",
-        label: "Square sunset product card",
-        orientation: "square",
-      },
-      {
-        path: "/brands/pof/media/pof-lever-action-sunset.webp",
-        label: "Portrait sunset product image",
-        orientation: "portrait",
-      },
-      {
-        path: "/brands/pof/media/pof-rifle-industrial.webp",
-        label: "Industrial product portrait",
-        orientation: "portrait",
-      },
-    ],
-  },
-  "hardy-rifles": {
-    sectionOptions: ["Meet the line up", "How it’s made", "Class Hardy"],
-    artworkOptions: [],
-  },
-  "archon-firearms": {
-    sectionOptions: ["Archon in motion", "Control", "Versatility"],
-    artworkOptions: [],
-  },
-  "grayboe-rifle-stocks": {
-    sectionOptions: ["Meet the line up"],
-    artworkOptions: [],
-  },
-} as const satisfies Record<
-  string,
-  {
-    sectionOptions: readonly string[];
-    artworkOptions: readonly FoundingBrandArtworkOption[];
-  }
->;
-
 export const foundingBrandMediaReviewChannels = launchManufacturerChannels.map((channel) => ({
   id: channel.id,
   slug: channel.slug,
   name: channel.name,
   officialChannelDisclosure: channel.officialChannelDisclosure,
   logo: channel.logo,
-  sectionOptions: [...optionsBySlug[channel.slug].sectionOptions],
-  artworkOptions: [...optionsBySlug[channel.slug].artworkOptions],
+  sectionOptions: [] as string[],
+  artworkOptions: [] as FoundingBrandArtworkOption[],
 }));
 
 export type FoundingBrandMediaReviewChannel = (typeof foundingBrandMediaReviewChannels)[number];

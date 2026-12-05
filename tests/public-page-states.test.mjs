@@ -1,3 +1,4 @@
+import { brandChannelFixture } from "./helpers/brand-channel-fixture.mjs";
 import { transpileFixture } from "./support/fixture-logger.mjs";
 import { embedRequest } from "../lib/server/embed-client.ts";
 import assert from "node:assert/strict";
@@ -922,9 +923,8 @@ test("Escape closes Explore first and then the mobile menu, restoring the corres
   assert.equal(fixture.focused, "menu");
 });
 const { DiscoveryFilter } = await load("app/discovery-filter.tsx", hooks);
-const { launchManufacturerChannels, launchManufacturerById } = await load(
-  "lib/domain/manufacturer-channels.ts",
-);
+const launchManufacturerChannels = ["archon-firearms", "example-channel"].map(brandChannelFixture);
+const launchManufacturerById = id => launchManufacturerChannels.find(c => c.id === id);
 async function directory(channels, failed = false) {
   const { default: Page } = await load("app/brands/page.tsx", {
     ...brandPresentation,

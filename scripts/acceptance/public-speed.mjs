@@ -3,7 +3,7 @@ import { chromium, devices } from "playwright";
 import { pathToFileURL } from "node:url";
 
 export const speedRoutes = [
-  "/", "/brands", "/brands/archon-firearms", "/news",
+  "/", "/brands", "/watch", "/news",
   "/news/monday-muse-2026-10-12", "/watch/films/official_media_b7051ff07af1b6cf4afeb860",
 ];
 

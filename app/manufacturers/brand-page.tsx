@@ -10,28 +10,22 @@ import { BrandFlareDialog } from "./brand-flare-dialog";
 import { ChannelPlay } from "../channels/channel-media";
 import { BrandFollow } from "../brands/visitor-brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
-import { optimizedBrandLogo, packagedImageSet } from "../../lib/domain/brand-presentation";
+import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
 import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-brand-channels";
 
 const frames = layouts as unknown as RouteLayouts;
-const SQUARE_MARKS: Record<string, string> = {
-  "pof-usa": "/brands/pof/pof-mark.webp",
-};
-
-/** The name the brand's pages show (Grayboe's channel record carries its long legal name). */
 export function brandDisplayName(channel: VerifiedFoundingBrandChannel) {
-  return channel.slug === "grayboe-rifle-stocks" ? "Grayboe" : channel.name;
+  return channel.name;
 }
 
 export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandChannel }) {
   const name = brandDisplayName(channel);
   const data = await getBrandPresentation(channel);
-  const reviewedMark = channel.logo.compact.startsWith(
+  const mark = channel.logo.compact.startsWith(
     `/api/v1/brand-artwork/${channel.slug}/compact_mark?`,
   )
     ? channel.logo.compact
     : undefined;
-  const mark = reviewedMark ?? SQUARE_MARKS[channel.slug];
   const logo = mark ?? (channel.logo.hero ? optimizedBrandLogo(channel.logo.hero).src : undefined);
   const links = [
     ...(channel.websiteUrl ? [{ label: "Website", href: channel.websiteUrl }] : []),
@@ -54,7 +48,6 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
         id: "channel-banner",
         title: name,
         image: channel.hero.image,
-        srcSet: packagedImageSet(channel.hero.image),
         href: channel.channelPath,
         width: 1920,
         height: 1080,
@@ -81,7 +74,6 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     name,
     logo,
     news,
-    logoPadding: !mark && channel.slug === "grayboe-rifle-stocks" ? 2 : undefined,
     banner: hero ?? data.banner,
     // The phone banner is the portrait image, drawn at full size (phones are 2x or 3x).
     phoneBanner:

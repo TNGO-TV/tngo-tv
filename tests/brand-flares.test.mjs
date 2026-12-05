@@ -113,19 +113,7 @@ test("a browser-invented Flare key does not count, and one visitor is limited", 
   raw.close();
 });
 
-test("a Flare photo packaged with the site is listed with its own file and smaller copies", async () => {
-  const flares = await load("lib/server/brand-flares.ts", {
-    getD1: () => null,
-    ...(await load("lib/server/crypto.ts")),
-    ...(await load("lib/domain/vetted-publish.ts")),
-    ...(await load("lib/domain/brand-presentation.ts")),
-  });
-  assert.deepEqual(flares.publicFlareImage("pof-usa", "flare_1", "static:/brands/pof/flares/pof-welcome.webp"), {
-    imagePath: "/brands/pof/flares/pof-welcome.webp",
-    srcSet:
-      "/brands/pof/flares/pof-welcome-384.webp 384w, /brands/pof/flares/pof-welcome-640.webp 640w, /brands/pof/flares/pof-welcome-1080.webp 1080w, /brands/pof/flares/pof-welcome.webp 1440w",
-  });
-  assert.deepEqual(flares.publicFlareImage("pof-usa", "flare_1", "flares/pof-usa/upload.jpg"), {
-    imagePath: "/api/v1/channels/pof-usa/flares/flare_1/image",
-  });
+test("Flare photos resolve to the channel's media endpoint", async () => {
+  const { flareImagePath } = await load("lib/server/brand-flares.ts");
+  assert.equal(flareImagePath("example", "flare_1"), "/api/v1/channels/example/flares/flare_1/image");
 });

@@ -146,7 +146,7 @@ test('safe input and draft CAS reject invalid URLs, duplicate routes and stale w
 test('founding brand never falls back to old static presentation after withdrawal', async () => {
     const f = await fixture('pof-usa');
     try {
-        assert.ok(await f.resolver.getVerifiedBrandChannel('pof-usa'));
+        assert.equal(await f.resolver.getVerifiedBrandChannel('pof-usa'), null);
         await f.save(0);
         for (const slot of ['logo_on_light', 'channel_hero', 'channel_hero_mobile'])
             f.artwork(slot);
@@ -208,7 +208,7 @@ test('thirty approved profiles use a bounded directory query count', async () =>
         assert.equal(f.count(), 3);
         f.resetCount();
         assert.equal((await f.resolver.getVerifiedFoundingBrandChannels()).filter(c => c.slug === 'new-manufacturer' || c.slug.startsWith('additional-brand-')).length, 30);
-        assert.equal(f.count(), 4);
+        assert.equal(f.count(), 3);
     }
     finally {
         f.close();

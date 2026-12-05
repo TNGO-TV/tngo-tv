@@ -17,6 +17,8 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { brandChannelFixture } from "../helpers/brand-channel-fixture.mjs";
+const channel = brandChannelFixture("visitor-test");
 const exec = promisify(execFile);
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -64,6 +66,12 @@ export async function startVisitorWorker(t, enforced = true) {
     maxBuffer: 16 * 1024 * 1024,
     timeout: 180000,
   };
+  // Only this disposable build has a catalogue entry. Its database must also verify the channel.
+  const catalogue = join(root, "lib/domain/manufacturer-channels.ts");
+  const source = await readFile(catalogue, "utf8");
+  const empty = "readonly LaunchManufacturerChannel[] = []";
+  assert.ok(source.includes(empty));
+  await writeFile(catalogue, source.replace(empty, "readonly LaunchManufacturerChannel[] = " + JSON.stringify([channel])));
   const build = `import {createBuilder} from "vite";
  const builder=await createBuilder({plugins:[{name:"visitor-fixture",enforce:"pre",transform(source,id){
  if(id.endsWith("/lib/domain/paywall/index.ts")) return source.replace(/export const PAYWALL_ENFORCED = (?:false|true);/,"export const PAYWALL_ENFORCED = ${enforced};");
@@ -101,6 +109,8 @@ export async function startVisitorWorker(t, enforced = true) {
           "platform",
         );
     }
+    db.prepare("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'manufacturer','verified','active')").run(channel.id, channel.slug, channel.name);
+    db.prepare("INSERT INTO channel_relationship_disclosures(id,organization_id,channel_id,disclosure_kind,disclosure_text,recorded_by,effective_from) VALUES('visitor-disclosure','org_tngo',?,'official_channel_authorship',?,'fixture',CURRENT_TIMESTAMP)").run(channel.id, channel.officialChannelDisclosure);
     const map = JSON.parse(
       await readFile(join(repository, "docs/figma/page-map.json"), "utf8"),
     ).pages;
