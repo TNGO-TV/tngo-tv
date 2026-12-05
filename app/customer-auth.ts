@@ -9,5 +9,9 @@ export async function getCustomerUser() {
 export async function requireCustomerUser(returnTo: string) {
   const user = await getCustomerUser();
   if (user) return user;
-  redirect(customerSignInPath(returnTo));
+  redirect(
+    customerSignInPath(
+      returnTo === "/studio" ? (getCustomerContext()?.studioReturnTo ?? returnTo) : returnTo,
+    ),
+  );
 }

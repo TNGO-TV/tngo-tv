@@ -8,6 +8,7 @@ import { withCustomerContext } from "./customer-context";
 
 const CUSTOMER_ORIGINS = [
   "https://tngo.tv",
+  "https://studio.tngo.tv",
   "https://academy.tngo.tv",
   "https://brands.tngo.tv",
   "https://creators.tngo.tv",
@@ -129,7 +130,19 @@ export async function handleCustomerAuthentication(
   const url = new URL(request.url);
   const config = clerkConfiguration(env);
   const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
-  const anonymous = () => withCustomerContext({ user: null, clerkSessionPresent: false }, next);
+  const path = url.pathname.replace(/\.rsc\/?$/, "");
+  let studioReturnTo: string | undefined;
+  if (path === "/studio" || path.startsWith("/studio/")) {
+    const search = new URLSearchParams(url.search);
+    search.delete("_rsc");
+    studioReturnTo = path + (search.size ? "?" + search.toString() : "");
+  }
+  const studioHost = url.origin === "https://studio.tngo.tv";
+  const anonymous = () =>
+    withCustomerContext(
+      { user: null, clerkSessionPresent: false, studioReturnTo, studioHost },
+      next,
+    );
   if (!config.enabled) {
     if (!loopback && !isPublicPageRequest(request)) {
       return Response.json(
@@ -243,7 +256,7 @@ export async function handleCustomerAuthentication(
       user && configuredOwnerSubjects(env.TNGO_CLERK_OWNER_USER_ID).has(auth?.userId ?? ""),
     );
     const response = await withCustomerContext(
-      { user, clerkSessionPresent, canUseOwnerMembership, db: env.DB },
+      { user, clerkSessionPresent, canUseOwnerMembership, db: env.DB, studioReturnTo, studioHost },
       next,
     );
     const headers = new Headers(response.headers);

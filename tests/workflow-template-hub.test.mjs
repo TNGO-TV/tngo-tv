@@ -12,6 +12,12 @@ const { footerRoutes } = await load("app/figma-layouts/footer.ts", bind);
 
 async function renderHub(device = "desktop") {
   const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
+    Link: ({ href, children, className, ...props }) =>
+      React.createElement(
+        "a",
+        { href, className, "aria-current": props["aria-current"] },
+        children,
+      ),
     usePathname: () => "/studio/templates",
   });
   const { TemplatesNavigationBand } = await load(
@@ -35,9 +41,44 @@ async function renderHub(device = "desktop") {
     TemplatesFrame,
     createStudioTemplateDraft,
     listStudioTemplates,
+    getCustomerContext: () => undefined,
   });
   return renderToStaticMarkup(React.createElement(Page));
 }
+
+test("Studio tabs use client navigation and respect dirty editors", async () => {
+  const guards = new Map();
+  const browser = new EventTarget();
+  let confirmations = 0;
+  browser.confirm = () => {
+    confirmations++;
+    return false;
+  };
+  const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
+    usePathname: () => "/studio/brand-access",
+    window: browser,
+    Link: ({ href, onNavigate }) => {
+      guards.set(href, onNavigate);
+      return null;
+    },
+  });
+  renderToStaticMarkup(React.createElement(StudioNavigation));
+  for (const path of ["/studio", "/studio/accounts", "/studio/brand-access"]) {
+    const navigation = new Event("navigate", { cancelable: true });
+    guards.get(path)(navigation);
+    assert.equal(navigation.defaultPrevented, false);
+  }
+  assert.equal(confirmations, 0);
+  browser.addEventListener("beforeunload", (event) => event.preventDefault());
+  const blocked = new Event("navigate", { cancelable: true });
+  guards.get("/studio/accounts")(blocked);
+  assert.equal(blocked.defaultPrevented, true);
+  assert.equal(confirmations, 1);
+  browser.confirm = () => true;
+  const allowed = new Event("navigate", { cancelable: true });
+  guards.get("/studio/accounts")(allowed);
+  assert.equal(allowed.defaultPrevented, false);
+});
 
 test("the template catalogue, empty guidance panels and footer use each approved frame", async () => {
   const frames = await layout("studio--templates");

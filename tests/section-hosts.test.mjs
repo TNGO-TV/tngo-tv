@@ -115,3 +115,56 @@ test("Flight prefetches for other sections and shared routes retain same-origin 
   const shared = sectionRequest(new Request("https://creators.tngo.tv/search"));
   assert.equal(shared.headers.get("location"), "https://tngo.tv/search");
 });
+
+test("Studio tools win path collisions and preserve origin, query and access classification", () => {
+  const host = "https://studio.tngo.tv";
+  for (const path of [
+    "/",
+    "/accounts",
+    "/brand-access",
+    "/brands",
+    "/brands/capacity",
+    "/academy",
+    "/news",
+    "/brand-access.rsc",
+    "/brands.rsc",
+  ]) {
+    const result = sectionRequest(new Request(host + path + "?a=1"));
+    assert.equal(result.url, host + "/studio" + (path === "/" ? "" : path) + "?a=1");
+  }
+  const write = new Request(host + "/api/studio/brands", { method: "POST", body: "{}" });
+  assert.equal(sectionRequest(write), write);
+  const from = new URL(host + "/studio/brand-access");
+  assert.equal(publicSectionLink("/studio/brands", from), host + "/brands");
+  assert.equal(
+    sectionDocument(
+      Response.redirect(new URL("/sign-in?return_to=%2Fstudio%2Fbrand-access", from)),
+      from,
+    ).headers.get("location"),
+    "https://tngo.tv/sign-in?return_to=%2Fstudio%2Fbrand-access",
+  );
+});
+
+test("short section URLs select the same account provider as their rendered application routes", async () => {
+  const { outputFiles } = await build({
+    entryPoints: ["lib/domain/public-browsing.ts"],
+    bundle: true,
+    write: false,
+    format: "esm",
+  });
+  const { publicBrowsingPage } = await import(
+    "data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64")
+  );
+  for (const [host, path, expected] of [
+    ["brands", "/hardy-rifles", true],
+    ["brands", "/grayboe-rifle-stocks/library", true],
+    ["studio", "/", false],
+    ["studio", "/brands", false],
+    ["academy", "/teach", false],
+    ["academy", "/courses/one", true],
+    ["creators", "/onboarding", false],
+  ]) {
+    assert.equal(publicBrowsingPage(path, "https://" + host + ".tngo.tv"), expected);
+    assert.equal(publicBrowsingPage("/" + host + (path === "/" ? "" : path), ""), expected);
+  }
+});

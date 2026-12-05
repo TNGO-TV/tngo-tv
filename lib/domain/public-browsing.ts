@@ -1,5 +1,15 @@
+import { sectionHosts } from "./section-urls";
+
 /** These pages use ordinary links and first-party APIs even when the viewer is signed in. */
-export function publicBrowsingPage(path: string) {
+export function publicBrowsingPage(
+  path: string,
+  origin = typeof window === "undefined" ? "" : window.location.origin,
+) {
+  // The Worker renders the prefixed route, while the browser sees the short URL.
+  // Both must choose the same account provider during hydration.
+  const section = origin && sectionHosts.get(origin);
+  if (section && path !== section && !path.startsWith(section + "/"))
+    path = section + (path === "/" ? "" : path);
   if (
     [
       "/",

@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- Full document navigation preserves unsaved-draft unload protection across the existing Studio routes. */
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import "./studio-navigation.css";
 
@@ -53,43 +53,77 @@ const tools: Record<string, Array<{ label: string; href: string }>> = {
   ],
 };
 
-export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolean } = {}) {
-  const pathname = usePathname() ?? "/studio";
+function guardStudioNavigation(event: { preventDefault(): void }) {
+  // The same dirty-form listeners protect document exits and in-place tab changes.
+  if (
+    !window.dispatchEvent(new Event("beforeunload", { cancelable: true })) &&
+    !window.confirm("Leave this page and discard unsaved changes?")
+  ) {
+    event.preventDefault();
+  }
+}
+
+export function StudioNavigation({
+  inTemplates = false,
+  studioHost = false,
+}: { inTemplates?: boolean; studioHost?: boolean } = {}) {
+  const current = usePathname() ?? "/";
+  const pathname =
+    studioHost && !/^\/studio(?:\/|$)/.test(current)
+      ? "/studio" + (current === "/" ? "" : current)
+      : current;
+  const link = (path: string) =>
+    studioHost ? "https://studio.tngo.tv" + (path.slice("/studio".length) || "/") : path;
   if (pathname === "/studio/templates" && !inTemplates) return null;
   const segment = pathname.split("/")[2];
   const active = areas.find((area) => area.paths.includes(segment)) ?? areas[0];
   return (
     <header className="operationsNavigation">
       <div className="operationsIdentity">
-        <a href="/studio" className="operationsBrand">
+        <Link
+          onNavigate={guardStudioNavigation}
+          prefetch={false}
+          href={link("/studio")}
+          className="operationsBrand"
+        >
           <img src="/branding/tngo-white.png" alt="TNGO" />
           <span>Operations Studio</span>
-        </a>
-        <a href="/">View website ↗</a>
+        </Link>
+        <Link
+          onNavigate={guardStudioNavigation}
+          prefetch={false}
+          href={studioHost ? "https://tngo.tv/" : "/"}
+        >
+          View website ↗
+        </Link>
       </div>
       <nav className="operationsTabs" aria-label="Operations Studio areas">
         {areas.map((area) => (
-          <a
+          <Link
+            prefetch={false}
+            onNavigate={guardStudioNavigation}
             key={area.label}
-            href={area.href}
+            href={link(area.href)}
             aria-current={active.label === area.label ? "page" : undefined}
           >
             {area.label}
-          </a>
+          </Link>
         ))}
       </nav>
       {tools[active.label] && (
         <nav className="operationsTools" aria-label={`${active.label} tools`}>
           {tools[active.label].map((tool) => (
-            <a
+            <Link
+              prefetch={false}
+              onNavigate={guardStudioNavigation}
               key={tool.href}
-              href={tool.href}
+              href={link(tool.href)}
               aria-current={
                 pathname === tool.href || pathname.startsWith(`${tool.href}/`) ? "page" : undefined
               }
             >
               {tool.label}
-            </a>
+            </Link>
           ))}
         </nav>
       )}

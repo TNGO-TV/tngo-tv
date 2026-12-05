@@ -9,9 +9,9 @@ import {
   FigmaLayoutView,
   academyBindings,
 } from "./support/figma-layout-fixture.mjs";
-import { publicBrowsingPage } from "../lib/domain/public-browsing.ts";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import { load as loadModule } from "./helpers/studios-fixture.mjs";
+const { publicBrowsingPage } = await loadModule("lib/domain/public-browsing.ts");
 
 const { TeachFrameView } = await load("app/academy/teach/teach-frame.tsx", {
   ...bind,

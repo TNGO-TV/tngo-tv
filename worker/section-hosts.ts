@@ -25,6 +25,15 @@ export function sectionRequest(request: Request): Request | Response {
           status: 307,
           headers: { location: destination.href, "cache-control": "no-store" },
         });
+  // Studio has tools named Brands, Academy and News. Their short paths belong
+  // to the workspace, including when the router requests a Flight response.
+  if (
+    section === "/studio" &&
+    Object.hasOwn(ROUTE_ACCESS, section + path.replace(/\.rsc$/, "").replace(/\/$/, ""))
+  ) {
+    url.pathname = section + (path === "/" ? "" : path);
+    return new Request(url, request);
+  }
   for (const [origin, prefix] of sectionHosts) {
     if (path === prefix || path.startsWith(prefix + "/")) {
       if (flight && routeAccess(path) !== undefined) return request;
@@ -67,6 +76,7 @@ export function sectionDocument(response: Response, rendered: URL) {
       element(element) {
         const href = element.getAttribute("href");
         if (!href) return;
+        if (href.startsWith("https://studio.tngo.tv/")) return;
         const destination = publicSectionLink(href, rendered);
         if (destination === href) return;
         element.setAttribute("href", destination);
