@@ -113,11 +113,18 @@ export function bindIdentity(
   const identity = tree(k, scope, "Identity") ?? scope;
   const title = k.texts(identity).find((node) => k.tree.base(node) === "Title"),
     label = k.texts(identity).find((node) => k.tree.base(node) === "Label");
-  put(title, { text: who.name, ...(who.id ? { href: `/social/profiles/${who.id}` } : {}) });
-  put(label, { text: who.label ?? kind(who.type ?? "") });
+  put(title, {
+    text: who.name,
+    cmsText: Boolean(who.id || who.type),
+    ...(who.id ? { href: `/social/profiles/${who.id}` } : {}),
+  });
+  put(label, {
+    text: who.label ?? kind(who.type ?? ""),
+    cmsText: who.label === undefined && Boolean(who.type),
+  });
   const time = k.texts(identity).find((node) => /^\d+ h$/.test(node.name));
   // "Nov 6" is longer than the frame's "2 h" sample; it extends left over the empty row.
-  if (time) put(time, { text: who.time ?? "", growLeft: 80 });
+  if (time) put(time, { text: who.time ?? "", cmsText: Boolean(who.time), growLeft: 80 });
 }
 function tree(k: Kit, scope: LayoutNode, name: string) {
   return k.tree.base(scope) === name ? scope : k.first(scope, name);
@@ -133,6 +140,7 @@ export function bindTile(
     image?: { src: string; alt: string; fit?: "cover" | "contain" };
     title: string;
     meta: string;
+    recordMeta?: boolean;
     report?: () => void;
     label?: string;
   },
@@ -158,11 +166,11 @@ export function bindTile(
   const texts = k.tree.children(inner).filter((node) => node.text !== null);
   put(
     texts.find((node) => k.tree.base(node) === "Title"),
-    { text: tile.title },
+    { text: tile.title, cmsText: true },
   );
   put(
     texts.find((node) => k.tree.base(node) === "Meta"),
-    { text: tile.meta },
+    { text: tile.meta, cmsText: tile.recordMeta },
   );
   const report =
     k.named(scope, "Report / Flare")[0] ??
@@ -204,11 +212,12 @@ export function bindFlareCard(
       href: detail ? `/social/comments/${flare.id}` : `/social/flares/${flare.id}`,
       image: flareImage(flare),
       title: flare.name,
+      recordMeta: true,
       meta: `${flare.images.length} ${flare.images.length === 1 ? "picture" : "pictures"}`,
       report: () => actions.report("flare", flare.id),
     });
   const caption = k.first(scope, "Caption");
-  if (caption) put(k.texts(caption)[0] ?? caption, { text: flare.caption });
+  if (caption) put(k.texts(caption)[0] ?? caption, { text: flare.caption, cmsText: true });
   bindFlareActions(
     k,
     k.named(scope, "Actions").find((node) => k.control(node, "Hit").length),

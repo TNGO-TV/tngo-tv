@@ -441,6 +441,7 @@ const storyTile = (
       href: "/social/stories/" + story.id,
       image: story.poster ? { src: story.poster, alt: "", fit: "cover" } : undefined,
       title: story.name,
+      recordMeta: true,
       meta: story.caption || ago(story.created_at),
       report: () => report("story", story.id),
     }),
@@ -457,6 +458,7 @@ const flareTile = (
       href: "/social/flares/" + flare.id,
       image: flareImage(flare),
       title: flare.name,
+      recordMeta: true,
       meta: flare.caption || ago(flare.created_at),
       report: () => report("flare", flare.id),
     }),
@@ -581,6 +583,7 @@ function bindFeedFlare(
       href: "/social/flares/" + flare.id,
       image: flareImage(flare),
       title: flare.caption || flare.name,
+      recordMeta: true,
       meta: flare.name,
       label: flare.caption || flare.name,
     });
@@ -907,6 +910,7 @@ export function DiscoverFrame({
                   href: "/social/flares/" + flare.id,
                   image: flareImage(flare),
                   title: flare.name,
+                  recordMeta: true,
                   meta: flare.caption || ago(flare.created_at),
                   report: () => actions.report("flare", flare.id),
                 }),
@@ -1138,7 +1142,11 @@ export function ProfileFrame({ me, id }: { me: SocialProfile; id: string }) {
           }),
         );
       else if (base === "Bio")
-        items.push(k.copy(child, "bio", (put) => put(k.texts(child)[0], { text: profile.bio })));
+        items.push(
+          k.copy(child, "bio", (put) =>
+            put(k.texts(child)[0], { text: profile.bio, cmsText: true }),
+          ),
+        );
       else if (base === "Row header")
         items.push(
           k.copy(child, "header", (put) => {
@@ -1196,6 +1204,7 @@ export function ProfileFrame({ me, id }: { me: SocialProfile; id: string }) {
                         bindTile(k, template, inner, {
                           href: "/social/profiles/" + person.id,
                           title: person.name,
+                          recordMeta: true,
                           meta: person.type,
                         }),
                       ),
@@ -1462,6 +1471,7 @@ function bindComments(
             });
             const text = k.first(template, "Comment");
             put(text && k.texts(text).find((node) => k.tree.base(node) === "Comment"), {
+              cmsText: comment.status === "active",
               text: comment.status === "active" ? comment.body : "Deleted",
             });
             const actions = k.named(template, "Actions")[0];
@@ -1948,6 +1958,7 @@ export function MessagesFrame({ me, peerId }: { me: SocialProfile; peerId?: stri
               put(
                 k.texts(template).find((node) => k.tree.base(node).startsWith("Message")),
                 {
+                  cmsText: Boolean(message.body || message.flare?.name),
                   text:
                     (message.body || "") +
                     (message.sharedFlare
@@ -2414,7 +2425,7 @@ export function StoryFrame({ me, id }: { me: SocialProfile; id: string }) {
         time: ago(story.created_at),
       });
       const caption = k.first(details, "Caption");
-      if (caption) k.set(k.texts(caption)[0], { text: story.caption });
+      if (caption) k.set(k.texts(caption)[0], { text: story.caption, cmsText: true });
       bindLabels(k, details, {
         Hit: { onClick: () => void react("hit"), pressed: on("hit") },
         Miss: { onClick: () => void react("miss"), pressed: on("miss") },
