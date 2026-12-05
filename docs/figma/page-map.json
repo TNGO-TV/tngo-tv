@@ -3236,84 +3236,84 @@
     "/sign-up": {
       "route": "/sign-up",
       "source": "app/sign-up/page.tsx",
-      "approval": "docs/handoff/owner-builder-a-2026-11-08.md: Owner approved all route frames on 8 Nov 2026",
+      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "193:463",
+          "node": "462:8970",
           "width": 390
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "193:411",
+          "node": "462:9005",
           "width": 1440
         },
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "193:530",
+          "node": "462:9060",
           "width": 1920
         }
       ],
       "mappingEvidence": [
         {
-          "node": "193:463",
-          "name": "Sign up — Phone 390",
-          "page": "08 Sign in & Onboarding"
+          "node": "462:8970",
+          "name": "Sign up — Phone 390 — First and last name (approved 30 Nov 2026)",
+          "page": "FOR OWNER APPROVAL"
         },
         {
-          "node": "193:411",
-          "name": "Sign up — Desktop 1440",
-          "page": "08 Sign in & Onboarding"
+          "node": "462:9005",
+          "name": "Sign up — Desktop 1440 — First and last name (approved 30 Nov 2026)",
+          "page": "FOR OWNER APPROVAL"
         },
         {
-          "node": "193:530",
-          "name": "Sign up — TV 1920",
-          "page": "08 Sign in & Onboarding"
+          "node": "462:9060",
+          "name": "Sign up — TV 1920 — First and last name (approved 30 Nov 2026)",
+          "page": "FOR OWNER APPROVAL"
         }
       ],
-      "mappingStatus": "Device references identified; owner approval recorded on 8 Nov 2026; section order and states still require verification",
+      "mappingStatus": "Device references confirmed against the approved 30 Nov 2026 copies",
       "sectionInventory": [
         {
-          "id": "193:412",
+          "id": "462:9006",
           "name": "Header / Desktop",
           "children": [
             {
-              "id": "I193:412;61:96",
+              "id": "I462:9006;61:96",
               "name": "TNGO wordmark"
             },
             {
-              "id": "I193:412;61:97",
+              "id": "I462:9006;61:97",
               "name": "Menu"
             },
             {
-              "id": "I193:412;61:113",
+              "id": "I462:9006;61:113",
               "name": "Actions"
             }
           ]
         },
         {
-          "id": "193:439",
+          "id": "462:9007",
           "name": "Content",
           "children": [
             {
-              "id": "193:440",
-              "name": "Sign up"
+              "id": "462:9008",
+              "name": "Join TNGO"
             },
             {
-              "id": "193:441",
+              "id": "462:9009",
               "name": "Create account"
             }
           ]
         },
         {
-          "id": "193:462",
+          "id": "462:9025",
           "name": "Space",
           "children": []
         }
       ],
       "sections": ["AccountScreen: sign-up with validated return destination"],
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
-      "figmaPage": "08 Sign in & Onboarding"
+      "figmaPage": "FOR OWNER APPROVAL"
     },
     "/social/[[...path]]": {
       "route": "/social/[[...path]]",

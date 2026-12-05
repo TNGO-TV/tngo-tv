@@ -15,8 +15,7 @@ import layouts from "../figma-layouts/data/sign-up.json";
 const frames = layouts as unknown as RouteLayouts;
 const FORM_ID = "tngo-sign-up";
 
-/** /sign-up (frames 193:411 family, with the First name and Last name fields of the 30 Nov
- * owner-approval frames 462:9005 family). The account provider owns passwords and email
+/** /sign-up (approved 30 Nov frames 462:8970, 462:9005 and 462:9060). The account provider owns passwords and email
  * verification; the frame's fields are its form. Every account has a first and a last name. After Create account, Email address takes
  * the emailed code and Create account becomes Verify email. */
 export function SignUpFrame({ returnTo, enabled }: { returnTo: string; enabled: boolean }) {
