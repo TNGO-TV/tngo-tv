@@ -1786,7 +1786,7 @@
     "/course-studio": {
       "route": "/course-studio",
       "source": "app/course-studio/page.tsx",
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check. The tabbed editor governs every course screen; this frame is only choosing or creating a course (cut down on for owner approval).",
+      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check. The tabbed editor governs every course screen; this frame is only choosing or creating a course (cut down on FOR OWNER APPROVAL).",
       "frames": [
         {
           "file": "OuJqkqHVlyF6IQvoGm5vuC",
@@ -4628,7 +4628,7 @@
           "width": 1920
         }
       ],
-      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check. The main tngo tv file governs the feed (for owner approval copy with the social header and flare actions, head-thread ruling on #174).",
+      "approval": "Owner, 30 Nov 2026: approved after the head thread's standards check. The main TNGO TV file governs the feed (FOR OWNER APPROVAL copy with the Social header and Flare actions, head-thread ruling on #174).",
       "figmaPage": "FOR OWNER APPROVAL",
       "designMode": "Dark",
       "visualAcceptance": "OPEN",
