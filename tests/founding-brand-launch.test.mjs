@@ -13,6 +13,11 @@ test("founding artwork is readable, brand owned and exported at both delivery si
   assert.deepEqual(launchManufacturerChannels.map(item => item.slug), [...expected.keys()]);
   for (const channel of launchManufacturerChannels) {
     const folder = expected.get(channel.slug);
+    if (folder !== "pof") {
+      assert.deepEqual([channel.hero.image, channel.hero.mobileImage, channel.logo.hero, channel.logo.compact, channel.logo.card], ["", "", "", "", ""]);
+      assert.deepEqual(channel.featuredVideoIds, []);
+      continue;
+    }
     for (const [path, width, height] of [[channel.hero.image, 1920, 1080], [channel.hero.mobileImage, 780, 1387]]) {
       assert.ok(path.startsWith("/brands/" + folder + "/"), path);
       const image = await sharp(await readFile("public" + path)).metadata();

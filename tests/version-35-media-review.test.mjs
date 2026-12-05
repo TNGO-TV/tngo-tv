@@ -153,6 +153,10 @@ test("the four founding channels use only their authentic selected artwork and e
   assert.equal(selectedPaths.length, 23);
   assert.equal(new Set(selectedPaths).size, 23);
   for (const pathValue of selectedPaths) {
+    if (!pathValue.startsWith("/brands/pof/")) {
+      assert.equal(source.includes(pathValue), false);
+      continue;
+    }
     assert.match(source, new RegExp(pathValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     assert.doesNotMatch(pathValue, /logo|drive|google/i);
   }
