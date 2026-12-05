@@ -17,6 +17,10 @@ export const footerRoutes = {
   Contact: "/advertise",
 };
 
+function courseText(text: string) {
+  return { text, cmsText: true };
+}
+
 /** One published D1 course on a Foundations Course card. Fields without a source value keep
  * the frame's placeholder text. */
 export function bindCourseCard(
@@ -26,9 +30,9 @@ export function bindCourseCard(
   course: PublishedAcademyCourse,
 ) {
   set(card, { href: `/academy/courses/${encodeURIComponent(course.slug)}`, label: course.title });
-  set(tree.textNamed(card, "Title"), { text: course.title });
+  set(tree.textNamed(card, "Title"), courseText(course.title));
   if (course.instructorName)
-    set(tree.textNamed(card, "Instructor"), { text: course.instructorName });
+    set(tree.textNamed(card, "Instructor"), courseText(course.instructorName));
   const facts = [
     course.level && humanize(course.level),
     course.lessonCount > 0 && `${course.lessonCount} lessons`,
@@ -36,9 +40,9 @@ export function bindCourseCard(
   ]
     .filter(Boolean)
     .join(" · ");
-  if (facts) set(tree.textNamed(card, "Meta"), { text: facts });
+  if (facts) set(tree.textNamed(card, "Meta"), courseText(facts));
   const price = formatCoursePrice(course);
-  if (price) set(tree.textNamed(card, "Price"), { text: price });
+  if (price) set(tree.textNamed(card, "Price"), courseText(price));
   if (course.coverUrl)
     set(tree.find(card, "Media")[0], { image: { src: course.coverUrl, alt: "" } });
 }
