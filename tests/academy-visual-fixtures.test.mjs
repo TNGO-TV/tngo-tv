@@ -14,6 +14,15 @@ test("concrete Academy checker paths resolve to the published records, preview a
     )
     .run();
   raw.exec(await readFile(page("courses/[slug]").fixture, "utf8"));
+  const instructor = pages["/instructors/[slug]"];
+  raw.exec(await readFile(instructor.fixture, "utf8"));
+  const publicProfile = raw
+    .prepare(
+      "SELECT p.status, p.verification_status FROM academy_instructor_profiles p JOIN channels c ON c.id=p.channel_id WHERE c.slug=?",
+    )
+    .get(instructor.checkPath.split("/").at(-1));
+  assert.equal(publicProfile.status, "active");
+  assert.equal(publicProfile.verification_status, "verified");
   const published = raw.prepare("SELECT * FROM courses WHERE slug=? AND status='published'");
   const course = published.get(path("courses/[slug]").at(-1));
   assert.ok(course);
