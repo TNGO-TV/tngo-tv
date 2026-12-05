@@ -376,31 +376,32 @@ function ApprovedHomepage({
   const { device: wanted, width: viewport } = useViewport();
   const layout = useHomeFrame(wanted, frames);
   if (!layout) return <main id="home-exact" aria-label="TNGO TV" aria-busy="true" />;
-  return (
-    <HomeFrame layout={layout} media={media} news={news} events={events} viewport={viewport} />
-  );
-}
-function HomeFrame({
-  layout,
-  media,
-  news,
-  events,
-  viewport,
-}: {
-  layout: Layout;
-  media: readonly HomeMediaRecord[];
-  news?: HomeNewsFeed;
-  events: readonly CalendarEvent[];
-  viewport: number;
-}) {
-  const frameWidth0 = layout.nodes[0].box![2];
-  const selected: Device = frameWidth0 <= 700 ? "phone" : frameWidth0 >= 1920 ? "tv" : "desktop";
-  // Phones narrower or wider than the 390px frame (and desktops between frames) see it scaled to fit.
   const frameWidth = layout.nodes[0].box![2];
+  const selected: Device = frameWidth <= 700 ? "phone" : frameWidth >= 1920 ? "tv" : "desktop";
+  // A width change scales the same frame until the next device breakpoint.
   const zoom =
     viewport === frameWidth
       ? undefined
       : Math.min(viewport, selected === "desktop" ? 1919 : viewport) / frameWidth;
+  return (
+    <main id="home-exact" aria-label="TNGO TV" data-figma-device={selected} style={{ zoom }}>
+      <HomeFrame layout={layout} selected={selected} media={media} news={news} events={events} />
+    </main>
+  );
+}
+const HomeFrame = React.memo(function HomeFrame({
+  layout,
+  selected,
+  media,
+  news,
+  events,
+}: {
+  layout: Layout;
+  selected: Device;
+  media: readonly HomeMediaRecord[];
+  news?: HomeNewsFeed;
+  events: readonly CalendarEvent[];
+}) {
   const bindings = homeBindings(layout.nodes, media, news, events);
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const children = new Map<string, LayoutNode[]>();
@@ -690,12 +691,8 @@ function HomeFrame({
       </>
     );
   }
-  return (
-    <main id="home-exact" aria-label="TNGO TV" data-figma-device={selected} style={{ zoom }}>
-      {render(layout.nodes[0])}
-    </main>
-  );
-}
+  return render(layout.nodes[0]);
+});
 
 export function HomepageView(props: {
   content: HomepageContent;
