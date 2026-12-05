@@ -21,15 +21,12 @@ export function optimizedBrandLogo(source: string) {
   // Existing retained repository assets have prebuilt lossless derivatives.
   const names: Record<string, string> = {
     "/brands/pof/pof-horizontal-white.png": "pof",
-    "/hardy/hardy-logo-white.png": "hardy",
-    "/brands/archon/archon-wordmark-white-transparent.png": "archon",
-    "/brands/grayboe/grayboe-wordmark-white.png": "grayboe",
   };
   const name = names[source];
   return name
     ? {
         src: `/brands/logos/${name}-240.webp`,
-        srcSet: `/brands/logos/${name}-240.webp 240w, /brands/logos/${name}-720.webp ${name === "hardy" ? 494 : 720}w`,
+        srcSet: `/brands/logos/${name}-240.webp 240w, /brands/logos/${name}-720.webp 720w`,
       }
     : { src: source, srcSet: undefined };
 }
@@ -69,16 +66,7 @@ export type BrandMediaTile = {
  * and 1440 pixels, each narrower than the original), with the original's width. */
 const PACKAGED_IMAGES = new Map([
   ["/brands/pof/media/pof-rifle-mountain-rock-wide.webp", 1920],
-  ["/brands/hardy/media/carbon-hunter-hero-wide.webp", 1920],
-  ["/brands/archon/media/archon-pistol-lineup-red-wide.webp", 1920],
-  ["/brands/archon/media/archon-modular-grip-detail.webp", 1800],
-  ["/brands/archon/media/archon-type-b-slide-detail.webp", 1800],
-  ["/brands/archon/media/archon-pistol-lineup-red.webp", 1800],
-  ["/brands/grayboe/media/grayboe-eagle-product-profile-wide.webp", 1920],
   ["/brands/pof/flares/pof-welcome.webp", 1440],
-  ["/brands/hardy/flares/hardy-welcome.webp", 1200],
-  ["/brands/archon/flares/archon-welcome.webp", 1184],
-  ["/brands/grayboe/flares/grayboe-welcome.webp", 1080],
 ]);
 
 /** The srcset for a packaged brand image (its smaller copies plus the original), so the browser
@@ -98,7 +86,5 @@ export function packagedImageSet(src: string | undefined) {
  * the owner-approved welcome Flares) in the site's own brand folder: `static:/brands/<brand>/flares/<file>`.
  * Returns that site path, or undefined for a bucket key or an unknown static key. */
 export function staticFlarePath(imageKey: string) {
-  return /^static:(\/brands\/(?:archon|hardy|pof|grayboe)\/flares\/[a-z0-9-]+\.(?:webp|jpg|png))$/.exec(
-    imageKey,
-  )?.[1];
+  return /^static:(\/brands\/pof\/flares\/[a-z0-9-]+\.(?:webp|jpg|png))$/.exec(imageKey)?.[1];
 }

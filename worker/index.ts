@@ -66,10 +66,10 @@ interface ExecutionContext {
 /** Imports approved TNGO News from Notion in the background, at most once per interval. */
 async function syncNews(env: Env, minIntervalSeconds: number) {
   if (!env.NOTION_TOKEN) return;
-  const [
-    { syncNewsFromNotion },
-    { prepareNewsPhoto, backfillNewsPhoto, prepareLaunchDraftPhotos },
-  ] = await Promise.all([import("../lib/server/news-sync"), import("../lib/server/news-photo")]);
+  const [{ syncNewsFromNotion }, { prepareNewsPhoto, backfillNewsPhoto }] = await Promise.all([
+    import("../lib/server/news-sync"),
+    import("../lib/server/news-photo"),
+  ]);
   return syncNewsFromNotion({
     db: env.DB,
     token: env.NOTION_TOKEN,
@@ -80,7 +80,7 @@ async function syncNews(env: Env, minIntervalSeconds: number) {
       await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } });
     },
   }).then(async (result) => {
-    if (result.ran) await Promise.all([backfillNewsPhoto(env), prepareLaunchDraftPhotos(env)]);
+    if (result.ran) await backfillNewsPhoto(env);
   });
 }
 
