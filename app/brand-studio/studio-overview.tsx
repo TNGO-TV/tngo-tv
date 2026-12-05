@@ -210,8 +210,8 @@ export function useStudioOverview({
             key: item.id,
             template: template.id,
             bindings: {
-              [title.id]: { text: item.title },
-              [meta.id]: { text: reviewStateLabel(item.status) },
+              [title.id]: { text: item.title, cmsText: true },
+              [meta.id]: { text: reviewStateLabel(item.status), cmsText: true },
               ...(src && slot
                 ? { [slot.id]: { image: { src, alt: "", fit: "cover" as const } } }
                 : {}),
@@ -294,7 +294,7 @@ export function useStudioOverview({
             key: item.id,
             template: record.id,
             bindings: {
-              [text.id]: { text: reviewRow(item) },
+              [text.id]: { text: reviewRow(item), cmsText: true },
               [record.id]: { label: reviewRow(item) },
             },
           })),
