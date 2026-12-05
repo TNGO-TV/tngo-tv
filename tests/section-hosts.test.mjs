@@ -115,3 +115,32 @@ test("Flight prefetches for other sections and shared routes retain same-origin 
   const shared = sectionRequest(new Request("https://creators.tngo.tv/search"));
   assert.equal(shared.headers.get("location"), "https://tngo.tv/search");
 });
+
+test("Studio tools win path collisions and preserve origin, query and access classification", () => {
+  const host = "https://studio.tngo.tv";
+  for (const path of [
+    "/",
+    "/accounts",
+    "/brand-access",
+    "/brands",
+    "/brands/capacity",
+    "/academy",
+    "/news",
+    "/brand-access.rsc",
+    "/brands.rsc",
+  ]) {
+    const result = sectionRequest(new Request(host + path + "?a=1"));
+    assert.equal(result.url, host + "/studio" + (path === "/" ? "" : path) + "?a=1");
+  }
+  const write = new Request(host + "/api/studio/brands", { method: "POST", body: "{}" });
+  assert.equal(sectionRequest(write), write);
+  const from = new URL(host + "/studio/brand-access");
+  assert.equal(publicSectionLink("/studio/brands", from), host + "/brands");
+  assert.equal(
+    sectionDocument(
+      Response.redirect(new URL("/sign-in?return_to=%2Fstudio%2Fbrand-access", from)),
+      from,
+    ).headers.get("location"),
+    "https://tngo.tv/sign-in?return_to=%2Fstudio%2Fbrand-access",
+  );
+});

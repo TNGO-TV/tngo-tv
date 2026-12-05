@@ -63,8 +63,17 @@ function guardStudioNavigation(event: { preventDefault(): void }) {
   }
 }
 
-export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolean } = {}) {
-  const pathname = usePathname() ?? "/studio";
+export function StudioNavigation({
+  inTemplates = false,
+  studioHost = false,
+}: { inTemplates?: boolean; studioHost?: boolean } = {}) {
+  const current = usePathname() ?? "/";
+  const pathname =
+    studioHost && !/^\/studio(?:\/|$)/.test(current)
+      ? "/studio" + (current === "/" ? "" : current)
+      : current;
+  const link = (path: string) =>
+    studioHost ? "https://studio.tngo.tv" + (path.slice("/studio".length) || "/") : path;
   if (pathname === "/studio/templates" && !inTemplates) return null;
   const segment = pathname.split("/")[2];
   const active = areas.find((area) => area.paths.includes(segment)) ?? areas[0];
@@ -74,13 +83,17 @@ export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolea
         <Link
           onNavigate={guardStudioNavigation}
           prefetch={false}
-          href="/studio"
+          href={link("/studio")}
           className="operationsBrand"
         >
           <img src="/branding/tngo-white.png" alt="TNGO" />
           <span>Operations Studio</span>
         </Link>
-        <Link onNavigate={guardStudioNavigation} prefetch={false} href="/">
+        <Link
+          onNavigate={guardStudioNavigation}
+          prefetch={false}
+          href={studioHost ? "https://tngo.tv/" : "/"}
+        >
           View website ↗
         </Link>
       </div>
@@ -90,7 +103,7 @@ export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolea
             prefetch={false}
             onNavigate={guardStudioNavigation}
             key={area.label}
-            href={area.href}
+            href={link(area.href)}
             aria-current={active.label === area.label ? "page" : undefined}
           >
             {area.label}
@@ -104,7 +117,7 @@ export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolea
               prefetch={false}
               onNavigate={guardStudioNavigation}
               key={tool.href}
-              href={tool.href}
+              href={link(tool.href)}
               aria-current={
                 pathname === tool.href || pathname.startsWith(`${tool.href}/`) ? "page" : undefined
               }

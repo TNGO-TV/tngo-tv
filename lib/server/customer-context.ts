@@ -5,6 +5,7 @@ export type CustomerContext = {
   user: CustomerUser | null;
   clerkSessionPresent: boolean;
   studioReturnTo?: string;
+  studioHost?: boolean;
   db?: D1Database;
   canUseOwnerMembership?: boolean;
 };

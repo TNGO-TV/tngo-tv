@@ -41,6 +41,7 @@ async function renderHub(device = "desktop") {
     TemplatesFrame,
     createStudioTemplateDraft,
     listStudioTemplates,
+    getCustomerContext: () => undefined,
   });
   return renderToStaticMarkup(React.createElement(Page));
 }

@@ -15,9 +15,11 @@ import { footerRoutes } from "../../figma-layouts/footer";
 type Audience = { audience: string; label: string; description: string; templates: ReactNode };
 
 export function TemplatesFrame({
+  studioHost,
   audiences,
   children,
 }: {
+  studioHost?: boolean;
   audiences: Audience[];
   children: ReactNode;
 }) {
@@ -61,7 +63,7 @@ export function TemplatesFrame({
               <span className="templateText">{eyebrow.text}</span>
             </span>
           </summary>
-          <StudioNavigation inTemplates />
+          <StudioNavigation inTemplates studioHost={studioHost} />
           <AccountNavigation />
         </details>
         <h1 style={{ height: title.box?.[3] }} data-figma-node={title.id}>
