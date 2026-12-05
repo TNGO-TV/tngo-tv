@@ -6745,7 +6745,7 @@
     "/page-not-found": {
       "route": "/page-not-found",
       "source": "app/page-not-found/page.tsx",
-      "approval": "Foundation headers and phone bottom bar verified; owner approval pending",
+      "approval": "Owner approved the 390, 1440 and 1920 px layouts on 5 December 2026",
       "frames": [
         { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8964", "width": 390 },
         { "file": "OuJqkqHVlyF6IQvoGm5vuC", "node": "459:8974", "width": 1440 },
@@ -6753,7 +6753,7 @@
       ],
       "sections": ["Page not found"],
       "figmaPage": "FOR OWNER APPROVAL",
-      "approvalStatus": "FOR OWNER APPROVAL; no owner approval evidence recorded",
+      "approvalStatus": "Owner approved for production, 5 December 2026",
       "expectStatus": 404,
       "checkPath": "/figma-check-missing-page"
     }
