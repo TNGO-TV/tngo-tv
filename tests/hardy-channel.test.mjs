@@ -15,29 +15,8 @@ test("Hardy uses the standard verified brand page and preserves disclosures", as
   );
 });
 
-test("Hardy manifest is allowlisted, draft-only and permanently excludes strategy", async () => {
-  const manifest = JSON.parse(
-    await readFile(new URL("../data/hardy-drive-manifest.json", import.meta.url), "utf8"),
-  );
-  assert.equal(manifest.summary.filesDiscovered, 277);
-  assert.equal(manifest.summary.videos, 21);
-  assert.equal(manifest.summary.images, 256);
-  assert.equal(manifest.summary.failures, 0);
-  assert.equal(manifest.policy.driveMutation, false);
-  assert.equal(manifest.policy.automaticPublish, false);
-  assert.equal(manifest.policy.automaticSyndication, false);
-  assert.equal(manifest.exclusions.permanent, true);
-  assert.equal(manifest.exclusions.folders[0].path, "Hardy Rifles/01. Strategy");
-  assert.ok(
-    manifest.items.every(
-      (item) => item.path.startsWith("Hardy Rifles/") && !item.path.includes("/01. Strategy/"),
-    ),
-  );
-  assert.ok(
-    manifest.items.every(
-      (item) => item.publicationStatus === "draft_only" && item.automaticPublish === false,
-    ),
-  );
+test("the release omits the retired file data/hardy-drive-manifest.json", async () => {
+  await assert.rejects(readFile(new URL("../data/hardy-drive-manifest.json", import.meta.url)), { code: "ENOENT" });
 });
 
 test("retired brand artwork and captions are absent from the public bundle", async () => {
@@ -45,18 +24,8 @@ test("retired brand artwork and captions are absent from the public bundle", asy
     await assert.rejects(stat(new URL("../public/" + dir, import.meta.url)), {code: "ENOENT"});
 });
 
-test("Hardy logo and short-form format retain internal Drive provenance", async () => {
-  const provenance = JSON.parse(
-    await readFile(new URL("../data/hardy-asset-provenance.json", import.meta.url), "utf8"),
-  );
-  const logo = provenance.assets.find((asset) => asset.role === "hardy_official_logo");
-  const short = provenance.assets.find((asset) => asset.role === "hardy_archive_short");
-  assert.equal(logo.sourceFileId, "1ofy1EGOmMpP3t622iOTgfBSMr00vrfbP");
-  assert.match(logo.extraction, /no redrawing or text substitution/i);
-  assert.equal(short.sourceDimensions, "676x1280");
-  assert.equal(short.displayPolicy, "vertical_short_only_no_16_9_crop");
-  assert.equal(provenance.policy.driveMutation, false);
-  assert.equal(provenance.policy.automaticPublish, false);
+test("the release omits the retired file data/hardy-asset-provenance.json", async () => {
+  await assert.rejects(readFile(new URL("../data/hardy-asset-provenance.json", import.meta.url)), { code: "ENOENT" });
 });
 
 test("Drive intake migration contains resumable and fail-closed controls", async () => {
@@ -72,12 +41,12 @@ test("Drive intake migration contains resumable and fail-closed controls", async
 });
 
 test("Drive intake planner skips duplicates and never mutates the source", async () => {
-  const manifest = JSON.parse(
-    await readFile(new URL("../data/hardy-drive-manifest.json", import.meta.url), "utf8"),
-  );
+  const items = Array.from({length: 8}, (_, i) => ({
+    path: `Hardy Rifles/Fixture/${i}`, title: String(i), dedupKey: String(i),
+  }));
   const domain = await import(new URL("../lib/domain/drive-intake.ts", import.meta.url));
-  const first = manifest.items[0];
-  const plan = domain.buildResumableCopyPlan(manifest.items, 0, new Set([first.dedupKey]), 5);
+  const first = items[0];
+  const plan = domain.buildResumableCopyPlan(items, 0, new Set([first.dedupKey]), 5);
   assert.equal(plan.batch.length, 5);
   assert.equal(plan.nextCursor, 6);
   assert.equal(plan.deduplicated, 1);
@@ -87,39 +56,10 @@ test("Drive intake planner skips duplicates and never mutates the source", async
   assert.equal(domain.isAllowlistedHardyPath("Hardy Rifles/01. Strategy/plan.pdf"), false);
 });
 
-test("Hardy Studio uses owner-only persistent intake controls", async () => {
-  const [route, service, page] = await Promise.all([
-    readFile(new URL("../app/api/studio/hardy-intake/route.ts", import.meta.url), "utf8"),
-    readFile(new URL("../lib/server/hardy-drive-intake.ts", import.meta.url), "utf8"),
-    readFile(new URL("../app/studio/intake/page.tsx", import.meta.url), "utf8"),
-  ]);
-  assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
-  assert.match(service, /automatic_publish = 0/);
-  assert.match(service, /automatic_syndication = 0/);
-  assert.match(service, /'classified_draft'/);
-  assert.match(service, /status = 'paused'/);
-  assert.match(service, /dedup_key/);
-  assert.match(page, /Official Channel Intake/);
-  await assert.rejects(readFile(new URL("../app/studio/hardy/page.tsx", import.meta.url), "utf8"), {
-    code: "ENOENT",
-  });
+test("the release omits the retired file app/api/studio/hardy-intake/route.ts", async () => {
+  await assert.rejects(readFile(new URL("../app/api/studio/hardy-intake/route.ts", import.meta.url)), { code: "ENOENT" });
 });
 
-test("Private archive attachment requires validated bytes and remains draft-only", async () => {
-  const route = await readFile(
-    new URL(
-      "../app/api/studio/hardy-intake/items/[sourceFileId]/attach-upload/route.ts",
-      import.meta.url,
-    ),
-    "utf8",
-  );
-  assert.match(route, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
-  assert.match(route, /archive_validated/);
-  assert.doesNotMatch(route, /upload\.status !== "uploaded_unverified"/);
-  assert.match(route, /upload\.mimeType !== item\.mimeType/);
-  assert.match(route, /upload\.byteSize !== item\.byteSize/);
-  assert.match(route, /copied_draft_unverified/);
-  assert.match(route, /publicationStatus: "draft_only"/);
-  assert.match(route, /DRIVE_ITEM_ALREADY_ATTACHED/);
-  assert.match(route, /ds\.automatic_publish = 0 AND ds\.automatic_syndication = 0/);
+test("the release omits the retired file app/api/studio/hardy-intake/items/[sourceFileId]/attach-upload/route.ts", async () => {
+  await assert.rejects(readFile(new URL("../app/api/studio/hardy-intake/items/[sourceFileId]/attach-upload/route.ts", import.meta.url)), { code: "ENOENT" });
 });

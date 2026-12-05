@@ -327,8 +327,8 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(styles, /\.academyNav\[open\][\s\S]*?display:\s*flex/);
   assert.match(styles, /\.partnerPlacementPair \.homepagePartnerPlacement:only-child/);
   assert.doesNotMatch(homepage, /slice\(0,\s*1\)/);
-  assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 4);
-  assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 4);
+  assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 0);
+  assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 0);
   assert.doesNotMatch(manufacturerConfig, /(?:Rifles|Firearms|Stocks)\u2019s official channel/);
   assert.match(apiContract, /https:\/\/tngo\.tv\/api/);
 });
@@ -451,7 +451,6 @@ test("first-party homepage placements are owner-controlled and fail closed", asy
 
 test("source imports stay private while approved brand libraries are public and source-labelled", async () => {
   const [
-    manifestText,
     api,
     sourceRoute,
     bootstrap,
@@ -461,7 +460,6 @@ test("source imports stay private while approved brand libraries are public and 
     manufacturerConfig,
     homepage,
   ] = await Promise.all([
-    read("../data/official-channel-media.json"),
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
     read("../app/api/v1/official-channel-media/[itemId]/source/route.ts"),
     read("../app/api/studio/bootstrap/route.ts"),
@@ -475,100 +473,6 @@ test("source imports stay private while approved brand libraries are public and 
       read("../lib/domain/homepage.ts"),
     ]).then((parts) => parts.join("\n")),
   ]);
-  const manifest = JSON.parse(manifestText);
-
-  assert.equal(manifest.summary.canonicalVideos, 40);
-  assert.equal(manifest.summary.aliasVideoSources, 13);
-  assert.equal(manifest.summary.selectedImages, 23);
-  assert.equal(manifest.summary.publicMedia, 62);
-  assert.equal(manifest.summary.publicVideos, 39);
-  assert.equal(manifest.summary.canonicalDraftVideos, 1);
-  assert.equal(manifest.summary.publicPreviewVideos, 0);
-  assert.equal(manifest.items.length, 76);
-  assert.equal(manifest.items.filter((item) => item.mediaKind === "video").length, 53);
-  assert.equal(manifest.policy.driveAccess, "read_only");
-  assert.equal(manifest.policy.defaultReleaseStatus, "draft_only");
-  assert.equal(manifest.policy.automaticPublish, false);
-  assert.equal(manifest.policy.automaticSyndication, false);
-  assert.ok(
-    manifest.items.every(
-      (item) =>
-        item.releaseStatus === "draft_only" && !item.automaticPublish && !item.automaticSyndication,
-    ),
-  );
-  assert.ok(
-    manifest.items.every((item) => !item.sourcePath.split(/[\\/]/).includes("01. Strategy")),
-  );
-  assert.ok(
-    manifest.items.every((item) => !manifest.policy.excludedFileIds.includes(item.sourceFileId)),
-  );
-  assert.equal(
-    manifest.items.filter((item) => item.channelSlug === "pof-usa" && item.mediaKind === "video")
-      .length,
-    3,
-  );
-  assert.ok(
-    manifest.items
-      .filter((item) => item.channelSlug === "pof-usa" && item.mediaKind === "video")
-      .every(
-        (item) => item.orientation === "landscape" && item.width === 1280 && item.height === 542,
-      ),
-  );
-  assert.equal(
-    manifest.items.filter(
-      (item) =>
-        item.channelSlug === "archon-firearms" && item.inclusionStatus === "source_alias_private",
-    ).length,
-    7,
-  );
-  assert.equal(
-    manifest.items.filter(
-      (item) =>
-        item.channelSlug === "grayboe-rifle-stocks" &&
-        item.inclusionStatus === "source_alias_private",
-    ).length,
-    6,
-  );
-  assert.ok(
-    manifest.items
-      .filter((item) => item.mediaKind === "image")
-      .every(
-        (item) =>
-          item.localPreviewPath?.startsWith("/brands/") &&
-          !item.localPreviewPath.includes("/public/"),
-      ),
-  );
-  assert.ok(
-    manifest.items
-      .filter((item) => item.mediaKind === "video")
-      .every(
-        (item) =>
-          item.cardArtworkPath?.startsWith("/brands/") &&
-          item.artworkDisclosure === "Brand-supplied channel artwork",
-      ),
-  );
-  assert.ok(
-    manifest.items
-      .filter((item) => item.mediaKind === "video")
-      .every((item) => item.channelSection),
-  );
-  assert.ok(manifest.items.every((item) => item.previewPlaybackPath === null));
-  assert.ok(manifest.items.every((item) => item.playbackStatus !== "private_preview_ready"));
-  assert.deepEqual(
-    Object.fromEntries(
-      ["Meet the line up", "How it’s made", "Class Hardy"].map((section) => [
-        section,
-        manifest.items.filter(
-          (item) =>
-            item.channelSlug === "hardy-rifles" &&
-            item.mediaKind === "video" &&
-            item.channelSection === section,
-        ).length,
-      ]),
-    ),
-    { "Meet the line up": 7, "How it’s made": 7, "Class Hardy": 7 },
-  );
-
   assert.match(api, /FROM official_channel_media/);
   assert.match(api, /LEFT JOIN official_channel_media_presentation/);
   assert.match(api, /LEFT JOIN official_channel_media_playback/);
@@ -622,20 +526,8 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(libraryStyles, /\.officialPlayerControls[\s\S]*?bottom:\s*0/);
   assert.doesNotMatch(library, /officialMediaLogo/);
   assert.doesNotMatch(library, /showHardyJourney|preferredOrder/);
-  assert.match(bootstrap, /INSERT INTO official_channel_media_presentation/);
-  assert.match(bootstrap, /INSERT INTO official_channel_media_playback/);
-  assert.match(bootstrap, /ON CONFLICT\(media_id\) DO UPDATE/);
-  for (const email of [
-    "sales@hardyrifle.co.nz",
-    "int@hardyrifle.co.nz",
-    "sales@pof-usa.com",
-    "technical@pof-usa.com",
-    "info@archonfirearms.com",
-    "support@grayboe.com",
-    "sales@grayboe.com",
-  ]) {
-    assert.match(manufacturerConfig, new RegExp(email.replace(".", "\\.")));
-  }
+  assert.doesNotMatch(bootstrap, /INSERT INTO official_channel_media/);
+  assert.doesNotMatch(manufacturerConfig, /@[a-z]+\.(?:com|nz)/);
   assert.doesNotMatch(contactForm, /mailto:|email:\s*string/);
   assert.match(contactForm, /fetch\([\s\S]*?\/contact-enquiries/);
   assert.match(contactForm, /"idempotency-key": submissionKey\.current/);
@@ -646,24 +538,8 @@ test("source imports stay private while approved brand libraries are public and 
   assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
 });
 
-test("retained official stills match their recorded hashes and retired files are absent", async () => {
-  const selected = JSON.parse(await read("../data/selected-brand-media.json"));
-  assert.equal(selected.items.length, 23);
-
-  for (const item of selected.items) {
-    const file = new URL(`..${item.outputPath}`, import.meta.url);
-    if (/^\/public\/brands\/(?:archon|grayboe|hardy)\//.test(item.outputPath)) {
-      await assert.rejects(readFile(file), { code: "ENOENT" });
-      continue;
-    }
-    const bytes = await readFile(file);
-    assert.equal(bytes.byteLength, item.outputBytes, item.outputPath);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), item.sha256, item.outputPath);
-    assert.match(
-      item.outputPath,
-      /^\/public\/brands\/(hardy|pof|archon|grayboe)\/media\/.+\.webp$/,
-    );
-  }
+test("the release omits the retired file data/selected-brand-media.json", async () => {
+  await assert.rejects(readFile(new URL("../data/selected-brand-media.json", import.meta.url)), { code: "ENOENT" });
 });
 
 function contentCounts(db) {

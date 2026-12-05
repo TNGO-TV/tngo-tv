@@ -1,3 +1,4 @@
+import { brandChannelFixture } from "./helpers/brand-channel-fixture.mjs";
 import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -110,8 +111,8 @@ const context = (params) => ({ params: Promise.resolve(params) });
 
 async function enquiryFixture(t) {
   const f = await fixture(t);
-  const brands = await load("lib/domain/manufacturer-channels.ts");
-  const brand = brands.launchManufacturerChannels[0];
+  const brand = brandChannelFixture("test-channel");
+  const brands = { launchManufacturerChannels: [brand] };
   f.raw
     .prepare(
       "INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'manufacturer','verified','active')",

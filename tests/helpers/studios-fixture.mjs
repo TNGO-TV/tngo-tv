@@ -152,6 +152,9 @@ export async function studiosFixture() {
     hero: { image: "", alt: "", position: "center" },
     logo: { card: "", hero: "", compact: "", alt: "", surface: "light" },
   }];
+  const second = raw.prepare("SELECT id, slug, name FROM channels WHERE slug='hardy-rifles'").get();
+  const secondDisclosure = raw.prepare("SELECT disclosure_text FROM channel_relationship_disclosures WHERE channel_id=? AND disclosure_kind='official_channel_authorship' AND status='active' ORDER BY version DESC LIMIT 1").get(second.id);
+  deps.launchManufacturerChannels.push({...deps.launchManufacturerChannels[0], ...second, channelPath: "/brands/"+second.slug, officialChannelDisclosure: secondDisclosure.disclosure_text});
   const profileStudio = await load("lib/server/brand-studio.ts", deps);
   Object.assign(
     deps,

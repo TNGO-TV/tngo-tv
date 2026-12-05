@@ -1,3 +1,4 @@
+import { brandChannelFixture } from "./helpers/brand-channel-fixture.mjs";
 import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -35,7 +36,7 @@ const { launchManufacturerChannels, launchManufacturerById } = await load(
   "lib/domain/manufacturer-channels.ts",
 );
 const configured = Array.from({ length: 30 }, (_, i) => ({
-  ...launchManufacturerChannels[i % 4],
+  ...brandChannelFixture("brand-" + i),
   id: `brand-${i}`,
   slug: `brand-${i}`,
   name: `Brand ${i}`,

@@ -8,32 +8,13 @@ const expected = new Map([
   ["pof-usa", "pof"], ["hardy-rifles", "hardy"], ["archon-firearms", "archon"], ["grayboe-rifle-stocks", "grayboe"],
 ]);
 
-test("founding artwork is readable, brand owned and exported at both delivery sizes", async () => {
-  const { launchManufacturerChannels } = await load("lib/domain/manufacturer-channels.ts");
-  assert.deepEqual(launchManufacturerChannels.map(item => item.slug), [...expected.keys()]);
-  for (const channel of launchManufacturerChannels) {
-    const folder = expected.get(channel.slug);
-    if (folder !== "pof") {
-      assert.deepEqual([channel.hero.image, channel.hero.mobileImage, channel.logo.hero, channel.logo.compact, channel.logo.card], ["", "", "", "", ""]);
-      assert.deepEqual(channel.featuredVideoIds, []);
-      continue;
-    }
-    for (const [path, width, height] of [[channel.hero.image, 1920, 1080], [channel.hero.mobileImage, 780, 1387]]) {
-      assert.ok(path.startsWith("/brands/" + folder + "/"), path);
-      const image = await sharp(await readFile("public" + path)).metadata();
-      assert.deepEqual([image.width, image.height], [width, height]);
-    }
-    for (const logo of [channel.logo.hero, channel.logo.compact, channel.logo.card]) {
-      assert.ok(logo.startsWith("/brands/" + folder + "/") || (folder === "hardy" && logo.startsWith("/hardy/")));
-      assert.ok((await sharp("public" + logo).metadata()).width > 0);
-    }
-  }
+test("the release omits the retired file public/brands/pof/pof-mark.webp", async () => {
+  await assert.rejects(readFile(new URL("../public/brands/pof/pof-mark.webp", import.meta.url)), { code: "ENOENT" });
 });
 
 test("all directory devices bind links in the owner order", async () => {
   const layouts = JSON.parse(await readFile("app/figma-layouts/data/brands.json", "utf8"));
-  const { launchManufacturerChannels } = await load("lib/domain/manufacturer-channels.ts");
-  const rows = launchManufacturerChannels.map(c => ({ slug: c.slug, name: c.name, href: c.channelPath, logo: c.logo.hero, still: c.hero.image }));
+  const rows = [...expected.keys()].map(slug => ({slug, name: slug, href: "/brands/"+slug, logo: "", still: ""}));
   const { brandsDirectoryBindings } = await load("app/brands/brands-exact-bindings.ts", { ...await load("app/figma-layouts/bind.ts"), bindFooter() {} });
   const bindings = brandsDirectoryBindings(layouts, rows);
   for (const device of ["phone", "desktop", "tv"]) {

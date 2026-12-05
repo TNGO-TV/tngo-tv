@@ -1,3 +1,4 @@
+import { brandChannelFixture } from "./helpers/brand-channel-fixture.mjs";
 import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -159,7 +160,7 @@ test("robots advertises the canonical sitemap and excludes private workflows whi
 });
 
 test("brand sitemap eligibility excludes inactive, unverified and incorrectly disclosed channels", async () => {
-  const { launchManufacturerChannels } = await load("lib/domain/manufacturer-channels.ts");
+  const launchManufacturerChannels = ["pof-usa","archon-firearms","grayboe-rifle-stocks","hardy-rifles"].map(brandChannelFixture);
   const raw = new DatabaseSync(":memory:");
   try {
     raw.exec(
@@ -235,7 +236,7 @@ test("Creators home keeps every Figma slot as a labelled placeholder and its two
 test("metadata route responses serialize canonical public XML and private robots exclusions", async () => {
   const { handleMetadataRouteRequest } =
     await import("../node_modules/vinext/dist/server/metadata-route-response.js");
-  const { launchManufacturerChannels } = await load("lib/domain/manufacturer-channels.ts");
+  const launchManufacturerChannels = ["pof-usa","archon-firearms","grayboe-rifle-stocks","hardy-rifles"].map(brandChannelFixture);
   const sitemapModule = await load("app/sitemap.ts", {
     listNewsSlugs: async () => ["monday-muse-2026-10-12"],
     getVerifiedFoundingBrandChannels: async () => launchManufacturerChannels,
