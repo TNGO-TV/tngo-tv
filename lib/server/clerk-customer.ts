@@ -135,6 +135,8 @@ export async function handleCustomerAuthentication(
   if (path === "/studio" || path.startsWith("/studio/")) {
     const search = new URLSearchParams(url.search);
     search.delete("_rsc");
+    search.delete("__clerk_handshake");
+    search.delete("__clerk_handshake_nonce");
     studioReturnTo = path + (search.size ? "?" + search.toString() : "");
   }
   const studioHost = url.origin === "https://studio.tngo.tv";
@@ -174,7 +176,19 @@ export async function handleCustomerAuthentication(
   const clerkSessionPresent =
     clerkCookiePresent ||
     (!reservedBearer && /^Bearer\s+\S+$/i.test(request.headers.get("authorization")?.trim() ?? ""));
-  if (!clerkSessionPresent) {
+  // A section's first document request can precede its session cookie. Clerk
+  // uses the active-client cookie to start a handshake, then verifies the callback.
+  const sessionRecovery =
+    request.method === "GET" &&
+    isCustomerPath(path) &&
+    !path.startsWith("/api/") &&
+    !url.pathname.endsWith(".rsc") &&
+    !request.headers.has("rsc") &&
+    (/(?:^|;\s*)__client_uat(?:_[^=;]+)?=[1-9]\d*(?:;|$)/.test(cookie) ||
+      /(?:^|;\s*)__clerk_handshake(?:_nonce)?=[^;\s]+/.test(cookie) ||
+      url.searchParams.has("__clerk_handshake_nonce") ||
+      url.searchParams.has("__clerk_handshake"));
+  if (!clerkSessionPresent && !sessionRecovery) {
     const response = await anonymous();
     // The path list preserves cache policy only. Every handler has already run in context.
     if (!isCustomerPath(url.pathname) && !reservedBearer) return response;

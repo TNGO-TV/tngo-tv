@@ -403,18 +403,41 @@ function SignUpCompleted() {
   return null;
 }
 
+function SignInEntry({ destination }: { destination: string }) {
+  const { isLoaded, isSignedIn } = useUser();
+  if (!isLoaded) return <p role="status">Loading sign-in…</p>;
+  return <LoadedSignIn destination={destination} signedIn={isSignedIn} />;
+}
+
+function LoadedSignIn({ destination, signedIn }: { destination: string; signedIn: boolean }) {
+  // A newly completed sign-in belongs to the mounted widget. On a fresh visit
+  // with an existing session Clerk would immediately leave the page again.
+  const [arrivedSignedIn] = useState(signedIn);
+  if (arrivedSignedIn && signedIn)
+    return (
+      <div className="accountDetails">
+        <p>You’re signed in.</p>
+        <a href={destination}>Continue</a>
+        <ClerkSwitchAccount className="accountSwitch" returnTo={destination} />
+      </div>
+    );
+  return (
+    <SignIn
+      routing="hash"
+      signUpUrl={`/sign-up?return_to=${encodeURIComponent(destination)}`}
+      forceRedirectUrl={destination}
+      signUpForceRedirectUrl={destination}
+    />
+  );
+}
+
 export function AccountPanel({ mode, returnTo }: AccountPanelProps) {
   const destination = safeAccountReturnTo(returnTo);
   const query = `?return_to=${encodeURIComponent(destination)}`;
   return (
     <>
       {mode === "sign-in" ? (
-        <SignIn
-          routing="hash"
-          signUpUrl={`/sign-up${query}`}
-          forceRedirectUrl={destination}
-          signUpForceRedirectUrl={destination}
-        />
+        <SignInEntry destination={destination} />
       ) : mode === "sign-up" ? (
         <>
           <SignUp

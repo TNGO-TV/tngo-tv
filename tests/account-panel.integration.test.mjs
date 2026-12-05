@@ -384,3 +384,18 @@ test("newsletter controls mount only for verified email and bind account, email 
     ui.close();
   }
 });
+
+test("returning to sign-in with an active browser session offers an explicit continuation and account switch", async () => {
+  const ui = await harness();
+  try {
+    ui.setProps({ mode: "sign-in", returnTo: "/studio/brand-access" });
+    for (let i = 0; i < 3; i++) {
+      const tree = ui.render();
+      assert.equal(element(tree, "sign-in"), undefined);
+      assert.ok(links(tree).includes("/studio/brand-access"));
+      assert.match(textOf(tree), /Switch account/);
+    }
+  } finally {
+    ui.close();
+  }
+});
