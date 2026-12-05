@@ -3315,33 +3315,6 @@
       "sectionsEvidence": "Connected read-only Figma desktop frame inspection; child sections retained in sectionInventory.",
       "figmaPage": "FOR OWNER APPROVAL"
     },
-    "/social/[[...path]]": {
-      "route": "/social/[[...path]]",
-      "checkPath": "/social",
-      "fixture": "docs/figma/fixtures/social.sql",
-      "source": "app/social/[[...path]]/page.tsx",
-      "approval": "Owner, 8 Nov 2026: build-and-ship; Foundations 60:2; labeled placeholders",
-      "frames": [
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:2086",
-          "width": 390
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:2167",
-          "width": 1440
-        },
-        {
-          "file": "OuJqkqHVlyF6IQvoGm5vuC",
-          "node": "360:2261",
-          "width": 1920
-        }
-      ],
-      "figmaPage": "FOR OWNER APPROVAL",
-      "designMode": "Dark",
-      "sections": ["Feed · Flares · Profile · Search", "Stories", "Comments"]
-    },
     "/studio": {
       "route": "/studio",
       "source": "app/studio/page.tsx",
