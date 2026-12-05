@@ -422,7 +422,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       }
     }
     const count = k.texts(k.content).find((node) => node.text?.startsWith("Images ·"));
-    if (count) k.set(count, { text: `Images · ${pictures.length} / 10` });
+    if (count) k.set(count, { text: `Images · ${pictures.length} / 10`, cmsText: true });
     bindLabels(k, k.content, {
       "Drag · Pinch": {
         onClick: () => cropSurface?.focus(),
