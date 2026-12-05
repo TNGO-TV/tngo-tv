@@ -149,7 +149,7 @@ export async function studiosFixture() {
     channelPath: "/brands/" + enquiryChannel.slug,
     officialChannelDisclosure: disclosure.disclosure_text,
     contact: { officialUrl: "https://example.test", recipients: [{ id: "sales", label: "Sales", email: "sales@fixture.test" }] },
-    hero: { image: "", alt: "", position: "center" },
+    hero: { image: "/brands/pof/media/synthetic-fixture.webp", alt: "Fixture artwork", position: "center" },
     logo: { card: "", hero: "", compact: "", alt: "", surface: "light" },
   }];
   const second = raw.prepare("SELECT id, slug, name FROM channels WHERE slug='hardy-rifles'").get();
@@ -184,6 +184,8 @@ export async function studiosFixture() {
     ),
   };
   Object.assign(deps, await load("lib/domain/founding-brand-media-review.ts", deps));
+  // The deployed catalogue is empty. Review choices come from the verified channel.
+  deps.foundingBrandMediaReviewChannels = [];
   Object.assign(deps, await load("lib/server/media-review-channels.ts", deps));
   Object.assign(deps, await load("lib/server/media-review.ts", deps));
   routes.review = await route("app/api/studio/media-review/route.ts");
