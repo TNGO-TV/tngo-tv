@@ -1382,3 +1382,44 @@ test("the three production section hosts use the existing verified session", asy
     assert.equal((await response.json()).user.accountUserId, "clerk:" + profile.id);
   }
 });
+
+test("Studio can refresh a missing section session instead of sending an active browser back to sign-in", async () => {
+  const handler = await mockHandler({
+    status: "handshake",
+    headers: new Headers({ location: "https://clerk.tngo.tv/v1/client/handshake" }),
+  });
+  for (const cookie of ["__client_uat=12345", "__client_uat_example=12345"]) {
+    const response = await handler.handleCustomerAuthentication(
+      new Request("https://studio.tngo.tv/studio/brand-access", { headers: { cookie } }),
+      env,
+      showContext,
+    );
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("location"), "https://clerk.tngo.tv/v1/client/handshake");
+  }
+  const anon = await handler.handleCustomerAuthentication(
+    request("/studio/brand-access", { cookie: "__client_uat=0" }),
+    env,
+    showContext,
+  );
+  assert.equal((await anon.json()).user, null);
+  const signedOut = await mockHandler({
+    status: "signed-out",
+    isAuthenticated: false,
+    toAuth: () => null,
+  });
+  for (const suffix of ["?__clerk_handshake_nonce=test", "?__clerk_handshake=test"]) {
+    const res = await signedOut.handleCustomerAuthentication(
+      request("/studio/brand-access" + suffix),
+      env,
+      showContext,
+    );
+    const ctx = await res.json();
+    assert.equal(ctx.user, null);
+    assert.equal(ctx.studioReturnTo, "/studio/brand-access");
+    const verified = await (
+      await mockHandler()
+    ).handleCustomerAuthentication(request("/studio/brand-access" + suffix), env, showContext);
+    assert.equal((await verified.json()).user.accountUserId, "clerk:user_customer1");
+  }
+});

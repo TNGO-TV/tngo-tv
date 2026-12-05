@@ -86,6 +86,8 @@ export function isPublicPageRequest(request: Request) {
 }
 
 export function anonymousPageRequest(request: Request) {
+  const query = new URL(request.url).searchParams;
+  if (query.has("__clerk_handshake") || query.has("__clerk_handshake_nonce")) return false;
   const identityHeaders = [
     "authorization",
     "oai-authenticated-user-id",
