@@ -116,3 +116,26 @@ test("phone Film templates fit both panel insets with the full 16:9 poster", asy
     assert.equal(media.box[2] * 9, media.box[3] * 16);
   }
 });
+
+test("only the first matching library poster loads eagerly in fixed and expanding rows", async () => {
+  for (const query of ["rebel", "factory", "absent"]) {
+    const { html, bindings } = await render({ films, stories: [], flares: [] }, query);
+    const expected = films.filter((f) => f.title.toLowerCase().includes(query))[0]?.image;
+    for (const device of ["phone", "desktop", "tv"]) {
+      const all = Object.values(bindings[device]).flatMap((binding) => [
+        binding,
+        ...(binding.list ?? []).flatMap((row) => Object.values(row.bindings)),
+      ]);
+      assert.deepEqual(
+        all.filter((b) => b.image?.eager).map((b) => b.image.src),
+        expected ? [expected] : [],
+        device,
+      );
+    }
+    const preloads = [...html.matchAll(/<link[^>]+rel="preload"[^>]+as="image"[^>]*>/g)]
+      .map((match) => match[0])
+      .filter((tag) => tag.includes("/media/"));
+    assert.equal(preloads.length, expected ? 1 : 0);
+    if (expected) assert.ok(preloads[0].includes(expected));
+  }
+});

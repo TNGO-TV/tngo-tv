@@ -14,7 +14,14 @@ export type ChannelFrameData = {
   phoneBanner?: BrandMediaTile;
   films: BrandMediaTile[];
   stories: BrandMediaTile[];
-  flares: Array<{ id: string; alt: string; imagePath: string; srcSet?: string; href: string; body: string }>;
+  flares: Array<{
+    id: string;
+    alt: string;
+    imagePath: string;
+    srcSet?: string;
+    href: string;
+    body: string;
+  }>;
   news?: Array<{ href: string; image: string; title: string; label?: string; srcSet?: string }>;
   about?: string;
   links: { label: string; href: string }[];
@@ -42,6 +49,7 @@ export function bindMediaRow(
     items: MediaRowItem[];
     fit: "cover" | "contain";
     memberAction: boolean;
+    eagerFirst?: boolean;
     layout?: NonNullable<NodeBinding["listLayout"]>;
   },
 ) {
@@ -55,7 +63,13 @@ export function bindMediaRow(
     });
     if (item.image)
       put(tree.find(tile, "Media")[0], {
-        image: { src: item.image, srcSet: item.srcSet, alt: "", fit: options.fit },
+        image: {
+          src: item.image,
+          srcSet: item.srcSet,
+          alt: "",
+          fit: options.fit,
+          eager: options.eagerFirst && item === items[0],
+        },
       });
     put(tree.textNamed(tile, "Title"), { text: item.title });
     if (item.label) put(tree.textNamed(tile, "Meta"), { text: item.label });
