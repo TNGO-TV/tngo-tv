@@ -30,8 +30,8 @@ function frameBindings(view: View) {
         tree.children(node).some((child) => child.text !== null && tree.base(child) === "Title"),
       );
     if (card) {
-      set(tree.textNamed(card, "Title"), { text: view.name || "TNGO member" });
-      set(tree.textNamed(card, "Label"), { text: view.email });
+      set(tree.textNamed(card, "Title"), { text: view.name || "TNGO member", cmsText: Boolean(view.name) });
+      set(tree.textNamed(card, "Label"), { text: view.email, cmsText: Boolean(view.email) });
     }
     for (const button of tree.find(tree.root, "Button")) {
       const caption = tree.textIn(button);
