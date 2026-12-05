@@ -6,8 +6,7 @@ import { visibleHomeMedia, type HomeMediaRecord } from "../lib/domain/home-edito
 import { emptyHomeNewsFeed, type HomeNewsFeed } from "../lib/domain/home-news";
 import type { CalendarEvent } from "../lib/domain/calendar";
 import type { HomepageContent } from "../lib/domain/homepage";
-import { FilmPlayer } from "./watch/film-player";
-import "./watch/watch.css";
+import { FilmPlayer } from "./homepage/film-player";
 import "./homepage/approved-homepage.css";
 import { HomeNewsSection } from "./home-sections/home-news-section";
 import { CalendarSection } from "./calendar/calendar-ui";
@@ -577,13 +576,11 @@ function HomeFrame({
           text
         )}
         {(!published || hero) &&
-          (node.id === layout.id ? (
-            <HomeComposition />
-          ) : (
-            (children.get(node.id) ?? [])
-              .filter((child) => !published || child.name === "Hero copy")
-              .map((child) => render(child, inheritedAsset || Boolean(source)))
-          ))}
+          (node.id === layout.id
+            ? renderComposition()
+            : (children.get(node.id) ?? [])
+                .filter((child) => !published || child.name === "Hero copy")
+                .map((child) => render(child, inheritedAsset || Boolean(source))))}
       </>
     );
     const css = nodeStyle(node, node.parent ? byId.get(node.parent) : undefined, style);
@@ -673,32 +670,21 @@ function HomeFrame({
       </Tag>
     );
   }
-  function HomeSection({
-    node,
-    id,
-    className,
-  }: {
-    node: LayoutNode;
-    id?: string;
-    className?: string;
-  }) {
-    return render(node, false, id, className);
-  }
-  function HomeComposition() {
+  function renderComposition() {
     const sections = children.get(layout.id)!;
     return (
       <>
         <EditorialHeader active="Home" frame={render(sections[0])} />
-        <HomeSection node={sections[1]} className="edHomeHero" />
-        <HomeSection node={sections[2]} id="about" />
-        <HomeSection node={sections[3]} id="channels" />
-        <HomeSection node={sections[4]} id="how-it-works" />
-        <HomeSection node={sections[5]} id="flares-app" />
+        {render(sections[1], false, undefined, "edHomeHero")}
+        {render(sections[2], false, "about")}
+        {render(sections[3], false, "channels")}
+        {render(sections[4], false, "how-it-works")}
+        {render(sections[5], false, "flares-app")}
         <HomeNewsSection feed={news ?? emptyHomeNewsFeed()} frame={render(sections[6])} />
         <CalendarSection events={events} frame={render(sections[7])} />
-        <HomeSection node={sections[8]} id="opportunities" />
-        <HomeSection node={sections[9]} id="academy" />
-        <HomeSection node={sections[10]} className="edJoin" />
+        {render(sections[8], false, "opportunities")}
+        {render(sections[9], false, "academy")}
+        {render(sections[10], false, undefined, "edJoin")}
         <EditorialFooter home frame={render(sections[11])} />
         {sections[12] && render(sections[12])}
       </>
