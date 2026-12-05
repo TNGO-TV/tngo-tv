@@ -28,6 +28,7 @@ import {
   flareImage,
   kit,
   rowGap,
+  bindTileRow,
   type FlareActions,
   type Kit,
   type ListItem,
@@ -464,11 +465,6 @@ const flareTile = (
     }),
   );
 const tiles = (items: Array<ListItem | undefined>) => items.filter(Boolean) as ListItem[];
-// An empty row keeps the frame's own tiles as its placeholders (owner rule: nothing is hidden
-// when empty; empty sections show their Figma placeholders).
-const rowOf = (put: Put, row: ReturnType<Kit["first"]>, items: ListItem[]) => {
-  if (row && items.length) put(row, { list: items, listLayout: { direction: "row" } });
-};
 const rowHeader = (
   k: Kit,
   put: Put,
@@ -524,7 +520,7 @@ export function FeedFrame({ me }: { me: SocialProfile }) {
       const row = k.first(panel, "flare placeholders");
       const template = row && k.tree.children(row)[0];
       if (template)
-        rowOf(
+        bindTileRow(
           k.set,
           row,
           flares.map((flare) =>
@@ -537,7 +533,7 @@ export function FeedFrame({ me }: { me: SocialProfile }) {
     const storyRow = k.first(k.content, "story placeholders");
     const storyTemplate = storyRow && k.tree.children(storyRow)[0];
     if (storyTemplate)
-      rowOf(
+      bindTileRow(
         k.set,
         storyRow,
         tiles(storyItems.map((story) => storyTile(k, storyTemplate, story, actions.report))),
@@ -672,7 +668,7 @@ export function BunkerFrame({ me }: { me: SocialProfile }) {
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "stories", (put) =>
-            rowOf(
+            bindTileRow(
               put,
               child,
               tiles(storyItems.map((story) => storyTile(k, template, story, actions.report))),
@@ -684,7 +680,7 @@ export function BunkerFrame({ me }: { me: SocialProfile }) {
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "films", (put) =>
-            rowOf(
+            bindTileRow(
               put,
               child,
               tiles(
@@ -709,7 +705,7 @@ export function BunkerFrame({ me }: { me: SocialProfile }) {
         const template = k.tree.children(child)[0];
         items.push(
           k.copy(child, "flare-tiles", (put) =>
-            rowOf(
+            bindTileRow(
               put,
               child,
               tiles(flares.map((flare) => flareTile(k, template, flare, actions.report))),
@@ -921,7 +917,7 @@ export function DiscoverFrame({
         }
         items.push(
           k.copy(child, "flares", (put) =>
-            rowOf(
+            bindTileRow(
               put,
               child,
               tiles(
@@ -1210,7 +1206,7 @@ export function ProfileFrame({ me, id }: { me: SocialProfile; id: string }) {
                       ),
                   ),
                 );
-        items.push(k.copy(child, "row", (put) => rowOf(put, child, records)));
+        items.push(k.copy(child, "row", (put) => bindTileRow(put, child, records)));
       } else items.push(k.copy(child, base + child.id));
     }
     contentList(k, items);

@@ -289,6 +289,11 @@ export function contentList(k: Kit, items: ListItem[], columnGap?: number) {
   if (!k.content) return;
   k.set(k.content, { list: items, listLayout: { direction: "wrap", grow: true, columnGap } });
 }
+// An empty row keeps the frame's own tiles as its placeholders (owner rule: nothing is hidden
+// when empty; empty sections show their Figma placeholders).
+export const bindTileRow = (put: Put, row: ReturnType<Kit["first"]>, items: ListItem[]) => {
+  if (row && items.length) put(row, { list: items, listLayout: { direction: "row" } });
+};
 /** The horizontal gap between the first two children of a row layer. */
 export function rowGap(k: Kit, row: LayoutNode | undefined) {
   const [a, b] = row ? k.tree.children(row) : [];
