@@ -1154,6 +1154,19 @@ test("RSC page guards retain verified users and redirect anonymous or invalid se
       assert.equal(response.headers.get("cache-control"), "private, no-store", path);
     }
   }
+  for (const suffix of ["?panel=workspace", ".rsc?panel=workspace&_rsc=flight"]) {
+    const response = await signedOut.handleCustomerAuthentication(
+      request("/studio/brand-access" + suffix),
+      env,
+      async () => {
+        await assert.rejects(() => page.requireCustomerUser("/studio"), {
+          message: paths.customerSignInPath("/studio/brand-access?panel=workspace"),
+        });
+        return new Response();
+      },
+    );
+    assert.equal(response.status, 200);
+  }
   assert.equal(legacyReads, 0);
 });
 
