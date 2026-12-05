@@ -61,7 +61,7 @@ function MappedPageFrame({
       "/invite",
       "/invite/accept",
       "/news/[slug]",
-      "/social/[[...path]]",
+
       "/watch/films/[itemId]",
       "/watch/short-form",
       "/account/billing",
@@ -74,7 +74,7 @@ function MappedPageFrame({
     "/invite",
     "/invite/accept",
     "/news/[slug]",
-    "/social/[[...path]]",
+
     "/watch/films/[itemId]",
     "/watch/short-form",
   ].includes(frame.route);
