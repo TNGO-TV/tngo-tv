@@ -7,6 +7,9 @@ import { APPLICATION_PATH } from "./teach-paths";
 import { TeachSignUpForm } from "./teach-sign-up-form";
 import { RoutePageFrame } from "../../figma-page-frame";
 
+// Account state and the application query select different responses on this URL.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Teach on TNGO | TNGO Academy",
   alternates: { canonical: "/academy/teach" },
