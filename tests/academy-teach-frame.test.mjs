@@ -96,20 +96,17 @@ test("with the paywall on, a visitor joins first and arrives signed in at the ap
   );
   // Back at /academy/teach signed in, the member is sent on to the application;
   // the account form is never shown to them.
-  const sent = [];
   const { default: TeachPage } = await loadModule("app/academy/teach/page.tsx", {
     React,
     getCustomerUser: async () => ({ id: "user_fixture" }),
-    redirect: (to) => {
-      sent.push(to);
-      throw new Error("NEXT_REDIRECT");
-    },
     TeachFrame: () => assert.fail("the account form must not render for a member"),
-    TeachSignUpForm: () => null,
+    TeachSignUpForm: () => React.createElement("form", { "aria-label": "Instructor application" }),
     Media: () => null,
     RoutePageFrame: ({ children }) => children,
     APPLICATION_PATH: "/academy/teach?application=1",
   });
-  await assert.rejects(TeachPage({ searchParams: Promise.resolve({}) }), /NEXT_REDIRECT/);
-  assert.deepEqual(sent, ["/academy/teach?application=1"]);
+  for (const query of [{}, { application: "1" }]) {
+    const page = await TeachPage({ searchParams: Promise.resolve(query) });
+    assert.match(renderToStaticMarkup(page), /aria-label="Instructor application"/);
+  }
 });
