@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { CommerceError } from "../../../../lib/domain/commerce-policy";
 import {
@@ -37,7 +38,14 @@ export async function GET(request: Request) {
       { headers },
     );
   } catch (error) {
-    return failure(error);
+    const response = failure(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.commerce.request", error, { request, status: response.status });
+    return response;
   }
 }
 export async function POST(request: Request) {
@@ -53,6 +61,13 @@ export async function POST(request: Request) {
     );
     return Response.json(result, { status: result.replayed ? 200 : 201, headers });
   } catch (error) {
-    return failure(error);
+    const response = failure(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.commerce.request", error, { request, status: response.status });
+    return response;
   }
 }

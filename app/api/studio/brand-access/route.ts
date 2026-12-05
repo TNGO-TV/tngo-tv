@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { requestId } from "../../../../lib/server/request";
@@ -335,6 +336,13 @@ export async function POST(request: Request) {
       },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.brand-access.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

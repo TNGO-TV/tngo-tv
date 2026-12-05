@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { inspectOriginals } from "../../../../lib/server/media-original-inventory";
 import { consumeAcademyLimit } from "../../../../lib/server/academy-upload-limits";
 import { academyStudioError } from "../../../../lib/server/academy-studio";
@@ -19,7 +20,14 @@ export async function GET(request: Request) {
         headers: { "cache-control": "private, no-store" },
       });
     } catch (reason) {
-      return academyStudioError(reason);
+      const failureResponse = academyStudioError(reason);
+      if (
+        failureResponse.status >= 500 &&
+        !request.signal.aborted &&
+        !(reason instanceof Error && reason.name === "AbortError")
+      )
+        logError("studio.media-review.get", reason, { request, status: failureResponse.status });
+      return failureResponse;
     }
   }
   const payload = await loadMediaReviewPayload(auth.organizationId);

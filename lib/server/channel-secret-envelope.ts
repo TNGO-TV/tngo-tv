@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { env } from "cloudflare:workers";
 import { sha256Hex } from "./crypto";
 
@@ -26,7 +27,10 @@ export type ChannelSecretEnvelope = {
 export function channelSecretEncryptionConfigured() {
   try {
     return readMasterKey().byteLength === 32;
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("studio.encryption.configure", error);
+
     return false;
   }
 }

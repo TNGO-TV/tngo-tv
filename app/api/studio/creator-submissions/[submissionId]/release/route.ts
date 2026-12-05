@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 import { brandStudioError, readBoundedJson } from "../../../../../../lib/server/brand-studio";
 import {
@@ -14,7 +15,17 @@ export async function GET(request: Request, context: Context) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.creator-submissions.release-get", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }
 export async function POST(request: Request, context: Context) {
@@ -34,6 +45,16 @@ export async function POST(request: Request, context: Context) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.creator-submissions.release-post", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

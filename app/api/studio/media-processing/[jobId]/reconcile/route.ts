@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
   assertStreamProviderConfigured,
@@ -27,7 +28,9 @@ export async function POST(request: Request, context: RouteContext) {
 
   try {
     assertStreamProviderConfigured();
-  } catch {
+  } catch (error) {
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.media-processing.reconcile", error, { request, status: 503 });
     return apiError(
       "STREAM_PROVIDER_NOT_CONFIGURED",
       "Connect the complete Cloudflare Stream account, webhook and playback configuration first.",
@@ -78,6 +81,7 @@ export async function POST(request: Request, context: RouteContext) {
       404,
     );
   }
+  const failureContext = { request, status: 503, jobId: record.jobId };
   try {
     const video = await secureStreamVideo(await getStreamVideo(record.providerAssetId));
     if (
@@ -119,6 +123,8 @@ export async function POST(request: Request, context: RouteContext) {
         409,
       );
     }
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("studio.media-processing.reconcile", error, failureContext);
     return apiError(
       "STREAM_PROVIDER_RECONCILE_FAILED",
       "Cloudflare Stream status could not be refreshed. The master remains safe in R2 and can be checked again.",

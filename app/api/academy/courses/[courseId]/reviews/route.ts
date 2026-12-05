@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
   requireAcademyLearner,
@@ -36,6 +37,13 @@ export async function POST(request: Request, context: { params: Promise<{ course
       .run();
     return Response.json({ saved: true }, { headers: { "cache-control": "private, no-store" } });
   } catch (e) {
-    return academyLearnerError(e);
+    const failureResponse = academyLearnerError(e);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(e instanceof Error && e.name === "AbortError")
+    )
+      logError("academy.courses.reviews-post", e, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

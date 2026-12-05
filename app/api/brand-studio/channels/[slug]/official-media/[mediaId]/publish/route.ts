@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../lib/server/log";
 import { studioPublicationStatements } from "../../../../../../../../lib/server/studio-publication-projection";
 import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { isVettedBusiness } from "../../../../../../../../lib/domain/vetted-publish";
@@ -198,6 +199,16 @@ export async function POST(
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.official-media.publish-post", reason, {
+        request,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }

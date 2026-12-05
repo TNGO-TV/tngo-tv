@@ -67,11 +67,15 @@ async function route(request: Request, context: Context): Promise<Response> {
   if (area === "moderation") {
     const auth = await requireStudioOwner(request, { sameOrigin: write });
     if (auth.response) return auth.response;
-    return socialReply(async () => {
-      if (!write) return listSocialReports();
-      if (!target) throw new SocialError("INVALID_ACTION");
-      return resolveSocialReport(auth.actor, target, await socialJson(request));
-    });
+    return socialReply(
+      async () => {
+        if (!write) return listSocialReports();
+        if (!target) throw new SocialError("INVALID_ACTION");
+        return resolveSocialReport(auth.actor, target, await socialJson(request));
+      },
+      200,
+      request,
+    );
   }
   // Image responses remain private: cached public media must never bypass a new block or removal.
   if (area === "images" && target && request.method === "GET") {
@@ -108,167 +112,180 @@ async function route(request: Request, context: Context): Promise<Response> {
         },
       });
     } catch (e) {
-      return socialReply(async () => {
-        throw e;
-      });
+      return socialReply(
+        async () => {
+          throw e;
+        },
+        200,
+        request,
+      );
     }
   }
-  return socialReply(async () => {
-    if (area === "me" && !write) {
-      const user = socialUser(request);
-      const profile = await getD1()
-        .prepare(
-          "SELECT id,name,bio,type,privacy,channel_id,verified,status,onboarded,interests_json FROM social_profiles WHERE account_user_id=?",
-        )
-        .bind(user.accountUserId)
-        .first();
-      const channels = await getD1()
-        .prepare(
-          "SELECT c.id,c.slug,c.channel_type type,c.name FROM channels c JOIN channel_memberships m ON m.channel_id=c.id AND m.organization_id=c.organization_id WHERE c.organization_id='org_tngo' AND m.account_user_id=? AND m.status='active' AND m.role IN ('brand_admin','brand_editor')",
-        )
-        .bind(user.accountUserId)
-        .all();
-      return { profile, displayName: user.displayName, channels: channels.results ?? [] };
-    }
-    if (area === "me" && request.method === "POST")
-      return { profile: await saveSocialProfile(request, await socialJson(request)) };
-    const viewer = await currentSocialProfile(request);
-    if (area === "messages") {
-      if (request.method === "GET" && path.length === 1) return messageInbox(viewer.id);
-      if (request.method === "GET" && path.length === 2)
-        return messageHistory(
-          viewer.id,
-          opaqueId(target),
-          url.searchParams.get("before") ?? undefined,
-        );
-      if (request.method === "POST" && target && path.length <= 3) {
-        const input = await socialJson(request, 16384),
-          peer = opaqueId(target);
-        if (!operation) return sendSocialMessage(viewer.id, peer, input);
-        if (operation === "read" || operation === "mute")
-          return updateMessageRead(viewer.id, peer, input, operation === "mute");
+  return socialReply(
+    async () => {
+      if (area === "me" && !write) {
+        const user = socialUser(request);
+        const profile = await getD1()
+          .prepare(
+            "SELECT id,name,bio,type,privacy,channel_id,verified,status,onboarded,interests_json FROM social_profiles WHERE account_user_id=?",
+          )
+          .bind(user.accountUserId)
+          .first();
+        const channels = await getD1()
+          .prepare(
+            "SELECT c.id,c.slug,c.channel_type type,c.name FROM channels c JOIN channel_memberships m ON m.channel_id=c.id AND m.organization_id=c.organization_id WHERE c.organization_id='org_tngo' AND m.account_user_id=? AND m.status='active' AND m.role IN ('brand_admin','brand_editor')",
+          )
+          .bind(user.accountUserId)
+          .all();
+        return { profile, displayName: user.displayName, channels: channels.results ?? [] };
       }
-      throw new SocialError("NOT_FOUND", 404);
-    }
-    if (area === "warnings" && request.method === "GET" && !target)
-      return socialWarnings(viewer.id);
-    if (area === "warnings" && request.method === "POST" && target)
-      return acknowledgeSocialWarning(viewer.id, target);
-    if (area === "feed" && request.method === "GET")
-      return {
-        items: await listSocialFlares(viewer.id, {
-          mode: url.searchParams.get("mode") ?? "discover",
-          before: url.searchParams.get("before") ?? undefined,
-          beforeId: url.searchParams.get("beforeId") ?? undefined,
-        }),
-      };
-    if (area === "bunker" && request.method === "GET")
-      return { items: await listSocialFlares(viewer.id, { mode: "bunker" }) };
-    if (area === "profiles" && request.method === "GET") {
-      if (!target)
-        return {
-          profiles: await discoverProfiles(
+      if (area === "me" && request.method === "POST")
+        return { profile: await saveSocialProfile(request, await socialJson(request)) };
+      const viewer = await currentSocialProfile(request);
+      if (area === "messages") {
+        if (request.method === "GET" && path.length === 1) return messageInbox(viewer.id);
+        if (request.method === "GET" && path.length === 2)
+          return messageHistory(
             viewer.id,
-            url.searchParams.get("q") ?? "",
-            url.searchParams.get("type") ?? "",
-            url.searchParams.get("mode") ?? "discover",
-          ),
-        };
-      const profile = await socialProfile(viewer.id, opaqueId(target));
-      if (operation === "media")
-        return socialProfileMedia(viewer.id, profile.id, url.searchParams.get("kind") ?? "films");
-      if (operation === "connections")
-        return socialConnections(
-          viewer.id,
-          profile.id,
-          url.searchParams.get("mode") ?? "followers",
-          url.searchParams.get("beforeName") ?? "",
-          url.searchParams.get("beforeId") ?? "",
-        );
-      if (operation === "flares")
+            opaqueId(target),
+            url.searchParams.get("before") ?? undefined,
+          );
+        if (request.method === "POST" && target && path.length <= 3) {
+          const input = await socialJson(request, 16384),
+            peer = opaqueId(target);
+          if (!operation) return sendSocialMessage(viewer.id, peer, input);
+          if (operation === "read" || operation === "mute")
+            return updateMessageRead(viewer.id, peer, input, operation === "mute");
+        }
+        throw new SocialError("NOT_FOUND", 404);
+      }
+      if (area === "warnings" && request.method === "GET" && !target)
+        return socialWarnings(viewer.id);
+      if (area === "warnings" && request.method === "POST" && target)
+        return acknowledgeSocialWarning(viewer.id, target);
+      if (area === "feed" && request.method === "GET")
         return {
           items: await listSocialFlares(viewer.id, {
-            profile: profile.id,
-            drafts: profile.id === viewer.id,
+            mode: url.searchParams.get("mode") ?? "discover",
             before: url.searchParams.get("before") ?? undefined,
             beforeId: url.searchParams.get("beforeId") ?? undefined,
           }),
         };
-      const nativeCourses =
-        profile.type === "instructor" ? await nativeSocialCourses(viewer.id, profile.id) : null;
-      const instructor =
-        nativeCourses === null && profile.type === "instructor" && profile.channel_slug
-          ? await getPublishedInstructorProfile(profile.channel_slug)
-          : null;
-      return {
-        profile,
-        courses: nativeCourses ?? instructor?.courses ?? [],
-        items: await listSocialFlares(viewer.id, { profile: target, drafts: target === viewer.id }),
-      };
-    }
-    if (area === "profiles" && target && write) {
-      const input = await socialJson(request);
-      if (operation === "follow")
-        await followProfile(viewer.id, opaqueId(target), input.on === true);
-      else if (operation === "block")
-        await blockProfile(viewer.id, opaqueId(target), input.on === true);
-      else throw new SocialError("NOT_FOUND", 404);
-      return { ok: true };
-    }
-    if (area === "flares" && request.method === "GET") {
-      if (!target)
-        return { items: await listSocialFlares(viewer.id, { profile: viewer.id, drafts: true }) };
-      return { flare: await getSocialFlare(viewer.id, opaqueId(target)) };
-    }
-    if (area === "flares" && request.method === "POST") {
-      const input = await socialJson(request);
-      if (target && operation === "reaction")
-        return {
-          flare: await reactToFlare(
+      if (area === "bunker" && request.method === "GET")
+        return { items: await listSocialFlares(viewer.id, { mode: "bunker" }) };
+      if (area === "profiles" && request.method === "GET") {
+        if (!target)
+          return {
+            profiles: await discoverProfiles(
+              viewer.id,
+              url.searchParams.get("q") ?? "",
+              url.searchParams.get("type") ?? "",
+              url.searchParams.get("mode") ?? "discover",
+            ),
+          };
+        const profile = await socialProfile(viewer.id, opaqueId(target));
+        if (operation === "media")
+          return socialProfileMedia(viewer.id, profile.id, url.searchParams.get("kind") ?? "films");
+        if (operation === "connections")
+          return socialConnections(
             viewer.id,
-            opaqueId(target),
-            String(input.action),
-            input.on === true,
-          ),
+            profile.id,
+            url.searchParams.get("mode") ?? "followers",
+            url.searchParams.get("beforeName") ?? "",
+            url.searchParams.get("beforeId") ?? "",
+          );
+        if (operation === "flares")
+          return {
+            items: await listSocialFlares(viewer.id, {
+              profile: profile.id,
+              drafts: profile.id === viewer.id,
+              before: url.searchParams.get("before") ?? undefined,
+              beforeId: url.searchParams.get("beforeId") ?? undefined,
+            }),
+          };
+        const nativeCourses =
+          profile.type === "instructor" ? await nativeSocialCourses(viewer.id, profile.id) : null;
+        const instructor =
+          nativeCourses === null && profile.type === "instructor" && profile.channel_slug
+            ? await getPublishedInstructorProfile(profile.channel_slug)
+            : null;
+        return {
+          profile,
+          courses: nativeCourses ?? instructor?.courses ?? [],
+          items: await listSocialFlares(viewer.id, {
+            profile: target,
+            drafts: target === viewer.id,
+          }),
         };
-      if (!target) return { flare: await saveSocialFlare(viewer.id, input) };
-    }
-    if (area === "images" && request.method === "POST" && !target) {
-      await socialLimit(viewer.id, "image", 30, 600);
-      const image = sanitiseFlareWebp(await boundedBody(request, 12 * 1024 * 1024));
-      const rendered = await renderSocialImage(
-        new Blob([image.bytes.buffer as ArrayBuffer]).stream(),
-        1080,
-        "image/webp",
-      );
-      const clean = sanitiseFlareWebp(new Uint8Array(await rendered.arrayBuffer()));
-      const imageId = id(),
-        key = `social/${viewer.id}/${imageId}.webp`;
-      await getMediaBucket().put(key, clean.bytes, { httpMetadata: { contentType: "image/webp" } });
-      try {
-        await getD1()
-          .prepare(
-            "INSERT INTO social_images(id,profile_id,object_key,width,height,created_at) VALUES(?,?,?,?,?,?)",
-          )
-          .bind(imageId, viewer.id, key, clean.width, clean.height, now())
-          .run();
-      } catch (e) {
-        await getMediaBucket().delete(key);
-        throw e;
       }
-      return {
-        image: { id: imageId, width: clean.width, height: clean.height, alt: "", position: 0 },
-      };
-    }
-    if (area === "reports" && request.method === "POST") {
-      const input = await socialJson(request);
-      if (input.targetType === "message") return reportSocialMessage(viewer.id, input);
-      return ["story", "comment"].includes(String(input.targetType))
-        ? communityReport(viewer.id, input)
-        : reportSocial(viewer.id, input);
-    }
-    throw new SocialError("NOT_FOUND", 404);
-  });
+      if (area === "profiles" && target && write) {
+        const input = await socialJson(request);
+        if (operation === "follow")
+          await followProfile(viewer.id, opaqueId(target), input.on === true);
+        else if (operation === "block")
+          await blockProfile(viewer.id, opaqueId(target), input.on === true);
+        else throw new SocialError("NOT_FOUND", 404);
+        return { ok: true };
+      }
+      if (area === "flares" && request.method === "GET") {
+        if (!target)
+          return { items: await listSocialFlares(viewer.id, { profile: viewer.id, drafts: true }) };
+        return { flare: await getSocialFlare(viewer.id, opaqueId(target)) };
+      }
+      if (area === "flares" && request.method === "POST") {
+        const input = await socialJson(request);
+        if (target && operation === "reaction")
+          return {
+            flare: await reactToFlare(
+              viewer.id,
+              opaqueId(target),
+              String(input.action),
+              input.on === true,
+            ),
+          };
+        if (!target) return { flare: await saveSocialFlare(viewer.id, input) };
+      }
+      if (area === "images" && request.method === "POST" && !target) {
+        await socialLimit(viewer.id, "image", 30, 600);
+        const image = sanitiseFlareWebp(await boundedBody(request, 12 * 1024 * 1024));
+        const rendered = await renderSocialImage(
+          new Blob([image.bytes.buffer as ArrayBuffer]).stream(),
+          1080,
+          "image/webp",
+        );
+        const clean = sanitiseFlareWebp(new Uint8Array(await rendered.arrayBuffer()));
+        const imageId = id(),
+          key = `social/${viewer.id}/${imageId}.webp`;
+        await getMediaBucket().put(key, clean.bytes, {
+          httpMetadata: { contentType: "image/webp" },
+        });
+        try {
+          await getD1()
+            .prepare(
+              "INSERT INTO social_images(id,profile_id,object_key,width,height,created_at) VALUES(?,?,?,?,?,?)",
+            )
+            .bind(imageId, viewer.id, key, clean.width, clean.height, now())
+            .run();
+        } catch (e) {
+          await getMediaBucket().delete(key);
+          throw e;
+        }
+        return {
+          image: { id: imageId, width: clean.width, height: clean.height, alt: "", position: 0 },
+        };
+      }
+      if (area === "reports" && request.method === "POST") {
+        const input = await socialJson(request);
+        if (input.targetType === "message") return reportSocialMessage(viewer.id, input);
+        return ["story", "comment"].includes(String(input.targetType))
+          ? communityReport(viewer.id, input)
+          : reportSocial(viewer.id, input);
+      }
+      throw new SocialError("NOT_FOUND", 404);
+    },
+    200,
+    request,
+  );
 }
 export const GET = route;
 export const POST = route;

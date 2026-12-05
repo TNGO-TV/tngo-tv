@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { getD1 } from "../../db";
 import { getMediaBucket } from "./storage";
 type Original = {
@@ -80,7 +81,10 @@ export async function inspectOriginals(organizationId: string, after: string) {
             object.customMetadata?.organization === organizationId &&
             object.customMetadata?.scopeKind === row.originalScopeKind &&
             object.customMetadata?.scopeId === row.originalScopeId;
-      } catch {
+      } catch (error) {
+        if (!(error instanceof Error && error.name === "AbortError"))
+          logError("studio.originals.inspect", error);
+
         presence = "check_failed";
       }
     }

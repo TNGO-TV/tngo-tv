@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
@@ -24,7 +25,10 @@ type Envelope = {
 export function driveTransferSecretConfigured() {
   try {
     return masterKey().byteLength === 32;
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("studio.drive.configure", error);
+
     return false;
   }
 }

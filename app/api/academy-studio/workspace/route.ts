@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import {
   requireAcademyStudio,
   academyStudioError,
@@ -41,7 +42,14 @@ async function handle(request: Request, write: boolean) {
             : await studioCourse(auth.principal, id);
     return Response.json(result, { headers: { "cache-control": "private, no-store" } });
   } catch (error) {
-    return academyStudioError(error);
+    const failureResponse = academyStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.workspace.handle", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 export const GET = (request: Request) => handle(request, false);

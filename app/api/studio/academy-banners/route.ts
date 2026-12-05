@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import {
@@ -20,7 +21,14 @@ export async function GET(request: Request) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return academyStudioError(reason);
+    const failureResponse = academyStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("academy.academy-banners.get", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 
@@ -42,6 +50,13 @@ export async function POST(request: Request) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (reason) {
-    return academyStudioError(reason);
+    const failureResponse = academyStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("academy.academy-banners.post", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

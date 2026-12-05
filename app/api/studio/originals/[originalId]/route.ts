@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { existingOriginalAccess } from "../../../../../lib/server/media-original-access";
 import { originalView, verifyOriginal } from "../../../../../lib/server/media-originals";
 import { brandStudioError } from "../../../../../lib/server/brand-studio";
@@ -12,7 +13,14 @@ export async function GET(request: Request, context: Context) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.originals.get", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 export async function POST(request: Request, context: Context) {
@@ -25,6 +33,13 @@ export async function POST(request: Request, context: Context) {
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.originals.post", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

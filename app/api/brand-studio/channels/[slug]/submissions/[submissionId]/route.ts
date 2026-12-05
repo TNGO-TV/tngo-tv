@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../lib/server/log";
 import {
   brandStudioError,
   readBoundedJson,
@@ -22,6 +23,13 @@ export async function PATCH(request: Request, context: RouteContext) {
       await mutateCreatorSubmission(auth, request, submissionId, payload),
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.submissions.patch", reason, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

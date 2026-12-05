@@ -1,4 +1,5 @@
 import { verifyTurnstile } from "../../../../lib/server/turnstile";
+import { logError } from "../../../../lib/server/log";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { apiError, actorUserId, requireSameOrigin } from "../../../../lib/server/request";
 import {
@@ -33,6 +34,8 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
+      logError("academy.instructor-applications.post", error, { request, status: 503 });
     return apiError(
       "APPLICATION_UNAVAILABLE",
       "Instructor applications are temporarily unavailable.",

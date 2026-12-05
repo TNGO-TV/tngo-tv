@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { getD1 } from "../../../../../db";
 import {
   requireAcademyLearner,
@@ -29,6 +30,13 @@ export async function GET(
       },
     });
   } catch (e) {
-    return academyLearnerError(e);
+    const failureResponse = academyLearnerError(e);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(e instanceof Error && e.name === "AbortError")
+    )
+      logError("academy.certificates.get", e, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

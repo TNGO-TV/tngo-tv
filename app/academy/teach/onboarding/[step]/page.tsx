@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getCustomerUser } from "../../../../customer-auth";
@@ -14,7 +15,11 @@ export default async function TeachOnboardingPage({ params }: Props) {
   const step = onboardingStep((await params).step);
   if (!step) notFound();
   if (step.slug === "account") redirect("/academy/teach/onboarding");
-  const user = await getCustomerUser().catch(() => null);
+  const user = await getCustomerUser().catch((error) => {
+    if (!(error instanceof Error && error.name === "AbortError"))
+      logError("academy.onboarding.identity", error);
+    return null;
+  });
   return (
     <TeachOnboarding
       step={step.slug}

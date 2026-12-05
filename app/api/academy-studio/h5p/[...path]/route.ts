@@ -1,3 +1,4 @@
+import { logError } from "../../../../../lib/server/log";
 import { h5pReviewPreview } from "../../../../../lib/server/academy-h5p-review-preview";
 import { env } from "cloudflare:workers";
 import { initializeH5pWorkingCopy } from "../../../../../lib/server/academy-h5p-resume";
@@ -120,11 +121,18 @@ async function handle(request: Request, context: Context) {
       return academyH5pImageResponse(request, bucket, principal, id, release);
     return new Response(null, { status: 404 });
   } catch (error) {
-    return academyStudioError(
+    const failureResponse = academyStudioError(
       error instanceof SyntaxError
         ? new AcademyStudioInputError("ACADEMY_H5P_INVALID", "Invalid editor request.", 400)
         : error,
     );
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.h5p.handle", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }
 export const GET = handle;

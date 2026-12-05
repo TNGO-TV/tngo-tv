@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../../../lib/server/log";
 import { env } from "cloudflare:workers";
 import {
   requireAcademyLearner,
@@ -8,7 +9,10 @@ import {
   learnerH5pSnapshot,
   submitH5pAnswers,
 } from "../../../../../../../../../../lib/server/academy-h5p-learner";
-import { h5pQuestions, withVideoSubmitScreen } from "../../../../../../../../../../lib/server/academy-h5p-assessment";
+import {
+  h5pQuestions,
+  withVideoSubmitScreen,
+} from "../../../../../../../../../../lib/server/academy-h5p-assessment";
 import { h5pAssetResponse } from "../../../../../../../../../../lib/server/academy-h5p-assets";
 import { h5pFilePath } from "../../../../../../../../../../lib/server/academy-h5p-content-storage";
 import {
@@ -107,6 +111,12 @@ async function handle(request: Request, context: Context) {
     return new Response(null, { status: 404 });
   } catch (error) {
     const response = academyLearnerError(error);
+    if (
+      response.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("academy.h5p.player", error, { request, status: response.status });
     const { path } = await context.params;
     if (request.method !== "GET" || path.join("/") !== "player") return response;
     // The player is a framed document: show its message as a page, not as raw JSON.

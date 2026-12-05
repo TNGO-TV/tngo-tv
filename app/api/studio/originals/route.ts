@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import { consumeAcademyLimit } from "../../../../lib/server/academy-upload-limits";
 import { originalScopeAccess } from "../../../../lib/server/media-original-access";
 import { startOriginal } from "../../../../lib/server/media-originals";
@@ -22,6 +23,13 @@ export async function POST(request: Request) {
       { status: 201, headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
-    return brandStudioError(error);
+    const failureResponse = brandStudioError(error);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(error instanceof Error && error.name === "AbortError")
+    )
+      logError("studio.originals.post", error, { request, status: failureResponse.status });
+    return failureResponse;
   }
 }

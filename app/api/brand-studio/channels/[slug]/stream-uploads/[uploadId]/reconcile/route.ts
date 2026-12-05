@@ -1,3 +1,4 @@
+import { logError } from "../../../../../../../../lib/server/log";
 import { videoUploadProblem } from "../../../../../../../../lib/domain/upload-standard";
 import { getD1 } from "../../../../../../../../db";
 import {
@@ -49,6 +50,7 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
+  const logContext: { request: Request; jobId?: string } = { request };
   try {
     const db = getD1();
     const record = await db
@@ -115,6 +117,7 @@ export async function POST(request: Request, context: RouteContext) {
       )
       .bind(uploadId, auth.channel.id)
       .first<DirectRecord>();
+    logContext.jobId = record?.jobId;
     if (!record || !validStreamUid(record.providerAssetId)) {
       throw new BrandStudioInputError(
         "DIRECT_RECONCILE_NOT_AVAILABLE",
@@ -212,6 +215,16 @@ export async function POST(request: Request, context: RouteContext) {
       },
     );
   } catch (reason) {
-    return brandStudioError(reason);
+    const failureResponse = brandStudioError(reason);
+    if (
+      failureResponse.status >= 500 &&
+      !request.signal.aborted &&
+      !(reason instanceof Error && reason.name === "AbortError")
+    )
+      logError("studio.stream-uploads.reconcile-post", reason, {
+        ...logContext,
+        status: failureResponse.status,
+      });
+    return failureResponse;
   }
 }
