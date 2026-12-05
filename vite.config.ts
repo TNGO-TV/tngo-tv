@@ -1,3 +1,4 @@
+import { studioSsr } from "./build/studio-ssr";
 import vinext from "vinext";
 import { brandsFirstPaint } from "./build/brands-first-paint";
 import { defineConfig } from "vite";
@@ -100,6 +101,7 @@ export default defineConfig(async () => {
     },
     plugins: [
       h5pWorkerCompatibility(),
+      studioSsr(),
       vinext(),
       styles.plugin,
       sites(),
