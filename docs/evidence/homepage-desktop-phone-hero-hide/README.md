@@ -1,5 +1,7 @@
 # Homepage desktop phone-hero hide (Figma desktop 16:9)
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Tip base: `de6cf980`. Same class of bug as #56 inverted.
 
 Root cause: base `.edPhoneHero { display:none }` loses to later `.edPlacecard { display:grid }`

@@ -1,5 +1,7 @@
 # Watch implementation evidence — 23 October 2026
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 This is an implementation handoff, not release approval. All execution was in the saved cloud checkout. No Figma edits, production mutations, deployments, workflow edits, main-branch pushes or rights/media publication records were made.
 
 ## Frame references and current limits

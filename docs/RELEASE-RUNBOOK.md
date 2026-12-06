@@ -6,9 +6,7 @@ Owner orders, 27 Oct 2026. These replace every earlier release instruction. Wher
 
 - **The only site:** https://tngo.tv. There is no test site and no preview site.
 - **Repo:** `TNGO-TV/tngo-tv`. Integration branch: `claude/integrate-lanes-20261009`.
-- **Figma (the source of truth for every screen):**
-  - TNGO TV: https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC
-  - TNGO SOCIAL: https://www.figma.com/design/GmK6DCo7cOCda91drHKmGT
+- **Figma is retired (owner, 6 Dec 2026).** Pages are not checked against Figma.
 - **Rules:** docs/handoff/HANDOVER.md, docs/handoff/owner-orders-2026-10-27.md and docs/handoff/decisions.md.
 
 ---
@@ -30,7 +28,6 @@ Wait until it is **green** (up to 75 minutes). Don't approve a second release wh
 ### One-time setup (owner)
 1. GitHub → repo → Settings → Collaborators: give Dot **Write** access.
 2. GitHub → Settings → Environments → **production** → Required reviewers: add **Dot** and the owner.
-3. Give Dot view access to both Figma files.
 
 ---
 
@@ -38,11 +35,11 @@ Wait until it is **green** (up to 75 minutes). Don't approve a second release wh
 Cloudflare answers **403** to GitHub's servers, so the workflow's "before" and "after" browser checks see only 403 and its automatic switch-back cannot detect a broken release. **The live check below is the real check. Do all of it after every release.**
 
 ## Live check after every release (Dot)
-Check each page on https://tngo.tv at **phone 390**, **desktop 1440** and **TV 1920**, beside its Figma frame.
+Check each page on https://tngo.tv at **phone 390**, **desktop 1440** and **TV 1920**.
 
 **Every page:**
-- [ ] It matches the Figma frame: same sections, same order, same shapes. Nothing renders as plain, unstyled text.
-- [ ] Every empty media slot shows its placeholder at the Figma shape with its label ("Film 16:9 · 1920×1080", "Story 9:16 · 1080×1920", "Flare 4:5 · 1080×1350", "Banner 2560×1440", "Logo 1800×600", "Mark 1200×1200"). Every empty text block shows its Figma placeholder. **Placeholders are part of the design.**
+- [ ] Nothing renders as plain, unstyled text, and nothing overflows sideways.
+- [ ] Every empty media slot shows a neat neutral placeholder box, with no size or format text. No page shows wireframe words such as "Label", "Title", "Price" or "DD MON".
 - [ ] Nothing is hidden when empty. News is never hidden.
 - [ ] No made-up pages, records or copy, and no wording that says payments are not real.
 - [ ] Films are 16:9, Stories 9:16, Flares 4:5. No black bars, no cropped heads.
@@ -56,8 +53,8 @@ Check each page on https://tngo.tv at **phone 390**, **desktop 1440** and **TV 1
 | Homepage | Scroll top to bottom | All sections in order: Hero, Who TNGO is, Channels, How it works, Flares + app, News, Sporting calendar, Opportunities, Academy, Join, Footer |
 | News | Open /news and each category | The Homepage News block and /news both show; empty slots show placeholders |
 | Calendar | Open /calendar | List loads; empty slots show placeholders |
-| Brands | /brands → each brand page | Figma layout with placeholders only (no brand media until the owner says the team's walk is finished) |
-| Watch | /watch | Rows show films or labeled placeholders |
+| Brands | /brands → each brand page | Placeholders only (no brand media until the owner says the team's walk is finished) |
+| Watch | /watch | Rows show films or placeholder boxes |
 | Academy | /academy and every Academy link | Every link reaches the new Academy (frames 132:3930, 134:4179, 134:4337, 136:4451). No old Academy anywhere |
 | Sign in | Sign in as the owner | Works on phone and desktop |
 | Age gate | Open tngo.tv in a fresh browser | The 18+ gate shows once |

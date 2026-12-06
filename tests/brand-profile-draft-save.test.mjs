@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
-import { checkerSessions } from "../scripts/figma-session.mjs";
+import { checkerSessions } from "../scripts/local-sessions.mjs";
 import { publicWorker } from "./helpers/public-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
 test("signed-in profile draft saves return 200 with one version and audit; stale replays return 409", async (t) => {
-  const owner = { id: "figma_owner", email: "owner@tngo.test" };
+  const owner = { id: "fixture_owner", email: "owner@tngo.test" };
   const sessions = checkerSessions([owner]);
   const worker = await publicWorker(t, sessions.bindings, process.cwd(), sessions.outbound);
   const db = await worker.getD1Database("DB");

@@ -11,7 +11,7 @@ assert.ok(info.databasePath.startsWith(info.state + '/'));
 const output = resolve(process.argv[2] || '.sites-runtime/social-browser/report');
 await mkdir(output, { recursive: true });
 const origin = 'http://127.0.0.1:' + info.port;
-const report = { scope: info.principalFixture ? 'Compiled routes/UI and native D1/R2; explicit local principal fixture in an ignored build copy; no Clerk, production, exact Figma or installed-device acceptance' : 'Compiled application, native D1/R2; no production or installed-device acceptance', originalBuildSha256: info.originalBuildSha256, checks: [], errors: [], status: 'RUNNING' };
+const report = { scope: info.principalFixture ? 'Compiled routes/UI and native D1/R2; explicit local principal fixture in an ignored build copy; no Clerk, production, or installed-device acceptance' : 'Compiled application, native D1/R2; no production or installed-device acceptance', originalBuildSha256: info.originalBuildSha256, checks: [], errors: [], status: 'RUNNING' };
 const browser = await chromium.launch({ executablePath: process.env.TNGO_CHROMIUM_EXECUTABLE || '/usr/bin/chromium', headless: true });
 async function actor(name) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block', extraHTTPHeaders: { 'oai-authenticated-user-email': `social-${name}@tngo.test`, 'oai-authenticated-user-id': 'social-' + name } });
@@ -67,7 +67,7 @@ try {
     assert.equal(await received.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await received.screenshot({ path: `${output}/conversation-${width}.png`, fullPage: true });
   }
-  report.checks.push('Conversation has no horizontal overflow at 390/1440/1920 (not an exact Figma result)');
+  report.checks.push('Conversation has no horizontal overflow at 390/1440/1920');
   await received.getByRole('button', { name: 'Block', exact: true }).click();
   await received.waitForURL(origin + '/social/messages');
   for (const [context, peer] of [[a, 'b'], [b, 'a']]) {

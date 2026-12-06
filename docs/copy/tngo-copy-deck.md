@@ -4,7 +4,7 @@ Approved by the owner on 27 Nov 2026.
 
 # TNGO Copy Deck
 
-Source: the TNGO Copy Deck doc (https://claude.ai/artifact/HCFG9oq4GEAZwn3KuENjAp). This file is the approved copy for tngo.tv. Codex applies it word for word to Figma and the site (Codex prompt 3, docs on the TNGO project).
+Source: the TNGO Copy Deck doc (https://claude.ai/artifact/HCFG9oq4GEAZwn3KuENjAp). This file is the approved copy for tngo.tv. Codex applies it word for word to the site (Codex prompt 3, docs on the TNGO project).
 
 - Every brand fact here comes from the brand's own channel record. Nothing about a brand is invented.
 - Lines marked **[owner]** need a fact only the owner has. Until the owner supplies it, leave that slot as it is and list it in the report.

@@ -1,7 +1,7 @@
 // A fresh instance of the compiled application for each paid-course walk.
 // Only Stripe uses a remote service. Session verification, video uploads and
 // signed playback run against disposable identity and media provider fixtures.
-import { browserProvider } from "../../scripts/figma-session.mjs";
+import { browserProvider } from "../../scripts/local-sessions.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign, verify } from "node:crypto";

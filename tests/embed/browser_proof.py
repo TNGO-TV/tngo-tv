@@ -184,7 +184,7 @@ def exercise(browser, address, directory, width):
 def main():
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp)
-        subprocess.run(["ffmpeg", "-v", "error", "-stream_loop", "-1", "-i", "tests/figma/zinzan-player/film-1920x1080.mp4",
+        subprocess.run(["ffmpeg", "-v", "error", "-stream_loop", "-1", "-i", "tests/fixtures/media/film-1920x1080.mp4",
                         "-t", "30", "-c", "copy", "-f", "hls", "-hls_list_size", "0", str(directory / "video.m3u8")], check=True)
         server = subprocess.Popen(["node", "tests/embed/worker.mjs"], stdout=subprocess.PIPE, text=True)
         try:

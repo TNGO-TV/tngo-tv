@@ -1,7 +1,7 @@
 import test from "node:test";
 import { PNG } from "pngjs";
 import { chromium, expect } from "playwright/test";
-import { startCheckerWorker } from "../scripts/figma-worker.mjs";
+import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
 test("Appearance shows whole logos with a separate status and a square optional mark", async (t) => {

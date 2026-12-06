@@ -5,7 +5,7 @@ import { Action, Copy, type as typography } from "./foundations.tsx";
 import { colors } from "./theme.ts";
 import { sendEmailCode, verifyEmailCode } from "./email-code.ts";
 
-/** Figma 82:14111 / 82:14268. No session or successful state is simulated. */
+/** No session or successful state is simulated. */
 export function EmailSignInForm({
   sent = false, email, code, busy = false, unavailable = false, message = "",
   onEmail, onCode, onSubmit, onResend,

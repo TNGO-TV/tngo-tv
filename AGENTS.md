@@ -23,7 +23,9 @@ Follow the current owner order and your thread's slice queue. Read `docs/handoff
 
 ## Presentation
 
-Render the approved Figma frames and their empty placeholders. Use real approved material for brand slots. Preserve the product terms Flares, Flip, Hit, Miss and Bunker. Follow the owner's copy restrictions for every screen, template and email.
+**Figma is retired (owner, 6 Dec 2026).** TNGO no longer uses Figma. Do not match, compare against, export from or check pages with Figma, and do not add Figma tooling. Any older note, prompt, evidence file or runbook that says otherwise is void. Pages are being redesigned in code, page by page.
+
+An empty media slot shows a neat neutral placeholder box with no size or format text. Never show wireframe words such as "Label", "Title" or "DD MON" on a page: use the real label, or a proper empty state. Use real approved material for brand slots. Preserve the product terms Flares, Flip, Hit, Miss and Bunker. Follow the owner's copy restrictions for every screen, template and email.
 
 ## Server logging
 

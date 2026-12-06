@@ -1,3 +1,5 @@
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 TNGO — BUILDER B: H5P LIVE END TO END. Owner, 8 Nov. This file is your complete instruction.
 Branch: claude/run3-academy (from claude/integrate-lanes-20261009). Migration numbers: 0159 and 0160–0163.
 

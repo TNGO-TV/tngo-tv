@@ -1,5 +1,7 @@
 # Builder B billing candidate — 27 October 2026
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Status: pushed candidate; not merged or released. Strict raster equality remains open.
 
 See [28 October review corrections and current checks](builder-b-review-corrections-2026-10-28.md). That report supersedes the historical auth, Connect and TV-focus findings below.

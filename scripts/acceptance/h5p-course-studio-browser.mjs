@@ -27,7 +27,7 @@ const report = {
   actions: [],
   errors: [],
   status: "RUNNING",
-  open: ["Live signed-Mux playback", "Exact Figma comparison"],
+  open: ["Live signed-Mux playback"],
 };
 const browser = await chromium.launch({
   executablePath: process.env.TNGO_CHROMIUM_EXECUTABLE || "/usr/bin/chromium",

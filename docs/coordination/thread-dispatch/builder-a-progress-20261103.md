@@ -1,5 +1,7 @@
 # Builder A progress — 3 November 2026
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Active scope: A public layouts, route mapping and cleanup. All A requirements remain OPEN. No push, integration or deployment performed.
 
 ## Source and verification gate

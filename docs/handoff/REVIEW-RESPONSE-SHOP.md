@@ -1,5 +1,7 @@
 # Shop failed-review response
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Branch: `claude/build-shop`. Reviewed candidate: `a720aa3a651404155a80155af7c744d3ffa8b724`.
 Correction source: `1c066849`; the following evidence commit contains the compiled captures and receipts.
 Integration base remains `e4f053e87c9b8247113ef4eb7894e3d13a25d6f0`.

@@ -9,20 +9,8 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DE
    Never delete Worker versions or deployments.
 2. **Work on your own branch** `grok/<thread>` from `claude/integrate-lanes-20261009`. Open a pull
    request. Command merges only owner-approved work.
-3. **Figma first.** Every page is approved by the owner in Figma before code:
-   - TNGO TV: **"TNGO TV" `OuJqkqHVlyF6IQvoGm5vuC`** (new file, 19 Oct). Pages: 00 Foundations,
-     01 Homepage, 02 Brand pages, 03 Academy, 04 Creator, 05 News, 06 Watch & Player,
-     07 Shop & Account, 08 Sign in & Onboarding, 09 Studios, 10 Brand kit, 11 App, 12 TV.
-     Copy approved frames from the old file "TNGO Page Designs" `LrmLv0ZJTxj9ILILjCwULx`
-     into the matching page here; the old file is retired and will be deleted.
-   - Social: "TNGO SOCIAL" `GmK6DCo7cOCda91drHKmGT`
-   Never delete or rename existing Figma pages or frames; add new ones.
-   **Design system (22 Oct): every frame is built from "00 Foundations" → "Design System — components"
-   (node `60:2`).** Use its components (Header, Phone top/bottom bar, Button, Tab, Tile 16:9/9:16/4:5,
-   Row header with More/Sponsored, Brand tile, Brand carousel, Icons), the "TNGO colour" variables
-   (Dark mode for Watch/player/brand/creator, Light mode for Homepage/Academy) and the "TNGO/…" text
-   styles. No new colours, fonts or sizes. **Never scale an instance** (no K-tool / rescale): pick the Device variant (Desktop 1440 · Phone 390 · TV 1920) of Header, Brand carousel and Channel banner, and only resize width on rows/tiles. Header is always dark; menu is Home · Watch · Brands · Academy · News.
-4. **One page at a time**: build to the approved Figma frame → `npm run figma:check` shows 0 differences → release to tngo.tv.
+3. **No Figma (owner, 6 Dec 2026).** Figma is retired. Pages are designed and built in code, one
+   page at a time, then released to tngo.tv.
 5. **No AI-written copy.** No design notes, placeholders, rules, disclaimers, "this page…"
    explanations, "no commerce" messages, floating widgets or labels like "View full photograph".
    Real content only: brand names, film titles, buttons. Few words.
@@ -38,13 +26,13 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DE
 - PostHog on the US cloud, anonymous only.
 - News: Monday MUSE from Notion (Approved rows only); homepage shows a News row.
 
-## Build order (each step: Figma OK → code → Figma check → tngo.tv)
-1. **Homepage + basic intro** — section structure is set in Figma 01 Homepage `77:457` (desktop) and `78:560` (phone): Hero → Who TNGO is → Channels (Brands, Creators, Academy, News) → How it works (Films, Stories, Flares) → Flares + app → News block → Opportunities (Brands, Instructors, Creators) → Academy → Join → Footer. Build on these frames; do not drop sections. — what first-time users see; where members come for daily updates.
+## Build order
+1. **Homepage + basic intro** — section structure: Hero → Who TNGO is → Channels (Brands, Creators, Academy, News) → How it works (Films, Stories, Flares) → Flares + app → News block → Opportunities (Brands, Instructors, Creators) → Academy → Join → Footer. Do not drop sections. — what first-time users see; where members come for daily updates.
    Explains TNGO and its features in pictures. News block (owner, 19 Oct), in order:
    **News** (large Feature left, 3–4 sub-category stories right) → **Sport** "Sponsored by ShotBonus"
    (3 in a row) → **Brand Spotlight** (3 in a row; TNGO's team picks a product from a newly signed brand,
    runs a live review and shooting day, then publishes the article plus film, Stories and Flares,
-   all linked to the brand's channel) → **Industry Watch** (3 in a row). Each has "More" to its News section. Never hidden: empty slots show their Figma placeholders (owner, 27 Oct).
+   all linked to the brand's channel) → **Industry Watch** (3 in a row). Each has "More" to its News section. Never hidden: empty slots show placeholder boxes (owner, 27 Oct).
    Homepage and Academy use a **light theme** (lime as fill/button with dark text); Watch, player,
    brand and creator channel pages stay dark.
 2. **Brands space opening window** (/brands, owner 20 Oct; reference `docs/design-refs/brands-opening-carousel.png`):
@@ -59,7 +47,7 @@ Every agent (Grok, Cursor, Codex, Claude) reads this first, then **docs/OWNER-DE
    checkout and "Teach on TNGO" (instructor sign-up + onboarding → TNGO lead) are part of Academy.
 4. **Creator** — creator home, creator channel page, creator sign-up and onboarding.
 5. **News** — section menu; Feature, Sport (ShotBonus), Brand Spotlight, Industry Watch lists;
-   article page. Stories from Notion with a Section field. Figma page 05 News first.
+   article page. Stories from Notion with a Section field.
 6. **Watch + film player** — plays Mux films on phone, desktop, TV.
 7. **Social** (TNGO SOCIAL): feed, Flare view/create, Stories, profiles, follow, search,
    notifications, comments, Bunker, settings; messages design only.

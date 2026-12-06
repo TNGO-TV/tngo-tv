@@ -1,5 +1,7 @@
 # Social phase 1 — recovery checkpoint
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Status: incomplete; both PRs remain draft. Same saved cloud workspace recovered twice; no replacement checkout.
 
 Part A: PR32, remote codex/social at 365c9b7a3fb5b630d63f8e299f18a92ded50f654. Profiles/follows, Flare images/drafts/feed, reactions/Flip/Bunker, blocks, reports and moderation are implemented. Six focused tests pass. Browser evidence for five surfaces at phone/desktop/TV is in docs/testing/SOCIAL-PHASE1-A. Controlled session/read responses and empty content; not live provider acceptance.

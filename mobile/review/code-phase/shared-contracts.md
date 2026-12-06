@@ -1,5 +1,7 @@
 # App client integration follow-up
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 PR #30 remains draft and incomplete. These are client implementations and source-level findings, not installed-device acceptance. No other lane's backend changes were merged into `codex/app`. Home/News/calendar and Academy shared reads are now integrated at `29ba953c`; see [current client corrections and native contract handoff](COMMAND-CLIENT-LIFECYCLE.md). Earlier PR-head references below identify source provenance, not a continuing unmerged-API blocker.
 
 ## Implemented client paths

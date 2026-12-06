@@ -90,7 +90,7 @@ writeFileSync(
   JSON.stringify(
     {
       provenance:
-        "Actual CalendarSection rendered through React SSR, actual calendar stylesheet, isolated Chromium document. Link and unrelated navigation helpers replaced. Not whole-page Figma acceptance.",
+        "Actual CalendarSection rendered through React SSR, actual calendar stylesheet, isolated Chromium document. Link and unrelated navigation helpers replaced. Not whole-page acceptance.",
       results,
     },
     null,

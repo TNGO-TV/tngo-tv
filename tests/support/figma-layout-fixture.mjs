@@ -15,7 +15,7 @@ export async function load(file, deps = {}) {
     .filter((n) => !ts.isImportDeclaration(n) && !(ts.isExportDeclaration(n) && n.moduleSpecifier))
     .map((n) => n.getFullText(ast))
     .join("\n");
-  const key = `__figma_layout_${crypto.randomUUID().replaceAll("-", "")}`;
+  const key = `__fixture_layout_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = { React, ...deps };
   const js = transpileFixture(
     `const {${Object.keys(globalThis[key]).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,

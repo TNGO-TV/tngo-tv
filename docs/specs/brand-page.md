@@ -1,7 +1,5 @@
 # Brand page: how it works (owner OK on layout, 23 Oct)
 
-Figma: 02 Brand pages. Template 55:14 / 55:306 / 55:554; brand frames 94:2441 onwards; supply map 81:2287.
-
 ## 1. Scrolling and where media lands (phone)
 - The header stays at the top and the bottom bar stays at the bottom. The page scrolls vertically between them.
 - **Banner:** full-width 9:16 picture, with name, mark, Follow and Play over its lower part.
