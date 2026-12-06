@@ -90,7 +90,6 @@ test("public shell omits disabled account runtime and keeps configured children 
   assert.doesNotMatch(framed, /footer:/);
   assert.equal(calls, 1);
 });
-const { HomeMediaPlayer } = await load("app/home-media-player.tsx", hooks);
 const { groupBrandFilms } = await load("lib/domain/brand-film-groups.ts");
 const videoLibrary = await load("lib/domain/brand-video-library.ts");
 const { selectPublicGalleryImages } = await load("lib/domain/public-image-gallery.ts");
@@ -598,172 +597,6 @@ function findElement(tree, predicate) {
     if (found) return found;
   }
 }
-// Mount the actual player with refs attached before effects, like hydration.
-// Native media state may already exist without a new loadedmetadata event.
-async function playerFixture(initial = {}) {
-  const state = [],
-    effects = [],
-    pending = [],
-    listeners = new Map();
-  let cursor = 0,
-    tree;
-  let props = {
-    eyebrow: "Film",
-    title: "Carbon Hunter",
-    source: "/hardy/carbon-hunter.mp4",
-    captions: "/captions.vtt",
-  };
-  const video = {
-    readyState: 4,
-    duration: 24.541995,
-    currentTime: 12.870521,
-    src: "https://fixture.test/hardy/carbon-hunter.mp4",
-    currentSrc: "https://fixture.test/hardy/carbon-hunter.mp4",
-    ...initial,
-    addEventListener(name, callback) {
-      if (!listeners.has(name)) listeners.set(name, new Set());
-      listeners.get(name).add(callback);
-    },
-    removeEventListener(name, callback) {
-      listeners.get(name)?.delete(callback);
-    },
-  };
-  const { HomeMediaPlayer: Player } = await load("app/home-media-player.tsx", {
-    useState(initialValue) {
-      const index = cursor++;
-      if (!(index in state)) state[index] = initialValue;
-      return [
-        state[index],
-        (value) => {
-          state[index] = typeof value === "function" ? value(state[index]) : value;
-        },
-      ];
-    },
-    useRef(initialValue) {
-      const index = cursor++;
-      if (!(index in state)) state[index] = { current: initialValue };
-      return state[index];
-    },
-    useEffect(effect, deps) {
-      const index = cursor++,
-        previous = effects[index];
-      if (!previous || deps.some((dep, i) => !Object.is(dep, previous.deps[i])))
-        pending.push(() => {
-          previous?.cleanup?.();
-          effects[index] = { deps, cleanup: effect() };
-        });
-    },
-    document: { addEventListener() {}, removeEventListener() {}, fullscreenElement: null },
-  });
-  function render(next = {}) {
-    props = { ...props, ...next };
-    cursor = 0;
-    tree = Player(props);
-    const node = findElement(tree, (node) => node.type === "video");
-    if (node) node.props.ref.current = video;
-    pending.splice(0).forEach((run) => run());
-    return tree;
-  }
-  const range = () =>
-    findElement(tree, (node) => node.type === "input" && node.props.type === "range");
-  return {
-    video,
-    listeners,
-    render,
-    range,
-    time: () => renderToStaticMarkup(findElement(tree, (node) => node.type === "time")),
-    event(name) {
-      findElement(tree, (node) => node.type === "video").props[name]?.({ currentTarget: video });
-      for (const callback of listeners.get(name.slice(2).toLowerCase()) ?? []) callback();
-      render();
-    },
-    close() {
-      effects.forEach((effect) => effect.cleanup?.());
-    },
-  };
-}
-test("player initializes already-loaded metadata without replaying its metadata event and can seek", async () => {
-  const fixture = await playerFixture();
-  try {
-    fixture.render();
-    fixture.event("onPlay");
-    assert.equal(fixture.time(), "<time>0:12 / 0:24</time>");
-    assert.equal(fixture.range().props.max, 24.541995);
-    assert.equal(fixture.range().props.value, 12.870521);
-    assert.equal(fixture.range().props.disabled, false);
-    fixture.range().props.onChange({ target: { value: "4.5" } });
-    fixture.render();
-    assert.equal(fixture.video.currentTime, 4.5);
-    assert.equal(fixture.range().props.value, 4.5);
-    fixture.event("onPause");
-    assert.equal(fixture.time(), "<time>0:04 / 0:24</time>");
-  } finally {
-    fixture.close();
-  }
-});
-test("player recovers later metadata and duration changes while disabling an unknown timeline", async () => {
-  const fixture = await playerFixture({
-    readyState: 0,
-    duration: NaN,
-    currentTime: 0,
-    currentSrc: "",
-  });
-  try {
-    fixture.render();
-    fixture.event("onPlay");
-    assert.equal(fixture.range().props.max, 0);
-    assert.equal(fixture.range().props.disabled, true);
-    Object.assign(fixture.video, {
-      readyState: 1,
-      duration: 24.541995,
-      currentSrc: fixture.video.src,
-    });
-    fixture.event("onLoadedMetadata");
-    assert.equal(fixture.time(), "<time>0:00 / 0:24</time>");
-    assert.equal(fixture.range().props.disabled, false);
-    fixture.video.duration = 60.5;
-    fixture.event("onDurationChange");
-    assert.equal(fixture.time(), "<time>0:00 / 1:00</time>");
-    assert.equal(fixture.range().props.max, 60.5);
-    for (const duration of [NaN, Infinity, -1]) {
-      fixture.video.duration = duration;
-      fixture.event("onDurationChange");
-      assert.equal(fixture.range().props.max, 0);
-      assert.equal(fixture.range().props.disabled, true);
-    }
-    fixture.video.duration = 30;
-    fixture.event("onDurationChange");
-    assert.equal(fixture.range().props.max, 30);
-    Object.assign(fixture.video, { readyState: 0, duration: NaN, currentTime: 0, currentSrc: "" });
-    fixture.event("onEmptied");
-    assert.equal(fixture.time(), "<time>0:00 / 0:00</time>");
-    assert.equal(fixture.range().props.disabled, true);
-  } finally {
-    fixture.close();
-  }
-});
-test("player discards previous-source metadata and cleans up its media listeners", async () => {
-  const fixture = await playerFixture();
-  try {
-    fixture.render();
-    fixture.event("onPlay");
-    assert.equal(fixture.range().props.max, 24.541995);
-    fixture.video.src = "https://fixture.test/next.mp4";
-    fixture.render({ source: "/next.mp4" });
-    fixture.render();
-    assert.equal(fixture.range().props.max, 0);
-    assert.equal(fixture.range().props.value, 0);
-    for (const name of ["loadedmetadata", "durationchange", "emptied"])
-      assert.equal(fixture.listeners.get(name)?.size, 1);
-    Object.assign(fixture.video, { currentSrc: fixture.video.src, duration: 45, currentTime: 0 });
-    fixture.event("onLoadedMetadata");
-    assert.equal(fixture.range().props.max, 45);
-    assert.equal(fixture.range().props.disabled, false);
-  } finally {
-    fixture.close();
-  }
-  for (const callbacks of fixture.listeners.values()) assert.equal(callbacks.size, 0);
-});
 function bubbleKey(tree, predicate, key) {
   function pathTo(node) {
     if (!React.isValidElement(node)) return undefined;
@@ -924,7 +757,7 @@ test("Escape closes Explore first and then the mobile menu, restoring the corres
 });
 const { DiscoveryFilter } = await load("app/discovery-filter.tsx", hooks);
 const launchManufacturerChannels = ["archon-firearms", "example-channel"].map(brandChannelFixture);
-const launchManufacturerById = id => launchManufacturerChannels.find(c => c.id === id);
+const launchManufacturerById = (id) => launchManufacturerChannels.find((c) => c.id === id);
 async function directory(channels, failed = false) {
   const { default: Page } = await load("app/brands/page.tsx", {
     ...brandPresentation,

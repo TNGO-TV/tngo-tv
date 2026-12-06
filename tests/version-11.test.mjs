@@ -256,7 +256,7 @@ test("Version 11 migrations are additive and idempotent", async () => {
 });
 
 test("Version 11 homepage implements the supplied brief and recorded adjustments", async () => {
-  const [homepage, siteHeader, styles, player, placements, manufacturerConfig, apiContract] =
+  const [homepage, siteHeader, styles, placements, manufacturerConfig, apiContract] =
     await Promise.all([
       Promise.all([
         read("../app/page.tsx"),
@@ -265,7 +265,6 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
       ]).then((parts) => parts.join("\n")),
       read("../app/site-header.tsx"),
       read("../app/v11.css"),
-      read("../app/home-media-player.tsx"),
       read("../app/homepage-partner-slot.tsx"),
       read("../lib/domain/manufacturer-channels.ts"),
       read("../contracts/tngo-platform.openapi.yaml"),
@@ -295,15 +294,6 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(styles, /\.playerSection/);
   assert.match(styles, /\.brandBenefits/);
   assert.doesNotMatch(homepage, /coming soon|in development|IN PREPARATION/i);
-  assert.match(player, /poster = "\/branding\/tngo-white\.png"/);
-  assert.match(player, /poster=\{poster\}/);
-  assert.match(player, /homePlayerPosterArtwork/);
-  assert.match(player, /source && artwork/);
-  assert.match(player, /homePlayerPlayCue/);
-  assert.match(player, /role="group"\s+aria-label="TNGO player controls"/);
-  assert.match(styles, /\.homePlayerStage video\s*\{[\s\S]*?object-fit:\s*contain/);
-  assert.doesNotMatch(player, /<video[\s\S]{0,500}\scontrols(?:\s|>)/);
-  assert.doesNotMatch(player, /autoPlay|autoplay/);
   // Home v3.1 (thread 1) supersedes the v11 single-film frame: the featured film leads Stories, Features follow the owner order.
   assert.match(homepage, /<EditorialHeader active="Home"/);
   assert.doesNotMatch(homepage, /<CardWheel /);
@@ -539,7 +529,9 @@ test("source imports stay private while approved brand libraries are public and 
 });
 
 test("the release omits the retired file data/selected-brand-media.json", async () => {
-  await assert.rejects(readFile(new URL("../data/selected-brand-media.json", import.meta.url)), { code: "ENOENT" });
+  await assert.rejects(readFile(new URL("../data/selected-brand-media.json", import.meta.url)), {
+    code: "ENOENT",
+  });
 });
 
 function contentCounts(db) {

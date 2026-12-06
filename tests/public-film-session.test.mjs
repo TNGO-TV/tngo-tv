@@ -42,6 +42,7 @@ test("film layouts give progress and reactions only to authenticated viewers, in
       currentTime: 4,
       duration: 60,
       paused: true,
+      readyState: 4,
       textTracks: new EventTarget(),
       removeAttribute() {},
       load() {},
@@ -65,23 +66,27 @@ test("film layouts give progress and reactions only to authenticated viewers, in
       { "./film-viewer": viewer, react: hooks },
       globals,
     );
-    const runtime = require("react/jsx-runtime");
-    const spinner = await loadComponent("film-player-spinner.tsx", {});
+    const heartbeat = await loadComponent(
+      "../player/use-watch-heartbeat.ts",
+      { react: hooks, "../../lib/domain/tngo-player": { HEARTBEAT_SECONDS: 15 } },
+      globals,
+    );
+    const passed = [];
+    // TngoPlayer itself is covered by tests/watch-film-player.test.mjs; here its media element
+    // is this fixture's, so the real heartbeat hook runs against it.
+    function TngoPlayer({ heartbeatEndpoint, mode }) {
+      passed.push([mode, heartbeatEndpoint]);
+      heartbeat.useWatchHeartbeat(heartbeatEndpoint, media, { resume: true, live: false });
+      return null;
+    }
     const player = await loadComponent(
       "film-player.tsx",
       {
         "../figma-layouts/visitor-navigation": { useOpenJoin: () => null },
         "./film-viewer": viewer,
-        "./film-player-spinner": spinner,
         "./zinzan-overlay": overlay,
+        "../player/tngo-player": { TngoPlayer },
         react: hooks,
-        "react/jsx-runtime": {
-          ...runtime,
-          jsx(type, props, key) {
-            if (type === "video") props.ref.current = media;
-            return runtime.jsx(type, props, key);
-          },
-        },
       },
       globals,
     );
@@ -100,6 +105,8 @@ test("film layouts give progress and reactions only to authenticated viewers, in
     renderToStaticMarkup(await layout.default({ children: React.createElement(Film) }));
     // The action loader and progress reader run on mount. Exercise the real pause listener too.
     const cleanups = effects.map((effect) => effect());
+    assert.deepEqual(passed, [["film", user ? progress : undefined]]);
+    media.dispatchEvent(new Event("playing"));
     media.dispatchEvent(new Event("pause"));
     await controls.flip();
     await controls.save("hit", true);
@@ -110,6 +117,7 @@ test("film layouts give progress and reactions only to authenticated viewers, in
         ? [
             [endpoint, "GET"],
             [progress, "GET"],
+            [progress, "PUT"],
             [progress, "PUT"],
             [endpoint, "PUT"],
             [endpoint, "PUT"],

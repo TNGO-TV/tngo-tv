@@ -1,67 +1,6 @@
-/* The film player's own rules, imported by film-player.tsx so they load wherever it renders.
-   Film player: 16:9 (Stories 9:16); media fills the frame (BUILD-PLAN: no letterbox).
-   The Watch rules that size the player inside a Story or a film page sit here too, in their
-   original order, because they compete with the player's own rules. */
-.filmPlayerPlaceSize {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  pointer-events: none;
-  z-index: 1;
-  text-align: center;
-  padding: 16px;
-}
-.filmPlayer[data-phase="ready"] .filmPlayerPlaceSize,
-.filmPlayer[data-phase="loading"] .filmPlayerPlaceSize,
-.filmPlayer[data-phase="error"] .filmPlayerPlaceSize {
-  opacity: 0;
-}
-.filmPlayerBadge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 2;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-  background: var(--accent);
-  color: var(--deep);
-  pointer-events: none;
-}
-.filmPlayer[data-phase="ready"] .filmPlayerBadge,
-.filmPlayer[data-phase="loading"] .filmPlayerBadge {
-  opacity: 0;
-}
-.wxExternalControls button {
-  background: var(--raised);
-  color: var(--text);
-  border: 0;
-  border-radius: 999px;
-  padding: 14px 24px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.wxExternalControls {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-.wxExternalControls button:first-child {
-  background: transparent;
-  padding: 0;
-  width: 24px;
-}
-.wxExternalControls button[aria-pressed="true"] {
-  color: var(--accent);
-}
+/* The Watch frame around TngoPlayer, imported by film-player.tsx so it loads wherever a film
+   plays. Films are 16:9 and Stories 9:16; the player's own controls and theme live in
+   app/player/tngo-player.css. */
 .wxStory .filmPlayer {
   aspect-ratio: 9 / 16;
   height: min(100dvh, 177.7778vw);
@@ -70,29 +9,6 @@
   border-radius: 0;
 }
 @media (max-width: 767px) {
-  .wxExternalControls {
-    gap: 12px;
-    flex-wrap: nowrap;
-    align-items: center;
-  }
-  .wxExternalControls button {
-    box-sizing: border-box;
-    height: 46px;
-    padding: 0 16px;
-    border-radius: 8px;
-  }
-  .wxExternalControls button:first-child {
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border-radius: 0;
-  }
-  .wxExternalControls button:nth-child(2) {
-    width: 115px;
-  }
-  .wxExternalControls button:nth-child(3) {
-    width: 126px;
-  }
   .wxFilm .filmPlayer {
     width: 100%;
     max-width: 100%;
@@ -108,28 +24,18 @@
   position: relative;
   width: 100%;
 }
-.filmPlayer:focus {
-  outline: none;
-}
-.filmPlayer:focus-visible {
-  box-shadow: 0 0 0 var(--ring) var(--accent);
-}
-.filmPlayerVideo {
-  background: transparent;
-  display: block;
-  height: 100%;
-  inset: 0;
-  object-fit: cover;
-  object-position: center;
+.filmPlayer > .tngoPlayer {
   position: absolute;
-  width: 100%;
+  inset: 0;
+  aspect-ratio: auto;
+  height: 100%;
 }
-.publishedFilm .filmPlayerVideo,
-.filmPlayer:has(.zinzanDots) .filmPlayerVideo {
-  object-fit: contain;
+/* Released films and films with product pins show the whole picture; tiles fill their frame. */
+.publishedFilm > .tngoPlayer,
+.filmPlayer:has(.zinzanDots) > .tngoPlayer {
+  --media-object-fit: contain;
 }
-.filmPlayer:fullscreen,
-.filmPlayer[data-fullscreen="true"] {
+.filmPlayer:fullscreen {
   aspect-ratio: auto;
   border-radius: 0;
   height: 100vh;
@@ -145,47 +51,7 @@
 .filmPlayer::backdrop {
   background: var(--deep);
 }
-.filmPlayerIdle {
-  align-items: center;
-  display: flex;
-  inset: 0;
-  justify-content: center;
-  position: absolute;
-  z-index: 2;
-}
-.filmPlayerStart {
-  display: inline-flex;
-  align-items: center;
-  background: var(--accent);
-  color: var(--deep);
-  border: 0;
-  border-radius: 999px;
-  font-size: 18px;
-  gap: 12px;
-  padding: 8px 22px 8px 10px;
-}
-.filmPlayerStart i {
-  height: 26px;
-  width: 26px;
-}
-.filmPlayerRetry {
-  background: var(--accent);
-  border: 0;
-  border-radius: 6px;
-  color: var(--deep);
-  font-size: 15px;
-  font-weight: 700;
-  left: 50%;
-  padding: 10px 18px;
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 3;
-}
-.filmPlayer[data-phase="error"],
-.filmPlayer[data-phase="loading"] {
-  background: var(--deep);
-}
+/* The Watch loading page's spinner (film-player-spinner.tsx). */
 .filmPlayerSpinner {
   animation: wxSpin 0.9s linear infinite;
   border: 4px solid rgba(244, 245, 239, 0.16);
@@ -202,102 +68,6 @@
   .filmPlayerSpinner {
     animation-duration: 2.4s;
   }
-}
-.filmPlayerBack {
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  color: var(--text);
-  display: grid;
-  height: 48px;
-  left: 24px;
-  place-items: center;
-  position: absolute;
-  top: 20px;
-  width: 48px;
-  z-index: 4;
-}
-.filmPlayerControls {
-  background: linear-gradient(transparent, rgba(5, 6, 5, 0.8));
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  left: 0;
-  padding: 40px 20px 12px;
-  position: absolute;
-  right: 0;
-  transition: opacity 0.25s;
-  z-index: 3;
-}
-.filmPlayer[data-playing="true"]:not(:hover):not(:focus-within) .filmPlayerControls {
-  opacity: 0;
-}
-.filmPlayerBar {
-  align-items: center;
-  display: flex;
-  gap: 4px;
-}
-.filmPlayerBar button {
-  background: none;
-  border: 0;
-  border-radius: 6px;
-  color: var(--text);
-  display: grid;
-  height: 44px;
-  place-items: center;
-  width: 44px;
-}
-.filmPlayerBar button[aria-pressed="true"] {
-  color: var(--accent);
-}
-.filmPlayerSpacer {
-  flex: 1;
-}
-.filmPlayerScrubber {
-  -webkit-appearance: none;
-  appearance: none;
-  background: linear-gradient(
-    to right,
-    var(--accent) var(--progress, 0%),
-    rgba(244, 245, 239, 0.22) var(--progress, 0%)
-  );
-  border-radius: 2px;
-  cursor: pointer;
-  height: 4px;
-  margin: 0;
-  width: 100%;
-}
-.filmPlayerScrubber::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  background: var(--accent);
-  border-radius: 50%;
-  height: 14px;
-  width: 14px;
-}
-.filmPlayerScrubber::-moz-range-thumb {
-  background: var(--accent);
-  border: 0;
-  border-radius: 50%;
-  height: 14px;
-  width: 14px;
-}
-.filmPlayer video::cue {
-  background: rgba(5, 6, 5, 0.75);
-  font-family: var(--body);
-}
-.filmPlayerEmptyMark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 32px;
-  height: 32px;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-  pointer-events: none;
-}
-.filmPlayer[data-phase="ready"] .filmPlayerEmptyMark {
-  display: none;
 }
 @keyframes wxSpin {
   to {

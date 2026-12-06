@@ -32,168 +32,156 @@ async function load(file, deps = {}) {
     delete globalThis[key];
   }
 }
+const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
+const domain = await load("lib/domain/tngo-player.ts");
 const hooks = {
-  useOpenJoin: () => null,
   useCallback: React.useCallback,
   useEffect: React.useEffect,
+  useMemo: React.useMemo,
   useRef: React.useRef,
   useState: React.useState,
+  Suspense: React.Suspense,
+  lazy: React.lazy,
 };
-const player = await load("app/watch/film-player.tsx", hooks);
-const focus = await load("app/watch/tv-focus.tsx", { useEffect: React.useEffect });
+async function loadPlayer(overrides = {}) {
+  return load("app/player/tngo-player.tsx", {
+    ...hooks,
+    ...domain,
+    useWatchHeartbeat: () => {},
+    ...overrides,
+  });
+}
+const tngo = await loadPlayer();
+async function loadFilmPlayer(openJoin = null, overrides = {}) {
+  const player = overrides.TngoPlayer ? overrides : await loadPlayer(overrides);
+  return load("app/watch/film-player.tsx", {
+    ...hooks,
+    useOpenJoin: () => openJoin,
+    TngoPlayer: player.TngoPlayer,
+    ZinzanOverlay: () => null,
+    FilmViewer: React.createContext(true),
+  });
+}
 const visible = (html) =>
   html
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+const JWT = "aaa.bbb.ccc";
+const MUX = `https://stream.mux.com/AbCdEfGhIjKlMn.m3u8?token=${JWT}`;
 
 test("player resolves a signed manifest only from the playback endpoint", async () => {
   const calls = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     calls.push([url, init]);
-    return new Response(
-      JSON.stringify({
-        kind: "stream_hls",
-        manifestUrl: "https://stream.mux.com/AbCdEfGhIjKlMn.m3u8?token=t",
-      }),
-      { status: 200 },
-    );
+    return new Response(JSON.stringify({ kind: "stream_hls", manifestUrl: MUX }), { status: 200 });
   };
   try {
     const signal = new AbortController().signal;
-    assert.equal(
-      await player.resolveFilmSource("/api/v1/official-channel-media/f/playback", signal),
-      "https://stream.mux.com/AbCdEfGhIjKlMn.m3u8?token=t",
+    assert.deepEqual(
+      await tngo.resolvePlayerSource("/api/v1/official-channel-media/f/playback", signal),
+      { kind: "mux", playbackId: "AbCdEfGhIjKlMn", token: JWT },
     );
     assert.equal(calls[0][0], "/api/v1/official-channel-media/f/playback");
     assert.equal(calls[0][1].cache, "no-store");
+    assert.equal(calls[0][1].credentials, "same-origin");
     globalThis.fetch = async () =>
       new Response('{"error":"OFFICIAL_MEDIA_NOT_PLAYABLE"}', { status: 404 });
-    await assert.rejects(player.resolveFilmSource("/x", signal), /UNAVAILABLE/);
+    await assert.rejects(tngo.resolvePlayerSource("/x", signal), /UNAVAILABLE/);
     globalThis.fetch = async () => new Response(JSON.stringify({ manifestUrl: "/film.mp4" }));
-    await assert.rejects(player.resolveFilmSource("/x", signal), /UNAVAILABLE/);
+    await assert.rejects(tngo.resolvePlayerSource("/x", signal), /UNAVAILABLE/);
     globalThis.fetch = async () => new Response("{}", { status: 200 });
-    await assert.rejects(player.resolveFilmSource("/x", signal), /UNAVAILABLE/);
-    await assert.rejects(player.resolveFilmSource(undefined, signal), /MISSING/);
+    await assert.rejects(tngo.resolvePlayerSource("/x", signal), /UNAVAILABLE/);
+    await assert.rejects(tngo.resolvePlayerSource(undefined, signal), /MISSING/);
   } finally {
     globalThis.fetch = original;
   }
 });
 
-test("HLS detection picks hls.js/native HLS for manifests and plain playback for MP4", () => {
-  assert.equal(player.isHlsSource("https://stream.mux.com/AbCdEfGhIjKlMn.m3u8?token=x"), true);
-  assert.equal(player.isHlsSource("/hardy/carbon-hunter.mp4"), false);
-  assert.equal(player.isHlsSource("https://example.test/a.m3u8.mp4"), false);
+test("only HTTPS HLS manifests become sources; signed Mux manifests become Mux sources", () => {
+  assert.deepEqual(domain.tngoPlayerSource(MUX), {
+    kind: "mux",
+    playbackId: "AbCdEfGhIjKlMn",
+    token: JWT,
+  });
+  assert.equal(domain.tngoPlayerSource("https://stream.mux.com/AbCdEfGhIjKlMn.m3u8"), null);
+  assert.equal(domain.tngoPlayerSource("https://stream.mux.com/x.m3u8?token=" + JWT), null);
+  assert.equal(domain.tngoPlayerSource("http://stream.mux.com/AbCdEfGhIjKlMn.m3u8"), null);
+  assert.equal(domain.tngoPlayerSource("/hardy/carbon-hunter.mp4"), null);
+  assert.equal(domain.tngoPlayerSource("https://example.test/a.m3u8.mp4"), null);
+  assert.equal(domain.tngoPlayerSource("https://user:pw@example.test/a.m3u8"), null);
+  assert.equal(domain.tngoPlayerSource(42), null);
+  assert.deepEqual(
+    domain.tngoPlayerSource("https://customer-x.example.test/v/manifest/video.m3u8"),
+    {
+      kind: "hls",
+      src: "https://customer-x.example.test/v/manifest/video.m3u8",
+    },
+  );
 });
 
-test("idle player renders poster and Play without public size labels or a source", () => {
+test("modes are strict: private previews and embeds never report watch time", () => {
+  assert.deepEqual([...domain.TNGO_PLAYER_MODES], ["film", "live", "embed", "private_preview"]);
+  assert.throws(() => domain.tngoPlayerPolicy("minor"), /MODE_INVALID/);
+  const film = domain.tngoPlayerPolicy("film");
+  assert.equal(film.preset, "video");
+  assert.equal(film.heartbeats && film.resume && film.qualityMonitoring && film.productPins, true);
+  const live = domain.tngoPlayerPolicy("live");
+  assert.equal(live.preset, "live-video");
+  assert.equal(live.heartbeats, true);
+  assert.equal(live.resume, false);
+  const embed = domain.tngoPlayerPolicy("embed");
+  assert.equal(embed.heartbeats, false);
+  assert.equal(embed.resume, false);
+  const preview = domain.tngoPlayerPolicy("private_preview");
+  assert.deepEqual(
+    [preview.heartbeats, preview.resume, preview.qualityMonitoring, preview.productPins],
+    [false, false, false, false],
+  );
+});
+
+test("idle player renders poster and Play without a source, token or player engine", () => {
   const html = renderToStaticMarkup(
-    React.createElement(player.FilmPlayer, {
+    React.createElement(tngo.TngoPlayer, {
+      mode: "film",
       title: "Approved film",
       endpoint: "/api/v1/official-channel-media/f/playback",
       poster: "/poster.webp",
     }),
   );
-  assert.equal(visible(html), "▶ VIDEO Play");
+  assert.equal(visible(html), "Play");
   assert.match(html, /data-phase="idle"/);
-  assert.match(html, /poster="\/poster.webp"/);
-  assert.match(html, /preload="none"/);
-  assert.match(html, /filmPlayerBadge/);
-  assert.doesNotMatch(html, /filmPlayerPlaceSize|16:9 · 1920×1080/);
-  assert.doesNotMatch(html, / src=|m3u8|token|Loading|Retry/);
-  const withCaptions = renderToStaticMarkup(
-    React.createElement(player.FilmPlayer, {
-      title: "Approved film",
-      endpoint: "/api/v1/official-channel-media/f/playback",
-      captionsEndpoint: "/a.vtt",
-    }),
+  assert.match(html, /data-mode="film"/);
+  assert.match(html, /<img src="\/poster.webp"/);
+  assert.doesNotMatch(html, /<video| src="[^"]*m3u8|token|Retry/);
+});
+
+test("heartbeats follow the mode: only film and live pass the endpoint on", async () => {
+  const seen = [];
+  const player = await loadPlayer({
+    useWatchHeartbeat: (endpoint, _media, options) => seen.push([endpoint, options]),
+  });
+  for (const mode of ["film", "live", "embed", "private_preview"])
+    renderToStaticMarkup(
+      React.createElement(player.TngoPlayer, {
+        mode,
+        title: "Film",
+        endpoint: "/playback",
+        heartbeatEndpoint: "/api/v1/watch/progress?film=f",
+      }),
+    );
+  assert.deepEqual(
+    seen.map(([endpoint]) => endpoint),
+    ["/api/v1/watch/progress?film=f", "/api/v1/watch/progress?film=f", undefined, undefined],
   );
-  assert.match(withCaptions, /<track kind="captions" src="\/a.vtt"/);
+  assert.deepEqual(seen[0][1], { resume: true, live: false });
+  assert.deepEqual(seen[1][1], { resume: false, live: true });
 });
 
-test("media fills tile shape (no letterbox) and phone rails snap to complete tiles", async () => {
-  // The player's own rules live in film-player.css, imported by film-player.tsx.
-  const css = (
-    await Promise.all(
-      ["../app/watch/watch.css", "../app/watch/film-player.css"].map((file) =>
-        readFile(new URL(file, import.meta.url), "utf8"),
-      ),
-    )
-  ).join("\n");
-  assert.match(css, /\.filmPlayerVideo \{[^}]*object-fit: cover/);
-  assert.match(css, /\.wxMedia img \{[^}]*object-fit: cover/);
-  // Figma App masters Watch Phone 390 82:13256 — Title 18, maxLines 1 ending truncate.
-  assert.match(css, /-webkit-line-clamp: 1/);
-  assert.match(css, /\.wxTitle \{[^}]*text-overflow: ellipsis/);
-  for (const ratio of ["16 / 9", "9 / 16", "4 / 5"])
-    assert.ok(css.includes(`aspect-ratio: ${ratio}`));
-  assert.match(css, /grid-auto-columns: 100%/);
-  assert.match(css, /scroll-snap-stop: always/);
-  assert.match(css, /--gutter: 20px/);
-  assert.match(css, /--ring: 4px/);
-  assert.match(css, /\.wxBadge-video/);
-  assert.match(css, /\.wxBadge-image/);
-  assert.match(css, /\.wxPlaceSize/);
-  assert.match(css, /\.filmPlayerPlaceSize/);
-  assert.doesNotMatch(css, /wxBars/);
-  // Phone 390 Player 82:13668 — Flip/Hit/Miss/Bunker full-width 46; Captions 115 / Full screen 126.
-  assert.match(css, /@media \(max-width: 767px\)[\s\S]*\.wxActions button \{[^}]*height: 46px/);
-  assert.match(
-    css,
-    /@media \(max-width: 767px\)[\s\S]*\.wxExternalControls button:nth-child\(2\) \{[^}]*width: 115px/,
-  );
-  assert.match(
-    css,
-    /@media \(max-width: 767px\)[\s\S]*\.wxExternalControls button:nth-child\(3\) \{[^}]*width: 126px/,
-  );
-  assert.match(css, /@media \(max-width: 767px\)[\s\S]*padding-bottom: 76px/);
-});
-
-test("player source wires keyboard/remote controls, Retry-only errors and no visible status copy", async () => {
-  const source = await readFile(new URL("../app/watch/film-player.tsx", import.meta.url), "utf8");
-  for (const key of ['"Enter"', '" "', '"ArrowRight"', '"ArrowLeft"', '"Escape"', '"GoBack"'])
-    assert.ok(source.includes(key), key);
-  assert.match(source, /canPlayType\("application\/vnd\.apple\.mpegurl"\)/);
-  assert.match(source, /import\("hls\.js"\)/);
-  assert.match(source, /className="filmPlayerRetry"[^>]*>\s*Retry\s*<\/button>/);
-  assert.doesNotMatch(source, /temporarily unavailable|Preparing|Loading…|Reload video/);
-});
-
-test("D-pad focus moves to the nearest element in the pressed direction", () => {
-  const box = (left, top, w = 100, h = 60) => ({ left, top, right: left + w, bottom: top + h });
-  const from = box(0, 0);
-  const items = [
-    { box: box(120, 0), item: "right" },
-    { box: box(240, 0), item: "far-right" },
-    { box: box(0, 100), item: "down" },
-    { box: box(130, 300), item: "down-right" },
-  ];
-  assert.equal(focus.nextFocusTarget(from, items, "right"), "right");
-  assert.equal(focus.nextFocusTarget(from, items, "down"), "down");
-  assert.equal(focus.nextFocusTarget(from, items, "left"), null);
-  assert.equal(focus.nextFocusTarget(from, items, "up"), null);
-});
-
-test('native HLS is used on Safari/Apple mobile; Chromium and others use hls.js even when they answer "maybe"', () => {
-  const yes = { canPlayType: () => "maybe" },
-    no = { canPlayType: () => "" };
-  const chrome =
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
-  const safari =
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
-  const iphone =
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
-  assert.equal(player.prefersNativeHls(yes, chrome), false);
-  assert.equal(player.prefersNativeHls(yes, safari), true);
-  assert.equal(player.prefersNativeHls(yes, iphone), true);
-  assert.equal(player.prefersNativeHls(no, safari), false);
-});
-
-test("shared player retains Watch details/lower controls and Brands gesture-only mount start", async () => {
+test("Watch keeps details under the player and a gesture-only mount start", async () => {
   const effects = [];
-  const combined = await load("app/watch/film-player.tsx", {
-    ...hooks,
+  const film = await loadFilmPlayer(null, {
     useEffect: (effect, deps) => {
       if (deps?.length === 2 && typeof deps[0] === "boolean") effects.push(effect);
     },
@@ -214,17 +202,15 @@ test("shared player retains Watch details/lower controls and Brands gesture-only
     for (const startOnMount of [false, true]) {
       effects.length = 0;
       const html = renderToStaticMarkup(
-        React.createElement(combined.FilmPlayer, {
+        React.createElement(film.FilmPlayer, {
           title: "Approved film",
           endpoint: "/playback",
           details: React.createElement("p", null, "Approved detail"),
-          controlsBelow: true,
           startOnMount,
         }),
       );
       assert.match(visible(html), /Approved detail/);
-      assert.match(html, /class="wxExternalControls"/);
-      assert.doesNotMatch(html, /class="filmPlayerIdle"/);
+      assert.match(html, /class="filmPlayer"/);
       assert.equal(effects.length, 1);
       const before = scheduled,
         cleanup = effects[0]();
@@ -244,31 +230,88 @@ test("shared player retains Watch details/lower controls and Brands gesture-only
   }
 });
 
-test("visitor play controls and automatic start open the context prompt without a playback request", async () => {
+test("visitor Play opens the membership prompt without a playback request", async () => {
   let opened = 0;
   let start;
-  let toggle;
-  const { FilmPlayer } = await load("app/watch/film-player.tsx", {
-    ...hooks,
-    useOpenJoin: () => () => {
-      opened++;
-    },
-    useCallback(fn, dependencies) {
-      if (fn.constructor.name === "AsyncFunction") start = fn;
-      return React.useCallback(fn, dependencies);
-    },
-    React: {
-      ...React,
-      createElement(type, props, ...children) {
-        if (type === "button" && props?.["data-member-action"] === "play") toggle = props.onClick;
-        return React.createElement(type, props, ...children);
+  const original = globalThis.fetch;
+  let fetched = 0;
+  globalThis.fetch = async () => {
+    fetched++;
+    return new Response("{}");
+  };
+  try {
+    const film = await loadFilmPlayer(
+      () => {
+        opened++;
       },
-    },
-  });
-  renderToStaticMarkup(React.createElement(FilmPlayer, { title: "Film", endpoint: "/unused" }));
-  assert.equal(typeof toggle, "function");
-  assert.equal(typeof start, "function");
-  toggle();
-  await start();
-  assert.equal(opened, 2);
+      {
+        useCallback(fn, dependencies) {
+          if (fn.constructor.name === "AsyncFunction") start = fn;
+          return React.useCallback(fn, dependencies);
+        },
+      },
+    );
+    renderToStaticMarkup(React.createElement(film.FilmPlayer, { title: "Film", endpoint: "/x" }));
+    assert.equal(typeof start, "function");
+    await start();
+    assert.equal(opened, 1);
+    assert.equal(fetched, 0);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("the player is Video.js v10 on Mux with hls.js, themed through the skin's public properties", async () => {
+  const [stage, player, css, packageJson] = await Promise.all([
+    read("app/player/tngo-player-stage.tsx"),
+    read("app/player/tngo-player.tsx"),
+    read("app/player/tngo-player.css"),
+    read("package.json"),
+  ]);
+  const deps = JSON.parse(packageJson).dependencies;
+  for (const name of ["@videojs/react", "@videojs/mux-video", "@videojs/mux-data"])
+    assert.match(deps[name], /^10\.\d+\.\d+$/, name);
+  assert.match(stage, /from "@videojs\/react\/media\/mux-video\/hls-js"/);
+  assert.doesNotMatch(stage, /mux-video\/spf|hlsjs-video/);
+  assert.match(stage, /NeutralVideoSkin/);
+  assert.match(stage, /NeutralLiveVideoSkin/);
+  // Mux Data is opt-in, cookie-free and only ever reports quality, never a viewer.
+  assert.match(stage, /qualityMonitoring && policy\.qualityMonitoring/);
+  assert.match(stage, /<MuxData disableCookies/);
+  assert.doesNotMatch(stage, /viewer_user_id|metadata=/);
+  // The engine loads only after Play.
+  assert.match(player, /lazy\(\(\) => import\("\.\/tngo-player-stage"\)\)/);
+  assert.doesNotMatch(player, /from "@videojs/);
+  assert.match(css, /--media-accent-color: var\(--accent\)/);
+  assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, "colours come from TNGO's theme variables");
+});
+
+test("Watch frame keeps 16:9 films, 9:16 Stories and fills tiles without letterboxing", async () => {
+  const css = (
+    await Promise.all(["app/watch/watch.css", "app/watch/film-player.css"].map(read))
+  ).join("\n");
+  assert.match(css, /\.wxMedia img \{[^}]*object-fit: cover/);
+  assert.match(css, /\.publishedFilm > \.tngoPlayer,[^{]*\{[^}]*--media-object-fit: contain/);
+  for (const ratio of ["16 / 9", "9 / 16", "4 / 5"])
+    assert.ok(css.includes(`aspect-ratio: ${ratio}`));
+  assert.match(css, /grid-auto-columns: 100%/);
+  assert.match(css, /scroll-snap-stop: always/);
+  assert.match(css, /\.filmPlayerSpinner/);
+  assert.match(css, /@keyframes wxSpin/);
+});
+
+test("D-pad focus moves to the nearest element in the pressed direction", async () => {
+  const focus = await load("app/watch/tv-focus.tsx", { useEffect: React.useEffect });
+  const box = (left, top, w = 100, h = 60) => ({ left, top, right: left + w, bottom: top + h });
+  const from = box(0, 0);
+  const items = [
+    { box: box(120, 0), item: "right" },
+    { box: box(240, 0), item: "far-right" },
+    { box: box(0, 100), item: "down" },
+    { box: box(130, 300), item: "down-right" },
+  ];
+  assert.equal(focus.nextFocusTarget(from, items, "right"), "right");
+  assert.equal(focus.nextFocusTarget(from, items, "down"), "down");
+  assert.equal(focus.nextFocusTarget(from, items, "left"), null);
+  assert.equal(focus.nextFocusTarget(from, items, "up"), null);
 });
