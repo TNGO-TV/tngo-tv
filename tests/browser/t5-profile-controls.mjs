@@ -82,7 +82,7 @@ try {
     checks.push({
       width,
       profileTabsUseScopedEndpoints: true,
-      figmaProfileActionsAndBlockDialog: true,
+      profileActionsAndBlockDialog: true,
       tvCheckboxEnterAndArrows: width === 1920,
     });
     await page.close();

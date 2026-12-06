@@ -1,5 +1,7 @@
 # Builder A — ready for Review
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Branch: `claude/build-shop`. Latest validated source: `1c066849` (review corrections).
 Integration observed: `e4f053e87c9b8247113ef4eb7894e3d13a25d6f0`. No builder merge or deployment.
 

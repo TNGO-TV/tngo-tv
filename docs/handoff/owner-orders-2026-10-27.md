@@ -1,5 +1,7 @@
 # TNGO: owner orders, 27 Oct 2026 02:24, with answers and prompts
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 The owner's seven orders, in order. Each has the facts first, then the prompt to paste.
 
 ---
@@ -103,7 +105,7 @@ NO TEST SITE
 
 NO DEMO
 - No /demo, no sample or fake records, no "Layout test" edition, no invented copy, anywhere.
-- Media placeholders are NOT demo. They stay, visible to everyone, at their exact Figma shape and size with their Figma label.
+- Media placeholders are NOT demo. They stay, visible to everyone, as neat neutral boxes (no size or wireframe text since 6 Dec 2026).
 
 NO HIDING
 - Delete every "hide when empty" rule. Remove `if (!placecards && !hasContent) return null` in app/home-sections/home-news-section.tsx and every other section that returns null when empty (featured-events.tsx, sponsor-lockup.tsx and any others). Empty sections show their Figma placeholders.
@@ -150,66 +152,9 @@ Report: the APK install link, Maestro videos, and screenshots beside the Figma f
 
 ---
 
-## 3. Figma first, for every page, with a zero-pixel check
+## 3. Figma (retired)
 
-### The rule
-1. **No page is built until its Figma frame exists and the owner has approved it.**
-2. Each page is built by one builder thread, to its frames.
-3. A separate **checker** compares the built page with Figma at 390, 1440 and 1920.
-4. **One pixel off: the branch is deleted, the builder thread is shut down, and a new thread starts that page from the frame again.**
-
-### Pages and frames
-| Page | Figma frames (TNGO TV unless marked) |
-|---|---|
-| Homepage | 77:457 desktop · 78:560 phone · 75:4246 TV |
-| Brands | 54:53 + Device variants |
-| Brand page | 55:306 · supply map 81:2287 |
-| Channel (shared template) | 55:160 |
-| Watch / Player | Watch TV 82:13426 + Watch & Player page: the Figma thread lists the rest |
-| News: index, article, each category | Figma page 05 News: the Figma thread lists the frames |
-| Calendar: list, event | Figma thread lists the frames |
-| Academy | 132:3930 · 134:4179 · 134:4337 · 136:4451 · 138:4347 + 157:* · 183:12799 |
-| Social: Feed, Flares, Profile, Stories, Comments, Report, Search | TNGO SOCIAL file |
-| Sign in, Sign up, Onboarding | 08 Sign in & Onboarding |
-| Creator home + onboarding | 04 Creator |
-| Brand Studio, Creator Studio, Business Studio, Studio | 09 Studios |
-| Account, Legal, 404, Search, Shop, Instructors, Advertise, Shooting sports | Figma thread lists them, or designs them first if missing |
-
-### PROMPT D1: Figma thread (one thread)
-```
-TNGO Figma. Files: TNGO TV OuJqkqHVlyF6IQvoGm5vuC and TNGO SOCIAL GmK6DCo7cOCda91drHKmGT. Components ONLY from 00 Foundations 60:2. Never scale an instance; use the Device variants.
-1. Make docs/figma/PAGE-MAP.md: every route in app/ → Figma page → frame IDs at phone 390 / desktop 1440 / TV 1920 → the sections in order.
-2. Any route without all three frames: design them now, from the Foundations components. Every media slot is a placeholder at its exact shape and size with its label ("Film 16:9 · 1920×1080", "Story 9:16 · 1080×1920", "Flare 4:5 · 1080×1350", "Banner 2560×1440"). Every text block is a placeholder showing its length. No invented copy.
-3. Put each new frame in a section named "FOR OWNER APPROVAL".
-4. Report: the PAGE-MAP link and the list of frames waiting for approval. No questions.
-```
-
-### PROMPT D2: builder thread (one per page; fill in PAGE and FRAMES)
-```
-TNGO builder. PAGE: <page>. FRAMES: <ids from PAGE-MAP>. Repo TNGO-TV/tngo-tv, base claude/integrate-lanes-20261009. One branch, one PR.
-- Build the page EXACTLY as the frames: same sections, same order, same components (60:2), same sizes, spacing, type and colours (app/globals.css tokens). Media and text placeholders as in Figma, visible to everyone.
-- Delete every older version of this page, and every link, menu item, tile, redirect or search result that reaches it.
-- Touch only this page's files. Anything else = rejected.
-- Before submitting, run the checker script yourself: `npm run figma:check -- --page <page>`. It must report 0 differences.
-- Report: the PR link, the checker output, and the screenshots beside the frames at 390, 1440 and 1920.
-One pixel off = this branch is deleted and the page goes to a new thread. No questions. No "done" with an open item.
-```
-
-### PROMPT D3: checker thread (one thread; builds the check, then judges every PR)
-```
-TNGO Figma checker. You build the check, then you judge. You never fix pages.
-1. Build `npm run figma:check -- --page <page>`:
-   - Export each frame from Figma as PNG at 1× through the Figma API (FIGMA_TOKEN secret), plus each node's x, y, width and height.
-   - Load the built page with Playwright at the frame's width (390, 1440 or 1920), with the same fonts loaded.
-   - Geometry: every Figma node matched by data-figma-node="<id>" (builders add this attribute) must match x, y, width and height to 0 px.
-   - Pixels: pixelmatch over the full page, threshold 0. Output a diff PNG.
-   - Report: node · expected · actual, and the diff images. Exit 1 on any difference.
-2. For every builder PR: run the check. 0 differences → approve. Anything else → comment "FAILED FIGMA CHECK", attach the diffs, close the PR, delete the branch, and tell the owner which page needs a new thread.
-3. Put the check in verify.yml, so no PR merges with a Figma difference.
-No questions.
-```
-
----
+Removed on 6 Dec 2026: the owner retired Figma. There is no Figma-first rule, no frame approval and no zero-pixel check.
 
 ## 7a. Academy: Figma first, then our own build plus open source
 

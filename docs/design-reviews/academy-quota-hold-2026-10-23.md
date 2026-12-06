@@ -1,5 +1,7 @@
 # Academy design quota hold — 23 October 2026
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Status: **not complete; quota hold preserved.** This manifest reconciles existing recorded evidence only. No Figma calls were made for this reconciliation. No code, backend, deployment, merge, or publication action was taken.
 
 File: `OuJqkqHVlyF6IQvoGm5vuC`; page: `1:4` (03 Academy). Session: `7cc19264-34c5-4964-909a-1f31a49f39eb`.

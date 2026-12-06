@@ -4,10 +4,9 @@ Every agent reads this with docs/BUILD-PLAN.md. If a situation is covered here, 
 note it in the PR description. Do not stop to ask.
 
 ## Only stop for
-1. A finished Figma design needing the owner's OK before code.
-2. A finished PR needing the owner's OK.
-3. A change to live data: the Notion database or tngo.tv.
-4. Something impossible (no Figma access, a missing secret) — one line saying exactly what's missing.
+1. A finished PR needing the owner's OK.
+2. A change to live data: the Notion database or tngo.tv.
+3. Something impossible (a missing secret) — one line saying exactly what's missing.
 
 ## No made-up content — anywhere (owner, 22 Oct)
 - Remove every fixture or made-up title, name,
@@ -15,16 +14,14 @@ note it in the PR description. Do not stop to ask.
 - Never show a poster or other image cropped to fit a tile.
 
 ## Placeholders (owner, 22 Oct)
-- **Figma designs:** every image or item slot is a clean placeholder container: a plain neutral
-  frame at the exact shape (16:9, 9:16, 4:5, banner 2560×1440, phone banner 1080×1920) with only its
-  size in small type, e.g. "16:9 · 1920×1080". No fake titles, no test names, no stock or brand art
-  forced into the wrong shape. Real brand media only where it is already the right shape.
-- **Site (owner, 25 Oct; confirmed 27 Oct: placeholders are part of the design):** the site matches Figma, placeholders included. Any slot without real content
-  shows the same Figma placeholder (exact shape + size label). That lets the owner walk the site and
-  create the copy, images and design ideas in place. Never hide an empty section; never fill it with
-  fake content.
+- **Figma is retired (owner, 6 Dec 2026).** TNGO no longer uses Figma. Nothing is matched or
+  checked against it.
+- **Site:** any media slot without real content shows a neat neutral placeholder box at the slot's
+  shape (16:9, 9:16, 4:5), with no size, format or wireframe text. Text slots never show wireframe
+  words ("Label", "Title", "Price", "DD MON"): use the real label or a proper empty state. Never
+  hide an empty section; never fill it with fake content.
 - Brand tiles/banners: a still from the brand's own film only when the film is that shape;
-  otherwise a placeholder container in Figma and the brand's logo on a dark tile on the site,
+  otherwise the brand's logo on a dark tile,
   until the brand supplies a 2560×1440 banner.
 - List missing assets in the PR so the owner can request them. Keep building.
 
@@ -60,6 +57,6 @@ Your report is one line per frame: link + "checked". Nothing else.
 - Do only the work in your prompt. Do not invent tasks, pages, variants or "improvements" nobody asked for.
 - Never rebuild, replace or "redo" a master frame Command or the owner set. Build on it.
 - "Stop work on X" means stop. Don't add more versions of X.
-- Stay on your own Figma page(s). Don't build other threads' pages anywhere.
+- Stay on your own page(s). Don't build other threads' pages anywhere.
 - If an instruction seems to conflict, follow the newest prompt from Command. Don't make up your own rule.
 - Anything outside your prompt gets moved to Archive and redone at your cost in time.

@@ -1,3 +1,5 @@
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 TNGO — BUILDER C: TNGO SOCIAL AND THE MOBILE APP. Owner, 8 Nov. This file is your complete instruction.
 Branch: claude/run3-social. Migration numbers: 0164–0169.
 Figma: TNGO SOCIAL file GmK6DCo7cOCda91drHKmGT (pages 01 Feed, 02 Flares, 03 Stories, 04 Profiles, 05 Follow & Discover, 06 Notifications, 07 Comments, 08 Bunker, 09 Settings, 10 Messages) and the App page "11 App" in TNGO TV OuJqkqHVlyF6IQvoGm5vuC.

@@ -1,5 +1,7 @@
 # TNGO phone app
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Expo 56 / React Native 0.85, phone only, using https://tngo.tv. Draft PR #30 remains incomplete. This source does not change https://tngo.tv.
 
 The native navigation includes Home, Brands, brand channels, Watch/player, Academy and its five channels, News, Account and Sign in. Published rows come from the website's APIs. Empty sections retain branded media slots; film, Story and Flare shapes remain 16:9, 9:16 and 4:5. Artwork with a different shape is omitted. Brand logos on dark tiles remain the permitted fallback until signed film stills are available. There is no bundled catalogue or offline video.

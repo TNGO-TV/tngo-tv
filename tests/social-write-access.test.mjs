@@ -8,19 +8,19 @@ import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 test("each Social publishing, messaging and follow endpoint enforces the signed-in access level", async (t) => {
   const { db, raw } = await studiosFixture();
   t.after(() => raw.close());
-  raw.exec(await readFile(new URL("../docs/figma/fixtures/social.sql", import.meta.url), "utf8"));
+  raw.exec(await readFile(new URL("../tests/fixtures/pages/social.sql", import.meta.url), "utf8"));
   raw
     .prepare(
       "INSERT INTO social_images(id,profile_id,object_key,width,height,created_at) VALUES(?,?,?,1080,1350,CURRENT_TIMESTAMP)",
     )
-    .run("attached_image", "figma_me", "local/image");
+    .run("attached_image", "fixture_me", "local/image");
   raw
     .prepare(
       "INSERT INTO social_stories(id,profile_id,object_key,status,playback_id,duration,created_at) VALUES(?,?,?,'draft',?,1,CURRENT_TIMESTAMP)",
     )
-    .run("ready_story", "figma_me", "local/ready", "localPlayback");
+    .run("ready_story", "fixture_me", "local/ready", "localPlayback");
   const account = raw
-    .prepare("SELECT account_user_id FROM social_profiles WHERE id='figma_me'")
+    .prepare("SELECT account_user_id FROM social_profiles WHERE id='fixture_me'")
     .get().account_user_id;
   const signedIn = { accountUserId: account, email: "social@tngo.test", displayName: "Member" };
   let user = null;
@@ -88,18 +88,18 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
         tags: [],
       },
     ],
-    ["comments", { targetType: "flare", targetId: "figma_flare_1", body: "Comment" }],
+    ["comments", { targetType: "flare", targetId: "fixture_flare_1", body: "Comment" }],
     [
       "comments",
       {
         targetType: "flare",
-        targetId: "figma_flare_1",
-        parentId: "figma_comment_1",
+        targetId: "fixture_flare_1",
+        parentId: "fixture_comment_1",
         body: "Reply",
       },
     ],
-    ["messages/figma_peer", { id: crypto.randomUUID(), body: "Message" }],
-    ["profiles/figma_p2/follow", { on: true }],
+    ["messages/fixture_peer", { id: crypto.randomUUID(), body: "Message" }],
+    ["profiles/fixture_p2/follow", { on: true }],
     ["stories", storyMp4Fixture()],
     ["stories/ready_story/publish", { caption: "Published Story" }],
   ];

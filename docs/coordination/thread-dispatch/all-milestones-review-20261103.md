@@ -1,3 +1,5 @@
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Independent reviewer: 01a1a2dc-5354-7792-939a-d9334fa10d2f
 Review covers the 18 entries then present in milestone-review-queue.json. Subsequent milestones need separate review.
 

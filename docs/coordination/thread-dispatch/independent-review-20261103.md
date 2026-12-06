@@ -1,3 +1,5 @@
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Review chat: 01a1a2d3-3a3e-7270-b224-b71ed0541212
 VPS host: remote-ssh-discovered:boston
 

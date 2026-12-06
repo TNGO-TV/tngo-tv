@@ -1,5 +1,7 @@
 # Social verification provenance
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 ## Completed full run before SOCIAL-05
 
 Cloud-only, Node 22.23.4. This was a working-tree verification, not a clean checkout or an exact-head GitHub CI result. It started with the review corrections later committed as `9843367b6984dc6e13dd92a0a855ecd4347e154c` and completed with local HEAD `402ee387f163b833a97bf45604a8e2d9d3f7272f`. The latter adds browser evidence/script documentation, not application changes. The community flag was temporarily toggled for the separate Part A browser check during the test phase and restored; the built Part B configuration was enabled. Do not label this an independent full run of Part A.

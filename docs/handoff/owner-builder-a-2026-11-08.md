@@ -1,3 +1,5 @@
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 TNGO — BUILDER A: MATCH EVERY PAGE TO FIGMA. Owner, 8 Nov. This file is your complete instruction.
 Branch: claude/run3-figma. Migration numbers (if any): 0146–0149.
 

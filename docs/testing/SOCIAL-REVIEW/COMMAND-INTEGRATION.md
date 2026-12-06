@@ -1,5 +1,7 @@
 # Command integration review
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 This reconciliation retains Part A and Part B's existing Stories, comments,
 notifications, onboarding and settings. Messaging remains design-only. It is a
 local preparation, not remote CI, merge, deployment or customer acceptance.

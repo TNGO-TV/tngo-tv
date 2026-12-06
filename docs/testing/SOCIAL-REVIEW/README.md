@@ -1,5 +1,7 @@
 # Command review corrections
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 These are scoped corrections to draft PR32/33, not full Social or provider acceptance.
 
 - SOCIAL-01: Save captures a stable picture snapshot, locks field/button editing, guards crop/drag/drop/remove handlers synchronously, and reconciles returned IDs by picture key plus crop values. Delayed-upload browser regression at 390/1440/1920 attempts reorder/removal/crop while pending, then reorders/removes/crops after saving and checks saved IDs, alt association and upload reuse. Test media exists only in intercepted browser requests; screenshots are taken before test images are added.
