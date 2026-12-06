@@ -558,6 +558,32 @@ test("Homepage download slots retain their identity when optional icon or store 
   );
 });
 
+test("HomepageView honors /studio/homepage CMS edits, keeps News visible, and omits demo handles", () => {
+  const edited = structuredClone(domain.defaultHomepage);
+  const byId = new Map(edited.sections.map((section) => [section.id, section]));
+  byId.get("hero").label = "TNGO BROADCAST DESK";
+  byId.get("hero").title = "Built for Competition.\nBuilt for Shooters.";
+  byId.get("hero").text = "Owner-edited homepage introduction.";
+  byId.get("hero").image = {
+    ...domain.emptyImage,
+    src: "/api/v1/homepage/assets/asset_partner_0123456789abcdef0123456789abcdef",
+    alt: "Hero artwork",
+  };
+  byId.get("brands").title = "Verified Manufacturer Channels";
+  byId.get("academy").title = "Structured Marksmanship Faculty";
+  byId.get("news").enabled = false;
+  const html = renderToStaticMarkup(React.createElement(HomepageView, { content: edited }));
+  assert.match(html, /TNGO BROADCAST DESK/);
+  assert.match(html, /Built for Competition\./);
+  assert.match(html, /Owner-edited homepage introduction\./);
+  assert.match(html, /asset_partner_0123456789abcdef0123456789abcdef/);
+  assert.match(html, /Verified Manufacturer Channels/);
+  assert.match(html, /Structured Marksmanship Faculty/);
+  assert.match(html, /id="news"/);
+  assert.match(html, /Brand Spotlight/);
+  assert.doesNotMatch(html, /@range_captain|MEDIA SPEC|DD MON|brands\.tngo\.tv|academy\.tngo\.tv/);
+});
+
 const Link = ({ children, ...props }) => React.createElement("a", props, children);
 function findElement(tree, predicate) {
   if (!React.isValidElement(tree)) return undefined;

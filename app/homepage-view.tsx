@@ -475,31 +475,13 @@ function SlotVisual({
   }
   return (
     <div
-      className={`r1-card-backdrop relative flex ${aspectClass} flex-col justify-between overflow-hidden p-5`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="r1-mono text-[11px] font-semibold tracking-wider text-[#C8E600]">
-          {fallbackLabel}
-        </span>
-        <span className="h-1.5 w-1.5 rounded-full bg-[#C8E600]" aria-hidden="true" />
-      </div>
-      <div className="flex items-end justify-between gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/branding/tngo-white-160.webp"
-          alt=""
-          width={64}
-          height={25}
-          className="h-5 w-auto opacity-30"
-        />
-        <span className="r1-mono text-[10px] text-[#6B7280]">TNGO.TV</span>
-      </div>
-    </div>
+      className={`r1-card-backdrop relative ${aspectClass} overflow-hidden`}
+      aria-hidden="true"
+    />
   );
 }
 
 function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compact?: boolean }) {
-  const imageSrc = story.image || "/branding/tngo-news-default.jpg";
   if (compact) {
     return (
       <article className="grid grid-cols-1 gap-4 py-5 first:pt-0 last:pb-0 sm:grid-cols-[196px_1fr] sm:items-start">
@@ -508,16 +490,20 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
           href={story.href}
           className="block overflow-hidden border border-[#262A30] bg-[#141619]"
         >
-          <div className="aspect-video overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imageSrc}
-              srcSet={story.srcSet ?? `${imageSrc} 1x`}
-              alt={story.alt || story.headline}
-              loading="lazy"
-              className="h-full w-full object-cover object-center"
-            />
-          </div>
+          {story.image ? (
+            <div className="aspect-video overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={story.image}
+                srcSet={story.srcSet ?? `${story.image} 1x`}
+                alt={story.alt || story.headline}
+                loading="lazy"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          ) : (
+            <div className="r1-card-backdrop aspect-video" aria-hidden="true" />
+          )}
         </Link>
         <div className="min-w-0">
           <Link
@@ -537,16 +523,20 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
   return (
     <article className="flex flex-col border border-[#262A30] bg-[#141619]">
       <Link prefetch={false} href={story.href} className="block overflow-hidden">
-        <div className="aspect-video overflow-hidden bg-[#0B0C0E]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imageSrc}
-            srcSet={story.srcSet ?? `${imageSrc} 1x`}
-            alt={story.alt || story.headline}
-            loading="lazy"
-            className="h-full w-full object-cover object-center"
-          />
-        </div>
+        {story.image ? (
+          <div className="aspect-video overflow-hidden bg-[#0B0C0E]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={story.image}
+              srcSet={story.srcSet ?? `${story.image} 1x`}
+              alt={story.alt || story.headline}
+              loading="lazy"
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
+        ) : (
+          <div className="r1-card-backdrop aspect-video" aria-hidden="true" />
+        )}
       </Link>
       <div className="p-4">
         <p className="r1-mono text-[11px] font-semibold text-[#C8E600]">{formatDate(story.date)}</p>
@@ -564,6 +554,34 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
 
 export type HomeFrames = Record<string, unknown>;
 
+function customSectionTitle(
+  section: HomepageContent["sections"][number] | undefined,
+  defaultName: string,
+): string {
+  const value = section?.title?.trim() ?? "";
+  if (!value || value === defaultName) return "";
+  return value;
+}
+
+function sectionImageRecord(
+  slot: string,
+  section: HomepageContent["sections"][number] | undefined,
+): HomeMediaRecord | undefined {
+  const src = section?.image?.src?.trim();
+  if (!src) return undefined;
+  return {
+    slot,
+    image: src,
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: section?.title?.trim() || "",
+    alt: section?.image?.alt?.trim() || section?.title?.trim() || slot,
+    href: "",
+    published: 1,
+  };
+}
+
 export function HomepageView(props: {
   content: HomepageContent;
   media?: readonly HomeMediaRecord[];
@@ -576,34 +594,66 @@ export function HomepageView(props: {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [activePillarId, setActivePillarId] = React.useState<string>(ECOSYSTEM_PILLARS[0].id);
   const [socialTab, setSocialTab] = React.useState<"posts" | "stories">("posts");
-  const [hitCount, setHitCount] = React.useState(184);
-  const [hitActive, setHitActive] = React.useState(false);
-  const [missCount, setMissCount] = React.useState(6);
-  const [missActive, setMissActive] = React.useState(false);
-  const [flipCount, setFlipCount] = React.useState(39);
+  const [activeReaction, setActiveReaction] = React.useState<"hit" | "miss" | null>(null);
+  const [flipped, setFlipped] = React.useState(false);
   const [bunkered, setBunkered] = React.useState(false);
+
+  const sectionById = new Map((props.content?.sections ?? []).map((sec) => [sec.id, sec]));
+  const heroSection = sectionById.get("hero");
+  const brandsSection = sectionById.get("brands");
+  const academySection = sectionById.get("academy");
+  const creatorsSection = sectionById.get("creators");
+  const eventsSection = sectionById.get("events");
+  const newsSection = sectionById.get("news");
 
   const visibleMedia = visibleHomeMedia(props.media ?? []);
   const slotMap = new Map(visibleMedia.map((item) => [item.slot, item]));
   const heroRecord =
-    (device === "phone" ? slotMap.get("hero-phone") : undefined) ?? slotMap.get("hero");
-  const introRecord = slotMap.get("intro");
-  const brandSpotlightRecord = slotMap.get("channel-brands");
+    (device === "phone" ? slotMap.get("hero-phone") : undefined) ??
+    slotMap.get("hero") ??
+    sectionImageRecord("hero", heroSection);
+  const introRecord = slotMap.get("intro") ?? sectionImageRecord("intro", eventsSection);
+  const brandSpotlightRecord =
+    slotMap.get("channel-brands") ?? sectionImageRecord("channel-brands", brandsSection);
   const appScreenRecord = slotMap.get("app-screen");
   const appDownloadSlots = (["app-icon", "app-store", "google-play"] as const)
     .map((slot) => slotMap.get(slot))
     .filter((item): item is HomeMediaRecord => Boolean(item && item.href));
 
+  const heroTitleCustom = heroRecord?.title || customSectionTitle(heroSection, "Card wheel");
+  const heroKicker = heroSection?.label?.trim() || "TNGO.TV · INDEPENDENT BROADCAST NETWORK";
+  const heroIntro =
+    heroSection?.text?.trim() ||
+    "Uncensored video, live broadcasts, verified social, and TNGO Academy—built without shadowbans, takedowns, or bot traffic.";
+
   const feed = props.news ?? emptyHomeNewsFeed();
   const events = props.events ?? [];
+  const pillarSectionMap: Record<string, HomepageContent["sections"][number] | undefined> = {
+    academy: academySection,
+    creators: creatorsSection,
+    brands: brandsSection,
+  };
   const activePillar =
     ECOSYSTEM_PILLARS.find((p) => p.id === activePillarId) ?? ECOSYSTEM_PILLARS[0];
+  const activePillarSection = pillarSectionMap[activePillar.id];
+  const activePillarMedia =
+    slotMap.get(activePillar.slot) ?? sectionImageRecord(activePillar.slot, activePillarSection);
+  const activePillarHeadline =
+    customSectionTitle(
+      activePillarSection,
+      activePillar.id === "academy"
+        ? "Academy"
+        : activePillar.id === "creators"
+          ? "Creators"
+          : "Brands",
+    ) || activePillar.headline;
+  const activePillarDescription = activePillarSection?.text?.trim() || activePillar.description;
 
   const categoryRows = [
     { id: "sport" as const, title: "Sport", sponsored: false },
     { id: "brand-spotlight" as const, title: "Brand Spotlight", sponsored: true },
     { id: "industry-watch" as const, title: "Industry Watch", sponsored: false },
-  ].filter((row) => (feed.categories[row.id]?.length ?? 0) > 0);
+  ];
 
   return (
     <div id="home-exact" className="tngo-home-r1">
@@ -778,12 +828,23 @@ export function HomepageView(props: {
                 <div className="relative z-10 max-w-4xl">
                   <div className="r1-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
                     <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
-                    <span>TNGO.TV · INDEPENDENT BROADCAST NETWORK</span>
+                    <span>{heroKicker}</span>
                   </div>
 
                   <h1 className="mt-3 text-4xl font-bold leading-[1.03] tracking-[-0.03em] text-white sm:text-6xl lg:text-[72px]">
-                    {heroRecord?.title ? (
-                      heroRecord.title
+                    {heroTitleCustom ? (
+                      heroTitleCustom.split(/\r?\n/).map((line, idx, all) => (
+                        <span
+                          key={`${line}-${idx}`}
+                          className={
+                            idx === all.length - 1 && all.length > 1
+                              ? "block text-[#C8E600]"
+                              : "block"
+                          }
+                        >
+                          {line}
+                        </span>
+                      ))
                     ) : (
                       <>
                         <span className="block">Built for Independence.</span>
@@ -794,8 +855,7 @@ export function HomepageView(props: {
                   </h1>
 
                   <p className="mt-5 max-w-xl text-base leading-relaxed text-[#E5E7EB] sm:text-lg">
-                    Uncensored video, live broadcasts, verified social, and TNGO Academy—built
-                    without shadowbans, takedowns, or bot traffic.
+                    {heroIntro}
                   </p>
 
                   <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -869,14 +929,15 @@ export function HomepageView(props: {
                   <SlotVisual record={brandSpotlightRecord} fallbackLabel="PRODUCT SPOTLIGHT" />
                   <div className="p-6">
                     <span className="r1-mono text-xs font-semibold text-[#C8E600]">
-                      PRODUCT SPOTLIGHT
+                      {brandsSection?.label?.trim() || "PRODUCT SPOTLIGHT"}
                     </span>
                     <h3 className="mt-2 text-2xl font-bold tracking-tight text-white">
-                      Official Manufacturer Hardware &amp; Gear
+                      {customSectionTitle(brandsSection, "Brands") ||
+                        "Official Manufacturer Hardware & Gear"}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
-                      Explore firearms, optics, and field gear directly from official verified brand
-                      channels—connected to Zin.Zan retail availability.
+                      {brandsSection?.text?.trim() ||
+                        "Explore firearms, optics, and field gear directly from official verified brand channels—connected to Zin.Zan retail availability."}
                     </p>
                   </div>
                 </div>
@@ -907,10 +968,10 @@ export function HomepageView(props: {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-5">
               <div>
                 <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
-                  TNGO NEWSROOM
+                  {newsSection?.label?.trim() || "TNGO NEWSROOM"}
                 </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  LATEST NEWS
+                  {customSectionTitle(newsSection, "News") || "LATEST NEWS"}
                 </h2>
               </div>
               <Link prefetch={false} href="/news" className="r1-btn-ghost !min-h-[40px] !text-xs">
@@ -927,18 +988,19 @@ export function HomepageView(props: {
                     href={feed.lead.href}
                     className="block overflow-hidden border border-[#262A30] bg-[#141619]"
                   >
-                    <div className="aspect-video overflow-hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={feed.lead.image || "/branding/tngo-news-default.jpg"}
-                        srcSet={
-                          feed.lead.srcSet ??
-                          `${feed.lead.image || "/branding/tngo-news-default.jpg"} 1x`
-                        }
-                        alt={feed.lead.alt || feed.lead.headline}
-                        className="h-full w-full object-cover object-center"
-                      />
-                    </div>
+                    {feed.lead.image ? (
+                      <div className="aspect-video overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={feed.lead.image}
+                          srcSet={feed.lead.srcSet ?? `${feed.lead.image} 1x`}
+                          alt={feed.lead.alt || feed.lead.headline}
+                          className="h-full w-full object-cover object-center"
+                        />
+                      </div>
+                    ) : (
+                      <div className="r1-card-backdrop aspect-video" aria-hidden="true" />
+                    )}
                   </Link>
                   <h3 className="mt-5 text-xl font-bold leading-snug text-white sm:text-2xl">
                     <Link
@@ -973,14 +1035,10 @@ export function HomepageView(props: {
             ) : (
               <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="border border-[#262A30] bg-[#141619] p-6 lg:col-span-6">
-                  <div className="aspect-video overflow-hidden border border-[#262A30] bg-[#0B0C0E]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/branding/tngo-news-default.jpg"
-                      alt="TNGO Newsroom"
-                      className="h-full w-full object-cover object-center opacity-80"
-                    />
-                  </div>
+                  <div
+                    className="r1-card-backdrop aspect-video border border-[#262A30]"
+                    aria-hidden="true"
+                  />
                   <p className="r1-mono mt-4 text-xs font-semibold text-[#C8E600]">
                     INDEPENDENT REPORTING
                   </p>
@@ -1036,41 +1094,62 @@ export function HomepageView(props: {
               </div>
             )}
 
-            {/* Category Rows When Published */}
-            {categoryRows.map((row) => (
-              <div key={row.id} className="mt-12 border-t border-[#262A30] pt-8">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-xl font-bold text-white">{row.title}</h3>
-                    {row.sponsored ? (
-                      <span className="inline-flex items-center gap-2 border border-[#262A30] bg-[#141619] px-2.5 py-1 text-[11px] text-[#9CA3AF]">
-                        <span>Sponsored by</span>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/sponsors/shotbonus/shotbonus-lockup.png"
-                          alt="ShotBonus"
-                          width={84}
-                          height={20}
-                          className="h-4 w-auto"
-                        />
-                      </span>
-                    ) : null}
+            {/* Category Rows (Never Hidden When Empty) */}
+            {categoryRows.map((row) => {
+              const rowStories = (feed.categories[row.id] ?? []).slice(0, 3);
+              return (
+                <div key={row.id} className="mt-12 border-t border-[#262A30] pt-8">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="text-xl font-bold text-white">{row.title}</h3>
+                      {row.sponsored ? (
+                        <span className="inline-flex items-center gap-2 border border-[#262A30] bg-[#141619] px-2.5 py-1 text-[11px] text-[#9CA3AF]">
+                          <span>Sponsored by</span>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src="/sponsors/shotbonus/shotbonus-lockup.png"
+                            alt="ShotBonus"
+                            width={84}
+                            height={20}
+                            className="h-4 w-auto"
+                          />
+                        </span>
+                      ) : null}
+                    </div>
+                    <Link
+                      prefetch={false}
+                      href={`/news#${row.id}`}
+                      className="r1-mono text-xs font-semibold text-[#C8E600] hover:text-white"
+                    >
+                      More →
+                    </Link>
                   </div>
-                  <Link
-                    prefetch={false}
-                    href={`/news#${row.id}`}
-                    className="r1-mono text-xs font-semibold text-[#C8E600] hover:text-white"
-                  >
-                    More →
-                  </Link>
+                  {rowStories.length > 0 ? (
+                    <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+                      {rowStories.map((story) => (
+                        <NewsStoryCard key={story.slug} story={story} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+                      {[0, 1, 2].map((slotIdx) => (
+                        <div
+                          key={`${row.id}-empty-${slotIdx}`}
+                          className="border border-[#262A30] bg-[#141619]"
+                        >
+                          <div className="r1-card-backdrop aspect-video" aria-hidden="true" />
+                          <div className="p-4">
+                            <p className="text-xs text-[#9CA3AF]">
+                              Published {row.title} articles appear here.
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
-                  {(feed.categories[row.id] ?? []).slice(0, 3).map((story) => (
-                    <NewsStoryCard key={story.slug} story={story} />
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -1083,7 +1162,7 @@ export function HomepageView(props: {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-5">
               <div className="flex items-center gap-3">
                 <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  UPCOMING EVENTS
+                  {customSectionTitle(eventsSection, "Events") || "UPCOMING EVENTS"}
                 </h2>
                 {events.length > 0 ? (
                   <span className="r1-mono border border-[#C8E600]/50 bg-[#0B0C0E] px-2.5 py-0.5 text-xs font-bold text-[#C8E600]">
@@ -1117,16 +1196,13 @@ export function HomepageView(props: {
                             className="h-full w-full object-cover object-center"
                           />
                         ) : (
-                          <div className="r1-card-backdrop flex h-full w-full items-end p-4">
-                            <span className="r1-mono text-xs font-semibold text-[#C8E600]">
-                              {ev.discipline || "SHOOTING SPORTS"}
-                            </span>
-                          </div>
+                          <div className="r1-card-backdrop h-full w-full" aria-hidden="true" />
                         )}
                       </div>
                       <div className="p-5">
                         <p className="r1-mono text-xs font-semibold text-[#C8E600]">
                           {formatDate(ev.date)}
+                          {ev.discipline ? ` · ${ev.discipline.toUpperCase()}` : ""}
                         </p>
                         <h3 className="mt-1.5 text-lg font-bold leading-snug text-white">
                           {ev.name}
@@ -1152,11 +1228,11 @@ export function HomepageView(props: {
               <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#0B0C0E] p-6">
                 <div>
                   <p className="r1-mono text-xs font-semibold text-[#C8E600]">
-                    MATCH &amp; TRADE SHOW SCHEDULE
+                    {eventsSection?.label?.trim() || "MATCH & TRADE SHOW SCHEDULE"}
                   </p>
                   <p className="mt-1 text-sm text-[#9CA3AF]">
-                    Upcoming PRS, NRL, 3-Gun, IPSC, Clay Shooting, and trade show fixtures appear
-                    here as they are published in the calendar.
+                    {eventsSection?.text?.trim() ||
+                      "Upcoming PRS, NRL, 3-Gun, IPSC, Clay Shooting, and trade show fixtures appear here as they are published in the calendar."}
                   </p>
                 </div>
                 <Link
@@ -1226,16 +1302,16 @@ export function HomepageView(props: {
 
               <div className="p-6 sm:p-8 lg:col-span-7">
                 <SlotVisual
-                  record={slotMap.get(activePillar.slot)}
+                  record={activePillarMedia}
                   fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
                 />
                 <div className="mt-5">
                   <span className="r1-mono text-xs font-semibold text-[#C8E600]">
                     {activePillar.code} / {activePillar.name}
                   </span>
-                  <h3 className="mt-1.5 text-2xl font-bold text-white">{activePillar.headline}</h3>
+                  <h3 className="mt-1.5 text-2xl font-bold text-white">{activePillarHeadline}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
-                    {activePillar.description}
+                    {activePillarDescription}
                   </p>
                 </div>
 
@@ -1421,60 +1497,60 @@ export function HomepageView(props: {
                       record={
                         appScreenRecord ?? slotMap.get(socialTab === "posts" ? "flares" : "stories")
                       }
-                      fallbackLabel={socialTab === "posts" ? "FLARE PHOTO POST" : "VIDEO STORY"}
+                      fallbackLabel={socialTab === "posts" ? "Flares photo post" : "Video story"}
                       aspectClass={socialTab === "posts" ? "aspect-[4/5]" : "aspect-[9/14]"}
                     />
-                    <p className="mt-3 text-xs leading-relaxed text-[#9CA3AF]">
-                      <strong className="text-white">@range_captain</strong>{" "}
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="r1-mono text-[11px] font-semibold text-[#C8E600]">
+                        {socialTab === "posts"
+                          ? "FLARES · PHOTO POSTS"
+                          : "STORIES · VERTICAL VIDEO"}
+                      </span>
+                      <span className="r1-mono text-[11px] text-[#9CA3AF]">
+                        SCOUT · TRACK · SQUAD
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
                       {socialTab === "posts"
-                        ? "Cold-bore confirmation group before Saturday's squad match."
-                        : "Quick walkthrough of stage props and wind flags from the firing line."}
+                        ? "Static photo posts for builds, optics, target groups, and range logs."
+                        : "Vertical video updates from range sessions, matches, and workshops."}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-4 gap-1 border-t border-[#262A30] bg-[#0B0C0E] p-2">
                     <button
                       type="button"
-                      aria-pressed={hitActive}
-                      onClick={() => {
-                        setHitActive((prev) => !prev);
-                        setHitCount((c) => (hitActive ? c - 1 : c + 1));
-                        if (missActive) {
-                          setMissActive(false);
-                          setMissCount((c) => c - 1);
-                        }
-                      }}
+                      aria-pressed={activeReaction === "hit"}
+                      onClick={() => setActiveReaction((prev) => (prev === "hit" ? null : "hit"))}
                       className={`r1-mono min-h-[36px] text-[11px] font-semibold ${
-                        hitActive
+                        activeReaction === "hit"
                           ? "bg-[#C8E600] text-[#0B0C0E]"
                           : "text-[#9CA3AF] hover:text-white"
                       }`}
                     >
-                      Hit {hitCount}
+                      Hit
                     </button>
                     <button
                       type="button"
-                      aria-pressed={missActive}
-                      onClick={() => {
-                        setMissActive((prev) => !prev);
-                        setMissCount((c) => (missActive ? c - 1 : c + 1));
-                        if (hitActive) {
-                          setHitActive(false);
-                          setHitCount((c) => c - 1);
-                        }
-                      }}
+                      aria-pressed={activeReaction === "miss"}
+                      onClick={() => setActiveReaction((prev) => (prev === "miss" ? null : "miss"))}
                       className={`r1-mono min-h-[36px] text-[11px] font-semibold ${
-                        missActive ? "bg-[#262A30] text-white" : "text-[#9CA3AF] hover:text-white"
+                        activeReaction === "miss"
+                          ? "bg-[#262A30] text-white"
+                          : "text-[#9CA3AF] hover:text-white"
                       }`}
                     >
-                      Miss {missCount}
+                      Miss
                     </button>
                     <button
                       type="button"
-                      onClick={() => setFlipCount((c) => c + 1)}
-                      className="r1-mono min-h-[36px] text-[11px] font-semibold text-[#9CA3AF] hover:text-white"
+                      aria-pressed={flipped}
+                      onClick={() => setFlipped((prev) => !prev)}
+                      className={`r1-mono min-h-[36px] text-[11px] font-semibold ${
+                        flipped ? "text-[#C8E600]" : "text-[#9CA3AF] hover:text-white"
+                      }`}
                     >
-                      Flip {flipCount}
+                      {flipped ? "Flipped" : "Flip"}
                     </button>
                     <button
                       type="button"
@@ -1484,7 +1560,7 @@ export function HomepageView(props: {
                         bunkered ? "text-[#C8E600]" : "text-[#9CA3AF] hover:text-white"
                       }`}
                     >
-                      {bunkered ? "Saved" : "Bunker"}
+                      {bunkered ? "Bunkered" : "Bunker"}
                     </button>
                   </div>
                 </div>
@@ -1502,7 +1578,7 @@ export function HomepageView(props: {
             <div className="grid grid-cols-1 gap-8 border-b border-[#262A30] pb-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
                 <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
-                  VERIFIED HUMAN COMMUNITY · NO FREE TIERS
+                  VERIFIED HUMAN COMMUNITY · PAID MEMBERSHIP
                 </p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   Real Shooters. Real Views. Clear Creator &amp; Brand Performance.
@@ -1572,10 +1648,11 @@ export function HomepageView(props: {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-5">
               <div>
                 <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
-                  TNGO ACADEMY
+                  {academySection?.label?.trim() || "TNGO ACADEMY"}
                 </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Train With Discipline. Own With Confidence.
+                  {customSectionTitle(academySection, "Academy") ||
+                    "Train With Discipline. Own With Confidence."}
                 </h2>
               </div>
               <Link

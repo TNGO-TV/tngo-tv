@@ -20,7 +20,7 @@ type Workspace = {
 };
 // Home v3.1: the editor sets the media for the four Features blocks; everything else is fixed by the brief.
 const lists = new Set<string>();
-const sectionImages = new Set(["brands", "academy", "creators", "events"]);
+const sectionImages = new Set(["hero", "brands", "academy", "creators", "events"]);
 function Field({
   label,
   value,
@@ -351,10 +351,13 @@ export default function HomepageEditor() {
                 <label className="homeCMSCheck">
                   <input
                     type="checkbox"
-                    checked={section.enabled}
+                    checked={section.id === "news" ? true : section.enabled}
+                    disabled={section.id === "news"}
                     onChange={(e) => updateSection({ enabled: e.target.checked })}
                   />
-                  Show this section
+                  {section.id === "news"
+                    ? "News is always visible on the homepage"
+                    : "Show this section"}
                 </label>
                 {section.id !== "explore" && (
                   <>
