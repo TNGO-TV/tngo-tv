@@ -31,7 +31,6 @@ test("Worker preserves both publication caches and the authentication/recovery r
       ...brand,
       ...publicPages,
       applySecurityHeaders: (headers) => headers.set("x-fixture-security", "applied"),
-      retiredSectionHostRedirect: () => null,
       legacyWebsiteRedirect: () => null,
       ownerBackup: async () => null,
       triggersNewsSync: () => false,

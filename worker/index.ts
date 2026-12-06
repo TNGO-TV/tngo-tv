@@ -9,7 +9,6 @@ import {
 } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
-import { retiredSectionHostRedirect } from "./site-origin";
 import { NOT_FOUND_PAGE, isDocumentRequest, withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
 /** How long each data centre trusts the publication revision before asking the remote D1 primary again.
@@ -113,8 +112,6 @@ function publicPageTiming() {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     request = stripIdentityHeaders(request);
-    const retiredHost = retiredSectionHostRedirect(request);
-    if (retiredHost) return retiredHost;
     const url = new URL(request.url);
     let embedOrigin: string | undefined;
     if (url.pathname.startsWith("/embed/")) {
