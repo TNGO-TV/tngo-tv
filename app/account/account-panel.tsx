@@ -417,8 +417,12 @@ function LoadedSignIn({ destination, signedIn }: { destination: string; signedIn
     return (
       <div className="accountDetails">
         <p>You’re signed in.</p>
-        <a href={destination}>Continue</a>
-        <ClerkSwitchAccount className="accountSwitch" returnTo={destination} />
+        <div className="accountChoices">
+          <a className="accountPrimary" href={destination}>
+            Continue
+          </a>
+          <ClerkSwitchAccount className="accountSecondary accountSwitch" returnTo={destination} />
+        </div>
       </div>
     );
   return (

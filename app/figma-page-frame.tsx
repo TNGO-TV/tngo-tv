@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, type ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { useViewport } from "./device-hint";
 import { usePathname } from "next/navigation";
 import { pageFrameForPath } from "./figma-page-registry";
@@ -13,8 +13,16 @@ const SiteHeader = lazy(() =>
 );
 
 /** Apply the responsive Foundations surface around the existing route and its controls. */
-export function FigmaPageFrame({ children }: { children: ReactNode }) {
+export function FigmaPageFrame({
+  children,
+  studioHost = false,
+}: {
+  children: ReactNode;
+  studioHost?: boolean;
+}) {
   const pathname = usePathname();
+  // Operations Studio supplies its own StudioNavigation shell and must never render public chrome.
+  if (studioHost || pathname === "/studio" || pathname?.startsWith("/studio/")) return children;
   const frame = pageFrameForPath(pathname);
   // Social supplies its own Foundations layout and responsive navigation.
   // The generic page form rules otherwise override its 20px gutter and 36px buttons.
@@ -86,7 +94,11 @@ function MappedPageFrame({
       data-figma-node={frame.nodes[width]}
       data-figma-file="OuJqkqHVlyF6IQvoGm5vuC"
     >
-      {!suppliedHeader && <SiteHeader foundations />}
+      {!suppliedHeader && (
+        <Suspense fallback={null}>
+          <SiteHeader foundations />
+        </Suspense>
+      )}
       {children}
       {!suppliedBottom && (
         <nav className="figmaBottomBar" aria-label="Phone navigation">

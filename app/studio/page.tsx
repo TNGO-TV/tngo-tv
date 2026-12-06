@@ -116,12 +116,20 @@ export default function StudioPage() {
   const loadOverview = useCallback(async () => {
     setError("");
     const response = await fetch("/api/studio/overview", { cache: "no-store" });
-    const payload = (await response.json()) as Overview & {
+    const payload = (await response.json()) as Partial<Overview> & {
       message?: string;
     };
     if (!response.ok) throw new Error(payload.message ?? "Studio data could not be loaded.");
-    setOverview(payload);
-    setChannelId((current) => current || payload.channels[0]?.id || "");
+    const normalized: Overview = {
+      initialized: Boolean(payload.initialized),
+      stats: { ...emptyOverview.stats, ...(payload.stats ?? {}) },
+      channels: Array.isArray(payload.channels) ? payload.channels : [],
+      programmes: Array.isArray(payload.programmes) ? payload.programmes : [],
+      destinations: Array.isArray(payload.destinations) ? payload.destinations : [],
+      audit: Array.isArray(payload.audit) ? payload.audit : [],
+    };
+    setOverview(normalized);
+    setChannelId((current) => current || normalized.channels[0]?.id || "");
   }, []);
 
   useEffect(() => {
