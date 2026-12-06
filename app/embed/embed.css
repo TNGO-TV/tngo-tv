@@ -1,26 +1,28 @@
 .tngoEmbed {
   height: 100dvh;
 }
-.tngoEmbed .homePlayer {
-  height: 100%;
+.tngoEmbed {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
 }
-.tngoEmbed .homePlayerStage {
+.tngoEmbed > .tngoPlayer {
   aspect-ratio: auto;
   min-height: 0;
+  height: 100%;
 }
-.tngoEmbed .playerMeta strong,
-.tngoEmbed .homePlayerPosterCopy strong {
+.embedMeta {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.embedMeta small {
+  color: var(--muted);
+}
+.embedMeta strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.tngoEmbed .playerMeta > div {
-  min-width: 0;
-}
-.tngoEmbed .homePlayerStage:fullscreen {
-  height: 100%;
 }
 .tngoEmbed .ageCard {
   max-width: 100%;
@@ -80,23 +82,4 @@
 .tngoEmbed :focus-visible {
   outline: 3px solid var(--lime);
   outline-offset: -3px;
-}
-@media (max-width: 650px) {
-  .tngoEmbed .homePlayerControls {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: 4px;
-    padding: 8px;
-  }
-  .tngoEmbed .homePlayerControls time {
-    display: none;
-  }
-  .tngoEmbed .homePlayerControls button:nth-last-child(-n + 2) {
-    display: block;
-  }
-  .tngoEmbed .homePlayerPosterIdentity img {
-    width: 90px;
-  }
-  .tngoEmbed .homePlayerPosterCopy {
-    max-width: calc(100% - 54px);
-  }
 }

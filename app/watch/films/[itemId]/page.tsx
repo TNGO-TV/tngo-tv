@@ -99,7 +99,6 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
               captionsEndpoint={film.captionsEndpoint}
               endpoint={endpoint}
               poster={film.thumbnailPath}
-              controlsBelow
               details={
                 <div className="wxFilmIdentity">
                   <h1>{film.title}</h1>

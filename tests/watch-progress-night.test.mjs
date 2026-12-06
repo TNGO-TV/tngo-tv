@@ -6,6 +6,7 @@ import { load } from "./helpers/studios-fixture.mjs";
 async function setup() {
   const raw = new DatabaseSync(":memory:");
   raw.exec(await readFile("drizzle/0141_watch_film_progress.sql", "utf8"));
+  raw.exec(await readFile("drizzle/0215_watch_time_sessions.sql", "utf8"));
   class Statement {
     constructor(sql, args = []) {
       this.sql = sql;
@@ -81,6 +82,48 @@ test("Progress rejects malformed/future positions, ignores stale events and remo
     await f.service.saveWatchProgress("a", "film", progress(99000, 100));
     assert.equal((await f.service.readWatchProgress("a")).items.length, 0);
     assert.equal((await f.service.readWatchProgress("a", "film")).positionMs, 0);
+  } finally {
+    f.raw.close();
+  }
+});
+test("Watch time is credited against the server clock, per session and film", async (t) => {
+  const f = await setup();
+  let now = Date.parse("2026-12-06T12:00:00.000Z");
+  t.mock.method(Date, "now", () => now);
+  const beat = (watchedMs, session = "session_aaaaaaaaaaaaaaaa", film = "film") =>
+    f.service.saveWatchProgress("a", film, {
+      ...progress(20000),
+      session,
+      watchedMs,
+    });
+  try {
+    // The first heartbeat only opens the session.
+    assert.deepEqual(await beat(15000), { ok: true, creditedMs: 0 });
+    now += 15000;
+    assert.deepEqual(await beat(15000), { ok: true, creditedMs: 15000 });
+    // A client claiming more than elapsed gets the elapsed time plus slack, not its claim.
+    now += 5000;
+    assert.deepEqual(await beat(60000), { ok: true, creditedMs: 7000 });
+    // One beat never credits more than a minute, however long the gap.
+    now += 10 * 60000;
+    assert.deepEqual(await beat(600000), { ok: true, creditedMs: 60000 });
+    // A session cannot be moved to another film.
+    now += 15000;
+    await assert.rejects(beat(15000, "session_aaaaaaaaaaaaaaaa", "other"), (e) => e.status === 404);
+    f.films.set("other", { id: "other", shortForm: false, durationMs: 100000 });
+    await assert.rejects(
+      beat(15000, "session_aaaaaaaaaaaaaaaa", "other"),
+      (e) => e.code === "INVALID_PROGRESS",
+    );
+    for (const bad of [-1, 1.5, 3600001, "15000x"])
+      await assert.rejects(beat(bad), (e) => e.code === "INVALID_PROGRESS");
+    await assert.rejects(beat(1000, "short"), (e) => e.code === "INVALID_PROGRESS");
+    const row = f.raw
+      .prepare("SELECT credited_ms FROM watch_time_sessions WHERE viewer_hash='a'")
+      .get();
+    assert.equal(row.credited_ms, 15000 + 7000 + 60000);
+    // A progress save without a watch-time report stays as it was.
+    assert.deepEqual(await f.service.saveWatchProgress("a", "film", progress()), { ok: true });
   } finally {
     f.raw.close();
   }

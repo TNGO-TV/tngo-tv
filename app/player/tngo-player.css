@@ -1,0 +1,97 @@
+/* TngoPlayer: TNGO's one video player. Video.js's Neutral skin draws the controls; these rules
+   size the frame and apply TNGO's dark theme and accent through the skin's public properties. */
+.tngoPlayer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--deep);
+  color: var(--text);
+  border-radius: inherit;
+  --media-accent-color: var(--accent);
+  --media-accent-text-color: var(--deep);
+  --media-border-color: transparent;
+  --media-border-radius: inherit;
+  --media-focus-ring-color: var(--accent);
+  --media-font-family: var(--body);
+  --media-object-fit: cover;
+}
+.tngoPlayer .tngoPlayerSkin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tngoPlayerPoster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.tngoPlayerPoster img:not(.tngoPlayerMark) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tngoPlayerMark {
+  opacity: 0.6;
+}
+.tngoPlayerSpinner {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--text) 25%, transparent);
+  border-top-color: var(--accent);
+  animation: tngoPlayerSpin 0.9s linear infinite;
+}
+@keyframes tngoPlayerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tngoPlayerSpinner {
+    animation-duration: 2.4s;
+  }
+}
+.tngoPlayerIdle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(16px, 3vw, 32px);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--deep) 85%, transparent),
+    transparent 60%
+  );
+}
+.tngoPlayerStart,
+.tngoPlayerRetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  background: var(--accent);
+  color: var(--deep);
+}
+.tngoPlayerRetry {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.tngoPlayerStart:focus-visible,
+.tngoPlayerRetry:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}

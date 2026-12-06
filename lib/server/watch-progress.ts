@@ -72,5 +72,65 @@ export async function saveWatchProgress(
     )
     .bind(viewer, filmId, Math.min(position, duration), duration, new Date(at).toISOString())
     .run();
-  return { ok: true };
+  const credited = await creditWatchTime(viewer, filmId, input.session, input.watchedMs);
+  return credited === null ? { ok: true } : { ok: true, creditedMs: credited };
+}
+
+const WATCH_SESSION = /^[A-Za-z0-9_-]{16,64}$/;
+/** Allowance for heartbeat timers and network jitter on top of elapsed wall-clock time. */
+const HEARTBEAT_SLACK_MS = 2000;
+/** One heartbeat never credits more than this, however long the gap since the last one. */
+const HEARTBEAT_MAX_MS = 60000;
+
+/**
+ * Credits watch time reported by the player. The browser says how long media played since its
+ * previous heartbeat; the server credits no more than the wall-clock time since this session's
+ * previous heartbeat (plus a small slack) and never more than one minute per beat, so time is
+ * verified against the server's clock rather than trusted from the client. The first heartbeat
+ * of a session only opens it. Returns null when the request carries no watch-time report.
+ */
+export async function creditWatchTime(
+  viewer: string,
+  filmId: string,
+  session: unknown,
+  watchedMs: unknown,
+  now = Date.now(),
+): Promise<number | null> {
+  if (session === undefined && watchedMs === undefined) return null;
+  const reported = Number(watchedMs);
+  if (
+    typeof session !== "string" ||
+    !WATCH_SESSION.test(session) ||
+    !Number.isSafeInteger(reported) ||
+    reported < 0 ||
+    reported > 3600000
+  )
+    throw new SocialError("INVALID_PROGRESS");
+  const db = getD1(),
+    at = new Date(now).toISOString();
+  const opened = await db
+    .prepare(
+      "INSERT OR IGNORE INTO watch_time_sessions(viewer_hash,session_id,film_id,started_at,last_beat_at,credited_ms) VALUES(?,?,?,?,?,0)",
+    )
+    .bind(viewer, session, filmId, at, at)
+    .run();
+  if (Number(opened.meta.changes) === 1) return 0;
+  const row = await db
+    .prepare(
+      "SELECT film_id,last_beat_at FROM watch_time_sessions WHERE viewer_hash=? AND session_id=?",
+    )
+    .bind(viewer, session)
+    .first<{ film_id: string; last_beat_at: string }>();
+  if (!row || row.film_id !== filmId) throw new SocialError("INVALID_PROGRESS");
+  const last = Date.parse(row.last_beat_at);
+  const elapsed = Number.isFinite(last) ? Math.max(0, now - last) : 0;
+  const credit = Math.min(reported, elapsed + HEARTBEAT_SLACK_MS, HEARTBEAT_MAX_MS);
+  // Compare-and-set on last_beat_at: two concurrent beats cannot both claim the same interval.
+  const updated = await db
+    .prepare(
+      "UPDATE watch_time_sessions SET last_beat_at=?,credited_ms=credited_ms+? WHERE viewer_hash=? AND session_id=? AND last_beat_at=?",
+    )
+    .bind(at, credit, viewer, session, row.last_beat_at)
+    .run();
+  return Number(updated.meta.changes) === 1 ? credit : 0;
 }
