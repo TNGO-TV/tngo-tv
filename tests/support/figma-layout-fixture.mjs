@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import React from "react";
 import { decodeHTMLStrict } from "entities";
 import ts from "typescript";
+import { domainDeps } from "./domain-deps.mjs";
 
 const Link = ({ href, prefetch, children, ...props }) =>
   React.createElement("a", { href, ...props }, children);
@@ -16,7 +17,7 @@ export async function load(file, deps = {}) {
     .map((n) => n.getFullText(ast))
     .join("\n");
   const key = `__fixture_layout_${crypto.randomUUID().replaceAll("-", "")}`;
-  globalThis[key] = { React, ...deps };
+  globalThis[key] = { React, ...(await domainDeps(source)), ...deps };
   const js = transpileFixture(
     `const {${Object.keys(globalThis[key]).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,
     {

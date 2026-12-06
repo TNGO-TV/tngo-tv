@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { frameTree } from "../../figma-layouts/bind";
 import type { Device, FrameLayout, LayoutNode, Paint } from "../../figma-layouts/figma-layout-view";
 import Link from "../../figma-layouts/visitor-navigation";
+import { displayText } from "../../../lib/domain/wireframe-text";
 
 const grid = (value: number) => Math.round(value * 64) / 64;
 
@@ -178,7 +179,7 @@ export function TemplatesNavigationBand({
       </Link>
     ) : (
       <span key={node.id} {...props}>
-        {node.text ? <span className="templateText">{node.text}</span> : kids}
+        {node.text ? <span className="templateText">{displayText(node.text)}</span> : kids}
       </span>
     );
   }

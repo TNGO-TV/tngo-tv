@@ -11,6 +11,7 @@ import "../../figma-layouts/figma-layout.css";
 import layouts from "../../figma-layouts/data/studio--templates.json";
 import type { RouteLayouts } from "../../figma-layouts/figma-layout-view";
 import { footerRoutes } from "../../figma-layouts/footer";
+import { displayText } from "../../../lib/domain/wireframe-text";
 
 type Audience = { audience: string; label: string; description: string; templates: ReactNode };
 
@@ -58,21 +59,24 @@ export function TemplatesFrame({
       <TemplatesNavigationBand layout={layout} band={header} width={width} device={device} />
       <main className="studioDirectory templateWorkspace" data-figma-node={content.id}>
         <details className="templateOperatorTools">
-          <summary aria-label={`${eyebrow.text} — Studio navigation`} title="Studio navigation">
+          <summary
+            aria-label={`${displayText(eyebrow.text)} — Studio navigation`}
+            title="Studio navigation"
+          >
             <span data-figma-node={eyebrow.id}>
-              <span className="templateText">{eyebrow.text}</span>
+              <span className="templateText">{displayText(eyebrow.text)}</span>
             </span>
           </summary>
           <StudioNavigation inTemplates studioHost={studioHost} />
           <AccountNavigation />
         </details>
         <h1 style={{ height: title.box?.[3] }} data-figma-node={title.id}>
-          <span className="templateText">{title.text}</span>
+          <span className="templateText">{displayText(title.text)}</span>
         </h1>
         <section aria-labelledby="templates-catalogue" data-figma-node={catalogue.id}>
           <details className="templateBrowser" ref={browserRef}>
             <summary
-              aria-label={`${catalogueTitle.text} — Browse templates`}
+              aria-label={`${displayText(catalogueTitle.text)} — Browse templates`}
               title="Browse templates"
             >
               <h2
@@ -80,7 +84,7 @@ export function TemplatesFrame({
                 style={{ minHeight: catalogueTitle.box?.[3] }}
                 data-figma-node={catalogueTitle.id}
               >
-                <span className="templateText">{catalogueTitle.text}</span>
+                <span className="templateText">{displayText(catalogueTitle.text)}</span>
               </h2>
             </summary>
             {children}
@@ -100,7 +104,7 @@ export function TemplatesFrame({
               style={{ minHeight: columns.box?.[3] }}
               data-figma-node={columns.id}
             >
-              <span className="templateText">{columns.text}</span>
+              <span className="templateText">{displayText(columns.text)}</span>
             </p>
             {Array.from({ length: Math.max(rows.length, previews.length) }, (_, index) => {
               const row = rows[index];
@@ -124,10 +128,10 @@ export function TemplatesFrame({
               data-figma-node={panel.id}
             >
               <h2 style={{ minHeight: heading.box?.[3] }} data-figma-node={heading.id}>
-                <span className="templateText">{heading.text}</span>
+                <span className="templateText">{displayText(heading.text)}</span>
               </h2>
               <p style={{ minHeight: placeholder.box?.[3] }} data-figma-node={placeholder.id}>
-                <span className="templateText">{placeholder.text}</span>
+                <span className="templateText">{displayText(placeholder.text)}</span>
               </p>
             </section>
           );

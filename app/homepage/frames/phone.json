@@ -1228,7 +1228,8 @@
       "style": 17,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "The range, the workshop, the field. On screen."
     },
     {
       "id": "78:580",
@@ -1926,7 +1927,8 @@
       "style": 28,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Post your Flares from the range"
     },
     {
       "id": "78:638",
@@ -3866,7 +3868,8 @@
       "style": 17,
       "text": "Headline",
       "name": "Headline",
-      "textCase": "ORIGINAL"
+      "textCase": "ORIGINAL",
+      "displayText": "Bring your work to TNGO"
     },
     {
       "id": "78:800",

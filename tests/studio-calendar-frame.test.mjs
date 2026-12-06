@@ -17,7 +17,8 @@ test("Studio calendar renders the event list and the event form's own publicatio
       footerRoutes: {},
     });
     const html = renderToStaticMarkup(React.createElement(Calendar));
-    assert.equal((html.match(/Event · value/g) ?? []).length, 3);
+    assert.equal((html.match(/Event  \/  Date  \/  Status  \/  Location/g) ?? []).length, 3);
+    assert.doesNotMatch(html, /· value/);
     assert.match(
       html,
       /<button(?=[^>]*name="published")(?=[^>]*value="false")[^>]*><span[^>]*>Save draft</,

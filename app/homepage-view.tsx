@@ -2,6 +2,7 @@
 import { useViewport } from "./device-hint";
 import React, { type CSSProperties } from "react";
 import Link from "./figma-layouts/visitor-navigation";
+import { displayText } from "../lib/domain/wireframe-text";
 import { visibleHomeMedia, type HomeMediaRecord } from "../lib/domain/home-editorial";
 import { emptyHomeNewsFeed, type HomeNewsFeed } from "../lib/domain/home-news";
 import type { CalendarEvent } from "../lib/domain/calendar";
@@ -484,10 +485,10 @@ const HomeFrame = React.memo(function HomeFrame({
       </>
     ) : node.text === "Headline" ? (
       <Heading className="edTextPlaceholder" data-placeholder={headline ? undefined : "text"}>
-        {headline ?? node.text}
+        {headline ?? ""}
       </Heading>
     ) : (
-      (binding?.text ?? node.displayText ?? node.text)
+      displayText(binding?.text ?? node.displayText ?? node.text)
     );
     // Single-line labels use a rounded baseline. Paragraphs retain fractional font
     // metrics between lines. Use the bundled font's hhea metrics
@@ -510,7 +511,7 @@ const HomeFrame = React.memo(function HomeFrame({
           >
             {textContent}
           </span>
-        ) : node.text?.includes("▶") ? (
+        ) : node.text?.includes("▶") && !/VIDEO/.test(node.text) ? (
           <svg className="homeExactGlyphText" role="img" aria-label="Video">
             <text x="0" y={baseline} fill="currentColor">
               {textContent}
@@ -585,6 +586,8 @@ const HomeFrame = React.memo(function HomeFrame({
       </>
     );
     const css = nodeStyle(node, node.parent ? byId.get(node.parent) : undefined, style);
+    // The wireframe media chip ("IMAGE", "▶ VIDEO") is not part of an empty slot.
+    if (node.name === "Slot type" && !binding?.text) css.visibility = "hidden";
     if (binding?.text) {
       css.overflow = "hidden";
       css.textOverflow = "ellipsis";
@@ -632,7 +635,7 @@ const HomeFrame = React.memo(function HomeFrame({
         node.name === "Icon/Search"
           ? "Search TNGO"
           : isMedia && !published && kind === "film"
-            ? "Film 16:9 · 1920×1080"
+            ? "Film"
             : undefined,
       style: css,
       "data-figma-node": node.id,

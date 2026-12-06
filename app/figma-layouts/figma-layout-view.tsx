@@ -3,6 +3,8 @@ import { useViewport } from "../device-hint";
 import React, { type CSSProperties, type ReactNode } from "react";
 import Link, { PublicAnchor } from "./visitor-navigation";
 import "./figma-layout.css";
+import { displayText, isUnfilledField, isWireframeText } from "../../lib/domain/wireframe-text";
+import { MEDIA_PLACEHOLDERS } from "../../lib/domain/media-placeholders";
 
 /** Approved Figma frame data (scripts/figma-layouts.mjs). Each element keeps its Figma node
  * id, position and size; pages bind real records, links and controls onto named nodes. */
@@ -517,8 +519,23 @@ const FrameView = React.memo(function FrameView({
     if (/VIDEO|Film/.test(texts)) return "film";
     return "image";
   };
-  const label = (node: LayoutNode): string | undefined =>
-    node.text ?? (children.get(node.id) ?? []).map(label).find(Boolean);
+  // An empty media slot is named by its kind; its drafting size label is never shown or read out.
+  const placeholderName = (kind: string) =>
+    (MEDIA_PLACEHOLDERS as Record<string, { label: string }>)[kind]?.label ?? "Media";
+  // Wireframe drafting text never reaches the page. A form field whose label was left as a
+  // drafting word takes the field's own layer name ("Title", "Price", "Starts").
+  const draftReplacement = (node: LayoutNode) => {
+    const parent = node.parent ? byId.get(node.parent) : undefined;
+    const holder = parent?.parent ? byId.get(parent.parent) : undefined;
+    const name = holder?.name.split(" · ")[0] ?? "";
+    return node.name === "Label" &&
+      /^Field\b/.test(parent?.name ?? "") &&
+      name &&
+      !isWireframeText(name) &&
+      !/^(Field|Frame|Group|Row|Record|Input|Content)\b/.test(name)
+      ? name
+      : "";
+  };
   const decorationAnchor = (node: LayoutNode) =>
     "--frame-stroke-" + node.id.replace(/[^a-z0-9-]/gi, "-");
   function render(
@@ -641,6 +658,9 @@ const FrameView = React.memo(function FrameView({
       });
     // Placeholder chips under published media keep their frame geometry but are not shown.
     if (concealed) css.visibility = "hidden";
+    // The wireframe media chip ("IMAGE", "▶ VIDEO", "LOGO") is not part of an empty slot.
+    if (node.name === "Slot type" && !binding.element && binding.text === undefined)
+      css.visibility = "hidden";
     // Longer channel names can use the empty banner space without resizing the approved frame nodes.
     if (binding.widen) css.overflow = "visible";
     // A vector's own paint is drawn by its exported SVG.
@@ -715,7 +735,15 @@ const FrameView = React.memo(function FrameView({
     }
     let content: ReactNode;
     if (isText) {
-      const value = binding.text ?? node.text ?? "";
+      const wireframe =
+        (isWireframeText(binding.text ?? node.text) ||
+          isUnfilledField(node.name, binding.text ?? node.text)) &&
+        (binding.text === undefined || binding.text === node.text);
+      const value = !wireframe
+        ? (binding.text ?? node.text ?? "")
+        : isUnfilledField(node.name, binding.text ?? node.text)
+          ? ""
+          : displayText(binding.text ?? node.text, draftReplacement(node));
       const lineHeight = lineHeightPx(style);
       const singleLine = node.box[3] < lineHeight * 1.5;
       // A hugging text layer keeps its frame box; a longer record grows away from the side it is
@@ -810,7 +838,7 @@ const FrameView = React.memo(function FrameView({
               )}
             </React.Fragment>
           ))
-        : node.segments && binding.text === undefined
+        : node.segments && binding.text === undefined && !wireframe
           ? node.segments.map((segment) => (
               <span
                 key={segment.start}
@@ -1309,7 +1337,11 @@ const FrameView = React.memo(function FrameView({
       "data-placecard": isMedia && !binding.image ? "true" : undefined,
       "data-placeholder-kind":
         isMedia && !binding.image ? (binding.placeholder ?? placeholderKind(node)) : undefined,
-      "aria-label": binding.label ?? (isMedia && !binding.image ? label(node) : undefined),
+      "aria-label":
+        binding.label ??
+        (isMedia && !binding.image
+          ? placeholderName(binding.placeholder ?? placeholderKind(node))
+          : undefined),
     };
     // A text layer holding an element or growing copy cannot be a <p>: block content inside a
     // paragraph is re-parented by the browser and breaks hydration.

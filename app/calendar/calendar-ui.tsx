@@ -26,19 +26,15 @@ function CalendarEventPlacecard({ index }: { index: number }) {
     <li key={`empty-event-${index}`} aria-hidden="true">
       <div className="edEventRow edEventRowPlacecard">
         <time className="edDate edDatePlacecard">
-          <b>DD</b>
-          <span>MON</span>
+          <b />
+          <span />
         </time>
         <span className="edEventText">
-          <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">
-            Title
-          </span>
+          <span className="edTextPlaceholder edPlacecardText" data-placeholder="text" />
           <span
             className="edTextPlaceholder edPlacecardText edPlacecardMetaText"
             data-placeholder="text"
-          >
-            Label
-          </span>
+          />
         </span>
         <span className="edButton edOutline edEventDetails edEventDetailsPlacecard">Details</span>
       </div>
@@ -46,7 +42,7 @@ function CalendarEventPlacecard({ index }: { index: number }) {
   );
 }
 
-/** Sporting calendar. Never hidden: empty months keep the Figma feature and event-row placeholders. */
+/** Sporting calendar. Never hidden: empty months keep the feature and event-row placeholder boxes. */
 export function CalendarSection({
   events,
   full = false,

@@ -3,6 +3,7 @@ import { getCustomerContext } from "./customer-context.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readFile, readdir } from "node:fs/promises";
 import ts from "typescript";
+import { domainDeps } from "../support/domain-deps.mjs";
 export async function load(relative, dependencies = {}) {
   const source = await readFile(new URL("../../" + relative, import.meta.url), "utf8");
   const ast = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
@@ -11,6 +12,7 @@ export async function load(relative, dependencies = {}) {
     .map((n) => n.getFullText(ast))
     .join("\n");
   const key = "__studios_" + crypto.randomUUID().replaceAll("-", "");
+  dependencies = { ...(await domainDeps(source)), ...dependencies };
   globalThis[key] = dependencies;
   const js = transpileFixture(
     `const {${Object.keys(dependencies).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,

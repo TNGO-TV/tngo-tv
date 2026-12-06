@@ -8,6 +8,7 @@ import ts from "typescript";
 import { chromium } from "playwright";
 import { launchBrowser } from "./support/browser.mjs";
 import React from "react";
+import { domainDeps } from "./support/domain-deps.mjs";
 import { renderToStaticMarkup } from "react-dom/server";
 
 // Actual page/component source; isolated service and shared-shell substitutions.
@@ -23,6 +24,7 @@ async function load(file, deps = {}) {
     React,
     pageFrameForPath: () => undefined,
     FigmaPageFrame: ({ children }) => children,
+    ...(await domainDeps(source)),
     ...deps,
   };
   const js = transpileFixture(
@@ -337,7 +339,7 @@ test("Watch filter and tiles use real approved titles and permanent links", asyn
   assert.match(html, /pof_story/);
   assert.match(html, /href="\/watch\/films\/pof_film"/);
   assert.match(html, />POF approved film</);
-  assert.match(html, /▶ VIDEO/);
+  assert.doesNotMatch(html, /▶ VIDEO|>IMAGE<|\d{3,4}×\d{3,4}/);
 });
 test("Watch film and story frames request the approved thumbnail at their drawn widths", async () => {
   const markup = await watch([channel], "", false, { films: [listedFilm], stories: [stories[0]] });
@@ -386,7 +388,7 @@ test("the Watch frame prioritizes one poster and leaves lower rows lazy", async 
   }
 });
 
-test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VIDEO", async () => {
+test("Watch tiles draw no wireframe media chips", async () => {
   const flare = {
     id: "flare1",
     title: "Approved flare",
@@ -401,8 +403,7 @@ test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VID
     stories: [stories[1]],
     flares: [flare],
   });
-  assert.match(html, /▶ VIDEO/);
-  assert.match(html, />IMAGE</);
+  assert.doesNotMatch(html, /▶ VIDEO|>IMAGE</);
   assert.match(html, /src="\/api\/v1\/channels\/pof-usa\/flares\/flare1\/image\?v=1"/);
 });
 test("Homepage empty database keeps every section with Figma placecard counts and the dark hero", () => {
@@ -458,12 +459,12 @@ test("Homepage empty database keeps every section with Figma placecard counts an
   assert.doesNotMatch(html, /isEmpty|homeWheel|TNGO Test/i);
   assert.match(
     html,
-    /data-placeholder-kind="film" aria-label="Film 16:9 · 1920×1080"/,
-    "media placeholders carry their Figma label",
+    /data-placeholder-kind="film" aria-label="Film"/,
+    "media placeholders carry a plain name and no size label",
   );
 });
 for (const [device, width, expected] of [
-  ["phone", 390, "Headline"],
+  ["phone", 390, "The range, the workshop, the field. On screen."],
   ["desktop", 1440, "The range, the workshop, the field. On screen."],
   ["tv", 1920, "The range, the workshop, the field. On screen."],
 ]) {
@@ -482,7 +483,7 @@ for (const [device, width, expected] of [
     const intro = section?.match(/<h2 class="edTextPlaceholder"([^>]*)>([^<]*)<\/h2>/);
     assert.ok(intro, "the introduction contains its headline");
     assert.equal(intro[2], expected);
-    assert.equal(intro[1].includes('data-placeholder="text"'), device === "phone");
+    assert.equal(intro[1].includes('data-placeholder="text"'), false);
   });
 }
 test("Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections", () => {

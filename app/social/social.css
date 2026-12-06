@@ -1111,12 +1111,6 @@
   width: 100%;
   overflow: hidden;
 }
-.socialShell .socialEmptyTile.edPlacecard::after {
-  content: attr(aria-label);
-  font: 500 14px/20px var(--body);
-  color: var(--subdued);
-  text-align: center;
-}
 .socialMessageBubble .socialEmptyTile {
   width: 108px;
   max-width: 100%;

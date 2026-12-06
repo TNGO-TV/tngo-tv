@@ -9,6 +9,7 @@ import type { RouteLayouts } from "../../figma-layouts/figma-layout-view";
 import layouts from "../../figma-layouts/data/studio--social-moderation.json";
 import "../directory.css";
 import "./moderation.css";
+import { displayText } from "../../../lib/domain/wireframe-text";
 
 type Report = {
   id: string;
@@ -69,14 +70,14 @@ export default function SocialModeration() {
 
   return (
     <main className="studioDirectory studioModeration" data-figma-node={content.id}>
-      <p data-figma-node={eyebrow.id}>{eyebrow.text}</p>
-      <h1 data-figma-node={title.id}>{title.text}</h1>
+      <p data-figma-node={eyebrow.id}>{displayText(eyebrow.text)}</p>
+      <h1 data-figma-node={title.id}>{displayText(title.text)}</h1>
       <section data-figma-node={list.id}>
-        <h2 data-figma-node={listTitle.id}>{listTitle.text}</h2>
+        <h2 data-figma-node={listTitle.id}>{displayText(listTitle.text)}</h2>
         <DataState error={error} data={data} retry={reload} />
         <div data-figma-node={table.id}>
           <p className="moderationLine" data-figma-node={columns.id}>
-            {columns.text}
+            {displayText(columns.text)}
           </p>
           {reports.length
             ? reports.map((report) => (
@@ -107,7 +108,7 @@ export default function SocialModeration() {
                       data-figma-node={line.id}
                       style={{ minHeight: line.box?.[3] }}
                     >
-                      {line.text}
+                      {displayText(line.text)}
                     </p>
                   </div>
                 );
@@ -115,7 +116,7 @@ export default function SocialModeration() {
         </div>
       </section>
       <section data-figma-node={details.id}>
-        <h2 data-figma-node={detailsTitle.id}>{detailsTitle.text}</h2>
+        <h2 data-figma-node={detailsTitle.id}>{displayText(detailsTitle.text)}</h2>
         {selected ? (
           <article>
             <h3>
@@ -135,7 +136,7 @@ export default function SocialModeration() {
             style={{ minHeight: context.box?.[3] }}
             data-figma-node={context.id}
           >
-            {context.text}
+            {displayText(context.text)}
           </p>
         )}
         {failure && <p role="alert">{failure}</p>}
@@ -146,7 +147,7 @@ export default function SocialModeration() {
             if (action === "warn" && selected?.target_type === "message") return null;
             const caption = (
               <span data-figma-node={label.id} style={{ width: label.box?.[2] }}>
-                {label.text}
+                {displayText(label.text)}
               </span>
             );
             if (!selected)

@@ -412,8 +412,8 @@ test("Course Studio Students and Analytics tabs fill their frames with the cours
     assert.deepEqual(new Set(rendered), new Set(visible(layouts.desktop)));
     return html;
   };
-  // With no learners, the frame's own placeholder rows stay.
-  assert.match(
+  // With no learners, the placeholder rows stay, with no wireframe words.
+  assert.doesNotMatch(
     await draw("course-studio--studio-students", "Students", { students: [] }),
     />Learner name</,
   );
@@ -527,7 +527,7 @@ test("the slide builder draws each layout's frame, its slides and its slots", as
   assert.equal(new Set(rendered).size, rendered.length);
   assert.deepEqual(new Set(rendered), new Set(visible(empty.layouts.desktop)));
   assert.match(empty.html, /aria-label="Add slide"/);
-  assert.match(empty.html, />Image 16:9 · 1920×1080</);
+  assert.doesNotMatch(empty.html, /\d{3,4}×\d{3,4}/);
   assert.match(empty.html, /aria-label="Video slides are not available yet"[^>]*disabled/);
   for (const name of ["Import PDF / PPTX", "Record voice-over"])
     assert.match(empty.html, new RegExp(`aria-label="${name} is not available yet"[^>]*disabled`));

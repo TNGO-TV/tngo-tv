@@ -7,6 +7,7 @@ import { frameTree, linkLine } from "../../figma-layouts/bind";
 import { footerRoutes } from "../../figma-layouts/footer";
 import type { RouteLayouts } from "../../figma-layouts/figma-layout-view";
 import layouts from "../../figma-layouts/data/studio--leads.json";
+import { displayText } from "../../../lib/domain/wireframe-text";
 
 /** Studio's shared shell supplies navigation. Draw the content and footer layers inside it. */
 export function LeadsContent({ children }: { children: ReactNode }) {
@@ -20,23 +21,23 @@ export function LeadsContent({ children }: { children: ReactNode }) {
   return (
     <main className="studioLeads" data-figma-node={content.id}>
       <p className="studioLeadsEyebrow" data-figma-node={eyebrow.id}>
-        {eyebrow.text}
+        {displayText(eyebrow.text)}
       </p>
-      <h1 data-figma-node={title.id}>{title.text}</h1>
+      <h1 data-figma-node={title.id}>{displayText(title.text)}</h1>
       <section data-figma-node={section.id} aria-labelledby="leads-heading">
         <h2 id="leads-heading" data-figma-node={heading.id}>
-          {heading.text}
+          {displayText(heading.text)}
         </h2>
         <div data-figma-node={table.id}>
           {children ?? (
             <>
-              <p data-figma-node={columns.id}>{columns.text}</p>
+              <p data-figma-node={columns.id}>{displayText(columns.text)}</p>
               {slots.map((slot) => {
                 const line = tree.textIn(slot)!;
                 return (
                   <div key={slot.id} className="studioLeadsSlot" data-figma-node={slot.id}>
                     <p style={{ minHeight: line.box?.[3] }} data-figma-node={line.id}>
-                      {line.text}
+                      {displayText(line.text)}
                     </p>
                   </div>
                 );

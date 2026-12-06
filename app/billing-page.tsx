@@ -355,7 +355,6 @@ function BillingSessionPage(
                   data-figma-node={nodes.form?.fields[i]?.input}
                   name={label}
                   aria-label={label}
-                  placeholder="Label"
                   required={label !== "Creator"}
                   type="text"
                   onFocus={(e) => {

@@ -289,6 +289,7 @@ test("templates frame: one record per template or channel, Open workspace and Ma
   assert.match(html, /href="\/account\/community"[^>]*aria-label="Manage my private profile"/);
   workspaces.length = 0;
   const empty = renderToStaticMarkup(await Page());
-  assert.match(empty, /Page template · value/);
+  assert.match(empty, /Page template  \/  Visibility  \/  Workspace/);
+  assert.doesNotMatch(empty, /· value/);
   assert.doesNotMatch(empty, /class="figmaBoundList"/);
 });

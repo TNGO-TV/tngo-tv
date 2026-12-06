@@ -3,6 +3,7 @@ import "../editorial/media-frame.css";
 import "./placecard.css";
 import type { HomeMediaRecord } from "../../lib/domain/home-editorial";
 import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
+import { displayText } from "../../lib/domain/wireframe-text";
 import type { FigmaNodeIds } from "./figma-node";
 
 type PlaceholderNodes = {
@@ -12,7 +13,7 @@ type PlaceholderNodes = {
   chipText?: FigmaNodeIds;
 };
 
-/** Empty media slot at its Figma shape with its Figma label, shown to everyone (owner, 27 Oct). */
+/** Empty media slot: a neat neutral box at the slot shape, with no text (owner, 6 Dec 2026). */
 export function Placecard({
   kind = "image",
   className = "",
@@ -43,9 +44,7 @@ export function Placecard({
             data-figma-phone={figma.caption[0]}
             data-figma-desktop={figma.caption[1]}
             data-figma-tv={figma.caption[2]}
-          >
-            {label}
-          </span>
+          />
           {figma.chip && (
             <span
               className="edPlacecardChip"
@@ -112,7 +111,7 @@ export function SlotMedia({
   return <Placecard kind={kind} className={className} figma={figma} />;
 }
 
-/** Empty text block: shows its Figma placeholder word ("Headline", "Label", "Title"). */
+/** Empty text block. Wireframe words ("Headline", "Label", "Title") are never shown. */
 export function TextPlaceholder({
   as: Tag = "p",
   text,
@@ -132,7 +131,7 @@ export function TextPlaceholder({
       data-figma-desktop={figma?.[1]}
       data-figma-tv={figma?.[2]}
     >
-      {text}
+      {displayText(text)}
     </Tag>
   );
 }

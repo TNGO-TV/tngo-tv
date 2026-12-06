@@ -1,21 +1,20 @@
 /**
- * Media placeholders (owner, 27 Oct 2026): placeholders are part of the design. Every empty media
- * slot shows to everyone at its exact Figma shape, with its label, so the owner's team can
- * walk the site and plan media. Formats follow the 11 Oct decisions (Films 16:9, Stories
- * 9:16, Flares 4:5).
+ * Media placeholders (owner, 6 Dec 2026): an empty media slot shows a neat neutral box at the
+ * slot's shape, with no size, format or wireframe text. The label is the slot's accessible name
+ * only; it is never drawn on the page.
  */
 export const MEDIA_PLACEHOLDERS = {
-  film: { aspect: "16 / 9", label: "Film 16:9 · 1920×1080" },
-  image: { aspect: "16 / 9", label: "Image 16:9 · 1920×1080" },
-  portrait: { aspect: "4 / 5", label: "Image 4:5 · 1080×1350" },
-  story: { aspect: "9 / 16", label: "Story 9:16 · 1080×1920" },
-  flare: { aspect: "4 / 5", label: "Flare 4:5 · 1080×1350" },
-  banner: { aspect: "16 / 9", label: "Banner 2560×1440" },
-  logo: { aspect: "3 / 1", label: "Logo 1800×600" },
-  mark: { aspect: "1 / 1", label: "Mark 1200×1200" },
-  phone: { aspect: "390 / 844", label: "App screen 390×844" },
-  appIcon: { aspect: "1 / 1", label: "App icon 1:1" },
-  storeBadge: { aspect: "3 / 1", label: "Store badge 3:1" },
+  film: { aspect: "16 / 9", label: "Film" },
+  image: { aspect: "16 / 9", label: "Image" },
+  portrait: { aspect: "4 / 5", label: "Image" },
+  story: { aspect: "9 / 16", label: "Story" },
+  flare: { aspect: "4 / 5", label: "Flare" },
+  banner: { aspect: "16 / 9", label: "Banner" },
+  logo: { aspect: "3 / 1", label: "Logo" },
+  mark: { aspect: "1 / 1", label: "Mark" },
+  phone: { aspect: "390 / 844", label: "App screen" },
+  appIcon: { aspect: "1 / 1", label: "App icon" },
+  storeBadge: { aspect: "3 / 1", label: "Store badge" },
 } as const;
 
 export type MediaPlaceholderKind = keyof typeof MEDIA_PLACEHOLDERS;

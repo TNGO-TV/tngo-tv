@@ -6,9 +6,7 @@ import "./zinzan-overlay.css";
 
 export type ZinzanExperience = {
   moments: ZinzanMoment[];
-  addProduct: (
-    sku: string,
-  ) => Promise<{
+  addProduct: (sku: string) => Promise<{
     lines: { product_id: string; quantity: number }[];
     startCheckout?: () => Promise<string>;
   }>;
@@ -304,13 +302,17 @@ export function ZinzanOverlay({
                 <img src={selected.product.image_url} alt="" />
               ) : (
                 <>
-                  <span className="zinzanImageBadge" data-figma-node={panelNodes["Slot type"]}>
+                  <span
+                    className="zinzanImageBadge"
+                    data-figma-node={panelNodes["Slot type"]}
+                    style={{ visibility: "hidden" }}
+                  >
                     <span data-figma-node={panelNodes.badgeLabel}>
-                      <span className="figmaExactText zinzanSlotInk">IMAGE</span>
+                      <span className="figmaExactText zinzanSlotInk" />
                     </span>
                   </span>
                   <span data-figma-node={panelNodes["Image 4:5 · 1080×1350"]}>
-                    <span className="figmaExactText zinzanSlotInk">Image 4:5 · 1080×1350</span>
+                    <span className="figmaExactText zinzanSlotInk" />
                   </span>
                 </>
               )}

@@ -37,7 +37,7 @@ function load(relative) {
       base +
         (base.endsWith(".ts") || base.endsWith(".tsx")
           ? ""
-          : specifier.endsWith("/media-placeholders")
+          : /\/(media-placeholders|wireframe-text)$/.test(specifier)
             ? ".ts"
             : ".tsx"),
     );
@@ -61,11 +61,11 @@ function load(relative) {
 const media = load("app/academy/_ui/media.tsx");
 const components = load("app/academy/academy-components.tsx");
 
-test("missing and loading course covers retain labeled media slots without playback", () => {
+test("missing and loading course covers retain placeholder boxes without playback", () => {
   for (const src of [null, "/course-cover.jpg"]) {
     const markup = renderToStaticMarkup(React.createElement(media.Media, { src }));
     assert.match(markup, /data-placecard="true"/);
-    assert.match(markup, /Image 16:9 · 1920×1080/);
+    assert.doesNotMatch(markup, /\d{3,4}×\d{3,4}/);
     assert.match(markup, /aspect-ratio:16\s*\/\s*9/);
   }
 });

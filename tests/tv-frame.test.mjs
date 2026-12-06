@@ -59,9 +59,10 @@ test("/tv draws its approved frame: pairing status under Connect your television
   assert.match(html, /<button[^>]*aria-label="Connect television"[^>]*disabled/);
   assert.match(
     html,
-    /Film 16:9 · 1920×1080/,
-    "the Now playing slot keeps its placeholder until a film plays",
+    /data-placeholder-kind="film"/,
+    "the Now playing slot keeps its placeholder box until a film plays",
   );
+  assert.doesNotMatch(html, /\d{3,4}×\d{3,4}/);
   assert.doesNotMatch(html, /[Tt]est\b/);
 });
 

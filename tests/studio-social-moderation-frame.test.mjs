@@ -23,7 +23,8 @@ async function render(device, reports) {
 test("the empty moderation queue renders its three frame rows and offers no decisions", async () => {
   for (const device of bind.DEVICES) {
     const html = await render(device, []);
-    assert.equal((html.match(/Target · value/g) ?? []).length, 3);
+    assert.equal((html.match(/Target  \/  Reason  \/  Details  \/  Date/g) ?? []).length, 3);
+    assert.doesNotMatch(html, /· value/);
     assert.match(html, /Report details/);
     assert.equal((html.match(/aria-disabled="true"/g) ?? []).length, 4);
     assert.doesNotMatch(html, /<button/);

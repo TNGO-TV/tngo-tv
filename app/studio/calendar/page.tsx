@@ -9,6 +9,7 @@ import layouts from "../../figma-layouts/data/studio--calendar.json";
 import "../directory.css";
 import "./calendar.css";
 import type { CalendarEvent } from "../../../lib/domain/calendar";
+import { displayText } from "../../../lib/domain/wireframe-text";
 const blank = {
   id: "",
   date: "",
@@ -86,13 +87,13 @@ export default function CalendarStudio() {
   }
   return (
     <main className="studioDirectory calendarStudio" data-figma-node={content.id}>
-      <p data-figma-node={eyebrow.id}>{eyebrow.text}</p>
-      <h1 data-figma-node={heading.id}>{heading.text}</h1>
+      <p data-figma-node={eyebrow.id}>{displayText(eyebrow.text)}</p>
+      <h1 data-figma-node={heading.id}>{displayText(heading.text)}</h1>
       <section data-figma-node={list.id}>
-        <h2 data-figma-node={listHeading.id}>{listHeading.text}</h2>
+        <h2 data-figma-node={listHeading.id}>{displayText(listHeading.text)}</h2>
         <div data-figma-node={table.id}>
           <p className="calendarLine" data-figma-node={columns.id}>
-            {columns.text}
+            {displayText(columns.text)}
           </p>
           {events.length
             ? events.map((event) => (
@@ -125,7 +126,7 @@ export default function CalendarStudio() {
                       data-figma-node={line.id}
                       style={{ minHeight: line.box?.[3] }}
                     >
-                      {line.text}
+                      {displayText(line.text)}
                     </p>
                   </div>
                 );
@@ -133,7 +134,7 @@ export default function CalendarStudio() {
         </div>
       </section>
       <section data-figma-node={details.id}>
-        <h2 data-figma-node={formHeading.id}>{formHeading.text}</h2>
+        <h2 data-figma-node={formHeading.id}>{displayText(formHeading.text)}</h2>
         <form onSubmit={save}>
           <fieldset disabled={busy}>
             {(["name", "date", "location", "description"] as const).map((key, index) => {
@@ -141,7 +142,7 @@ export default function CalendarStudio() {
                 input = fields[index * 2 + 1];
               return (
                 <label className="calendarField" key={key}>
-                  <span data-figma-node={label.id}>{label.text}</span>
+                  <span data-figma-node={label.id}>{displayText(label.text)}</span>
                   <input
                     data-figma-node={input.id}
                     type={key === "date" ? "date" : "text"}
@@ -222,7 +223,7 @@ export default function CalendarStudio() {
                     key={button.id}
                     data-figma-node={button.id}
                   >
-                    <span data-figma-node={label.id}>{label.text}</span>
+                    <span data-figma-node={label.id}>{displayText(label.text)}</span>
                   </button>
                 );
               })}

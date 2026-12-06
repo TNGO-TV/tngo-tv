@@ -289,7 +289,6 @@ export function MerchandiseView({
               id="merch-title"
               data-tv-focus=""
               name="title"
-              placeholder="Label"
               required
               maxLength={200}
               value={form.title}
@@ -301,7 +300,6 @@ export function MerchandiseView({
             <input
               data-tv-focus=""
               name="slug"
-              placeholder="Label"
               required
               maxLength={120}
               pattern="[a-z0-9]+(-[a-z0-9]+)*"
@@ -315,7 +313,6 @@ export function MerchandiseView({
               data-tv-focus=""
               name="price"
               inputMode="decimal"
-              placeholder="Label"
               required
               value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
@@ -327,7 +324,6 @@ export function MerchandiseView({
               data-tv-focus=""
               name="stock"
               inputMode="numeric"
-              placeholder="Label"
               required
               value={form.stock}
               onChange={(e) => setForm({ ...form, stock: e.target.value })}

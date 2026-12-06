@@ -31,7 +31,7 @@ test("Studio leads retains the approved empty rows and renders the complete owne
   });
   await assert.rejects(Page(), /Not found/);
   allowed = true;
-  assert.match(renderToStaticMarkup(await Page()), /Email · value/);
+  assert.match(renderToStaticMarkup(await Page()), /Email  \/  Kind  \/  Message/);
   records = Array.from({ length: 5 }, (_, i) => ({
     id: String(i),
     email: "inbox@fixture.invalid",

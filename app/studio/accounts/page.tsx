@@ -10,6 +10,7 @@ import type { RouteLayouts } from "../../figma-layouts/figma-layout-view";
 import layouts from "../../figma-layouts/data/studio--accounts.json";
 import "../directory.css";
 import "./accounts.css";
+import { displayText } from "../../../lib/domain/wireframe-text";
 
 type Inventory = { checkedAt: string; counts: Record<string, number> };
 const metricGroups = [
@@ -83,11 +84,11 @@ export default function AccountsPage() {
   const footerLine = tree.textIn(footer)!;
   return (
     <main className="studioDirectory studioAccounts" data-figma-node={content.id}>
-      <p data-figma-node={eyebrow.id}>{eyebrow.text}</p>
-      <h1 data-figma-node={title.id}>{title.text}</h1>
+      <p data-figma-node={eyebrow.id}>{displayText(eyebrow.text)}</p>
+      <h1 data-figma-node={title.id}>{displayText(title.text)}</h1>
       <section aria-labelledby="account-access-title" data-figma-node={access.id}>
         <h2 id="account-access-title" data-figma-node={heading.id}>
-          {heading.text}
+          {displayText(heading.text)}
         </h2>
         <div data-figma-node={table.id}>
           <p className="inventoryLabel" data-figma-node={columns.id}>
@@ -137,7 +138,7 @@ export default function AccountsPage() {
         )}
       </section>
       <section data-figma-node={guidance.id}>
-        <h2 data-figma-node={guidanceHeading.id}>{guidanceHeading.text}</h2>
+        <h2 data-figma-node={guidanceHeading.id}>{displayText(guidanceHeading.text)}</h2>
         <div className="inventoryGuidance" data-figma-node={guidanceText.id}>
           <p>Review the access grants and viewing records held by TNGO.</p>
           <p>

@@ -77,8 +77,8 @@ test("empty panels keep the frame's placeholders", async () => {
   const { html, bindings } = await render({ films: [], stories: [], flares: [] });
   for (const device of ["phone", "desktop", "tv"])
     assert.equal(Object.values(bindings[device]).filter((binding) => binding.list).length, 0);
-  assert.match(html, /Film 16:9 · 1920×1080/);
-  assert.match(html, /Story 9:16 · 1080×1920/);
+  assert.match(html, /data-placeholder-kind="film"/);
+  assert.doesNotMatch(html, /\d{3,4}×\d{3,4}|>IMAGE<|▶ VIDEO/);
 });
 
 test("the library is scoped to an approved brand and keeps its canonical address", async () => {

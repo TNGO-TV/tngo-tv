@@ -6,6 +6,7 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { load as loadTs } from "./helpers/studios-fixture.mjs";
+import { domainDeps } from "./support/domain-deps.mjs";
 async function load(file, deps = {}) {
   const source = await readFile(new URL("../" + file, import.meta.url), "utf8"),
     ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true),
@@ -14,7 +15,7 @@ async function load(file, deps = {}) {
       .map((n) => n.getFullText(ast))
       .join("\n"),
     key = "__news_" + crypto.randomUUID().replaceAll("-", "");
-  globalThis[key] = { React, ...deps };
+  globalThis[key] = { React, ...(await domainDeps(source)), ...deps };
   const js = transpileFixture(
     `const {${Object.keys(globalThis[key]).join(",")}}=globalThis[${JSON.stringify(key)}];\n${body}`,
     {
@@ -84,7 +85,7 @@ const story = (id) => ({
   image: "/photo.jpg",
   alt: "Photo",
 });
-test("empty News is never hidden: every Figma slot shows its labeled placeholder", () => {
+test("empty News is never hidden: every slot shows a placeholder with no wireframe text", () => {
   const html = render(React.createElement(HomeNewsSection, { feed: home.emptyHomeNewsFeed() }));
   for (const id of [
     'id="news"',
@@ -96,8 +97,8 @@ test("empty News is never hidden: every Figma slot shows its labeled placeholder
     assert.ok(html.includes(id), id);
   assert.ok((html.match(/data-placeholder-kind="image"/g) || []).length >= 8);
   assert.equal((html.match(/edNewsEmptyCard/g) || []).length, 14);
-  assert.equal((html.match(/data-placeholder="text">Title</g) || []).length, 14);
-  assert.equal((html.match(/data-placeholder="text">Label</g) || []).length, 14);
+  assert.equal((html.match(/data-placeholder="text"><\//g) || []).length, 28);
+  assert.doesNotMatch(html, />(?:Title|Label)</);
   assert.match(html, /data-placeholder-kind="image"/);
   assert.doesNotMatch(html, /layout test|sample|demo/i);
   assert.match(
@@ -202,7 +203,7 @@ test("nonconforming published photos stay out of tiles and structured data", () 
     React.createElement(ui.NewsTile, { article: original, sizes: "100vw", className: "newsLead" }),
   );
   assert.match(tile, /data-placeholder-kind="image"/);
-  assert.match(tile, /aria-label="Image 16:9 · 1920×1080"/);
+  assert.match(tile, /aria-label="Image"/);
   assert.match(tile, /aspect-ratio:16 \/ 9/);
   assert.match(tile, /newsLead/);
   assert.doesNotMatch(tile, /<img|src=/);
@@ -262,11 +263,11 @@ test("/calendar empty with placecards keeps feature slot and eight event rows", 
   assert.match(html, /edPlacecard/);
   assert.equal((html.match(/edEventRowPlacecard/g) || []).length, 8);
 });
-test("homepage CalendarSection is never hidden: empty keeps its labeled placeholders", () => {
+test("homepage CalendarSection is never hidden: empty keeps its placeholders without wireframe text", () => {
   const html = render(React.createElement(CalendarSection, { events: [] }));
   assert.match(html, /id="sporting-calendar"/);
   assert.match(html, /data-placeholder-kind="image"/);
-  assert.match(html, />Title</);
+  assert.doesNotMatch(html, />(?:Title|Label|DD|MON)</);
 });
 
 test("empty homepage calendar links advance consecutive months across month ends and years", async () => {
