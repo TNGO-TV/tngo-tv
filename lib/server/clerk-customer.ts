@@ -6,13 +6,7 @@ import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration
 import { isPublicPageRequest } from "../../worker/public-page-cache";
 import { withCustomerContext } from "./customer-context";
 
-const CUSTOMER_ORIGINS = [
-  "https://tngo.tv",
-  "https://studio.tngo.tv",
-  "https://academy.tngo.tv",
-  "https://brands.tngo.tv",
-  "https://creators.tngo.tv",
-];
+const CUSTOMER_ORIGINS = ["https://tngo.tv"];
 
 // Entries never outlive the lookup's original 60-second window.
 const PROFILE_TTL_MS = 60_000;
@@ -125,7 +119,6 @@ export async function handleCustomerAuthentication(
   request: Request,
   env: ClerkEnvironment & { DB?: D1Database },
   next: () => Promise<Response>,
-  options: { serviceEntry?: Response | null } = {},
 ): Promise<Response> {
   const url = new URL(request.url);
   const config = clerkConfiguration(env);
@@ -139,12 +132,8 @@ export async function handleCustomerAuthentication(
     search.delete("__clerk_handshake_nonce");
     studioReturnTo = path + (search.size ? "?" + search.toString() : "");
   }
-  const studioHost = url.origin === "https://studio.tngo.tv";
   const anonymous = () =>
-    withCustomerContext(
-      { user: null, clerkSessionPresent: false, studioReturnTo, studioHost },
-      next,
-    );
+    withCustomerContext({ user: null, clerkSessionPresent: false, studioReturnTo }, next);
   if (!config.enabled) {
     if (!loopback && !isPublicPageRequest(request)) {
       return Response.json(
@@ -155,9 +144,8 @@ export async function handleCustomerAuthentication(
         { status: 503, headers: { "cache-control": "no-store" } },
       );
     }
-    return options.serviceEntry ?? anonymous();
+    return anonymous();
   }
-  if (options.serviceEntry) return options.serviceEntry;
   const localDevelopment = loopback && config.publishableKey.startsWith("pk_test_");
   if (!CUSTOMER_ORIGINS.includes(url.origin) && !localDevelopment) {
     return Response.json({ error: "ACCOUNT_ORIGIN_FORBIDDEN" }, { status: 403 });
@@ -211,12 +199,8 @@ export async function handleCustomerAuthentication(
       headers.delete("authorization");
       authenticationRequest = new Request(request.url, { method: request.method, headers });
     }
-    // The shared sign-in issues apex sessions. A section can also authenticate its
-    // own session, but section-issued tokens do not authorize the apex or siblings.
-    const authorizedParties =
-      localDevelopment || url.origin === "https://tngo.tv"
-        ? [url.origin]
-        : ["https://tngo.tv", url.origin];
+    // One host: sessions are accepted only when they were issued for this origin.
+    const authorizedParties = [url.origin];
     const state = await client.authenticateRequest(authenticationRequest, {
       authorizedParties,
       acceptsToken: "session_token",
@@ -270,7 +254,7 @@ export async function handleCustomerAuthentication(
       user && configuredOwnerSubjects(env.TNGO_CLERK_OWNER_USER_ID).has(auth?.userId ?? ""),
     );
     const response = await withCustomerContext(
-      { user, clerkSessionPresent, canUseOwnerMembership, db: env.DB, studioReturnTo, studioHost },
+      { user, clerkSessionPresent, canUseOwnerMembership, db: env.DB, studioReturnTo },
       next,
     );
     const headers = new Headers(response.headers);

@@ -1,4 +1,3 @@
-import { publicSectionLink } from "../lib/domain/section-urls";
 import { applyPublicHtmlHeaders } from "./public-document";
 
 /**
@@ -83,24 +82,12 @@ export function applySecurityHeaders(headers: Headers, request: Request, embedOr
   // The Cache API retains the render copy; downstream caches must not replay a delivered nonce.
   headers.set("cache-control", "private, no-store, no-transform");
   for (const name of ["content-length", "etag", "last-modified"]) headers.delete(name);
-  return (response: Response) => {
-    const rewriter = new HTMLRewriter().on("script[nonce]", {
-      element(script) {
-        if (script.getAttribute("nonce") === storedNonce) script.setAttribute("nonce", nonce);
-      },
-    });
-    if (url.origin === "https://tngo.tv") {
-      rewriter.on('a[href^="/academy"], a[href^="/brands"], a[href^="/creators"]', {
-        element(anchor) {
-          const href = anchor.getAttribute("href");
-          if (!href) return;
-          const destination = publicSectionLink(href, url);
-          if (new URL(destination, url).origin === url.origin) return;
-          anchor.setAttribute("href", destination);
-          if (!anchor.hasAttribute("target")) anchor.setAttribute("target", "_top");
+  return (response: Response) =>
+    new HTMLRewriter()
+      .on("script[nonce]", {
+        element(script) {
+          if (script.getAttribute("nonce") === storedNonce) script.setAttribute("nonce", nonce);
         },
-      });
-    }
-    return rewriter.transform(response);
-  };
+      })
+      .transform(response);
 }

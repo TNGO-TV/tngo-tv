@@ -1,28 +1,10 @@
 "use client";
 import Link from "next/link";
-import { publicSectionLink } from "../../lib/domain/section-urls";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 export function AppLifecycle() {
   const pathname = usePathname();
   const [updateReady, setUpdateReady] = useState(false);
-  useEffect(() => {
-    if (location.origin !== "https://tngo.tv") return;
-    function useSectionHost(event: MouseEvent) {
-      const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (!(anchor instanceof HTMLAnchorElement) || anchor.hasAttribute("download")) return;
-      const current = new URL(anchor.href);
-      if (current.origin !== location.origin) return;
-      const destination = publicSectionLink(anchor.href, current);
-      if (destination === anchor.href) return;
-      // Let the browser cross origins. The framework otherwise requests Flight
-      // data and writes the legacy path into history without a document request.
-      anchor.href = destination;
-      if (!anchor.target || anchor.target === "_self") anchor.target = "_top";
-    }
-    document.addEventListener("click", useSectionHost, true);
-    return () => document.removeEventListener("click", useSectionHost, true);
-  }, []);
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
     let disposed = false;

@@ -1,4 +1,3 @@
-import { publicSectionLink } from "../lib/domain/section-urls";
 import type { MetadataRoute } from "next";
 import { getVerifiedFoundingBrandChannels } from "../lib/server/founding-brand-channels";
 import { listPublishedAcademyCourseSlugs } from "../lib/server/academy-public";
@@ -32,5 +31,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...courses.map((course) => `/academy/courses/${encodeURIComponent(course.slug)}`),
     ...news.map((slug) => `/news/${encodeURIComponent(slug)}`),
   ]);
-  return [...paths].map((path) => ({ url: publicSectionLink(path, new URL("https://tngo.tv")) }));
+  return [...paths].map((path) => ({ url: `https://tngo.tv${path}` }));
 }

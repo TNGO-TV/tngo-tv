@@ -33,7 +33,7 @@ test("the Worker separates visitor and signed-in HTML, Flight and filtered Watch
       __TNGO_BRANDS_BUILD__: build,
       caches: { default: cache },
       triggersNewsSync: () => false,
-      serviceEntryRedirect: () => null,
+      retiredSectionHostRedirect: () => null,
       enforceRouteAccess: async () => null,
       ownerBackup: async () => null,
       applySecurityHeaders: () => {},

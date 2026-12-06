@@ -31,7 +31,7 @@ test("Worker preserves both publication caches and the authentication/recovery r
       ...brand,
       ...publicPages,
       applySecurityHeaders: (headers) => headers.set("x-fixture-security", "applied"),
-      serviceEntryRedirect: () => null,
+      retiredSectionHostRedirect: () => null,
       legacyWebsiteRedirect: () => null,
       ownerBackup: async () => null,
       triggersNewsSync: () => false,
@@ -207,6 +207,8 @@ test("withdrawn Flare photos and other static keys never reach private storage",
   const { statSync } = await import("node:fs");
   assert.throws(() => statSync("public/brands/pof/flares/pof-welcome.webp"), { code: "ENOENT" });
   for (const brand of ["archon", "hardy", "grayboe"]) {
-    assert.throws(() => statSync(`public/brands/${brand}/flares/${brand}-welcome.webp`), { code: "ENOENT" });
+    assert.throws(() => statSync(`public/brands/${brand}/flares/${brand}-welcome.webp`), {
+      code: "ENOENT",
+    });
   }
 });

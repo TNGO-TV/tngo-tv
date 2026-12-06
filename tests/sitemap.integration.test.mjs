@@ -9,7 +9,6 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 async function load(file, deps = {}) {
-  if (file === "app/sitemap.ts") deps = { ...(await load("lib/domain/section-urls.ts")), ...deps };
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const body = ast.statements
@@ -103,7 +102,7 @@ test("sitemap canonicalizes, deduplicates and includes only public destinations 
   const entries = await sitemap();
   const urls = entries.map((e) => e.url);
   assert.equal(urls.length, new Set(urls).size);
-  assert.ok(urls.includes("https://academy.tngo.tv/courses/approved%20%26%20reviewed"));
+  assert.ok(urls.includes("https://tngo.tv/academy/courses/approved%20%26%20reviewed"));
   assert.ok(urls.includes("https://tngo.tv/manufacturers/pof-usa/library"));
   assert.ok(
     urls.includes("https://tngo.tv/news") &&
@@ -111,14 +110,7 @@ test("sitemap canonicalizes, deduplicates and includes only public destinations 
     "published news is discoverable",
   );
   for (const url of urls) {
-    assert.ok(
-      [
-        "https://tngo.tv",
-        "https://academy.tngo.tv",
-        "https://brands.tngo.tv",
-        "https://creators.tngo.tv",
-      ].includes(new URL(url).origin),
-    );
+    assert.equal(new URL(url).origin, "https://tngo.tv");
     assert.doesNotMatch(
       url,
       /studio|account|checkout|learn\/|academy\/library|preview|upcoming|activate|\/tv$/,
@@ -160,7 +152,12 @@ test("robots advertises the canonical sitemap and excludes private workflows whi
 });
 
 test("brand sitemap eligibility excludes inactive, unverified and incorrectly disclosed channels", async () => {
-  const launchManufacturerChannels = ["pof-usa","archon-firearms","grayboe-rifle-stocks","hardy-rifles"].map(brandChannelFixture);
+  const launchManufacturerChannels = [
+    "pof-usa",
+    "archon-firearms",
+    "grayboe-rifle-stocks",
+    "hardy-rifles",
+  ].map(brandChannelFixture);
   const raw = new DatabaseSync(":memory:");
   try {
     raw.exec(
@@ -236,7 +233,12 @@ test("Creators home keeps every Figma slot as a labelled placeholder and its two
 test("metadata route responses serialize canonical public XML and private robots exclusions", async () => {
   const { handleMetadataRouteRequest } =
     await import("../node_modules/vinext/dist/server/metadata-route-response.js");
-  const launchManufacturerChannels = ["pof-usa","archon-firearms","grayboe-rifle-stocks","hardy-rifles"].map(brandChannelFixture);
+  const launchManufacturerChannels = [
+    "pof-usa",
+    "archon-firearms",
+    "grayboe-rifle-stocks",
+    "hardy-rifles",
+  ].map(brandChannelFixture);
   const sitemapModule = await load("app/sitemap.ts", {
     listNewsSlugs: async () => ["monday-muse-2026-10-12"],
     getVerifiedFoundingBrandChannels: async () => launchManufacturerChannels,
@@ -280,23 +282,10 @@ test("metadata route responses serialize canonical public XML and private robots
     "/creators",
     ...launchManufacturerChannels.map((c) => c.channelPath),
   ];
-  for (const path of owned) {
-    const [, section, ...rest] = path.split("/");
-    const expected = ["brands", "creators", "academy"].includes(section)
-      ? "https://" + section + ".tngo.tv/" + rest.join("/")
-      : "https://tngo.tv" + path;
-    assert.ok(urls.includes(expected), path);
-  }
+  for (const path of owned) assert.ok(urls.includes(`https://tngo.tv${path}`), path);
   assert.equal(urls.length, new Set(urls).size);
   for (const url of urls) {
-    assert.ok(
-      [
-        "https://tngo.tv",
-        "https://academy.tngo.tv",
-        "https://brands.tngo.tv",
-        "https://creators.tngo.tv",
-      ].includes(new URL(url).origin),
-    );
+    assert.equal(new URL(url).origin, "https://tngo.tv");
     assert.doesNotMatch(
       url,
       /studio|account|checkout|learn\/|academy\/library|preview|upcoming|activate|\/tv$/,
@@ -345,7 +334,7 @@ test("serialized sitemap does not fabricate catalogue entries on empty or failed
     if (state !== "empty") await assert.rejects(request, /Fixture eligibility failure/);
     else {
       const xml = await (await request()).text();
-      assert.doesNotMatch(xml, /\/manufacturers\/|academy\.tngo\.tv\/courses\//);
+      assert.doesNotMatch(xml, /\/manufacturers\/|\/academy\/courses\//);
       assert.match(xml, /<loc>https:\/\/tngo.tv\/watch<\/loc>/);
     }
   }

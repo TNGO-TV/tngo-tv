@@ -53,11 +53,7 @@ async function mockHandler(state = {}, user = profile) {
     createClerkClient: () => ({
       authenticateRequest: async (_request, options) => {
         assert.equal(options.acceptsToken, "session_token");
-        const origin = new URL(_request.url).origin;
-        assert.deepEqual(
-          options.authorizedParties,
-          origin === "https://tngo.tv" ? [origin] : ["https://tngo.tv", origin],
-        );
+        assert.deepEqual(options.authorizedParties, ["https://tngo.tv"]);
         return {
           status: "signed-in",
           isAuthenticated: true,
@@ -1368,9 +1364,9 @@ test("recovery and capture handlers own bearer credentials across their route tr
   }
 });
 
-test("the three production section hosts use the existing verified session", async () => {
+test("retired section hosts are not account origins; sessions belong to tngo.tv alone", async () => {
   const handler = await mockHandler();
-  for (const name of ["academy", "creators", "brands"]) {
+  for (const name of ["academy", "creators", "brands", "studio"]) {
     const response = await handler.handleCustomerAuthentication(
       new Request("https://" + name + ".tngo.tv/api/account", {
         headers: { cookie: "__session=fixture" },
@@ -1378,19 +1374,19 @@ test("the three production section hosts use the existing verified session", asy
       env,
       showContext,
     );
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).user.accountUserId, "clerk:" + profile.id);
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN");
   }
 });
 
-test("Studio can refresh a missing section session instead of sending an active browser back to sign-in", async () => {
+test("Studio can refresh a missing session instead of sending an active browser back to sign-in", async () => {
   const handler = await mockHandler({
     status: "handshake",
     headers: new Headers({ location: "https://clerk.tngo.tv/v1/client/handshake" }),
   });
   for (const cookie of ["__client_uat=12345", "__client_uat_example=12345"]) {
     const response = await handler.handleCustomerAuthentication(
-      new Request("https://studio.tngo.tv/studio/brand-access", { headers: { cookie } }),
+      new Request("https://tngo.tv/studio/brand-access", { headers: { cookie } }),
       env,
       showContext,
     );

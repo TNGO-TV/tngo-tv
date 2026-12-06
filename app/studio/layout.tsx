@@ -1,4 +1,4 @@
-import { getCustomerContext, ownerIdentityAllowed } from "../../lib/server/customer-context";
+import { ownerIdentityAllowed } from "../../lib/server/customer-context";
 import "./studio.css";
 import { StudioNavigation } from "./studio-navigation";
 import { env } from "cloudflare:workers";
@@ -44,7 +44,7 @@ export default async function StudioLayout({ children }: { children: React.React
   }
   return (
     <div className="operationsStudio">
-      <StudioNavigation studioHost={getCustomerContext()?.studioHost} />
+      <StudioNavigation />
       {children}
     </div>
   );
