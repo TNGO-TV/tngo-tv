@@ -132,9 +132,16 @@ test("edge signals come only from Cloudflare, never from the client", () => {
   assert.equal(spoofed.get("x-tngo-edge-country"), null);
 });
 
-async function setup({ level = "visitor", paywall = true, env = {}, turnstile = null } = {}) {
+async function setup({
+  level = "visitor",
+  paywall = true,
+  env = {},
+  turnstile = null,
+  user = null,
+} = {}) {
   const raw = new DatabaseSync(":memory:");
   raw.exec(await readFile("drizzle/0220_free_viewing.sql", "utf8"));
+  raw.exec(await readFile("drizzle/0222_film_view_totals.sql", "utf8"));
   class Statement {
     constructor(sql, args = []) {
       this.sql = sql;
@@ -162,7 +169,7 @@ async function setup({ level = "visitor", paywall = true, env = {}, turnstile = 
     env,
     getD1: () => db,
     PAYWALL_ENFORCED: paywall,
-    getAccess: async () => ({ level, user: null }),
+    getAccess: async () => ({ level, user }),
     verifyTurnstile: async (request, action) => {
       turnstileCalls.push(action);
       return request.headers.get("cf-turnstile-response") === "good" ? null : turnstile;
@@ -203,7 +210,9 @@ test("a free browser gets three full films a day, replays are free and the 720p 
     const replay = await f.service.authorizeFullPlayback(request(), film("two"));
     assert.equal(replay.grant.tier, "free");
     const totals = f.raw
-      .prepare("SELECT media_key AS key, views FROM free_view_totals ORDER BY key")
+      .prepare(
+        "SELECT media_key AS key, views FROM film_view_totals WHERE audience='free' AND kind='full' ORDER BY key",
+      )
       .all()
       .map((row) => ({ ...row }));
     assert.deepEqual(totals, [
@@ -389,10 +398,10 @@ test("trailers and teasers are free without using the daily allowance", async ()
     assert.equal((await long.response.json()).error, "FREE_DAILY_LIMIT");
     const previews = f.raw
       .prepare(
-        "SELECT views FROM free_view_totals WHERE media_key='official:trailer' AND kind='preview'",
+        "SELECT views FROM film_view_totals WHERE media_key='official:trailer' AND audience='free' AND kind='preview'",
       )
       .get();
-    assert.equal(previews.views, 3);
+    assert.equal(previews.views, 1, "one browser replaying a trailer is one view a day");
     const abroad = await f.service.authorizeFilmPlayback(
       viewer({ device: deviceA, country: "RU" })(),
       film("trailer", { durationMs: 90000 }),
@@ -422,5 +431,60 @@ test("the meter forgets yesterday: old rows and salts are deleted", async () => 
     assert.equal(f.raw.prepare("SELECT count(*) AS n FROM free_view_salts").get().n, 1);
   } finally {
     f.raw.close();
+  }
+});
+
+test("verified paid members and free viewers are counted as separate lines", async () => {
+  const f = await setup({ user: { accountUserId: "user_member_1" }, level: "member" });
+  try {
+    f.raw
+      .prepare("INSERT INTO free_preview_media(media_key,marked_by,marked_at) VALUES(?,?,?)")
+      .run("official:trailer", "brand@example.com", new Date().toISOString());
+    const request = viewer({ device: deviceA });
+    for (let n = 0; n < 2; n++) {
+      await f.service.authorizeFilmPlayback(request(), film("film"));
+      await f.service.authorizeFilmPlayback(request(), film("trailer", { durationMs: 60000 }));
+    }
+    const lines = () =>
+      f.raw
+        .prepare(
+          "SELECT media_key AS key, audience, kind, views FROM film_view_totals ORDER BY key, audience",
+        )
+        .all()
+        .map((row) => ({ ...row }));
+    assert.deepEqual(lines(), [
+      { key: "official:film", audience: "member", kind: "full", views: 1 },
+      { key: "official:trailer", audience: "member", kind: "preview", views: 1 },
+    ]);
+    const marks = JSON.stringify(f.raw.prepare("SELECT * FROM film_view_marks").all());
+    assert.doesNotMatch(marks, /user_member_1/, "no account id is stored");
+  } finally {
+    f.raw.close();
+  }
+  // Paid members who are not verified yet are served but not reported on the member line.
+  const unverified = await setup({
+    user: { accountUserId: "user_member_2" },
+    level: "member_unverified",
+  });
+  try {
+    const { grant } = await unverified.service.authorizeFullPlayback(
+      viewer({ device: deviceA })(),
+      film("film"),
+    );
+    assert.equal(grant.tier, "member");
+    assert.equal(unverified.raw.prepare("SELECT count(*) AS n FROM film_view_totals").get().n, 0);
+  } finally {
+    unverified.raw.close();
+  }
+  const free = await setup();
+  try {
+    await free.service.authorizeFullPlayback(viewer({ device: deviceB })(), film("film"));
+    await free.service.authorizeFullPlayback(viewer({ device: deviceA })(), film("film"));
+    assert.deepEqual(
+      { ...free.raw.prepare("SELECT audience, kind, views FROM film_view_totals").get() },
+      { audience: "free", kind: "full", views: 2 },
+    );
+  } finally {
+    free.raw.close();
   }
 });

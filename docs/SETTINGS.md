@@ -25,8 +25,6 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`    | Provide the fallback public client key                                       | Customer sign-in               | Optional                    | Plain    |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time                         | Submissions, free viewing      | Optional                    | Plain    |
 | `NOTION_TOKEN`                         | Authorize editorial source reads                                             | News import                    | Required                    | Secret   |
-| `POSTHOG_PERSONAL_API_KEY`             | Authenticate reporting queries                                               | Studio media analytics         | Required                    | Secret   |
-| `POSTHOG_PROJECT_ID`                   | Select the project for reporting queries                                     | Studio media analytics         | Required                    | Plain    |
 | `POSTHOG_PROJECT_KEY`                  | Identify the event ingestion project                                         | Product analytics              | Required                    | Plain    |
 | `SES_CONFIGURATION_SET`                | Select delivery reporting configuration                                      | SES email                      | Optional                    | Plain    |
 | `SES_EVENT_TOKEN`                      | Authenticate incoming delivery events                                        | Email delivery receipts        | Required                    | Secret   |

@@ -133,6 +133,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/brand-studio/channels/[slug]/flares/[flareId]": "studio",
   "/api/brand-studio/channels/[slug]/official-media/[mediaId]/free-preview": "studio",
   "/api/brand-studio/channels/[slug]/media-management": "studio",
+  "/api/brand-studio/channels/[slug]/view-totals": "studio",
   "/api/brand-studio/channels/[slug]/media-reviews": "studio",
   "/api/brand-studio/channels/[slug]/mux-uploads": "studio",
   "/api/brand-studio/channels/[slug]/official-media/[mediaId]/library": "studio",

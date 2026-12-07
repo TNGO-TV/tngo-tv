@@ -9,7 +9,9 @@ type Item = {
   version: number;
   status: string;
   featured: number;
-  views: number | null;
+  /** Verified paid members and free viewers, always shown as separate lines. */
+  memberViews: number | null;
+  freeViews: number | null;
 };
 const kinds = [
   { kind: "film", label: "Films" },
@@ -147,7 +149,17 @@ export function MediaManagement({ slug, canEdit }: { slug: string; canEdit: bool
                         }
                       />
                     </label>
-                    <span>{item.views === null ? "—" : `${item.views} views`}</span>
+                    <span>
+                      {item.memberViews === null ? (
+                        "—"
+                      ) : (
+                        <>
+                          {item.memberViews} member views
+                          <br />
+                          {item.freeViews ?? 0} free views
+                        </>
+                      )}
+                    </span>
                     {canEdit && (
                       <div className="bsManagementActions">
                         <button type="submit" disabled={busy}>

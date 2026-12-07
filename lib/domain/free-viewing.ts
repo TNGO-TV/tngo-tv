@@ -244,3 +244,17 @@ export function freeMediaKey(kind: FreeMediaKind, id: string) {
   if (!/^[A-Za-z0-9_.:-]{1,130}$/.test(id)) throw new Error("FREE_MEDIA_ID_INVALID");
   return `${kind}:${id}`;
 }
+
+/** The media key kind of a Studio channel's videos, by channel type. */
+const CHANNEL_MEDIA_KINDS: Record<string, FreeMediaKind> = {
+  manufacturer: "official",
+  creator: "creator",
+  business: "business",
+};
+export function channelMediaKind(channelType: string): FreeMediaKind | null {
+  return CHANNEL_MEDIA_KINDS[channelType] ?? null;
+}
+
+/** Who a counted view belongs to. Free viewers and verified paid members are always reported apart. */
+export const VIEW_AUDIENCES = ["member", "free"] as const;
+export type ViewAudience = (typeof VIEW_AUDIENCES)[number];
