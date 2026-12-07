@@ -25,7 +25,13 @@ export async function GET(request: Request, context: Context) {
         : null;
     if (!manifestUrl) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
     return playbackResponse(
-      { kind: "stream_hls", manifestUrl, mediaRevision: media.mediaRevision },
+      // Marked sponsor reads: labelled for everyone, skippable for members only.
+      {
+        kind: "stream_hls",
+        manifestUrl,
+        mediaRevision: media.mediaRevision,
+        sponsorReads: media.sponsorReads,
+      },
       access.grant,
     );
   } catch (error) {

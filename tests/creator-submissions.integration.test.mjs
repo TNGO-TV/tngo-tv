@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { insert, load } from "./helpers/studios-fixture.mjs";
 import { payCreatorChannel } from "./support/creator-paid-subscription-fixture.mjs";
+const sponsorReadsDomain = await load("lib/domain/sponsor-reads.ts");
 
 const vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nPrivate fixture captions.";
 async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
@@ -143,7 +144,10 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
   Object.assign(deps, await load("lib/server/brand-studio.ts", deps));
   Object.assign(deps, await load("lib/server/creator-entitlement.ts", deps));
   Object.assign(deps, await load("lib/domain/content-check.ts", deps));
-  Object.assign(deps, await load("lib/server/creator-submissions.ts", deps));
+  Object.assign(
+    deps,
+    await load("lib/server/creator-submissions.ts", { ...deps, ...sponsorReadsDomain, env: {} }),
+  );
   const collection = await load("app/api/brand-studio/channels/[slug]/submissions/route.ts", deps);
   const detail = await load(
     "app/api/brand-studio/channels/[slug]/submissions/[submissionId]/route.ts",
@@ -259,12 +263,23 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
     assert.equal(result.response.status, 201, JSON.stringify(result.data));
     return result.data.item;
   };
+  // Creator videos also answer the sponsor-read question, and the review confirms the marks.
   const patch = async (item, action, fields = {}, options = {}) =>
-    send("PATCH", { action, version: item.version, ...fields }, { id: item.id, ...options });
+    send(
+      "PATCH",
+      {
+        action,
+        version: item.version,
+        ...(action === "clear" && item.sponsorReadsRequired ? { sponsorReadsChecked: true } : {}),
+        ...fields,
+      },
+      { id: item.id, ...options },
+    );
   const save = async (item, fields = {}) => {
     const result = await patch(item, "save", {
       captionStatus: "provided",
       captionText: vtt,
+      ...(item.sponsorReadsRequired ? { sponsorReadsDeclared: true } : {}),
       ...fields,
     });
     assert.equal(result.response.status, 200, JSON.stringify(result.data));

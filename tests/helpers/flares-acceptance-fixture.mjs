@@ -27,7 +27,7 @@ export async function flaresAcceptanceFixture() {
   insert(f.raw,"official_channel_media_editorial_versions",{id:id+"_editorial",media_id:id,version:1,status:"approved",channel_section:"Official films",approved_by:"owner@fixture.test",approved_at:"2026-10-08T00:00:00Z",curated_title:"Brand Flare "+index,curated_synopsis:"Reviewed synthetic public metadata.",card_artwork_path:"/api/v1/brand-artwork/"+brandSlug+"/channel_hero"});
  }
  const deps={...f.deps,...f.profiles,...f.creators,...f.short,muxPlaybackConfigured:()=>true};
- for(const file of ["lib/domain/manufacturer-channels.ts","lib/domain/original-video-selection.ts","lib/domain/founding-brand-media-review.ts","lib/server/founding-brand-channels.ts","lib/server/public-creator-film.ts","lib/server/public-watch-film.ts","lib/server/public-flares.ts"])
+ for(const file of ["lib/domain/sponsor-reads.ts","lib/domain/manufacturer-channels.ts","lib/domain/original-video-selection.ts","lib/domain/founding-brand-media-review.ts","lib/server/founding-brand-channels.ts","lib/server/public-creator-film.ts","lib/server/public-watch-film.ts","lib/server/public-flares.ts"])
   Object.assign(deps,await load(file,deps));
  const controls={outage:false};
  const route=await load("app/api/v1/short-form-videos/route.ts",{...deps,getPublicFlaresPage:(...args)=>{

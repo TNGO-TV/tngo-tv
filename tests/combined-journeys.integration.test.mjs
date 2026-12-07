@@ -37,12 +37,12 @@ test('one migrated database and actual account context connect private review an
     const patch = async (role, action, fields = {}, status = 200) => body(await f.call(role, detail, 'PATCH',
       { action, version: item.version, ...fields }, { slug: 'journey-creator', submissionId: item.id }), status);
     item = (await patch('creator', 'save', { title: 'First exact creator cut', captionStatus: 'provided',
-      captionText: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nSynthetic captions.' })).item;
+      captionText: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nSynthetic captions.', sponsorReadsDeclared: true })).item;
     await patch('creator', 'submit', {}, 402);
     payCreatorChannel(f.raw, 'journey_creator');
     item = (await patch('creator', 'submit')).item;
     await patch('creator', 'clear', {}, 403);
-    item = (await patch('owner', 'clear')).item;
+    item = (await patch('owner', 'clear', { sponsorReadsChecked: true })).item;
     assert.equal(item.status, 'approved');
     const approved = f.raw.prepare('SELECT * FROM creator_submission_revisions WHERE submission_id=? AND revision=?').get(item.id, item.submittedRevision);
     const approval = f.raw.prepare("SELECT * FROM creator_submission_events WHERE submission_id=? AND action='approved'").get(item.id);

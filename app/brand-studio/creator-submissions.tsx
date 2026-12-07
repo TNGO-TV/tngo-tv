@@ -7,6 +7,17 @@ import BrandMediaPrivatePreview from "./brand-media-private-preview";
 import type { MediaRecord } from "./studio-app";
 import "./submissions-tools.css";
 import { CONTENT_CHECK_LABELS } from "../../lib/domain/content-check";
+import {
+  formatReadTime,
+  parseReadTime,
+  SPONSOR_READ_LABEL,
+  sponsorReadCap,
+  type SponsorRead,
+  type SponsorReadSettings,
+} from "../../lib/domain/sponsor-reads";
+
+/** A sponsor read as typed in the editor: times as m:ss. */
+type DraftRead = { start: string; end: string; sponsor: string };
 
 type Draft = {
   title: string;
@@ -15,8 +26,14 @@ type Draft = {
   captionStatus: "missing" | "provided" | "not_required";
   captionText: string;
   captionReason: string;
+  sponsorReads: DraftRead[];
+  sponsorReadsDeclared: boolean;
 };
-type Submission = Draft & {
+type Submission = Omit<Draft, "sponsorReads"> & {
+  sponsorReads: SponsorRead[];
+  sponsorReadsRequired?: boolean;
+  sponsorReadRules?: SponsorReadSettings;
+  durationMs?: number | null;
   id: string;
   mediaId: string;
   sourceTitle: string;
@@ -38,7 +55,9 @@ type Submission = Draft & {
     blockers: string[];
     readyToSubmit: boolean;
   };
-  submittedSnapshot: Draft | null;
+  submittedSnapshot:
+    | (Omit<Draft, "sponsorReads" | "sponsorReadsDeclared"> & { sponsorReads?: SponsorRead[] })
+    | null;
   history?: {
     id: string;
     action: "created" | "saved" | "submitted" | "changes_requested" | "approved";
@@ -48,7 +67,11 @@ type Submission = Draft & {
   }[];
   historyTruncated?: boolean;
 };
-type Action = "save" | "submit" | "remove" | "clear";
+type Action = "save" | "submit" | "remove" | "clear" | "sendBack";
+
+/** The review's fixed note when a video has a sponsor read its creator did not mark. */
+const UNMARKED_SPONSOR_READ =
+  "This video has a sponsor read that is not marked. Mark every sponsor read (start, end and sponsor), then submit again.";
 
 const draftOf = (item: Submission): Draft => ({
   title: item.title,
@@ -57,7 +80,24 @@ const draftOf = (item: Submission): Draft => ({
   captionStatus: item.captionStatus,
   captionText: item.captionText,
   captionReason: item.captionReason,
+  sponsorReads: (item.sponsorReads ?? []).map((read) => ({
+    start: formatReadTime(read.startMs),
+    end: formatReadTime(read.endMs),
+    sponsor: read.sponsor,
+  })),
+  sponsorReadsDeclared: Boolean(item.sponsorReadsDeclared),
 });
+
+/** Converts typed reads for the server; throws a readable message on a malformed time. */
+function readsForServer(reads: DraftRead[]): SponsorRead[] {
+  return reads.map((read, index) => {
+    const startMs = parseReadTime(read.start);
+    const endMs = parseReadTime(read.end);
+    if (startMs === null || endMs === null)
+      throw new Error(`Sponsor read ${index + 1}: enter start and end as minutes:seconds.`);
+    return { startMs, endMs, sponsor: read.sponsor };
+  });
+}
 const labels = {
   draft: "Working draft",
   submitted: CONTENT_CHECK_LABELS.pending,
@@ -119,6 +159,7 @@ export default function CreatorSubmissions({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [mediaId, setMediaId] = useState("");
   const [reviewNote, setReviewNote] = useState("");
+  const [sponsorReadsChecked, setSponsorReadsChecked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -185,6 +226,7 @@ export default function CreatorSubmissions({
     setSelectedId(item.id);
     setDraft(draftOf(item));
     setReviewNote("");
+    setSponsorReadsChecked(false);
     setError("");
     setNotice("");
   }
@@ -217,13 +259,21 @@ export default function CreatorSubmissions({
     setBusy(action);
     setError("");
     setNotice("");
-    const payload = {
-      action,
-      version: selected.version,
-      ...(action === "save" ? draft : {}),
-      ...(["remove", "clear"].includes(action) ? { reviewNote } : {}),
-    };
     try {
+      const payload = {
+        // Sending a video back for an unmarked read uses the review's send-back decision.
+        action: action === "sendBack" ? "remove" : action,
+        version: selected.version,
+        ...(action === "save"
+          ? {
+              ...draft,
+              sponsorReads: readsForServer(draft.sponsorReads),
+            }
+          : {}),
+        ...(["remove", "clear"].includes(action) ? { reviewNote } : {}),
+        ...(action === "sendBack" ? { reviewNote: UNMARKED_SPONSOR_READ } : {}),
+        ...(action === "clear" && selected.sponsorReadsRequired ? { sponsorReadsChecked } : {}),
+      };
       const { item } = await request<{ item: Submission }>(
         `${endpoint}/${encodeURIComponent(selected.id)}`,
         { method: "PATCH", body: JSON.stringify(payload) },
@@ -232,12 +282,14 @@ export default function CreatorSubmissions({
       setItems((current) => current.map((existing) => (existing.id === item.id ? item : existing)));
       setDraft(draftOf(item));
       setReviewNote("");
+      setSponsorReadsChecked(false);
       setNotice(
         {
           save: "New working revision saved. The submitted snapshot and live film remain unchanged.",
           submit: "This exact revision was submitted for the content check.",
           remove: "The submitted revision was removed as illegal.",
           clear: "The revision passed the content check. The film has not been published.",
+          sendBack: "The video was sent back to mark its sponsor reads.",
         }[action],
       );
     } catch (reason) {
@@ -553,6 +605,120 @@ export default function CreatorSubmissions({
                           />
                         </>
                       )}
+                      {selected.sponsorReadsRequired && (
+                        <fieldset className="bsSponsorReads">
+                          <legend>Sponsor reads</legend>
+                          {selected.sponsorReadRules && (
+                            <p>
+                              Mark every sponsor read in the video. Each is labelled “
+                              {SPONSOR_READ_LABEL}” for viewers, and paid members can skip it. A
+                              video under {selected.sponsorReadRules.longFromMinutes} minutes may
+                              have {selected.sponsorReadRules.shortVideoMax}; a longer video up to{" "}
+                              {selected.sponsorReadRules.longVideoMax}; each read{" "}
+                              {selected.sponsorReadRules.maxSeconds} seconds or less.
+                            </p>
+                          )}
+                          <label>
+                            <input
+                              type="radio"
+                              name="submission-sponsor-reads"
+                              checked={draft.sponsorReadsDeclared && !draft.sponsorReads.length}
+                              onChange={() => {
+                                field("sponsorReads", []);
+                                field("sponsorReadsDeclared", true);
+                              }}
+                            />{" "}
+                            This video has no sponsor reads
+                          </label>
+                          <label>
+                            <input
+                              type="radio"
+                              name="submission-sponsor-reads"
+                              checked={draft.sponsorReads.length > 0}
+                              onChange={() => {
+                                field("sponsorReads", [{ start: "", end: "", sponsor: "" }]);
+                                field("sponsorReadsDeclared", true);
+                              }}
+                            />{" "}
+                            This video has sponsor reads
+                          </label>
+                          {draft.sponsorReads.map((read, index) => (
+                            <div key={index} className="bsSponsorRead">
+                              {(["start", "end"] as const).map((edge) => (
+                                <label key={edge}>
+                                  {edge === "start" ? "Starts at" : "Ends at"}
+                                  <input
+                                    inputMode="numeric"
+                                    placeholder="m:ss"
+                                    value={read[edge]}
+                                    onChange={(event) =>
+                                      field(
+                                        "sponsorReads",
+                                        draft.sponsorReads.map((value, at) =>
+                                          at === index
+                                            ? { ...value, [edge]: event.target.value }
+                                            : value,
+                                        ),
+                                      )
+                                    }
+                                    required
+                                  />
+                                </label>
+                              ))}
+                              <label>
+                                Sponsor
+                                <input
+                                  value={read.sponsor}
+                                  maxLength={80}
+                                  onChange={(event) =>
+                                    field(
+                                      "sponsorReads",
+                                      draft.sponsorReads.map((value, at) =>
+                                        at === index
+                                          ? { ...value, sponsor: event.target.value }
+                                          : value,
+                                      ),
+                                    )
+                                  }
+                                  required
+                                />
+                              </label>
+                              <button
+                                className="isQuiet"
+                                type="button"
+                                onClick={() =>
+                                  field(
+                                    "sponsorReads",
+                                    draft.sponsorReads.filter((_, at) => at !== index),
+                                  )
+                                }
+                              >
+                                Remove read
+                              </button>
+                            </div>
+                          ))}
+                          {draft.sponsorReads.length > 0 &&
+                            draft.sponsorReads.length <
+                              (selected.sponsorReadRules
+                                ? selected.durationMs
+                                  ? sponsorReadCap(selected.durationMs, selected.sponsorReadRules)
+                                  : selected.sponsorReadRules.longVideoMax
+                                : 2) && (
+                              <button
+                                className="isQuiet"
+                                type="button"
+                                onClick={() =>
+                                  field("sponsorReads", [
+                                    ...draft.sponsorReads,
+                                    { start: "", end: "", sponsor: "" },
+                                  ])
+                                }
+                              >
+                                Add another read
+                              </button>
+                            )}
+                        </fieldset>
+                      )}
                       <button type="submit" disabled={!dirty}>
                         {busy === "save" ? "Saving…" : "Save new working revision"}
                       </button>
@@ -659,6 +825,19 @@ export default function CreatorSubmissions({
                         Caption status:{" "}
                         {selected.submittedSnapshot.captionStatus.replaceAll("_", " ")}
                       </p>
+                      {selected.sponsorReadsRequired && (
+                        <p>
+                          Sponsor reads:{" "}
+                          {selected.submittedSnapshot.sponsorReads?.length
+                            ? selected.submittedSnapshot.sponsorReads
+                                .map(
+                                  (read) =>
+                                    `${formatReadTime(read.startMs)}–${formatReadTime(read.endMs)} ${read.sponsor}`,
+                                )
+                                .join("; ")
+                            : "none marked"}
+                        </p>
+                      )}
                       <details>
                         <summary>Review submitted captions</summary>
                         <pre className="bsCaptionSnapshot">
@@ -715,6 +894,27 @@ export default function CreatorSubmissions({
                       >
                         Remove as illegal
                       </button>
+                      {selected.sponsorReadsRequired && (
+                        <>
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={sponsorReadsChecked}
+                              onChange={(event) => setSponsorReadsChecked(event.target.checked)}
+                              disabled={Boolean(busy)}
+                            />{" "}
+                            I watched the video: every sponsor read is marked
+                          </label>
+                          <button
+                            className="isQuiet"
+                            type="button"
+                            disabled={Boolean(busy) || dirty}
+                            onClick={() => void act("sendBack")}
+                          >
+                            Send back: unmarked sponsor read
+                          </button>
+                        </>
+                      )}
                       <button
                         type="button"
                         disabled={
@@ -722,7 +922,8 @@ export default function CreatorSubmissions({
                           dirty ||
                           !selected.readiness.readyToSubmit ||
                           selected.readiness.submittedMediaMatches === false ||
-                          selected.readiness.releaseConsentReady === false
+                          selected.readiness.releaseConsentReady === false ||
+                          (Boolean(selected.sponsorReadsRequired) && !sponsorReadsChecked)
                         }
                         onClick={() => void act("clear")}
                       >

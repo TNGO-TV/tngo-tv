@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
 import {
   creatorPaidEntitlementBinds,
@@ -13,6 +14,13 @@ import {
 import { sha256Hex } from "./crypto";
 import { actorUserId } from "./request";
 import { REMOVAL_REASON_REQUIRED, storedReviewStatus } from "../domain/content-check";
+import {
+  SponsorReadError,
+  sponsorReadSettings,
+  storedSponsorReads,
+  validateSponsorReads,
+  type SponsorRead,
+} from "../domain/sponsor-reads";
 
 export type CreatorSubmissionInput = {
   mediaId?: unknown;
@@ -25,6 +33,9 @@ export type CreatorSubmissionInput = {
   captionText?: unknown;
   captionReason?: unknown;
   reviewNote?: unknown;
+  sponsorReads?: unknown;
+  sponsorReadsDeclared?: unknown;
+  sponsorReadsChecked?: unknown;
 };
 type Content = {
   title: string;
@@ -33,8 +44,16 @@ type Content = {
   captionStatus: "missing" | "provided" | "not_required";
   captionText: string;
   captionReason: string;
+  /** The creator's marked in-video sponsor reads, in order. */
+  sponsorReads: SponsorRead[];
+  /** The creator answered the sponsor-read question ("none" is an answer). */
+  sponsorReadsDeclared: boolean;
 };
-type Row = Content & {
+type Row = Omit<Content, "sponsorReads" | "sponsorReadsDeclared"> & {
+  sponsorReads: string;
+  sponsorReadsDeclared: number;
+  channelType: string;
+  durationMs: number | null;
   id: string;
   mediaId: string;
   sourceTitle: string;
@@ -58,6 +77,7 @@ type Row = Content & {
   submittedCaptionStatus: Content["captionStatus"] | null;
   submittedCaptionText: string | null;
   submittedCaptionReason: string | null;
+  submittedSponsorReads: string | null;
 };
 type Scope = { principal: BrandStudioPrincipal; channel: BrandStudioChannel };
 const privateHeaders = { "cache-control": "private, no-store" };
@@ -95,6 +115,9 @@ const selectSql = `SELECT s.id,s.media_id AS mediaId,media.title AS sourceTitle,
  s.submitted_media_fingerprint AS submittedMediaFingerprint,
  revision.title,revision.synopsis,revision.revision_notes AS revisionNotes,revision.caption_status AS captionStatus,
  revision.caption_text AS captionText,revision.caption_reason AS captionReason,revision.content_sha256 AS contentSha256,
+ revision.sponsor_reads AS sponsorReads,revision.sponsor_reads_declared AS sponsorReadsDeclared,submitted.sponsor_reads AS submittedSponsorReads,
+ (SELECT channel.channel_type FROM channels channel WHERE channel.id=s.channel_id AND channel.organization_id=s.organization_id) AS channelType,
+ (SELECT metadata.duration_ms FROM media_asset_video_metadata metadata WHERE metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id AND metadata.provider_asset_id=asset.provider_asset_id) AS durationMs,
  submitted.title AS submittedTitle,submitted.synopsis AS submittedSynopsis,submitted.revision_notes AS submittedRevisionNotes,
  submitted.caption_status AS submittedCaptionStatus,submitted.caption_text AS submittedCaptionText,submitted.caption_reason AS submittedCaptionReason,
  CASE WHEN upload.public_release_confirmed=1 THEN 1 ELSE 0 END AS releaseConsentReady,
@@ -108,6 +131,43 @@ const selectSql = `SELECT s.id,s.media_id AS mediaId,media.title AS sourceTitle,
    AND upload.target_media_id=media.id AND upload.asset_id=media.archive_asset_id
  LEFT JOIN media_assets asset ON asset.id=upload.asset_id AND asset.organization_id=upload.organization_id`;
 
+function sponsorSettings() {
+  return sponsorReadSettings({
+    TNGO_SPONSOR_READS_SHORT_MAX: env.TNGO_SPONSOR_READS_SHORT_MAX,
+    TNGO_SPONSOR_READS_LONG_MAX: env.TNGO_SPONSOR_READS_LONG_MAX,
+    TNGO_SPONSOR_READS_LONG_MINUTES: env.TNGO_SPONSOR_READS_LONG_MINUTES,
+    TNGO_SPONSOR_READ_MAX_SECONDS: env.TNGO_SPONSOR_READ_MAX_SECONDS,
+  });
+}
+/** The draft's stored content, as the editor and the next revision see it. */
+function draftContent(row: Row): Content {
+  return {
+    title: row.title,
+    synopsis: row.synopsis,
+    revisionNotes: row.revisionNotes,
+    captionStatus: row.captionStatus,
+    captionText: row.captionText,
+    captionReason: row.captionReason,
+    sponsorReads: storedSponsorReads(row.sponsorReads),
+    sponsorReadsDeclared: row.sponsorReadsDeclared === 1,
+  };
+}
+/**
+ * Creator videos must declare their sponsor reads before review: each read marked, within the
+ * caps for the video's length, or an explicit "none". Business channels carry no creator reads.
+ */
+function sponsorReadsBlocker(row: Row) {
+  if (row.channelType !== "creator") return null;
+  if (row.sponsorReadsDeclared !== 1)
+    return "Mark each sponsor read in the video, or confirm it has none.";
+  try {
+    validateSponsorReads(storedSponsorReads(row.sponsorReads), sponsorSettings(), row.durationMs);
+    return null;
+  } catch (reason) {
+    if (reason instanceof SponsorReadError) return reason.message;
+    throw reason;
+  }
+}
 function item(row: Row) {
   const captionsReady = row.captionStatus === "provided" || row.captionStatus === "not_required";
   const playbackReady = row.playbackReady === 1;
@@ -116,7 +176,9 @@ function item(row: Row) {
   const submittedMediaMatches = Boolean(
     row.submittedMediaFingerprint && row.submittedMediaFingerprint === row.mediaFingerprint,
   );
-  const readyToSubmit = captionsReady && playbackReady && rightsReady;
+  const sponsorBlocker = sponsorReadsBlocker(row);
+  const sponsorReadsReady = sponsorBlocker === null;
+  const readyToSubmit = captionsReady && playbackReady && rightsReady && sponsorReadsReady;
   return {
     id: row.id,
     mediaId: row.mediaId,
@@ -131,6 +193,11 @@ function item(row: Row) {
     captionStatus: row.captionStatus,
     captionText: row.captionText,
     captionReason: row.captionReason,
+    sponsorReads: storedSponsorReads(row.sponsorReads),
+    sponsorReadsDeclared: row.sponsorReadsDeclared === 1,
+    sponsorReadsRequired: row.channelType === "creator",
+    sponsorReadRules: sponsorSettings(),
+    durationMs: row.durationMs,
     submittedAt: row.submittedAt,
     reviewedAt: row.reviewedAt,
     reviewNote: row.reviewNote,
@@ -140,6 +207,7 @@ function item(row: Row) {
       playbackReady,
       rightsReady,
       releaseConsentReady,
+      sponsorReadsReady,
       readyToSubmit,
       submittedMediaMatches,
       readyForRelease:
@@ -150,6 +218,7 @@ function item(row: Row) {
         ...(!captionsReady
           ? ["Provide WebVTT captions or explain why captions are not required."]
           : []),
+        ...(sponsorBlocker ? [sponsorBlocker] : []),
       ],
     },
     submittedSnapshot:
@@ -163,6 +232,7 @@ function item(row: Row) {
             captionStatus: row.submittedCaptionStatus,
             captionText: row.submittedCaptionText,
             captionReason: row.submittedCaptionReason,
+            sponsorReads: storedSponsorReads(row.submittedSponsorReads),
             submittedAt: row.submittedAt,
           },
   };
@@ -291,7 +361,11 @@ function validateVtt(value: string) {
   if (!count)
     throw new BrandStudioInputError("CAPTIONS_INVALID", "Include at least one timed caption.");
 }
-function content(payload: CreatorSubmissionInput, current: Content): Content {
+function content(
+  payload: CreatorSubmissionInput,
+  current: Content,
+  durationMs?: number | null,
+): Content {
   const title = text(payload.title, "Title", 200, current.title);
   if (!title) throw new BrandStudioInputError("SUBMISSION_TITLE_REQUIRED", "Enter a title.");
   const captionStatus =
@@ -318,6 +392,30 @@ function content(payload: CreatorSubmissionInput, current: Content): Content {
     captionText = "";
     captionReason = "";
   }
+  let sponsorReads = current.sponsorReads;
+  if (payload.sponsorReads !== undefined) {
+    try {
+      sponsorReads = validateSponsorReads(payload.sponsorReads, sponsorSettings(), durationMs);
+    } catch (reason) {
+      if (reason instanceof SponsorReadError)
+        throw new BrandStudioInputError(reason.code, reason.message);
+      throw reason;
+    }
+  }
+  if (
+    payload.sponsorReadsDeclared !== undefined &&
+    typeof payload.sponsorReadsDeclared !== "boolean"
+  )
+    throw new BrandStudioInputError(
+      "SPONSOR_READS_DECLARATION_INVALID",
+      "Say whether the video has sponsor reads.",
+    );
+  // Marking a read answers the question; clearing the answer also clears the marks.
+  const sponsorReadsDeclared =
+    sponsorReads.length > 0 ||
+    (payload.sponsorReadsDeclared === undefined
+      ? current.sponsorReadsDeclared
+      : payload.sponsorReadsDeclared);
   return {
     title,
     synopsis: text(payload.synopsis, "Synopsis", 4000, current.synopsis),
@@ -325,6 +423,8 @@ function content(payload: CreatorSubmissionInput, current: Content): Content {
     captionStatus,
     captionText,
     captionReason,
+    sponsorReads,
+    sponsorReadsDeclared,
   };
 }
 function validateFields(payload: CreatorSubmissionInput, allowed: string[]) {
@@ -388,8 +488,8 @@ function revisionStatement(
   return db
     .prepare(
       `INSERT INTO creator_submission_revisions
-    (submission_id,revision,title,synopsis,revision_notes,caption_status,caption_text,caption_reason,content_sha256,created_by,created_at)
-    SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE ${guardSql()}`,
+    (submission_id,revision,title,synopsis,revision_notes,caption_status,caption_text,caption_reason,sponsor_reads,sponsor_reads_declared,content_sha256,created_by,created_at)
+    SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE ${guardSql()}`,
     )
     .bind(
       id,
@@ -400,6 +500,8 @@ function revisionStatement(
       data.captionStatus,
       data.captionText,
       data.captionReason,
+      JSON.stringify(data.sponsorReads),
+      data.sponsorReadsDeclared ? 1 : 0,
       hash,
       actor,
       now,
@@ -447,6 +549,8 @@ export async function createCreatorSubmission(
     captionStatus: "missing",
     captionText: "",
     captionReason: "",
+    sponsorReads: [],
+    sponsorReadsDeclared: false,
   });
   const now = new Date().toISOString(),
     id = `submission_${crypto.randomUUID()}`,
@@ -547,10 +651,14 @@ export async function mutateCreatorSubmission(
           "captionStatus",
           "captionText",
           "captionReason",
+          "sponsorReads",
+          "sponsorReadsDeclared",
         ]
       : action === "submit"
         ? ["action", "version"]
-        : ["action", "version", "reviewNote"],
+        : action === "clear"
+          ? ["action", "version", "reviewNote", "sponsorReadsChecked"]
+          : ["action", "version", "reviewNote"],
   );
   // TNGO's content check: "clear" or "remove" as illegal (lib/domain/content-check.ts).
   const review = action === "clear" || action === "remove";
@@ -582,7 +690,7 @@ export async function mutateCreatorSubmission(
   if (action === "remove" && !reviewNote)
     throw new BrandStudioInputError("SUBMISSION_FEEDBACK_REQUIRED", REMOVAL_REASON_REQUIRED);
   if (action === "save") {
-    const data = content(payload, row);
+    const data = content(payload, draftContent(row), row.durationMs);
     hash = await sha256Hex(JSON.stringify(data));
     if (hash === row.contentSha256)
       throw new BrandStudioInputError(
@@ -632,6 +740,13 @@ export async function mutateCreatorSubmission(
       throw new BrandStudioInputError(
         "SUBMISSION_MEDIA_CHANGED",
         "Media or rights changed after submission. Request a new revision.",
+        409,
+      );
+    // The review confirms the creator marked every sponsor read; an unmarked read is sent back.
+    if (action === "clear" && row.channelType === "creator" && payload.sponsorReadsChecked !== true)
+      throw new BrandStudioInputError(
+        "SPONSOR_READS_CHECK_REQUIRED",
+        "Confirm every sponsor read in the video is marked, or send the video back.",
         409,
       );
     if (action === "clear" && row.releaseConsentReady !== 1)
