@@ -1,12 +1,18 @@
-import { logError } from "../../lib/server/log";
+import React from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { logError } from "../../lib/server/log";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { listCalendarEvents } from "../../lib/server/calendar";
-import { isIndexableNewsPath } from "../../lib/domain/news";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
-import layouts from "../figma-layouts/data/news.json";
-import { newsBindings } from "./news-exact-bindings";
+import {
+  NEWS_SERIES,
+  displayEditionDate,
+  isIndexableNewsPath,
+  seriesTitle,
+} from "../../lib/domain/news";
+import type { HomeNewsStory } from "../../lib/domain/home-news";
+import "./news-redesign.css";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +37,49 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** /news is the approved News frame: Feature, the latest four, the series rows and the Sporting
- * calendar. Sections never hide; unfilled slots keep their placeholders (owner, 27 Oct). */
+function formatEventDate(iso: string) {
+  const parsed = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsed);
+}
+
+function NewsStoryCard({ story }: { story: HomeNewsStory }) {
+  return (
+    <a
+      href={story.href}
+      className="group flex flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+    >
+      <div className="aspect-video w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+        {story.image ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={story.image}
+            srcSet={story.srcSet}
+            sizes="(max-width: 768px) 100vw, 25vw"
+            alt={story.alt}
+            loading="lazy"
+            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+        ) : null}
+      </div>
+      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+        <h3 className="text-base font-bold leading-snug text-white group-hover:text-[#C8E600]">
+          {story.headline}
+        </h3>
+        <time className="nw-mono text-xs text-[#9CA3AF]" dateTime={story.date}>
+          {displayEditionDate(story.date)}
+        </time>
+      </div>
+    </a>
+  );
+}
+
+/** /news: TNGO Newsroom in matte broadcast charcoal. Sections never hide; empty slots stay neutral dark boxes with no wireframe text. */
 export default async function NewsIndexPage() {
   const [feed, events] = await Promise.all([
     homepageNewsFeed(true),
@@ -47,6 +94,236 @@ export default async function NewsIndexPage() {
       return [];
     }),
   ]);
-  const frames = layouts as unknown as RouteLayouts;
-  return <FigmaLayoutView layouts={frames} bindings={newsBindings(frames, feed, events)} />;
+
+  const lead = feed.lead;
+  const sideStories = feed.side.slice(0, 4);
+
+  return (
+    <main id="main-content" className="tngo-news-r1">
+      {/* 1. MASTHEAD & FEATURE LEAD + LATEST 4 */}
+      <section className="border-b border-[#262A30] py-10 lg:py-14">
+        <div className="nw-container">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#262A30] pb-6">
+            <div>
+              <div className="nw-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
+                <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+                <span>INDEPENDENT EDITORIAL DESK</span>
+              </div>
+              <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
+                TNGO Newsroom
+              </h1>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/calendar" className="nw-btn-ghost">
+                Sporting Calendar
+              </Link>
+              <a href="/news/rss.xml" className="nw-btn-ghost">
+                RSS Feed
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Lead Feature */}
+            <div className="lg:col-span-7">
+              {lead ? (
+                <a
+                  href={lead.href}
+                  className="group flex h-full flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+                >
+                  <div className="aspect-video w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+                    {lead.image ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={lead.image}
+                        srcSet={lead.srcSet}
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                        alt={lead.alt}
+                        loading="eager"
+                        fetchPriority="high"
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    ) : null}
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between gap-4 p-6">
+                    <div>
+                      <span className="nw-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+                        {seriesTitle(lead.series)}
+                      </span>
+                      <h2 className="mt-2 text-2xl font-bold leading-tight text-white group-hover:text-[#C8E600] sm:text-3xl">
+                        {lead.headline}
+                      </h2>
+                    </div>
+                    <time className="nw-mono text-xs text-[#9CA3AF]" dateTime={lead.date}>
+                      {displayEditionDate(lead.date)}
+                    </time>
+                  </div>
+                </a>
+              ) : (
+                <div className="nw-empty-box aspect-video w-full" aria-hidden="true" />
+              )}
+            </div>
+
+            {/* Latest 4 Rail */}
+            <div className="flex flex-col gap-3 lg:col-span-5">
+              <div className="nw-mono text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                LATEST DISPATCHES
+              </div>
+              {sideStories.length > 0 ? (
+                <div className="flex flex-1 flex-col gap-3">
+                  {sideStories.map((story) => (
+                    <a
+                      key={story.slug}
+                      href={story.href}
+                      className="group flex items-center gap-4 border border-[#262A30] bg-[#141619] p-3 transition-colors hover:border-[#C8E600]"
+                    >
+                      <div className="aspect-video w-28 shrink-0 overflow-hidden border border-[#262A30] bg-[#0B0C0E]">
+                        {story.image ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={story.image}
+                            srcSet={story.srcSet}
+                            sizes="112px"
+                            alt={story.alt}
+                            loading="lazy"
+                            className="h-full w-full object-cover object-center"
+                          />
+                        ) : null}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="nw-mono block text-[10px] font-semibold uppercase tracking-wider text-[#C8E600]">
+                          {seriesTitle(story.series)}
+                        </span>
+                        <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:text-[#C8E600]">
+                          {story.headline}
+                        </h3>
+                        <time
+                          className="nw-mono mt-1 block text-[11px] text-[#9CA3AF]"
+                          dateTime={story.date}
+                        >
+                          {displayEditionDate(story.date)}
+                        </time>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid flex-1 grid-cols-1 gap-3">
+                  {[0, 1, 2, 3].map((slot) => (
+                    <div
+                      key={slot}
+                      className="nw-empty-box min-h-[76px] w-full"
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. EDITORIAL SERIES ROWS (ALWAYS VISIBLE) */}
+      {NEWS_SERIES.map((series) => {
+        const items = (feed.categories[series.id as keyof typeof feed.categories] ?? []).slice(
+          0,
+          4,
+        );
+        return (
+          <section key={series.id} className="border-b border-[#262A30] py-10">
+            <div className="nw-container">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <h2 className="text-2xl font-bold tracking-tight text-white">{series.heading}</h2>
+                {series.sponsor ? (
+                  <a
+                    href={series.sponsor.url}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    className="nw-sponsor-lockup"
+                  >
+                    <span>Sponsored by</span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={series.sponsor.logo}
+                      width={series.sponsor.logoWidth}
+                      height={series.sponsor.logoHeight}
+                      alt={series.sponsor.name}
+                      loading="lazy"
+                    />
+                  </a>
+                ) : null}
+              </div>
+
+              {items.length > 0 ? (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {items.map((story) => (
+                    <NewsStoryCard key={story.slug} story={story} />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {[0, 1, 2, 3].map((slot) => (
+                    <div
+                      key={slot}
+                      className="nw-empty-box aspect-video w-full"
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
+
+      {/* 3. UPCOMING SPORTING CALENDAR STRIP */}
+      <section className="py-12">
+        <div className="nw-container">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="nw-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+                COMPETITION SCHEDULE
+              </span>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
+                Sporting Calendar
+              </h2>
+            </div>
+            <Link href="/calendar" className="nw-btn-lime">
+              View Full Calendar
+            </Link>
+          </div>
+
+          {events.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+              {events.map((event) => (
+                <a
+                  key={event.id}
+                  href={`/calendar/${encodeURIComponent(event.id)}`}
+                  className="group flex flex-col justify-between gap-3 border border-[#262A30] bg-[#141619] p-4 transition-colors hover:border-[#C8E600]"
+                >
+                  <div>
+                    <span className="nw-mono text-xs font-semibold text-[#C8E600]">
+                      {formatEventDate(event.date)}
+                    </span>
+                    <h3 className="mt-2 text-sm font-bold leading-snug text-white group-hover:text-[#C8E600]">
+                      {event.name}
+                    </h3>
+                  </div>
+                  <div className="text-xs text-[#9CA3AF]">
+                    {[event.discipline, event.location].filter(Boolean).join(" · ")}
+                  </div>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+              {[0, 1, 2, 3, 4].map((slot) => (
+                <div key={slot} className="nw-empty-box min-h-[120px] w-full" aria-hidden="true" />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
 }
