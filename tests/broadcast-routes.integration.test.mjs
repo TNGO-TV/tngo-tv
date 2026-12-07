@@ -564,7 +564,8 @@ for (const captureEnabled of [false, true])
             aadSha256: "e".repeat(64),
             ciphertext: "test-ciphertext",
           };
-          secrets.set(secret.id, input.value);
+          // The real envelope binds the provider into its AAD, so a mismatch cannot decrypt.
+          secrets.set(secret.id, { value: input.value, provider: input.provider });
           return secret;
         },
         channelSecretInsertStatement: (database, secret) =>
@@ -601,10 +602,11 @@ for (const captureEnabled of [false, true])
             row.subjectType !== input.expectedSubjectType ||
             row.subjectId !== input.expectedSubjectId ||
             row.purpose !== input.expectedPurpose ||
-            !secrets.has(input.secretId)
+            !secrets.has(input.secretId) ||
+            secrets.get(input.secretId).provider !== input.provider
           )
             throw new Error("CHANNEL_SECRET_UNAVAILABLE");
-          return secrets.get(input.secretId);
+          return secrets.get(input.secretId).value;
         },
         provisionBroadcast: async (operationKey, destinations, hooks) => {
           providerCalls.push(["prepare", operationKey]);
