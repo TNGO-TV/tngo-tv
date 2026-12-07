@@ -255,7 +255,12 @@ test("Version 12 Stream bridge migration applies on a fresh chain and safely rep
 });
 
 test("the official media library plays films in TngoPlayer with signed playback", async () => {
-  const library = await read("../app/manufacturers/official-media-library.tsx");
+  const [library, packageJson] = await Promise.all([
+    read("../app/manufacturers/official-media-library.tsx"),
+    read("../package.json"),
+  ]);
+  // TngoPlayer's Video.js engine brings its own hls.js; TNGO code never uses it directly.
+  assert.doesNotMatch(packageJson, /"hls\.js"/);
   assert.match(library, /import \{ TngoPlayer, type TngoPlayerPhase \} from "\.\.\/player\/tngo-player"/);
   assert.doesNotMatch(library, /hls\.js|Hls\.|<video/);
   assert.match(library, /<TngoPlayer[\s\S]*?mode="film"[\s\S]*?endpoint=\{activeVideo\.item\.playbackEndpoint \?\? undefined\}/);
