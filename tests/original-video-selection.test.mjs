@@ -26,17 +26,23 @@ async function route(path) {
             namespace: "fixture",
           }));
           b.onResolve({ filter: /mux-playback$/ }, () => ({ path: "mux", namespace: "fixture" }));
+          b.onResolve({ filter: /server\/free-viewing$/ }, () => ({
+            path: "free",
+            namespace: "fixture",
+          }));
           b.onLoad({ filter: /.*/, namespace: "fixture" }, (a) => ({
             contents:
-              a.path === "mux"
-                ? `export const muxPlaybackConfigured=()=>true;export const issueMuxPlayback=async()=>{globalThis.__originalGrant();return 'https://stream.mux.com/test.m3u8?token=a.b.c';};`
-                : a.path === "capabilities"
-                  ? `export const getBrandCapabilities=async()=>({plan:'standard',featuredLimit:3,productLimit:3});`
-                  : a.path === "brand"
-                    ? `export const getVerifiedBrandChannel=async slug=>globalThis.__originalBrand(slug);`
-                    : a.path === "db"
-                      ? `export const getD1=()=>globalThis.__originalDb;`
-                      : ``,
+              a.path === "free"
+                ? `export const authorizeFilmPlayback=async()=>({grant:{tier:"member",verified:true,limits:{},headers:new Headers()}});export const playbackResponse=(body,grant)=>Response.json({...body,tier:grant.tier},{headers:{"cache-control":"no-store","content-security-policy":"default-src 'none'","referrer-policy":"no-referrer"}});`
+                : a.path === "mux"
+                  ? `export const muxPlaybackConfigured=()=>true;export const issueMuxPlayback=async()=>{globalThis.__originalGrant();return 'https://stream.mux.com/test.m3u8?token=a.b.c';};`
+                  : a.path === "capabilities"
+                    ? `export const getBrandCapabilities=async()=>({plan:'standard',featuredLimit:3,productLimit:3});`
+                    : a.path === "brand"
+                      ? `export const getVerifiedBrandChannel=async slug=>globalThis.__originalBrand(slug);`
+                      : a.path === "db"
+                        ? `export const getD1=()=>globalThis.__originalDb;`
+                        : ``,
             loader: "js",
           }));
         },

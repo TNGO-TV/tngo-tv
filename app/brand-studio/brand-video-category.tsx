@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BRAND_VIDEO_CATEGORIES, brandVideoCategory } from "../../lib/domain/brand-video-library";
+import { FreePreviewToggle } from "./free-preview-toggle";
 import "./content-tools.css";
 
 export function BrandVideoCategoryEditor({
@@ -187,6 +188,7 @@ export function BrandVideoCategoryEditor({
             : "Public approval and playable video are required before featuring it."}
         </p>
       )}
+      <FreePreviewToggle channelSlug={channelSlug} mediaId={mediaId} canEdit={canEdit} />
       {canEdit && (
         <button
           type="button"

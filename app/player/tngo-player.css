@@ -95,3 +95,41 @@
   outline: 3px solid var(--text);
   outline-offset: 3px;
 }
+/* Free tier: the invisible human check shows a challenge here only if Cloudflare needs a click. */
+.tngoPlayerCheck {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 3vw, 32px);
+  transform: translateX(-50%);
+}
+.tngoPlayerLocked {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(16px, 3vw, 32px);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--deep) 92%, transparent),
+    color-mix(in srgb, var(--deep) 40%, transparent)
+  );
+}
+.tngoPlayerLocked p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.tngoPlayerLocked nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.tngoPlayerLocked nav a:not(.tngoPlayerStart) {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+}

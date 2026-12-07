@@ -918,6 +918,13 @@
       "tag": "0216_mux_live_broadcasts",
       "breakpoints": true,
       "idx": 130
+    },
+    {
+      "version": "6",
+      "when": 1795824001008,
+      "tag": "0220_free_viewing",
+      "breakpoints": true,
+      "idx": 131
     }
   ]
 }

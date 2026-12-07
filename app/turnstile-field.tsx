@@ -4,7 +4,15 @@ import { useEffect, useRef, useState } from "react";
 type Widget = {
   render(
     node: HTMLElement,
-    options: { sitekey: string; action: string; "response-field": false },
+    options: {
+      sitekey: string;
+      action: string;
+      "response-field": false;
+      appearance?: "always" | "execute" | "interaction-only";
+      callback?: (token: string) => void;
+      "error-callback"?: () => void;
+      "timeout-callback"?: () => void;
+    },
   ): string;
   getResponse(id: string): string;
   reset(id: string): void;
@@ -32,6 +40,39 @@ function loadWidget() {
       throw reason;
     });
   return loading;
+}
+
+/**
+ * Runs a Turnstile check without a form: invisible unless Cloudflare needs the viewer to click,
+ * in which case the challenge appears inside `node`. Resolves with the token, or null when no
+ * site key is built in (the server then skips the check too).
+ */
+export async function runTurnstile(node: HTMLElement, action: string, signal?: AbortSignal) {
+  const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  if (!sitekey) return null;
+  const api = await loadWidget();
+  return new Promise<string>((resolve, reject) => {
+    let id = "";
+    const finish = (error?: Error, token?: string) => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", aborted);
+      if (id) api.remove(id);
+      if (error) reject(error);
+      else resolve(token ?? "");
+    };
+    const aborted = () => finish(new DOMException("Aborted", "AbortError"));
+    const timer = setTimeout(() => finish(new Error("Verification timed out.")), 60000);
+    signal?.addEventListener("abort", aborted, { once: true });
+    id = api.render(node, {
+      sitekey,
+      action,
+      "response-field": false,
+      appearance: "interaction-only",
+      callback: (token) => finish(undefined, token),
+      "error-callback": () => finish(new Error("Verification unavailable.")),
+      "timeout-callback": () => finish(new Error("Verification timed out.")),
+    });
+  });
 }
 
 export function botCheckMessage(code: unknown) {

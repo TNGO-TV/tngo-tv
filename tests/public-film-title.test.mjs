@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { memberPlayback } from "./helpers/member-playback.mjs";
 import test from "node:test";
 import { insert, load } from "./helpers/studios-fixture.mjs";
 import { fixture } from "./support/creator-submission-fixture.mjs";
@@ -114,6 +115,7 @@ test("Accuracy test: Type B follows publication and withdrawal on its brand, Wat
   let signatures = 0;
   const playback = await load("app/api/v1/official-channel-media/[itemId]/playback/route.ts", {
     ...deps,
+    ...memberPlayback,
     apiError: (error, message, status) => Response.json({ error, message }, { status }),
     issueMuxPlayback: async () => {
       signatures++;

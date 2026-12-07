@@ -1,3 +1,5 @@
+import { freeMediaKey } from "../../../../../../lib/domain/free-viewing";
+import { authorizeFilmPlayback, playbackResponse } from "../../../../../../lib/server/free-viewing";
 import { getPublicCreatorPlayback } from "../../../../../../lib/server/public-creator-film";
 import { logError } from "../../../../../../lib/server/log";
 import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
@@ -10,19 +12,21 @@ export async function GET(request: Request, context: Context) {
       { error: "CREATOR_FILM_NOT_AVAILABLE" },
       { status: 404, headers: { "cache-control": "no-store" } },
     );
+  const access = await authorizeFilmPlayback(request, {
+    mediaKey: freeMediaKey("creator", (await context.params).itemId),
+    durationMs: media.durationMs,
+    membersOnly: media.shortForm,
+  });
+  if (access.response) return access.response;
   try {
     const manifestUrl =
-      media.videoProvider === "mux" ? await issueMuxPlayback(getD1(), media.assetId) : null;
+      media.videoProvider === "mux"
+        ? await issueMuxPlayback(getD1(), media.assetId, access.grant.limits)
+        : null;
     if (!manifestUrl) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
-    return Response.json(
+    return playbackResponse(
       { kind: "stream_hls", manifestUrl, mediaRevision: media.mediaRevision },
-      {
-        headers: {
-          "cache-control": "no-store",
-          "content-security-policy": "default-src 'none'",
-          "referrer-policy": "no-referrer",
-        },
-      },
+      access.grant,
     );
   } catch (error) {
     const failure = error as { name?: string; status?: number } | null;

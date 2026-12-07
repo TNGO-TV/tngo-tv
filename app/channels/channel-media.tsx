@@ -129,7 +129,8 @@ export function ChannelPlay({
   return (
     <>
       <button
-        data-member-action="play"
+        // Films are free to watch within the daily allowance; Stories are for members.
+        data-member-action={item.width < item.height ? "story" : undefined}
         className="channelButton channelButtonSecondary"
         onClick={() => setOpen(true)}
         data-tv-focus=""
@@ -168,7 +169,7 @@ export function ChannelRow({
         {items.slice(0, 12).map((item, i) => (
           <a
             className="channelTile"
-            data-member-action="play"
+            data-member-action={kind === "story" ? "story" : undefined}
             href={item.href}
             key={item.id}
             data-tv-focus=""

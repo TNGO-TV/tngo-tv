@@ -1,5 +1,6 @@
 "use client";
 import { useOpenJoin } from "../figma-layouts/visitor-navigation";
+import { routeAccess } from "../../lib/domain/access";
 import "./film-player.css";
 import { ZinzanOverlay, type ZinzanExperience } from "./zinzan-overlay";
 import { FilmViewer } from "./film-viewer";
@@ -8,8 +9,10 @@ import { useCallback, useMemo, type ReactNode } from "react";
 
 /**
  * Watch and film pages play through TngoPlayer (Video.js v10 on Mux) in film mode. This wrapper
- * keeps the Watch-specific parts: the visitor join prompt, signed-in watch time, the details
- * block under the player and Zin.Zan product pins.
+ * keeps the Watch-specific parts: signed-in watch time, the details block under the player and
+ * Zin.Zan product pins. Free viewers press Play on films like members: those playback endpoints
+ * apply the free rules and the player shows its join panel when a film is not free for them.
+ * An endpoint that is for members only opens the membership prompt without a request.
  */
 export type FilmPlayerProps = {
   title: string;
@@ -71,12 +74,14 @@ function Player({
   startOnMount = false,
 }: FilmPlayerProps) {
   const openJoin = useOpenJoin();
-  // Visitors see the membership prompt; no playback request is made for them.
+  const membersOnly = Boolean(
+    endpoint && routeAccess(new URL(endpoint, "https://tngo.tv").pathname) !== "visitor",
+  );
   const interceptPlay = useCallback(() => {
-    if (!openJoin) return false;
+    if (!openJoin || !membersOnly) return false;
     openJoin();
     return true;
-  }, [openJoin]);
+  }, [openJoin, membersOnly]);
   const productPins = useCallback(
     (media: HTMLVideoElement) =>
       zinzan ? (

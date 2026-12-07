@@ -26,6 +26,7 @@ test("the Worker separates visitor and signed-in HTML, Flight and filtered Watch
   const db = { prepare: () => ({ first: async () => ({ version: 1 }) }) };
   async function reader(build, enforced) {
     const { default: worker } = await load("worker/index.ts", {
+      ...(await load("lib/server/edge-signals.ts")),
       ...pages,
       ...watch,
       ...access,
@@ -96,6 +97,11 @@ test("the Worker separates visitor and signed-in HTML, Flight and filtered Watch
     if (path === "/brands") {
       assert.ok(reads > warm[0]);
       assert.equal(writes, warm[1]);
+    } else if (path.startsWith("/watch")) {
+      // Free tier: the Watch feed is a public page for visitors too, with the same cache policy
+      // it has while the paywall is off.
+      assert.equal(response.body, "before");
+      assert.equal(response.policy, (await before(path)).policy);
     } else {
       assert.equal(response.policy, "private, no-store");
       assert.deepEqual([reads, writes], warm);

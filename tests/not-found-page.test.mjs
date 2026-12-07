@@ -63,6 +63,7 @@ for (const enforced of [false, true]) {
     assert.equal(routeAccess("/page-not-found"), "visitor");
     const seen = [];
     const { default: worker } = await load("worker/index.ts", {
+      ...(await load("lib/server/edge-signals.ts")),
       PAYWALL_ENFORCED: enforced,
       routeAccess,
       isPublicPageRequest: () => false,

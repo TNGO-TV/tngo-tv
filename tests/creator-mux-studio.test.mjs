@@ -1,4 +1,5 @@
 import { transpileFixture } from "./support/fixture-logger.mjs";
+import { memberPlayback } from "./helpers/member-playback.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -64,6 +65,7 @@ test("a reviewed retained Mux original can pass Creator review and gets Mux-only
   const route = await load("app/api/v1/creator-films/[itemId]/playback/route.ts", {
     ...service,
     ...signing,
+    ...memberPlayback,
   });
   const playback = await route.GET(new Request("https://fixture.test/play"), {
     params: Promise.resolve({ itemId: "film" }),
