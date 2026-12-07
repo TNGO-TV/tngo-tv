@@ -1,13 +1,12 @@
-import Link from "next/link";
-import "./legal.css";
+import { AgeGateBoundary } from "../age-gate";
+import { SiteHeader } from "../site-header";
+
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="legalPage">
-      <nav aria-label="Policy navigation">
-        <Link href="/">TNGO TV home</Link>
-        <Link href="/legal">All policies</Link>
-      </nav>
+    <div className="min-h-screen bg-[#0B0C0E] text-white">
+      <AgeGateBoundary />
+      <SiteHeader />
       {children}
-    </main>
+    </div>
   );
 }
