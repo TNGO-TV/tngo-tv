@@ -1,5 +1,6 @@
 // Runs the built Worker with isolated D1, static assets and local provider doubles.
 import assert from "node:assert/strict";
+import { generateKeyPairSync, createVerify } from "node:crypto";
 import { publicWorker } from "../helpers/public-worker.mjs";
 const store = "https://store.example";
 const host = "https://localhost:14430";
@@ -14,36 +15,36 @@ const clients = {
   second: { channelId: "two", origins: ["https://localhost:14431"] },
 };
 const videos = ["film", "offline", "other-film", "draft", "wrong-size", "unmeasured"];
-const assetId = (id) => (videos.indexOf(id) + 1).toString(16).padStart(32, "0");
+const muxAssetId = (id) => `ProofAsset${String(videos.indexOf(id) + 1).padStart(6, "0")}`;
+const playbackId = (id) => `ProofPlayback${String(videos.indexOf(id) + 1).padStart(6, "0")}`;
+// A throwaway signing key made for this run; Mux tokens are signed locally in the Worker.
+const signing = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const bindings = {
   TNGO_EMBED_CLIENTS: JSON.stringify(clients),
   TNGO_ZINZAN_ENABLED: "true",
   ZINZAN_TIMELINE_URL: "https://timeline.example",
   ZINZAN_FIRST_KEY: "ZINZAN_FIRST_KEY",
-  CLOUDFLARE_ACCOUNT_ID: "CLOUDFLARE_ACCOUNT_ID",
-  CLOUDFLARE_STREAM_API_TOKEN: "CLOUDFLARE_STREAM_API_TOKEN",
-  CLOUDFLARE_STREAM_CUSTOMER_CODE: "fixture",
+  MUX_SIGNING_KEY_ID: "ProofSigningKey01",
+  MUX_SIGNING_PRIVATE_KEY: signing.privateKey
+    .export({ type: "pkcs8", format: "der" })
+    .toString("base64"),
 };
-let signingCalls = 0;
+/** Checks a Mux manifest URL carries a valid, short-lived token for exactly this playback id. */
+function assertSignedManifest(value, video) {
+  const url = new URL(value);
+  assert.equal(url.origin, "https://stream.mux.com");
+  assert.equal(url.pathname, `/${playbackId(video)}.m3u8`);
+  const [header, payload, signature] = url.searchParams.get("token").split(".");
+  const verifier = createVerify("RSA-SHA256");
+  verifier.update(`${header}.${payload}`);
+  assert.ok(verifier.verify(signing.publicKey, Buffer.from(signature, "base64url")));
+  const claims = JSON.parse(Buffer.from(payload, "base64url").toString());
+  assert.equal(claims.sub, playbackId(video));
+  assert.equal(claims.aud, "v");
+  assert.ok(claims.exp > Date.now() / 1000);
+}
 async function outbound(request) {
   const url = new URL(request.url);
-  if (url.hostname === "api.cloudflare.com") {
-    const video = videos.find(
-      (id) =>
-        url.pathname === `/client/v4/accounts/CLOUDFLARE_ACCOUNT_ID/stream/${assetId(id)}/token`,
-    );
-    signingCalls++;
-    assert.ok(
-      ["film", "offline", "other-film"].includes(video),
-      "only authorized releases reach Stream",
-    );
-    assert.equal(request.method, "POST");
-    const { exp, downloadable } = await request.json();
-    assert.ok(exp > Date.now() / 1000);
-    assert.equal(downloadable, false);
-    // A reserved DNS name is only a routing label in the intercepted HLS fixture.
-    return Response.json({ success: true, result: { token: "media.fixture.invalid" } });
-  }
   assert.equal(url.origin, "https://timeline.example");
   assert.equal(url.pathname, "/v1/zinzan/timeline");
   assert.equal(request.method, "GET");
@@ -105,9 +106,17 @@ try {
       .prepare(
         `INSERT INTO media_assets
       (id,organization_id,kind,status,video_provider,provider_asset_id,stream_access_policy,filename,mime_type,created_by)
-      VALUES (?, 'org_tngo', 'video_master', 'ready', 'cloudflare_stream', ?, 'signed_required','proof.mp4','video/mp4','proof')`,
+      VALUES (?, 'org_tngo', 'video_master', 'ready', 'mux', ?, 'signed_required','proof.mp4','video/mp4','proof')`,
       )
-      .bind(id, assetId(id))
+      .bind(id, muxAssetId(id))
+      .run();
+    await db
+      .prepare(
+        `INSERT INTO media_asset_mux_playback
+      (asset_id,organization_id,mux_asset_id,playback_id,playback_policy,status)
+      VALUES (?, 'org_tngo', ?, ?, 'signed', 'ready')`,
+      )
+      .bind(id, muxAssetId(id), playbackId(id))
       .run();
     if (id !== "unmeasured") {
       await db
@@ -116,7 +125,12 @@ try {
         (asset_id, organization_id, provider_asset_id, width, height, duration_ms, verified_at)
         VALUES (?, 'org_tngo', ?, ?, ?, 30000, CURRENT_TIMESTAMP)`,
         )
-        .bind(id, assetId(id), id === "wrong-size" ? 1280 : 1920, id === "wrong-size" ? 720 : 1080)
+        .bind(
+          id,
+          muxAssetId(id),
+          id === "wrong-size" ? 1280 : 1920,
+          id === "wrong-size" ? 720 : 1080,
+        )
         .run();
     }
     await db
@@ -139,7 +153,7 @@ try {
     await db
       .prepare(
         `INSERT INTO official_channel_media_playback (media_id,playback_status,source_kind)
-      VALUES (?, 'stream_ready','cloudflare_stream')`,
+      VALUES (?, 'stream_ready','mux')`,
       )
       .bind(id)
       .run();
@@ -168,22 +182,21 @@ try {
     ["wrong-size", 404],
     ["unmeasured", 404],
   ]) {
-    const before = signingCalls;
     const signed = await mf.dispatchFetch(
       "http://localhost/api/v1/official-channel-media/" + video + "/playback",
     );
     assert.equal(signed.status, status);
     const result = await signed.json();
-    if (status === 200) assert.ok(result.manifestUrl);
+    if (status === 200) assertSignedManifest(result.manifestUrl, video);
     else assert.equal(result.manifestUrl, undefined);
-    assert.equal(signingCalls - before, status === 200 ? 1 : 0);
-    const beforeEmbed = signingCalls;
     const embedded = await mf.dispatchFetch("http://localhost/embed/first/" + video, {
       headers: { "sec-fetch-dest": "iframe", referer: host + "/", accept: "text/html" },
     });
     assert.equal(embedded.status, status);
-    await embedded.arrayBuffer();
-    assert.equal(signingCalls - beforeEmbed, status === 200 ? 1 : 0);
+    const html = await embedded.text();
+    if (status === 200)
+      assert.match(html, new RegExp(`stream\\.mux\\.com/${playbackId(video)}\\.m3u8`));
+    else assert.doesNotMatch(html, /stream\.mux\.com/);
   }
   console.log((await mf.ready).origin);
 } catch (error) {

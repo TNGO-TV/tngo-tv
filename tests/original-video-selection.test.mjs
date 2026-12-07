@@ -25,22 +25,18 @@ async function route(path) {
             path: "capabilities",
             namespace: "fixture",
           }));
-          b.onResolve({ filter: /cloudflare-stream$/ }, () => ({
-            path: "stream",
-            namespace: "fixture",
-          }));
           b.onResolve({ filter: /mux-playback$/ }, () => ({ path: "mux", namespace: "fixture" }));
           b.onLoad({ filter: /.*/, namespace: "fixture" }, (a) => ({
             contents:
               a.path === "mux"
-                ? `export const issueMuxPlayback=async()=>null;`
+                ? `export const muxPlaybackConfigured=()=>true;export const issueMuxPlayback=async()=>{globalThis.__originalGrant();return 'https://stream.mux.com/test.m3u8?token=a.b.c';};`
                 : a.path === "capabilities"
                   ? `export const getBrandCapabilities=async()=>({plan:'standard',featuredLimit:3,productLimit:3});`
                   : a.path === "brand"
                     ? `export const getVerifiedBrandChannel=async slug=>globalThis.__originalBrand(slug);`
                     : a.path === "db"
                       ? `export const getD1=()=>globalThis.__originalDb;`
-                      : `export const muxPlaybackConfigured=()=>true;export const createStreamPlaybackToken=async()=>{globalThis.__originalGrant();return 'test';};export const streamSignedHlsUrl=()=> 'https://example.invalid/test';`,
+                      : ``,
             loader: "js",
           }));
         },
@@ -80,7 +76,7 @@ const original = {
   providerAssetId: "fixture",
   channelSlug: "hardy-rifles",
   playbackStatus: "stream_ready",
-  playbackSourceKind: "cloudflare_stream",
+  playbackSourceKind: "mux",
   streamAssetReady: 1,
 };
 test("catalogue excludes renamed marketing copies while retaining original videos and images", async () => {

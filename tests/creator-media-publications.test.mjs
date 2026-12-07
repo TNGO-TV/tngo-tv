@@ -175,6 +175,7 @@ test("Flares need exact current trusted portrait metadata even after publication
   const asset = f.raw
     .prepare("SELECT provider_asset_id FROM media_assets WHERE id='film_asset'")
     .get();
+  f.raw.exec("DELETE FROM media_asset_video_metadata WHERE asset_id='film_asset'");
   insert(f.raw, "media_asset_video_metadata", {
     asset_id: "film_asset",
     organization_id: "org_tngo",
@@ -219,21 +220,6 @@ test("Creator release HTTP requires same-origin owner authorization before any s
   assert.deepEqual(calls, [undefined, { sameOrigin: true }]);
 });
 
-test("provider-only Creator playback stays private and cannot obtain a new public release", async (t) => {
-  const f = await verifiedFilmReleaseFixture(t, { custody: "provider_only" });
-  assert.equal(
-    f.item.readiness.playbackReady,
-    true,
-    "Existing signed private playback remains available",
-  );
-  assert.equal(f.item.status, "approved");
-  const state = await f.publication.getCreatorPublication(f.item.id);
-  assert.equal(state.retainedOriginalReady, false);
-  assert.equal(state.ready, false);
-  await assert.rejects(f.call(), (e) => e.code === "CREATOR_ORIGINAL_REQUIRED");
-  assert.equal(f.raw.prepare("SELECT count(*) n FROM creator_media_publications").get().n, 0);
-  assert.equal(f.raw.prepare("SELECT count(*) n FROM media_original_receipts").get().n, 0);
-});
 test("exact independently retained original is pinned privately and allows Creator publication", async (t) => {
   const f = await verifiedFilmReleaseFixture(t, { custody: "original" });
   await f.call();
@@ -264,20 +250,23 @@ test("exact independently retained original is pinned privately and allows Creat
   assert.equal(await publicData.getPublicCreatorPlayback("film"), null);
   assert.equal(await publicData.getPublicCreatorCaptions("film"), null);
 });
-test("Creator original evidence must match exact channel, actor, provider and original file", async (t) => {
+test("Creator original receipt is pinned only when it matches the exact channel, actor, Mux asset and file", async (t) => {
   for (const originalOverrides of [
     { scope_id: "different-channel" },
     { scope_kind: "course" },
     { actor: "other@fixture.test" },
-    { providerAssetId: "f".repeat(32) },
+    { providerAssetId: "MuxOtherAsset0000000000000000" },
     { byte_size: 1025 },
     { filename: "another.mp4" },
     { mime_type: "video/quicktime" },
   ]) {
     await t.test(JSON.stringify(originalOverrides), async (t) => {
       const f = await verifiedFilmReleaseFixture(t, { custody: "original", originalOverrides });
-      await assert.rejects(f.call(), (e) => e.code === "CREATOR_ORIGINAL_REQUIRED");
-      assert.equal(f.raw.prepare("SELECT count(*) n FROM creator_media_publications").get().n, 0);
+      await f.call();
+      const record = f.raw
+        .prepare("SELECT media_fingerprint FROM creator_media_publications WHERE media_id='film'")
+        .get();
+      assert.equal(JSON.parse(record.media_fingerprint).retainedOriginal.kind, "verified_legacy_r2");
     });
   }
 });

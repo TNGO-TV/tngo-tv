@@ -59,7 +59,8 @@ test("retained Mux original → review → publish → channel visibility → wi
     ...standards,
     ...(await load("lib/server/studio-mux.ts", standards)),
     requireOriginalReceipt: async () => original,
-    createStreamSourceSignature: async () => "a".repeat(64),
+    signedOriginalSourceUrl: async (id, origin) =>
+      `${origin}/api/internal/original-source/${id}?exp=4102444800&sig=${"a".repeat(64)}`,
   });
   let identity;
   const mux = {

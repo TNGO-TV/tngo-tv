@@ -634,7 +634,7 @@ test("sealed destination credentials and exact distribution decisions stay non-d
         (id, organization_id, channel_id, title, scheduled_start,
          status, ingest_provider, created_by)
       VALUES ('v29_live_event', 'v29_plan_org', 'v29_plan_channel', 'Exact live programme',
-              '2099-01-01T00:00:00.000Z', 'draft', 'cloudflare_stream', 'brand@example.com')
+              '2099-01-01T00:00:00.000Z', 'draft', 'mux', 'brand@example.com')
     `,
     ).run();
     expectDatabaseRejection(

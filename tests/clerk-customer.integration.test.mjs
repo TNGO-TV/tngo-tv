@@ -167,7 +167,7 @@ test("machine and provider webhook endpoints retain their own authentication", a
   for (const path of [
     "/api/internal/media-recovery",
     "/api/webhooks/stripe-academy",
-    "/api/webhooks/cloudflare-stream",
+    "/api/webhooks/mux",
   ]) {
     assert.equal(handler.isCustomerPath(path), false);
     assert.equal(

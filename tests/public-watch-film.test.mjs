@@ -25,8 +25,8 @@ const helper = await build({
           path: "channel",
           namespace: "fixture",
         }));
-        b.onResolve({ filter: /cloudflare-stream$/ }, () => ({
-          path: "stream",
+        b.onResolve({ filter: /mux-playback$/ }, () => ({
+          path: "mux",
           namespace: "fixture",
         }));
         b.onLoad({ filter: /.*/, namespace: "fixture" }, (a) => ({
@@ -123,7 +123,7 @@ const rows = {
   official_channel_media_playback: {
     media_id: "film",
     playback_status: "stream_ready",
-    source_kind: "cloudflare_stream",
+    source_kind: "mux",
   },
   media_assets: {
     id: "asset",
@@ -131,7 +131,7 @@ const rows = {
     filename: "Original.mp4",
     sha256: "a".repeat(64),
     status: "ready",
-    video_provider: "cloudflare_stream",
+    video_provider: "mux",
     stream_access_policy: "signed_required",
     provider_asset_id: "private-provider-id",
   },

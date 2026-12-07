@@ -61,7 +61,8 @@ async function fixture(t) {
         throw new helpers.BrandStudioInputError("ORIGINAL_NOT_FOUND", "Original unavailable.", 404);
       return original;
     },
-    createStreamSourceSignature: async () => "a".repeat(64),
+    signedOriginalSourceUrl: async (id, origin) =>
+      `${origin}/api/internal/original-source/${id}?exp=4102444800&sig=${"a".repeat(64)}`,
   };
   const service = await load("lib/server/studio-mux-uploads.ts", deps);
   const scope = {

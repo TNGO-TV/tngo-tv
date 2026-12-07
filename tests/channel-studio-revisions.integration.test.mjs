@@ -174,7 +174,7 @@ test("upload custody stays separate from provider processing receipts and channe
   const f = await fixture(t);
   for (const [id, archiveStatus, processingStatus, target] of [
     ["owned_film", "verified", "provider_error", f.channel],
-    ["direct_film", "provider_managed", "ready", f.channel],
+    ["ready_film", "verified", "ready", f.channel],
     ["pending_film", "pending", "processing", f.channel],
     ["other_film", "verified", "provider_error", f.other],
   ]) {
@@ -183,8 +183,8 @@ test("upload custody stays separate from provider processing receipts and channe
       id: assetId,
       organization_id: "org_tngo",
       kind: "video_master",
-      archive_provider: archiveStatus === "provider_managed" ? "cloudflare_stream" : "r2_owned",
-      video_provider: "cloudflare_stream",
+      archive_provider: "r2_owned",
+      video_provider: "mux",
       status: "processing",
       mime_type: "video/mp4",
     });
@@ -206,7 +206,7 @@ test("upload custody stays separate from provider processing receipts and channe
       organization_id: "org_tngo",
       asset_id: assetId,
       job_type: "adaptive_package",
-      provider: "cloudflare_stream",
+      provider: "mux",
       status: processingStatus,
       last_error_code: processingStatus === "provider_error" ? "FIXTURE_ENCODING_FAILURE" : null,
     });
@@ -224,7 +224,7 @@ test("upload custody stays separate from provider processing receipts and channe
   assert.ok(!JSON.stringify(films).includes("Other channel private title"));
   for (const [id, archiveStatus, processingStatus] of [
     ["owned_film", "verified", "provider_error"],
-    ["direct_film", "provider_managed", "ready"],
+    ["ready_film", "verified", "ready"],
     ["pending_film", "pending", "processing"],
   ]) {
     const film = films.find((item) => item.id === id);

@@ -41,7 +41,7 @@ async function fixture(t) {
     organization_id: "org_tngo",
     asset_id: "asset_rights",
     job_type: "adaptive_package",
-    provider: "cloudflare_stream",
+    provider: "mux",
     status: "blocked_rights",
   });
   insert(f.raw, "media_rights_declarations", {

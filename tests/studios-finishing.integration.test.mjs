@@ -226,9 +226,17 @@ test("private playback signs only the ready rights-cleared current archive and r
     kind: "video_master",
     status: "ready",
     archive_provider: "r2_owned",
-    video_provider: "cloudflare_stream",
-    provider_asset_id: "a".repeat(32),
+    video_provider: "mux",
+    provider_asset_id: "MuxPreviewAsset0000000000",
     stream_access_policy: "signed_required",
+  });
+  insert(f.raw, "media_asset_mux_playback", {
+    asset_id: "asset_preview",
+    organization_id: "org_tngo",
+    mux_asset_id: "MuxPreviewAsset0000000000",
+    playback_id: "pMuxPreviewAsset0000000000",
+    playback_policy: "signed",
+    status: "ready",
   });
   insert(f.raw, "official_channel_media", {
     id: "media_preview",
@@ -261,12 +269,12 @@ test("private playback signs only the ready rights-cleared current archive and r
     organization_id: "org_tngo",
     asset_id: "asset_preview",
     job_type: "adaptive_package",
-    provider: "cloudflare_stream",
+    provider: "mux",
     status: "ready",
   });
   insert(f.raw, "official_channel_media_playback", {
     media_id: "media_preview",
-    source_kind: "cloudflare_stream",
+    source_kind: "mux",
     playback_status: "stream_ready",
   });
   let signs = 0,
@@ -279,13 +287,12 @@ test("private playback signs only the ready rights-cleared current archive and r
         channel: { id: channelId },
         principal: { organizationId: "org_tngo" },
       }),
-      validStreamUid: (value) => value === "a".repeat(32),
-      createStreamPlaybackToken: async () => {
+      issueMuxPlayback: async (_db, assetId) => {
+        assert.equal(assetId, "asset_preview");
         signs++;
         if (fail) throw Error("private-provider-secret");
-        return "fixture-token";
+        return "https://stream.mux.com/pMuxPreviewAsset0000000000.m3u8?token=fixture";
       },
-      streamSignedHlsUrl: () => "https://fixture.invalid/manifest",
     },
   );
   const call = () =>

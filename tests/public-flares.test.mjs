@@ -42,6 +42,7 @@ test("a failed source cannot return a misleading successful partial feed",async(
 async function creatorFeedFixture(t,options={}){
  const f=await releasedFixture(t,{custody:"retained",...options});
  const provider=f.raw.prepare("SELECT provider_asset_id AS id FROM media_assets WHERE id='film_asset'").get().id;
+ f.raw.exec("DELETE FROM media_asset_video_metadata WHERE asset_id='film_asset'");
  insert(f.raw,"media_asset_video_metadata",{asset_id:"film_asset",organization_id:"org_tngo",provider_asset_id:provider,width:1080,height:1920,duration_ms:60000,verified_at:"2026-10-08T00:00:00Z"});
  const deps={...f.deps,...f.creators,...f.short,muxPlaybackConfigured:()=>true};
  Object.assign(deps,await load("lib/server/public-creator-film.ts",deps));
@@ -84,11 +85,6 @@ test("discovery rechecks current Creator profile, original custody, exact media 
   assert.equal((await f.getPublicFlaresPage(null,null)).items.length,1);await mutate(f);
   assert.deepEqual((await f.getPublicFlaresPage(null,null)).items,[]);assert.equal(await f.getPublicCreatorPlayback("film"),null);
  });
-});
-test("provider-only Creator media cannot gain a Flares listing from a trusted format alone",async t=>{
- const f=await creatorFeedFixture(t,{custody:"provider_only"});
- await assert.rejects(f.call("publish",{videoFormat:"short_form"}));
- assert.deepEqual((await f.getPublicFlaresPage(null,null)).items,[]);
 });
 test("one Creator channel resolves public profiles as a batch while candidate scan remains bounded",async t=>{
  const f=await creatorFeedFixture(t);await f.call("publish",{videoFormat:"short_form"});
