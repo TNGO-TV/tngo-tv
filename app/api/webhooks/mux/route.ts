@@ -7,6 +7,8 @@ import {
   verifyMuxWebhook,
 } from "../../../../lib/server/mux-webhook";
 import { MUX_ID } from "../../../../lib/server/mux-api";
+import { getD1 } from "../../../../db";
+import { muxProcessingApi, refreshMuxProcessingForAsset } from "../../../../lib/server/mux-processing";
 import { createStudioMux } from "../../../../lib/server/studio-mux";
 import { refreshStudioMuxUploadForAsset } from "../../../../lib/server/studio-mux-uploads";
 
@@ -15,7 +17,8 @@ const ASSET_EVENTS = new Set(["video.asset.ready", "video.asset.errored"]);
 
 /**
  * Mux webhooks. Every request must carry a valid `mux-signature`. Asset events refresh the TNGO
- * upload that owns the asset from Mux's own record; other events are acknowledged and logged.
+ * upload or Studio processing job that owns the asset from Mux's own record; other events are
+ * acknowledged and logged.
  * Live broadcasts are driven and verified through the Mux API, never from webhook payloads.
  */
 export async function POST(request: Request) {
@@ -42,7 +45,18 @@ export async function POST(request: Request) {
       objectId,
       createStudioMux({ tokenId: env.MUX_TOKEN_ID, tokenSecret: env.MUX_TOKEN_SECRET }),
     );
-    logEvent(`mux.webhook.${event.type}.${upload ? upload.status : "unmatched"}`, {
+    const job = upload
+      ? null
+      : await refreshMuxProcessingForAsset(
+          getD1(),
+          objectId,
+          muxProcessingApi(),
+          "mux-webhook@system.tngo.tv",
+          event.id,
+          "media.mux.webhook",
+        );
+    const outcome = upload?.status ?? job?.jobStatus ?? "unmatched";
+    logEvent(`mux.webhook.${event.type}.${outcome}`, {
       request,
       requestId: event.id,
     });

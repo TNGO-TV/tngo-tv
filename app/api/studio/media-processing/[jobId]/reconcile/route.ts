@@ -1,13 +1,12 @@
 import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
+import { muxCredentials } from "../../../../../../lib/server/mux-api";
 import {
-  assertStreamProviderConfigured,
-  getStreamVideo,
-  secureStreamVideo,
-  streamVideoPlaybackPolicyValid,
-} from "../../../../../../lib/server/cloudflare-stream";
+  describeMuxAsset,
+  muxProcessingApi,
+  persistMuxProcessingState,
+} from "../../../../../../lib/server/mux-processing";
 import { apiError, requestId } from "../../../../../../lib/server/request";
-import { persistStreamVideoState } from "../../../../../../lib/server/stream-state";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
 type RouteContext = { params: Promise<{ jobId: string }> };
@@ -15,34 +14,30 @@ type RouteContext = { params: Promise<{ jobId: string }> };
 type ReconciliationRecord = {
   jobId: string;
   jobStatus: string;
-  providerAttempt: number;
+  attempt: number;
   assetId: string;
   mediaId: string;
   providerAssetId: string;
 };
 
+/** Re-reads a submitted job's Mux asset and records what Mux reports. */
 export async function POST(request: Request, context: RouteContext) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
   if (auth.response) return auth.response;
   const { jobId } = await context.params;
-
-  try {
-    assertStreamProviderConfigured();
-  } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
-      logError("studio.media-processing.reconcile", error, { request, status: 503 });
+  const credentials = muxCredentials();
+  if (!credentials.tokenId || !credentials.tokenSecret)
     return apiError(
-      "STREAM_PROVIDER_NOT_CONFIGURED",
-      "Connect the complete Cloudflare Stream account, webhook and playback configuration first.",
+      "MUX_NOT_CONFIGURED",
+      "Connect the Mux API token before checking processing.",
       503,
     );
-  }
 
   const db = getD1();
   const record = await db
     .prepare(
       `
-      SELECT mpj.id AS jobId, mpj.status AS jobStatus, mpj.attempts AS providerAttempt,
+      SELECT mpj.id AS jobId, mpj.status AS jobStatus, mpj.attempts AS attempt,
              ma.id AS assetId, ma.provider_asset_id AS providerAssetId,
              ocm.id AS mediaId
       FROM media_processing_jobs mpj
@@ -55,9 +50,9 @@ export async function POST(request: Request, context: RouteContext) {
        AND mu.target_media_id = ocm.id
       WHERE mpj.id = ? AND mpj.organization_id = ?
         AND mpj.job_type = 'adaptive_package'
-        AND mpj.provider = 'cloudflare_stream'
-        AND mpj.status IN ('processing', 'provider_error', 'failed', 'ready')
-        AND ma.video_provider = 'cloudflare_stream'
+        AND mpj.provider = 'mux'
+        AND mpj.status IN ('processing', 'provider_error', 'ready')
+        AND ma.video_provider = 'mux'
         AND ma.provider_asset_id IS NOT NULL
         AND ocm.media_kind = 'video'
         AND mu.status = 'archive_validated'
@@ -74,60 +69,52 @@ export async function POST(request: Request, context: RouteContext) {
     )
     .bind(jobId, auth.organizationId)
     .first<ReconciliationRecord>();
-  if (!record) {
+  if (!record)
     return apiError(
-      "STREAM_JOB_NOT_RECONCILABLE",
-      "This job has not yet been attached and submitted to Cloudflare Stream.",
+      "PROCESSING_JOB_NOT_RECONCILABLE",
+      "This job has not been submitted to Mux yet.",
       404,
     );
-  }
-  const failureContext = { request, status: 503, jobId: record.jobId };
+  const target = {
+    jobId: record.jobId,
+    assetId: record.assetId,
+    mediaId: record.mediaId,
+    organizationId: auth.organizationId,
+    attempt: Number(record.attempt),
+  };
   try {
-    const video = await secureStreamVideo(await getStreamVideo(record.providerAssetId));
-    if (
-      video.creator !== "tngo-org_tngo" ||
-      video.meta?.tngoAssetId !== record.assetId ||
-      Number(video.meta?.tngoAttempt) !== record.providerAttempt ||
-      !streamVideoPlaybackPolicyValid(video)
-    ) {
-      return apiError(
-        "STREAM_PROVIDER_IDENTITY_MISMATCH",
-        "The Stream asset does not match this archived TNGO master.",
-        409,
-      );
-    }
-    const state = await persistStreamVideoState(
+    const asset = await muxProcessingApi().getAsset(record.providerAssetId);
+    const state = await persistMuxProcessingState(
       db,
-      {
-        jobId: record.jobId,
-        assetId: record.assetId,
-        mediaId: record.mediaId,
-        organizationId: auth.organizationId,
-        previousProviderAssetId: record.providerAssetId,
-        expectedAttempt: record.providerAttempt,
-      },
-      video,
-      auth.actor,
+      target,
+      asset.id,
+      describeMuxAsset(asset, target),
+      auth.actor ?? "",
       requestId(request),
-      "media.stream.reconciled",
+      "media.mux.reconciled",
     );
     return Response.json(
       { job: { id: record.jobId, assetId: record.assetId, status: state.jobStatus } },
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
-    if (error instanceof Error && error.message === "STREAM_STATE_CONFLICT") {
+    if (error instanceof Error && error.message === "MUX_STATE_CONFLICT")
       return apiError(
-        "STREAM_STATE_CONFLICT",
+        "MUX_STATE_CONFLICT",
         "This processing attempt changed while its status was being checked. Refresh the job before trying again.",
         409,
       );
-    }
+    if (error instanceof Error && error.message === "MUX_PROVIDER_IDENTITY_MISMATCH")
+      return apiError(
+        "MUX_PROVIDER_IDENTITY_MISMATCH",
+        "The Mux asset does not match this archived TNGO master.",
+        409,
+      );
     if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
-      logError("studio.media-processing.reconcile", error, failureContext);
+      logError("studio.media-processing.reconcile", error, { request, status: 503, jobId });
     return apiError(
-      "STREAM_PROVIDER_RECONCILE_FAILED",
-      "Cloudflare Stream status could not be refreshed. The master remains safe in R2 and can be checked again.",
+      "MUX_RECONCILE_FAILED",
+      "Mux status could not be refreshed. The master remains safe in R2 and can be checked again.",
       503,
     );
   }

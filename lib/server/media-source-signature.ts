@@ -37,3 +37,13 @@ export async function signedOriginalSourceUrl(originalId: string, origin: string
   source.searchParams.set("sig", signature);
   return source.toString();
 }
+
+/** The signed source URL for one verified R2 master that a processing job submitted to Mux. */
+export async function signedAssetSourceUrl(assetId: string, origin: string) {
+  const expires = Math.floor(Date.now() / 1000) + 24 * 60 * 60;
+  const signature = await createMediaSourceSignature(`asset:${assetId}`, expires);
+  const source = new URL(`/api/internal/asset-source/${encodeURIComponent(assetId)}`, origin);
+  source.searchParams.set("exp", String(expires));
+  source.searchParams.set("sig", signature);
+  return source.toString();
+}

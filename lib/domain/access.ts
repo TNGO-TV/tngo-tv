@@ -157,7 +157,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/internal/media-recovery": "machine",
   "/api/internal/original-source/[originalId]": "machine",
   "/api/internal/owner-backup": "machine",
-  "/api/internal/stream-source/[assetId]": "machine",
+  "/api/internal/asset-source/[assetId]": "machine",
   "/api/invitations": "machine",
   "/api/invitations/accept": "signed_in",
   "/api/mobile/v1/analytics": "member_unverified",
