@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import {
+  INVITATION_REQUIRED_MESSAGE,
   MEMBERSHIP_INTERVALS,
   MEMBERSHIP_PLANS,
   type MembershipInterval,
@@ -26,7 +27,8 @@ export function CheckoutButton({ destination, resume }: { destination: string; r
       if (response.ok && typeof result.url === "string") window.location.assign(result.url);
       else
         setMessage(
-          result.message === "Membership opens soon."
+          result.message === "Membership opens soon." ||
+            result.message === INVITATION_REQUIRED_MESSAGE
             ? result.message
             : "Something went wrong on our side. Try again in a moment.",
         );

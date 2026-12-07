@@ -6,6 +6,8 @@ import { logError } from "../../../lib/server/log";
 import { membershipCheckout } from "../../../lib/server/membership";
 import { requireSameOrigin } from "../../../lib/server/request";
 import { membershipInterval } from "../../../lib/domain/membership-plans";
+import { invitationRequired } from "../../../lib/server/invitations";
+import { getD1 } from "../../../db";
 
 export async function POST(request: Request) {
   if (!PAYWALL_ENFORCED)
@@ -27,6 +29,8 @@ export async function POST(request: Request) {
     const access = await getAccess();
     if (!access.user) return new Response(null, { status: 401, headers });
     if (access.level !== "visitor") return Response.json({ url: resume }, { headers });
+    const uninvited = await invitationRequired(getD1(), headers);
+    if (uninvited) return uninvited;
     const checkout = await membershipCheckout(access.user.accountUserId, interval);
     if (checkout.status === 200 && "url" in checkout.body && checkout.body.url)
       headers.append(

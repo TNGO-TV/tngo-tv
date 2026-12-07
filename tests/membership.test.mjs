@@ -157,7 +157,14 @@ async function fixture(t, { priceConfigured = false, pastDueGrace = 0 } = {}) {
       }),
     );
   }
-  function checkout(body, origin = "https://tngo.tv", user = { accountUserId: account }) {
+  // Membership is by invitation only: the fixture member holds an accepted invitation.
+  const email = "member@fixture.test";
+  f.raw
+    .prepare(
+      "INSERT INTO invitations(id,email,role,token_hash,status,expires_at,invited_by,accepted_user_id,accepted_at,claim_id,created_at,updated_at) VALUES('invite_fixture',?,'viewer',?,'accepted','2099-01-01T00:00:00.000Z','owner',?,'2026-12-07T00:00:00.000Z','claim_fixture','2026-12-07T00:00:00.000Z','2026-12-07T00:00:00.000Z')",
+    )
+    .run(email, "a".repeat(64), account);
+  function checkout(body, origin = "https://tngo.tv", user = { accountUserId: account, email }) {
     return api.withCustomerContext({ user, clerkSessionPresent: true }, () =>
       api.checkout(
         new Request("https://tngo.tv/api/account/subscription/membership", {
@@ -801,4 +808,22 @@ test("a paid yearly subscription activates the same membership", async (t) => {
   assert.equal((await f.api.getMembership(f.account)).active, true);
   f.sub.items.data[0].price.lookup_key = "someone_elses_plan";
   assert.ok((await f.deliver({ ...f.event, id: "evt_Foreign" })).status >= 400);
+});
+
+test("membership checkout is by invitation only", async (t) => {
+  const f = await fixture(t, { priceConfigured: true });
+  const stranger = { accountUserId: "clerk:stranger", email: "stranger@fixture.test" };
+  const refused = await f.checkout({}, "https://tngo.tv", stranger);
+  assert.equal(refused.status, 403);
+  assert.deepEqual(await refused.json(), {
+    code: "INVITATION_REQUIRED",
+    message: "TNGO membership is by invitation only.",
+  });
+  // The invitation must belong to this account and this email.
+  const borrowed = await f.checkout({}, "https://tngo.tv", {
+    ...stranger,
+    email: "member@fixture.test",
+  });
+  assert.equal(borrowed.status, 403);
+  assert.equal(f.fetch.mock.callCount(), 0);
 });

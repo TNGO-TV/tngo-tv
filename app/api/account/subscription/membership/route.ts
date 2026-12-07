@@ -3,6 +3,8 @@ import { getCustomerContext } from "../../../../../lib/server/customer-context";
 import { membershipCheckout } from "../../../../../lib/server/membership";
 import { requireSameOrigin } from "../../../../../lib/server/request";
 import { membershipInterval } from "../../../../../lib/domain/membership-plans";
+import { invitationRequired } from "../../../../../lib/server/invitations";
+import { getD1 } from "../../../../../db";
 const headers = { "cache-control": "private, no-store" };
 export async function POST(request: Request) {
   const denied = requireSameOrigin(request);
@@ -16,6 +18,8 @@ export async function POST(request: Request) {
   if (!interval)
     return Response.json({ code: "MEMBERSHIP_PLAN_INVALID" }, { status: 400, headers });
   try {
+    const uninvited = await invitationRequired(getD1(), headers);
+    if (uninvited) return uninvited;
     const result = await membershipCheckout(user.accountUserId, interval);
     return Response.json(result.body, { status: result.status, headers });
   } catch (error) {

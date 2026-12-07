@@ -11,6 +11,10 @@ import {
 import { sha256Hex } from "./crypto";
 import { BrandStudioInputError } from "./brand-studio";
 import type { EmailTransport } from "./email/transport";
+import {
+  INVITATION_REQUIRED_MESSAGE,
+  MEMBERSHIP_BY_INVITATION_ONLY,
+} from "../domain/membership-plans";
 
 export type InvitationInvite = {
   id: string;
@@ -222,7 +226,7 @@ export async function invitationTokenHash(token: unknown) {
   return sha256Hex(token);
 }
 
-/** Whether the signed-in user is TNGO staff or has accepted an invitation. It blocks nothing. */
+/** Whether the signed-in user is TNGO staff or has accepted an invitation. */
 export async function invitationAccessStatus(db: D1Database) {
   const context = getCustomerContext(),
     user = context?.user;
@@ -242,4 +246,16 @@ export async function invitationAccessStatus(db: D1Database) {
     .bind(user.accountUserId, user.email)
     .first<{ role: string }>();
   return { accepted: Boolean(grant), role: grant?.role ?? null };
+}
+
+/**
+ * While membership is by invitation only, answers 403 for a signed-in account that is neither
+ * TNGO staff nor the holder of an accepted invitation; otherwise null.
+ */
+export async function invitationRequired(db: D1Database, headers?: HeadersInit) {
+  if (!MEMBERSHIP_BY_INVITATION_ONLY || (await invitationAccessStatus(db)).accepted) return null;
+  return Response.json(
+    { code: "INVITATION_REQUIRED", message: INVITATION_REQUIRED_MESSAGE },
+    { status: 403, headers: headers ?? { "cache-control": "private, no-store" } },
+  );
 }

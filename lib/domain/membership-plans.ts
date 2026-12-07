@@ -30,3 +30,11 @@ export function membershipInterval(value: unknown): MembershipInterval | null {
 export function isMembershipLookupKey(value: unknown) {
   return MEMBERSHIP_INTERVALS.some((interval) => MEMBERSHIP_PLANS[interval].lookupKey === value);
 }
+
+/**
+ * Owner, 7 Dec 2026: every member joins by invitation until after SHOT Show. Membership checkout
+ * and verification requests need an accepted TNGO invitation (or a TNGO staff account) while this
+ * is true.
+ */
+export const MEMBERSHIP_BY_INVITATION_ONLY = true;
+export const INVITATION_REQUIRED_MESSAGE = "TNGO membership is by invitation only.";

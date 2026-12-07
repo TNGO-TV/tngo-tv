@@ -92,8 +92,17 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   assert.ok((await page({})).includes(resume));
   let checkouts = 0;
   const intervals = [];
+  let invited = false;
   const { POST } = await load("app/sign-up/checkout/route.ts", {
     PAYWALL_ENFORCED: true,
+    getD1: () => ({}),
+    invitationRequired: async () =>
+      invited
+        ? null
+        : Response.json(
+            { code: "INVITATION_REQUIRED", message: "TNGO membership is by invitation only." },
+            { status: 403 },
+          ),
     ...(await load("lib/domain/membership-plans.ts")),
     ...access,
     ...join,
@@ -120,6 +129,10 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   assert.match(await page(params, true), /Membership opens soon/);
   assert.doesNotMatch(await page(params, true), /<form/);
   assert.match(await page({ ...params, verification: "1" }), /Checkout/);
+  // Membership is by invitation only: an uninvited account never reaches Checkout.
+  assert.equal((await checkout()).status, 403);
+  assert.equal(checkouts, 0);
+  invited = true;
   const start = await checkout();
   assert.equal(start.status, 200);
   assert.equal((await start.json()).url, "https://checkout.stripe.com/c/pay/cs_test_fixture");

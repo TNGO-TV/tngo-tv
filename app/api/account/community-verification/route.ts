@@ -8,6 +8,8 @@ import {
   requestCommunityVerification,
 } from "../../../../lib/server/community-verification";
 import { communityProfileScope } from "../../../../lib/server/community-profile";
+import { invitationRequired } from "../../../../lib/server/invitations";
+import { getD1 } from "../../../../db";
 const headers = { "cache-control": "private, no-store" };
 function errorResponse(error: unknown, request?: Request) {
   const handled =
@@ -49,6 +51,8 @@ export async function POST(request: Request) {
   const denied = requireSameOrigin(request);
   if (denied) return denied;
   try {
+    const uninvited = await invitationRequired(getD1(), headers);
+    if (uninvited) return uninvited;
     const profileScope = await communityProfileScope(user.accountUserId);
     if (request.headers.get("x-tngo-profile-scope") !== profileScope) {
       return apiError(
