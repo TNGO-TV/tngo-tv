@@ -162,7 +162,6 @@ export async function getD1PublishedCourse(
     prerequisites: "",
     essentials: "",
     recommendedTools: "",
-    hasTrailer: lessons.some((l) => Boolean(l.is_intro)),
     reviews: reviews.results,
     faq: [],
     modules: groups

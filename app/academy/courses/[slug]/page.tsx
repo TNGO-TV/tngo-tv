@@ -250,16 +250,14 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
         `${course.downloadCount} ${course.downloadCount === 1 ? "download" : "downloads"}`,
       );
     const media = tree.children(buy)[0];
-    if (intro || course.hasTrailer) {
-      const endpoint = intro
-        ? `/api/academy/courses/${encodeURIComponent(course.id)}/preview/${encodeURIComponent(intro.id)}`
-        : `/api/academy/trailers/${encodeURIComponent(course.slug)}`;
+    if (intro) {
+      const endpoint = `/api/academy/courses/${encodeURIComponent(course.id)}/preview/${encodeURIComponent(intro.id)}`;
       set(media, {
         element: (
           <CourseVideo
-            title={intro?.title || course.title}
+            title={intro.title || course.title}
             endpoint={endpoint}
-            viewEndpoint={intro ? endpoint + "/view" : undefined}
+            viewEndpoint={endpoint + "/view"}
           />
         ),
       });
