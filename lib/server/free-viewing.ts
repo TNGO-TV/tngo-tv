@@ -308,14 +308,18 @@ export async function authorizeFilmPlayback(
   request: Request,
   film: FilmFacts,
 ): Promise<PlaybackDecision> {
-  if (film.membersOnly || !(await isFreePreview(film.mediaKey, film.durationMs)))
-    return authorizeFullPlayback(request, film);
   const headers = new Headers();
   const tier = await viewerTier();
   if (tier.tier === "member") {
-    await countMemberView(tier, film.mediaKey, "preview");
+    // Only views that are reported need to know whether this was a trailer.
+    const counted = tier.verified && Boolean(tier.accountUserId);
+    const trailer =
+      counted && !film.membersOnly && (await isFreePreview(film.mediaKey, film.durationMs));
+    await countMemberView(tier, film.mediaKey, trailer ? "preview" : "full");
     return { grant: { tier: "member", verified: tier.verified, limits: {}, headers } };
   }
+  if (film.membersOnly || !(await isFreePreview(film.mediaKey, film.durationMs)))
+    return authorizeFullPlayback(request, film);
   const screened = await screenFree(request, headers, settings());
   if (!screened.ok) return { response: freeRefusal(screened.refusal, headers) };
   await countView(screened.db, {
