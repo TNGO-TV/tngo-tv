@@ -932,6 +932,13 @@
       "tag": "0221_prerolls",
       "breakpoints": true,
       "idx": 132
+    },
+    {
+      "version": "6",
+      "when": 1795824001010,
+      "tag": "0222_film_view_totals",
+      "breakpoints": true,
+      "idx": 133
     }
   ]
 }

@@ -1,7 +1,6 @@
 import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
-import { env } from "cloudflare:workers";
-import { createStudioMediaAnalytics } from "../../../../../../lib/server/studio-media-analytics";
+import { channelVideoViews } from "../../../../../../lib/server/film-views";
 import {
   BrandStudioInputError,
   brandStudioError,
@@ -17,7 +16,6 @@ type Item = {
   version: number;
   status: string;
   featured: number;
-  views: number | null;
 };
 export async function GET(request: Request, context: Context) {
   const { slug } = await context.params;
@@ -27,10 +25,10 @@ export async function GET(request: Request, context: Context) {
     .prepare(
       `SELECT media.id,COALESCE(media.studio_title,media.title) AS title,COALESCE(media.studio_label,'') AS label,
     CASE WHEN media.orientation='portrait' THEN 'story' ELSE 'film' END AS kind,media.management_version AS version,
-    media.release_status AS status,CASE WHEN channel.featured_media_id=media.id THEN 1 ELSE 0 END AS featured,NULL AS views
+    media.release_status AS status,CASE WHEN channel.featured_media_id=media.id THEN 1 ELSE 0 END AS featured
     FROM official_channel_media media JOIN channels channel ON channel.id=media.channel_id AND channel.organization_id=media.organization_id
     WHERE media.organization_id=? AND media.channel_id=? AND media.media_kind='video' AND media.inclusion_status<>'excluded'
-    UNION ALL SELECT id,body,image_alt,'flare',management_version,status,0,NULL FROM brand_flares
+    UNION ALL SELECT id,body,image_alt,'flare',management_version,status,0 FROM brand_flares
     WHERE organization_id=? AND channel_id=? AND removed_at IS NULL
     ORDER BY kind,id LIMIT 200`,
     )
@@ -54,26 +52,18 @@ export async function GET(request: Request, context: Context) {
     )
     .all<{ id: string; position: number }>();
   const order = new Map(orders.results.map((row) => [row.id, row.position]));
-  const settings = env as unknown as {
-    POSTHOG_PROJECT_ID?: string;
-    POSTHOG_PERSONAL_API_KEY?: string;
-  };
-  const analytics = await createStudioMediaAnalytics({
-    projectId: settings.POSTHOG_PROJECT_ID,
-    personalApiKey: settings.POSTHOG_PERSONAL_API_KEY,
-  }).views(
-    auth.channel.slug,
+  // Free viewers and verified paid members are reported as two separate lines.
+  const views = await channelVideoViews(
+    auth.channel,
     rows.results.filter((item) => item.kind !== "flare").map((item) => item.id),
   );
-  const items = rows.results.map((item) => ({
-    ...item,
-    views:
-      item.kind === "flare" || !analytics.available ? null : (analytics.counts.get(item.id) ?? 0),
-  }));
+  const items = rows.results.map((item) => {
+    const line = item.kind === "flare" ? undefined : views.get(item.id);
+    return { ...item, memberViews: line?.member ?? null, freeViews: line?.free ?? null };
+  });
   return Response.json(
     {
       items: items.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)),
-      analyticsAvailable: analytics.available,
     },
     { headers: { "cache-control": "private, no-store" } },
   );

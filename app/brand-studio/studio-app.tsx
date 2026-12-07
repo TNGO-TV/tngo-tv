@@ -21,6 +21,7 @@ import { PublisherTrust } from "./publisher-trust";
 import { ZinZanAccess } from "./zinzan-access";
 import { UploadReviewStatus } from "./upload-review-status";
 import { MediaManagement } from "./media-management";
+import { ChannelViewTotals } from "./channel-view-totals";
 import MediaProcessingReceipt from "./media-processing-receipt";
 
 type StoredChannelRole = "owner" | "brand_admin" | "brand_editor" | "brand_viewer";
@@ -2038,12 +2039,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
         )}
       </>
     ),
-    analytics: (
-      <p>
-        Plays, watch time and audience reports need recorded playback events. There are no
-        performance figures to report for this channel.
-      </p>
-    ),
+    analytics: <ChannelViewTotals key={selectedSlug} slug={selectedSlug} />,
     // The Zin.Zan panel is drawn empty by the frame; the Zin.Zan build fills it.
     zinzan: null,
   }[tabs.area];

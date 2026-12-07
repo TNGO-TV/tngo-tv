@@ -1,5 +1,5 @@
 import { getD1 } from "../../db";
-import { FREE_PREVIEW_MAX_MS, freeMediaKey, type FreeMediaKind } from "../domain/free-viewing";
+import { FREE_PREVIEW_MAX_MS, channelMediaKind, freeMediaKey } from "../domain/free-viewing";
 import { BrandStudioInputError } from "./brand-studio";
 
 /**
@@ -7,14 +7,8 @@ import { BrandStudioInputError } from "./brand-studio";
  * viewers play these without using their daily allowance. Marking never publishes anything; the
  * video still needs its normal review and release to be seen.
  */
-const KINDS: Record<string, FreeMediaKind> = {
-  manufacturer: "official",
-  creator: "creator",
-  business: "business",
-};
-
 async function channelVideo(channelId: string, channelType: string, mediaId: string) {
-  const kind = KINDS[channelType];
+  const kind = channelMediaKind(channelType);
   if (!kind)
     throw new BrandStudioInputError(
       "FREE_PREVIEW_UNAVAILABLE",

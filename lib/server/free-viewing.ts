@@ -13,6 +13,7 @@ import {
   screenFreeRequest,
   type FreeRefusal,
   type FreeViewingSettings,
+  type ViewAudience,
 } from "../domain/free-viewing";
 import { getAccess } from "./access";
 import { randomToken, sha256Hex } from "./crypto";
@@ -73,10 +74,11 @@ export function freeRefusal(code: FreeRefusal, headers?: Headers) {
 
 /** The viewer's tier. Until the paywall is switched on, everyone is served as a member. */
 export async function viewerTier(): Promise<
-  { tier: "member"; verified: boolean } | { tier: "free" }
+  { tier: "member"; verified: boolean; accountUserId?: string } | { tier: "free" }
 > {
-  const { level } = await getAccess();
-  if (level === "member") return { tier: "member", verified: true };
+  const { level, user } = await getAccess();
+  if (level === "member")
+    return { tier: "member", verified: true, accountUserId: user?.accountUserId };
   if (level === "member_unverified") return { tier: "member", verified: false };
   return PAYWALL_ENFORCED ? { tier: "free" } : { tier: "member", verified: false };
 }
@@ -124,16 +126,51 @@ async function forgetOldMeter(db: Db, day: string) {
   const cutoff = freeViewingDay(Date.parse(day + "T00:00:00Z") - 24 * 60 * 60 * 1000);
   await db.prepare("DELETE FROM free_view_grants WHERE day<?").bind(cutoff).run();
   await db.prepare("DELETE FROM free_view_devices WHERE day<?").bind(cutoff).run();
+  await db.prepare("DELETE FROM film_view_marks WHERE day<?").bind(cutoff).run();
   await db.prepare("DELETE FROM free_view_salts WHERE day<?").bind(day).run();
 }
 
-async function countView(db: Db, mediaKey: string, day: string, kind: "full" | "preview") {
+type CountedView = {
+  day: string;
+  /** Browser digest for free viewers; day-salted account digest for members. */
+  viewerHash: string;
+  mediaKey: string;
+  audience: ViewAudience;
+  kind: "full" | "preview";
+};
+
+/** Counts one view per viewer, film and day; replays the same day are not counted again. */
+async function countView(db: Db, view: CountedView) {
+  const fresh = await db
+    .prepare(
+      "INSERT INTO film_view_marks(day,viewer_hash,media_key) VALUES(?,?,?) ON CONFLICT DO NOTHING RETURNING 1 AS fresh",
+    )
+    .bind(view.day, view.viewerHash, view.mediaKey)
+    .first();
+  if (!fresh) return;
   await db
     .prepare(
-      "INSERT INTO free_view_totals(media_key,day,kind,views) VALUES(?,?,?,1) ON CONFLICT(media_key,day,kind) DO UPDATE SET views=views+1",
+      "INSERT INTO film_view_totals(media_key,day,audience,kind,views) VALUES(?,?,?,?,1) ON CONFLICT(media_key,day,audience,kind) DO UPDATE SET views=views+1",
     )
-    .bind(mediaKey, day, kind)
+    .bind(view.mediaKey, view.day, view.audience, view.kind)
     .run();
+}
+
+/**
+ * Counts a verified paid member's view. Members who are not verified, and everyone while the
+ * paywall is off, are served but not reported: the member line is verified paid members only.
+ */
+async function countMemberView(
+  tier: { verified: boolean; accountUserId?: string },
+  mediaKey: string,
+  kind: "full" | "preview",
+) {
+  if (!tier.verified || !tier.accountUserId) return;
+  const db = getD1();
+  const day = freeViewingDay();
+  const viewerHash = await sha256Hex((await daySalt(db, day)) + ":member:" + tier.accountUserId);
+  await countView(db, { day, viewerHash, mediaKey, audience: "member", kind });
+  await forgetOldMeter(db, day);
 }
 
 /**
@@ -195,7 +232,10 @@ export async function authorizeFullPlayback(
 ): Promise<PlaybackDecision> {
   const headers = new Headers();
   const tier = await viewerTier();
-  if (tier.tier === "member") return { grant: { ...tier, limits: {}, headers } };
+  if (tier.tier === "member") {
+    await countMemberView(tier, film.mediaKey, "full");
+    return { grant: { tier: "member", verified: tier.verified, limits: {}, headers } };
+  }
   if (film.membersOnly || !FREE_TIER_RULES.fullVideosMetered)
     return { response: freeRefusal("MEMBERS_ONLY") };
   const rules = settings();
@@ -214,7 +254,7 @@ export async function authorizeFullPlayback(
           OR ((SELECT count(*) FROM free_view_grants WHERE day=?1 AND device_hash=?2)<?6
           AND (SELECT count(*) FROM free_view_grants WHERE day=?1 AND network_hash=?3)<?7)
        ON CONFLICT(day,device_hash,media_key) DO UPDATE SET created_at=free_view_grants.created_at
-       RETURNING created_at AS createdAt, (created_at=?5) AS fresh`,
+       RETURNING created_at AS createdAt`,
     )
     .bind(
       day,
@@ -225,9 +265,15 @@ export async function authorizeFullPlayback(
       rules.dailyDeviceVideos,
       rules.dailyIpVideos,
     )
-    .first<{ createdAt: string; fresh: number }>();
+    .first<{ createdAt: string }>();
   if (!granted) return { response: freeRefusal("FREE_DAILY_LIMIT", headers) };
-  if (Number(granted.fresh) === 1) await countView(db, film.mediaKey, day, "full");
+  await countView(db, {
+    day,
+    viewerHash: deviceHash,
+    mediaKey: film.mediaKey,
+    audience: "free",
+    kind: "full",
+  });
   await forgetOldMeter(db, day);
   return {
     grant: {
@@ -262,14 +308,27 @@ export async function authorizeFilmPlayback(
   request: Request,
   film: FilmFacts,
 ): Promise<PlaybackDecision> {
-  const tier = await viewerTier();
-  if (tier.tier === "member" || film.membersOnly) return authorizeFullPlayback(request, film);
-  if (!(await isFreePreview(film.mediaKey, film.durationMs)))
-    return authorizeFullPlayback(request, film);
   const headers = new Headers();
+  const tier = await viewerTier();
+  if (tier.tier === "member") {
+    // Only views that are reported need to know whether this was a trailer.
+    const counted = tier.verified && Boolean(tier.accountUserId);
+    const trailer =
+      counted && !film.membersOnly && (await isFreePreview(film.mediaKey, film.durationMs));
+    await countMemberView(tier, film.mediaKey, trailer ? "preview" : "full");
+    return { grant: { tier: "member", verified: tier.verified, limits: {}, headers } };
+  }
+  if (film.membersOnly || !(await isFreePreview(film.mediaKey, film.durationMs)))
+    return authorizeFullPlayback(request, film);
   const screened = await screenFree(request, headers, settings());
   if (!screened.ok) return { response: freeRefusal(screened.refusal, headers) };
-  await countView(screened.db, film.mediaKey, screened.day, "preview");
+  await countView(screened.db, {
+    day: screened.day,
+    viewerHash: screened.deviceHash,
+    mediaKey: film.mediaKey,
+    audience: "free",
+    kind: "preview",
+  });
   return {
     grant: {
       tier: "free",
