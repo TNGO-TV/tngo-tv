@@ -1,10 +1,9 @@
 import React from "react";
-import Link from "next/link";
+import Link from "../../figma-layouts/visitor-navigation";
 import { notFound } from "next/navigation";
 import policies from "../policies.json";
 import { PolicyDocument } from "../policy-document";
 import { resolvePolicyRevision, type PolicySelectors } from "../policy-registry";
-import "../legal-redesign.css";
 
 type Props = { params: Promise<{ policy: string }>; searchParams: Promise<PolicySelectors> };
 

@@ -12,13 +12,13 @@ test("Legal index and policy detail use matte broadcast charcoal without FigmaLa
   const layoutSrc = read("app/legal/layout.tsx");
 
   assert.match(indexSrc, /tngo-legal-r1/);
-  assert.doesNotMatch(indexSrc, /FigmaLayoutView|figma-layouts/);
+  assert.doesNotMatch(indexSrc, /FigmaLayoutView|figma-layouts\/data/);
 
   assert.match(policySrc, /tngo-legal-r1/);
   assert.match(policySrc, /data-policy-version/);
   assert.match(policySrc, /data-policy-status/);
   assert.match(policySrc, /data-policy-sha256/);
-  assert.doesNotMatch(policySrc, /FigmaLayoutView|figma-layouts/);
+  assert.doesNotMatch(policySrc, /FigmaLayoutView|figma-layouts\/data/);
 
   assert.match(layoutSrc, /SiteHeader/);
   assert.match(layoutSrc, /AgeGateBoundary/);

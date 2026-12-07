@@ -1,5 +1,6 @@
 import { AgeGateBoundary } from "../age-gate";
 import { SiteHeader } from "../site-header";
+import "./legal-redesign.css";
 
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (

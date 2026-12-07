@@ -1,7 +1,6 @@
 import React from "react";
-import Link from "next/link";
+import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
 import policies from "./policies.json";
-import "./legal-redesign.css";
 
 export const metadata = {
   title: "Policies | TNGO TV",
@@ -64,21 +63,30 @@ export default function LegalIndex() {
             <div className="mt-4 grid grid-cols-1 gap-4 text-sm text-[#9CA3AF] sm:grid-cols-3">
               <div>
                 <div className="font-semibold text-white">General &amp; Reviews</div>
-                <a href="mailto:content@tngo.tv" className="mt-1 inline-block text-[#C8E600]">
+                <PublicAnchor
+                  href="mailto:content@tngo.tv"
+                  className="mt-1 inline-block text-[#C8E600]"
+                >
                   content@tngo.tv
-                </a>
+                </PublicAnchor>
               </div>
               <div>
                 <div className="font-semibold text-white">Privacy Requests</div>
-                <a href="mailto:privacy@tngo.tv" className="mt-1 inline-block text-[#C8E600]">
+                <PublicAnchor
+                  href="mailto:privacy@tngo.tv"
+                  className="mt-1 inline-block text-[#C8E600]"
+                >
                   privacy@tngo.tv
-                </a>
+                </PublicAnchor>
               </div>
               <div>
                 <div className="font-semibold text-white">Copyright &amp; Violations</div>
-                <a href="mailto:copyright@tngo.tv" className="mt-1 inline-block text-[#C8E600]">
+                <PublicAnchor
+                  href="mailto:copyright@tngo.tv"
+                  className="mt-1 inline-block text-[#C8E600]"
+                >
                   copyright@tngo.tv
-                </a>
+                </PublicAnchor>
               </div>
             </div>
           </section>
