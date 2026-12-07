@@ -3,12 +3,14 @@
 import "./studio-tools.css";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
-  titleFromVideoFilename,
   uploadStudioMuxQueue,
   type StudioMuxQueueResult,
 } from "../../lib/client/studio-mux-upload-pipeline";
 import { MuxUploadStatus } from "./mux-upload-status";
-import type { UploadProgress } from "../../lib/client/media-upload-pipeline";
+import {
+  titleFromVideoFilename,
+  type UploadProgress,
+} from "../../lib/client/media-upload-pipeline";
 import { uploadStandardProblem } from "../../lib/domain/upload-standard";
 import "./content-tools.css";
 

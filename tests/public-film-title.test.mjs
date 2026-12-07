@@ -50,6 +50,9 @@ test("Accuracy test: Type B follows publication and withdrawal on its brand, Wat
   raw
     .prepare("UPDATE official_channel_media_playback SET source_kind='mux' WHERE media_id=?")
     .run(id);
+  // Replace the fixture's Mux rows with this film's own Mux asset.
+  raw.exec("DELETE FROM media_asset_mux_playback WHERE asset_id='film_asset'");
+  raw.exec("DELETE FROM media_asset_video_metadata WHERE asset_id='film_asset'");
   insert(raw, "media_asset_mux_playback", {
     asset_id: "film_asset",
     organization_id: "org_tngo",

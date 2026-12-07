@@ -3,9 +3,7 @@ const encoder = new TextEncoder();
 export async function sha256Hex(value: string | ArrayBuffer) {
   const bytes = typeof value === "string" ? encoder.encode(value) : value;
   const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export function randomToken(byteLength = 32) {
@@ -41,11 +39,11 @@ export async function hmacSha256Hex(secret: string, value: string) {
   );
 }
 
-/** Compares two strings in time that does not depend on where they differ. */
+/** Compares two strings in time that does not depend on their content or where they differ. */
 export function constantTimeEqual(left: string, right: string) {
-  if (left.length !== right.length) return false;
-  let difference = 0;
-  for (let index = 0; index < left.length; index += 1)
-    difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  const maximumLength = Math.max(left.length, right.length);
+  let difference = left.length ^ right.length;
+  for (let index = 0; index < maximumLength; index += 1)
+    difference |= (left.charCodeAt(index) || 0) ^ (right.charCodeAt(index) || 0);
   return difference === 0;
 }

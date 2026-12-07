@@ -25,6 +25,7 @@ export async function brandLibraryAcceptanceFixture(){
   insert(f.raw,'official_channel_media_playback',{media_id:id,playback_status:'stream_ready',source_kind:'mux',preview_path:null});
   insert(f.raw,'media_assets',{id:'asset_'+id,organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'mux',provider_asset_id:'provider_'+id,stream_access_policy:'signed_required',filename:id+'.mp4',mime_type:'video/mp4',created_by:'editor@fixture.test'});
   f.raw.prepare('UPDATE official_channel_media SET archive_asset_id=? WHERE id=?').run('asset_'+id,id);
+  insert(f.raw,'media_asset_mux_playback',{asset_id:'asset_'+id,organization_id:'org_tngo',mux_asset_id:'provider_'+id,playback_id:'playback_'+id,playback_policy:'signed',status:'ready'});
   insert(f.raw,'media_asset_video_metadata',{asset_id:'asset_'+id,organization_id:'org_tngo',provider_asset_id:'provider_'+id,width:short?1080:1920,height:short?1920:1080,duration_ms:10000,verified_at:'synthetic-provider-ingress'});
   insert(f.raw,'media_uploads',{id:'upload_'+id,organization_id:'org_tngo',channel_id:f.channelId,target_media_id:id,asset_id:'asset_'+id,initiated_by:'editor@fixture.test',rights_confirmed:1,public_release_confirmed:1,music_rights_status:'licensed',idempotency_key:id,storage_key:id,provider_upload_id:id});
  }

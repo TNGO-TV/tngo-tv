@@ -1,12 +1,9 @@
 import { retainOriginal } from "./original-upload-pipeline";
 import {
-  titleFromVideoFilename,
   type PrivateMediaMetadata,
   type UploadableVideo,
   type UploadProgress,
 } from "./media-upload-pipeline";
-
-export { titleFromVideoFilename };
 
 export type StudioMuxMetadata = PrivateMediaMetadata & {
   format?: "film" | "story";
