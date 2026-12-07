@@ -1,4 +1,4 @@
-.figmaPageFrame[data-frame-route] .calendarStudio .calendarLine,
+:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .calendarStudio .calendarLine,
 .calendarStudio .calendarField > span {
   font:
     500 14px/1.4 "Plus Jakarta Sans",
@@ -9,11 +9,11 @@
 .calendarStudio .calendarRecord {
   display: block;
   width: 100%;
-  margin-top: 16px;
-  padding: 16px 0;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--muted);
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #262a30;
+  background: #141619;
+  color: #9ca3af;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -26,15 +26,19 @@
   margin: 0;
   border: 0;
   display: grid;
-  gap: 24px;
+  gap: 20px;
 }
 .calendarStudio .calendarField {
   display: grid;
-  gap: 24px;
+  gap: 16px;
 }
 .calendarStudio .calendarField input {
-  width: min(100%, 350px);
-  min-height: 48px;
+  width: min(100%, 420px);
+  min-height: 44px;
+  background: #0b0c0e;
+  border: 1px solid #262a30;
+  color: #ffffff;
+  padding: 10px 12px;
 }
 .calendarStudio .calendarExtra,
 .calendarStudio .calendarOptionFields {
@@ -53,27 +57,36 @@
 }
 .calendarStudio .calendarExtra input {
   min-width: 0;
+  background: #0b0c0e;
+  border: 1px solid #262a30;
+  color: #ffffff;
+  padding: 9px 12px;
 }
 .calendarStudio .calendarActions {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
-.figmaPageFrame[data-frame-route] .calendarStudio .calendarActions button {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .calendarStudio .calendarActions button {
   display: inline-flex;
   align-items: center;
-  min-height: 46px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--raised);
-  color: var(--text);
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #262a30;
+  background: #141619;
+  color: #ffffff;
   font:
-    700 15px/18px "Plus Jakarta Sans",
+    700 13px/18px "Plus Jakarta Sans",
     sans-serif;
+  cursor: pointer;
 }
-.figmaPageFrame[data-frame-route] .calendarStudio .calendarActions button:first-child {
-  background: var(--accent);
-  color: var(--on-accent);
+:is(.operationsStudio, .figmaPageFrame[data-frame-route])
+  .calendarStudio
+  .calendarActions
+  button:first-child {
+  background: #c8e600;
+  border-color: #c8e600;
+  color: #0b0c0e;
 }
 @media (max-width: 700px) {
   .calendarStudio .calendarActions {
