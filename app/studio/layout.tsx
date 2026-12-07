@@ -45,7 +45,7 @@ export default async function StudioLayout({ children }: { children: React.React
   return (
     <div className="operationsStudio">
       <StudioNavigation />
-      {children}
+      <div className="operationsStudioContent">{children}</div>
     </div>
   );
 }

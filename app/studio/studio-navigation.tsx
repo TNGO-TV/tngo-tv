@@ -1,57 +1,66 @@
 "use client";
 
+import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import "./studio-navigation.css";
 
-const areas = [
-  { label: "Overview", href: "/studio", paths: [] },
-  { label: "Templates", href: "/studio/templates", paths: ["templates"] },
-  { label: "Merchandise", href: "/studio/merchandise", paths: ["merchandise"] },
-  { label: "Commerce", href: "/studio/commerce", paths: ["commerce"] },
-  { label: "Homepage", href: "/studio/homepage", paths: ["homepage"] },
-  { label: "News", href: "/studio/news", paths: ["news", "calendar"] },
-  { label: "Brands", href: "/studio/brands", paths: ["brands", "enquiries"] },
-  { label: "Academy", href: "/studio/academy", paths: ["academy"] },
-  { label: "Live events", href: "/studio/broadcasts", paths: ["broadcasts"] },
-  { label: "Media", href: "/studio/intake", paths: ["intake", "media-review", "processing"] },
-  { label: "Partners", href: "/studio/partners", paths: ["partners"] },
+type StudioNavItem = {
+  label: string;
+  href: string;
+  match?: string[];
+};
+
+type StudioNavGroup = {
+  pillar: string;
+  items: StudioNavItem[];
+};
+
+const PILLAR_GROUPS: readonly StudioNavGroup[] = [
   {
-    label: "Access",
-    href: "/studio/channel-access",
-    paths: ["channel-access", "brand-access", "accounts", "community-verification", "invitations"],
+    pillar: "STUDIO",
+    items: [
+      { label: "Overview", href: "/studio" },
+      { label: "Live Events", href: "/studio/broadcasts" },
+      { label: "Upload Media", href: "/studio/intake" },
+      { label: "Review & Release", href: "/studio/media-review" },
+      { label: "Processing Health", href: "/studio/processing" },
+    ],
+  },
+  {
+    pillar: "OPERATIONS",
+    items: [
+      { label: "Brand Workspaces", href: "/studio/brands" },
+      { label: "Brand Enquiries", href: "/studio/enquiries" },
+      { label: "Channel Permissions", href: "/studio/channel-access" },
+      { label: "Brand Access", href: "/studio/brand-access" },
+      { label: "Invitations", href: "/studio/invitations" },
+      { label: "Accounts", href: "/studio/accounts" },
+      { label: "Member Verification", href: "/studio/community-verification" },
+      { label: "Social Moderation", href: "/studio/social-moderation" },
+    ],
+  },
+  {
+    pillar: "BUSINESS",
+    items: [
+      { label: "Commerce", href: "/studio/commerce" },
+      { label: "Advertising", href: "/studio/advertising" },
+      { label: "Partners", href: "/studio/partners" },
+      { label: "Settlements", href: "/studio/settlements" },
+      { label: "Merchandise", href: "/studio/merchandise" },
+      { label: "Academy", href: "/studio/academy" },
+    ],
+  },
+  {
+    pillar: "CMS FOR WEBSITE",
+    items: [
+      { label: "Homepage", href: "/studio/homepage" },
+      { label: "Newsroom", href: "/studio/news" },
+      { label: "Sporting Calendar", href: "/studio/calendar" },
+      { label: "Templates", href: "/studio/templates" },
+    ],
   },
 ];
-
-const tools: Record<string, Array<{ label: string; href: string }>> = {
-  News: [
-    { label: "News", href: "/studio/news" },
-    { label: "Sporting calendar", href: "/studio/calendar" },
-  ],
-  Commerce: [
-    { label: "Commerce workspace", href: "/studio/commerce" },
-    { label: "Advertising", href: "/studio/advertising" },
-    { label: "Settlements", href: "/studio/settlements" },
-    { label: "Enquiries", href: "/studio/enquiries" },
-  ],
-  Brands: [
-    { label: "Brand workspaces", href: "/studio/brands" },
-    { label: "Brand enquiries", href: "/studio/enquiries" },
-  ],
-  Academy: [{ label: "Academy workspace", href: "/studio/academy" }],
-  Media: [
-    { label: "Upload media", href: "/studio/intake" },
-    { label: "Review & release", href: "/studio/media-review" },
-    { label: "Processing health", href: "/studio/processing" },
-  ],
-  Access: [
-    { label: "Invitations", href: "/studio/invitations" },
-    { label: "Channel permissions", href: "/studio/channel-access" },
-    { label: "Brand access", href: "/studio/brand-access" },
-    { label: "Accounts", href: "/studio/accounts" },
-    { label: "Member verification", href: "/studio/community-verification" },
-  ],
-};
 
 function guardStudioNavigation(event: { preventDefault(): void }) {
   // The same dirty-form listeners protect document exits and in-place tab changes.
@@ -63,57 +72,149 @@ function guardStudioNavigation(event: { preventDefault(): void }) {
   }
 }
 
+function isItemActive(pathname: string, item: StudioNavItem): boolean {
+  if (item.href === "/studio") return pathname === "/studio";
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
 export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolean } = {}) {
-  const pathname = usePathname() ?? "/studio";
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const pathname = usePathname() ?? "/";
   if (pathname === "/studio/templates" && !inTemplates) return null;
-  const segment = pathname.split("/")[2];
-  const active = areas.find((area) => area.paths.includes(segment)) ?? areas[0];
-  return (
-    <header className="operationsNavigation">
-      <div className="operationsIdentity">
-        <Link
-          onNavigate={guardStudioNavigation}
-          prefetch={false}
-          href="/studio"
-          className="operationsBrand"
-        >
-          <img src="/branding/tngo-white.png" alt="TNGO" />
-          <span>Operations Studio</span>
-        </Link>
-        <Link onNavigate={guardStudioNavigation} prefetch={false} href="/">
-          View website ↗
-        </Link>
-      </div>
-      <nav className="operationsTabs" aria-label="Operations Studio areas">
-        {areas.map((area) => (
+
+  const activeItem =
+    PILLAR_GROUPS.flatMap((group) => group.items).find((item) => isItemActive(pathname, item)) ??
+    PILLAR_GROUPS[0].items[0];
+
+  if (inTemplates) {
+    return (
+      <header className="operationsNavigation operationsNavigationCompact">
+        <div className="operationsIdentity">
           <Link
-            prefetch={false}
             onNavigate={guardStudioNavigation}
-            key={area.label}
-            href={area.href}
-            aria-current={active.label === area.label ? "page" : undefined}
+            prefetch={false}
+            href={"/studio"}
+            className="operationsBrand"
           >
-            {area.label}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/branding/tngo-white.png" alt="TNGO" />
+            <span>Operations Studio</span>
           </Link>
-        ))}
-      </nav>
-      {tools[active.label] && (
-        <nav className="operationsTools" aria-label={`${active.label} tools`}>
-          {tools[active.label].map((tool) => (
+          <Link onNavigate={guardStudioNavigation} prefetch={false} href="/">
+            View website ↗
+          </Link>
+        </div>
+        <nav className="operationsTabs" aria-label="Operations Studio areas">
+          {PILLAR_GROUPS.flatMap((group) => group.items).map((item) => (
             <Link
               prefetch={false}
               onNavigate={guardStudioNavigation}
-              key={tool.href}
-              href={tool.href}
-              aria-current={
-                pathname === tool.href || pathname.startsWith(`${tool.href}/`) ? "page" : undefined
-              }
+              key={item.href}
+              href={item.href}
+              aria-current={isItemActive(pathname, item) ? "page" : undefined}
             >
-              {tool.label}
+              {item.label}
             </Link>
           ))}
         </nav>
-      )}
-    </header>
+      </header>
+    );
+  }
+
+  return (
+    <>
+      {/* Mobile / Tablet Top Bar */}
+      <div className="operationsMobileBar">
+        <div className="operationsMobileLeft">
+          <button
+            type="button"
+            className="operationsMenuButton"
+            aria-expanded={drawerOpen}
+            aria-controls="operations-studio-sidebar"
+            onClick={() => setDrawerOpen((open) => !open)}
+          >
+            {drawerOpen ? "Close" : "Menu"}
+          </button>
+          <Link
+            onNavigate={guardStudioNavigation}
+            prefetch={false}
+            href={"/studio"}
+            className="operationsMobileBrand"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/branding/tngo-white.png" alt="TNGO" />
+            <span className="operationsBadge">STUDIO</span>
+          </Link>
+        </div>
+        <div className="operationsMobileRight">
+          <span className="operationsMobileCurrent">{activeItem.label}</span>
+          <Link
+            onNavigate={guardStudioNavigation}
+            prefetch={false}
+            href="/"
+            className="operationsSiteLink"
+          >
+            Website ↗
+          </Link>
+        </div>
+      </div>
+
+      {/* Grouped 4-Pillar Left Sidebar */}
+      <aside
+        id="operations-studio-sidebar"
+        className={`operationsSidebar${drawerOpen ? " isOpen" : ""}`}
+      >
+        <div className="operationsSidebarHead">
+          <Link
+            onNavigate={guardStudioNavigation}
+            prefetch={false}
+            href={"/studio"}
+            className="operationsBrand"
+            onClick={() => setDrawerOpen(false)}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/branding/tngo-white.png" alt="TNGO" />
+            <span className="operationsBadge">STUDIO</span>
+          </Link>
+          <p className="operationsSidebarSub">Operations Control Room</p>
+        </div>
+
+        <nav className="operationsSidebarNav" aria-label="Operations Studio areas">
+          {PILLAR_GROUPS.map((group) => (
+            <div key={group.pillar} className="operationsPillarGroup">
+              <p className="operationsPillarLabel">{group.pillar}</p>
+              <div className="operationsPillarLinks">
+                {group.items.map((item) => {
+                  const currentItem = isItemActive(pathname, item);
+                  return (
+                    <Link
+                      key={item.href}
+                      prefetch={false}
+                      onNavigate={guardStudioNavigation}
+                      href={item.href}
+                      aria-current={currentItem ? "page" : undefined}
+                      onClick={() => setDrawerOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="operationsSidebarFoot">
+          <Link
+            onNavigate={guardStudioNavigation}
+            prefetch={false}
+            href="/"
+            className="operationsSiteButton"
+          >
+            View live website ↗
+          </Link>
+        </div>
+      </aside>
+    </>
   );
 }
