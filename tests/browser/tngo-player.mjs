@@ -86,6 +86,8 @@ const poster = execFileSync("ffmpeg", [
   "-",
 ]);
 
+// A signed Mux manifest URL shape; the fixture token is never verified in the browser.
+const mux = (playbackId) => `https://stream.mux.com/${playbackId}.m3u8?token=fixture.signed.token`;
 const browser = await launchBrowser(chromium);
 if (shots) await mkdir(shots, { recursive: true });
 try {
@@ -97,6 +99,22 @@ try {
     const errors = [];
     const beats = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    // Signed Mux playback, answered from the local HLS fixture. Segment URIs are relative.
+    await page.route("https://stream.mux.com/**", async (route) => {
+      const name = new URL(route.request().url()).pathname.slice(1);
+      const file =
+        name === "FixtureFilm0001.m3u8"
+          ? "video.m3u8"
+          : name === "FixtureLive0001.m3u8"
+            ? "live.m3u8"
+            : name;
+      if (!segments.has(file)) return route.fulfill({ status: 404 });
+      return route.fulfill({
+        contentType: file.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : "video/mp2t",
+        headers: { "access-control-allow-origin": "*" },
+        body: segments.get(file),
+      });
+    });
     await page.route("https://fixture.test/**", async (route) => {
       const url = new URL(route.request().url());
       const path = url.pathname;
@@ -113,17 +131,9 @@ try {
         return route.fulfill({ contentType: "image/jpeg", body: poster });
       if (path === "/branding/tngo-icon.png") return route.fulfill({ status: 204 });
       if (path === "/fixture/playback")
-        return route.fulfill({ json: { manifestUrl: "https://fixture.test/hls/video.m3u8" } });
+        return route.fulfill({ json: { manifestUrl: mux("FixtureFilm0001") } });
       if (path === "/fixture/live")
-        return route.fulfill({ json: { manifestUrl: "https://fixture.test/hls/live.m3u8" } });
-      if (path.startsWith("/hls/")) {
-        const name = path.slice(5);
-        return route.fulfill({
-          contentType: name.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : "video/mp2t",
-          headers: { "access-control-allow-origin": "*" },
-          body: segments.get(name),
-        });
-      }
+        return route.fulfill({ json: { manifestUrl: mux("FixtureLive0001") } });
       if (path === "/api/v1/watch/progress" || path === "/fixture/live-heartbeat") {
         if (route.request().method() === "GET") return route.fulfill({ json: { positionMs: 0 } });
         beats.push({ path, ...route.request().postDataJSON() });
@@ -149,7 +159,7 @@ try {
         timeout: 20000,
       },
     );
-    assert.ok(requests.includes("/hls/video.m3u8"), "the manifest loads only after Play");
+    assert.ok(requests.includes("/FixtureFilm0001.m3u8"), "the manifest loads only after Play");
     // Video.js skin controls are present and labelled.
     await page.locator(".tngoPlayer").hover();
     assert.ok(await page.getByRole("button", { name: /pause/i }).first().isVisible());

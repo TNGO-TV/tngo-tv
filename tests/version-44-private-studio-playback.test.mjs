@@ -25,7 +25,8 @@ test("private Studio playback is channel-scoped, signed Mux and never releases m
   assert.doesNotMatch(route, /stream_direct_uploads|cloudflare/i);
 
   assert.match(player, /createPortal/);
-  assert.match(player, /stream\.mux\.com/);
+  assert.match(player, /<TngoPlayer[\s\S]*?mode="private_preview"/);
+  assert.match(player, /endpointMethod="POST"/);
   assert.doesNotMatch(player, /cloudflarestream/);
   assert.match(player, /PRIVATE TNGO PLAYER/);
   assert.match(player, /Channel review · not published/);

@@ -71,14 +71,14 @@ export function tngoPlayerPolicy(mode: TngoPlayerMode): TngoPlayerPolicy {
 const MUX_PLAYBACK_ID = /^[A-Za-z0-9]{10,80}$/;
 const JWT = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 
-/** A source the player can load: a signed Mux playback, or (until Stream is removed) an HLS URL. */
-export type TngoPlayerSource =
-  { kind: "mux"; playbackId: string; token: string } | { kind: "hls"; src: string };
+/** The only source the player loads: a signed Mux playback (Mux is TNGO's one video host). */
+export type TngoPlayerSource = { kind: "mux"; playbackId: string; token: string };
 
 /**
- * Turns a manifest URL from a TNGO playback endpoint into a player source. Only HTTPS HLS
- * manifests are accepted. A signed Mux manifest becomes a structured Mux source so Video.js can
- * report the playback id to Mux Data and never derives unsigned poster or storyboard URLs.
+ * Turns a manifest URL from a TNGO playback endpoint into a player source. Only a signed Mux
+ * manifest (https://stream.mux.com/{playbackId}.m3u8?token=...) is accepted; it becomes a
+ * structured Mux source so Video.js can report the playback id to Mux Data and never derives
+ * unsigned poster or storyboard URLs.
  */
 export function tngoPlayerSource(manifestUrl: unknown): TngoPlayerSource | null {
   if (typeof manifestUrl !== "string") return null;
@@ -89,14 +89,11 @@ export function tngoPlayerSource(manifestUrl: unknown): TngoPlayerSource | null 
     return null;
   }
   if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
-  if (!/\.m3u8$/i.test(url.pathname)) return null;
-  if (url.hostname === "stream.mux.com") {
-    const playbackId = url.pathname.slice(1, -".m3u8".length);
-    const token = url.searchParams.get("token") ?? "";
-    if (!MUX_PLAYBACK_ID.test(playbackId) || !JWT.test(token)) return null;
-    return { kind: "mux", playbackId, token };
-  }
-  return { kind: "hls", src: url.toString() };
+  if (url.hostname !== "stream.mux.com" || !/\.m3u8$/i.test(url.pathname)) return null;
+  const playbackId = url.pathname.slice(1, -".m3u8".length);
+  const token = url.searchParams.get("token") ?? "";
+  if (!MUX_PLAYBACK_ID.test(playbackId) || !JWT.test(token)) return null;
+  return { kind: "mux", playbackId, token };
 }
 
 /** Seconds between watch-time heartbeats while media is playing. */

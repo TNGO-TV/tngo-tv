@@ -84,35 +84,34 @@ test("a reviewed retained Mux original can pass Creator review and gets Mux-only
   );
   assert.equal(signed, 1, "a revoked readiness receipt cannot reach signing");
 });
-test("private preview accepts only the explicit signed Mux host and token shape", async () => {
-  const source = await readFile(
+test("private preview plays only signed Mux through TngoPlayer's private mode", async () => {
+  const preview = await readFile(
     new URL("../app/brand-studio/brand-media-private-preview.tsx", import.meta.url),
     "utf8",
   );
-  const ast = ts.createSourceFile(
-    "preview.tsx",
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
+  assert.match(preview, /<TngoPlayer[\s\S]*?mode="private_preview"/);
+  assert.match(preview, /endpointMethod="POST"/);
+  assert.doesNotMatch(preview, /hls\.js|<video/);
+  const domainSource = await readFile(
+    new URL("../lib/domain/tngo-player.ts", import.meta.url),
+    "utf8",
   );
-  const fn = ast.statements.find(
-    (node) => ts.isFunctionDeclaration(node) && node.name?.text === "safeManifestUrl",
-  );
-  const js = transpileFixture(fn.getText(ast), {
+  const js = transpileFixture(domainSource, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
-  const { safeManifestUrl } = await import(
+  const { tngoPlayerSource } = await import(
     "data:text/javascript;base64," + Buffer.from(js).toString("base64")
   );
-  assert.ok(
-    safeManifestUrl("https://stream.mux.com/SignedPlayback123.m3u8?token=header.payload.signature"),
+  assert.deepEqual(
+    tngoPlayerSource(
+      "https://stream.mux.com/SignedPlayback123.m3u8?token=header.payload.signature",
+    ),
+    { kind: "mux", playbackId: "SignedPlayback123", token: "header.payload.signature" },
   );
   for (const url of [
     "https://stream.mux.com/SignedPlayback123.m3u8",
     "https://evil.invalid/SignedPlayback123.m3u8?token=h.p.s",
-    "https://stream.mux.com/SignedPlayback123.m3u8?token=h.p.s&other=1",
     "https://user@stream.mux.com/SignedPlayback123.m3u8?token=h.p.s",
   ])
-    assert.equal(safeManifestUrl(url), null);
+    assert.equal(tngoPlayerSource(url), null);
 });

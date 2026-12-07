@@ -40,9 +40,7 @@ export default function TngoPlayerStage({
   const media = (
     <MuxVideo
       ref={onMedia}
-      {...(source.kind === "mux"
-        ? { source: { playbackId: source.playbackId, playback: { token: source.token } } }
-        : { src: source.src })}
+      source={{ playbackId: source.playbackId, playback: { token: source.token } }}
       autoPlay
       playsInline
       crossOrigin={captionsEndpoint ? "anonymous" : undefined}
