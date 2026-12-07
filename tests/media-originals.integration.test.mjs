@@ -403,7 +403,10 @@ test("concurrent requests with the same original key allocate at most one multip
 test("Mux adapter plan preserves the exact retained input and signed policy without executing or exposing account identity", async () => {
   const f = await fixture();
   try {
-    const adapter = await load("lib/server/mux-ingest-plan.ts", await load("lib/domain/video-providers.ts"));
+    const adapter = await load(
+      "lib/server/mux-ingest-plan.ts",
+      await load("lib/domain/video-providers.ts"),
+    );
     const original = {
       originalId: "original_" + crypto.randomUUID(),
       organizationId: "org_tngo",

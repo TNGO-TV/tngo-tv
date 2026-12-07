@@ -12,10 +12,10 @@ export async function POST(request: Request) {
   }
   try {
     const result = await recoverMediaJobs(getD1(), "media-recovery@system.tngo.tv");
-    return Response.json(
-      result,
-      { status: result.busy ? 409 : 200, headers: { "cache-control": "no-store" } },
-    );
+    return Response.json(result, {
+      status: result.busy ? 409 : 200,
+      headers: { "cache-control": "no-store" },
+    });
   } catch (error) {
     if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.media-recovery.post", error, { request, status: 503 });

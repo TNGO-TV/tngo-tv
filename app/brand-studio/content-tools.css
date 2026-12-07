@@ -106,12 +106,7 @@
   flex-wrap: wrap;
   gap: 16px;
 }
-.studioTool
-  :is(
-    .bsManagementActions button,
-    .bsProcessingReceipt button,
-    .bsUploadCancel
-  ) {
+.studioTool :is(.bsManagementActions button, .bsProcessingReceipt button, .bsUploadCancel) {
   background: transparent;
   border: 1.5px solid var(--border);
   color: var(--text);

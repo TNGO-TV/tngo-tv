@@ -614,10 +614,10 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
       void Promise.allSettled(
         muxUploadsProcessing
           ? [
-              fetch(
-                `/api/brand-studio/channels/${encodeURIComponent(refreshSlug)}/mux-uploads`,
-                { cache: "no-store", headers: { accept: "application/json" } },
-              ),
+              fetch(`/api/brand-studio/channels/${encodeURIComponent(refreshSlug)}/mux-uploads`, {
+                cache: "no-store",
+                headers: { accept: "application/json" },
+              }),
             ]
           : [],
       ).finally(() => {

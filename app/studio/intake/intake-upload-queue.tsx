@@ -269,8 +269,8 @@ export function IntakeUploadQueue({
                 {renderPlayback(upload)}
                 {upload.muxUpload && upload.processingStatus === "provider_error" && (
                   <small className="queueErrorCode">
-                    Mux could not prepare this film. Upload the original again from Brand Studio
-                    to start a fresh private processing attempt.
+                    Mux could not prepare this film. Upload the original again from Brand Studio to
+                    start a fresh private processing attempt.
                   </small>
                 )}
                 {renderRecovery(upload)}

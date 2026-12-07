@@ -590,18 +590,13 @@ export function useMediaIntake(
       );
       if (!response.ok) {
         throw new Error(
-          (await errorMessage(response, "Mux status could not be refreshed."))
-            .message,
+          (await errorMessage(response, "Mux status could not be refreshed.")).message,
         );
       }
       setMessage(mediaProcessingMessage(upload.title, await response.json()));
       await loadUploads();
     } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Mux status could not be refreshed.",
-      );
+      setError(reason instanceof Error ? reason.message : "Mux status could not be refreshed.");
     } finally {
       setWorking(false);
     }

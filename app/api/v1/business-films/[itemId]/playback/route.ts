@@ -11,7 +11,8 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
   const row = await getPublicBusinessPlayback((await context.params).itemId);
   if (!row) return Response.json({ error: "FILM_NOT_AVAILABLE" }, { status: 404, headers });
   try {
-    const manifestUrl = row.provider === "mux" ? await issueMuxPlayback(getD1(), row.assetId) : null;
+    const manifestUrl =
+      row.provider === "mux" ? await issueMuxPlayback(getD1(), row.assetId) : null;
     if (!manifestUrl) throw Error("PLAYBACK_UNAVAILABLE");
     return Response.json(
       { kind: "stream_hls", manifestUrl, mediaRevision: row.version },

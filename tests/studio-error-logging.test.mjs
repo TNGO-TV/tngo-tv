@@ -135,8 +135,5 @@ test("production diagnostics correlate a request and redact unexpected parser fa
   assert.equal(records[0].requestId, requestId);
   assert.equal(records[0].status, 503);
   assert.deepEqual(records[0].error, { type: "SyntaxError", stack: [] });
-  assert.doesNotMatch(
-    JSON.stringify(records),
-    /private input|private provider payload/,
-  );
+  assert.doesNotMatch(JSON.stringify(records), /private input|private provider payload/);
 });

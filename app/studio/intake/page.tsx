@@ -37,18 +37,14 @@ export default function MediaIntakePage() {
         { method: "POST" },
       );
       if (!response.ok) {
-        throw new Error(
-          (await errorMessage(response, "Mux did not accept the master.")).message,
-        );
+        throw new Error((await errorMessage(response, "Mux did not accept the master.")).message);
       }
       setMessage(
         `${mediaProcessingMessage(upload.title, await response.json())} Processing does not publish or syndicate the film.`,
       );
       await loadUploads();
     } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Mux did not accept the master.",
-      );
+      setError(reason instanceof Error ? reason.message : "Mux did not accept the master.");
     } finally {
       setWorking(false);
     }

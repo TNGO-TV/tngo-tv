@@ -266,7 +266,10 @@ test("Creator original receipt is pinned only when it matches the exact channel,
       const record = f.raw
         .prepare("SELECT media_fingerprint FROM creator_media_publications WHERE media_id='film'")
         .get();
-      assert.equal(JSON.parse(record.media_fingerprint).retainedOriginal.kind, "verified_legacy_r2");
+      assert.equal(
+        JSON.parse(record.media_fingerprint).retainedOriginal.kind,
+        "verified_legacy_r2",
+      );
     });
   }
 });

@@ -23,10 +23,10 @@ export async function POST(request: Request) {
   if (auth.response) return auth.response;
   try {
     const result = await recoverMediaJobs(getD1(), auth.actor);
-    return Response.json(
-      result,
-      { status: result.busy ? 409 : 200, headers: { "cache-control": "private, no-store" } },
-    );
+    return Response.json(result, {
+      status: result.busy ? 409 : 200,
+      headers: { "cache-control": "private, no-store" },
+    });
   } catch (error) {
     if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.media-recovery.post", error, { request, status: 503 });
