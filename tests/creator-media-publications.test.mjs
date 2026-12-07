@@ -85,7 +85,7 @@ test("public Creator films and captions use the released immutable revision whil
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   assert.equal(await publicData.getPublicCreatorFilm("film"), null);
   assert.equal(await publicData.getPublicCreatorCaptions("film"), null);
@@ -122,7 +122,7 @@ test("legacy media release without the exact Creator receipt cannot create a pub
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   f.raw.exec(
     "UPDATE official_channel_media SET inclusion_status='included_public',release_status='public_preview',public_approved_at='2026-10-08',release_version=release_version+1 WHERE id='film'",
@@ -137,7 +137,7 @@ test("profile withdrawal and media release-version change revoke public Creator 
       ...f.deps,
       ...f.creators,
       ...f.short,
-      streamPlaybackConfigured: () => true,
+      muxPlaybackConfigured: () => true,
     });
     await f.call();
     assert.ok(await publicData.getPublicCreatorPlayback("film"));
@@ -189,7 +189,7 @@ test("Flares need exact current trusted portrait metadata even after publication
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   assert.equal((await publicData.getPublicCreatorFilm("film")).shortForm, true);
   assert.equal((await publicData.getPublicCreatorFilm("film")).durationMs, 60000);
@@ -248,7 +248,7 @@ test("exact independently retained original is pinned privately and allows Creat
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   const film = await publicData.getPublicCreatorFilm("film");
   assert.ok(film);
@@ -335,7 +335,7 @@ test("legacy retained R2 needs complete evidence and published object substituti
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   assert.ok(await publicData.getPublicCreatorFilm("film"));
   f.raw.exec("UPDATE media_uploads SET archive_etag='replacement-object' WHERE id='film_upload'");
@@ -351,7 +351,7 @@ test("a different valid original receipt cannot replace an already published Cre
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   assert.ok(await publicData.getPublicCreatorFilm("film"));
   const previous = f.raw.prepare("SELECT * FROM media_original_uploads").get();

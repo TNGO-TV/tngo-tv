@@ -175,16 +175,17 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
     target = channel,
     { ready = true, rights = true, live = false } = {},
   ) {
+    const muxId = (raw.prepare("SELECT count(*) AS n FROM media_assets").get().n + 1)
+      .toString(16)
+      .padStart(32, "0");
     insert(raw, "media_assets", {
       id: `${id}_asset`,
       organization_id: "org_tngo",
       kind: "video_master",
       status: ready ? "ready" : "processing",
       archive_provider: "r2_owned",
-      video_provider: "cloudflare_stream",
-      provider_asset_id: (raw.prepare("SELECT count(*) AS n FROM media_assets").get().n + 1)
-        .toString(16)
-        .padStart(32, "0"),
+      video_provider: "mux",
+      provider_asset_id: muxId,
       stream_access_policy: "signed_required",
       sha256: "b".repeat(64),
     });
@@ -225,13 +226,30 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
       organization_id: "org_tngo",
       asset_id: `${id}_asset`,
       job_type: "adaptive_package",
-      provider: "cloudflare_stream",
+      provider: "mux",
       status: ready ? "ready" : "provider_error",
     });
     insert(raw, "official_channel_media_playback", {
       media_id: id,
       playback_status: "stream_ready",
-      source_kind: "cloudflare_stream",
+      source_kind: "mux",
+    });
+    insert(raw, "media_asset_mux_playback", {
+      asset_id: `${id}_asset`,
+      organization_id: "org_tngo",
+      mux_asset_id: muxId,
+      playback_id: `p${muxId}`,
+      playback_policy: "signed",
+      status: ready ? "ready" : "errored",
+    });
+    insert(raw, "media_asset_video_metadata", {
+      asset_id: `${id}_asset`,
+      organization_id: "org_tngo",
+      provider_asset_id: muxId,
+      width: 1920,
+      height: 1080,
+      duration_ms: 30000,
+      verified_at: "2026-10-07T00:00:00Z",
     });
     return id;
   }

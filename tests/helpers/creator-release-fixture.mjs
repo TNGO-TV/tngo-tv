@@ -7,15 +7,11 @@ export function creatorCustodyFixture(f,{custody="legacy_r2",originalOverrides={
  f.raw.prepare("UPDATE media_uploads SET filename=?,mime_type=?,byte_size=?,initiated_by='brand_editor@fixture.test',archive_etag='legacy-original-etag' WHERE id='film_upload'").run(filename,mime,bytes);
  if(custody==="legacy_r2")return;
  const uid=f.raw.prepare("SELECT provider_asset_id FROM media_assets WHERE id='film_asset'").get().provider_asset_id;
- f.raw.prepare("UPDATE media_assets SET kind='stream_source',archive_provider='cloudflare_stream',storage_key=NULL,sha256=NULL WHERE id='film_asset'").run();
- f.raw.prepare("UPDATE media_uploads SET status='complete',archive_verification_status='provider_managed',archive_etag=NULL,provider_upload_id=? WHERE id='film_upload'").run("stream-tus:"+uid);
- insert(f.raw,"stream_direct_uploads",{id:"fixture_direct",organization_id:"org_tngo",channel_id:f.channel.id,upload_id:"film_upload",asset_id:"film_asset",media_id:"film",provider:"cloudflare_stream",provider_asset_id:uid,upload_url:"https://fixture.invalid/private",upload_length:bytes,reserved_duration_seconds:60,status:"ready"});
- if(custody==="provider_only")return;
  const evidence={scope_kind:"channel",scope_id:f.channel.id,actor:"brand_editor@fixture.test",filename,mime_type:mime,byte_size:bytes,providerAssetId:uid,...originalOverrides};
  const id="original_00000000-0000-4000-8000-000000000001",key="originals/org_tngo/"+id+"/film.mp4";
  insert(f.raw,"media_original_uploads",{id,organization_id:"org_tngo",scope_kind:evidence.scope_kind,scope_id:evidence.scope_id,actor:evidence.actor,idempotency_key:"fixture_original",request_sha256:"c".repeat(64),filename:evidence.filename,mime_type:evidence.mime_type,byte_size:evidence.byte_size,client_fingerprint_sha256:"e".repeat(64),storage_key:key,part_size:8388608,total_parts:1,status:"verified",object_etag:"original-etag",manifest_sha256:"d".repeat(64),verified_at:stamp,expires_at:"2026-10-15T00:00:00Z",created_at:stamp,updated_at:stamp});
  insert(f.raw,"media_original_receipts",{original_id:id,organization_id:"org_tngo",scope_kind:evidence.scope_kind,scope_id:evidence.scope_id,actor:evidence.actor,storage_key:key,object_etag:"original-etag",byte_size:evidence.byte_size,filename:evidence.filename,mime_type:evidence.mime_type,checksum_algorithm:"sha256_part_manifest_v1",checksum:"d".repeat(64),provenance:"authenticated_browser_original",verified_at:stamp});
- insert(f.raw,"media_original_deliveries",{id:"fixture_delivery",original_id:id,organization_id:"org_tngo",asset_id:"film_asset",provider:"cloudflare_stream",status:"accepted",provider_asset_id:evidence.providerAssetId,created_at:stamp,updated_at:stamp});
+ insert(f.raw,"media_original_deliveries",{id:"fixture_delivery",original_id:id,organization_id:"org_tngo",asset_id:"film_asset",provider:"mux",status:"accepted",provider_asset_id:evidence.providerAssetId,created_at:stamp,updated_at:stamp});
 }
 
 export async function releasedFixture(t,options={}) {

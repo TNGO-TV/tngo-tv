@@ -72,7 +72,7 @@ async function setup(custody) {
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   const owner = await loadModule("lib/server/studio.ts", {
     ...f.deps,

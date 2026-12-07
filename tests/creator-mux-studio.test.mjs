@@ -45,7 +45,7 @@ test("a reviewed retained Mux original can pass Creator review and gets Mux-only
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   const media = await service.getPublicCreatorPlayback("film");
   assert.equal(media.videoProvider, "mux");

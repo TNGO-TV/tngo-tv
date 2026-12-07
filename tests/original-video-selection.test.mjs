@@ -40,7 +40,7 @@ async function route(path) {
                     ? `export const getVerifiedBrandChannel=async slug=>globalThis.__originalBrand(slug);`
                     : a.path === "db"
                       ? `export const getD1=()=>globalThis.__originalDb;`
-                      : `export const streamPlaybackConfigured=()=>true;export const createStreamPlaybackToken=async()=>{globalThis.__originalGrant();return 'test';};export const streamSignedHlsUrl=()=> 'https://example.invalid/test';`,
+                      : `export const muxPlaybackConfigured=()=>true;export const createStreamPlaybackToken=async()=>{globalThis.__originalGrant();return 'test';};export const streamSignedHlsUrl=()=> 'https://example.invalid/test';`,
             loader: "js",
           }));
         },

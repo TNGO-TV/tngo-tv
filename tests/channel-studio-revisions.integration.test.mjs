@@ -59,7 +59,7 @@ async function fixture(t) {
       ...channel,
       officialChannelDisclosure: "Fixture official channel.",
     }),
-    streamPlaybackConfigured: () => false,
+    muxPlaybackConfigured: () => false,
     isAllowedFoundingBrandArtwork: () => true,
     isExcludedMarketingVideo: () => false,
   });

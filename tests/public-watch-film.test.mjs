@@ -37,7 +37,7 @@ const helper = await build({
                 ? "export const getVerifiedBrandChannel=async slug=>globalThis.__watchFixture.channel(slug);export const getVerifiedFoundingBrandChannels=async()=>globalThis.__watchFixture.catalogue();"
                 : a.path === "db"
                   ? "export const getD1=()=>globalThis.__watchFixture.db;"
-                  : "export const streamPlaybackConfigured=()=>globalThis.__watchFixture.signing;",
+                  : "export const muxPlaybackConfigured=()=>globalThis.__watchFixture.signing;",
           loader: "js",
         }));
       },

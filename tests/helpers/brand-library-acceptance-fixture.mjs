@@ -9,7 +9,7 @@ export async function brandLibraryAcceptanceFixture(){
  const deps={getD1:()=>f.db,getCustomerContext:()=>({user:identity.email?{...identity}:null}),ownerIdentityAllowed:email=>email==='owner@fixture.test',...await load('lib/server/crypto.ts')};
  for(const file of ['lib/server/request.ts','lib/server/brand-studio.ts','lib/server/studio.ts','lib/domain/channel-studio.ts','lib/server/brand-capabilities.ts','lib/server/brand-public-profiles.ts','lib/domain/manufacturer-channels.ts','lib/server/founding-brand-channels.ts','lib/server/brand-video-library.ts','lib/server/short-form-video.ts','lib/domain/original-video-selection.ts','lib/domain/founding-brand-media-review.ts','lib/server/media-review-channels.ts','lib/server/media-review.ts'])Object.assign(deps,await load(file,deps));
  // This declares a fake provider capability for short-form public projection only. No provider request or HLS playback is performed.
- deps.streamPlaybackConfigured=()=>true;
+ deps.muxPlaybackConfigured=()=>true;
  insert(f.raw,'organization_memberships',{id:'fixture-owner',organization_id:'org_tngo',user_email:identity.email,role:'owner',status:'active'});
  for(const [id,email,role] of [['editor','editor@fixture.test','brand_editor'],['viewer','viewer@fixture.test','brand_viewer']]){
   insert(f.raw,'channel_invitations',{id:'invite-'+id,organization_id:'org_tngo',channel_id:f.channelId,invited_email:email,role,token_sha256:(id==='editor'?'a':'b').repeat(64),status:'accepted',accepted_by:email,accepted_at:'2026-10-08T01:00:00Z',expires_at:'2099-01-01',invited_by:'owner@fixture.test'});
@@ -22,8 +22,8 @@ export async function brandLibraryAcceptanceFixture(){
  function media(id,title,{short=false,privateMedia=false}={}){
   insert(f.raw,'official_channel_media',{id,organization_id:'org_tngo',channel_id:f.channelId,source_file_id:id,title:id+'.mp4',description:'Synthetic acceptance fixture using existing system-test.mp4.',mime_type:'video/mp4',media_kind:'video',orientation:short?'portrait':'landscape',inclusion_status:privateMedia?'included_private':'included_public',release_status:privateMedia?'draft_only':'public_preview',public_approved_at:privateMedia?null:'2026-10-08T01:00:00Z'});
   editorial.push({id,title});
-  insert(f.raw,'official_channel_media_playback',{media_id:id,playback_status:'stream_ready',source_kind:'cloudflare_stream',preview_path:null});
-  insert(f.raw,'media_assets',{id:'asset_'+id,organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'cloudflare_stream',provider_asset_id:'provider_'+id,stream_access_policy:'signed_required',filename:id+'.mp4',mime_type:'video/mp4',created_by:'editor@fixture.test'});
+  insert(f.raw,'official_channel_media_playback',{media_id:id,playback_status:'stream_ready',source_kind:'mux',preview_path:null});
+  insert(f.raw,'media_assets',{id:'asset_'+id,organization_id:'org_tngo',kind:'video',status:'ready',video_provider:'mux',provider_asset_id:'provider_'+id,stream_access_policy:'signed_required',filename:id+'.mp4',mime_type:'video/mp4',created_by:'editor@fixture.test'});
   f.raw.prepare('UPDATE official_channel_media SET archive_asset_id=? WHERE id=?').run('asset_'+id,id);
   insert(f.raw,'media_asset_video_metadata',{asset_id:'asset_'+id,organization_id:'org_tngo',provider_asset_id:'provider_'+id,width:short?1080:1920,height:short?1920:1080,duration_ms:10000,verified_at:'synthetic-provider-ingress'});
   insert(f.raw,'media_uploads',{id:'upload_'+id,organization_id:'org_tngo',channel_id:f.channelId,target_media_id:id,asset_id:'asset_'+id,initiated_by:'editor@fixture.test',rights_confirmed:1,public_release_confirmed:1,music_rights_status:'licensed',idempotency_key:id,storage_key:id,provider_upload_id:id});

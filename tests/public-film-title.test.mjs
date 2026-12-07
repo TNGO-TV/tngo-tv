@@ -18,7 +18,7 @@ test("Accuracy test: Type B follows publication and withdrawal on its brand, Wat
     getD1: () => db,
     getVerifiedBrandChannel: async () => brand,
     getBrandCapabilities: async () => ({}),
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
     getPublicCreatorFilm: async () => null,
     listPublicFlares: async () => [],
     ...(await load("lib/server/short-form-video.ts")),

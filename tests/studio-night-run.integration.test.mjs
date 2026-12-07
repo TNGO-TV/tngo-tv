@@ -103,7 +103,7 @@ test("retained Mux original → review → publish → channel visibility → wi
   const publicRoute = await f.route("app/api/v1/channels/[slug]/official-media/route.ts", {
     ...short,
     ...(await load("lib/domain/original-video-selection.ts")),
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   const publicContext = { params: Promise.resolve({ slug: channel.slug }) };
   const publicItems = async () =>
