@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CourseVideo } from "../academy/course-video";
+import { TngoPlayer } from "../player/tngo-player";
 import "./short-form.css";
 
 type QueueItem = {
@@ -74,8 +74,8 @@ export function ShortFormViewer({
       className="shortFormViewer"
       aria-label={`Watch ${title}`}
       onKeyDown={(event) => {
-        // Arrow keys inside native media controls retain their seek/volume behaviour.
-        if ((event.target as HTMLElement).closest("video, input, select, textarea")) return;
+        // Arrow keys inside the player's controls retain their seek/volume behaviour.
+        if ((event.target as HTMLElement).closest(".tngoPlayer, input, select, textarea")) return;
         if (event.key === "ArrowDown" && next) {
           event.preventDefault();
           navigate(next);
@@ -111,11 +111,12 @@ export function ShortFormViewer({
           touch.current = null;
         }}
       >
-        <CourseVideo
+        <TngoPlayer
           key={id}
+          mode="film"
           title={title}
           poster={poster}
-          aspectRatio="portrait"
+          className="shortFormPlayer"
           endpoint={
             playbackEndpoint ?? `/api/v1/official-channel-media/${encodeURIComponent(id)}/playback`
           }

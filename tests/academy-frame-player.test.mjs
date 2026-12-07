@@ -1,48 +1,31 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { load } from "./support/figma-layout-fixture.mjs";
 
-const { CourseVideo } = await load("app/academy/course-video.tsx", {
-  useEffect: React.useEffect,
-  useRef: React.useRef,
-  useState: React.useState,
-  createAcademyResume: () => ({}),
-});
-const render = (props) =>
-  renderToStaticMarkup(
-    React.createElement(CourseVideo, { title: "Safe handling", endpoint: "/playback", ...props }),
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("Academy course video plays in TngoPlayer and adds only the study tools its skin lacks", async () => {
+  const [video, styles] = await Promise.all([
+    read("app/academy/course-video.tsx"),
+    read("app/academy/course-video.css"),
+  ]);
+  assert.doesNotMatch(video, /hls\.js|<video|requestFullscreen|requestPictureInPicture/);
+  assert.match(
+    video,
+    /<TngoPlayer[\s\S]*?mode="film"[\s\S]*?manifestUrl=\{source\}[\s\S]*?onMedia=\{onMedia\}/,
   );
-
-test("the learner frame's player draws its own controls instead of the browser's", () => {
-  const html = render({ frame: { notes: [12] }, captionsEndpoint: "/captions" });
-  assert.doesNotMatch(html, /<video[^>]* controls/);
-  assert.match(html, /data-frame-player="true"/);
   for (const label of [
-    'aria-label="Seek"',
-    'aria-label="Play"',
-    "−10s",
-    "+10s",
-    "0:00 / 0:00",
-    "Speed 1×",
+    "Back 10 seconds",
+    "Forward 10 seconds",
     "Slow-mo 0.25×",
     "Loop A–B",
-    'aria-label="Previous frame"',
-    'aria-label="Next frame"',
-    ">CC<",
-    "Auto HD",
-    ">PiP<",
-    'aria-label="Fullscreen"',
-    'aria-label="Note at 0:12"',
+    "Previous frame",
+    "Next frame",
+    "Note at ",
+    "Chapter · ",
   ])
-    assert.ok(html.includes(label), label);
-  assert.doesNotMatch(html, /acPlayerControls/);
-});
-
-test("every other player keeps the browser's controls and its own control row", () => {
-  const html = render({});
-  assert.match(html, /<video[^>]* controls=""/);
-  assert.match(html, /acPlayerControls/);
-  assert.doesNotMatch(html, /acFrameControls/);
+    assert.ok(video.includes(label), label);
+  // Speed, captions, quality, picture-in-picture and fullscreen come from the player's skin.
+  assert.doesNotMatch(video, /Auto HD|>CC<|>PiP<|aria-label="Fullscreen"/);
+  assert.doesNotMatch(styles, /acFrameControls|acPlayerControls|academyCourseVideo[^{]*video/);
 });

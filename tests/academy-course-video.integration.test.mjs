@@ -4,8 +4,9 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
 
-// Execute the production player and resume adapter with a native-video DOM
-// double. This checks event/lifecycle behavior without a browser or provider.
+// Execute the production player and resume adapter with a media-element DOM
+// double standing in for the one TngoPlayer hands over. This checks event and
+// lifecycle behavior without a browser or provider.
 async function load(relative, dependencies) {
   const source = await readFile(new URL(`../${relative}`, import.meta.url), "utf8");
   const file = ts.createSourceFile(
@@ -99,7 +100,10 @@ async function harness(initial = {}) {
     ...initial,
   };
   const element = {
+    ...eventTarget(),
     src: "",
+    muted: false,
+    playbackRate: 1,
     currentTime: 0,
     duration: 120,
     paused: true,
@@ -117,6 +121,9 @@ async function harness(initial = {}) {
     async play() {
       this.playCalls++;
       this.paused = false;
+    },
+    pause() {
+      this.paused = true;
     },
   };
   const useState = (initialValue) => {
@@ -138,7 +145,7 @@ async function harness(initial = {}) {
   const useEffect = (effect, deps) => {
     const index = cursor++;
     const previous = effects[index];
-    if (!previous || deps.some((dep, i) => !Object.is(dep, previous.deps[i]))) {
+    if (!previous || !deps || deps.some((dep, i) => !Object.is(dep, previous.deps[i]))) {
       pendingEffects.push(() => {
         previous?.cleanup?.();
         effects[index] = { deps, cleanup: effect() };
@@ -167,11 +174,24 @@ async function harness(initial = {}) {
     setTimeout: window.setTimeout,
     clearTimeout: window.clearTimeout,
   });
+  // TngoPlayer mounts a media element for each manifest and hands it over through onMedia;
+  // it hands over null when it unmounts, and the element is torn down.
+  const TngoPlayer = () => null;
+  let player = null;
+  const unmountPlayer = () => {
+    if (!player) return;
+    player.onMedia(null);
+    player = null;
+    element.removeAttribute("src");
+    element.load();
+  };
   const { CourseVideo } = await load("app/academy/course-video.tsx", {
     h,
     useState,
     useRef,
     useEffect,
+    useCallback: (callback) => callback,
+    TngoPlayer,
     createAcademyResume,
     fetch,
     AbortController,
@@ -183,7 +203,14 @@ async function harness(initial = {}) {
     if (closed) return tree;
     cursor = 0;
     tree = CourseVideo(props);
-    find(tree, "video").props.ref.current = element;
+    const mounted = find(tree, TngoPlayer);
+    const key = mounted && `${mounted.props.key ?? ""}:${mounted.props.manifestUrl}`;
+    if (player && player.key !== key) unmountPlayer();
+    if (mounted && !player) {
+      player = { key, onMedia: mounted.props.onMedia };
+      element.src = mounted.props.manifestUrl;
+      mounted.props.onMedia(element);
+    }
     pendingEffects.splice(0).forEach((run) => run());
     return tree;
   }
@@ -230,12 +257,19 @@ async function harness(initial = {}) {
       now = value;
     },
     event(name) {
-      find(tree, "video").props[name]();
+      if (name === "onError") find(tree, TngoPlayer).props.onPhaseChange("error");
+      else element.dispatch(name.slice(2).toLowerCase());
       return render();
     },
     click(label) {
       const button = find(tree, "button", (node) => textOf(node) === label);
       assert.ok(button, `Missing button ${label}`);
+      button.props.onClick();
+      return render();
+    },
+    press(label) {
+      const button = find(tree, "button", (node) => node.props["aria-label"] === label);
+      assert.ok(button, `Missing button labelled ${label}`);
       button.props.onClick();
       return render();
     },
@@ -259,6 +293,7 @@ async function harness(initial = {}) {
     },
     close() {
       if (!closed) {
+        unmountPlayer();
         effects.forEach((effect) => effect.cleanup?.());
         closed = true;
       }
@@ -633,6 +668,60 @@ test("hiding or leaving a page saves the current playable lesson and removes lis
     ui.window.dispatch("pagehide");
     ui.document.dispatch("visibilitychange");
     assert.equal(ui.writes.length, 2);
+  } finally {
+    ui.close();
+  }
+});
+
+test("the study bar under TngoPlayer marks chapters and notes and drives ±10 s, slow motion, the A–B loop and frame step", async () => {
+  const ui = await harness({
+    chapters: [{ title: "Grip", seconds: 30 }],
+    frame: { notes: [12] },
+    frameRate: 25,
+  });
+  try {
+    await ui.start(0);
+    assert.equal(find(ui.tree, "video"), undefined, "TngoPlayer owns the media element");
+    const player = walk(ui.tree).find((node) => node?.props?.manifestUrl);
+    assert.equal(player.props.mode, "film");
+    assert.equal(player.props.manifestUrl, "/test/lesson.m3u8");
+    ui.event("onLoadedMetadata");
+    ui.render();
+    assert.equal(
+      find(ui.tree, "div", (node) => node.props["data-frame-player"] === "true") !== undefined,
+      true,
+    );
+    ui.press("Chapter · Grip");
+    assert.equal(ui.element.currentTime, 30);
+    ui.press("Note at 0:12");
+    assert.equal(ui.element.currentTime, 12);
+    ui.press("Forward 10 seconds");
+    assert.equal(ui.element.currentTime, 22);
+    ui.press("Back 10 seconds");
+    assert.equal(ui.element.currentTime, 12);
+    ui.element.paused = false;
+    ui.press("Next frame");
+    assert.equal(ui.element.paused, true, "frame step pauses first");
+    assert.equal(ui.element.currentTime, 12.04);
+    ui.click("Slow-mo 0.25×");
+    assert.equal(ui.element.playbackRate, 0.25);
+    ui.element.dispatch("ratechange");
+    ui.render();
+    assert.equal(
+      find(ui.tree, "button", (node) => textOf(node) === "Slow-mo 0.25×").props["aria-pressed"],
+      true,
+    );
+    ui.element.currentTime = 20;
+    ui.press("Set loop start");
+    ui.element.currentTime = 25;
+    ui.press("Set loop end");
+    ui.element.currentTime = 25.5;
+    ui.event("onTimeUpdate");
+    assert.equal(ui.element.currentTime, 20, "the A–B loop returns to A");
+    ui.press("Clear loop");
+    ui.element.currentTime = 26;
+    ui.event("onTimeUpdate");
+    assert.equal(ui.element.currentTime, 26);
   } finally {
     ui.close();
   }
