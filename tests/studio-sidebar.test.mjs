@@ -4,7 +4,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { load } from "./support/figma-layout-fixture.mjs";
 
-test("StudioNavigation renders the 4-pillar grouped sidebar with active state and studioHost links", async () => {
+test("StudioNavigation renders the 4-pillar grouped sidebar with active state and tngo.tv path links", async () => {
   const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
     React,
     usePathname: () => "/studio/homepage",
@@ -24,10 +24,5 @@ test("StudioNavigation renders the 4-pillar grouped sidebar with active state an
   assert.match(html, /href="\/studio\/social-moderation"/);
   assert.match(html, /href="\/studio\/news"/);
   assert.match(html, /href="\/studio\/calendar"/);
-
-  const hostedHtml = renderToStaticMarkup(
-    React.createElement(StudioNavigation, { studioHost: true }),
-  );
-  assert.match(hostedHtml, /href="https:\/\/studio\.tngo\.tv\/homepage"/);
-  assert.match(hostedHtml, /href="https:\/\/tngo\.tv\/"/);
+  assert.doesNotMatch(html, /studio\.tngo\.tv/);
 });

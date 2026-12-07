@@ -77,18 +77,9 @@ function isItemActive(pathname: string, item: StudioNavItem): boolean {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export function StudioNavigation({
-  inTemplates = false,
-  studioHost = false,
-}: { inTemplates?: boolean; studioHost?: boolean } = {}) {
+export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolean } = {}) {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
-  const current = usePathname() ?? "/";
-  const pathname =
-    studioHost && !/^\/studio(?:\/|$)/.test(current)
-      ? "/studio" + (current === "/" ? "" : current)
-      : current;
-  const link = (path: string) =>
-    studioHost ? "https://studio.tngo.tv" + (path.slice("/studio".length) || "/") : path;
+  const pathname = usePathname() ?? "/";
   if (pathname === "/studio/templates" && !inTemplates) return null;
 
   const activeItem =
@@ -102,18 +93,14 @@ export function StudioNavigation({
           <Link
             onNavigate={guardStudioNavigation}
             prefetch={false}
-            href={link("/studio")}
+            href={"/studio"}
             className="operationsBrand"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/branding/tngo-white.png" alt="TNGO" />
             <span>Operations Studio</span>
           </Link>
-          <Link
-            onNavigate={guardStudioNavigation}
-            prefetch={false}
-            href={studioHost ? "https://tngo.tv/" : "/"}
-          >
+          <Link onNavigate={guardStudioNavigation} prefetch={false} href="/">
             View website ↗
           </Link>
         </div>
@@ -123,7 +110,7 @@ export function StudioNavigation({
               prefetch={false}
               onNavigate={guardStudioNavigation}
               key={item.href}
-              href={link(item.href)}
+              href={item.href}
               aria-current={isItemActive(pathname, item) ? "page" : undefined}
             >
               {item.label}
@@ -151,7 +138,7 @@ export function StudioNavigation({
           <Link
             onNavigate={guardStudioNavigation}
             prefetch={false}
-            href={link("/studio")}
+            href={"/studio"}
             className="operationsMobileBrand"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -164,7 +151,7 @@ export function StudioNavigation({
           <Link
             onNavigate={guardStudioNavigation}
             prefetch={false}
-            href={studioHost ? "https://tngo.tv/" : "/"}
+            href="/"
             className="operationsSiteLink"
           >
             Website ↗
@@ -181,7 +168,7 @@ export function StudioNavigation({
           <Link
             onNavigate={guardStudioNavigation}
             prefetch={false}
-            href={link("/studio")}
+            href={"/studio"}
             className="operationsBrand"
             onClick={() => setDrawerOpen(false)}
           >
@@ -204,7 +191,7 @@ export function StudioNavigation({
                       key={item.href}
                       prefetch={false}
                       onNavigate={guardStudioNavigation}
-                      href={link(item.href)}
+                      href={item.href}
                       aria-current={currentItem ? "page" : undefined}
                       onClick={() => setDrawerOpen(false)}
                     >
@@ -221,7 +208,7 @@ export function StudioNavigation({
           <Link
             onNavigate={guardStudioNavigation}
             prefetch={false}
-            href={studioHost ? "https://tngo.tv/" : "/"}
+            href="/"
             className="operationsSiteButton"
           >
             View live website ↗
