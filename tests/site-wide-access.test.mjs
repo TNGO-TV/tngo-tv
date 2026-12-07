@@ -62,7 +62,6 @@ for (const enforced of [false, true]) {
       isPublicPageRequest: () => false,
       anonymousPageRequest: () => true,
       triggersNewsSync: () => false,
-      serviceEntryRedirect: () => null,
       isIndexableNewsPath: () => false,
       applySecurityHeaders: () => {},
       withPageRecovery: (_request, next) => next(),

@@ -9,8 +9,6 @@ import {
 } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
-import { sectionDocument, sectionRequest } from "./section-hosts";
-import { serviceEntryRedirect } from "./site-origin";
 import { NOT_FOUND_PAGE, isDocumentRequest, withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
 /** How long each data centre trusts the publication revision before asking the remote D1 primary again.
@@ -114,12 +112,6 @@ function publicPageTiming() {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     request = stripIdentityHeaders(request);
-    const originalUrl = request.url;
-    if (new URL(request.url).hostname.endsWith(".tngo.tv")) {
-      const routed = sectionRequest(request);
-      if (routed instanceof Response) return routed;
-      request = routed;
-    }
     const url = new URL(request.url);
     let embedOrigin: string | undefined;
     if (url.pathname.startsWith("/embed/")) {
@@ -177,72 +169,67 @@ const worker = {
         renderRequest = new Request(request, { headers: incoming });
       }
       const response = await withPageRecovery(renderRequest, () =>
-        handleCustomerAuthentication(
-          renderRequest,
-          env,
-          async () => {
-            // An address outside the route map (or the not-found page itself) gets the designed
-            // not-found page with status 404; data, API and Flight requests keep the plain answer.
-            const missing =
-              isDocumentRequest(renderRequest) &&
-              (requiredLevel() === undefined || url.pathname.replace(/\/$/, "") === NOT_FOUND_PAGE);
-            if (PAYWALL_ENFORCED && !missing) {
-              const denied = await enforceRouteAccess(renderRequest, requiredLevel());
-              if (denied) return denied;
-            }
-            const backup = await ownerBackup(renderRequest, env);
-            if (backup) return backup;
+        handleCustomerAuthentication(renderRequest, env, async () => {
+          // An address outside the route map (or the not-found page itself) gets the designed
+          // not-found page with status 404; data, API and Flight requests keep the plain answer.
+          const missing =
+            isDocumentRequest(renderRequest) &&
+            (requiredLevel() === undefined || url.pathname.replace(/\/$/, "") === NOT_FOUND_PAGE);
+          if (PAYWALL_ENFORCED && !missing) {
+            const denied = await enforceRouteAccess(renderRequest, requiredLevel());
+            if (denied) return denied;
+          }
+          const backup = await ownerBackup(renderRequest, env);
+          if (backup) return backup;
 
-            if (url.pathname === "/_vinext/image") {
-              const { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } =
-                await import("vinext/server/image-optimization");
-              const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
-              return handleImageOptimization(
-                renderRequest,
-                {
-                  fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
-                  transformImage: async (body, { width, format, quality }) => {
-                    const result = await env.IMAGES.input(body)
-                      .transform(width > 0 ? { width } : {})
-                      .output({ format, quality });
-                    return result.response();
-                  },
+          if (url.pathname === "/_vinext/image") {
+            const { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } =
+              await import("vinext/server/image-optimization");
+            const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
+            return handleImageOptimization(
+              renderRequest,
+              {
+                fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
+                transformImage: async (body, { width, format, quality }) => {
+                  const result = await env.IMAGES.input(body)
+                    .transform(width > 0 ? { width } : {})
+                    .output({ format, quality });
+                  return result.response();
                 },
-                allowedWidths,
-              );
-            }
+              },
+              allowedWidths,
+            );
+          }
 
-            const designedNotFound = async () => {
-              const page = await handler.fetch(
-                new Request(new URL(NOT_FOUND_PAGE, url), renderRequest),
-                env,
-                ctx,
-              );
-              if (page.status !== 200) return page;
-              return new Response(page.body, {
-                status: 404,
-                statusText: "Not Found",
-                headers: page.headers,
-              });
-            };
-            if (missing) return designedNotFound();
-            const response = await handler.fetch(renderRequest, env, ctx);
-            // notFound() inside a listed route (an unknown policy, article or film) answers the
-            // framework's plain-text 404. A page gets the designed one; data requests keep the plain one.
-            if (
-              response.status === 404 &&
-              isDocumentRequest(renderRequest) &&
-              response.headers.get("content-type")?.startsWith("text/plain")
-            ) {
-              await response.body?.cancel();
-              return designedNotFound();
-            }
-            return env.ASSETS
-              ? inlineBrandStyles(renderRequest, response, env.ASSETS, build)
-              : response;
-          },
-          { serviceEntry: serviceEntryRedirect(request) },
-        ),
+          const designedNotFound = async () => {
+            const page = await handler.fetch(
+              new Request(new URL(NOT_FOUND_PAGE, url), renderRequest),
+              env,
+              ctx,
+            );
+            if (page.status !== 200) return page;
+            return new Response(page.body, {
+              status: 404,
+              statusText: "Not Found",
+              headers: page.headers,
+            });
+          };
+          if (missing) return designedNotFound();
+          const response = await handler.fetch(renderRequest, env, ctx);
+          // notFound() inside a listed route (an unknown policy, article or film) answers the
+          // framework's plain-text 404. A page gets the designed one; data requests keep the plain one.
+          if (
+            response.status === 404 &&
+            isDocumentRequest(renderRequest) &&
+            response.headers.get("content-type")?.startsWith("text/plain")
+          ) {
+            await response.body?.cancel();
+            return designedNotFound();
+          }
+          return env.ASSETS
+            ? inlineBrandStyles(renderRequest, response, env.ASSETS, build)
+            : response;
+        }),
       );
       const stamp =
         nonce &&
@@ -300,8 +287,7 @@ const worker = {
       statusText: response.statusText,
       headers,
     });
-    const secured = personalize ? personalize(delivery) : delivery;
-    return request.url !== originalUrl ? sectionDocument(secured, url) : secured;
+    return personalize ? personalize(delivery) : delivery;
   },
 
   /** Monday-morning cron (configured on the live Worker): import newly approved articles. */

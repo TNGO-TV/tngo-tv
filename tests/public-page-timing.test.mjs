@@ -30,7 +30,6 @@ test("Worker public timing reports foreground revision, edge lookup and render s
     caches: { default: cache },
     triggersNewsSync: () => false,
     ownerBackup: async () => null,
-    serviceEntryRedirect: () => null,
     isIndexableNewsPath: () => false,
     applySecurityHeaders: () => {},
     NOT_FOUND_PAGE,

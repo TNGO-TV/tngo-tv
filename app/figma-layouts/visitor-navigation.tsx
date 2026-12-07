@@ -2,7 +2,6 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import Link from "next/link";
-import { sectionHosts } from "../../lib/domain/section-urls";
 import { routeAccess } from "../../lib/domain/access";
 
 const Visitor = createContext<(() => void) | null>(null);
@@ -21,15 +20,9 @@ export function visitorDestination(value: string) {
   } catch {
     return "external";
   }
-  const section = sectionHosts.get(url.origin);
-  if (
-    (!section && url.origin !== origin) ||
-    url.username ||
-    url.password ||
-    url.pathname.startsWith("/api/")
-  )
+  if (url.origin !== origin || url.username || url.password || url.pathname.startsWith("/api/"))
     return "external";
-  return routeAccess((section ?? "") + url.pathname) === "visitor" ? "allow" : "join";
+  return routeAccess(url.pathname) === "visitor" ? "allow" : "join";
 }
 
 type AnchorProps = React.ComponentProps<"a"> & {

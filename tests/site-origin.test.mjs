@@ -1,47 +1,36 @@
-import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
-import ts from "typescript";
-const source = await readFile(new URL("../worker/site-origin.ts", import.meta.url), "utf8");
-const code = transpileFixture(source, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-}).outputText;
-const { serviceEntryRedirect } = await import(
-  `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-);
-test("requested hosts stay in place, including the Clerk production host", () => {
-  for (const url of [
-    "https://tngo.tv/account",
-    "https://tngo.tv/account?return_to=%2Facademy%2Flibrary",
-    "https://tngo.tv/",
-    "https://tngo.tv/academy",
-    "https://tngo.tv/account",
-    "https://tngo.tv/brands",
-    "https://tngo.tv/brands/hardy-rifles",
-    "https://tngo.tv/brands/hardy-rifles/library",
-  ]) {
-    for (const method of ["GET", "HEAD"])
-      assert.equal(serviceEntryRedirect(new Request(url, { method })), null);
+
+async function sourceFiles(dir) {
+  const files = [];
+  for (const entry of await readdir(new URL("../" + dir + "/", import.meta.url), {
+    withFileTypes: true,
+    recursive: true,
+  })) {
+    if (entry.isFile() && /\.(?:ts|tsx)$/.test(entry.name))
+      files.push(entry.parentPath + "/" + entry.name);
   }
-});
-test("retired manufacturer routes have no worker redirect aliases", async () => {
-  assert.doesNotMatch(source, /manufacturers|legacyWebsiteRedirect/);
+  return files;
+}
+
+test("TNGO is one host: no section subdomains, host routing or link rewriting", async () => {
   const worker = await readFile(new URL("../worker/index.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(worker, /legacyWebsiteRedirect/);
+  assert.doesNotMatch(worker, /HTMLRewriter|sectionRequest|sectionDocument|site-origin/);
+  const headers = await readFile(new URL("../worker/security-headers.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(headers, /publicSectionLink|a\[href/);
+  const clerk = await readFile(new URL("../lib/server/clerk-customer.ts", import.meta.url), "utf8");
+  assert.match(clerk, /const CUSTOMER_ORIGINS = \["https:\/\/tngo\.tv"\];/);
+  // Video code is outside this check: Stream playback origins go with the Stream removal.
+  for (const dir of ["app", "worker", "lib/domain", "lib/auth"]) {
+    for (const file of await sourceFiles(dir)) {
+      const source = await readFile(file, "utf8");
+      assert.doesNotMatch(source, /(?:academy|brands|creators|studio)\.tngo\.tv/, file);
+    }
+  }
 });
 
-test("old Studio bookmarks redirect only documents to the matching workspace URL", () => {
-  for (const path of ["/studio", "/studio/", "/studio/brand-access", "/studio/brands/capacity"]) {
-    const url = new URL(path + "?tab=one", "https://tngo.tv");
-    for (const method of ["GET", "HEAD"]) {
-      const res = serviceEntryRedirect(new Request(url, { method }));
-      assert.equal(res.status, 307);
-      const destination = "https://studio.tngo.tv" + (path.slice(7) || "/") + "?tab=one";
-      assert.equal(res.headers.get("location"), destination);
-      assert.equal(serviceEntryRedirect(new Request(destination)), null);
-    }
-    assert.equal(serviceEntryRedirect(new Request(url, { method: "POST" })), null);
-    assert.equal(serviceEntryRedirect(new Request(url, { headers: { rsc: "1" } })), null);
-  }
+test("retired manufacturer routes have no worker redirect aliases", async () => {
+  const worker = await readFile(new URL("../worker/index.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(worker, /legacyWebsiteRedirect|manufacturers.*redirect/i);
 });

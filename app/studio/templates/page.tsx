@@ -3,7 +3,6 @@ import {
   listStudioTemplates,
   type StudioTemplateDescriptor,
 } from "../../../lib/domain/studio-templates/index.js";
-import { getCustomerContext } from "../../../lib/server/customer-context";
 import { TemplatesFrame } from "./templates-frame";
 import "../directory.css";
 import "./templates.css";
@@ -98,7 +97,6 @@ function TemplateCard({ template }: { template: StudioTemplateDescriptor }) {
 export default function StudioTemplatesPage() {
   return (
     <TemplatesFrame
-      studioHost={getCustomerContext()?.studioHost}
       audiences={areas.map((area) => ({
         ...area,
         templates: listStudioTemplates({ audience: area.audience }).map((template) => {
