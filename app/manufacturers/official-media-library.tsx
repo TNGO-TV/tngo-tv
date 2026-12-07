@@ -7,8 +7,7 @@ import { groupBrandFilms } from "../../lib/domain/brand-film-groups";
 import { selectPublicGalleryImages } from "../../lib/domain/public-image-gallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { captureProductEvent } from "../../lib/client/product-analytics";
-import type HlsInstance from "hls.js";
-// Lazy runtime load below; version-12 source gate still needs this form: import Hls from "hls.js"
+import { TngoPlayer, type TngoPlayerPhase } from "../player/tngo-player";
 
 /**
  * Owner order 2026-10-24 ~15:49 PT (America/Los_Angeles): empty = Figma placecards,
@@ -18,8 +17,6 @@ import type HlsInstance from "hls.js";
 export const SHOW_ROW_PLACEHOLDERS = true;
 /** How many neutral tiles an empty row shows; enough to fill a 1440 px row. */
 export const BRAND_ROW_PLACEHOLDER_TILES = { films: 4, stories: 6, flares: 5 } as const;
-
-type PlayerPhase = "loading" | "ready" | "buffering" | "error";
 
 type MediaItem = {
   id: string;
@@ -79,65 +76,51 @@ export function OfficialMediaLibrary({
   const [library, setLibrary] = useState<LibraryResponse | null>(null);
   const [failed, setFailed] = useState(false);
   const [activeVideo, setActiveVideo] = useState<{ item: MediaItem; artwork: string | null } | null>(null);
-  const [playerPlaying, setPlayerPlaying] = useState(false);
-  const [playerCurrentTime, setPlayerCurrentTime] = useState(0);
-  const [playerDuration, setPlayerDuration] = useState(0);
-  // Portrait films (phone-shot reels) get a tall stage so nothing is shrunk or cut off.
-  const [playerPortrait, setPlayerPortrait] = useState(false);
-  const [playerMuted, setPlayerMuted] = useState(false);
-  const [playerPhase, setPlayerPhase] = useState<PlayerPhase>("loading");
-  const [playerCanPlay, setPlayerCanPlay] = useState(false);
-  const playerRef = useRef<HTMLVideoElement | null>(null);
-  const playerStageRef = useRef<HTMLDivElement | null>(null);
-  const hlsRef = useRef<HlsInstance | null>(null);
+  const [playerPhase, setPlayerPhase] = useState<TngoPlayerPhase>("loading");
+  // Each Play, Watch next or Retry gesture mounts a fresh player for that film.
+  const [playerAttempt, setPlayerAttempt] = useState(0);
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const playerStoppingRef = useRef(false);
-  const playerPlayIntentRef = useRef(false);
   const activeVideoRef = useRef<{ id: string } | null>(null);
   const playCapturedRef = useRef(false);
-  const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
     captureProductEvent("brand_page_viewed", { brand_slug: slug });
   }, [slug]);
 
-  useEffect(() => {
-    const syncFullscreen = () => setFullscreen(Boolean(playerStageRef.current) && document.fullscreenElement === playerStageRef.current);
-    document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
-  }, []);
-
-  const teardownPlayer = useCallback((target?: HTMLVideoElement | null) => {
-    playerStoppingRef.current = true;
-    playerPlayIntentRef.current = false;
-    const hls = hlsRef.current;
-    hlsRef.current = null;
-    hls?.destroy();
-
-    const video = target ?? playerRef.current;
-    if (!video) return;
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-  }, []);
-
-  const failPlayer = useCallback(() => {
-    if (playerStoppingRef.current) return;
-    const filmId = activeVideoRef.current?.id;
-    teardownPlayer();
-    setPlayerPlaying(false);
-    setPlayerCanPlay(false);
-    setPlayerPhase("error");
-    if (filmId) captureProductEvent("player_failed", { brand_slug: slug, film_id: filmId });
-  }, [slug, teardownPlayer]);
-
   const closePlayer = useCallback(() => {
-    teardownPlayer();
     setActiveVideo(null);
     window.requestAnimationFrame(() => {
       if (playerTriggerRef.current?.isConnected) playerTriggerRef.current.focus();
     });
-  }, [teardownPlayer]);
+  }, []);
+
+  // Product events come from the player's own media element; the player attaches the video.
+  const onPlayerMedia = useCallback(
+    (media: HTMLVideoElement | null) => {
+      if (!media) return;
+      media.addEventListener("playing", () => {
+        const film = activeVideoRef.current?.id;
+        if (film && !playCapturedRef.current) {
+          playCapturedRef.current = true;
+          captureProductEvent("film_play_started", { brand_slug: slug, film_id: film });
+        }
+      });
+      media.addEventListener("ended", () => {
+        const film = activeVideoRef.current?.id;
+        if (film) captureProductEvent("film_watched_to_end", { brand_slug: slug, film_id: film });
+      });
+    },
+    [slug],
+  );
+  const onPlayerPhase = useCallback(
+    (phase: TngoPlayerPhase) => {
+      setPlayerPhase(phase);
+      const film = activeVideoRef.current?.id;
+      if (phase === "error" && film)
+        captureProductEvent("player_failed", { brand_slug: slug, film_id: film });
+    },
+    [slug],
+  );
 
   useEffect(() => {
     let active = true;
@@ -191,75 +174,6 @@ export function OfficialMediaLibrary({
   }, [activeVideo, closePlayer]);
 
   useEffect(() => {
-    const video = playerRef.current;
-    if (!activeVideo || !video) return;
-    const controller = new AbortController();
-    let disposed = false;
-    playerStoppingRef.current = false;
-    // Each active selection comes from a Play, Watch next or Retry gesture.
-    // Restore that intent after the previous stream cleanup has completed.
-    playerPlayIntentRef.current = true;
-
-    const attachSource = async () => {
-      if (!activeVideo.item.playbackEndpoint) throw new Error("missing playback endpoint");
-      const response = await fetch(activeVideo.item.playbackEndpoint, {
-        cache: "no-store",
-        signal: controller.signal,
-        headers: { accept: "application/json" },
-      });
-      if (!response.ok) throw new Error("playback unavailable");
-      const descriptor = (await response.json()) as { kind?: string; manifestUrl?: string };
-      if (descriptor.kind !== "stream_hls" || !(descriptor.manifestUrl?.startsWith("https://customer-") || descriptor.manifestUrl?.startsWith("https://stream.mux.com/"))) {
-        throw new Error("invalid playback descriptor");
-      }
-      const source = descriptor.manifestUrl;
-      if (disposed) return;
-
-      // Chrome can report that it "maybe" plays a playlist and then reject the
-      // file. Use hls.js whenever it can manage the stream. Native playback is
-      // only for browsers that actually play HLS themselves, such as Safari.
-      const Hls = (await import("hls.js")).default;
-      if (disposed) return;
-      if (Hls.isSupported()) {
-        const hls = new Hls({ enableWorker: true });
-        hlsRef.current = hls;
-        let mediaRecovered = false;
-        hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (data.fatal && !disposed) {
-            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
-              mediaRecovered = true;
-              hls.recoverMediaError();
-              return;
-            }
-            failPlayer();
-          }
-        });
-        hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source));
-        hls.attachMedia(video);
-        return;
-      }
-
-      if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = source;
-        video.load();
-        return;
-      }
-      throw new Error("hls unsupported");
-    };
-
-    void attachSource().catch((reason: unknown) => {
-      if (reason instanceof DOMException && reason.name === "AbortError") return;
-      if (!disposed) failPlayer();
-    });
-
-    return () => {
-      disposed = true;
-      controller.abort();
-      teardownPlayer(video);
-    };
-  }, [activeVideo, failPlayer, teardownPlayer]);
-
-  useEffect(() => {
     activeVideoRef.current = activeVideo ? { id: activeVideo.item.id } : null;
     playCapturedRef.current = false;
   }, [activeVideo]);
@@ -267,61 +181,9 @@ export function OfficialMediaLibrary({
   function openVideo(item: MediaItem, artwork: string | null, trigger?: HTMLButtonElement) {
     if (!isPlaybackReady(item)) return;
     if (trigger) playerTriggerRef.current = trigger;
-    teardownPlayer();
-    playerPlayIntentRef.current = true;
-    setPlayerPlaying(false);
-    setPlayerCurrentTime(0);
-    setPlayerDuration(0);
-    setPlayerPortrait(item.orientation === "portrait");
-    setPlayerMuted(false);
-    setPlayerCanPlay(false);
     setPlayerPhase("loading");
+    setPlayerAttempt((value) => value + 1);
     setActiveVideo({ item, artwork });
-  }
-
-  async function togglePlayback() {
-    const video = playerRef.current;
-    if (!video || !playerCanPlay || playerPhase === "error") return;
-    playerPlayIntentRef.current = false;
-    if (video.paused) {
-      try {
-        await video.play();
-        setPlayerPlaying(true);
-      } catch {
-        setPlayerPlaying(false);
-        if (video.error) failPlayer();
-      }
-    } else {
-      video.pause();
-      setPlayerPlaying(false);
-    }
-  }
-
-  function seekPlayback(value: number) {
-    const video = playerRef.current;
-    if (!video || !Number.isFinite(value)) return;
-    video.currentTime = value;
-    setPlayerCurrentTime(value);
-  }
-
-  function toggleMute() {
-    const video = playerRef.current;
-    if (!video) return;
-    const nextMuted = !video.muted;
-    video.muted = nextMuted;
-    setPlayerMuted(nextMuted);
-  }
-
-  async function enterFullscreen() {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (playerStageRef.current?.requestFullscreen) await playerStageRef.current.requestFullscreen();
-      else {
-        const video = playerRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-        if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen();
-        else if (video) video.controls = true;
-      }
-    } catch { if (playerRef.current) playerRef.current.controls = true; }
   }
 
   const playerStatus = playerPhaseLabel(playerPhase);
@@ -482,129 +344,18 @@ export function OfficialMediaLibrary({
               <button type="button" onClick={closePlayer} aria-label="Close TNGO player" autoFocus>Close <i>×</i></button>
             </header>
             <div
-              ref={playerStageRef}
-              className={`officialPlayerStage ${playerPhase}${playerPortrait ? " portrait" : ""}`}
-              aria-busy={playerPhase === "loading" || playerPhase === "buffering"}
+              className={`officialPlayerStage${activeVideo.item.orientation === "portrait" ? " portrait" : ""}`}
             >
-              {playerPhase !== "error" ? (
-                <>
-                  <video
-                    ref={playerRef}
-                    poster={activeVideo.artwork ?? undefined}
-                    muted={playerMuted}
-                    onLoadStart={() => {
-                      if (!playerStoppingRef.current && !playerCanPlay) setPlayerPhase("loading");
-                    }}
-                    onLoadedMetadata={(event) => {
-                      setPlayerDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0);
-                      setPlayerPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth);
-                    }}
-                    onCanPlay={(event) => {
-                      if (playerStoppingRef.current) return;
-                      setPlayerCanPlay(true);
-                      setPlayerPhase("ready");
-                      if (playerPlayIntentRef.current) {
-                        playerPlayIntentRef.current = false;
-                        void event.currentTarget.play().catch(() => {
-                          // The Play click is over by the time the film is ready.
-                          // Start muted so the picture still runs, then the viewer
-                          // can turn sound on.
-                          const media = event.currentTarget;
-                          media.muted = true;
-                          setPlayerMuted(true);
-                          void media.play().catch(() => setPlayerPlaying(false));
-                        });
-                      }
-                    }}
-                    onTimeUpdate={(event) => setPlayerCurrentTime(event.currentTarget.currentTime)}
-                    onPlaying={() => {
-                      setPlayerPlaying(true);
-                      setPlayerPhase("ready");
-                      if (activeVideo && !playCapturedRef.current) {
-                        playCapturedRef.current = true;
-                        captureProductEvent("film_play_started", { brand_slug: slug, film_id: activeVideo.item.id });
-                      }
-                    }}
-                    onPause={() => setPlayerPlaying(false)}
-                    onWaiting={() => {
-                      if (playerStoppingRef.current) return;
-                      if (playerCanPlay) setPlayerPhase("buffering");
-                      else setPlayerPhase("loading");
-                    }}
-                    onStalled={() => {
-                      if (playerStoppingRef.current) return;
-                      if (playerCanPlay) setPlayerPhase("buffering");
-                      else setPlayerPhase("loading");
-                    }}
-                    onEnded={() => {
-                      setPlayerPlaying(false);
-                      setPlayerPhase("ready");
-                      if (activeVideo) captureProductEvent("film_watched_to_end", { brand_slug: slug, film_id: activeVideo.item.id });
-                    }}
-                    onError={(event) => {
-                      if (playerStoppingRef.current || hlsRef.current) return;
-                      const media = event.currentTarget;
-                      const source = media.currentSrc;
-                      if (media.error?.code === 4 && activeVideo.item.playbackKind === "stream_hls" && source.startsWith("https://")) {
-                        void import("hls.js").then(({ default: Hls }) => {
-                          if (playerStoppingRef.current || hlsRef.current || !Hls.isSupported()) { failPlayer(); return; }
-                          const hls = new Hls({ enableWorker: true });
-                          hlsRef.current = hls;
-                          hls.on(Hls.Events.ERROR, (_hlsEvent, data) => {
-                            if (data.fatal && !playerStoppingRef.current) failPlayer();
-                          });
-                          hls.on(Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(source));
-                          media.removeAttribute("src");
-                          hls.attachMedia(media);
-                        }).catch(() => failPlayer());
-                        return;
-                      }
-                      failPlayer();
-                    }}
-                    playsInline
-                    preload="metadata"
-                  >
-                    Your browser does not support TNGO video playback.
-                  </video>
-                  <div className={`officialPlayerPhase ${playerPhase}`} role="status" aria-live="polite">
-                    <i aria-hidden="true" />
-                    <span>{playerStatus}</span>
-                  </div>
-                  <div className="officialPlayerControls" role="group" aria-label="TNGO player controls">
-                    <button
-                      type="button"
-                      onClick={togglePlayback}
-                      aria-label={playerPlaying ? "Pause film" : "Play film"}
-                      disabled={!playerCanPlay}
-                    >
-                      <PlayerIcon name={playerPlaying ? "pause" : "play"} />
-                    </button>
-                    <time>{formatTime(playerCurrentTime)} / {formatTime(playerDuration)}</time>
-                    <input
-                      type="range"
-                      min={0}
-                      max={Math.max(playerDuration, 0)}
-                      step={0.1}
-                      value={Math.min(playerCurrentTime, playerDuration || 0)}
-                      onChange={(event) => seekPlayback(Number(event.target.value))}
-                      aria-label="Seek through film"
-                      disabled={!playerCanPlay || playerDuration <= 0}
-                    />
-                    <button type="button" onClick={toggleMute} aria-label={playerMuted ? "Unmute film" : "Mute film"} disabled={!playerCanPlay}><PlayerIcon name={playerMuted ? "muted" : "sound"} /></button>
-                    <button type="button" onClick={enterFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}><PlayerIcon name={fullscreen ? "exit" : "full"} /></button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  {activeVideo.artwork && <img src={activeVideo.artwork} srcSet={`${activeVideo.artwork} 1x`} width={1920} height={1080} alt="" />}
-                  <div className="officialPlayerError" role="status">
-                    <span>Playback unavailable</span>
-                    <strong>This film could not be loaded</strong>
-                    <p>Check your connection and retry, or close this player to choose another film.</p>
-                    <button type="button" onClick={() => { setPlayerPhase("loading"); setPlayerCanPlay(false); setActiveVideo({ ...activeVideo }); }}>Retry film</button>
-                  </div>
-                </>
-              )}
+              <TngoPlayer
+                key={`${activeVideo.item.id}:${playerAttempt}`}
+                mode="film"
+                title={cleanTitle(activeVideo.item.title)}
+                endpoint={activeVideo.item.playbackEndpoint ?? undefined}
+                poster={activeVideo.artwork ?? undefined}
+                startOnMount
+                onMedia={onPlayerMedia}
+                onPhaseChange={onPlayerPhase}
+              />
             </div>
             <div className="officialPlayerNext">
               {nextFilm ? <>
@@ -699,16 +450,6 @@ export function BrandRowPlaceholder({ kind = "film" }: { kind?: "film" | "story"
   return <div className="brandRowTile brandRowTile--placeholder"><div className="brandRowMedia" data-placeholder-kind={kind}></div></div>;
 }
 
-function PlayerIcon({ name }: { name: "play" | "pause" | "sound" | "muted" | "full" | "exit" }) {
-  const common = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  if (name === "play") return <svg {...common}><path d="M8 5v14l11-7z" fill="currentColor" stroke="none" /></svg>;
-  if (name === "pause") return <svg {...common}><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none" /></svg>;
-  if (name === "sound") return <svg {...common}><path d="M4 10v4h3l4 4V6L7 10H4zM16 9a4 4 0 0 1 0 6" /></svg>;
-  if (name === "muted") return <svg {...common}><path d="M4 10v4h3l4 4V6L7 10H4zM16 10l4 4M20 10l-4 4" /></svg>;
-  if (name === "full") return <svg {...common}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>;
-  return <svg {...common}><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>;
-}
-
 function cleanTitle(title: string) {
   return title
     .replace(/\.(mp4|mov|m4v|webm|mkv|jpe?g|png|webp)$/i, "")
@@ -728,16 +469,9 @@ function isPlaybackReady(item: MediaItem) {
   return false;
 }
 
-function playerPhaseLabel(phase: PlayerPhase) {
-  if (phase === "loading") return "Loading TNGO playback";
-  if (phase === "buffering") return "Buffering TNGO playback";
+function playerPhaseLabel(phase: TngoPlayerPhase) {
+  if (phase === "loading" || phase === "preroll") return "Loading TNGO playback";
   if (phase === "error") return "TNGO playback could not be loaded";
+  if (phase === "locked") return "Join TNGO to keep watching";
   return "TNGO playback ready";
-}
-
-function formatTime(value: number) {
-  if (!Number.isFinite(value) || value < 0) return "0:00";
-  const minutes = Math.floor(value / 60);
-  const seconds = Math.floor(value % 60).toString().padStart(2, "0");
-  return `${minutes}:${seconds}`;
 }

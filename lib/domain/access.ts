@@ -282,7 +282,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/partners/assets/[assetId]": publicRead,
   "/api/v1/partners/home": publicRead,
   "/api/v1/playback-sessions": "member_unverified",
-  "/api/v1/playback/content/[episodeId]": "machine",
   "/api/v1/prerolls": "visitor",
   "/api/v1/prerolls/events": "visitor",
   "/api/v1/progress": "member_unverified",

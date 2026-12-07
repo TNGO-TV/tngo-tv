@@ -136,7 +136,7 @@ export function createMuxApi(credentials: MuxCredentials, fetcher: typeof fetch 
     },
     /**
      * A live stream for one broadcast: signed playback only, recorded to a signed asset, a slate
-     * while the encoder reconnects (keeps hls.js and the recording continuous).
+     * while the encoder reconnects (keeps the player and the recording continuous).
      */
     async createLiveStream(passthrough: string) {
       return live(

@@ -34,13 +34,14 @@
   border-radius: inherit;
   overflow: hidden;
 }
-.figmaExact .tvStage video {
+/* The film fills the Now playing slot and shows its whole frame. */
+.figmaExact .tvStage .tngoPlayer {
   position: absolute;
   inset: 0;
-  width: 100%;
+  aspect-ratio: auto;
   height: 100%;
-  object-fit: contain;
   background: #000;
+  --media-object-fit: contain;
 }
 .figmaExact .tvBack {
   position: absolute;

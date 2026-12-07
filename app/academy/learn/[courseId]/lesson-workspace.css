@@ -170,17 +170,14 @@
   background: var(--lesson-deep);
   width: 100%;
 }
-.academyLessonInvitation .academyCourseVideo video {
-  display: block;
-}
 .academyLessonInvitation .academyCourseVideo > p,
-.academyLessonInvitation .academyCourseVideo > div {
+.academyLessonInvitation .academyCourseVideo > div:not(.tngoPlayer) {
   padding: 16px;
   margin: 0;
   font-size: 13px;
   color: var(--lesson-muted);
 }
-.academyLessonInvitation .academyCourseVideo button {
+.academyLessonInvitation .academyCourseVideo > div:not(.tngoPlayer) button {
   padding: 10px 16px;
   border: 1px solid var(--lesson-border);
   background: var(--lesson-raised);

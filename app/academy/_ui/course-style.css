@@ -508,7 +508,7 @@ body:has(.acLight) {
   width: 30%;
   border: 1px solid var(--border);
 }
-.acSecondVideo .acPlayerControls {
+.acSecondVideo .acStudyControls {
   display: none;
 }
 .acCheckpoint {
@@ -669,4 +669,34 @@ body:has(.acLight) {
 }
 .acQuiz legend {
   margin-bottom: 16px;
+}
+
+/* A row of lesson controls (quiz and document toolbars). */
+.acPlayerControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+}
+.acPlayerControls :is(button, select, a) {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  text-decoration: none;
+}
+.acPlayerControls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acPlayerControls input {
+  width: 70px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  min-height: 44px;
 }

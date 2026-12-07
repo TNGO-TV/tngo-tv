@@ -59,16 +59,13 @@ test("vetted businesses can publish", async () => {
   );
 });
 
-test("the site player uses hls.js before trusting the browser playlist claim", async () => {
+test("the official media library plays in TngoPlayer and keeps its rows", async () => {
   const library = await readFile(
     new URL("../app/manufacturers/official-media-library.tsx", import.meta.url),
     "utf8",
   );
-  const gate = library.indexOf("if (Hls.isSupported())");
-  const native = library.indexOf('video.canPlayType("application/vnd.apple.mpegurl")');
-  assert.ok(gate > 0 && native > gate);
-  assert.match(library, /media\.error\?\.code === 4/);
-  assert.match(library, /hlsRef\.current\) return/);
+  assert.match(library, /<TngoPlayer/);
+  assert.doesNotMatch(library, /hls\.js|Hls\./);
   assert.match(library, /Up next/);
   assert.match(library, /officialFormat-\$\{kind\}/);
   assert.match(library, /title="Films"/);

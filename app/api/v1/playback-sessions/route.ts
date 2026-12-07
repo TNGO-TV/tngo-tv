@@ -1,5 +1,6 @@
 import { getD1 } from "../../../../db";
-import { randomToken, sha256Hex } from "../../../../lib/server/crypto";
+import { logError } from "../../../../lib/server/log";
+import { issueMuxPlayback, MUX_PLAYBACK_TOKEN_SECONDS } from "../../../../lib/server/mux-playback";
 import { apiError, requireSameOrigin, requireViewer } from "../../../../lib/server/request";
 
 type PlaybackRequest = { episodeId?: string };
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   const playable = await db
     .prepare(
       `
-      SELECT e.id
+      SELECT ma.id AS assetId
       FROM episodes e
       JOIN programmes p
         ON p.id = e.programme_id AND p.organization_id = e.organization_id
@@ -43,13 +44,13 @@ export async function POST(request: Request) {
        AND mb.role = 'primary_video' AND mb.language = 'en' AND mb.ordinal = 0
       JOIN media_assets ma
         ON ma.id = mb.asset_id AND ma.organization_id = e.organization_id
-       AND ma.status = 'ready'
+       AND ma.status = 'ready' AND ma.video_provider = 'mux'
       WHERE e.id = ? AND e.status = 'published'
       LIMIT 1
     `,
     )
     .bind(episodeId)
-    .first<{ id: string }>();
+    .first<{ assetId: string }>();
 
   if (!playable) {
     return apiError(
@@ -59,48 +60,25 @@ export async function POST(request: Request) {
     );
   }
 
-  const sessionId = `playback_${crypto.randomUUID()}`;
-  const sessionToken = randomToken(32);
-  const tokenHash = await sha256Hex(sessionToken);
-  const now = new Date();
-  const expiresAt = new Date(now.getTime() + 2 * 60 * 60 * 1000);
-
-  await db
-    .prepare(
-      `
-      INSERT INTO playback_sessions
-        (id, user_email, device_id, episode_id, token_hash, expires_at, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `,
-    )
-    .bind(
-      sessionId,
-      auth.principal.userEmail,
-      auth.principal.deviceId,
-      episodeId,
-      tokenHash,
-      expiresAt.toISOString(),
-      now.toISOString(),
-    )
-    .run();
-
-  const origin = new URL(request.url).origin;
+  // The signed Mux manifest is the playback credential; it expires with its token.
+  const issuedAt = Date.now();
+  let manifestUrl: string | null;
+  try {
+    manifestUrl = await issueMuxPlayback(db, playable.assetId);
+  } catch (error) {
+    logError("tv.playback", error, { request, status: 503 });
+    manifestUrl = null;
+  }
+  if (!manifestUrl) {
+    return apiError("PLAYBACK_UNAVAILABLE", "This title cannot be played right now.", 503);
+  }
   return Response.json(
     {
-      sessionId,
-      manifestUrl: `${origin}/api/v1/playback/content/${encodeURIComponent(episodeId)}?session=${encodeURIComponent(sessionToken)}`,
-      protocol: "mp4",
-      drm: null,
-      captions: [
-        {
-          language: "en",
-          label: "English",
-          url: `${origin}/tngo-system-test.vtt`,
-        },
-      ],
+      manifestUrl,
+      protocol: "hls",
       heartbeatIntervalSeconds: 5,
-      expiresAt: expiresAt.toISOString(),
+      expiresAt: new Date(issuedAt + MUX_PLAYBACK_TOKEN_SECONDS * 1000).toISOString(),
     },
-    { status: 201, headers: { "cache-control": "no-store" } },
+    { headers: { "cache-control": "no-store" } },
   );
 }

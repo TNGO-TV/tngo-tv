@@ -206,7 +206,7 @@
     sans-serif;
   margin: 0;
 }
-.bsPreview button {
+.bsPreview > header button {
   align-items: center;
   background: transparent;
   border: 1.5px solid var(--border);
@@ -221,7 +221,7 @@
   min-height: 46px;
   padding: 0 24px;
 }
-.bsPreview button i {
+.bsPreview > header button i {
   font-style: normal;
 }
 .bsPreviewStage {
@@ -230,55 +230,11 @@
   overflow: hidden;
   position: relative;
 }
-.bsPreviewStage video {
+/* The private film plays in TngoPlayer; show the whole frame rather than filling the stage. */
+.bsPreviewStage .tngoPlayer {
+  aspect-ratio: auto;
   height: 100%;
-  object-fit: contain;
-  width: 100%;
-}
-.bsPreviewPhase,
-.bsPreviewError {
-  align-content: center;
-  background: color-mix(in srgb, var(--page) 80%, transparent);
-  display: grid;
-  gap: 8px;
-  inset: 0;
-  justify-items: center;
-  position: absolute;
-}
-.bsPreviewError span {
-  color: var(--muted);
-}
-.bsPreviewControls {
-  align-items: center;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--page) 95%, transparent));
-  bottom: 0;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: auto auto minmax(100px, 1fr) auto auto;
-  left: 0;
-  padding: 32px 16px 16px;
-  position: absolute;
-  right: 0;
-}
-.bsPreviewControls button {
-  min-height: 36px;
-  padding: 0 12px;
-}
-.bsPreviewControls button:first-child {
-  background: var(--accent);
-  border: 0;
-  color: var(--page);
-  height: 36px;
-  justify-content: center;
-  padding: 0;
-  width: 36px;
-}
-.bsPreviewControls time {
-  white-space: nowrap;
-}
-.bsPreviewControls input {
-  accent-color: var(--accent);
-  width: 100%;
+  --media-object-fit: contain;
 }
 
 .studioTool .bsUploadFormat,

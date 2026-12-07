@@ -3,6 +3,7 @@ import "./discover-control-surfaces.css";
 import { socialResponseError } from "./access-prompts";
 
 import { parseStoryEdit, storyPlacement } from "../../lib/domain/story-edit";
+import { StoryPlayback } from "./story-playback";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { REPORT_REASONS, type SocialFlare, type SocialProfile } from "../../lib/domain/social";
 import {
@@ -2227,38 +2228,7 @@ function StoryPlayer({
   onProgress: (n: number) => void;
   onEnded: () => void;
 }) {
-  const ref = useRef<HTMLVideoElement>(null),
-    [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let active = true,
-      destroy = () => {};
-    const video = ref.current;
-    if (!video || !playing?.url) return;
-    const url = playing.url;
-    (async () => {
-      if (video.canPlayType("application/vnd.apple.mpegurl")) video.src = url;
-      else {
-        const Hls = (await import("hls.js")).default;
-        if (!active || !Hls.isSupported()) return;
-        const hls = new Hls({ maxBufferLength: 10 });
-        destroy = () => hls.destroy();
-        hls.loadSource(url);
-        hls.attachMedia(video);
-      }
-      try {
-        await video.play();
-      } catch {
-        /* native controls remain when autoplay needs a gesture */
-      }
-    })().catch(() => setFailed(true));
-    return () => {
-      active = false;
-      destroy();
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-    };
-  }, [playing?.id, playing?.url]);
+  const [failed, setFailed] = useState(false);
   // A Story shows only its chosen 9:16 window and part of the source.
   const edit = parseStoryEdit(playing?.edit ?? story.edit),
     place = storyPlacement(edit);
@@ -2274,42 +2244,14 @@ function StoryPlayer({
     : undefined;
   return (
     <div className="figmaSocialStory">
-      {playing ? (
-        <video
-          ref={ref}
-          poster={edit ? undefined : story.poster}
-          controls={!edit}
-          playsInline
-          style={windowStyle}
-          aria-label="Story"
-          onClick={
-            edit
-              ? (e) => {
-                  const v = e.currentTarget;
-                  if (v.paused) void v.play().catch(() => undefined);
-                  else v.pause();
-                }
-              : undefined
-          }
-          onLoadedMetadata={
-            edit
-              ? (e) => {
-                  e.currentTarget.currentTime = edit.start;
-                }
-              : undefined
-          }
-          onTimeUpdate={(e) => {
-            const v = e.currentTarget,
-              start = edit?.start ?? 0,
-              end = edit?.end ?? v.duration;
-            if (edit && v.currentTime >= edit.end) {
-              v.pause();
-              v.currentTime = edit.start;
-              onEnded();
-              return;
-            }
-            onProgress(end > start ? Math.max(0, v.currentTime - start) / (end - start) : 0);
-          }}
+      {playing?.url ? (
+        <StoryPlayback
+          key={playing.id}
+          title={story.caption || story.name}
+          manifestUrl={playing.url}
+          poster={story.poster}
+          edit={edit}
+          onProgress={onProgress}
           onEnded={onEnded}
         />
       ) : (

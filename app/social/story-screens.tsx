@@ -2,7 +2,8 @@
 import { socialResponseError } from "./access-prompts";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { StoryPlayback } from "./story-playback";
 import type { SocialProfile } from "../../lib/domain/social";
 import { DataState, SocialEmptyTile, ReportButton, SocialModal, useSocialData } from "./social-app";
 
@@ -29,69 +30,6 @@ async function storyApi<T>(path: string, body: unknown = {}): Promise<T> {
   const value = (await r.json()) as T & { error?: string };
   if (!r.ok) throw socialResponseError(r, value.error, "STORY_UNAVAILABLE");
   return value;
-}
-function StoryVideo({
-  story,
-  onProgress,
-  onEnded,
-}: {
-  story: Story;
-  onProgress: (n: number) => void;
-  onEnded: () => void;
-}) {
-  const ref = useRef<HTMLVideoElement>(null),
-    [error, setError] = useState("");
-  useEffect(() => {
-    let active = true,
-      destroy: () => void = () => {};
-    const video = ref.current;
-    if (!video || !story.url) return;
-    const start = async () => {
-      if (video.canPlayType("application/vnd.apple.mpegurl")) video.src = story.url!;
-      else {
-        const Hls = (await import("hls.js")).default;
-        if (!active) return;
-        if (!Hls.isSupported()) throw new Error("PLAYBACK_UNAVAILABLE");
-        const hls = new Hls({ maxBufferLength: 10 });
-        destroy = () => hls.destroy();
-        hls.on(Hls.Events.ERROR, (_, data) => {
-          if (data.fatal) setError("PLAYBACK_UNAVAILABLE");
-        });
-        hls.loadSource(story.url!);
-        hls.attachMedia(video);
-      }
-      try {
-        await video.play();
-      } catch {
-        /* Native controls remain available when autoplay needs a gesture. */
-      }
-    };
-    start().catch((e) => setError(e.message));
-    return () => {
-      active = false;
-      destroy();
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-    };
-  }, [story.id, story.url]);
-  return (
-    <>
-      <video
-        ref={ref}
-        poster={story.poster}
-        controls
-        playsInline
-        onTimeUpdate={(e) =>
-          onProgress(
-            e.currentTarget.duration ? e.currentTarget.currentTime / e.currentTarget.duration : 0,
-          )
-        }
-        onEnded={onEnded}
-      />
-      {error && <p role="alert">{error}</p>}
-    </>
-  );
 }
 export function StoriesRow({ mode = "discover" }: { mode?: string }) {
   const { data, error, reload } = useSocialData("stories?mode=" + mode);
@@ -212,8 +150,16 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                 touch.current = null;
               }}
             >
-              {playing ? (
-                <StoryVideo story={playing} onProgress={setProgress} onEnded={() => move(1)} />
+              {playing?.url ? (
+                <StoryPlayback
+                  key={playing.id}
+                  title={playing.caption || playing.name}
+                  manifestUrl={playing.url}
+                  poster={playing.poster}
+                  edit={null}
+                  onProgress={setProgress}
+                  onEnded={() => move(1)}
+                />
               ) : (
                 <>
                   {story.poster && !posterFailed ? (

@@ -731,7 +731,6 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
         pendingInvitations: 0,
         activeDevices: 1,
         openDeviceApprovals: 0,
-        activePlaybackSessions: 0,
         viewingHistory: 0,
         progressReceipts: 0,
         enrollments: 0,

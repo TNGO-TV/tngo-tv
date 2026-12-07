@@ -134,8 +134,8 @@ test("the placeholder switch stays on so empty OfficialMediaLibrary rows show pl
   assert.match(source, /channelFilms\.length > 0 \|\| \(library && SHOW_ROW_PLACEHOLDERS\)/);
   assert.match(source, /channelStories\.length > 0 \|\| \(library && SHOW_ROW_PLACEHOLDERS\)/);
   assert.match(source, /items\.length === 0 && showPlaceholders/);
-  assert.doesNotMatch(source, /^import Hls from "hls\.js";$/m);
-  assert.match(source, /await import\("hls\.js"\)/);
+  assert.doesNotMatch(source, /hls\.js/);
+  assert.match(source, /<TngoPlayer[\s\S]*?mode="film"/);
 });
 
 test("Flares row is never hidden: no Flares shows its 4:5 labeled placeholders", async () => {

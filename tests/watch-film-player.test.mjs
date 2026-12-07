@@ -117,12 +117,10 @@ test("only HTTPS HLS manifests become sources; signed Mux manifests become Mux s
   assert.equal(domain.tngoPlayerSource("https://example.test/a.m3u8.mp4"), null);
   assert.equal(domain.tngoPlayerSource("https://user:pw@example.test/a.m3u8"), null);
   assert.equal(domain.tngoPlayerSource(42), null);
-  assert.deepEqual(
-    domain.tngoPlayerSource("https://customer-x.example.test/v/manifest/video.m3u8"),
-    {
-      kind: "hls",
-      src: "https://customer-x.example.test/v/manifest/video.m3u8",
-    },
+  // Mux is the only video host: no other HLS origin becomes a player source.
+  assert.equal(
+    domain.tngoPlayerSource("https://customer-x.example.test/v/manifest/video.m3u8?token=" + JWT),
+    null,
   );
 });
 

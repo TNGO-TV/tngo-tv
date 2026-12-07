@@ -496,15 +496,14 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork/);
   assert.match(library, /officialPlayCue/);
-  assert.match(library, /officialPlayerControls/);
+  assert.match(library, /<TngoPlayer/);
   assert.doesNotMatch(library, /officialMediaType|>Photo<|>PHOTO|\.toUpperCase\(\)\} VIDEO/);
   assert.match(library, /Processing/);
   assert.match(library, /officialMediaVisualPending/);
   assert.match(library, /if \(!isPlaybackReady\(item\)\) return/);
   assert.match(library, /onError=/);
   assert.doesNotMatch(library, /Private archive intake pending/);
-  assert.match(library, /<video/);
-  assert.doesNotMatch(library, /<video[\s\S]{0,500}\n\s+controls(?:\s|>)/);
+  assert.doesNotMatch(library, /<video/);
   assert.doesNotMatch(library, /sourceUrl|Open official source/);
   // Full-size photographs may open separately; imported source URLs stay private.
   const newTabLinks = [...library.matchAll(/<a\b[^>]*\btarget="_blank"[^>]*>/g)];
@@ -513,8 +512,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.match(newTabLinks[0][0], /rel="noopener noreferrer"/);
   assert.match(libraryStyles, /\.officialPlayCue i[\s\S]*?height:\s*25px/);
   assert.match(libraryStyles, /\.officialPendingCue i[\s\S]*?height:\s*25px/);
-  assert.match(libraryStyles, /\.officialPlayerError/);
-  assert.match(libraryStyles, /\.officialPlayerControls[\s\S]*?bottom:\s*0/);
+  assert.doesNotMatch(libraryStyles, /\.officialPlayerError|\.officialPlayerControls/);
   assert.doesNotMatch(library, /officialMediaLogo/);
   assert.doesNotMatch(library, /showHardyJourney|preferredOrder/);
   assert.doesNotMatch(bootstrap, /INSERT INTO official_channel_media/);

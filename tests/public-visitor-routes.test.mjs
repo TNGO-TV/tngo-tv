@@ -103,9 +103,6 @@ test(
     const homepage = await page.request.get(origin + "/api/v1/homepage/slots/hero/playback");
     assert.equal(homepage.status(), 401);
     assert.deepEqual(await homepage.json(), { error: "AUTHENTICATION_REQUIRED" });
-    const machine = await page.request.get(origin + "/api/v1/playback/content/id");
-    assert.equal(machine.status(), 401);
-    assert.equal((await machine.json()).error, "INVALID_PLAYBACK_SESSION");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(origin + "/brands/visitor-test", { waitUntil: "networkidle" });
     await page.locator("dialog.age[open]").waitFor();

@@ -47,6 +47,8 @@ test("/tv draws its approved frame: pairing status under Connect your television
     useEffect: () => {},
     useRef: React.useRef,
     useState: React.useState,
+    useCallback: React.useCallback,
+    TngoPlayer: () => null,
   });
   const html = renderToStaticMarkup(React.createElement(Television));
   assert.match(html, /Scan\. Approve\. Watch\./);

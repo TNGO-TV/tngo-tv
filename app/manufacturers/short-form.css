@@ -81,10 +81,11 @@
   width: min(100%, 390px);
   flex-shrink: 0;
 }
-.shortFormStage video {
+/* Short-form films are 9:16 and show their whole frame. */
+.shortFormStage .shortFormPlayer {
+  aspect-ratio: 9 / 16;
   max-height: 72svh;
-  object-fit: contain;
-  display: block;
+  --media-object-fit: contain;
 }
 .shortFormNavigation {
   max-width: 300px;

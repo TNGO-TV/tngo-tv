@@ -254,36 +254,19 @@ test("Version 12 Stream bridge migration applies on a fresh chain and safely rep
   );
 });
 
-test("the TNGO player uses hls.js with signed playback", async () => {
-  const [library, packageJson, packageLock] = await Promise.all([
+test("the official media library plays films in TngoPlayer with signed playback", async () => {
+  const [library, packageJson] = await Promise.all([
     read("../app/manufacturers/official-media-library.tsx"),
     read("../package.json"),
-    read("../package-lock.json"),
   ]);
-  assert.match(library, /import Hls from "hls\.js"/);
-  assert.match(library, /video\.canPlayType\("application\/vnd\.apple\.mpegurl"\)/);
-  assert.match(library, /Hls\.isSupported\(\)/);
-  assert.match(library, /hls\.attachMedia\(video\)/);
-  assert.match(library, /hls\.loadSource/);
-  assert.match(
-    library,
-    /const hls = hlsRef\.current;[\s\S]*?hlsRef\.current = null;[\s\S]*?hls\?\.destroy\(\)/,
-  );
-  assert.match(library, /type PlayerPhase = "loading" \| "ready" \| "buffering" \| "error"/);
-  assert.match(
-    library,
-    /onCanPlay=\{\(event\) => \{[\s\S]*?setPlayerCanPlay\(true\)[\s\S]*?setPlayerPhase\("ready"\)/,
-  );
-  assert.match(library, /playerPlayIntentRef\.current[\s\S]*?event\.currentTarget\.play\(\)/);
-  assert.match(library, /role="group" aria-label="TNGO player controls"/);
-  assert.doesNotMatch(library, /autoPlay|autoplay/);
-  assert.match(library, /onWaiting=\{\(\) => \{[\s\S]*?setPlayerPhase\("buffering"\)[\s\S]*?\}\}/);
-  assert.match(library, /data\.fatal && !disposed[\s\S]*?failPlayer\(\)/);
+  // TngoPlayer's Video.js engine brings its own hls.js; TNGO code never uses it directly.
+  assert.doesNotMatch(packageJson, /"hls\.js"/);
+  assert.match(library, /import \{ TngoPlayer, type TngoPlayerPhase \} from "\.\.\/player\/tngo-player"/);
+  assert.doesNotMatch(library, /hls\.js|Hls\.|<video/);
+  assert.match(library, /<TngoPlayer[\s\S]*?mode="film"[\s\S]*?endpoint=\{activeVideo\.item\.playbackEndpoint \?\? undefined\}/);
+  assert.match(library, /onPhaseChange=\{onPlayerPhase\}/);
   assert.doesNotMatch(library, /previewPlaybackPath|static_mp4/);
   assert.match(library, /item\.playbackKind === "stream_hls"[\s\S]*?item\.playbackEndpoint/);
-  assert.match(packageJson, /"hls\.js": "1\.7\.0"/);
-  assert.match(packageLock, /"node_modules\/hls\.js"/);
-  assert.match(packageLock, /"version": "1\.7\.0"/);
 });
 
 test("brand contact forms are bounded, first-party and keep recipient emails server-side", async () => {

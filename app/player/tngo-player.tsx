@@ -1,5 +1,14 @@
 "use client";
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   tngoPlayerPolicy,
   tngoPlayerSource,
@@ -23,6 +32,8 @@ export type TngoPlayerProps = {
   title: string;
   /** TNGO playback endpoint, asked for a signed manifest only when the viewer presses Play. */
   endpoint?: string;
+  /** POST for endpoints that issue private playback behind a same-origin check. */
+  endpointMethod?: "GET" | "POST";
   /** A manifest already signed on the server (embeds). Used instead of `endpoint`. */
   manifestUrl?: string;
   poster?: string;
@@ -49,7 +60,15 @@ export type TngoPlayerProps = {
   productPins?: (media: HTMLVideoElement) => ReactNode;
   productPinsEnabled?: boolean;
   onPhaseChange?: (phase: TngoPlayerPhase) => void;
+  /**
+   * Receives the video element once it plays and null when it goes. Pages that keep their own
+   * records (Academy resume, TV progress, product events) listen to the element here; the player
+   * stays the only place a video is attached.
+   */
+  onMedia?: (media: HTMLVideoElement | null) => void;
   className?: string;
+  /** Page-level CSS custom properties, e.g. a Story's crop window. */
+  style?: CSSProperties;
 };
 
 export type TngoPlayerPhase = "idle" | "loading" | "preroll" | "playing" | "locked" | "error";
@@ -116,8 +135,9 @@ export async function resolvePlayerSource(
   endpoint: string | undefined,
   signal: AbortSignal,
   humanCheck?: string | null,
+  method: "GET" | "POST" = "GET",
 ): Promise<TngoPlayerSource> {
-  return (await resolvePlayback(endpoint, signal, humanCheck)).source;
+  return (await resolvePlayback(endpoint, signal, humanCheck, method)).source;
 }
 
 /** The signed manifest and, for a free viewer's full film, the film to ask a pre-roll for. */
@@ -125,9 +145,11 @@ export async function resolvePlayback(
   endpoint: string | undefined,
   signal: AbortSignal,
   humanCheck?: string | null,
+  method: "GET" | "POST" = "GET",
 ): Promise<{ source: TngoPlayerSource; prerollFor: string | null }> {
   if (!endpoint) throw new Error("PLAYER_SOURCE_MISSING");
   const response = await fetch(endpoint, {
+    method,
     cache: "no-store",
     credentials: "same-origin",
     signal,
@@ -162,6 +184,7 @@ export function TngoPlayer({
   mode,
   title,
   endpoint,
+  endpointMethod = "GET",
   manifestUrl,
   poster,
   priorityPoster = false,
@@ -174,7 +197,9 @@ export function TngoPlayer({
   productPins,
   productPinsEnabled = false,
   onPhaseChange,
+  onMedia: onMediaElement,
   className,
+  style,
 }: TngoPlayerProps) {
   const policy = tngoPlayerPolicy(mode);
   const controller = useRef<AbortController | null>(null);
@@ -184,7 +209,13 @@ export function TngoPlayer({
   const checkNode = useRef<HTMLDivElement>(null);
   const [source, setSource] = useState<TngoPlayerSource | null>(null);
   const [media, setMedia] = useState<HTMLVideoElement | null>(null);
-  const onMedia = useCallback((element: HTMLVideoElement | null) => setMedia(element), []);
+  const onMedia = useCallback(
+    (element: HTMLVideoElement | null) => {
+      setMedia(element);
+      onMediaElement?.(element);
+    },
+    [onMediaElement],
+  );
   const setPhase = useCallback(
     (next: TngoPlayerPhase) => {
       setPhaseState(next);
@@ -208,7 +239,12 @@ export function TngoPlayer({
       if (manifestUrl) resolved = tngoPlayerSource(manifestUrl);
       else {
         try {
-          ({ source: resolved, prerollFor } = await resolvePlayback(endpoint, abort.signal));
+          ({ source: resolved, prerollFor } = await resolvePlayback(
+            endpoint,
+            abort.signal,
+            null,
+            endpointMethod,
+          ));
         } catch (reason) {
           // A free play may first need the invisible human check; it runs once, then retries.
           if (!(reason instanceof PlayerRefusal && reason.code === "FREE_CHECK_REQUIRED"))
@@ -220,6 +256,7 @@ export function TngoPlayer({
             endpoint,
             abort.signal,
             token,
+            endpointMethod,
           ));
         }
       }
@@ -239,7 +276,7 @@ export function TngoPlayer({
         setPhase("locked");
       } else setPhase("error");
     }
-  }, [endpoint, manifestUrl, interceptPlay, setPhase, policy.prerolls]);
+  }, [endpoint, endpointMethod, manifestUrl, interceptPlay, setPhase, policy.prerolls]);
 
   useEffect(() => {
     if (!startOnMount) return;
@@ -269,6 +306,7 @@ export function TngoPlayer({
       data-phase={phase}
       role="region"
       aria-label={title}
+      style={style}
     >
       {priorityPoster && poster ? (
         <link rel="preload" as="image" href={poster} fetchPriority="high" />

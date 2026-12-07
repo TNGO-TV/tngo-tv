@@ -1,7 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+/**
+ * The Academy course video: TngoPlayer plays the lesson (its controls cover play, the timeline,
+ * time, speed, captions, quality, picture-in-picture and fullscreen), and this component adds the
+ * Academy's study tools beneath it: chapter and note markers, ±10 s, slow motion, an A–B loop and
+ * frame step. It also keeps the learner's place through Academy resume.
+ */
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./course-video.css";
 import { createAcademyResume, type ResumeStatus } from "../../lib/client/academy-resume";
+import { TngoPlayer, type TngoPlayerPhase } from "../player/tngo-player";
 
 type Props = {
   endpoint?: string;
@@ -22,11 +29,14 @@ type Props = {
   autoPlay?: boolean;
   muted?: boolean;
   onPlaybackChange?: (playing: boolean) => void;
-  /** The approved learner frame's own player controls (desktop and TV) instead of the browser's:
-   * timeline with chapter breaks and note markers (seconds), then play, ±10 s, time, speed,
-   * slow motion, A–B loop, frame step, captions, quality, picture-in-picture and fullscreen. */
+  /** The approved learner frame: the player fills the frame's media slot, and the study bar
+   * also marks the lesson's notes (seconds) on its timeline. */
   frame?: { notes?: number[] };
 };
+
+const INTERRUPTED = "Playback was interrupted. Reload the video to try again.";
+const UNAVAILABLE = "Video playback is temporarily unavailable. Try again shortly.";
+const SLOW_MOTION = 0.25;
 
 export function CourseVideo({
   endpoint,
@@ -49,18 +59,12 @@ export function CourseVideo({
   onPlaybackChange,
   frame,
 }: Props) {
-  const video = useRef<HTMLVideoElement>(null);
+  const media = useRef<HTMLVideoElement | null>(null);
+  // Where a player that has gone stopped, and whether it was playing: its session's last save
+  // and a reload use them.
+  const detached = useRef({ seconds: 0, playing: false });
+  const detachMedia = useRef<() => void>(() => {});
   const viewRecorded = useRef(false);
-  const hlsPlayer = useRef<import("hls.js").default | null>(null);
-  const actualFrameRate = useRef(frameRate);
-  const [qualities, setQualities] = useState<Array<{ index: number; height: number }>>([]);
-  const [quality, setQuality] = useState(-1);
-  useEffect(() => {
-    if (pauseRequested) video.current?.pause();
-  }, [pauseRequested]);
-  useEffect(() => {
-    if (resumeRequest) void video.current?.play().catch(() => {});
-  }, [resumeRequest]);
   const savedPosition = useRef(0);
   const retryPosition = useRef<{
     seconds: number;
@@ -72,41 +76,121 @@ export function CourseVideo({
   const retiringWrite = useRef<Promise<void> | null>(null);
   const mediaReady = useRef(false);
   const lastSaveAt = useRef(0);
-  const [speed, setSpeed] = useState(1);
   const [loop, setLoop] = useState<{ a: number; b: number | null } | null>(null);
-  useEffect(() => {
-    if (video.current && seekTo !== undefined) video.current.currentTime = Math.max(0, seekTo);
-  }, [seekTo]);
-  const step = (direction: number) => {
-    if (!video.current) return;
-    video.current.pause();
-    video.current.currentTime = Math.max(
-      0,
-      Math.min(
-        video.current.duration || Infinity,
-        video.current.currentTime + direction / actualFrameRate.current,
-      ),
-    );
-  };
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const [resumeStatus, setResumeStatus] = useState<ResumeStatus | null>(null);
   const [duration, setDuration] = useState(0);
-  const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(true);
-  const [captions, setCaptions] = useState(true);
+  const [slow, setSlow] = useState(false);
+  // The playable manifest for one load (endpoint, manifest and attempt); a stale one never plays.
+  const load = `${endpoint ?? ""}\n${manifestUrl ?? ""}\n${resumeEndpoint ?? ""}\n${attempt}`;
+  const [loaded, setLoaded] = useState<{ load: string; url: string } | null>(null);
+  const source = loaded?.load === load ? loaded.url : null;
+  const failed = Boolean(error);
+
+  // Event handlers read the latest props and loop through this ref, so the media listeners are
+  // attached once per player.
+  const latest = useRef({ loop, muted, onTimeChange, onPlaybackChange, onReady, viewEndpoint });
+  useEffect(() => {
+    latest.current = { loop, muted, onTimeChange, onPlaybackChange, onReady, viewEndpoint };
+  });
+
+  const record = useCallback(() => {
+    const element = media.current;
+    if (element && mediaReady.current && session.current) {
+      lastSaveAt.current = Date.now();
+      void session.current.record(element.currentTime * 1000);
+    }
+  }, []);
+
+  const onMedia = useCallback(
+    (element: HTMLVideoElement | null) => {
+      const previous = media.current;
+      detachMedia.current();
+      detachMedia.current = () => {};
+      if (previous) detached.current = { seconds: previous.currentTime, playing: !previous.paused };
+      media.current = element;
+      if (!element) return;
+      element.muted = latest.current.muted;
+      const metadata = () => {
+        const length = Number.isFinite(element.duration) ? element.duration : savedPosition.current;
+        setDuration(Number.isFinite(element.duration) ? element.duration : 0);
+        if (savedPosition.current > 0)
+          element.currentTime = Math.min(savedPosition.current, length);
+        mediaReady.current = true;
+      };
+      const data = () => {
+        if (retryPosition.current?.playing) void element.play().catch(() => {});
+        retryPosition.current = null;
+        latest.current.onReady?.();
+      };
+      const time = () => {
+        const { loop: span, onTimeChange: report } = latest.current;
+        if (span && span.b !== null && element.currentTime >= span.b) element.currentTime = span.a;
+        report?.(element.currentTime);
+        if (Date.now() - lastSaveAt.current >= 15000) record();
+      };
+      const playing = () => {
+        const view = latest.current.viewEndpoint;
+        if (view && !viewRecorded.current) {
+          viewRecorded.current = true;
+          void fetch(view, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ id: crypto.randomUUID() }),
+          }).catch(() => {});
+        }
+      };
+      const play = () => latest.current.onPlaybackChange?.(true);
+      const pause = () => {
+        record();
+        latest.current.onPlaybackChange?.(false);
+      };
+      const ended = () => {
+        record();
+        latest.current.onPlaybackChange?.(false);
+      };
+      const rate = () => setSlow(element.playbackRate === SLOW_MOTION);
+      const listeners: Array<[string, () => void]> = [
+        ["loadedmetadata", metadata],
+        ["loadeddata", data],
+        ["timeupdate", time],
+        ["playing", playing],
+        ["play", play],
+        ["pause", pause],
+        ["seeked", record],
+        ["ended", ended],
+        ["ratechange", rate],
+      ];
+      for (const [name, listener] of listeners) element.addEventListener(name, listener);
+      detachMedia.current = () => {
+        for (const [name, listener] of listeners) element.removeEventListener(name, listener);
+      };
+    },
+    [record],
+  );
+
+  useEffect(() => {
+    if (pauseRequested) media.current?.pause();
+  }, [pauseRequested]);
+  useEffect(() => {
+    if (resumeRequest) void media.current?.play().catch(() => {});
+  }, [resumeRequest]);
+  useEffect(() => {
+    if (seekTo === undefined) return;
+    if (media.current) media.current.currentTime = Math.max(0, seekTo);
+    else savedPosition.current = Math.max(0, seekTo);
+  }, [seekTo]);
+  useEffect(() => () => detachMedia.current(), []);
 
   useEffect(() => {
     const controller = new AbortController();
-    let destroy: (() => void) | undefined;
-    const element = video.current;
     mediaReady.current = false;
     savedPosition.current = 0;
     session.current = null;
+    const position = () => media.current?.currentTime ?? detached.current.seconds;
     const savePosition = () => {
-      if (element && mediaReady.current && session.current)
-        void session.current.record(element.currentTime * 1000);
+      if (mediaReady.current && session.current) void session.current.record(position() * 1000);
     };
     const hide = () => {
       if (document.visibilityState === "hidden") savePosition();
@@ -114,20 +198,20 @@ export function CourseVideo({
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", savePosition);
     const run = async () => {
-      let source = manifestUrl;
+      let url = manifestUrl;
       let revision: string | null = null;
-      if (!source && endpoint) {
+      if (!url && endpoint) {
         const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
-        if (!response.ok) throw new Error("Video playback is temporarily unavailable.");
+        if (!response.ok) throw new Error(UNAVAILABLE);
         const playback = (await response.json()) as {
           manifestUrl?: unknown;
           mediaRevision?: unknown;
         } | null;
-        source = typeof playback?.manifestUrl === "string" ? playback.manifestUrl : undefined;
+        url = typeof playback?.manifestUrl === "string" ? playback.manifestUrl : undefined;
         revision = typeof playback?.mediaRevision === "string" ? playback.mediaRevision : null;
       }
-      if (controller.signal.aborted || !element) return;
-      if (!source?.trim()) throw new Error("Video playback is temporarily unavailable.");
+      if (controller.signal.aborted) return;
+      if (!url?.trim()) throw new Error(UNAVAILABLE);
       mediaRevision.current = revision;
       if (resumeEndpoint && revision) {
         // A replacement player reads only after its own prior writer settles.
@@ -160,312 +244,171 @@ export function CourseVideo({
       const retry = retryPosition.current;
       if (retry && retry.revision === revision) savedPosition.current = retry.seconds;
       else retryPosition.current = null;
-      if (element.canPlayType("application/vnd.apple.mpegurl")) element.src = source;
-      else {
-        const Hls = (await import("hls.js")).default;
-        if (controller.signal.aborted) return;
-        if (!Hls.isSupported()) throw new Error("This browser cannot play this video.");
-        const hls = new Hls();
-        hlsPlayer.current = hls;
-        destroy = () => {
-          hls.destroy();
-          hlsPlayer.current = null;
-        };
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          if (!controller.signal.aborted)
-            setQualities(
-              hls.levels
-                .map((level, index) => ({ index, height: level.height }))
-                .filter((level) => level.height > 0),
-            );
-        });
-        hls.on(Hls.Events.LEVEL_SWITCHED, (_event, data) => {
-          const fps = hls.levels[data.level]?.frameRate;
-          if (fps > 0) actualFrameRate.current = fps;
-        });
-        hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (data.fatal && !controller.signal.aborted)
-            setError("Playback was interrupted. Reload the video to try again.");
-        });
-        hls.loadSource(source);
-        hls.attachMedia(element);
-      }
-      setLoading(false);
+      setLoaded({ load, url });
     };
     void run().catch(() => {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-        setError("Video playback is temporarily unavailable. Try again shortly.");
-      }
+      if (!controller.signal.aborted) setError(UNAVAILABLE);
     });
     return () => {
       controller.abort();
       if (session.current)
         retiringWrite.current = session.current.close(
-          element && mediaReady.current ? element.currentTime * 1000 : undefined,
+          mediaReady.current ? position() * 1000 : undefined,
         );
       session.current = null;
       mediaReady.current = false;
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", savePosition);
-      destroy?.();
-      if (element) {
-        element.removeAttribute("src");
-        element.load();
-      }
     };
-  }, [endpoint, manifestUrl, resumeEndpoint, attempt]);
+  }, [endpoint, manifestUrl, resumeEndpoint, attempt, load]);
 
-  const record = () => {
-    if (video.current && mediaReady.current && session.current) {
-      lastSaveAt.current = Date.now();
-      void session.current.record(video.current.currentTime * 1000);
-    }
-  };
+  const onPhase = useCallback((phase: TngoPlayerPhase) => {
+    if (phase === "error") setError(INTERRUPTED);
+  }, []);
+
   const reload = (preserveLocalPosition: boolean) => {
+    const element = media.current;
+    const last = element
+      ? { seconds: element.currentTime, playing: !element.paused }
+      : detached.current;
     retryPosition.current =
       preserveLocalPosition && resumeStatus !== "conflict"
-        ? {
-            seconds: video.current?.currentTime ?? 0,
-            playing: Boolean(video.current && !video.current.paused),
-            revision: mediaRevision.current,
-          }
+        ? { ...last, revision: mediaRevision.current }
         : null;
     setError("");
-    setLoading(true);
     setResumeStatus(null);
     setAttempt((value) => value + 1);
   };
 
+  const step = (direction: number) => {
+    const element = media.current;
+    if (!element) return;
+    element.pause();
+    element.currentTime = Math.max(
+      0,
+      Math.min(element.duration || Infinity, element.currentTime + direction / frameRate),
+    );
+  };
+  const jump = (delta: number) => {
+    const element = media.current;
+    if (element)
+      element.currentTime = Math.max(
+        0,
+        Math.min(element.duration || Infinity, element.currentTime + delta),
+      );
+  };
+  const seek = (seconds: number) => {
+    if (media.current) media.current.currentTime = seconds;
+  };
+  const at = (seconds: number) => `${Math.max(0, Math.min(100, (seconds / duration) * 100))}%`;
+  const notes = frame?.notes ?? [];
+
   return (
-    <div className="academyCourseVideo" data-frame-player={frame ? "true" : undefined}>
-      <video
-        ref={video}
-        poster={poster}
-        autoPlay={autoPlay}
-        muted={muted}
-        controls={!frame}
-        playsInline
-        preload="metadata"
-        aria-label={title}
-        onLoadedMetadata={() => {
-          const element = video.current;
-          if (!element) return;
-          const length = Number.isFinite(element.duration)
-            ? element.duration
-            : savedPosition.current;
-          setDuration(Number.isFinite(element.duration) ? element.duration : 0);
-          if (savedPosition.current > 0)
-            element.currentTime = Math.min(savedPosition.current, length);
-          mediaReady.current = true;
-        }}
-        onLoadedData={() => {
-          if (retryPosition.current?.playing) void video.current?.play().catch(() => {});
-          retryPosition.current = null;
-          onReady?.();
-        }}
-        onTimeUpdate={() => {
-          const element = video.current;
-          if (element) {
-            if (loop?.b !== null && loop?.b !== undefined && element.currentTime >= loop.b)
-              element.currentTime = loop.a;
-            onTimeChange?.(element.currentTime);
-            setCurrent(element.currentTime);
-          }
-          if (Date.now() - lastSaveAt.current >= 15000) record();
-        }}
-        onPlaying={() => {
-          if (viewEndpoint && !viewRecorded.current) {
-            viewRecorded.current = true;
-            void fetch(viewEndpoint, {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({ id: crypto.randomUUID() }),
-            }).catch(() => {});
-          }
-        }}
-        onPlay={() => {
-          setPaused(false);
-          onPlaybackChange?.(true);
-        }}
-        onPause={() => {
-          setPaused(true);
-          record();
-          onPlaybackChange?.(false);
-        }}
-        onSeeked={record}
-        onEnded={() => {
-          record();
-          onPlaybackChange?.(false);
-        }}
-        onError={() => setError("Playback was interrupted. Reload the video to try again.")}
-        style={{
-          width: "100%",
-          aspectRatio: frame ? undefined : aspectRatio === "portrait" ? "9 / 16" : "16 / 9",
-          background: "var(--deep)",
-        }}
-      >
-        {captionsEndpoint && (
-          <track kind="captions" src={captionsEndpoint} srcLang="und" label="Captions" default />
-        )}
-      </video>
-      {frame ? (
-        <FrameControls
-          video={video}
-          duration={duration}
-          current={current}
-          paused={paused}
-          speed={speed}
-          setSpeed={setSpeed}
-          loop={loop}
-          setLoop={setLoop}
-          step={step}
-          captions={captions}
-          setCaptions={setCaptions}
-          hasCaptions={Boolean(captionsEndpoint)}
-          qualities={qualities}
-          quality={quality}
-          setQuality={(level) => {
-            setQuality(level);
-            if (hlsPlayer.current) hlsPlayer.current.currentLevel = level;
-          }}
-          chapters={chapters}
-          notes={frame.notes ?? []}
-          fail={setError}
+    <div
+      className="academyCourseVideo"
+      data-frame-player={frame ? "true" : undefined}
+      data-orientation={aspectRatio}
+    >
+      {source && !failed ? (
+        <TngoPlayer
+          key={`${attempt}:${source}`}
+          mode="film"
+          title={title}
+          manifestUrl={source}
+          poster={poster}
+          captionsEndpoint={captionsEndpoint}
+          startOnMount={autoPlay || attempt > 0}
+          onMedia={onMedia}
+          onPhaseChange={onPhase}
+          className="acPlayer"
         />
-      ) : (
-        <div className="acPlayerControls" role="group" aria-label="Playback controls">
-          <label>
-            Speed{" "}
-            <select
-              aria-label="Playback speed"
-              value={speed}
-              onChange={(event) => {
-                const value = Number(event.target.value);
-                setSpeed(value);
-                if (video.current) video.current.playbackRate = value;
+      ) : null}
+      {source && !failed ? (
+        <div className="acStudyControls" role="group" aria-label="Study controls">
+          {duration > 0 && (chapters.length > 0 || notes.length > 0) ? (
+            <div className="acTimelineMarkers" role="group" aria-label="Timeline markers">
+              {chapters.map((chapter) => (
+                <button
+                  key={`c${chapter.seconds}:${chapter.title}`}
+                  type="button"
+                  className="acTimelineMarker"
+                  style={{ left: at(chapter.seconds) } as CSSProperties}
+                  title={chapter.title}
+                  aria-label={`Chapter · ${chapter.title}`}
+                  onClick={() => seek(chapter.seconds)}
+                />
+              ))}
+              {notes.map((seconds) => (
+                <button
+                  key={`n${seconds}`}
+                  type="button"
+                  className="acTimelineNote"
+                  style={{ left: at(seconds) } as CSSProperties}
+                  aria-label={`Note at ${clock(seconds)}`}
+                  onClick={() => seek(seconds)}
+                />
+              ))}
+            </div>
+          ) : null}
+          <div className="acStudyRow">
+            <button type="button" onClick={() => jump(-10)} aria-label="Back 10 seconds">
+              −10s
+            </button>
+            <button type="button" onClick={() => jump(10)} aria-label="Forward 10 seconds">
+              +10s
+            </button>
+            <button
+              type="button"
+              aria-pressed={slow}
+              onClick={() => {
+                if (media.current) media.current.playbackRate = slow ? 1 : SLOW_MOTION;
               }}
             >
-              {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2].map((value) => (
-                <option key={value} value={value}>
-                  {value}×
-                </option>
-              ))}
-            </select>
-          </label>
-          {qualities.length > 0 && (
-            <label>
-              Quality{" "}
-              <select
-                value={quality}
-                onChange={(event) => {
-                  const level = Number(event.target.value);
-                  setQuality(level);
-                  if (hlsPlayer.current) hlsPlayer.current.currentLevel = level;
-                }}
-              >
-                <option value={-1}>Auto</option>
-                {qualities.map((level) => (
-                  <option key={level.index} value={level.index}>
-                    {level.height}p
+              Slow-mo 0.25×
+            </button>
+            <button
+              type="button"
+              aria-pressed={Boolean(loop)}
+              aria-label={
+                !loop ? "Set loop start" : loop.b === null ? "Set loop end" : "Clear loop"
+              }
+              onClick={() => {
+                const time = media.current?.currentTime ?? 0;
+                if (!loop) setLoop({ a: time, b: null });
+                else if (loop.b === null && time > loop.a) setLoop({ ...loop, b: time });
+                else setLoop(null);
+              }}
+            >
+              {!loop ? "Loop A–B" : loop.b === null ? "Set B" : "Clear A–B"}
+            </button>
+            <span className="acStudyStep" role="group" aria-label="Frame step">
+              Frame
+              <button type="button" onClick={() => step(-1)} aria-label="Previous frame">
+                ◂
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label="Next frame">
+                ▸
+              </button>
+            </span>
+            {chapters.length > 0 ? (
+              <label>
+                Chapters{" "}
+                <select defaultValue="" onChange={(event) => seek(Number(event.target.value))}>
+                  <option value="" disabled>
+                    Chapters
                   </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <button type="button" onClick={() => step(-1)} aria-label="Previous frame">
-            ◀
-          </button>
-          <button type="button" onClick={() => step(1)} aria-label="Next frame">
-            ▶
-          </button>
-          <button
-            type="button"
-            aria-pressed={Boolean(loop)}
-            onClick={() => {
-              const time = video.current?.currentTime ?? 0;
-              if (!loop) setLoop({ a: time, b: null });
-              else if (loop.b === null && time > loop.a) setLoop({ ...loop, b: time });
-              else setLoop(null);
-            }}
-          >
-            {!loop ? "Set A" : loop.b === null ? "Set B" : "Clear A–B loop"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const element = video.current;
-              if (!element) return;
-              if (document.pictureInPictureElement)
-                void document
-                  .exitPictureInPicture()
-                  .catch(() => setError("Picture-in-picture unavailable"));
-              else if (document.pictureInPictureEnabled)
-                void element
-                  .requestPictureInPicture()
-                  .catch(() => setError("Picture-in-picture unavailable"));
-            }}
-          >
-            PiP
-          </button>
-          {chapters.length > 0 && (
-            <label>
-              Chapters{" "}
-              <select
-                defaultValue=""
-                onChange={(event) => {
-                  if (video.current) video.current.currentTime = Number(event.target.value);
-                }}
-              >
-                <option value="" disabled>
-                  Chapters
-                </option>
-                {chapters.map((chapter) => (
-                  <option key={chapter.seconds} value={chapter.seconds}>
-                    {chapter.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              const element = video.current;
-              if (!element) return;
-              const root = element.closest(".academyCourseVideo") as HTMLElement | null;
-              const target = root ?? element;
-              if (document.fullscreenElement)
-                void document.exitFullscreen().catch(() => setError("Fullscreen unavailable"));
-              else
-                void target.requestFullscreen?.().catch(() => setError("Fullscreen unavailable"));
-            }}
-          >
-            Fullscreen
-          </button>
+                  {chapters.map((chapter) => (
+                    <option key={chapter.seconds} value={chapter.seconds}>
+                      {chapter.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
         </div>
-      )}
-      {!frame && chapters.length > 0 && duration > 0 && (
-        <div className="acTimelineMarkers" role="group" aria-label="Timeline markers">
-          {chapters.map((chapter) => {
-            const pct = Math.max(0, Math.min(100, (chapter.seconds / duration) * 100));
-            return (
-              <button
-                key={`${chapter.seconds}:${chapter.title}`}
-                type="button"
-                className="acTimelineMarker"
-                style={{ left: `${pct}%` }}
-                title={chapter.title}
-                aria-label={`Marker · ${chapter.title}`}
-                onClick={() => {
-                  if (video.current) video.current.currentTime = chapter.seconds;
-                }}
-              />
-            );
-          })}
-        </div>
-      )}
-      {loading && <p role="status">Preparing your video…</p>}
+      ) : null}
+      {!source && !failed && <p role="status">Preparing your video…</p>}
       {error && (
         <div role="alert">
           <p>{error}</p>
@@ -500,224 +443,3 @@ export function CourseVideo({
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
-const SPEEDS = [1, 1.25, 1.5, 2, 0.5, 0.75];
-
-/** The learner frame's player controls (frame 134:4179 "Player controls (Mux)"), drawn with
- * ordinary CSS: a timeline over the foot of the video, then one row of pill controls. */
-function FrameControls({
-  video,
-  duration,
-  current,
-  paused,
-  speed,
-  setSpeed,
-  loop,
-  setLoop,
-  step,
-  captions,
-  setCaptions,
-  hasCaptions,
-  qualities,
-  quality,
-  setQuality,
-  chapters,
-  notes,
-  fail,
-}: {
-  video: React.RefObject<HTMLVideoElement | null>;
-  duration: number;
-  current: number;
-  paused: boolean;
-  speed: number;
-  setSpeed: (value: number) => void;
-  loop: { a: number; b: number | null } | null;
-  setLoop: (value: { a: number; b: number | null } | null) => void;
-  step: (direction: number) => void;
-  captions: boolean;
-  setCaptions: (value: boolean) => void;
-  hasCaptions: boolean;
-  qualities: Array<{ index: number; height: number }>;
-  quality: number;
-  setQuality: (level: number) => void;
-  chapters: Array<{ title: string; seconds: number }>;
-  notes: number[];
-  fail: (message: string) => void;
-}) {
-  const element = () => video.current;
-  const at = (seconds: number) =>
-    duration > 0 ? `${Math.max(0, Math.min(100, (seconds / duration) * 100))}%` : "0%";
-  const rate = (value: number) => {
-    setSpeed(value);
-    if (element()) element()!.playbackRate = value;
-  };
-  const jump = (delta: number) => {
-    const media = element();
-    if (media)
-      media.currentTime = Math.max(0, Math.min(duration || Infinity, media.currentTime + delta));
-  };
-  const levels = [-1, ...qualities.map((level) => level.index)];
-  const qualityLabel =
-    quality < 0
-      ? "Auto HD"
-      : `${qualities.find((level) => level.index === quality)?.height ?? ""}p`;
-  return (
-    <div className="acFrameControls" role="group" aria-label="Playback controls">
-      <div className="acFrameTimeline" style={{ "--played": at(current) } as React.CSSProperties}>
-        <input
-          type="range"
-          aria-label="Seek"
-          min={0}
-          max={duration || 0}
-          step={0.1}
-          value={Math.min(current, duration || 0)}
-          aria-valuetext={`${clock(current)} of ${clock(duration)}`}
-          onChange={(event) => {
-            const media = element();
-            if (media) media.currentTime = Number(event.target.value);
-          }}
-        />
-        {chapters
-          .filter((chapter) => chapter.seconds > 0)
-          .map((chapter) => (
-            <span
-              key={`c${chapter.seconds}`}
-              className="acFrameChapter"
-              style={{ left: at(chapter.seconds) }}
-              title={chapter.title}
-            />
-          ))}
-        {notes.map((seconds) => (
-          <button
-            key={`n${seconds}`}
-            type="button"
-            className="acFrameNote"
-            style={{ left: at(seconds) }}
-            aria-label={`Note at ${clock(seconds)}`}
-            onClick={() => {
-              const media = element();
-              if (media) media.currentTime = seconds;
-            }}
-          />
-        ))}
-      </div>
-      <div className="acFrameRow">
-        <button
-          type="button"
-          className="acFramePlay"
-          aria-label={paused ? "Play" : "Pause"}
-          onClick={() => {
-            const media = element();
-            if (!media) return;
-            if (media.paused) void media.play().catch(() => fail("Playback unavailable"));
-            else media.pause();
-          }}
-        >
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            {paused ? (
-              <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
-            ) : (
-              <path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor" />
-            )}
-          </svg>
-        </button>
-        <button type="button" onClick={() => jump(-10)} aria-label="Back 10 seconds">
-          −10s
-        </button>
-        <button type="button" onClick={() => jump(10)} aria-label="Forward 10 seconds">
-          +10s
-        </button>
-        <span className="acFrameTime">
-          {clock(current)} / {clock(duration)}
-        </span>
-        <span className="acFrameSpacer" />
-        <button
-          type="button"
-          aria-label={`Playback speed ${speed}×`}
-          onClick={() => rate(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1)}
-        >
-          Speed {speed === 0.25 ? 1 : speed}×
-        </button>
-        <button
-          type="button"
-          aria-pressed={speed === 0.25}
-          onClick={() => rate(speed === 0.25 ? 1 : 0.25)}
-        >
-          Slow-mo 0.25×
-        </button>
-        <button
-          type="button"
-          aria-pressed={Boolean(loop)}
-          aria-label={!loop ? "Set loop start" : loop.b === null ? "Set loop end" : "Clear loop"}
-          onClick={() => {
-            const time = element()?.currentTime ?? 0;
-            if (!loop) setLoop({ a: time, b: null });
-            else if (loop.b === null && time > loop.a) setLoop({ ...loop, b: time });
-            else setLoop(null);
-          }}
-        >
-          {!loop ? "Loop A–B" : loop.b === null ? "Set B" : "Clear A–B"}
-        </button>
-        <span className="acFrameStep" role="group" aria-label="Frame step">
-          Frame
-          <button type="button" onClick={() => step(-1)} aria-label="Previous frame">
-            ◂
-          </button>
-          <button type="button" onClick={() => step(1)} aria-label="Next frame">
-            ▸
-          </button>
-        </span>
-        <button
-          type="button"
-          aria-pressed={hasCaptions && captions}
-          disabled={!hasCaptions}
-          onClick={() => {
-            const track = element()?.textTracks[0];
-            if (track) track.mode = captions ? "hidden" : "showing";
-            setCaptions(!captions);
-          }}
-        >
-          CC
-        </button>
-        <button
-          type="button"
-          aria-label={`Quality ${qualityLabel}`}
-          disabled={qualities.length === 0}
-          onClick={() => setQuality(levels[(levels.indexOf(quality) + 1) % levels.length] ?? -1)}
-        >
-          {qualityLabel}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const media = element();
-            if (!media) return;
-            if (document.pictureInPictureElement)
-              void document
-                .exitPictureInPicture()
-                .catch(() => fail("Picture-in-picture unavailable"));
-            else if (document.pictureInPictureEnabled)
-              void media
-                .requestPictureInPicture()
-                .catch(() => fail("Picture-in-picture unavailable"));
-          }}
-        >
-          PiP
-        </button>
-        <button
-          type="button"
-          aria-label="Fullscreen"
-          onClick={() => {
-            const media = element();
-            if (!media) return;
-            const target = (media.closest(".academyCourseVideo") as HTMLElement | null) ?? media;
-            if (document.fullscreenElement)
-              void document.exitFullscreen().catch(() => fail("Fullscreen unavailable"));
-            else void target.requestFullscreen?.().catch(() => fail("Fullscreen unavailable"));
-          }}
-        >
-          ⛶
-        </button>
-      </div>
-    </div>
-  );
-}

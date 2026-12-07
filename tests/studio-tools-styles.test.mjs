@@ -35,7 +35,6 @@ const tools = {
       "bsPrivatePlay",
       "bsPreview",
       "bsPreviewStage",
-      "bsPreviewControls",
     ],
     gone: ["bsMediaCard", "bsMediaArt", "bsMediaBody", "bsMediaGrid", "bsPlayMark", "bsLibrary"],
   },

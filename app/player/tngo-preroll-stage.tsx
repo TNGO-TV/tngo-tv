@@ -48,7 +48,11 @@ export default function TngoPrerollStage({
   const source = preroll.source.kind === "mux" ? preroll.source : null;
   if (!source) return null;
   return (
-    <div className="tngoPreroll" role="region" aria-label={`${preroll.label}: ${preroll.advertiserName}`}>
+    <div
+      className="tngoPreroll"
+      role="region"
+      aria-label={`${preroll.label}: ${preroll.advertiserName}`}
+    >
       <MuxVideo
         source={{ playbackId: source.playbackId, playback: { token: source.token } }}
         autoPlay
