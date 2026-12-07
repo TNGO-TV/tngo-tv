@@ -83,6 +83,7 @@ test("film layouts give progress and reactions only to authenticated viewers, in
       "film-player.tsx",
       {
         "../figma-layouts/visitor-navigation": { useOpenJoin: () => null },
+        "../../lib/domain/access": { routeAccess: () => "visitor" },
         "./film-viewer": viewer,
         "./zinzan-overlay": overlay,
         "../player/tngo-player": { TngoPlayer },
