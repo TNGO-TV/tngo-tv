@@ -179,7 +179,7 @@ test("authority changed while secret is resolved prevents native spawn", async (
   assert.equal(f.invocations.length, 0);
 });
 for (const secret of [
-  { url: "rtmp://live.cloudflare.com/live/", streamKey: key },
+  { url: "rtmp://global-live.mux.com:443/app", streamKey: key },
   { url: "https://attacker.test/", streamKey: key },
   { url, streamKey: "../escape" },
   { url, streamKey: key, providerInputId: "foreign" },
