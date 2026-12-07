@@ -13,11 +13,11 @@ test("News index and article frame use native matte broadcast charcoal without F
   assert.match(indexSrc, /tngo-news-r1/);
   assert.match(indexSrc, /NEWS_SERIES/);
   assert.match(indexSrc, /listCalendarEvents/);
-  assert.doesNotMatch(indexSrc, /FigmaLayoutView|figma-layouts/);
+  assert.doesNotMatch(indexSrc, /FigmaLayoutView|figma-layouts\/data/);
 
   assert.match(articleSrc, /tngo-news-r1/);
   assert.match(articleSrc, /NewsStoryBody/);
-  assert.doesNotMatch(articleSrc, /FigmaLayoutView|figma-layouts/);
+  assert.doesNotMatch(articleSrc, /FigmaLayoutView|figma-layouts\/data/);
 });
 
 test("News layout uses SiteHeader and AgeGateBoundary", () => {

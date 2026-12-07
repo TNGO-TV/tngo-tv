@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { logError } from "../../lib/server/log";
@@ -50,7 +50,8 @@ function formatEventDate(iso: string) {
 
 function NewsStoryCard({ story }: { story: HomeNewsStory }) {
   return (
-    <a
+    <Link
+      prefetch={false}
       href={story.href}
       className="group flex flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
     >
@@ -75,7 +76,7 @@ function NewsStoryCard({ story }: { story: HomeNewsStory }) {
           {displayEditionDate(story.date)}
         </time>
       </div>
-    </a>
+    </Link>
   );
 }
 
@@ -127,7 +128,8 @@ export default async function NewsIndexPage() {
             {/* Lead Feature */}
             <div className="lg:col-span-7">
               {lead ? (
-                <a
+                <Link
+                  prefetch={false}
                   href={lead.href}
                   className="group flex h-full flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
                 >
@@ -158,7 +160,7 @@ export default async function NewsIndexPage() {
                       {displayEditionDate(lead.date)}
                     </time>
                   </div>
-                </a>
+                </Link>
               ) : (
                 <div className="nw-empty-box aspect-video w-full" aria-hidden="true" />
               )}
@@ -172,7 +174,8 @@ export default async function NewsIndexPage() {
               {sideStories.length > 0 ? (
                 <div className="flex flex-1 flex-col gap-3">
                   {sideStories.map((story) => (
-                    <a
+                    <Link
+                      prefetch={false}
                       key={story.slug}
                       href={story.href}
                       className="group flex items-center gap-4 border border-[#262A30] bg-[#141619] p-3 transition-colors hover:border-[#C8E600]"
@@ -204,7 +207,7 @@ export default async function NewsIndexPage() {
                           {displayEditionDate(story.date)}
                         </time>
                       </div>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               ) : (
@@ -235,7 +238,7 @@ export default async function NewsIndexPage() {
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight text-white">{series.heading}</h2>
                 {series.sponsor ? (
-                  <a
+                  <PublicAnchor
                     href={series.sponsor.url}
                     target="_blank"
                     rel="sponsored noopener noreferrer"
@@ -250,7 +253,7 @@ export default async function NewsIndexPage() {
                       alt={series.sponsor.name}
                       loading="lazy"
                     />
-                  </a>
+                  </PublicAnchor>
                 ) : null}
               </div>
 
@@ -296,7 +299,8 @@ export default async function NewsIndexPage() {
           {events.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
               {events.map((event) => (
-                <a
+                <Link
+                  prefetch={false}
                   key={event.id}
                   href={`/calendar/${encodeURIComponent(event.id)}`}
                   className="group flex flex-col justify-between gap-3 border border-[#262A30] bg-[#141619] p-4 transition-colors hover:border-[#C8E600]"
@@ -312,7 +316,7 @@ export default async function NewsIndexPage() {
                   <div className="text-xs text-[#9CA3AF]">
                     {[event.discipline, event.location].filter(Boolean).join(" · ")}
                   </div>
-                </a>
+                </Link>
               ))}
             </div>
           ) : (

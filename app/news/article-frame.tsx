@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
 import { logError } from "../../lib/server/log";
 import { spotlightMedia } from "../../lib/server/news-spotlight";
 import { getPublicWatchFilm } from "../../lib/server/public-watch-film";
@@ -113,7 +113,7 @@ export async function ArticleFrame({
               </span>
             </div>
             {series?.sponsor ? (
-              <a
+              <PublicAnchor
                 href={series.sponsor.url}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
@@ -128,7 +128,7 @@ export async function ArticleFrame({
                   alt={series.sponsor.name}
                   loading="lazy"
                 />
-              </a>
+              </PublicAnchor>
             ) : null}
           </div>
 
@@ -199,13 +199,17 @@ export async function ArticleFrame({
           {spotlight?.brandHref ? (
             <div className="mt-8 flex flex-wrap gap-3 border-t border-[#262A30] pt-6">
               {review ? (
-                <a href={`/watch/films/${encodeURIComponent(review.id)}`} className="nw-btn-lime">
+                <Link
+                  prefetch={false}
+                  href={`/watch/films/${encodeURIComponent(review.id)}`}
+                  className="nw-btn-lime"
+                >
                   Watch Review Film
-                </a>
+                </Link>
               ) : null}
-              <a href={spotlight.brandHref} className="nw-btn-ghost">
+              <Link prefetch={false} href={spotlight.brandHref} className="nw-btn-ghost">
                 Visit Brand Channel
-              </a>
+              </Link>
             </div>
           ) : null}
         </div>
@@ -220,7 +224,8 @@ export async function ArticleFrame({
             </h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
-                <a
+                <Link
+                  prefetch={false}
                   key={item.slug}
                   href={articlePath(item.slug)}
                   className="group flex flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
@@ -246,7 +251,7 @@ export async function ArticleFrame({
                       {displayEditionDate(item.editionDate)}
                     </time>
                   </div>
-                </a>
+                </Link>
               ))}
             </div>
           </div>
