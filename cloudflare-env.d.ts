@@ -35,6 +35,13 @@ declare global {
       STRIPE_TEST_CHECKOUT_ENABLED?: string;
       /** Site-wide: when true, visitor currency follows geo map + Stripe Adaptive Pricing. Launch default unset/false = USD only. */
       TNGO_GEO_CURRENCY_ENABLED?: string;
+      /** Free viewing: see docs/SETTINGS.md. Unset keeps the owner's decided defaults. */
+      TNGO_FREE_BLOCKED_ASNS?: string;
+      TNGO_FREE_COUNTRIES?: string;
+      TNGO_FREE_DAILY_DEVICE_VIDEOS?: string;
+      TNGO_FREE_DAILY_IP_VIDEOS?: string;
+      TNGO_FREE_MIN_BOT_SCORE?: string;
+      TNGO_FREE_STRICT_COUNTRIES?: string;
       /** Optional override for Stripe Checkout adaptive_pricing[enabled]. null/unset follows TNGO_GEO_CURRENCY_ENABLED. */
       TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED?: string;
       /** Exactly "true" offers Zin.Zan to every channel; unset keeps it to the founding brands. */

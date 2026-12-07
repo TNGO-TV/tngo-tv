@@ -9,6 +9,7 @@ import {
 } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
+import { stampEdgeSignals } from "../lib/server/edge-signals";
 import { NOT_FOUND_PAGE, isDocumentRequest, withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
 /** How long each data centre trusts the publication revision before asking the remote D1 primary again.
@@ -156,14 +157,17 @@ const worker = {
       const nonce = page
         ? btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))))
         : "";
-      let renderRequest = request;
+      // Cloudflare's country, network and bot signals travel to handlers as internal headers.
+      const incoming = stampEdgeSignals(
+        new Headers(request.headers),
+        (request as Request & { cf?: Parameters<typeof stampEdgeSignals>[1] }).cf,
+      );
       if (nonce) {
-        const incoming = new Headers(request.headers);
         incoming.set("content-security-policy", "script-src 'nonce-" + nonce + "'");
         incoming.delete("content-security-policy-report-only");
         incoming.set("x-tngo-render-nonce", nonce);
-        renderRequest = new Request(request, { headers: incoming });
       }
+      const renderRequest = new Request(request, { headers: incoming });
       const response = await withPageRecovery(renderRequest, () =>
         handleCustomerAuthentication(renderRequest, env, async () => {
           // An address outside the route map (or the not-found page itself) gets the designed

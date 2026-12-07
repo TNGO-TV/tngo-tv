@@ -146,6 +146,8 @@ export async function getPublicCreatorPlayback(id: string) {
         videoProvider: resolved.row.videoProvider,
         assetId: resolved.row.assetId,
         mediaRevision: String(resolved.row.version),
+        shortForm: resolved.row.videoFormat === "short_form",
+        durationMs: resolved.row.durationMs,
       }
     : null;
 }

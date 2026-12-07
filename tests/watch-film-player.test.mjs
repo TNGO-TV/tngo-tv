@@ -34,6 +34,7 @@ async function load(file, deps = {}) {
 }
 const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
 const domain = await load("lib/domain/tngo-player.ts");
+const freeViewing = await load("lib/domain/free-viewing.ts");
 const hooks = {
   useCallback: React.useCallback,
   useEffect: React.useEffect,
@@ -47,6 +48,8 @@ async function loadPlayer(overrides = {}) {
   return load("app/player/tngo-player.tsx", {
     ...hooks,
     ...domain,
+    ...freeViewing,
+    runTurnstile: async () => null,
     useWatchHeartbeat: () => {},
     ...overrides,
   });
@@ -230,20 +233,31 @@ test("Watch keeps details under the player and a gesture-only mount start", asyn
   }
 });
 
-test("visitor Play opens the membership prompt without a playback request", async () => {
-  let opened = 0;
+test("free viewers press Play: the endpoint applies the free rules and refusals carry their code", async () => {
   let start;
   const original = globalThis.fetch;
-  let fetched = 0;
-  globalThis.fetch = async () => {
-    fetched++;
-    return new Response("{}");
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push([url, init]);
+    return new Response(JSON.stringify({ error: "FREE_DAILY_LIMIT", message: "x" }), {
+      status: 403,
+    });
   };
   try {
+    const signal = new AbortController().signal;
+    await assert.rejects(
+      tngo.resolvePlayerSource("/x", signal),
+      (error) => error instanceof tngo.PlayerRefusal && error.code === "FREE_DAILY_LIMIT",
+    );
+    await assert.rejects(tngo.resolvePlayerSource("/x", signal, "token"), tngo.PlayerRefusal);
+    assert.equal(calls[1][1].headers["cf-turnstile-response"], "token");
+    assert.equal(calls[0][1].headers, undefined, "no check token unless the server asked");
+    for (const code of freeViewing.FREE_REFUSALS)
+      assert.ok(freeViewing.FREE_REFUSAL_MESSAGES[code]);
+
+    // The Watch wrapper no longer intercepts Play for visitors: the server decides.
     const film = await loadFilmPlayer(
-      () => {
-        opened++;
-      },
+      () => assert.fail("Play must not open the join dialog before asking the server"),
       {
         useCallback(fn, dependencies) {
           if (fn.constructor.name === "AsyncFunction") start = fn;
@@ -251,11 +265,14 @@ test("visitor Play opens the membership prompt without a playback request", asyn
         },
       },
     );
-    renderToStaticMarkup(React.createElement(film.FilmPlayer, { title: "Film", endpoint: "/x" }));
-    assert.equal(typeof start, "function");
+    const html = renderToStaticMarkup(
+      React.createElement(film.FilmPlayer, { title: "Film", endpoint: "/x" }),
+    );
+    assert.doesNotMatch(html, /data-member-action/);
+    calls.length = 0;
     await start();
-    assert.equal(opened, 1);
-    assert.equal(fetched, 0);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0][0], "/x");
   } finally {
     globalThis.fetch = original;
   }

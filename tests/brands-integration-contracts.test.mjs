@@ -26,6 +26,7 @@ test("Worker preserves both publication caches and the authentication/recovery r
   Object.defineProperty(globalThis, "caches", { configurable: true, value: { default: cache } });
   try {
     const { default: worker } = await load("worker/index.ts", {
+      ...(await load("lib/server/edge-signals.ts")),
       ...(await loadD1Module("lib/domain/access.ts")),
       ...watch,
       ...brand,

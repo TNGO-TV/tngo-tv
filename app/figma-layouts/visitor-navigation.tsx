@@ -125,7 +125,10 @@ export function VisitorView({ children }: { children: React.ReactNode }) {
             </button>
           </form>
           <h2 id="visitor-join-heading">Members only.</h2>
-          <p>Films, Stories, Flares and the Academy are for verified TNGO members.</p>
+          <p>
+            Social, Stories, Flares and full Academy courses are for verified TNGO members. Free
+            viewers can watch a few films a day, trailers and free Academy lessons.
+          </p>
           <nav className="visitorJoinActions">
             <Link href="/sign-up">Join TNGO</Link>
             <Link href="/sign-in">Sign in</Link>

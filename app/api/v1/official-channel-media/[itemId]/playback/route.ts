@@ -4,6 +4,8 @@ import { getD1 } from "../../../../../../db";
 import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
 import { apiError } from "../../../../../../lib/server/request";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
+import { freeMediaKey } from "../../../../../../lib/domain/free-viewing";
+import { authorizeFilmPlayback, playbackResponse } from "../../../../../../lib/server/free-viewing";
 
 type RouteContext = { params: Promise<{ itemId: string }> };
 
@@ -11,7 +13,8 @@ export async function findPlayableOfficialFilm(itemId: string) {
   const media = await getD1()
     .prepare(
       `
-      SELECT ma.provider_asset_id AS providerAssetId, ma.video_provider AS videoProvider, ma.id AS assetId, c.id AS channelId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256
+      SELECT ma.provider_asset_id AS providerAssetId, ma.video_provider AS videoProvider, ma.id AS assetId, c.id AS channelId, c.slug AS channelSlug, ocm.id, ocm.source_path AS sourcePath, ocm.title AS sourceFilename, ma.filename AS archiveFilename, ma.sha256 AS archiveSha256,
+             COALESCE(details.video_format,'standard') AS videoFormat, ocm.duration_ms AS durationMs
       FROM official_channel_media ocm
       LEFT JOIN official_channel_video_details details ON details.media_id=ocm.id AND details.organization_id=ocm.organization_id AND details.channel_id=ocm.channel_id
       JOIN channels c
@@ -58,6 +61,8 @@ export async function findPlayableOfficialFilm(itemId: string) {
       sourceFilename: string;
       archiveFilename: string;
       archiveSha256: string;
+      videoFormat: string;
+      durationMs: number | null;
     }>();
   if (
     !media?.providerAssetId ||
@@ -80,19 +85,18 @@ export async function GET(request: Request, context: RouteContext) {
     );
   }
 
+  // Stories are for members; films are metered for free viewers, trailers are free.
+  const access = await authorizeFilmPlayback(request, {
+    mediaKey: freeMediaKey("official", media.id),
+    durationMs: media.durationMs,
+    membersOnly: media.videoFormat === "short_form",
+  });
+  if (access.response) return access.response;
+
   try {
-    const manifestUrl = await issueMuxPlayback(getD1(), media.assetId);
+    const manifestUrl = await issueMuxPlayback(getD1(), media.assetId, access.grant.limits);
     if (!manifestUrl) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
-    return Response.json(
-      { kind: "stream_hls", manifestUrl },
-      {
-        headers: {
-          "cache-control": "no-store",
-          "content-security-policy": "default-src 'none'",
-          "referrer-policy": "no-referrer",
-        },
-      },
-    );
+    return playbackResponse({ kind: "stream_hls", manifestUrl }, access.grant);
   } catch (error) {
     const failure = error as { name?: string; status?: number } | null;
     if (

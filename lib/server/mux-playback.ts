@@ -39,7 +39,14 @@ export function muxPlaybackConfigured() {
   return muxSigningKey() !== null;
 }
 
-/** Audience "v" = video manifest, "t" = thumbnail image. */
+/** Highest rendition a free viewer's manifest may list (Mux playback modifier). */
+export type MuxMaxResolution = "720p";
+
+/**
+ * Audience "v" = video manifest, "t" = thumbnail image. With a signed playback id, Mux reads
+ * playback modifiers only from the token's claims, so a resolution cap travels inside the
+ * signature and the viewer cannot remove it from the URL.
+ */
 export async function signMuxPlaybackToken(
   playbackId: string,
   key: MuxSigningKey,
@@ -47,7 +54,10 @@ export async function signMuxPlaybackToken(
   now = Date.now(),
   imageOptions?: { width: number; fit_mode?: "preserve"; time?: number },
   ttlSeconds = TOKEN_SECONDS,
+  maxResolution?: MuxMaxResolution,
 ) {
+  if (maxResolution !== undefined && maxResolution !== "720p")
+    throw new Error("MUX_MAX_RESOLUTION_INVALID");
   if (!PLAYBACK_ID.test(playbackId)) throw new Error("MUX_PLAYBACK_ID_INVALID");
   if (!KEY_ID.test(key.keyId)) throw new Error("MUX_SIGNING_KEY_INVALID");
   const cryptoKey = await crypto.subtle.importKey(
@@ -68,6 +78,7 @@ export async function signMuxPlaybackToken(
             fit_mode: "preserve",
           }
         : {}),
+      ...(audience === "v" && maxResolution ? { max_resolution: maxResolution } : {}),
       sub: playbackId,
       aud: audience,
       exp: Math.floor(now / 1000) + ttl,
@@ -118,11 +129,25 @@ export async function muxPlaybackIdFor(db: Db, assetId: string) {
   return row && PLAYBACK_ID.test(row.playbackId) ? row.playbackId : null;
 }
 
+/** Free viewers get a capped, short-lived manifest; members get the default. */
+export type MuxPlaybackLimits = { maxResolution?: MuxMaxResolution; ttlSeconds?: number };
+
 /** Signed HLS manifest URL for an asset, or null when Mux playback is not ready/configured. */
-export async function issueMuxPlayback(db: Db, assetId: string) {
+export async function issueMuxPlayback(db: Db, assetId: string, limits: MuxPlaybackLimits = {}) {
   const key = muxSigningKey();
   if (!key) return null;
   const playbackId = await muxPlaybackIdFor(db, assetId);
   if (!playbackId) return null;
-  return muxSignedHlsUrl(playbackId, await signMuxPlaybackToken(playbackId, key));
+  return muxSignedHlsUrl(
+    playbackId,
+    await signMuxPlaybackToken(
+      playbackId,
+      key,
+      "v",
+      Date.now(),
+      undefined,
+      limits.ttlSeconds ?? TOKEN_SECONDS,
+      limits.maxResolution,
+    ),
+  );
 }

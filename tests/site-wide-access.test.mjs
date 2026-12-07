@@ -49,6 +49,7 @@ for (const enforced of [false, true]) {
     });
     const handled = () => new Response(null, { status: 204 });
     const { default: worker } = await load("worker/index.ts", {
+      ...(await load("lib/server/edge-signals.ts")),
       PAYWALL_ENFORCED: enforced,
       embedClient,
       EMBED_REFUSAL_MESSAGE,

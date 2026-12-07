@@ -6,6 +6,12 @@ import {
   type TngoPlayerMode,
   type TngoPlayerSource,
 } from "../../lib/domain/tngo-player";
+import {
+  FREE_REFUSAL_MESSAGES,
+  isFreeRefusal,
+  type FreeRefusal,
+} from "../../lib/domain/free-viewing";
+import { runTurnstile } from "../turnstile-field";
 import { useWatchHeartbeat } from "./use-watch-heartbeat";
 import "./tngo-player.css";
 
@@ -45,16 +51,37 @@ export type TngoPlayerProps = {
   className?: string;
 };
 
-export type TngoPlayerPhase = "idle" | "loading" | "playing" | "error";
+export type TngoPlayerPhase = "idle" | "loading" | "playing" | "locked" | "error";
+
+/** The playback endpoint declined under the free-tier rules (limit, region, network, members). */
+export class PlayerRefusal extends Error {
+  constructor(readonly code: FreeRefusal) {
+    super(code);
+    this.name = "PlayerRefusal";
+  }
+}
+
+/** The Turnstile action the server expects for a free play. */
+const FREE_PLAY_ACTION = "free_play";
 
 /** Asks a TNGO playback endpoint for a signed manifest. Nothing is cached or stored. */
 export async function resolvePlayerSource(
   endpoint: string | undefined,
   signal: AbortSignal,
+  humanCheck?: string | null,
 ): Promise<TngoPlayerSource> {
   if (!endpoint) throw new Error("PLAYER_SOURCE_MISSING");
-  const response = await fetch(endpoint, { cache: "no-store", credentials: "same-origin", signal });
-  if (!response.ok) throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
+  const response = await fetch(endpoint, {
+    cache: "no-store",
+    credentials: "same-origin",
+    signal,
+    ...(humanCheck ? { headers: { "cf-turnstile-response": humanCheck } } : {}),
+  });
+  if (!response.ok) {
+    const failure = (await response.json().catch(() => null)) as { error?: unknown } | null;
+    if (isFreeRefusal(failure?.error)) throw new PlayerRefusal(failure.error);
+    throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
+  }
   const body = (await response.json().catch(() => null)) as { manifestUrl?: unknown } | null;
   const source = tngoPlayerSource(body?.manifestUrl);
   if (!source) throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
@@ -87,6 +114,8 @@ export function TngoPlayer({
   const policy = tngoPlayerPolicy(mode);
   const controller = useRef<AbortController | null>(null);
   const [phase, setPhaseState] = useState<TngoPlayerPhase>("idle");
+  const [refusal, setRefusal] = useState<FreeRefusal | null>(null);
+  const checkNode = useRef<HTMLDivElement>(null);
   const [source, setSource] = useState<TngoPlayerSource | null>(null);
   const [media, setMedia] = useState<HTMLVideoElement | null>(null);
   const onMedia = useCallback((element: HTMLVideoElement | null) => setMedia(element), []);
@@ -104,17 +133,34 @@ export function TngoPlayer({
     const abort = new AbortController();
     controller.current = abort;
     setSource(null);
+    setRefusal(null);
     setPhase("loading");
     try {
-      const resolved = manifestUrl
-        ? tngoPlayerSource(manifestUrl)
-        : await resolvePlayerSource(endpoint, abort.signal);
+      let resolved: TngoPlayerSource | null;
+      if (manifestUrl) resolved = tngoPlayerSource(manifestUrl);
+      else {
+        try {
+          resolved = await resolvePlayerSource(endpoint, abort.signal);
+        } catch (reason) {
+          // A free play may first need the invisible human check; it runs once, then retries.
+          if (!(reason instanceof PlayerRefusal && reason.code === "FREE_CHECK_REQUIRED"))
+            throw reason;
+          const node = checkNode.current;
+          const token = node ? await runTurnstile(node, FREE_PLAY_ACTION, abort.signal) : null;
+          if (!token) throw reason;
+          resolved = await resolvePlayerSource(endpoint, abort.signal, token);
+        }
+      }
       if (abort.signal.aborted) return;
       if (!resolved) throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
       setSource(resolved);
       setPhase("playing");
-    } catch {
-      if (!abort.signal.aborted) setPhase("error");
+    } catch (reason) {
+      if (abort.signal.aborted) return;
+      if (reason instanceof PlayerRefusal) {
+        setRefusal(reason.code);
+        setPhase("locked");
+      } else setPhase("error");
     }
   }, [endpoint, manifestUrl, interceptPlay, setPhase]);
 
@@ -174,7 +220,6 @@ export function TngoPlayer({
               <button
                 type="button"
                 className="tngoPlayerStart"
-                data-member-action="play"
                 data-tv-focus=""
                 onClick={() => void start()}
               >
@@ -183,6 +228,18 @@ export function TngoPlayer({
                 </svg>
                 Play
               </button>
+            </div>
+          ) : null}
+          {phase === "loading" ? <div ref={checkNode} className="tngoPlayerCheck" /> : null}
+          {phase === "locked" && refusal ? (
+            <div className="tngoPlayerLocked" role="status">
+              <p>{FREE_REFUSAL_MESSAGES[refusal]}</p>
+              <nav>
+                <a href="/sign-up" className="tngoPlayerStart">
+                  Join TNGO
+                </a>
+                <a href="/sign-in">Sign in</a>
+              </nav>
             </div>
           ) : null}
           {phase === "error" ? (

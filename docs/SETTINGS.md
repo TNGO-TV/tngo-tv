@@ -23,7 +23,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `MUX_TOKEN_SECRET`                     | Authenticate the Mux API credential                                          | Mux uploads, live and captions | Required                    | Secret   |
 | `MUX_WEBHOOK_SECRET`                   | Authenticate Mux webhook callbacks                                           | Mux processing status          | Required                    | Secret   |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`    | Provide the fallback public client key                                       | Customer sign-in               | Optional                    | Plain    |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time                         | Public submissions             | Optional                    | Plain    |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time                         | Submissions, free viewing      | Optional                    | Plain    |
 | `NOTION_TOKEN`                         | Authorize editorial source reads                                             | News import                    | Required                    | Secret   |
 | `POSTHOG_PERSONAL_API_KEY`             | Authenticate reporting queries                                               | Studio media analytics         | Required                    | Secret   |
 | `POSTHOG_PROJECT_ID`                   | Select the project for reporting queries                                     | Studio media analytics         | Required                    | Plain    |
@@ -46,12 +46,18 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TNGO_BROADCAST_CAPTURE_TOKEN`         | Authenticate the capture worker                                              | Broadcast capture              | Required                    | Secret   |
 | `TNGO_CLERK_ENABLED`                   | Enable configured Clerk identity                                             | Customer sign-in               | Required                    | Plain    |
 | `TNGO_CLERK_OWNER_USER_ID`             | List comma-separated Clerk user IDs for owners                               | Studio owner access            | Required                    | Secret   |
+| `TNGO_FREE_BLOCKED_ASNS`               | Add networks to the built-in datacenter block list                           | Free viewing                   | Optional                    | Plain    |
+| `TNGO_FREE_COUNTRIES`                  | Replace the free-viewing country list (ISO codes)                            | Free viewing                   | Optional                    | Plain    |
+| `TNGO_FREE_DAILY_DEVICE_VIDEOS`        | Full films per browser per day (default 3)                                   | Free viewing                   | Optional                    | Plain    |
+| `TNGO_FREE_DAILY_IP_VIDEOS`            | Full films per network per day (default 10)                                  | Free viewing                   | Optional                    | Plain    |
+| `TNGO_FREE_MIN_BOT_SCORE`              | Lowest Cloudflare bot score allowed to play free (default 30)                | Free viewing                   | Optional                    | Plain    |
+| `TNGO_FREE_STRICT_COUNTRIES`           | Countries checked before every free play (default PH TH)                     | Free viewing                   | Optional                    | Plain    |
 | `TNGO_GEO_CURRENCY_ENABLED`            | Select visitor currency by geography                                         | Commerce pricing               | Optional                    | Plain    |
 | `TNGO_MEDIA_RECOVERY_TOKEN`            | Authenticate recovery jobs                                                   | Media recovery                 | Required                    | Secret   |
 | `TNGO_MEDIA_SOURCE_SIGNING_SECRET`     | Sign time-limited source URLs                                                | Media ingestion and playback   | Required                    | Secret   |
 | `TNGO_SOCIAL_TOKEN_KEK_V1`             | Encrypt stored provider credentials                                          | Channel and Drive connections  | Required                    | Secret   |
 | `TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED` | Override the geographic pricing default                                      | Stripe adaptive pricing        | Optional                    | Plain    |
-| `TURNSTILE_SECRET_KEY`                 | Verify submission tokens with Siteverify                                     | Public submissions             | Optional                    | Secret   |
+| `TURNSTILE_SECRET_KEY`                 | Verify submission tokens with Siteverify                                     | Submissions, free viewing      | Optional                    | Secret   |
 | `YOUTUBE_OAUTH_CLIENT_ID`              | Identify the OAuth client                                                    | YouTube connection             | Required                    | Plain    |
 | `YOUTUBE_OAUTH_CLIENT_SECRET`          | Exchange OAuth authorization codes                                           | YouTube connection             | Required                    | Secret   |
 | `TNGO_EMBED_CLIENTS`                   | Channel IDs and approved embedding origins indexed by publishable client key | Official channel embeds        | Required for embeds         | Plain    |
@@ -69,3 +75,9 @@ Invitation dispatch uses the AWS credential, region, sender and optional configu
 ## Membership payment methods
 
 In Stripe Billing Portal settings, configure the default portal for payment-method updates only. Disable subscription changes, cancellations, invoice history and customer profile changes there. Use the Stripe-hosted billing domain and set the return URL to `https://tngo.tv/account/billing`. Configure the test account for the current application and repeat this configuration only for a separately authorized live launch.
+
+## Free viewing
+
+Free viewers (no active membership, once the paywall is on) get a few full films a day, trailers and free Academy lessons. The `TNGO_FREE_*` settings above change the limits without a code change; unset or malformed values keep the owner's decided defaults. Lists are separated by spaces or commas. Setting `TNGO_FREE_STRICT_COUNTRIES` to an empty value turns the every-play check off.
+
+The human check uses the existing Turnstile site key and secret. Create the Turnstile widget in **Invisible** mode (or Managed) for `tngo.tv`; when the secret is absent the check is skipped. In the Cloudflare dashboard keep **Network → IP Geolocation** on. The bot score is read only where the zone has Bot Management; without it the country, network and Turnstile checks still apply.
