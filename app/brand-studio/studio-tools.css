@@ -448,3 +448,324 @@
   left: calc(round(down, anchor(left, -10000px), 1px) - 1px);
   width: calc(anchor-size(width) + 2px);
 }
+
+/* Unified 256px Matte Broadcast Charcoal Client Studio Shell */
+.csShell {
+  min-height: 100vh;
+  background-color: #0b0c0e;
+  color: #ffffff;
+  font-family:
+    "Plus Jakarta Sans",
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.csShell *,
+.csShell *::before,
+.csShell *::after {
+  box-sizing: border-box;
+}
+
+.csMobileBar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 10px 16px;
+  background: #0d0f12;
+  border-bottom: 1px solid #262a30;
+}
+
+.csMobileLeft,
+.csMobileRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.csMenuButton {
+  min-height: 36px;
+  padding: 6px 12px;
+  background: #141619;
+  border: 1px solid #262a30;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.csMenuButton:hover {
+  border-color: #c8e600;
+}
+
+.csMobileBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.csMobileBrand img {
+  height: 22px;
+  width: auto;
+}
+
+.csMobileCurrent {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9ca3af;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 480px) {
+  .csMobileCurrent {
+    display: inline;
+  }
+}
+
+.csSiteLink {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c8e600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.csBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  background: #c8e600;
+  color: #0b0c0e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.csSidebar {
+  display: none;
+  flex-direction: column;
+  background: #0d0f12;
+  border-bottom: 1px solid #262a30;
+  padding: 18px 14px 20px;
+}
+
+.csSidebarOpen {
+  display: flex;
+}
+
+.csSidebarHead {
+  padding: 4px 8px 16px;
+  border-bottom: 1px solid #262a30;
+  margin-bottom: 14px;
+}
+
+.csBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.csBrand img {
+  width: 82px;
+  height: auto;
+}
+
+.csSidebarSub {
+  margin: 8px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.csNav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1 1 auto;
+}
+
+.csGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.csGroupLabel {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #6b7280;
+}
+
+.csGroupLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.csNavItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  color: #9ca3af;
+  text-decoration: none;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.csNavItem:hover:not(:disabled) {
+  background: #141619;
+  color: #ffffff;
+}
+
+.csNavItemActive {
+  background: #141619;
+  color: #ffffff;
+  border-left-color: #c8e600;
+}
+
+.csNavItemDisabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.csSidebarFoot {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #262a30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.csSiteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  background: #141619;
+  border: 1px solid #262a30;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.csSiteButton:hover {
+  border-color: #c8e600;
+  color: #c8e600;
+}
+
+.csWorkspace {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 28px 20px 64px;
+}
+
+.csHeader {
+  max-width: 1200px;
+  margin: 0 auto 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #262a30;
+}
+
+.csHeaderKicker {
+  margin: 0 0 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c8e600;
+}
+
+.csHeaderTitle {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.csPanel {
+  max-width: 1200px;
+  margin: 0 auto;
+  border: 1px solid #262a30;
+  background: #141619;
+  padding: 24px;
+}
+
+.csZinzanEmpty {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #9ca3af;
+}
+
+@media (min-width: 1024px) {
+  .csShell {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .csMobileBar {
+    display: none;
+  }
+
+  .csSidebar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 256px;
+    flex: 0 0 256px;
+    overflow-y: auto;
+    border-bottom: none;
+    border-right: 1px solid #262a30;
+  }
+
+  .csWorkspace {
+    padding: 36px 40px 72px;
+  }
+}

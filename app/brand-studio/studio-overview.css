@@ -1,29 +1,300 @@
-/* Overview fields: live controls drawn inside the frame's Input boxes, which keep their own
-   fill, line and radius; the control fills the box with the Input's 12 px inset. */
-.figmaExact .studioField {
-  background: transparent;
-  /* The frame includes its inside stroke before the content padding. */
-  border: 1px solid transparent;
-  box-sizing: border-box;
-  color: var(--text);
-  display: block;
-  font:
-    400 16px/1.5 "Plus Jakarta Sans",
-    sans-serif;
-  height: 100%;
-  padding: 12px;
-  resize: none;
-  width: 100%;
-}
-.figmaExact select.studioField {
-  padding: 0 12px;
+/* Channel / Brand / Creator Studio Overview Dashboard — Matte Broadcast Charcoal */
+.soWrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-/* The idle picker has the frame's plain input surface. Keep native selection,
-   keyboard interaction and the operating system's focused picker affordance. */
-.figmaExact select.studioField:not(:focus-visible):not(:hover) {
-  appearance: none;
+.soControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  border: 1px solid #262a30;
+  background: #141619;
+  padding: 20px;
 }
-.figmaExact select.studioField {
+
+@media (min-width: 768px) {
+  .soControls {
+    grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.soFieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.soFieldLabel {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.studioField {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: #0b0c0e;
+  border: 1px solid #262a30;
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", var(--body), system-ui, sans-serif;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.studioField:focus {
+  outline: none;
+  border-color: #c8e600;
+}
+
+.soTextarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.soActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.soPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  background: #c8e600;
+  border: 1px solid #c8e600;
+  color: #0b0c0e;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.soPrimaryBtn:hover:not(:disabled) {
+  background: #d6f51a;
+}
+
+.soPrimaryBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.soSecondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  background: #0b0c0e;
+  border: 1px solid #262a30;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.soSecondaryBtn:hover:not(:disabled) {
+  border-color: #c8e600;
+}
+
+.soKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .soKpiGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.soKpiCard {
+  border: 1px solid #262a30;
+  background: #141619;
+  padding: 18px 20px;
+}
+
+.soKpiLabel {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.soKpiValue {
+  margin: 8px 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.soSection {
+  border: 1px solid #262a30;
+  background: #141619;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.soSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #262a30;
+  padding-bottom: 14px;
+}
+
+.soSectionKicker {
+  margin: 0 0 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #c8e600;
+}
+
+.soSectionTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.soGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .soGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .soGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.soCard {
+  border: 1px solid #262a30;
+  background: #0b0c0e;
+  display: flex;
+  flex-direction: column;
+}
+
+.soMedia {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid #262a30;
+  background: #101215;
+}
+
+.soMediaImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.soMediaNeutral {
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(150deg, #171a1f 0%, #101215 100%);
+  border-bottom: 1px solid #262a30;
+}
+
+.soCardBody {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.soCardTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.soCardMeta {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: #c8e600;
+}
+
+.soIdentityGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .soIdentityGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.soIdentityFull {
+  grid-column: 1 / -1;
+}
+
+.soTableWrap {
+  overflow-x: auto;
+}
+
+.soTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.soTable th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #262a30;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.soTable td {
+  padding: 12px;
+  border-bottom: 1px solid #262a30;
+  color: #e5e7eb;
+}
+
+.soEmptyNote {
+  margin: 0;
+  font-size: 13px;
+  color: #9ca3af;
 }

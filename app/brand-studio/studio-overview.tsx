@@ -1,7 +1,5 @@
 "use client";
-import { type RefObject, useEffect, useState } from "react";
-import type { frameTree } from "../figma-layouts/bind";
-import type { LayoutNode, NodeBinding } from "../figma-layouts/figma-layout-view";
+import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import "./studio-overview.css";
 import { contentCheckLabel } from "../../lib/domain/content-check";
 
@@ -33,13 +31,13 @@ const updatedDate = new Intl.DateTimeFormat("en", {
   year: "numeric",
   timeZone: "UTC",
 });
-function reviewRow(item: Overview["media"][number]) {
-  const rights =
-    item.rights === null ? "Not required" : item.rights ? "Confirmed" : "Not confirmed";
-  const updated = Number.isNaN(Date.parse(item.updated))
-    ? item.updated
-    : updatedDate.format(new Date(item.updated));
-  return `Title · ${item.title} / Rights · ${rights} / State · ${reviewStateLabel(item.status)} / Updated · ${updated}`;
+
+function formatUpdated(value: string) {
+  return Number.isNaN(Date.parse(value)) ? value : updatedDate.format(new Date(value));
+}
+
+function rightsLabel(rights: number | null) {
+  return rights === null ? "Not required" : rights ? "Confirmed" : "Not confirmed";
 }
 
 /** The profile draft endpoint for each kind of channel; other channels have no public profile,
@@ -66,10 +64,7 @@ async function readJson<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-type Tree = ReturnType<typeof frameTree>;
-type Set = (node: LayoutNode | undefined, binding: NodeBinding) => void;
-
-/** The overview tab: the frame's panels with the channel's records and working controls. */
+/** The overview view: channel switcher, KPI strip, searchable library, public identity editor, and review table. */
 export function useStudioOverview({
   slug,
   channelType,
@@ -93,7 +88,7 @@ export function useStudioOverview({
   authoritySequence: RefObject<number>;
   /** Same-origin artwork for a library item, when it has one. */
   artwork: (mediaId: string) => string | null;
-}) {
+}): ReactNode {
   const [data, setData] = useState<Overview | null>(null);
   const [loaded, setLoaded] = useState<{ endpoint: string; profile: Profile } | null>(null);
   const [description, setDescription] = useState("");
@@ -145,17 +140,34 @@ export function useStudioOverview({
   };
 
   const dirty = Boolean(profile && description !== (profile.draft.description ?? ""));
-  const media = (data?.media ?? []).filter((item) =>
+  const allMedia = data?.media ?? [];
+  const media = allMedia.filter((item) =>
     item.title.toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const publishedCount = allMedia.filter((item) => item.status === "live").length;
+  const pendingCount = allMedia.filter((item) => item.status !== "live").length;
+  const setup = canEdit && needsSetup;
+  const saveLabel =
+    save === "saving"
+      ? "Saving…"
+      : save === "saved" && !dirty
+        ? "Draft saved"
+        : save === "failed"
+          ? "Try again"
+          : save === "changed"
+            ? "Reload to save"
+            : "Save draft";
 
-  return (tree: Tree, set: Set) => {
-    const selector = tree.section("Your channel");
-    if (selector) {
-      const [picker, search] = tree.find(selector, "Input");
-      set(picker, {
-        element: (
+  return (
+    <div className="soWrap">
+      {/* Workspace Selector & Primary Actions */}
+      <section className="soControls" aria-label="Your channel">
+        <div className="soFieldGroup">
+          <label htmlFor="studio-channel-select" className="soFieldLabel">
+            Channel
+          </label>
           <select
+            id="studio-channel-select"
             className="studioField"
             aria-label="Channel"
             value={slug}
@@ -167,140 +179,207 @@ export function useStudioOverview({
               </option>
             ))}
           </select>
-        ),
-      });
-      set(search, {
-        element: (
+        </div>
+
+        <div className="soFieldGroup">
+          <label htmlFor="studio-workspace-search" className="soFieldLabel">
+            Search workspace
+          </label>
           <input
+            id="studio-workspace-search"
             className="studioField"
             aria-label="Search workspace"
             type="search"
+            placeholder="Filter titles in this channel"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-        ),
-      });
-      set(tree.find(selector, "Button")[0], {
-        onClick: openUpload,
-        disabled: !canEdit,
-        label: "Upload media",
-      });
-    }
+        </div>
 
-    const library = tree.section("Channel library");
-    const row = library && tree.find(library, "film placeholders")[0];
-    const template = row && tree.children(row)[0];
-    if (row && media.length === 0) {
-      for (const slot of tree.find(row, "Media")) {
-        if (!slot.box) continue;
-        const surface = Number.isInteger(slot.box[3]) ? "studio-media" : "studio-media-phone";
-        set(slot, { decoration: { surface } });
-        for (const chip of tree.find(slot, "Slot type"))
-          set(chip, { decoration: { surface: "studio-media-chip" } });
-      }
-    }
-    if (row && template && media.length) {
-      const title = tree.textNamed(template, "Title")!;
-      const meta = tree.textNamed(template, "Meta")!;
-      const slot = tree.find(template, "Media")[0];
-      set(row, {
-        list: media.map((item) => {
-          const src = artwork(item.id);
-          return {
-            key: item.id,
-            template: template.id,
-            bindings: {
-              [title.id]: { text: item.title, cmsText: true },
-              [meta.id]: { text: reviewStateLabel(item.status), cmsText: true },
-              ...(src && slot
-                ? { [slot.id]: { image: { src, alt: "", fit: "cover" as const } } }
-                : {}),
-            },
-          };
-        }),
-        listLayout: { direction: "row" },
-      });
-    }
+        <div className="soActions">
+          <button type="button" className="soPrimaryBtn" onClick={openUpload} disabled={!canEdit}>
+            Upload media
+          </button>
+          <button type="button" className="soSecondaryBtn" onClick={openProfile}>
+            Appearance
+          </button>
+        </div>
+      </section>
 
-    const identity = tree.section("Public identity") ?? tree.section("Appearance");
-    if (identity) {
-      const [name, about, website] = tree.find(identity, "Input");
-      // The name and website come from the verified profile; they change through identity review.
-      set(name, {
-        element: (
-          <input
-            className="studioField"
-            aria-label="Channel name"
-            value={data?.name ?? ""}
-            readOnly
-          />
-        ),
-      });
-      set(about, {
-        element: (
-          <textarea
-            className="studioField"
-            aria-label="Description"
-            maxLength={600}
-            value={profile ? description : ""}
-            readOnly={!endpoint || !canEdit || !profile || needsSetup}
-            onChange={(event) => {
-              setDescription(event.target.value);
-              setSave((current) => (current === "saving" || current === "changed" ? current : ""));
-            }}
-          />
-        ),
-      });
-      set(website, {
-        element: (
-          <input
-            className="studioField"
-            aria-label="Website"
-            value={data?.website ?? ""}
-            readOnly
-          />
-        ),
-      });
-      const button = tree.find(identity, "Button")[0];
-      const setup = canEdit && needsSetup;
-      const label =
-        save === "saving"
-          ? "Saving…"
-          : save === "saved" && !dirty
-            ? "Draft saved"
-            : save === "failed"
-              ? "Try again"
-              : save === "changed"
-                ? "Reload to save"
-                : "Save draft";
-      set(button, {
-        onClick: setup ? openProfile : () => void saveDraft(),
-        disabled:
-          !setup &&
-          (!endpoint || !canEdit || !profile || save === "saving" || save === "changed" || !dirty),
-        label: setup ? "Set up profile" : "Save draft",
-      });
-      set(tree.textIn(button), { text: setup ? "Set up profile" : label });
-    }
+      {/* Channel Totals */}
+      <section className="soKpiGrid" aria-label="Channel summary">
+        <article className="soKpiCard">
+          <p className="soKpiLabel">Library Media</p>
+          <p className="soKpiValue">{allMedia.length}</p>
+        </article>
+        <article className="soKpiCard">
+          <p className="soKpiLabel">Published</p>
+          <p className="soKpiValue">{publishedCount}</p>
+        </article>
+        <article className="soKpiCard">
+          <p className="soKpiLabel">In Check / Draft</p>
+          <p className="soKpiValue">{pendingCount}</p>
+        </article>
+      </section>
 
-    const table = tree.section("Data table");
-    if (table && media.length) {
-      const [header, record] = tree.children(table);
-      const text = tree.textIn(record)!;
-      set(table, {
-        list: [
-          { key: "heading", template: header.id },
-          ...media.map((item) => ({
-            key: item.id,
-            template: record.id,
-            bindings: {
-              [text.id]: { text: reviewRow(item), cmsText: true },
-              [record.id]: { label: reviewRow(item) },
-            },
-          })),
-        ],
-        listLayout: { grow: true },
-      });
-    }
-  };
+      {/* Channel Library */}
+      <section className="soSection" aria-label="Channel library">
+        <div className="soSectionHead">
+          <div>
+            <p className="soSectionKicker">MEDIA CATALOG</p>
+            <h2 className="soSectionTitle">Channel library</h2>
+          </div>
+          <button type="button" className="soSecondaryBtn" onClick={openUpload} disabled={!canEdit}>
+            Open Content Studio
+          </button>
+        </div>
+
+        {media.length > 0 ? (
+          <div className="soGrid">
+            {media.map((item) => {
+              const src = artwork(item.id);
+              return (
+                <article key={item.id} className="soCard">
+                  {src ? (
+                    <div className="soMedia">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt={item.title} loading="lazy" className="soMediaImg" />
+                    </div>
+                  ) : (
+                    <div className="soMediaNeutral" aria-hidden="true" />
+                  )}
+                  <div className="soCardBody">
+                    <h3 className="soCardTitle">{item.title}</h3>
+                    <p className="soCardMeta">{reviewStateLabel(item.status)}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="soGrid">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="soCard">
+                <div className="soMediaNeutral" aria-hidden="true" />
+                <div className="soCardBody">
+                  <p className="soEmptyNote">Uploaded films, stories, and flares appear here.</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Public Identity Quick Editor */}
+      <section className="soSection" aria-label="Public identity">
+        <div className="soSectionHead">
+          <div>
+            <p className="soSectionKicker">CHANNEL PROFILE</p>
+            <h2 className="soSectionTitle">Public identity</h2>
+          </div>
+          <button
+            type="button"
+            className="soPrimaryBtn"
+            onClick={setup ? openProfile : () => void saveDraft()}
+            disabled={
+              !setup &&
+              (!endpoint ||
+                !canEdit ||
+                !profile ||
+                save === "saving" ||
+                save === "changed" ||
+                !dirty)
+            }
+          >
+            {setup ? "Set up profile" : saveLabel}
+          </button>
+        </div>
+
+        <div className="soIdentityGrid">
+          <div className="soFieldGroup">
+            <label htmlFor="studio-identity-name" className="soFieldLabel">
+              Channel name
+            </label>
+            <input
+              id="studio-identity-name"
+              className="studioField"
+              aria-label="Channel name"
+              value={data?.name ?? ""}
+              readOnly
+            />
+          </div>
+          <div className="soFieldGroup">
+            <label htmlFor="studio-identity-website" className="soFieldLabel">
+              Website
+            </label>
+            <input
+              id="studio-identity-website"
+              className="studioField"
+              aria-label="Website"
+              value={data?.website ?? ""}
+              readOnly
+            />
+          </div>
+          <div className="soFieldGroup soIdentityFull">
+            <label htmlFor="studio-identity-description" className="soFieldLabel">
+              Description
+            </label>
+            <textarea
+              id="studio-identity-description"
+              className="studioField soTextarea"
+              aria-label="Description"
+              maxLength={600}
+              value={profile ? description : ""}
+              readOnly={!endpoint || !canEdit || !profile || needsSetup}
+              onChange={(event) => {
+                setDescription(event.target.value);
+                setSave((current) =>
+                  current === "saving" || current === "changed" ? current : "",
+                );
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Submission Review Table */}
+      <section className="soSection" aria-label="Submission review">
+        <div className="soSectionHead">
+          <div>
+            <p className="soSectionKicker">RIGHTS &amp; CONTENT CHECK</p>
+            <h2 className="soSectionTitle">Submission review</h2>
+          </div>
+        </div>
+
+        {media.length > 0 ? (
+          <div className="soTableWrap">
+            <table className="soTable">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Rights</th>
+                  <th>State</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {media.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.title}</td>
+                    <td>{rightsLabel(item.rights)}</td>
+                    <td>{reviewStateLabel(item.status)}</td>
+                    <td>{formatUpdated(item.updated)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="soEmptyNote">
+            Rights declarations and automated content-check statuses appear here after upload.
+          </p>
+        )}
+      </section>
+    </div>
+  );
 }
