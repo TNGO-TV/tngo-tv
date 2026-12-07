@@ -3,7 +3,7 @@
 .templateWorkspace .templatePreviewNote {
   color: var(--muted);
 }
-.figmaPageFrame[data-frame-route] .templateWorkspace .templateColumns {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .templateWorkspace .templateColumns {
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
@@ -129,7 +129,7 @@
   padding-block: 16px;
   border: 1px solid var(--border);
 }
-.figmaPageFrame[data-frame-route] .templateWorkspace .templateRecord p {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .templateWorkspace .templateRecord p {
   width: calc(100% + 2px);
   color: var(--muted);
   font-size: 14px;

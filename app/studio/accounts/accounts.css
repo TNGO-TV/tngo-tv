@@ -1,4 +1,4 @@
-.figmaPageFrame[data-frame-route] .studioAccounts .inventoryLabel,
+:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioAccounts .inventoryLabel,
 .studioAccounts .inventoryRow {
   font:
     500 14px/1.4 "Plus Jakarta Sans",

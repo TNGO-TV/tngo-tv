@@ -12,73 +12,82 @@
   vertical-align: top;
   overflow-wrap: anywhere;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads {
   box-sizing: border-box;
-  width: min(1280px, calc(100% - 32px));
+  width: min(1200px, calc(100% - 40px));
   margin-inline: auto;
-  padding-block: 32px 48px;
-  color: #f4f5ef;
+  padding-block: 36px 56px;
+  color: #ffffff;
   font-family: "Plus Jakarta Sans", sans-serif;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads :is(p, h1, h2) {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"])
+  .studioLeads
+  :is(p, h1, h2) {
   margin: 0;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads .studioLeadsEyebrow {
-  color: #a5ada5;
-  font-size: 12px;
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"])
+  .studioLeads
+  .studioLeadsEyebrow {
+  color: #c8e600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.3;
   min-height: 16px;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads h1 {
-  margin-block: 32px;
-  font-size: 48px;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -1.5px;
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads h1 {
+  margin-block: 14px 28px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads section {
-  padding: 24px 16px;
-  background: #151816;
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads section {
+  padding: 24px;
+  background: #141619;
+  border: 1px solid #262a30;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads h2 {
-  margin-bottom: 24px;
-  font-size: 24px;
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads h2 {
+  margin-bottom: 18px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.2;
-  min-height: 29px;
+  min-height: 26px;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads section p,
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads footer p {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads section p,
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads footer p {
   white-space: pre-wrap;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
   min-height: 20px;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeadsSlot {
-  color: #a5ada5;
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"])
+  .studioLeads
+  .studioLeadsSlot {
+  color: #9ca3af;
   margin-top: 16px;
-  border: 1px solid #303630;
-  padding-block: 16px;
+  border: 1px solid #262a30;
+  padding: 16px;
+  background: #0b0c0e;
 }
-/* The Figma row starts its full-width text one pixel inside the outline. */
 .studioLeadsSlot > p {
   width: calc(100% + 2px);
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads footer {
-  margin-top: 32px;
-  color: #a5ada5;
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads footer {
+  margin-top: 28px;
+  color: #9ca3af;
 }
-.figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads footer a {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads footer a {
   color: inherit;
 }
 @media (max-width: 700px) {
-  .figmaPageFrame[data-frame-route="/studio/leads"] .studioLeads h1 {
-    font-size: 32px;
+  :is(.operationsStudio, .figmaPageFrame[data-frame-route="/studio/leads"]) .studioLeads h1 {
+    font-size: 28px;
     line-height: 1.15;
-    min-height: 37px;
+    min-height: 34px;
     font-weight: 700;
   }
 }

@@ -1,4 +1,4 @@
-.figmaPageFrame[data-frame-route] .studioModeration .moderationLine {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioModeration .moderationLine {
   font:
     500 14px/1.4 "Plus Jakarta Sans",
     sans-serif;
@@ -8,11 +8,11 @@
 .studioModeration .moderationRow {
   display: block;
   width: 100%;
-  margin-top: 16px;
-  padding: 16px 0;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  background: transparent;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #262a30;
+  color: #9ca3af;
+  background: #141619;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -20,38 +20,42 @@
   width: calc(100% + 2px);
 }
 .studioModeration button.moderationRow[aria-pressed="true"] {
-  border-color: var(--accent);
+  border-color: #c8e600;
 }
-.figmaPageFrame[data-frame-route] .studioModeration .moderationContext {
-  color: var(--muted);
-  font-size: 16px;
+:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioModeration .moderationContext {
+  color: #9ca3af;
+  font-size: 15px;
   line-height: 1.5;
 }
 .studioModeration .moderationActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 12px;
   margin-top: 24px;
 }
-.figmaPageFrame[data-frame-route] .studioModeration .moderationActions .moderationAction {
+:is(.operationsStudio, .figmaPageFrame[data-frame-route])
+  .studioModeration
+  .moderationActions
+  .moderationAction {
   display: inline-flex;
   align-items: center;
-  height: 46px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--raised);
-  color: var(--text);
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid #262a30;
+  background: #141619;
+  color: #ffffff;
   font:
-    700 15px/18px "Plus Jakarta Sans",
+    700 13px/18px "Plus Jakarta Sans",
     sans-serif;
+  cursor: pointer;
 }
-.figmaPageFrame[data-frame-route]
+:is(.operationsStudio, .figmaPageFrame[data-frame-route])
   .studioModeration
   .moderationActions
   .moderationAction:first-child {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #c8e600;
+  border-color: #c8e600;
+  color: #0b0c0e;
 }
 @media (max-width: 700px) {
   .studioModeration .moderationActions {
