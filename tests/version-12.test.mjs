@@ -259,8 +259,9 @@ test("the official media library plays films in TngoPlayer with signed playback"
     read("../app/manufacturers/official-media-library.tsx"),
     read("../package.json"),
   ]);
-  // TngoPlayer's Video.js engine brings its own hls.js; TNGO code never uses it directly.
-  assert.doesNotMatch(packageJson, /"hls\.js"/);
+  // TngoPlayer's Video.js engine brings its own hls.js. The direct dependency serves only the
+  // H5P interactive-lesson iframe, which the build copies to /tngo-h5p/hls.min.js.
+  assert.match(packageJson, /"hls\.js": "1\.7\.0"/);
   assert.match(library, /import \{ TngoPlayer, type TngoPlayerPhase \} from "\.\.\/player\/tngo-player"/);
   assert.doesNotMatch(library, /hls\.js|Hls\.|<video/);
   assert.match(library, /<TngoPlayer[\s\S]*?mode="film"[\s\S]*?endpoint=\{activeVideo\.item\.playbackEndpoint \?\? undefined\}/);
