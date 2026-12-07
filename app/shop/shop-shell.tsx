@@ -6,26 +6,28 @@ import "./shop.css";
 export function ShopShell({ children, studio = false }: { children: ReactNode; studio?: boolean }) {
   return (
     <div id="shop-root" className="shopShell" data-studio={studio ? "true" : undefined}>
-      <ShopHeader />
+      {!studio ? <ShopHeader /> : null}
       {children}
-      <nav className="shopBottom" aria-label="Primary navigation">
-        {[
-          ["/", "Home"],
-          ["/watch", "Watch"],
-          ["/brands", "Brands"],
-          ["/academy", "Academy"],
-          ["/news", "News"],
-          ["/account", "Account"],
-        ].map(([href, label]) => (
-          <Link prefetch={false} key={href} data-tv-focus="" href={href}>
-            <span
-              aria-hidden="true"
-              style={{ maskImage: `url(/branding/foundations/${label.toLowerCase()}.png)` }}
-            />
-            {label}
-          </Link>
-        ))}
-      </nav>
+      {!studio ? (
+        <nav className="shopBottom" aria-label="Primary navigation">
+          {[
+            ["/", "Home"],
+            ["/watch", "Watch"],
+            ["/brands", "Brands"],
+            ["/academy", "Academy"],
+            ["/news", "News"],
+            ["/account", "Account"],
+          ].map(([href, label]) => (
+            <Link prefetch={false} key={href} data-tv-focus="" href={href}>
+              <span
+                aria-hidden="true"
+                style={{ maskImage: `url(/branding/foundations/${label.toLowerCase()}.png)` }}
+              />
+              {label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       <TvFocus rootId="shop-root" />
     </div>
   );

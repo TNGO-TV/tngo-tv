@@ -14,14 +14,15 @@
   font-family: var(--body);
 }
 .shopShell[data-studio] {
-  --page: var(--shop-dark-page);
-  --deep: var(--shop-dark-deep);
-  --panel: var(--shop-dark-panel);
-  --raised: var(--shop-dark-raised);
-  --border: var(--shop-dark-border);
-  --text: var(--shop-dark-text);
-  --muted: var(--shop-dark-muted);
-  --subdued: var(--shop-dark-subdued);
+  --page: #0b0c0e;
+  --deep: #0d0f12;
+  --panel: #141619;
+  --raised: #1a1d22;
+  --border: #262a30;
+  --text: #ffffff;
+  --muted: #9ca3af;
+  --subdued: #d1d5db;
+  min-height: 100%;
 }
 .shopContent {
   display: flex;

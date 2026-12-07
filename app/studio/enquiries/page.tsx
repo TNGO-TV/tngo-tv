@@ -1,24 +1,21 @@
 import { BillingPage } from "../../billing-page";
-import type { RouteLayouts } from "../../figma-layouts/figma-layout-view";
-import layouts from "../../figma-layouts/data/studio--enquiries.json";
+
 export default function Page() {
   return (
     <BillingPage
-      {...{
-        scope: "enquiries",
-        title: "Enquiries",
-        list: "Enquiries",
-        frames: ["229:2734", "229:2800", "229:2850"],
-        dark: true,
-        fields: [],
-        action: null,
-        rowAction: null,
-        nav: [
-          ["Studio", "/studio"],
-          ["Advertising", "/studio/advertising"],
-        ],
-      }}
-      layouts={layouts as unknown as RouteLayouts}
+      studioWorkspace
+      scope="enquiries"
+      title="Brand enquiries"
+      list="Enquiries"
+      frames={["229:2734", "229:2800", "229:2850"]}
+      dark
+      fields={[]}
+      action={null}
+      rowAction={null}
+      nav={[
+        ["Overview", "/studio"],
+        ["Advertising", "/studio/advertising"],
+      ]}
     />
   );
 }

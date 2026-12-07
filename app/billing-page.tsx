@@ -40,6 +40,7 @@ type Props = {
   action?: string | null;
   rowAction?: string | null;
   nav: readonly (readonly [string, string])[];
+  studioWorkspace?: boolean;
 };
 const money = (r: Row) =>
   typeof r.amount_minor === "number"
@@ -223,6 +224,161 @@ function BillingSessionPage(
       )
         window.location.assign(u.toString());
     }
+  }
+  if (p.studioWorkspace) {
+    const fieldPlaceholder = (label: string) => {
+      switch (label) {
+        case "Account":
+          return "Account email or ID";
+        case "Creator":
+          return "Creator account (optional)";
+        case "Price":
+          return "0.00";
+        case "Starts":
+        case "Ends":
+          return "YYYY-MM-DD HH:MM";
+        default:
+          return `Enter ${label.toLowerCase()}`;
+      }
+    };
+    const visibleRows = rows.filter((row) => row.title || row.sender_name || row.reply_email);
+    return (
+      <main id="billing-studio-surface" className="billingStudioWorkspace">
+        <header className="billingStudioHeader">
+          <div>
+            <p className="billingStudioKicker">TNGO STUDIO</p>
+            <h1>{p.title}</h1>
+          </div>
+          {p.nav.length ? (
+            <nav className="billingStudioNav" aria-label={p.title}>
+              {p.nav.map(([label, href]) => (
+                <a key={label} href={href}>
+                  {label}
+                </a>
+              ))}
+            </nav>
+          ) : null}
+        </header>
+
+        {notice ? (
+          <p className="billingStudioNotice" role="status">
+            {notice}
+          </p>
+        ) : null}
+
+        {p.fields?.length ? (
+          <section className="billingStudioCard" aria-label={p.action ?? p.title}>
+            <h2>{p.action ?? "Create"}</h2>
+            <form className="billingStudioForm" onSubmit={submit}>
+              {p.fields.map((label) => (
+                <label key={label}>
+                  <span>{label}</span>
+                  <input
+                    name={label}
+                    aria-label={label}
+                    placeholder={fieldPlaceholder(label)}
+                    required={label !== "Creator"}
+                    type="text"
+                    onFocus={(e) => {
+                      if (["Starts", "Ends"].includes(label)) {
+                        e.currentTarget.type = "datetime-local";
+                      }
+                    }}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.value) e.currentTarget.type = "text";
+                    }}
+                    inputMode={label === "Price" ? "decimal" : undefined}
+                    maxLength={200}
+                  />
+                </label>
+              ))}
+              <button type="submit" disabled={busy} className="billingStudioBtnPrimary">
+                {p.action}
+              </button>
+            </form>
+          </section>
+        ) : null}
+
+        <section className="billingStudioCard" aria-label={p.list}>
+          <h2>{p.list}</h2>
+          {visibleRows.length ? (
+            <div className="billingStudioList">
+              {visibleRows.map((row) => {
+                const heading = row.title || row.sender_name || row.reply_email || row.id;
+                const details = [
+                  row.sender_name && row.title ? row.sender_name : null,
+                  row.reply_email && row.reply_email !== heading ? row.reply_email : null,
+                  row.starts_at ? new Date(row.starts_at).toLocaleString() : null,
+                  money(row),
+                  row.status,
+                  row.message,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <article key={row.id} className="billingStudioRow">
+                    <div className="billingStudioRowMeta">
+                      <h3>{heading}</h3>
+                      {details ? <p>{details}</p> : null}
+                    </div>
+                    <div className="billingStudioRowActions">
+                      {p.rowAction ? (
+                        <button
+                          type="button"
+                          className="billingStudioBtnSecondary"
+                          disabled={
+                            busy ||
+                            (p.rowAction === "Cancel" &&
+                              [
+                                "cancelled",
+                                "refunded",
+                                "refunding",
+                                "disputed",
+                                "failed",
+                                "expired",
+                              ].includes(row.status ?? ""))
+                          }
+                          onClick={() => rowClick(row)}
+                        >
+                          {p.rowAction}
+                        </button>
+                      ) : null}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="billingStudioEmpty">No records yet.</p>
+          )}
+        </section>
+
+        {p.scope === "enquiries" || p.scope === "creator-settlements" ? (
+          <div className="billingStudioFooterActions">
+            {p.scope === "enquiries" ? (
+              <button
+                type="button"
+                className="billingStudioBtnPrimary"
+                onClick={csv}
+                disabled={!p.identity}
+              >
+                Download CSV
+              </button>
+            ) : null}
+            {p.scope === "creator-settlements" ? (
+              <button
+                type="button"
+                className="billingStudioBtnPrimary"
+                onClick={() => void mutate({ action: "connect" })}
+                disabled={busy}
+              >
+                Connect
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </main>
+    );
   }
   // The approved frame for this route, when supplied (exact node geometry; same API actions).
   // Frame buttons dispatch a page event so actions run outside render (see the effect below).

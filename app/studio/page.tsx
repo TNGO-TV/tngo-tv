@@ -216,7 +216,7 @@ export default function StudioPage() {
       ["Editorial audit", overview.initialized ? "Append-only" : "Waiting"],
       ["Owned media check", overview.stats.systemTestReady ? "Ready in R2" : "Not installed"],
       ["Manufacturer intake", "Resumable R2 active"],
-      ["Production video engine", "Provider contract pending"],
+      ["Production video engine", "Mux live + VOD active"],
       ["Native clients", "Shared API active"],
     ],
     [overview.initialized, overview.stats.systemTestReady],
