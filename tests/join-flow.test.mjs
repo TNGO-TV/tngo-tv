@@ -91,21 +91,24 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   assert.match(await page({}), /A paid membership for verified shooters/);
   assert.ok((await page({})).includes(resume));
   let checkouts = 0;
+  const intervals = [];
   const { POST } = await load("app/sign-up/checkout/route.ts", {
     PAYWALL_ENFORCED: true,
+    ...(await load("lib/domain/membership-plans.ts")),
     ...access,
     ...join,
     ...cookies,
     ...(await load("lib/server/request.ts")),
-    membershipCheckout: async (id) => {
+    membershipCheckout: async (id, interval) => {
       assert.equal(id, account);
+      intervals.push(interval);
       checkouts++;
       return { status: 200, body: { url: "https://checkout.stripe.com/c/pay/cs_test_fixture" } };
     },
   });
-  const checkout = (origin = site) =>
+  const checkout = (origin = site, plan) =>
     POST(
-      new Request(site + "/sign-up/checkout?" + new URLSearchParams(params), {
+      new Request(site + "/sign-up/checkout?" + new URLSearchParams({ ...params, ...plan }), {
         method: "POST",
         headers: { origin },
       }),
@@ -122,6 +125,9 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   assert.equal((await start.json()).url, "https://checkout.stripe.com/c/pay/cs_test_fixture");
   const cookie = start.headers.get("set-cookie");
   assert.match(cookie, /Path=\/account\/billing; Secure; HttpOnly; SameSite=Lax/);
+  assert.equal((await checkout(site, { plan: "year" })).status, 200);
+  assert.equal((await checkout(site, { plan: "weekly" })).status, 400);
+  assert.deepEqual(intervals, ["month", "year"]);
   const { default: proxy } = await load("proxy.ts", {
     PAYWALL_ENFORCED: true,
     NextResponse,
@@ -171,7 +177,7 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   assert.match(await page(verifyParams), /community profile frame/);
   assert.doesNotMatch(await page(verifyParams), /You're verified/);
   assert.equal((await (await checkout()).json()).url, resume);
-  assert.equal(checkouts, 1);
+  assert.equal(checkouts, 2);
   insert(f.raw, "community_member_profiles", { account_user_id: account, display_name: "Fixture" });
   insert(f.raw, "community_verifications", {
     account_user_id: account,
@@ -195,17 +201,28 @@ test("the checkout control posts to the same-origin join endpoint before opening
   const assigned = [],
     messages = [];
   let response;
+  const plans = await load("lib/domain/membership-plans.ts");
+  let expectedPlan = "month";
   const { CheckoutButton } = await load("app/sign-up/checkout-button.tsx", {
     React,
+    ...plans,
     useState: (initial) => [initial, (value) => messages.push(value)],
     window: { location: { assign: (url) => assigned.push(url) } },
     fetch: async (path, options) => {
-      assert.equal(path, "/sign-up/checkout?" + new URLSearchParams({ return_to: destination }));
+      assert.equal(
+        path,
+        "/sign-up/checkout?" + new URLSearchParams({ return_to: destination, plan: expectedPlan }),
+      );
       assert.equal(options.method, "POST");
       return response;
     },
   });
-  const click = () => CheckoutButton({ destination, resume }).props.children[0].props.onClick();
+  const buttons = CheckoutButton({ destination, resume }).props.children[0];
+  assert.deepEqual(
+    buttons.map((button) => button.props.children),
+    ["$4.99 a month", "$49.99 a year"],
+  );
+  const click = (index = 0) => buttons[index].props.onClick();
   response = Response.json({ message: "Membership opens soon." }, { status: 503 });
   await click();
   assert.ok(messages.includes("Membership opens soon."));
@@ -215,7 +232,10 @@ test("the checkout control posts to the same-origin join endpoint before opening
   const provider = "https://checkout.stripe.com/c/pay/cs_test_fixture";
   response = Response.json({ url: provider });
   await click();
-  assert.deepEqual(assigned, [resume, provider]);
+  expectedPlan = "year";
+  response = Response.json({ url: provider });
+  await click(1);
+  assert.deepEqual(assigned, [resume, provider, provider]);
 });
 
 test("flag off serves the original registration frame, metadata and destination for every access level", async () => {
