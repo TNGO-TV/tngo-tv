@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { academyStudioAccessForIdentity } from "../../lib/server/academy-studio";
 import { requireCustomerUser } from "../customer-auth";
+import { CourseStudioNavigation } from "./course-studio-navigation";
 import "./course-studio.css";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +17,10 @@ export default async function CourseStudioLayout({ children }: { children: React
   const user = await requireCustomerUser("/course-studio");
   const access = await academyStudioAccessForIdentity(user.email, user.accountUserId);
   if (!access) notFound();
-  return children;
+  return (
+    <div className="acsShell">
+      <CourseStudioNavigation />
+      <div className="acsContent">{children}</div>
+    </div>
+  );
 }
