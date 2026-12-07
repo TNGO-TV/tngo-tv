@@ -33,7 +33,6 @@ interface Env extends OwnerBackupEnv, ClerkEnvironment {
   BUCKET: R2Bucket;
   TNGO_BOOTSTRAP_OWNER_EMAIL?: string;
   TNGO_MEDIA_SOURCE_SIGNING_SECRET?: string;
-  CLOUDFLARE_ACCOUNT_ID?: string;
   STRIPE_TEST_SECRET_KEY?: string;
   STRIPE_TEST_WEBHOOK_SECRET?: string;
   STRIPE_TEST_CHECKOUT_ENABLED?: string;
