@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 import { resolveTngoEnquiryRoute } from "../../lib/domain/tngo-enquiries";
 import { AgeGateBoundary } from "../age-gate";
-import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
-import layouts from "../figma-layouts/data/enquire.json";
 import { EnquireFrame } from "./enquire-frame";
 import "./enquire.css";
 
 export const metadata: Metadata = {
-  title: "Creator, teaching and brand enquiries | TNGo",
+  title: "Creator, teaching and brand enquiries | TNGO TV",
   description:
-    "Talk to TNGo about a film, teaching idea, advertising or an official brand channel.",
+    "Talk to TNGO TV about a film, teaching idea, advertising or an official brand channel.",
   alternates: { canonical: "/enquire" },
 };
 
-/** The approved Enquire frame (356:1302 family) with the live enquiry form. */
 export default async function EnquirePage({
   searchParams,
 }: {
@@ -24,11 +21,7 @@ export default async function EnquirePage({
   return (
     <>
       <AgeGateBoundary />
-      <EnquireFrame
-        key={intent}
-        layouts={layouts as unknown as RouteLayouts}
-        initialIntent={intent}
-      />
+      <EnquireFrame key={intent} initialIntent={intent} />
     </>
   );
 }
