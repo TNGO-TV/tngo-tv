@@ -116,3 +116,41 @@ export async function saveAcademyBanner(input: Record<string, unknown>, actor: s
     );
   return saved;
 }
+
+export type PublicAcademyBanner = {
+  slot: string;
+  headline: string;
+  altText: string;
+  destination: string;
+  imageUrl: string;
+};
+
+export async function listActiveAcademyBanners(): Promise<PublicAcademyBanner[]> {
+  const result = await getD1()
+    .prepare(
+      `SELECT b.slot, b.headline, b.alt_text AS altText, b.destination, b.version
+       FROM academy_banners b
+       JOIN media_assets a
+         ON a.id = b.asset_id
+        AND a.organization_id = b.organization_id
+       WHERE b.organization_id = 'org_tngo'
+         AND b.status = 'active'
+         AND a.status = 'ready'
+         AND a.kind = 'partner_banner_image'
+       ORDER BY b.slot ASC`,
+    )
+    .all<{
+      slot: string;
+      headline: string;
+      altText: string;
+      destination: string;
+      version: number;
+    }>();
+  return result.results.map((row) => ({
+    slot: row.slot,
+    headline: row.headline,
+    altText: row.altText,
+    destination: row.destination,
+    imageUrl: `/api/academy/banners/${encodeURIComponent(row.slot)}?image=1&v=${row.version}`,
+  }));
+}
