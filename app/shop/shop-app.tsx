@@ -1,18 +1,11 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import { hasCustomerSession } from "../../lib/client/customer-session";
-import { Placecard, TextPlaceholder } from "../home-sections/placecard";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
-import cartLayouts from "../figma-layouts/data/shop--cart.json";
-import ordersLayouts from "../figma-layouts/data/shop--orders.json";
-import accountOrdersLayouts from "../figma-layouts/data/account--orders.json";
-import { shopCartBindings, shopOrdersBindings, shopProductBindings } from "./shop-frame-bindings";
-import productLayouts from "../figma-layouts/data/shop--_product.json";
+import "./shop-redesign.css";
 
 type Product = {
   id: string;
@@ -57,8 +50,10 @@ type Props = {
   initialProduct?: Product;
   viewer?: string;
 };
+
 export const shopMoney = (minor: number, currency = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency }).format(minor / 100);
+
 class ShopRequestError extends Error {
   constructor(readonly status: number) {
     super(
@@ -70,6 +65,7 @@ class ShopRequestError extends Error {
     );
   }
 }
+
 async function api<T = Data>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(`/api/shop/${path}`, {
     ...init,
@@ -82,6 +78,7 @@ async function api<T = Data>(path: string, init?: RequestInit): Promise<T> {
   }
   return (await r.json()) as T;
 }
+
 export function ShopApp(props: Props) {
   const enabled = useCustomerSessionEnabled();
   return enabled ? (
@@ -90,6 +87,7 @@ export function ShopApp(props: Props) {
     <ShopView key={`${props.mode}:${props.id ?? ""}`} {...props} account={props.viewer ?? ""} />
   );
 }
+
 function SessionShop(props: Props) {
   const { user, isLoaded, isSignedIn } = useUser();
   return (
@@ -100,6 +98,7 @@ function SessionShop(props: Props) {
     />
   );
 }
+
 function ShopView({
   mode,
   id,
@@ -108,13 +107,14 @@ function ShopView({
   initialProduct,
 }: Props & { account: string }) {
   const router = useRouter();
-  const [data, setData] = useState<Data>(initialProduct ? { product: initialProduct } : {}),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [retry, setRetry] = useState(0),
-    [checkoutKey, setCheckoutKey] = useState("");
-  const privatePage = ["cart", "orders", "order"].includes(mode),
-    signedIn = Boolean(account);
+  const [data, setData] = useState<Data>(initialProduct ? { product: initialProduct } : {});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [checkoutKey, setCheckoutKey] = useState("");
+
+  const privatePage = ["cart", "orders", "order"].includes(mode);
+  const signedIn = Boolean(account);
   const storageKey = `tngo-shop-checkout:${account}`;
   const storedCheckoutKey = useSyncExternalStore(
     subscribeStorage,
@@ -130,6 +130,7 @@ function ShopView({
         : mode === "order"
           ? `orders/${encodeURIComponent(id ?? "")}`
           : mode;
+
   useEffect(() => {
     if (initialProduct && !retry) return;
     if (privatePage && (!signedIn || !hasCustomerSession())) return;
@@ -165,7 +166,7 @@ function ShopView({
             setError("Unavailable. Retry.");
           }
         });
-    } else
+    } else {
       api(path, { signal: controller.signal })
         .then((d) => {
           if (!controller.signal.aborted) {
@@ -183,8 +184,10 @@ function ShopView({
           )
             setError("Unavailable. Retry.");
         });
+    }
     return () => controller.abort();
   }, [initialProduct, path, privatePage, signedIn, retry, mode, storageKey]);
+
   useEffect(() => {
     if (
       mode !== "order" ||
@@ -210,6 +213,7 @@ function ShopView({
       controller.abort();
     };
   }, [mode, signedIn, path, data.order]);
+
   const mutate = useCallback(
     async (productId: string, quantity: number) => {
       if (!signedIn || !hasCustomerSession()) {
@@ -247,6 +251,7 @@ function ShopView({
     },
     [router, signedIn, mode, storageKey, data.scope],
   );
+
   async function checkout() {
     if (!signedIn || !hasCustomerSession()) return;
     if (mode === "cart" && !data.items?.length && data.pendingOrderId) {
@@ -280,280 +285,389 @@ function ShopView({
       setBusy(false);
     }
   }
+
   const title =
     mode === "catalogue"
       ? "Shop"
       : mode === "product"
-        ? data.product?.title
+        ? (data.product?.title ?? "Product")
         : mode === "cart"
           ? "Cart"
           : mode === "order"
             ? "Order"
             : "Orders";
-  const lines = mode === "cart" || mode === "order" ? (data.items ?? []) : [],
-    orders = data.orders ?? [];
+  const lines = mode === "cart" || mode === "order" ? (data.items ?? []) : [];
+  const orders = data.orders ?? [];
   const total = lines.reduce((amount, line) => amount + line.price_minor * line.quantity, 0);
   const cartUnavailable =
     mode === "cart" &&
     lines.some((line) => line.status !== "published" || (line.stock ?? 0) < line.quantity);
-  // Cart and Orders are the approved Shop frames (229:2904 / 229:2910 families).
-  if (mode === "cart" || mode === "orders") {
-    const status = error ? (
-      <div className="figmaExactStatus" role="alert">
-        {error}
-        <button
-          onClick={() => {
-            setError("");
-            setRetry((v) => v + 1);
-          }}
-        >
-          Retry
-        </button>
-      </div>
-    ) : null;
-    const frames = (mode === "cart"
-      ? cartLayouts
-      : inAccount
-        ? accountOrdersLayouts
-        : ordersLayouts) as unknown as RouteLayouts;
-    const bindings =
-      mode === "cart"
-        ? shopCartBindings(frames, lines, {
-            remove: (productId) => void mutate(productId, 0),
-            checkout: () => void checkout(),
-            checkoutDisabled:
-              !signedIn ||
-              !data.scope ||
-              cartUnavailable ||
-              total > 99999999 ||
-              (!lines.length && !data.pendingOrderId),
-            busy,
-          })
-        : shopOrdersBindings(frames, orders);
-    return (
-      <>
-        {status}
-        <FigmaLayoutView layouts={frames} bindings={bindings} />
-      </>
-    );
-  }
-  if (mode === "product") {
-    const status = error ? (
-      <div className="figmaExactStatus" role="alert">
-        {error}
-        <button
-          onClick={() => {
-            setError("");
-            setRetry((v) => v + 1);
-          }}
-        >
-          Retry
-        </button>
-      </div>
-    ) : null;
-    const frames = productLayouts as unknown as RouteLayouts;
-    return (
-      <>
-        {status}
-        <FigmaLayoutView
-          layouts={frames}
-          bindings={shopProductBindings(frames, data.product ?? null, {
-            onClick: () => data.product && void mutate(data.product.id, 1),
-            busy,
-          })}
-        />
-      </>
-    );
-  }
+
   return (
-    <main className="shopContent" aria-busy={busy}>
-      {title ? <h1>{title}</h1> : <TextPlaceholder as="h1" text="Title" />}
-      <nav className="shopTabs" aria-label="Shop">
-        {[
-          ["/shop", "Shop"],
-          ["/shop/cart", "Cart"],
-          ["/shop/orders", "Orders"],
-        ].map(([href, label]) => (
-          <Link prefetch={false} href={href} data-tv-focus="" key={href}>
-            {label}
-          </Link>
-        ))}
-      </nav>
-      {error && (
-        <div className="shopStatus" role="alert">
-          {error}{" "}
-          <button
-            data-tv-focus=""
-            onClick={() => {
-              setError("");
-              setRetry((v) => v + 1);
-            }}
-          >
-            Retry
-          </button>
-        </div>
-      )}
-      {mode === "catalogue" && (
-        <>
-          <div className="shopGrid">
-            {Array.from(
-              { length: Math.max(4, Math.ceil((data.products?.length ?? 0) / 4) * 4) },
-              (_, index) => data.products?.[index] ?? null,
-            ).map((p, index) => (
-              <ProductTile key={p?.id ?? index} product={p} />
-            ))}
-          </div>
-          {data.next && (
-            <button
-              className="shopButton"
-              data-tv-focus=""
-              onClick={async () => {
-                try {
-                  const result = await api(`products?after=${encodeURIComponent(data.next ?? "")}`);
-                  setData((old) => ({
-                    ...result,
-                    products: [...(old.products ?? []), ...(result.products ?? [])],
-                  }));
-                } catch {
-                  setError("Unavailable. Retry.");
-                }
-              }}
+    <main id="main-content" className="tngo-shop-r1" aria-busy={busy}>
+      <section className="py-10 lg:py-14">
+        <div className="sh-container">
+          <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#262A30] pb-6">
+            <div>
+              <div className="sh-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
+                <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+                <span>{inAccount ? "MEMBER ACCOUNT" : "OFFICIAL TNGO MERCHANDISE"}</span>
+              </div>
+              <h1 className="mt-2 text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl">
+                {title}
+              </h1>
+            </div>
+            <nav className="flex flex-wrap items-center gap-2" aria-label="Shop">
+              <Link
+                prefetch={false}
+                href="/shop"
+                className={mode === "catalogue" ? "sh-btn-lime" : "sh-btn-ghost"}
+                data-tv-focus=""
+              >
+                Catalogue
+              </Link>
+              <Link
+                prefetch={false}
+                href="/shop/cart"
+                className={mode === "cart" ? "sh-btn-lime" : "sh-btn-ghost"}
+                data-tv-focus=""
+              >
+                Cart
+              </Link>
+              <Link
+                prefetch={false}
+                href={inAccount ? "/account/orders" : "/shop/orders"}
+                className={mode === "orders" || mode === "order" ? "sh-btn-lime" : "sh-btn-ghost"}
+                data-tv-focus=""
+              >
+                Orders
+              </Link>
+            </nav>
+          </header>
+
+          {error ? (
+            <div
+              className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#8E392C] bg-[#25120F] px-5 py-4 text-sm text-[#FFC4BA]"
+              role="alert"
             >
-              More
-            </button>
-          )}
-        </>
-      )}
-      {mode === "order" && (
-        <div className="shopRows">
-          {(lines.length ? lines : Array.from({ length: 3 }, () => null)).map((l, i) => (
-            <div className="shopRow" key={l?.product_id ?? i}>
-              <div className="shopRowText">
-                {l ? (
+              <span>{error}</span>
+              <button
+                type="button"
+                className="sh-btn-ghost"
+                data-tv-focus=""
+                onClick={() => {
+                  setError("");
+                  setRetry((v) => v + 1);
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
+
+          {privatePage && !signedIn ? (
+            <div className="mt-8 border border-[#262A30] bg-[#141619] p-8 text-center">
+              <p className="text-base text-[#D1D5DB]">
+                Sign in to view your cart and order history.
+              </p>
+              <div className="mt-5">
+                <Link
+                  href={`/sign-in?return_to=${encodeURIComponent(inAccount ? "/account/orders" : `/shop/${mode}`)}`}
+                  className="sh-btn-lime"
+                >
+                  Sign in
+                </Link>
+              </div>
+            </div>
+          ) : null}
+
+          {mode === "catalogue" ? (
+            <div className="mt-8">
+              {(data.products?.length ?? 0) > 0 ? (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  {(data.products ?? []).map((product) => (
+                    <Link
+                      key={product.id}
+                      prefetch={false}
+                      href={`/shop/${encodeURIComponent(product.slug)}`}
+                      className="group flex flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+                      data-tv-focus=""
+                    >
+                      <div className="aspect-[4/5] w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+                        {product.image ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={product.image}
+                            alt={product.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover object-center"
+                          />
+                        ) : null}
+                      </div>
+                      <div className="flex flex-1 flex-col justify-between gap-2 p-4">
+                        <h2 className="text-base font-bold text-white group-hover:text-[#C8E600]">
+                          {product.title}
+                        </h2>
+                        <p className="sh-mono text-sm font-semibold text-[#C8E600]">
+                          {shopMoney(product.price_minor, product.currency)}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  {[0, 1, 2, 3].map((slot) => (
+                    <div
+                      key={slot}
+                      className="sh-empty-box aspect-[4/5] w-full"
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+              )}
+
+              {data.next ? (
+                <div className="mt-8">
+                  <button
+                    type="button"
+                    className="sh-btn-ghost"
+                    data-tv-focus=""
+                    onClick={async () => {
+                      try {
+                        const result = await api(
+                          `products?after=${encodeURIComponent(data.next ?? "")}`,
+                        );
+                        setData((old) => ({
+                          ...result,
+                          products: [...(old.products ?? []), ...(result.products ?? [])],
+                        }));
+                      } catch {
+                        setError("Unavailable. Retry.");
+                      }
+                    }}
+                  >
+                    Load More
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {mode === "product" ? (
+            <div className="mt-8 grid grid-cols-1 gap-8 border border-[#262A30] bg-[#141619] p-6 sm:p-10 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <div className="aspect-[4/5] w-full overflow-hidden border border-[#262A30] bg-[#0B0C0E]">
+                  {data.product?.image ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={data.product.image}
+                      alt={data.product.title}
+                      loading="eager"
+                      fetchPriority="high"
+                      className="h-full w-full object-cover object-center"
+                    />
+                  ) : null}
+                </div>
+              </div>
+              <div className="flex flex-col justify-center gap-6 lg:col-span-7">
+                {data.product ? (
                   <>
-                    <h2>{l.title}</h2>
-                    <p>{l.quantity}</p>
-                    <p>{shopMoney(l.price_minor * l.quantity)}</p>
+                    <div>
+                      <div className="sh-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+                        {data.product.stock > 0 ? "IN STOCK" : "OUT OF STOCK"}
+                      </div>
+                      <h2 className="mt-2 text-3xl font-bold text-white">{data.product.title}</h2>
+                      <p className="sh-mono mt-3 text-2xl font-bold text-[#C8E600]">
+                        {shopMoney(data.product.price_minor, data.product.currency)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        className="sh-btn-lime"
+                        disabled={busy || data.product.stock <= 0}
+                        onClick={() => data.product && void mutate(data.product.id, 1)}
+                        data-tv-focus=""
+                      >
+                        {busy ? "Adding…" : "Add to Cart"}
+                      </button>
+                      <Link href="/shop" className="sh-btn-ghost">
+                        Continue Shopping
+                      </Link>
+                    </div>
                   </>
                 ) : (
-                  <EmptyText />
+                  <p className="text-sm text-[#9CA3AF]">Product not available.</p>
                 )}
               </div>
-              {l ? (
-                <Link
-                  prefetch={false}
-                  className="shopButton shopOutline"
-                  href="/shop"
+            </div>
+          ) : null}
+
+          {mode === "cart" && signedIn ? (
+            <div className="mt-8 flex flex-col gap-6">
+              {lines.length > 0 ? (
+                <div className="flex flex-col gap-3">
+                  {lines.map((line) => (
+                    <article
+                      key={line.product_id}
+                      className="flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#141619] p-5"
+                    >
+                      <div>
+                        <h2 className="text-base font-bold text-white">{line.title}</h2>
+                        <p className="sh-mono mt-1 text-xs text-[#9CA3AF]">
+                          Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="sh-btn-ghost"
+                        disabled={busy}
+                        onClick={() => void mutate(line.product_id, 0)}
+                        data-tv-focus=""
+                      >
+                        Remove
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="border border-[#262A30] bg-[#141619] p-8 text-center text-sm text-[#9CA3AF]">
+                  Your cart is currently empty.
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#262A30] pt-6">
+                <div className="sh-mono text-lg font-bold text-white">
+                  Total: <span className="text-[#C8E600]">{shopMoney(total)}</span>
+                </div>
+                <button
+                  type="button"
+                  className="sh-btn-lime"
+                  disabled={
+                    busy ||
+                    !signedIn ||
+                    !data.scope ||
+                    cartUnavailable ||
+                    total > 99999999 ||
+                    (!lines.length && !data.pendingOrderId)
+                  }
+                  onClick={() => void checkout()}
                   data-tv-focus=""
                 >
-                  View
-                </Link>
-              ) : (
-                <button className="shopButton shopOutline" disabled>
-                  View
+                  {busy ? "Starting Checkout…" : "Checkout"}
                 </button>
+              </div>
+            </div>
+          ) : null}
+
+          {mode === "orders" && signedIn ? (
+            <div className="mt-8 flex flex-col gap-3">
+              {orders.length > 0 ? (
+                orders.map((order) => (
+                  <article
+                    key={order.id}
+                    className="flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#141619] p-5"
+                  >
+                    <div>
+                      <h2 className="text-base font-bold text-white">Order {order.id}</h2>
+                      <p className="sh-mono mt-1 text-xs text-[#9CA3AF]">
+                        {order.status.replaceAll("_", " ")} ·{" "}
+                        {shopMoney(order.amount_minor, order.currency)}
+                      </p>
+                    </div>
+                    <Link
+                      prefetch={false}
+                      href={`/shop/orders/${encodeURIComponent(order.id)}`}
+                      className="sh-btn-ghost"
+                      data-tv-focus=""
+                    >
+                      View Order
+                    </Link>
+                  </article>
+                ))
+              ) : (
+                <div className="border border-[#262A30] bg-[#141619] p-8 text-center text-sm text-[#9CA3AF]">
+                  No orders yet.
+                </div>
               )}
             </div>
-          ))}
+          ) : null}
+
+          {mode === "order" && signedIn ? (
+            <div className="mt-8 flex flex-col gap-6">
+              {lines.length > 0 ? (
+                <div className="flex flex-col gap-3">
+                  {lines.map((line) => (
+                    <article
+                      key={line.product_id}
+                      className="flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#141619] p-5"
+                    >
+                      <div>
+                        <h2 className="text-base font-bold text-white">{line.title}</h2>
+                        <p className="sh-mono mt-1 text-xs text-[#9CA3AF]">
+                          Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
+                        </p>
+                      </div>
+                      <Link prefetch={false} href="/shop" className="sh-btn-ghost" data-tv-focus="">
+                        Shop
+                      </Link>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+
+              {data.order ? (
+                <dl className="grid grid-cols-1 gap-4 border border-[#262A30] bg-[#141619] p-6 sm:grid-cols-3">
+                  <div>
+                    <dt className="sh-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                      STATUS
+                    </dt>
+                    <dd className="mt-1 text-base font-bold text-white">
+                      {data.order.status.replaceAll("_", " ")}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="sh-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                      TOTAL
+                    </dt>
+                    <dd className="sh-mono mt-1 text-base font-bold text-[#C8E600]">
+                      {shopMoney(data.order.amount_minor, data.order.currency)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="sh-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                      REFUNDED
+                    </dt>
+                    <dd className="sh-mono mt-1 text-base font-bold text-white">
+                      {shopMoney(data.order.refunded_minor, data.order.currency)}
+                    </dd>
+                  </div>
+                </dl>
+              ) : null}
+
+              <div className="flex flex-wrap gap-3">
+                {data.order?.checkout_key ? (
+                  <button
+                    type="button"
+                    className="sh-btn-lime"
+                    data-tv-focus=""
+                    disabled={busy || !signedIn || !data.scope}
+                    onClick={() => void checkout()}
+                  >
+                    Complete Checkout
+                  </button>
+                ) : (
+                  <Link prefetch={false} href="/shop" className="sh-btn-lime" data-tv-focus="">
+                    Back to Shop
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : null}
         </div>
-      )}
-      {mode === "order" && (
-        <dl className="shopOrderSummary">
-          <dt>Status</dt>
-          <dd>
-            {data.order ? (
-              data.order.status.replaceAll("_", " ")
-            ) : (
-              <TextPlaceholder as="span" text="Label" />
-            )}
-          </dd>
-          <dt>Total</dt>
-          <dd>
-            {data.order ? (
-              shopMoney(data.order.amount_minor, data.order.currency)
-            ) : (
-              <TextPlaceholder as="span" text="Price" />
-            )}
-          </dd>
-          <dt>Refunded</dt>
-          <dd>
-            {data.order ? (
-              shopMoney(data.order.refunded_minor, data.order.currency)
-            ) : (
-              <TextPlaceholder as="span" text="Price" />
-            )}
-          </dd>
-        </dl>
-      )}
-      {mode === "order" && data.order?.checkout_key ? (
-        <button
-          className="shopButton"
-          data-tv-focus=""
-          disabled={busy || !signedIn || !data.scope}
-          onClick={() => void checkout()}
-        >
-          Checkout
-        </button>
-      ) : (
-        mode === "order" && (
-          <Link prefetch={false} href="/shop" className="shopButton" data-tv-focus="">
-            Shop
-          </Link>
-        )
-      )}
+      </section>
     </main>
-  );
-}
-function EmptyText() {
-  return (
-    <>
-      <TextPlaceholder as="h2" text="Title" />
-      <TextPlaceholder text="Label" />
-      <TextPlaceholder text="Price" />
-    </>
-  );
-}
-function ProductTile({ product, detail = false }: { product: Product | null; detail?: boolean }) {
-  const content = (
-    <>
-      {product?.image ? (
-        <Image
-          unoptimized
-          className="shopPhoto"
-          src={product.image}
-          alt={product.title}
-          width="1080"
-          height="1350"
-          loading={detail ? "eager" : "lazy"}
-          fetchPriority={detail ? "high" : undefined}
-        />
-      ) : (
-        <Placecard kind="portrait" />
-      )}
-      {product ? (
-        <>
-          <h2>{product.title}</h2>
-          <p>{shopMoney(product.price_minor, product.currency)}</p>
-        </>
-      ) : (
-        <>
-          <TextPlaceholder as="h2" text="Title" />
-          <TextPlaceholder text="Price" />
-        </>
-      )}
-    </>
-  );
-  return product && !detail ? (
-    <Link
-      prefetch={false}
-      data-tv-focus=""
-      className="shopTile"
-      href={`/shop/${encodeURIComponent(product.slug)}`}
-    >
-      {content}
-    </Link>
-  ) : (
-    <article className="shopTile">{content}</article>
   );
 }
 
@@ -561,6 +675,7 @@ function subscribeStorage(update: () => void) {
   window.addEventListener("storage", update);
   return () => window.removeEventListener("storage", update);
 }
+
 function readCheckoutKey(key: string) {
   try {
     return sessionStorage.getItem(key) ?? "";
