@@ -88,11 +88,13 @@ const { FilmFrame } = await load("app/watch/films/[itemId]/film-frame.tsx", {
     flip: async () => {},
   }),
 });
+const seo = await load("lib/domain/video-structured-data.ts");
 async function page(record = film, { more = [] } = {}) {
   const rows = await load("app/watch/watch-ui.tsx", {
     Link: ({ children, ...attributes }) => React.createElement("a", attributes, children),
   });
   return load("app/watch/films/[itemId]/page.tsx", {
+    ...seo,
     FilmFrame,
     filmTile: rows.filmTile,
     getPublicWatchFilm: async (id) => {
