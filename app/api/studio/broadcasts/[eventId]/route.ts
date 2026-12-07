@@ -13,6 +13,7 @@ import {
 import { channelAuditStatement, readBoundedJson } from "../../../../../lib/server/brand-studio";
 import {
   provisionBroadcast,
+  recoverBroadcastInput,
   startBroadcast,
   stopAndVerifyBroadcast,
 } from "../../../../../lib/server/broadcast-control";
@@ -21,10 +22,6 @@ import {
   prepareChannelSecret,
   readChannelSecret,
 } from "../../../../../lib/server/channel-secret-store";
-import {
-  listStreamLiveInputs,
-  listStreamLiveOutputs,
-} from "../../../../../lib/server/cloudflare-stream";
 import { sha256Hex } from "../../../../../lib/server/crypto";
 import { apiError } from "../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
@@ -182,14 +179,14 @@ async function loadExactEvent(id: string) {
   const db = getD1();
   const event = await db
     .prepare(
-      `SELECT id,channel_id AS channelId,title,source_type AS sourceType,content_policy AS contentPolicy,status,playout_ready AS playoutReady,cloudflare_input_id AS inputUid,ingest_secret_id AS ingestSecretId,version,active_operation_key AS activeKey,provider_allocation_key AS allocationKey FROM broadcast_events WHERE id=? AND organization_id='org_tngo' AND channel_id='channel_tngo_originals' LIMIT 1`,
+      `SELECT id,channel_id AS channelId,title,source_type AS sourceType,content_policy AS contentPolicy,status,playout_ready AS playoutReady,provider_input_id AS inputUid,ingest_secret_id AS ingestSecretId,version,active_operation_key AS activeKey,provider_allocation_key AS allocationKey FROM broadcast_events WHERE id=? AND organization_id='org_tngo' AND channel_id='channel_tngo_originals' LIMIT 1`,
     )
     .bind(id)
     .first<EventRow>();
   if (!event) throw new Error("BROADCAST_EVENT_NOT_FOUND");
   const destinations = await db
     .prepare(
-      `SELECT d.id,d.provider,d.secret_id AS secretId,d.secret_version AS secretVersion,s.destination_version AS destinationVersion,s.cloudflare_output_id AS outputUid,s.status,d.version AS currentVersion,d.policy_acknowledged AS policyAcknowledged FROM broadcast_event_destinations s JOIN broadcast_destinations d ON d.id=s.destination_id AND d.organization_id='org_tngo' AND d.channel_id=? AND d.configuration_version=s.destination_version AND d.secret_id=s.secret_id AND d.secret_version=s.secret_version WHERE s.event_id=? ORDER BY d.id`,
+      `SELECT d.id,d.provider,d.secret_id AS secretId,d.secret_version AS secretVersion,s.destination_version AS destinationVersion,s.provider_output_id AS outputUid,s.status,d.version AS currentVersion,d.policy_acknowledged AS policyAcknowledged FROM broadcast_event_destinations s JOIN broadcast_destinations d ON d.id=s.destination_id AND d.organization_id='org_tngo' AND d.channel_id=? AND d.configuration_version=s.destination_version AND d.secret_id=s.secret_id AND d.secret_version=s.secret_version WHERE s.event_id=? ORDER BY d.id`,
     )
     .bind(event.channelId, id)
     .all<DestinationRow>();
@@ -324,7 +321,7 @@ async function prepare(event: EventRow, rows: DestinationRow[], key: string, act
   if (event.sourceType === "prerecorded_programme")
     return finish(event.id, key, "awaiting_source", actor, rows.length);
   const secrets = await exactSecrets(event, rows);
-  await provisionBroadcast(event.title, key, secrets, {
+  await provisionBroadcast(key, secrets, {
     inputCreated: async (uid, ingest) => {
       const secret = await prepareChannelSecret({
         actor,
@@ -332,7 +329,7 @@ async function prepare(event: EventRow, rows: DestinationRow[], key: string, act
         subjectType: "live_event",
         subjectId: event.id,
         purpose: "live_ingest_key",
-        provider: "cloudflare_stream",
+        provider: "mux",
         value: ingest,
       });
       const db = getD1();
@@ -340,7 +337,7 @@ async function prepare(event: EventRow, rows: DestinationRow[], key: string, act
         channelSecretInsertStatement(db, secret),
         db
           .prepare(
-            "UPDATE broadcast_events SET cloudflare_input_id=?,ingest_secret_id=?,ingest_secret_version=?,version=version+1 WHERE id=? AND active_operation_key=?",
+            "UPDATE broadcast_events SET provider_input_id=?,ingest_secret_id=?,ingest_secret_version=?,version=version+1 WHERE id=? AND active_operation_key=?",
           )
           .bind(uid, secret.id, secret.secretVersion, event.id, key),
       ]);
@@ -348,7 +345,7 @@ async function prepare(event: EventRow, rows: DestinationRow[], key: string, act
     outputCreated: async (destinationId, uid) => {
       const result = await getD1()
         .prepare(
-          "UPDATE broadcast_event_destinations SET cloudflare_output_id=?,status='provisioning',operation_key=?,version=version+1,updated_at=? WHERE event_id=? AND destination_id=? AND cloudflare_output_id IS NULL",
+          "UPDATE broadcast_event_destinations SET provider_output_id=?,status='provisioning',operation_key=?,version=version+1,updated_at=? WHERE event_id=? AND destination_id=? AND provider_output_id IS NULL",
         )
         .bind(uid, key, new Date().toISOString(), event.id, destinationId)
         .run();
@@ -368,7 +365,7 @@ async function start(event: EventRow, rows: DestinationRow[], key: string, actor
   await exactSecrets(event, rows);
   const current = await getD1()
     .prepare(
-      "SELECT cloudflare_input_id AS uid,ingest_secret_id AS ingestSecretId FROM broadcast_events WHERE id=? AND active_operation_key=?",
+      "SELECT provider_input_id AS uid,ingest_secret_id AS ingestSecretId FROM broadcast_events WHERE id=? AND active_operation_key=?",
     )
     .bind(event.id, key)
     .first<{ uid: string; ingestSecretId: string }>();
@@ -381,7 +378,7 @@ async function start(event: EventRow, rows: DestinationRow[], key: string, actor
   const ingest = await readChannelSecret<{ url?: string; streamKey?: string }>({
     channelId: event.channelId,
     secretId: current.ingestSecretId,
-    provider: "cloudflare_stream",
+    provider: "mux",
     expectedSubjectType: "live_event",
     expectedSubjectId: event.id,
     expectedPurpose: "live_ingest_key",
@@ -415,18 +412,12 @@ async function start(event: EventRow, rows: DestinationRow[], key: string, actor
 async function stop(event: EventRow, rows: DestinationRow[], key: string, actor: string) {
   const current = await getD1()
     .prepare(
-      "SELECT cloudflare_input_id AS uid,provider_allocation_key AS allocationKey FROM broadcast_events WHERE id=? AND active_operation_key=?",
+      "SELECT provider_input_id AS uid,provider_allocation_key AS allocationKey FROM broadcast_events WHERE id=? AND active_operation_key=?",
     )
     .bind(event.id, key)
     .first<{ uid: string | null; allocationKey: string | null }>();
   if (!current?.uid && current?.allocationKey) throw new Error("BROADCAST_PROVIDER_ID_UNCERTAIN");
-  if (current?.uid) {
-    const outputs = await listStreamLiveOutputs(current.uid);
-    await stopAndVerifyBroadcast(
-      current.uid,
-      outputs.map((output) => output.uid),
-    );
-  }
+  if (current?.uid) await stopAndVerifyBroadcast(current.uid);
   await getD1()
     .prepare(
       "UPDATE broadcast_event_destinations SET status='disabled',version=version+1,updated_at=? WHERE event_id=? AND status<>'revoked'",
@@ -445,25 +436,18 @@ async function stop(event: EventRow, rows: DestinationRow[], key: string, actor:
 async function reconcile(event: EventRow, rows: DestinationRow[], key: string, actor: string) {
   let uid = event.inputUid;
   if (!uid) {
-    const matches = (await listStreamLiveInputs()).filter(
-      (input) => input.meta?.operationKey === event.allocationKey,
-    );
-    if (matches.length !== 1) throw new Error("BROADCAST_PROVIDER_ID_UNCERTAIN");
-    uid = matches[0].uid;
+    if (!event.allocationKey) throw new Error("BROADCAST_PROVIDER_ID_UNCERTAIN");
+    uid = await recoverBroadcastInput(event.allocationKey);
     const persisted = await getD1()
       .prepare(
-        "UPDATE broadcast_events SET cloudflare_input_id=?,version=version+1,updated_by=?,updated_at=? WHERE id=? AND active_operation_key=? AND cloudflare_input_id IS NULL",
+        "UPDATE broadcast_events SET provider_input_id=?,version=version+1,updated_by=?,updated_at=? WHERE id=? AND active_operation_key=? AND provider_input_id IS NULL",
       )
       .bind(uid, actor, new Date().toISOString(), event.id, key)
       .run();
     if (Number(persisted.meta.changes) !== 1) throw new Error("BROADCAST_INPUT_PERSIST_FAILED");
   }
-  const outputs = await listStreamLiveOutputs(uid);
   if (event.status === "stop_pending" || event.status === "error") {
-    await stopAndVerifyBroadcast(
-      uid,
-      outputs.map((output) => output.uid),
-    );
+    await stopAndVerifyBroadcast(uid);
     await getD1()
       .prepare(
         "UPDATE broadcast_event_destinations SET status='disabled',version=version+1,updated_at=? WHERE event_id=? AND status<>'revoked'",
@@ -555,7 +539,7 @@ function message(code: string) {
       "Provider allocation evidence is ambiguous. Keep this event reserved and use operator-assisted reconciliation; no replacement input will be allocated.",
     CHANNEL_SECRET_UNAVAILABLE: "A pinned destination credential is revoked or unavailable.",
     BROADCAST_OPERATION_MANUAL_VERIFICATION_REQUIRED:
-      "A prior provider operation is still owned by this event. Verify Cloudflare input, lifecycle, and outputs manually before an operator-assisted recovery; no new provider allocation was attempted.",
+      "A prior provider operation is still owned by this event. Verify the Mux live stream and its simulcast targets manually before an operator-assisted recovery; no new provider allocation was attempted.",
   };
   return known[code] ?? "Broadcast Studio could not safely complete that action.";
 }

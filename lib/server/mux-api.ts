@@ -1,0 +1,142 @@
+import { env } from "cloudflare:workers";
+
+/**
+ * TNGO's one Mux Video API client: assets, live streams and simulcast targets. Mux is TNGO's
+ * only video host. Credentials come from Worker secrets and never reach the browser; provider
+ * bodies can carry stream keys or signed URLs, so errors name only the operation that failed.
+ */
+export const MUX_ID = /^[A-Za-z0-9]{10,80}$/;
+/** Mux's global RTMPS ingest. Encoders send to this URL with the live stream's key. */
+export const MUX_RTMPS_INGEST_URL = "rtmps://global-live.mux.com:443/app";
+/** Mux allows at most six simulcast targets per live stream. */
+export const MUX_MAX_SIMULCAST_TARGETS = 6;
+
+export type MuxCredentials = { tokenId?: string; tokenSecret?: string };
+
+export type MuxLiveStatus = "idle" | "active" | "disabled";
+export type MuxSimulcastTarget = {
+  id: string;
+  status?: "idle" | "starting" | "broadcasting" | "errored";
+  passthrough?: string;
+};
+export type MuxLiveStream = {
+  id: string;
+  status: MuxLiveStatus;
+  stream_key?: string;
+  passthrough?: string;
+  playback_ids?: Array<{ id: string; policy: string }>;
+  simulcast_targets?: MuxSimulcastTarget[];
+  active_asset_id?: string;
+  recent_asset_ids?: string[];
+};
+
+export class MuxApiError extends Error {
+  constructor(
+    code: string,
+    readonly status = 0,
+  ) {
+    super(code);
+    this.name = "MuxApiError";
+  }
+}
+
+export function muxCredentials(): MuxCredentials {
+  return { tokenId: env.MUX_TOKEN_ID, tokenSecret: env.MUX_TOKEN_SECRET };
+}
+
+export type MuxApi = ReturnType<typeof createMuxApi>;
+
+export function createMuxApi(credentials: MuxCredentials, fetcher: typeof fetch = fetch) {
+  async function request<T>(
+    method: "GET" | "POST" | "PUT" | "DELETE",
+    path: string,
+    body?: object,
+  ): Promise<T> {
+    if (!credentials.tokenId || !credentials.tokenSecret)
+      throw new MuxApiError("MUX_NOT_CONFIGURED");
+    const response = await fetcher(`https://api.mux.com/video/v1/${path}`, {
+      method,
+      headers: {
+        authorization: `Basic ${btoa(`${credentials.tokenId}:${credentials.tokenSecret}`)}`,
+        "content-type": "application/json",
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.status === 404) throw new MuxApiError("MUX_NOT_FOUND", 404);
+    if (!response.ok) throw new MuxApiError("MUX_UNAVAILABLE", response.status);
+    if (method === "DELETE" || response.status === 204) return undefined as T;
+    const result = (await response.json().catch(() => null)) as { data?: T } | null;
+    if (!result || result.data === undefined) throw new MuxApiError("MUX_RECEIPT_INVALID");
+    return result.data;
+  }
+  const id = (value: string, code: string) => {
+    if (!MUX_ID.test(value)) throw new MuxApiError(code);
+    return encodeURIComponent(value);
+  };
+  const live = (stream: MuxLiveStream) => {
+    if (!stream || !MUX_ID.test(stream.id) || !["idle", "active", "disabled"].includes(stream.status))
+      throw new MuxApiError("MUX_RECEIPT_INVALID");
+    return stream;
+  };
+
+  return {
+    request,
+    /**
+     * A live stream for one broadcast: signed playback only, recorded to a signed asset, a slate
+     * while the encoder reconnects (keeps hls.js and the recording continuous).
+     */
+    async createLiveStream(passthrough: string) {
+      return live(
+        await request<MuxLiveStream>("POST", "live-streams", {
+          playback_policies: ["signed"],
+          new_asset_settings: { playback_policies: ["signed"] },
+          latency_mode: "standard",
+          reconnect_window: 60,
+          use_slate_for_standard_latency: true,
+          passthrough: passthrough.slice(0, 255),
+        }),
+      );
+    },
+    async getLiveStream(streamId: string) {
+      return live(
+        await request<MuxLiveStream>("GET", `live-streams/${id(streamId, "MUX_LIVE_INVALID")}`),
+      );
+    },
+    /** Every live stream on the account, read page by page. */
+    async listLiveStreams() {
+      const all: MuxLiveStream[] = [];
+      for (let page = 1; page <= 100; page++) {
+        const streams = await request<MuxLiveStream[]>("GET", `live-streams?limit=100&page=${page}`);
+        if (!Array.isArray(streams)) throw new MuxApiError("MUX_RECEIPT_INVALID");
+        all.push(...streams.map(live));
+        if (streams.length < 100) return all;
+      }
+      throw new MuxApiError("MUX_LIST_TOO_LARGE");
+    },
+    async setLiveStreamEnabled(streamId: string, enabled: boolean) {
+      await request<unknown>(
+        "PUT",
+        `live-streams/${id(streamId, "MUX_LIVE_INVALID")}/${enabled ? "enable" : "disable"}`,
+      );
+    },
+    /** Simulcast targets can only be added while the live stream is not active. */
+    async addSimulcastTarget(streamId: string, url: string, streamKey: string, passthrough: string) {
+      if (!/^rtmps?:\/\//i.test(url) || !streamKey || streamKey.length > 500)
+        throw new MuxApiError("MUX_TARGET_INVALID");
+      const target = await request<MuxSimulcastTarget>(
+        "POST",
+        `live-streams/${id(streamId, "MUX_LIVE_INVALID")}/simulcast-targets`,
+        { url, stream_key: streamKey, passthrough: passthrough.slice(0, 255) },
+      );
+      if (!target || !MUX_ID.test(target.id)) throw new MuxApiError("MUX_RECEIPT_INVALID");
+      return target;
+    },
+    async removeSimulcastTarget(streamId: string, targetId: string) {
+      await request<unknown>(
+        "DELETE",
+        `live-streams/${id(streamId, "MUX_LIVE_INVALID")}/simulcast-targets/${id(targetId, "MUX_TARGET_INVALID")}`,
+      );
+    },
+  };
+}

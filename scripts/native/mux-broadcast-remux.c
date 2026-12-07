@@ -1,4 +1,4 @@
-/* Fixed, copy-only Cloudflare RTMPS transport.
+/* Fixed, copy-only Mux RTMPS transport.
  * Credential arrives on private fd 3; never in argv, environment or logs.
  * Build against the already validated FFmpeg 8.1.2 libraries.
  */
@@ -15,7 +15,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#define ENDPOINT "rtmps://live.cloudflare.com:443/live/"
+#define ENDPOINT "rtmps://global-live.mux.com:443/app/"
 static volatile sig_atomic_t interrupted;
 static void stop(int signal_number) { (void)signal_number; interrupted = 1; }
 static int abort_io(void *opaque) { (void)opaque; return interrupted; }
@@ -26,7 +26,7 @@ static int key_char(unsigned char c) {
 int main(int argc, char **argv) {
     if (strcmp(av_version_info(), "8.1.2") != 0) return 70;
     if (argc == 2 && strcmp(argv[1], "--version") == 0) {
-        puts("TNGO-CLOUDFLARE-REMUX/1 ffmpeg=8.1.2");
+        puts("TNGO-MUX-REMUX/1 ffmpeg=8.1.2");
         return 0;
     }
     if (argc != 2 || argv[1][0] != '/' || strlen(argv[1]) > 4096) return 70;

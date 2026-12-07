@@ -9,6 +9,7 @@ import { getD1 } from "../../../../db";
 import { createBroadcastCaptureBridge } from "../../../../lib/server/broadcast-capture-bridge";
 import { validRecoveryAuthorization } from "../../../../lib/server/media-recovery-auth";
 import { readJsonBody } from "../../../../lib/server/json-body";
+import { MUX_RTMPS_INGEST_URL } from "../../../../lib/server/mux-api";
 
 const headers = { "cache-control": "private, no-store", pragma: "no-cache" };
 function bytes(value: unknown, maximum: number) {
@@ -100,7 +101,7 @@ export async function POST(request: Request) {
       const secret = await readChannelSecret<{ url: string; streamKey: string }>({
         channelId: binding.channelId,
         secretId: binding.secretId,
-        provider: "cloudflare_stream",
+        provider: "mux",
         expectedSubjectType: "live_event",
         expectedSubjectId: binding.eventId,
         expectedPurpose: "live_ingest_key",
@@ -108,9 +109,9 @@ export async function POST(request: Request) {
       const url = new URL(secret.url);
       if (
         url.protocol !== "rtmps:" ||
-        url.hostname !== "live.cloudflare.com" ||
+        url.hostname !== "global-live.mux.com" ||
         !["", "443"].includes(url.port) ||
-        !["/live", "/live/"].includes(url.pathname) ||
+        !["/app", "/app/"].includes(url.pathname) ||
         url.username ||
         url.password ||
         url.search ||
@@ -126,7 +127,7 @@ export async function POST(request: Request) {
       result = {
         sessionId: binding.sessionId,
         eventId: binding.eventId,
-        secret: { url: "rtmps://live.cloudflare.com:443/live/", streamKey: secret.streamKey },
+        secret: { url: MUX_RTMPS_INGEST_URL, streamKey: secret.streamKey },
       };
     } else if (action === "claim")
       result = await bridge.claim({

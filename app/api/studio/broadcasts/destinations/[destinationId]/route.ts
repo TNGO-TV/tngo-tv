@@ -1,11 +1,7 @@
 import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { channelAuditStatement } from "../../../../../../lib/server/brand-studio";
-import {
-  deleteStreamLiveOutput,
-  listStreamLiveOutputs,
-  setStreamLiveOutputEnabled,
-} from "../../../../../../lib/server/cloudflare-stream";
+import { removeBroadcastTarget } from "../../../../../../lib/server/broadcast-control";
 import { apiError } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
@@ -72,21 +68,15 @@ export async function DELETE(request: Request, context: Context) {
     return apiError("BROADCAST_DESTINATION_NOT_FOUND", "Destination not found.", 404);
   const outputs = await db
     .prepare(
-      `SELECT event.cloudflare_input_id AS inputUid,selection.cloudflare_output_id AS outputUid,event.id AS eventId FROM broadcast_event_destinations selection JOIN broadcast_events event ON event.id=selection.event_id AND event.organization_id='org_tngo' WHERE selection.destination_id=? AND selection.cloudflare_output_id IS NOT NULL AND selection.status<>'revoked'`,
+      `SELECT event.provider_input_id AS inputUid,selection.provider_output_id AS outputUid,event.id AS eventId FROM broadcast_event_destinations selection JOIN broadcast_events event ON event.id=selection.event_id AND event.organization_id='org_tngo' WHERE selection.destination_id=? AND selection.provider_output_id IS NOT NULL AND selection.status<>'revoked'`,
     )
     .bind(destinationId)
     .all<{ inputUid: string; outputUid: string; eventId: string }>();
   try {
-    for (const output of outputs.results) {
-      const current = await listStreamLiveOutputs(output.inputUid);
-      if (current.some((item) => item.uid === output.outputUid)) {
-        await setStreamLiveOutputEnabled(output.inputUid, output.outputUid, false);
-        await deleteStreamLiveOutput(output.inputUid, output.outputUid);
-      }
-      const verified = await listStreamLiveOutputs(output.inputUid);
-      if (verified.some((item) => item.uid === output.outputUid))
-        throw new Error("BROADCAST_DESTINATION_STOP_PENDING");
-    }
+    // Mux removes a simulcast target only while its live stream is not live; a destination
+    // that is forwarding stays pending until that broadcast is stopped.
+    for (const output of outputs.results)
+      await removeBroadcastTarget(output.inputUid, output.outputUid);
   } catch (error) {
     if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.broadcasts.stop", error, { request });
@@ -99,7 +89,7 @@ export async function DELETE(request: Request, context: Context) {
       .run();
     return apiError(
       "BROADCAST_DESTINATION_STOP_PENDING",
-      "Output shutdown is not yet verified; retry reconciliation with the same operation key.",
+      "Simulcast removal is not yet verified. Stop the broadcast if it is live, then retry with the same operation key.",
       502,
     );
   }

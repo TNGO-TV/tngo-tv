@@ -15,48 +15,52 @@ async function loadTs(name, transform = (source) => source) {
   return import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
 }
 const domain = await loadTs("lib/domain/broadcast-control.ts");
+const muxApi = await loadTs("lib/server/mux-api.ts", (source) =>
+  source.replace(
+    'import { env } from "cloudflare:workers";',
+    'const env = { MUX_TOKEN_ID: "token-id", MUX_TOKEN_SECRET: "token-secret" };',
+  ),
+);
+globalThis.__tngoMuxApi = muxApi;
 const server = await loadTs("lib/server/broadcast-control.ts", (source) =>
   source.replace(
-    /import \{[\s\S]*?\} from "\.\/cloudflare-stream";/,
-    "const createDisabledStreamLiveInput=undefined,createDisabledStreamLiveOutput=undefined,deleteStreamLiveOutput=undefined,getStreamLiveInput=undefined,getStreamLiveInputLifecycle=undefined,listStreamLiveOutputs=undefined,setStreamLiveInputEnabled=undefined,setStreamLiveOutputEnabled=undefined;",
+    /import \{[\s\S]*?\} from "\.\/mux-api";/,
+    `const { createMuxApi, muxCredentials, MUX_ID, MUX_MAX_SIMULCAST_TARGETS, MUX_RTMPS_INGEST_URL } = globalThis.__tngoMuxApi;`,
   ),
 );
 
+const STREAM = "s".repeat(40);
+
+/** An in-memory Mux live stream: the status follows enable/disable, targets attach by id. */
 function provider(fail = "") {
   const calls = [];
-  const outputs = new Map();
+  const state = { status: "idle", targets: [] };
   return {
     calls,
-    createInput: async (_title, operationKey) => ({
-      uid: "a".repeat(32),
-      enabled: false,
-      meta: { operationKey },
-      rtmps: { url: "rtmps://live.cloudflare.com/live", streamKey: "ingest-secret" },
-    }),
-    createOutput: async (_id, _url, key) => {
-      calls.push(["create", key]);
-      if (fail === `create:${key}`) throw new Error("lost response");
-      const value = { uid: `output_${key}`, enabled: false };
-      outputs.set(value.uid, value);
-      return value;
+    state,
+    createInput: async (operationKey) => {
+      calls.push(["create", operationKey]);
+      return { id: STREAM, status: "idle", streamKey: "ingest-secret" };
     },
-    setInput: async (_id, enabled) => {
+    getInput: async (id) => ({ id, status: state.status, targets: [...state.targets] }),
+    setInputEnabled: async (_id, enabled) => {
       calls.push(["input", enabled]);
       if (fail === `input:${enabled}`) throw new Error("input failure");
+      state.status = enabled ? "idle" : "disabled";
     },
-    setOutput: async (_id, uid, enabled) => {
-      calls.push(["output", uid, enabled]);
-      if (fail === `${uid}:${enabled}`) throw new Error("output failure");
-      const value = outputs.get(uid) ?? { uid };
-      outputs.set(uid, { ...value, enabled });
+    addTarget: async (_id, _url, key) => {
+      calls.push(["target", key]);
+      if (fail === `target:${key}`) throw new Error("lost response");
+      const id = `target${key.replace(/[^A-Za-z0-9]/g, "")}`;
+      state.targets.push(id);
+      return id;
     },
-    deleteOutput: async (_id, uid) => {
-      calls.push(["delete", uid]);
-      outputs.delete(uid);
+    removeTarget: async (_id, target) => {
+      calls.push(["remove", target]);
+      if (fail === `remove:${target}`) throw new Error("remove failure");
+      state.targets = state.targets.filter((value) => value !== target);
     },
-    getInput: async () => ({ uid: "a".repeat(32), enabled: false, status: "client_disconnect" }),
-    getLifecycle: async () => ({ live: false }),
-    listOutputs: async () => [...outputs.values()],
+    findInputs: async () => [STREAM],
   };
 }
 
@@ -144,115 +148,184 @@ test("social profile validation is exact and accepts the supplied Facebook profi
   );
 });
 
-test("provisioning durably reports each provider id and rolls back without swallowing failures", async () => {
+const destinations = [
+  { id: "one", url: "rtmps://a.rtmps.youtube.com:443/live2", streamKey: "first-secret" },
+  { id: "two", url: "rtmps://a.rtmps.youtube.com:443/live2", streamKey: "second-secret" },
+];
+
+test("provisioning stores each Mux id first, keeps the stream disabled and rolls back loudly", async () => {
+  const done = provider();
+  const ingest = [];
+  const result = await server.provisionBroadcast(
+    "stable-operation-key",
+    destinations,
+    {
+      inputCreated: async (id, value) => ingest.push([id, value]),
+      outputCreated: async () => {},
+    },
+    done,
+  );
+  assert.deepEqual(ingest, [
+    [STREAM, { url: "rtmps://global-live.mux.com:443/app", streamKey: "ingest-secret" }],
+  ]);
+  assert.equal(done.state.status, "disabled");
+  assert.deepEqual(
+    result.outputs.map((output) => output.uid),
+    ["targetfirstsecret", "targetsecondsecret"],
+  );
+  assert.ok(
+    done.calls.findIndex((call) => call[0] === "input") <
+      done.calls.findIndex((call) => call[0] === "target"),
+    "the stream is disabled before any simulcast target is attached",
+  );
+
   const persisted = [];
-  const mock = provider("create:second-secret");
+  const mock = provider("target:second-secret");
   await assert.rejects(
     server.provisionBroadcast(
-      "Test",
       "stable-operation-key",
-      [
-        { id: "one", url: "rtmps://a.rtmps.youtube.com:443/live2", streamKey: "first-secret" },
-        { id: "two", url: "rtmps://a.rtmps.youtube.com:443/live2", streamKey: "second-secret" },
-      ],
+      destinations,
       {
-        inputCreated: async (uid) => persisted.push(["input", uid]),
+        inputCreated: async (id) => persisted.push(["input", id]),
         outputCreated: async (id, uid) => persisted.push([id, uid]),
       },
       mock,
     ),
+    /lost response/,
   );
   assert.deepEqual(
     persisted.map((entry) => entry[0]),
     ["input", "one"],
   );
-  assert.ok(mock.calls.some((call) => call[0] === "delete"));
-  const rollbackFailure = provider("output_first-secret:false");
+  assert.deepEqual(mock.state.targets, []);
+  assert.equal(mock.state.status, "disabled");
+
+  const rollbackFailure = provider("remove:targetfirstsecret");
+  rollbackFailure.addTarget = (
+    (add) =>
+    async (...args) => {
+      if (args[2] === "second-secret") throw new Error("failed");
+      return add(...args);
+    }
+  )(rollbackFailure.addTarget);
   await assert.rejects(
-    server.provisionBroadcast(
-      "Test",
-      "stable-operation-key",
-      [
-        { id: "one", url: "rtmps://a.rtmps.youtube.com:443/live2", streamKey: "first-secret" },
-        { id: "two", url: "rtmps://a.rtmps.youtube.com:443/live2", streamKey: "second-secret" },
-      ],
-      hooks(),
-      {
-        ...rollbackFailure,
-        createOutput: async (...args) => {
-          if (args[2] === "second-secret") throw new Error("failed");
-          return rollbackFailure.createOutput(...args);
-        },
-      },
-    ),
+    server.provisionBroadcast("stable-operation-key", destinations, hooks(), rollbackFailure),
     /ROLLBACK_INCOMPLETE/,
   );
+  await assert.rejects(
+    server.provisionBroadcast(
+      "stable-operation-key",
+      Array.from({ length: 7 }, (_, index) => ({ ...destinations[0], id: `d${index}` })),
+      hooks(),
+      provider(),
+    ),
+    /TOO_MANY_TARGETS/,
+  );
 });
 
-test("start rollback includes the ambiguous failed target and stop verifies disabled state", async () => {
-  const mock = provider("output_two:true");
-  await assert.rejects(server.startBroadcast("a".repeat(32), ["output_one", "output_two"], mock));
-  assert.ok(
-    mock.calls.some(
-      (call) => call[0] === "output" && call[1] === "output_two" && call[2] === false,
-    ),
+test("start requires every target and a disabled stream; stop verifies Mux reports disabled", async () => {
+  const ready = provider();
+  ready.state.status = "disabled";
+  ready.state.targets = ["targetone", "targettwo"];
+  await assert.rejects(
+    server.startBroadcast(STREAM, ["targetone", "targetmissing"], ready),
+    /NOT_PREPARED/,
   );
+  assert.equal(ready.calls.length, 0);
+  await server.startBroadcast(STREAM, ["targetone", "targettwo"], ready);
+  assert.equal(ready.state.status, "idle");
+
+  const failing = provider("input:true");
+  failing.state.status = "disabled";
+  await assert.rejects(server.startBroadcast(STREAM, [], failing), /input failure/);
+  assert.deepEqual(failing.calls.at(-1), ["input", false]);
+
   const stopped = provider();
-  stopped.outputs = undefined;
-  await server.stopAndVerifyBroadcast("a".repeat(32), [], stopped);
+  stopped.state.status = "active";
+  await server.stopAndVerifyBroadcast(STREAM, stopped);
+  assert.equal(stopped.state.status, "disabled");
   const unverified = provider();
-  unverified.getInput = async () => ({ uid: "a".repeat(32), enabled: true });
+  unverified.setInputEnabled = async () => {};
+  unverified.state.status = "active";
+  await assert.rejects(server.stopAndVerifyBroadcast(STREAM, unverified), /STOP_NOT_VERIFIED/);
   await assert.rejects(
-    server.stopAndVerifyBroadcast("a".repeat(32), [], unverified),
-    /STOP_NOT_VERIFIED/,
-  );
-  const lifecycleUnknown = provider();
-  lifecycleUnknown.getLifecycle = async () => ({});
-  await assert.rejects(
-    server.stopAndVerifyBroadcast("a".repeat(32), [], lifecycleUnknown),
-    /STOP_NOT_VERIFIED/,
+    server.stopAndVerifyBroadcast(STREAM, provider("input:false")),
+    /STOP_INCOMPLETE/,
   );
 });
 
-test("Cloudflare live-input evidence uses the documented list envelope and input resource", async () => {
-  const cloudflare = await loadTs("lib/server/cloudflare-stream.ts", (source) =>
-    source.replace(
-      'import { env } from "cloudflare:workers";',
-      'const env = { CLOUDFLARE_ACCOUNT_ID: "account_12345678", CLOUDFLARE_STREAM_API_TOKEN: "test-token-abcdefghijklmnopqrstuvwxyz" };',
-    ),
-  );
-  const originalFetch = globalThis.fetch;
-  const paths = [];
-  globalThis.fetch = async (input) => {
+test("a simulcast target is never removed from a live stream, and recovery needs one exact match", async () => {
+  const live = provider();
+  live.state.status = "active";
+  live.state.targets = ["targetone"];
+  await assert.rejects(server.removeBroadcastTarget(STREAM, "targetone", live), /TARGET_LIVE/);
+  live.state.status = "disabled";
+  await server.removeBroadcastTarget(STREAM, "targetone", live);
+  assert.deepEqual(live.state.targets, []);
+  await server.removeBroadcastTarget(STREAM, "targetone", live);
+
+  assert.equal(await server.recoverBroadcastInput("op", provider()), STREAM);
+  const none = provider();
+  none.findInputs = async () => [];
+  await assert.rejects(server.recoverBroadcastInput("op", none), /ID_UNCERTAIN/);
+  const two = provider();
+  two.findInputs = async () => [STREAM, "t".repeat(40)];
+  await assert.rejects(server.recoverBroadcastInput("op", two), /ID_UNCERTAIN/);
+});
+
+test("Mux live API sends signed, recorded, reconnect-safe streams and pages through the list", async () => {
+  const requests = [];
+  const fetcher = async (input, init) => {
     const url = new URL(String(input));
-    paths.push(url.pathname);
-    const result = url.pathname.endsWith("/live_inputs")
-      ? {
-          liveInputs: [
-            { uid: "a".repeat(32), enabled: false, meta: { operationKey: "prepare_00000001" } },
-          ],
-          range: 0,
-          total: 1,
-        }
-      : { uid: "a".repeat(32), enabled: false, status: "client_disconnect" };
-    return Response.json({ success: true, result });
+    requests.push({ method: init.method, path: url.pathname + url.search, body: init.body });
+    assert.equal(init.headers.authorization, `Basic ${btoa("token-id:token-secret")}`);
+    if (init.method === "POST" && url.pathname.endsWith("/live-streams"))
+      return Response.json({
+        data: { id: STREAM, status: "idle", stream_key: "key", passthrough: "p" },
+      });
+    if (url.pathname.endsWith("/live-streams")) {
+      const page = Number(url.searchParams.get("page"));
+      const count = page === 1 ? 100 : 3;
+      return Response.json({
+        data: Array.from({ length: count }, (_, index) => ({
+          id: `stream${page}x${String(index).padStart(8, "0")}`,
+          status: "disabled",
+          passthrough: page === 2 && index === 1 ? "tngo-broadcast:op" : "other",
+        })),
+      });
+    }
+    if (init.method === "PUT") return Response.json({ data: {} });
+    if (init.method === "DELETE") return new Response(null, { status: 204 });
+    return Response.json({ data: { id: "target12345", status: "idle" } });
   };
-  try {
-    const listed = await cloudflare.listStreamLiveInputs();
-    assert.equal(listed.length, 1);
-    assert.equal(listed[0].meta.operationKey, "prepare_00000001");
-    assert.deepEqual(await cloudflare.getStreamLiveInputLifecycle("a".repeat(32)), { live: false });
-    assert.equal(
-      paths.some((value) => value.endsWith("/lifecycle")),
-      false,
-    );
-    assert.equal(
-      paths.at(-1),
-      `/client/v4/accounts/account_12345678/stream/live_inputs/${"a".repeat(32)}`,
-    );
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+  const api = muxApi.createMuxApi({ tokenId: "token-id", tokenSecret: "token-secret" }, fetcher);
+  const stream = await api.createLiveStream("tngo-broadcast:op");
+  assert.equal(stream.id, STREAM);
+  assert.deepEqual(JSON.parse(requests[0].body), {
+    playback_policies: ["signed"],
+    new_asset_settings: { playback_policies: ["signed"] },
+    latency_mode: "standard",
+    reconnect_window: 60,
+    use_slate_for_standard_latency: true,
+    passthrough: "tngo-broadcast:op",
+  });
+  const provider = server.muxBroadcastProvider(api);
+  assert.deepEqual(await provider.findInputs("op"), [`stream2x${"1".padStart(8, "0")}`]);
+  assert.deepEqual(
+    requests.filter((r) => r.method === "GET").map((r) => r.path),
+    ["/video/v1/live-streams?limit=100&page=1", "/video/v1/live-streams?limit=100&page=2"],
+  );
+  await provider.setInputEnabled(STREAM, false);
+  assert.equal(requests.at(-1).path, `/video/v1/live-streams/${STREAM}/disable`);
+  await provider.removeTarget(STREAM, "target12345");
+  assert.equal(requests.at(-1).method, "DELETE");
+  await assert.rejects(api.getLiveStream("../other"), /MUX_LIVE_INVALID/);
+  await assert.rejects(
+    api.addSimulcastTarget(STREAM, "https://example.com", "key", "p"),
+    /MUX_TARGET_INVALID/,
+  );
+  const unconfigured = muxApi.createMuxApi({}, fetcher);
+  await assert.rejects(unconfigured.getLiveStream(STREAM), /MUX_NOT_CONFIGURED/);
 });
 
 async function fullDatabase() {
@@ -403,14 +476,14 @@ test("full migration chain enforces tenant, secret ownership, immutable snapshot
 });
 
 test("routes retain retry keys, hide secrets, serialize operations, and expose ingest only by confirmed owner POST", async () => {
-  const [collection, action, reveal, revoke, page, publicProfiles, cloudflare] = await Promise.all([
+  const [collection, action, reveal, revoke, page, publicProfiles, mux] = await Promise.all([
     read("app/api/studio/broadcasts/route.ts"),
     read("app/api/studio/broadcasts/[eventId]/route.ts"),
     read("app/api/studio/broadcasts/[eventId]/ingest/route.ts"),
     read("app/api/studio/broadcasts/destinations/[destinationId]/route.ts"),
     read("app/studio/broadcasts/page.tsx"),
     read("app/api/v1/tngo-socials/route.ts"),
-    read("lib/server/cloudflare-stream.ts"),
+    read("lib/server/mux-api.ts"),
   ]);
   assert.doesNotMatch(
     collection.slice(
@@ -432,6 +505,6 @@ test("routes retain retry keys, hide secrets, serialize operations, and expose i
   assert.match(page, /Hide and clear/);
   assert.match(publicProfiles, /visibility='public'/);
   assert.doesNotMatch(publicProfiles, /secret|streamKey|ciphertext/);
-  assert.match(cloudflare, /enabled: false/);
-  assert.doesNotMatch(cloudflare, /deleteRecordingAfterDays/);
+  assert.match(mux, /playback_policies: \["signed"\]/);
+  assert.doesNotMatch(mux, /public/);
 });

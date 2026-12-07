@@ -119,7 +119,7 @@ export function createBroadcastCaptureClient({
     if (
       descriptor?.channelId !== context.channelId ||
       descriptor.expectedSubjectId !== context.eventId ||
-      descriptor.provider !== "cloudflare_stream" ||
+      descriptor.provider !== "mux" ||
       descriptor.expectedSubjectType !== "live_event" ||
       descriptor.expectedPurpose !== "live_ingest_key"
     )

@@ -92,7 +92,7 @@ export async function completeBroadcastCaptureStart(
     throw Error("CAPTURE_START_NOT_AVAILABLE");
   const outputs = await deps.db
     .prepare(
-      `SELECT d.id,s.cloudflare_output_id AS uid FROM broadcast_event_destinations s JOIN broadcast_destinations d ON d.id=s.destination_id
+      `SELECT d.id,s.provider_output_id AS uid FROM broadcast_event_destinations s JOIN broadcast_destinations d ON d.id=s.destination_id
     WHERE s.event_id=? AND s.status='prepared' AND d.active_event_id=? AND d.active_operation_key=? AND d.status<>'revoked'
       AND d.configuration_version=s.destination_version AND d.secret_id=s.secret_id AND d.secret_version=s.secret_version
       AND EXISTS(SELECT 1 FROM channel_secret_versions k WHERE k.id=d.secret_id AND k.destroyed_at IS NULL AND k.ciphertext IS NOT NULL
@@ -212,7 +212,7 @@ export async function completeBroadcastCaptureStart(
     }
     let stopped = false;
     try {
-      await stopAndVerifyBroadcast(session.provider_input_id, uids);
+      await stopAndVerifyBroadcast(session.provider_input_id);
       stopped = true;
     } catch (error) {
       if (!(error instanceof Error && error.name === "AbortError"))
@@ -224,7 +224,7 @@ export async function completeBroadcastCaptureStart(
       await deps.db
         .prepare(
           `UPDATE broadcast_events SET status='stop_pending',active_operation_key=NULL,active_operation_action=NULL,active_operation_from_version=NULL,
-        version=version+1,updated_by=?,updated_at=? WHERE id=? AND cloudflare_input_id=? AND ingest_secret_id=?
+        version=version+1,updated_by=?,updated_at=? WHERE id=? AND provider_input_id=? AND ingest_secret_id=?
         AND ((version=? AND status='starting' AND active_operation_key=?) OR (version=? AND status='forwarding' AND active_operation_key IS NULL))`,
         )
         .bind(
@@ -249,7 +249,7 @@ export async function completeBroadcastCaptureStart(
         .prepare(
           `UPDATE broadcast_destinations SET active_operation_key=NULL,status='stop_pending',version=version+1,updated_by=?,updated_at=?
         WHERE active_event_id=? AND active_operation_key=? AND EXISTS(SELECT 1 FROM broadcast_events e WHERE e.id=? AND e.status='stop_pending'
-          AND e.version IN (?,?) AND e.cloudflare_input_id=?)`,
+          AND e.version IN (?,?) AND e.provider_input_id=?)`,
         )
         .bind(
           deps.actor,
@@ -300,16 +300,8 @@ export async function stopQueuedBroadcastCapture(
       version: current.version,
       eventVersion: current.eventVersion,
     });
-  const outputs = await db
-    .prepare(
-      "SELECT cloudflare_output_id AS uid FROM broadcast_event_destinations WHERE event_id=?",
-    )
-    .bind(session.event_id)
-    .all<{ uid: string }>();
-  await stopAndVerifyBroadcast(
-    session.provider_input_id,
-    outputs.results.map((o) => o.uid).filter(Boolean),
-  );
+  // Disabling the Mux live stream ends every simulcast target with it.
+  await stopAndVerifyBroadcast(session.provider_input_id);
   const now = new Date().toISOString();
   await db.batch([
     db
@@ -369,7 +361,7 @@ export async function stopDispatchedBroadcastCapture(deps: Dependencies, session
     .prepare(
       `SELECT s.*,e.version AS current_event_version FROM broadcast_capture_sessions s JOIN broadcast_events e ON e.id=s.event_id
     WHERE s.id=? AND s.initiated_by=? AND e.organization_id='org_tngo' AND e.channel_id=s.channel_id
-      AND e.cloudflare_input_id=s.provider_input_id AND e.ingest_secret_id=s.ingest_secret_id AND e.ingest_secret_version=s.ingest_secret_version
+      AND e.provider_input_id=s.provider_input_id AND e.ingest_secret_id=s.ingest_secret_id AND e.ingest_secret_version=s.ingest_secret_version
       AND NOT EXISTS(SELECT 1 FROM broadcast_operation_claims newer WHERE newer.event_id=e.id AND newer.action='start' AND newer.id<>s.start_claim_id AND newer.expected_event_version>=s.start_claim_event_version)`,
     )
     .bind(sessionId, deps.actor)

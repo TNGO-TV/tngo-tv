@@ -230,7 +230,7 @@ async function fixture({ legacy = false } = {}) {
     title: "Uncaptured fixture event",
     source_type: "live_encoder",
     content_policy: "general",
-    cloudflare_input_id: "e".repeat(32),
+    provider_input_id: "e".repeat(32),
     status: "stopped",
     create_idempotency_key: "fixture_broadcast_custody",
     create_request_sha256: "f".repeat(64),

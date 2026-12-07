@@ -110,7 +110,7 @@ for (const [name, mutate] of [
     "stopped event",
     (f) => f.changeEvent("status='stopped',active_operation_key=NULL,active_operation_action=NULL"),
   ],
-  ["provider input change", (f) => f.changeEvent("cloudflare_input_id='" + "b".repeat(32) + "'")],
+  ["provider input change", (f) => f.changeEvent("provider_input_id='" + "b".repeat(32) + "'")],
   [
     "revoked secret",
     (f) =>

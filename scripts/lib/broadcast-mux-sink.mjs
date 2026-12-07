@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 
 const execFileAsync = promisify(execFile);
-const ENDPOINT = "rtmps://live.cloudflare.com:443/live/";
+// Mux global RTMPS ingest as stored with the live event key (lib/server/mux-api.ts).
+const ENDPOINT = "rtmps://global-live.mux.com:443/app";
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const identity = ({
   sessionId,
@@ -37,7 +38,7 @@ async function inspectNative(executable) {
   });
   // This validated runtime checks TLS hostnames and supports private option
   // descriptors. Older OpenSSL builds must not silently weaken peer identity.
-  if (stdout.trim() !== "TNGO-CLOUDFLARE-REMUX/1 ffmpeg=8.1.2") throw failure();
+  if (stdout.trim() !== "TNGO-MUX-REMUX/1 ffmpeg=8.1.2") throw failure();
 }
 
 /** Trusted executor adapter. No caller-selected provider URL or reconnect.
@@ -45,11 +46,11 @@ async function inspectNative(executable) {
  * The existing recorder verifies/fsyncs each exact segment before this adapter
  * independently matches its accepted coordinator receipt.
  */
-export function createCloudflareBroadcastSinkFactory({
+export function createMuxBroadcastSinkFactory({
   coordinator,
   claim,
   readSecret,
-  nativeExecutable = "tngo-cloudflare-remux",
+  nativeExecutable = "tngo-mux-remux",
   caFile = "/etc/ssl/cert.pem",
   spawnProcess = spawn,
   inspectRuntime = inspectNative,
@@ -107,7 +108,7 @@ export function createCloudflareBroadcastSinkFactory({
       secret = await readSecret({
         channelId: initial.channelId,
         secretId: initial.secretId,
-        provider: "cloudflare_stream",
+        provider: "mux",
         expectedSubjectType: "live_event",
         expectedSubjectId: initial.eventId,
         expectedPurpose: "live_ingest_key",
@@ -299,7 +300,7 @@ export function createCloudflareBroadcastSinkFactory({
           await current();
           return {
             ...result,
-            provider: "cloudflare_stream",
+            provider: "mux",
             transport: "rtmps_copy",
             remoteDurableReceipt: false,
           };
