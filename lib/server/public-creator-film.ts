@@ -56,6 +56,7 @@ function project(
     id: row.id,
     title: row.title,
     description: row.description,
+    publishedAt: row.publishedAt,
     seriesTitle: row.seriesTitle,
     shortForm: row.videoFormat === "short_form",
     width: Number(row.videoWidth),

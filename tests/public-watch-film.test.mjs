@@ -213,6 +213,7 @@ test("public watch returns only approved metadata and no private delivery fields
       thumbnailPath: "/api/v1/watch/film/thumbnail?v=MuxPlaybackId123",
       title: "Approved film",
       description: "Approved synopsis",
+      publishedAt: "2026-09-01",
       channelSlug: "hardy-rifles",
       channelName: "Hardy Rifles",
       disclosure: "From Hardy Rifles’ official channel.",

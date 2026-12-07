@@ -123,6 +123,7 @@ async function projectPublicWatchFilm(
     shortForm: Number(row.shortForm) === 1,
     title,
     description: publicText(row.description, 4_000),
+    ...(typeof row.publishedAt === "string" ? { publishedAt: row.publishedAt } : {}),
     channelSlug,
     channelName: publicText(channel.name, 160),
     disclosure: channel.officialChannelDisclosure,

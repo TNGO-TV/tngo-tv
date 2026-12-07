@@ -12,6 +12,7 @@ import { FilmFrame } from "./film-frame";
 import { StoryViewer } from "../../story-viewer";
 import { listPublicCreatorWatchFilms } from "../../../../lib/server/public-creator-film";
 import { WatchShell } from "../../watch-shell";
+import { jsonLdText, videoObjectJsonLd } from "../../../../lib/domain/video-structured-data";
 import "../../watch.css";
 
 const readFilm = React.cache(getPublicWatchFilm);
@@ -83,10 +84,19 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
         film.channelSlug,
         Boolean(film.channelPath?.startsWith("/creators/")),
       );
+  // Search engines read the film's details from the page; the video stays behind playback rules.
+  const structured = videoObjectJsonLd(film);
+  const structuredData = structured ? (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: jsonLdText(structured) }}
+    />
+  ) : null;
   // The TV app keeps its focus-navigated shell; every browser gets the approved Player frame.
   if ((tv || film.shortForm) && frameEligible)
     return (
       <WatchShell tv={tv}>
+        {structuredData}
         <AgeGateBoundary />
         {film.shortForm ? (
           <StoryViewer film={film} />
@@ -121,6 +131,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
     );
   return (
     <>
+      {structuredData}
       <AgeGateBoundary />
       <FilmFrame
         key={film.id}
