@@ -18,6 +18,8 @@ export type TngoPlayerPolicy = {
   qualityMonitoring: boolean;
   /** Zin.Zan product pin slot may render (each page still passes it explicitly). */
   productPins: boolean;
+  /** A free viewer's full film may open with TNGO's one pre-roll (members never see one). */
+  prerolls: boolean;
 };
 
 const POLICIES: Record<TngoPlayerMode, TngoPlayerPolicy> = {
@@ -27,6 +29,7 @@ const POLICIES: Record<TngoPlayerMode, TngoPlayerPolicy> = {
     resume: true,
     qualityMonitoring: true,
     productPins: true,
+    prerolls: true,
   },
   live: {
     preset: "live-video",
@@ -34,6 +37,7 @@ const POLICIES: Record<TngoPlayerMode, TngoPlayerPolicy> = {
     resume: false,
     qualityMonitoring: true,
     productPins: true,
+    prerolls: false,
   },
   // Embeds run on other sites without a TNGO session, so nothing is reported to TNGO's backend.
   embed: {
@@ -42,6 +46,7 @@ const POLICIES: Record<TngoPlayerMode, TngoPlayerPolicy> = {
     resume: false,
     qualityMonitoring: true,
     productPins: true,
+    prerolls: false,
   },
   // Unreleased media seen by its owner or a reviewer: no viewer reporting of any kind.
   private_preview: {
@@ -50,6 +55,7 @@ const POLICIES: Record<TngoPlayerMode, TngoPlayerPolicy> = {
     resume: false,
     qualityMonitoring: false,
     productPins: false,
+    prerolls: false,
   },
 };
 

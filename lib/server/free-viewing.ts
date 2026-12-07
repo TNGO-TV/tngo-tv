@@ -29,7 +29,14 @@ export const FREE_PLAY_TURNSTILE_ACTION = "free_play";
 /** How a playback request is served: a member in full, or a free viewer within the free rules. */
 export type PlaybackGrant =
   | { tier: "member"; verified: boolean; limits: MuxPlaybackLimits; headers: Headers }
-  | { tier: "free"; limits: MuxPlaybackLimits; headers: Headers };
+  | {
+      tier: "free";
+      limits: MuxPlaybackLimits;
+      headers: Headers;
+      mediaKey: string;
+      /** A trailer or teaser: no pre-roll runs before it. */
+      preview?: boolean;
+    };
 
 export type PlaybackDecision =
   { grant: PlaybackGrant; response?: undefined } | { grant?: undefined; response: Response };
@@ -230,6 +237,7 @@ export async function authorizeFullPlayback(
         ttlSeconds: freePlaybackTokenSeconds(film.durationMs),
       },
       headers,
+      mediaKey: film.mediaKey,
     },
   };
 }
@@ -270,6 +278,8 @@ export async function authorizeFilmPlayback(
         ttlSeconds: freePlaybackTokenSeconds(film.durationMs),
       },
       headers,
+      mediaKey: film.mediaKey,
+      preview: true,
     },
   };
 }
@@ -281,5 +291,7 @@ export function playbackResponse(body: Record<string, unknown>, grant: PlaybackG
   headers.set("content-security-policy", "default-src 'none'");
   headers.set("referrer-policy", "no-referrer");
   headers.set("x-content-type-options", "nosniff");
-  return Response.json({ ...body, tier: grant.tier }, { headers });
+  // A free full film names itself so the player can ask for the one pre-roll before it.
+  const preroll = grant.tier === "free" && !grant.preview ? { prerollFor: grant.mediaKey } : {};
+  return Response.json({ ...body, tier: grant.tier, ...preroll }, { headers });
 }

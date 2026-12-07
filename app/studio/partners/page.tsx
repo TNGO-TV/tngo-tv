@@ -358,6 +358,7 @@ export default function PartnerMessagesStudio() {
           <Link className="current" href="/studio/partners">
             Partner messages
           </Link>
+          <Link href="/studio/prerolls">Pre-rolls</Link>
           <Link href="/studio/intake">Media intake</Link>
           <Link href="/studio/enquiries">Brand enquiries</Link>
           <Link href="/">Viewer experience</Link>

@@ -53,6 +53,8 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TNGO_FREE_MIN_BOT_SCORE`              | Lowest Cloudflare bot score allowed to play free (default 30)                | Free viewing                   | Optional                    | Plain    |
 | `TNGO_FREE_STRICT_COUNTRIES`           | Countries checked before every free play (default PH TH)                     | Free viewing                   | Optional                    | Plain    |
 | `TNGO_GEO_CURRENCY_ENABLED`            | Select visitor currency by geography                                         | Commerce pricing               | Optional                    | Plain    |
+| `TNGO_PREROLL_MAX_SECONDS`             | Longest pre-roll that may be booked (default 30)                             | Pre-rolls                      | Optional                    | Plain    |
+| `TNGO_PREROLL_SKIP_AFTER_SECONDS`      | Seconds before a free viewer may skip a pre-roll (default 5)                 | Pre-rolls                      | Optional                    | Plain    |
 | `TNGO_MEDIA_RECOVERY_TOKEN`            | Authenticate recovery jobs                                                   | Media recovery                 | Required                    | Secret   |
 | `TNGO_MEDIA_SOURCE_SIGNING_SECRET`     | Sign time-limited source URLs                                                | Media ingestion and playback   | Required                    | Secret   |
 | `TNGO_SOCIAL_TOKEN_KEK_V1`             | Encrypt stored provider credentials                                          | Channel and Drive connections  | Required                    | Secret   |
@@ -81,3 +83,7 @@ In Stripe Billing Portal settings, configure the default portal for payment-meth
 Free viewers (no active membership, once the paywall is on) get a few full films a day, trailers and free Academy lessons. The `TNGO_FREE_*` settings above change the limits without a code change; unset or malformed values keep the owner's decided defaults. Lists are separated by spaces or commas. Setting `TNGO_FREE_STRICT_COUNTRIES` to an empty value turns the every-play check off.
 
 The human check uses the existing Turnstile site key and secret. Create the Turnstile widget in **Invisible** mode (or Managed) for `tngo.tv`; when the secret is absent the check is skipped. In the Cloudflare dashboard keep **Network → IP Geolocation** on. The bot score is read only where the zone has Bot Management; without it the country, network and Turnstile checks still apply.
+
+## Pre-rolls
+
+Free viewers see one pre-roll before a full film; members never do. Studio → Pre-rolls books direct-sold sponsor spots and TNGO house spots from videos already processed in TNGO's Mux library. Sponsors under their daily cap fill the slot first, by weight; house spots fill the rest. Each spot is labelled Sponsored or From TNGO. No ad network is used.
