@@ -86,3 +86,16 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+.bsSponsorReads {
+  border: 1px solid var(--studio-placeholder);
+  border-radius: 10px;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.bsSponsorRead {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
