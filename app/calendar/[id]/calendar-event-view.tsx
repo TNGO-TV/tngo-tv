@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link, { PublicAnchor } from "../../figma-layouts/visitor-navigation";
 import { eventHasImage, type CalendarEvent } from "../../../lib/domain/calendar";
 import "../calendar-redesign.css";
 
@@ -97,14 +97,14 @@ export function CalendarEventView({
 
               {event.link ? (
                 <div className="mt-8 border-t border-[#262A30] pt-6">
-                  <a
+                  <PublicAnchor
                     href={event.link}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="cal-btn-lime"
                   >
                     Official Match Information ↗
-                  </a>
+                  </PublicAnchor>
                 </div>
               ) : null}
             </div>

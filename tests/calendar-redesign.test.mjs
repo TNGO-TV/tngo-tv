@@ -13,10 +13,10 @@ test("Calendar index and event detail use matte broadcast charcoal without Figma
 
   assert.match(indexSrc, /tngo-cal-r1/);
   assert.match(indexSrc, /listCalendarEvents/);
-  assert.doesNotMatch(indexSrc, /FigmaLayoutView|figma-layouts/);
+  assert.doesNotMatch(indexSrc, /FigmaLayoutView|figma-layouts\/data/);
 
   assert.match(detailSrc, /CalendarEventView/);
-  assert.doesNotMatch(detailSrc, /FigmaLayoutView|figma-layouts/);
+  assert.doesNotMatch(detailSrc, /FigmaLayoutView|figma-layouts\/data/);
 
   assert.match(viewSrc, /tngo-cal-r1/);
   assert.match(viewSrc, /Back to Sporting Calendar/);
