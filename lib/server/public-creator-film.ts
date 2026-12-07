@@ -1,7 +1,7 @@
 import { getD1 } from "../../db";
 import { creatorPublicationMedia } from "./creator-submissions";
 import { getPublishedCreatorProfile, getPublishedCreatorProfiles } from "./creator-public-profiles";
-import { streamPlaybackConfigured } from "./cloudflare-stream";
+import { muxPlaybackConfigured } from "./mux-playback";
 import { shortFormEligibleSql } from "./short-form-video";
 import {
   creatorRetainedOriginalSql,
@@ -64,14 +64,14 @@ function project(
     channelName: profile.name,
     channelPath: profile.channelPath,
     disclosure: profile.disclosure,
-    ...((row.videoProvider === "cloudflare_stream" ||
-      (row.videoProvider === "mux" && row.muxPlaybackId)) &&
+    ...(row.videoProvider === "mux" &&
+    row.muxPlaybackId &&
     Math.abs(
       Number(row.videoWidth) / Number(row.videoHeight) -
         (row.videoFormat === "short_form" ? 9 / 16 : 16 / 9),
     ) < 0.005
       ? {
-          thumbnailPath: `/api/v1/watch/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(row.muxPlaybackId ?? row.assetId)}`,
+          thumbnailPath: `/api/v1/watch/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(row.muxPlaybackId)}`,
         }
       : {}),
     artworkPath: profile.hero.image,
@@ -87,7 +87,7 @@ function project(
   };
 }
 async function resolve(id: string) {
-  if (!id || id.length > 200 || !streamPlaybackConfigured()) return null;
+  if (!id || id.length > 200 || !muxPlaybackConfigured()) return null;
   const row = await getD1()
     .prepare(select + " AND media.id=? LIMIT 1")
     .bind(id)
@@ -104,7 +104,7 @@ export async function getPublicCreatorFilms(
   slug: string,
   published?: NonNullable<Awaited<ReturnType<typeof getPublishedCreatorProfile>>>,
 ) {
-  if (!streamPlaybackConfigured()) return [];
+  if (!muxPlaybackConfigured()) return [];
   const profile = published ?? (await getPublishedCreatorProfile(slug));
   if (!profile || profile.slug !== slug) return [];
   const rows = await getD1()
@@ -120,7 +120,7 @@ export async function getPublicCreatorFilms(
 export async function creatorDirectoryFilms(
   profiles: Awaited<ReturnType<typeof getPublishedCreatorProfiles>>,
 ) {
-  if (!profiles.length || !streamPlaybackConfigured()) return [];
+  if (!profiles.length || !muxPlaybackConfigured()) return [];
   const bySlug = new Map(profiles.map((profile) => [profile.slug, profile]));
   const rows = await getD1()
     .prepare(
@@ -159,7 +159,7 @@ export async function getPublicCreatorShortFormCandidates(
   channelSlug: string | null,
   cursor: { publishedAt: string; id: string } | null,
 ) {
-  if (!streamPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
+  if (!muxPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
   const published = "strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at)";
   const clauses = ["publication.video_format='short_form'", published + " IS NOT NULL"];
   const values: string[] = [];
@@ -195,7 +195,7 @@ export async function getPublicCreatorShortFormCandidates(
 
 /** Bounded cross-creator catalogue with the same publication and rights gates. */
 export async function listPublicCreatorWatchFilms(channelSlug: string | null = null) {
-  if (!streamPlaybackConfigured()) return [];
+  if (!muxPlaybackConfigured()) return [];
   const profiles = new Map(
     (await getPublishedCreatorProfiles()).map((profile) => [profile.slug, profile]),
   );

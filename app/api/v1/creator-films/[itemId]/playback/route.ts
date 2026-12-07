@@ -1,9 +1,5 @@
 import { getPublicCreatorPlayback } from "../../../../../../lib/server/public-creator-film";
 import { logError } from "../../../../../../lib/server/log";
-import {
-  createStreamPlaybackToken,
-  streamSignedHlsUrl,
-} from "../../../../../../lib/server/cloudflare-stream";
 import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
 import { getD1 } from "../../../../../../db";
 type Context = { params: Promise<{ itemId: string }> };
@@ -15,27 +11,11 @@ export async function GET(request: Request, context: Context) {
       { status: 404, headers: { "cache-control": "no-store" } },
     );
   try {
-    if (media.videoProvider === "mux") {
-      const manifestUrl = await issueMuxPlayback(getD1(), media.assetId);
-      if (!manifestUrl) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
-      return Response.json(
-        { kind: "stream_hls", manifestUrl, mediaRevision: media.mediaRevision },
-        {
-          headers: {
-            "cache-control": "no-store",
-            "content-security-policy": "default-src 'none'",
-            "referrer-policy": "no-referrer",
-          },
-        },
-      );
-    }
-    const token = await createStreamPlaybackToken(media.providerAssetId);
+    const manifestUrl =
+      media.videoProvider === "mux" ? await issueMuxPlayback(getD1(), media.assetId) : null;
+    if (!manifestUrl) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
     return Response.json(
-      {
-        kind: "stream_hls",
-        manifestUrl: streamSignedHlsUrl(token),
-        mediaRevision: media.mediaRevision,
-      },
+      { kind: "stream_hls", manifestUrl, mediaRevision: media.mediaRevision },
       {
         headers: {
           "cache-control": "no-store",

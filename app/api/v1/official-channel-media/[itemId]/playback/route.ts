@@ -1,10 +1,6 @@
 import { logError } from "../../../../../../lib/server/log";
 import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-video-selection";
 import { getD1 } from "../../../../../../db";
-import {
-  createStreamPlaybackToken,
-  streamSignedHlsUrl,
-} from "../../../../../../lib/server/cloudflare-stream";
 import { issueMuxPlayback } from "../../../../../../lib/server/mux-playback";
 import { apiError } from "../../../../../../lib/server/request";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
@@ -26,7 +22,7 @@ export async function findPlayableOfficialFilm(itemId: string) {
       JOIN official_channel_media_playback playback
        ON playback.media_id = ocm.id
        AND playback.playback_status = 'stream_ready'
-       AND playback.source_kind IN ('cloudflare_stream', 'mux')
+       AND playback.source_kind = 'mux'
       JOIN media_assets ma
        ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
        AND ma.status = 'ready' AND ma.video_provider = playback.source_kind
@@ -85,15 +81,8 @@ export async function GET(request: Request, context: RouteContext) {
   }
 
   try {
-    let manifestUrl: string;
-    if (media.videoProvider === "mux") {
-      const mux = await issueMuxPlayback(getD1(), media.assetId);
-      if (!mux) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
-      manifestUrl = mux;
-    } else {
-      const token = await createStreamPlaybackToken(media.providerAssetId);
-      manifestUrl = streamSignedHlsUrl(token);
-    }
+    const manifestUrl = await issueMuxPlayback(getD1(), media.assetId);
+    if (!manifestUrl) throw new Error("MUX_PLAYBACK_UNAVAILABLE");
     return Response.json(
       { kind: "stream_hls", manifestUrl },
       {

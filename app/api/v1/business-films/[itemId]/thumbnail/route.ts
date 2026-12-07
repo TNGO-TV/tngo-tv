@@ -6,10 +6,6 @@ import {
   muxSigningKey,
   signMuxPlaybackToken,
 } from "../../../../../../lib/server/mux-playback";
-import {
-  createStreamPlaybackToken,
-  streamSignedHlsUrl,
-} from "../../../../../../lib/server/cloudflare-stream";
 export async function GET(request: Request, context: { params: Promise<{ itemId: string }> }) {
   const headers = {
     "cache-control": "no-store",
@@ -20,19 +16,10 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
     const row = await getPublicBusinessPlayback((await context.params).itemId);
     if (!row || new URL(request.url).searchParams.get("v") !== row.version)
       return new Response(null, { status: 404, headers });
-    let url: string;
-    if (row.provider === "mux") {
-      const id = await muxPlaybackIdFor(getD1(), row.assetId),
-        key = muxSigningKey();
-      if (!id || !key) return new Response(null, { status: 503, headers });
-      url = `https://image.mux.com/${id}/thumbnail.webp?token=${encodeURIComponent(await signMuxPlaybackToken(id, key, "t", Date.now(), { width: 1280, fit_mode: "preserve" }, 120))}`;
-    } else {
-      const token = await createStreamPlaybackToken(row.providerId);
-      url = streamSignedHlsUrl(token).replace(
-        "/manifest/video.m3u8",
-        `/thumbnails/thumbnail.jpg?width=1280&height=${Math.round((1280 * row.height) / row.width)}&fit=clip`,
-      );
-    }
+    const id = row.provider === "mux" ? await muxPlaybackIdFor(getD1(), row.assetId) : null,
+      key = muxSigningKey();
+    if (!id || !key) return new Response(null, { status: 503, headers });
+    const url = `https://image.mux.com/${id}/thumbnail.webp?token=${encodeURIComponent(await signMuxPlaybackToken(id, key, "t", Date.now(), { width: 1280, fit_mode: "preserve" }, 120))}`;
     const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!response.ok || !response.headers.get("content-type")?.startsWith("image/"))
       return new Response(null, { status: 502, headers });

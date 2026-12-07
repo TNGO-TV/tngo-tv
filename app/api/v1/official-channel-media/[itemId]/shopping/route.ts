@@ -8,7 +8,6 @@ import {
   zinzanLinkSettings,
 } from "../../../../../../lib/server/zinzan/zinzan-link";
 import { muxPlaybackConfigured, muxPlaybackIdFor } from "../../../../../../lib/server/mux-playback";
-import { streamAssetPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
 import { findPlayableOfficialFilm } from "../playback/route";
 
 const issue = "/v1/services/tngo/zinzan/shopper";
@@ -86,15 +85,7 @@ export async function POST(request: Request, context: { params: Promise<{ itemId
   try {
     const film = await findPlayableOfficialFilm(itemId);
     if (!film) return answer({}, 404);
-    if (
-      film.videoProvider === "mux" &&
-      (!muxPlaybackConfigured() || !(await muxPlaybackIdFor(getD1(), film.assetId)))
-    )
-      return answer({}, 503);
-    if (
-      film.videoProvider === "cloudflare_stream" &&
-      !streamAssetPlaybackConfigured(film.providerAssetId)
-    )
+    if (!muxPlaybackConfigured() || !(await muxPlaybackIdFor(getD1(), film.assetId)))
       return answer({}, 503);
     const channel = { id: film.channelId, slug: film.channelSlug };
     const transport = (url: string, init: RequestInit) =>

@@ -4,7 +4,7 @@ import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-
 import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
-import { streamPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
+import { muxPlaybackConfigured } from "../../../../../../lib/server/mux-playback";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -141,7 +141,7 @@ async function publicMediaRows(slugs: readonly string[]) {
 
 function channelItems(slug: string, configured: Channel, rows: Record<string, unknown>[]) {
   // Signed playback is available when Cloudflare Stream or Mux signing is configured.
-  const streamPlaybackAvailable = streamPlaybackConfigured();
+  const streamPlaybackAvailable = muxPlaybackConfigured();
   const approvedProfileHero =
     configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
       ? configured.hero.image

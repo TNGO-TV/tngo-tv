@@ -41,7 +41,7 @@ const selectableFor = (slot: "film" | "story") => `EXISTS (
     AND media.inclusion_status='included_public' AND media.release_status='public_preview'
     AND media.public_approved_at IS NOT NULL AND media.automatic_publish=0 AND media.automatic_syndication=0
     AND (
-      (playback.playback_status='stream_ready' AND playback.source_kind IN ('cloudflare_stream','mux') AND EXISTS (
+      (playback.playback_status='stream_ready' AND playback.source_kind='mux' AND EXISTS (
         SELECT 1 FROM media_assets asset JOIN media_uploads upload
           ON upload.asset_id=asset.id AND upload.organization_id=asset.organization_id
           AND upload.channel_id=media.channel_id AND upload.target_media_id=media.id
@@ -77,7 +77,7 @@ export function shortFormPublicationReadySql(mediaAlias: string) {
         AND length(trim(disclosure.disclosure_text, ${whitespace}))>0)
     AND EXISTS (SELECT 1 FROM official_channel_media_playback playback
       WHERE playback.media_id=${mediaAlias}.id AND playback.playback_status='stream_ready'
-        AND playback.source_kind IN ('cloudflare_stream','mux'))`;
+        AND playback.source_kind='mux')`;
 }
 const selectable = selectableFor("film");
 const shortFormSelectable = `${selectableFor("story")} AND EXISTS (SELECT 1 FROM official_channel_media media
