@@ -1,6 +1,6 @@
 import { logError } from "../../../../../lib/server/log";
 import { getD1 } from "../../../../../db";
-import { verifyStreamSourceSignature } from "../../../../../lib/server/cloudflare-stream";
+import { verifyMediaSourceSignature } from "../../../../../lib/server/media-source-signature";
 import { getMediaBucket } from "../../../../../lib/server/storage";
 import { serveR2Range } from "../../../../../lib/server/r2-range";
 import { apiError } from "../../../../../lib/server/request";
@@ -12,7 +12,7 @@ async function serve(request: Request, context: Context, includeBody: boolean) {
   try {
     if (
       !/^original_[a-f0-9-]{36}$/.test(originalId) ||
-      !(await verifyStreamSourceSignature(
+      !(await verifyMediaSourceSignature(
         `original:${originalId}`,
         Number(url.searchParams.get("exp")),
         url.searchParams.get("sig") ?? "",

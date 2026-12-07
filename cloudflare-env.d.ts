@@ -26,6 +26,7 @@ declare global {
       MUX_TOKEN_ID?: string;
       MUX_TOKEN_SECRET?: string;
       MUX_SIGNING_PRIVATE_KEY?: string;
+      MUX_WEBHOOK_SECRET?: string;
       TNGO_SOCIAL_TOKEN_KEK_V1?: string;
       YOUTUBE_OAUTH_CLIENT_ID?: string;
       YOUTUBE_OAUTH_CLIENT_SECRET?: string;

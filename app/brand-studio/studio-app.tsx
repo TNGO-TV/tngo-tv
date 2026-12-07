@@ -96,7 +96,7 @@ export type MediaRecord = {
   musicRightsStatus?: string | null;
   publicReleaseConfirmed?: boolean | number | null;
   rightsDeclarationVersion?: number | null;
-  directStream?: boolean | number | null;
+  muxUpload?: boolean | number | null;
   privatePlaybackReady?: boolean | number | null;
   videoCategory?: string;
   videoFormat?: "standard" | "short_form";
@@ -603,22 +603,23 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
   useEffect(() => {
     let cancelled = false;
     const refreshSlug = selectedSlug;
-    const directUploadsToReconcile = data.media
-      .filter(
-        (media) => Boolean(media.directStream && media.uploadId) && mediaStillProcessing(media),
-      )
-      .slice(0, 3);
+    const muxUploadsProcessing = data.media.some(
+      (media) => Boolean(media.muxUpload) && mediaStillProcessing(media),
+    );
     if (activeArea !== "content" || !selectedSlug || !data.media.some(mediaStillProcessing)) {
       return;
     }
     const statusTimer = window.setInterval(() => {
+      // Listing Mux uploads re-reads every processing asset from Mux before the channel reloads.
       void Promise.allSettled(
-        directUploadsToReconcile.map((media) =>
-          fetch(
-            `/api/brand-studio/channels/${encodeURIComponent(refreshSlug)}/stream-uploads/${encodeURIComponent(media.uploadId!)}/reconcile`,
-            { method: "POST", headers: { accept: "application/json" } },
-          ),
-        ),
+        muxUploadsProcessing
+          ? [
+              fetch(
+                `/api/brand-studio/channels/${encodeURIComponent(refreshSlug)}/mux-uploads`,
+                { cache: "no-store", headers: { accept: "application/json" } },
+              ),
+            ]
+          : [],
       ).finally(() => {
         if (!cancelled) return loadChannel(refreshSlug, { silent: true });
       });
@@ -1146,10 +1147,9 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
                         reconcile={() =>
                           void runMutation(`reconcile-${media.id}`, async () => {
                             await requestJson(
-                              `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/stream-uploads/${encodeURIComponent(media.uploadId!)}/reconcile`,
-                              { method: "POST" },
+                              `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/mux-uploads`,
                             );
-                            return "Provider processing status checked. Review the current media readiness below.";
+                            return "Mux processing status checked. Review the current media readiness below.";
                           })
                         }
                       />
@@ -1163,9 +1163,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
                         videoFormat={media.videoFormat}
                         shortFormEligible={Boolean(media.shortFormEligible)}
                         shortFormSelectionReady={Boolean(media.shortFormSelectionReady)}
-                        reconcileUploadId={
-                          media.directStream && media.uploadId ? media.uploadId : undefined
-                        }
+                        refreshMuxUploads={Boolean(media.muxUpload)}
                         version={media.videoCategoryVersion}
                         showOnChannel={media.showOnChannel}
                         canFeature={

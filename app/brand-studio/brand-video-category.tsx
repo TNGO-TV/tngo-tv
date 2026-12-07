@@ -11,7 +11,7 @@ export function BrandVideoCategoryEditor({
   videoFormat,
   shortFormEligible,
   shortFormSelectionReady,
-  reconcileUploadId,
+  refreshMuxUploads,
   version,
   showOnChannel,
   canFeature,
@@ -24,7 +24,7 @@ export function BrandVideoCategoryEditor({
   videoFormat?: "standard" | "short_form";
   shortFormEligible?: boolean;
   shortFormSelectionReady?: boolean;
-  reconcileUploadId?: string;
+  refreshMuxUploads?: boolean;
   version?: number;
   showOnChannel?: boolean | number;
   canFeature: boolean;
@@ -46,10 +46,10 @@ export function BrandVideoCategoryEditor({
   async function refresh() {
     setBusy(true);
     try {
-      if (reconcileUploadId && canEdit) {
+      if (refreshMuxUploads && canEdit) {
         const refreshed = await fetch(
-          `/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/stream-uploads/${encodeURIComponent(reconcileUploadId)}/reconcile`,
-          { method: "POST", headers: { accept: "application/json" } },
+          `/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/mux-uploads`,
+          { cache: "no-store", headers: { accept: "application/json" } },
         );
         if (!refreshed.ok)
           throw new Error("Processing details could not be refreshed. Try again shortly.");
