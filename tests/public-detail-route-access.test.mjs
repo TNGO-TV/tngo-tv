@@ -102,20 +102,18 @@ test("calendar event pages exclude the current event from the three related entr
   const event = { id: "current", name: "Current event" };
   const others = ["a", "b", "c", "d"].map((id) => ({ id }));
   const page = await load("app/calendar/[id]/page.tsx", {
-    layouts: {},
     getCalendarEvent: async (id) => (id === event.id ? event : null),
     listCalendarEvents: async (filter) => {
       assert.deepEqual(filter, { upcoming: true, limit: 4 });
       return [event, ...others];
     },
-    FigmaLayoutView: () => null,
-    eventBindings: (frames, selected, related) => ({ selected, related }),
+    CalendarEventView: () => null,
     notFound,
   });
   const open = (id) => ({ params: Promise.resolve({ id }) });
   const element = await page.default(open(event.id));
-  assert.equal(element.props.bindings.selected, event);
-  assert.deepEqual(element.props.bindings.related, others.slice(0, 3));
+  assert.equal(element.props.event, event);
+  assert.deepEqual(element.props.related, others.slice(0, 3));
   assert.equal((await page.generateMetadata(open(event.id))).title, "Current event | TNGO TV");
   await assert.rejects(page.default(open("missing")), /NOT_FOUND/);
 });
