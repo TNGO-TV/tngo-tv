@@ -20,6 +20,7 @@ const EXCEPTIONS = [
       "accountEyebrow",
       "accountDestinations",
       "accountAccess",
+      "accountPrimary",
       "accountSecondary",
       "accountChoices",
       "accountSecurity",
@@ -27,8 +28,8 @@ const EXCEPTIONS = [
       "accountSignOut",
     ],
     reason:
-      "SignedInAccount renders only on account pages through AccountScreen, which imports " +
-      "account.css. Every other page reaches this file for CustomerSession, AccountNavigation " +
+      "SignedInAccount and the signed-in sign-in choices render only through AccountScreen, " +
+      "which imports account.css. Every other page reaches this file for CustomerSession, AccountNavigation " +
       "and the sign-in and sign-up forms, which render none of these classes.",
   },
   {

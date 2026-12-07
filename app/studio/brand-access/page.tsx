@@ -74,10 +74,15 @@ export default function BrandAccessAdminPage() {
 
   const load = useCallback(async () => {
     const response = await fetch("/api/studio/brand-access", { cache: "no-store" });
-    const payload = (await response.json()) as AccessResponse & { message?: string };
+    const payload = (await response.json()) as Partial<AccessResponse> & { message?: string };
     if (!response.ok) throw new Error(payload.message ?? "Channel access could not be loaded.");
-    setData(payload);
-    setChannelId((current) => current || payload.channels[0]?.id || "");
+    const normalized: AccessResponse = {
+      channels: Array.isArray(payload.channels) ? payload.channels : [],
+      invitations: Array.isArray(payload.invitations) ? payload.invitations : [],
+      memberships: Array.isArray(payload.memberships) ? payload.memberships : [],
+    };
+    setData(normalized);
+    setChannelId((current) => current || normalized.channels[0]?.id || "");
   }, []);
 
   useEffect(() => {
