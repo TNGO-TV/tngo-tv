@@ -316,7 +316,7 @@ const ECOSYSTEM_PILLARS = [
     highlights: [
       { label: "Embeddable Player", detail: "Drop TNGO playback onto your product pages" },
       { label: "Verified Human Views", detail: "Real audience analytics with zero bot inflation" },
-      { label: "Zin.Zan Commerce", detail: "In-video gear discovery linked to local FFL dealers" },
+      { label: "Zin.Zan Commerce", detail: "In-video gear discovery" },
     ],
   },
 ] as const;
@@ -328,7 +328,7 @@ const FORMATS = [
     code: "01",
     title: "Films",
     meta: "Widescreen Broadcast",
-    body: "Original series, range breakdowns, live broadcasts with chat, and full-length manufacturer films.",
+    body: "Original series, range breakdowns, live broadcasts, and full-length manufacturer films.",
     href: "/watch",
     cta: "Watch Films",
   },
@@ -1026,9 +1026,11 @@ export function HomepageView(props: {
                 </article>
 
                 {/* Right: Compact Side-Rail Articles */}
-                <div className="flex flex-col divide-y divide-[#262A30] lg:col-span-6">
+                <div className="flex flex-col lg:col-span-6">
                   {feed.side.slice(0, 4).map((story) => (
-                    <NewsStoryCard key={story.slug} story={story} compact />
+                    <div key={story.slug} className="border-t border-[#262A30] first:border-t-0">
+                      <NewsStoryCard story={story} compact />
+                    </div>
                   ))}
                 </div>
               </div>

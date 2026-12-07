@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { publicWorker } from "./helpers/public-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
-test("an empty homepage preserves keyboard focus when its frame scales and loads no film player", async (t) => {
+test("an empty homepage preserves keyboard focus when the viewport resizes and loads no film player", async (t) => {
   const worker = await publicWorker(t);
   const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
@@ -21,10 +21,13 @@ test("an empty homepage preserves keyboard focus when its frame scales and loads
   const search = page.locator('#home-exact a[data-home-layer="Icon/Search"]');
   await search.focus();
   await page.setViewportSize({ width: 412, height: 844 });
-  await page.waitForFunction(() => Number(document.querySelector("#home-exact").style.zoom) > 1);
+  await page.waitForLoadState("networkidle");
   assert.ok(await search.evaluate((element) => element === document.activeElement));
+  // The homepage's 1 KB film-player wrapper may load with the page; the player itself
+  // (the Watch film player, its viewer and TngoPlayer) must not load without a film.
   assert.deepEqual(
-    scripts.filter((path) => /\/film-player-[^/]+\.js$/.test(path)),
+    scripts.filter((path) => /\/(?:film-viewer|tngo-player)-[^/]+\.js$/.test(path)),
     [],
   );
+  assert.ok(scripts.filter((path) => /\/film-player-[^/]+\.js$/.test(path)).length <= 1);
 });

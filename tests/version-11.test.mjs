@@ -309,7 +309,8 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.doesNotMatch(homepage, /<CardWheel /);
   assert.doesNotMatch(homepage, /carbon-hunter|HomepagePartnerSlot/);
   assert.match(homepage, /visibleHomeMedia/);
-  assert.match(homepage, /<HomeNewsSection /);
+  // The 7 Dec homepage redesign renders News inline; it is never hidden.
+  assert.match(homepage, /"LATEST NEWS"/);
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);
   assert.match(placements, /1_000/);
