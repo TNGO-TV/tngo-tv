@@ -77,51 +77,26 @@ test("the Hardy Drive manifest is not imported into a public client component", 
   await assert.rejects(read("../lib/server/hardy-drive-intake.ts"), { code: "ENOENT" });
 });
 
-test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndicate", async () => {
-  const [stream, streamState, source, attach, submit, webhook, playback, channelApi] =
+test("Mux handoff is explicit, signed and cannot publish or syndicate", async () => {
+  const [muxApi, processing, source, attach, submit, webhook, playback, channelApi] =
     await Promise.all([
-      read("../lib/server/cloudflare-stream.ts"),
-      read("../lib/server/stream-state.ts"),
-      read("../app/api/internal/stream-source/[assetId]/route.ts"),
+      read("../lib/server/mux-api.ts"),
+      read("../lib/server/mux-processing.ts"),
+      read("../app/api/internal/asset-source/[assetId]/route.ts"),
       read("../app/api/studio/official-channel-media/[mediaId]/attach-upload/route.ts"),
       read("../app/api/studio/media-processing/[jobId]/submit/route.ts"),
-      read("../app/api/webhooks/cloudflare-stream/route.ts"),
+      read("../app/api/webhooks/mux/route.ts"),
       read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
       read("../app/api/v1/channels/[slug]/official-media/route.ts"),
     ]);
 
-  assert.match(stream, /input:\s*sourceUrl/);
-  assert.doesNotMatch(stream, /thumbnailTimestampPct/);
-  assert.match(stream, /allowedOrigins:\s*STREAM_ALLOWED_ORIGINS/);
-  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \[\s*\.\.\.EXISTING_STREAM_ORIGINS,\s*"academy\.tngo\.tv",\s*"brands\.tngo\.tv",\s*"creators\.tngo\.tv",?\s*\]/);
-  assert.match(
-    stream,
-    /EXISTING_STREAM_ORIGINS = \["tngo\.tv", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/,
-  );
-  assert.match(stream, /requireSignedURLs:\s*true/);
-  assert.match(stream, /secureStreamVideo/);
-  assert.match(stream, /createStreamPlaybackToken/);
-  assert.match(stream, /streamSignedHlsUrl/);
-  assert.doesNotMatch(stream, /\bstreamHlsUrl\b/);
-  assert.match(stream, /creator:\s*"tngo-org_tngo"/);
-  assert.match(stream, /meta:\s*\{\s*name,\s*tngoAssetId:\s*assetId/);
-  assert.match(stream, /tngoAttempt:\s*String\(attempt\)/);
-  assert.match(stream, /HMAC/);
-  assert.match(stream, /constantTimeEqual/);
-  assert.match(stream, /assertStreamProviderConfigured/);
-  assert.match(stream, /sourceSigningSecret\(\)/);
-  assert.match(stream, /CLOUDFLARE_STREAM_WEBHOOK_SECRET/);
-  assert.match(stream, /CLOUDFLARE_STREAM_CUSTOMER_CODE/);
-  assert.match(stream, /Math\.abs\([\s\S]*?> 300/);
-  assert.match(stream, /new URLSearchParams\(\{ video_name: name, creator: "tngo-org_tngo" \}\)/);
-  assert.match(stream, /streamRequest<StreamVideo\[\]>\("LIST"/);
-  assert.match(stream, /streamRequest<StreamVideo>\("COPY", "\/copy"/);
-  assert.match(stream, /streamRequest<StreamVideo>\("GET"/);
-  assert.match(stream, /Number\.isSafeInteger\(providerCode\)/);
-  assert.match(stream, /`STREAM_\$\{operation\}_\$\{providerCode\}`/);
-  assert.match(stream, /`STREAM_\$\{operation\}_REQUEST_FAILED`/);
-  assert.doesNotMatch(stream, /errors\?\.\[0\]\?\.message|response\.text\(/);
-  assert.match(source, /verifyStreamSourceSignature/);
+  assert.match(muxApi, /playback_policies: \["signed"\]/);
+  assert.match(processing, /MUX_SIGNED_PLAYBACK_REQUIRED/);
+  assert.match(processing, /MUX_PROVIDER_IDENTITY_MISMATCH/);
+  assert.match(processing, /MUX_STATE_CONFLICT/);
+  assert.match(processing, /'signed_required'/);
+  assert.doesNotMatch(processing, /UPDATE official_channel_media\s+SET/);
+  assert.match(source, /verifyMediaSourceSignature\(`asset:\$\{assetId\}`/);
   assert.match(source, /rights_confirmed = 1/);
   assert.doesNotMatch(source, /public_release_confirmed = 1/);
   assert.match(source, /music_rights_status IN \('none', 'owned', 'licensed'\)/);
@@ -137,49 +112,30 @@ test("Cloudflare Stream handoff is explicit, signed and cannot publish or syndic
   assert.match(attach, /ARCHIVE_IDENTITY_MISMATCH/);
   assert.match(attach, /record\.targetMediaId !== mediaId/);
   assert.match(attach, /record\.archiveVerificationStatus !== "verified"/);
-  assert.match(attach, /release_status = 'draft_only'/);
-  assert.match(attach, /release_status = 'public_preview'/);
   assert.match(attach, /automatic_publish = 0/);
   assert.match(attach, /automatic_syndication = 0/);
-  assert.match(
-    attach,
-    /official_channel_media_playback\.playback_status IN \('public_preview_ready', 'stream_ready'\)/,
-  );
   assert.match(attach, /INSERT OR IGNORE INTO audit_events/);
   assert.match(submit, /status = 'submitting'/);
-  assert.match(submit, /STREAM_SUBMISSION_STALE/);
-  assert.match(submit, /assertStreamProviderConfigured\(\)[\s\S]*?job\.providerAssetId/);
-  assert.match(submit, /findExistingStreamVideo/);
-  assert.match(submit, /createStreamSourceSignature/);
-  assert.match(submit, /"https:\/\/tngo\.tv"/);
+  assert.match(submit, /MUX_NOT_CONFIGURED/);
+  assert.match(submit, /mux\.findAssets\(muxProcessingPassthrough/);
+  assert.match(submit, /signedAssetSourceUrl\(job\.assetId, "https:\/\/tngo\.tv"\)/);
   assert.doesNotMatch(
     submit,
     /UPDATE official_channel_media[\s\S]{0,300}(?:release_status|automatic_publish|automatic_syndication)\s*=/,
   );
-  assert.match(webhook, /verifyStreamWebhook\(rawBody/);
-  assert.match(webhook, /INSERT OR IGNORE INTO provider_webhook_receipts/);
-  assert.match(webhook, /STREAM_WEBHOOK_TOO_LARGE/);
-  assert.match(webhook, /priorReceipt\?\.status === "processed"/);
-  assert.match(webhook, /status = 'processing'/);
-  assert.match(webhook, /target\.assetId !== metadataAssetId/);
-  assert.match(webhook, /persistStreamVideoState/);
-  assert.match(streamState, /streamVideoReady\(video\)/);
-  assert.match(streamState, /streamVideoPlaybackPolicyValid\(video\)/);
-  assert.match(streamState, /excluded\.playback_status <> 'stream_ready'/);
-  assert.match(streamState, /'signed_required'/);
-  assert.match(streamState, /STREAM_STATE_CONFLICT/);
+  assert.match(webhook, /verifyMuxWebhook\(body, request\.headers\.get\("mux-signature"\)/);
+  assert.match(webhook, /MUX_WEBHOOK_TOO_LARGE/);
+  assert.match(webhook, /MUX_WEBHOOK_RETRY/);
   assert.doesNotMatch(webhook, /UPDATE official_channel_media\s+SET/);
-  assert.match(playback, /createStreamPlaybackToken\(media\.providerAssetId\)/);
-  assert.match(playback, /streamSignedHlsUrl\(token\)/);
+  assert.match(playback, /issueMuxPlayback\(getD1\(\), media\.assetId\)/);
+  assert.match(playback, /playback\.source_kind = 'mux'/);
   assert.match(playback, /stream_access_policy = 'signed_required'/);
   assert.match(playback, /public_release_confirmed = 1/);
-  assert.doesNotMatch(playback, /\bstreamHlsUrl\b/);
   assert.match(
     playback,
-    /try \{[\s\S]*?createStreamPlaybackToken[\s\S]*?catch \(error\) \{[\s\S]*?logError\("public\.brands\.playback", error[\s\S]*?OFFICIAL_MEDIA_PLAYBACK_UNAVAILABLE[\s\S]*?503/,
+    /try \{[\s\S]*?issueMuxPlayback[\s\S]*?logError\("public\.brands\.playback", error[\s\S]*?503/,
   );
   assert.match(playback, /cache-control": "no-store/);
-  assert.doesNotMatch(playback, /Cloudflare Stream playback is not configured/);
   assert.match(channelApi, /playbackKind/);
   assert.match(channelApi, /stream_hls/);
   assert.match(channelApi, /ocm\.inclusion_status = 'included_public'/);
@@ -362,9 +318,9 @@ test("brand contact forms are bounded, first-party and keep recipient emails ser
   assert.match(hardyPage, /<BrandPage channel=\{channel\}/);
 });
 
-test("owner Stream submission is one explicit Studio action without a second browser dialog", async () => {
+test("owner Mux submission is one explicit Studio action without a second browser dialog", async () => {
   const intake = await read("../app/studio/intake/page.tsx");
-  const submitStart = intake.indexOf("const submitToStream");
+  const submitStart = intake.indexOf("const submitToMux");
   const submitEnd = intake.indexOf("const rightsDraftFor", submitStart);
   const submitSource = intake.slice(submitStart, submitEnd);
 

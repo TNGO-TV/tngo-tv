@@ -24,7 +24,7 @@ test("films, Stories and Flares accept only the agreed sizes and name the file t
   assert.equal(videoUploadProblem(1080, 1920, 20), null);
 });
 
-test("vetted businesses can publish and academy review is unchanged", async () => {
+test("vetted businesses can publish", async () => {
   assert.equal(
     isVettedBusiness({
       channelType: "manufacturer",
@@ -57,13 +57,6 @@ test("vetted businesses can publish and academy review is unchanged", async () =
     }),
     false,
   );
-  const academy = await readFile(
-    new URL("../lib/server/academy-media.ts", import.meta.url),
-    "utf8",
-  );
-  assert.match(academy, /quarantined/);
-  assert.match(academy, /rightsConfirmed !== true/);
-  assert.doesNotMatch(academy, /upload-standard|isVettedBusiness/);
 });
 
 test("the site player uses hls.js before trusting the browser playlist claim", async () => {

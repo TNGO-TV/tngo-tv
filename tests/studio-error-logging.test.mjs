@@ -79,36 +79,11 @@ test("Social records unexpected failures but skips validation and cancellations"
   ]);
 });
 
-test("a failed Academy provider inspection supplies the upload ID with the caught error", async (t) => {
-  const { db } = await d1Fixture(t);
-  const cause = new TypeError("Provider connection failed");
-  const { inspectAcademyReservation } = await loadD1Module("lib/server/academy-media.ts", {
-    getD1: () => db,
-    findExistingStreamVideo: async () => {
-      throw cause;
-    },
-  });
-  const uploadId = "upload_" + crypto.randomUUID();
-  const start = calls.length;
-  const result = await inspectAcademyReservation({
-    id: uploadId,
-    asset_id: "asset_1",
-    status: "provisioning",
-    version: 1,
-  });
-  assert.equal(result.state, "unavailable");
-  assert.equal(calls.length, start + 1);
-  assert.equal(calls[start].scope, "academy.media.inspect");
-  assert.equal(calls[start].error, cause);
-  assert.equal(calls[start].context.jobId, uploadId);
-});
-
-test("production diagnostics correlate an upload and redact unexpected parser failures", async (t) => {
+test("production diagnostics correlate a request and redact unexpected parser failures", async (t) => {
   const { db } = await d1Fixture(t);
   const output = await build({
     stdin: {
       contents: `
-      export { inspectAcademyReservation } from "./lib/server/academy-media";
       export { socialReply, socialJson } from "./lib/server/social-http";
       export { env } from "cloudflare:workers";
     `,
@@ -133,29 +108,12 @@ test("production diagnostics correlate an upload and redact unexpected parser fa
       },
     ],
   });
-  const { env, inspectAcademyReservation, socialReply, socialJson } = await import(
+  const { env, socialReply, socialJson } = await import(
     "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
   );
-  Object.assign(env, {
-    DB: db,
-    CLOUDFLARE_ACCOUNT_ID: "a".repeat(32),
-    CLOUDFLARE_STREAM_API_TOKEN: "local-provider",
-  });
+  Object.assign(env, { DB: db });
   const records = [];
   t.mock.method(console, "error", (line) => records.push(JSON.parse(line)));
-  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
-  const jobId = "academy_upload_" + crypto.randomUUID();
-  const result = await inspectAcademyReservation({
-    id: jobId,
-    asset_id: "asset_1",
-    status: "provisioning",
-    version: 1,
-  });
-  assert.equal(result.state, "unavailable");
-  assert.equal(records.length, 1);
-  assert.equal(records[0].jobId, jobId);
-  assert.equal(records[0].scope, "academy.media.inspect");
-  assert.equal(records[0].level, "error");
   const requestId = crypto.randomUUID();
   const request = new Request("https://tngo.tv/api/social/me", {
     method: "POST",
@@ -165,7 +123,7 @@ test("production diagnostics correlate an upload and redact unexpected parser fa
   const invalid = await socialReply(() => socialJson(request), 200, request);
   assert.equal(invalid.status, 400);
   assert.deepEqual(await invalid.json(), { error: "INVALID_JSON" });
-  assert.equal(records.length, 1);
+  assert.equal(records.length, 0);
   const failed = await socialReply(
     () => new Response("private provider payload").json(),
     200,
@@ -173,12 +131,12 @@ test("production diagnostics correlate an upload and redact unexpected parser fa
   );
   assert.equal(failed.status, 503);
   assert.deepEqual(await failed.json(), { error: "SOCIAL_UNAVAILABLE" });
-  assert.equal(records.length, 2);
-  assert.equal(records[1].requestId, requestId);
-  assert.equal(records[1].status, 503);
-  assert.deepEqual(records[1].error, { type: "SyntaxError", stack: [] });
+  assert.equal(records.length, 1);
+  assert.equal(records[0].requestId, requestId);
+  assert.equal(records[0].status, 503);
+  assert.deepEqual(records[0].error, { type: "SyntaxError", stack: [] });
   assert.doesNotMatch(
     JSON.stringify(records),
-    /private input|private provider payload|local-provider/,
+    /private input|private provider payload/,
   );
 });

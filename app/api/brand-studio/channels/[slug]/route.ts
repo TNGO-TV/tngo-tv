@@ -124,6 +124,8 @@ export async function GET(request: Request, context: RouteContext) {
                    AND ocmp.playback_status='stream_ready' AND ocmp.source_kind='mux'
                    AND EXISTS(SELECT 1 FROM media_asset_mux_playback mux WHERE mux.asset_id=ma.id AND mux.organization_id=ma.organization_id
                      AND mux.mux_asset_id=ma.provider_asset_id AND mux.status='ready' AND mux.playback_policy='signed')
+                   AND ((length(lower(ma.sha256))=64 AND lower(ma.sha256) NOT GLOB '*[^0-9a-f]*')
+                     OR (length(lower(mu.integrity_manifest_sha256))=64 AND lower(mu.integrity_manifest_sha256) NOT GLOB '*[^0-9a-f]*'))
                    AND ocm.automatic_publish=0 AND ocm.automatic_syndication=0
                    AND mu.public_release_confirmed=1
                  THEN 1 ELSE 0 END AS distributionReady,

@@ -8,7 +8,6 @@ const worker = await readFile(new URL("../worker/index.ts", import.meta.url), "u
 
 const requiredHosts = [
   "https://*.mux.com",
-  "https://*.cloudflarestream.com",
   "https://js.stripe.com",
   "https://checkout.stripe.com",
   "https://*.protect.clerk.com",
@@ -37,6 +36,7 @@ test("public pages get the security headers and keep stricter policies", () => {
   assert.match(csp, /default-src 'self'/);
   assert.match(csp, /font-src 'self'/);
   assert.doesNotMatch(csp, /unsafe-eval/);
+  assert.doesNotMatch(csp, /cloudflarestream|videodelivery/);
   for (const host of requiredHosts) assert.ok(csp.includes(host), host);
   const directives = new Map(
     csp.split("; ").map((value) => {
