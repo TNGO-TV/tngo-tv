@@ -10,6 +10,8 @@ export async function personalProfileFixture() {
   raw.exec(await readFile(new URL('../../drizzle/'+file,import.meta.url),'utf8'));
   if(file.startsWith('0000_'))insert(raw,'organizations',{id:'org_tngo',slug:'tngo',name:'TNGO',kind:'platform'});
  }
+ // Membership is by invitation only: both fixture members hold an accepted invitation.
+ for(const name of ['A','B'])raw.prepare("INSERT INTO invitations(id,email,role,token_hash,status,expires_at,invited_by,accepted_user_id,accepted_at,claim_id,created_at,updated_at) VALUES(?,?,'viewer',?,'accepted','2099-01-01T00:00:00.000Z','owner',?,'2026-12-07T00:00:00.000Z',?,'2026-12-07T00:00:00.000Z','2026-12-07T00:00:00.000Z')").run('invite_'+name,'personal-'+name.toLowerCase()+'@fixture.test',name.repeat(64).toLowerCase(),'clerk:user_personal'+name,'claim_'+name);
  let readFailure=false;
  class Statement{
   constructor(sql,args=[]){this.sql=sql;this.args=args;}
@@ -35,6 +37,9 @@ export async function personalProfileFixture() {
    "lib/domain/newsletter-preferences.ts",
    "lib/server/newsletter-preferences.ts",
    "lib/server/json-body.ts",
+   "lib/domain/invitations.ts",
+   "lib/domain/membership-plans.ts",
+   "lib/server/invitations.ts",
  ])
    Object.assign(deps, await load(path, deps));
  const profiles=await load('app/api/account/community-profile/route.ts',deps);

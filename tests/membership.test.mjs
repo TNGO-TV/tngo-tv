@@ -35,14 +35,14 @@ async function fixture(t, { priceConfigured = false, pastDueGrace = 0 } = {}) {
       {
         name: "bindings",
         setup(builder) {
-          if (priceConfigured || pastDueGrace) {
+          {
             builder.onLoad({ filter: /[\/]membership(?:-state)?\.ts$/ }, async ({ path }) => {
               const source = await readFile(path, "utf8");
               return {
                 loader: "ts",
                 contents: source
                   .replace(
-                    "MEMBERSHIP_PRICE_PENDING = true",
+                    "MEMBERSHIP_PRICE_PENDING = false",
                     priceConfigured
                       ? "MEMBERSHIP_PRICE_PENDING = false"
                       : "MEMBERSHIP_PRICE_PENDING = true",
@@ -95,6 +95,9 @@ async function fixture(t, { priceConfigured = false, pastDueGrace = 0 } = {}) {
             lookup_key: "tngo_membership",
             type: "recurring",
             livemode: false,
+            unit_amount: 499,
+            currency: "usd",
+            recurring: { interval: "month", interval_count: 1 },
           },
           current_period_end: end,
         },
@@ -154,7 +157,14 @@ async function fixture(t, { priceConfigured = false, pastDueGrace = 0 } = {}) {
       }),
     );
   }
-  function checkout(body, origin = "https://tngo.tv", user = { accountUserId: account }) {
+  // Membership is by invitation only: the fixture member holds an accepted invitation.
+  const email = "member@fixture.test";
+  f.raw
+    .prepare(
+      "INSERT INTO invitations(id,email,role,token_hash,status,expires_at,invited_by,accepted_user_id,accepted_at,claim_id,created_at,updated_at) VALUES('invite_fixture',?,'viewer',?,'accepted','2099-01-01T00:00:00.000Z','owner',?,'2026-12-07T00:00:00.000Z','claim_fixture','2026-12-07T00:00:00.000Z','2026-12-07T00:00:00.000Z')",
+    )
+    .run(email, "a".repeat(64), account);
+  function checkout(body, origin = "https://tngo.tv", user = { accountUserId: account, email }) {
     return api.withCustomerContext({ user, clerkSessionPresent: true }, () =>
       api.checkout(
         new Request("https://tngo.tv/api/account/subscription/membership", {
@@ -670,4 +680,150 @@ test("partial refunds and full refunds of older payments record only the receipt
   assert.equal((await f.api.getMembership(f.account)).active, true);
   assert.equal(f.raw.prepare("SELECT count(*) n FROM membership_events").get().n, 3);
   assert.equal(f.raw.prepare("SELECT count(*) n FROM membership_reversals").get().n, 0);
+});
+
+test("the yearly plan checks out at $49.99 a year and the monthly plan at $4.99 a month", async (t) => {
+  const f = await fixture(t, { priceConfigured: true });
+  const month = f.sub.items.data[0].price;
+  const year = {
+    ...month,
+    id: "price_yearly",
+    lookup_key: "tngo_membership_annual",
+    unit_amount: 4999,
+    recurring: { interval: "year", interval_count: 1 },
+  };
+  const catalogue = { tngo_membership: month, tngo_membership_annual: year };
+  const created = [];
+  f.fetch.mock.mockImplementation(async (url, init) => {
+    const target = new URL(url);
+    if (target.pathname === "/v1/prices")
+      return Response.json({
+        data: [catalogue[target.searchParams.get("lookup_keys[]")]],
+        has_more: false,
+      });
+    assert.equal(target.pathname, "/v1/checkout/sessions");
+    created.push(init.body);
+    return Response.json({
+      id: "cs_test_yearly",
+      object: "checkout.session",
+      mode: "subscription",
+      client_reference_id: f.account,
+      status: "open",
+      livemode: false,
+      url: "https://checkout.stripe.com/c/pay/cs_test_yearly",
+    });
+  });
+  assert.equal((await f.checkout({ plan: "lifetime" })).status, 400);
+  assert.equal((await f.checkout({ plan: 12 })).status, 400);
+  assert.equal(f.fetch.mock.callCount(), 0);
+  const response = await f.checkout({ plan: "year" });
+  assert.equal(response.status, 200);
+  assert.equal(created[0].get("line_items[0][price]"), "price_yearly");
+  assert.equal(created[0].get("metadata[tngo_plan_interval]"), "year");
+  assert.equal(created[0].get("subscription_data[metadata][tngo_plan_id]"), "tngo_membership");
+  assert.equal(created[0].get("subscription_data[metadata][tngo_plan_interval]"), "year");
+});
+
+test("a Stripe price that differs from the advertised plan is refused", async (t) => {
+  for (const change of [
+    { unit_amount: 999 },
+    { currency: "eur" },
+    { recurring: { interval: "year", interval_count: 1 } },
+    { recurring: { interval: "month", interval_count: 3 } },
+  ]) {
+    const f = await fixture(t, { priceConfigured: true });
+    const price = { ...f.sub.items.data[0].price, ...change };
+    f.fetch.mock.mockImplementation(async (url) => {
+      assert.equal(new URL(url).pathname, "/v1/prices");
+      return Response.json({ data: [price], has_more: false });
+    });
+    assert.equal((await f.checkout({})).status, 503, JSON.stringify(change));
+    assert.equal(f.fetch.mock.callCount(), 1);
+  }
+});
+
+test("switching plan closes the open checkout before a new one starts", async (t) => {
+  const f = await fixture(t, { priceConfigured: true });
+  const month = f.sub.items.data[0].price;
+  const year = {
+    ...month,
+    id: "price_yearly",
+    lookup_key: "tngo_membership_annual",
+    unit_amount: 4999,
+    recurring: { interval: "year", interval_count: 1 },
+  };
+  const sessions = new Map();
+  const expired = [];
+  f.fetch.mock.mockImplementation(async (url, init) => {
+    const target = new URL(url);
+    if (target.pathname === "/v1/prices")
+      return Response.json({
+        data: [target.searchParams.get("lookup_keys[]") === "tngo_membership" ? month : year],
+        has_more: false,
+      });
+    if (target.pathname === "/v1/checkout/sessions") {
+      const id = "cs_test_" + (sessions.size + 1);
+      sessions.set(id, {
+        id,
+        object: "checkout.session",
+        mode: "subscription",
+        client_reference_id: f.account,
+        livemode: false,
+        status: "open",
+        subscription: null,
+        metadata: { tngo_plan_interval: init.body.get("metadata[tngo_plan_interval]") },
+        url: "https://checkout.stripe.com/c/pay/" + id,
+      });
+      return Response.json(sessions.get(id));
+    }
+    const [, , , , id, action] = target.pathname.split("/");
+    const session = sessions.get(id);
+    assert.ok(session);
+    if (action === "expire") {
+      assert.equal(init.method, "POST");
+      expired.push(id);
+      session.status = "expired";
+      session.url = null;
+    }
+    return Response.json(session);
+  });
+  const monthly = await (await f.checkout({})).json();
+  assert.equal(monthly.url, "https://checkout.stripe.com/c/pay/cs_test_1");
+  assert.equal((await (await f.checkout({ plan: "month" })).json()).url, monthly.url);
+  assert.equal(sessions.size, 1);
+  const yearly = await (await f.checkout({ plan: "year" })).json();
+  assert.deepEqual(expired, ["cs_test_1"]);
+  assert.equal(yearly.url, "https://checkout.stripe.com/c/pay/cs_test_2");
+  assert.equal(sessions.get("cs_test_2").metadata.tngo_plan_interval, "year");
+});
+
+test("a paid yearly subscription activates the same membership", async (t) => {
+  const f = await fixture(t);
+  Object.assign(f.sub.items.data[0].price, {
+    id: "price_yearly",
+    lookup_key: "tngo_membership_annual",
+  });
+  f.sub.latest_invoice.lines.data[0].price.id = "price_yearly";
+  assert.equal((await f.deliver()).status, 200);
+  assert.equal((await f.api.getMembership(f.account)).active, true);
+  f.sub.items.data[0].price.lookup_key = "someone_elses_plan";
+  assert.ok((await f.deliver({ ...f.event, id: "evt_Foreign" })).status >= 400);
+});
+
+test("membership checkout is by invitation only", async (t) => {
+  const f = await fixture(t, { priceConfigured: true });
+  const stranger = { accountUserId: "clerk:stranger", email: "stranger@fixture.test" };
+  const refused = await f.checkout({}, "https://tngo.tv", stranger);
+  assert.equal(refused.status, 403);
+  assert.deepEqual(await refused.json(), {
+    code: "INVITATION_REQUIRED",
+    message: "TNGO membership is by invitation only.",
+  });
+  // The invitation must belong to this account and this email.
+  const borrowed = await f.checkout({}, "https://tngo.tv", {
+    ...stranger,
+    email: "member@fixture.test",
+  });
+  assert.equal(borrowed.status, 403);
+  assert.equal(f.fetch.mock.callCount(), 0);
 });

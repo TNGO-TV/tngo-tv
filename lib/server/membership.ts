@@ -1,6 +1,11 @@
 import { getMembership as readMembership } from "./membership-state";
 import { getD1 } from "../../db";
 import {
+  MEMBERSHIP_PLANS,
+  isMembershipLookupKey,
+  type MembershipInterval,
+} from "../domain/membership-plans";
+import {
   accountSiteOrigin,
   isStripeCheckoutUrl,
   stripeRequest,
@@ -9,33 +14,50 @@ import {
 
 export { MEMBERSHIP_PAST_DUE_GRACE_MS, MEMBERSHIP_RENEWAL_GRACE_MS } from "./membership-state";
 
-export const MEMBERSHIP_PRICE_PENDING = true;
+export const MEMBERSHIP_PRICE_PENDING = false;
 export const membershipPlan = "tngo_membership";
 
 type MembershipPrice = { id: string; lookup_key: string; type: string; livemode: boolean };
+type CatalogPrice = MembershipPrice & {
+  unit_amount: number | null;
+  currency: string;
+  recurring: { interval: string; interval_count: number } | null;
+};
 
+/** Monthly and yearly memberships are the same membership; only the billing period differs. */
 export function isMembershipPrice(price: MembershipPrice | undefined) {
   return (
-    price?.lookup_key === membershipPlan &&
-    price.type === "recurring" &&
-    price.livemode === false &&
-    /^price_[A-Za-z0-9]+$/.test(price.id)
+    isMembershipLookupKey(price?.lookup_key) &&
+    price!.type === "recurring" &&
+    price!.livemode === false &&
+    /^price_[A-Za-z0-9]+$/.test(price!.id)
   );
 }
 
-async function membershipPriceId() {
+async function membershipPriceId(interval: MembershipInterval) {
+  const plan = MEMBERSHIP_PLANS[interval];
   const query = new URLSearchParams({
-    "lookup_keys[]": membershipPlan,
+    "lookup_keys[]": plan.lookupKey,
     active: "true",
     type: "recurring",
     limit: "2",
   });
-  const prices = await stripeRequest<{ data: MembershipPrice[]; has_more: boolean }>(
+  const prices = await stripeRequest<{ data: CatalogPrice[]; has_more: boolean }>(
     "/v1/prices?" + query,
   );
-  if (prices.has_more || prices.data.length !== 1 || !isMembershipPrice(prices.data[0]))
+  const price = prices.data[0];
+  if (
+    prices.has_more ||
+    prices.data.length !== 1 ||
+    !isMembershipPrice(price) ||
+    price.lookup_key !== plan.lookupKey ||
+    price.unit_amount !== plan.amountMinor ||
+    price.currency !== plan.currency ||
+    price.recurring?.interval !== plan.interval ||
+    price.recurring.interval_count !== 1
+  )
     throw new Error("Membership price unavailable");
-  return prices.data[0].id;
+  return price.id;
 }
 
 export async function getMembership(accountUserId: string) {
@@ -51,6 +73,7 @@ type CheckoutSession = {
   mode: string;
   client_reference_id: string;
   url: string | null;
+  metadata?: { tngo_plan_interval?: string } | null;
   subscription: null | {
     id: string;
     object: string;
@@ -88,8 +111,21 @@ export async function cancelMembershipSubscription(id: string) {
     throw new Error("Membership cancellation unconfirmed");
 }
 
+async function expireCheckoutSession(id: string, account: string) {
+  const expired = await stripeRequest<CheckoutSession>(`/v1/checkout/sessions/${id}/expire`, {
+    method: "POST",
+  });
+  checkSession(expired, account);
+  if (expired.id !== id || expired.status !== "expired" || expired.subscription)
+    throw new Error("Checkout session not expired");
+  return expired;
+}
+
 const existingMembership = { status: 409, body: { code: "MEMBERSHIP_ALREADY_EXISTS" } };
-export async function membershipCheckout(accountUserId: string) {
+export async function membershipCheckout(
+  accountUserId: string,
+  interval: MembershipInterval = "month",
+) {
   if (MEMBERSHIP_PRICE_PENDING) return { status: 503, body: { message: "Membership opens soon." } };
   if (!stripeTestConfigurationStatus().checkoutConfigured)
     throw new Error("Membership checkout unavailable");
@@ -114,11 +150,19 @@ export async function membershipCheckout(accountUserId: string) {
     .first<CheckoutAttempt>();
   if (!attempt) throw new Error("Membership checkout unavailable");
   if (attempt.session) {
-    const previous = await stripeRequest<CheckoutSession>(
+    let previous = await stripeRequest<CheckoutSession>(
       "/v1/checkout/sessions/" + attempt.session + "?expand[]=subscription",
     );
     checkSession(previous, accountUserId);
     if (previous.id !== attempt.session) throw new Error("Invalid prior checkout");
+    // Changing plan while a checkout is open closes that checkout first, so one account can
+    // never pay for both plans.
+    if (
+      previous.status === "open" &&
+      !previous.subscription &&
+      (previous.metadata?.tngo_plan_interval ?? "month") !== interval
+    )
+      previous = await expireCheckoutSession(previous.id, accountUserId);
     if (
       previous.status === "open" &&
       !previous.subscription &&
@@ -160,16 +204,18 @@ export async function membershipCheckout(accountUserId: string) {
     expires_at: String(attempt.expires),
     success_url: returnUrl,
     cancel_url: returnUrl,
-    "line_items[0][price]": await membershipPriceId(),
+    "line_items[0][price]": await membershipPriceId(interval),
     "line_items[0][quantity]": "1",
+    "metadata[tngo_plan_interval]": interval,
     "subscription_data[metadata][tngo_plan_id]": membershipPlan,
+    "subscription_data[metadata][tngo_plan_interval]": interval,
     "subscription_data[metadata][tngo_account_user_id]": accountUserId,
     client_reference_id: accountUserId,
   });
   const session = await stripeRequest<CheckoutSession>("/v1/checkout/sessions", {
     method: "POST",
     body,
-    headers: { "idempotency-key": `membership-checkout:${attempt.id}` },
+    headers: { "idempotency-key": `membership-checkout:${attempt.id}:${interval}` },
   });
   checkSession(session, accountUserId);
   if (session.status !== "open" || !session.url || !isStripeCheckoutUrl(session.url))

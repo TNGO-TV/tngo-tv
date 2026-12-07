@@ -12,6 +12,7 @@ async function fixture() {
   let context = { user, canUseOwnerMembership: true };
   let membership = true;
   let failure;
+  let invited = true;
   let listed = { requests: [], counts: { pending: 0, all: 0 }, total: 0, offset: 0, pageSize: 25 };
   const calls = [];
   const result = {
@@ -61,6 +62,14 @@ async function fixture() {
       calls.push({ name: "owner", args });
       return studio.requireStudioOwner(...args);
     },
+    getD1: () => ({}),
+    invitationRequired: async () =>
+      invited
+        ? null
+        : Response.json(
+            { code: "INVITATION_REQUIRED", message: "TNGO membership is by invitation only." },
+            { status: 403 },
+          ),
     getCommunityVerification: service("get"),
     requestCommunityVerification: service("request"),
     verificationQueue: service("list"),
@@ -105,6 +114,9 @@ async function fixture() {
     },
     failure(value) {
       failure = value;
+    },
+    invited(value) {
+      invited = value;
     },
   };
 }
@@ -284,4 +296,13 @@ test("owner pagination forwards numeric offsets, rejects malformed offsets, and 
   );
   assert.equal((await f.owner.GET(page("1000001"))).status, 400);
   assert.deepEqual(f.calls.at(-1), { name: "list", args: ["pending", 1000001] });
+});
+
+test("a verification request needs an accepted invitation while membership is invitation only", async () => {
+  const f = await fixture();
+  f.invited(false);
+  const refused = await f.member.POST(f.request("POST", { version: 0 }));
+  assert.equal(refused.status, 403);
+  assert.equal((await refused.json()).code, "INVITATION_REQUIRED");
+  assert.deepEqual(f.calls, []);
 });

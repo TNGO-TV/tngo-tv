@@ -83,7 +83,8 @@ export default async function SignUpPage({
       ) : (
         <>
           <p>{subline}</p>
-          {MEMBERSHIP_PRICE_PENDING ? (
+          {/* With the paywall off the build drops the checkout control and its chunk. */}
+          {MEMBERSHIP_PRICE_PENDING || !PAYWALL_ENFORCED ? (
             <p role="status">Membership opens soon.</p>
           ) : (
             <CheckoutButton destination={destination} resume={resume} />
