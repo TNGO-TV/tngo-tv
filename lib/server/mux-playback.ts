@@ -9,7 +9,9 @@ import { env } from "cloudflare:workers";
  */
 const PLAYBACK_ID = /^[A-Za-z0-9]{10,80}$/;
 const KEY_ID = /^[A-Za-z0-9]{10,80}$/;
-const TOKEN_SECONDS = 2 * 60 * 60;
+/** Lifetime of a member's signed playback token. */
+export const MUX_PLAYBACK_TOKEN_SECONDS = 2 * 60 * 60;
+const TOKEN_SECONDS = MUX_PLAYBACK_TOKEN_SECONDS;
 const encoder = new TextEncoder();
 
 export type MuxSigningKey = { keyId: string; privateKeyPkcs8Base64: string };

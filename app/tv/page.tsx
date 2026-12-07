@@ -1,7 +1,7 @@
 "use client";
 
 import QRCode from "qrcode";
-import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   FigmaLayoutView,
   type LayoutNode,
@@ -10,6 +10,7 @@ import {
 import { bindDevices } from "../figma-layouts/bind";
 import { bindFooter } from "../figma-layouts/footer";
 import layouts from "../figma-layouts/data/tv.json";
+import { TngoPlayer } from "../player/tngo-player";
 
 const frames = layouts as unknown as RouteLayouts;
 
@@ -38,13 +39,8 @@ type CatalogItem = {
 
 type CatalogRail = { id: string; title: string; items: CatalogItem[] };
 type Catalog = { generatedAt: string; rails: CatalogRail[] };
-type PlaybackSession = {
-  sessionId: string;
-  manifestUrl: string;
-  protocol: "mp4" | "hls" | "dash";
-  captions: Array<{ language: string; label: string; url: string }>;
-  expiresAt: string;
-};
+/** A signed Mux HLS manifest for one episode. */
+type PlaybackSession = { manifestUrl: string; protocol: "hls"; expiresAt: string };
 
 function randomBearer() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -85,6 +81,7 @@ export default function TelevisionPage() {
   const tokenRef = useRef("");
   const startedRef = useRef(false);
   const lastProgressRef = useRef(0);
+  const mediaRef = useRef<HTMLVideoElement | null>(null);
   const [phase, setPhase] = useState<"starting" | "waiting" | "ready" | "error" | "expired">(
     "starting",
   );
@@ -218,7 +215,7 @@ export default function TelevisionPage() {
   };
 
   const sendProgress = async (completed = false) => {
-    const video = document.querySelector<HTMLVideoElement>(".tvStage video");
+    const video = mediaRef.current;
     if (!video || !nowPlaying) return;
     const positionSeconds = completed ? video.duration || video.currentTime : video.currentTime;
     if (!completed && Math.abs(positionSeconds - lastProgressRef.current) < 4) return;
@@ -249,6 +246,39 @@ export default function TelevisionPage() {
     setMessage("Progress saved. Returning to the catalogue.");
     await loadCatalog().catch(() => undefined);
   };
+
+  // The player's media element resumes where the viewer stopped and reports progress.
+  const sendProgressRef = useRef(sendProgress);
+  useEffect(() => {
+    sendProgressRef.current = sendProgress;
+  });
+  const resumeAt = nowPlaying?.item.resumePositionSeconds ?? 0;
+  const detachMedia = useRef<() => void>(() => {});
+  const onMedia = useCallback(
+    (media: HTMLVideoElement | null) => {
+      detachMedia.current();
+      detachMedia.current = () => {};
+      mediaRef.current = media;
+      if (!media) return;
+      const resume = () => {
+        if (resumeAt > 0) media.currentTime = resumeAt;
+      };
+      const progress = () => void sendProgressRef.current(false);
+      const ended = () => void sendProgressRef.current(true);
+      if (media.readyState >= HTMLMediaElement.HAVE_METADATA) resume();
+      else media.addEventListener("loadedmetadata", resume, { once: true });
+      media.addEventListener("timeupdate", progress);
+      media.addEventListener("pause", progress);
+      media.addEventListener("ended", ended);
+      detachMedia.current = () => {
+        media.removeEventListener("loadedmetadata", resume);
+        media.removeEventListener("timeupdate", progress);
+        media.removeEventListener("pause", progress);
+        media.removeEventListener("ended", ended);
+      };
+    },
+    [resumeAt],
+  );
 
   const handleKeys = (event: KeyboardEvent<HTMLElement>) => {
     if ((event.key === "Escape" || event.key === "BrowserBack") && nowPlaying) {
@@ -349,31 +379,14 @@ export default function TelevisionPage() {
       set(slot, {
         element: (
           <div className="tvStage">
-            <video
-              src={nowPlaying.session.manifestUrl}
-              controls
-              autoPlay
-              playsInline
-              aria-label={`Playing ${nowPlaying.item.title}`}
-              onLoadedMetadata={(event) => {
-                if (nowPlaying.item.resumePositionSeconds > 0)
-                  event.currentTarget.currentTime = nowPlaying.item.resumePositionSeconds;
-              }}
-              onTimeUpdate={() => void sendProgress(false)}
-              onPause={() => void sendProgress(false)}
-              onEnded={() => void sendProgress(true)}
-            >
-              {nowPlaying.session.captions.map((caption) => (
-                <track
-                  key={caption.url}
-                  kind="captions"
-                  src={caption.url}
-                  srcLang={caption.language}
-                  label={caption.label}
-                  default
-                />
-              ))}
-            </video>
+            <TngoPlayer
+              key={nowPlaying.session.manifestUrl}
+              mode="film"
+              title={nowPlaying.item.title}
+              manifestUrl={nowPlaying.session.manifestUrl}
+              startOnMount
+              onMedia={onMedia}
+            />
             <button type="button" className="tvBack" onClick={() => void closePlayer()} autoFocus>
               Back to films
             </button>

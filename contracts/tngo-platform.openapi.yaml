@@ -24,7 +24,7 @@ paths:
   /v1/playback-sessions:
     post:
       operationId: createPlaybackSession
-      summary: Authorise a two-hour playback credential for one approved episode.
+      summary: Issue a two-hour signed Mux HLS manifest for one approved episode.
       requestBody:
         required: true
         content:
@@ -38,7 +38,7 @@ paths:
                   type: string
                   description: The device identity is derived from the bearer credential, never this body.
       responses:
-        "201":
+        "200":
           description: Signed playback details.
           content:
             application/json:
@@ -46,8 +46,14 @@ paths:
                 $ref: "#/components/schemas/PlaybackSession"
         "401":
           $ref: "#/components/responses/Unauthorized"
-        "403":
-          description: Entitlement, territory, age or rights rule denied playback.
+        "404":
+          description: The episode is not published with a ready Mux asset.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Signed Mux playback could not be issued.
           content:
             application/json:
               schema:
@@ -217,61 +223,24 @@ components:
       type: object
       additionalProperties: false
       required:
-        - sessionId
         - manifestUrl
         - protocol
-        - captions
         - heartbeatIntervalSeconds
         - expiresAt
       properties:
-        sessionId:
-          type: string
         manifestUrl:
           type: string
           format: uri
+          description: Signed Mux HLS manifest; caption tracks are listed inside it.
         protocol:
           type: string
-          enum: [mp4, hls, dash]
-        drm:
-          oneOf:
-            - type: "null"
-            - $ref: "#/components/schemas/DrmConfiguration"
-        captions:
-          type: array
-          items:
-            $ref: "#/components/schemas/CaptionTrack"
+          enum: [hls]
         heartbeatIntervalSeconds:
           type: integer
           minimum: 5
         expiresAt:
           type: string
           format: date-time
-    DrmConfiguration:
-      type: object
-      additionalProperties: false
-      required: [scheme, licenseUrl]
-      properties:
-        scheme:
-          type: string
-          enum: [fairplay, widevine, playready]
-        licenseUrl:
-          type: string
-          format: uri
-        certificateUrl:
-          type: [string, "null"]
-          format: uri
-    CaptionTrack:
-      type: object
-      additionalProperties: false
-      required: [language, label, url]
-      properties:
-        language:
-          type: string
-        label:
-          type: string
-        url:
-          type: string
-          format: uri
     DeviceAuthorization:
       type: object
       additionalProperties: false

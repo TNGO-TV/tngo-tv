@@ -100,32 +100,6 @@ test("business film endpoints consistently withhold media outside the public cat
   }
 });
 
-test("archived episode GET and HEAD check a playback session before touching object storage", async (t) => {
-  const f = await studiosFixture();
-  t.after(() => f.close());
-  const { sha256Hex } = await load("lib/server/crypto.ts");
-  const route = await load("app/api/v1/playback/content/[episodeId]/route.ts", {
-    apiError,
-    getD1: () => f.db,
-    sha256Hex,
-    getMediaBucket: () => assert.fail("invalid sessions must not read storage"),
-  });
-  for (const method of ["GET", "HEAD"]) {
-    for (const [query, code] of [
-      ["", "INVALID_PLAYBACK_SESSION"],
-      ["?session=expired-fixture", "PLAYBACK_SESSION_EXPIRED"],
-    ]) {
-      const response = await route[method](
-        new Request("https://tngo.tv/" + query, { method }),
-        context({ episodeId: "unpublished" }),
-      );
-      assert.equal(response.status, 401);
-      assert.equal(response.headers.get("cache-control"), "no-store");
-      if (method === "GET") assert.equal((await response.json()).error, code);
-    }
-  }
-});
-
 test("News sitemap includes recent published headlines with valid XML escaping", async (t) => {
   const f = await studiosFixture();
   t.after(() => f.close());

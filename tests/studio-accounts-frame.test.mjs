@@ -13,7 +13,6 @@ const counts = {
   pendingInvitations: 3,
   activeDevices: 4,
   openDeviceApprovals: 5,
-  activePlaybackSessions: 6,
   viewingHistory: 7,
   progressReceipts: 8,
   enrollments: 9,
@@ -59,7 +58,7 @@ test("unavailable account counts remain unknown while loading and on error", asy
   assert.match(failed, /role="alert">Could not load counts/);
   assert.match(failed, /Refresh counts/);
   for (const html of [loading, failed]) {
-    assert.equal((html.match(/<dd>—<\/dd>/g) ?? []).length, 11);
+    assert.equal((html.match(/<dd>—<\/dd>/g) ?? []).length, 10);
     assert.doesNotMatch(html, /<dd>0<\/dd>/);
   }
 });

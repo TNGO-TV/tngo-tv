@@ -22,7 +22,6 @@ const metricGroups = [
   [
     ["activeDevices", "Active TV devices"],
     ["openDeviceApprovals", "Open TV approvals"],
-    ["activePlaybackSessions", "Active playback sessions"],
     ["viewingHistory", "Viewing history records"],
     ["progressReceipts", "Viewing progress receipts"],
   ],
