@@ -270,7 +270,7 @@ export function mediaReviewItemIsPlayable(
 ) {
   return (
     item.playback.status === "stream_ready" &&
-    item.playback.sourceKind === "cloudflare_stream" &&
+    item.playback.sourceKind === "mux" &&
     item.stream.assetStatus === "ready" &&
     item.stream.accessPolicy === "signed_required"
   );

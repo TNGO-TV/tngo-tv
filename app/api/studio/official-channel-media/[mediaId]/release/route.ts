@@ -32,8 +32,6 @@ type ReleaseRecord = {
   archiveProvider: string | null;
   videoProvider: string | null;
   providerAssetId: string | null;
-  providerUploadId: string | null;
-  directStatus: string | null;
   streamAccessPolicy: string | null;
   processingStatus: string | null;
   playbackStatus: string | null;
@@ -103,8 +101,6 @@ export async function POST(request: Request, context: RouteContext) {
              ma.archive_provider AS archiveProvider,
              ma.video_provider AS videoProvider,
              ma.provider_asset_id AS providerAssetId,
-             mu.provider_upload_id AS providerUploadId,
-             direct.status AS directStatus,
              ma.stream_access_policy AS streamAccessPolicy,
              mpj.status AS processingStatus,
              playback.playback_status AS playbackStatus
@@ -126,11 +122,6 @@ export async function POST(request: Request, context: RouteContext) {
         ON mpj.asset_id = ma.id AND mpj.organization_id = ma.organization_id
        AND mpj.job_type = 'adaptive_package'
       LEFT JOIN official_channel_media_playback playback ON playback.media_id = ocm.id
-      LEFT JOIN stream_direct_uploads direct
-        ON direct.upload_id = mu.id AND direct.organization_id = mu.organization_id
-       AND direct.channel_id = mu.channel_id AND direct.asset_id = mu.asset_id
-       AND direct.media_id = mu.target_media_id AND direct.provider = 'cloudflare_stream'
-       AND direct.provider_asset_id = ma.provider_asset_id
       WHERE ocm.id = ? AND ocm.organization_id = ? AND ocm.media_kind = 'video'
       LIMIT 1
     `,
@@ -167,22 +158,15 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   if (action === "approve_public") {
-    const providerAssetId = record.providerAssetId?.trim().toLowerCase() ?? "";
-    const legacyArchiveReady =
+    const archiveReady =
       record.archiveProvider === "r2_owned" &&
+      record.videoProvider === "mux" &&
+      Boolean(record.providerAssetId) &&
       record.uploadStatus === "archive_validated" &&
       record.archiveVerificationStatus === "verified" &&
       Boolean(record.archiveVerifiedAt);
-    const directStreamReady =
-      record.archiveProvider === "cloudflare_stream" &&
-      record.videoProvider === "cloudflare_stream" &&
-      record.uploadStatus === "complete" &&
-      record.archiveVerificationStatus === "provider_managed" &&
-      record.directStatus === "ready" &&
-      /^[a-f0-9]{32}$/.test(providerAssetId) &&
-      record.providerUploadId === `stream-tus:${providerAssetId}`;
     if (
-      (!legacyArchiveReady && !directStreamReady) ||
+      !archiveReady ||
       !record.rightsConfirmed ||
       !record.publicReleaseConfirmed ||
       !new Set(["none", "owned", "licensed"]).has(record.musicRightsStatus ?? "")
@@ -201,7 +185,7 @@ export async function POST(request: Request, context: RouteContext) {
     ) {
       return apiError(
         "PUBLIC_PLAYBACK_NOT_READY",
-        "Complete private Cloudflare Stream processing before approving this film publicly.",
+        "Complete private Mux processing before approving this film publicly.",
         409,
       );
     }
@@ -235,14 +219,6 @@ export async function POST(request: Request, context: RouteContext) {
               JOIN official_channel_media_playback current_playback
                 ON current_playback.media_id = official_channel_media.id
                AND current_playback.playback_status = 'stream_ready'
-              LEFT JOIN stream_direct_uploads current_direct
-                ON current_direct.upload_id = current_upload.id
-               AND current_direct.organization_id = current_upload.organization_id
-               AND current_direct.channel_id = current_upload.channel_id
-               AND current_direct.asset_id = current_upload.asset_id
-               AND current_direct.media_id = current_upload.target_media_id
-               AND current_direct.provider = 'cloudflare_stream'
-               AND current_direct.provider_asset_id = current_asset.provider_asset_id
               WHERE current_upload.target_media_id = official_channel_media.id
                 AND current_upload.organization_id = official_channel_media.organization_id
                 AND current_upload.asset_id = official_channel_media.archive_asset_id
@@ -259,22 +235,18 @@ export async function POST(request: Request, context: RouteContext) {
                 AND current_asset.status = 'ready'
                 AND current_asset.stream_access_policy = 'signed_required'
                 AND current_job.status = 'ready'
-                AND (
-                  (current_asset.archive_provider = 'r2_owned'
-                   AND current_upload.status = 'archive_validated'
-                   AND current_upload.archive_verification_status = 'verified'
-                   AND current_upload.archive_verified_at IS NOT NULL)
-                  OR
-                  (current_asset.archive_provider = 'cloudflare_stream'
-                   AND current_asset.video_provider = 'cloudflare_stream'
-                   AND current_upload.status = 'complete'
-                   AND current_upload.archive_verification_status = 'provider_managed'
-                   AND current_direct.status = 'ready'
-                   AND current_asset.provider_asset_id = lower(current_asset.provider_asset_id)
-                   AND length(current_asset.provider_asset_id) = 32
-                   AND current_asset.provider_asset_id NOT GLOB '*[^0-9a-f]*'
-                   AND current_upload.provider_upload_id = 'stream-tus:' || current_asset.provider_asset_id)
-                )
+                AND current_asset.archive_provider = 'r2_owned'
+                AND current_asset.video_provider = 'mux'
+                AND current_upload.status = 'archive_validated'
+                AND current_upload.archive_verification_status = 'verified'
+                AND current_upload.archive_verified_at IS NOT NULL
+                AND current_playback.source_kind = 'mux'
+                AND EXISTS (
+                  SELECT 1 FROM media_asset_mux_playback current_mux
+                  WHERE current_mux.asset_id = current_asset.id
+                    AND current_mux.organization_id = current_asset.organization_id
+                    AND current_mux.mux_asset_id = current_asset.provider_asset_id
+                    AND current_mux.status = 'ready' AND current_mux.playback_policy = 'signed')
             )
           )
       `,
