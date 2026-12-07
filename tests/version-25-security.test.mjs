@@ -283,42 +283,32 @@ test("exact upload binding, range rehash and explicit release are fail-closed", 
 
   assert.match(release, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(release, /action === "approve_public"/);
-  assert.match(release, /const legacyArchiveReady\s*=/);
+  assert.match(release, /const archiveReady\s*=/);
   assert.match(release, /record\.archiveProvider === "r2_owned"/);
+  assert.match(release, /record\.videoProvider === "mux"/);
   assert.match(release, /record\.uploadStatus === "archive_validated"/);
   assert.match(release, /record\.archiveVerificationStatus === "verified"/);
   assert.match(release, /Boolean\(record\.archiveVerifiedAt\)/);
-  assert.match(release, /const directStreamReady\s*=/);
-  assert.match(release, /record\.archiveProvider === "cloudflare_stream"/);
-  assert.match(release, /record\.videoProvider === "cloudflare_stream"/);
-  assert.match(release, /record\.uploadStatus === "complete"/);
-  assert.match(release, /record\.archiveVerificationStatus === "provider_managed"/);
-  assert.match(release, /record\.directStatus === "ready"/);
-  assert.match(release, /record\.providerUploadId === `stream-tus:\$\{providerAssetId\}`/);
-  assert.match(release, /\(!legacyArchiveReady && !directStreamReady\)/);
+  assert.match(release, /!archiveReady \|\|/);
   assert.match(release, /!record\.rightsConfirmed/);
   assert.match(release, /!record\.publicReleaseConfirmed/);
-  assert.match(release, /record\.playbackStatus !== "stream_ready"/);
-  assert.match(release, /record\.streamAccessPolicy !== "signed_required"/);
-  assert.match(release, /OR EXISTS \(/);
   assert.match(release, /current_upload\.version = \?/);
   assert.match(release, /current_asset\.status = 'ready'/);
   assert.match(release, /current_job\.status = 'ready'/);
   assert.match(release, /current_playback\.playback_status = 'stream_ready'/);
   assert.match(release, /current_asset\.archive_provider = 'r2_owned'/);
+  assert.match(release, /current_asset\.video_provider = 'mux'/);
   assert.match(release, /current_upload\.archive_verified_at IS NOT NULL/);
-  assert.match(release, /current_asset\.archive_provider = 'cloudflare_stream'/);
-  assert.match(release, /current_upload\.archive_verification_status = 'provider_managed'/);
-  assert.match(release, /current_direct\.status = 'ready'/);
-  assert.match(release, /current_upload\.provider_upload_id = 'stream-tus:' \|\| current_asset\.provider_asset_id/);
+  assert.match(release, /current_mux\.status = 'ready' AND current_mux\.playback_policy = 'signed'/);
+  assert.doesNotMatch(release, /cloudflare_stream|stream_direct_uploads|provider_managed/);
   assert.match(release, /release_version = release_version \+ 1/);
   assert.match(release, /automatic_publish = 0/);
   assert.match(release, /automatic_syndication = 0/);
 });
 
-test("signed Stream, direct brand gating and public client privacy remain enforced", async () => {
-  const [stream, playback, channelApi, uploadsApi, intake, manufacturerLayout, switcher, contact, contactRoute, genericPage, hardyPage, library, homepage] = await Promise.all([
-    read("../lib/server/cloudflare-stream.ts"),
+test("signed Mux, direct brand gating and public client privacy remain enforced", async () => {
+  const [muxApi, playback, channelApi, uploadsApi, intake, manufacturerLayout, switcher, contact, contactRoute, genericPage, hardyPage, library, homepage] = await Promise.all([
+    read("../lib/server/mux-api.ts"),
     read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
     read("../app/api/studio/media-uploads/route.ts"),
@@ -333,14 +323,10 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
     Promise.all([read("../app/page.tsx"), read("../app/homepage-view.tsx"), read("../lib/domain/homepage.ts")]).then(parts => parts.join("\n")),
   ]);
 
-  assert.match(stream, /requireSignedURLs:\s*true/);
-  assert.match(stream, /allowedOrigins:\s*STREAM_ALLOWED_ORIGINS/);
-  assert.match(stream, /STREAM_ALLOWED_ORIGINS = \[\s*\.\.\.EXISTING_STREAM_ORIGINS,\s*"academy\.tngo\.tv",\s*"brands\.tngo\.tv",\s*"creators\.tngo\.tv",?\s*\]/);
-  assert.match(stream, /EXISTING_STREAM_ORIGINS = \["tngo\.tv", "tngo-tv\.zenas-capetown\.chatgpt\.site"\]/);
-  assert.match(stream, /createStreamPlaybackToken/);
-  assert.match(playback, /streamSignedHlsUrl\(token\)/);
+  assert.match(muxApi, /playback_policies: \["signed"\]/);
+  assert.doesNotMatch(muxApi, /playback_policies: \[[^\]]*"public"/);
+  assert.match(playback, /issueMuxPlayback/);
   assert.match(playback, /stream_access_policy = 'signed_required'/);
-  assert.doesNotMatch(`${stream}\n${playback}`, /\bstreamHlsUrl\b/);
   assert.match(channelApi, /ocm\.inclusion_status = 'included_public'/);
   assert.match(channelApi, /ocm\.release_status = 'public_preview'/);
   assert.match(uploadsApi, /ma\.stream_access_policy AS streamAccessPolicy/);
@@ -372,7 +358,6 @@ test("signed Stream, direct brand gating and public client privacy remain enforc
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);
   assert.doesNotMatch(homepage, /FOUNDING BRAND PREVIEW|TNGO SYSTEM PREVIEW|EVENTS · FOUNDING ACCESS/);
-  assert.doesNotMatch(stream, /allowedOrigins:\s*\["\*"\]/);
   // Home v3.1 has no socials strip; the homepage reads only public, published endpoints.
   assert.doesNotMatch(homepage, /\/api\/studio\//);
 });

@@ -24,7 +24,7 @@ export async function channelPortalAcceptanceFixture(){
   artworkSlot:await load('app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts',deps),
  };
  insert(f.raw,'official_channel_media',{id:'creator_processing',organization_id:'org_tngo',channel_id:f.channels.creator,title:'creator_processing.mp4',mime_type:'video/mp4',media_kind:'video',inclusion_status:'included_private',release_status:'draft_only',source_file_id:'synthetic-creator-processing'});
- insert(f.raw,'official_channel_media_playback',{media_id:'creator_processing',playback_status:'stream_processing',source_kind:'cloudflare_stream'});
+ insert(f.raw,'official_channel_media_playback',{media_id:'creator_processing',playback_status:'stream_processing',source_kind:'mux'});
  f.raw.prepare("UPDATE official_channel_media_playback SET playback_status='stream_processing' WHERE media_id='private_01'").run();
  async function dispatch(req){
   const path=new URL(req.url).pathname;let match,key,params={};

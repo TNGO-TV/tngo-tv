@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { randomToken } from "./crypto";
+import { constantTimeEqual, randomToken } from "./crypto";
 
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
 const encoder = new TextEncoder();
@@ -528,13 +528,4 @@ async function oauthCookieSignature(payload: string) {
   return base64UrlEncode(
     new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(payload))),
   );
-}
-
-function constantTimeEqual(left: string, right: string) {
-  if (left.length !== right.length) return false;
-  let difference = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
-  }
-  return difference === 0;
 }

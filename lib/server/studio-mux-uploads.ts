@@ -8,7 +8,7 @@ import {
   channelAuditStatement,
 } from "./brand-studio";
 import { requireOriginalReceipt, type OriginalReceipt } from "./media-originals";
-import { createStreamSourceSignature } from "./cloudflare-stream";
+import { signedOriginalSourceUrl } from "./media-source-signature";
 import { sha256Hex } from "./crypto";
 import { uploadStandardProblem } from "../domain/upload-standard";
 import { studioMuxReady, type StudioMux } from "./studio-mux";
@@ -143,6 +143,19 @@ async function acceptReady(row: Row, mux: StudioMux) {
   ]);
   return { ...row, status: "ready", error_code: null };
 }
+/**
+ * Re-reads the Mux asset behind a processing upload when Mux reports it ready or errored. The
+ * webhook is only a nudge: readiness is still decided from Mux's own asset record.
+ */
+export async function refreshStudioMuxUploadForAsset(muxAssetId: string, mux: StudioMux) {
+  const row = await getD1()
+    .prepare(
+      "SELECT * FROM studio_mux_uploads WHERE organization_id='org_tngo' AND provider_asset_id=? AND status='processing' LIMIT 1",
+    )
+    .bind(muxAssetId)
+    .first<Row>();
+  return row ? studioMuxUploadView(await acceptReady(row, mux)) : null;
+}
 export async function listStudioMuxUploads(scope: Scope, mux: StudioMux) {
   const rows = await getD1()
     .prepare(
@@ -243,14 +256,7 @@ export async function startStudioMuxUpload(
     upload: `upload_${crypto.randomUUID()}`,
     delivery: `delivery_${crypto.randomUUID()}`,
   };
-  const expires = Math.floor(Date.now() / 1000) + 86400;
-  const signature = await createStreamSourceSignature(`original:${original.original_id}`, expires);
-  const source = new URL(
-    `/api/internal/original-source/${original.original_id}`,
-    new URL(request.url).origin,
-  );
-  source.searchParams.set("exp", String(expires));
-  source.searchParams.set("sig", signature);
+  const source = await signedOriginalSourceUrl(original.original_id, new URL(request.url).origin);
   const now = new Date().toISOString();
   const workspace = await db
     .prepare(

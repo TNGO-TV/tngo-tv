@@ -248,14 +248,14 @@ function ready(f, id, slot = "film") {
   insert(f.raw, "official_channel_media_playback", {
     media_id: id,
     playback_status: "stream_ready",
-    source_kind: "cloudflare_stream",
+    source_kind: "mux",
   });
   insert(f.raw, "media_assets", {
     id: "asset_" + id,
     organization_id: "org_tngo",
     kind: "video",
     status: "ready",
-    video_provider: "cloudflare_stream",
+    video_provider: "mux",
     provider_asset_id: "provider_" + id,
     stream_access_policy: "signed_required",
     filename: id + ".mp4",
@@ -523,7 +523,7 @@ test("short-form classification requires trusted current-provider metadata and n
       organization_id: "org_tngo",
       kind: "video",
       status: "ready",
-      video_provider: "cloudflare_stream",
+      video_provider: "mux",
       provider_asset_id: "current",
       stream_access_policy: "signed_required",
       filename: "video.mp4",
@@ -619,7 +619,7 @@ test("fourth short-form selection displaces only its oldest short-form, leaving 
 function shortPublication(f, id, editorial = true) {
   f.raw
     .prepare(
-      "UPDATE official_channel_media_playback SET playback_status='stream_ready',source_kind='cloudflare_stream' WHERE media_id=?",
+      "UPDATE official_channel_media_playback SET playback_status='stream_ready',source_kind='mux' WHERE media_id=?",
     )
     .run(id);
   if (editorial) approveEditorial(f, id);

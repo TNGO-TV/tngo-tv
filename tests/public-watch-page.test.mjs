@@ -222,7 +222,7 @@ test("catalogue only emits permanent page links for signed-ready approved editor
       name: "Verified brand",
       officialChannelDisclosure: "Official channel",
     }),
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
     shortFormEligibleSql: () => "(1)",
     getBrandCapabilities: async () => ({ plan: "standard", featuredLimit: 3, productLimit: 3 }),
   });
@@ -237,7 +237,7 @@ test("catalogue only emits permanent page links for signed-ready approved editor
     editorialVersion: 1,
     officialDisclosure: "Official authorship",
     playbackStatus: "stream_ready",
-    playbackSourceKind: "cloudflare_stream",
+    playbackSourceKind: "mux",
     streamAssetReady: 1,
   };
   for (const [changes, expected] of [

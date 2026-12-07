@@ -664,7 +664,7 @@ function draftFromItem(item: ReviewItem): EditorDraft {
 function isPlayable(item: ReviewItem) {
   return (
     item.playback.status === "stream_ready" &&
-    item.playback.sourceKind === "cloudflare_stream" &&
+    item.playback.sourceKind === "mux" &&
     item.stream.assetStatus === "ready" &&
     item.stream.accessPolicy === "signed_required"
   );
@@ -673,7 +673,7 @@ function isPlayable(item: ReviewItem) {
 function isPrivateStreamCandidate(item: ReviewItem) {
   const streamReady =
     item.playback.status === "stream_ready" &&
-    item.playback.sourceKind === "cloudflare_stream" &&
+    item.playback.sourceKind === "mux" &&
     item.stream.assetStatus === "ready" &&
     item.stream.jobStatus === "ready" &&
     item.stream.accessPolicy === "signed_required";
@@ -717,8 +717,8 @@ function isPublic(item: ReviewItem) {
 }
 
 function playbackLabel(item: ReviewItem) {
-  if (isPlayable(item) && item.playback.sourceKind === "cloudflare_stream") return "Stream ready";
-  if (needsAttention(item)) return "Stream attention";
+  if (isPlayable(item) && item.playback.sourceKind === "mux") return "Mux ready";
+  if (needsAttention(item)) return "Mux attention";
   return "Playback preparing";
 }
 

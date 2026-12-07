@@ -11,7 +11,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, expect, 
 
 HOST = "https://localhost:14430"
 STORE = "https://store.example"
-HLS = "https://customer-fixture.cloudflarestream.com/media.fixture.invalid/manifest/"
+HLS = "https://stream.mux.com/"
 
 
 def exercise(browser, address, directory, width):
@@ -38,7 +38,9 @@ def exercise(browser, address, directory, width):
         elif request.url == "https://cdn.store.example/tripod.png":
             route.fulfill(path="public/branding/tngo-white.png", content_type="image/png")
         elif request.url.startswith(HLS):
-            file = directory / Path(url.path).name
+            # Each signed playback manifest is served from the one local HLS rendition.
+            name = Path(url.path).name
+            file = directory / ("video.m3u8" if name.endswith(".m3u8") else name)
             mime = "application/vnd.apple.mpegurl" if file.suffix == ".m3u8" else "video/mp2t"
             route.fulfill(path=file, content_type=mime, headers={"Access-Control-Allow-Origin": "*"})
         elif url.netloc in ("store.example", "localhost:14430", "localhost:14431"):

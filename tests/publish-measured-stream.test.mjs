@@ -55,7 +55,7 @@ function seed(raw, id, { browser, measured, assetProvider }) {
   raw
     .prepare(
       `INSERT INTO media_assets (id, organization_id, status, provider_asset_id, video_provider)
-    VALUES (?, 'org_tngo', 'ready', ?, 'cloudflare_stream')
+    VALUES (?, 'org_tngo', 'ready', ?, 'mux')
   `,
     )
     .run(`${id}_asset`, provider);

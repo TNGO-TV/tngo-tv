@@ -3,7 +3,6 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { embedClient, embedRequest, type EmbedClient } from "@/lib/server/embed-client";
 import { publishedFilm } from "@/lib/server/published-film";
-import { createStreamPlaybackToken, streamSignedHlsUrl } from "@/lib/server/cloudflare-stream";
 import { getD1 } from "@/db";
 import { issueMuxPlayback } from "@/lib/server/mux-playback";
 import { confirmedMoments } from "@/lib/server/zinzan-timeline";
@@ -30,10 +29,9 @@ async function loadMedia(video: string, client: EmbedClient) {
   const film = await publishedFilm(video, client.channelId);
   if (!film) return null;
   const moments = confirmedMoments(video, client);
-  const source = await (
+  const source =
     film.videoProvider === "mux"
-      ? issueMuxPlayback(getD1(), film.assetId)
-      : createStreamPlaybackToken(film.providerAssetId).then(streamSignedHlsUrl)
-  ).catch(() => null);
+      ? await issueMuxPlayback(getD1(), film.assetId).catch(() => null)
+      : null;
   return { title: film.title, channel: film.channelName, source: source ?? undefined, moments };
 }

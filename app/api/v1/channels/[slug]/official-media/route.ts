@@ -4,7 +4,7 @@ import { isExcludedMarketingVideo } from "../../../../../../lib/domain/original-
 import { getD1 } from "../../../../../../db";
 import { isAllowedFoundingBrandArtwork } from "../../../../../../lib/domain/founding-brand-media-review";
 import { getVerifiedBrandChannel } from "../../../../../../lib/server/founding-brand-channels";
-import { streamPlaybackConfigured } from "../../../../../../lib/server/cloudflare-stream";
+import { muxPlaybackConfigured } from "../../../../../../lib/server/mux-playback";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -91,9 +91,9 @@ async function publicMediaRows(slugs: readonly string[]) {
              CASE WHEN EXISTS (SELECT 1 FROM verified_studio_video_slots slot WHERE slot.asset_id=ma.id AND slot.slot=CASE WHEN video_details.video_format='short_form' THEN 'story' ELSE 'film' END)
                         AND ma.status = 'ready'
                         AND ma.video_provider = playback.source_kind
-                        AND (ma.video_provider = 'cloudflare_stream' OR EXISTS (
+                        AND ma.video_provider = 'mux' AND EXISTS (
                           SELECT 1 FROM media_asset_mux_playback mux
-                          WHERE mux.asset_id = ma.id AND mux.status = 'ready' AND mux.playback_policy = 'signed'))
+                          WHERE mux.asset_id = ma.id AND mux.status = 'ready' AND mux.playback_policy = 'signed')
                         AND ma.stream_access_policy = 'signed_required'
                         AND ma.provider_asset_id IS NOT NULL
                         AND ocm.public_approved_at IS NOT NULL
@@ -140,8 +140,8 @@ async function publicMediaRows(slugs: readonly string[]) {
 }
 
 function channelItems(slug: string, configured: Channel, rows: Record<string, unknown>[]) {
-  // Signed playback is available when Cloudflare Stream or Mux signing is configured.
-  const streamPlaybackAvailable = streamPlaybackConfigured();
+  // Signed playback is available when Mux signing is configured.
+  const streamPlaybackAvailable = muxPlaybackConfigured();
   const approvedProfileHero =
     configured.hero?.image === `/api/v1/brand-artwork/${encodeURIComponent(slug)}/channel_hero`
       ? configured.hero.image
@@ -153,7 +153,7 @@ function channelItems(slug: string, configured: Channel, rows: Record<string, un
       const streamReady =
         item.mediaKind === "video" &&
         item.playbackStatus === "stream_ready" &&
-        (item.playbackSourceKind === "cloudflare_stream" || item.playbackSourceKind === "mux") &&
+        item.playbackSourceKind === "mux" &&
         Number(item.streamAssetReady) === 1 &&
         streamPlaybackAvailable;
       const mediaKind = item.mediaKind === "video" ? "video" : "image";

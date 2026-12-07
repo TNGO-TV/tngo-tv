@@ -25,7 +25,7 @@ const film = () => ({
     automaticSyndication: false,
   },
   editorial: { curatedTitle: "Official film", version: 0, cardArtworkPath: "/authentic.jpg" },
-  playback: { status: "stream_ready", sourceKind: "cloudflare_stream", version: 2 },
+  playback: { status: "stream_ready", sourceKind: "mux", version: 2 },
   archive: {
     assetId: "asset",
     provider: "r2_owned",
@@ -213,6 +213,8 @@ const record = () => ({
   automaticPublish: 0,
   automaticSyndication: 0,
   archiveProvider: "r2_owned",
+  videoProvider: "mux",
+  providerAssetId: "MuxAsset0001",
   uploadStatus: "archive_validated",
   archiveVerificationStatus: "verified",
   archiveVerifiedAt: "2026-09-05",

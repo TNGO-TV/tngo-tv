@@ -1,11 +1,6 @@
 import { logError } from "./log";
-import {
-  getDirectStreamUploadProgress,
-  getStreamVideo,
-  streamVideoPlaybackPolicyValid,
-  validStreamUid,
-} from "./cloudflare-stream";
-import { persistStreamVideoState } from "./stream-state";
+import { MUX_ID, type MuxApi } from "./mux-api";
+import { describeMuxAsset, muxProcessingApi, persistMuxProcessingState } from "./mux-processing";
 
 export const RECOVERY_BATCH_SIZE = 5;
 export const RECOVERY_INTERVAL_MS = 5 * 60_000;
@@ -18,46 +13,33 @@ type RecoveryJob = {
   mediaId: string;
   providerAssetId: string;
   providerAttempt: number;
-  uploadUrl: string | null;
-  uploadLength: number | null;
-  byteSize: number;
-  directStatus: string | null;
   consecutiveFailures: number;
 };
 
-// Only already-submitted jobs with retained ownership and publication boundaries.
-// Unsubmitted jobs and unresolved provider allocations require operator review.
+// Only Studio processing jobs already submitted to Mux, with retained ownership and publication
+// boundaries. Unsubmitted jobs and unresolved submissions need the owner. Brand Studio uploads are
+// refreshed by their own listing and by the Mux webhook.
 const eligibleJobs = `
   SELECT job.id AS jobId, asset.id AS assetId, media.id AS mediaId,
          asset.provider_asset_id AS providerAssetId, job.attempts AS providerAttempt,
-         direct.upload_url AS uploadUrl, direct.upload_length AS uploadLength,
-         upload.byte_size AS byteSize, direct.status AS directStatus,
          COALESCE(recovery.consecutive_failures, 0) AS consecutiveFailures
   FROM media_processing_jobs job
   JOIN media_assets asset ON asset.id = job.asset_id AND asset.organization_id = job.organization_id
   JOIN official_channel_media media ON media.archive_asset_id = asset.id AND media.organization_id = asset.organization_id
   JOIN media_uploads upload ON upload.asset_id = asset.id AND upload.organization_id = asset.organization_id
     AND upload.target_media_id = media.id AND upload.channel_id = media.channel_id
-  LEFT JOIN stream_direct_uploads direct ON direct.upload_id = upload.id
-    AND direct.organization_id = upload.organization_id AND direct.channel_id = upload.channel_id
-    AND direct.asset_id = asset.id AND direct.media_id = media.id
-    AND direct.provider = 'cloudflare_stream' AND direct.provider_asset_id = asset.provider_asset_id
   LEFT JOIN media_recovery_checks recovery ON recovery.job_id = job.id
     AND recovery.provider_asset_id = asset.provider_asset_id AND recovery.provider_attempt = job.attempts
   WHERE job.organization_id = 'org_tngo' AND job.job_type = 'adaptive_package'
-    AND job.provider = 'cloudflare_stream' AND job.status = 'processing'
-    AND asset.video_provider = 'cloudflare_stream' AND asset.provider_asset_id IS NOT NULL
+    AND job.provider = 'mux' AND job.status = 'processing'
+    AND asset.video_provider = 'mux' AND asset.provider_asset_id IS NOT NULL
     AND asset.status = 'processing' AND media.media_kind = 'video'
+    AND NOT EXISTS (SELECT 1 FROM studio_mux_uploads mux_upload WHERE mux_upload.asset_id = asset.id)
     AND ((media.inclusion_status = 'included_private' AND media.release_status = 'draft_only')
       OR (media.inclusion_status = 'included_public' AND media.release_status = 'public_preview'))
     AND media.automatic_publish = 0 AND media.automatic_syndication = 0
-    AND ((asset.archive_provider = 'r2_owned' AND upload.status = 'archive_validated'
-      AND upload.archive_verification_status = 'verified' AND upload.archive_verified_at IS NOT NULL)
-      OR (asset.archive_provider = 'cloudflare_stream' AND asset.kind = 'stream_source'
-        AND asset.stream_access_policy = 'signed_required'
-        AND upload.provider_upload_id = 'stream-tus:' || asset.provider_asset_id
-        AND upload.status IN ('initiated', 'uploading', 'processing')
-        AND direct.status IN ('provisioned', 'transferring', 'processing')))
+    AND asset.archive_provider = 'r2_owned' AND upload.status = 'archive_validated'
+    AND upload.archive_verification_status = 'verified' AND upload.archive_verified_at IS NOT NULL
     AND job.updated_at <= ?
     AND (recovery.job_id IS NULL OR (recovery.outcome <> 'attention' AND recovery.next_check_at <= ?))
   ORDER BY COALESCE(recovery.checked_at, job.updated_at), job.id LIMIT ${RECOVERY_BATCH_SIZE}
@@ -76,6 +58,7 @@ export async function recoverMediaJobs(
   db: D1Database,
   actor: string,
   clock = Date.now,
+  mux: Pick<MuxApi, "getAsset"> = muxProcessingApi(),
 ): Promise<RecoveryResult> {
   const started = clock();
   const token = crypto.randomUUID();
@@ -112,64 +95,49 @@ export async function recoverMediaJobs(
       let errorCode: string | null = null;
       let failures = 0;
       try {
-        if (!validStreamUid(job.providerAssetId)) throw new Error("RECOVERY_IDENTITY_MISMATCH");
-        if (job.directStatus === "provisioned" || job.directStatus === "transferring") {
-          const progress = await getDirectStreamUploadProgress(job.uploadUrl ?? "");
-          if (
-            progress.length !== Number(job.byteSize) ||
-            progress.length !== Number(job.uploadLength) ||
-            progress.offset !== progress.length
-          ) {
-            // A browser upload still needs its source bytes. Recovery cannot supply them.
-            throw new Error("RECOVERY_TRANSFER_INCOMPLETE");
-          }
+        if (!MUX_ID.test(job.providerAssetId)) throw new Error("RECOVERY_IDENTITY_MISMATCH");
+        const target = {
+          jobId: job.jobId,
+          assetId: job.assetId,
+          mediaId: job.mediaId,
+          organizationId: "org_tngo",
+          attempt: Number(job.providerAttempt),
+        };
+        const asset = await mux.getAsset(job.providerAssetId);
+        let described;
+        try {
+          described = describeMuxAsset(asset, target);
+        } catch (reason) {
+          throw new Error(
+            reason instanceof Error && reason.message === "MUX_SIGNED_PLAYBACK_REQUIRED"
+              ? "RECOVERY_PLAYBACK_POLICY_INVALID"
+              : "RECOVERY_IDENTITY_MISMATCH",
+          );
         }
-        const video = await getStreamVideo(job.providerAssetId);
-        const expectedName =
-          Number(job.providerAttempt) <= 1
-            ? `tngo:${job.assetId}`
-            : `tngo:${job.assetId}:attempt:${job.providerAttempt}`;
-        if (
-          video.uid !== job.providerAssetId ||
-          video.creator !== "tngo-org_tngo" ||
-          video.meta?.tngoAssetId !== job.assetId ||
-          Number(video.meta?.tngoAttempt) !== Number(job.providerAttempt) ||
-          video.meta?.name !== expectedName
-        ) {
-          throw new Error("RECOVERY_IDENTITY_MISMATCH");
-        }
-        if (!streamVideoPlaybackPolicyValid(video))
-          throw new Error("RECOVERY_PLAYBACK_POLICY_INVALID");
-        const state = await persistStreamVideoState(
+        const state = await persistMuxProcessingState(
           db,
-          {
-            jobId: job.jobId,
-            assetId: job.assetId,
-            mediaId: job.mediaId,
-            organizationId: "org_tngo",
-            previousProviderAssetId: job.providerAssetId,
-            expectedAttempt: Number(job.providerAttempt),
-          },
-          video,
+          target,
+          asset.id,
+          described,
           actor,
           token,
-          "media.stream.reconciled",
+          "media.mux.reconciled",
         );
-        outcome = state.ready ? "ready" : state.failed ? "attention" : "processing";
-        errorCode = state.failed ? "RECOVERY_PROVIDER_ERROR" : null;
+        const ready = state.jobStatus === "ready",
+          failed = state.jobStatus === "provider_error";
+        outcome = ready ? "ready" : failed ? "attention" : "processing";
+        errorCode = failed ? "RECOVERY_PROVIDER_ERROR" : null;
       } catch (reason) {
         // Persist only classified codes in recovery records.
         const known = new Set([
           "RECOVERY_IDENTITY_MISMATCH",
           "RECOVERY_PLAYBACK_POLICY_INVALID",
-          "RECOVERY_TRANSFER_INCOMPLETE",
-          "STREAM_STATE_CONFLICT",
+          "MUX_STATE_CONFLICT",
         ]);
         const code = reason instanceof Error ? reason.message : "";
         errorCode = known.has(code) ? code : "RECOVERY_STATUS_UNAVAILABLE";
         if (
-          code !== "RECOVERY_TRANSFER_INCOMPLETE" &&
-          code !== "STREAM_STATE_CONFLICT" &&
+          code !== "MUX_STATE_CONFLICT" &&
           !(reason instanceof Error && reason.name === "AbortError")
         ) {
           const context = { requestId: crypto.randomUUID(), jobId: job.jobId };

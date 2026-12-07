@@ -36,16 +36,13 @@ export async function inspectOriginals(organizationId: string, after: string) {
     CASE WHEN d.status='accepted' AND d.provider_asset_id=a.provider_asset_id
       AND r.filename=a.filename AND r.mime_type=a.mime_type AND r.byte_size=a.byte_size
       AND r.checksum_algorithm='sha256_part_manifest_v1'
-      AND ((r.scope_kind='channel' AND EXISTS(SELECT 1 FROM media_uploads upload
+      AND r.scope_kind='channel' AND EXISTS(SELECT 1 FROM media_uploads upload
         WHERE upload.asset_id=a.id AND upload.organization_id=a.organization_id AND upload.channel_id=r.scope_id
-          AND upload.initiated_by=r.actor AND upload.filename=r.filename AND upload.mime_type=r.mime_type AND upload.byte_size=r.byte_size))
-        OR (r.scope_kind='course' AND EXISTS(SELECT 1 FROM academy_media_uploads academy
-        WHERE academy.asset_id=a.id AND academy.organization_id=a.organization_id AND academy.course_id=r.scope_id
-          AND academy.created_by=r.actor AND academy.filename=r.filename AND academy.mime_type=r.mime_type AND academy.byte_size=r.byte_size)))
+          AND upload.initiated_by=r.actor AND upload.filename=r.filename AND upload.mime_type=r.mime_type AND upload.byte_size=r.byte_size)
       THEN 1 ELSE 0 END AS originalBindingMatches,
     u.archive_etag AS archiveEtag,u.integrity_manifest_sha256 AS archiveManifest,u.archive_verification_status AS archiveVerificationStatus,u.archive_verified_at AS archiveVerifiedAt
     FROM media_assets a
-    LEFT JOIN media_original_deliveries d ON d.asset_id=a.id AND d.organization_id=a.organization_id AND d.provider='cloudflare_stream'
+    LEFT JOIN media_original_deliveries d ON d.asset_id=a.id AND d.organization_id=a.organization_id AND d.provider='mux'
     LEFT JOIN media_original_receipts r ON r.original_id=d.original_id AND r.organization_id=d.organization_id
     LEFT JOIN media_uploads u ON u.asset_id=a.id AND u.organization_id=a.organization_id
     WHERE a.organization_id=? AND (a.kind IN ('video','video_master','stream_source') OR a.archive_provider IN ('r2_owned','r2_private_test'))
@@ -56,9 +53,7 @@ export async function inspectOriginals(organizationId: string, after: string) {
   const selected = result.results.slice(0, 20);
   const items = [];
   for (const row of selected) {
-    const ownedKey =
-      row.originalStorageKey ||
-      (row.archive_provider === "cloudflare_stream" ? null : row.storage_key);
+    const ownedKey = row.originalStorageKey || row.storage_key;
     let presence = "no_object_key",
       actualBytes: number | null = null,
       objectIdentityMatches: boolean | null = null;
@@ -102,16 +97,14 @@ export async function inspectOriginals(organizationId: string, after: string) {
             checksumRecorded
           ? "verified_owned_original"
           : "original_missing_or_changed"
-      : row.archive_provider === "cloudflare_stream"
-        ? "provider_only_original_missing"
-        : presence === "present" &&
-            sizeMatches === true &&
-            objectIdentityMatches === true &&
-            checksumRecorded &&
-            row.archiveVerificationStatus === "verified" &&
-            row.archiveVerifiedAt
-          ? "legacy_verified_archive"
-          : "archive_evidence_incomplete";
+      : presence === "present" &&
+          sizeMatches === true &&
+          objectIdentityMatches === true &&
+          checksumRecorded &&
+          row.archiveVerificationStatus === "verified" &&
+          row.archiveVerifiedAt
+        ? "legacy_verified_archive"
+        : "archive_evidence_incomplete";
     items.push({
       ...row,
       presence,

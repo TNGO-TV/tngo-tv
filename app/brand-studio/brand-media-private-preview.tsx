@@ -31,22 +31,7 @@ export function safeManifestUrl(value: unknown) {
       )
     )
       return parsed.toString();
-    const parts = parsed.pathname.split("/").filter(Boolean);
-    if (
-      parsed.protocol !== "https:" ||
-      parsed.username ||
-      parsed.password ||
-      parsed.search ||
-      parsed.hash ||
-      !/^customer-[a-z0-9]{6,64}\.cloudflarestream\.com$/.test(parsed.hostname) ||
-      parts.length !== 3 ||
-      !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(parts[0]) ||
-      parts[1] !== "manifest" ||
-      parts[2] !== "video.m3u8"
-    ) {
-      return null;
-    }
-    return parsed.toString();
+    return null;
   } catch {
     return null;
   }

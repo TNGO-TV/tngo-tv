@@ -25,7 +25,7 @@ export async function publishedFilm(itemId: string, channelId: string | null) {
       JOIN official_channel_media_playback playback
        ON playback.media_id = ocm.id
        AND playback.playback_status = 'stream_ready'
-       AND playback.source_kind IN ('cloudflare_stream', 'mux')
+       AND playback.source_kind = 'mux'
       JOIN media_assets ma
        ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
        AND ma.status = 'ready' AND ma.video_provider = playback.source_kind

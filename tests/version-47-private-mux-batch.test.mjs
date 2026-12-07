@@ -4,13 +4,13 @@ import test from "node:test";
 
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
-test("private Stream preparation requires rights but never requires a public-release decision", async () => {
+test("private Mux preparation requires rights but never requires a public-release decision", async () => {
   const [rights, verifyArchive, complete, submit, source] = await Promise.all([
     read("../app/api/studio/media-uploads/[uploadId]/rights/route.ts"),
     read("../app/api/studio/media-uploads/[uploadId]/verify-archive/route.ts"),
     read("../app/api/studio/media-uploads/[uploadId]/complete/route.ts"),
     read("../app/api/studio/media-processing/[jobId]/submit/route.ts"),
-    read("../app/api/internal/stream-source/[assetId]/route.ts"),
+    read("../app/api/internal/asset-source/[assetId]/route.ts"),
   ]);
 
   assert.match(
@@ -35,7 +35,7 @@ test("private Stream preparation requires rights but never requires a public-rel
   assert.doesNotMatch(source, /mu\.public_release_confirmed = 1/);
 });
 
-test("public Stream discovery and playback remain explicitly release-gated", async () => {
+test("public Mux discovery and playback remain explicitly release-gated", async () => {
   const [library, playback, release] = await Promise.all([
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
     read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
@@ -77,41 +77,42 @@ test("owner batch is bounded, resumable and preserves every release decision", a
   assert.match(loader, /processing\.id AS processingJobId/);
 });
 
-test("authenticated brand playback supports both R2 masters and direct Stream uploads", async () => {
+test("authenticated brand playback plays the verified R2 master through signed Mux only", async () => {
   const [playback, channel, page] = await Promise.all([
     read("../app/api/brand-studio/channels/[slug]/official-media/[mediaId]/playback/route.ts"),
     read("../app/api/brand-studio/channels/[slug]/route.ts"),
     read("../app/brand-studio/studio-app.tsx"),
   ]);
 
-  assert.match(playback, /asset\.kind = 'video_master'/);
-  assert.match(playback, /asset\.archive_provider = 'r2_owned'/);
-  assert.match(playback, /upload\.archive_verification_status = 'verified'/);
-  assert.match(playback, /asset\.kind = 'stream_source'/);
-  assert.match(playback, /EXISTS \(\s*SELECT 1 FROM stream_direct_uploads direct/);
-  assert.match(playback, /upload\.rights_confirmed = 1/);
-  assert.doesNotMatch(playback, /upload\.public_release_confirmed = 1/);
+  assert.match(playback, /asset\.kind='video_master'/);
+  assert.match(playback, /asset\.archive_provider='r2_owned'/);
+  assert.match(playback, /upload\.archive_verification_status='verified'/);
+  assert.match(playback, /asset\.video_provider='mux'/);
+  assert.match(playback, /mux\.playback_policy='signed'/);
+  assert.match(playback, /upload\.rights_confirmed=1/);
+  assert.doesNotMatch(playback, /public_release_confirmed=1|stream_direct_uploads|stream_source/);
   assert.match(channel, /END AS privatePlaybackReady/);
   assert.match(page, /const privatePlaybackReady = Boolean\(media\.privatePlaybackReady\)/);
-  assert.doesNotMatch(page, /const privatePlaybackReady = Boolean\(media\.directStream\)/);
 });
 
-test("distribution planning requires a ready signed Stream asset for an R2 archive", async () => {
+test("distribution planning requires a ready signed Mux asset for an R2 archive", async () => {
   const [channel, plans] = await Promise.all([
     read("../app/api/brand-studio/channels/[slug]/route.ts"),
     read("../app/api/brand-studio/channels/[slug]/plans/route.ts"),
   ]);
 
-  assert.match(channel, /ma\.stream_access_policy = 'signed_required'/);
-  assert.match(channel, /mpj\.status = 'ready'/);
-  assert.match(channel, /ocmp\.playback_status = 'stream_ready'/);
-  assert.match(channel, /length\(lower\(ma\.sha256\)\) = 64/);
-  assert.match(channel, /length\(lower\(mu\.integrity_manifest_sha256\)\) = 64/);
-  assert.match(plans, /const streamReady =/);
+  assert.match(channel, /ma\.stream_access_policy='signed_required'/);
+  assert.match(channel, /ocmp\.playback_status='stream_ready' AND ocmp\.source_kind='mux'/);
+  assert.match(channel, /mux\.status='ready' AND mux\.playback_policy='signed'/);
+  assert.match(channel, /length\(lower\(ma\.sha256\)\)=64/);
+  assert.match(channel, /length\(lower\(mu\.integrity_manifest_sha256\)\)=64/);
+  assert.match(plans, /const playbackReady =/);
+  assert.match(plans, /media\.videoProvider === "mux"/);
   assert.match(plans, /media\.streamAccessPolicy === "signed_required"/);
   assert.match(plans, /media\.processingStatus === "ready"/);
   assert.match(plans, /media\.playbackStatus === "stream_ready"/);
-  assert.match(plans, /streamReady &&\s*\(archiveCustodyReady \|\| providerCustodyReady\)/);
+  assert.match(plans, /playbackReady &&\s*archiveCustodyReady &&/);
+  assert.doesNotMatch(plans, /stream_direct_uploads|cloudflare_stream/);
   assert.match(plans, /Boolean\(media\.publicReleaseConfirmed\)/);
 });
 
@@ -121,22 +122,4 @@ test("rights revisions revoke any earlier owner public approval", async () => {
   assert.match(rights, /SET public_approved_at = NULL, public_approved_by = NULL/);
   assert.match(rights, /release_version = release_version \+ 1/);
   assert.match(rights, /publicApprovalRevoked: Boolean\(record\.publicApprovedAt\)/);
-});
-
-test("direct Stream reconciliation is editor-gated and recovers only complete transfers", async () => {
-  const reconcile = await read(
-    "../app/api/brand-studio/channels/[slug]/stream-uploads/[uploadId]/reconcile/route.ts",
-  );
-
-  assert.match(reconcile, /requireBrandMediaUpload\(request, uploadId, "brand_editor"/);
-  assert.match(
-    reconcile,
-    /upload\.status IN \('initiated', 'uploading', 'processing', 'complete', 'processing_failed'\)/,
-  );
-  assert.match(
-    reconcile,
-    /direct\.status IN \('provisioned', 'transferring', 'processing', 'ready', 'provider_error'\)/,
-  );
-  assert.match(reconcile, /getDirectStreamUploadProgress\(record\.uploadUrl\)/);
-  assert.match(reconcile, /providerProgress\.offset !== providerProgress\.length/);
 });

@@ -15,10 +15,6 @@ declare global {
       TNGO_BROADCAST_CAPTURE_OWNER_EMAIL?: string;
       /** "apply" (default) or "self-serve". See lib/domain/creator-signup.ts. */
       CREATOR_SIGNUP_MODE?: string;
-      CLOUDFLARE_ACCOUNT_ID?: string;
-      CLOUDFLARE_STREAM_API_TOKEN?: string;
-      CLOUDFLARE_STREAM_WEBHOOK_SECRET?: string;
-      CLOUDFLARE_STREAM_CUSTOMER_CODE?: string;
       MUX_TOKEN_ID?: string;
       MUX_TOKEN_SECRET?: string;
       CLERK_WEBHOOK_SECRET?: string;
@@ -26,6 +22,7 @@ declare global {
       MUX_TOKEN_ID?: string;
       MUX_TOKEN_SECRET?: string;
       MUX_SIGNING_PRIVATE_KEY?: string;
+      MUX_WEBHOOK_SECRET?: string;
       TNGO_SOCIAL_TOKEN_KEK_V1?: string;
       YOUTUBE_OAUTH_CLIENT_ID?: string;
       YOUTUBE_OAUTH_CLIENT_SECRET?: string;

@@ -2,19 +2,17 @@ import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 import { archiveIdentityFailure } from "../../../../../../lib/server/r2-multipart";
+import { muxCredentials, type MuxAsset } from "../../../../../../lib/server/mux-api";
 import {
-  copyAssetToStream,
-  createStreamSourceSignature,
-  findExistingStreamVideo,
-  assertStreamProviderConfigured,
-  getStreamVideo,
-  secureStreamVideo,
-  streamVideoPlaybackPolicyValid,
-  validStreamUid,
-  type StreamVideo,
-} from "../../../../../../lib/server/cloudflare-stream";
+  describeMuxAsset,
+  muxProcessingApi,
+  muxProcessingPassthrough,
+  persistMuxProcessingState,
+  type MuxProcessingTarget,
+} from "../../../../../../lib/server/mux-processing";
+import { muxPlaybackConfigured } from "../../../../../../lib/server/mux-playback";
+import { signedAssetSourceUrl } from "../../../../../../lib/server/media-source-signature";
 import { apiError, requestId } from "../../../../../../lib/server/request";
-import { persistStreamVideoState } from "../../../../../../lib/server/stream-state";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
 
 type RouteContext = { params: Promise<{ jobId: string }> };
@@ -40,24 +38,8 @@ type ProcessingRecord = {
   uploadByteSize: number;
 };
 
-function matchesAttempt(
-  video: StreamVideo,
-  assetId: string,
-  attempt: number,
-  expectedUid?: string,
-) {
-  const name = attempt <= 1 ? `tngo:${assetId}` : `tngo:${assetId}:attempt:${attempt}`;
-  return (
-    Number.isSafeInteger(attempt) &&
-    attempt > 0 &&
-    validStreamUid(video.uid) &&
-    (!expectedUid || video.uid === expectedUid) &&
-    video.creator === "tngo-org_tngo" &&
-    video.meta?.tngoAssetId === assetId &&
-    Number(video.meta?.tngoAttempt) === attempt &&
-    video.meta?.name === name
-  );
-}
+/** A submission left in 'submitting' this long is treated as lost and may be retried. */
+const STALE_SUBMISSION_MS = 15 * 60 * 1000;
 
 export async function POST(request: Request, context: RouteContext) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
@@ -102,7 +84,7 @@ export async function POST(request: Request, context: RouteContext) {
     .first<ProcessingRecord>();
   if (!job) {
     return apiError(
-      "STREAM_JOB_NOT_FOUND",
+      "PROCESSING_JOB_NOT_FOUND",
       "Attach a completed R2 master to its canonical film first.",
       404,
     );
@@ -115,24 +97,22 @@ export async function POST(request: Request, context: RouteContext) {
     !new Set(["none", "owned", "licensed"]).has(job.musicRightsStatus)
   ) {
     return apiError(
-      "STREAM_JOB_RIGHTS_BLOCKED",
-      "Confirm hosting and music rights before private Stream processing.",
+      "PROCESSING_RIGHTS_BLOCKED",
+      "Confirm hosting and music rights before private processing.",
       409,
     );
   }
 
   const failureContext = { request, status: 503, jobId: job.jobId };
-  try {
-    assertStreamProviderConfigured();
-  } catch (error) {
-    if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
-      logError("studio.media-processing.submit", error, failureContext);
+  const credentials = muxCredentials();
+  if (!credentials.tokenId || !credentials.tokenSecret || !muxPlaybackConfigured()) {
     return apiError(
-      "STREAM_PROVIDER_NOT_CONFIGURED",
-      "Connect the complete Cloudflare Stream account, webhook and playback configuration first.",
+      "MUX_NOT_CONFIGURED",
+      "Connect the Mux API token and signing key before processing films.",
       503,
     );
   }
+  const mux = muxProcessingApi();
   // Recheck the same source attachment, archive and rights when claiming work;
   // provider reads may yield while an owner withdraws or replaces the source.
   const currentSourceGuard = `EXISTS (
@@ -152,175 +132,115 @@ export async function POST(request: Request, context: RouteContext) {
             AND ((media.inclusion_status='included_private' AND media.release_status='draft_only')
               OR (media.inclusion_status='included_public' AND media.release_status='public_preview'))
         )`;
-  const reconciliationTarget = {
-    jobId: job.jobId,
-    assetId: job.assetId,
-    mediaId: job.mediaId,
+  const attempt = Number(job.attempts);
+  const claimed = job;
+  const actor = auth.actor ?? "";
+  const target = (at: number): MuxProcessingTarget => ({
+    jobId: claimed.jobId,
+    assetId: claimed.assetId,
+    mediaId: claimed.mediaId,
     organizationId: auth.organizationId,
-    previousProviderAssetId: job.providerAssetId,
-    expectedAttempt: Number(job.attempts),
-    expectedClaimedAt: job.updatedAt,
-  };
-  const reconciliationActor = auth.actor;
-  async function reconcile(video: StreamVideo) {
-    const state = await persistStreamVideoState(
+    attempt: at,
+  });
+  async function record(
+    asset: MuxAsset,
+    at: number,
+    action: "media.mux.submitted" | "media.mux.reconciled",
+  ) {
+    const state = await persistMuxProcessingState(
       db,
-      reconciliationTarget,
-      video,
-      reconciliationActor,
+      target(at),
+      asset.id,
+      describeMuxAsset(asset, target(at)),
+      actor,
       requestId(request),
-      "media.stream.reconciled",
+      action,
     );
     return Response.json(
       {
-        job: {
-          id: reconciliationTarget.jobId,
-          assetId: reconciliationTarget.assetId,
-          status: state.jobStatus,
-        },
-        replayed: true,
+        job: { id: claimed.jobId, assetId: claimed.assetId, status: state.jobStatus },
+        replayed: action === "media.mux.reconciled",
       },
-      { headers: { "cache-control": "no-store" } },
+      {
+        status: action === "media.mux.submitted" ? 202 : 200,
+        headers: { "cache-control": "no-store" },
+      },
     );
   }
-  let discoverCurrentAttempt =
-    !job.providerAssetId &&
-    Number(job.attempts) > 0 &&
-    new Set([
-      "awaiting_provider",
-      "awaiting_public_approval",
-      "submitting",
-      "provider_error",
-      "failed",
-    ]).has(job.jobStatus);
-  let confirmedAttemptFailed = false;
-  if (
-    job.providerAssetId &&
-    new Set([
-      "awaiting_provider",
-      "awaiting_public_approval",
-      "submitting",
-      "processing",
-      "provider_error",
-      "failed",
-      "ready",
-    ]).has(job.jobStatus)
-  ) {
-    try {
-      const original = await getStreamVideo(job.providerAssetId);
-      const providerAttempt = Number(original.meta?.tngoAttempt);
-      // A new copy may have been accepted before its response was saved. The
-      // retained UID then belongs to an earlier attempt; verify that failure,
-      // and discover the current attempt without allocating another encode.
-      const earlierAttempt =
-        Number.isSafeInteger(providerAttempt) &&
-        providerAttempt > 0 &&
-        providerAttempt < Number(job.attempts);
-      if (
-        (!earlierAttempt && providerAttempt !== Number(job.attempts)) ||
-        !matchesAttempt(original, job.assetId, providerAttempt, job.providerAssetId)
-      ) {
+  let previousAttemptFailed = false;
+  try {
+    // An attached Mux asset for this attempt is refreshed, never replaced, unless Mux says it failed.
+    if (job.provider === "mux" && job.providerAssetId && attempt > 0) {
+      const asset = await mux.getAsset(job.providerAssetId);
+      if (asset.passthrough !== muxProcessingPassthrough(target(attempt)))
         return apiError(
-          "STREAM_PROVIDER_IDENTITY_MISMATCH",
-          "The Stream asset does not match this processing attempt.",
+          "MUX_PROVIDER_IDENTITY_MISMATCH",
+          "The Mux asset does not match this processing attempt.",
           409,
         );
-      }
-      const video = await secureStreamVideo(original);
-      if (
-        !matchesAttempt(video, job.assetId, providerAttempt, job.providerAssetId) ||
-        !streamVideoPlaybackPolicyValid(video)
-      ) {
-        return apiError(
-          "STREAM_PROVIDER_IDENTITY_MISMATCH",
-          "The Stream asset does not match this archived TNGO master.",
-          409,
-        );
-      }
-      if (earlierAttempt) {
-        if (video.status?.state !== "error") {
-          return apiError(
-            "STREAM_PROVIDER_IDENTITY_MISMATCH",
-            "The stored Stream asset does not confirm the previous attempt failed.",
-            409,
-          );
-        }
-        discoverCurrentAttempt = true;
-      } else if (video.status?.state !== "error") {
-        return await reconcile(video);
-      } else {
-        confirmedAttemptFailed = true;
-      }
-    } catch (reason) {
-      if (reason instanceof Error && reason.message === "STREAM_STATE_CONFLICT") {
-        return apiError(
-          "STREAM_STATE_CONFLICT",
-          "This processing attempt changed. Refresh before retrying.",
-          409,
-        );
-      }
-      // A local failure is not proof that the provider attempt failed. Preserve
-      // the receipt until its exact asset can be read and secured successfully.
-      if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
-        logError("studio.media-processing.submit", reason, failureContext);
-      return apiError(
-        "STREAM_PROVIDER_RECONCILE_FAILED",
-        "Cloudflare Stream status could not be refreshed. The master remains safe in R2 and processing can be checked again.",
-        503,
-      );
+      if (asset.status !== "errored") return await record(asset, attempt, "media.mux.reconciled");
+      previousAttemptFailed = true;
     }
-  }
-  if (discoverCurrentAttempt) {
-    try {
-      const foundAttempt = await findExistingStreamVideo(job.assetId, Number(job.attempts));
-      if (foundAttempt) {
-        if (!matchesAttempt(foundAttempt, job.assetId, Number(job.attempts))) {
-          return apiError(
-            "STREAM_PROVIDER_IDENTITY_MISMATCH",
-            "The prior Stream asset does not match this processing attempt.",
-            409,
-          );
-        }
-        const previousAttempt = await secureStreamVideo(foundAttempt);
-        if (
-          !matchesAttempt(previousAttempt, job.assetId, Number(job.attempts), foundAttempt.uid) ||
-          !streamVideoPlaybackPolicyValid(previousAttempt)
-        ) {
-          return apiError(
-            "STREAM_PROVIDER_IDENTITY_MISMATCH",
-            "The prior Stream attempt does not match this archived TNGO master.",
-            409,
-          );
-        }
-        if (previousAttempt.status?.state !== "error") {
-          return await reconcile(previousAttempt);
-        }
-        confirmedAttemptFailed = true;
-      } else {
+    // A submission whose response was lost may still have created its asset: find it by passthrough.
+    if (job.provider === "mux" && job.jobStatus === "submitting" && attempt > 0) {
+      const found = await mux.findAssets(muxProcessingPassthrough(target(attempt)));
+      if (found.length > 1)
         return apiError(
-          "STREAM_PROVIDER_RECONCILE_FAILED",
-          "The current Stream attempt could not be confirmed. The master remains safe in R2; check processing again shortly.",
+          "MUX_PROVIDER_IDENTITY_MISMATCH",
+          "More than one Mux asset claims this processing attempt.",
+          409,
+        );
+      if (found.length === 1) {
+        const attached = await db
+          .prepare(
+            `UPDATE media_assets SET provider_asset_id = ?, video_provider = 'mux', updated_at = ?
+            WHERE id = ? AND organization_id = ? AND (provider_asset_id IS NULL OR provider_asset_id = ?)
+              AND EXISTS (SELECT 1 FROM media_processing_jobs j WHERE j.id = ? AND j.organization_id = ?
+                AND j.provider = 'mux' AND j.status = 'submitting' AND j.attempts = ? AND j.updated_at = ?)`,
+          )
+          .bind(
+            found[0].id,
+            new Date().toISOString(),
+            job.assetId,
+            auth.organizationId,
+            job.providerAssetId,
+            job.jobId,
+            auth.organizationId,
+            attempt,
+            job.updatedAt,
+          )
+          .run();
+        if (Number(attached.meta.changes ?? 0) !== 1)
+          return apiError(
+            "MUX_STATE_CONFLICT",
+            "This processing attempt changed. Refresh before retrying.",
+            409,
+          );
+        return await record(found[0], attempt, "media.mux.reconciled");
+      }
+      if (Date.now() - Date.parse(job.updatedAt) < STALE_SUBMISSION_MS)
+        return apiError(
+          "MUX_SUBMISSION_PENDING",
+          "The current Mux submission is not visible yet. The master remains safe in R2; check again shortly.",
           503,
         );
-      }
-    } catch (reason) {
-      if (reason instanceof Error && reason.message === "STREAM_STATE_CONFLICT") {
-        return apiError(
-          "STREAM_STATE_CONFLICT",
-          "This processing attempt changed. Refresh before retrying.",
-          409,
-        );
-      }
-      if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
-        logError("studio.media-processing.submit", reason, failureContext);
-      return apiError(
-        "STREAM_PROVIDER_RECONCILE_FAILED",
-        "The prior Cloudflare Stream attempt could not be checked safely. The master remains in R2; retry the status check shortly.",
-        503,
-      );
     }
+  } catch (reason) {
+    if (reason instanceof Error && reason.message === "MUX_STATE_CONFLICT")
+      return apiError(
+        "MUX_STATE_CONFLICT",
+        "This processing attempt changed. Refresh before retrying.",
+        409,
+      );
+    // A local failure is not proof that the Mux attempt failed; keep the receipt and check again.
+    if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
+      logError("studio.media-processing.submit", reason, failureContext);
+    return apiError(
+      "MUX_RECONCILE_FAILED",
+      "Mux status could not be refreshed. The master remains safe in R2 and can be checked again.",
+      503,
+    );
   }
-
   // Reconciliation above remains available for existing encodes. New allocation
   // requires the independently retained source to still match its verified identity.
   try {
@@ -333,7 +253,7 @@ export async function POST(request: Request, context: RouteContext) {
       Number(job.uploadByteSize) !== Number(job.byteSize)
     ) {
       return apiError(
-        "STREAM_ORIGINAL_UNVERIFIED",
+        "ORIGINAL_UNVERIFIED",
         "The archived original needs a complete matching identity before another encode.",
         409,
       );
@@ -349,7 +269,7 @@ export async function POST(request: Request, context: RouteContext) {
       })
     ) {
       return apiError(
-        "STREAM_ORIGINAL_MISSING_OR_CHANGED",
+        "ORIGINAL_MISSING_OR_CHANGED",
         "The retained original is missing or changed. Restore its verified bytes before another encode.",
         409,
       );
@@ -358,61 +278,35 @@ export async function POST(request: Request, context: RouteContext) {
     if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.media-processing.submit", error, failureContext);
     return apiError(
-      "STREAM_ORIGINAL_CHECK_UNAVAILABLE",
+      "ORIGINAL_CHECK_UNAVAILABLE",
       "The original archive could not be checked. No new encode was requested.",
       503,
     );
   }
 
   const claimedAt = new Date().toISOString();
-  const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-  const reuseStaleAttempt = job.jobStatus === "submitting" && !confirmedAttemptFailed;
-  const submissionAttempt = reuseStaleAttempt
-    ? Math.max(1, Number(job.attempts))
-    : Number(job.attempts) + 1;
-  await db
-    .prepare(
-      `
-      UPDATE media_processing_jobs
-      SET status = 'provider_error', last_error_code = 'STREAM_SUBMISSION_STALE', updated_at = ?
-      WHERE id = ? AND organization_id = ? AND status = 'submitting' AND updated_at < ?
-        AND attempts = ? AND updated_at = ? AND ${currentSourceGuard}
-    `,
-    )
-    .bind(
-      claimedAt,
-      jobId,
-      auth.organizationId,
-      staleBefore,
-      Number(job.attempts),
-      job.updatedAt,
-      job.providerAssetId,
-      job.mediaId,
-      job.storageKey,
-      job.byteSize,
-      job.archiveEtag,
-    )
-    .run();
+  const submissionAttempt = attempt + 1;
   const claim = await db
     .prepare(
       `
       UPDATE media_processing_jobs
-      SET provider = 'cloudflare_stream', status = 'submitting',
-          attempts = CASE WHEN ? = 1 THEN attempts ELSE attempts + 1 END,
+      SET provider = 'mux', status = 'submitting', attempts = attempts + 1,
           last_error_code = NULL, updated_at = ?
-      WHERE id = ? AND organization_id = ? AND attempts = ?
-        AND updated_at = ?
-        AND status IN ('awaiting_provider', 'awaiting_public_approval', 'provider_error', 'failed')
+      WHERE id = ? AND organization_id = ? AND attempts = ? AND updated_at = ?
+        AND (status IN ('awaiting_provider', 'awaiting_public_approval', 'provider_error', 'failed')
+          OR (status = 'submitting' AND ? = 1)
+          OR (status IN ('processing', 'ready') AND ? = 1))
         AND ${currentSourceGuard}
     `,
     )
     .bind(
-      reuseStaleAttempt ? 1 : 0,
       claimedAt,
       jobId,
       auth.organizationId,
-      Number(job.attempts),
-      job.jobStatus === "submitting" ? claimedAt : job.updatedAt,
+      attempt,
+      job.updatedAt,
+      job.jobStatus === "submitting" ? 1 : 0,
+      previousAttemptFailed ? 1 : 0,
       job.providerAssetId,
       job.mediaId,
       job.storageKey,
@@ -422,100 +316,55 @@ export async function POST(request: Request, context: RouteContext) {
     .run();
   if (Number(claim.meta.changes ?? 0) !== 1) {
     return apiError(
-      "STREAM_JOB_BUSY",
+      "MUX_JOB_BUSY",
       "This processing job is already being submitted or processed.",
       409,
     );
   }
 
   try {
-    const expiresAt = Math.floor(Date.now() / 1000) + 47 * 60 * 60;
-    const signature = await createStreamSourceSignature(job.assetId, expiresAt);
-    const sourceUrl = new URL(
-      `/api/internal/stream-source/${encodeURIComponent(job.assetId)}`,
-      "https://tngo.tv",
+    const asset = await mux.createAsset(
+      await signedAssetSourceUrl(job.assetId, "https://tngo.tv"),
+      muxProcessingPassthrough(target(submissionAttempt)),
+      job.assetId,
     );
-    sourceUrl.searchParams.set("exp", String(expiresAt));
-    sourceUrl.searchParams.set("sig", signature);
-
-    const existing = await findExistingStreamVideo(job.assetId, submissionAttempt);
-    const submitted =
-      existing ?? (await copyAssetToStream(job.assetId, sourceUrl.toString(), submissionAttempt));
-    if (!matchesAttempt(submitted, job.assetId, submissionAttempt)) {
-      throw new Error("STREAM_PROVIDER_IDENTITY_MISMATCH");
-    }
-    const video = await secureStreamVideo(submitted);
-    if (
-      !matchesAttempt(video, job.assetId, submissionAttempt, submitted.uid) ||
-      !streamVideoPlaybackPolicyValid(video)
-    ) {
-      throw new Error("STREAM_PROVIDER_IDENTITY_MISMATCH");
-    }
-    const state = await persistStreamVideoState(
-      db,
-      {
-        jobId,
-        assetId: job.assetId,
-        mediaId: job.mediaId,
-        organizationId: auth.organizationId,
-        previousProviderAssetId: job.providerAssetId,
-        expectedAttempt: submissionAttempt,
-        expectedClaimedAt: claimedAt,
-      },
-      video,
-      auth.actor,
-      requestId(request),
-      "media.stream.submitted",
-    );
-
-    return Response.json(
-      {
-        job: { id: jobId, assetId: job.assetId, status: state.jobStatus },
-        replayed: Boolean(existing),
-      },
-      { status: existing ? 200 : 202, headers: { "cache-control": "no-store" } },
-    );
-  } catch (reason) {
-    if (reason instanceof Error && reason.message === "STREAM_STATE_CONFLICT") {
-      return apiError(
-        "STREAM_STATE_CONFLICT",
-        "This processing attempt changed. Refresh before retrying.",
-        409,
-      );
-    }
-    const rawCode = reason instanceof Error ? reason.message : "STREAM_PROVIDER_REQUEST_FAILED";
-    const errorCode = /^[A-Z0-9_]{3,80}$/.test(rawCode)
-      ? rawCode
-      : "STREAM_PROVIDER_REQUEST_FAILED";
-    const retryStatus = errorCode.includes("NOT_CONFIGURED")
-      ? "awaiting_provider"
-      : "provider_error";
-    await db
+    if (asset.passthrough !== muxProcessingPassthrough(target(submissionAttempt)))
+      throw new Error("MUX_PROVIDER_IDENTITY_MISMATCH");
+    const attached = await db
       .prepare(
-        `
-        UPDATE media_processing_jobs
-        SET status = ?, last_error_code = ?, updated_at = ?
-        WHERE id = ? AND organization_id = ? AND status = 'submitting'
-          AND attempts = ? AND updated_at = ?
-      `,
+        `UPDATE media_assets SET provider_asset_id = ?, video_provider = 'mux', updated_at = ?
+        WHERE id = ? AND organization_id = ?
+          AND EXISTS (SELECT 1 FROM media_processing_jobs j WHERE j.id = ? AND j.organization_id = ?
+            AND j.provider = 'mux' AND j.status = 'submitting' AND j.attempts = ? AND j.updated_at = ?)`,
       )
       .bind(
-        retryStatus,
-        errorCode,
+        asset.id,
         new Date().toISOString(),
+        job.assetId,
+        auth.organizationId,
         jobId,
         auth.organizationId,
         submissionAttempt,
         claimedAt,
       )
       .run();
+    if (Number(attached.meta.changes ?? 0) !== 1) throw new Error("MUX_STATE_CONFLICT");
+    return await record(asset, submissionAttempt, "media.mux.submitted");
+  } catch (reason) {
+    if (reason instanceof Error && reason.message === "MUX_STATE_CONFLICT") {
+      return apiError(
+        "MUX_STATE_CONFLICT",
+        "This processing attempt changed. Refresh before retrying.",
+        409,
+      );
+    }
+    // The job stays 'submitting': a timeout may have created the asset. The next submit finds it
+    // by passthrough, and only a submission stale for 15 minutes with no asset is retried.
     if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
       logError("studio.media-processing.submit", reason, failureContext);
     return apiError(
-      errorCode,
-      retryStatus === "awaiting_provider"
-        ? "Cloudflare Stream must be connected before this master can be processed."
-        : "Cloudflare Stream processing could not be confirmed. The master remains safe in R2; retry to check the current attempt.",
+      "MUX_SUBMISSION_UNCONFIRMED",
+      "Mux did not confirm the submission. The master remains safe in R2; check again to find or retry this attempt.",
       503,
     );
   }

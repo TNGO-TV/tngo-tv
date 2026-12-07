@@ -28,7 +28,6 @@ export type PublishedAcademyCourseDetail = PublishedAcademyCourse & {
   prerequisites: string;
   essentials: string;
   recommendedTools: string;
-  hasTrailer: boolean;
   modules: Array<{
     id: string;
     title: string;

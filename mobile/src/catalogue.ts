@@ -114,14 +114,11 @@ export function parseManifest(data: unknown) {
     url.hostname === "stream.mux.com" &&
     Boolean(url.searchParams.get("token")) &&
     url.pathname.endsWith(".m3u8");
-  const stream =
-    /^customer-[a-z0-9]+\.cloudflarestream\.com$/.test(url.hostname) &&
-    url.pathname.endsWith("/manifest/video.m3u8");
   if (
     url.protocol !== "https:" ||
     url.username ||
     url.password ||
-    (!mux && !stream)
+    !mux
   )
     throw new AppError("INVALID_RESPONSE");
   return manifest;

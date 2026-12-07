@@ -102,16 +102,8 @@ export async function fixture({ sourceRoot = root } = {}) {
   };
   let creates = 0,
     completes = 0,
-    providerCalls = 0,
-    sourceUrl = "",
     corrupt = false,
-    failProvider = false,
-    failCreate = false,
-    providerOverride = {},
-    lostAck = false,
-    onLookup = null,
-    onCopy = null;
-  const providerVideos = [];
+    failCreate = false;
   const objects = new Map(),
     uploads = new Map();
   const bucket = {
@@ -179,69 +171,6 @@ export async function fixture({ sourceRoot = root } = {}) {
     BrandStudioInputError: InputError,
     ...(await sourceLoad("lib/domain/media-intake.ts")),
   });
-  const signer = await sourceLoad("lib/server/cloudflare-stream.ts", {
-    env: {
-      TNGO_MEDIA_SOURCE_SIGNING_SECRET: "test-fixture-only-not-a-real-secret-0000000000",
-      CLOUDFLARE_ACCOUNT_ID: "a".repeat(32),
-      CLOUDFLARE_STREAM_API_TOKEN: "test-fixture-only-token-000000000000",
-    },
-    fetch: async (url, options) => {
-      assert.equal(options?.method, undefined);
-      const parsed = new URL(url);
-      assert.equal(parsed.hostname, "api.cloudflare.com");
-      await onLookup?.();
-      return Response.json({
-        success: true,
-        result: providerVideos.filter(
-          (v) => v.meta?.name === parsed.searchParams.get("video_name"),
-        ),
-      });
-    },
-  });
-  const plans = await sourceLoad("lib/domain/video-providers.ts");
-  const provider = await sourceLoad("lib/server/video-provider-adapters.ts", {
-    getD1: () => db,
-    ...service,
-    ...plans,
-    BrandStudioInputError: InputError,
-    createStreamSourceSignature: signer.createStreamSourceSignature,
-    findOriginalStreamVideo: signer.findOriginalStreamVideo,
-    validStreamUid: (uid) => /^[a-f0-9]{32}$/.test(uid),
-    secureStreamVideo: async (video) => video,
-    streamVideoPlaybackPolicyValid: (video) =>
-      video.requireSignedURLs === true && video.allowedOrigins?.includes("tngo.tv"),
-    copyAssetToStream: async (asset, url, attempt, original) => {
-      providerCalls++;
-      sourceUrl = url;
-      if (failProvider) throw Error("ambiguous provider failure");
-      assert.equal(attempt, 1);
-      assert.ok(original.deliveryId);
-      const video = {
-        uid: providerCalls.toString(16).padStart(32, "c"),
-        creator: "tngo-org_tngo",
-        meta: {
-          name: "tngo:" + asset,
-          tngoAssetId: asset,
-          tngoAttempt: "1",
-          tngoDeliveryId: original.deliveryId,
-          tngoOriginalId: original.originalId,
-          tngoOriginalChecksum: original.checksum,
-          tngoOriginalByteSize: String(original.byteSize),
-        },
-        requireSignedURLs: true,
-        allowedOrigins: ["tngo.tv"],
-        ...providerOverride,
-      };
-      providerVideos.push(video);
-      await onCopy?.(url, video);
-      if (lostAck) {
-        lostAck = false;
-        throw Error("lost provider acknowledgement after creation");
-      }
-      return video;
-    },
-  });
-
   return {
     load: sourceLoad,
     raw,
@@ -249,32 +178,12 @@ export async function fixture({ sourceRoot = root } = {}) {
     bucket,
     objects,
     service,
-    provider,
-    plans,
-    signer,
-    providerVideos,
-    loseAck: () => {
-      lostAck = true;
-    },
-    onLookup: (fn) => {
-      onLookup = fn;
-    },
-    onCopy: (fn) => {
-      onCopy = fn;
-    },
-    counts: () => ({ creates, completes, providerCalls }),
-    source: () => sourceUrl,
+    counts: () => ({ creates, completes }),
     corrupt: () => {
       corrupt = true;
     },
-    failProvider: () => {
-      failProvider = true;
-    },
     failCreate: () => {
       failCreate = true;
-    },
-    providerOverride: (value) => {
-      providerOverride = value;
     },
   };
 }

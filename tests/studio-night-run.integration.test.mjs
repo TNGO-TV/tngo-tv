@@ -59,7 +59,8 @@ test("retained Mux original → review → publish → channel visibility → wi
     ...standards,
     ...(await load("lib/server/studio-mux.ts", standards)),
     requireOriginalReceipt: async () => original,
-    createStreamSourceSignature: async () => "a".repeat(64),
+    signedOriginalSourceUrl: async (id, origin) =>
+      `${origin}/api/internal/original-source/${id}?exp=4102444800&sig=${"a".repeat(64)}`,
   });
   let identity;
   const mux = {
@@ -103,7 +104,7 @@ test("retained Mux original → review → publish → channel visibility → wi
   const publicRoute = await f.route("app/api/v1/channels/[slug]/official-media/route.ts", {
     ...short,
     ...(await load("lib/domain/original-video-selection.ts")),
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   const publicContext = { params: Promise.resolve({ slug: channel.slug }) };
   const publicItems = async () =>

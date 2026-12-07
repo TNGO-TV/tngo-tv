@@ -274,7 +274,7 @@ test("Brand Studio exposes a true one-or-many file control while public release 
     read("app/api/studio/media-processing/[jobId]/submit/route.ts"),
   ]);
   assert.match(uploader, /type="file"[\s\S]*?multiple/);
-  assert.match(uploader, /uploadDirectStreamQueue/);
+  assert.match(uploader, /uploadStudioMuxQueue/);
   assert.match(intake, /canonicalMode: targetMediaId \? "existing" : "create"/);
   assert.doesNotMatch(intake, /disabled=\{!file \|\| !targetMediaId/);
   assert.match(create, /requireBrandStudio\(request, \{ sameOrigin: true \}\)/);

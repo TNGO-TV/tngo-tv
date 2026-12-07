@@ -8,7 +8,6 @@
 }
 .bsUploaderNotice,
 .bsUploaderSafety,
-.bsActiveUploads,
 .bsUploadResults p {
   border: 1px solid var(--border);
   display: grid;
@@ -88,15 +87,6 @@
   display: block;
   padding-top: 8px;
 }
-.bsActiveUploads article {
-  align-items: center;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  justify-content: space-between;
-  padding-top: 16px;
-}
 .bsRightsBox {
   display: grid;
   gap: 16px;
@@ -116,13 +106,7 @@
   flex-wrap: wrap;
   gap: 16px;
 }
-.studioTool
-  :is(
-    .bsManagementActions button,
-    .bsProcessingReceipt button,
-    .bsActiveUploads button,
-    .bsUploadCancel
-  ) {
+.studioTool :is(.bsManagementActions button, .bsProcessingReceipt button, .bsUploadCancel) {
   background: transparent;
   border: 1.5px solid var(--border);
   color: var(--text);

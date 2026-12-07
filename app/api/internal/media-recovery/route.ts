@@ -1,5 +1,4 @@
 import { logError } from "../../../../lib/server/log";
-import { recoverAcademyMedia } from "../../../../lib/server/academy-media";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../db";
 import { validRecoveryAuthorization } from "../../../../lib/server/media-recovery-auth";
@@ -13,10 +12,10 @@ export async function POST(request: Request) {
   }
   try {
     const result = await recoverMediaJobs(getD1(), "media-recovery@system.tngo.tv");
-    return Response.json(
-      { ...result, academy: result.busy ? null : await recoverAcademyMedia() },
-      { status: result.busy ? 409 : 200, headers: { "cache-control": "no-store" } },
-    );
+    return Response.json(result, {
+      status: result.busy ? 409 : 200,
+      headers: { "cache-control": "no-store" },
+    });
   } catch (error) {
     if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
       logError("studio.media-recovery.post", error, { request, status: 503 });

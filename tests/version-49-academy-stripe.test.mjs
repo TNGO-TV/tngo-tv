@@ -35,6 +35,13 @@ const testableStripeHelper = stripeHelperSource
   .replace(
     'import { applyStripeAdaptivePricing } from "./commerce-currency";',
     'const applyStripeAdaptivePricing = (body) => { body.set("adaptive_pricing[enabled]", "false"); return body; };',
+  )
+  // The shared constant-time comparison is inlined from lib/server/crypto.ts as written.
+  .replace(
+    'import { constantTimeEqual } from "./crypto";',
+    (await read("lib/server/crypto.ts"))
+      .match(/export function constantTimeEqual[\s\S]*?\n}\n/)[0]
+      .replace("export ", ""),
   );
 const compiledStripeHelper = transpileFixture(testableStripeHelper, {
   compilerOptions: {

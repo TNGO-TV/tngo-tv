@@ -24,7 +24,6 @@ const tools = {
       "bsUploadQueue",
       "bsUploadProgress",
       "bsRightsBox",
-      "bsActiveUploads",
       "bsUploaderNotice",
       "bsUploaderSafety",
       "bsUploadResults",

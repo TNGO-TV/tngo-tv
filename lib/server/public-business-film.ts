@@ -2,7 +2,7 @@ import { getD1 } from "../../db";
 import { creatorPublicationMedia } from "./creator-submissions";
 import { creatorRetainedOriginalSql } from "./creator-media-custody";
 import { getPublishedBusinessProfile } from "./business-public-profiles";
-import { streamPlaybackConfigured } from "./cloudflare-stream";
+import { muxPlaybackConfigured } from "./mux-playback";
 import type { BrandMediaTile } from "../domain/brand-presentation";
 type Row = {
   studio_title?: string | null;
@@ -32,7 +32,7 @@ export async function getBusinessChannelFilms(
   slug: string,
 ): Promise<{ films: BrandMediaTile[]; stories: BrandMediaTile[] }> {
   const result: { films: BrandMediaTile[]; stories: BrandMediaTile[] } = { films: [], stories: [] };
-  if (!streamPlaybackConfigured() || !(await getPublishedBusinessProfile(slug))) return result;
+  if (!muxPlaybackConfigured() || !(await getPublishedBusinessProfile(slug))) return result;
   const rows = await getD1()
     .prepare(select + " AND c.slug=? ORDER BY media.sort_order,media.id LIMIT 200")
     .bind(slug)
@@ -54,7 +54,7 @@ export async function getBusinessChannelFilms(
   return result;
 }
 export async function getPublicBusinessPlayback(id: string) {
-  if (!streamPlaybackConfigured() || id.length > 200) return null;
+  if (!muxPlaybackConfigured() || id.length > 200) return null;
   const row = await getD1()
     .prepare(select + " AND media.id=? LIMIT 1")
     .bind(id)

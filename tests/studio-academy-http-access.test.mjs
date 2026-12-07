@@ -75,11 +75,6 @@ test("course assets require publication, video lessons require access and retire
   const { f, deps, load } = await services(t);
   const params = { params: Promise.resolve({ slug: "course" }) };
   const { apiError } = deps;
-  const trailers = await loadD1Module("app/api/academy/trailers/[slug]/route.ts", {
-    apiError,
-    getPublishedAcademyCourse: f.core.getD1PublishedCourse,
-    academyPlaybackResponse: () => new Response(null, { status: 204 }),
-  });
   const covers = await loadD1Module("app/api/academy/covers/[slug]/route.ts", {
     getD1: () => f.db,
     env: {
@@ -92,13 +87,11 @@ test("course assets require publication, video lessons require access and retire
     },
   });
   f.raw.exec("UPDATE courses SET cover_key='academy/cover' WHERE id='course'");
-  assert.equal((await trailers.GET(make("academy"), params)).status, 204);
   const image = await covers.GET(make("academy"), params);
   assert.equal(image.status, 200);
   assert.equal(image.headers.get("content-type"), "image/png");
   f.raw.exec("UPDATE courses SET status='draft' WHERE id='course'");
   assert.equal((await covers.GET(make("academy"), params)).status, 404);
-  assert.equal((await trailers.GET(make("academy"), params)).status, 404);
   const video = await load("academy/h5p-video/[lessonId]");
   assert.equal((await video.GET(make("academy"), context)).status, 404);
   f.raw.exec("UPDATE lessons SET kind='video' WHERE id='lesson'");

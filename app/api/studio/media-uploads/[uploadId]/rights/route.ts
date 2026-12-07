@@ -30,7 +30,7 @@ type RightsRecord = {
   processingStatus: string;
   declarationVersion: number;
   uploadStatus: string;
-  directStream: number;
+  muxUpload: number;
   publicApprovedAt: string | null;
   officialChannelDisclosure: string;
   relationshipDisclosure: string;
@@ -98,7 +98,7 @@ export async function POST(request: Request, context: RouteContext) {
              mu.manufacturer_name AS manufacturerName, mu.territory,
              workspace.terms_version AS termsVersion,
              mpj.id AS processingJobId, mpj.status AS processingStatus,
-             CASE WHEN direct.id IS NULL THEN 0 ELSE 1 END AS directStream,
+             CASE WHEN mux_upload.id IS NULL THEN 0 ELSE 1 END AS muxUpload,
              media.public_approved_at AS publicApprovedAt,
              COALESCE((
                SELECT disclosure_text FROM channel_relationship_disclosures
@@ -141,25 +141,15 @@ export async function POST(request: Request, context: RouteContext) {
        AND mpj.job_type = 'adaptive_package'
       LEFT JOIN media_rights_declarations mrd
         ON mrd.upload_id = mu.id AND mrd.organization_id = mu.organization_id
-      LEFT JOIN stream_direct_uploads direct
-        ON direct.upload_id = mu.id AND direct.organization_id = mu.organization_id
-       AND direct.channel_id = mu.channel_id AND direct.asset_id = mu.asset_id
-       AND direct.media_id = mu.target_media_id AND direct.provider = 'cloudflare_stream'
+      LEFT JOIN studio_mux_uploads mux_upload
+        ON mux_upload.upload_id = mu.id AND mux_upload.organization_id = mu.organization_id
+       AND mux_upload.channel_id = mu.channel_id AND mux_upload.asset_id = mu.asset_id
+       AND mux_upload.media_id = mu.target_media_id
       WHERE mu.id = ? AND mu.organization_id = ?
-        AND (
-          (direct.id IS NULL
-           AND mu.status IN ('uploaded_unverified', 'archive_validated')
-           AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'submitting', 'processing', 'ready', 'provider_error', 'failed'))
-          OR
-          (direct.id IS NOT NULL
-           AND mu.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
-           AND mu.status IN ('uploading', 'processing', 'complete', 'processing_failed')
-           AND mpj.provider = 'cloudflare_stream'
-           AND mpj.status IN ('processing', 'ready', 'provider_error')
-           AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error'))
-        )
+        AND mu.status IN ('uploaded_unverified', 'archive_validated')
+        AND mpj.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'submitting', 'processing', 'ready', 'provider_error', 'failed')
       GROUP BY mu.id, mu.asset_id, mu.status, mu.manufacturer_name, mu.territory,
-               mu.target_media_id, workspace.terms_version, mpj.id, mpj.status, direct.id,
+               mu.target_media_id, workspace.terms_version, mpj.id, mpj.status, mux_upload.id,
                channel.id, channel.name
       LIMIT 1
     `,
@@ -199,7 +189,7 @@ export async function POST(request: Request, context: RouteContext) {
     record.processingStatus,
   );
   const nextProcessingStatus =
-    record.directStream || privateProcessingAlreadyActive
+    record.muxUpload || privateProcessingAlreadyActive
       ? record.processingStatus
       : rightsReady
         ? record.uploadStatus === "archive_validated"
@@ -243,13 +233,6 @@ export async function POST(request: Request, context: RouteContext) {
              AND media.organization_id = current_upload.organization_id
              AND media.channel_id = current_upload.channel_id
              AND media.archive_asset_id = current_upload.asset_id
-            LEFT JOIN stream_direct_uploads direct
-              ON direct.upload_id = current_upload.id
-             AND direct.organization_id = current_upload.organization_id
-             AND direct.channel_id = current_upload.channel_id
-             AND direct.asset_id = current_upload.asset_id
-             AND direct.media_id = current_upload.target_media_id
-             AND direct.provider = 'cloudflare_stream'
             JOIN media_processing_jobs job
               ON job.asset_id = current_upload.asset_id
              AND job.organization_id = current_upload.organization_id
@@ -267,18 +250,8 @@ export async function POST(request: Request, context: RouteContext) {
                             FROM media_rights_declarations current_rights
                             WHERE current_rights.upload_id = current_upload.id
                               AND current_rights.organization_id = current_upload.organization_id), 0) = ?
-              AND (
-                (direct.id IS NULL
-                 AND current_upload.status IN ('uploaded_unverified', 'archive_validated')
-                 AND job.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'submitting', 'processing', 'ready', 'provider_error', 'failed'))
-                OR
-                (direct.id IS NOT NULL
-                 AND current_upload.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
-                 AND current_upload.status IN ('uploading', 'processing', 'complete', 'processing_failed')
-                 AND job.provider = 'cloudflare_stream'
-                 AND job.status IN ('processing', 'ready', 'provider_error')
-                 AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error'))
-              )
+              AND current_upload.status IN ('uploaded_unverified', 'archive_validated')
+              AND job.status IN ('blocked_rights', 'awaiting_archive_verification', 'awaiting_provider', 'awaiting_public_approval', 'submitting', 'processing', 'ready', 'provider_error', 'failed')
           )
         `,
         )
@@ -327,23 +300,7 @@ export async function POST(request: Request, context: RouteContext) {
                 AND media.automatic_publish = 0
                 AND media.automatic_syndication = 0
             )
-            AND (
-              (? = 0 AND status IN ('uploaded_unverified', 'archive_validated')
-               AND NOT EXISTS (SELECT 1 FROM stream_direct_uploads direct
-                               WHERE direct.upload_id = media_uploads.id
-                                 AND direct.organization_id = media_uploads.organization_id))
-              OR
-              (? = 1 AND status IN ('uploading', 'processing', 'complete', 'processing_failed')
-               AND EXISTS (SELECT 1 FROM stream_direct_uploads direct
-                           WHERE direct.upload_id = media_uploads.id
-                             AND direct.organization_id = media_uploads.organization_id
-                             AND direct.channel_id = media_uploads.channel_id
-                             AND direct.asset_id = media_uploads.asset_id
-                             AND direct.media_id = media_uploads.target_media_id
-                             AND direct.provider = 'cloudflare_stream'
-                             AND media_uploads.provider_upload_id = 'stream-tus:' || direct.provider_asset_id
-                             AND direct.status IN ('provisioned', 'transferring', 'processing', 'ready', 'provider_error')))
-            )
+            AND status IN ('uploaded_unverified', 'archive_validated')
         `,
         )
         .bind(
@@ -357,8 +314,6 @@ export async function POST(request: Request, context: RouteContext) {
           auth.organizationId,
           rightsId,
           nextVersion,
-          record.directStream,
-          record.directStream,
         ),
       db
         .prepare(
@@ -377,7 +332,7 @@ export async function POST(request: Request, context: RouteContext) {
           now,
           record.processingJobId,
           auth.organizationId,
-          record.directStream,
+          record.muxUpload,
           rightsId,
         ),
       db

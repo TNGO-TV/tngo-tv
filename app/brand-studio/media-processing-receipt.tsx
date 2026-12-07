@@ -18,9 +18,7 @@ export default function MediaProcessingReceipt({
   const archive =
     media.archiveStatus === "verified"
       ? "Original archive verified"
-      : media.archiveStatus === "provider_managed"
-        ? "Provider-managed source · keep your original"
-        : "Original archive not yet verified";
+      : "Original archive not yet verified";
   return (
     <section className="bsProcessingReceipt" aria-label={`${media.title} processing receipt`}>
       <dl>
@@ -42,9 +40,9 @@ export default function MediaProcessingReceipt({
           <code>{media.processingJobId}</code>
         </details>
       )}
-      {canEdit && Boolean(media.directStream && media.uploadId) && (
+      {canEdit && Boolean(media.muxUpload) && (
         <button type="button" onClick={reconcile} disabled={busy}>
-          {busy ? "Checking…" : "Check provider status"}
+          {busy ? "Checking…" : "Check Mux status"}
         </button>
       )}
       {isOwner && <Link href="/studio/processing">Open processing recovery →</Link>}

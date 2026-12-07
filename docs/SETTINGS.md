@@ -2,68 +2,65 @@
 
 Required means the named feature needs the setting. Bindings are runtime resources. The owner settings check reports presence only.
 
-| Name                                   | Purpose                                                                      | Feature                       | Requirement                 | Handling |
-| -------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------- | --------------------------- | -------- |
-| `ASSETS`                               | Serve static files                                                           | Site delivery                 | Required                    | Plain    |
-| `AWS_ACCESS_KEY_ID`                    | Identify the signing credential                                              | SES email                     | Required                    | Secret   |
-| `AWS_REGION`                           | Select the regional endpoint                                                 | SES email                     | Required                    | Plain    |
-| `AWS_SECRET_ACCESS_KEY`                | Sign outbound requests                                                       | SES email                     | Required                    | Secret   |
-| `AWS_SESSION_TOKEN`                    | Authenticate temporary AWS credentials                                       | SES email                     | Optional                    | Secret   |
-| `BUCKET`                               | Store private objects in R2                                                  | Media and course storage      | Required                    | Plain    |
-| `CLERK_PUBLISHABLE_KEY`                | Set the public client and issuer                                             | Customer sign-in              | Required, or fallback       | Plain    |
-| `CLERK_SECRET_KEY`                     | Verify sessions and manage identities                                        | Customer sign-in              | Required                    | Secret   |
-| `CLERK_WEBHOOK_SECRET`                 | Verify signed account lifecycle events                                       | Account deletion              | Required                    | Secret   |
-| `CLOUDFLARE_ACCOUNT_ID`                | Select the Stream account                                                    | Stream uploads                | Required                    | Plain    |
-| `CLOUDFLARE_STREAM_API_TOKEN`          | Authorize Stream API requests                                                | Stream uploads                | Required                    | Secret   |
-| `CLOUDFLARE_STREAM_CUSTOMER_CODE`      | Identify the delivery domain                                                 | Stream playback               | Required                    | Plain    |
-| `CLOUDFLARE_STREAM_WEBHOOK_SECRET`     | Authenticate Stream callbacks                                                | Stream processing             | Required                    | Secret   |
-| `DB`                                   | Store application records in D1                                              | Core database                 | Required                    | Plain    |
-| `GOOGLE_DRIVE_OAUTH_CLIENT_ID`         | Identify the OAuth client                                                    | Drive imports                 | Required                    | Plain    |
-| `GOOGLE_DRIVE_OAUTH_CLIENT_SECRET`     | Exchange OAuth authorization codes                                           | Drive imports                 | Required                    | Secret   |
-| `IMAGES`                               | Transform uploaded and published images                                      | Image delivery                | Required                    | Plain    |
-| `MUX_SIGNING_KEY_ID`                   | Select the playback signing key                                              | Signed Mux playback           | Required                    | Plain    |
-| `MUX_SIGNING_PRIVATE_KEY`              | Sign viewer-scoped playback tokens                                           | Signed Mux playback           | Required                    | Secret   |
-| `MUX_TOKEN_ID`                         | Identify the Mux API credential                                              | Mux uploads and captions      | Required                    | Secret   |
-| `MUX_TOKEN_SECRET`                     | Authenticate the Mux API credential                                          | Mux uploads and captions      | Required                    | Secret   |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`    | Provide the fallback public client key                                       | Customer sign-in              | Optional                    | Plain    |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time                         | Public submissions            | Optional                    | Plain    |
-| `NOTION_TOKEN`                         | Authorize editorial source reads                                             | News import                   | Required                    | Secret   |
-| `POSTHOG_PERSONAL_API_KEY`             | Authenticate reporting queries                                               | Studio media analytics        | Required                    | Secret   |
-| `POSTHOG_PROJECT_ID`                   | Select the project for reporting queries                                     | Studio media analytics        | Required                    | Plain    |
-| `POSTHOG_PROJECT_KEY`                  | Identify the event ingestion project                                         | Product analytics             | Required                    | Plain    |
-| `SES_CONFIGURATION_SET`                | Select delivery reporting configuration                                      | SES email                     | Optional                    | Plain    |
-| `SES_EVENT_TOKEN`                      | Authenticate incoming delivery events                                        | Email delivery receipts       | Required                    | Secret   |
-| `SES_FROM_EMAIL`                       | Identify the verified sender                                                 | SES email                     | Required                    | Plain    |
-| `SES_OWNER_EMAIL`                      | Address lead notifications                                                   | Academy lead email            | Required                    | Secret   |
-| `SOCIAL_DISPATCH_ENABLED`              | Enable external publishing dispatch                                          | Brand Studio dispatch         | Optional                    | Plain    |
-| `STRIPE_TEST_CHECKOUT_ENABLED`         | Enable sandbox checkout                                                      | Academy checkout              | Required                    | Plain    |
-| `STRIPE_TEST_PUBLISHABLE_KEY`          | Initialize the checkout client                                               | Academy checkout              | Required                    | Plain    |
-| `STRIPE_TEST_SECRET_KEY`               | Authorize server-side payment requests                                       | Stripe sandbox payments       | Required                    | Secret   |
-| `STRIPE_TEST_WEBHOOK_SECRET`           | Authenticate payment events                                                  | Stripe sandbox webhooks       | Required                    | Secret   |
-| `TNGO_BACKUP_ENABLED`                  | Enable time-limited backup requests                                          | Owner backup                  | Required                    | Plain    |
-| `TNGO_BACKUP_SHA256`                   | Check the backup credential digest                                           | Owner backup                  | Required                    | Secret   |
-| `TNGO_BACKUP_UNTIL`                    | Set the backup authorization expiry                                          | Owner backup                  | Required                    | Plain    |
-| `TNGO_BOOTSTRAP_OWNER_EMAIL`           | Identify the initial Studio owner                                            | Studio bootstrap              | Required                    | Secret   |
-| `TNGO_BROADCAST_CAPTURE_ENABLED`       | Enable capture coordination                                                  | Broadcast capture             | Required                    | Plain    |
-| `TNGO_BROADCAST_CAPTURE_OWNER_EMAIL`   | Bind capture to its owner                                                    | Broadcast capture             | Required                    | Secret   |
-| `TNGO_BROADCAST_CAPTURE_TOKEN`         | Authenticate the capture worker                                              | Broadcast capture             | Required                    | Secret   |
-| `TNGO_CLERK_ENABLED`                   | Enable configured Clerk identity                                             | Customer sign-in              | Required                    | Plain    |
-| `TNGO_CLERK_OWNER_USER_ID`             | List comma-separated Clerk user IDs for owners                               | Studio owner access           | Required                    | Secret   |
-| `TNGO_GEO_CURRENCY_ENABLED`            | Select visitor currency by geography                                         | Commerce pricing              | Optional                    | Plain    |
-| `TNGO_MEDIA_RECOVERY_TOKEN`            | Authenticate recovery jobs                                                   | Media recovery                | Required                    | Secret   |
-| `TNGO_MEDIA_SOURCE_SIGNING_SECRET`     | Sign time-limited source URLs                                                | Media ingestion and playback  | Required                    | Secret   |
-| `TNGO_SOCIAL_TOKEN_KEK_V1`             | Encrypt stored provider credentials                                          | Channel and Drive connections | Required                    | Secret   |
-| `TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED` | Override the geographic pricing default                                      | Stripe adaptive pricing       | Optional                    | Plain    |
-| `TURNSTILE_SECRET_KEY`                 | Verify submission tokens with Siteverify                                     | Public submissions            | Optional                    | Secret   |
-| `YOUTUBE_OAUTH_CLIENT_ID`              | Identify the OAuth client                                                    | YouTube connection            | Required                    | Plain    |
-| `YOUTUBE_OAUTH_CLIENT_SECRET`          | Exchange OAuth authorization codes                                           | YouTube connection            | Required                    | Secret   |
-| `TNGO_EMBED_CLIENTS`                   | Channel IDs and approved embedding origins indexed by publishable client key | Official channel embeds       | Required for embeds         | Plain    |
-| `TNGO_ZINZAN_ENABLED`                  | Enable external embed product timelines for configured stores                | Official channel embeds       | Optional                    | Plain    |
-| `ZINZAN_TIMELINE_URL`                  | HTTPS base URL for external embed product timelines                          | Official channel embeds       | Required for embed shopping | Plain    |
-| `ZINZAN_OPEN_TO_ALL_CHANNELS`          | Offer Zin.Zan beyond the founding brands                                     | Zin.Zan in Brand Studio       | Optional                    | Plain    |
-| `ZINZAN_SHOPPER_ORIGIN`                | HTTPS origin for authorized film shopping requests                           | Zin.Zan member player         | Required for shopping       | Plain    |
-| `ZINZAN_TANK_URL`                      | Address Tank's Zin.Zan service doors (HTTPS origin)                          | Zin.Zan channel link          | Required                    | Plain    |
-| `ZINZAN_TNGO_SERVICE_TOKEN`            | Authenticate Brand Studio to Tank's service doors                            | Zin.Zan channel link          | Required                    | Secret   |
+| Name                                   | Purpose                                                                      | Feature                        | Requirement                 | Handling |
+| -------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------ | --------------------------- | -------- |
+| `ASSETS`                               | Serve static files                                                           | Site delivery                  | Required                    | Plain    |
+| `AWS_ACCESS_KEY_ID`                    | Identify the signing credential                                              | SES email                      | Required                    | Secret   |
+| `AWS_REGION`                           | Select the regional endpoint                                                 | SES email                      | Required                    | Plain    |
+| `AWS_SECRET_ACCESS_KEY`                | Sign outbound requests                                                       | SES email                      | Required                    | Secret   |
+| `AWS_SESSION_TOKEN`                    | Authenticate temporary AWS credentials                                       | SES email                      | Optional                    | Secret   |
+| `BUCKET`                               | Store private objects in R2                                                  | Media and course storage       | Required                    | Plain    |
+| `CLERK_PUBLISHABLE_KEY`                | Set the public client and issuer                                             | Customer sign-in               | Required, or fallback       | Plain    |
+| `CLERK_SECRET_KEY`                     | Verify sessions and manage identities                                        | Customer sign-in               | Required                    | Secret   |
+| `CLERK_WEBHOOK_SECRET`                 | Verify signed account lifecycle events                                       | Account deletion               | Required                    | Secret   |
+| `DB`                                   | Store application records in D1                                              | Core database                  | Required                    | Plain    |
+| `GOOGLE_DRIVE_OAUTH_CLIENT_ID`         | Identify the OAuth client                                                    | Drive imports                  | Required                    | Plain    |
+| `GOOGLE_DRIVE_OAUTH_CLIENT_SECRET`     | Exchange OAuth authorization codes                                           | Drive imports                  | Required                    | Secret   |
+| `IMAGES`                               | Transform uploaded and published images                                      | Image delivery                 | Required                    | Plain    |
+| `MUX_SIGNING_KEY_ID`                   | Select the playback signing key                                              | Signed Mux playback            | Required                    | Plain    |
+| `MUX_SIGNING_PRIVATE_KEY`              | Sign viewer-scoped playback tokens                                           | Signed Mux playback            | Required                    | Secret   |
+| `MUX_TOKEN_ID`                         | Identify the Mux API credential                                              | Mux uploads, live and captions | Required                    | Secret   |
+| `MUX_TOKEN_SECRET`                     | Authenticate the Mux API credential                                          | Mux uploads, live and captions | Required                    | Secret   |
+| `MUX_WEBHOOK_SECRET`                   | Authenticate Mux webhook callbacks                                           | Mux processing status          | Required                    | Secret   |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`    | Provide the fallback public client key                                       | Customer sign-in               | Optional                    | Plain    |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time                         | Public submissions             | Optional                    | Plain    |
+| `NOTION_TOKEN`                         | Authorize editorial source reads                                             | News import                    | Required                    | Secret   |
+| `POSTHOG_PERSONAL_API_KEY`             | Authenticate reporting queries                                               | Studio media analytics         | Required                    | Secret   |
+| `POSTHOG_PROJECT_ID`                   | Select the project for reporting queries                                     | Studio media analytics         | Required                    | Plain    |
+| `POSTHOG_PROJECT_KEY`                  | Identify the event ingestion project                                         | Product analytics              | Required                    | Plain    |
+| `SES_CONFIGURATION_SET`                | Select delivery reporting configuration                                      | SES email                      | Optional                    | Plain    |
+| `SES_EVENT_TOKEN`                      | Authenticate incoming delivery events                                        | Email delivery receipts        | Required                    | Secret   |
+| `SES_FROM_EMAIL`                       | Identify the verified sender                                                 | SES email                      | Required                    | Plain    |
+| `SES_OWNER_EMAIL`                      | Address lead notifications                                                   | Academy lead email             | Required                    | Secret   |
+| `SOCIAL_DISPATCH_ENABLED`              | Enable external publishing dispatch                                          | Brand Studio dispatch          | Optional                    | Plain    |
+| `STRIPE_TEST_CHECKOUT_ENABLED`         | Enable sandbox checkout                                                      | Academy checkout               | Required                    | Plain    |
+| `STRIPE_TEST_PUBLISHABLE_KEY`          | Initialize the checkout client                                               | Academy checkout               | Required                    | Plain    |
+| `STRIPE_TEST_SECRET_KEY`               | Authorize server-side payment requests                                       | Stripe sandbox payments        | Required                    | Secret   |
+| `STRIPE_TEST_WEBHOOK_SECRET`           | Authenticate payment events                                                  | Stripe sandbox webhooks        | Required                    | Secret   |
+| `TNGO_BACKUP_ENABLED`                  | Enable time-limited backup requests                                          | Owner backup                   | Required                    | Plain    |
+| `TNGO_BACKUP_SHA256`                   | Check the backup credential digest                                           | Owner backup                   | Required                    | Secret   |
+| `TNGO_BACKUP_UNTIL`                    | Set the backup authorization expiry                                          | Owner backup                   | Required                    | Plain    |
+| `TNGO_BOOTSTRAP_OWNER_EMAIL`           | Identify the initial Studio owner                                            | Studio bootstrap               | Required                    | Secret   |
+| `TNGO_BROADCAST_CAPTURE_ENABLED`       | Enable capture coordination                                                  | Broadcast capture              | Required                    | Plain    |
+| `TNGO_BROADCAST_CAPTURE_OWNER_EMAIL`   | Bind capture to its owner                                                    | Broadcast capture              | Required                    | Secret   |
+| `TNGO_BROADCAST_CAPTURE_TOKEN`         | Authenticate the capture worker                                              | Broadcast capture              | Required                    | Secret   |
+| `TNGO_CLERK_ENABLED`                   | Enable configured Clerk identity                                             | Customer sign-in               | Required                    | Plain    |
+| `TNGO_CLERK_OWNER_USER_ID`             | List comma-separated Clerk user IDs for owners                               | Studio owner access            | Required                    | Secret   |
+| `TNGO_GEO_CURRENCY_ENABLED`            | Select visitor currency by geography                                         | Commerce pricing               | Optional                    | Plain    |
+| `TNGO_MEDIA_RECOVERY_TOKEN`            | Authenticate recovery jobs                                                   | Media recovery                 | Required                    | Secret   |
+| `TNGO_MEDIA_SOURCE_SIGNING_SECRET`     | Sign time-limited source URLs                                                | Media ingestion and playback   | Required                    | Secret   |
+| `TNGO_SOCIAL_TOKEN_KEK_V1`             | Encrypt stored provider credentials                                          | Channel and Drive connections  | Required                    | Secret   |
+| `TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED` | Override the geographic pricing default                                      | Stripe adaptive pricing        | Optional                    | Plain    |
+| `TURNSTILE_SECRET_KEY`                 | Verify submission tokens with Siteverify                                     | Public submissions             | Optional                    | Secret   |
+| `YOUTUBE_OAUTH_CLIENT_ID`              | Identify the OAuth client                                                    | YouTube connection             | Required                    | Plain    |
+| `YOUTUBE_OAUTH_CLIENT_SECRET`          | Exchange OAuth authorization codes                                           | YouTube connection             | Required                    | Secret   |
+| `TNGO_EMBED_CLIENTS`                   | Channel IDs and approved embedding origins indexed by publishable client key | Official channel embeds        | Required for embeds         | Plain    |
+| `TNGO_ZINZAN_ENABLED`                  | Enable external embed product timelines for configured stores                | Official channel embeds        | Optional                    | Plain    |
+| `ZINZAN_TIMELINE_URL`                  | HTTPS base URL for external embed product timelines                          | Official channel embeds        | Required for embed shopping | Plain    |
+| `ZINZAN_OPEN_TO_ALL_CHANNELS`          | Offer Zin.Zan beyond the founding brands                                     | Zin.Zan in Brand Studio        | Optional                    | Plain    |
+| `ZINZAN_SHOPPER_ORIGIN`                | HTTPS origin for authorized film shopping requests                           | Zin.Zan member player          | Required for shopping       | Plain    |
+| `ZINZAN_TANK_URL`                      | Address Tank's Zin.Zan service doors (HTTPS origin)                          | Zin.Zan channel link           | Required                    | Plain    |
+| `ZINZAN_TNGO_SERVICE_TOKEN`            | Authenticate Brand Studio to Tank's service doors                            | Zin.Zan channel link           | Required                    | Secret   |
 
 Each Clerk user ID in `TNGO_CLERK_OWNER_USER_ID` also needs an active owner membership in `org_tngo`.
 

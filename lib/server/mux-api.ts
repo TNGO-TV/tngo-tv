@@ -30,6 +30,17 @@ export type MuxLiveStream = {
   recent_asset_ids?: string[];
 };
 
+export type MuxAssetStatus = "preparing" | "ready" | "errored";
+export type MuxAsset = {
+  id: string;
+  status: MuxAssetStatus;
+  passthrough?: string;
+  duration?: number;
+  playback_ids?: Array<{ id: string; policy: string }>;
+  tracks?: Array<{ type: string; max_width?: number; max_height?: number }>;
+  errors?: { type?: string; messages?: string[] };
+};
+
 export class MuxApiError extends Error {
   constructor(
     code: string,
@@ -74,6 +85,15 @@ export function createMuxApi(credentials: MuxCredentials, fetcher: typeof fetch 
     if (!MUX_ID.test(value)) throw new MuxApiError(code);
     return encodeURIComponent(value);
   };
+  const asset = (value: MuxAsset) => {
+    if (
+      !value ||
+      !MUX_ID.test(value.id) ||
+      !["preparing", "ready", "errored"].includes(value.status)
+    )
+      throw new MuxApiError("MUX_RECEIPT_INVALID");
+    return value;
+  };
   const live = (stream: MuxLiveStream) => {
     if (!stream || !MUX_ID.test(stream.id) || !["idle", "active", "disabled"].includes(stream.status))
       throw new MuxApiError("MUX_RECEIPT_INVALID");
@@ -82,6 +102,38 @@ export function createMuxApi(credentials: MuxCredentials, fetcher: typeof fetch 
 
   return {
     request,
+    /**
+     * Creates a signed-playback asset that Mux fetches from a short-lived TNGO source URL.
+     * `passthrough` binds the asset to the TNGO record that asked for it.
+     */
+    async createAsset(sourceUrl: string, passthrough: string, externalId: string) {
+      const source = new URL(sourceUrl);
+      if (source.protocol !== "https:" || source.username || source.password)
+        throw new MuxApiError("MUX_SOURCE_INVALID");
+      return asset(
+        await request<MuxAsset>("POST", "assets", {
+          inputs: [{ url: source.toString() }],
+          playback_policies: ["signed"],
+          video_quality: "basic",
+          passthrough: passthrough.slice(0, 255),
+          meta: { external_id: externalId.slice(0, 128) },
+        }),
+      );
+    },
+    async getAsset(assetId: string) {
+      return asset(await request<MuxAsset>("GET", `assets/${id(assetId, "MUX_ASSET_INVALID")}`));
+    },
+    /** Assets carrying exactly this passthrough, newest first, from at most the latest 1,000. */
+    async findAssets(passthrough: string) {
+      const found: MuxAsset[] = [];
+      for (let page = 1; page <= 10; page++) {
+        const assets = await request<MuxAsset[]>("GET", `assets?limit=100&page=${page}`);
+        if (!Array.isArray(assets)) throw new MuxApiError("MUX_RECEIPT_INVALID");
+        found.push(...assets.map(asset).filter((item) => item.passthrough === passthrough));
+        if (assets.length < 100) break;
+      }
+      return found;
+    },
     /**
      * A live stream for one broadcast: signed playback only, recorded to a signed asset, a slate
      * while the encoder reconnects (keeps hls.js and the recording continuous).

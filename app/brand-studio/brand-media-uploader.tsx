@@ -1,14 +1,16 @@
 "use client";
 
 import "./studio-tools.css";
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  uploadStudioMuxQueue,
+  type StudioMuxQueueResult,
+} from "../../lib/client/studio-mux-upload-pipeline";
+import { MuxUploadStatus } from "./mux-upload-status";
 import {
   titleFromVideoFilename,
-  type DirectStreamQueueResult,
-} from "../../lib/client/stream-upload-pipeline";
-import { uploadStudioMuxQueue as uploadDirectStreamQueue } from "../../lib/client/studio-mux-upload-pipeline";
-import { MuxUploadStatus } from "./mux-upload-status";
-import type { UploadProgress } from "../../lib/client/media-upload-pipeline";
+  type UploadProgress,
+} from "../../lib/client/media-upload-pipeline";
 import { uploadStandardProblem } from "../../lib/domain/upload-standard";
 import "./content-tools.css";
 
@@ -30,17 +32,6 @@ type Props = {
   disclosure: string;
   isOwner: boolean;
   onComplete: () => Promise<void> | void;
-};
-
-type ActiveDirectUpload = {
-  id: string;
-  title: string;
-  filename: string;
-  byteSize: number;
-  status: string;
-  createdAt: string;
-  expiresAt: string;
-  initiatedBy?: string;
 };
 
 const categories = [
@@ -132,11 +123,9 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
   const [working, setWorking] = useState(false);
   const [inspectingFiles, setInspectingFiles] = useState(false);
   const [progress, setProgress] = useState<Record<string, UploadProgress>>({});
-  const [results, setResults] = useState<DirectStreamQueueResult[]>([]);
+  const [results, setResults] = useState<StudioMuxQueueResult[]>([]);
   const [error, setError] = useState("");
   const [selectionNotice, setSelectionNotice] = useState("");
-  const [activeUploads, setActiveUploads] = useState<ActiveDirectUpload[]>([]);
-  const [cancellingUpload, setCancellingUpload] = useState("");
 
   const canUpload = channel.role !== "brand_viewer";
   const canDeclareRights = channel.role === "owner" || channel.role === "brand_admin";
@@ -144,27 +133,6 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
     () => videos.reduce((total, video) => total + video.file.size, 0),
     [videos],
   );
-
-  const loadActiveUploads = useCallback(async () => {
-    if (!canUpload) return;
-    try {
-      const response = await fetch(
-        `/api/brand-studio/channels/${encodeURIComponent(channel.slug)}/stream-uploads`,
-        { cache: "no-store", headers: { accept: "application/json" } },
-      );
-      if (!response.ok) return;
-      const payload = (await response.json()) as { uploads?: ActiveDirectUpload[] };
-      setActiveUploads(Array.isArray(payload.uploads) ? payload.uploads : []);
-    } catch {
-      // The selected originals remain usable even if recovery status is temporarily unavailable.
-    }
-  }, [canUpload, channel.slug]);
-
-  useEffect(() => {
-    // Recovery state is updated only after the channel-scoped request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadActiveUploads();
-  }, [loadActiveUploads]);
 
   useEffect(() => {
     if (!working) return;
@@ -228,38 +196,6 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       );
     setSelectionNotice(notices.join(" "));
     setError("");
-  };
-
-  const cancelStoredUpload = async (uploadId: string) => {
-    setCancellingUpload(uploadId);
-    setError("");
-    try {
-      const response = await fetch(
-        `/api/brand-studio/channels/${encodeURIComponent(channel.slug)}/stream-uploads/${encodeURIComponent(uploadId)}`,
-        { method: "DELETE", headers: { accept: "application/json" } },
-      );
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as {
-          message?: string;
-          error?: { message?: string };
-        } | null;
-        throw new Error(
-          payload?.error?.message ||
-            payload?.message ||
-            "The unfinished transfer could not be cancelled.",
-        );
-      }
-      await loadActiveUploads();
-      await onComplete();
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "The unfinished transfer could not be cancelled.",
-      );
-    } finally {
-      setCancellingUpload("");
-    }
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -333,7 +269,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
       } catch {
         storage = null;
       }
-      const uploaded = await uploadDirectStreamQueue(queue, {
+      const uploaded = await uploadStudioMuxQueue(queue, {
         storage,
         signal: uploadController.signal,
         onFileProgress: (index, value) => {
@@ -369,7 +305,6 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
     } finally {
       if (uploadControllerRef.current === uploadController) uploadControllerRef.current = null;
       setWorking(false);
-      await loadActiveUploads();
     }
   };
 
@@ -377,32 +312,6 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
     <form className="bsUploader" id="upload" onSubmit={submit}>
       <h2>Upload media</h2>
       <MuxUploadStatus key={`${channel.slug}:${working}:${results.length}`} slug={channel.slug} />
-
-      {activeUploads.length > 0 && (
-        <div className="bsActiveUploads" role="status">
-          <div>
-            <b>Unfinished private transfers</b>
-            <span>Select the same source file to resume, or cancel the unused reservation.</span>
-          </div>
-          {activeUploads.map((upload) => (
-            <article key={upload.id}>
-              <span>
-                <b>{upload.title}</b>
-                <small>
-                  {upload.filename} · {formatBytes(upload.byteSize)}
-                </small>
-              </span>
-              <button
-                type="button"
-                disabled={working || Boolean(cancellingUpload)}
-                onClick={() => void cancelStoredUpload(upload.id)}
-              >
-                {cancellingUpload === upload.id ? "Cancelling…" : "Cancel transfer"}
-              </button>
-            </article>
-          ))}
-        </div>
-      )}
 
       {!canUpload ? (
         <div className="bsUploaderNotice">

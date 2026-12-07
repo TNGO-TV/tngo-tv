@@ -3,7 +3,7 @@ import { shortFormEligibleSql } from "./short-form-video";
 import { getD1 } from "../../db";
 import { isExcludedMarketingVideo } from "../domain/original-video-selection";
 import { isAllowedFoundingBrandArtwork } from "../domain/founding-brand-media-review";
-import { streamPlaybackConfigured } from "./cloudflare-stream";
+import { muxPlaybackConfigured } from "./mux-playback";
 import {
   getVerifiedBrandChannel,
   getVerifiedFoundingBrandChannels,
@@ -65,7 +65,7 @@ const publicFilmSelect = `
      )
     JOIN official_channel_media_playback playback
       ON playback.media_id = ocm.id AND playback.playback_status = 'stream_ready'
-     AND playback.source_kind IN ('cloudflare_stream', 'mux')
+     AND playback.source_kind = 'mux'
     JOIN media_assets ma
       ON ma.id = ocm.archive_asset_id AND ma.organization_id = ocm.organization_id
      AND ma.status = 'ready' AND ma.video_provider = playback.source_kind
@@ -84,7 +84,7 @@ const publicFilmSelect = `
 
 /** Public page metadata only. Playback credentials remain in the playback endpoint. */
 export async function getPublicWatchFilm(itemId: string): Promise<PublicWatchFilm | null> {
-  if (!itemId || itemId.length > 200 || !streamPlaybackConfigured()) return null;
+  if (!itemId || itemId.length > 200 || !muxPlaybackConfigured()) return null;
   const row = await getD1()
     .prepare(`${publicFilmSelect} AND ocm.id=? LIMIT 1`)
     .bind(itemId)
@@ -132,14 +132,14 @@ async function projectPublicWatchFilm(
         row.artworkPath === approvedProfileHero)
         ? row.artworkPath
         : approvedProfileHero,
-    ...((row.videoProvider === "cloudflare_stream" ||
-      (row.videoProvider === "mux" && row.muxPlaybackId)) &&
+    ...(row.videoProvider === "mux" &&
+    row.muxPlaybackId &&
     Math.abs(
       Number(row.videoWidth) / Number(row.videoHeight) -
         (Number(row.shortForm) === 1 ? 9 / 16 : 16 / 9),
     ) < 0.005
       ? {
-          thumbnailPath: `/api/v1/watch/${encodeURIComponent(String(row.id))}/thumbnail?v=${encodeURIComponent(String(row.muxPlaybackId ?? row.assetId))}`,
+          thumbnailPath: `/api/v1/watch/${encodeURIComponent(String(row.id))}/thumbnail?v=${encodeURIComponent(String(row.muxPlaybackId))}`,
         }
       : {}),
     ...(Number.isSafeInteger(durationMs) && durationMs > 0 ? { durationMs } : {}),
@@ -161,7 +161,7 @@ export async function getPublicShortFormPage(
   channelSlug: string | null,
   cursor: ShortFormCursor | null,
 ) {
-  if (!streamPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
+  if (!muxPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
   const clauses = ["video_details.video_format='short_form'", shortFormEligibleSql("ma")];
   const values: string[] = [];
   if (channelSlug) {
@@ -208,7 +208,7 @@ export async function getPublicBrandShortFormCandidates(
   channelSlug: string | null,
   cursor: ShortFormCursor | null,
 ) {
-  if (!streamPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
+  if (!muxPlaybackConfigured()) throw new Error("SHORT_FORM_PLAYBACK_UNAVAILABLE");
   const published = "strftime('%Y-%m-%dT%H:%M:%fZ',ocm.public_approved_at)";
   const clauses = [
     "video_details.video_format='short_form'",
@@ -259,7 +259,7 @@ const LONG_FORM_LIMIT = 24;
 export async function listPublicWatchFilms(
   options: { channelSlug?: string | null; limit?: number } = {},
 ): Promise<PublicWatchFilm[]> {
-  if (!streamPlaybackConfigured()) return [];
+  if (!muxPlaybackConfigured()) return [];
   const limit = Math.max(
     1,
     Math.min(LONG_FORM_LIMIT, Math.floor(options.limit ?? LONG_FORM_LIMIT)),

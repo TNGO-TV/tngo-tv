@@ -18,7 +18,7 @@ test('one migrated database and actual account context connect private review an
     const asset = `${mediaId}_asset`;
     assert.equal(f.raw.prepare("SELECT channel_type FROM channels WHERE id='journey_creator'").get().channel_type, 'creator');
     insert(f.raw, 'media_assets', { id: asset, organization_id: 'org_tngo', kind: 'video_master', status: 'ready', archive_provider: 'r2_owned',
-      video_provider: 'cloudflare_stream', provider_asset_id: 'c'.repeat(32), stream_access_policy: 'signed_required', sha256: 'b'.repeat(64) });
+      video_provider: 'mux', provider_asset_id: 'MuxJourneyAsset000000000000', stream_access_policy: 'signed_required', sha256: 'b'.repeat(64) });
     insert(f.raw, 'official_channel_media', { id: mediaId, organization_id: 'org_tngo', channel_id: 'journey_creator', title: 'Private creator source',
       description: 'Explicit synthetic source fixture', media_kind: 'video', mime_type: 'video/mp4', source_provider: 'google_drive', source_file_id: mediaId,
       archive_asset_id: asset, inclusion_status: 'included_private', release_status: 'draft_only', automatic_publish: 0, automatic_syndication: 0 });
@@ -26,8 +26,10 @@ test('one migrated database and actual account context connect private review an
       target_media_id: mediaId, rights_confirmed: 1, public_release_confirmed: 1, rights_owner: 'Synthetic creator', music_rights_status: 'owned',
       status: 'archive_validated', archive_verification_status: 'verified', archive_verified_at: '2026-10-07T00:00:00Z',
       provider_upload_id: `provider_${mediaId}`, storage_key: `private/${mediaId}`, idempotency_key: mediaId });
-    insert(f.raw, 'media_processing_jobs', { id: `${mediaId}_job`, organization_id: 'org_tngo', asset_id: asset, job_type: 'adaptive_package', provider: 'cloudflare_stream', status: 'ready' });
-    insert(f.raw, 'official_channel_media_playback', { media_id: mediaId, playback_status: 'stream_ready', source_kind: 'cloudflare_stream' });
+    insert(f.raw, 'media_processing_jobs', { id: `${mediaId}_job`, organization_id: 'org_tngo', asset_id: asset, job_type: 'adaptive_package', provider: 'mux', status: 'ready' });
+    insert(f.raw, 'official_channel_media_playback', { media_id: mediaId, playback_status: 'stream_ready', source_kind: 'mux' });
+    insert(f.raw, 'media_asset_mux_playback', { asset_id: asset, organization_id: 'org_tngo', mux_asset_id: 'MuxJourneyAsset000000000000', playback_id: 'pMuxJourneyAsset000000000000', playback_policy: 'signed', status: 'ready' });
+    insert(f.raw, 'media_asset_video_metadata', { asset_id: asset, organization_id: 'org_tngo', provider_asset_id: 'MuxJourneyAsset000000000000', width: 1920, height: 1080, duration_ms: 30000, verified_at: '2026-10-07T00:00:00Z' });
     const before = f.raw.prepare('SELECT * FROM official_channel_media WHERE id=?').get(mediaId);
     const collection = 'app/api/brand-studio/channels/[slug]/submissions/route.ts';
     const detail = 'app/api/brand-studio/channels/[slug]/submissions/[submissionId]/route.ts';

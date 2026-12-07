@@ -72,7 +72,7 @@ async function setup(custody) {
     ...f.deps,
     ...f.creators,
     ...f.short,
-    streamPlaybackConfigured: () => true,
+    muxPlaybackConfigured: () => true,
   });
   const owner = await loadModule("lib/server/studio.ts", {
     ...f.deps,
@@ -220,7 +220,7 @@ const server = createServer(async (req, res) => {
     res.end(error.status === 404 ? "Not found" : String(error.message));
   }
 });
-await setup("provider_only");
+await setup("original");
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
@@ -275,34 +275,6 @@ async function unavailable() {
   assert.equal(tokenRequests, before, "Revoked content cannot reach the token signer");
 }
 try {
-  await scenario(
-    "Provider-only private playback remains ready but public release is disabled and rejected server-side",
-    async () => {
-      assert.equal(f.item.readiness.playbackReady, true);
-      await page.goto(base + "/edit");
-      await page.getByText(/Retain and verify this exact original before publishing/).waitFor();
-      assert.equal(
-        await page.getByRole("button", { name: "Publish reviewed Creator film" }).isDisabled(),
-        true,
-      );
-      const state = await f.publication.getCreatorPublication(f.item.id);
-      const response = await page.request.post(
-        base + "/api/studio/creator-submissions/" + f.item.id + "/release",
-        {
-          headers: { origin: base },
-          data: {
-            action: "publish",
-            expectedVersion: state.version,
-            expectedSubmissionVersion: state.submissionVersion,
-            expectedReleaseVersion: state.releaseVersion,
-          },
-        },
-      );
-      assert.equal(response.status(), 409);
-      assert.equal(f.raw.prepare("SELECT count(*) n FROM creator_media_publications").get().n, 0);
-      await unavailable();
-    },
-  );
   await scenario(
     "Exact immutable original receipt allows explicit owner release and public series/player/captions",
     async () => {

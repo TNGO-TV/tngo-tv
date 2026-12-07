@@ -30,8 +30,6 @@ type MediaRow = {
   archiveSha256: string | null;
   integrityManifestSha256: string | null;
   providerAssetId: string | null;
-  providerUploadId: string | null;
-  directStatus: string | null;
   assetStatus: string;
   processingStatus: string | null;
   playbackStatus: string | null;
@@ -116,8 +114,6 @@ export async function POST(request: Request, context: RouteContext) {
                ma.sha256 AS archiveSha256,
                mu.integrity_manifest_sha256 AS integrityManifestSha256,
                ma.provider_asset_id AS providerAssetId,
-               mu.provider_upload_id AS providerUploadId,
-               direct.status AS directStatus,
                ma.status AS assetStatus,
                mpj.status AS processingStatus,
                playback.playback_status AS playbackStatus,
@@ -144,11 +140,6 @@ export async function POST(request: Request, context: RouteContext) {
          AND mpj.job_type = 'adaptive_package'
         LEFT JOIN official_channel_media_playback playback
           ON playback.media_id = ocm.id
-        LEFT JOIN stream_direct_uploads direct
-          ON direct.upload_id = mu.id AND direct.organization_id = mu.organization_id
-         AND direct.channel_id = mu.channel_id AND direct.asset_id = mu.asset_id
-         AND direct.media_id = mu.target_media_id AND direct.provider = 'cloudflare_stream'
-         AND direct.provider_asset_id = ma.provider_asset_id
         WHERE ocm.id = ? AND ocm.organization_id = 'org_tngo'
           AND ocm.channel_id = ? AND ocm.media_kind = 'video'
           AND ocm.inclusion_status IN ('included_private', 'included_public')
@@ -255,21 +246,11 @@ export async function POST(request: Request, context: RouteContext) {
         title: media.title,
         archiveAssetId: media.archiveAssetId,
         archiveSha256: media.archiveSha256,
-        archiveIntegrity:
-          media.archiveProvider === "cloudflare_stream"
-            ? null
-            : {
-                scheme: media.archiveSha256 ? "sha256_full_object" : "sha256_ordered_part_manifest",
-                digest: media.archiveSha256 ?? media.integrityManifestSha256,
-              },
-        providerCustody:
-          media.archiveProvider === "cloudflare_stream"
-            ? {
-                scheme: "cloudflare_stream_asset_uid",
-                providerAssetId: media.providerAssetId,
-                uploadTransport: "tus",
-              }
-            : null,
+        archiveIntegrity: {
+          scheme: media.archiveSha256 ? "sha256_full_object" : "sha256_ordered_part_manifest",
+          digest: media.archiveSha256 ?? media.integrityManifestSha256,
+        },
+        providerAsset: { provider: "mux", providerAssetId: media.providerAssetId },
         archiveByteSize: media.archiveByteSize,
         durationMs: media.durationMs,
         orientation: media.orientation,
@@ -326,7 +307,7 @@ export async function POST(request: Request, context: RouteContext) {
                 INSERT INTO live_events
                   (id, organization_id, channel_id, title, scheduled_start,
                    status, ingest_provider, version, created_by, created_at, updated_at)
-                VALUES (?, 'org_tngo', ?, ?, ?, 'draft', 'cloudflare_stream', 1, ?, ?, ?)
+                VALUES (?, 'org_tngo', ?, ?, ?, 'draft', 'mux', 1, ?, ?, ?)
               `,
               )
               .bind(
@@ -484,20 +465,14 @@ function normalizeSchedule(value: string | null | undefined) {
 }
 
 function isMediaReady(media: MediaRow) {
-  const streamReady =
+  const playbackReady =
     media.assetStatus === "ready" &&
-    media.videoProvider === "cloudflare_stream" &&
+    media.videoProvider === "mux" &&
     media.streamAccessPolicy === "signed_required" &&
     media.processingStatus === "ready" &&
     media.playbackStatus === "stream_ready" &&
     typeof media.providerAssetId === "string" &&
-    /^[a-f0-9]{32}$/.test(media.providerAssetId);
-  const providerCustodyReady =
-    media.archiveProvider === "cloudflare_stream" &&
-    media.uploadStatus === "complete" &&
-    media.archiveVerificationStatus === "provider_managed" &&
-    media.directStatus === "ready" &&
-    media.providerUploadId === `stream-tus:${media.providerAssetId}`;
+    /^[A-Za-z0-9]{10,80}$/.test(media.providerAssetId);
   const archiveCustodyReady =
     media.archiveProvider === "r2_owned" &&
     media.uploadStatus === "archive_validated" &&
@@ -507,8 +482,8 @@ function isMediaReady(media: MediaRow) {
       (typeof media.integrityManifestSha256 === "string" &&
         /^[a-f0-9]{64}$/.test(media.integrityManifestSha256)));
   return (
-    streamReady &&
-    (archiveCustodyReady || providerCustodyReady) &&
+    playbackReady &&
+    archiveCustodyReady &&
     Boolean(media.rightsConfirmed) &&
     Boolean(media.publicReleaseConfirmed) &&
     new Set(["none", "owned", "licensed"]).has(media.musicRightsStatus) &&
