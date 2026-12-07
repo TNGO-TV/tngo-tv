@@ -1,0 +1,15 @@
+/* A Story fills its 9:16 frame. A Story made in the Story editor places the source so only its
+   chosen window shows; the --story-* properties come from storyPlacement(). */
+.storyPlayback.tngoPlayer {
+  aspect-ratio: auto;
+  height: 100%;
+}
+.storyWindow.tngoPlayer video {
+  position: absolute;
+  left: var(--story-left);
+  top: var(--story-top);
+  width: var(--story-width);
+  height: var(--story-height);
+  max-width: none;
+  object-fit: fill;
+}

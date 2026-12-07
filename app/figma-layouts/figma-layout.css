@@ -569,7 +569,6 @@ body:has(.figmaExact) {
   border-radius: inherit;
   background: #050605;
 }
-.figmaExact .figmaSocialStory video,
 .figmaExact .figmaSocialStory > img {
   width: 100%;
   height: 100%;
