@@ -13,9 +13,9 @@ export function IntakeUploadQueue({
   attachUpload,
   validateArchiveFromQueue,
   renderPreviewApproval,
-  submitToStream,
+  submitToMux,
   loadUploads,
-  reconcileStream,
+  reconcileProcessing,
   renderPlayback,
   renderRecovery,
   resumeFromRow,
@@ -31,14 +31,14 @@ export function IntakeUploadQueue({
   | "attachUpload"
   | "validateArchiveFromQueue"
   | "loadUploads"
-  | "reconcileStream"
+  | "reconcileProcessing"
   | "resumeFromRow"
   | "abortUpload"
 > & {
   renderPreviewApproval: (upload: UploadSummary) => ReactNode;
   renderPlayback: (upload: UploadSummary) => ReactNode;
   renderRecovery: (upload: UploadSummary) => ReactNode;
-  submitToStream: (upload: UploadSummary) => Promise<void>;
+  submitToMux: (upload: UploadSummary) => Promise<void>;
   rightsDraftFor: (upload: UploadSummary) => RightsDraft;
 }) {
   return (
@@ -53,7 +53,7 @@ export function IntakeUploadQueue({
       {loading ? (
         <div className="queueEmpty" role="status">
           <b>Loading the durable queue…</b>
-          <span>Checking archived masters, rights declarations and Stream processing state.</span>
+          <span>Checking archived masters, rights declarations and Mux processing state.</span>
         </div>
       ) : uploads.length ? (
         <div className="uploadQueue">
@@ -68,7 +68,7 @@ export function IntakeUploadQueue({
             const resumable = new Set(["initiated", "uploading", "completing"]).has(upload.status);
             const selectedCandidate = upload.targetMediaId ?? "";
             const canSubmit =
-              !upload.directStream &&
+              !upload.muxUpload &&
               Boolean(upload.attachedMediaId) &&
               Boolean(upload.processingJobId) &&
               new Set([
@@ -91,8 +91,8 @@ export function IntakeUploadQueue({
                 "awaiting_provider",
                 "awaiting_public_approval",
               ]).has(upload.processingStatus ?? "") ||
-              (Boolean(upload.directStream) &&
-                upload.archiveVerificationStatus === "provider_managed" &&
+              (Boolean(upload.muxUpload) &&
+                upload.archiveVerificationStatus === "verified" &&
                 upload.attachedInclusionStatus === "included_private" &&
                 upload.attachedReleaseStatus === "draft_only" &&
                 new Set(["processing", "ready", "provider_error"]).has(
@@ -240,11 +240,11 @@ export function IntakeUploadQueue({
                     className="streamSubmit"
                     type="button"
                     disabled={working}
-                    onClick={() => void submitToStream(upload)}
+                    onClick={() => void submitToMux(upload)}
                   >
                     {["provider_error", "failed"].includes(upload.processingStatus ?? "")
-                      ? "Retry private Stream processing"
-                      : "Process privately in Stream"}
+                      ? "Retry private Mux processing"
+                      : "Process privately in Mux"}
                   </button>
                 )}
                 {new Set(["submitting", "processing"]).has(upload.processingStatus ?? "") && (
@@ -252,25 +252,25 @@ export function IntakeUploadQueue({
                     <small>
                       {upload.processingStatus === "submitting"
                         ? "The handoff is being confirmed. A stale submission can be checked after 15 minutes; an unconfirmed provider outcome stays on hold."
-                        : "Cloudflare Stream is preparing the adaptive TNGO rendition."}{" "}
+                        : "Mux is preparing the adaptive TNGO rendition."}{" "}
                       Status refreshes about every 90 seconds.
                     </small>
                     <button
                       type="button"
                       disabled={working}
                       onClick={() =>
-                        upload.directStream ? void loadUploads() : void reconcileStream(upload)
+                        upload.muxUpload ? void loadUploads() : void reconcileProcessing(upload)
                       }
                     >
-                      Refresh Stream status
+                      Refresh Mux status
                     </button>
                   </div>
                 )}
                 {renderPlayback(upload)}
-                {upload.directStream && upload.processingStatus === "provider_error" && (
+                {upload.muxUpload && upload.processingStatus === "provider_error" && (
                   <small className="queueErrorCode">
-                    Cloudflare could not prepare this film. Re-upload the original to open a fresh
-                    private Stream session.
+                    Mux could not prepare this film. Upload the original again from Brand Studio
+                    to start a fresh private processing attempt.
                   </small>
                 )}
                 {renderRecovery(upload)}

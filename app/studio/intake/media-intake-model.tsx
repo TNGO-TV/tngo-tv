@@ -34,7 +34,7 @@ export type UploadSummary = {
   processingStatus?: string | null;
   processingProvider?: string | null;
   processingErrorCode?: string | null;
-  directStream?: number;
+  muxUpload?: number;
   attachedMediaId?: string | null;
   attachedMediaTitle?: string | null;
   attachedInclusionStatus?: string | null;

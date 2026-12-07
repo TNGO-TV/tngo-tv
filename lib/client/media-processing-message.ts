@@ -8,7 +8,7 @@ export function mediaProcessingMessage(title: string, payload: unknown) {
     case "ready":
       return `${title} is ready in the TNGO player.`;
     case "processing":
-      return `${title} ${result?.replayed ? "continues processing" : "is being prepared"} in Cloudflare Stream.`;
+      return `${title} ${result?.replayed ? "continues processing" : "is being prepared"} in Mux.`;
     case "submitting":
       return `The provider handoff for ${title} is still being confirmed. Check its status again.`;
     case "provider_error":

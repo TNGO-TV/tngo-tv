@@ -89,7 +89,7 @@ export function useMediaIntake(
     .filter((upload) => new Set(["submitting", "processing"]).has(upload.processingStatus ?? ""))
     .map((upload) =>
       upload.processingJobId
-        ? `${upload.directStream ? "direct" : "legacy"}:${upload.processingStatus}:${upload.processingJobId}`
+        ? `${upload.muxUpload ? "direct" : "legacy"}:${upload.processingStatus}:${upload.processingJobId}`
         : "",
     )
     .filter(Boolean)
@@ -297,7 +297,7 @@ export function useMediaIntake(
         media?: { processingJobId?: string; processingStatus?: string };
       };
       if (validated.processingStatus !== "blocked_rights" && attached.media?.processingJobId) {
-        setMessage("Submitting the private master to Cloudflare Stream…");
+        setMessage("Submitting the private master to Mux…");
         const streamResponse = await fetch(
           `/api/studio/media-processing/${encodeURIComponent(attached.media.processingJobId)}/submit`,
           { method: "POST" },
@@ -307,7 +307,7 @@ export function useMediaIntake(
             (
               await errorMessage(
                 streamResponse,
-                "The master is safe in R2, but private Stream processing could not start.",
+                "The master is safe in R2, but private Mux processing could not start.",
               )
             ).message,
           );
@@ -316,8 +316,8 @@ export function useMediaIntake(
       setProgress(100);
       setMessage(
         validated.processingStatus === "blocked_rights"
-          ? "Master validated and attached privately. Rights remain incomplete, so Stream processing is paused."
-          : "Master validated, attached and handed to private Stream processing. Nothing has been published or syndicated.",
+          ? "Master validated and attached privately. Rights remain incomplete, so Mux processing is paused."
+          : "Master validated, attached and handed to private Mux processing. Nothing has been published or syndicated.",
       );
       await loadUploads();
       return "completed" as const;
@@ -577,7 +577,7 @@ export function useMediaIntake(
     }
   };
 
-  const reconcileStream = async (upload: UploadSummary) => {
+  const reconcileProcessing = async (upload: UploadSummary) => {
     if (!upload.processingJobId) return;
     setWorking(true);
     setError("");
@@ -590,7 +590,7 @@ export function useMediaIntake(
       );
       if (!response.ok) {
         throw new Error(
-          (await errorMessage(response, "Cloudflare Stream status could not be refreshed."))
+          (await errorMessage(response, "Mux status could not be refreshed."))
             .message,
         );
       }
@@ -600,7 +600,7 @@ export function useMediaIntake(
       setError(
         reason instanceof Error
           ? reason.message
-          : "Cloudflare Stream status could not be refreshed.",
+          : "Mux status could not be refreshed.",
       );
     } finally {
       setWorking(false);
@@ -712,7 +712,7 @@ export function useMediaIntake(
     approvePublicPreview,
 
     loadUploads,
-    reconcileStream,
+    reconcileProcessing,
     reverifyArchive,
     resumeFromRow,
     abortUpload,

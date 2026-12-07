@@ -21,12 +21,12 @@ export default function MediaIntakePage() {
     setError,
     setMessage,
     loadUploads,
-    reconcileStream,
+    reconcileProcessing,
     reverifyArchive,
     approvePublicPreview,
     rightsDrafts,
   } = state;
-  const submitToStream = async (upload: UploadSummary) => {
+  const submitToMux = async (upload: UploadSummary) => {
     if (!upload.processingJobId) return;
     setWorking(true);
     setError("");
@@ -38,7 +38,7 @@ export default function MediaIntakePage() {
       );
       if (!response.ok) {
         throw new Error(
-          (await errorMessage(response, "Cloudflare Stream did not accept the master.")).message,
+          (await errorMessage(response, "Mux did not accept the master.")).message,
         );
       }
       setMessage(
@@ -47,7 +47,7 @@ export default function MediaIntakePage() {
       await loadUploads();
     } catch (reason) {
       setError(
-        reason instanceof Error ? reason.message : "Cloudflare Stream did not accept the master.",
+        reason instanceof Error ? reason.message : "Mux did not accept the master.",
       );
     } finally {
       setWorking(false);
@@ -95,7 +95,7 @@ export default function MediaIntakePage() {
             type="button"
             disabled={working}
             onClick={() =>
-              upload.directStream ? void loadUploads() : void reconcileStream(upload)
+              upload.muxUpload ? void loadUploads() : void reconcileProcessing(upload)
             }
           >
             Secure TNGO playback
@@ -156,7 +156,7 @@ export default function MediaIntakePage() {
           <IntakeUploadQueue
             {...state}
             rightsDraftFor={rightsDraftFor}
-            submitToStream={submitToStream}
+            submitToMux={submitToMux}
             renderPreviewApproval={renderPreviewApproval}
             renderPlayback={renderPlayback}
             renderRecovery={renderRecovery}
