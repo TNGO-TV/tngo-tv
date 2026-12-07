@@ -178,13 +178,17 @@ test(
       ],
       [
         "/news",
-        'a.edSearch[href="/search"]',
-        { href: "/search", class: "edSearch", "aria-label": "Search" },
+        'a.siteSearch[href="/search"]',
+        { href: "/search", class: "siteSearch", "aria-label": "Search" },
       ],
       [
         "/news",
         'a[href="/news/figma-check-article"]',
-        { href: "/news/figma-check-article", "aria-label": "Range day notes" },
+        {
+          href: "/news/figma-check-article",
+          class:
+            "group flex h-full flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]",
+        },
       ],
       [
         "/brands/visitor-test",
