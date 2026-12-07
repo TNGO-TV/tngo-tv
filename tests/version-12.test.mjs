@@ -127,7 +127,7 @@ test("Mux handoff is explicit, signed and cannot publish or syndicate", async ()
   assert.match(webhook, /MUX_WEBHOOK_TOO_LARGE/);
   assert.match(webhook, /MUX_WEBHOOK_RETRY/);
   assert.doesNotMatch(webhook, /UPDATE official_channel_media\s+SET/);
-  assert.match(playback, /issueMuxPlayback\(getD1\(\), media\.assetId\)/);
+  assert.match(playback, /issueMuxPlayback\(getD1\(\), media\.assetId, access\.grant\.limits\)/);
   assert.match(playback, /playback\.source_kind = 'mux'/);
   assert.match(playback, /stream_access_policy = 'signed_required'/);
   assert.match(playback, /public_release_confirmed = 1/);
@@ -135,7 +135,7 @@ test("Mux handoff is explicit, signed and cannot publish or syndicate", async ()
     playback,
     /try \{[\s\S]*?issueMuxPlayback[\s\S]*?logError\("public\.brands\.playback", error[\s\S]*?503/,
   );
-  assert.match(playback, /cache-control": "no-store/);
+  assert.match(playback, /return playbackResponse\(\{ kind: "stream_hls", manifestUrl \}, access\.grant\)/);
   assert.match(channelApi, /playbackKind/);
   assert.match(channelApi, /stream_hls/);
   assert.match(channelApi, /ocm\.inclusion_status = 'included_public'/);
