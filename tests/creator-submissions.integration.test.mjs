@@ -176,16 +176,17 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
     target = channel,
     { ready = true, rights = true, live = false } = {},
   ) {
+    const muxId = (raw.prepare("SELECT count(*) AS n FROM media_assets").get().n + 1)
+      .toString(16)
+      .padStart(32, "0");
     insert(raw, "media_assets", {
       id: `${id}_asset`,
       organization_id: "org_tngo",
       kind: "video_master",
       status: ready ? "ready" : "processing",
       archive_provider: "r2_owned",
-      video_provider: "cloudflare_stream",
-      provider_asset_id: (raw.prepare("SELECT count(*) AS n FROM media_assets").get().n + 1)
-        .toString(16)
-        .padStart(32, "0"),
+      video_provider: "mux",
+      provider_asset_id: muxId,
       stream_access_policy: "signed_required",
       sha256: "b".repeat(64),
     });
@@ -226,13 +227,30 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
       organization_id: "org_tngo",
       asset_id: `${id}_asset`,
       job_type: "adaptive_package",
-      provider: "cloudflare_stream",
+      provider: "mux",
       status: ready ? "ready" : "provider_error",
     });
     insert(raw, "official_channel_media_playback", {
       media_id: id,
       playback_status: "stream_ready",
-      source_kind: "cloudflare_stream",
+      source_kind: "mux",
+    });
+    insert(raw, "media_asset_mux_playback", {
+      asset_id: `${id}_asset`,
+      organization_id: "org_tngo",
+      mux_asset_id: muxId,
+      playback_id: `p${muxId}`,
+      playback_policy: "signed",
+      status: ready ? "ready" : "preparing",
+    });
+    insert(raw, "media_asset_video_metadata", {
+      asset_id: `${id}_asset`,
+      organization_id: "org_tngo",
+      provider_asset_id: muxId,
+      width: 1920,
+      height: 1080,
+      duration_ms: 30000,
+      verified_at: "2026-10-07T00:00:00Z",
     });
     return id;
   }
@@ -492,7 +510,7 @@ test("caption validation and rights/playback readiness prevent unready submissio
   assert.equal(item.readiness.captionsReady, true);
   assert.equal((await f.patch(item, "submit")).response.status, 409);
   f.raw.exec(
-    "UPDATE media_assets SET status='ready'; UPDATE media_processing_jobs SET status='ready';",
+    "UPDATE media_assets SET status='ready'; UPDATE media_processing_jobs SET status='ready'; UPDATE media_asset_mux_playback SET status='ready';",
   );
   assert.equal(
     (await f.patch(item, "submit")).response.status,
@@ -674,31 +692,87 @@ test("actual creator member uploads private media, creates a draft and completes
     [[f.channel.id, "creator", "brand_editor"]],
   );
   let provisioned = 0;
-  const uid = "99999999999999999999999999999999";
-  const uploadRoute = await load("app/api/brand-studio/channels/[slug]/stream-uploads/route.ts", {
+  const muxAssetId = "CreatorMuxAsset0001";
+  const originalId = "original_00000000-0000-4000-8000-000000000009";
+  const stamp = "2026-10-08T00:00:00Z";
+  const originalKey = `originals/org_tngo/${originalId}/creator-original.mp4`;
+  insert(f.raw, "media_original_uploads", {
+    id: originalId,
+    organization_id: "org_tngo",
+    scope_kind: "channel",
+    scope_id: f.channel.id,
+    actor: "brand_admin@fixture.test",
+    idempotency_key: "creator_acceptance_original",
+    request_sha256: "c".repeat(64),
+    filename: "creator-original.mp4",
+    mime_type: "video/mp4",
+    byte_size: 1024,
+    client_fingerprint_sha256: "a".repeat(64),
+    storage_key: originalKey,
+    part_size: 8388608,
+    total_parts: 1,
+    status: "verified",
+    object_etag: "original-etag",
+    manifest_sha256: "d".repeat(64),
+    verified_at: stamp,
+    expires_at: "2026-10-15T00:00:00Z",
+    created_at: stamp,
+    updated_at: stamp,
+  });
+  insert(f.raw, "media_original_receipts", {
+    original_id: originalId,
+    organization_id: "org_tngo",
+    scope_kind: "channel",
+    scope_id: f.channel.id,
+    actor: "brand_admin@fixture.test",
+    storage_key: originalKey,
+    object_etag: "original-etag",
+    byte_size: 1024,
+    filename: "creator-original.mp4",
+    mime_type: "video/mp4",
+    checksum_algorithm: "sha256_part_manifest_v1",
+    checksum: "d".repeat(64),
+    provenance: "authenticated_browser_original",
+    verified_at: stamp,
+  });
+  const receipt = () =>
+    f.raw.prepare("SELECT * FROM media_original_receipts WHERE original_id=?").get(originalId);
+  const muxDeps = {
     ...f.deps,
-    ...(await load("lib/domain/media-intake.ts")),
     ...(await load("lib/domain/upload-standard.ts")),
-    STREAM_ALLOWED_ORIGINS: (await load("lib/server/cloudflare-stream.ts")).STREAM_ALLOWED_ORIGINS,
-    assertStreamProviderConfigured() {},
     async requireOriginalReceipt(id, scope) {
-      assert.equal(id, "original_fixture");
+      assert.equal(id, originalId);
       assert.equal(scope.id, f.channel.id);
       assert.equal(scope.actor, "brand_admin@fixture.test");
+      return { ...receipt() };
+    },
+    signedOriginalSourceUrl: async (id, origin) =>
+      new URL(`${origin}/api/internal/original-source/${id}?exp=1&sig=fixture`),
+  };
+  const muxUploads = await load("lib/server/studio-mux-uploads.ts", muxDeps);
+  const provider = {
+    async ingest(original, assetId) {
+      assert.equal(original.originalId, originalId);
+      provisioned++;
       return {
-        original_id: id,
-        checksum: "a".repeat(64),
-        checksum_algorithm: "sha256_part_manifest_v1",
+        id: muxAssetId,
+        status: "preparing",
+        passthrough: JSON.stringify({ assetId, originalId }),
       };
     },
-    async submitOriginalToStream({ assetId, originalId }) {
-      assert.equal(originalId, "original_fixture");
-      provisioned++;
-      return { uid, assetId };
+    async asset(id) {
+      return { id, status: "preparing" };
     },
+  };
+  const uploadRoute = await load("app/api/brand-studio/channels/[slug]/mux-uploads/route.ts", {
+    ...muxDeps,
+    ...muxUploads,
+    env: { MUX_TOKEN_ID: "fixture", MUX_TOKEN_SECRET: "fixture" },
+    muxPlaybackConfigured: () => true,
+    createStudioMux: () => provider,
   });
-  const uploadRequest = () =>
-    new Request(`https://fixture.test/api/brand-studio/channels/${f.channel.slug}/stream-uploads`, {
+  const uploadRequest = (format = "film") =>
+    new Request(`https://fixture.test/api/brand-studio/channels/${f.channel.slug}/mux-uploads`, {
       method: "POST",
       headers: {
         origin: "https://fixture.test",
@@ -706,23 +780,19 @@ test("actual creator member uploads private media, creates a draft and completes
         "idempotency-key": "creator-acceptance-upload-1",
       },
       body: JSON.stringify({
-        originalId: "original_fixture",
-        channelId: f.channel.id,
+        originalId,
+        format,
         title: "Creator original film",
         synopsis: "A private creator submission.",
-        contentCategory: "behind_the_scenes",
         rightsOwner: "Creator account",
         rightsConfirmed: true,
         publicReleaseConfirmed: true,
         musicRightsStatus: "owned",
         filename: "creator-original.mp4",
-        mimeType: "video/mp4",
         byteSize: 1024,
         durationSeconds: 20,
         width: 1920,
         height: 1080,
-        orientation: "landscape",
-        clientFingerprintSha256: "a".repeat(64),
       }),
     });
   const upload = (role, request = uploadRequest()) =>
@@ -730,17 +800,8 @@ test("actual creator member uploads private media, creates a draft and completes
       uploadRoute.POST(request, { params: Promise.resolve({ slug: f.channel.slug }) }),
     );
   assert.equal((await upload("brand_viewer")).status, 403);
-  assert.equal(provisioned, 0, "viewer denial occurs before local provider stub");
-  const mismatched = uploadRequest();
-  const mismatchBody = await mismatched.json();
-  const mismatchResponse = await upload(
-    "brand_admin",
-    new Request(mismatched.url, {
-      method: "POST",
-      headers: mismatched.headers,
-      body: JSON.stringify({ ...mismatchBody, format: "story" }),
-    }),
-  );
+  assert.equal(provisioned, 0, "viewer denial occurs before the provider");
+  const mismatchResponse = await upload("brand_admin", uploadRequest("story"));
   assert.equal(mismatchResponse.status, 400);
   assert.match(JSON.stringify(await mismatchResponse.json()), /Stories must be 9:16/);
   assert.equal(
@@ -753,7 +814,7 @@ test("actual creator member uploads private media, creates a draft and completes
   const uploaded = await response.json();
   assert.equal(response.status, 201, JSON.stringify(uploaded));
   assert.equal(provisioned, 1);
-  const { mediaId, assetId, id: uploadId } = uploaded.upload;
+  const { mediaId, assetId } = uploaded.upload;
   const mediaBefore = f.raw.prepare("SELECT * FROM official_channel_media WHERE id=?").get(mediaId);
   assert.equal(mediaBefore.source_provider, "tngo_portal");
   assert.equal(mediaBefore.channel_id, f.channel.id);
@@ -795,16 +856,31 @@ test("actual creator member uploads private media, creates a draft and completes
     409,
     "upload initiation does not imply ready playback",
   );
-  // Local provider-completion fixture: preserve the exact IDs established by the real upload route.
+  // Local provider-completion fixture: the Mux webhook's effect on the exact IDs the real upload route created.
   f.raw.prepare("UPDATE media_assets SET status='ready' WHERE id=?").run(assetId);
-  f.raw.prepare("UPDATE media_uploads SET status='complete' WHERE id=?").run(uploadId);
-  f.raw.prepare("UPDATE stream_direct_uploads SET status='ready' WHERE upload_id=?").run(uploadId);
   f.raw.prepare("UPDATE media_processing_jobs SET status='ready' WHERE asset_id=?").run(assetId);
   f.raw
     .prepare(
       "UPDATE official_channel_media_playback SET playback_status='stream_ready' WHERE media_id=?",
     )
     .run(mediaId);
+  insert(f.raw, "media_asset_mux_playback", {
+    asset_id: assetId,
+    organization_id: "org_tngo",
+    mux_asset_id: muxAssetId,
+    playback_id: "CreatorMuxPlayback01",
+    playback_policy: "signed",
+    status: "ready",
+  });
+  insert(f.raw, "media_asset_video_metadata", {
+    asset_id: assetId,
+    organization_id: "org_tngo",
+    provider_asset_id: muxAssetId,
+    width: 1920,
+    height: 1080,
+    duration_ms: 20000,
+    verified_at: stamp,
+  });
   let result = await f.patch(item, "submit");
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   item = result.data.item;
@@ -885,55 +961,6 @@ test("actual creator member uploads private media, creates a draft and completes
       }),
     /editorial/,
   );
-});
-
-test("direct Stream readiness requires its exact ready upload receipt; new rights declarations invalidate a review", async (t) => {
-  const f = await fixture(t);
-  f.media();
-  const uid = f.raw
-    .prepare("SELECT provider_asset_id FROM media_assets WHERE id='film_asset'")
-    .get().provider_asset_id;
-  f.raw
-    .prepare(
-      "UPDATE media_assets SET kind='stream_source',archive_provider='cloudflare_stream' WHERE id='film_asset'",
-    )
-    .run();
-  f.raw
-    .prepare(
-      "UPDATE media_uploads SET status='complete',archive_verification_status='provider_managed',byte_size=1024,provider_upload_id=? WHERE id='film_upload'",
-    )
-    .run(`stream-tus:${uid}`);
-  let item = await f.save(await f.create());
-  assert.equal(item.readiness.playbackReady, false);
-  insert(f.raw, "stream_direct_uploads", {
-    id: "fixture_direct",
-    organization_id: "org_tngo",
-    channel_id: f.channel.id,
-    upload_id: "film_upload",
-    asset_id: "film_asset",
-    media_id: "film",
-    provider: "cloudflare_stream",
-    provider_asset_id: uid,
-    upload_url: "https://fixture.invalid/private-upload",
-    upload_length: 1024,
-    reserved_duration_seconds: 60,
-    status: "ready",
-  });
-  item = (await f.patch(item, "submit")).data.item;
-  assert.equal(item.status, "submitted");
-  insert(f.raw, "media_rights_declarations", {
-    id: "new_declaration",
-    organization_id: "org_tngo",
-    upload_id: "film_upload",
-    declaration_version: 1,
-    terms_version: "fixture_terms",
-    declarant_email: "brand_editor@fixture.test",
-    declaration_json: "{}",
-    declaration_sha256: "d".repeat(64),
-  });
-  assert.equal((await f.patch(item, "clear", {}, { role: "owner" })).response.status, 409);
-  const list = await f.send("GET");
-  assert.equal(list.data.items[0].readiness.submittedMediaMatches, false);
 });
 
 function submissionRows(raw) {

@@ -14,6 +14,9 @@ test("a reviewed retained Mux original can pass Creator review and gets Mux-only
     )
     .run(muxId);
   f.raw.exec("UPDATE official_channel_media_playback SET source_kind='mux' WHERE media_id='film'");
+  f.raw.exec(
+    "DELETE FROM media_asset_mux_playback WHERE asset_id='film_asset'; DELETE FROM media_asset_video_metadata WHERE asset_id='film_asset'",
+  );
   insert(f.raw, "media_asset_mux_playback", {
     asset_id: "film_asset",
     organization_id: "org_tngo",
@@ -56,9 +59,6 @@ test("a reviewed retained Mux original can pass Creator review and gets Mux-only
       assert.equal(assetId, "film_asset");
       signed++;
       return "https://stream.mux.com/SignedPlayback123.m3u8?token=header.payload.signature";
-    },
-    createStreamPlaybackToken: () => {
-      throw Error("Stream signing is forbidden for a Mux asset");
     },
   };
   const route = await load("app/api/v1/creator-films/[itemId]/playback/route.ts", {

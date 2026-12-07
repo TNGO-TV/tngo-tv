@@ -240,7 +240,7 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
       mux_asset_id: muxId,
       playback_id: `p${muxId}`,
       playback_policy: "signed",
-      status: ready ? "ready" : "errored",
+      status: ready ? "ready" : "preparing",
     });
     insert(raw, "media_asset_video_metadata", {
       asset_id: `${id}_asset`,

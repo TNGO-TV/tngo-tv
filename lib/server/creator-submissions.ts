@@ -79,6 +79,8 @@ const muxPlaybackSql = `asset.status='ready' AND asset.video_provider='mux' AND 
  AND upload.archive_verification_status='verified' AND upload.archive_verified_at IS NOT NULL
  AND EXISTS(SELECT 1 FROM media_asset_mux_playback mux WHERE mux.asset_id=asset.id AND mux.organization_id=asset.organization_id
    AND mux.mux_asset_id=asset.provider_asset_id AND mux.status='ready' AND mux.playback_policy='signed')
+ AND EXISTS(SELECT 1 FROM media_processing_jobs job WHERE job.asset_id=asset.id AND job.organization_id=asset.organization_id
+   AND job.job_type='adaptive_package' AND job.provider='mux' AND job.status='ready')
  AND EXISTS(SELECT 1 FROM media_asset_video_metadata metadata WHERE metadata.asset_id=asset.id AND metadata.organization_id=asset.organization_id AND metadata.provider_asset_id=asset.provider_asset_id)
  AND EXISTS(SELECT 1 FROM official_channel_media_playback playback WHERE playback.media_id=media.id AND playback.playback_status='stream_ready' AND playback.source_kind='mux')`;
 const playbackSql = `(${muxPlaybackSql})`;
