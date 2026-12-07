@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import ts from "typescript";
 import { load, insert } from "./helpers/studios-fixture.mjs";
 import { releasedFixture } from "./helpers/creator-release-fixture.mjs";
+const sponsorReadsDomain = await load("lib/domain/sponsor-reads.ts");
 test("a reviewed retained Mux original can pass Creator review and gets Mux-only signed playback", async (t) => {
   const f = await releasedFixture(t);
   const muxId = "MuxAsset123456";
@@ -46,6 +47,8 @@ test("a reviewed retained Mux original can pass Creator review and gets Mux-only
   const published = await f.call();
   assert.equal(published.status, "published");
   const service = await load("lib/server/public-creator-film.ts", {
+    ...sponsorReadsDomain,
+    env: {},
     ...f.deps,
     ...f.creators,
     ...f.short,
@@ -63,6 +66,8 @@ test("a reviewed retained Mux original can pass Creator review and gets Mux-only
     },
   };
   const route = await load("app/api/v1/creator-films/[itemId]/playback/route.ts", {
+    ...sponsorReadsDomain,
+    env: {},
     ...service,
     ...signing,
     ...memberPlayback,

@@ -5,6 +5,7 @@ import test from "node:test";
 import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+const sponsorReadsDomain = await load("lib/domain/sponsor-reads.ts");
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -47,6 +48,8 @@ const hooks = {
 };
 async function loadPlayer(overrides = {}) {
   return load("app/player/tngo-player.tsx", {
+    ...sponsorReadsDomain,
+    TngoSponsorReads: () => null,
     ...hooks,
     ...domain,
     ...freeViewing,

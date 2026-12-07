@@ -1,3 +1,4 @@
+import { storedSponsorReads } from "../domain/sponsor-reads";
 import { getD1 } from "../../db";
 import { creatorPublicationMedia } from "./creator-submissions";
 import { getPublishedCreatorProfile, getPublishedCreatorProfiles } from "./creator-public-profiles";
@@ -9,6 +10,7 @@ import {
 } from "./creator-media-custody";
 type Row = {
   publishedAt: string;
+  sponsorReads: string;
   id: string;
   channelSlug: string;
   title: string;
@@ -27,7 +29,7 @@ type Row = {
   muxPlaybackId: string | null;
 };
 const media = creatorPublicationMedia;
-const select = `SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) AS publishedAt,media.id,c.slug AS channelSlug,COALESCE(media.studio_title,revision.title) AS title,COALESCE(media.studio_label,revision.synopsis) AS description,
+const select = `SELECT strftime('%Y-%m-%dT%H:%M:%fZ',publication.published_at) AS publishedAt,revision.sponsor_reads AS sponsorReads,media.id,c.slug AS channelSlug,COALESCE(media.studio_title,revision.title) AS title,COALESCE(media.studio_label,revision.synopsis) AS description,
  asset.video_provider AS videoProvider,asset.id AS assetId,
  (SELECT width FROM media_asset_video_metadata d WHERE d.asset_id=asset.id AND d.organization_id=asset.organization_id AND d.provider_asset_id=asset.provider_asset_id) AS videoWidth,
  (SELECT height FROM media_asset_video_metadata d WHERE d.asset_id=asset.id AND d.organization_id=asset.organization_id AND d.provider_asset_id=asset.provider_asset_id) AS videoHeight,
@@ -149,6 +151,7 @@ export async function getPublicCreatorPlayback(id: string) {
         mediaRevision: String(resolved.row.version),
         shortForm: resolved.row.videoFormat === "short_form",
         durationMs: resolved.row.durationMs,
+        sponsorReads: storedSponsorReads(resolved.row.sponsorReads),
       }
     : null;
 }

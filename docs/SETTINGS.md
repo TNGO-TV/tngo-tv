@@ -53,6 +53,10 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TNGO_GEO_CURRENCY_ENABLED`            | Select visitor currency by geography                                         | Commerce pricing               | Optional                    | Plain    |
 | `TNGO_PREROLL_MAX_SECONDS`             | Longest pre-roll that may be booked (default 30)                             | Pre-rolls                      | Optional                    | Plain    |
 | `TNGO_PREROLL_SKIP_AFTER_SECONDS`      | Seconds before a free viewer may skip a pre-roll (default 5)                 | Pre-rolls                      | Optional                    | Plain    |
+| `TNGO_SPONSOR_READ_MAX_SECONDS`        | Longest in-video sponsor read, in seconds (default 60)                       | Sponsor reads                  | Optional                    | Plain    |
+| `TNGO_SPONSOR_READS_LONG_MAX`          | Sponsor reads allowed in a long video (default 2)                            | Sponsor reads                  | Optional                    | Plain    |
+| `TNGO_SPONSOR_READS_LONG_MINUTES`      | Minutes from which a video counts as long (default 20)                       | Sponsor reads                  | Optional                    | Plain    |
+| `TNGO_SPONSOR_READS_SHORT_MAX`         | Sponsor reads allowed in a shorter video (default 1)                         | Sponsor reads                  | Optional                    | Plain    |
 | `TNGO_MEDIA_RECOVERY_TOKEN`            | Authenticate recovery jobs                                                   | Media recovery                 | Required                    | Secret   |
 | `TNGO_MEDIA_SOURCE_SIGNING_SECRET`     | Sign time-limited source URLs                                                | Media ingestion and playback   | Required                    | Secret   |
 | `TNGO_SOCIAL_TOKEN_KEK_V1`             | Encrypt stored provider credentials                                          | Channel and Drive connections  | Required                    | Secret   |
@@ -85,3 +89,7 @@ The human check uses the existing Turnstile site key and secret. Create the Turn
 ## Pre-rolls
 
 Free viewers see one pre-roll before a full film; members never do. Studio → Pre-rolls books direct-sold sponsor spots and TNGO house spots from videos already processed in TNGO's Mux library. Sponsors under their daily cap fill the slot first, by weight; house spots fill the rest. Each spot is labelled Sponsored or From TNGO. No ad network is used.
+
+## Sponsor reads
+
+Creators mark each in-video sponsor read (start, end and sponsor) when they submit a video, or confirm it has none; a creator video cannot be submitted until they answer. A video shorter than `TNGO_SPONSOR_READS_LONG_MINUTES` may have `TNGO_SPONSOR_READS_SHORT_MAX` reads, a longer one `TNGO_SPONSOR_READS_LONG_MAX`, each at most `TNGO_SPONSOR_READ_MAX_SECONDS` long. TNGO's review must confirm every read is marked before clearing a video; a video with an unmarked read is sent back. Each read shows as "Sponsored" on the player timeline. Paid members can skip a read; free viewers cannot. TNGO's own pre-rolls never play for members.

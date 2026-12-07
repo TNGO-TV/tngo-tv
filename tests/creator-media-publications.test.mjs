@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { verifiedFilmReleaseFixture } from "./helpers/verified-film-release-fixture.mjs";
 import { load, insert } from "./helpers/studios-fixture.mjs";
+const sponsorReadsDomain = await load("lib/domain/sponsor-reads.ts");
 
 test("Creator approval remains private until explicit exact owner release, and release is versioned/audited", async (t) => {
   const f = await verifiedFilmReleaseFixture(t);
@@ -82,6 +83,8 @@ test("Creator Flares cannot publish without trusted portrait and duration metada
 test("public Creator films and captions use the released immutable revision while later drafts stay private", async (t) => {
   const f = await verifiedFilmReleaseFixture(t);
   const publicData = await load("lib/server/public-creator-film.ts", {
+    ...sponsorReadsDomain,
+    env: {},
     ...f.deps,
     ...f.creators,
     ...f.short,
@@ -119,6 +122,8 @@ test("public Creator films and captions use the released immutable revision whil
 test("legacy media release without the exact Creator receipt cannot create a public Creator film", async (t) => {
   const f = await verifiedFilmReleaseFixture(t);
   const publicData = await load("lib/server/public-creator-film.ts", {
+    ...sponsorReadsDomain,
+    env: {},
     ...f.deps,
     ...f.creators,
     ...f.short,
@@ -134,6 +139,8 @@ test("profile withdrawal and media release-version change revoke public Creator 
   for (const mutation of ["profile", "release"]) {
     const f = await verifiedFilmReleaseFixture(t);
     const publicData = await load("lib/server/public-creator-film.ts", {
+      ...sponsorReadsDomain,
+      env: {},
       ...f.deps,
       ...f.creators,
       ...f.short,
@@ -187,6 +194,8 @@ test("Flares need exact current trusted portrait metadata even after publication
   });
   await f.call("publish", { videoFormat: "short_form" });
   const publicData = await load("lib/server/public-creator-film.ts", {
+    ...sponsorReadsDomain,
+    env: {},
     ...f.deps,
     ...f.creators,
     ...f.short,
@@ -231,6 +240,8 @@ test("exact independently retained original is pinned privately and allows Creat
   assert.equal(pinned.retainedOriginal.checksumAlgorithm, "sha256_part_manifest_v1");
   assert.equal(pinned.retainedOriginal.checksum, "d".repeat(64));
   const publicData = await load("lib/server/public-creator-film.ts", {
+    ...sponsorReadsDomain,
+    env: {},
     ...f.deps,
     ...f.creators,
     ...f.short,
@@ -324,6 +335,8 @@ test("legacy retained R2 needs complete evidence and published object substituti
     "verified_legacy_r2",
   );
   const publicData = await load("lib/server/public-creator-film.ts", {
+    ...sponsorReadsDomain,
+    env: {},
     ...f.deps,
     ...f.creators,
     ...f.short,
@@ -340,6 +353,8 @@ test("a different valid original receipt cannot replace an already published Cre
   const f = await verifiedFilmReleaseFixture(t, { custody: "original" });
   await f.call();
   const publicData = await load("lib/server/public-creator-film.ts", {
+    ...sponsorReadsDomain,
+    env: {},
     ...f.deps,
     ...f.creators,
     ...f.short,

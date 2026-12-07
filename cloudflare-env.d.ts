@@ -45,6 +45,10 @@ declare global {
       /** Pre-rolls for free viewers: longest spot and seconds before Skip. */
       TNGO_PREROLL_MAX_SECONDS?: string;
       TNGO_PREROLL_SKIP_AFTER_SECONDS?: string;
+      TNGO_SPONSOR_READS_SHORT_MAX?: string;
+      TNGO_SPONSOR_READS_LONG_MAX?: string;
+      TNGO_SPONSOR_READS_LONG_MINUTES?: string;
+      TNGO_SPONSOR_READ_MAX_SECONDS?: string;
       /** Optional override for Stripe Checkout adaptive_pricing[enabled]. null/unset follows TNGO_GEO_CURRENCY_ENABLED. */
       TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED?: string;
       /** Exactly "true" offers Zin.Zan to every channel; unset keeps it to the founding brands. */

@@ -22,6 +22,8 @@ import {
 } from "../../lib/domain/free-viewing";
 import { runTurnstile } from "../turnstile-field";
 import { useWatchHeartbeat } from "./use-watch-heartbeat";
+import { TngoSponsorReads } from "./tngo-sponsor-reads";
+import { storedSponsorReads, type SponsorRead } from "../../lib/domain/sponsor-reads";
 import "./tngo-player.css";
 
 const TngoPlayerStage = lazy(() => import("./tngo-player-stage"));
@@ -140,13 +142,23 @@ export async function resolvePlayerSource(
   return (await resolvePlayback(endpoint, signal, humanCheck, method)).source;
 }
 
+/** What a playback endpoint grants: the source, the viewer's tier and the film's sponsor reads. */
+export type ResolvedPlayback = {
+  source: TngoPlayerSource;
+  /** For a free viewer's full film, the film to ask a pre-roll for. */
+  prerollFor: string | null;
+  /** "member" may skip sponsor reads; "free" may not. */
+  tier: "member" | "free";
+  sponsorReads: SponsorRead[];
+};
+
 /** The signed manifest and, for a free viewer's full film, the film to ask a pre-roll for. */
 export async function resolvePlayback(
   endpoint: string | undefined,
   signal: AbortSignal,
   humanCheck?: string | null,
   method: "GET" | "POST" = "GET",
-): Promise<{ source: TngoPlayerSource; prerollFor: string | null }> {
+): Promise<ResolvedPlayback> {
   if (!endpoint) throw new Error("PLAYER_SOURCE_MISSING");
   const response = await fetch(endpoint, {
     method,
@@ -166,12 +178,17 @@ export async function resolvePlayback(
   const body = (await response.json().catch(() => null)) as {
     manifestUrl?: unknown;
     prerollFor?: unknown;
+    tier?: unknown;
+    sponsorReads?: unknown;
   } | null;
   const source = tngoPlayerSource(body?.manifestUrl);
   if (!source) throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
   return {
     source,
     prerollFor: typeof body?.prerollFor === "string" ? body.prerollFor : null,
+    // Only an explicit member grant may skip; anything else is treated as free.
+    tier: body?.tier === "member" ? "member" : "free",
+    sponsorReads: storedSponsorReads(body?.sponsorReads),
   };
 }
 
@@ -209,6 +226,10 @@ export function TngoPlayer({
   const checkNode = useRef<HTMLDivElement>(null);
   const [source, setSource] = useState<TngoPlayerSource | null>(null);
   const [media, setMedia] = useState<HTMLVideoElement | null>(null);
+  const [granted, setGranted] = useState<Pick<ResolvedPlayback, "tier" | "sponsorReads">>({
+    tier: "free",
+    sponsorReads: [],
+  });
   const onMedia = useCallback(
     (element: HTMLVideoElement | null) => {
       setMedia(element);
@@ -236,15 +257,16 @@ export function TngoPlayer({
     try {
       let resolved: TngoPlayerSource | null;
       let prerollFor: string | null = null;
+      let grant: Pick<ResolvedPlayback, "tier" | "sponsorReads"> = {
+        tier: "free",
+        sponsorReads: [],
+      };
       if (manifestUrl) resolved = tngoPlayerSource(manifestUrl);
       else {
         try {
-          ({ source: resolved, prerollFor } = await resolvePlayback(
-            endpoint,
-            abort.signal,
-            null,
-            endpointMethod,
-          ));
+          const playback = await resolvePlayback(endpoint, abort.signal, null, endpointMethod);
+          ({ source: resolved, prerollFor } = playback);
+          grant = playback;
         } catch (reason) {
           // A free play may first need the invisible human check; it runs once, then retries.
           if (!(reason instanceof PlayerRefusal && reason.code === "FREE_CHECK_REQUIRED"))
@@ -252,12 +274,9 @@ export function TngoPlayer({
           const node = checkNode.current;
           const token = node ? await runTurnstile(node, FREE_PLAY_ACTION, abort.signal) : null;
           if (!token) throw reason;
-          ({ source: resolved, prerollFor } = await resolvePlayback(
-            endpoint,
-            abort.signal,
-            token,
-            endpointMethod,
-          ));
+          const playback = await resolvePlayback(endpoint, abort.signal, token, endpointMethod);
+          ({ source: resolved, prerollFor } = playback);
+          grant = playback;
         }
       }
       if (abort.signal.aborted) return;
@@ -267,6 +286,7 @@ export function TngoPlayer({
         prerollFor && policy.prerolls ? await resolvePreroll(prerollFor, abort.signal) : null;
       if (abort.signal.aborted) return;
       setSource(resolved);
+      setGranted({ tier: grant.tier, sponsorReads: grant.sponsorReads });
       setPreroll(spot);
       setPhase(spot ? "preroll" : "playing");
     } catch (reason) {
@@ -328,6 +348,13 @@ export function TngoPlayer({
             onFailed={failed}
           >
             {pins}
+            {media && granted.sponsorReads.length ? (
+              <TngoSponsorReads
+                media={media}
+                reads={granted.sponsorReads}
+                canSkip={granted.tier === "member"}
+              />
+            ) : null}
           </TngoPlayerStage>
         </Suspense>
       ) : (
