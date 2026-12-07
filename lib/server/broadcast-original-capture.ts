@@ -51,7 +51,7 @@ type Dependencies = CaptureStorage & {
 type Event = {
   id: string;
   version: number;
-  cloudflare_input_id: string;
+  provider_input_id: string;
   ingest_secret_id: string;
   ingest_secret_version: number;
   claim_id: string;
@@ -106,7 +106,7 @@ const BINDING = `EXISTS(
  JOIN broadcast_operation_claims o ON o.id=s.start_claim_id AND o.event_id=e.id AND o.organization_id=e.organization_id
  JOIN channel_secret_versions k ON k.id=s.ingest_secret_id AND k.organization_id=e.organization_id AND k.channel_id=e.channel_id
  WHERE e.id=s.event_id AND e.organization_id=s.organization_id AND e.channel_id=s.channel_id
-  AND e.source_type='live_encoder' AND e.version=? AND e.cloudflare_input_id=s.provider_input_id
+  AND e.source_type='live_encoder' AND e.version=? AND e.provider_input_id=s.provider_input_id
   AND e.ingest_secret_id=s.ingest_secret_id AND e.ingest_secret_version=s.ingest_secret_version
   AND c.slug='tngo-originals' AND c.channel_type='platform' AND c.publishing_status='active'
   AND k.subject_type='live_event' AND k.subject_id=e.id AND k.purpose='live_ingest_key' AND k.secret_version=s.ingest_secret_version AND k.destroyed_at IS NULL AND k.ciphertext IS NOT NULL AND (k.expires_at IS NULL OR k.expires_at>?)
@@ -277,14 +277,14 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
     }
     const event = await db
       .prepare(
-        `SELECT e.id,e.version,e.cloudflare_input_id,e.ingest_secret_id,e.ingest_secret_version,
+        `SELECT e.id,e.version,e.provider_input_id,e.ingest_secret_id,e.ingest_secret_version,
       o.id AS claim_id,o.idempotency_key AS claim_key,o.request_sha256 AS claim_sha256,o.expected_event_version AS claim_event_version
       FROM broadcast_events e JOIN broadcast_operation_claims o ON o.event_id=e.id AND o.organization_id=e.organization_id
       WHERE e.id=? AND e.organization_id='org_tngo' AND e.channel_id='channel_tngo_originals' AND e.version=? AND o.id=? AND o.action='start' AND o.created_by=?`,
       )
       .bind(input.eventId, input.eventVersion, input.startClaimId, who.actor)
       .first<Event>();
-    if (!event || !/^[a-f0-9]{32}$/.test(event.cloudflare_input_id))
+    if (!event || !/^[A-Za-z0-9]{10,80}$/.test(event.provider_input_id))
       fail("CAPTURE_EVENT_NOT_AVAILABLE");
     if (
       event.claim_sha256 !==
@@ -305,7 +305,7 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
       channel_id: "channel_tngo_originals",
       event_id: event.id,
       source_event_version: event.version,
-      provider_input_id: event.cloudflare_input_id,
+      provider_input_id: event.provider_input_id,
       container: input.container,
     } as CaptureSession;
     const contextHash = await sha256Hex(canonical(context(draft)));
@@ -329,7 +329,7 @@ export function createBroadcastCaptureCoordinator(deps: Dependencies) {
           input.idempotencyKey,
           digest,
           event.version,
-          event.cloudflare_input_id,
+          event.provider_input_id,
           event.ingest_secret_id,
           event.ingest_secret_version,
           input.container,

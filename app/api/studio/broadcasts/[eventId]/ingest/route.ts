@@ -50,7 +50,7 @@ export async function POST(request: Request, context: Context) {
     const ingest = await readChannelSecret<{ url?: string; streamKey?: string }>({
       channelId: event.channelId,
       secretId: event.secretId,
-      provider: "cloudflare_stream",
+      provider: "mux",
       expectedSubjectType: "live_event",
       expectedSubjectId: eventId,
       expectedPurpose: "live_ingest_key",

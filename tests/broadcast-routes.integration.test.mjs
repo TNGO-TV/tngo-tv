@@ -113,7 +113,7 @@ async function loadRoute(name, dependencies) {
   source = source.replace(/^import .*;\r?\n/gm, "");
   const key = `__tngoRouteDeps_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = dependencies;
-  const injected = `const { env = {}, queueBroadcastCaptureStart, stopQueuedBroadcastCapture, getD1, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, listStreamLiveInputs, listStreamLiveOutputs, deleteStreamLiveOutput, setStreamLiveOutputEnabled } = globalThis[${JSON.stringify(key)}];\n`;
+  const injected = `const { env = {}, queueBroadcastCaptureStart, stopQueuedBroadcastCapture, getD1, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, recoverBroadcastInput, removeBroadcastTarget } = globalThis[${JSON.stringify(key)}];\n`;
   const code = transpileFixture(injected + source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
@@ -564,7 +564,8 @@ for (const captureEnabled of [false, true])
             aadSha256: "e".repeat(64),
             ciphertext: "test-ciphertext",
           };
-          secrets.set(secret.id, input.value);
+          // The real envelope binds the provider into its AAD, so a mismatch cannot decrypt.
+          secrets.set(secret.id, { value: input.value, provider: input.provider });
           return secret;
         },
         channelSecretInsertStatement: (database, secret) =>
@@ -601,17 +602,18 @@ for (const captureEnabled of [false, true])
             row.subjectType !== input.expectedSubjectType ||
             row.subjectId !== input.expectedSubjectId ||
             row.purpose !== input.expectedPurpose ||
-            !secrets.has(input.secretId)
+            !secrets.has(input.secretId) ||
+            secrets.get(input.secretId).provider !== input.provider
           )
             throw new Error("CHANNEL_SECRET_UNAVAILABLE");
-          return secrets.get(input.secretId);
+          return secrets.get(input.secretId).value;
         },
-        provisionBroadcast: async (title, operationKey, destinations, hooks) => {
-          providerCalls.push(["prepare", title, operationKey]);
+        provisionBroadcast: async (operationKey, destinations, hooks) => {
+          providerCalls.push(["prepare", operationKey]);
           providerInputs.set(INPUT_UID, { uid: INPUT_UID, enabled: false, meta: { operationKey } });
           if (failProvisionAfterAllocation) throw new Error("STREAM_LIVE_REQUEST_FAILED");
           await hooks.inputCreated(INPUT_UID, {
-            url: "rtmps://live.cloudflare.com/live",
+            url: "rtmps://global-live.mux.com:443/app",
             streamKey: "private-ingest",
           });
           for (const destination of destinations) {
@@ -630,28 +632,16 @@ for (const captureEnabled of [false, true])
             });
           providerInputs.set(uid, { ...providerInputs.get(uid), uid, enabled: true });
         },
-        stopAndVerifyBroadcast: async (uid, outputs) => {
-          providerCalls.push(["stop", uid, ...outputs]);
+        stopAndVerifyBroadcast: async (uid) => {
+          providerCalls.push(["stop", uid]);
           if (failStopVerification) throw new Error("BROADCAST_STOP_NOT_VERIFIED");
-          for (const output of outputs)
-            providerOutputs.set(output, {
-              ...providerOutputs.get(output),
-              uid: output,
-              enabled: false,
-            });
           providerInputs.set(uid, { ...providerInputs.get(uid), uid, enabled: false });
         },
-        listStreamLiveInputs: async () => [...providerInputs.values()],
-        listStreamLiveOutputs: async () => [...providerOutputs.values()],
-        setStreamLiveOutputEnabled: async (_inputUid, outputUid, enabled) => {
-          providerCalls.push(["output", outputUid, enabled]);
-          providerOutputs.set(outputUid, {
-            ...providerOutputs.get(outputUid),
-            uid: outputUid,
-            enabled,
-          });
-        },
-        deleteStreamLiveOutput: async (_inputUid, outputUid) => {
+        recoverBroadcastInput: async (operationKey) =>
+          [...providerInputs.values()].find((input) => input.meta.operationKey === operationKey)
+            ?.uid ?? null,
+        removeBroadcastTarget: async (inputUid, outputUid) => {
+          if (providerInputs.get(inputUid)?.enabled) throw new Error("BROADCAST_TARGET_LIVE");
           providerCalls.push(["delete", outputUid]);
           providerOutputs.delete(outputUid);
         },
@@ -958,7 +948,7 @@ for (const captureEnabled of [false, true])
       assert.equal(response.headers.get("cache-control"), "private, no-store");
       if (!captureEnabled)
         assert.deepEqual((await body(response)).ingest, {
-          url: "rtmps://live.cloudflare.com/live",
+          url: "rtmps://global-live.mux.com:443/app",
           streamKey: "private-ingest",
         });
       const rejectedReveal = await reveal.POST(
@@ -1239,7 +1229,7 @@ for (const captureEnabled of [false, true])
       assert.equal(response.status, 400);
       let recoveryEvent = await db
         .prepare(
-          "SELECT status,version,cloudflare_input_id AS inputUid FROM broadcast_events WHERE id=?",
+          "SELECT status,version,provider_input_id AS inputUid FROM broadcast_events WHERE id=?",
         )
         .bind(recoveryEventId)
         .first();
@@ -1258,7 +1248,7 @@ for (const captureEnabled of [false, true])
       );
       assert.equal(response.status, 200);
       recoveryEvent = await db
-        .prepare("SELECT status,cloudflare_input_id AS inputUid FROM broadcast_events WHERE id=?")
+        .prepare("SELECT status,provider_input_id AS inputUid FROM broadcast_events WHERE id=?")
         .bind(recoveryEventId)
         .first();
       assert.deepEqual({ ...recoveryEvent }, { status: "stopped", inputUid: INPUT_UID });

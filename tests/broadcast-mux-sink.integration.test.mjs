@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { Writable, PassThrough } from "node:stream";
 import { broadcastCaptureFixture } from "./support/broadcast-capture-fixture.mjs";
-import { createCloudflareBroadcastSinkFactory } from "../scripts/lib/broadcast-cloudflare-sink.mjs";
+import { createMuxBroadcastSinkFactory } from "../scripts/lib/broadcast-mux-sink.mjs";
 
 const key = "synthetic_provider_key_123456789",
-  url = "rtmps://live.cloudflare.com:443/live/";
+  url = "rtmps://global-live.mux.com:443/app";
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 async function setup(
   t,
@@ -69,7 +69,7 @@ async function setup(
     return true;
   };
   t.after(() => exit(1));
-  const factory = createCloudflareBroadcastSinkFactory({
+  const factory = createMuxBroadcastSinkFactory({
     coordinator: f.coordinator,
     claim,
     watchdogMs,
@@ -78,7 +78,7 @@ async function setup(
       assert.deepEqual(input, {
         channelId: "channel_tngo_originals",
         secretId: f.secretId,
-        provider: "cloudflare_stream",
+        provider: "mux",
         expectedSubjectType: "live_event",
         expectedSubjectId: f.eventId,
         expectedPurpose: "live_ingest_key",
@@ -115,7 +115,7 @@ test("exact immutable segment, current source binding, private credential pipe a
   const f = await setup(t),
     sink = await f.open();
   const [command, args, options] = f.invocations[0];
-  assert.equal(command, "tngo-cloudflare-remux");
+  assert.equal(command, "tngo-mux-remux");
   assert.equal(options.shell, undefined);
   assert.equal(JSON.stringify(f.invocations).includes(key), false);
   assert.equal(Buffer.concat(f.secrets).toString(), key);
@@ -148,7 +148,7 @@ for (const [label, mutate] of [
     },
   ],
   ["event stopped", (f) => f.changeEvent("status='stopped'")],
-  ["provider input replaced", (f) => f.changeEvent("cloudflare_input_id='" + "b".repeat(32) + "'")],
+  ["provider input replaced", (f) => f.changeEvent("provider_input_id='" + "b".repeat(32) + "'")],
   ["secret rotated", (f) => f.changeEvent("ingest_secret_version=2")],
   [
     "secret destroyed",
@@ -179,7 +179,7 @@ test("authority changed while secret is resolved prevents native spawn", async (
   assert.equal(f.invocations.length, 0);
 });
 for (const secret of [
-  { url: "rtmp://live.cloudflare.com/live/", streamKey: key },
+  { url: "rtmp://global-live.mux.com:443/app", streamKey: key },
   { url: "https://attacker.test/", streamKey: key },
   { url, streamKey: "../escape" },
   { url, streamKey: key, providerInputId: "foreign" },
@@ -268,7 +268,7 @@ test("external abort stops the native transport", async (t) => {
 });
 test("foreign context and replayed session reject before native work", async (t) => {
   const f = await setup(t);
-  const factory = createCloudflareBroadcastSinkFactory({
+  const factory = createMuxBroadcastSinkFactory({
     coordinator: f.coordinator,
     claim: f.claim,
     readSecret: async () => {
@@ -281,7 +281,7 @@ test("foreign context and replayed session reject before native work", async (t)
   );
   assert.throws(
     () =>
-      createCloudflareBroadcastSinkFactory({
+      createMuxBroadcastSinkFactory({
         coordinator: f.coordinator,
         claim: { ...f.claim, replayed: true },
         readSecret: async () => ({}),

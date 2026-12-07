@@ -67,6 +67,11 @@ const tableColumns = (db, name) =>
     .prepare(`PRAGMA table_info("${name}")`)
     .all()
     .map((column) => column.name);
+// Columns later migrations renamed (0216 made the broadcast provider columns provider-neutral).
+const renamedColumns = {
+  broadcast_events: { cloudflare_input_id: "provider_input_id" },
+  broadcast_event_destinations: { cloudflare_output_id: "provider_output_id" },
+};
 // Later migrations may add columns; existing rows are compared on the columns they had before upgrade.
 const rowSnapshot = (db, tables, columns = {}) =>
   Object.fromEntries(
@@ -74,7 +79,15 @@ const rowSnapshot = (db, tables, columns = {}) =>
       name,
       db
         .prepare(
-          `SELECT ${(columns[name] ?? ["*"]).map((column) => (column === "*" ? "*" : `"${column}"`)).join(",")} FROM "${name}"`,
+          `SELECT ${(columns[name] ?? ["*"])
+            .map((column) => {
+              if (column === "*") return "*";
+              const renamed = renamedColumns[name]?.[column];
+              return renamed && !tableColumns(db, name).includes(column)
+                ? `"${renamed}" AS "${column}"`
+                : `"${column}"`;
+            })
+            .join(",")} FROM "${name}"`,
         )
         .all()
         .map((row) => JSON.stringify(row))

@@ -43,7 +43,7 @@ def context_checked(value):
         or type(value["eventVersion"]) is not int or value["eventVersion"] < 1
         or not isinstance(value["eventId"], str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{7,127}", value["eventId"])
         or not isinstance(value["sourceSessionId"], str) or not re.fullmatch(r"[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}", value["sourceSessionId"])
-        or not isinstance(value["providerInputId"], str) or not re.fullmatch(r"[a-f0-9]{32}", value["providerInputId"])):
+        or not isinstance(value["providerInputId"], str) or not re.fullmatch(r"[A-Za-z0-9]{10,80}", value["providerInputId"])):
         raise CaptureError("CAPTURE_CONTEXT_INVALID")
     return json.loads(canonical(value))
 

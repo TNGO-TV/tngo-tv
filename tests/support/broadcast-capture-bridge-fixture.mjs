@@ -58,7 +58,7 @@ export async function captureBridgeFixture(t, { control = false } = {}) {
       beforeStart: null,
       failStart: false,
       secret: {
-        url: "rtmps://live.cloudflare.com:443/live/",
+        url: "rtmps://global-live.mux.com:443/app",
         streamKey: "synthetic_private_key_only",
       },
       beforeSecret: null,
@@ -82,6 +82,7 @@ export async function captureBridgeFixture(t, { control = false } = {}) {
     ...auth,
     ...body,
     ...controlHelpers,
+    MUX_RTMPS_INGEST_URL: "rtmps://global-live.mux.com:443/app",
     readChannelSecret: async () => {
       if (provider.beforeSecret) await provider.beforeSecret();
       return provider.secret;
@@ -112,7 +113,6 @@ export async function captureBridgeFixture(t, { control = false } = {}) {
     stopAndVerifyBroadcast: async () => {
       providerCalls.push("stop");
     },
-    listStreamLiveOutputs: async () => [{ uid: "fixture_output" }],
   });
   const collection = await load("app/api/studio/broadcasts/route.ts", {
     getD1: () => f.db,

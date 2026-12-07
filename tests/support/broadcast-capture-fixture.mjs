@@ -14,8 +14,11 @@ export async function broadcastCaptureFixture(
 ) {
   const raw = new DatabaseSync(":memory:");
   raw.exec("PRAGMA foreign_keys=ON");
-  for (const file of (await readdir("drizzle")).filter((f) => /^\d.*\.sql$/.test(f)).sort()) {
-    if (deferCaptureMigration && file.startsWith("0062_")) continue;
+  // The capture migration and the later ones that rebuild its tables run last when deferred.
+  const capture = /^(0062|0065|0216)_/;
+  const files = (await readdir("drizzle")).filter((f) => /^\d.*\.sql$/.test(f)).sort();
+  for (const file of files) {
+    if (deferCaptureMigration && capture.test(file)) continue;
     raw.exec(await readFile(path.join("drizzle", file), "utf8"));
     if (file.startsWith("0000_"))
       insert(raw, "organizations", {
@@ -114,7 +117,7 @@ export async function broadcastCaptureFixture(
       destination_version: 1,
       secret_id: destinationSecret,
       secret_version: 1,
-      cloudflare_output_id: "fixture_output",
+      provider_output_id: "fixture_output",
       status: "prepared",
     });
   insert(raw, "channel_secret_versions", {
@@ -137,7 +140,9 @@ export async function broadcastCaptureFixture(
   });
   raw
     .prepare(
-      "UPDATE broadcast_events SET status='starting',cloudflare_input_id=?,ingest_secret_id=?,ingest_secret_version=1,active_operation_key='capture_start_fixture',active_operation_action='start',active_operation_from_version=1,version=2 WHERE id=?",
+      "UPDATE broadcast_events SET status='starting'," +
+        (deferCaptureMigration ? "cloudflare_input_id" : "provider_input_id") +
+        "=?,ingest_secret_id=?,ingest_secret_version=1,active_operation_key='capture_start_fixture',active_operation_action='start',active_operation_from_version=1,version=2 WHERE id=?",
     )
     .run("a".repeat(32), secretId, eventId);
   insert(raw, "broadcast_operation_claims", {
@@ -172,9 +177,14 @@ export async function broadcastCaptureFixture(
       ]),
     );
   const before = preserved();
-  if (deferCaptureMigration)
-    raw.exec(await readFile("drizzle/0062_broadcast_original_capture.sql", "utf8"));
+  // 0062 and 0065 are additive and must leave every existing row and table untouched;
+  // 0216 then renames the provider columns and rebuilds the capture tables for Mux ids.
+  const deferred = deferCaptureMigration ? files.filter((f) => capture.test(f)) : [];
+  for (const file of deferred.filter((f) => !f.startsWith("0216_")))
+    raw.exec(await readFile(path.join("drizzle", file), "utf8"));
   const upgrade = { before, after: preserved() };
+  for (const file of deferred.filter((f) => f.startsWith("0216_")))
+    raw.exec(await readFile(path.join("drizzle", file), "utf8"));
   const controls = {
     actor: owner,
     allowed: true,

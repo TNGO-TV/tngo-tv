@@ -1,5 +1,5 @@
 import { createBroadcastCaptureRuntime } from "./broadcast-capture-runtime.mjs";
-import { createCloudflareBroadcastSinkFactory } from "./broadcast-cloudflare-sink.mjs";
+import { createMuxBroadcastSinkFactory } from "./broadcast-mux-sink.mjs";
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 
 /** One outbound dispatch pass on the established VPS. Scheduling and trusted
@@ -12,7 +12,7 @@ export async function dispatchNextBroadcastCapture({
   fetcher = fetch,
   signal,
   createSinkFactory = ({ coordinator, claim }) =>
-    createCloudflareBroadcastSinkFactory({
+    createMuxBroadcastSinkFactory({
       coordinator,
       claim,
       readSecret: coordinator.readSecret,
@@ -76,7 +76,7 @@ export async function dispatchNextBroadcastCapture({
       claim.context.channelId !== "channel_tngo_originals" ||
       claim.context.container !== "video/x-flv" ||
       claim.context.sourceKind !== "encoder_ingress" ||
-      !/^[a-f0-9]{32}$/.test(claim.context.providerInputId)
+      !/^[A-Za-z0-9]{10,80}$/.test(claim.context.providerInputId)
     )
       throw Error();
   } catch {

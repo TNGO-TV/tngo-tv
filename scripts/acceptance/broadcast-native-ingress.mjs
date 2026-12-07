@@ -18,7 +18,7 @@ import {
   broadcastIngressConfiguration,
 } from "../lib/broadcast-ingress-authority.mjs";
 import { createBroadcastIngressReader } from "../lib/broadcast-ingress-process.mjs";
-import { createCloudflareBroadcastSinkFactory } from "../lib/broadcast-cloudflare-sink.mjs";
+import { createMuxBroadcastSinkFactory } from "../lib/broadcast-mux-sink.mjs";
 import { executeSupervisedBroadcastCapture } from "../lib/broadcast-capture-executor.mjs";
 if (process.env.TNGO_NATIVE_CAPTURE_CONTAINER !== "1")
   throw Error("Run only in the isolated no-network capture fixture image.");
@@ -147,7 +147,7 @@ try {
   let providerListener, providerFactory, providerClosed, providerRecordings;
   const providerKey = randomBytes(32).toString("hex");
   if (bridgeMode)
-    f.provider.secret = { url: "rtmps://live.cloudflare.com:443/live/", streamKey: providerKey };
+    f.provider.secret = { url: "rtmps://global-live.mux.com:443/app", streamKey: providerKey };
   if (provider) {
     const providerCert = path.join(f.directory, "provider.crt"),
       providerKeyFile = path.join(f.directory, "provider.key");
@@ -168,9 +168,9 @@ try {
           "-days",
           "1",
           "-subj",
-          "/CN=" + (badHost ? "wrong.fixture.test" : "live.cloudflare.com"),
+          "/CN=" + (badHost ? "wrong.fixture.test" : "global-live.mux.com"),
           "-addext",
-          "subjectAltName=DNS:" + (badHost ? "wrong.fixture.test" : "live.cloudflare.com"),
+          "subjectAltName=DNS:" + (badHost ? "wrong.fixture.test" : "global-live.mux.com"),
         ],
         { stdio: "ignore" },
       ).status,
@@ -234,14 +234,14 @@ try {
       console.log(providerListener.error().replaceAll(providerKey, "[redacted]"));
       throw error;
     }
-    providerFactory = createCloudflareBroadcastSinkFactory({
+    providerFactory = createMuxBroadcastSinkFactory({
       coordinator: f.coordinator,
       claim,
       caFile: providerCert,
       watchdogMs: 20,
       readSecret: bridgeMode
         ? f.coordinator.readSecret
-        : async () => ({ url: "rtmps://live.cloudflare.com:443/live/", streamKey: providerKey }),
+        : async () => ({ url: "rtmps://global-live.mux.com:443/app", streamKey: providerKey }),
       spawnProcess: (command, args, options) => {
         assert.equal(
           JSON.stringify({ args, options }).includes(providerKey),

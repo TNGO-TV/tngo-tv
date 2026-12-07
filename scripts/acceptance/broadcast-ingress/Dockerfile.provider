@@ -1,10 +1,10 @@
 FROM bluenviron/mediamtx@sha256:00ef3d1a243f3769ca36769b47df241a0c269c83a7735005b817505c49adb651 AS compile
 RUN apk add --no-cache gcc=15.2.0-r5 musl-dev=1.2.6-r2 ffmpeg-dev=8.1.2-r0
-COPY scripts/native/cloudflare-broadcast-remux.c /source.c
-RUN cc -O2 -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror /source.c -o /tngo-cloudflare-remux -lavformat -lavcodec -lavutil
+COPY scripts/native/mux-broadcast-remux.c /source.c
+RUN cc -O2 -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror /source.c -o /tngo-mux-remux -lavformat -lavcodec -lavutil
 FROM bluenviron/mediamtx@sha256:00ef3d1a243f3769ca36769b47df241a0c269c83a7735005b817505c49adb651
 RUN apk add --no-cache nodejs=24.18.1-r0 python3=3.14.8-r0 openssl=3.5.9-r0
-COPY --from=compile /tngo-cloudflare-remux /usr/local/bin/tngo-cloudflare-remux
+COPY --from=compile /tngo-mux-remux /usr/local/bin/tngo-mux-remux
 USER 1000:1000
 WORKDIR /app
 ENTRYPOINT ["node"]

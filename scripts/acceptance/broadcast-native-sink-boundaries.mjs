@@ -16,7 +16,7 @@ const results=[];
 for(const scenario of scenarios){
  const args=["/etc/ssl/cert.pem"],env={PATH:process.env.PATH,LANG:"C.UTF-8"};
  assert.equal(JSON.stringify({args,env}).includes("rtmp_app=foreign"),false);
- const child=spawn("tngo-cloudflare-remux",args,{stdio:["pipe","pipe","pipe","pipe"],env});
+ const child=spawn("tngo-mux-remux",args,{stdio:["pipe","pipe","pipe","pipe"],env});
  let output="",error="";
  child.stdout.on("data",x=>{output+=x;});child.stderr.on("data",x=>{error+=x;});
  child.stdin.on("error",()=>{});child.stdio[3].on("error",()=>{});
@@ -29,7 +29,7 @@ for(const scenario of scenarios){
  results.push({scenario:scenario.name,rejected:true,secretNotLogged:true});
 }
 const supervisor=spawn(process.execPath,["--input-type=module","-e",
- 'import {spawn} from "node:child_process"; const child=spawn("tngo-cloudflare-remux",["/etc/ssl/cert.pem"],{stdio:["pipe","ignore","ignore","pipe"]}); child.stdin.on("error",()=>{}); child.stdio[3].on("error",()=>{}); setTimeout(()=>console.log(child.pid),200); setInterval(()=>{},1000);'
+ 'import {spawn} from "node:child_process"; const child=spawn("tngo-mux-remux",["/etc/ssl/cert.pem"],{stdio:["pipe","ignore","ignore","pipe"]}); child.stdin.on("error",()=>{}); child.stdio[3].on("error",()=>{}); setTimeout(()=>console.log(child.pid),200); setInterval(()=>{},1000);'
 ],{stdio:["ignore","pipe","ignore"]});
 const nativePid=await new Promise(resolve=>supervisor.stdout.once("data",data=>resolve(Number(data.toString().trim()))));
 assert.ok(Number.isSafeInteger(nativePid)&&nativePid>0);
