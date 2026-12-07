@@ -48,10 +48,10 @@ try {
       "INSERT INTO official_channel_media(id,organization_id,channel_id,media_kind,archive_asset_id,inclusion_status,release_status) VALUES ('media_test','org_tngo','channel','video','asset_test','included_private','draft_only')",
     ),
     db.prepare(
-      "INSERT INTO media_assets(id,organization_id,video_provider,provider_asset_id,status,updated_at) VALUES ('asset_test','org_tngo','cloudflare_stream',NULL,'processing','now')",
+      "INSERT INTO media_assets(id,organization_id,video_provider,provider_asset_id,status,updated_at) VALUES ('asset_test','org_tngo','mux',NULL,'processing','now')",
     ),
     db.prepare(
-      "INSERT INTO media_processing_jobs(id,organization_id,asset_id,provider,status,updated_at) VALUES ('job_test','org_tngo','asset_test','cloudflare_stream','processing','now')",
+      "INSERT INTO media_processing_jobs(id,organization_id,asset_id,provider,status,updated_at) VALUES ('job_test','org_tngo','asset_test','mux','processing','now')",
     ),
   ]);
   const cryptoHelpers = await load("lib/server/crypto.ts");

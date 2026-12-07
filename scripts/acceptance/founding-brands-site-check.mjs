@@ -93,11 +93,7 @@ try {
       return { status: r.status, body: await r.json().catch(() => null) };
     }, film.playbackEndpoint);
     const manifestUrl = descriptor.body?.manifestUrl ?? "";
-    result.provider = manifestUrl.startsWith("https://stream.mux.com/")
-      ? "mux"
-      : manifestUrl.includes("cloudflarestream.com")
-        ? "cloudflare_stream"
-        : "unknown";
+    result.provider = manifestUrl.startsWith("https://stream.mux.com/") ? "mux" : "unknown";
     result.descriptorStatus = descriptor.status;
     if (descriptor.status !== 200 || !manifestUrl) {
       problem(
