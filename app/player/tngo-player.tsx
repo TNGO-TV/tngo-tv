@@ -80,6 +80,9 @@ export async function resolvePlayerSource(
   if (!response.ok) {
     const failure = (await response.json().catch(() => null)) as { error?: unknown } | null;
     if (isFreeRefusal(failure?.error)) throw new PlayerRefusal(failure.error);
+    // The route gate's answers for members-only media read the same to the viewer.
+    if (failure?.error === "AUTHENTICATION_REQUIRED" || failure?.error === "MEMBERSHIP_REQUIRED")
+      throw new PlayerRefusal("MEMBERS_ONLY");
     throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
   }
   const body = (await response.json().catch(() => null)) as { manifestUrl?: unknown } | null;

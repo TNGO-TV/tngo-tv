@@ -53,7 +53,7 @@ test("public pages, playback, community actions and handler-owned credentials", 
     ["/api/studio/settings-check", "GET", "studio"],
     ...["GET", "POST", "DELETE"].map((method) => ["/api/studio/owners", method, "studio"]),
     // Free tier: playback handlers apply the free rules (meter, 720p, checks, Stories for members).
-    ["/api/v1/homepage/slots/lead/playback", "GET", "visitor"],
+    ["/api/v1/homepage/slots/lead/playback", "GET", "member_unverified"],
     ["/watch", "GET", "visitor"],
     ["/watch/films/fixture", "GET", "visitor"],
     ["/watch/short-form", "GET", "member_unverified"],

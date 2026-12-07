@@ -267,7 +267,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/device-authorizations/approve": "studio",
   "/api/v1/homepage": publicRead,
   "/api/v1/homepage/assets/[assetId]": publicRead,
-  "/api/v1/homepage/slots/[slot]/playback": "visitor",
+  "/api/v1/homepage/slots/[slot]/playback": "member_unverified",
   "/api/v1/news": publicRead,
   "/api/v1/news/latest": publicRead,
   "/api/v1/newsletter-preferences": "member_unverified",

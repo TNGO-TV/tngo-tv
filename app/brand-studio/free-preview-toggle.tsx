@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import "./content-tools.css";
 
 /**
  * Marks a short video as a trailer or teaser. Free viewers can always play trailers, without

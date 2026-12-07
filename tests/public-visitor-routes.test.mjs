@@ -59,6 +59,9 @@ test(
       ...["privacy", "terms", "community", "copyright", "creators"].map((p) => "/legal/" + p),
       "/sign-in",
       "/sign-up",
+      // Free tier: the Watch feed and the public channel pages are open to visitors.
+      "/watch",
+      "/shooting-sports",
     ];
     for (const path of paths) {
       const response = await page.request.get(origin + path);
@@ -76,10 +79,9 @@ test(
       assert.deepEqual(result, { hasPrompt: true, outside: 0 }, path);
     }
     for (const path of [
-      "/watch",
+      "/watch/short-form",
       "/tv",
       "/search",
-      "/shooting-sports",
       "/brand-channel-guide",
       "/creators/sign-up",
     ]) {
@@ -89,16 +91,18 @@ test(
       assert.equal(join.pathname, "/sign-up", path);
       assert.equal(join.searchParams.get("return_to"), path);
     }
+    // Film playback reaches its handler, which applies the free-tier rules; an unknown film is 404.
     for (const path of [
       "/api/v1/official-channel-media/id/playback",
       "/api/v1/creator-films/id/playback",
       "/api/v1/business-films/id/playback",
-      "/api/v1/homepage/slots/hero/playback",
     ]) {
       const response = await page.request.get(origin + path);
-      assert.equal(response.status(), 401, path);
-      assert.deepEqual(await response.json(), { error: "AUTHENTICATION_REQUIRED" });
+      assert.equal(response.status(), 404, path);
     }
+    const homepage = await page.request.get(origin + "/api/v1/homepage/slots/hero/playback");
+    assert.equal(homepage.status(), 401);
+    assert.deepEqual(await homepage.json(), { error: "AUTHENTICATION_REQUIRED" });
     const machine = await page.request.get(origin + "/api/v1/playback/content/id");
     assert.equal(machine.status(), 401);
     assert.equal((await machine.json()).error, "INVALID_PLAYBACK_SESSION");

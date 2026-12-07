@@ -35,6 +35,7 @@ async function load(file, deps = {}) {
 const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
 const domain = await load("lib/domain/tngo-player.ts");
 const freeViewing = await load("lib/domain/free-viewing.ts");
+const access = await load("lib/domain/access.ts", { PAYWALL_ENFORCED: true });
 const hooks = {
   useCallback: React.useCallback,
   useEffect: React.useEffect,
@@ -60,6 +61,7 @@ async function loadFilmPlayer(openJoin = null, overrides = {}) {
   return load("app/watch/film-player.tsx", {
     ...hooks,
     useOpenJoin: () => openJoin,
+    routeAccess: access.routeAccess,
     TngoPlayer: player.TngoPlayer,
     ZinzanOverlay: () => null,
     FilmViewer: React.createContext(true),
@@ -256,23 +258,45 @@ test("free viewers press Play: the endpoint applies the free rules and refusals 
       assert.ok(freeViewing.FREE_REFUSAL_MESSAGES[code]);
 
     // The Watch wrapper no longer intercepts Play for visitors: the server decides.
+    const captureStart = {
+      useCallback(fn, dependencies) {
+        if (fn.constructor.name === "AsyncFunction") start = fn;
+        return React.useCallback(fn, dependencies);
+      },
+    };
     const film = await loadFilmPlayer(
       () => assert.fail("Play must not open the join dialog before asking the server"),
-      {
-        useCallback(fn, dependencies) {
-          if (fn.constructor.name === "AsyncFunction") start = fn;
-          return React.useCallback(fn, dependencies);
-        },
-      },
+      captureStart,
     );
+    const endpoint = "/api/v1/official-channel-media/f/playback";
     const html = renderToStaticMarkup(
-      React.createElement(film.FilmPlayer, { title: "Film", endpoint: "/x" }),
+      React.createElement(film.FilmPlayer, { title: "Film", endpoint }),
     );
     assert.doesNotMatch(html, /data-member-action/);
     calls.length = 0;
     await start();
     assert.equal(calls.length, 1);
-    assert.equal(calls[0][0], "/x");
+    assert.equal(calls[0][0], endpoint);
+
+    // A members-only endpoint still opens the membership prompt without a request.
+    let opened = 0;
+    const members = await loadFilmPlayer(() => opened++, captureStart);
+    renderToStaticMarkup(
+      React.createElement(members.FilmPlayer, {
+        title: "Film",
+        endpoint: "/api/v1/homepage/slots/hero/playback",
+      }),
+    );
+    calls.length = 0;
+    await start();
+    assert.equal(opened, 1);
+    assert.equal(calls.length, 0);
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ error: "MEMBERSHIP_REQUIRED" }), { status: 403 });
+    await assert.rejects(
+      tngo.resolvePlayerSource("/x", signal),
+      (error) => error instanceof tngo.PlayerRefusal && error.code === "MEMBERS_ONLY",
+    );
   } finally {
     globalThis.fetch = original;
   }
